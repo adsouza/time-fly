@@ -15,6 +15,7 @@ pub mod arches;
 pub mod baroque;
 pub mod bascules;
 pub mod basilica;
+mod basilica_interior;
 pub mod blocks;
 mod blue_mosque;
 pub mod bridges;

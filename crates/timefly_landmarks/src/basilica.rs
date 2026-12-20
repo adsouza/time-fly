@@ -18,8 +18,9 @@
 
 use crate::prelude::*;
 
+use super::basilica_interior as interior;
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
-use super::parts::{block, face, lathe, prism};
+use super::parts::{block, face, lathe, prism, shell_collide, shell_seg};
 use crate::geometry::Builder;
 use timefly_core::landmarks::params::basilica::{
     Basilica, Body, Colonnade, Dome, Facade, Old, Piers,
@@ -483,10 +484,17 @@ fn piers(m: &mut Model, p: &Piers, lod: Lod) {
     }
 }
 
-fn body(m: &mut Model, y: &Body, lod: Lod) {
+fn body(m: &mut Model, y: &Body, has_cathedra: bool, lod: Lod) {
     let outline: Vec<Vec2> = y.outline_m.iter().map(|&p| Vec2::from(p)).collect();
-    prism(m.part(TRAVERTINE), &outline, -FOOTING_M, y.top_m, false);
     let [x0, x1, half, ridge] = y.nave_m;
+    if lod != Lod::Far {
+        interior::add_exterior_shell(m, &outline, y.top_m);
+        gable(m.part(LEAD), x0, x1, 0.0, half, y.top_m, ridge, false);
+        interior::add_interior(m, &outline, has_cathedra, lod);
+        add_body_windows(m, &outline, y.top_m, lod);
+        return;
+    }
+    prism(m.part(TRAVERTINE), &outline, -FOOTING_M, y.top_m, false);
     // The attic's balustrade and the lead roofs of the arms and the nave.
     let lead = m.part(LEAD);
     gable(lead, x0, x1, 0.0, half, y.top_m, ridge, false);
@@ -500,96 +508,112 @@ fn body(m: &mut Model, y: &Body, lod: Lod) {
         .copied()
         .reduce(Vec2::max)
         .expect("an outline");
-    if lod != Lod::Far {
-        // Window bays in shade round the attic.
-        let shade = m.part(SHADOW);
-        let n = outline.len();
-        for i in 0..n {
-            let (p, q) = (outline[i], outline[(i + 1) % n]);
-            let e = q - p;
-            if e.length() < 8.0 {
-                continue;
-            }
-            let ccw = (0..n)
-                .map(|k| {
-                    let (a, b) = (outline[k], outline[(k + 1) % n]);
-                    a.x * b.y - b.x * a.y
-                })
-                .sum::<f32>()
-                > 0.0;
-            let out = if ccw {
-                Vec2::new(e.y, -e.x)
-            } else {
-                Vec2::new(-e.y, e.x)
-            }
-            .normalize();
-            let k = (e.length() / 9.0).floor() as usize;
-            for j in 0..k {
-                let c = p + e * ((j as f32 + 0.5) / k as f32) + out * 0.05;
-                let w = e.normalize() * 1.6;
-                face(
-                    shade,
-                    &[
-                        v3(c - w, 12.0),
-                        v3(c + w, 12.0),
-                        v3(c + w, 22.0),
-                        v3(c - w, 22.0),
-                    ],
-                    v3(out, 0.0),
-                );
-                if lod == Lod::Full {
-                    face(
-                        shade,
-                        &[
-                            v3(c - w * 0.6, y.top_m - 9.0),
-                            v3(c + w * 0.6, y.top_m - 9.0),
-                            v3(c + w * 0.6, y.top_m - 5.0),
-                            v3(c - w * 0.6, y.top_m - 5.0),
-                        ],
-                        v3(out, 0.0),
-                    );
-                }
-            }
-        }
-    }
     // Colliders: the nave and the cross arms as boxes inside the plan.
     collide_box(m, x0, -half, x1, half, 0.0, ridge);
     collide_box(m, lo.x, lo.y * 0.55, x0, hi.y * 0.55, 0.0, y.top_m);
     collide_box(m, lo.x * 0.5 + x0 * 0.5, lo.y, x0, hi.y, 0.0, y.top_m);
 }
 
+fn add_body_windows(m: &mut Model, outline: &[Vec2], top_m: f32, lod: Lod) {
+    // Window bays in shade round the attic.
+    let shade = m.part(SHADOW);
+    let n = outline.len();
+    for i in 0..n {
+        let (p, q) = (outline[i], outline[(i + 1) % n]);
+        let e = q - p;
+        if e.length() < 8.0 {
+            continue;
+        }
+        let ccw = (0..n)
+            .map(|k| {
+                let (a, b) = (outline[k], outline[(k + 1) % n]);
+                a.x * b.y - b.x * a.y
+            })
+            .sum::<f32>()
+            > 0.0;
+        let out = if ccw {
+            Vec2::new(e.y, -e.x)
+        } else {
+            Vec2::new(-e.y, e.x)
+        }
+        .normalize();
+        let k = (e.length() / 9.0).floor() as usize;
+        for j in 0..k {
+            let c = p + e * ((j as f32 + 0.5) / k as f32) + out * 0.05;
+            let w = e.normalize() * 1.6;
+            face(
+                shade,
+                &[
+                    v3(c - w, 12.0),
+                    v3(c + w, 12.0),
+                    v3(c + w, 22.0),
+                    v3(c - w, 22.0),
+                ],
+                v3(out, 0.0),
+            );
+            if lod == Lod::Full {
+                face(
+                    shade,
+                    &[
+                        v3(c - w * 0.6, top_m - 9.0),
+                        v3(c + w * 0.6, top_m - 9.0),
+                        v3(c + w * 0.6, top_m - 5.0),
+                        v3(c - w * 0.6, top_m - 5.0),
+                    ],
+                    v3(out, 0.0),
+                );
+            }
+        }
+    }
+}
+
 fn facade(m: &mut Model, f: &Facade, lod: Lod) {
     let (x, half, top) = (f.x_m, f.half_m, f.top_m);
-    boxed(
-        m.part(TRAVERTINE),
-        x - f.depth_m,
-        -half,
-        x,
-        half,
-        -FOOTING_M,
-        top,
-    );
-    collide_box(m, x - f.depth_m, -half, x, half, 0.0, top);
     if lod == Lod::Far {
+        boxed(
+            m.part(TRAVERTINE),
+            x - f.depth_m,
+            -half,
+            x,
+            half,
+            -FOOTING_M,
+            top,
+        );
+        collide_box(m, x - f.depth_m, -half, x, half, 0.0, top);
         return;
     }
+    // Hollow portico facade carving three open portals at z = 0, ±14 m (7 m wide × 12 m tall).
+    let x0 = x - f.depth_m;
+    let stone = m.part(TRAVERTINE);
+    boxed(stone, x0, -half, x, -17.5, -FOOTING_M, top);
+    boxed(stone, x0, 17.5, x, half, -FOOTING_M, top);
+    boxed(stone, x0, -10.5, x, -3.5, -FOOTING_M, 12.65);
+    boxed(stone, x0, 3.5, x, 10.5, -FOOTING_M, 12.65);
+    boxed(stone, x0, -17.5, x, 17.5, 12.65, top);
+    collide_box(m, x0, -half, x, -17.5, 0.0, top);
+    collide_box(m, x0, 17.5, x, half, 0.0, top);
+    collide_box(m, x0, -10.5, x, -3.5, 0.0, 12.65);
+    collide_box(m, x0, 3.5, x, 10.5, 0.0, 12.65);
+    collide_box(m, x0, -17.5, x, 17.5, 12.65, top);
     let order = top * 0.62;
     let entab = top * 0.72;
     // The entablature standing proud across the front.
     boxed(m.part(TRAVERTINE), x, -half, x + 1.4, half, order, entab);
     let shade = m.part(SHADOW);
-    // Five doors, the benediction loggia over the middle one and the windows either side.
-    for k in -2..=2 {
+    // Outer blind doors, benediction loggia over the middle bays, and attic windows.
+    for k in -2_i32..=2 {
         let z = k as f32 * half / 3.2;
-        boxed(
-            shade,
-            x + 0.02,
-            z - 2.6,
-            x + 0.06,
-            z + 2.6,
-            0.0,
-            order * 0.42,
-        );
+        if k.abs() == 2 {
+            boxed(
+                shade,
+                x + 0.02,
+                z - 2.6,
+                x + 0.06,
+                z + 2.6,
+                0.0,
+                order * 0.42,
+            );
+        }
         boxed(
             shade,
             x + 0.02,
@@ -613,9 +637,8 @@ fn facade(m: &mut Model, f: &Facade, lod: Lod) {
     }
     if lod == Lod::Full {
         let stone = m.part(jitter(TRAVERTINE, 2, 8));
-        // Eight giant columns before the middle, pilasters at the ends.
-        for k in 0..8 {
-            let z = (k as f32 - 3.5) * half / 5.6;
+        // Eight giant columns framing the three open portals, pilasters at the ends.
+        for z in [-25.5_f32, -19.0, -10.2, -5.2, 5.2, 10.2, 19.0, 25.5] {
             stone.prism(
                 Vec3::new(x + 1.6, 0.0, z),
                 Vec3::new(x + 1.6, order, z),
@@ -662,14 +685,17 @@ fn dome(m: &mut Model, d: &Dome, lod: Lod) {
         Lod::Mid => 32,
         Lod::Far => 16,
     };
-    lathe(m.part(TRAVERTINE), c, &[(r, base), (r, top)], n, 0.0);
-    let shell: Vec<(f32, f32)> = d.shell_m.iter().map(|&[a, b]| (a, b)).collect();
-    let foot = shell[0];
-    let mut prof = vec![(r + 0.6, top), foot];
-    prof.extend_from_slice(&shell[1..]);
-    lathe(m.part(LEAD), c, &prof, n, 0.0);
     let [lr, ltop] = d.lantern_m;
-    let lb = shell.last().expect("a shell").1;
+    let lb = d.shell_m.last().expect("a shell")[1];
+    if lod == Lod::Far {
+        lathe(m.part(TRAVERTINE), c, &[(r, base), (r, top)], n, 0.0);
+        let shell: Vec<(f32, f32)> = d.shell_m.iter().map(|&[a, b]| (a, b)).collect();
+        let mut prof = vec![(r + 0.6, top), shell[0]];
+        prof.extend_from_slice(&shell[1..]);
+        lathe(m.part(LEAD), c, &prof, n, 0.0);
+    } else {
+        add_hollow_drum_and_cupola(m, c, d, lod);
+    }
     lathe(
         m.part(TRAVERTINE),
         c,
@@ -704,69 +730,13 @@ fn dome(m: &mut Model, d: &Dome, lod: Lod) {
         Vec3::new(c.x + 0.25, arm + 0.25, c.y + 1.3),
     );
     if lod != Lod::Far {
-        // Sixteen ribs up the shell, and the paired columns round the drum between its windows.
-        let ribs = m.part(jitter(LEAD, 4, 14));
-        for k in 0..16 {
-            let t = std::f32::consts::TAU * k as f32 / 16.0;
-            let dir = Vec2::new(t.cos(), t.sin());
-            let side = Vec2::new(-dir.y, dir.x) * 0.7;
-            for w in d.shell_m.windows(2) {
-                let ([r0, y0], [r1, y1]) = (w[0], w[1]);
-                let (p0, p1) = (c + dir * (r0 + 0.5), c + dir * (r1 + 0.5));
-                face(
-                    ribs,
-                    &[
-                        v3(p0 - side, y0),
-                        v3(p0 + side, y0),
-                        v3(p1 + side, y1),
-                        v3(p1 - side, y1),
-                    ],
-                    v3(dir, 0.0) * (y1 - y0) + Vec3::Y * (r0 - r1),
-                );
-            }
-        }
-        for k in 0..16 {
-            let t = std::f32::consts::TAU * (k as f32 + 0.5) / 16.0;
-            let dir = Vec2::new(t.cos(), t.sin());
-            let p = c + dir * (r + 1.0);
-            let side = Vec2::new(-dir.y, dir.x);
-            let s = m.part(TRAVERTINE);
-            if lod == Lod::Full {
-                for o in [-1.0f32, 1.0] {
-                    s.prism(
-                        v3(p + side * o * 1.3, base),
-                        v3(p + side * o * 1.3, top - 3.0),
-                        0.8,
-                    );
-                }
-            } else {
-                block(
-                    s,
-                    v3(p - side * 2.0 - dir * 1.0, base),
-                    v3(p + side * 2.0 + dir * 1.0, top - 3.0),
-                );
-            }
-            let t2 = std::f32::consts::TAU * k as f32 / 16.0;
-            let wdir = Vec2::new(t2.cos(), t2.sin());
-            let wc = c + wdir * (r + 0.05);
-            let wside = Vec2::new(-wdir.y, wdir.x) * 1.8;
-            let y0 = base + (top - base) * 0.25;
-            let y1 = base + (top - base) * 0.7;
-            face(
-                m.part(SHADOW),
-                &[
-                    v3(wc - wside, y0),
-                    v3(wc + wside, y0),
-                    v3(wc + wside, y1),
-                    v3(wc - wside, y1),
-                ],
-                v3(wdir, 0.0),
-            );
-        }
+        add_dome_ribs_and_buttresses(m, c, d, lod);
+        collide_box(m, c.x - lr, c.y - lr, c.x + lr, c.y + lr, lb, ltop);
+        return;
     }
     let span = r + 2.0;
     let mut y = base;
-    // Stacked boxes for the drum and the shell.
+    // Stacked boxes for the solid far drum and shell.
     while y < lb {
         let rad = if y < top {
             span
@@ -776,6 +746,132 @@ fn dome(m: &mut Model, d: &Dome, lod: Lod) {
         let step = 8.0f32.min(lb - y);
         collide_box(m, c.x - rad, c.y - rad, c.x + rad, c.y + rad, y, y + step);
         y += step;
+    }
+}
+
+fn add_hollow_drum_and_cupola(m: &mut Model, c: Vec2, d: &Dome, lod: Lod) {
+    let [r, base, top] = d.drum_m;
+    let segs = if lod == Lod::Full { 32 } else { 20 };
+    let r_in = 21.5_f32;
+    for i in 0..segs {
+        let a = i as f32 * std::f32::consts::TAU / segs as f32;
+        let b = (i + 1) as f32 * std::f32::consts::TAU / segs as f32;
+        shell_seg(
+            m,
+            c,
+            [a, b],
+            (r_in, r, base),
+            (r_in, r, top),
+            TRAVERTINE,
+            interior::DOME_MOSAIC,
+            TRAVERTINE,
+            false,
+            false,
+            true,
+            true,
+        );
+    }
+    for i in 0..16 {
+        let a = i as f32 * std::f32::consts::TAU / 16.0;
+        let b = (i + 1) as f32 * std::f32::consts::TAU / 16.0;
+        shell_collide(m, c, [a, b], (r_in, r, base), (r_in, r, top));
+    }
+    // Hollow cupola shell following the surveyed profile stations up to the lantern oculus.
+    let shell = &d.shell_m;
+    for i in 0..segs {
+        let a = i as f32 * std::f32::consts::TAU / segs as f32;
+        let b = (i + 1) as f32 * std::f32::consts::TAU / segs as f32;
+        for (j, w) in shell.windows(2).enumerate() {
+            let ([r0, y0], [r1, y1]) = (w[0], w[1]);
+            let ri0 = (r0 - 4.0).max(4.5);
+            let ri1 = (r1 - 4.0).max(4.5);
+            shell_seg(
+                m,
+                c,
+                [a, b],
+                (ri0, r0, y0),
+                (ri1, r1, y1),
+                LEAD,
+                interior::DOME_MOSAIC,
+                TRAVERTINE,
+                false,
+                false,
+                j == 0,
+                j + 2 == shell.len(),
+            );
+        }
+    }
+    // 16 radial × per-band oriented shell colliders (128 total) tightly tracking the cupola curve.
+    for i in 0..16 {
+        let a = i as f32 * std::f32::consts::TAU / 16.0;
+        let b = (i + 1) as f32 * std::f32::consts::TAU / 16.0;
+        for w in shell.windows(2) {
+            let ([r0, y0], [r1, y1]) = (w[0], w[1]);
+            let s0 = ((r0 - 4.0).max(4.5), r0, y0);
+            let s1 = ((r1 - 4.0).max(4.5), r1, y1);
+            shell_collide(m, c, [a, b], s0, s1);
+        }
+    }
+}
+
+fn add_dome_ribs_and_buttresses(m: &mut Model, c: Vec2, d: &Dome, lod: Lod) {
+    let [r, base, top] = d.drum_m;
+    // Sixteen ribs up the shell, and the paired columns round the drum between its windows.
+    let ribs = m.part(jitter(LEAD, 4, 14));
+    for k in 0..16 {
+        let t = std::f32::consts::TAU * k as f32 / 16.0;
+        let dir = Vec2::new(t.cos(), t.sin());
+        let side = Vec2::new(-dir.y, dir.x) * 0.7;
+        for w in d.shell_m.windows(2) {
+            let ([r0, y0], [r1, y1]) = (w[0], w[1]);
+            let (p0, p1) = (c + dir * (r0 + 0.5), c + dir * (r1 + 0.5));
+            face(
+                ribs,
+                &[
+                    v3(p0 - side, y0),
+                    v3(p0 + side, y0),
+                    v3(p1 + side, y1),
+                    v3(p1 - side, y1),
+                ],
+                v3(dir, 0.0) * (y1 - y0) + Vec3::Y * (r0 - r1),
+            );
+        }
+    }
+    for k in 0..16 {
+        let t = std::f32::consts::TAU * (k as f32 + 0.5) / 16.0;
+        let dir = Vec2::new(t.cos(), t.sin());
+        let p = c + dir * (r + 1.0);
+        let side = Vec2::new(-dir.y, dir.x);
+        let s = m.part(TRAVERTINE);
+        if lod == Lod::Full {
+            for o in [-1.0f32, 1.0] {
+                s.prism(
+                    v3(p + side * o * 1.3, base),
+                    v3(p + side * o * 1.3, top - 3.0),
+                    0.8,
+                );
+            }
+        } else {
+            block(
+                s,
+                v3(p - side * 2.0 - dir * 1.0, base),
+                v3(p + side * 2.0 + dir * 1.0, top - 3.0),
+            );
+        }
+        let t2 = std::f32::consts::TAU * k as f32 / 16.0;
+        let wdir = Vec2::new(t2.cos(), t2.sin());
+        let y0 = base + (top - base) * 0.25;
+        let y1 = base + (top - base) * 0.7;
+        for (rad, _sign) in [(r + 0.05, 1.0_f32), (21.45, -1.0)] {
+            let wp = c + wdir * rad;
+            let mut win = Model::default();
+            win.glass_part(interior::WINDOW_GLASS).cuboid(
+                Vec3::ZERO,
+                Vec3::new(0.18, y1 - y0, 3.6),
+                Quat::IDENTITY,
+            );
+            m.extend_placed(win, wp, t2);
+        }
     }
 }
 
@@ -1121,7 +1217,7 @@ pub fn st_peters(b: &Basilica, lod: Lod) -> Option<Model> {
         piers(&mut m, p, lod);
     }
     if let Some(y) = &b.body {
-        body(&mut m, y, lod);
+        body(&mut m, y, b.colonnade.is_some(), lod);
     }
     if let Some(f) = &b.facade {
         facade(&mut m, f, lod);
@@ -1135,6 +1231,7 @@ pub fn st_peters(b: &Basilica, lod: Lod) -> Option<Model> {
     }
     obelisk(&mut m, b.obelisk_m, lod);
     fountains(&mut m, &b.fountains_m, lod);
+    m.batch_flat_parts();
     Some(m)
 }
 

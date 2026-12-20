@@ -375,7 +375,9 @@ pub(super) fn shell_collide(
     let mid_t = (a + b) * 0.5;
     let r_mid = 0.25 * (r_in0 + r_out0 + r_in1 + r_out1);
     let thick = 0.5 * ((r_out0 - r_in0) + (r_out1 - r_in1)).max(0.5);
-    let arc = (r_mid * (b - a).abs()).max(0.5);
+    let r_out = r_out0.max(r_out1);
+    let half_ang = (0.5 * (b - a).abs()).min(1.2);
+    let half_arc = (r_out * half_ang.tan()).max(0.25);
     let h = (y1 - y0).abs().max(0.5);
     let pos = Vec3::new(
         c.x + r_mid * mid_t.cos(),
@@ -385,7 +387,7 @@ pub(super) fn shell_collide(
     m.colliders.push(super::models::Collider {
         yaw: -mid_t,
         centre: pos,
-        half: Vec3::new(thick * 0.5, h * 0.5, arc * 0.5),
+        half: Vec3::new(thick * 0.5, h * 0.5, half_arc),
     });
 }
 
