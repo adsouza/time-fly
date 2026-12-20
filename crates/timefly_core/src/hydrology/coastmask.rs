@@ -748,13 +748,32 @@ pub fn harbour_bridge(
     let land = |dx: i32, dz: i32| land_m(neighbour(dx, dz).0, year);
     // East, south, west, north: each with the next is a corner's two sides.
     const SIDES: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
-    let wet = SIDES.map(|(dx, dz)| land(dx, dz) <= 0.0);
-    (0..4).any(|k| {
+    let side_land = SIDES.map(|(dx, dz)| land(dx, dz));
+    let wet = side_land.map(|v| v <= 0.0);
+    if (0..4).any(|k| {
         let (a, b) = (SIDES[k], SIDES[(k + 1) % 4]);
         wet[k] && wet[(k + 1) % 4] && {
             let across = land(a.0 + b.0, a.1 + b.1);
             across > 0.0 && here <= across
         }
+    }) {
+        return true;
+    }
+    // A harbour channel slightly narrower than one texel (e.g. the Harlem River, 234-281 m
+    // against 293 m texels) can slip cleanly between two dry columns. Sample along each dry
+    // orthogonal edge; when water crosses between them, wet whichever endpoint is nearer it.
+    (0..4).any(|k| {
+        let other = side_land[k];
+        if other <= 0.0 || here > other {
+            return false;
+        }
+        let (dx, dz) = SIDES[k];
+        let nb = neighbour(dx, dz).0;
+        [0.25, 0.5, 0.75].into_iter().any(|t| {
+            let mid = dir.0.lerp(nb, t).normalize();
+            let (mlat, mlon) = geo_to_latlon(render_to_geo(RenderDir(mid)));
+            land_metres(mlat, mlon, year) <= 0.0
+        })
     })
 }
 
@@ -1864,6 +1883,46 @@ mod harbour_tests {
             }
         }
         assert_eq!(broken, 0, "grids whose Thames breaks between the bridges");
+    }
+
+    #[test]
+    fn harlem_river_has_no_dry_rows_across_grid_phases() {
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::region::frame::RegionFrame;
+        let texel = 300_000.0 / 1024.0;
+        let frame = RegionFrame {
+            center: geo_to_render(latlon_to_geo(40.824, -73.932)),
+        }
+        .basis();
+        let local = |lat: f64, lon: f64| {
+            frame
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap()
+        };
+        let (south, north) = (local(40.805, -73.932).1, local(40.838, -73.932).1);
+        let (west, east) = (local(40.824, -73.945).0, local(40.824, -73.920).0);
+        let cols = ((east - west) / texel).ceil() as i32 + 1;
+        let rows = ((south - north) / texel).floor() as i32;
+        for phase in 0..10 {
+            let ox = f64::from(phase) / 10.0 * texel;
+            let at = |i: i32, j: i32| {
+                frame.local_to_dir(
+                    west + ox + f64::from(i) * texel,
+                    north + f64::from(j) * texel,
+                )
+            };
+            for j in 1..rows {
+                let row_wet = (0..cols).any(|i| {
+                    let d = at(i, j);
+                    surveyed_water(d, TODAY_CE)
+                        || harbour_bridge(d, TODAY_CE, |dx, dz| at(i + dx, j + dz))
+                });
+                assert!(
+                    row_wet,
+                    "Harlem River row j={j} dry at longitude phase={phase}"
+                );
+            }
+        }
     }
 
     /// The island boxes' degree index finds what testing every box finds, bit for bit: at
