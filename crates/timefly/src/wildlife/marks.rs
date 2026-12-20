@@ -477,6 +477,42 @@ fn push_animal(
     });
 }
 
+/// Effective opacity for `mark` seen from `eye`, or `None` once its far fade drops out.
+fn mark_opacity(mark: &Mark, eye: DVec3, opacity: f64) -> Option<f32> {
+    let far = if mark.far_fade {
+        sea_far_opacity(eye.distance(mark.at))
+    } else {
+        1.0
+    };
+    (far > 0.001).then_some((mark.under.unwrap_or(opacity) * far) as f32)
+}
+
+fn draw_mark(
+    mark: &Mark,
+    eye: DVec3,
+    ground: &impl Fn(f64, f64) -> f64,
+    render: (&RenderOrigin, Vec3),
+    sun: Vec3,
+    gizmos: &mut Gizmos<MarkGizmos>,
+    shadows: &mut Gizmos<MarkShadowGizmos>,
+) {
+    let (strokes, opacity) = mark_strokes(mark, eye, ground);
+    if strokes.is_empty() {
+        return;
+    }
+    let Some(opacity) = mark_opacity(mark, eye, opacity) else {
+        return;
+    };
+    let fade = |c: Srgba| c.with_alpha(c.alpha * opacity);
+    if mark.under.is_none() {
+        let px = eye.distance(mark.at) * PX_DEG.to_radians().tan();
+        let away = shadow_offset(sun, px);
+        let moved = strokes.iter().map(|s| s.moved(away));
+        put_all(shadows, render, moved, fade(SHADOW));
+    }
+    put_all(gizmos, render, strokes.into_iter(), fade(mark.look.color));
+}
+
 /// Draws every mark for the region camera.
 fn draw(
     marked: Marked,
@@ -491,41 +527,14 @@ fn draw(
     };
     let eye = view.camera_local_m;
     let ground = |x: f64, z: f64| f64::from(drawn_ground_m(&view.grid, &view.settings, x, z, 0));
-    let eye_render = origin.to_render(eye);
+    let render = (&*origin, origin.to_render(eye));
     // A directional light shines along its forward axis; the sun lies the other way.
     let sun = suns
         .iter()
         .next()
         .map_or(REGION_SUN_DIRECTION, |t| -t.forward().as_vec3());
     for mark in marked.all(&view.grid, eye) {
-        let (strokes, opacity) = mark_strokes(&mark, eye, &ground);
-        if strokes.is_empty() {
-            continue;
-        }
-        let far = if mark.far_fade {
-            sea_far_opacity(eye.distance(mark.at))
-        } else {
-            1.0
-        };
-        if far <= 0.001 {
-            continue;
-        }
-        let opacity = (mark.under.unwrap_or(opacity) * far) as f32;
-        let fade = |c: Srgba| c.with_alpha(c.alpha * opacity);
-        if mark.under.is_none() {
-            let px = eye.distance(mark.at) * PX_DEG.to_radians().tan();
-            let away = shadow_offset(sun, px);
-            let shadow = fade(SHADOW);
-            let moved = strokes.iter().map(|s| s.moved(away));
-            put_all(&mut shadows, (&origin, eye_render), moved, shadow);
-        }
-        let colour = fade(mark.look.color);
-        put_all(
-            &mut gizmos,
-            (&origin, eye_render),
-            strokes.into_iter(),
-            colour,
-        );
+        draw_mark(&mark, eye, &ground, render, sun, &mut gizmos, &mut shadows);
     }
 }
 
@@ -762,5 +771,40 @@ mod tests {
         assert_eq!(close.len(), 2);
         assert_eq!(aerial.len(), MAX_AERIAL_SEA_MARKS);
         assert!(aerial.iter().all(|(e, _)| e.member == 0));
+    }
+
+    #[test]
+    fn mark_opacity_applies_far_fade_and_submerged_override() {
+        let land = Mark::on_land(DVec3::ZERO, COLONY, 0.0);
+        assert_eq!(
+            mark_opacity(&land, DVec3::new(20_000.0, 0.0, 0.0), 0.75),
+            Some(0.75)
+        );
+
+        let sea = Mark {
+            far_fade: true,
+            ..Mark::on_water(DVec3::ZERO, COLONY, 0.0)
+        };
+        assert_eq!(
+            mark_opacity(&sea, DVec3::new(SEA_FADE_START_M - 10.0, 0.0, 0.0), 0.75),
+            Some(0.75)
+        );
+        assert_eq!(
+            mark_opacity(&sea, DVec3::new(SEA_FADE_END_M + 10.0, 0.0, 0.0), 0.75),
+            None
+        );
+
+        let submerged = Mark {
+            under: Some(0.4),
+            ..sea
+        };
+        assert_eq!(
+            mark_opacity(
+                &submerged,
+                DVec3::new(SEA_FADE_START_M - 10.0, 0.0, 0.0),
+                0.9
+            ),
+            Some(0.4)
+        );
     }
 }

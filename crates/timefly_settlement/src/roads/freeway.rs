@@ -297,6 +297,37 @@ fn is_shallow_coastal(
     lift < 0.1 && water_depth > -0.3 && water_depth <= 1.5 && !shore.near(p.x, p.y, 0.)
 }
 
+fn crossing_contains(id: &str, x: f64) -> bool {
+    match id {
+        "crossing-akashi" => (-2379. ..2899.).contains(&x),
+        "crossing-oresund" => (-3539. ..4269.).contains(&x),
+        "crossing-sheikh-zayed" => x.abs() < 420.,
+        _ => true,
+    }
+}
+
+fn covered_by_landmark(
+    source: &SettlementSource,
+    fitted: bool,
+    u: DVec2,
+    v: DVec2,
+    axis: DVec2,
+    mid_rise: f64,
+) -> bool {
+    let mid = (u + v) * 0.5;
+    if fitted {
+        // Retain the panel straddling the abutment. The model ends
+        // inside its clearance box and midpoint clipping leaves a gap.
+        source.works.landmarks().any(|p| {
+            follows_deck(p, mid, axis)
+                && crossing_contains(&p.entry.id, (u - p.centre).dot(p.axis))
+                && crossing_contains(&p.entry.id, (v - p.centre).dot(p.axis))
+        })
+    } else {
+        mid_rise > 0. && landmark_span(source, mid, axis)
+    }
+}
+
 impl Segment {
     pub fn draw(
         self,
@@ -376,38 +407,16 @@ impl Segment {
             let u = a.lerp(b, j as f64 / steps as f64);
             let v = a.lerp(b, (j + 1) as f64 / steps as f64);
             let mid = (u + v) * 0.5;
-            if fitted {
-                // Retain the panel straddling the abutment. The model ends
-                // inside its clearance box and midpoint clipping leaves a gap.
-                if source.works.landmarks().any(|p| {
-                    if !follows_deck(p, mid, axis) {
-                        return false;
-                    }
-                    let inside = |q: DVec2| {
-                        let x = (q - p.centre).dot(p.axis);
-                        match p.entry.id.as_str() {
-                            "crossing-akashi" => (-2379. ..2899.).contains(&x),
-                            "crossing-oresund" => (-3539. ..4269.).contains(&x),
-                            "crossing-sheikh-zayed" => x.abs() < 420.,
-                            _ => true,
-                        }
-                    };
-                    inside(u) && inside(v)
-                }) {
-                    continue;
-                }
-            } else if rise(mid) > 0. && landmark_span(source, mid, axis) {
+            let mid_rise = rise(mid);
+            if covered_by_landmark(source, fitted, u, v, axis, mid_rise) {
                 continue;
             }
             let water_depth = blended_surface_m(&source.grid, mid.x, mid.y)
                 - blended_height_m(&source.grid, mid.x, mid.y);
-            if rise(mid) < 0.1 && water_depth > 1.5 && !survey.shore.near(mid.x, mid.y, 0.) {
+            if mid_rise < 0.1 && water_depth > 1.5 && !survey.shore.near(mid.x, mid.y, 0.) {
                 continue;
             }
-            let shallow_wet = rise(mid) < 0.1
-                && water_depth > -0.3
-                && water_depth <= 1.5
-                && !survey.shore.near(mid.x, mid.y, 0.);
+            let shallow_wet = is_shallow_coastal(&survey.shore, mid, mid_rise as f32, water_depth);
             let [a0, a1] = section(u);
             let [b0, b1] = section(v);
             let at = base + along(u);
@@ -940,5 +949,46 @@ mod tests {
                 span.corners
             );
         }
+    }
+
+    #[test]
+    fn crossing_contains_and_covered_by_landmark_match_bridge_bounds() {
+        use crate::test_support::flat_source_at;
+
+        assert!(crossing_contains("crossing-akashi", 0.));
+        assert!(!crossing_contains("crossing-akashi", -2380.));
+        assert!(!crossing_contains("crossing-akashi", 2900.));
+        assert!(crossing_contains("crossing-oresund", 0.));
+        assert!(!crossing_contains("crossing-oresund", -3540.));
+        assert!(!crossing_contains("crossing-oresund", 4270.));
+        assert!(crossing_contains("crossing-sheikh-zayed", 419.));
+        assert!(!crossing_contains("crossing-sheikh-zayed", 420.));
+        assert!(crossing_contains("crossing-other", 10_000.));
+
+        let source = flat_source_at(0., 0., 30.);
+        assert!(!covered_by_landmark(
+            &source,
+            true,
+            DVec2::ZERO,
+            DVec2::X * 10.,
+            DVec2::X,
+            0.
+        ));
+        assert!(!covered_by_landmark(
+            &source,
+            false,
+            DVec2::ZERO,
+            DVec2::X * 10.,
+            DVec2::X,
+            5.
+        ));
+        assert!(!covered_by_landmark(
+            &source,
+            false,
+            DVec2::ZERO,
+            DVec2::X * 10.,
+            DVec2::X,
+            0.
+        ));
     }
 }

@@ -79,6 +79,135 @@ fn park_materials(
     pair
 }
 
+fn prune_removed(
+    commands: &mut Commands,
+    live: &HashSet<Entity>,
+    spawned: &mut HashMap<Entity, Vec<Entity>>,
+) {
+    spawned.retain(|landmark, pools| {
+        if live.contains(landmark) {
+            return true;
+        }
+        for pool in pools.drain(..) {
+            commands.entity(pool).despawn();
+        }
+        false
+    });
+}
+
+fn park_instances(park_trees: &ParkTrees) -> Vec<ScatterInstance> {
+    park_trees
+        .instances
+        .iter()
+        .map(|t| {
+            let yaw = ((t.seed.wrapping_mul(0x9E37_79B9) >> 8) as f32 / 16_777_216.0)
+                * std::f32::consts::TAU;
+            ScatterInstance {
+                translation: t.offset_m,
+                scale: t.height_m,
+                yaw,
+                tag: plant_tag(
+                    BiomeClass::TemperateBroadleaf,
+                    VegetationEra::Modern,
+                    t.seed,
+                ),
+            }
+        })
+        .collect()
+}
+
+struct PoolSpec {
+    tier: PlantTier,
+    lod: PlantLod,
+    surface: PlantSurface,
+    scale: f32,
+}
+
+fn spawn_surface_pool(
+    commands: &mut Commands,
+    park_trees: &ParkTrees,
+    assets: &PlantAssets,
+    instances: &[ScatterInstance],
+    material: Handle<PlantMaterial>,
+    spec: PoolSpec,
+) -> Option<Entity> {
+    let key = PoolKey {
+        kind: PlantKind::BroadleafTree,
+        lod: spec.lod,
+        surface: spec.surface,
+    };
+    let (handles, present) = assets.pool_meshes(&key)?;
+    let shown: Vec<ScatterInstance> = instances
+        .iter()
+        .copied()
+        .filter(|i| present[i.shape(PLANT_VARIANTS)])
+        .collect();
+    if shown.is_empty() {
+        return None;
+    }
+    let range = park_tree_range_scaled(spec.tier, spec.lod, spec.scale);
+    Some(
+        commands
+            .spawn((
+                Name::new("Park broadleaf tree pool"),
+                ScatterSet {
+                    kind: ScatterKind::Plants,
+                    instances: Arc::from(shown),
+                },
+                ScatterAnchor {
+                    local_m: park_trees.anchor,
+                },
+                ScatterPool::new(handles.to_vec(), material, range)
+                    .with_chunk(PLANT_POOL_CHUNK)
+                    .with_update_limit(1 << 20),
+                PlantPoolLod {
+                    class: SizeClass::Tree,
+                    lod: spec.lod,
+                    max_end_m: Some(PARK_TREE_RANGE_M),
+                },
+                Transform::default(),
+                Visibility::Inherited,
+            ))
+            .id(),
+    )
+}
+
+fn spawn_park_pools(
+    commands: &mut Commands,
+    park_trees: &ParkTrees,
+    assets: &PlantAssets,
+    materials: &[Handle<PlantMaterial>; 2],
+    tier: PlantTier,
+    scale: f32,
+) -> Vec<Entity> {
+    let instances = park_instances(park_trees);
+    let mut entities = Vec::new();
+    for &lod in plant_lods(PlantKind::BroadleafTree) {
+        for (surface, material) in [
+            (PlantSurface::Solid, &materials[0]),
+            (PlantSurface::Foliage, &materials[1]),
+        ] {
+            let spec = PoolSpec {
+                tier,
+                lod,
+                surface,
+                scale,
+            };
+            if let Some(e) = spawn_surface_pool(
+                commands,
+                park_trees,
+                assets,
+                &instances,
+                material.clone(),
+                spec,
+            ) {
+                entities.push(e);
+            }
+        }
+    }
+    entities
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn sync(
     mut commands: Commands,
@@ -92,90 +221,23 @@ fn sync(
 ) {
     let scale = lod_scale.as_deref().map_or(1.0, ModelLodScale::scale);
     let live: HashSet<Entity> = parks.iter().map(|(e, _)| e).collect();
-    spawned.retain(|landmark, pools| {
-        if live.contains(landmark) {
-            return true;
-        }
-        for pool in pools.drain(..) {
-            commands.entity(pool).despawn();
-        }
-        false
-    });
+    prune_removed(&mut commands, &live, &mut spawned);
     let Some(assets) = assets else {
         return;
     };
-    let [solid_mat, foliage_mat] = park_materials(&assets, &mut materials, &mut cached_materials);
+    let mats = park_materials(&assets, &mut materials, &mut cached_materials);
     for (landmark, park_trees) in parks.iter() {
         if spawned.contains_key(&landmark) {
             continue;
         }
-        let instances: Vec<ScatterInstance> = park_trees
-            .instances
-            .iter()
-            .map(|t| {
-                let yaw = ((t.seed.wrapping_mul(0x9E37_79B9) >> 8) as f32 / 16_777_216.0)
-                    * std::f32::consts::TAU;
-                ScatterInstance {
-                    translation: t.offset_m,
-                    scale: t.height_m,
-                    yaw,
-                    tag: plant_tag(
-                        BiomeClass::TemperateBroadleaf,
-                        VegetationEra::Modern,
-                        t.seed,
-                    ),
-                }
-            })
-            .collect();
-        let mut entities = Vec::new();
-        for &lod in plant_lods(PlantKind::BroadleafTree) {
-            for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
-                let key = PoolKey {
-                    kind: PlantKind::BroadleafTree,
-                    lod,
-                    surface,
-                };
-                let Some((handles, present)) = assets.pool_meshes(&key) else {
-                    continue;
-                };
-                let shown: Vec<ScatterInstance> = instances
-                    .iter()
-                    .copied()
-                    .filter(|i| present[i.shape(PLANT_VARIANTS)])
-                    .collect();
-                if shown.is_empty() {
-                    continue;
-                }
-                let range = park_tree_range_scaled(settings.tier, lod, scale);
-                let material = match surface {
-                    PlantSurface::Solid => solid_mat.clone(),
-                    PlantSurface::Foliage => foliage_mat.clone(),
-                };
-                let e = commands
-                    .spawn((
-                        Name::new("Park broadleaf tree pool"),
-                        ScatterSet {
-                            kind: ScatterKind::Plants,
-                            instances: Arc::from(shown),
-                        },
-                        ScatterAnchor {
-                            local_m: park_trees.anchor,
-                        },
-                        ScatterPool::new(handles.to_vec(), material, range)
-                            .with_chunk(PLANT_POOL_CHUNK)
-                            .with_update_limit(1 << 20),
-                        PlantPoolLod {
-                            class: SizeClass::Tree,
-                            lod,
-                            max_end_m: Some(PARK_TREE_RANGE_M),
-                        },
-                        Transform::default(),
-                        Visibility::Inherited,
-                    ))
-                    .id();
-                entities.push(e);
-            }
-        }
+        let entities = spawn_park_pools(
+            &mut commands,
+            park_trees,
+            &assets,
+            &mats,
+            settings.tier,
+            scale,
+        );
         spawned.insert(landmark, entities);
     }
 }
@@ -199,5 +261,52 @@ mod tests {
                 other => panic!("expected dithered range, got {other:?}"),
             }
         }
+    }
+
+    #[test]
+    fn sync_spawns_and_despawns_park_tree_pools() {
+        use crate::landmarks::ParkTreeInstance;
+        use crate::plants::tiles::tests::plant_app;
+        use crate::region::GenMode;
+        use std::time::Duration;
+
+        let mut app = plant_app(GenMode::Budgeted {
+            budget: Duration::from_millis(4),
+        });
+        install(&mut app);
+        app.update();
+
+        let count_pools = |app: &mut App| {
+            app.world_mut()
+                .query::<&PlantPoolLod>()
+                .iter(app.world())
+                .filter(|p| p.max_end_m == Some(PARK_TREE_RANGE_M))
+                .count()
+        };
+
+        let landmark = app
+            .world_mut()
+            .spawn(ParkTrees {
+                anchor: bevy::math::DVec3::ZERO,
+                instances: (0..8)
+                    .map(|seed| ParkTreeInstance {
+                        offset_m: Vec3::ZERO,
+                        height_m: 12.0,
+                        seed,
+                    })
+                    .collect(),
+            })
+            .id();
+
+        app.update();
+        let spawned_count = count_pools(&mut app);
+        assert!(spawned_count > 0, "expected park tree pools to be spawned");
+
+        app.update();
+        assert_eq!(count_pools(&mut app), spawned_count);
+
+        app.world_mut().entity_mut(landmark).despawn();
+        app.update();
+        assert_eq!(count_pools(&mut app), 0);
     }
 }
