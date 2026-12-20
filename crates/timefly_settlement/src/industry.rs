@@ -477,12 +477,7 @@ impl Works<'_> {
                         let (Some(wu), Some(wv)) = (self.wash_level(u), self.wash_level(v)) else {
                             continue;
                         };
-                        (
-                            wu + SHORE_HEIGHT_M,
-                            wv + SHORE_HEIGHT_M,
-                            wu - 1.0,
-                            wv - 1.0,
-                        )
+                        (wu + SHORE_HEIGHT_M, wv + SHORE_HEIGHT_M, wu - 1.0, wv - 1.0)
                     };
                     if top_u <= bot_u && top_v <= bot_v {
                         continue;

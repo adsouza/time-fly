@@ -441,16 +441,16 @@ fn cargo_ship_hull_closes_ends_and_extends_deck_to_bow_and_stern() {
     let deck_y = kit.form.deck_m - kit.form.deck_drop_m;
     let positions = b.positions();
     let has_end_cap = |sign: f32| {
-        positions.chunks_exact(3).any(|pts| {
-            pts.iter().all(|p| (p.x - sign * half_l).abs() < 1e-3)
-        })
+        positions
+            .chunks_exact(3)
+            .any(|pts| pts.iter().all(|p| (p.x - sign * half_l).abs() < 1e-3))
     };
     assert!(has_end_cap(-1.0), "stern transom must be closed");
     assert!(has_end_cap(1.0), "bow transom must be closed");
     let has_deck_at = |sign: f32| {
-        positions.iter().any(|p| {
-            (p.x - sign * half_l).abs() < 1e-3 && (p.y - deck_y).abs() < 0.2
-        })
+        positions
+            .iter()
+            .any(|p| (p.x - sign * half_l).abs() < 1e-3 && (p.y - deck_y).abs() < 0.2)
     };
     assert!(has_deck_at(-1.0), "deck must reach stern ring");
     assert!(has_deck_at(1.0), "deck must reach bow ring");

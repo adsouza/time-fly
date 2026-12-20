@@ -2736,7 +2736,8 @@ mod mapped_neighbour_tests {
                 77.,
             );
             if base.is_some() {
-                job.inputs = crate::survey::Inputs::with_modern_test_rows(&[(Some(0), 50), (base, 120)]);
+                job.inputs =
+                    crate::survey::Inputs::with_modern_test_rows(&[(Some(0), 50), (base, 120)]);
             }
             job.step(&source);
             let grade = 77.;
@@ -3475,7 +3476,11 @@ mod stream_tests {
             .push(make_part(0.0, 0.0, 20.0, 35.0));
 
         job.seat_pending_modern_elevated(&source);
-        assert_eq!(job.buildings.len(), 1, "orphan elevated part must be dropped");
+        assert_eq!(
+            job.buildings.len(),
+            1,
+            "orphan elevated part must be dropped"
+        );
         let placed = &job.buildings[0];
         assert!(!placed.temperate, "elevated part must not grow vines");
         assert!(

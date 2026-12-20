@@ -143,9 +143,7 @@ pub(super) fn connect(edges: &mut [Profile]) {
     let mut ends: HashMap<(Key, bool), Vec<(usize, usize, DVec2)>> = HashMap::new();
     for (i, e) in edges.iter().enumerate() {
         let tram = e.class & streetcars::NETWORK != 0;
-        ends.entry((bin(e.a), tram))
-            .or_default()
-            .push((i, 0, e.a));
+        ends.entry((bin(e.a), tram)).or_default().push((i, 0, e.a));
         ends.entry((bin(e.b), tram))
             .or_default()
             .push((i, e.panels(), e.b));

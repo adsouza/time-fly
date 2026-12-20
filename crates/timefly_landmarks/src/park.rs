@@ -428,7 +428,10 @@ mod tests {
         for c in [WATER, RIM] {
             assert!(colours.contains(&c), "{c:?}");
         }
-        assert!(!colours.contains(&MEADOW), "meadows should let textured terrain show");
+        assert!(
+            !colours.contains(&MEADOW),
+            "meadows should let textured terrain show"
+        );
         // At Lod::Full the shell spawns real broadleaf trees, not octahedra.
         assert!(!colours.contains(&TRUNK));
         // The reservoir sits low over the graded pad and its rim reaches below ground.
@@ -516,7 +519,10 @@ mod tests {
         for c in [WATER, RIM] {
             assert!(colours.contains(&c), "{c:?}");
         }
-        assert!(!colours.contains(&MEADOW), "meadows should let textured terrain show");
+        assert!(
+            !colours.contains(&MEADOW),
+            "meadows should let textured terrain show"
+        );
         let lake: Vec<Vec2> = lake.iter().map(|&[x, z]| Vec2::new(x, z)).collect();
         let meadow: Vec<Vec2> = meadow.iter().map(|&[x, z]| Vec2::new(x, z)).collect();
         let tris: Vec<_> = m.triangles().collect();
@@ -570,6 +576,10 @@ mod tests {
             .iter()
             .map(|t| ((t.seed & 0xFF_FFFF) as usize >> 12) % 3)
             .collect();
-        assert_eq!(variants.len(), 3, "expected all 3 tree variants: {variants:?}");
+        assert_eq!(
+            variants.len(),
+            3,
+            "expected all 3 tree variants: {variants:?}"
+        );
     }
 }

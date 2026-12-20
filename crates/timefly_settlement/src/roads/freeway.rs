@@ -919,9 +919,15 @@ mod tests {
             .values()
             .flat_map(|c| c.freeways.iter())
             .collect();
-        assert!(!spans.is_empty(), "shallow coastal freeway should not be notched");
+        assert!(
+            !spans.is_empty(),
+            "shallow coastal freeway should not be notched"
+        );
         for span in spans {
-            assert!(span.deck, "shallow coastal freeway should render as a solid deck");
+            assert!(
+                span.deck,
+                "shallow coastal freeway should render as a solid deck"
+            );
             assert!(
                 span.corners.iter().all(|c| c.y >= 0.5),
                 "freeway corners must sit dry above sea level: {:?}",

@@ -796,9 +796,19 @@ mod tests {
         assert!(replaces_edge(&dam, a, b, dam.axis));
         assert!(replaced_deck(&source, a, b, dam.axis));
         let approach = dam.point(0., 25.);
-        assert!(replaces_edge(&dam, approach, dam.point(0., 45.), dam.axis.perp()));
+        assert!(replaces_edge(
+            &dam,
+            approach,
+            dam.point(0., 45.),
+            dam.axis.perp()
+        ));
         let far = dam.point(0., 80.);
-        assert!(!replaces_edge(&dam, far, dam.point(0., 120.), dam.axis.perp()));
+        assert!(!replaces_edge(
+            &dam,
+            far,
+            dam.point(0., 120.),
+            dam.axis.perp()
+        ));
     }
 
     #[test]

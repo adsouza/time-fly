@@ -5945,7 +5945,11 @@ fn partial_district_emits_only_built_cell_runs() {
     let carry = super::field::SiteCarry::new(&basis, &site).unwrap();
     let mut field = super::field::SettlementField::default();
     field.add_district(&basis, &carry, &site, d);
-    assert_eq!(field.paved().len(), 2, "2x2 block merges to 1 rect plus (4,4)");
+    assert_eq!(
+        field.paved().len(),
+        2,
+        "2x2 block merges to 1 rect plus (4,4)"
+    );
     let has_paved = |x: f64, z: f64| {
         field.paved().iter().any(|(r, _)| {
             let [lx, lz] = r.to_local(x, z);

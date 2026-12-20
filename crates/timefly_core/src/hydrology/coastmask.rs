@@ -1959,9 +1959,7 @@ mod harbour_tests {
                 for i in 0..cols {
                     let d = at(i as i32, j as i32);
                     wet[j][i] = surveyed_water(d, TODAY_CE)
-                        || harbour_bridge(d, TODAY_CE, |dx, dz| {
-                            at(i as i32 + dx, j as i32 + dz)
-                        });
+                        || harbour_bridge(d, TODAY_CE, |dx, dz| at(i as i32 + dx, j as i32 + dz));
                 }
             }
             // Start from wet cells along the western sea boundary; verify a 4-connected path

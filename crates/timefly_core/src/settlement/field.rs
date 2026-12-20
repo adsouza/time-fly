@@ -417,16 +417,14 @@ impl SettlementField {
             let mut emit = |i0: usize, i1: usize, j0: usize, j1: usize| {
                 let tu = -half + (i0 + i1) as f64 * 0.5 * cell;
                 let tv = -half + (j0 + j1) as f64 * 0.5 * cell;
-                let Some(at) = carry.point(basis, [tu * cos_t + tv * sin_t, -tu * sin_t + tv * cos_t])
+                let Some(at) =
+                    carry.point(basis, [tu * cos_t + tv * sin_t, -tu * sin_t + tv * cos_t])
                 else {
                     return;
                 };
                 let rect = OrientedRect {
                     centre: [at.0, at.1],
-                    half: [
-                        (i1 - i0) as f64 * 0.5 * cell,
-                        (j1 - j0) as f64 * 0.5 * cell,
-                    ],
+                    half: [(i1 - i0) as f64 * 0.5 * cell, (j1 - j0) as f64 * 0.5 * cell],
                     yaw,
                 };
                 self.paved.push((rect, code));

@@ -241,10 +241,7 @@ mod tests {
         let mut ranges = app
             .world_mut()
             .query_filtered::<&VisibilityRange, With<ChildOf>>();
-        let found: Vec<_> = ranges
-            .iter(app.world())
-            .filter(|_| true)
-            .collect();
+        let found: Vec<_> = ranges.iter(app.world()).filter(|_| true).collect();
         assert!(!found.is_empty(), "expected street detail child entity");
         assert!(app.world().get::<ChildOf>(parent).is_some());
         for range in found {
