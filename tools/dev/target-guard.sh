@@ -26,7 +26,62 @@ esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="${TIMEFLY_GUARD_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
-TARGET="$ROOT/target"
+
+# cargo_config_target <dir>: print target-dir from <dir>/.cargo/config(.toml) [build], resolved
+# relative to <dir> if not absolute.
+cargo_config_target() {
+  local dir="$1" f val
+  for f in "$dir/.cargo/config.toml" "$dir/.cargo/config"; do
+    [ -f "$f" ] || continue
+    val="$(awk '
+      /^[[:space:]]*\[build\][[:space:]]*(#.*)?$/ { in_build = 1; next }
+      /^[[:space:]]*\[/ { in_build = 0; next }
+      in_build && /^[[:space:]]*target-dir[[:space:]]*=/ {
+        s = $0
+        sub(/^[[:space:]]*target-dir[[:space:]]*=[[:space:]]*/, "", s)
+        sub(/[[:space:]]*(#.*)?$/, "", s)
+        if ((substr(s, 1, 1) == "\"" && substr(s, length(s), 1) == "\"") ||
+            (substr(s, 1, 1) == "'"'"'" && substr(s, length(s), 1) == "'"'"'")) {
+          s = substr(s, 2, length(s) - 2)
+        }
+        print s
+        exit
+      }
+    ' "$f")"
+    if [ -n "$val" ]; then
+      case "$val" in
+        /*) printf '%s\n' "${val%/}" ;;
+        *) printf '%s\n' "${dir%/}/${val#./}" ;;
+      esac
+      return 0
+    fi
+  done
+  return 1
+}
+
+resolve_target_dir() {
+  local d found
+  if [ -n "${TIMEFLY_GUARD_ROOT:-}" ]; then
+    found="$(cargo_config_target "$ROOT")" && printf '%s\n' "$found" || printf '%s\n' "$ROOT/target"
+    return 0
+  fi
+  if [ -n "${CARGO_TARGET_DIR:-}" ]; then
+    printf '%s\n' "${CARGO_TARGET_DIR%/}"
+    return 0
+  fi
+  d="$ROOT"
+  while :; do
+    if found="$(cargo_config_target "$d")"; then
+      printf '%s\n' "$found"
+      return 0
+    fi
+    [ "$d" = "/" ] || [ "$d" = "." ] && break
+    d="$(dirname "$d")"
+  done
+  printf '%s\n' "$ROOT/target"
+}
+
+TARGET="$(resolve_target_dir)"
 warn() { case "$MODE" in hook|prehook) ;; *) echo "target-guard: $*" >&2 ;; esac; }
 # Numeric env values only; fall back to the default otherwise (never fail).
 num_or() { # num_or <name> <value> <default>
@@ -40,6 +95,9 @@ MIN_FREE_MB="$(num_or TIMEFLY_MIN_FREE_MB "${TIMEFLY_MIN_FREE_MB:-}" 5120)"
 WARN_FREE_MB="$(num_or TIMEFLY_WARN_FREE_MB "${TIMEFLY_WARN_FREE_MB:-}" 10240)"
 XCTRACE_MIN_FREE_MB="$(num_or TIMEFLY_XCTRACE_MIN_FREE_MB "${TIMEFLY_XCTRACE_MIN_FREE_MB:-}" 10240)"
 STALE_MIN=1440   # 24 h
+INCR_STALE_MIN=120   # 2 h
+KEEP_WORKSPACE_HASHES=2
+WORKSPACE_FRESH_MIN=30
 CULPRIT_MIN_BYTES=524288000   # 500 MB: files this big directly in $TMPDIR are listed
 
 # One toolchain: use rustup's proxies (keg-only, not on PATH) when present.
@@ -520,15 +578,21 @@ remove() {
   local parent=${1%/*} leaf=${1##*/}
   # Stay in the verified physical parent during removal. A symlinked ancestor
   # leads to a different directory, even when the last component looks ordinary.
+  local label
+  case "$1" in
+    "$ROOT"/*) label="${1#"$ROOT"/}" ;;
+    *) label="target/${1#"$TARGET"/}" ;;
+  esac
   (
     cd -P -- "$parent" || exit 1
     [ "$(pwd -P)" = "$PHYSICAL_TARGET${parent#"$TARGET"}" ] || exit 1
     [ ! -L "./$leaf" ] && rm -rf -- "./$leaf" 2>/dev/null
-  ) && { REMOVED+=("${1#"$ROOT"/}"); return 0; }
-  FAILED+=("${1#"$ROOT"/}")
+  ) && { REMOVED+=("$label"); return 0; }
+  FAILED+=("$label")
   return 1
 }
-fresh() { [ -n "$(find "$1" -mmin -"$STALE_MIN" -print -quit 2>/dev/null)" ]; }
+fresh_within() { [ -n "$(find "$1" -mmin -"$2" -print -quit 2>/dev/null)" ]; }
+fresh() { fresh_within "$1" "$STALE_MIN"; }
 newest_mtime() {   # newest mtime (epoch) of a dir and its subdirs down to depth 2
   if [ "$(uname)" = Darwin ] || [ "$(uname)" = FreeBSD ]; then
     find "$1" -maxdepth 2 -type d -exec stat -f %m {} + 2>/dev/null
@@ -537,13 +601,49 @@ newest_mtime() {   # newest mtime (epoch) of a dir and its subdirs down to depth
   fi | sort -n | tail -1
 }
 
-# Step 1: stale incremental-compilation sessions.
+# Step 1: stale incremental-compilation sessions (older than INCR_STALE_MIN).
 for d in "$TARGET"/*/incremental/* "$TARGET"/*/*/incremental/*; do
   [ -d "$d" ] && [ ! -L "$d" ] || continue
-  fresh "$d" && continue
+  fresh_within "$d" "$INCR_STALE_MIN" && continue
   need_prune || break
   remove "$d"
 done
+
+# Step 1b: excess workspace-crate build hashes (keep newest KEEP_WORKSPACE_HASHES per crate,
+# skip hashes modified within WORKSPACE_FRESH_MIN, never touch third-party crates).
+if need_prune; then
+  if build_running; then
+    SKIPPED+=("removing stale workspace build hashes (cargo/rustc is running)")
+  else
+    for crate_dir in "$TARGET"/*/build/timefly "$TARGET"/*/build/timefly_* "$TARGET"/*/*/build/timefly "$TARGET"/*/*/build/timefly_*; do
+      need_prune || break
+      [ -d "$crate_dir" ] && [ ! -L "$crate_dir" ] || continue
+      hlist=""
+      hcount=0
+      for h in "$crate_dir"/*/; do
+        h="${h%/}"
+        [ -d "$h" ] && [ ! -L "$h" ] || continue
+        hlist="$hlist$(newest_mtime "$h")	$h
+"
+        hcount=$((hcount + 1))
+      done
+      [ "$hcount" -gt "$KEEP_WORKSPACE_HASHES" ] || continue
+      excess=$((hcount - KEEP_WORKSPACE_HASHES))
+      hordered="$(printf '%s' "$hlist" | sort -n)"
+      seen=0
+      while IFS="$(printf '\t')" read -r _ h; do
+        [ -n "$h" ] || continue
+        [ "$seen" -lt "$excess" ] || break
+        seen=$((seen + 1))
+        fresh_within "$h" "$WORKSPACE_FRESH_MIN" && continue
+        remove "$h"
+        need_prune || break
+      done <<EOF1B
+$hordered
+EOF1B
+    done
+  fi
+fi
 
 # Step 2: cargo sweep, if installed.
 if need_prune && command -v cargo-sweep >/dev/null 2>&1; then
