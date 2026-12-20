@@ -1529,6 +1529,24 @@ mod harbour_tests {
         ] {
             assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
+        assert!(
+            water(41.000, 29.0175, CalendarYear(1902)),
+            "Haydarpaşa port before 1903"
+        );
+        assert!(!water(41.000, 29.0175, TODAY_CE), "Haydarpaşa port today");
+        assert!(
+            water(40.9295, 29.1170, CalendarYear(2013)),
+            "Maltepe park before 2014"
+        );
+        assert!(!water(40.9295, 29.1170, TODAY_CE), "Maltepe park today");
+        assert!(
+            !water(40.9310, 29.1220, CalendarYear(1776)),
+            "Maltepe inland in 1776"
+        );
+        assert!(
+            !water(40.9310, 29.1220, CalendarYear(2013)),
+            "Maltepe inland in 2013"
+        );
     }
 
     /// The Collect Pond and Jersey City's coves are water before they were filled

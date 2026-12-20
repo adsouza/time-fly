@@ -197,7 +197,10 @@ SYDNEY = (
 
 ISTANBUL = (
     "Wikipedia, Yenikapı (the event area filled out into the Sea of Marmara in 2013-2016, south of "
-    "Kennedy Avenue and the old sea walls); drawn by hand"
+    "Kennedy Avenue and the old sea walls), Port of Haydarpaşa (reclaimed quay and port breakwater "
+    "built 1899-1903 for the Anatolian Railway terminus) and Maltepe Sahil Parkı (Orhangazi City "
+    "Park, filled out into the Sea of Marmara southwest of Turgut Özal Bulvarı in 2012-2014); "
+    "drawn by hand"
 )
 
 SINGAPORE = (
@@ -461,12 +464,22 @@ AREAS = [
     },
     {
         "harbour": "istanbul",
-        "bbox": (28.92, 40.99, 28.97, 41.01),
+        "bbox": (28.92, 40.90, 29.16, 41.02),
         "source": ISTANBUL,
         "pieces": [
             ("istanbul-yenikapi", "The Yenikapı event area", 2015,
              "Filled out into the Sea of Marmara in 2013-2016; any year between the 1991 stop and Present draws the same.",
              ("polygon", [(28.9375, 40.9960), (28.9540, 40.9960), (28.9540, 41.0025), (28.9375, 41.0020)]), []),
+            ("istanbul-haydarpasa-port", "Haydarpaşa port and quay fill", 1903,
+             "Reclaimed quay and port breakwater basin built 1899-1903 for the Anatolian Railway terminus.",
+             ("polygon", [(29.0155, 40.9960), (29.0195, 40.9960), (29.0195, 41.0050), (29.0155, 41.0050)]), []),
+            ("istanbul-maltepe", "Maltepe Orhangazi coastal park", 2014,
+             "Filled out into the Sea of Marmara southwest of Turgut Özal Bulvarı in 2012-2014.",
+             ("polygon", [
+                 (29.1074, 40.9435), (29.1097, 40.9409), (29.1135, 40.9361), (29.1161, 40.9330),
+                 (29.1195, 40.9293), (29.1211, 40.9274), (29.1234, 40.9247), (29.1259, 40.9221),
+                 (29.1284, 40.9192), (29.1200, 40.9160), (29.1000, 40.9400),
+             ]), []),
         ],
     },
     {
@@ -541,6 +554,15 @@ def _outline_streets(outline):
     return set()
 
 
+def _uses_divisions(outline):
+    """Whether `outline` (see AREAS) needs Overture division areas."""
+    if outline[0] in ("district", "names"):
+        return True
+    if outline[0] == "cut":
+        return _uses_divisions(outline[1])
+    return False
+
+
 def _holeless(shape):
     """`shape`'s polygons with no holes (made land rings have none): a polygon round a hole (an
     old island inside the fill) is cut in two by a 2 m slit north-south through the hole."""
@@ -576,7 +598,11 @@ def trace(area, harbours_path):
     reach = land.buffer(REACH_M)
     hoods, areas = {}, []
     key = area["harbour"]
-    rows = made.cached(f"{key}-divisions", lambda: made.overture("divisions", "division_area", ["names", "subtype", "class", "geometry"], bbox))
+    rows = (
+        made.cached(f"{key}-divisions", lambda: made.overture("divisions", "division_area", ["names", "subtype", "class", "geometry"], bbox))
+        if any(_uses_divisions(piece[4]) for piece in area["pieces"])
+        else []
+    )
     for row in rows:
         if row["class"] != "land" or row["subtype"] not in ("macrohood", "neighborhood", "microhood"):
             continue

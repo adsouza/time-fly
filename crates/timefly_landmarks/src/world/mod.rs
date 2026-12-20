@@ -17,6 +17,7 @@ mod crossings;
 mod damascus;
 mod forts;
 mod konark;
+mod mexico;
 mod mosques;
 mod parks;
 mod registan;
@@ -219,6 +220,7 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
     suzhou::build(s, id)
         .or_else(|| yazd::build(s, id))
         .or_else(|| cairo::build(s, id))
+        .or_else(|| mexico::build(s, id))
         .or_else(|| alexandria::build(s, id))
         .or_else(|| damascus::build(s, id))
         .or_else(|| city::build(s, id))

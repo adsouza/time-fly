@@ -176,7 +176,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Anatolia | 4000–1000 BCE | Mesopotamian and Levantine mud brick | fallback (Oliver 1997) | Hittite and earlier towns of mud brick on stone footings (Hattusa, Troy). |
 | Anatolia | 1000 BCE–500 CE | Mediterranean stone | family | Phrygians, Lydians, Ionian Greeks and Romans: stone towns in the west (Priene, Miletus). |
 | Anatolia | 500–1500 CE | Mediterranean stone | family | Byzantine towns of stone and brick; Seljuk towns after Manzikert. |
-| Anatolia | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Ottoman houses: timber-framed upper storeys over stone ground floors; modern towns from 1940. |
+| Anatolia | 1500 CE–present | Ottoman timber-framed upper storeys (ahşap) under tile | family | Ottoman timber-framed upper storeys (ahşap) over stone ground floors under tile roofs; modern towns from 1940. |
 | Persia | before farming | Pre-farming camps | family | Zagros foragers (Shanidar, Ganj Dareh before farming). |
 | Persia | early farming | Mesopotamian and Levantine mud brick | fallback (Oliver 1997) | Ganj Dareh, Ali Kosh and the Caucasus's Shulaveri villages of mud brick and pisé. |
 | Persia | 4000–1000 BCE | Mesopotamian and Levantine mud brick | fallback (Oliver 1997) | Susa, Godin Tepe and the Elamite towns of mud brick. |
@@ -398,7 +398,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Lesser Antilles | 500–1500 CE | Caribbean palm and thatch houses | family | Island villages of palm and thatch. |
 | Lesser Antilles | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Colonial towns after settlement; Kalinago villages retain palm and thatch until local contact. |
 
-284 combinations: 212 with their own family, 72 with a fallback, 0 gaps.
+284 combinations: 213 with their own family, 71 with a fallback, 0 gaps.
 
 ### References
 

@@ -97,6 +97,7 @@ fn dated_cable_lines_open_and_turn_at_their_terminals() {
         (1378927509, 1885),
         (1378960265, 1884),
         (1378977865, 1892),
+        (555462519, 2017),
     ] {
         let l = line(id);
         assert!(!l.runs(CalendarYear(year - 1)) && l.runs(CalendarYear(year)));

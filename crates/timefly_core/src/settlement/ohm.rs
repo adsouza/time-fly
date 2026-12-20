@@ -71,6 +71,7 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
         serde_json::from_slice(&json).expect("baked OHM settlements");
     let mut mapped = Vec::new();
     for Row(id, name, lat, lon, start, end, mask) in rows {
+        let (name, end) = fixup_row(id, name, end);
         if let Some(Mask(cell_m, half, indices)) = mask {
             let mut built = vec![0u64; (2 * half as usize).pow(2).div_ceil(64)];
             for i in indices {
@@ -105,4 +106,50 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
     mapped.shrink_to_fit();
     sites.shrink_to_fit();
     (mapped, overrides)
+}
+
+/// Curated fixes for known OpenHistoricalMap snapshot anomalies (raw Wikidata QIDs used as names
+/// or premature end dates on continuously inhabited settlements).
+fn fixup_row(id: u64, name: String, end: f64) -> (String, f64) {
+    match id {
+        // Raw Wikidata QID in OHM for Tlayacapan, Morelos.
+        8_564_720_284 if name == "Q2604992" => ("Tlayacapan".to_owned(), end),
+        // Tlatelolco was annexed by Tenochtitlan in 1473, but remained densely inhabited as
+        // Santiago Tlatelolco through the conquest and colonial era.
+        8_564_720_296 => (name, end.max(1850.0)),
+        // Tláhuac (Cuitláhuac) remained continuously inhabited after 1521 as San Pedro Tláhuac.
+        8_538_835_964 => (name, end.max(2027.0)),
+        _ => (name, end),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mexico_basin_ohm_anomalies_are_fixed() {
+        let mut sites = Vec::new();
+        let (_mapped, _overrides) = load(&mut sites);
+        let tlayacapan = sites
+            .iter()
+            .find(|s| s.ohm_id == Some(8_564_720_284))
+            .expect("Tlayacapan");
+        assert_eq!(tlayacapan.name, "Tlayacapan");
+
+        let tlatelolco = sites
+            .iter()
+            .find(|s| s.ohm_id == Some(8_564_720_296))
+            .expect("Tlatelolco");
+        assert!(tlatelolco.occupied(YearsBp::of_year(1526)));
+        assert!(tlatelolco.occupied(YearsBp::of_year(1776)));
+
+        let tlahuac = sites
+            .iter()
+            .find(|s| s.ohm_id == Some(8_538_835_964))
+            .expect("Tláhuac");
+        assert!(tlahuac.occupied(YearsBp::of_year(1526)));
+        assert!(tlahuac.occupied(YearsBp::of_year(1776)));
+        assert!(tlahuac.occupied(YearsBp::of_year(1929)));
+    }
 }

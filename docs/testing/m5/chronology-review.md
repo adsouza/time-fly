@@ -264,6 +264,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 146 | 500 | 500 CE | 1,526 | southern-africa | Madagascar settled | Event | madagascar |  |  |
 | 146 | 500 | 500 CE | 1,526 | andes | Wari | Civilization | wari-highlands | until 1,000 CE |  |
 | 146 | 500 | 500 CE | 1,526 | amazonia-and-caribbean | Diquís | Civilization | southern-costa-rica | until 1,519 CE |  |
+| 147 | 550 | 550 CE | 1,476 | mesoamerica | Epiclassic Central Mexico | Civilization | central-mexico | until 950 CE |  |
 | 147 | 550 | 550 CE | 1,476 | andes | Tiwanaku | Civilization | titicaca | until 1,000 CE |  |
 | 148 | 552 | 552 CE | 1,474 | steppes | Göktürks | Civilization | steppes | until 744 CE | large region |
 | 167 | 580 | 580 CE | 1,446 | nilo-saharan | Makuria | Civilization | nilo-saharan | until 1,312 CE | large region |
@@ -331,6 +332,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 193 | 1100 | 1,100 CE | 926 | andes | Mapuche | Civilization | southern-chile | until 1,883 CE |  |
 | 193 | 1100 | 1,100 CE | 926 | frangistan | Italian city-states | Civilization | italy | until 1,797 CE |  |
 | 194 | 1139 | 1,139 CE | 887 | frangistan | Portugal | Civilization | portugal | until 1,850 CE |  |
+| 295 | 1150 | 1,150 CE | 876 | mesoamerica | Altepetl of Central Mexico | Civilization | central-mexico | until 1,325 CE |  |
 | 195 | 1180 | 1,180 CE | 846 | west-africa | Benin kingdom | Civilization | benin | until 1,897 CE |  |
 | 196 | 1200 | 1,200 CE | 826 | mesoamerica | Highland Maya | Civilization | maya-highlands | until 1,550 CE | present by this date |
 | 196 | 1200 | 1,200 CE | 826 | oceania | Ancient Hawaii | Civilization | hawaii | until 1,795 CE |  |

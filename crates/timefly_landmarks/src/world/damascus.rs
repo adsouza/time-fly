@@ -1,4 +1,4 @@
-//! Historic Damascus monuments (upgraded `umayyad` rank 255 + ranks 964–969):
+//! Historic Damascus monuments (upgraded `umayyad` rank 255 + ranks 988–993):
 //! Temple of Hadad / Temple of Jupiter / St. John Cathedral / Umayyad Mosque,
 //! Citadel of Damascus, Azem Palace, Khan As'ad Pasha, Bab Sharqi & Straight Street,
 //! Tekkiye Sulaymaniyya, and Hejaz Railway Station.

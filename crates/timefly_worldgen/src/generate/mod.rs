@@ -2022,6 +2022,10 @@ impl<F: CoarseField> Sampler<'_, F> {
         if !hydro.data_lakes {
             return h1;
         }
+        // Historical drained lakes (e.g. the Basin of Mexico lake system prior to the Desagüe).
+        if let Some(h) = water::historical_lake_ground(at.dir, h1, at.year, &mut carved.lake) {
+            return h;
+        }
         // A reservoir lake's surveyed shore beside a landmark (Abu Simbel's promontory, the
         // High Dam's neck), or a natural lake's round its islands (the Thousand Islands,
         // Toronto's): its water where the survey holds it, even past the lake's reach.

@@ -1034,6 +1034,14 @@ mod tests {
         assert!(paris(1935).contains(&"BOURGET") && !paris(1950).contains(&"BOURGET"));
         assert!(paris(1950).contains(&"LFPB"));
     }
+
+    #[test]
+    fn istanbul_ataturk_airport_has_parallel_runway_in_1991_and_opens_1933() {
+        assert!(!keys(1929, 40.98, 28.82).contains(&"LTBA"));
+        assert!(keys(1935, 40.98, 28.82).contains(&"LTBA"));
+        assert_eq!(field(1991, 40.976, 28.814, "LTBA").strips.len(), 2);
+        assert_eq!(field(2026, 40.976, 28.814, "LTBA").strips.len(), 1);
+    }
     #[test]
     fn airports_open_and_close_in_their_years() {
         let denver = |y| keys(y, 39.8, -104.8);
@@ -1057,6 +1065,21 @@ mod tests {
         assert!(denver(1959).contains(&"DENVER-MUNICIPAL") && !denver(1959).contains(&"STAPLETON"));
         assert!(denver(1960).contains(&"STAPLETON"));
         assert!(keys(1776, 51.42, -0.3).is_empty());
+    }
+    #[test]
+    fn mexico_city_airfields_follow_historical_openings() {
+        let cdmx = |y| keys(y, 19.43, -99.08);
+        assert!(cdmx(1929).contains(&"BALBUENA"));
+        assert!(cdmx(1950).contains(&"BALBUENA"));
+        assert!(!cdmx(1991).contains(&"BALBUENA"));
+        assert!(cdmx(1991).contains(&"MMMX"));
+        assert!(cdmx(2026).contains(&"MMMX"));
+        let aifa = |y| keys(y, 19.74, -99.01);
+        assert!(!aifa(1991).contains(&"MMSM"));
+        assert!(aifa(2026).contains(&"MMSM"));
+        let toluca = |y| keys(y, 19.34, -99.56);
+        assert!(!toluca(1980).contains(&"MMTO"));
+        assert!(toluca(1991).contains(&"MMTO"));
     }
     #[test]
     fn traffic_follows_the_years_between_stops() {

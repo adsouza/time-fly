@@ -8,7 +8,13 @@
     "radius_m": 14000,
     "base_m": 900,
     "states": [
-      {"through_years_ago": 17000, "form": "cone", "rim_m": 3776, "radius_m": 250, "depth_m": 250}
+      {
+        "through_years_ago": 17000,
+        "form": "cone",
+        "rim_m": 3776,
+        "radius_m": 250,
+        "depth_m": 250
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=283030",
@@ -17,7 +23,12 @@
       "https://www.fujisan-kouhai.metro.tokyo.lg.jp/en/fuji-eruption_en/"
     ],
     "events": [
-      {"id": "fuji-319bp", "changes_land": false, "years_ago": 319, "text": "the Hōei eruption spread ash to Edo in 1707"}
+      {
+        "id": "fuji-319bp",
+        "changes_land": false,
+        "years_ago": 319,
+        "text": "the Hōei eruption spread ash to Edo in 1707"
+      }
     ]
   },
   {
@@ -29,8 +40,27 @@
     "radius_m": 7500,
     "base_m": 1050,
     "states": [
-      {"through_years_ago": 46, "form": "collapse", "collapse": {"bearing_deg": 0, "half_width_m": 970, "runout_m": 7500, "floor_m": 1914, "grade": 0.11}, "rim_m": 2549, "radius_m": 970, "depth_m": 635},
-      {"through_years_ago": 12000, "form": "cone", "rim_m": 2950, "radius_m": 0, "depth_m": 0}
+      {
+        "through_years_ago": 46,
+        "form": "collapse",
+        "collapse": {
+          "bearing_deg": 0,
+          "half_width_m": 970,
+          "runout_m": 7500,
+          "floor_m": 1914,
+          "grade": 0.11
+        },
+        "rim_m": 2549,
+        "radius_m": 970,
+        "depth_m": 635
+      },
+      {
+        "through_years_ago": 12000,
+        "form": "cone",
+        "rim_m": 2950,
+        "radius_m": 0,
+        "depth_m": 0
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=321050",
@@ -38,7 +68,12 @@
       "https://pubs.usgs.gov/of/2002/of02-468/"
     ],
     "events": [
-      {"id": "mount-st-helens-46bp", "changes_land": true, "years_ago": 46, "text": "the north flank collapsed in 1980"}
+      {
+        "id": "mount-st-helens-46bp",
+        "changes_land": true,
+        "years_ago": 46,
+        "text": "the north flank collapsed in 1980"
+      }
     ]
   },
   {
@@ -50,8 +85,20 @@
     "radius_m": 1400,
     "base_m": 2385,
     "states": [
-      {"through_years_ago": 83, "form": "cinder", "rim_m": 2809, "radius_m": 200, "depth_m": 100},
-      {"through_years_ago": 100000, "form": "plain", "rim_m": 2385, "radius_m": 0, "depth_m": 0}
+      {
+        "through_years_ago": 83,
+        "form": "cinder",
+        "rim_m": 2809,
+        "radius_m": 200,
+        "depth_m": 100
+      },
+      {
+        "through_years_ago": 100000,
+        "form": "plain",
+        "rim_m": 2385,
+        "radius_m": 0,
+        "depth_m": 0
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=341060",
@@ -59,7 +106,12 @@
       "https://pubs.usgs.gov/bul/965/report.pdf"
     ],
     "events": [
-      {"id": "paricutin-83bp", "changes_land": true, "years_ago": 83, "text": "a new volcano rose in a cornfield in 1943"}
+      {
+        "id": "paricutin-83bp",
+        "changes_land": true,
+        "years_ago": 83,
+        "text": "a new volcano rose in a cornfield in 1943"
+      }
     ]
   },
   {
@@ -71,8 +123,23 @@
     "radius_m": 12500,
     "base_m": 1550,
     "states": [
-      {"through_years_ago": 7725, "form": "caldera", "rim_m": 2487, "radius_m": 5000, "depth_m": 1198, "lake_m": 1883, "aspect": 1.25, "bearing_deg": 90},
-      {"through_years_ago": 100000, "form": "cone", "rim_m": 3700, "radius_m": 0, "depth_m": 0}
+      {
+        "through_years_ago": 7725,
+        "form": "caldera",
+        "rim_m": 2487,
+        "radius_m": 5000,
+        "depth_m": 1198,
+        "lake_m": 1883,
+        "aspect": 1.25,
+        "bearing_deg": 90
+      },
+      {
+        "through_years_ago": 100000,
+        "form": "cone",
+        "rim_m": 3700,
+        "radius_m": 0,
+        "depth_m": 0
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=322160",
@@ -80,7 +147,12 @@
       "https://www.nps.gov/crla/learn/nature/crater-lake.htm"
     ],
     "events": [
-      {"id": "crater-lake-7725bp", "changes_land": true, "years_ago": 7725, "text": "Mount Mazama collapsed around 5700 BCE"}
+      {
+        "id": "crater-lake-7725bp",
+        "changes_land": true,
+        "years_ago": 7725,
+        "text": "Mount Mazama collapsed around 5700 BCE"
+      }
     ]
   },
   {
@@ -92,17 +164,34 @@
     "radius_m": 7400,
     "base_m": 10,
     "states": [
-      {"through_years_ago": 13000, "form": "cone", "rim_m": 1117, "radius_m": 280, "depth_m": 125}
+      {
+        "through_years_ago": 13000,
+        "form": "cone",
+        "rim_m": 1117,
+        "radius_m": 280,
+        "depth_m": 125
+      }
     ],
     "coast": "isthmus",
     "activity": [
-      {"kind": "plume", "ash": true, "from": 1955, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=282080"}
+      {
+        "kind": "plume",
+        "ash": true,
+        "from": 1955,
+        "to": 2026,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=282080"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=282080"
     ],
     "events": [
-      {"id": "sakurajima-112bp", "changes_land": true, "years_ago": 112, "text": "lava joined the island to the Ōsumi Peninsula in 1914"}
+      {
+        "id": "sakurajima-112bp",
+        "changes_land": true,
+        "years_ago": 112,
+        "text": "lava joined the island to the Ōsumi Peninsula in 1914"
+      }
     ]
   },
   {
@@ -114,13 +203,24 @@
     "radius_m": 9500,
     "base_m": 200,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 2462, "radius_m": 130, "depth_m": 70}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 2462,
+        "radius_m": 130,
+        "depth_m": 70
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=273030"
     ],
     "events": [
-      {"id": "mayon-212bp", "changes_land": false, "years_ago": 212, "text": "the 1814 eruption buried Cagsawa"}
+      {
+        "id": "mayon-212bp",
+        "changes_land": false,
+        "years_ago": 212,
+        "text": "the 1814 eruption buried Cagsawa"
+      }
     ]
   },
   {
@@ -132,9 +232,29 @@
     "radius_m": 8500,
     "base_m": 510,
     "states": [
-      {"through_years_ago": 34, "form": "caldera", "rim_m": 1486, "radius_m": 1250, "depth_m": 800, "lake_m": 830},
-      {"through_years_ago": 35, "form": "caldera", "rim_m": 1486, "radius_m": 1250, "depth_m": 671, "lake_m": 830},
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 1745, "radius_m": 180, "depth_m": 60}
+      {
+        "through_years_ago": 34,
+        "form": "caldera",
+        "rim_m": 1486,
+        "radius_m": 1250,
+        "depth_m": 800,
+        "lake_m": 830
+      },
+      {
+        "through_years_ago": 35,
+        "form": "caldera",
+        "rim_m": 1486,
+        "radius_m": 1250,
+        "depth_m": 671,
+        "lake_m": 830
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1745,
+        "radius_m": 180,
+        "depth_m": 60
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=273083",
@@ -142,7 +262,12 @@
       "https://pubs.usgs.gov/pinatubo/campita/"
     ],
     "events": [
-      {"id": "pinatubo-35bp", "changes_land": true, "years_ago": 35, "text": "the 1991 eruption formed a new summit caldera"}
+      {
+        "id": "pinatubo-35bp",
+        "changes_land": true,
+        "years_ago": 35,
+        "text": "the 1991 eruption formed a new summit caldera"
+      }
     ]
   },
   {
@@ -154,13 +279,31 @@
     "radius_m": 13500,
     "base_m": 240,
     "states": [
-      {"through_years_ago": 26000, "form": "caldera", "rim_m": 370, "radius_m": 9000, "depth_m": 527, "island_radius_m": 2500, "island_m": 311, "lake_m": 3, "aspect": 1.28, "bearing_deg": 15, "inner_radius_m": 800, "inner_depth_m": 220}
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 370,
+        "radius_m": 9000,
+        "depth_m": 527,
+        "island_radius_m": 2500,
+        "island_m": 311,
+        "lake_m": 3,
+        "aspect": 1.28,
+        "bearing_deg": 15,
+        "inner_radius_m": 800,
+        "inner_depth_m": 220
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=273070"
     ],
     "events": [
-      {"id": "taal-6bp", "changes_land": false, "years_ago": 6, "text": "the 2020 eruption rose from Volcano Island"}
+      {
+        "id": "taal-6bp",
+        "changes_land": false,
+        "years_ago": 6,
+        "text": "the 2020 eruption rose from Volcano Island"
+      }
     ]
   },
   {
@@ -172,16 +315,57 @@
     "radius_m": 3500,
     "base_m": -120,
     "states": [
-      {"through_years_ago": 8, "form": "cinder", "rim_m": 285, "radius_m": 230, "depth_m": 100, "extent_m": 1400},
-      {"through_years_ago": 96, "form": "cinder", "rim_m": 338, "radius_m": 130, "depth_m": 70, "extent_m": 1450},
-      {"through_years_ago": 143, "form": "plain", "rim_m": -90, "radius_m": 0, "depth_m": 0},
-      {"through_years_ago": 1500, "form": "cone", "rim_m": 790, "radius_m": 320, "depth_m": 110}
+      {
+        "through_years_ago": 8,
+        "form": "cinder",
+        "rim_m": 285,
+        "radius_m": 230,
+        "depth_m": 100,
+        "extent_m": 1400
+      },
+      {
+        "through_years_ago": 96,
+        "form": "cinder",
+        "rim_m": 338,
+        "radius_m": 130,
+        "depth_m": 70,
+        "extent_m": 1450
+      },
+      {
+        "through_years_ago": 143,
+        "form": "plain",
+        "rim_m": -90,
+        "radius_m": 0,
+        "depth_m": 0
+      },
+      {
+        "through_years_ago": 1500,
+        "form": "cone",
+        "rim_m": 790,
+        "radius_m": 320,
+        "depth_m": 110
+      }
     ],
     "coast": "island",
     "events": [
-      {"id": "krakatau-143bp", "changes_land": true, "years_ago": 143, "text": "the 1883 eruption destroyed much of the island"},
-      {"id": "krakatau-99bp", "changes_land": false, "years_ago": 99, "text": "Anak Krakatau began to rise in 1927"},
-      {"id": "krakatau-8bp", "changes_land": true, "years_ago": 8, "text": "a flank collapse cut Anak Krakatau down in 2018"}
+      {
+        "id": "krakatau-143bp",
+        "changes_land": true,
+        "years_ago": 143,
+        "text": "the 1883 eruption destroyed much of the island"
+      },
+      {
+        "id": "krakatau-99bp",
+        "changes_land": false,
+        "years_ago": 99,
+        "text": "Anak Krakatau began to rise in 1927"
+      },
+      {
+        "id": "krakatau-8bp",
+        "changes_land": true,
+        "years_ago": 8,
+        "text": "a flank collapse cut Anak Krakatau down in 2018"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=262000",
@@ -197,15 +381,32 @@
     "radius_m": 19400,
     "base_m": 390,
     "states": [
-      {"through_years_ago": 211, "form": "caldera", "rim_m": 2850, "radius_m": 3000, "depth_m": 1250},
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 4000, "radius_m": 380, "depth_m": 120}
+      {
+        "through_years_ago": 211,
+        "form": "caldera",
+        "rim_m": 2850,
+        "radius_m": 3000,
+        "depth_m": 1250
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 4000,
+        "radius_m": 380,
+        "depth_m": 120
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=264040",
       "https://eol.jsc.nasa.gov/Collections/EarthFromSpace/printinfo.pl?PHOTO=STS049-97-54"
     ],
     "events": [
-      {"id": "tambora-211bp", "changes_land": true, "years_ago": 211, "text": "the 1815 eruption collapsed the summit into a caldera"}
+      {
+        "id": "tambora-211bp",
+        "changes_land": true,
+        "years_ago": 211,
+        "text": "the 1815 eruption collapsed the summit into a caldera"
+      }
     ]
   },
   {
@@ -217,16 +418,32 @@
     "radius_m": 8600,
     "base_m": 590,
     "states": [
-      {"through_years_ago": 26000, "form": "dome", "rim_m": 2910, "radius_m": 220, "depth_m": 100}
+      {
+        "through_years_ago": 26000,
+        "form": "dome",
+        "rim_m": 2910,
+        "radius_m": 220,
+        "depth_m": 100
+      }
     ],
     "activity": [
-      {"kind": "plume", "from": 2018, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=263250"}
+      {
+        "kind": "plume",
+        "from": 2018,
+        "to": 2026,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=263250"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=263250"
     ],
     "events": [
-      {"id": "merapi-16bp", "changes_land": false, "years_ago": 16, "text": "the summit dome collapsed during the 2010 eruption"}
+      {
+        "id": "merapi-16bp",
+        "changes_land": false,
+        "years_ago": 16,
+        "text": "the summit dome collapsed during the 2010 eruption"
+      }
     ]
   },
   {
@@ -238,13 +455,28 @@
     "radius_m": 12200,
     "base_m": 1250,
     "states": [
-      {"through_years_ago": 26000, "form": "caldera", "rim_m": 2650, "radius_m": 7900, "depth_m": 600, "island_radius_m": 1450, "island_m": 2329, "inner_radius_m": 350, "inner_depth_m": 130}
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 2650,
+        "radius_m": 7900,
+        "depth_m": 600,
+        "island_radius_m": 1450,
+        "island_m": 2329,
+        "inner_radius_m": 350,
+        "inner_depth_m": 130
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=263310"
     ],
     "events": [
-      {"id": "bromo-and-tengger-16bp", "changes_land": false, "years_ago": 16, "text": "Bromo erupted inside the Tengger caldera in 2010"}
+      {
+        "id": "bromo-and-tengger-16bp",
+        "changes_land": false,
+        "years_ago": 16,
+        "text": "Bromo erupted inside the Tengger caldera in 2010"
+      }
     ]
   },
   {
@@ -256,14 +488,36 @@
     "radius_m": 76000,
     "base_m": 920,
     "states": [
-      {"through_years_ago": 74000, "form": "caldera", "rim_m": 2157, "radius_m": 50000, "depth_m": 1782, "aspect": 2.86, "bearing_deg": -35, "island_radius_m": 9000, "island_m": 1400, "lake_m": 905},
-      {"through_years_ago": 100000, "form": "plain", "rim_m": 1270, "radius_m": 0, "depth_m": 0}
+      {
+        "through_years_ago": 74000,
+        "form": "caldera",
+        "rim_m": 2157,
+        "radius_m": 50000,
+        "depth_m": 1782,
+        "aspect": 2.86,
+        "bearing_deg": -35,
+        "island_radius_m": 9000,
+        "island_m": 1400,
+        "lake_m": 905
+      },
+      {
+        "through_years_ago": 100000,
+        "form": "plain",
+        "rim_m": 1270,
+        "radius_m": 0,
+        "depth_m": 0
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=261090"
     ],
     "events": [
-      {"id": "toba-74000bp", "changes_land": true, "years_ago": 74000, "text": "a vast eruption reshaped the basin about 74,000 years ago"}
+      {
+        "id": "toba-74000bp",
+        "changes_land": true,
+        "years_ago": 74000,
+        "text": "a vast eruption reshaped the basin about 74,000 years ago"
+      }
     ]
   },
   {
@@ -275,13 +529,26 @@
     "radius_m": 29000,
     "base_m": 500,
     "states": [
-      {"through_years_ago": 26000, "form": "shield", "rim_m": 4170, "radius_m": 1900, "depth_m": 180, "aspect": 1.5, "bearing_deg": 15}
+      {
+        "through_years_ago": 26000,
+        "form": "shield",
+        "rim_m": 4170,
+        "radius_m": 1900,
+        "depth_m": 180,
+        "aspect": 1.5,
+        "bearing_deg": 15
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=332020"
     ],
     "events": [
-      {"id": "mauna-loa-4bp", "changes_land": false, "years_ago": 4, "text": "lava descended the northeast rift in 2022"}
+      {
+        "id": "mauna-loa-4bp",
+        "changes_land": false,
+        "years_ago": 4,
+        "text": "lava descended the northeast rift in 2022"
+      }
     ]
   },
   {
@@ -293,13 +560,24 @@
     "radius_m": 24100,
     "base_m": 1050,
     "states": [
-      {"through_years_ago": 26000, "form": "shield", "rim_m": 4205, "radius_m": 180, "depth_m": 65}
+      {
+        "through_years_ago": 26000,
+        "form": "shield",
+        "rim_m": 4205,
+        "radius_m": 180,
+        "depth_m": 65
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=332030"
     ],
     "events": [
-      {"id": "mauna-kea-4485bp", "changes_land": false, "years_ago": 4485, "text": "the most recent eruptions were about 4,500 years ago"}
+      {
+        "id": "mauna-kea-4485bp",
+        "changes_land": false,
+        "years_ago": 4485,
+        "text": "the most recent eruptions were about 4,500 years ago"
+      }
     ]
   },
   {
@@ -311,23 +589,83 @@
     "radius_m": 9900,
     "base_m": 660,
     "states": [
-      {"through_years_ago": 8, "form": "shield", "rim_m": 1222, "radius_m": 1550, "depth_m": 330, "aspect": 1.33, "bearing_deg": 28},
-      {"through_years_ago": 1500, "form": "shield", "rim_m": 1247, "radius_m": 1250, "depth_m": 120},
-      {"through_years_ago": 26000, "form": "shield", "rim_m": 1270, "radius_m": 380, "depth_m": 80}
+      {
+        "through_years_ago": 8,
+        "form": "shield",
+        "rim_m": 1222,
+        "radius_m": 1550,
+        "depth_m": 330,
+        "aspect": 1.33,
+        "bearing_deg": 28
+      },
+      {
+        "through_years_ago": 1500,
+        "form": "shield",
+        "rim_m": 1247,
+        "radius_m": 1250,
+        "depth_m": 120
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "shield",
+        "rim_m": 1270,
+        "radius_m": 380,
+        "depth_m": 80
+      }
     ],
     "activity": [
-      {"kind": "plume", "from": 1983, "to": 2018, "source": "https://www.usgs.gov/volcanoes/kilauea", "lat": 19.387, "lon": -155.105},
-      {"kind": "plume", "from": 2008, "to": 2018, "source": "https://pubs.usgs.gov/publication/pp1867", "lat": 19.408, "lon": -155.283},
-      {"kind": "plume", "from": 2020, "to": 2025, "source": "https://www.usgs.gov/volcanoes/kilauea/science/december-2020-september-2023-kilauea-summit-eruptions", "lat": 19.408, "lon": -155.283},
-      {"kind": "lava_lake", "from": 2008, "to": 2018, "source": "https://pubs.usgs.gov/publication/pp1867", "lat": 19.408, "lon": -155.283},
-      {"kind": "lava_lake", "from": 2020, "to": 2023, "source": "https://www.usgs.gov/volcanoes/kilauea/science/december-2020-september-2023-kilauea-summit-eruptions", "lat": 19.408, "lon": -155.283}
+      {
+        "kind": "plume",
+        "from": 1983,
+        "to": 2018,
+        "source": "https://www.usgs.gov/volcanoes/kilauea",
+        "lat": 19.387,
+        "lon": -155.105
+      },
+      {
+        "kind": "plume",
+        "from": 2008,
+        "to": 2018,
+        "source": "https://pubs.usgs.gov/publication/pp1867",
+        "lat": 19.408,
+        "lon": -155.283
+      },
+      {
+        "kind": "plume",
+        "from": 2020,
+        "to": 2025,
+        "source": "https://www.usgs.gov/volcanoes/kilauea/science/december-2020-september-2023-kilauea-summit-eruptions",
+        "lat": 19.408,
+        "lon": -155.283
+      },
+      {
+        "kind": "lava_lake",
+        "from": 2008,
+        "to": 2018,
+        "source": "https://pubs.usgs.gov/publication/pp1867",
+        "lat": 19.408,
+        "lon": -155.283
+      },
+      {
+        "kind": "lava_lake",
+        "from": 2020,
+        "to": 2023,
+        "source": "https://www.usgs.gov/volcanoes/kilauea/science/december-2020-september-2023-kilauea-summit-eruptions",
+        "lat": 19.408,
+        "lon": -155.283
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=332010",
       "https://www.usgs.gov/observatories/hvo/frequently-asked-questions-about-kilaueas-summit-eruptions"
     ],
     "events": [
-      {"id": "kilauea-8bp", "changes_land": true, "years_ago": 8, "text": "the summit collapsed during the 2018 eruption"}
+      {
+        "id": "kilauea-8bp",
+        "changes_land": true,
+        "years_ago": 8,
+        "text": "the summit collapsed during the 2018 eruption"
+      }
     ]
   },
   {
@@ -339,8 +677,23 @@
     "radius_m": 27400,
     "base_m": 510,
     "states": [
-      {"through_years_ago": 22600, "form": "caldera", "rim_m": 760, "radius_m": 17500, "depth_m": 563, "aspect": 1.24, "bearing_deg": 16, "lake_m": 357},
-      {"through_years_ago": 100000, "form": "plain", "rim_m": 580, "radius_m": 0, "depth_m": 0}
+      {
+        "through_years_ago": 22600,
+        "form": "caldera",
+        "rim_m": 760,
+        "radius_m": 17500,
+        "depth_m": 563,
+        "aspect": 1.24,
+        "bearing_deg": 16,
+        "lake_m": 357
+      },
+      {
+        "through_years_ago": 100000,
+        "form": "plain",
+        "rim_m": 580,
+        "radius_m": 0,
+        "depth_m": 0
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=241070",
@@ -348,7 +701,12 @@
       "https://www.geonet.org.nz/volcano/taupo"
     ],
     "events": [
-      {"id": "taupo-1793bp", "changes_land": false, "years_ago": 1793, "text": "the Hatepe eruption spread ash across North Island around 233 CE"}
+      {
+        "id": "taupo-1793bp",
+        "changes_land": false,
+        "years_ago": 1793,
+        "text": "the Hatepe eruption spread ash across North Island around 233 CE"
+      }
     ]
   },
   {
@@ -360,13 +718,25 @@
     "radius_m": 11000,
     "base_m": 1120,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 2797, "radius_m": 410, "depth_m": 370, "lake_m": 2530}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 2797,
+        "radius_m": 410,
+        "depth_m": 370,
+        "lake_m": 2530
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=241100"
     ],
     "events": [
-      {"id": "ruapehu-19bp", "changes_land": false, "years_ago": 19, "text": "an eruption broke through the crater lake in 2007"}
+      {
+        "id": "ruapehu-19bp",
+        "changes_land": false,
+        "years_ago": 19,
+        "text": "an eruption broke through the crater lake in 2007"
+      }
     ]
   },
   {
@@ -378,13 +748,24 @@
     "radius_m": 11800,
     "base_m": 420,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 2518, "radius_m": 210, "depth_m": 85}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 2518,
+        "radius_m": 210,
+        "depth_m": 85
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=241030"
     ],
     "events": [
-      {"id": "taranaki-226bp", "changes_land": false, "years_ago": 226, "text": "the last known eruption was around 1800"}
+      {
+        "id": "taranaki-226bp",
+        "changes_land": false,
+        "years_ago": 226,
+        "text": "the last known eruption was around 1800"
+      }
     ]
   },
   {
@@ -396,15 +777,34 @@
     "radius_m": 6200,
     "base_m": 410,
     "states": [
-      {"through_years_ago": 140, "form": "rift", "rim_m": 1111, "radius_m": 1850, "depth_m": 240, "aspect": 6, "bearing_deg": 54},
-      {"through_years_ago": 26000, "form": "dome", "rim_m": 1111, "radius_m": 0, "depth_m": 0}
+      {
+        "through_years_ago": 140,
+        "form": "rift",
+        "rim_m": 1111,
+        "radius_m": 1850,
+        "depth_m": 240,
+        "aspect": 6,
+        "bearing_deg": 54
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "dome",
+        "rim_m": 1111,
+        "radius_m": 0,
+        "depth_m": 0
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=241050",
       "https://en.wikipedia.org/wiki/Mount_Tarawera"
     ],
     "events": [
-      {"id": "tarawera-140bp", "changes_land": true, "years_ago": 140, "text": "the 1886 eruption tore a line of craters across the mountain"}
+      {
+        "id": "tarawera-140bp",
+        "changes_land": true,
+        "years_ago": 140,
+        "text": "the 1886 eruption tore a line of craters across the mountain"
+      }
     ]
   },
   {
@@ -416,14 +816,43 @@
     "radius_m": 3100,
     "base_m": -135,
     "states": [
-      {"through_years_ago": 4, "form": "plain", "rim_m": -105, "radius_m": 0, "depth_m": 0},
-      {"through_years_ago": 11, "form": "cinder", "rim_m": 145, "radius_m": 270, "depth_m": 120, "extent_m": 1800},
-      {"through_years_ago": 26000, "form": "plain", "rim_m": -55, "radius_m": 0, "depth_m": 0}
+      {
+        "through_years_ago": 4,
+        "form": "plain",
+        "rim_m": -105,
+        "radius_m": 0,
+        "depth_m": 0
+      },
+      {
+        "through_years_ago": 11,
+        "form": "cinder",
+        "rim_m": 145,
+        "radius_m": 270,
+        "depth_m": 120,
+        "extent_m": 1800
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": -55,
+        "radius_m": 0,
+        "depth_m": 0
+      }
     ],
     "coast": "pair",
     "events": [
-      {"id": "hunga-tongahunga-haapai-11bp", "changes_land": false, "years_ago": 11, "text": "an eruption joined two islands in 2015"},
-      {"id": "hunga-tongahunga-haapai-4bp", "changes_land": true, "years_ago": 4, "text": "the 2022 eruption left only slivers of the two islands"}
+      {
+        "id": "hunga-tongahunga-haapai-11bp",
+        "changes_land": false,
+        "years_ago": 11,
+        "text": "an eruption joined two islands in 2015"
+      },
+      {
+        "id": "hunga-tongahunga-haapai-4bp",
+        "changes_land": true,
+        "years_ago": 4,
+        "text": "the 2022 eruption left only slivers of the two islands"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=243040"
@@ -438,7 +867,13 @@
     "radius_m": 14400,
     "base_m": 1260,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 4392, "radius_m": 200, "depth_m": 65}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 4392,
+        "radius_m": 200,
+        "depth_m": 65
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=321030"
@@ -453,7 +888,13 @@
     "radius_m": 15400,
     "base_m": 1070,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 4317, "radius_m": 230, "depth_m": 70}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 4317,
+        "radius_m": 230,
+        "depth_m": 70
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=323010"
@@ -468,7 +909,13 @@
     "radius_m": 10300,
     "base_m": 950,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 3426, "radius_m": 270, "depth_m": 125}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3426,
+        "radius_m": 270,
+        "depth_m": 125
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=322010"
@@ -483,14 +930,27 @@
     "radius_m": 65000,
     "base_m": 2550,
     "states": [
-      {"through_years_ago": 631000, "form": "plateau", "rim_m": 2805, "radius_m": 42500, "depth_m": 380, "aspect": 1.89, "bearing_deg": 58}
+      {
+        "through_years_ago": 631000,
+        "form": "plateau",
+        "rim_m": 2805,
+        "radius_m": 42500,
+        "depth_m": 380,
+        "aspect": 1.89,
+        "bearing_deg": 58
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=325010",
       "https://www.usgs.gov/volcanoes/yellowstone/questions-about-yellowstone-volcanic-history"
     ],
     "events": [
-      {"id": "yellowstone-631000bp", "changes_land": true, "years_ago": 631000, "text": "the Lava Creek eruption formed the caldera about 631,000 years ago"}
+      {
+        "id": "yellowstone-631000bp",
+        "changes_land": true,
+        "years_ago": 631000,
+        "text": "the Lava Creek eruption formed the caldera about 631,000 years ago"
+      }
     ]
   },
   {
@@ -502,16 +962,33 @@
     "radius_m": 11500,
     "base_m": 2740,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 5393, "radius_m": 400, "depth_m": 230}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5393,
+        "radius_m": 400,
+        "depth_m": 230
+      }
     ],
     "activity": [
-      {"kind": "plume", "ash": true, "from": 1994, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=341090"}
+      {
+        "kind": "plume",
+        "ash": true,
+        "from": 1994,
+        "to": 2026,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=341090"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=341090"
     ],
     "events": [
-      {"id": "popocatepetl-32bp", "changes_land": false, "years_ago": 32, "text": "renewed eruptions began in 1994"}
+      {
+        "id": "popocatepetl-32bp",
+        "changes_land": false,
+        "years_ago": 32,
+        "text": "renewed eruptions began in 1994"
+      }
     ]
   },
   {
@@ -523,13 +1000,24 @@
     "radius_m": 13400,
     "base_m": 2380,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 5564, "radius_m": 235, "depth_m": 120}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5564,
+        "radius_m": 235,
+        "depth_m": 120
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=341100"
     ],
     "events": [
-      {"id": "pico-de-orizaba-180bp", "changes_land": false, "years_ago": 180, "text": "an eruption was recorded in 1846"}
+      {
+        "id": "pico-de-orizaba-180bp",
+        "changes_land": false,
+        "years_ago": 180,
+        "text": "an eruption was recorded in 1846"
+      }
     ]
   },
   {
@@ -541,13 +1029,24 @@
     "radius_m": 11000,
     "base_m": 3620,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 5911, "radius_m": 400, "depth_m": 250}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5911,
+        "radius_m": 400,
+        "depth_m": 250
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=352050"
     ],
     "events": [
-      {"id": "cotopaxi-149bp", "changes_land": false, "years_ago": 149, "text": "the 1877 eruption sent mudflows more than 100 km"}
+      {
+        "id": "cotopaxi-149bp",
+        "changes_land": false,
+        "years_ago": 149,
+        "text": "the 1877 eruption sent mudflows more than 100 km"
+      }
     ]
   },
   {
@@ -559,7 +1058,13 @@
     "radius_m": 11600,
     "base_m": 4060,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 6261, "radius_m": 180, "depth_m": 35}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 6261,
+        "radius_m": 180,
+        "depth_m": 35
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=352071"
@@ -574,7 +1079,13 @@
     "radius_m": 10500,
     "base_m": 5080,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 6879, "radius_m": 220, "depth_m": 65}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 6879,
+        "radius_m": 220,
+        "depth_m": 65
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=355130"
@@ -589,13 +1100,24 @@
     "radius_m": 9900,
     "base_m": 610,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 2847, "radius_m": 170, "depth_m": 150}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 2847,
+        "radius_m": 170,
+        "depth_m": 150
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=357120"
     ],
     "events": [
-      {"id": "villarrica-11bp", "changes_land": false, "years_ago": 11, "text": "lava fountains rose above the crater in 2015"}
+      {
+        "id": "villarrica-11bp",
+        "changes_land": false,
+        "years_ago": 11,
+        "text": "lava fountains rose above the crater in 2015"
+      }
     ]
   },
   {
@@ -607,13 +1129,24 @@
     "radius_m": 5900,
     "base_m": 200,
     "states": [
-      {"through_years_ago": 26000, "form": "dome", "rim_m": 1372, "radius_m": 240, "depth_m": 70}
+      {
+        "through_years_ago": 26000,
+        "form": "dome",
+        "rim_m": 1372,
+        "radius_m": 240,
+        "depth_m": 70
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=360120"
     ],
     "events": [
-      {"id": "mount-pelee-124bp", "changes_land": false, "years_ago": 124, "text": "the 1902 eruption destroyed Saint-Pierre"}
+      {
+        "id": "mount-pelee-124bp",
+        "changes_land": false,
+        "years_ago": 124,
+        "text": "the 1902 eruption destroyed Saint-Pierre"
+      }
     ]
   },
   {
@@ -626,18 +1159,41 @@
     "edifice_m": 3800,
     "base_m": 110,
     "states": [
-      {"through_years_ago": 31, "form": "dome", "rim_m": 915, "radius_m": 165, "depth_m": 45},
-      {"through_years_ago": 26000, "form": "dome", "rim_m": 915, "radius_m": 500, "depth_m": 180}
+      {
+        "through_years_ago": 31,
+        "form": "dome",
+        "rim_m": 915,
+        "radius_m": 165,
+        "depth_m": 45
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "dome",
+        "rim_m": 915,
+        "radius_m": 500,
+        "depth_m": 180
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=360050",
       "https://www.mvo.ms/"
     ],
     "features": [
-      {"kind": "deposit", "outline": "soufriere-hills#plymouth", "from_years_ago": 29, "class": "ash", "buried": true}
+      {
+        "kind": "deposit",
+        "outline": "soufriere-hills#plymouth",
+        "from_years_ago": 29,
+        "class": "ash",
+        "buried": true
+      }
     ],
     "events": [
-      {"id": "soufriere-hills-31bp", "changes_land": true, "years_ago": 31, "text": "the eruption that began in 1995 buried Plymouth"}
+      {
+        "id": "soufriere-hills-31bp",
+        "changes_land": true,
+        "years_ago": 31,
+        "text": "the eruption that began in 1995 buried Plymouth"
+      }
     ]
   },
   {
@@ -649,13 +1205,24 @@
     "radius_m": 6500,
     "base_m": 100,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 1281, "radius_m": 310, "depth_m": 230}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1281,
+        "radius_m": 310,
+        "depth_m": 230
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=211020"
     ],
     "events": [
-      {"id": "vesuvius-1947bp", "changes_land": false, "years_ago": 1947, "text": "the eruption of 79 CE buried Pompeii and Herculaneum"}
+      {
+        "id": "vesuvius-1947bp",
+        "changes_land": false,
+        "years_ago": 1947,
+        "text": "the eruption of 79 CE buried Pompeii and Herculaneum"
+      }
     ]
   },
   {
@@ -667,18 +1234,40 @@
     "radius_m": 19500,
     "base_m": 460,
     "states": [
-      {"through_years_ago": 5, "form": "cone", "rim_m": 3357, "radius_m": 430, "depth_m": 210},
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 3300, "radius_m": 380, "depth_m": 185}
+      {
+        "through_years_ago": 5,
+        "form": "cone",
+        "rim_m": 3357,
+        "radius_m": 430,
+        "depth_m": 210
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3300,
+        "radius_m": 380,
+        "depth_m": 185
+      }
     ],
     "activity": [
-      {"kind": "plume", "from": 1980, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=211060"}
+      {
+        "kind": "plume",
+        "from": 1980,
+        "to": 2026,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=211060"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=211060",
       "https://volcano.si.edu/showreport.cfm?doi=10.5479%2Fsi.GVP.BGVN202203-211060"
     ],
     "events": [
-      {"id": "etna-357bp", "changes_land": false, "years_ago": 357, "text": "the 1669 lava flows reached Catania"}
+      {
+        "id": "etna-357bp",
+        "changes_land": false,
+        "years_ago": 357,
+        "text": "the 1669 lava flows reached Catania"
+      }
     ]
   },
   {
@@ -690,16 +1279,32 @@
     "radius_m": 2200,
     "base_m": 15,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 924, "radius_m": 170, "depth_m": 120}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 924,
+        "radius_m": 170,
+        "depth_m": 120
+      }
     ],
     "activity": [
-      {"kind": "plume", "from": 100, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=211040"}
+      {
+        "kind": "plume",
+        "from": 100,
+        "to": 2026,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=211040"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=211040"
     ],
     "events": [
-      {"id": "stromboli-7bp", "changes_land": false, "years_ago": 7, "text": "major explosions struck the summit in 2019"}
+      {
+        "id": "stromboli-7bp",
+        "changes_land": false,
+        "years_ago": 7,
+        "text": "major explosions struck the summit in 2019"
+      }
     ]
   },
   {
@@ -711,15 +1316,51 @@
     "radius_m": 5500,
     "base_m": -170,
     "states": [
-      {"through_years_ago": 76, "form": "dome", "rim_m": 127, "radius_m": 150, "depth_m": 55, "extent_m": 1650},
-      {"through_years_ago": 2222, "form": "dome", "rim_m": 85, "radius_m": 125, "depth_m": 35, "extent_m": 1200},
-      {"through_years_ago": 3625, "form": "plain", "rim_m": -150, "radius_m": 0, "depth_m": 0},
-      {"through_years_ago": 21000, "form": "cone", "rim_m": 530, "radius_m": 600, "depth_m": 235}
+      {
+        "through_years_ago": 76,
+        "form": "dome",
+        "rim_m": 127,
+        "radius_m": 150,
+        "depth_m": 55,
+        "extent_m": 1650
+      },
+      {
+        "through_years_ago": 2222,
+        "form": "dome",
+        "rim_m": 85,
+        "radius_m": 125,
+        "depth_m": 35,
+        "extent_m": 1200
+      },
+      {
+        "through_years_ago": 3625,
+        "form": "plain",
+        "rim_m": -150,
+        "radius_m": 0,
+        "depth_m": 0
+      },
+      {
+        "through_years_ago": 21000,
+        "form": "cone",
+        "rim_m": 530,
+        "radius_m": 600,
+        "depth_m": 235
+      }
     ],
     "coast": "island",
     "events": [
-      {"id": "santorini-3625bp", "changes_land": true, "years_ago": 3625, "text": "the Minoan eruption reshaped the caldera around 1600 BCE"},
-      {"id": "santorini-2222bp", "changes_land": true, "years_ago": 2222, "text": "the Kameni islands began growing around 197 BCE"}
+      {
+        "id": "santorini-3625bp",
+        "changes_land": true,
+        "years_ago": 3625,
+        "text": "the Minoan eruption reshaped the caldera around 1600 BCE"
+      },
+      {
+        "id": "santorini-2222bp",
+        "changes_land": true,
+        "years_ago": 2222,
+        "text": "the Kameni islands began growing around 197 BCE"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=212040"
@@ -734,13 +1375,24 @@
     "radius_m": 8000,
     "base_m": 490,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 1490, "radius_m": 250, "depth_m": 85}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1490,
+        "radius_m": 250,
+        "depth_m": 85
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=372070"
     ],
     "events": [
-      {"id": "hekla-922bp", "changes_land": false, "years_ago": 922, "text": "the 1104 eruption blanketed southern Iceland in ash"}
+      {
+        "id": "hekla-922bp",
+        "changes_land": false,
+        "years_ago": 922,
+        "text": "the 1104 eruption blanketed southern Iceland in ash"
+      }
     ]
   },
   {
@@ -752,13 +1404,24 @@
     "radius_m": 8900,
     "base_m": 540,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 1651, "radius_m": 1250, "depth_m": 225}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1651,
+        "radius_m": 1250,
+        "depth_m": 225
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=372020"
     ],
     "events": [
-      {"id": "eyjafjallajokull-16bp", "changes_land": false, "years_ago": 16, "text": "the 2010 ash cloud disrupted air travel across Europe"}
+      {
+        "id": "eyjafjallajokull-16bp",
+        "changes_land": false,
+        "years_ago": 16,
+        "text": "the 2010 ash cloud disrupted air travel across Europe"
+      }
     ]
   },
   {
@@ -770,8 +1433,21 @@
     "radius_m": 1510,
     "base_m": -130,
     "states": [
-      {"through_years_ago": 63, "form": "cinder", "rim_m": 155, "radius_m": 175, "depth_m": 60, "extent_m": 900},
-      {"through_years_ago": 26000, "form": "plain", "rim_m": -130, "radius_m": 0, "depth_m": 0}
+      {
+        "through_years_ago": 63,
+        "form": "cinder",
+        "rim_m": 155,
+        "radius_m": 175,
+        "depth_m": 60,
+        "extent_m": 900
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": -130,
+        "radius_m": 0,
+        "depth_m": 0
+      }
     ],
     "coast": "island",
     "sources": [
@@ -780,7 +1456,12 @@
       "https://jardvis.hi.is/sites/jardvis.hi.is/files/2024-06/NVI_Report_9403_low_text.pdf"
     ],
     "events": [
-      {"id": "surtsey-63bp", "changes_land": true, "years_ago": 63, "text": "the island emerged from the sea in 1963"}
+      {
+        "id": "surtsey-63bp",
+        "changes_land": true,
+        "years_ago": 63,
+        "text": "the island emerged from the sea in 1963"
+      }
     ]
   },
   {
@@ -792,13 +1473,30 @@
     "radius_m": 14000,
     "base_m": 1300,
     "states": [
-      {"through_years_ago": 26000, "form": "caldera", "rim_m": 2620, "radius_m": 8400, "depth_m": 520, "aspect": 1.6, "bearing_deg": 62, "island_radius_m": 5000, "island_m": 3715, "inner_radius_m": 100, "inner_depth_m": 40}
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 2620,
+        "radius_m": 8400,
+        "depth_m": 520,
+        "aspect": 1.6,
+        "bearing_deg": 62,
+        "island_radius_m": 5000,
+        "island_m": 3715,
+        "inner_radius_m": 100,
+        "inner_depth_m": 40
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=383030"
     ],
     "events": [
-      {"id": "teide-and-las-canadas-117bp", "changes_land": false, "years_ago": 117, "text": "the Chinyero vent erupted on Tenerife in 1909"}
+      {
+        "id": "teide-and-las-canadas-117bp",
+        "changes_land": false,
+        "years_ago": 117,
+        "text": "the Chinyero vent erupted on Tenerife in 1909"
+      }
     ]
   },
   {
@@ -810,10 +1508,24 @@
     "radius_m": 22800,
     "base_m": 1540,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 5881, "radius_m": 1250, "depth_m": 320, "aspect": 1.5, "bearing_deg": 90}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5881,
+        "radius_m": 1250,
+        "depth_m": 320,
+        "aspect": 1.5,
+        "bearing_deg": 90
+      }
     ],
     "ice": [
-      {"through_years_ago": 97, "outer_m": 6000, "glaciers": "kilimanjaro", "kind": "surveyed", "source": "https://doi.org/10.1594/PANGAEA.963210"}
+      {
+        "through_years_ago": 97,
+        "outer_m": 6000,
+        "glaciers": "kilimanjaro",
+        "kind": "surveyed",
+        "source": "https://doi.org/10.1594/PANGAEA.963210"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=222150",
@@ -830,13 +1542,24 @@
     "radius_m": 5900,
     "base_m": 820,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 2962, "radius_m": 195, "depth_m": 150}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 2962,
+        "radius_m": 195,
+        "depth_m": 150
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=222120"
     ],
     "events": [
-      {"id": "ol-doinyo-lengai-19bp", "changes_land": false, "years_ago": 19, "text": "an explosive phase began in 2007"}
+      {
+        "id": "ol-doinyo-lengai-19bp",
+        "changes_land": false,
+        "years_ago": 19,
+        "text": "an explosive phase began in 2007"
+      }
     ]
   },
   {
@@ -848,18 +1571,44 @@
     "radius_m": 8500,
     "base_m": 1520,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 3470, "radius_m": 650, "depth_m": 470}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3470,
+        "radius_m": 650,
+        "depth_m": 470
+      }
     ],
     "activity": [
-      {"kind": "lava_lake", "from": 1928, "to": 1977, "source": "https://volcano.si.edu/volcano.cfm?vn=223030"},
-      {"kind": "lava_lake", "from": 2002, "to": 2021, "source": "https://volcano.si.edu/volcano.cfm?vn=223030"},
-      {"kind": "lava_lake", "from": 2021, "to": 2024, "source": "https://volcano.si.edu/volcano.cfm?vn=223030"}
+      {
+        "kind": "lava_lake",
+        "from": 1928,
+        "to": 1977,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=223030"
+      },
+      {
+        "kind": "lava_lake",
+        "from": 2002,
+        "to": 2021,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=223030"
+      },
+      {
+        "kind": "lava_lake",
+        "from": 2021,
+        "to": 2024,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=223030"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=223030"
     ],
     "events": [
-      {"id": "nyiragongo-24bp", "changes_land": false, "years_ago": 24, "text": "lava reached Goma in 2002"}
+      {
+        "id": "nyiragongo-24bp",
+        "changes_land": false,
+        "years_ago": 24,
+        "text": "lava reached Goma in 2002"
+      }
     ]
   },
   {
@@ -871,16 +1620,32 @@
     "radius_m": 12400,
     "base_m": 90,
     "states": [
-      {"through_years_ago": 26000, "form": "shield", "rim_m": 585, "radius_m": 510, "depth_m": 125}
+      {
+        "through_years_ago": 26000,
+        "form": "shield",
+        "rim_m": 585,
+        "radius_m": 510,
+        "depth_m": 125
+      }
     ],
     "activity": [
-      {"kind": "lava_lake", "from": 1967, "to": 2016, "source": "https://volcano.si.edu/volcano.cfm?vn=221080"}
+      {
+        "kind": "lava_lake",
+        "from": 1967,
+        "to": 2016,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=221080"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=221080"
     ],
     "events": [
-      {"id": "erta-ale-59bp", "changes_land": false, "years_ago": 59, "text": "a lava lake has been documented since at least 1967"}
+      {
+        "id": "erta-ale-59bp",
+        "changes_land": false,
+        "years_ago": 59,
+        "text": "a lava lake has been documented since at least 1967"
+      }
     ]
   },
   {
@@ -892,13 +1657,24 @@
     "radius_m": 16800,
     "base_m": 460,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 4095, "radius_m": 185, "depth_m": 75}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 4095,
+        "radius_m": 185,
+        "depth_m": 75
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=224010"
     ],
     "events": [
-      {"id": "mount-cameroon-27bp", "changes_land": false, "years_ago": 27, "text": "a lava flow approached the ocean in 1999"}
+      {
+        "id": "mount-cameroon-27bp",
+        "changes_land": false,
+        "years_ago": 27,
+        "text": "a lava flow approached the ocean in 1999"
+      }
     ]
   },
   {
@@ -910,13 +1686,24 @@
     "radius_m": 15600,
     "base_m": 1740,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 5165, "radius_m": 185, "depth_m": 45}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5165,
+        "radius_m": 185,
+        "depth_m": 45
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=213040"
     ],
     "events": [
-      {"id": "ararat-186bp", "changes_land": false, "years_ago": 186, "text": "a landslide accompanied the 1840 earthquake"}
+      {
+        "id": "ararat-186bp",
+        "changes_land": false,
+        "years_ago": 186,
+        "text": "a landslide accompanied the 1840 earthquake"
+      }
     ]
   },
   {
@@ -928,7 +1715,13 @@
     "radius_m": 12600,
     "base_m": 2650,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 5670, "radius_m": 190, "depth_m": 55}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5670,
+        "radius_m": 190,
+        "depth_m": 55
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=232010"
@@ -943,7 +1736,13 @@
     "radius_m": 13700,
     "base_m": 2640,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 5642, "radius_m": 280, "depth_m": 75}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5642,
+        "radius_m": 280,
+        "depth_m": 75
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=214010"
@@ -958,7 +1757,13 @@
     "radius_m": 15700,
     "base_m": 940,
     "states": [
-      {"through_years_ago": 7000, "form": "cone", "rim_m": 4754, "radius_m": 365, "depth_m": 190}
+      {
+        "through_years_ago": 7000,
+        "form": "cone",
+        "rim_m": 4754,
+        "radius_m": 365,
+        "depth_m": 190
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=300260"
@@ -973,17 +1778,38 @@
     "radius_m": 18000,
     "base_m": 460,
     "states": [
-      {"through_years_ago": 26000, "form": "cone", "rim_m": 3794, "radius_m": 325, "depth_m": 230}
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3794,
+        "radius_m": 325,
+        "depth_m": 230
+      }
     ],
     "activity": [
-      {"kind": "lava_lake", "from": 1972, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=390020"},
-      {"kind": "plume", "from": 1972, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=390020"}
+      {
+        "kind": "lava_lake",
+        "from": 1972,
+        "to": 2026,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=390020"
+      },
+      {
+        "kind": "plume",
+        "from": 1972,
+        "to": 2026,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=390020"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=390020"
     ],
     "events": [
-      {"id": "erebus-54bp", "changes_land": false, "years_ago": 54, "text": "a persistent lava lake has been documented since 1972"}
+      {
+        "id": "erebus-54bp",
+        "changes_land": false,
+        "years_ago": 54,
+        "text": "a persistent lava lake has been documented since 1972"
+      }
     ]
   },
   {
@@ -2464,7 +3290,15 @@
     ],
     "reference_bed_m": 3720,
     "activity": [
-      {"kind": "plume", "ash": true, "from": 1922, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=342030", "lat": 14.745, "lon": -91.567}
+      {
+        "kind": "plume",
+        "ash": true,
+        "from": 1922,
+        "to": 2026,
+        "source": "https://volcano.si.edu/volcano.cfm?vn=342030",
+        "lat": 14.745,
+        "lon": -91.567
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=342030"
@@ -2871,10 +3705,34 @@
     "landforms": [],
     "reference_bed_m": 5029,
     "ice": [
-      {"through_years_ago": 2, "outer_m": 1579, "inner_m": 460, "kind": "schematic", "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"},
-      {"through_years_ago": 41, "outer_m": 1940, "inner_m": 460, "kind": "schematic", "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"},
-      {"through_years_ago": 97, "outer_m": 2380, "inner_m": 460, "kind": "schematic", "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"},
-      {"through_years_ago": 1000, "outer_m": 2380, "inner_m": 460, "kind": "schematic", "source": "https://www.usgs.gov/publications/perturbation-and-melting-snow-and-ice-13-november-1985-eruption-nevado-del-ruiz"}
+      {
+        "through_years_ago": 2,
+        "outer_m": 1579,
+        "inner_m": 460,
+        "kind": "schematic",
+        "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"
+      },
+      {
+        "through_years_ago": 41,
+        "outer_m": 1940,
+        "inner_m": 460,
+        "kind": "schematic",
+        "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"
+      },
+      {
+        "through_years_ago": 97,
+        "outer_m": 2380,
+        "inner_m": 460,
+        "kind": "schematic",
+        "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"
+      },
+      {
+        "through_years_ago": 1000,
+        "outer_m": 2380,
+        "inner_m": 460,
+        "kind": "schematic",
+        "source": "https://www.usgs.gov/publications/perturbation-and-melting-snow-and-ice-13-november-1985-eruption-nevado-del-ruiz"
+      }
     ],
     "runout": true,
     "sources": [
@@ -2952,7 +3810,13 @@
     ],
     "reference_bed_m": 5199,
     "ice": [
-      {"through_years_ago": 97, "outer_m": 2000, "glaciers": "mount-kenya", "kind": "surveyed", "source": "https://doi.org/10.1594/PANGAEA.963210"}
+      {
+        "through_years_ago": 97,
+        "outer_m": 2000,
+        "glaciers": "mount-kenya",
+        "kind": "surveyed",
+        "source": "https://doi.org/10.1594/PANGAEA.963210"
+      }
     ],
     "sources": [
       "https://whc.unesco.org/en/list/800/",
@@ -2993,7 +3857,21 @@
     ],
     "reference_bed_m": 3275,
     "ice": [
-      {"through_years_ago": 26000, "outer_m": 2300, "holes": [{"center_m": [260, 810], "radius_m": 380}], "kind": "schematic", "source": "https://volcano.si.edu/volcano.cfm?vn=321010"}
+      {
+        "through_years_ago": 26000,
+        "outer_m": 2300,
+        "holes": [
+          {
+            "center_m": [
+              260,
+              810
+            ],
+            "radius_m": 380
+          }
+        ],
+        "kind": "schematic",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=321010"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=321010"
@@ -3929,11 +4807,79 @@
     "landforms": [],
     "reference_bed_m": 2688,
     "ice": [
-      {"through_years_ago": 26000, "outer_m": 3000, "notch": {"bearing_deg": 0, "half_width_m": 690}, "kind": "schematic", "source": "https://volcano.si.edu/volcano.cfm?vn=313030"}
+      {
+        "through_years_ago": 26000,
+        "outer_m": 3000,
+        "notch": {
+          "bearing_deg": 0,
+          "half_width_m": 690
+        },
+        "kind": "schematic",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=313030"
+      }
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=313030"
     ],
     "events": []
+  },
+  {
+    "id": "iztaccihuatl",
+    "name": "Iztaccíhuatl",
+    "gvp": 341082,
+    "lat": 19.179,
+    "lon": -98.642,
+    "radius_m": 10500,
+    "base_m": 2800,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5230,
+        "radius_m": 300,
+        "depth_m": 80
+      }
+    ],
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=341082"
+    ],
+    "events": []
+  },
+  {
+    "id": "xitle",
+    "name": "Xitle",
+    "gvp": 341080,
+    "lat": 19.245,
+    "lon": -99.222,
+    "radius_m": 1200,
+    "base_m": 2800,
+    "states": [
+      {
+        "through_years_ago": 1746,
+        "form": "cinder",
+        "rim_m": 3100,
+        "radius_m": 250,
+        "depth_m": 90
+      },
+      {
+        "through_years_ago": 100000,
+        "form": "plain",
+        "rim_m": 2800,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=341080",
+      "https://en.wikipedia.org/wiki/Xitle"
+    ],
+    "events": [
+      {
+        "id": "xitle-1746bp",
+        "changes_land": true,
+        "years_ago": 1746,
+        "text": "erupted around 280 CE, forming the Pedregal lava field and burying Cuicuilco"
+      }
+    ]
   }
 ]

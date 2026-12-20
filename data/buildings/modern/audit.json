@@ -20520,17 +20520,181 @@
         "fitted": 5,
         "wings": 34
       }
+    },
+    "historic-mexico-city-guadalupe": {
+      "first_pack": 3659,
+      "packs": 6,
+      "buildings": 85588,
+      "heights": {
+        "reported": 492,
+        "floors": 622,
+        "ghsl_2018": 87514,
+        "default": 30,
+        "part_floors": 31,
+        "podium": 4
+      },
+      "street_fits": {
+        "large": 1980,
+        "conflicts": 1079,
+        "fitted": 911,
+        "wings": 3991
+      }
+    },
+    "historic-mexico-city-aicm-neza": {
+      "first_pack": 3665,
+      "packs": 4,
+      "buildings": 58357,
+      "heights": {
+        "reported": 123,
+        "floors": 422,
+        "ghsl_2018": 59557,
+        "default": 36,
+        "podium": 1,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 1320,
+        "conflicts": 676,
+        "fitted": 568,
+        "wings": 2350
+      }
+    },
+    "historic-mexico-city-iztapalapa": {
+      "first_pack": 3669,
+      "packs": 8,
+      "buildings": 114725,
+      "heights": {
+        "reported": 103,
+        "floors": 284,
+        "ghsl_2018": 115204,
+        "default": 18
+      },
+      "street_fits": {
+        "large": 885,
+        "conflicts": 355,
+        "fitted": 270,
+        "wings": 1154
+      }
+    },
+    "historic-mexico-city-xochimilco": {
+      "first_pack": 3677,
+      "packs": 7,
+      "buildings": 105847,
+      "heights": {
+        "reported": 16,
+        "floors": 82,
+        "ghsl_2018": 105578,
+        "default": 280,
+        "podium": 2,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 121,
+        "conflicts": 31,
+        "fitted": 28,
+        "wings": 139
+      }
+    },
+    "historic-mexico-city-ecatepec": {
+      "first_pack": 3684,
+      "packs": 9,
+      "buildings": 147115,
+      "heights": {
+        "reported": 473,
+        "floors": 20,
+        "ghsl_2018": 146791,
+        "default": 121
+      },
+      "street_fits": {
+        "large": 206,
+        "conflicts": 89,
+        "fitted": 74,
+        "wings": 364
+      }
+    },
+    "historic-istanbul-fatih": {
+      "first_pack": 3693,
+      "packs": 4,
+      "buildings": 61861,
+      "heights": {
+        "reported": 10914,
+        "floors": 1379,
+        "ghsl_2018": 49972,
+        "default": 0,
+        "podium": 12,
+        "part_floors": 19,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 261,
+        "conflicts": 135,
+        "fitted": 111,
+        "wings": 527
+      }
+    },
+    "historic-istanbul-camlica": {
+      "first_pack": 3697,
+      "packs": 3,
+      "buildings": 45319,
+      "heights": {
+        "reported": 127,
+        "floors": 1729,
+        "ghsl_2018": 43609,
+        "default": 7,
+        "podium": 2,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 132,
+        "conflicts": 55,
+        "fitted": 37,
+        "wings": 192
+      }
+    },
+    "historic-istanbul-bosphorus": {
+      "first_pack": 3700,
+      "packs": 2,
+      "buildings": 27812,
+      "heights": {
+        "reported": 4,
+        "floors": 681,
+        "ghsl_2018": 27069,
+        "default": 91
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 8,
+        "fitted": 7,
+        "wings": 40
+      }
+    },
+    "historic-istanbul-yss-bridge": {
+      "first_pack": 3702,
+      "packs": 1,
+      "buildings": 6167,
+      "heights": {
+        "reported": 0,
+        "floors": 6,
+        "ghsl_2018": 6033,
+        "default": 139
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 14
+      }
     }
   },
-  "buildings": 49563242,
-  "records": 50485430,
-  "bytes": 429394594,
+  "buildings": 50216033,
+  "records": 51145043,
+  "bytes": 434917275,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 290381,
-    "conflicts": 108376,
-    "fitted": 82013,
-    "wings": 384381
+    "large": 295316,
+    "conflicts": 110808,
+    "fitted": 84022,
+    "wings": 393152
   }
 }

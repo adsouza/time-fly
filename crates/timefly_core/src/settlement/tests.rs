@@ -4686,6 +4686,32 @@ fn venice_builds_as_a_lagoon_city() {
     assert_eq!(at(45.41, 11.88, 1526.0), Style::Medieval);
 }
 
+#[test]
+fn istanbul_follows_its_historical_styles_and_pera_modernizes_early() {
+    let at = |lat: f64, lon: f64, year: f64| {
+        style_at(latlon_to_geo(lat, lon), YearsBp(2026.0 - year), Tier::Town)
+    };
+    // Megarian Greek colony (Byzantion).
+    assert_eq!(at(41.0125, 28.982, -399.0), Style::Hippodamian);
+    // Roman and Byzantine Constantinople (no 1071 Manzikert medina switch).
+    for year in [390.0, 537.0, 1026.0, 1200.0, 1452.0] {
+        assert_eq!(at(41.0053, 28.9769, year), Style::Castrum, "{year}");
+    }
+    // Ottoman Constantinople on the Historic Peninsula.
+    for year in [1453.0, 1526.0, 1776.0, 1929.0] {
+        assert_eq!(at(41.0053, 28.9769, year), Style::Medina, "{year}");
+    }
+    // Pera/Galata modernizes earlier than 1940.
+    assert_eq!(at(41.032, 28.978, 1776.0), Style::Medina);
+    assert_eq!(at(41.032, 28.978, 1929.0), Style::Modern);
+    // Republican and modern Istanbul.
+    assert_eq!(at(41.0053, 28.9769, 1950.0), Style::Modern);
+    assert_eq!(at(41.0053, 28.9769, 1991.0), Style::Metro);
+    assert_eq!(at(41.0053, 28.9769, 2026.0), Style::Metro);
+    // Inland Anatolia (Konya) still switches to Medina after Manzikert.
+    assert_eq!(at(37.87, 32.48, 1200.0), Style::Medina);
+}
+
 /// The owner's Sindh bug shot (2026-12-10): a 1929 village drawn as a Harappan one, every house
 /// a flat block of mud. From 1858 South Asia's houses mix kutcha mud with pucca brick under
 /// tile, limewashed brick and houses under corrugated iron, most still mud under the Raj.

@@ -1,4 +1,4 @@
-//! Historic Alexandria monuments (ranks 958–963):
+//! Historic Alexandria monuments (ranks 982–987):
 //! Pharos Lighthouse & Citadel of Qaitbay, Mouseion & Great Library of Alexandria,
 //! Caesareum & Cleopatra's Needles, Kom el-Dikka (Roman baths, theatre & fort),
 //! Mosque of Abu al-Abbas al-Mursi, and Ras el-Tin Palace.

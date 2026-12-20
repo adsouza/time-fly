@@ -2,6 +2,7 @@
 //! relative to the water or valley floor. All dimensions are in metres.
 use super::*;
 mod heritage;
+mod istanbul;
 mod masonry;
 mod metal;
 mod modern;
@@ -15,7 +16,8 @@ const GOLD: Colour = [230, 173, 53];
 const SIDES: [f32; 2] = [-1., 1.];
 
 pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
-    match id.strip_prefix("crossing-")? {
+    let name = id.strip_prefix("crossing-")?;
+    match name {
         "stari-most" => masonry::mostar(s),
         "golden" => timber::golden(s),
         "kintai" => timber::kintai(s),
@@ -48,7 +50,7 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "maputo" => suspension::maputo(s, ends),
         "old-london" => old_london::build(s),
         "avignon" => heritage::avignon(s),
-        _ => return None,
+        _ => return istanbul::build(s, name),
     }
     Some(())
 }

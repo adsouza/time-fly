@@ -2,15 +2,15 @@ use super::*;
 
 // Shared geometry of the two parabolic cables and their suspenders.
 // Each design supplies the deck, towers, stiffening and anchorages.
-struct Suspension {
-    half_span: f32,
-    anchor: f32,
-    width: f32,
-    deck: f32,
-    crown: f32,
-    sag: f32,
-    cable: f32,
-    paint: Colour,
+pub(super) struct Suspension {
+    pub(super) half_span: f32,
+    pub(super) anchor: f32,
+    pub(super) width: f32,
+    pub(super) deck: f32,
+    pub(super) crown: f32,
+    pub(super) sag: f32,
+    pub(super) cable: f32,
+    pub(super) paint: Colour,
 }
 
 impl Suspension {
@@ -50,7 +50,7 @@ impl Suspension {
         }
     }
 
-    fn steel(&self, s: &mut Site, foot: f32, depth: f32, braced: bool) {
+    pub(super) fn steel(&self, s: &mut Site, foot: f32, depth: f32, braced: bool) {
         let c = self.paint;
         let w = self.width;
         let y = self.deck;

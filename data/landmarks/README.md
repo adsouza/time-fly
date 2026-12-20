@@ -479,11 +479,11 @@ Ottoman Turkish Town, and the Belle Époque Eastern Harbour Corniche:
   Hippodamian / Roman Castrum `mediterranean-stone` grid (331 BCE–641 CE), Corniche Downtown
   modernization from 1860 CE, and Anfushi / Terbana Turkish Town preservation across 1950, 1991,
   and 2026 including Present-day Overture surveys.
-- **Landmarks** (`landmarks.json`, ranks 958–963,
+- **Landmarks** (`landmarks.json`, ranks 982–987,
   [`world/alexandria.rs`](../../crates/timefly_landmarks/src/world/alexandria.rs)): Pharos
-  Lighthouse & Citadel of Qaitbay (958), Mouseion & Great Library (959), Caesareum & Cleopatra's
-  Needles (960), Kom el-Dikka (961), Mosque of Abu al-Abbas al-Mursi (962), and Ras el-Tin Palace
-  (963).
+  Lighthouse & Citadel of Qaitbay (982), Mouseion & Great Library (983), Caesareum & Cleopatra's
+  Needles (984), Kom el-Dikka (985), Mosque of Abu al-Abbas al-Mursi (986), and Ras el-Tin Palace
+  (987).
 
 ## Historic Damascus
 
@@ -502,8 +502,8 @@ and UNESCO Old City layers along the Barada River:
   Hippodamian / Castrum `mediterranean-stone` grid (332 BCE–636 CE), elevated mosque density
   (`DAMASCUS_MOSQUE_SHARE = 0.50`) from 705 CE, western Mandate boulevards from 1900 CE, and UNESCO
   Walled Old City preservation across 1950, 1991, and 2026 including Present-day Overture surveys.
-- **Landmarks** (`landmarks.json`, upgraded `umayyad` rank 255 + ranks 964–969,
+- **Landmarks** (`landmarks.json`, upgraded `umayyad` rank 255 + ranks 988–993,
   [`world/damascus.rs`](../../crates/timefly_landmarks/src/world/damascus.rs)): Temple of Hadad /
-  Jupiter / St. John Cathedral / Umayyad Mosque (255), Citadel of Damascus (964), Azem Palace
-  (965), Khan As'ad Pasha (966), Bab Sharqi & Straight Street Gate (967), Tekkiye Sulaymaniyya
-  (968), and Hejaz Railway Station (969).
+  Jupiter / St. John Cathedral / Umayyad Mosque (255), Citadel of Damascus (988), Azem Palace
+  (989), Khan As'ad Pasha (990), Bab Sharqi & Straight Street Gate (991), Tekkiye Sulaymaniyya
+  (992), and Hejaz Railway Station (993).

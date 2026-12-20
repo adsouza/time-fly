@@ -188,7 +188,7 @@ fn upload_water(
     stop: YearsBp,
     hydro: &timefly_core::hydrology::EraHydrology,
 ) {
-    let water = GlobeWater::build(hydro);
+    let water = GlobeWater::build_at(hydro, Some(stop.year()));
     let slots = [
         (
             &scene.water.lakes,

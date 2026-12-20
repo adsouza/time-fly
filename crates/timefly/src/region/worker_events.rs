@@ -144,3 +144,103 @@ impl RegionWorkerEvent {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::fmt::Write;
+    use std::sync::{Arc, Mutex};
+
+    use bevy::log::tracing::field::{Field, Visit};
+    use bevy::log::tracing::{self, Subscriber};
+    use bevy::log::tracing_subscriber::layer::{Context, SubscriberExt};
+    use bevy::log::tracing_subscriber::{Layer, Registry};
+
+    use super::*;
+
+    #[derive(Clone, Default)]
+    struct Capture(Arc<Mutex<Vec<String>>>);
+
+    struct Fields(String);
+
+    impl Visit for Fields {
+        fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+            let _ = write!(self.0, " {}={value:?}", field.name());
+        }
+    }
+
+    impl<S: Subscriber> Layer<S> for Capture {
+        fn on_event(&self, event: &tracing::Event<'_>, _ctx: Context<'_, S>) {
+            let mut fields = Fields(event.metadata().level().to_string());
+            event.record(&mut fields);
+            self.0.lock().unwrap().push(fields.0);
+        }
+    }
+
+    #[test]
+    fn logs_every_region_worker_event_variant() {
+        let capture = Capture::default();
+        let subscriber = Registry::default().with(capture.clone());
+        let events = [
+            RegionWorkerEvent::Broke {
+                error: "boom".into(),
+            },
+            RegionWorkerEvent::Ready,
+            RegionWorkerEvent::SetupFailed {
+                error: "bad setup".into(),
+            },
+            RegionWorkerEvent::Memory {
+                mib: 64,
+                live_mib: 32,
+                peak_mib: 48,
+                after: "gen".into(),
+                grids: 3,
+                eras: 2,
+            },
+            RegionWorkerEvent::PassDone {
+                age: YearsBp(1000.0),
+                worker_ms: 12.4,
+                for_the_page: true,
+            },
+            RegionWorkerEvent::PassFailed {
+                age: YearsBp(1000.0),
+                error: "no grid".into(),
+            },
+            RegionWorkerEvent::PassStartedForPage {
+                age: YearsBp(1000.0),
+                id: 7,
+            },
+            RegionWorkerEvent::TimedOut { stage: "prep" },
+            RegionWorkerEvent::MainThreadOnly {
+                choice: "off".into(),
+                mobile: true,
+            },
+            RegionWorkerEvent::CouldNotStart {
+                error: "unsupported".into(),
+            },
+            RegionWorkerEvent::Starting {
+                table_bytes: 1024,
+                setup_bytes: 512,
+            },
+            RegionWorkerEvent::RegionGenerated {
+                worker_ms: 40.2,
+                wall_ms: 55.8,
+                prep_ms: 10.1,
+            },
+            RegionWorkerEvent::RegionFallback {
+                error: "missing".into(),
+            },
+        ];
+        tracing::subscriber::with_default(subscriber, || {
+            for event in &events {
+                event.log();
+            }
+        });
+        let lines = capture.0.lock().unwrap().clone();
+        assert_eq!(lines.len(), events.len(), "{lines:?}");
+        assert!(lines[0].starts_with("WARN") && lines[0].contains("boom"));
+        assert!(lines[1].starts_with("INFO") && lines[1].contains("region worker ready"));
+        assert!(lines[4].contains("worker_ms=\"12\""));
+        assert!(lines[11].contains("worker_ms=\"40\"") && lines[11].contains("wall_ms=\"56\""));
+        assert!(lines[12].starts_with("WARN") && lines[12].contains("missing"));
+    }
+}
