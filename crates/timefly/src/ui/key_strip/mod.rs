@@ -395,9 +395,10 @@ fn spawn_chip(row: &mut ChildSpawnerCommands, chip: Chip) {
         Chip::Arrow(direction) => {
             chip_node.spawn(arrow(direction));
         }
-        Chip::Arrows([a, b]) => {
-            chip_node.spawn(arrow(a));
-            chip_node.spawn(arrow(b));
+        Chip::Arrows(directions) => {
+            for &direction in directions {
+                chip_node.spawn(arrow(direction));
+            }
         }
         Chip::WordArrows(word, [a, b]) => {
             chip_node.spawn(label(word));

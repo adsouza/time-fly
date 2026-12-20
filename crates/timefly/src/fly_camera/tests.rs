@@ -3027,6 +3027,43 @@ mod chase {
     }
 
     #[test]
+    fn minecraft_alt_with_arrows_turns_and_tilts_in_a_region() {
+        for (alt, arrow, yaw_sign, pitch_sign) in [
+            (KeyCode::AltLeft, KeyCode::ArrowRight, -1.0, 0.0),
+            (KeyCode::AltRight, KeyCode::ArrowLeft, 1.0, 0.0),
+            (KeyCode::AltLeft, KeyCode::ArrowUp, 0.0, 1.0),
+            (KeyCode::AltRight, KeyCode::ArrowDown, 0.0, -1.0),
+        ] {
+            let (mut app, _) = minecraft_region(100.0, alt);
+            // Warm up the first frame so Bevy's manual clock advances on the measured step.
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(arrow);
+            let before = *app.world().resource::<FlyState>();
+            app.update();
+            let after = *app.world().resource::<FlyState>();
+            let label = format!("{alt:?} + {arrow:?}");
+            assert_eq!(after.pos_m, before.pos_m, "{label}: did not move");
+            if yaw_sign != 0.0 {
+                let delta = after.yaw - before.yaw;
+                assert!(
+                    delta != 0.0 && delta.signum() == yaw_sign,
+                    "{label}: {delta}"
+                );
+                assert_eq!(after.pitch, before.pitch, "{label}");
+            } else {
+                let delta = after.pitch - before.pitch;
+                assert_eq!(after.yaw, before.yaw, "{label}");
+                assert!(
+                    delta != 0.0 && delta.signum() == pitch_sign,
+                    "{label}: {delta}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn scrolling_up_descends_in_a_region_and_stops_at_the_floor() {
         let grid = grid(|_, _| 0.0);
         let ground = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0);

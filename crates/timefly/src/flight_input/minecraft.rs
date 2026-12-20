@@ -2,8 +2,8 @@
 //! the fly while held, as in Minecraft's creative flight, instead of stepping the throttles.
 //!
 //! - `W` / `S` fly forward and back, `A` / `D` sideways, and the arrows do the same (`↑` / `↓`
-//!   as `W` / `S`, `←` / `→` as `A` / `D`; owner's pick, 2026-12-14). No key turns or tilts, as in
-//!   Minecraft, where the mouse does;
+//!   as `W` / `S`, `←` / `→` as `A` / `D`; owner's pick, 2026-12-14). Holding `Alt` (`Option` on
+//!   a Mac) with `←` / `→` turns left or right and with `↑` / `↓` tilts the view up or down;
 //! - `Space` climbs and `Shift` descends, faster the higher the fly is ([`speed_up_climb`]:
 //!   1x up to 100 m above the surface, 4x from 10 km up; owner's ask, 2026-12-16);
 //! - `Ctrl` or `E` with `W` (or `↑`), or `W` tapped twice (held on the second tap), sprints at
@@ -30,9 +30,8 @@ pub const DOUBLE_TAP_W_S: f64 = 0.35;
 /// The sprint keys: `Ctrl` (Minecraft's) and `E` (owner's pick, 2026-12-14).
 pub const SPRINT_KEYS: [KeyCode; 3] = [KeyCode::ControlLeft, KeyCode::ControlRight, KeyCode::KeyE];
 
-/// The keys that fly forward and back.
-const FORWARD_KEYS: [KeyCode; 2] = [KeyCode::KeyW, KeyCode::ArrowUp];
-const BACK_KEYS: [KeyCode; 2] = [KeyCode::KeyS, KeyCode::ArrowDown];
+/// The modifier that turns the arrow keys into turn and tilt (`Option` on a Mac).
+pub const ALT_KEYS: [KeyCode; 2] = [KeyCode::AltLeft, KeyCode::AltRight];
 
 /// What the keys remember between frames: whether the fly sprints, and the last forward press.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -48,19 +47,26 @@ impl MinecraftKeys {
     }
 
     /// One frame of the keys at `now_s` (real seconds): the axes
-    /// `move_local = (strafe, climb, -cruise)` as speed multiples (`turn` and `pitch` stay 0: the
-    /// mouse looks), and what was held.
+    /// `move_local = (strafe, climb, -cruise)` as speed multiples, `turn` and `pitch` (set when
+    /// `Alt` is held with the arrows, otherwise 0), and what was held.
     pub fn step(&mut self, keys: &ButtonInput<KeyCode>, now_s: f64) -> (FlightAxes, KeyActivity) {
         let axis = |plus: bool, minus: bool| f32::from(u8::from(plus)) - f32::from(u8::from(minus));
-        let forward = keys.any_pressed(FORWARD_KEYS);
-        let back = keys.any_pressed(BACK_KEYS);
-        let left = keys.any_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]);
-        let right = keys.any_pressed([KeyCode::KeyD, KeyCode::ArrowRight]);
+        let alt = keys.any_pressed(ALT_KEYS);
+        let arrow_up = keys.pressed(KeyCode::ArrowUp);
+        let arrow_down = keys.pressed(KeyCode::ArrowDown);
+        let arrow_left = keys.pressed(KeyCode::ArrowLeft);
+        let arrow_right = keys.pressed(KeyCode::ArrowRight);
+        let forward = keys.pressed(KeyCode::KeyW) || (!alt && arrow_up);
+        let back = keys.pressed(KeyCode::KeyS) || (!alt && arrow_down);
+        let left = keys.pressed(KeyCode::KeyA) || (!alt && arrow_left);
+        let right = keys.pressed(KeyCode::KeyD) || (!alt && arrow_right);
         let up = keys.pressed(KeyCode::Space);
         let down = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
         let sprint = keys.any_pressed(SPRINT_KEYS);
 
-        if keys.any_just_pressed(FORWARD_KEYS) {
+        let forward_just_pressed =
+            keys.just_pressed(KeyCode::KeyW) || (!alt && keys.just_pressed(KeyCode::ArrowUp));
+        if forward_just_pressed {
             let double = self
                 .last_forward_press_s
                 .is_some_and(|before| (0.0..=DOUBLE_TAP_W_S).contains(&(now_s - before)));
@@ -83,13 +89,18 @@ impl MinecraftKeys {
         } else {
             axis(forward, back)
         };
+        let (turn, pitch) = if alt {
+            (axis(arrow_right, arrow_left), axis(arrow_up, arrow_down))
+        } else {
+            (0.0, 0.0)
+        };
         let axes = FlightAxes {
             move_local: Vec3::new(axis(right, left), axis(up, down), -cruise),
-            turn: 0.0,
-            pitch: 0.0,
+            turn,
+            pitch,
         };
         let activity = KeyActivity {
-            any_held: forward || back || left || right || up || down || sprint,
+            any_held: forward || back || left || right || up || down || sprint || alt,
             // Climbing on the keys: the wheel waits, as for the throttle keys' climb combo.
             climb_combo_held: up || down,
         };
@@ -333,7 +344,7 @@ mod tests {
         assert_eq!(both.move_local.x, -1.0);
         let opposed = step(&mut s, &keys(&[KeyCode::ArrowLeft, KeyCode::KeyD]), 0.3);
         assert_eq!(opposed.move_local.x, 0.0);
-        // No key turns or tilts: the mouse does.
+        // Without `Alt`, no key turns or tilts.
         for key in [
             KeyCode::ArrowLeft,
             KeyCode::ArrowRight,
@@ -359,6 +370,8 @@ mod tests {
             KeyCode::KeyD,
             KeyCode::ControlLeft,
             KeyCode::ArrowLeft,
+            KeyCode::AltLeft,
+            KeyCode::AltRight,
         ] {
             let (_, a) = s.step(&keys(&[key]), 0.0);
             assert!(a.any_held && !a.climb_combo_held, "{key:?}");
@@ -367,6 +380,98 @@ mod tests {
             let (_, a) = s.step(&keys(&[key]), 0.0);
             assert!(a.any_held && a.climb_combo_held, "{key:?}");
         }
+    }
+
+    #[test]
+    fn alt_with_arrows_turns_and_tilts_in_all_four_directions() {
+        let mut s = MinecraftKeys::default();
+        for alt in [KeyCode::AltLeft, KeyCode::AltRight] {
+            for (arrows, expected_turn, expected_pitch) in [
+                (vec![KeyCode::ArrowLeft], -1.0, 0.0),
+                (vec![KeyCode::ArrowRight], 1.0, 0.0),
+                (vec![KeyCode::ArrowUp], 0.0, 1.0),
+                (vec![KeyCode::ArrowDown], 0.0, -1.0),
+                (vec![KeyCode::ArrowRight, KeyCode::ArrowUp], 1.0, 1.0),
+                (vec![KeyCode::ArrowLeft, KeyCode::ArrowDown], -1.0, -1.0),
+                (vec![KeyCode::ArrowLeft, KeyCode::ArrowRight], 0.0, 0.0),
+                (vec![KeyCode::ArrowUp, KeyCode::ArrowDown], 0.0, 0.0),
+            ] {
+                s.reset();
+                let mut held = vec![alt];
+                held.extend(arrows);
+                let axes = step(&mut s, &keys(&held), 0.0);
+                assert_eq!(axes.move_local, Vec3::ZERO, "{held:?}");
+                assert_eq!(
+                    (axes.turn, axes.pitch),
+                    (expected_turn, expected_pitch),
+                    "{held:?}"
+                );
+            }
+        }
+
+        // `Alt` alone does not move, turn, or tilt, and still counts as held.
+        s.reset();
+        let (axes, activity) = s.step(&keys(&[KeyCode::AltLeft]), 0.0);
+        assert_eq!(axes, FlightAxes::default());
+        assert!(activity.any_held && !activity.climb_combo_held);
+
+        // `WASD` and sprint still fly while turning with `Alt` + arrows.
+        s.reset();
+        let axes = step(
+            &mut s,
+            &keys(&[KeyCode::KeyW, KeyCode::AltLeft, KeyCode::ArrowLeft]),
+            0.0,
+        );
+        assert_eq!(axes.move_local, Vec3::new(0.0, 0.0, -1.0));
+        assert_eq!((axes.turn, axes.pitch), (-1.0, 0.0));
+        let axes = step(
+            &mut s,
+            &keys(&[
+                KeyCode::KeyW,
+                KeyCode::ControlLeft,
+                KeyCode::AltLeft,
+                KeyCode::ArrowRight,
+            ]),
+            0.1,
+        );
+        assert_eq!(axes.move_local, Vec3::new(0.0, 0.0, -SPRINT_MULTIPLE));
+        assert_eq!((axes.turn, axes.pitch), (1.0, 0.0));
+
+        // Tapping `Alt + ↑` twice neither sprints nor primes a double tap.
+        s.reset();
+        let mut k = keys(&[KeyCode::AltLeft, KeyCode::ArrowUp]);
+        let axes = step(&mut s, &k, 0.0);
+        assert_eq!(axes.move_local, Vec3::ZERO);
+        assert_eq!(axes.pitch, 1.0);
+        k.clear();
+        k.release(KeyCode::ArrowUp);
+        step(&mut s, &k, 0.1);
+        k.clear();
+        k.press(KeyCode::ArrowUp);
+        let axes = step(&mut s, &k, 0.2);
+        assert_eq!(axes.move_local, Vec3::ZERO);
+        assert_eq!(axes.pitch, 1.0);
+        assert!(!s.sprinting());
+        // Releasing `Alt` while `↑` is still held walks forward instead of sprinting.
+        k.clear();
+        k.release(KeyCode::AltLeft);
+        let axes = step(&mut s, &k, 0.25);
+        assert_eq!(axes.move_local, Vec3::new(0.0, 0.0, -1.0));
+        assert_eq!((axes.turn, axes.pitch), (0.0, 0.0));
+        assert!(!s.sprinting());
+
+        // Holding `Alt` while sprinting on `↑` ends the sprint and switches to pitching up.
+        s.reset();
+        let mut k = keys(&[KeyCode::ControlLeft, KeyCode::ArrowUp]);
+        let axes = step(&mut s, &k, 0.0);
+        assert_eq!(axes.move_local.z, -SPRINT_MULTIPLE);
+        assert!(s.sprinting());
+        k.clear();
+        k.press(KeyCode::AltRight);
+        let axes = step(&mut s, &k, 0.1);
+        assert_eq!(axes.move_local, Vec3::ZERO);
+        assert_eq!(axes.pitch, 1.0);
+        assert!(!s.sprinting());
     }
 
     #[test]
