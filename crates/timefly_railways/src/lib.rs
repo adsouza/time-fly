@@ -899,6 +899,25 @@ fn station(
         drawn_ground_m(near.grid, near.settings, q.x, q.y, lod)
     });
     let terrain = (ground[0] + ground[1]) * 0.5;
+    // Span surveyed concrete, steel, and stone viaducts level between their abutment ends
+    // instead of draping them down into steep coastal valleys.
+    let rise = match plan.mapped {
+        Some(v)
+            if rise > 0.
+                && plan.panels > 1
+                && matches!(
+                    v.style,
+                    urban::Style::Concrete | urban::Style::Steel | urban::Style::Brick
+                ) =>
+        {
+            let t = (s / plan.length).clamp(0., 1.) as f32;
+            let g0 = profile.ground[0] + v.at(0.);
+            let g1 = profile.ground[plan.panels] + v.at(1.);
+            let chord = g0 + (g1 - g0) * t;
+            (terrain + rise).max(chord) - terrain
+        }
+        _ => rise,
+    };
     let (mut heights, elevated) = settle_heights(ground, terrain, rise, shift, deck, || {
         profile.ground[index] + shift
     });

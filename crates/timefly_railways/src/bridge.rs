@@ -22,8 +22,8 @@ pub(super) fn key(p: DVec2) -> Key {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Level {
-    water: f32,
-    distance: f32,
+    pub(super) water: f32,
+    pub(super) distance: f32,
 }
 impl Level {
     fn advance(self, d: f32) -> Self {

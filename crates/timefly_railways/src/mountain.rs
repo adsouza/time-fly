@@ -105,9 +105,15 @@ pub(super) fn grade(edges: &mut [Profile]) {
             let right = at(hi, s + r);
             let relief = (left - h).abs().max((right - h).abs());
             let strength = ((relief - 8.) / 18.).clamp(0., 1.);
-            let offset = ((left + right) * 0.5 - h) * strength * 0.78;
+            let mid = (left + right) * 0.5;
+            let factor = if mid > h { 1.0 } else { 0.78 };
+            let offset = (mid - h) * strength * factor;
             let shift = offset.signum() * (offset.abs() - 1.).max(0.);
-            edges[i].grade[j] = shift * (water_distance[k] / WINDOW).min(1.) as f32;
+            edges[i].grade[j] = if shift < 0. {
+                shift * (water_distance[k] / WINDOW).min(1.) as f32
+            } else {
+                shift
+            };
         }
     }
 }
@@ -300,7 +306,7 @@ impl Structure {
             let foot = p - y * (d.max(0.) + 3.);
             self.beam(foot, p - y * 1.1, side, 4.3, 2.6, STONE);
             self.beam(p - y * 2., p - y * 0.78, side, 6.3, 3.1, ROCK);
-            if d > 6. {
+            if drop[0] > 6. && drop[1] > 6. {
                 let along = (b - a).normalize_or_zero();
                 for sign in [-1., 1.] {
                     self.beam(
@@ -388,5 +394,47 @@ mod tests {
                 .all(|v| v[0][0][3] == HALF && v[0][1][3] == APERTURE)
         );
         assert!(mesh.mesh().is_some());
+    }
+
+    #[test]
+    fn viaduct_omits_flared_buttresses_at_cliff_abutments() {
+        let mut mesh = Structure::default();
+        mesh.viaduct(
+            Vec3::new(0., 30., 0.),
+            Vec3::new(10., 30., 0.),
+            Vec3::Z,
+            [20., 20.],
+            true,
+            false,
+        );
+        let mut abutment = Structure::default();
+        abutment.viaduct(
+            Vec3::new(0., 30., 0.),
+            Vec3::new(10., 30., 0.),
+            Vec3::Z,
+            [20., 2.],
+            true,
+            false,
+        );
+        assert!(
+            mesh.mesh().unwrap().count_vertices() > abutment.mesh().unwrap().count_vertices(),
+            "cliff abutment panels must omit outward flared buttresses"
+        );
+    }
+
+    #[test]
+    fn valley_viaduct_keeps_full_grade_across_dry_hollow_near_creek() {
+        let mut path = [edge(-500., 0., -40.), edge(500., 0., -40.)];
+        // A narrow creek sample at the valley floor must not collapse the viaduct grade.
+        path[0].samples[50] = Some(bridge::Level {
+            water: 1160.,
+            distance: 0.,
+        });
+        grade(&mut path);
+        let beside_creek = path[0].grade[45];
+        assert!(
+            beside_creek > 15.,
+            "valley viaduct beside creek collapsed to {beside_creek}"
+        );
     }
 }
