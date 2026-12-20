@@ -51,6 +51,29 @@ pub(super) struct PackCache {
     handles: HashMap<(Layer, usize), crate::asset_retry::SceneryLoad<Pack>>,
 }
 
+impl PackCache {
+    /// Drops loaded handles not needed by any currently active/pending tile, while keeping
+    /// omitted sentinels until their tiles are evicted by `retain`.
+    pub(super) fn release_idle(
+        &mut self,
+        active: &[(SettlementTileKey, super::tiles::TileDetail)],
+    ) {
+        let mut needed_bundles = HashSet::new();
+        for &(key, detail) in active {
+            if let Some(ids) = self.tiles.get(&key) {
+                for &(layer, i) in ids {
+                    if layer == Layer::ModernStreets && !detail.street() {
+                        continue;
+                    }
+                    needed_bundles.insert((layer, i / FRAMES_PER_PACK));
+                }
+            }
+        }
+        self.handles
+            .retain(|bundle, load| load.is_omitted() || needed_bundles.contains(bundle));
+    }
+}
+
 #[derive(SystemParam)]
 pub(super) struct SurveyPacks<'w, 's> {
     assets: Option<Res<'w, Assets<Pack>>>,
@@ -62,6 +85,9 @@ pub(super) struct SurveyPacks<'w, 's> {
 impl SurveyPacks<'_, '_> {
     pub fn clear(&mut self) {
         *self.cache = default();
+    }
+    pub fn release_idle(&mut self, active: &[(SettlementTileKey, super::tiles::TileDetail)]) {
+        self.cache.release_idle(active);
     }
     pub fn retain(&mut self, generation: u64, keys: &HashSet<SettlementTileKey>) {
         if self.cache.generation != Some(generation) {
@@ -450,5 +476,56 @@ mod tests {
         assert_eq!(image.texture_descriptor.size.height, TEXTURE_PX);
         assert_eq!(image.texture_descriptor.mip_level_count, mip_levels());
         assert_eq!(image.data.as_ref().unwrap().len(), layer_bytes());
+    }
+
+    #[test]
+    fn release_idle_drops_loaded_handles_but_keeps_omitted_sentinels() {
+        use super::super::tiles::TileDetail;
+        use bevy::asset::Handle;
+
+        let tile = SettlementTileKey { ix: 0, iz: 0 };
+        let roads_bundle = (Layer::ModernRoads, 0);
+        let streets_bundle = (Layer::ModernStreets, 0);
+        let omitted_bundle = (Layer::ModernBuildings, 1);
+
+        let mut cache = PackCache::default();
+        cache.tiles.insert(
+            tile,
+            vec![
+                (Layer::ModernRoads, 0),
+                (Layer::ModernStreets, 0),
+                (Layer::ModernBuildings, FRAMES_PER_PACK),
+            ],
+        );
+        let dummy_handle = || Handle::<Pack>::default();
+        cache.handles.insert(
+            roads_bundle,
+            crate::asset_retry::SceneryLoad::new(dummy_handle(), 0.0),
+        );
+        cache.handles.insert(
+            streets_bundle,
+            crate::asset_retry::SceneryLoad::new(dummy_handle(), 0.0),
+        );
+        // Mark omitted by creating a handle then settling it against a missing asset past timeout.
+        let mut omitted = crate::asset_retry::SceneryLoad::new(dummy_handle(), 0.0);
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default())
+            .init_asset::<Pack>();
+        let server = app.world().resource::<AssetServer>();
+        let assets = app.world().resource::<Assets<Pack>>();
+        assert!(omitted.settled(server, assets, 10_000.0));
+        assert!(omitted.is_omitted());
+        cache.handles.insert(omitted_bundle, omitted);
+
+        // When active at Chunks detail, ModernRoads stays, ModernStreets drops, omitted stays.
+        cache.release_idle(&[(tile, TileDetail::Chunks)]);
+        assert!(cache.handles.contains_key(&roads_bundle));
+        assert!(!cache.handles.contains_key(&streets_bundle));
+        assert!(cache.handles.contains_key(&omitted_bundle));
+
+        // When no tiles are active, all loaded handles drop; omitted sentinel stays until eviction.
+        cache.release_idle(&[]);
+        assert!(!cache.handles.contains_key(&roads_bundle));
+        assert!(cache.handles.contains_key(&omitted_bundle));
     }
 }

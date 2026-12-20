@@ -98,6 +98,11 @@ impl<A: bevy::asset::Asset> SceneryLoad<A> {
         assets.get(self.handle.as_ref()?.id())
     }
 
+    /// Whether this scenery input has already been omitted until eviction.
+    pub(crate) fn is_omitted(&self) -> bool {
+        self.handle.is_none()
+    }
+
     pub(crate) fn settled(
         &mut self,
         server: &bevy::asset::AssetServer,

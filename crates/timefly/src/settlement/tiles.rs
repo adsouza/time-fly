@@ -626,6 +626,8 @@ pub(super) fn stream_settlement_tiles(
         Some(budget) => step_budgeted(tiles, &mut packs, &source, &needed, &keep, budget),
         None => start_tasks(tiles, &mut packs, &source, &needed),
     }
+    let active = active_tile_details(tiles, &needed);
+    packs.release_idle(&active);
 
     // Report once every needed tile is placed at its wanted detail after a change.
     let all = needed.iter().all(|(k, d)| {
@@ -660,6 +662,24 @@ fn finish_tile(job: TileJob) -> TileLayout {
         warn!(pack = %failure.pack, frame = failure.index, error = %failure.reason, "skipping invalid survey frame");
     }
     job.finish()
+}
+
+/// Lists tiles that are pending, pack-waiting, placing, or upgrading to a higher detail level.
+fn active_tile_details(
+    tiles: &SettlementTiles,
+    needed: &[(SettlementTileKey, f64)],
+) -> Vec<(SettlementTileKey, TileDetail)> {
+    needed
+        .iter()
+        .filter_map(|(k, d)| {
+            let wanted = wanted_detail(*d);
+            tiles
+                .shown
+                .get(k)
+                .is_none_or(|t| t.layout.survey.detail < wanted)
+                .then_some((*k, wanted))
+        })
+        .collect()
 }
 
 /// A tile no step or task has started on, and not yet shown at `wanted` detail.
