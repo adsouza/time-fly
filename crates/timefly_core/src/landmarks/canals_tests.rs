@@ -53,7 +53,7 @@ fn chicagos_engineered_main_stem_has_water_through_the_loop() {
             marks(year)
                 .iter()
                 .any(|m| matches!(m, Mark::Water {a,b,half}
-            if (65.0..80.0).contains(&(half*2.0)) && a.distance(*b) > 100.)),
+            if (65.0..80.0).contains(&(half[0]*2.0)) && a.distance(*b) > 100.)),
             "{year}"
         );
     }
@@ -70,7 +70,7 @@ fn hare_island_keeps_its_narrow_northern_strait() {
             marks(year)
                 .iter()
                 .any(|mark| matches!(mark, Mark::Water { half, a, b }
-            if (*half - 25.0).abs() < 0.1 && a.distance(*b) > 50.0)),
+            if (half[0] - 25.0).abs() < 0.1 && a.distance(*b) > 50.0)),
             "{year}"
         );
     }
@@ -85,7 +85,7 @@ fn the_thonburi_cut_separates_the_two_capital_banks() {
     for year in [1776, 1929, 1991, 2026] {
         assert!(
             marks(year).iter().any(|mark| matches!(mark,
-                Mark::Water { half, .. } if (175.0..250.0).contains(&(half * 2.0))
+                Mark::Water { half, .. } if (175.0..250.0).contains(&(half[0] * 2.0))
             )),
             "{year}"
         );
@@ -108,6 +108,34 @@ fn venices_grand_canal_runs_at_sea_level() {
     let look = look_at(reach, CalendarYear(1526)).expect("standing in 1526");
     assert_eq!(look.state, State::Water);
     assert_eq!(look.width_m, 60.0);
+    // Tapered narrows at the Rialto pinch while staying 60 m wide away from it.
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let grand: Vec<_> = for_region(&courses, &spec(45.438036, 12.3359744, 2026))
+        .into_iter()
+        .filter(|p| p.reach == "venice-canal-grande")
+        .collect();
+    let marks = water_marks(&grand);
+    let near_rialto = marks
+        .iter()
+        .filter_map(|m| match m {
+            Mark::Water { a, b, half } if a.length().min(b.length()) < 20.0 => {
+                Some(half[0].min(half[1]))
+            }
+            _ => None,
+        })
+        .fold(f64::INFINITY, f64::min);
+    assert!((near_rialto - 14.5).abs() < 0.5, "{near_rialto}");
+    let far_from_rialto = marks
+        .iter()
+        .filter_map(|m| match m {
+            Mark::Water { a, b, half } if a.length().min(b.length()) > 250.0 => {
+                Some(half[0].max(half[1]))
+            }
+            _ => None,
+        })
+        .fold(0.0, f64::max);
+    assert!((far_from_rialto - 30.0).abs() < 0.5, "{far_from_rialto}");
 }
 
 /// Venice's rii are painted from their survey and dated: open since de' Barbari's view of 1500
@@ -330,6 +358,7 @@ fn a_canal_writes_still_water_at_its_true_width() {
             caption: String::new(),
         },
         points: vec![DVec2::new(-10_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
+        half_widths: Vec::new(),
     };
     grade_pieces(&mut f, std::slice::from_ref(&piece));
     // The course runs into the river at its east end, so its one pound takes the river's level.
@@ -409,6 +438,7 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
             caption: String::new(),
         },
         points: vec![DVec2::new(-12_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
+        half_widths: Vec::new(),
     };
     grade_pieces(&mut f, std::slice::from_ref(&piece));
     // One pound at 26 m through the ridge, cut down, without a lock.
@@ -547,12 +577,13 @@ fn painted_canals_go_to_the_paint_not_the_grade() {
             DVec2::new(0.0, 0.0),
             DVec2::new(800.0, 300.0),
         ],
+        half_widths: Vec::new(),
     };
     grade_pieces(&mut f, std::slice::from_ref(&piece));
     assert!((0..n * n).all(|i| f.river()[i] == RIVER_NONE));
     let marks = water_marks(std::slice::from_ref(&piece));
     assert_eq!(marks.len(), 2);
-    assert!(matches!(marks[0], Mark::Water { half, .. } if half == 12.5));
+    assert!(matches!(marks[0], Mark::Water { half, .. } if half == [12.5; 2]));
     // A painted reach gone or dry paints nothing; an unpainted one never does.
     for look in [
         Look {
@@ -589,6 +620,7 @@ fn grade_connected_channels_skips_unlevelled_dry_canals_only() {
             caption: String::new(),
         },
         points,
+        half_widths: Vec::new(),
     };
     let line = vec![DVec2::new(-1_000.0, 0.0), DVec2::new(1_000.0, 0.0)];
 

@@ -618,3 +618,43 @@ fn berlins_landmarks_carry_their_war_damage() {
         assert!((t - height).abs() < 1.5, "Schauspielhaus {year}: {t}");
     }
 }
+
+#[test]
+fn rialto_evolves_from_pontoon_and_timber_to_stone_arch() {
+    let id = "crossing-rialto";
+    let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+    assert!(standing_at(e, YearsBp::of_year(1180)).is_none());
+
+    let top = |m: &Model| {
+        m.triangles()
+            .flat_map(|t| t.into_iter().map(|p| p.y))
+            .fold(0_f32, f32::max)
+    };
+    let pontoon = at(id, 1181);
+    let timber = at(id, 1255);
+    let timber_shops = at(id, 1526);
+    let stone = at(id, 1591);
+    assert!((top(&pontoon) - 3.1).abs() < 0.5, "{}", top(&pontoon));
+    assert!((top(&timber) - 10.6).abs() < 0.5, "{}", top(&timber));
+    assert!(
+        (top(&timber_shops) - 11.5).abs() < 0.5,
+        "{}",
+        top(&timber_shops)
+    );
+    assert!((top(&stone) - 16.9).abs() < 0.5, "{}", top(&stone));
+
+    // Navigable channel stays open under the drawbridge and stone arch.
+    for m in [&timber, &timber_shops, &stone] {
+        assert!(!occupied(m, 0., 4.0, 0.));
+    }
+    assert!(!occupied(&stone, 0., 6.5, 0.));
+
+    // Stone bridge has open central walkway and porticos, 24 shops, and solid abutments.
+    assert!(!occupied(&stone, 0., 10.5, 0.));
+    for side in [-1., 1.] {
+        assert!(!occupied(&stone, 0., 10.5, side * 5.3));
+        assert!(occupied(&stone, 4.0, 10.0, side * 5.3));
+        assert!(occupied(&stone, side * 24.0, 1.0, 0.));
+        assert!(occupied(&stone, side * 20.0, 2.5, 0.));
+    }
+}

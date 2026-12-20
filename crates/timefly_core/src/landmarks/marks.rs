@@ -197,9 +197,9 @@ pub enum Mark {
     Fill { a: DVec2, b: DVec2, c: DVec2 },
     /// An exposed chalk triangle, wound as for a fill.
     Chalk { a: DVec2, b: DVec2, c: DVec2 },
-    /// A painted canal's water from `a` to `b`, `half` its half-width, with its quays' stone
-    /// edges [`QUAY_EDGE_M`] wide either side ([`super::canals::water_marks`]).
-    Water { a: DVec2, b: DVec2, half: f64 },
+    /// A painted canal's water from `a` to `b`, `half` its half-width at `a` and `b`, with its
+    /// quays' stone edges [`QUAY_EDGE_M`] wide either side ([`super::canals::water_marks`]).
+    Water { a: DVec2, b: DVec2, half: [f64; 2] },
 }
 
 /// The width (m) of the stone edge the paint draws along each bank of a painted canal.
@@ -221,7 +221,7 @@ impl Mark {
             }
             Mark::Fill { a, b, c } | Mark::Chalk { a, b, c } => (a.min(b).min(c), a.max(b).max(c)),
             Mark::Water { a, b, half } => {
-                let r = half + QUAY_EDGE_M;
+                let r = half[0].max(half[1]) + QUAY_EDGE_M;
                 (a.min(b) - r, a.max(b) + r)
             }
         }
@@ -236,7 +236,8 @@ impl Mark {
                 (d - (half[0] + (half[1] - half[0]) * t)).max(0.0)
             }
             Mark::Water { a, b, half } => {
-                (segment_distance(p, a, b).0 - half - QUAY_EDGE_M).max(0.0)
+                let (d, t) = segment_distance(p, a, b);
+                (d - (half[0] + (half[1] - half[0]) * t) - QUAY_EDGE_M).max(0.0)
             }
             Mark::Fill { a, b, c } | Mark::Chalk { a, b, c } => [(a, b), (b, c), (c, a)]
                 .iter()

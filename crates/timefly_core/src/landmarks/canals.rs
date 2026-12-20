@@ -161,6 +161,19 @@ pub struct Stage {
     pub sources: Vec<String>,
 }
 
+/// A local narrowing along a painted canal reach (e.g. the Grand Canal at the Rialto pinch).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Narrow {
+    /// `[lat, lon]` centre of the narrow section.
+    pub at: [f64; 2],
+    /// Channel width (m) at the narrowest part (must be `> 0` and `<= reach.width_m`).
+    pub width_m: f64,
+    /// Half-length (m) of the constant-width narrow section around `at`.
+    pub half_span_m: f64,
+    /// Distance (m) over which the width tapers smoothly back to `reach.width_m`.
+    pub taper_m: f64,
+}
+
 /// A reach of a canal: a stretch with one history, between two named places.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Reach {
@@ -181,6 +194,9 @@ pub struct Reach {
     /// city canal too narrow, and too close to its neighbours, for the texels.
     #[serde(default)]
     pub painted: bool,
+    /// Local tapered narrowings along the reach.
+    #[serde(default)]
+    pub narrows: Vec<Narrow>,
     pub stages: Vec<Stage>,
 }
 
@@ -247,6 +263,14 @@ impl Table {
             }
             if r.level_m.is_some_and(|l| !(-500.0..=5_000.0).contains(&l)) {
                 return Err(TableError::BadLevel(r.id.clone()));
+            }
+            if r.narrows.iter().any(|n| {
+                !(n.width_m > 0.0
+                    && n.width_m <= r.width_m
+                    && n.half_span_m >= 0.0
+                    && n.taper_m > 0.0)
+            }) {
+                return Err(TableError::BadSize(r.id.clone()));
             }
         }
         Ok(())
@@ -329,6 +353,23 @@ pub struct Piece {
     pub look: Look,
     /// The course in region-local metres (`+x` east, `-z` north).
     pub points: Vec<DVec2>,
+    /// Per-vertex half-widths (m) when narrowed; empty means uniform `look.width_m * 0.5`.
+    pub half_widths: Vec<f64>,
+}
+
+impl Piece {
+    /// Half-width (m) at vertex `i`.
+    pub fn half_width(&self, i: usize) -> f64 {
+        self.half_widths
+            .get(i)
+            .copied()
+            .unwrap_or(self.look.width_m * 0.5)
+    }
+
+    /// Half-widths (m) at the start and end of segment `seg`.
+    pub fn segment_half_widths(&self, seg: usize) -> [f64; 2] {
+        [self.half_width(seg), self.half_width(seg + 1)]
+    }
 }
 
 /// The pieces of the reaches in `courses` that stand at the region's age, each an unbroken run
@@ -342,13 +383,64 @@ pub fn for_region(courses: &Courses, spec: &RegionSpec) -> Vec<Piece> {
         let (Some(look), Some(course)) = (look_at(reach, year), courses.get(&reach.id)) else {
             continue;
         };
+        let local_narrows: Vec<(DVec2, &Narrow)> = reach
+            .narrows
+            .iter()
+            .filter_map(|n| {
+                let (x, z) = basis.dir_to_local(geo_to_render(latlon_to_geo(n.at[0], n.at[1])))?;
+                let reach_m = limit + n.half_span_m + n.taper_m;
+                (x.abs().max(z.abs()) <= reach_m).then_some((DVec2::new(x, z), n))
+            })
+            .collect();
         let mut run: Vec<DVec2> = Vec::new();
         let flush = |run: &mut Vec<DVec2>, out: &mut Vec<Piece>| {
             if run.len() >= 2 {
+                let (points, half_widths) = if local_narrows.is_empty() {
+                    (std::mem::take(run), Vec::new())
+                } else {
+                    let base_half = look.width_m * 0.5;
+                    let mut pts = Vec::with_capacity(run.len());
+                    pts.push(run[0]);
+                    for w in run.windows(2) {
+                        let (a, b) = (w[0], w[1]);
+                        let len = a.distance(b);
+                        let ab = b - a;
+                        let ab2 = ab.length_squared().max(1e-12);
+                        let near = local_narrows.iter().any(|&(c, n)| {
+                            let t = ((c - a).dot(ab) / ab2).clamp(0.0, 1.0);
+                            c.distance(a + ab * t) <= n.half_span_m + n.taper_m
+                        });
+                        if near {
+                            let k = (len / 30.0).ceil().clamp(1.0, 4.0) as usize;
+                            for step in 1..=k {
+                                pts.push(a.lerp(b, step as f64 / k as f64));
+                            }
+                        } else {
+                            pts.push(b);
+                        }
+                    }
+                    run.clear();
+                    let hw = pts
+                        .iter()
+                        .map(|&p| {
+                            let mut half = base_half;
+                            for &(c, n) in &local_narrows {
+                                let d = p.distance(c);
+                                let t = ((d - n.half_span_m) / n.taper_m).clamp(0.0, 1.0);
+                                let s = t * t * (3.0 - 2.0 * t);
+                                let w = n.width_m * 0.5 + (base_half - n.width_m * 0.5) * s;
+                                half = half.min(w);
+                            }
+                            half
+                        })
+                        .collect();
+                    (pts, hw)
+                };
                 out.push(Piece {
                     reach: reach.id.clone(),
                     look: look.clone(),
-                    points: std::mem::take(run),
+                    points,
+                    half_widths,
                 });
             }
             run.clear();
@@ -699,12 +791,14 @@ pub fn water_marks(pieces: &[Piece]) -> Vec<Mark> {
         .iter()
         .filter(|p| p.look.painted && p.look.state == State::Water)
         .flat_map(|p| {
-            let half = p.look.width_m / 2.0;
-            p.points.windows(2).map(move |w| Mark::Water {
-                a: w[0],
-                b: w[1],
-                half,
-            })
+            p.points
+                .windows(2)
+                .enumerate()
+                .map(move |(i, w)| Mark::Water {
+                    a: w[0],
+                    b: w[1],
+                    half: p.segment_half_widths(i),
+                })
         })
         .collect()
 }

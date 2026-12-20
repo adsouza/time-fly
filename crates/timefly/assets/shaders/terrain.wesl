@@ -1328,7 +1328,7 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec4<f32> {
         if m.cells.w == 2u {
             let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
             let d = length(xz - (a + e * t));
-            let half = bitcast<f32>(m.cells.x);
+            let half = mix(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.z), t);
             let outer = half + bitcast<f32>(m.cells.y);
             let water = clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0);
             let edge = clamp((outer + aa - d) / (2.0 * aa), 0.0, 1.0) * min(outer / aa, 1.0);

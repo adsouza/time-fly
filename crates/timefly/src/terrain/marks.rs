@@ -13,7 +13,7 @@
 //! | [`MARK_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot: `first ref << 16 \| ref count`, or `sub-table << 16 \| 0xffff` for a busy bucket split into [`MARK_SUB`]² sub-buckets |
 //! | [`MARK_SUB_SLOTS`] | the sub-tables, [`MARK_SUB`]² entries each (`first ref << 16 \| ref count`), rows from the bucket's minimum corner |
 //! | [`MARK_REF_SLOTS`] | the references, four mark indices a slot |
-//! | [`MAX_MARKS`] | the marks: a stroke `cells = [half-width at a, half-width at b, strength, 0]` (`f32` bits but the last), `morph = [a x, a z, b x, b z]`; a fill `cells = [c x, c z, strength, 1]`, `morph = [a x, a z, b x, b z]`; a canal's water `cells = [half-width, quay edge width, 1, 2]`, `morph = [a x, a z, b x, b z]` |
+//! | [`MAX_MARKS`] | the marks: a stroke `cells = [half-width at a, half-width at b, strength, 0]` (`f32` bits but the last), `morph = [a x, a z, b x, b z]`; a fill `cells = [c x, c z, strength, 1]`, `morph = [a x, a z, b x, b z]`; a canal's water `cells = [half-width at a, quay edge width, half-width at b, 2]`, `morph = [a x, a z, b x, b z]` |
 //!
 //! The window is [`MARK_BUCKETS`]² buckets of [`MARK_BUCKET_M`] round the camera's ground, snapped
 //! to [`MARK_RECENTRE_M`] ([`window_focus`]): the marks are fixed for a region and a date, so the
@@ -234,9 +234,9 @@ pub fn mark_slots_at(marks: &[Mark], middle: DVec2) -> Vec<PatchInstance> {
             },
             Mark::Water { a, b, half } => PatchInstance {
                 cells: [
-                    (half as f32).to_bits(),
+                    (half[0] as f32).to_bits(),
                     (QUAY_EDGE_M as f32).to_bits(),
-                    1.0f32.to_bits(),
+                    (half[1] as f32).to_bits(),
                     2,
                 ],
                 morph: [a.x as f32, a.y as f32, b.x as f32, b.y as f32],
@@ -305,7 +305,9 @@ fn covers_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 4
             let ab = b - a;
             let t = ((p - a).dot(ab) / ab.length_squared().max(1e-6)).clamp(0.0, 1.0);
             let d = (p - (a + ab * t)).length();
-            let (half, edge) = (f32::from_bits(m.cells[0]), f32::from_bits(m.cells[1]));
+            let half = f32::from_bits(m.cells[0])
+                + (f32::from_bits(m.cells[2]) - f32::from_bits(m.cells[0])) * t;
+            let edge = f32::from_bits(m.cells[1]);
             let band = |h: f32| ((h + aa - d) / (2.0 * aa)).clamp(0.0, 1.0) * (h / aa).min(1.0);
             let water = band(half);
             cover[1] = cover[1].max(water);
@@ -379,7 +381,7 @@ mod tests {
         let marks = [Mark::Water {
             a: DVec2::new(-500.0, 100.0),
             b: DVec2::new(500.0, 100.0),
-            half: 12.5,
+            half: [12.5; 2],
         }];
         let slots = mark_slots(&marks);
         assert_eq!(slots[0].cells[0], 1);
@@ -534,6 +536,18 @@ mod tests {
         let (count, now) = slots_at(2026);
         assert!(count > 500, "{count}");
         assert!(water(&now, 45.4381, 12.3359) > 0.99);
+        assert!(water(&now, 45.438036, 12.3359744) > 0.99);
+        // The narrowed Grand Canal leaves both Rialto bridge landings (±24 m along 129°) dry.
+        let (cx, cz) = local(45.438036, 12.3359744);
+        let yaw = 129.0f64.to_radians();
+        let (ax, az) = (yaw.sin() as f32, -yaw.cos() as f32);
+        for side in [-24.0f32, 24.0] {
+            assert_eq!(
+                water_at(&now, cx + ax * side, cz + az * side, 0.5)[0],
+                0.0,
+                "landing at {side}"
+            );
+        }
         assert!(water(&now, 45.436228, 12.320655) > 0.99);
         // A house's yard between the Rio Novo and the Grand Canal: dry.
         assert_eq!(water(&now, 45.4378, 12.3225), 0.0);
