@@ -19,6 +19,7 @@ mod floodplain;
 pub mod globe_paint;
 pub mod globe_water;
 mod graph;
+pub mod historical_lakes;
 pub mod lakemap;
 mod lakes;
 mod lattice;

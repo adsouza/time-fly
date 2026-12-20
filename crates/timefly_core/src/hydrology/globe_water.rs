@@ -101,12 +101,32 @@ pub fn bucket_of(dir: RenderDir, bucket_n: u32) -> u32 {
 impl GlobeWater {
     /// Packs `hydro`'s lakes and its rivers of at least [`APRON_RIVER_MIN_DISCHARGE_M3S`].
     pub fn build(hydro: &EraHydrology) -> GlobeWater {
+        Self::build_at(hydro, None)
+    }
+
+    /// Packs `hydro`'s lakes (including dated historical lakes when `hydro.data_lakes` and
+    /// `year` is supplied) and its rivers of at least [`APRON_RIVER_MIN_DISCHARGE_M3S`].
+    pub fn build_at(
+        hydro: &EraHydrology,
+        year: Option<crate::deep_time::CalendarYear>,
+    ) -> GlobeWater {
         let lattice = hydro.lattice;
         let n = lattice.n;
         let mut lake_levels = vec![NO_LAKE_M; 6 * n as usize * n as usize];
         for (node, lake) in hydro.lake_footprints() {
             if let Some(l) = hydro.lakes.get(lake as usize) {
                 lake_levels[node as usize] = l.level_m;
+            }
+        }
+        if hydro.data_lakes
+            && let Some(year) = year
+        {
+            for (node, slot) in lake_levels.iter_mut().enumerate() {
+                let (lat, lon) =
+                    crate::geo::geo_to_latlon(crate::geo::render_to_geo(lattice.dir(node as u32)));
+                if let Some(level_m) = super::historical_lakes::level_at(lat, lon, year) {
+                    *slot = (*slot).max(level_m);
+                }
             }
         }
         let chains = river_chains(hydro);

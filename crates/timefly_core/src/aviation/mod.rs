@@ -1059,6 +1059,21 @@ mod tests {
         assert!(keys(1776, 51.42, -0.3).is_empty());
     }
     #[test]
+    fn mexico_city_airfields_follow_historical_openings() {
+        let cdmx = |y| keys(y, 19.43, -99.08);
+        assert!(cdmx(1929).contains(&"BALBUENA"));
+        assert!(cdmx(1950).contains(&"BALBUENA"));
+        assert!(!cdmx(1991).contains(&"BALBUENA"));
+        assert!(cdmx(1991).contains(&"MMMX"));
+        assert!(cdmx(2026).contains(&"MMMX"));
+        let aifa = |y| keys(y, 19.74, -99.01);
+        assert!(!aifa(1991).contains(&"MMSM"));
+        assert!(aifa(2026).contains(&"MMSM"));
+        let toluca = |y| keys(y, 19.34, -99.56);
+        assert!(!toluca(1980).contains(&"MMTO"));
+        assert!(toluca(1991).contains(&"MMTO"));
+    }
+    #[test]
     fn traffic_follows_the_years_between_stops() {
         let daily = |y| field(y, 51.47, -0.46, "EGLL").daily;
         assert!(daily(1950) < daily(1975) && daily(1975) < daily(1991));

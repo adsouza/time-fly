@@ -412,6 +412,14 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
     let row = super::pacific::family_for(row, geo, age, style);
     let town = matches!(tier, Tier::MarketTown | Tier::Town);
     let row = super::caribbean::family_for(row, geo, style, town);
+    // Spanish colonial towns in Central Mexico, Mesoamerica and the Andes built whitewashed
+    // masonry and tile roofs round the plaza, while pre-1521, Nahua plaza towns and rural
+    // villages keep adobe and stone.
+    let row = if row == "american-adobe-stone" && style == Style::Colonial && town {
+        "mediterranean-stone"
+    } else {
+        row
+    };
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
     }
@@ -2754,6 +2762,40 @@ mod tests {
     fn a_short_citation_is_surname_and_year() {
         assert_eq!(short_cite(OLIVER), "Oliver 1997");
         assert_eq!(short_cite(BELLWOOD), "Bellwood 1997");
+    }
+
+    #[test]
+    fn mexico_city_switches_to_colonial_stone_then_modern_and_metro() {
+        let at = |lat, lon, year, tier, style| {
+            family_at(latlon_to_geo(lat, lon), YearsBp::of_year(year), tier, style)
+        };
+        assert_eq!(
+            at(19.433, -99.133, 1520, Tier::Town, Style::Plaza),
+            "american-adobe-stone"
+        );
+        for year in [1526, 1776, 1857, 1929] {
+            assert_eq!(
+                at(19.433, -99.133, year, Tier::Town, Style::Colonial),
+                "mediterranean-stone",
+                "{year}"
+            );
+        }
+        assert_eq!(
+            at(19.433, -99.133, 1950, Tier::Town, Style::Modern),
+            "modern"
+        );
+        for year in [1991, 2026] {
+            assert_eq!(
+                at(19.433, -99.133, year, Tier::Town, Style::Metro),
+                "metro",
+                "{year}"
+            );
+        }
+        // Nahua plaza towns at 1526 retain adobe and stone.
+        assert_eq!(
+            at(19.50, -98.89, 1526, Tier::Town, Style::Plaza),
+            "american-adobe-stone"
+        );
     }
 
     #[test]
