@@ -235,6 +235,9 @@ pub fn project(
         area.reserve(survey, tri);
         area.surface(survey, tri);
     }
+    if form == 15 || form == PIER_SHORE {
+        area.emit_perimeter_skirts(survey, rings);
+    }
 }
 
 /// A works area's paint: grey when disused, else by its form.
@@ -436,6 +439,77 @@ impl Works<'_> {
         ShoreFace::Draw
     }
 
+    /// Emits vertical bulkhead walls along the outer perimeter rings of wharves (`form == 15`)
+    /// and wet edges of `PIER_SHORE` polygons so they never appear as floating paper-thin sheets.
+    fn emit_perimeter_skirts(&self, survey: &mut Survey, rings: &[Vec<DVec2>]) {
+        if !survey.detail.chunks() {
+            return;
+        }
+        let grid = &self.source.grid;
+        let wall_colour = Some([92, 88, 82]);
+        for ring in rings {
+            if ring.len() < 3 {
+                continue;
+            }
+            for (&ra, &rb) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+                let Some((a, b)) = crate::roads::clip(ra, rb, self.lo, self.hi) else {
+                    continue;
+                };
+                if a.distance_squared(b) < 1e-4 {
+                    continue;
+                }
+                let steps = (a.distance(b) / 32.).ceil().max(1.) as usize;
+                for j in 0..steps {
+                    let u = a.lerp(b, j as f64 / steps as f64);
+                    let v = a.lerp(b, (j + 1) as f64 / steps as f64);
+                    let (top_u, top_v, bot_u, bot_v) = if self.form == 15 {
+                        let surf_u = blended_surface_m(grid, u.x, u.y);
+                        let surf_v = blended_surface_m(grid, v.x, v.y);
+                        let g_u = drawn_ground_m(grid, &self.source.settings, u.x, u.y, 0);
+                        let g_v = drawn_ground_m(grid, &self.source.settings, v.x, v.y, 0);
+                        (
+                            g_u.max(surf_u) + 1.0,
+                            g_v.max(surf_v) + 1.0,
+                            surf_u - 2.0,
+                            surf_v - 2.0,
+                        )
+                    } else {
+                        let (Some(wu), Some(wv)) = (self.wash_level(u), self.wash_level(v)) else {
+                            continue;
+                        };
+                        (
+                            wu + SHORE_HEIGHT_M,
+                            wv + SHORE_HEIGHT_M,
+                            wu - 1.0,
+                            wv - 1.0,
+                        )
+                    };
+                    if top_u <= bot_u && top_v <= bot_v {
+                        continue;
+                    }
+                    let mid = (u + v) * 0.5;
+                    let cell = (mid / CHUNK_M).floor().as_ivec2();
+                    let u_top = Vec3::new(u.x as f32, top_u, u.y as f32);
+                    let v_top = Vec3::new(v.x as f32, top_v, v.y as f32);
+                    let u_bot = Vec3::new(u.x as f32, bot_u, u.y as f32);
+                    let v_bot = Vec3::new(v.x as f32, bot_v, v.y as f32);
+                    let surfaces = &mut Arc::make_mut(&mut survey.chunks)
+                        .entry((cell.x, cell.y))
+                        .or_default()
+                        .surfaces;
+                    surfaces.push(Surface {
+                        face: [u_top, v_top, v_bot],
+                        colour: wall_colour,
+                    });
+                    surfaces.push(Surface {
+                        face: [u_top, v_bot, u_bot],
+                        colour: wall_colour,
+                    });
+                }
+            }
+        }
+    }
+
     /// A works ground face, on the ground (a wharf's a metre over the water surface), unless
     /// it lies in water more than half a metre deep (a wharf's never does).
     fn ground_face(&self, survey: &mut Survey, face: [DVec2; 3]) {
@@ -575,5 +649,79 @@ mod tests {
                 .sum();
             assert!((area - 2.).abs() < 1e-10);
         }
+    }
+
+    #[test]
+    fn wharf_emits_vertical_bulkhead_skirts_below_water() {
+        use timefly_core::{
+            deep_time::YearsBp,
+            geo::{geo_to_render, latlon_to_geo},
+            region::grid::{Field, RegionGrid, RegionSpec},
+            terrain::LodSettings,
+        };
+        let centre = geo_to_render(latlon_to_geo(0., 0.));
+        let field = || {
+            let mut f = Field::dry(
+                3,
+                300.,
+                vec![2., -2., -2., 2., -2., -2., 2., -2., -2.],
+                vec![[0; 4]; 9],
+            );
+            for i in [1, 2, 4, 5, 7, 8] {
+                f.water_level_m_mut()[i] = 0.;
+            }
+            f
+        };
+        let source = SettlementSource::of(
+            Arc::new(RegionGrid {
+                spec: RegionSpec {
+                    inner_res: 3,
+                    apron_res: 3,
+                    ..RegionSpec::new(centre, YearsBp::of_year(2026), 1)
+                },
+                inner: field(),
+                apron: field(),
+                boulders: Vec::new(),
+            }),
+            LodSettings::region(),
+            Default::default(),
+            None,
+        );
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut survey = Survey::default();
+        let ring = vec![
+            DVec2::new(-40., 10.),
+            DVec2::new(60., 10.),
+            DVec2::new(60., 20.),
+            DVec2::new(-40., 20.),
+        ];
+        let tris = vec![[0, 1, 2], [0, 2, 3]];
+        project(
+            &source,
+            key,
+            &mut survey,
+            15,
+            false,
+            false,
+            42,
+            &[ring.clone()],
+            &ring,
+            &tris,
+        );
+        let surfaces: Vec<_> = survey
+            .chunks
+            .values()
+            .flat_map(|c| c.surfaces.iter())
+            .collect();
+        assert!(!surfaces.is_empty());
+        let has_vertical_skirt = surfaces.iter().any(|s| {
+            let min_y = s.face.iter().map(|v| v.y).fold(f32::INFINITY, f32::min);
+            let max_y = s.face.iter().map(|v| v.y).fold(f32::NEG_INFINITY, f32::max);
+            min_y < -1.0 && max_y > 0.5
+        });
+        assert!(
+            has_vertical_skirt,
+            "expected wharf form=15 to emit vertical bulkhead skirts extending below water"
+        );
     }
 }

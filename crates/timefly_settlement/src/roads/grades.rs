@@ -314,35 +314,93 @@ impl Network {
             || !self.queue.is_empty()
     }
 
-    /// Keeps dead-end waterfront `crossing == 1` pier stubs at quay height instead of lifting
-    /// them to highway/footbridge overpass height.
+    /// Keeps dead-end, multi-segment, T-shaped, or looped waterfront `crossing == 1` pier
+    /// networks at quay height instead of lifting them to overpass height, and drops detached
+    /// all-wet pier fragments that have no dry-land or surveyed-shore connection.
     fn suppress_dead_end_piers(&mut self, source: &SettlementSource, survey: &Survey) {
+        use std::collections::{HashMap, HashSet};
         let is_waterfront = |p: DVec2| {
             timefly_core::settlement::sites::drawn_water(&source.grid, p.x, p.y).is_some()
                 || survey.shore.near(p.x, p.y, 2.0)
         };
-        let is_dead_pier = |e: &Edge| {
-            e.crossing == 1
-                && e.path
-                && [e.a, e.b].into_iter().any(|p| {
-                    self.nodes
-                        .get(&node(p))
-                        .is_some_and(|n| n.neighbours.len() <= 1 && is_waterfront(p))
-                })
-        };
-        let mut real_bridges = std::collections::HashSet::new();
-        let mut pier_nodes = std::collections::HashSet::new();
-        for e in &self.edges {
-            if e.crossing != 1 {
+        let mut adj: HashMap<I64Vec2, Vec<usize>> = HashMap::new();
+        let mut dry_linked: HashSet<I64Vec2> = HashSet::new();
+        for (idx, e) in self.edges.iter().enumerate() {
+            let ka = node(e.a);
+            let kb = node(e.b);
+            if e.crossing == 1 {
+                adj.entry(ka).or_default().push(idx);
+                adj.entry(kb).or_default().push(idx);
+            } else if e.crossing == 0 {
+                if !is_waterfront(e.b) {
+                    dry_linked.insert(ka);
+                }
+                if !is_waterfront(e.a) {
+                    dry_linked.insert(kb);
+                }
+            }
+        }
+        let mut visited_edges = vec![false; self.edges.len()];
+        let mut real_bridges = HashSet::new();
+        let mut pier_nodes = HashSet::new();
+        let mut drop_edges = HashSet::new();
+        for start in 0..self.edges.len() {
+            if self.edges[start].crossing != 1 || visited_edges[start] {
                 continue;
             }
-            if is_dead_pier(e) {
-                pier_nodes.insert(node(e.a));
-                pier_nodes.insert(node(e.b));
-            } else {
-                real_bridges.insert(node(e.a));
-                real_bridges.insert(node(e.b));
+            let mut stack = vec![start];
+            visited_edges[start] = true;
+            let mut comp_edges = Vec::new();
+            let mut comp_nodes = HashMap::<I64Vec2, DVec2>::new();
+            let mut all_path = true;
+            while let Some(ei) = stack.pop() {
+                let e = &self.edges[ei];
+                comp_edges.push(ei);
+                if !e.path {
+                    all_path = false;
+                }
+                for p in [e.a, e.b] {
+                    let k = node(p);
+                    comp_nodes.entry(k).or_insert(p);
+                    if let Some(next_list) = adj.get(&k) {
+                        for &ni in next_list {
+                            if !visited_edges[ni] {
+                                visited_edges[ni] = true;
+                                stack.push(ni);
+                            }
+                        }
+                    }
+                }
             }
+            let dry_anchors = comp_nodes
+                .iter()
+                .filter(|(k, p)| !is_waterfront(**p) || dry_linked.contains(*k))
+                .count();
+            let on_shore = comp_nodes
+                .values()
+                .any(|p| survey.shore.near(p.x, p.y, 2.0));
+            let has_dead_waterfront_leaf = comp_nodes.iter().any(|(k, p)| {
+                self.nodes
+                    .get(k)
+                    .is_some_and(|n| n.neighbours.len() <= 1 && is_waterfront(*p))
+            });
+            let all_wet = comp_nodes.values().all(|p| is_waterfront(*p));
+            if all_path && all_wet && dry_anchors == 0 && !on_shore {
+                drop_edges.extend(comp_edges);
+                pier_nodes.extend(comp_nodes.into_keys());
+            } else if all_path && (dry_anchors < 2 || has_dead_waterfront_leaf) {
+                pier_nodes.extend(comp_nodes.into_keys());
+            } else {
+                real_bridges.extend(comp_nodes.into_keys());
+            }
+        }
+        if !drop_edges.is_empty() {
+            let mut idx = 0usize;
+            self.edges.retain(|_| {
+                let keep = !drop_edges.contains(&idx);
+                idx += 1;
+                keep
+            });
         }
         for k in pier_nodes.difference(&real_bridges) {
             if let Some(n) = self.nodes.get_mut(k) {
@@ -1294,5 +1352,95 @@ fn footpath_bridge_emits_no_columns_and_stops_at_level_cross_paths() {
             .iter()
             .all(|p| (p.y - (10.0 + PATH_ROAD_RISE)).abs() < 0.05),
         "level cross-path beyond junction stayed ground-level: {far_end:?}"
+    );
+}
+
+#[test]
+fn detached_all_wet_pier_fragment_is_dropped_and_multi_segment_pier_stays_flat() {
+    use crate::test_support::flat_source_at;
+    let source = flat_source_at(0., 0., -2.);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let rect = key.rect();
+    let bounds = [
+        DVec2::from(rect.min_m),
+        DVec2::from(rect.min_m) + rect.size_m,
+    ];
+    let mut survey = Survey::default();
+    let mut net = Network::default();
+    let pier_edge: Road =
+        serde_json::from_str("[1,1900,2027,2,1,1,0,0,[[0,0],[20000,0]]]").unwrap();
+    let pier_edge = Road {
+        crossing: 1,
+        path: 1,
+        width: 3.0,
+        ..pier_edge
+    };
+    // Detached T-shaped pier out in water with no shore/dry-land anchor.
+    net.add(
+        [DVec2::new(0.0, 0.0), DVec2::new(20.0, 0.0)],
+        &pier_edge,
+        [144, 142, 136],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    net.add(
+        [DVec2::new(20.0, 0.0), DVec2::new(20.0, 15.0)],
+        &pier_edge,
+        [144, 142, 136],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    net.add(
+        [DVec2::new(20.0, 0.0), DVec2::new(20.0, -15.0)],
+        &pier_edge,
+        [144, 142, 136],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    while net.pending() {
+        net.step(&source, key, &mut survey);
+    }
+    assert!(
+        survey
+            .chunks
+            .values()
+            .all(|c| c.freeways.is_empty() && c.roads.is_empty()),
+        "detached all-wet pier fragment should be dropped"
+    );
+
+    // Same T-shaped pier with surveyed shore stays at quay height (no raised overpass deck).
+    let mut net2 = Network::default();
+    let mut survey2 = Survey::default();
+    Arc::make_mut(&mut survey2.shore).insert_with(
+        [
+            DVec2::new(-5.0, -20.0),
+            DVec2::new(30.0, -20.0),
+            DVec2::new(15.0, 25.0),
+        ],
+        0.8,
+    );
+    for seg in [
+        [DVec2::new(0.0, 0.0), DVec2::new(20.0, 0.0)],
+        [DVec2::new(20.0, 0.0), DVec2::new(20.0, 15.0)],
+        [DVec2::new(20.0, 0.0), DVec2::new(20.0, -15.0)],
+    ] {
+        net2.add(
+            seg,
+            &pier_edge,
+            [144, 142, 136],
+            bounds,
+            Clearance::default(),
+            None,
+        );
+    }
+    while net2.pending() {
+        net2.step(&source, key, &mut survey2);
+    }
+    assert!(
+        survey2.chunks.values().all(|c| c.freeways.is_empty()),
+        "multi-segment T-shaped waterfront pier must stay at quay height, not lifted as a bridge"
     );
 }
