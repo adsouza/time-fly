@@ -342,7 +342,13 @@ impl Segment {
             let side = normal_a.lerp(normal_b, along(p) / length) * profile.half_width();
             let lift = rise(p) as f32;
             let centre_h = ground(p);
-            let grade = centre_h.max(blended_surface_m(&source.grid, p.x, p.y));
+            let water_level = blended_surface_m(&source.grid, p.x, p.y);
+            let water_depth = water_level - blended_height_m(&source.grid, p.x, p.y);
+            let shallow_wet = lift < 0.1
+                && water_depth > -0.3
+                && water_depth <= 1.5
+                && !survey.shore.near(p.x, p.y, 0.);
+            let grade = centre_h.max(water_level);
             [p + side, p - side].map(|v| {
                 // Smooth side-to-centre ground sampling along steep bluffs when elevated.
                 let raw_h = ground(v);
@@ -352,7 +358,10 @@ impl Segment {
                     raw_h
                 };
                 let shore = survey.shore.height_near(v.x, v.y, 5.).unwrap_or(h);
-                let y = h.max(shore).lerp(grade, lift.clamp(0., 1.)) + lift + 0.23 + ramp_bias;
+                let mut y = h.max(shore).lerp(grade, lift.clamp(0., 1.)) + lift + 0.23 + ramp_bias;
+                if shallow_wet {
+                    y = y.max(water_level + 0.55);
+                }
                 Vec3::new(v.x as f32, y, v.y as f32)
             })
         };
@@ -384,14 +393,15 @@ impl Segment {
             } else if rise(mid) > 0. && landmark_span(source, mid, axis) {
                 continue;
             }
-            if rise(mid) < 0.1
-                && blended_surface_m(&source.grid, mid.x, mid.y)
-                    - blended_height_m(&source.grid, mid.x, mid.y)
-                    > 1.
-                && !survey.shore.near(mid.x, mid.y, 0.)
-            {
+            let water_depth = blended_surface_m(&source.grid, mid.x, mid.y)
+                - blended_height_m(&source.grid, mid.x, mid.y);
+            if rise(mid) < 0.1 && water_depth > 1.5 && !survey.shore.near(mid.x, mid.y, 0.) {
                 continue;
             }
+            let shallow_wet = rise(mid) < 0.1
+                && water_depth > -0.3
+                && water_depth <= 1.5
+                && !survey.shore.near(mid.x, mid.y, 0.);
             let [a0, a1] = section(u);
             let [b0, b1] = section(v);
             let at = base + along(u);
@@ -420,7 +430,7 @@ impl Segment {
                     two_way: profile.flags & TWO_WAY != 0,
                     station: at as f32,
                     length: len as f32,
-                    deck: rise(u).max(rise(v)) > 0.01,
+                    deck: rise(u).max(rise(v)) > 0.01 || shallow_wet,
                     parapets: true,
                     column,
                 });
@@ -880,5 +890,43 @@ mod tests {
             .map(|p| p[1])
             .fold(f32::INFINITY, f32::min);
         assert!(((3.0 - 0.22) - min_y).abs() < 1e-4, "min_y={min_y}");
+    }
+
+    #[test]
+    fn shallow_coastal_freeway_stays_dry_above_water() {
+        let source = crate::test_support::flat_source_at(0., 0., -0.5);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut survey = Survey::default();
+        let profile = Profile {
+            flags: TWO_WAY | 4,
+            cuts: [0; 2],
+            heights: [0; 32],
+        };
+        let seg = Segment {
+            start: DVec2::new(0.0, 0.0),
+            end: DVec2::new(40.0, 0.0),
+            lifts: [0.0, 0.0],
+            clearance: Clearance::default(),
+            normal_a: DVec2::new(0.0, 1.0),
+            normal_b: DVec2::new(0.0, 1.0),
+            profile,
+            base: 0.0,
+            fitted: false,
+        };
+        seg.draw(&source, key, &mut survey, [0.0, 0.0]);
+        let spans: Vec<_> = survey
+            .chunks
+            .values()
+            .flat_map(|c| c.freeways.iter())
+            .collect();
+        assert!(!spans.is_empty(), "shallow coastal freeway should not be notched");
+        for span in spans {
+            assert!(span.deck, "shallow coastal freeway should render as a solid deck");
+            assert!(
+                span.corners.iter().all(|c| c.y >= 0.5),
+                "freeway corners must sit dry above sea level: {:?}",
+                span.corners
+            );
+        }
     }
 }

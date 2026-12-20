@@ -55,7 +55,13 @@ impl Profile {
                 let p = center + a.lerp(b, i as f64 / n as f64);
                 let w = blended_water(grid, p.x, p.y);
                 ground.push(timefly_core::terrain::blended_height_m(grid, p.x, p.y));
-                (w.ribbon_m >= 0. && w.thickness_m > 0.).then_some(Level {
+                // Ignore razor-thin standing-water shore edges (< 1.0 m deep) so coastal
+                // tracks grazing a coarse shore texel do not spawn an 8 m through-truss
+                // slicing at-grade across parallel shoreline highways.
+                let standing =
+                    f64::from(w.ribbon_m) >= timefly_core::hydrology::params::RIBBON_NONE_M;
+                let min_depth = if standing { 1.0 } else { 0.0 };
+                (w.ribbon_m >= 0. && w.thickness_m > min_depth).then_some(Level {
                     water: w.level_m,
                     distance: 0.,
                 })
@@ -527,6 +533,55 @@ mod tests {
             mesh.indices
                 .iter()
                 .all(|i| (*i as usize) < mesh.positions.len())
+        );
+    }
+
+    #[test]
+    fn grazing_shallow_shore_water_does_not_trigger_through_truss() {
+        use timefly_core::{
+            deep_time::YearsBp,
+            geo::{geo_to_render, latlon_to_geo},
+            region::grid::{Field, RegionGrid, RegionSpec},
+        };
+        let make_grid = |depth: f32| {
+            let mut field = Field::dry(3, 1_000., vec![-depth; 9], vec![[0; 4]; 9]);
+            field.water_level_m_mut().fill(0.);
+            RegionGrid {
+                spec: RegionSpec {
+                    inner_res: 3,
+                    apron_res: 3,
+                    ..RegionSpec::new(
+                        geo_to_render(latlon_to_geo(0., 0.)),
+                        YearsBp::of_year(2026),
+                        1,
+                    )
+                },
+                inner: field.clone(),
+                apron: field,
+                boulders: Vec::new(),
+            }
+        };
+        let shallow = Profile::sample(
+            &make_grid(0.5),
+            DVec2::ZERO,
+            DVec2::new(-20., 0.),
+            DVec2::new(20., 0.),
+            None,
+        );
+        assert!(
+            shallow.samples.iter().all(Option::is_none),
+            "shallow < 1.0 m shore edge should not spawn a bridge truss"
+        );
+        let deep = Profile::sample(
+            &make_grid(2.0),
+            DVec2::ZERO,
+            DVec2::new(-20., 0.),
+            DVec2::new(20., 0.),
+            None,
+        );
+        assert!(
+            deep.samples.iter().all(Option::is_some),
+            "deep > 1.0 m standing water must still spawn a bridge"
         );
     }
 }
