@@ -217,6 +217,18 @@ pub fn launch_render_scale(
     terrain::render_scale::RenderScale::new(args.render_scale.map(|s| s.get()).or(bench_pin))
 }
 
+/// The adaptive distant-model LOD scale for a launch: pinned at 1.0 on the high-flight region and
+/// journey benches (ruling F-2) so their raw cost stays comparable, dynamic otherwise.
+pub fn launch_model_lod_scale(bench: Option<&ChosenBench>) -> scene::ModelLodScale {
+    match bench {
+        Some(ChosenBench::Region(config)) if config.path == bench::region::PathKind::High => {
+            scene::ModelLodScale::pinned(1.0)
+        }
+        Some(ChosenBench::Journey(_)) => scene::ModelLodScale::pinned(1.0),
+        _ => scene::ModelLodScale::default(),
+    }
+}
+
 /// Reads `--from-shot`'s sidecar, if given (native only: the web cannot read a file).
 fn shot_to_restore(args: &LaunchArgs) -> Option<Result<ShotPose, String>> {
     let path = args.from_shot.as_deref()?;
@@ -344,7 +356,7 @@ pub fn app(
             terrain::landing_mark::LandingMarkPlugin,
             wildlife::marks::WildlifeMarkPlugin,
         ),
-        sky::SkyPlugin,
+        (sky::SkyPlugin, scene::ModelLodPlugin),
         (
             water::WaterPlugin,
             scatter::ScatterPlugin,
@@ -449,6 +461,7 @@ pub fn app(
         _ => launch_render_scale(&args, bench.as_ref()),
     };
     app.insert_resource(render_scale)
+        .insert_resource(launch_model_lod_scale(bench.as_ref()))
         .insert_resource(terrain::render_scale::FrameBudget::for_fps(target_fps));
     // The GPU frame timer feeds the quality ladder in play as well as the benches' reports.
     app.add_plugins(diagnostics::gpu_time::GpuTimePlugin);

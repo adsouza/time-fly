@@ -42,17 +42,24 @@ pub fn far_range_m(size_m: f64) -> f64 {
     (size_m * 150.0).clamp(MID_RANGE_M, 60_000.0)
 }
 
-/// The tier to draw at distance `d` (m) from the footprint, if any.
-pub fn lod_at(d: f64, size_m: f64) -> Option<Lod> {
-    if d <= FULL_RANGE_M {
+/// The tier to draw at distance `d` (m) from the footprint, with full/mid thresholds scaled by
+/// `lod_scale` (clamped to `[0, 1]`) while keeping [`far_range_m`] unchanged.
+pub fn lod_at_scaled(d: f64, size_m: f64, lod_scale: f64) -> Option<Lod> {
+    let s = lod_scale.clamp(0.0, 1.0);
+    if d <= FULL_RANGE_M * s {
         Some(Lod::Full)
-    } else if d <= MID_RANGE_M {
+    } else if d <= MID_RANGE_M * s {
         Some(Lod::Mid)
     } else if d <= far_range_m(size_m) {
         Some(Lod::Far)
     } else {
         None
     }
+}
+
+/// The tier to draw at distance `d` (m) from the footprint, if any.
+pub fn lod_at(d: f64, size_m: f64) -> Option<Lod> {
+    lod_at_scaled(d, size_m, 1.0)
 }
 
 /// A box the fly bounces off, in model space.
@@ -1015,6 +1022,11 @@ mod tests {
                 prop_assert!((MID_RANGE_M..=60_000.0).contains(&r2));
                 prop_assert!(r1 <= r2);
                 prop_assert!(rank(lod_at(d1, s1)) <= rank(lod_at(d1 + dd, s1)));
+                prop_assert!(rank(lod_at_scaled(d1, s1, 1.0)) <= rank(lod_at_scaled(d1, s1, 0.5)));
+                prop_assert_eq!(
+                    lod_at_scaled(far_range_m(s1), s1, 0.3),
+                    Some(Lod::Far)
+                );
             }
 
             #[test]

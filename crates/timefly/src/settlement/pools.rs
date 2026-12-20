@@ -24,7 +24,7 @@
 
 use std::sync::Arc;
 
-use bevy::camera::visibility::RenderLayers;
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::DVec3;
 use bevy::mesh::MeshTag;
@@ -40,11 +40,12 @@ use super::meshes::{block_mesh, building_transform, city_block_mesh, form_meshes
 use super::textures::kit_texture_arrays;
 use super::tiles::{
     Band, PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey,
-    SettlementTiles, ShownTile, TileLayout, tier_ranges,
+    SettlementTiles, ShownTile, TileLayout, tier_ranges_scaled,
 };
 use super::{BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
 use crate::scatter::ScatterAnchor;
 use crate::scene::BUILDING_BLOCK_RANGE_M;
+use crate::scene::ModelLodScale;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::BoxObstacles;
@@ -140,6 +141,14 @@ pub struct SettlementBuilding {
     pub block: bool,
 }
 
+/// Identifies a spawned building or platform's tier and band so [`apply_caps`] can rescale its
+/// `VisibilityRange` when [`ModelLodScale`] changes.
+#[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
+pub(super) struct BuildingRange {
+    block: bool,
+    band: Band,
+}
+
 /// A tile's entity.
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct SettlementTileEntity;
@@ -168,7 +177,25 @@ pub fn spawn_building(
     block: bool,
     visibility: Visibility,
 ) -> Entity {
-    let (full_range, block_range) = tier_ranges(b.band);
+    spawn_building_scaled(commands, assets, tile, anchor, b, block, visibility, 1.0)
+}
+
+/// [`spawn_building`] with LOD transition ranges scaled by `lod_scale`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "matches spawn_building plus lod_scale"
+)]
+pub fn spawn_building_scaled(
+    commands: &mut Commands,
+    assets: &SettlementAssets,
+    tile: Entity,
+    anchor: DVec3,
+    b: &PlacedBuilding,
+    block: bool,
+    visibility: Visibility,
+    lod_scale: f32,
+) -> Entity {
+    let (full_range, block_range) = tier_ranges_scaled(b.band, lod_scale);
     let mut transform = building_transform(&b.building, b.ground_m);
     transform.translation -= anchor.as_vec3();
     let tagged = |material, temperate| {
@@ -201,8 +228,13 @@ pub fn spawn_building(
     } else {
         (assets.forms[usize::from(b.mesh)].clone(), full_range)
     };
+    let range_tag = BuildingRange {
+        block,
+        band: b.band,
+    };
     let mut building = commands.spawn((
         SettlementBuilding { block },
+        range_tag,
         visibility,
         RenderLayers::layer(TERRAIN_LAYER),
         Mesh3d(mesh),
@@ -239,6 +271,7 @@ pub fn spawn_building(
             local,
             tag,
             range,
+            range_tag,
             NotShadowCaster,
         ));
     }
@@ -531,6 +564,8 @@ pub(super) struct CapState {
     pub(super) passes: u64,
     /// The block tier's cap rank (m) while it binds ([`fade_blocks_at_cap`]).
     pub(super) block_cap: Option<f32>,
+    /// The model-LOD scale last applied to spawned buildings' ranges.
+    lod_scale: Option<f32>,
 }
 
 /// A building's distance (m) from the camera, at its footprint's centre on its ground.
@@ -539,21 +574,25 @@ fn distance(b: &PlacedBuilding, camera: DVec3) -> f32 {
     DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32
 }
 
-/// The full tier's reach (m): its range and half its crossfade.
-const FULL_REACH_M: f32 = BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0;
+/// The full tier's reach (m): its range and half its crossfade, scaled by `lod_scale`.
+fn full_reach_m(lod_scale: f32) -> f32 {
+    let s = lod_scale.clamp(crate::scene::MODEL_LOD_MIN, 1.0);
+    (BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0) * s
+}
 
 /// The block tier's reach for each band: from its start crossfade's near edge to its end.
-fn block_reach(band: Band) -> (f32, f32) {
-    let (start, end) = band.block_reach();
-    let edge = if start == BUILDING_FULL_RANGE_M {
-        TIER_BAND_M / 2.0
+fn block_reach(band: Band, lod_scale: f32) -> (f32, f32) {
+    let s = lod_scale.clamp(crate::scene::MODEL_LOD_MIN, 1.0);
+    let (start, end) = band.block_reach_scaled(s);
+    let edge = if start == BUILDING_FULL_RANGE_M * s {
+        (TIER_BAND_M * s) / 2.0
     } else {
-        CITY_BAND_M / 2.0
+        (CITY_BAND_M * s) / 2.0
     };
     let end = if end == BUILDING_BLOCK_RANGE_M {
         end
     } else {
-        end + CITY_BAND_M / 2.0
+        end + (CITY_BAND_M * s) / 2.0
     };
     (start - edge, end)
 }
@@ -573,9 +612,13 @@ impl Caps {
 
     /// The two tiers a building of `band` may be drawn in: the full tier within its reach,
     /// the block tier within the band's; a tier that never draws the band has no reach.
-    fn tiers(self, band: Band) -> [Tier; 2] {
-        let (inner, outer) = block_reach(band);
-        let full_outer = if band.full() { FULL_REACH_M } else { 0.0 };
+    fn tiers(self, band: Band, lod_scale: f32) -> [Tier; 2] {
+        let (inner, outer) = block_reach(band, lod_scale);
+        let full_outer = if band.full() {
+            full_reach_m(lod_scale)
+        } else {
+            0.0
+        };
         let source = usize::from(band == Band::Mapped);
         [
             Tier {
@@ -654,15 +697,17 @@ fn measure_caps<'a>(
     full_d: &mut FullDistances,
     block_d: &mut Vec<f32>,
     settings: &SettlementSettings,
+    lod_scale: f32,
 ) -> Caps {
+    let full_reach = full_reach_m(lod_scale);
     full_d.clear();
     block_d.clear();
     for b in buildings {
         let d = distance(b, camera);
-        if d < FULL_REACH_M && b.band.full() {
+        if d < full_reach && b.band.full() {
             full_d.push(b.band, d);
         }
-        let (inner, outer) = block_reach(b.band);
+        let (inner, outer) = block_reach(b.band, lod_scale);
         if d < outer && d > inner {
             block_d.push(block_priority(b.band, d, b.building.height_m));
         }
@@ -670,6 +715,17 @@ fn measure_caps<'a>(
     Caps {
         full: full_d.limits(settings.full_cap),
         block: cap_distance(block_d, settings.block_cap),
+    }
+}
+
+fn update_building_ranges(
+    ranges: &mut Query<(&BuildingRange, &mut VisibilityRange)>,
+    lod_scale: f32,
+) {
+    for (tag, mut range) in ranges.iter_mut() {
+        let (full, block) = tier_ranges_scaled(tag.band, lod_scale);
+        let want = if tag.block { block } else { full };
+        range.set_if_neq(want);
     }
 }
 
@@ -687,10 +743,13 @@ pub(super) fn apply_caps(
     mut tiles: ResMut<SettlementTiles>,
     mut state: ResMut<CapState>,
     mut visibility: Query<&mut Visibility, With<SettlementBuilding>>,
+    lod_scale: Option<Res<ModelLodScale>>,
+    mut ranges: Query<(&BuildingRange, &mut VisibilityRange)>,
 ) {
     let (Some(view), Some(assets)) = (view, assets) else {
         return;
     };
+    let scale = lod_scale.as_deref().map_or(1.0, ModelLodScale::scale);
     let camera = view.camera_local_m;
     if state.generation != tiles.generation {
         *state = CapState {
@@ -699,8 +758,13 @@ pub(super) fn apply_caps(
             ..default()
         };
     }
+    let scale_changed = state.lod_scale != Some(scale);
+    if scale_changed {
+        update_building_ranges(&mut ranges, scale);
+        state.lod_scale = Some(scale);
+    }
     let moved = state.at.is_none_or(|a| a.distance(camera) >= CAP_REFRESH_M);
-    if !moved && !state.pending && state.revision == tiles.shown_revision {
+    if !moved && !state.pending && !scale_changed && state.revision == tiles.shown_revision {
         return;
     }
     state.at = Some(camera);
@@ -715,6 +779,7 @@ pub(super) fn apply_caps(
         &mut full_d,
         &mut block_d,
         &settings,
+        scale,
     );
     state.block_cap = caps.block.is_finite().then_some(caps.block);
     if !state.warned && caps.bind() {
@@ -735,7 +800,7 @@ pub(super) fn apply_caps(
     for (key, t) in tiles.shown.iter_mut() {
         for (k, b) in t.layout.buildings.iter().enumerate() {
             let d = distance(b, camera);
-            for tier in caps.tiers(b.band) {
+            for tier in caps.tiers(b.band, scale) {
                 let slot = if tier.block {
                     &mut t.block[k]
                 } else {
@@ -783,7 +848,7 @@ pub(super) fn apply_caps(
         let r = key.rect();
         let anchor = DVec3::new(r.min_m[0], 0.0, r.min_m[1]);
         let b = &t.layout.buildings[k];
-        let entity = spawn_building(
+        let entity = spawn_building_scaled(
             &mut commands,
             &assets,
             t.entity,
@@ -791,6 +856,7 @@ pub(super) fn apply_caps(
             b,
             block,
             Visibility::Inherited,
+            scale,
         );
         tiles.draw_dirty |= t.occupied_slots == 0;
         t.occupied_slots += 1;
@@ -844,11 +910,11 @@ mod cap_tests {
             full: [100., 200.],
             block: f32::INFINITY,
         };
-        let [full, block] = caps.tiers(Band::Mapped);
+        let [full, block] = caps.tiers(Band::Mapped, 1.0);
         assert!(!full.block && block.block);
         assert_eq!(full.cap, 200.);
         for band in [Band::Any, Band::Mapped, Band::CityBlock] {
-            let [full, _] = caps.tiers(band);
+            let [full, _] = caps.tiers(band, 1.0);
             assert_eq!(full.outer > 0.0, band.full());
         }
         assert!(caps.bind());

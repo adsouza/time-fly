@@ -34,6 +34,7 @@ use timefly_landmarks::models::{Finish, Lod, Look};
 
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
+use crate::scene::ModelLodScale;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::LandmarkObstacles;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
@@ -55,7 +56,8 @@ impl Plugin for LandmarksPlugin {
                 Update,
                 (sync, animate_eye, wall_scene::sync)
                     .chain()
-                    .after(TerrainSceneSystems),
+                    .after(TerrainSceneSystems)
+                    .after(crate::scene::ModelLodSystems),
             );
     }
 }
@@ -228,6 +230,7 @@ fn park_trees_of(
     Some(ParkTrees { anchor, instances })
 }
 
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
@@ -236,7 +239,9 @@ fn sync(
     mut state: Local<Scene>,
     mut obstacles_out: ResMut<LandmarkObstacles>,
     time: Res<Time<Virtual>>,
+    lod_scale: Option<Res<ModelLodScale>>,
 ) {
+    let scale = f64::from(lod_scale.as_deref().map_or(1.0, ModelLodScale::scale));
     let fly = fly.spot();
     let s = &mut *state;
     let current = scene.as_ref().map(|v| Arc::downgrade(&v.grid));
@@ -274,7 +279,7 @@ fn sync(
     for (i, shown) in s.shown.iter_mut().enumerate() {
         let p = &shown.placed;
         let d = (p.centre - eye).length() - p.half.length();
-        let want = models::lod_at(d.max(0.0), shown.size_m);
+        let want = models::lod_at_scaled(d.max(0.0), shown.size_m, scale);
         if shown.drawn.map(|x| x.0) != want {
             if let Some((_, e)) = shown.drawn.take() {
                 commands.entity(e).despawn();

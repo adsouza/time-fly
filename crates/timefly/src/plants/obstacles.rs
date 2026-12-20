@@ -296,6 +296,7 @@ mod tests {
             reach: Vec::new(),
             refreshed_at: DVec3::ZERO,
             refreshed_cap_m: f32::INFINITY,
+            refreshed_lod_scale: 1.0,
             last_needed: 0,
             shown,
             distance_m: 0.0,

@@ -188,14 +188,19 @@ impl Band {
 
     /// The distances (m) between which the block tier draws it: its start and end crossfades'
     /// middles.
-    pub fn block_reach(self) -> (f32, f32) {
+    pub fn block_reach_scaled(self, lod_scale: f32) -> (f32, f32) {
+        let s = lod_scale.clamp(0.0, 1.0);
         match self {
             Band::Any | Band::Mapped | Band::Detached => {
-                (BUILDING_FULL_RANGE_M, BUILDING_BLOCK_RANGE_M)
+                (BUILDING_FULL_RANGE_M * s, BUILDING_BLOCK_RANGE_M)
             }
-            Band::CityHouse => (BUILDING_FULL_RANGE_M, CITY_NEAR_RANGE_M),
-            Band::CityBlock => (CITY_NEAR_RANGE_M, BUILDING_BLOCK_RANGE_M),
+            Band::CityHouse => (BUILDING_FULL_RANGE_M * s, CITY_NEAR_RANGE_M * s),
+            Band::CityBlock => (CITY_NEAR_RANGE_M * s, BUILDING_BLOCK_RANGE_M),
         }
+    }
+
+    pub fn block_reach(self) -> (f32, f32) {
+        self.block_reach_scaled(1.0)
     }
 }
 

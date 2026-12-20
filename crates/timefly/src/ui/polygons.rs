@@ -1,10 +1,6 @@
 //! Counts triangles in the meshes selected by the scene cameras' visibility checks.
 
 use std::any::TypeId;
-use std::sync::{
-    Arc,
-    atomic::{AtomicU64, Ordering},
-};
 use std::time::Duration;
 
 use bevy::camera::visibility::VisibleEntities;
@@ -15,35 +11,21 @@ use bevy::render::render_asset::RenderAssets;
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 
 use crate::globe::BridgeCamera;
+use crate::scene::PolygonCount;
 use crate::scene::RegionCamera;
 use crate::scene::{GlobeCamera, GlobeRenderStatus};
 
 use super::fps::FPS_REFRESH_S;
 
-const NO_SAMPLE: u64 = u64::MAX;
-
-#[derive(Clone, Resource)]
-pub(super) struct PolygonCount(Arc<AtomicU64>);
-
-impl PolygonCount {
-    pub(super) fn sample(&self) -> Option<u64> {
-        let count = self.0.load(Ordering::Relaxed);
-        (count != NO_SAMPLE).then_some(count)
-    }
-
-    pub(super) fn publish(&self, count: u64) {
-        self.0.store(count, Ordering::Relaxed);
-    }
-}
-
 #[derive(Default, Resource)]
 struct VisibleMeshes(Vec<AssetId<Mesh>>);
 
 pub(super) fn add_polygon_count(app: &mut App) {
-    let count = PolygonCount(Arc::new(AtomicU64::new(NO_SAMPLE)));
+    app.init_resource::<PolygonCount>();
+    let count = app.world().resource::<PolygonCount>().clone();
     if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
         render_app
-            .insert_resource(count.clone())
+            .insert_resource(count)
             .init_resource::<VisibleMeshes>()
             .add_systems(ExtractSchedule, extract_visible_meshes)
             .add_systems(
@@ -53,7 +35,6 @@ pub(super) fn add_polygon_count(app: &mut App) {
                     .before(RenderSystems::Render),
             );
     }
-    app.insert_resource(count);
 }
 
 type SceneCamera = Or<(With<GlobeCamera>, With<RegionCamera>, With<BridgeCamera>)>;

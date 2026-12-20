@@ -794,20 +794,22 @@ fn start_tasks(
     }
 }
 
-/// The full tier's range and the block tier's for a building of `band`: they share the band at
-/// [`BUILDING_FULL_RANGE_M`], so one fades in as the other fades out, with no gap. A city
-/// district's houses and its block boxes share the band at [`CITY_NEAR_RANGE_M`] the same way.
-pub fn tier_ranges(
+/// The full tier's range and the block tier's for a building of `band`, with transition
+/// distances scaled by `lod_scale` while keeping [`BUILDING_BLOCK_RANGE_M`] and its outer fade
+/// band unchanged.
+pub fn tier_ranges_scaled(
     band: Band,
+    lod_scale: f32,
 ) -> (
     bevy::camera::visibility::VisibilityRange,
     bevy::camera::visibility::VisibilityRange,
 ) {
     use bevy::camera::visibility::VisibilityRange;
-    let f = BUILDING_FULL_RANGE_M;
-    let half = TIER_BAND_M / 2.0;
-    let city = CITY_BAND_M / 2.0;
-    let (start, end) = band.block_reach();
+    let s = lod_scale.clamp(crate::scene::MODEL_LOD_MIN, 1.0);
+    let f = BUILDING_FULL_RANGE_M * s;
+    let half = (TIER_BAND_M * s) / 2.0;
+    let city = (CITY_BAND_M * s) / 2.0;
+    let (start, end) = band.block_reach_scaled(s);
     let start_margin = if start == f {
         f - half..f + half
     } else {
@@ -830,4 +832,16 @@ pub fn tier_ranges(
             use_aabb: false,
         },
     )
+}
+
+/// The full tier's range and the block tier's for a building of `band`: they share the band at
+/// [`BUILDING_FULL_RANGE_M`], so one fades in as the other fades out, with no gap. A city
+/// district's houses and its block boxes share the band at [`CITY_NEAR_RANGE_M`] the same way.
+pub fn tier_ranges(
+    band: Band,
+) -> (
+    bevy::camera::visibility::VisibilityRange,
+    bevy::camera::visibility::VisibilityRange,
+) {
+    tier_ranges_scaled(band, 1.0)
 }

@@ -85,13 +85,43 @@ use crate::scatter::{
     ScatterAnchor, ScatterInstance, ScatterKind, ScatterMaterial, ScatterPool, ScatterSet,
     ScatterWater, update_scatter_pools,
 };
+use crate::scene::ModelLodScale;
 use crate::scene::NO_CAP_M;
 use crate::scene::PlantLod;
 use crate::scene::RegionCamera;
 use crate::scene::ScatterRange;
 use crate::scene::plant_tag;
-use crate::scene::{PlantTier, plant_range};
-use crate::scene::{PlantTileSystems, PlantView};
+use crate::scene::{
+    PLANT_FADE_SHARE, PlantTier, PlantTileSystems, PlantView, full_mesh_range_scaled_m,
+    mid_mesh_range_scaled_m, plant_range_scaled,
+};
+
+/// Marks a plant, boulder, or park scatter pool so [`sync_plant_lod_ranges`] can rescale its
+/// draw range when [`ModelLodScale`] changes.
+#[derive(Component, Copy, Clone, Debug, PartialEq)]
+pub(crate) struct PlantPoolLod {
+    pub class: SizeClass,
+    pub lod: PlantLod,
+    /// Optional override for the outer `Low` LOD draw distance (used by park trees).
+    pub max_end_m: Option<f32>,
+}
+
+impl PlantPoolLod {
+    pub(crate) fn range(self, tier: PlantTier, lod_scale: f32) -> ScatterRange {
+        if let Some(end_m) = self.max_end_m
+            && self.lod == PlantLod::Low
+            && let Some(full) = full_mesh_range_scaled_m(self.class, lod_scale)
+        {
+            let start_m = mid_mesh_range_scaled_m(tier, self.class, lod_scale).unwrap_or(full);
+            return ScatterRange::Dithered {
+                start_m,
+                end_m,
+                margin_m: PLANT_FADE_SHARE * full,
+            };
+        }
+        plant_range_scaled(tier, self.class, self.lod, lod_scale)
+    }
+}
 use crate::settlement::SettlementTiles;
 use crate::terrain::material::palette_image;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
@@ -517,6 +547,8 @@ pub struct PlacedTile {
     /// were last refreshed.
     pub refreshed_at: DVec3,
     pub refreshed_cap_m: f32,
+    /// The model-LOD distance multiplier when the pools' sets were last refreshed.
+    pub refreshed_lod_scale: f32,
     /// The frame it was last needed in.
     pub last_needed: u64,
     pub shown: bool,
@@ -785,6 +817,7 @@ impl PlantTiles {
         assets: &PlantAssets,
         settings: &PlantSettings,
         camera: DVec3,
+        lod_scale: f32,
     ) {
         let mut finished: Vec<(TileKey, Vec<Plant>)> = Vec::new();
         let tiles_ms = &mut self.tile_ms;
@@ -802,7 +835,7 @@ impl PlantTiles {
             Placing::Steps(..) => true,
         });
         for (key, plants) in finished {
-            self.install(commands, assets, settings, key, plants, camera);
+            self.install(commands, assets, settings, key, plants, camera, lod_scale);
         }
     }
 
@@ -940,12 +973,34 @@ pub fn add_plant_tile_systems(app: &mut App) {
         .add_systems(Update, bind_boulder_water.after(TerrainSceneSystems))
         .add_systems(
             PostUpdate,
-            stream_plant_tiles
-                .in_set(PlantTileSystems)
+            (
+                stream_plant_tiles.in_set(PlantTileSystems),
+                sync_plant_lod_ranges.after(PlantTileSystems),
+            )
                 .before(RenderOriginSystems)
                 .before(update_scatter_pools::<PlantMaterial>)
                 .before(update_scatter_pools::<ScatterMaterial>),
         );
+}
+
+/// Keeps every live plant, field-boulder, and park-tree pool's `ScatterRange` matched to the
+/// current [`ModelLodScale`].
+pub(crate) fn sync_plant_lod_ranges(
+    settings: Res<PlantSettings>,
+    lod_scale: Option<Res<ModelLodScale>>,
+    mut plant_pools: Query<(&PlantPoolLod, &mut ScatterPool<PlantMaterial>)>,
+    mut boulder_pools: Query<
+        (&PlantPoolLod, &mut ScatterPool<ScatterMaterial>),
+        Without<ScatterPool<PlantMaterial>>,
+    >,
+) {
+    let scale = lod_scale.as_deref().map_or(1.0, ModelLodScale::scale);
+    for (tag, mut pool) in &mut plant_pools {
+        pool.set_range(tag.range(settings.tier, scale));
+    }
+    for (tag, mut pool) in &mut boulder_pools {
+        pool.set_range(tag.range(settings.tier, scale));
+    }
 }
 
 /// The field boulders' material binds the scene's terrain buffer and water once its water is
@@ -1072,8 +1127,10 @@ fn stream_plant_tiles(
     mut scatter_materials: ResMut<Assets<ScatterMaterial>>,
     settlements: Option<Res<SettlementTiles>>,
     rails: Option<Res<crate::railways::RailReservations>>,
+    lod_scale: Option<Res<ModelLodScale>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
+    let scale = lod_scale.as_deref().map_or(1.0, ModelLodScale::scale);
     let tiles = &mut *tiles;
     let Some(view) = view else {
         tiles.awaiting = None;
@@ -1109,7 +1166,7 @@ fn stream_plant_tiles(
     let worked_cells = match settings.mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
-            tiles.install_finished(&mut commands, &assets, &settings, camera);
+            tiles.install_finished(&mut commands, &assets, &settings, camera, scale);
             0
         }
         #[cfg(target_arch = "wasm32")]
@@ -1122,6 +1179,7 @@ fn stream_plant_tiles(
             &needed,
             web_plant_budget(),
             start,
+            scale,
         ),
         GenMode::Budgeted { budget } => place_budgeted(
             tiles,
@@ -1132,6 +1190,7 @@ fn stream_plant_tiles(
             &needed,
             budget,
             start,
+            scale,
         ),
     };
 
@@ -1150,6 +1209,7 @@ fn stream_plant_tiles(
         &settings,
         (&mut materials, &mut scatter_materials),
         camera,
+        scale,
     );
     let cap_m = tiles.cap_m;
     let within = |t: &NeededTile| within_cap(t, &cap_m);
@@ -1280,6 +1340,7 @@ fn place_budgeted(
     needed: &[NeededTile],
     budget: Duration,
     start: Instant,
+    lod_scale: f32,
 ) -> usize {
     let base = PlantField::new(&view.grid, view.settings);
     let mut worked = false;
@@ -1331,7 +1392,7 @@ fn place_budgeted(
             let plants = placer.finish();
             used += plants.len() / 4;
             slowed(slowdown, || {
-                tiles.install(commands, assets, settings, t.key, plants, camera);
+                tiles.install(commands, assets, settings, t.key, plants, camera, lod_scale);
             });
         }
     }

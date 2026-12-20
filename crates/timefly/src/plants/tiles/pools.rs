@@ -65,6 +65,10 @@ impl PlantTiles {
     }
 
     /// A placed tile's entity and pools: one per (kind, LOD, material) its plants need.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "tile placement context and LOD scale"
+    )]
     pub(super) fn install(
         &mut self,
         commands: &mut Commands,
@@ -73,6 +77,7 @@ impl PlantTiles {
         key: TileKey,
         mut plants: Vec<Plant>,
         camera: DVec3,
+        lod_scale: f32,
     ) {
         // Filter before building either draw pools or the collision source.
         // A task can finish during a move into a still-loading rail tile.
@@ -151,7 +156,7 @@ impl PlantTiles {
                         lod,
                         surface: PlantSurface::Solid,
                     };
-                    let range = plant_range(settings.tier, key_class, lod);
+                    let range = plant_range_scaled(settings.tier, key_class, lod, lod_scale);
                     let meshes = assets.boulder_meshes(lod).to_vec();
                     let material = assets.boulder_material.clone();
                     pools.push(self.spawn_or_reuse_pool(
@@ -179,7 +184,7 @@ impl PlantTiles {
                     if shown.is_empty() {
                         continue;
                     }
-                    let range = plant_range(settings.tier, key_class, lod);
+                    let range = plant_range_scaled(settings.tier, key_class, lod, lod_scale);
                     let meshes = v.handles.clone();
                     let material = assets.material(key_class, surface).clone();
                     pools.push(self.spawn_or_reuse_pool(
@@ -205,6 +210,7 @@ impl PlantTiles {
                 reach,
                 refreshed_at: camera,
                 refreshed_cap_m: cap_m,
+                refreshed_lod_scale: lod_scale,
                 last_needed: self.frame,
                 shown: false,
                 distance_m: f64::MAX,
@@ -264,6 +270,11 @@ impl PlantTiles {
                     new_pool()
                         .with_chunk(PLANT_POOL_CHUNK)
                         .with_sparse_updates(),
+                    PlantPoolLod {
+                        class: key.kind.class(),
+                        lod: key.lod,
+                        max_end_m: None,
+                    },
                     ChildOf(site.tile),
                 ))
                 .id(),
@@ -301,6 +312,7 @@ impl PlantTiles {
         settings: &PlantSettings,
         (materials, scatter_materials): (&mut Assets<PlantMaterial>, &mut Assets<ScatterMaterial>),
         camera3: DVec3,
+        lod_scale: f32,
     ) {
         let camera = DVec2::new(camera3.x, camera3.z);
         let mut distances: [Vec<f32>; 4] = Default::default();
@@ -371,8 +383,9 @@ impl PlantTiles {
             .filter_map(|t| {
                 let moved = t.refreshed_at.distance(camera3);
                 let cap = self.cap_m[t.key.class as usize];
-                let forced =
-                    moved > REFRESH_DEADLINE_M || (cap - t.refreshed_cap_m).abs() > CAP_REFRESH_M;
+                let forced = moved > REFRESH_DEADLINE_M
+                    || (cap - t.refreshed_cap_m).abs() > CAP_REFRESH_M
+                    || t.refreshed_lod_scale != lod_scale;
                 (forced || moved > REFRESH_M).then_some((t.key, moved, forced))
             })
             .collect();
@@ -395,6 +408,12 @@ impl PlantTiles {
             let near = nearest.distance(camera) as f32;
             let at = (camera3 - anchor).as_vec3();
             for pool in &mut t.pools {
+                if t.refreshed_lod_scale != lod_scale {
+                    let bevy_range =
+                        plant_range_scaled(settings.tier, t.key.class, pool.key.lod, lod_scale)
+                            .visibility_range();
+                    pool.lod_m = [bevy_range.start_margin.start, bevy_range.end_margin.end];
+                }
                 work += pool.reach.partition_point(|&r| r + SET_SLACK_M > near);
                 if pool.refresh(at, cap, near) {
                     commands.entity(pool.entity).insert(ScatterSet {
@@ -405,6 +424,7 @@ impl PlantTiles {
             }
             t.refreshed_at = camera3;
             t.refreshed_cap_m = cap;
+            t.refreshed_lod_scale = lod_scale;
         }
     }
 

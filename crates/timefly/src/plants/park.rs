@@ -14,14 +14,14 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 use super::material::PlantMaterial;
 use super::meshes::{PLANT_VARIANTS, plant_lods};
 use super::thinning::thin_look;
-use super::tiles::{PLANT_POOL_CHUNK, PlantAssets, PoolKey};
+use super::tiles::{PLANT_POOL_CHUNK, PlantAssets, PlantPoolLod, PoolKey, sync_plant_lod_ranges};
 use super::{PlantSettings, PlantSurface};
 use crate::landmarks::ParkTrees;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::{ScatterAnchor, ScatterInstance, ScatterKind, ScatterPool, ScatterSet};
 use crate::scene::{
-    NO_CAP_M, PLANT_FADE_SHARE, PlantLod, PlantTier, PlantTileSystems, ScatterRange,
-    full_mesh_range_m, mid_mesh_range_m, plant_range, plant_tag,
+    ModelLodScale, NO_CAP_M, PLANT_FADE_SHARE, PlantLod, PlantTier, PlantTileSystems, ScatterRange,
+    full_mesh_range_scaled_m, mid_mesh_range_scaled_m, plant_range_scaled, plant_tag,
 };
 
 /// Draw range (m) for park tree low LODs so `Lod::Full` keeps the entire 4.1 km park wooded
@@ -31,22 +31,29 @@ const PARK_TREE_RANGE_M: f32 = 3_500.0;
 pub(super) fn install(app: &mut App) {
     app.add_systems(
         PostUpdate,
-        sync.after(PlantTileSystems).before(RenderOriginSystems),
+        sync.after(PlantTileSystems)
+            .before(sync_plant_lod_ranges)
+            .before(RenderOriginSystems),
     );
 }
 
-fn park_tree_range(tier: PlantTier, lod: PlantLod) -> ScatterRange {
+fn park_tree_range_scaled(tier: PlantTier, lod: PlantLod, lod_scale: f32) -> ScatterRange {
     if lod == PlantLod::Low {
-        let full = full_mesh_range_m(SizeClass::Tree).unwrap_or(150.0);
-        let start = mid_mesh_range_m(tier, SizeClass::Tree).unwrap_or(full);
+        let full = full_mesh_range_scaled_m(SizeClass::Tree, lod_scale).unwrap_or(150.0);
+        let start = mid_mesh_range_scaled_m(tier, SizeClass::Tree, lod_scale).unwrap_or(full);
         ScatterRange::Dithered {
             start_m: start,
             end_m: PARK_TREE_RANGE_M,
             margin_m: PLANT_FADE_SHARE * full,
         }
     } else {
-        plant_range(tier, SizeClass::Tree, lod)
+        plant_range_scaled(tier, SizeClass::Tree, lod, lod_scale)
     }
+}
+
+#[cfg(test)]
+fn park_tree_range(tier: PlantTier, lod: PlantLod) -> ScatterRange {
+    park_tree_range_scaled(tier, lod, 1.0)
 }
 
 fn park_materials(
@@ -72,15 +79,18 @@ fn park_materials(
     pair
 }
 
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn sync(
     mut commands: Commands,
     parks: Query<(Entity, &ParkTrees)>,
     assets: Option<Res<PlantAssets>>,
     mut materials: ResMut<Assets<PlantMaterial>>,
     settings: Res<PlantSettings>,
+    lod_scale: Option<Res<ModelLodScale>>,
     mut spawned: Local<HashMap<Entity, Vec<Entity>>>,
     mut cached_materials: Local<Option<[Handle<PlantMaterial>; 2]>>,
 ) {
+    let scale = lod_scale.as_deref().map_or(1.0, ModelLodScale::scale);
     let live: HashSet<Entity> = parks.iter().map(|(e, _)| e).collect();
     spawned.retain(|landmark, pools| {
         if live.contains(landmark) {
@@ -136,7 +146,7 @@ fn sync(
                 if shown.is_empty() {
                     continue;
                 }
-                let range = park_tree_range(settings.tier, lod);
+                let range = park_tree_range_scaled(settings.tier, lod, scale);
                 let material = match surface {
                     PlantSurface::Solid => solid_mat.clone(),
                     PlantSurface::Foliage => foliage_mat.clone(),
@@ -154,6 +164,11 @@ fn sync(
                         ScatterPool::new(handles.to_vec(), material, range)
                             .with_chunk(PLANT_POOL_CHUNK)
                             .with_update_limit(1 << 20),
+                        PlantPoolLod {
+                            class: SizeClass::Tree,
+                            lod,
+                            max_end_m: Some(PARK_TREE_RANGE_M),
+                        },
                         Transform::default(),
                         Visibility::Inherited,
                     ))
@@ -174,6 +189,13 @@ mod tests {
         for tier in [PlantTier::Native, PlantTier::Web] {
             match park_tree_range(tier, PlantLod::Low) {
                 ScatterRange::Dithered { end_m, .. } => assert_eq!(end_m, PARK_TREE_RANGE_M),
+                other => panic!("expected dithered range, got {other:?}"),
+            }
+            match park_tree_range_scaled(tier, PlantLod::Low, 0.30) {
+                ScatterRange::Dithered { start_m, end_m, .. } => {
+                    assert_eq!(end_m, PARK_TREE_RANGE_M);
+                    assert!(start_m < mid_mesh_range_scaled_m(tier, SizeClass::Tree, 1.0).unwrap());
+                }
                 other => panic!("expected dithered range, got {other:?}"),
             }
         }
