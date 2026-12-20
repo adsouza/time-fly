@@ -1040,6 +1040,37 @@ const ROOF_TANK_EMBED_M: f32 = 0.05;
 
 /// Seats rooftop attachments (hospital helipad, cedar water tank) directly from their seated host
 /// building rather than re-sampling the terrain under the attachment's own corner.
+fn modern_host_style(
+    source: &SettlementSource,
+    basis: &timefly_core::region::frame::FrameBasis,
+    default_kit: timefly_core::settlement::KitId,
+    material: timefly_core::settlement::layout::MaterialId,
+    x: f64,
+    z: f64,
+) -> (timefly_core::settlement::KitId, Style) {
+    use timefly_core::settlement::city::{badgir, cairo};
+    use timefly_core::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK};
+    if !matches!(material, MATERIAL_MUD_BRICK | MATERIAL_BAKED_BRICK) {
+        return (default_kit, Style::Metro);
+    }
+    let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
+        basis.local_to_dir(x, z),
+    ));
+    if material == MATERIAL_MUD_BRICK && badgir::in_yazd_historic_core(lat, lon) {
+        (
+            source.kits.kits.for_family("near-east-mud-brick"),
+            Style::Medina,
+        )
+    } else if material == MATERIAL_BAKED_BRICK && cairo::in_cairo_historic_core(lat, lon) {
+        (
+            source.kits.kits.for_family("egyptian-mud-brick"),
+            Style::Medina,
+        )
+    } else {
+        (default_kit, Style::Metro)
+    }
+}
+
 fn seat_roof_attachments(
     host: &PlacedBuilding,
     host_top_m: f32,
@@ -2005,36 +2036,8 @@ impl TileJob {
                     });
                     return;
                 }
-                let (host_kit, host_style) = {
-                    let mat = b.material;
-                    if mat == timefly_core::settlement::layout::MATERIAL_MUD_BRICK {
-                        let (lat, lon) = timefly_core::geo::geo_to_latlon(
-                            timefly_core::geo::render_to_geo(basis.local_to_dir(x, z)),
-                        );
-                        if timefly_core::settlement::city::badgir::in_yazd_historic_core(lat, lon) {
-                            (
-                                source.kits.kits.for_family("near-east-mud-brick"),
-                                Style::Medina,
-                            )
-                        } else {
-                            (kit, Style::Metro)
-                        }
-                    } else if mat == timefly_core::settlement::layout::MATERIAL_BAKED_BRICK {
-                        let (lat, lon) = timefly_core::geo::geo_to_latlon(
-                            timefly_core::geo::render_to_geo(basis.local_to_dir(x, z)),
-                        );
-                        if timefly_core::settlement::city::cairo::in_cairo_historic_core(lat, lon) {
-                            (
-                                source.kits.kits.for_family("egyptian-mud-brick"),
-                                Style::Medina,
-                            )
-                        } else {
-                            (kit, Style::Metro)
-                        }
-                    } else {
-                        (kit, Style::Metro)
-                    }
-                };
+                let (host_kit, host_style) =
+                    modern_host_style(source, &basis, kit, b.material, x, z);
                 let placement = Placement {
                     kit: host_kit,
                     style: host_style,
