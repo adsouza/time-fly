@@ -32,6 +32,7 @@
     "huari": "Isbell, Palaces and Politics in the Andean Middle Horizon, conservative and high population models for Huari around 800 CE. https://ens9004-infd.mendoza.edu.ar/sitio/historia-america-latina/upload/05-%20EVANS%20%26%20PILLSBURY%20-%20LIBRO%20-%20Palaces%20of%20the%20Ancient%20New%20World.pdf#page=212",
     "caral": "UNESCO, Sacred City of Caral-Supe: the urban centre of the Supe valley, about 2600-2000 BCE, abandoned by about 1800 BCE. https://whc.unesco.org/en/list/1269/",
     "caral-shady": "Caral, population estimate of about 3,000 residents after R. Shady Solís. https://en.wikipedia.org/wiki/Caral",
+    "catalhoyuk": "Çatalhöyük: initial estimates of an average population of 5,000-7,000; the settlement existed from about 7500 BCE to 5600 BCE. https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
     "copan": "Okayama University, Copan archaeological research, p. 3, peak population citing Webster (1999), pp. 26–27. https://ousar.lib.okayama-u.ac.jp/files/public/6/61009/20201208165537833598/fulltext.pdf#page=3",
     "hippo-point": "NYU Institute for the Study of the Ancient World, Pliny database, Hippo Regius, site point. https://isaw.nyu.edu/research/pliny-the-elder/pliny_database_ver_2.pdf/at_download/file#page=48",
     "utica-point": "Institut National du Patrimoine, Utique archaeological site, UTM coordinates. https://www.inp2020.tn/en/2020/06/23/utique-2/",
@@ -41,6 +42,7 @@
     "ksar-name": "Institut National du Patrimoine, Africa XI–XII, Ksar el Guelal site identification and area. https://www.inp2020.tn/periodiques/Africa11_12.pdf#page=172"
   },
   "notes": [
+    "Çatalhöyük uses the midpoint, 6,000, of the initial 5,000-7,000 estimate at its flourishing about 6600 BCE, drawn as packed houses below the ancient population threshold.",
     "Caral uses Shady's estimate of about 3,000 residents at a representative 2300 BCE; it draws below the ancient population threshold because it is a documented planned centre.",
     "Years are astronomical. The bounded phases describe the period for which the model has urban population evidence. Their endpoints can differ from the first and last human occupation of a site.",
     "Roman Britain includes every OxREP Britannia town whose area implies 5,000–19,999 people under the Hanson–Ortman area model (Table 5B, 41.84 × hectares^1.34). Estimates are rounded to the nearest hundred after selection. Londinium already has a local series. Each estimate is placed at 200 CE as a representative Imperial date, with the standard city lead-in and hold limited to the source dates through 300 CE. The model cannot date population changes within that period.",
@@ -156,6 +158,7 @@
     {"name": "Utica", "country": "Tunisia", "lat": 37.056626, "lon": 10.062339, "pop": [[200, 16900]], "source": ["hanson2016", "hansonortman2017", "utica-point"], "other": ["Utique"], "occupation": {"from": -99, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 88, "oxrep_id": "Hanson2016_217"},
     {"name": "Venta Belgarum", "country": "United Kingdom", "lat": 51.06294, "lon": -1.3165, "pop": [[200, 9700]], "source": ["hanson2016", "hansonortman2017"], "other": ["Winchester"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 58, "oxrep_id": "Hanson2016_405"},
     {"name": "Verulamium", "country": "United Kingdom", "lat": 51.75221, "lon": -0.35728, "pop": [[200, 17400]], "source": ["hanson2016", "hansonortman2017"], "other": ["S. Albans"], "occupation": {"from": 50, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 90, "oxrep_id": "Hanson2016_408"},
-    {"name": "Viroconium", "country": "United Kingdom", "lat": 52.6743, "lon": -2.64403, "pop": [[200, 15300]], "source": ["hanson2016", "hansonortman2017"], "other": ["Wroxeter"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 82, "oxrep_id": "Hanson2016_409"}
+    {"name": "Viroconium", "country": "United Kingdom", "lat": 52.6743, "lon": -2.64403, "pop": [[200, 15300]], "source": ["hanson2016", "hansonortman2017"], "other": ["Wroxeter"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 82, "oxrep_id": "Hanson2016_409"},
+    {"name": "Çatalhöyük", "country": "Turkey", "lat": 37.6668, "lon": 32.8255, "pop": [[-6600, 6000]], "source": ["catalhoyuk"], "other": ["Catalhoyuk", "Çatal Höyük"], "occupation": {"from": -7500, "until": -5599, "style": "packed", "apply_population_threshold": false}}
   ]
 }
