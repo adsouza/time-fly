@@ -158,6 +158,10 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
         "Mesopotamian and Levantine mud brick",
     ),
     ("mediterranean-stone", "Mediterranean stone"),
+    (
+        "ottoman-timber",
+        "Ottoman timber-framed upper storeys (ahşap) under tile",
+    ),
     ("european-timber", "Temperate European timber and thatch"),
     ("egyptian-mud-brick", "Egyptian riverside mud brick"),
     ("chinese-earth-timber", "Chinese rammed earth and timber"),
@@ -983,12 +987,11 @@ pub const COVERAGE: &[CoverageRow] = &[
         "mediterranean-stone",
         "Byzantine towns of stone and brick; Seljuk towns after Manzikert."
     ),
-    fallback!(
+    fam!(
         "anatolia",
         Ce1500,
-        "mediterranean-stone",
-        OLIVER,
-        "Ottoman houses: timber-framed upper storeys over stone ground floors; modern towns from 1940."
+        "ottoman-timber",
+        "Ottoman timber-framed upper storeys (ahşap) over stone ground floors under tile roofs; modern towns from 1940."
     ),
     // Persia: Iran and the Caucasus.
     fam!(

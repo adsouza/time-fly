@@ -338,24 +338,48 @@ pub(super) fn retiro_mitre(s: &mut Site) {
     }
 }
 pub(super) fn haydarpasa(s: &mut Site) {
+    let damaged = s.phase == Some("damaged");
+    let fire = s.phase == Some("fire");
     s.block(STONE, [0., 34., 111., 21.], 0., 26.);
-    s.taper(TILE, [0., 34., 113., 23.], 26., 37., [105., 2.]);
+    if !damaged && !fire {
+        s.taper(TILE, [0., 34., 113., 23.], 26., 37., [105., 2.]);
+    } else if damaged {
+        // 1917 WWI munitions explosion: partial roof loss & charred central shell.
+        s.block(DARK, [0., 34., 106., 19.], 26., 27.5);
+        s.taper(TILE, [-32., 34., 36., 22.], 26., 34., [26., 2.]);
+    } else {
+        // 2010 roof fire: intact masonry walls with exposed burned roof trusses.
+        s.block(DARK, [0., 34., 109., 21.], 26., 27.2);
+        if s.near() {
+            for i in -4..=4 {
+                let x = i as f32 * 11.;
+                s.beam(DARK, Vec3::new(x, 26., 24.), Vec3::new(x, 30., 34.), 0.35);
+                s.beam(DARK, Vec3::new(x, 26., 44.), Vec3::new(x, 30., 34.), 0.35);
+            }
+        }
+    }
     for y in [1., 11., 19.] {
         arcade(s, [0., 44.5, 96.], y, 6., 19);
     }
     for side in [-1., 1.] {
         let x = side * 49.;
         s.block(PALE, [x, -6., 16., 99.], 0., 26.);
-        s.taper(TILE, [x, -6., 17., 100.], 26., 39., [1., 90.]);
+        if !damaged && !fire {
+            s.taper(TILE, [x, -6., 17., 100.], 26., 39., [1., 90.]);
+        } else if !damaged || side < 0. {
+            s.block(DARK, [x, -6., 15., 96.], 26., 27.2);
+        }
         for j in 0..14 {
             s.block(GLASS, [x, -50. + 6. * j as f32, 16.3, 2.2], 7., 21.);
         }
         s.turn(PALE, [x, 41.], &[(9., 0.), (9., 29.), (10., 31.)]);
-        s.turn(
-            TILE,
-            [x, 41.],
-            &[(11., 31.), (8., 36.), (1., 52.), (0., 56.)],
-        );
+        if !damaged || side < 0. {
+            s.turn(
+                TILE,
+                [x, 41.],
+                &[(11., 31.), (8., 36.), (1., 52.), (0., 56.)],
+            );
+        }
     }
     s.taper(PALE, [0., 41., 27., 9.], 26., 40., [0.6, 9.]);
     clock(s, 0., 46., 31., 2.1);

@@ -20611,17 +20611,90 @@
         "fitted": 74,
         "wings": 364
       }
+    },
+    "historic-istanbul-fatih": {
+      "first_pack": 3693,
+      "packs": 4,
+      "buildings": 61861,
+      "heights": {
+        "reported": 10914,
+        "floors": 1379,
+        "ghsl_2018": 49972,
+        "default": 0,
+        "podium": 12,
+        "part_floors": 19,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 261,
+        "conflicts": 135,
+        "fitted": 111,
+        "wings": 527
+      }
+    },
+    "historic-istanbul-camlica": {
+      "first_pack": 3697,
+      "packs": 3,
+      "buildings": 45319,
+      "heights": {
+        "reported": 127,
+        "floors": 1729,
+        "ghsl_2018": 43609,
+        "default": 7,
+        "podium": 2,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 132,
+        "conflicts": 55,
+        "fitted": 37,
+        "wings": 192
+      }
+    },
+    "historic-istanbul-bosphorus": {
+      "first_pack": 3700,
+      "packs": 2,
+      "buildings": 27812,
+      "heights": {
+        "reported": 4,
+        "floors": 681,
+        "ghsl_2018": 27069,
+        "default": 91
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 8,
+        "fitted": 7,
+        "wings": 40
+      }
+    },
+    "historic-istanbul-yss-bridge": {
+      "first_pack": 3702,
+      "packs": 1,
+      "buildings": 6167,
+      "heights": {
+        "reported": 0,
+        "floors": 6,
+        "ghsl_2018": 6033,
+        "default": 139
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 14
+      }
     }
   },
-  "buildings": 50074874,
-  "records": 51003241,
-  "bytes": 433704110,
+  "buildings": 50216033,
+  "records": 51145043,
+  "bytes": 434917275,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 294893,
-    "conflicts": 110606,
-    "fitted": 83864,
-    "wings": 392379
+    "large": 295316,
+    "conflicts": 110808,
+    "fitted": 84022,
+    "wings": 393152
   }
 }

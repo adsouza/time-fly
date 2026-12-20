@@ -1,7 +1,7 @@
 //! Surveyed Sultanahmet street blocks and the earlier Ottoman precinct. Coordinates
 //! are east/south metres around the Blue Mosque; roof profiles without tags are schematic.
 use super::Seat;
-use super::castles::{Colour, GOLD, PALE, block, round, taper};
+use super::castles::{Colour, GOLD, PALE, round};
 use super::historic_sanctuaries::dome;
 use super::models::{Lod, Model};
 use super::parts::{face, paved_surface};
@@ -50,6 +50,7 @@ pub fn build(st: &GroundedSitePhase, seat: &Seat, lod: Lod) -> Option<Model> {
         .expect("surveyed Sultanahmet plans parse")
     });
     let modern = st.phase == "survey";
+    let fountain = modern || st.phase == "fountain";
     let at = |x: f32, z: f32| seat.ground.as_ref().map_or(0., |g| g.at(x, z));
     let mut m = Model::default();
     for (material, historic, t) in &PLAN.surfaces {
@@ -118,45 +119,7 @@ pub fn build(st: &GroundedSitePhase, seat: &Seat, lod: Lod) -> Option<Model> {
             dome(&mut m, [114, 124, 129], p, top + 2.4, 9.6, 6.8, 20);
         }
     }
-    // The Hippodrome's spina is marked by two obelisks and the surviving bronze column.
-    for (x, z, h, side) in [(-99.9, -54.3, 25.5, 2.8), (-146.7, 3.9, 32., 3.5)] {
-        let p = Vec2::new(x, z);
-        let y = at(x, z);
-        let stone = if x > -130. {
-            [171, 135, 109]
-        } else {
-            [148, 140, 120]
-        };
-        block(&mut m, PALE, p, y - 0.25, y + 2.8, Vec2::splat(side + 2.6));
-        taper(
-            &mut m,
-            stone,
-            p,
-            y + 2.8,
-            y + h - 2.2,
-            Vec2::splat(side),
-            Vec2::splat(side * 0.57),
-        );
-        taper(
-            &mut m,
-            stone,
-            p,
-            y + h - 2.2,
-            y + h,
-            Vec2::splat(side * 0.57),
-            Vec2::splat(0.12),
-        );
-    }
-    let column = Vec2::new(-124.2, -25.);
-    let y = at(column.x, column.y);
-    round(
-        &mut m,
-        [108, 119, 88],
-        column,
-        &[(0.66, y - 0.22), (0.59, y + 4.8), (0.38, y + 5.3)],
-        9,
-    );
-    if modern {
+    if fountain {
         let p = Vec2::new(7.2, -186.);
         let y = at(p.x, p.y);
         round(
@@ -192,7 +155,7 @@ mod tests {
             "../../timefly/assets/landmarks/sultanahmet-footprints.json"
         ))
         .unwrap();
-        for (phase, modern) in [("survey", true), ("complex", false)] {
+        for (phase, modern) in [("survey", true), ("fountain", false), ("complex", false)] {
             let params = serde_json::from_value(
                 serde_json::json!({"site": "sultanahmet-precinct", "phase": phase}),
             )
@@ -244,5 +207,20 @@ mod tests {
                 .iter()
                 .any(|(material, historic, _)| *material == 0 && *historic)
         );
+    }
+
+    #[test]
+    fn german_fountain_appears_in_1900_and_not_in_1617() {
+        let has_gold = |phase| {
+            let params = serde_json::from_value(
+                serde_json::json!({"site": "sultanahmet-precinct", "phase": phase}),
+            )
+            .unwrap();
+            let model = build(&params, &crate::Seat::default(), Lod::Full).unwrap();
+            model.meshes().into_iter().any(|(c, _)| c == GOLD)
+        };
+        assert!(!has_gold("complex"));
+        assert!(has_gold("fountain"));
+        assert!(has_gold("survey"));
     }
 }

@@ -247,7 +247,7 @@ const TRADITIONS: &[Rule] = &[
     rule(&["aegean"], (-600, -145), Pair(GreekTemple, Theatre, None)),
     rule(&["italy"], (-100, 476), By(rome)),
     rule(&["persia"], (1100, EVER), By(persia)),
-    rule(&[], (540, 1070), By(byzantine)),
+    rule(&[], (540, 1452), By(byzantine)),
     rule(&[], (1453, EVER), By(ottoman)),
     within(
         &["sahel", "western-sahel"],
@@ -427,14 +427,20 @@ fn anatolian(at: &Place) -> bool {
     at.within("anatolia") || (at.within("aegean") && at.lon > 25.)
 }
 
+/// The Marmara, Bosphorus and eastern Thrace corridor that remained under Constantinople until 1453.
+fn marmara_corridor(at: &Place) -> bool {
+    (40.0..=42.0).contains(&at.lat) && (26.0..=30.5).contains(&at.lon)
+}
+
 fn byzantine(at: &Place) -> Option<Tradition> {
-    anatolian(at).then_some(())?;
+    let active = (marmara_corridor(at) && at.year <= 1452) || (anatolian(at) && at.year <= 1070);
+    active.then_some(())?;
     single(Byzantine, None)
 }
 
 /// The Ottomans from Constantinople's fall, west of 36° E.
 fn ottoman(at: &Place) -> Option<Tradition> {
-    (anatolian(at) && at.lon < 36.).then_some(())?;
+    ((anatolian(at) || marmara_corridor(at)) && at.lon < 36.).then_some(())?;
     single(Ottoman, None)
 }
 
@@ -793,5 +799,47 @@ mod tradition_tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn bosphorus_switches_from_byzantine_to_ottoman_in_1453() {
+        use crate::deep_time::CalendarYear;
+        let pick = |lat: f64, lon: f64, year: i32| {
+            let g = crate::geo::latlon_to_geo(lat, lon);
+            let site = Site {
+                origin: crate::settlement::SiteOrigin::Documented(0),
+                tier: Tier::Town,
+                kit: crate::settlement::KitId(0),
+                centre: crate::geo::geo_to_render(g),
+                seed: 1,
+                buildings: 200,
+                city: false,
+                farming: false,
+                platform_top_m: None,
+                setting: crate::settlement::Setting::OPEN,
+                style: Style::Castrum,
+                room_m: None,
+            };
+            let p = Place {
+                site: &site,
+                year: CalendarYear(year),
+                lat,
+                lon,
+                geo: g,
+                regions: Regions::shipped(),
+            };
+            TRADITIONS
+                .iter()
+                .find_map(|r| r.applies(&p))
+                .map(|t| t.civic)
+        };
+        // Bosphorus coastal town stays Byzantine until 1452, then Ottoman from 1453.
+        assert_eq!(pick(41.02, 29.01, 1200), Some(Byzantine));
+        assert_eq!(pick(41.02, 29.01, 1452), Some(Byzantine));
+        assert_eq!(pick(41.02, 29.01, 1453), Some(Ottoman));
+        // Interior Anatolia still ends Byzantine civic tradition after Manzikert (1070).
+        assert_eq!(pick(38.73, 35.48, 1070), Some(Byzantine));
+        assert_eq!(pick(38.73, 35.48, 1200), None);
+        assert_eq!(pick(38.73, 35.48, 1453), Some(Ottoman));
     }
 }

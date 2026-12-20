@@ -411,4 +411,18 @@ mod tests {
             30.
         ));
     }
+
+    #[test]
+    fn istanbul_towers_appear_by_completion_year() {
+        let sabanci = geo_to_render(latlon_to_geo(41.0789, 29.0092));
+        let isbank = geo_to_render(latlon_to_geo(41.0825, 29.0124));
+        let cbrt = geo_to_render(latlon_to_geo(40.9985, 29.1105));
+        assert!(!claims(sabanci, YearsBp::of_year(1929), 0.));
+        assert!(!claims(sabanci, YearsBp::of_year(1991), 0.));
+        assert!(claims(sabanci, YearsBp::of_year(2005), 0.));
+        assert!(claims(isbank, YearsBp::of_year(2005), 0.));
+        assert!(!claims(cbrt, YearsBp::of_year(2020), 0.));
+        assert!(claims(cbrt, YearsBp::of_year(2025), 0.));
+        assert!(claims(cbrt, YearsBp::of_year(2026), 0.));
+    }
 }

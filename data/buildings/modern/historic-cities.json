@@ -92,5 +92,43 @@
     "sites": [
       ["Ecatepec de Morelos", 19.6012, -99.0507]
     ]
+  },
+  {
+    "id": "istanbul-fatih",
+    "name": "Istanbul: Fatih Mosque & Western Historical Peninsula",
+    "center": [41.02, 28.948],
+    "half_width_m": 5000,
+    "sites": [
+      ["Fatih Mosque", 41.01972, 28.94972]
+    ]
+  },
+  {
+    "id": "istanbul-camlica",
+    "name": "Istanbul: Çamlıca Tower & Üsküdar Hills",
+    "center": [41.016, 29.066],
+    "half_width_m": 5000,
+    "sites": [
+      ["Çamlıca Tower", 41.01639, 29.06556]
+    ]
+  },
+  {
+    "id": "istanbul-bosphorus",
+    "name": "Istanbul: Rumeli Hisarı, Anadolu Hisarı & Fatih Sultan Mehmet Bridge",
+    "center": [41.086, 29.062],
+    "half_width_m": 5000,
+    "sites": [
+      ["Anadolu Hisarı", 41.08222, 29.06694],
+      ["Rumeli Hisarı", 41.08472, 29.05667],
+      ["Fatih Sultan Mehmet Bridge", 41.0911, 29.0616]
+    ]
+  },
+  {
+    "id": "istanbul-yss-bridge",
+    "name": "Istanbul: Yavuz Sultan Selim Bridge & Northern Bosphorus",
+    "center": [41.203, 29.112],
+    "half_width_m": 5000,
+    "sites": [
+      ["Yavuz Sultan Selim Bridge", 41.2028, 29.1117]
+    ]
   }
 ]

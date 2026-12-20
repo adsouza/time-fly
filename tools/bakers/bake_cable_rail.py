@@ -27,6 +27,7 @@ OPENED = {
     236455747: 1906,  # Vallvidrera
     32430658: 1901,  # Tibidabo
     37769328: 1928,  # Montjuïc
+    555462519: 2017,  # Vadistanbul F3 funicular
 }
 
 # Muni's tracks include untagged switches and interlaced rails. Follow the

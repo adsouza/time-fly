@@ -454,6 +454,8 @@ mod tests {
             (400, 150_000.0),
             (541, 500_000.0),
             (700, 70_000.0),
+            (1203, 150_000.0),
+            (1205, 65_000.0),
         ] {
             let city = if year < 330 { early } else { capital };
             assert_eq!(city.people_in(f64::from(year)), Some(people), "{year}");
