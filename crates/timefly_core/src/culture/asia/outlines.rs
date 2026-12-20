@@ -2357,3 +2357,7 @@ pub(super) const KHUZESTAN: &[[f64; 2]] = &[
     [48.13, 30.43],
     [48.00, 30.46],
 ];
+
+/// Beijing municipality bounding box, for Liao, Jin and Yuan fills where OHM is blank.
+pub(super) const BEIJING_AREA: &[[f64; 2]] =
+    &[[115.4, 39.4], [117.5, 39.4], [117.5, 41.1], [115.4, 41.1]];

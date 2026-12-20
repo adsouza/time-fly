@@ -1216,6 +1216,22 @@ mod tests {
     }
 
     #[test]
+    fn the_shipped_reservoir_lakes_hold_guanting_reservoir_from_1954() {
+        let lakes = shipped_reservoir_lakes();
+        let (lat, lon) = (40.375, 115.775);
+        assert_eq!(lakes.filled_at(lat, lon, CalendarYear(1950)), None);
+        let (id, level_m) = lakes
+            .filled_at(lat, lon, CalendarYear(1954))
+            .expect("Guanting Reservoir filled in 1954");
+        assert_eq!(lakes.lake(id).gdw_id, 5196);
+        assert_eq!(level_m, 473.0);
+        assert_eq!(
+            lakes.filled_at(lat, lon, CalendarYear(1991)),
+            Some((id, 473.0))
+        );
+    }
+
+    #[test]
     fn reservoir_lakes_must_match_their_table() {
         let json = |rows: &str| format!(r#"{{"reservoirs": [{rows}]}}"#);
         let a = r#"{"gdw_id": 1, "name": "A", "fill_year": 1950, "level_m": 10.0}"#;

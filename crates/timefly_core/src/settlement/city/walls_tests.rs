@@ -227,6 +227,28 @@ fn ring_road_walls_stand_until_they_came_down() {
     );
     assert_eq!(ids(1929.0, beijing), ["beijing-inner", "beijing-outer"]);
     assert!(ids(1991.0, beijing).is_empty(), "the Second Ring Road");
+    assert_eq!(
+        ids(1200.0, [39.8805, 116.3480]),
+        ["beijing-zhongdu"],
+        "Jin Zhongdu stood 1153–1215"
+    );
+    assert_eq!(
+        ids(1300.0, [39.9405, 116.3910]),
+        ["beijing-dadu"],
+        "Yuan Dadu stood 1267–1368"
+    );
+    assert!(
+        !walls(&flat_grid(39.8805, 116.3480, 1200))
+            .iter()
+            .any(|w| w.name == "Zhongdu"),
+        "Jin Zhongdu uses its traced wall, not a rule wall"
+    );
+    assert!(
+        !walls(&flat_grid(39.9405, 116.3910, 1300))
+            .iter()
+            .any(|w| w.name == "Dadu"),
+        "Yuan Dadu uses its traced wall, not a rule wall"
+    );
     // While they stand their cities lay no rule wall; after, none either.
     for year in [1776, 1857, 1929] {
         let names: Vec<_> = walls(&flat_grid(48.21, 16.37, year))
@@ -325,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 57);
+    assert_eq!(walls.len(), 59);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))

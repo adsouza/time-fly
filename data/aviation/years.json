@@ -52,6 +52,10 @@
   "KYIP": [
    1946,
    "Detroit's airlines moved from Detroit City Airport to Willow Run in 1946-47"
+  ],
+  "ZBNY": [
+   1910,
+   "https://en.wikipedia.org/wiki/Beijing_Nanyuan_Airport (established 1910, China's oldest airport)"
   ]
  },
  "closed": {
@@ -90,6 +94,10 @@
   "KYIP": [
    1966,
    "the last airlines left Willow Run for Detroit-Metropolitan in 1966"
+  ],
+  "ZBNY": [
+   2019,
+   "https://en.wikipedia.org/wiki/Beijing_Nanyuan_Airport (closed 25 September 2019 when Beijing Daxing opened)"
   ]
  },
  "opened_after_1991": {

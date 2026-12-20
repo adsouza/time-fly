@@ -13,3 +13,13 @@ uv run packaging/bake_ohm_roads.py planet-261211_0000.osm.pbf
 ```
 
 In flight, nearby road frames are selected by both date and location. The road mesh samples terrain along each segment. Bridge strips clear the local surface, fords follow it and tunnels stay underground. The travelled width reserves ground from generated buildings and vegetation. Road edges clip to settlement tiles with a shared boundary. Regional materials estimate the appearance of unspecified surfaces; uncertain alignments use a muted colour. Bridge decks use an estimated clearance, and an eligible road without measured width uses a class estimate.
+
+## Supplemental Beijing street ledger (`beijing.json`)
+
+Where OpenHistoricalMap lacks pre-1992 coverage for Beijing's Inner and Outer City, `beijing.json` supplies 2,478 real street centreline chains extracted from Overture Maps release `2026-11-18.0` (`transportation/segment`, OpenStreetMap contributors, ODbL) and dated by era:
+
+- **1420–2026:** Inner and Outer City avenues and hutong grid (excluding Forbidden City, Zhongnanhai/Beihai Three Seas, Temple of Heaven, Tiananmen Square, and the demolished Ming wall perimeter).
+- **1958–2026:** Third Ring Road segments.
+- **1992–2026:** Second Ring Road segments along the demolished Ming wall line.
+
+Loaded by `crates/timefly_settlement/src/roads/historical.rs` with the same `prior`-respecting approach pass as dated bridge routes, so OHM and dated OSM always take priority and the modern survey takes over at 2026.

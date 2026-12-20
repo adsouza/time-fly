@@ -390,6 +390,35 @@
       ]
     },
     {"city": "Yadz", "country": "Iran", "why": "Chandler records Yazd under the spelling Yadz with a gap between 1396 and 1800. Model continuous urban settlement from classical Issatis (Pleiades 29811, attested from the Achaemenid/Hellenistic era) through Sasanian, Kakuyid (wall built 1037-1041), Muzaffarid (outer wall built 1346-1347), Safavid, Qajar, and Pahlavi eras. Anchor pre-1960 footprints on the UNESCO Historic City core [31.9005, 54.3685] while preserving [31.89661, 54.36068] for modern GHSL alignment. https://whc.unesco.org/en/list/1544/ https://pleiades.stoa.org/places/29811 https://www.archnet.org/sites/1617", "add_pop": [[-500, 2500], [1, 4000], [400, 6000], [750, 10000], [1040, 18000], [1150, 28000], [1500, 28000], [1650, 30000], [1750, 26000]], "phases": [{"years": [-500, null], "name": "Yazd", "other": ["Yezd", "Yadz"], "former_names": [{"name": "Issatis", "until": 400}], "historical_at": [31.9005, 54.3685], "occupation": {"from": -500, "interpolate_gaps": true}, "source": ["chandler1987", "pleiades29811", "unesco-yazd"]}]},
-    {"city": "Pachacamac", "country": "Peru", "why": "Relocate from the modern inland village (-12.18879, -76.84903) to the coastal archaeological sanctuary overlooking the Pacific and Lurín mouth (-12.2572, -76.9006), active from ~200 CE through the 1533 Spanish sack. https://en.wikipedia.org/wiki/Pachacamac", "phases": [{"years": [200, 1534], "lat": -12.2572, "lon": -76.9006}], "drop_years": [800], "add_pop": [[200, 3000], [800, 10000], [1200, 12000], [1470, 15000], [1533, 2000]]}
+    {"city": "Pachacamac", "country": "Peru", "why": "Relocate from the modern inland village (-12.18879, -76.84903) to the coastal archaeological sanctuary overlooking the Pacific and Lurín mouth (-12.2572, -76.9006), active from ~200 CE through the 1533 Spanish sack. https://en.wikipedia.org/wiki/Pachacamac", "phases": [{"years": [200, 1534], "lat": -12.2572, "lon": -76.9006}], "drop_years": [800], "add_pop": [[200, 3000], [800, 10000], [1200, 12000], [1470, 15000], [1533, 2000]]},
+    {
+      "city": "Beijing",
+      "country": "China",
+      "why": "Extend Beijing back to the transfer of the Yan capital to Ji around 771 BCE (770 astronomical), replace Chandler's smooth 1250 figure with the 1215 Mongol razing of Zhongdu and subsequent recovery, and track the historical shifts between Guang'anmen (Ji / Youzhou / Liao Nanjing), Jin Zhongdu, Yuan Dadu, and Ming–Qing Beijing while keeping [39.9075, 116.39723] for modern GHSL alignment. https://en.wikipedia.org/wiki/History_of_Beijing https://en.wikipedia.org/wiki/Zhongdu https://en.wikipedia.org/wiki/Dadu",
+      "drop_years": [1250],
+      "add_pop": [[-770, 15000], [-300, 50000], [2, 50000], [200, 35000], [400, 25000], [600, 40000], [750, 80000], [850, 45000], [1214, 150000], [1216, 20000], [1235, 50000], [1250, 80000]],
+      "phases": [
+        {
+          "years": [-770, null],
+          "historical_at": [39.9075, 116.39723],
+          "occupation": {"from": -770, "interpolate_gaps": true},
+          "earlier_centres": [
+            {"until": 1153, "at": [39.8894, 116.3500]},
+            {"until": 1267, "at": [39.8805, 116.3480]},
+            {"until": 1368, "at": [39.9405, 116.3910]}
+          ],
+          "former_names": [
+            {"name": "Ji", "until": -106},
+            {"name": "Youzhou", "until": 938},
+            {"name": "Nanjing (Yanjing)", "until": 1153},
+            {"name": "Zhongdu", "until": 1267},
+            {"name": "Dadu", "until": 1368},
+            {"name": "Beijing", "until": 1928},
+            {"name": "Beiping", "until": 1949}
+          ],
+          "source": ["chandler1987", "modelski2003", "beijing-occupation"]
+        }
+      ]
+    }
   ]
 }

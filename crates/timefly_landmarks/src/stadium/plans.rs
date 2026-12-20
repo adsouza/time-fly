@@ -497,6 +497,7 @@ fn modern_added(id: &str) -> Option<Plan> {
         "arun-jaitley-stadium" => Plan(Cricket, Sides, 2.0, [18, 26, 20, 28], Blue, Concrete),
         "estadio-nacional-del-peru" => Plan(Track, Ring, 3.0, [28, 34, 28, 34], Red, Louvers),
         "jawaharlal-nehru-stadium-delhi" => Plan(Track, Ring, 2.1, [26, 34, 26, 34], Blue, Truss),
+        "workers-stadium-1959" => Plan(Track, Ring, 2.2, [28, 32, 28, 32], Green, Concrete),
         _ => return None,
     })
 }

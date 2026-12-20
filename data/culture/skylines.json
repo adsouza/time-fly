@@ -4185,6 +4185,333 @@
         77.22
       ],
       "dated": []
+    },
+    {
+      "id": "beijing-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Beijing",
+      "origin": [
+        39.91,
+        116.46
+      ],
+      "dated": [
+        {
+          "name": "Beijing Hotel East Wing",
+          "latlon": [
+            39.9086,
+            116.4046
+          ],
+          "half_m": [
+            38,
+            14
+          ],
+          "yaw_deg": 0,
+          "height_m": 74,
+          "from_year": 1974,
+          "until_year": 0,
+          "facing": "stone"
+        },
+        {
+          "name": "CITIC Building",
+          "latlon": [
+            39.9072,
+            116.4408
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 101,
+          "from_year": 1985,
+          "until_year": 0
+        },
+        {
+          "name": "Jing Guang Center",
+          "latlon": [
+            39.9211,
+            116.4557
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 0,
+          "height_m": 208,
+          "from_year": 1990,
+          "until_year": 0
+        },
+        {
+          "name": "China World Tower 1",
+          "latlon": [
+            39.9094,
+            116.453
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 0,
+          "height_m": 155,
+          "from_year": 1990,
+          "until_year": 0
+        },
+        {
+          "name": "China World Tower 2",
+          "latlon": [
+            39.9106,
+            116.453
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 0,
+          "height_m": 155,
+          "from_year": 1999,
+          "until_year": 0
+        },
+        {
+          "name": "Fortune Plaza 1",
+          "latlon": [
+            39.9163,
+            116.4553
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 155,
+          "from_year": 2003,
+          "until_year": 0
+        },
+        {
+          "name": "Beijing Yintai Centre Park Tower",
+          "latlon": [
+            39.9075,
+            116.4534
+          ],
+          "half_m": [
+            24,
+            24
+          ],
+          "yaw_deg": 0,
+          "height_m": 250,
+          "from_year": 2008,
+          "until_year": 0
+        },
+        {
+          "name": "Beijing TV Center",
+          "latlon": [
+            39.9069,
+            116.457
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 239,
+          "from_year": 2008,
+          "until_year": 0
+        },
+        {
+          "name": "China World Tower A",
+          "latlon": [
+            39.9095,
+            116.4555
+          ],
+          "half_m": [
+            27,
+            27
+          ],
+          "yaw_deg": 0,
+          "height_m": 330,
+          "from_year": 2010,
+          "until_year": 0
+        },
+        {
+          "name": "Fortune Financial Center",
+          "latlon": [
+            39.9154,
+            116.4553
+          ],
+          "half_m": [
+            26,
+            22
+          ],
+          "yaw_deg": 0,
+          "height_m": 267,
+          "from_year": 2014,
+          "until_year": 0
+        },
+        {
+          "name": "Wangjing SOHO Tower 3",
+          "latlon": [
+            39.9964,
+            116.4799
+          ],
+          "half_m": [
+            28,
+            18
+          ],
+          "yaw_deg": 20,
+          "height_m": 200,
+          "from_year": 2014,
+          "until_year": 0
+        },
+        {
+          "name": "China World Tower B",
+          "latlon": [
+            39.911,
+            116.4555
+          ],
+          "half_m": [
+            26,
+            26
+          ],
+          "yaw_deg": 0,
+          "height_m": 296,
+          "from_year": 2017,
+          "until_year": 0
+        },
+        {
+          "name": "CITIC Tower",
+          "latlon": [
+            39.9116,
+            116.4606
+          ],
+          "half_m": [
+            36,
+            36
+          ],
+          "yaw_deg": 0,
+          "height_m": 528,
+          "from_year": 2018,
+          "until_year": 0
+        },
+        {
+          "name": "Samsung China HQ",
+          "latlon": [
+            39.9125,
+            116.4596
+          ],
+          "half_m": [
+            24,
+            24
+          ],
+          "yaw_deg": 0,
+          "height_m": 260,
+          "from_year": 2018,
+          "until_year": 0
+        },
+        {
+          "name": "Taikang Group Tower",
+          "latlon": [
+            39.9116,
+            116.4633
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 216,
+          "from_year": 2018,
+          "until_year": 0
+        },
+        {
+          "name": "CP Center North",
+          "latlon": [
+            39.9125,
+            116.4622
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 238,
+          "from_year": 2019,
+          "until_year": 0
+        },
+        {
+          "name": "CP Center South",
+          "latlon": [
+            39.9116,
+            116.4622
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 238,
+          "from_year": 2019,
+          "until_year": 0
+        },
+        {
+          "name": "Lize SOHO",
+          "latlon": [
+            39.8655,
+            116.322
+          ],
+          "half_m": [
+            32,
+            24
+          ],
+          "yaw_deg": 0,
+          "height_m": 207,
+          "from_year": 2019,
+          "until_year": 0
+        }
+      ]
+    },
+    {
+      "id": "beijing-districts",
+      "origin": [
+        39.91,
+        116.46
+      ],
+      "bbox": [
+        116.302,
+        39.858,
+        116.49,
+        40.006
+      ],
+      "areas": {
+        "CBD": [
+          116.43,
+          39.898,
+          116.476,
+          39.938
+        ],
+        "Financial Street": [
+          116.348,
+          39.904,
+          116.361,
+          39.928
+        ],
+        "Zhongguancun": [
+          116.302,
+          39.972,
+          116.331,
+          39.992
+        ],
+        "Wangjing": [
+          116.458,
+          39.988,
+          116.49,
+          40.006
+        ],
+        "Lize": [
+          116.31,
+          39.858,
+          116.336,
+          39.873
+        ]
+      },
+      "towers": []
     }
   ]
 }

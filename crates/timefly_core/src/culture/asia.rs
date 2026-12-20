@@ -131,6 +131,10 @@ const BLANKS: &[Blank] = &[
         YearCe(1490.),
         date(1810, 2, 20),
     ),
+    // Beijing where the OHM political survey leaves the Liao and Jin dynasties blank.
+    // Yuan (1271-1368) is filled as "Great Yuan" by empires::HOME_NAMES.
+    ("Liao dynasty", &[BEIJING_AREA], YearCe(938.), YearCe(1122.)),
+    ("Jin dynasty", &[BEIJING_AREA], YearCe(1125.), YearCe(1215.)),
 ];
 
 /// A survey name that holds too long or reaches too far: the name, what it
@@ -146,6 +150,8 @@ const ACEH: [f64; 4] = [94.9, 2.2, 98.3, 6.1];
 const BAHRAIN: [f64; 4] = [50.3, 25.5, 50.9, 26.4];
 /// The Chüy valley round Pishpek (Bishkek).
 const CHUY: [f64; 4] = [73., 42.2, 76.5, 43.3];
+/// Beijing municipality (Beiping under Japanese occupation, 1937–1945).
+const BEIJING_BOX: [f64; 4] = [115.4, 39.4, 117.5, 41.1];
 
 /// India annexed Hyderabad on 18 September 1948 and became a republic on
 /// 26 January 1950; the survey keeps the princely state through 1950. The
@@ -213,6 +219,13 @@ const RENAMED: &[Renamed] = &[
         CHUY,
         YearCe(1825.),
         YearCe(1862.),
+    ),
+    (
+        "China",
+        "Beiping · Japanese occupation",
+        BEIJING_BOX,
+        date(1937, 7, 29),
+        date(1945, 8, 15),
     ),
 ];
 
@@ -584,5 +597,18 @@ mod tests {
             "Great Ming",
             "Myitkyina"
         );
+    }
+
+    #[test]
+    fn beijing_fills_liao_jin_and_marks_japanese_occupation() {
+        assert_eq!(line(&[], 116.4, 39.9, YearCe(1026.)), "Liao dynasty");
+        assert_eq!(line(&[], 116.4, 39.9, YearCe(1180.)), "Jin dynasty");
+        // Yuan (1271-1368) is left blank here so empires::HOME_NAMES supplies "Great Yuan".
+        assert!(line(&[], 116.4, 39.9, YearCe(1300.)).is_empty());
+        assert_eq!(
+            line(&["China"], 116.4, 39.9, YearCe(1940.)),
+            "Beiping · Japanese occupation"
+        );
+        assert_eq!(line(&["China"], 116.4, 39.9, YearCe(1929.)), "China");
     }
 }
