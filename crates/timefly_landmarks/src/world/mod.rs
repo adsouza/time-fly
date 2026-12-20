@@ -5,6 +5,7 @@ use super::models::{Finish, Lod, Model};
 use super::parts::{face, prism, prism_colliders, wire};
 use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
+mod alexandria;
 mod angkor;
 mod architecture;
 mod cairo;
@@ -13,6 +14,7 @@ mod churches;
 mod city;
 mod colleges;
 mod crossings;
+mod damascus;
 mod forts;
 mod konark;
 mod mexico;
@@ -161,7 +163,7 @@ pub(super) fn build(
         "retiro-mitre" => stations::retiro_mitre(&mut s),
         "haydarpasa" => stations::haydarpasa(&mut s),
         "selimiye" => mosques::selimiye(&mut s),
-        "umayyad" => mosques::umayyad(&mut s),
+        "umayyad" => damascus::umayyad_precinct(&mut s),
         "philae" | "philae-original" => temples::philae(&mut s),
         "hatshepsut" => temples::hatshepsut(&mut s),
         "sydney-garden" => parks::sydney_garden(&mut s),
@@ -219,6 +221,8 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| yazd::build(s, id))
         .or_else(|| cairo::build(s, id))
         .or_else(|| mexico::build(s, id))
+        .or_else(|| alexandria::build(s, id))
+        .or_else(|| damascus::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

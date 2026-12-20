@@ -1048,7 +1048,7 @@ fn modern_host_style(
     x: f64,
     z: f64,
 ) -> (timefly_core::settlement::KitId, Style) {
-    use timefly_core::settlement::city::{badgir, cairo};
+    use timefly_core::settlement::city::{alexandria, badgir, cairo, damascus};
     use timefly_core::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK};
     if !matches!(material, MATERIAL_MUD_BRICK | MATERIAL_BAKED_BRICK) {
         return (default_kit, Style::Metro);
@@ -1056,12 +1056,17 @@ fn modern_host_style(
     let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
         basis.local_to_dir(x, z),
     ));
-    if material == MATERIAL_MUD_BRICK && badgir::in_yazd_historic_core(lat, lon) {
+    if material == MATERIAL_MUD_BRICK
+        && (badgir::in_yazd_historic_core(lat, lon) || damascus::in_damascus_old_city(lat, lon))
+    {
         (
             source.kits.kits.for_family("near-east-mud-brick"),
             Style::Medina,
         )
-    } else if material == MATERIAL_BAKED_BRICK && cairo::in_cairo_historic_core(lat, lon) {
+    } else if material == MATERIAL_BAKED_BRICK
+        && (cairo::in_cairo_historic_core(lat, lon)
+            || alexandria::in_alexandria_turkish_town(lat, lon))
+    {
         (
             source.kits.kits.for_family("egyptian-mud-brick"),
             Style::Medina,

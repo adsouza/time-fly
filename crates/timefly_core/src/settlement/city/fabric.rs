@@ -708,19 +708,10 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             let (lat, lon) = geo_to_latlon(render_to_geo(centre));
             let has_brownstones =
                 crate::settlement::architecture::brownstone_share(lat, lon, year) > 0.0;
-            let yazd_core = matches!(fp.style, Style::Modern | Style::Metro)
-                && super::badgir::in_yazd_historic_core(lat, lon);
-            let cairo_core = matches!(fp.style, Style::Modern | Style::Metro)
-                && super::cairo::in_cairo_historic_core(lat, lon);
-            let cairo_khedivial = fp.style == Style::Medina
-                && year >= super::cairo::KHEDIVIAL_DOWNTOWN_FROM_CE
-                && super::cairo::in_cairo_khedivial_downtown(lat, lon);
-            let (style, main, lanes) = if yazd_core || cairo_core {
-                let (main, lanes) = surfaces(Style::Medina, year);
-                (Style::Medina, main, lanes)
-            } else if cairo_khedivial {
-                let (main, lanes) = surfaces(Style::Metro, year);
-                (Style::Metro, main, lanes)
+            let override_style = historic_district_override(fp.style, year, lat, lon);
+            let (style, main, lanes) = if let Some((ov_style, _)) = override_style {
+                let (main, lanes) = surfaces(ov_style, year);
+                (ov_style, main, lanes)
             } else if !has_brownstones && district.suburban(fp.style, year, u.hypot(v)) {
                 (Style::Metro, Surface::Garden, Surface::Garden)
             } else {
@@ -759,12 +750,8 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                     && district_water_tower(style, year, district.core, lat, lon, seed),
                 ..district
             };
-            let family = if yazd_core {
-                "near-east-mud-brick"
-            } else if cairo_core {
-                "egyptian-mud-brick"
-            } else if cairo_khedivial {
-                DENSE_FAMILY
+            let family = if let Some((_, ov_family)) = override_style {
+                ov_family
             } else {
                 match crate::settlement::coverage::family_at(
                     render_to_geo(centre),
@@ -816,6 +803,93 @@ pub fn hospital(style: Style, year: f64, seed: u32) -> Option<Design> {
         })
 }
 
+/// City-specific historic core preservation, classical stone grid, and 19th/20th-century
+/// boulevard transitions (Yazd, Cairo, Alexandria, and Damascus).
+fn historic_district_override(
+    base_style: Style,
+    year: f64,
+    lat: f64,
+    lon: f64,
+) -> Option<(Style, &'static str)> {
+    let modern = matches!(base_style, Style::Modern | Style::Metro);
+    if modern && super::badgir::in_yazd_historic_core(lat, lon) {
+        return Some((Style::Medina, "near-east-mud-brick"));
+    }
+    if modern && super::cairo::in_cairo_historic_core(lat, lon) {
+        return Some((Style::Medina, "egyptian-mud-brick"));
+    }
+    if base_style == Style::Medina
+        && year >= super::cairo::KHEDIVIAL_DOWNTOWN_FROM_CE
+        && super::cairo::in_cairo_khedivial_downtown(lat, lon)
+    {
+        return Some((Style::Metro, DENSE_FAMILY));
+    }
+    if let Some(ov) = alexandria_district_override(base_style, year, lat, lon) {
+        return Some(ov);
+    }
+    damascus_district_override(base_style, year, lat, lon)
+}
+
+fn alexandria_district_override(
+    base_style: Style,
+    year: f64,
+    lat: f64,
+    lon: f64,
+) -> Option<(Style, &'static str)> {
+    use super::alexandria as alx;
+    if (alx::HELLENISTIC_ROMAN_FROM_CE..alx::HELLENISTIC_ROMAN_UNTIL_CE).contains(&year)
+        && alx::in_alexandria_ancient_city(lat, lon)
+    {
+        let st = if year < alx::ROMAN_FROM_CE {
+            Style::Hippodamian
+        } else {
+            Style::Castrum
+        };
+        return Some((st, "mediterranean-stone"));
+    }
+    if matches!(base_style, Style::Modern | Style::Metro)
+        && alx::in_alexandria_turkish_town(lat, lon)
+    {
+        return Some((Style::Medina, "egyptian-mud-brick"));
+    }
+    if base_style == Style::Medina
+        && year >= alx::CORNICHE_BELLE_EPOQUE_FROM_CE
+        && alx::in_alexandria_corniche_downtown(lat, lon)
+    {
+        return Some((Style::Metro, DENSE_FAMILY));
+    }
+    None
+}
+
+fn damascus_district_override(
+    base_style: Style,
+    year: f64,
+    lat: f64,
+    lon: f64,
+) -> Option<(Style, &'static str)> {
+    use super::damascus as dam;
+    if (dam::CLASSICAL_FROM_CE..dam::CLASSICAL_UNTIL_CE).contains(&year)
+        && dam::in_damascus_old_city(lat, lon)
+    {
+        let st = if year < dam::ROMAN_FROM_CE {
+            Style::Hippodamian
+        } else {
+            Style::Castrum
+        };
+        return Some((st, "mediterranean-stone"));
+    }
+    if matches!(base_style, Style::Modern | Style::Metro) && dam::in_damascus_old_city(lat, lon) {
+        return Some((Style::Medina, "near-east-mud-brick"));
+    }
+    if base_style == Style::Medina
+        && year >= dam::MANDATE_NEW_TOWN_FROM_CE
+        && dam::in_damascus_modern_boulevards(lat, lon)
+    {
+        return Some((Style::Metro, DENSE_FAMILY));
+    }
+    None
+}
+
 /// The place of worship a district of `style` in `year` at `(lat, lon)` gives a block to, if any
 /// ([`WORSHIP_SHARE`]).
 pub fn worship(style: Style, year: f64, lat: f64, lon: f64, seed: u32) -> Option<Design> {
@@ -824,6 +898,13 @@ pub fn worship(style: Style, year: f64, lat: f64, lon: f64, seed: u32) -> Option
         && matches!(style, Style::Medina | Style::Modern | Style::Metro)
     {
         return (seed_unit_at(seed, STREAM_WORSHIP, 0) < super::cairo::CAIRO_MOSQUE_SHARE)
+            .then_some(Design::Mosque);
+    }
+    if super::damascus::in_damascus_old_city(lat, lon)
+        && year >= super::damascus::HISTORIC_MOSQUES_FROM_CE
+        && matches!(style, Style::Medina | Style::Modern | Style::Metro)
+    {
+        return (seed_unit_at(seed, STREAM_WORSHIP, 0) < super::damascus::DAMASCUS_MOSQUE_SHARE)
             .then_some(Design::Mosque);
     }
     (matches!(

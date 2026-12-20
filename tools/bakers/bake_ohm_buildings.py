@@ -687,6 +687,8 @@ def _curated_buildings():
         # Chapel of St Thomas on the Bridge lies east of Old London Bridge's 28 m footprint.
         ("w", 198_639_963, "crossing-old-london"),
         ("n", 2_093_040_848, "crossing-old-london"),
+        # OHM Pharos of Alexandria (Q43244, 110 m, -283..1303) sits east of pharos-qaitbay's anchor.
+        ("w", 199_888_766, "pharos-qaitbay"),
     )
     return _encode({str(_token(kind, oid)): name for kind, oid, name in entries}) + b"\n"
 

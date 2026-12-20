@@ -60645,13 +60645,68 @@
       "kind": "schematic",
       "stages": [
         {
+          "from": -900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "umayyad",
+            "phase": "hadad"
+          },
+          "caption": "Aramaean Temple of Hadad-Ramman enclosure and cella",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Umayyad_Mosque",
+            "https://whc.unesco.org/en/list/20/"
+          ]
+        },
+        {
+          "from": 15,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "umayyad",
+            "phase": "jupiter"
+          },
+          "caption": "Roman Temple of Jupiter Damascenus temenos and propylaea",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Jupiter,_Damascus",
+            "https://pleiades.stoa.org/places/678106"
+          ]
+        },
+        {
+          "from": 391,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "umayyad",
+            "phase": "church"
+          },
+          "caption": "Byzantine Cathedral of St. John the Baptist inside the Roman temenos",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Umayyad_Mosque"
+          ]
+        },
+        {
           "from": 715,
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "umayyad"
+            "site": "umayyad",
+            "phase": "umayyad"
           },
-          "caption": "The Dome of the Eagle rises over the prayer hall",
+          "caption": "Al-Walid I's Umayyad Mosque with Dome of the Eagle and square corner towers",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Umayyad_Mosque"
+          ]
+        },
+        {
+          "from": 1488,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "umayyad",
+            "phase": "mamluk"
+          },
+          "caption": "Triple-minaret skyline with Qaytbay, Bride, and 77 m Jesus minarets",
           "top_m": 77,
           "sources": [
             "https://en.wikipedia.org/wiki/Umayyad_Mosque"
@@ -87786,6 +87841,701 @@
             "https://en.wikipedia.org/wiki/Yavuz_Sultan_Selim_Bridge (opened 2016, 1,408 m main span)"
           ],
           "top_m": 322
+        }
+      ]
+    },
+    {
+      "id": "pharos-qaitbay",
+      "rank": 982,
+      "group": "pharos-qaitbay",
+      "name": "Pharos Lighthouse and Citadel of Qaitbay",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.2139,
+        29.8856
+      ],
+      "yaw_deg": 25,
+      "footprint": {
+        "rect": [
+          130,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -280,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pharos-qaitbay",
+            "phase": "pharos"
+          },
+          "caption": "Ptolemaic three-tier limestone Lighthouse of Alexandria",
+          "top_m": 112,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria"
+          ]
+        },
+        {
+          "from": 1323,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pharos-qaitbay",
+            "phase": "ruin"
+          },
+          "caption": "Earthquake-shattered lower shaft of the Pharos",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria"
+          ]
+        },
+        {
+          "from": 1477,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pharos-qaitbay",
+            "phase": "qaitbay"
+          },
+          "caption": "Sultan Qaitbay's Mamluk sea fortress built from Pharos stone",
+          "top_m": 26,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Qaitbay"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "royal-library-alexandria",
+      "rank": 983,
+      "group": "royal-library-alexandria",
+      "name": "Mouseion and Great Library of Alexandria",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.2045,
+        29.9052
+      ],
+      "yaw_deg": 24,
+      "footprint": {
+        "rect": [
+          150,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -285,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "royal-library-alexandria",
+            "phase": "ptolemaic"
+          },
+          "caption": "Ptolemaic peristyle Mouseion and Great Library halls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Library_of_Alexandria"
+          ]
+        },
+        {
+          "from": 272,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "royal-library-alexandria",
+            "phase": "ruin"
+          },
+          "caption": "Ruined colonnades following Aurelian's campaign of 272 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Library_of_Alexandria"
+          ]
+        },
+        {
+          "from": 642,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "royal-library-alexandria",
+            "phase": "gone"
+          },
+          "caption": "Lost beneath the medieval and modern city",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Library_of_Alexandria"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caesareum-alexandria",
+      "rank": 984,
+      "group": "caesareum-alexandria",
+      "name": "Caesareum and Cleopatra's Needles",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.2007,
+        29.8996
+      ],
+      "yaw_deg": 330,
+      "footprint": {
+        "rect": [
+          120,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -30,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caesareum-alexandria",
+            "phase": "temple"
+          },
+          "caption": "Imperial harbourfront temple precinct with twin granite obelisks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Caesareum_of_Alexandria"
+          ]
+        },
+        {
+          "from": 350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "caesareum-alexandria",
+            "phase": "cathedral"
+          },
+          "caption": "Great Church of Alexandria basilica and twin obelisks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Caesareum_of_Alexandria"
+          ]
+        },
+        {
+          "from": 912,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "caesareum-alexandria",
+            "phase": "obelisk"
+          },
+          "caption": "Lone standing granite obelisk beside its fallen twin",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cleopatra%27s_Needle"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "caesareum-alexandria",
+            "phase": "gone"
+          },
+          "caption": "Obelisks removed to London (1877) and New York (1881)",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cleopatra%27s_Needle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kom-el-dikka-alexandria",
+      "rank": 985,
+      "group": "kom-el-dikka-alexandria",
+      "name": "Kom el-Dikka",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.1947,
+        29.9042
+      ],
+      "yaw_deg": 18,
+      "footprint": {
+        "rect": [
+          140,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kom-el-dikka-alexandria",
+            "phase": "baths"
+          },
+          "caption": "Vaulted Roman brick imperial bathhouse and cistern quarter",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kom_El_Deka"
+          ]
+        },
+        {
+          "from": 350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kom-el-dikka-alexandria",
+            "phase": "theatre"
+          },
+          "caption": "Late-antique marble odeon, lecture halls, and imperial thermae",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kom_El_Deka"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kom-el-dikka-alexandria",
+            "phase": "mound"
+          },
+          "caption": "Silted earth mound covering the ruined Roman quarter",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kom_El_Deka"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kom-el-dikka-alexandria",
+            "phase": "fort"
+          },
+          "caption": "Hilltop polygonal battery overlooking central Alexandria",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kom_El_Deka"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kom-el-dikka-alexandria",
+            "phase": "excavated"
+          },
+          "caption": "Excavated marble Roman theatre and brick bathhouse park",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kom_El_Deka"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abu-al-abbas-al-mursi",
+      "rank": 986,
+      "group": "abu-al-abbas-al-mursi",
+      "name": "Mosque of Abu al-Abbas al-Mursi",
+      "category": "mosque",
+      "anchor": [
+        31.2056,
+        29.882
+      ],
+      "yaw_deg": 35,
+      "footprint": {
+        "rect": [
+          92,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1307,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abu-al-abbas-al-mursi",
+            "phase": "shrine"
+          },
+          "caption": "Mamluk domed tomb-mosque on the Anfushi isthmus",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_al-Abbas_al-Mursi_Mosque"
+          ]
+        },
+        {
+          "from": 1775,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abu-al-abbas-al-mursi",
+            "phase": "ottoman"
+          },
+          "caption": "Enlarged multi-domed Ottoman mosque anchoring Turkish Town",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_al-Abbas_al-Mursi_Mosque"
+          ]
+        },
+        {
+          "from": 1943,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abu-al-abbas-al-mursi",
+            "phase": "rossi"
+          },
+          "caption": "Mario Rossi's Neo-Mamluk octagonal mosque and 73 m minaret",
+          "top_m": 73,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_al-Abbas_al-Mursi_Mosque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ras-el-tin-palace",
+      "rank": 987,
+      "group": "ras-el-tin-palace",
+      "name": "Ras el-Tin Palace",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.1997,
+        29.8702
+      ],
+      "yaw_deg": 295,
+      "footprint": {
+        "rect": [
+          150,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1847,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ras-el-tin-palace",
+            "phase": "muhammad-ali"
+          },
+          "caption": "Muhammad Ali's Ottoman-Italianate harbour palace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ras_El_Tin_Palace"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ras-el-tin-palace",
+            "phase": "fuad"
+          },
+          "caption": "King Fuad's Neo-Renaissance cream-stone palace and portico",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ras_El_Tin_Palace"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citadel-of-damascus",
+      "rank": 988,
+      "group": "citadel-of-damascus",
+      "name": "Citadel of Damascus",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.5118,
+        36.302
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          230,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1076,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "citadel-of-damascus",
+            "phase": "seljuq"
+          },
+          "caption": "Seljuq and Zengid fortified enclosure on the Barada",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Damascus",
+            "https://whc.unesco.org/en/list/20/"
+          ]
+        },
+        {
+          "from": 1203,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "citadel-of-damascus",
+            "phase": "ayyubid"
+          },
+          "caption": "Al-Adil's Ayyubid ashlar fortress with twelve projecting bastions",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Damascus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "azem-palace-damascus",
+      "rank": 989,
+      "group": "azem-palace-damascus",
+      "name": "Azem Palace",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.5099,
+        36.3073
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          82,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1749,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "azem-palace-damascus",
+            "phase": "ottoman"
+          },
+          "caption": "Ottoman striped basalt and limestone ablaq courtyard palace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Azm_Palace"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khan-asad-pasha",
+      "rank": 990,
+      "group": "khan-asad-pasha",
+      "name": "Khan As'ad Pasha",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.5092,
+        36.3052
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          56,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1752,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khan-asad-pasha",
+            "phase": "ottoman"
+          },
+          "caption": "Multi-domed black-and-white ablaq Ottoman caravanserai",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khan_As%27ad_Pasha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bab-sharqi-straight-street",
+      "rank": 991,
+      "group": "bab-sharqi-straight-street",
+      "name": "Bab Sharqi and Straight Street Gate",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        33.5094,
+        36.3177
+      ],
+      "yaw_deg": 175,
+      "footprint": {
+        "rect": [
+          86,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bab-sharqi-straight-street",
+            "phase": "roman"
+          },
+          "caption": "Triple-arched Roman limestone east gate on Straight Street",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bab_Sharqi"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bab-sharqi-straight-street",
+            "phase": "ayyubid"
+          },
+          "caption": "Fortified Ayyubid east gate with bastion tower and minaret",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bab_Sharqi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tekkiye-sulaymaniyya",
+      "rank": 992,
+      "group": "tekkiye-sulaymaniyya",
+      "name": "Tekkiye Sulaymaniyya",
+      "category": "mosque",
+      "anchor": [
+        33.5125,
+        36.2914
+      ],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [
+          148,
+          128
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1559,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tekkiye-sulaymaniyya",
+            "phase": "sinan"
+          },
+          "caption": "Mimar Sinan's Ottoman ablaq mosque, hospice arcades, and twin minarets",
+          "top_m": 44,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tekkiye_Mosque"
+          ]
+        },
+        {
+          "from": 1566,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tekkiye-sulaymaniyya",
+            "phase": "madrasa"
+          },
+          "caption": "Added eastern Sultan Selim madrasa court",
+          "top_m": 44,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tekkiye_Mosque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hejaz-railway-station-damascus",
+      "rank": 993,
+      "group": "hejaz-railway-station-damascus",
+      "name": "Hejaz Railway Station",
+      "category": "station",
+      "anchor": [
+        33.5123,
+        36.2966
+      ],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [
+          92,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hejaz-railway-station-damascus",
+            "phase": "ottoman"
+          },
+          "caption": "Fernando de Aranda's Neo-Mamluk railway terminus",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hejaz_railway_station"
+          ]
         }
       ]
     }

@@ -1640,3 +1640,137 @@ fn cairo_unesco_core_mosque_density_and_khedivial_downtown_across_eras() {
         "downtown={downtown}, medina={medina}"
     );
 }
+
+#[test]
+fn alexandria_and_damascus_fabric_across_eras() {
+    use crate::deep_time::YearsBp;
+    use crate::region::grid::{Field, RegionGrid, RegionSpec};
+    use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+    use crate::settlement::{KitId, Kits};
+
+    let stone_kit = KitId(61);
+    let egypt_kit = KitId(62);
+    let near_east_kit = KitId(63);
+    let dense_kit = KitId(64);
+    let kits = Kits::single().with_families(vec![
+        ("mediterranean-stone".into(), stone_kit),
+        ("egyptian-mud-brick".into(), egypt_kit),
+        ("near-east-mud-brick".into(), near_east_kit),
+        (DENSE_FAMILY.into(), dense_kit),
+    ]);
+    let lu = |_: crate::geo::GeoDir| crate::landuse::LandUseSample::default();
+    let tile = TileRect {
+        min_m: [-6000.0, -6000.0],
+        size_m: 12000.0,
+    };
+    let field = |res: u32, size: f64| {
+        let n = (res * res) as usize;
+        Field::dry(res, size, vec![10.0; n], vec![[0; 4]; n])
+    };
+    let sites_at = |lat: f64, lon: f64, year: i32| {
+        let grid = RegionGrid {
+            spec: RegionSpec {
+                inner_res: 65,
+                apron_res: 33,
+                ..RegionSpec::new(
+                    geo_to_render(latlon_to_geo(lat, lon)),
+                    YearsBp::of_year(year),
+                    1,
+                )
+            },
+            inner: field(65, REGION_SIZE_M),
+            apron: field(33, APRON_SIZE_M),
+            boulders: vec![],
+        };
+        let basis = grid.spec.frame().basis();
+        let inputs = SiteInputs {
+            grid: &grid,
+            hydro: None,
+            landuse: &lu,
+            kits: &kits,
+            documented: &[],
+            first_farming: None,
+        };
+        sites_in(&inputs, &basis, tile)
+            .into_iter()
+            .filter(|s| matches!(s.origin, SiteOrigin::Fabric(_)))
+            .collect::<Vec<_>>()
+    };
+
+    // Alexandria: Hellenistic Hippodamian (-100) -> Roman Castrum (150) -> Corniche Metro (1929)
+    // and Turkish Town Medina (1950/1991/2026).
+    for (year, expected_style) in [(-100, Style::Hippodamian), (150, Style::Castrum)] {
+        let mut hit = 0;
+        for s in sites_at(31.2000, 29.9050, year) {
+            let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+            if super::super::alexandria::in_alexandria_ancient_city(lat, lon) {
+                assert_eq!(
+                    s.style, expected_style,
+                    "Alexandria {year} at ({lat},{lon})"
+                );
+                assert_eq!(s.kit, stone_kit, "Alexandria {year} at ({lat},{lon})");
+                hit += 1;
+            }
+        }
+        assert!(hit > 0, "Alexandria ancient districts in {year}");
+    }
+    let mut corniche = 0;
+    for s in sites_at(31.2000, 29.9000, 1929) {
+        let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+        if super::super::alexandria::in_alexandria_corniche_downtown(lat, lon) {
+            assert_eq!(s.style, Style::Metro);
+            assert_eq!(s.kit, dense_kit);
+            corniche += 1;
+        }
+    }
+    assert!(corniche > 0, "Alexandria Corniche Downtown in 1929");
+    for year in [1950, 1991, 2026] {
+        let mut turkish = 0;
+        for s in sites_at(31.2050, 29.8850, year) {
+            let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+            if super::super::alexandria::in_alexandria_turkish_town(lat, lon) {
+                assert_eq!(s.style, Style::Medina, "Turkish Town {year}");
+                assert_eq!(s.kit, egypt_kit, "Turkish Town {year}");
+                turkish += 1;
+            }
+        }
+        assert!(turkish > 0, "Alexandria Turkish Town in {year}");
+    }
+
+    // Damascus: Hellenistic (-100) -> Roman Castrum (150) -> Mandate boulevards (1929)
+    // and UNESCO Old City preserved (1950/1991/2026).
+    for (year, expected_style) in [(-100, Style::Hippodamian), (150, Style::Castrum)] {
+        let mut hit = 0;
+        for s in sites_at(33.5110, 36.3090, year) {
+            let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+            if super::super::damascus::in_damascus_old_city(lat, lon) {
+                assert_eq!(s.style, expected_style, "Damascus {year}");
+                assert_eq!(s.kit, stone_kit, "Damascus {year}");
+                hit += 1;
+            }
+        }
+        assert!(hit > 0, "Damascus classical districts in {year}");
+    }
+    let mut blvd = 0;
+    for s in sites_at(33.5110, 36.2980, 1929) {
+        let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+        if super::super::damascus::in_damascus_modern_boulevards(lat, lon) {
+            assert_eq!(s.style, Style::Metro);
+            assert_eq!(s.kit, dense_kit);
+            blvd += 1;
+        }
+    }
+    assert!(blvd > 0, "Damascus modern boulevards in 1929");
+    for year in [1950, 1991, 2026] {
+        let mut old = 0;
+        for s in sites_at(33.5110, 36.3090, year) {
+            let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+            if super::super::damascus::in_damascus_old_city(lat, lon) {
+                assert_eq!(s.style, Style::Medina, "Damascus Old City {year}");
+                assert_eq!(s.kit, near_east_kit, "Damascus Old City {year}");
+                old += 1;
+            }
+        }
+        assert!(old > 0, "Damascus Old City in {year}");
+    }
+}

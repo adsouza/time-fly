@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 827);
+    assert_eq!(tested.len(), 839);
 }
 #[test]
 fn suzhou_landmarks_evolve_across_their_historical_stages() {
@@ -833,6 +833,167 @@ fn yazd_monuments_and_badgirs_evolve_accurately_over_time() {
     assert!(absent("yazd-atash-behram", 1929));
     assert!((top("yazd-atash-behram", 1950) - 12.5).abs() < 0.5);
     assert!((top("yazd-atash-behram", 2026) - 12.5).abs() < 0.5);
+}
+
+#[test]
+fn alexandria_monuments_evolve_accurately_across_eras() {
+    let top = |id: &str, year: i32| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0f32, |hi, p| hi.max(p.y))
+    };
+    let stage_state = |id: &str, year: i32| {
+        let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+        standing_at(e, YearsBp::of_year(year)).map(|s| s.state)
+    };
+
+    // Pharos (-280 BCE, 112 m) -> Ruin (1323 CE) -> Citadel of Qaitbay (1477 CE, 26 m).
+    assert!(stage_state("pharos-qaitbay", -300).is_none());
+    assert!((top("pharos-qaitbay", -100) - 112.0).abs() < 1.5);
+    assert!(top("pharos-qaitbay", 1400) < 30.0);
+    assert!((top("pharos-qaitbay", 1526) - 26.0).abs() < 1.5);
+    assert!(occupied(&at("pharos-qaitbay", 1526), 45.0, 12.0, -40.0));
+
+    // Royal Library (-285 BCE -> 272 CE ruin -> gone 642 CE).
+    assert!(occupied(
+        &at("royal-library-alexandria", -100),
+        0.0,
+        14.0,
+        -28.0
+    ));
+    assert!(!occupied(
+        &at("royal-library-alexandria", 350),
+        0.0,
+        14.0,
+        -28.0
+    ));
+    assert!(stage_state("royal-library-alexandria", 750).is_none());
+
+    // Caesareum (-30 BCE temple -> 350 CE cathedral -> 912 CE lone obelisk -> gone 1880 CE).
+    assert!(occupied(
+        &at("caesareum-alexandria", 100),
+        -22.0,
+        16.0,
+        26.0
+    ));
+    assert!(occupied(&at("caesareum-alexandria", 100), 22.0, 16.0, 26.0));
+    assert!(occupied(
+        &at("caesareum-alexandria", 1526),
+        -16.0,
+        16.0,
+        22.0
+    ));
+    assert!(!occupied(
+        &at("caesareum-alexandria", 1526),
+        22.0,
+        16.0,
+        22.0
+    ));
+    assert!(stage_state("caesareum-alexandria", 1929).is_none());
+
+    // Kom el-Dikka (150 baths -> 350 theatre -> 700 mound -> 1800 fort -> 1965 excavated).
+    assert!(!occupied(
+        &at("kom-el-dikka-alexandria", 150),
+        -48.0,
+        6.0,
+        -26.0
+    ));
+    assert!(occupied(
+        &at("kom-el-dikka-alexandria", 400),
+        -48.0,
+        6.0,
+        -26.0
+    ));
+    assert!(occupied(
+        &at("kom-el-dikka-alexandria", 1857),
+        0.0,
+        14.0,
+        0.0
+    ));
+    assert!(occupied(
+        &at("kom-el-dikka-alexandria", 2026),
+        -48.0,
+        6.0,
+        -26.0
+    ));
+
+    // Abu al-Abbas al-Mursi (1307 shrine -> 1775 Ottoman -> 1943 Rossi 73 m).
+    assert!(top("abu-al-abbas-al-mursi", 1526) < 22.0);
+    assert!((top("abu-al-abbas-al-mursi", 1950) - 73.0).abs() < 1.5);
+
+    // Ras el-Tin Palace (1847 -> 1925 Fuad dome).
+    assert!(stage_state("ras-el-tin-palace", 1800).is_none());
+    assert!(occupied(&at("ras-el-tin-palace", 1929), 0.0, 24.0, -14.0));
+}
+
+#[test]
+fn damascus_monuments_evolve_accurately_across_eras() {
+    let top = |id: &str, year: i32| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0f32, |hi, p| hi.max(p.y))
+    };
+
+    // Upgraded Umayyad precinct (-900 Hadad -> 15 Jupiter -> 391 Church -> 715 Umayyad -> 1488 Mamluk 77 m).
+    assert!(occupied(&at("umayyad", -500), 0.0, 10.0, 0.0));
+    assert!(occupied(&at("umayyad", 100), 58.0, 15.0, 0.0));
+    assert!(!occupied(&at("umayyad", 100), 73.0, 60.0, -41.0));
+    assert!(occupied(&at("umayyad", 500), -2.0, 14.0, -4.0));
+    assert!(!occupied(&at("umayyad", 750), 73.0, 60.0, -41.0));
+    assert!((top("umayyad", 1526) - 77.0).abs() < 1.5);
+    assert!(occupied(&at("umayyad", 1526), 73.0, 60.0, -41.0));
+
+    // Citadel of Damascus (1076 Seljuq -> 1203 Ayyubid bastions).
+    assert!(!occupied(
+        &at("citadel-of-damascus", 1120),
+        -98.0,
+        18.0,
+        20.0
+    ));
+    assert!(occupied(
+        &at("citadel-of-damascus", 1526),
+        -98.0,
+        18.0,
+        20.0
+    ));
+
+    // Azem Palace (1749) & Khan As'ad Pasha (1752).
+    assert!(occupied(&at("azem-palace-damascus", 1857), 0.0, 6.0, -24.0));
+    assert!(occupied(&at("khan-asad-pasha", 1857), 0.0, 22.0, 0.0));
+
+    // Bab Sharqi (200 Roman -> 1200 Ayyubid minaret).
+    assert!(!occupied(
+        &at("bab-sharqi-straight-street", 300),
+        -18.0,
+        22.0,
+        -12.0
+    ));
+    assert!(occupied(
+        &at("bab-sharqi-straight-street", 1526),
+        -18.0,
+        22.0,
+        -12.0
+    ));
+
+    // Tekkiye Sulaymaniyya (1559 Sinan twin 44 m minarets -> 1566 Selim madrasa).
+    assert!((top("tekkiye-sulaymaniyya", 1560) - 44.0).abs() < 1.5);
+    assert!(!occupied(
+        &at("tekkiye-sulaymaniyya", 1560),
+        48.0,
+        6.0,
+        12.0
+    ));
+    assert!(occupied(&at("tekkiye-sulaymaniyya", 1857), 48.0, 6.0, 12.0));
+
+    // Hejaz Railway Station (1913).
+    assert!(occupied(
+        &at("hejaz-railway-station-damascus", 1929),
+        0.0,
+        16.0,
+        10.0
+    ));
 }
 
 #[test]

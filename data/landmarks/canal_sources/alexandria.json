@@ -1,0 +1,81 @@
+{
+"canal": {
+  "id": "alexandria-canals",
+  "name": "Alexandrian and Mahmudiya Canal",
+  "reaches": [
+    {
+      "id": "alexandria-mahmudiya-east",
+      "name": "Mahmudiya Canal (eastern urban reach)",
+      "width_m": 24.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -320,
+          "state": "water",
+          "width_m": 14.0,
+          "caption": "ancient Ptolemaic, Roman, and medieval Khalij al-Iskandariyya freshwater canal linking the Canopic Nile to Alexandria",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahmoudiyah_Canal (ancient canal supplying Alexandria from the Nile branch south of the city walls)"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "water",
+          "width_m": 24.0,
+          "caption": "Muhammad Ali's enlarged navigable Mahmudiya Canal (1819-1820 CE)",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahmoudiyah_Canal"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "gone",
+          "caption": "covered and culverted along the urban Mahmudiya Axis",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahmoudiyah_Canal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alexandria-mahmudiya-west",
+      "name": "Mahmudiya Canal (Western Harbour approach)",
+      "width_m": 24.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -320,
+          "state": "water",
+          "width_m": 14.0,
+          "caption": "ancient canal outflow west toward Lake Mareotis and the Eunostos Harbour",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahmoudiyah_Canal"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "water",
+          "width_m": 24.0,
+          "caption": "Muhammad Ali's navigable harbour lock approach into the Western Harbour",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahmoudiyah_Canal"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "gone",
+          "caption": "covered and culverted along the urban Mahmudiya Axis",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mahmoudiyah_Canal"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["alexandria-mahmudiya-east",[[31202000,29938000],[31196000,29920000],[31187000,29900000]]],
+["alexandria-mahmudiya-west",[[31187000,29900000],[31186000,29882000],[31187000,29872000]]]
+]}
