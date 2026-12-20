@@ -1953,6 +1953,19 @@ impl TileJob {
         self.survey.planted_only = Default::default();
         self.survey.pier_decks = Default::default();
         self.survey.factory_zones.clear_boundary();
+        let rect = self.key.rect();
+        let lo = DVec2::from(rect.min_m) - 64.0;
+        let hi = DVec2::from(rect.min_m) + rect.size_m + 64.0;
+        for ground in [
+            &mut self.survey.ground,
+            &mut self.survey.generated_only,
+            &mut self.survey.factory_zones.area,
+            &mut self.survey.decks,
+        ] {
+            if !ground.is_empty() {
+                Arc::make_mut(ground).compact_to_rect(lo, hi);
+            }
+        }
         TileLayout {
             survey: self.survey,
             sites: self.sites,
@@ -3245,5 +3258,25 @@ mod stream_tests {
             chunks.survey.roofs.pages.len(),
             street.survey.roofs.pages.len()
         );
+    }
+
+    #[test]
+    fn finish_compacts_retained_survey_grounds_to_tile_margin() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        let inside = [[100.0, 100.0], [120.0, 100.0], [100.0, 120.0]].map(DVec2::from);
+        let straddling = [[-20.0, 100.0], [20.0, 100.0], [0.0, 120.0]].map(DVec2::from);
+        let far_outside =
+            [[5_000.0, 5_000.0], [5_020.0, 5_000.0], [5_000.0, 5_020.0]].map(DVec2::from);
+        for tri in [inside, straddling, far_outside] {
+            Arc::make_mut(&mut job.survey.ground).insert(tri);
+            Arc::make_mut(&mut job.survey.generated_only).insert(tri);
+        }
+        let layout = job.finish();
+        for g in [&layout.survey.ground, &layout.survey.generated_only] {
+            assert!(g.near(105.0, 105.0, 1.0));
+            assert!(g.near(-10.0, 105.0, 1.0));
+            assert!(!g.near(5_005.0, 5_005.0, 1.0));
+        }
     }
 }
