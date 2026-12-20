@@ -945,10 +945,27 @@ fn drawn_height_m(b: &Building, band: Band, mesh: u16, above_ground_m: f32, uphi
     }
 }
 
+/// Whether a building footprint spanning `base_m..top_m` above ground intersects an elevated
+/// road or viaduct deck recorded in `survey.viaduct_levels` (positive lift values only).
+fn hits_viaduct(
+    survey: &crate::survey::Survey,
+    f: &timefly_core::settlement::OrientedRect,
+    base_m: f32,
+    top_m: f32,
+) -> bool {
+    if survey.viaduct_levels.is_empty() {
+        return false;
+    }
+    std::iter::once(f.centre)
+        .chain(f.corners())
+        .filter_map(|[x, z]| survey.viaduct_levels.height_near(x, z, 2.0))
+        .any(|lift| lift > 0.3 && base_m < lift + 3.0 && top_m > lift - 1.5)
+}
+
 /// Whether `b` (seated in `band`) can't stand where it is: on a railway, a mapped roof, a
-/// surveyed block or generated-only ground (unless mapped), surveyed ground, reserved works, a
-/// precinct, non-urban surveyed land (unless mapped), a factory on drawn water, a landmark or a
-/// canal.
+/// surveyed block or generated-only ground (unless mapped), surveyed ground, an elevated viaduct,
+/// reserved works, a precinct, non-urban surveyed land (unless mapped), a factory on drawn water,
+/// a landmark or a canal.
 fn blocked(
     source: &SettlementSource,
     survey: &crate::survey::Survey,
@@ -967,6 +984,7 @@ fn blocked(
             || survey.blocks.overlaps(f)
             || survey.generated_only.overlaps(f)
             || survey.planted_only.overlaps(f)
+            || hits_viaduct(survey, f, 0.0, b.height_m)
     };
     let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
     let point_blocked =
@@ -1864,14 +1882,7 @@ impl TileJob {
                     None
                 };
                 let [x, z] = f.centre;
-                let base_m = base;
-                let hits_viaduct = survey
-                    .viaduct_levels
-                    .height_near(x, z, f.half[0].max(f.half[1]))
-                    .is_some_and(|neg| {
-                        let lift = -neg;
-                        lift > 0.3 && base_m < lift + 3.0 && b.height_m > lift - 1.5
-                    });
+                let hits_viaduct = hits_viaduct(survey, f, base, b.height_m);
                 if (!owns && prior.is_none())
                     || hits_viaduct
                     || prior.is_some_and(|h| h >= b.height_m)
@@ -3191,7 +3202,7 @@ mod stream_tests {
         let tri = [[10.0, 10.0], [20.0, 10.0], [10.0, 20.0]].map(DVec2::from);
         Arc::make_mut(&mut job.survey.ground).insert(tri);
         Arc::make_mut(&mut job.survey.generated_only).insert(tri);
-        Arc::make_mut(&mut job.survey.viaduct_levels).insert_with(tri, -5.0);
+        Arc::make_mut(&mut job.survey.viaduct_levels).insert_with(tri, 5.0);
         Arc::make_mut(&mut job.survey.paths).insert(tri);
         Arc::make_mut(&mut job.survey.planted_only).insert(tri);
         Arc::make_mut(&mut job.survey.pier_decks).insert_with(tri, 2.0);
@@ -3205,6 +3216,57 @@ mod stream_tests {
         assert!(layout.survey.factory_zones.boundary_is_empty());
         assert!(!layout.survey.ground.is_empty());
         assert!(!layout.survey.generated_only.is_empty());
+    }
+
+    #[test]
+    fn elevated_viaduct_levels_populate_during_survey_and_block_buildings() {
+        use crate::roads;
+        let source = crate::test_support::flat_source_at(0., 0., 10.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut survey = crate::survey::Survey::default();
+        let mut network = roads::Network::default();
+        // Elevated roadway (lift 8 m) over a ground-level cross street (lift 0 m).
+        let viaduct_row: roads::Road =
+            serde_json::from_str("[1,1950,2027,10,1,1,0,0,[[0,0],[20000,0]]]").unwrap();
+        let ground_row: roads::Road =
+            serde_json::from_str("[2,1950,2027,8,1,0,0,0,[[0,0],[20000,0]]]").unwrap();
+        network.add(
+            [DVec2::new(-30.0, 0.0), DVec2::new(30.0, 0.0)],
+            &viaduct_row,
+            [70, 74, 78],
+            [DVec2::splat(-500.0), DVec2::splat(500.0)],
+            timefly_core::works::Clearance::default(),
+            None,
+        );
+        network.add(
+            [DVec2::new(0.0, -30.0), DVec2::new(0.0, 30.0)],
+            &ground_row,
+            [120, 120, 120],
+            [DVec2::splat(-500.0), DVec2::splat(500.0)],
+            timefly_core::works::Clearance::default(),
+            None,
+        );
+        network.seed(DVec2::new(-30.0, 0.0), 8.0);
+        network.seed(DVec2::new(30.0, 0.0), 8.0);
+        while network.pending() {
+            network.step(&source, key, &mut survey);
+        }
+        // `viaduct_levels` must be populated BEFORE `finish()` with positive lifts only,
+        // so the 0 m ground street does NOT mask the elevated viaduct.
+        assert!(!survey.viaduct_levels.is_empty());
+        let b_rect = timefly_core::settlement::OrientedRect {
+            centre: [0.0, 0.0],
+            half: [8.0, 8.0],
+            yaw: 0.0,
+        };
+        assert!(
+            hits_viaduct(&survey, &b_rect, 0.0, 20.0),
+            "building passing through 8 m viaduct must be rejected despite 0 m street underneath"
+        );
+        assert!(
+            !hits_viaduct(&survey, &b_rect, 0.0, 4.0),
+            "low structure clearly below 8 m viaduct should remain allowed"
+        );
     }
 
     #[test]

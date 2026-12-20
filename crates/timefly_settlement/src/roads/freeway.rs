@@ -149,15 +149,22 @@ impl Profile {
         normal: DVec2,
         rise: impl Fn(DVec2) -> f64,
     ) {
-        let levels = Arc::make_mut(&mut survey.freeway_levels);
         let side = normal * self.half_width();
         let steps = (a.distance(b) / 12.).ceil().max(1.) as usize;
         for i in 0..steps {
             let u = a.lerp(b, i as f64 / steps as f64);
             let v = a.lerp(b, (i + 1) as f64 / steps as f64);
-            let level = -rise((u + v) * 0.5) as f32;
-            levels.insert_with([u + side, v - side, u - side], level);
-            levels.insert_with([u + side, v + side, v - side], level);
+            let lift = rise((u + v) * 0.5) as f32;
+            let tri1 = [u + side, v - side, u - side];
+            let tri2 = [u + side, v + side, v - side];
+            let levels = Arc::make_mut(&mut survey.freeway_levels);
+            levels.insert_with(tri1, -lift);
+            levels.insert_with(tri2, -lift);
+            if lift > 0.3 {
+                let viaducts = Arc::make_mut(&mut survey.viaduct_levels);
+                viaducts.insert_with(tri1, lift);
+                viaducts.insert_with(tri2, lift);
+            }
         }
     }
 
@@ -446,7 +453,6 @@ pub fn check_columns(survey: &mut Survey) {
             }
         }
     }
-    survey.viaduct_levels = levels;
 }
 
 impl Span {

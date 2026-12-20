@@ -734,7 +734,6 @@ impl Drawn<'_> {
             return;
         };
         let side = self.axis.perp() * half;
-        let levels = Arc::make_mut(&mut survey.freeway_levels);
         let steps = if self.raised(a, b) {
             (a.distance(b) / 12.).ceil().max(1.) as usize
         } else {
@@ -743,9 +742,17 @@ impl Drawn<'_> {
         for j in 0..steps {
             let u = a.lerp(b, j as f64 / steps as f64);
             let v = a.lerp(b, (j + 1) as f64 / steps as f64);
-            let level = -self.rise((u + v) * 0.5) as f32;
-            levels.insert_with([u + side, v - side, u - side], level);
-            levels.insert_with([u + side, v + side, v - side], level);
+            let lift = self.rise((u + v) * 0.5) as f32;
+            let tri1 = [u + side, v - side, u - side];
+            let tri2 = [u + side, v + side, v - side];
+            let levels = Arc::make_mut(&mut survey.freeway_levels);
+            levels.insert_with(tri1, -lift);
+            levels.insert_with(tri2, -lift);
+            if lift > 0.3 {
+                let viaducts = Arc::make_mut(&mut survey.viaduct_levels);
+                viaducts.insert_with(tri1, lift);
+                viaducts.insert_with(tri2, lift);
+            }
         }
     }
 
