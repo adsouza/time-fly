@@ -16,6 +16,8 @@ struct Marker {
     @builtin(position) position: vec4<f32>,
     @location(0) corner: vec2<f32>,
     @location(1) opacity: f32,
+    // (dot_r, spike_len) in logical pixels. spike_len == 0 for ordinary dots and landmarks.
+    @location(2) halo: vec2<f32>,
 }
 
 @vertex
@@ -27,7 +29,7 @@ fn vertex(v: Vertex) -> Marker {
     var opacity = style.y;
     if style.w == 0.0 {
         if dot(eye - p, p) <= 0.0 {
-            return Marker(vec4<f32>(0.0, 0.0, -1.0, 1.0), corner, 0.0);
+            return Marker(vec4<f32>(0.0, 0.0, -1.0, 1.0), corner, 0.0, vec2<f32>(0.0, 0.0));
         }
         // Keep the geographic bearing, lifting the ink in front of exaggerated relief.
         p = mix(p, eye, 0.18);
@@ -47,18 +49,79 @@ fn vertex(v: Vertex) -> Marker {
     let viewport = view.viewport.zw;
     var centre = clip.xy;
     var radius = abs(style.x) * min(viewport.x, viewport.y) / 720.0;
-    if style.w == 0.0 {
-        // Reserve a seven-pixel canvas for the growing asterisk. Keep its central
-        // sample exactly on a pixel, including on high-DPI displays.
-        radius = select(0.5 * v.glyph.y * style.x, 3.5, style.x < 0.0);
-        if (radius <= 0.5 || style.x < 0.0) && clip.w > 0.0 {
-            // Keep a one-pixel site visible even when its centre falls between samples.
+    var halo = vec2<f32>(0.0, 0.0);
+    if style.x < 0.0 {
+        if style.w == 0.0 {
+            // Reserve a seven-pixel canvas for the growing asterisk. Keep its central
+            // sample exactly on a pixel, including on high-DPI displays.
+            radius = 3.5;
+            if clip.w > 0.0 {
+                let pixel = (0.5 * clip.xy / clip.w + 0.5) * viewport;
+                centre = (2.0 * (floor(pixel) + 0.5) / viewport - 1.0) * clip.w;
+            }
+        }
+    } else {
+        let detailed = v.glyph.y < 0.0;
+        let dot_size = abs(v.glyph.y);
+        let px_unit = select(min(viewport.x, viewport.y) / 720.0, style.x, style.w == 0.0);
+        let dot_r = select(style.x, 0.5 * dot_size, style.w == 0.0);
+        let spike_len = select(0.0, 1.0 + max(dot_r - 0.5, 0.0) * 0.72, detailed);
+        radius = (dot_r + spike_len) * px_unit;
+        halo = vec2<f32>(dot_r, spike_len);
+        if style.w == 0.0 && (dot_r * px_unit <= 0.5 || (detailed && dot_r <= 0.5)) && clip.w > 0.0 {
+            // Keep a one-pixel site and its radiating spikes centred on pixels.
             let pixel = (0.5 * clip.xy / clip.w + 0.5) * viewport;
             centre = (2.0 * (floor(pixel) + 0.5) / viewport - 1.0) * clip.w;
         }
     }
     let offset = (2.0 * radius * clip.w) * corner / viewport;
-    return Marker(vec4<f32>(centre + offset, clip.zw), corner, opacity);
+    return Marker(vec4<f32>(centre + offset, clip.zw), corner, opacity, halo);
+}
+
+fn spike_ring(
+    p: vec2<f32>,
+    dist: f32,
+    n: f32,
+    phase: f32,
+    base_r: f32,
+    tip_r: f32,
+    half_base_w: f32,
+    aa: f32,
+) -> f32 {
+    if tip_r <= base_r + 0.01 {
+        return 0.0;
+    }
+    let sector = 6.2831853 / n;
+    let a = atan2(p.y, p.x) - phase;
+    let folded = abs(fract(a / sector + 0.5) - 0.5) * sector;
+    let along = dist * cos(folded);
+    let perp = dist * sin(folded);
+    let t = clamp((along - base_r) / max(tip_r - base_r, 0.001), 0.0, 1.0);
+    let w = half_base_w * (1.0 - 0.65 * t);
+    let radial = smoothstep(base_r - 0.25, base_r + 0.15, along)
+        * (1.0 - smoothstep(tip_r - aa * 0.5, tip_r + aa * 0.5, along));
+    let width = 1.0 - smoothstep(w - aa * 0.5, w + aa * 0.5, perp);
+    return radial * width;
+}
+
+fn spike_halo(p: vec2<f32>, dist: f32, dot_r: f32, spike_len: f32, aa: f32) -> f32 {
+    let w4 = mix(0.54, 0.64, clamp((dot_r - 0.5) / 2.5, 0.0, 1.0));
+    var spike = spike_ring(p, dist, 4.0, 0.0, dot_r, dot_r + spike_len, w4, aa);
+    let s8 = smoothstep(0.8, 1.8, dot_r);
+    if s8 > 0.01 {
+        let r8 = spike_ring(
+            p, dist, 4.0, 0.78539816, dot_r, dot_r + spike_len * 0.90 * s8, 0.56, aa,
+        );
+        spike = max(spike, s8 * r8);
+    }
+    let s16 = smoothstep(2.05, 2.95, dot_r);
+    if s16 > 0.01 {
+        let r16 = spike_ring(
+            p, dist, 8.0, 0.39269908, dot_r, dot_r + spike_len * 0.68 * s16, 0.44, aa,
+        );
+        spike = max(spike, s16 * r16);
+    }
+    return spike;
 }
 
 @fragment
@@ -88,8 +151,25 @@ fn fragment(in: Marker) -> @location(0) vec4<f32> {
         return vec4<f32>(mix(vec3<f32>(0.095, 0.042, 0.006), gold, fill), in.opacity * ink);
     }
     let r = length(in.corner);
-    let edge = clamp(fwidth(r), 0.001, 1.0);
-    let coverage = 1.0 - smoothstep(1.0 - edge, 1.0, r);
+    let r_fw = fwidth(r);
     // Brick red (#AC3030 in sRGB), expressed in linear colour.
-    return vec4<f32>(0.4125, 0.0296, 0.0296, in.opacity * coverage);
+    let red = vec3<f32>(0.4125, 0.0296, 0.0296);
+    if in.halo.y <= 0.0 {
+        let edge = clamp(r_fw, 0.001, 1.0);
+        let coverage = 1.0 - smoothstep(1.0 - edge, 1.0, r);
+        return vec4<f32>(red, in.opacity * coverage);
+    }
+    let dot_r = in.halo.x;
+    let spike_len = in.halo.y;
+    let outer_r = dot_r + spike_len;
+    let p = in.corner * outer_r;
+    let dist = r * outer_r;
+    let r_dot = dist / dot_r;
+    let dot_edge = clamp(r_fw * outer_r / dot_r, 0.001, 1.0);
+    let dot_cov = 1.0 - smoothstep(1.0 - dot_edge, 1.0, r_dot);
+    let aa = clamp(r_fw * outer_r, 0.01, 0.75);
+    let spike_cov = spike_halo(p, dist, dot_r, spike_len, aa);
+    let yellow = vec3<f32>(1.0, 0.72, 0.07);
+    let alpha = max(dot_cov, spike_cov);
+    return vec4<f32>(mix(yellow, red, dot_cov), in.opacity * alpha);
 }

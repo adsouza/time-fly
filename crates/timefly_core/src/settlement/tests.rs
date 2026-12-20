@@ -1383,6 +1383,42 @@ fn historical_markers_follow_the_documented_settlement_phases() {
 }
 
 #[test]
+fn historical_markers_mark_detailed_historic_cities_by_era() {
+    let is_detailed = |year: i32, lat: f64, lon: f64| {
+        let target = geo_to_render(latlon_to_geo(lat, lon)).0;
+        documented::historical_markers(YearsBp::of_year(year))
+            .into_iter()
+            .filter(|m| sites::angle_m(target, geo_to_render(m.centre).0) < 12_000.)
+            .any(|m| m.detailed)
+    };
+    let has_any = |year: i32, lat: f64, lon: f64| {
+        let target = geo_to_render(latlon_to_geo(lat, lon)).0;
+        documented::historical_markers(YearsBp::of_year(year))
+            .into_iter()
+            .any(|m| sites::angle_m(target, geo_to_render(m.centre).0) < 12_000.)
+    };
+    // Suzhou: traced earth walls & canals from 514 BCE, brick walls & pagodas later.
+    assert!(is_detailed(-500, 31.3108, 120.6211));
+    assert!(is_detailed(1000, 31.3108, 120.6211));
+    assert!(is_detailed(1500, 31.3108, 120.6211));
+    // Yazd: ordinary settlement before badgirs (1000 CE), detailed from 1000 CE onward.
+    assert!(has_any(500, 31.9005, 54.3685));
+    assert!(!is_detailed(500, 31.9005, 54.3685));
+    assert!(is_detailed(1026, 31.9005, 54.3685));
+    assert!(is_detailed(1526, 31.9005, 54.3685));
+    assert!(is_detailed(1776, 31.9005, 54.3685));
+    // Cairo, Venice (painted canals), and Mohenjo-daro (Harappan city plan).
+    assert!(is_detailed(1500, 30.0444, 31.2357));
+    assert!(is_detailed(1500, 45.4375, 12.3358));
+    assert!(is_detailed(-2260, 27.3242, 68.1357));
+    // Generic recorded city without traced walls, painted canals, badgirs, or urban landmarks.
+    let ordinary = documented::historical_markers(YearsBp::of_year(1500))
+        .into_iter()
+        .find(|m| m.priority > 0 && !m.detailed);
+    assert!(ordinary.is_some(), "expected ordinary pre-1820 cities too");
+}
+
+#[test]
 fn jericho_has_one_documented_location_in_each_occupied_phase() {
     let at = |year| {
         let mut sites = shipped_sites()

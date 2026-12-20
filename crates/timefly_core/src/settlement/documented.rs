@@ -281,6 +281,126 @@ pub fn shipped_sites() -> &'static [DocumentedSite] {
     &catalogue().sites
 }
 
+/// One historical settlement marker candidate on the globe or in a region.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HistoricalMarker {
+    pub centre: GeoDir,
+    /// Cartographic priority: 0 for an ordinary site, >= 1 for a documented city or its
+    /// recorded population at the requested age.
+    pub priority: u32,
+    /// True when the settlement has high-fidelity historic representation standing at this
+    /// instant (traced city walls, surveyed painted canals, custom rooftop fabric such as
+    /// Yazd's badgirs, Harappan planned cities, or urban architectural landmarks).
+    pub detailed: bool,
+}
+
+const DETAILED_ANCHOR_MAX_M: f64 = 12_000.0;
+
+fn nearest_active_city(
+    active: &[(&super::recorded::RecordedCity, u32)],
+    anchor: [f64; 2],
+    max_m: f64,
+) -> Option<usize> {
+    let mut best: Option<(f64, usize)> = None;
+    for (i, &(city, _)) in active.iter().enumerate() {
+        let mid_lat = 0.5 * (city.lat_deg + anchor[0]);
+        let dy = (city.lat_deg - anchor[0]) * 111_195.0;
+        let dx = (city.lon_deg - anchor[1]) * 111_195.0 * mid_lat.to_radians().cos();
+        let d = dy.hypot(dx);
+        if d <= max_m && best.is_none_or(|(best_d, _)| d < best_d) {
+            best = Some((d, i));
+        }
+    }
+    best.map(|(_, i)| i)
+}
+
+fn mark_nearest_landmarks(
+    active: &[(&super::recorded::RecordedCity, u32)],
+    age: YearsBp,
+    detailed: &mut [bool],
+) {
+    for entry in &crate::landmarks::table::shipped().entries {
+        if entry.outside_city || crate::landmarks::standing_at(entry, age).is_none() {
+            continue;
+        }
+        if let Some(i) = nearest_active_city(active, entry.anchor, DETAILED_ANCHOR_MAX_M) {
+            detailed[i] = true;
+        }
+    }
+}
+
+fn mark_nearest_canals(
+    active: &[(&super::recorded::RecordedCity, u32)],
+    year: crate::deep_time::CalendarYear,
+    detailed: &mut [bool],
+) {
+    let courses = crate::landmarks::canals::shipped_courses();
+    for reach in crate::landmarks::canals::table().reaches() {
+        if !reach.painted || crate::landmarks::canals::look_at(reach, year).is_none() {
+            continue;
+        }
+        let Some(course) = courses.get(&reach.id) else {
+            continue;
+        };
+        let mid = course.points[course.points.len() / 2];
+        if let Some(i) = nearest_active_city(active, mid, DETAILED_ANCHOR_MAX_M) {
+            detailed[i] = true;
+        }
+    }
+}
+
+/// Historical settlement markers with cartographic priority and high-fidelity status at `age`.
+pub fn historical_markers(age: YearsBp) -> Vec<HistoricalMarker> {
+    let year = age.calendar_year();
+    let cal_year = age.year();
+    let active: Vec<_> = super::recorded::shipped_cities()
+        .iter()
+        .filter_map(|city| {
+            let people = city.people_at(age)?;
+            (people >= 1.0).then_some((city, people as u32))
+        })
+        .collect();
+    let mut detailed_city: Vec<bool> = active
+        .iter()
+        .map(|&(city, _)| {
+            super::city::has_traced_wall_at(city, year)
+                || super::city::badgir_chance(city.lat_deg, city.lon_deg, year) > 0.0
+        })
+        .collect();
+    mark_nearest_landmarks(&active, age, &mut detailed_city);
+    mark_nearest_canals(&active, cal_year, &mut detailed_city);
+
+    let mut out = Vec::new();
+    for site in shipped_sites() {
+        if !site.occupied(age) {
+            continue;
+        }
+        let (lat, lon) = crate::geo::geo_to_latlon(site.centre);
+        out.push(HistoricalMarker {
+            centre: site.centre,
+            priority: u32::from(site.city()),
+            detailed: site.city() || super::city::standalone_traced_wall_holds(lat, lon, year),
+        });
+    }
+    for fp in mapped_settlements() {
+        if fp.start <= year && year < fp.end {
+            out.push(HistoricalMarker {
+                centre: latlon_to_geo(fp.at[0], fp.at[1]),
+                priority: 0,
+                detailed: super::city::standalone_traced_wall_holds(fp.at[0], fp.at[1], year),
+            });
+        }
+    }
+    for ((city, priority), detailed) in active.into_iter().zip(detailed_city) {
+        out.push(HistoricalMarker {
+            centre: city.centre,
+            priority,
+            detailed,
+        });
+    }
+    out
+}
+
 /// Centres with settlement evidence at this instant, for the historical flight markers.
 /// OHM polygons live outside the point catalogue. Recorded population series can also
 /// supply a centre during years when the archaeological gazetteers have no entry.

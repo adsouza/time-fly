@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{EARTH_RADIUS_KM, geo_to_render};
 use timefly_core::region::noise::hash3;
-use timefly_core::settlement::documented::historical_marker_sites;
+use timefly_core::settlement::documented::historical_markers;
 
 const MIN_SPACING_PX: f32 = 8.;
 
@@ -48,6 +48,7 @@ enum Representation {
 #[derive(Default)]
 pub(super) struct GlobeDots {
     points: Vec<Vec3>,
+    detailed: Vec<bool>,
     priority_count: usize,
     selected: Vec<Representation>,
     view: Option<GlobeView>,
@@ -55,33 +56,51 @@ pub(super) struct GlobeDots {
 
 impl GlobeDots {
     pub(super) fn at(age: YearsBp) -> Self {
-        let mut sites: Vec<_> = historical_marker_sites(age)
-            .map(|(site, priority)| {
-                let p = (geo_to_render(site).0 * EARTH_RADIUS_KM).as_vec3();
+        let mut sites: Vec<_> = historical_markers(age)
+            .into_iter()
+            .map(|marker| {
+                let p = (geo_to_render(marker.centre).0 * EARTH_RADIUS_KM).as_vec3();
                 // Deterministic ties without favouring a sweep from one side of the map.
                 let bits = p.to_array().map(|v| v.to_bits() as i32);
-                (std::cmp::Reverse(priority), hash3(bits, 0), bits, p)
+                (
+                    std::cmp::Reverse(marker.detailed),
+                    std::cmp::Reverse(marker.priority),
+                    hash3(bits, 0),
+                    bits,
+                    p,
+                    marker.detailed,
+                )
             })
             .collect();
-        sites.sort_unstable_by_key(|&(rank, tie, bits, _)| (rank, tie, bits));
-        // Several catalogues may attest one location. Its highest priority wins.
+        sites.sort_unstable_by_key(|&(detailed_rank, rank, tie, bits, _, _)| {
+            (detailed_rank, rank, tie, bits)
+        });
+        // Several catalogues may attest one location. Detailed status and highest priority win.
         let mut seen = std::collections::HashSet::new();
-        sites.retain(|&(_, _, bits, _)| seen.insert(bits));
-        let cities = sites.partition_point(|(rank, ..)| rank.0 > 0);
+        sites.retain(|&(_, _, _, bits, _, _)| seen.insert(bits));
+        let cities =
+            sites.partition_point(|&(detailed_rank, rank, ..)| detailed_rank.0 || rank.0 > 0);
+        let (points, detailed): (Vec<_>, Vec<_>) = sites
+            .into_iter()
+            .map(|(_, _, _, _, point, is_detailed)| (point, is_detailed))
+            .unzip();
         Self {
             priority_count: cities,
-            selected: vec![Representation::Hidden; sites.len()],
-            points: sites.into_iter().map(|(_, _, _, point)| point).collect(),
+            selected: vec![Representation::Hidden; points.len()],
+            points,
+            detailed,
             view: None,
         }
     }
 
     /// All landmarks keep their catalog priority when two glyphs coincide.
     pub(super) fn landmarks(points: Vec<Vec3>) -> Self {
+        let len = points.len();
         Self {
-            priority_count: points.len(),
-            selected: vec![Representation::Hidden; points.len()],
+            priority_count: len,
+            selected: vec![Representation::Hidden; len],
             points,
+            detailed: vec![false; len],
             view: None,
         }
     }
@@ -136,11 +155,14 @@ impl GlobeDots {
         Some(
             self.points
                 .iter()
+                .zip(&self.detailed)
                 .zip(&self.selected)
-                .filter_map(|(&centre, &kind)| match kind {
+                .filter_map(|((&centre, &detailed), &kind)| match kind {
                     Representation::Hidden => None,
-                    Representation::Single => Some(MarkerDot::single(centre)),
-                    Representation::Group => Some(MarkerDot::group(centre)),
+                    Representation::Single => {
+                        Some(MarkerDot::single(centre).with_detailed(detailed))
+                    }
+                    Representation::Group => Some(MarkerDot::group(centre).with_detailed(detailed)),
                 })
                 .collect(),
         )
@@ -213,6 +235,7 @@ mod tests {
         let coastal = Vec3::new(0.4, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![city, neighbour, coastal, -Vec3::Z, Vec3::new(2., 0., 1.)],
+            detailed: vec![false; 5],
             priority_count: 1,
             selected: vec![Representation::Hidden; 5],
             view: None,
@@ -245,6 +268,7 @@ mod tests {
         let held = Vec3::new(-0.96, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![new, held],
+            detailed: vec![false; 2],
             priority_count: 0,
             selected: vec![Representation::Hidden; 2],
             view: None,
@@ -262,6 +286,30 @@ mod tests {
         dots.priority_count = 1;
         assert_eq!(dots.select(view(1.)), Some(vec![MarkerDot::single(held)]));
         assert_eq!(dots.select(pan), Some(vec![MarkerDot::group(new)]));
+    }
+
+    #[test]
+    fn detailed_cities_preserve_their_flag_on_single_and_group_dots() {
+        let suzhou = Vec3::Z;
+        let neighbour = Vec3::new(0.05, 0., 1.);
+        let mut dots = GlobeDots {
+            points: vec![suzhou, neighbour],
+            detailed: vec![true, false],
+            priority_count: 2,
+            selected: vec![Representation::Hidden; 2],
+            view: None,
+        };
+        assert_eq!(
+            dots.select(view(1.)),
+            Some(vec![MarkerDot::group(suzhou).with_detailed(true)])
+        );
+        assert_eq!(
+            dots.select(view(2.)),
+            Some(vec![
+                MarkerDot::single(suzhou).with_detailed(true),
+                MarkerDot::single(neighbour),
+            ])
+        );
     }
 
     #[test]

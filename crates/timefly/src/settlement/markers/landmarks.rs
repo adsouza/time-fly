@@ -159,6 +159,7 @@ pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec
             (x.abs().max(z.abs()) <= REGION_SIZE_M * 0.5).then(|| MarkerDot {
                 centre: Vec3::new(x as f32, blended_surface_m(grid, x, z), z as f32),
                 size: site.fade_end_m(),
+                detailed: false,
             })
         })
         .collect()
