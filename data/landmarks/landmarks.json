@@ -88538,6 +88538,403 @@
           ]
         }
       ]
+    },
+    {
+      "id": "huaca-pucllana",
+      "rank": 994,
+      "group": "huaca-pucllana",
+      "name": "Huaca Pucllana",
+      "category": "pyramid",
+      "anchor": [
+        -12.1111,
+        -77.0334
+      ],
+      "yaw_deg": 20.0,
+      "footprint": {
+        "rect": [
+          140,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "huaca-pucllana"
+          },
+          "top_m": 22,
+          "caption": "Stepped vertical-adobe pyramid complex of the Lima culture in Miraflores",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Huaca_Pucllana"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "huaca-pucllana",
+            "phase": "ruin"
+          },
+          "top_m": 19,
+          "caption": "Weathered adobe pyramid mounds reused by Wari and later Ichma peoples",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Huaca_Pucllana"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pachacamac-sanctuary",
+      "rank": 995,
+      "group": "pachacamac-sanctuary",
+      "name": "Pachacámac Sanctuary",
+      "category": "temple",
+      "anchor": [
+        -12.2572,
+        -76.9006
+      ],
+      "yaw_deg": 35.0,
+      "footprint": {
+        "rect": [
+          160,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pachacamac-sanctuary",
+            "phase": "early"
+          },
+          "top_m": 18,
+          "caption": "Coastal oracle sanctuary and adobe pyramids of the Lima, Wari, and Ichma eras",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pachacamac"
+          ]
+        },
+        {
+          "from": 1470,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pachacamac-sanctuary",
+            "phase": "inca"
+          },
+          "top_m": 26,
+          "caption": "Inca crimson-painted Temple of the Sun crowning the coastal pilgrimage centre",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pachacamac"
+          ]
+        },
+        {
+          "from": 1533,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pachacamac-sanctuary",
+            "phase": "ruin"
+          },
+          "top_m": 20,
+          "caption": "Eroded coastal adobe ruins after the 1533 Spanish sack of the oracle",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pachacamac"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lima-cathedral",
+      "rank": 996,
+      "group": "lima-cathedral",
+      "name": "Cathedral of Lima",
+      "category": "church",
+      "anchor": [
+        -12.0464,
+        -77.0297
+      ],
+      "yaw_deg": -24.0,
+      "footprint": {
+        "rect": [
+          96,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1535,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lima-cathedral",
+            "phase": "early"
+          },
+          "top_m": 18,
+          "caption": "Early adobe-and-stone parish church founded by Pizarro on the Plaza Mayor",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lima_Cathedral"
+          ]
+        },
+        {
+          "from": 1622,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lima-cathedral"
+          },
+          "top_m": 44,
+          "caption": "Twin-towered Renaissance and Baroque Cathedral facing Lima's Plaza Mayor",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lima_Cathedral"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-francisco-lima",
+      "rank": 997,
+      "group": "san-francisco-lima",
+      "name": "Basilica and Convent of San Francisco",
+      "category": "church",
+      "anchor": [
+        -12.0454,
+        -77.0273
+      ],
+      "yaw_deg": -24.0,
+      "footprint": {
+        "rect": [
+          110,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1672,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-francisco-lima"
+          },
+          "top_m": 36,
+          "caption": "Ochre-yellow Baroque basilica, twin bell towers, and convent cloister",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_and_Convent_of_San_Francisco,_Lima"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palacio-de-gobierno-lima",
+      "rank": 998,
+      "group": "palacio-de-gobierno-lima",
+      "name": "Government Palace of Peru",
+      "category": "palace",
+      "anchor": [
+        -12.0451,
+        -77.0306
+      ],
+      "yaw_deg": -24.0,
+      "footprint": {
+        "rect": [
+          120,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1535,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palacio-de-gobierno-lima",
+            "phase": "viceregal"
+          },
+          "top_m": 15,
+          "caption": "Viceregal Casa de Pizarro courtyard palace on the north side of the Plaza Mayor",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Government_Palace_(Peru)"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "palacio-de-gobierno-lima"
+          },
+          "top_m": 24,
+          "caption": "French Neo-Baroque Government Palace with mansard roofs and cour d'honneur",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Government_Palace_(Peru)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "real-felipe-fortress",
+      "rank": 999,
+      "group": "real-felipe-fortress",
+      "name": "Fortaleza del Real Felipe",
+      "category": "fort",
+      "anchor": [
+        -12.0622,
+        -77.1483
+      ],
+      "yaw_deg": 18.0,
+      "footprint": {
+        "rect": [
+          220,
+          220
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1774,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "real-felipe-fortress"
+          },
+          "top_m": 22,
+          "caption": "Pentagonal Spanish colonial star fortress guarding the port of Callao",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Real_Felipe_Fortress"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huaca-mateo-salado",
+      "rank": 1000,
+      "group": "huaca-mateo-salado",
+      "name": "Huaca Mateo Salado",
+      "category": "pyramid",
+      "anchor": [
+        -12.0669,
+        -77.0785
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          130,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "huaca-mateo-salado"
+          },
+          "top_m": 18,
+          "caption": "Monumental Ichma and Inca adobe pyramid complex in the Maranga valley",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Huaca_Mateo_Salado"
+          ]
+        },
+        {
+          "from": 1535,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "huaca-mateo-salado",
+            "phase": "ruin"
+          },
+          "top_m": 15,
+          "caption": "Eroded tapial mud-brick pyramid mounds surviving within western Lima",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Huaca_Mateo_Salado"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "puente-de-piedra-lima",
+      "rank": 1001,
+      "group": "puente-de-piedra-lima",
+      "name": "Puente de Piedra",
+      "category": "bridge",
+      "anchor": [
+        -12.0428,
+        -77.0302
+      ],
+      "yaw_deg": 66.0,
+      "footprint": {
+        "rect": [
+          96,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1610,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "puente-de-piedra-lima"
+          },
+          "top_m": 10,
+          "caption": "Historic six-arch stone bridge spanning the Rímac River to the Rímac quarter",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puente_Trujillo"
+          ]
+        }
+      ]
     }
   ]
 }

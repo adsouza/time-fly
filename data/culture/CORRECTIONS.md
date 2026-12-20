@@ -802,6 +802,9 @@ For peoples whose documentary or archaeological horizon is easier to date than t
 |---|---|---|
 | `mesoamerica-epiclassic-central-mexico-ce550` | 950 CE | Gives way to the Toltec horizon at Tula about 950 CE. |
 | `mesoamerica-altepetl-of-central-mexico-ce1150` | 1325 CE | Transitions to the Aztec/Mexica era with the conventional founding of Tenochtitlan in 1325 CE. |
+| `andes-lima-culture-ce100` | 650 CE | Lima culture (Huaca Pucllana, Maranga, Cajamarquilla) replaced by Wari horizon influence on the central Peruvian coast (https://en.wikipedia.org/wiki/Lima_culture). |
+| `andes-wari-coast-ce650` | 1000 CE | Wari horizon at Pachacámac and Cajamarquilla recedes into the local Ichma señorío (https://en.wikipedia.org/wiki/Wari_culture). |
+| `andes-ichma-ce1000` | 1470 CE | Ichma polity of the Rímac and Lurín valleys incorporated into the Inca Empire under Túpac Inca Yupanqui (https://en.wikipedia.org/wiki/Ichma_culture). |
 
 ### Historical metro arrival captions
 
@@ -812,3 +815,8 @@ In central Johannesburg the Witwatersrand goldfields caption starts in 1886 and 
 At Warrane the late precolonial arrival names Gadigal Country. The local period covers the Lilyvale midden date through the arrival of the First Fleet. The surviving evidence identifies use of the shore and the Tank Stream. [National Museum of Australia](https://www.nma.gov.au/exhibitions/warrane) · [Lilyvale excavation summary](https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent?AttachRef=MP09_0051%2120190821T023811.035+GMT#page=24)
 
 The sixteenth-century Ciliwung port belonged to the kingdom of Sunda until its capture in 1527. The 1526 Dhaka approach falls within the Husain Shahi sultanate in Bengal. The local captions cover those attested intervals. [Jakarta cultural history](https://dinaskebudayaan.jakarta.go.id/content/uploads/buku_digital_2024/Buku_Tempat_Bersejarah_di_Jakarta_utara_1.pdf#page=11) · [Bengal political chronology](https://orca.cardiff.ac.uk/id/eprint/46748/1/2013khondkerknmphil.pdf#page=23)
+
+## Central Peruvian Coast (Lima) — added 2026-12-20
+
+- Added region `central-peru-coast` (11.45°S–13.35°S, 76.3°W–77.6°W) to `data/culture/regions.json`, closing the gap between `norte-chico` and `south-peru-coast` across the Chillón, Rímac, and Lurín valleys.
+- Added **Lima Culture** (100–650 CE), **Wari Coast** (650–1000 CE, Pachacámac/Cajamarquilla horizon), and **Ichma** (1000–1470 CE) in `civilizations.csv` and `mapping.json`.

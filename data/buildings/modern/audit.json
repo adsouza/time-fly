@@ -20684,17 +20684,217 @@
         "fitted": 3,
         "wings": 14
       }
+    },
+    "historic-beijing-lugou-bridge": {
+      "first_pack": 3703,
+      "packs": 2,
+      "buildings": 32308,
+      "heights": {
+        "reported": 0,
+        "floors": 19,
+        "ghsl_2018": 32394,
+        "default": 22
+      },
+      "street_fits": {
+        "large": 546,
+        "conflicts": 66,
+        "fitted": 49,
+        "wings": 176
+      }
+    },
+    "historic-beijing-ming-tombs": {
+      "first_pack": 3705,
+      "packs": 1,
+      "buildings": 8369,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 8306,
+        "default": 76
+      },
+      "street_fits": {
+        "large": 27,
+        "conflicts": 5,
+        "fitted": 5,
+        "wings": 18
+      }
+    },
+    "historic-delhi-nizamuddin-lodhi": {
+      "first_pack": 3706,
+      "packs": 1,
+      "buildings": 13184,
+      "heights": {
+        "reported": 34,
+        "floors": 872,
+        "ghsl_2018": 12181,
+        "default": 50,
+        "podium": 69,
+        "part_floors": 114
+      },
+      "street_fits": {
+        "large": 39,
+        "conflicts": 15,
+        "fitted": 10,
+        "wings": 35
+      }
+    },
+    "historic-delhi-tughlaqabad": {
+      "first_pack": 3707,
+      "packs": 2,
+      "buildings": 27295,
+      "heights": {
+        "reported": 2,
+        "floors": 88,
+        "ghsl_2018": 27199,
+        "default": 48
+      },
+      "street_fits": {
+        "large": 63,
+        "conflicts": 14,
+        "fitted": 11,
+        "wings": 53
+      }
+    },
+    "historic-delhi-wazirabad": {
+      "first_pack": 3709,
+      "packs": 5,
+      "buildings": 72536,
+      "heights": {
+        "reported": 1,
+        "floors": 416,
+        "ghsl_2018": 72060,
+        "default": 74,
+        "part_height": 28,
+        "part_floors": 52,
+        "podium": 14
+      },
+      "street_fits": {
+        "large": 91,
+        "conflicts": 22,
+        "fitted": 13,
+        "wings": 58
+      }
+    },
+    "historic-lima-callao-airport": {
+      "first_pack": 3714,
+      "packs": 4,
+      "buildings": 57771,
+      "heights": {
+        "reported": 529,
+        "floors": 261,
+        "ghsl_2018": 56942,
+        "default": 165,
+        "podium": 5,
+        "part_height": 241,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 279,
+        "conflicts": 70,
+        "fitted": 52,
+        "wings": 184
+      }
+    },
+    "historic-lima-san-juan-lurigancho": {
+      "first_pack": 3718,
+      "packs": 6,
+      "buildings": 97894,
+      "heights": {
+        "reported": 198,
+        "floors": 161,
+        "ghsl_2018": 97240,
+        "default": 437
+      },
+      "street_fits": {
+        "large": 145,
+        "conflicts": 53,
+        "fitted": 41,
+        "wings": 183
+      }
+    },
+    "historic-lima-cajamarquilla": {
+      "first_pack": 3724,
+      "packs": 3,
+      "buildings": 47220,
+      "heights": {
+        "reported": 35,
+        "floors": 6,
+        "ghsl_2018": 46654,
+        "default": 592
+      },
+      "street_fits": {
+        "large": 119,
+        "conflicts": 26,
+        "fitted": 20,
+        "wings": 87
+      }
+    },
+    "historic-lima-norte-comas": {
+      "first_pack": 3727,
+      "packs": 8,
+      "buildings": 128838,
+      "heights": {
+        "reported": 843,
+        "floors": 279,
+        "ghsl_2018": 127533,
+        "default": 397,
+        "podium": 1,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 269,
+        "conflicts": 95,
+        "fitted": 78,
+        "wings": 293
+      }
+    },
+    "historic-lima-sur-ves": {
+      "first_pack": 3735,
+      "packs": 8,
+      "buildings": 118367,
+      "heights": {
+        "reported": 54,
+        "floors": 374,
+        "ghsl_2018": 117998,
+        "default": 55,
+        "part_height": 13
+      },
+      "street_fits": {
+        "large": 192,
+        "conflicts": 45,
+        "fitted": 37,
+        "wings": 152
+      }
+    },
+    "historic-lima-pachacamac": {
+      "first_pack": 3743,
+      "packs": 3,
+      "buildings": 33733,
+      "heights": {
+        "reported": 7717,
+        "floors": 45,
+        "ghsl_2018": 25854,
+        "default": 142,
+        "part_height": 3,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 123,
+        "conflicts": 20,
+        "fitted": 16,
+        "wings": 43
+      }
     }
   },
-  "buildings": 50216033,
-  "records": 51145043,
-  "bytes": 434917275,
+  "buildings": 50853548,
+  "records": 51783942,
+  "bytes": 440250146,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 295316,
-    "conflicts": 110808,
-    "fitted": 84022,
-    "wings": 393152
+    "large": 297209,
+    "conflicts": 111239,
+    "fitted": 84354,
+    "wings": 394434
   }
 }

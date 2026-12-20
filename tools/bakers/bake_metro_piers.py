@@ -32,6 +32,7 @@ PORTS = {
     "los-angeles-harbour": (33.736, -118.268),
     "dubai-creek": (25.264, 55.3),
     "long-beach": (33.758, -118.196),
+    "callao": (-12.055, -77.147),
 }
 # Points on mapped waterfront streets (longitude, latitude). Select only the
 # connected dry polygon, including narrow quays the terrain grid cannot resolve.

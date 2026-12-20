@@ -1067,6 +1067,20 @@ mod tests {
         assert!(keys(1776, 51.42, -0.3).is_empty());
     }
     #[test]
+    fn lima_airfields_follow_historical_openings() {
+        let lima = |y| keys(y, -12.09, -77.05);
+        assert!(lima(1950).contains(&"LIMATAMBO"));
+        assert!(lima(1950).contains(&"SPLP"));
+        assert!(!lima(1950).contains(&"SPIM"));
+        assert!(!lima(1991).contains(&"LIMATAMBO"));
+        assert!(lima(1991).contains(&"SPIM"));
+        assert!(lima(1991).contains(&"SPLP"));
+        assert!(!lima(2026).contains(&"LIMATAMBO"));
+        assert!(lima(2026).contains(&"SPIM"));
+        assert!(lima(2026).contains(&"SPLP"));
+    }
+
+    #[test]
     fn mexico_city_airfields_follow_historical_openings() {
         let cdmx = |y| keys(y, 19.43, -99.08);
         assert!(cdmx(1929).contains(&"BALBUENA"));
