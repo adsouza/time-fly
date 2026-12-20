@@ -4176,6 +4176,15 @@
           "until_year": 2026
         }
       ]
+    },
+    {
+      "id": "delhi-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Delhi_NCR",
+      "origin": [
+        28.63,
+        77.22
+      ],
+      "dated": []
     }
   ]
 }

@@ -384,7 +384,7 @@ fn china(at: &Place) -> Option<Tradition> {
 
 fn india(at: &Place) -> Option<Tradition> {
     let (year, lat) = (at.year, at.lat);
-    if year >= 1550 && lat > 23. && at.lon < 89. && at.site.seed.is_multiple_of(3) {
+    if year >= 1193 && lat > 23. && at.lon < 89. && at.site.seed.is_multiple_of(3) {
         single(Mughal, None)
     } else if (lat < 14. || at.site.style == Style::TempleTown) && year >= 1100 {
         // The vimana first: a temple town's sanctum, then the gateway at its court's gate
@@ -841,5 +841,40 @@ mod tradition_tests {
         assert_eq!(pick(38.73, 35.48, 1070), Some(Byzantine));
         assert_eq!(pick(38.73, 35.48, 1200), None);
         assert_eq!(pick(38.73, 35.48, 1453), Some(Ottoman));
+    }
+
+    #[test]
+    fn delhi_includes_indo_islamic_civic_architecture_from_1193() {
+        use crate::deep_time::CalendarYear;
+        let pick = |year: i32, seed: u32| {
+            let g = crate::geo::latlon_to_geo(28.61, 77.21);
+            let site = Site {
+                origin: crate::settlement::SiteOrigin::Documented(0),
+                tier: Tier::Town,
+                kit: crate::settlement::KitId(0),
+                centre: crate::geo::geo_to_render(g),
+                seed,
+                buildings: 200,
+                city: false,
+                farming: false,
+                platform_top_m: None,
+                setting: crate::settlement::Setting::OPEN,
+                style: Style::Medina,
+                room_m: None,
+            };
+            let p = Place {
+                site: &site,
+                year: CalendarYear(year),
+                lat: 28.61,
+                lon: 77.21,
+                geo: g,
+                regions: Regions::shipped(),
+            };
+            india(&p).map(|t| t.civic)
+        };
+        assert_eq!(pick(1100, 3), Some(Shikhara));
+        assert_eq!(pick(1250, 3), Some(Mughal));
+        assert_eq!(pick(1250, 1), Some(Shikhara));
+        assert_eq!(pick(1650, 6), Some(Mughal));
     }
 }

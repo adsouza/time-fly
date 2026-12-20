@@ -30,7 +30,8 @@ use std::sync::LazyLock;
 /// Historic Istanbul monuments and Bosphorus/Golden Horn crossings occupy 966–981.
 /// Historic Alexandria monuments occupy 982–987 and Historic Damascus monuments 988–993.
 /// Historic Lima monuments occupy 994–1001.
-pub const MAX_RANK: u32 = 1001;
+/// Historic Delhi monuments and Yamuna crossings occupy 1002–1018.
+pub const MAX_RANK: u32 = 1018;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

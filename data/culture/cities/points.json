@@ -21,5 +21,6 @@
   {"name": "Stoke", "country": "United Kingdom", "from": [53.25, -2.86667], "to": [53.0027, -2.1794], "why": "Near Chester; the Potteries town (Stoke-on-Trent) is 54 km south-east."},
   {"name": "Sverdlovs'k", "country": "Ukraine", "from": [48.08455, 39.65163], "to": [56.83333, 60.6], "into": "Yekaterinburg", "why": "The small Ukrainian town of that name; the figures (1,345,000 in 1975) are Sverdlovsk, now Yekaterinburg, in the Urals, which the table also lists under that name (1900)."},
   {"name": "Toledo", "country": "United States of America", "from": [41.57102, -83.96689], "to": [41.6528, -83.5379], "why": "35 km west in farmland; Toledo stands on the Maumee at Lake Erie."},
-  {"name": "Xian", "country": "China", "from": [34.34148, 108.9404], "to": [34.261, 108.9423], "why": "On the ruins of Han Chang'an, 9 km north; Sui and Tang Chang'an and the Ming walled city centre on the Bell Tower."}
+  {"name": "Xian", "country": "China", "from": [34.34148, 108.9404], "to": [34.261, 108.9423], "why": "On the ruins of Han Chang'an, 9 km north; Sui and Tang Chang'an and the Ming walled city centre on the Bell Tower."},
+  {"name": "Gurgaon", "country": "India", "from": [28.4595, 77.02664], "to": [26.929, 94.742], "why": "Chandler's Gargaon (40,000 in 1600; 54,000 in 1662) is Garhgaon in Assam, capital of the Ahom Kingdom, mis-geocoded to Gurgaon in Haryana."}
 ]}

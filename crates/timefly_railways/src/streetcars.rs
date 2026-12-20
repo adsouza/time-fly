@@ -207,4 +207,31 @@ mod tests {
         assert_eq!(count_active(40.9866, 29.0285, 1975), 0);
         assert!(count_active(40.9866, 29.0285, 2026) > 0);
     }
+
+    #[test]
+    fn old_delhi_trams_run_1908_to_1963() {
+        let count_active = |lat: f64, lon: f64, year: i32| {
+            let mut cache = Cache::default();
+            let cells = nearby(lat, lon, 600.);
+            cache.retain(&cells);
+            let mut n = 0;
+            for cell in cells {
+                let Some((edges, _)) = cache.get(&cell) else {
+                    continue;
+                };
+                for e in edges.as_chunks::<12>().0 {
+                    let read = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
+                    if active(read(8), read(10), CalendarYear(year)) {
+                        n += 1;
+                    }
+                }
+            }
+            n
+        };
+        assert_eq!(count_active(28.6562, 77.2305, 1907), 0);
+        assert!(count_active(28.6562, 77.2305, 1929) > 0);
+        assert!(count_active(28.6562, 77.2305, 1950) > 0);
+        assert_eq!(count_active(28.6562, 77.2305, 1991), 0);
+        assert_eq!(count_active(28.6562, 77.2305, 2026), 0);
+    }
 }

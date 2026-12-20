@@ -1,6 +1,7 @@
 //! Local +x follows the crossing, +z runs across the deck. Heights are
 //! relative to the water or valley floor. All dimensions are in metres.
 use super::*;
+mod delhi;
 mod heritage;
 mod istanbul;
 mod masonry;
@@ -50,9 +51,13 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "maputo" => suspension::maputo(s, ends),
         "old-london" => old_london::build(s),
         "avignon" => heritage::avignon(s),
-        _ => return istanbul::build(s, name),
+        _ => return build_more(s, name),
     }
     Some(())
+}
+
+fn build_more(s: &mut Site, name: &str) -> Option<()> {
+    istanbul::build(s, name).or_else(|| delhi::build(s, name))
 }
 
 impl Site<'_> {
