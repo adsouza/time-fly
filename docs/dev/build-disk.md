@@ -21,9 +21,10 @@ cargo never removes stale artifacts. On a laptop with a few GB free this fills t
 
 ## The guard
 
-`tools/dev/target-guard.sh` keeps `<repo>/target` under a budget and watches free disk space.
-It only ever deletes inside that directory (refuses if it is a symlink or missing, never follows
-symlinks inside it). It never deletes anything outside `target/`.
+`tools/dev/target-guard.sh` keeps `<repo>/target` (or Cargo's configured `target-dir`, including
+a parent `.cargo/config.toml` shared by git worktrees, or `CARGO_TARGET_DIR`) under a budget and
+watches free disk space. It only ever deletes inside that directory (refuses if it is a symlink or
+missing, never follows symlinks inside it). It never deletes anything outside `target/`.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -34,7 +35,10 @@ symlinks inside it). It never deletes anything outside `target/`.
 
 If both limits hold it does nothing. Otherwise it prunes, re-measuring after each step:
 
-1. incremental-compilation sessions not modified in 24 h;
+1. incremental-compilation sessions not modified in 2 h (`INCR_STALE_MIN=120`);
+1b. excess workspace-crate build hashes (`target/*/build/timefly*/<hash>`), keeping the 2 most
+   recent hashes per crate (`KEEP_WORKSPACE_HASHES=2`) and any hash touched in the last 30 min
+   (`WORKSPACE_FRESH_MIN=30`), leaving third-party crates (Bevy, glam, etc.) untouched;
 2. `cargo sweep --time 2`, if `cargo-sweep` is installed;
 3. whole build dirs (`release`, `wasm32-unknown-unknown`, `scratch-*`, ...) not modified in
    24 h, oldest first, never the most recently modified one;
@@ -48,7 +52,7 @@ If both limits hold it does nothing. Otherwise it prunes, re-measuring after eac
    `tmutil listlocalsnapshots /` and `lsof +L1`. A dir that can't be deleted (permissions) is
    reported as such and the next one is tried.
 
-Steps 3 and 4 are skipped while a `cargo` or `rustc` process is running. Steps 1-4 run under a
+Steps 1b, 3 and 4 are skipped while a `cargo` or `rustc` process is running. Steps 1-4 run under a
 lock, the directory `target/.guard-lock`, so overlapping hook runs don't prune at once. A run
 that finds the lock held skips pruning (the hook still warns about low free space). A lock older
 than 10 minutes is a leftover from a killed run and is taken over: renamed away, then re-checked
@@ -94,6 +98,17 @@ tools/dev/target-guard.sh --status   # sizes and limits, deletes nothing
 tools/dev/target-guard.sh            # prune now, with a report
 tools/dev/test-target-guard.sh       # self-test of the guard
 ```
+
+### Worktrees and scheduled cleanup
+
+Git worktrees sharing the main checkout's `target-dir` via a parent `.cargo/config.toml` should set
+`incremental = false` under `[build]` in that parent config so short-lived worktrees do not leave
+incremental caches behind (while the main checkout keeps incremental builds enabled).
+
+On macOS, Claude hooks alone do not cover Antigravity worktrees or manual shells; an hourly
+`launchd` agent (`~/Library/LaunchAgents/io.github.adsouza.timefly-target-guard.plist`) runs
+`tools/dev/target-guard.sh` with `TIMEFLY_GUARD_ROOT=/Users/adsouza/Code/time-fly` so stale
+workspace hashes and incremental sessions stay pruned automatically whenever no build is running.
 
 ### Incidents behind the current rules (2026-11-24)
 

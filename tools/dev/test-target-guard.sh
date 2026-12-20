@@ -653,6 +653,58 @@ check "race: lock moved back in place" test -d "$ROOT/target/.guard-lock"
 check "race: no renamed copy left" test -z "$(find "$ROOT/target" -maxdepth 1 -name '.guard-lock.stale.*')"
 check "race: says the lock is held" grep -qi 'lock' <<<"$out"
 
+echo "23. target-dir resolution from .cargo/config.toml"
+newroot 23
+SHARED="$TMP/shared-target-23"; rm -rf "$SHARED"; mkdir -p "$SHARED/debug" "$ROOT/.cargo"
+rmdir "$ROOT/target"
+printf '[build]\ntarget-dir = "%s"\n' "$SHARED" > "$ROOT/.cargo/config.toml"
+mkfile "$SHARED/debug/a.bin" 2
+out="$(guard --status 2>&1)"
+check "status resolves configured target-dir" grep -Fq "$SHARED" <<<"$out"
+
+echo "24. step 1b prunes old workspace-crate hashes, keeps newest 2, fresh, and third-party crates"
+newroot 24
+mkfile "$ROOT/target/debug/build/timefly_core/h1/x" 3; age "$ROOT/target/debug/build/timefly_core/h1" 202001010000
+mkfile "$ROOT/target/debug/build/timefly_core/h2/x" 3; age "$ROOT/target/debug/build/timefly_core/h2" 202001020000
+mkfile "$ROOT/target/debug/build/timefly_core/h3/x" 3; age "$ROOT/target/debug/build/timefly_core/h3" 202001030000
+mkfile "$ROOT/target/debug/build/timefly_core/h4/x" 3; age "$ROOT/target/debug/build/timefly_core/h4" 202001040000
+mkfile "$ROOT/target/debug/build/bevy_ecs/b1/x" 2;     age "$ROOT/target/debug/build/bevy_ecs/b1" 202001010000
+mkfile "$ROOT/target/debug/build/bevy_ecs/b2/x" 2;     age "$ROOT/target/debug/build/bevy_ecs/b2" 202001020000
+mkfile "$ROOT/target/debug/build/bevy_ecs/b3/x" 2;     age "$ROOT/target/debug/build/bevy_ecs/b3" 202001030000
+out="$(TIMEFLY_TARGET_BUDGET_MB=10 TIMEFLY_MIN_FREE_MB=100 TIMEFLY_FAKE_FREE_MB=1000 guard 2>&1)"
+check "oldest hash h1 removed" test ! -e "$ROOT/target/debug/build/timefly_core/h1"
+check "second oldest hash h2 removed" test ! -e "$ROOT/target/debug/build/timefly_core/h2"
+check "newest two hashes h3 and h4 kept" bash -c 'test -d "$1/h3" && test -d "$1/h4"' _ "$ROOT/target/debug/build/timefly_core"
+check "third-party crate bevy_ecs untouched" bash -c 'test -d "$1/b1" && test -d "$1/b2" && test -d "$1/b3"' _ "$ROOT/target/debug/build/bevy_ecs"
+check "debug profile dir kept" test -d "$ROOT/target/debug"
+
+newroot 24b
+mkfile "$ROOT/target/debug/build/timefly_core/h1/x" 3
+mkfile "$ROOT/target/debug/build/timefly_core/h2/x" 3
+mkfile "$ROOT/target/debug/build/timefly_core/h3/x" 3
+TIMEFLY_TARGET_BUDGET_MB=1 TIMEFLY_MIN_FREE_MB=100 TIMEFLY_FAKE_FREE_MB=1000 guard >/dev/null 2>&1
+check "fresh workspace hashes (<30 min) are kept" bash -c 'test -d "$1/h1" && test -d "$1/h2" && test -d "$1/h3"' _ "$ROOT/target/debug/build/timefly_core"
+
+echo "25. step 1b skips when cargo/rustc is running"
+newroot 25
+mkfile "$ROOT/target/debug/build/timefly_core/h1/x" 3; age "$ROOT/target/debug/build/timefly_core/h1" 202001010000
+mkfile "$ROOT/target/debug/build/timefly_core/h2/x" 3; age "$ROOT/target/debug/build/timefly_core/h2" 202001020000
+mkfile "$ROOT/target/debug/build/timefly_core/h3/x" 3; age "$ROOT/target/debug/build/timefly_core/h3" 202001030000
+printf '#!/bin/sh\nexit 0\n' > "$FAKEBIN/pgrep"; chmod +x "$FAKEBIN/pgrep"
+out="$(TIMEFLY_TARGET_BUDGET_MB=1 TIMEFLY_MIN_FREE_MB=100 TIMEFLY_FAKE_FREE_MB=1000 guard 2>&1)"
+printf '#!/bin/sh\nexit 1\n' > "$FAKEBIN/pgrep"; chmod +x "$FAKEBIN/pgrep"
+check "running build preserves old workspace hash" test -d "$ROOT/target/debug/build/timefly_core/h1"
+check "running build reports skip" grep -qi 'workspace build hashes' <<<"$out"
+
+echo "26. step 1 prunes incremental sessions older than 2 h"
+newroot 26
+THREE_HOURS_AGO="$(date -v-3H +%Y%m%d%H%M 2>/dev/null || date -d '3 hours ago' +%Y%m%d%H%M)"
+mkfile "$ROOT/target/debug/incremental/old3h/x" 3; touch -t "$THREE_HOURS_AGO" "$ROOT/target/debug/incremental/old3h" "$ROOT/target/debug/incremental/old3h/x"
+mkfile "$ROOT/target/debug/incremental/fresh/x" 3
+TIMEFLY_TARGET_BUDGET_MB=4 TIMEFLY_MIN_FREE_MB=100 TIMEFLY_FAKE_FREE_MB=1000 guard >/dev/null 2>&1
+check "3h-old incremental session removed" test ! -e "$ROOT/target/debug/incremental/old3h"
+check "fresh incremental session kept" test -d "$ROOT/target/debug/incremental/fresh"
+
 echo
 echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]
