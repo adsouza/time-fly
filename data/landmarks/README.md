@@ -527,3 +527,25 @@ and UNESCO Old City layers along the Barada River:
   Temple (963), Old Summer Palace / Yuanmingyuan (964), Zhengyangmen / Qianmen (965), and Ming
   Tombs Changling (966), plus the Kunming Lake apron on the Summer Palace and the 1959 Workers'
   Stadium (`stadiums.json`).
+
+## Historic Hanoi
+
+- **Urban history & precursor sites** (`data/culture/cities/cities.json`, `histories.json`,
+  `data/culture/sites/historical_centres.json`): adds **Cổ Loa** (257–179 BCE and 939–944 CE) and
+  **Long Biên (Tống Bình)** (111 BCE–866 CE) alongside **Đại La** (866–1010 CE), extends Hanoi's
+  recorded capital history back to **1010 CE** (Thăng Long, including 1285 Mongol and 1407–1427
+  Ming dips), and lowers Red River Delta ground-level timber/brick housing to 1010 CE
+  (`crates/timefly_core/src/settlement/southeast_asia.rs`).
+- **City walls** (`walls.json`, `walls.tfl`): adds **Đại La** (`hanoi-dai-la`, 866–1805), **Thăng
+  Long Imperial Citadel** (`hanoi-thang-long`, 1010–1805), and the **Nguyễn Vauban Citadel**
+  (`hanoi-nguyen-citadel`, 1805–1894).
+- **Waterways & regional reservoir** (`canal_sources/hanoi.json`, `canals.tfc2`,
+  `hoa-binh-reservoir.json`, `reservoir_lakes.bin`): adds **West Lake (Hồ Tây)**, **Trúc Bạch
+  Lake** (1620), **Hoàn Kiếm Lake**, the **Tô Lịch River** (866), and **Hòa Bình Reservoir**
+  (1988, GRanD 5782, 116.0 m).
+- **Landmarks** (`landmarks.json`, ranks 958–967, [`world/hanoi.rs`](../../crates/timefly_landmarks/src/world/hanoi.rs)):
+  Cổ Loa Citadel (958), Imperial Citadel of Thăng Long (959), Temple of Literature / Văn Miếu
+  (960), One Pillar Pagoda (961), Trấn Quốc Pagoda (962), Hoàn Kiếm & Turtle Tower (963), St.
+  Joseph's Cathedral / Báo Thiên Pagoda (964), Long Biên Bridge (965), Hanoi Opera House (966),
+  and Ho Chi Minh Mausoleum / Ba Đình Square (967), plus **Hàng Đẫy Stadium** (1934/1958,
+  `stadiums.json`).

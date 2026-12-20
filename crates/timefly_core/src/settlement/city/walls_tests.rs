@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 59);
+    assert_eq!(walls.len(), 62);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -752,4 +752,28 @@ fn delhi_walls_follow_their_seven_city_eras() {
     assert!(has(2026.0, 28.6096, 77.2437, 1533));
     assert!(has(1776.0, 28.6515, 77.2304, 1650));
     assert!(!has(1900.0, 28.6515, 77.2304, 1650));
+}
+
+#[test]
+fn hanoi_has_dai_la_thang_long_and_nguyen_citadel_walls() {
+    let (all_walls, _) = traced();
+    let standing = |year: f64| {
+        let mut ids: Vec<_> = all_walls
+            .iter()
+            .filter(|w| w.city.as_deref() == Some("Hanoi") && w.stands(year))
+            .map(|w| w.id.as_str())
+            .collect();
+        ids.sort_unstable();
+        ids
+    };
+    assert!(standing(800.0).is_empty());
+    assert_eq!(standing(900.0), ["hanoi-dai-la"]);
+    assert_eq!(standing(1526.0), ["hanoi-dai-la", "hanoi-thang-long"]);
+    assert_eq!(standing(1850.0), ["hanoi-nguyen-citadel"]);
+    assert!(standing(1929.0).is_empty());
+    assert!(
+        traced_standing(2026.0, [21.035, 105.840], 4500.0)
+            .next()
+            .is_none()
+    );
 }

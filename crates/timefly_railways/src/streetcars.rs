@@ -285,4 +285,45 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn hanoi_historic_streetcars_run_1901_to_1991() {
+        for cell_key in [4_102_957, 4_102_958, 4_103_008] {
+            let raw = decode(cell_key).expect("Hanoi streetcar cell");
+            let (edges, classes) = raw.split_at(raw.len() / 13 * 12);
+            assert!(classes.iter().all(|c| (6..=11).contains(&(c & !DIRECTED))));
+            let spans: Vec<(u16, u16)> = edges
+                .as_chunks::<12>()
+                .0
+                .iter()
+                .map(|e| {
+                    (
+                        u16::from_le_bytes([e[8], e[9]]),
+                        u16::from_le_bytes([e[10], e[11]]),
+                    )
+                })
+                .collect();
+            assert!(spans.iter().any(|&(s, e)| s == 1901 && e == 1991));
+            assert!(
+                spans
+                    .iter()
+                    .any(|&(s, e)| s == 1901 && active(s, e, CalendarYear(1929)))
+            );
+            assert!(
+                spans
+                    .iter()
+                    .any(|&(s, e)| s == 1901 && active(s, e, CalendarYear(1950)))
+            );
+            assert!(
+                !spans
+                    .iter()
+                    .any(|&(s, e)| s == 1901 && active(s, e, CalendarYear(1900)))
+            );
+            assert!(
+                !spans
+                    .iter()
+                    .any(|&(s, e)| s == 1901 && active(s, e, CalendarYear(1991)))
+            );
+        }
+    }
 }

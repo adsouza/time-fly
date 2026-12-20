@@ -32,7 +32,8 @@ use std::sync::LazyLock;
 /// Historic Lima monuments occupy 994–1001.
 /// Historic Delhi monuments and Yamuna crossings occupy 1002–1018.
 /// Historic Beijing monuments occupy 1019–1027.
-pub const MAX_RANK: u32 = 1027;
+/// Historic Hanoi monuments occupy 1028–1037.
+pub const MAX_RANK: u32 = 1037;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

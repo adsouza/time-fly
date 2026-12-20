@@ -69,7 +69,73 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 873);
+    assert_eq!(tested.len(), 883);
+}
+#[test]
+fn hanoi_landmarks_evolve_across_their_historical_stages() {
+    // Imperial Citadel: Kính Thiên palace intact in 1526, Flag Tower added 1812, palace cleared post-1894.
+    assert!(occupied(
+        &at("thang-long-imperial-citadel", 1526),
+        14.0,
+        14.0,
+        0.0
+    ));
+    assert!(!occupied(
+        &at("thang-long-imperial-citadel", 1526),
+        -86.0,
+        28.0,
+        -52.0
+    ));
+    assert!(occupied(
+        &at("thang-long-imperial-citadel", 1850),
+        -86.0,
+        28.0,
+        -52.0
+    ));
+    assert!(!occupied(
+        &at("thang-long-imperial-citadel", 1929),
+        14.0,
+        14.0,
+        0.0
+    ));
+    // One Pillar Pagoda destroyed in 1954 and rebuilt in 1955.
+    assert!(occupied(&at("one-pillar-pagoda", 1526), 0.0, 8.0, 0.0));
+    assert!(!occupied(&at("one-pillar-pagoda", 1954), 0.0, 8.0, 0.0));
+    assert!(occupied(&at("one-pillar-pagoda", 1955), 0.0, 8.0, 0.0));
+    // Hoàn Kiếm: Turtle Tower added in 1886.
+    assert!(!occupied(
+        &at("hoan-kiem-turtle-tower", 1870),
+        -40.0,
+        8.0,
+        0.0
+    ));
+    assert!(occupied(
+        &at("hoan-kiem-turtle-tower", 1929),
+        -40.0,
+        8.0,
+        0.0
+    ));
+    // St. Joseph's Cathedral (1886) replaces Báo Thiên Pagoda.
+    assert!(occupied(
+        &at("st-josephs-cathedral-hanoi", 1776),
+        0.0,
+        20.0,
+        0.0
+    ));
+    assert!(occupied(
+        &at("st-josephs-cathedral-hanoi", 1929),
+        22.0,
+        28.0,
+        8.4
+    ));
+    // Ho Chi Minh Mausoleum rises on Ba Đình Square in 1975.
+    assert!(!occupied(
+        &at("ho-chi-minh-mausoleum", 1950),
+        0.0,
+        18.0,
+        0.0
+    ));
+    assert!(occupied(&at("ho-chi-minh-mausoleum", 1991), 0.0, 18.0, 0.0));
 }
 #[test]
 fn beijing_landmarks_evolve_across_their_historical_stages() {

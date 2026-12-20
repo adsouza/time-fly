@@ -1588,7 +1588,7 @@ const COLONIES: &[Colony] = &[
             ("US", date(1945, 3, 3), date(1946, 7, 4)),
         ],
     ),
-    // Cochinchina first, then Tonkin and Annam.
+    // Cochinchina first, then Tonkin (reoccupied Dec 19, 1946), then Annam.
     (
         "Vietnam",
         [104.3, 8., 107.7, 11.5],
@@ -1596,6 +1596,15 @@ const COLONIES: &[Colony] = &[
             ("French", date(1862, 6, 5), date(1945, 3, 9)),
             ("Japanese", date(1945, 3, 9), date(1945, 9, 23)),
             ("French", date(1945, 9, 23), date(1954, 7, 21)),
+        ],
+    ),
+    (
+        "Vietnam",
+        [102.0, 17.0, 108.5, 23.5],
+        &[
+            ("French", date(1883, 8, 25), date(1945, 3, 9)),
+            ("Japanese", date(1945, 3, 9), date(1945, 9, 2)),
+            ("French", date(1946, 12, 19), date(1954, 7, 21)),
         ],
     ),
     (

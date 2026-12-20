@@ -20884,17 +20884,35 @@
         "fitted": 16,
         "wings": 43
       }
+    },
+    "historic-hanoi-co-loa": {
+      "first_pack": 3746,
+      "packs": 4,
+      "buildings": 54848,
+      "heights": {
+        "reported": 0,
+        "floors": 117,
+        "ghsl_2018": 53104,
+        "default": 1653,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 90,
+        "conflicts": 15,
+        "fitted": 10,
+        "wings": 37
+      }
     }
   },
-  "buildings": 50853548,
-  "records": 51783942,
-  "bytes": 440250146,
+  "buildings": 50908396,
+  "records": 51838821,
+  "bytes": 440697532,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 297209,
-    "conflicts": 111239,
-    "fitted": 84354,
-    "wings": 394434
+    "large": 297299,
+    "conflicts": 111254,
+    "fitted": 84364,
+    "wings": 394471
   }
 }

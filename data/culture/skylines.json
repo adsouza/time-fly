@@ -4512,6 +4512,211 @@
         ]
       },
       "towers": []
+    },
+    {
+      "id": "hanoi-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Hanoi",
+      "origin": [
+        21.028,
+        105.818
+      ],
+      "dated": [
+        {
+          "name": "Vietcombank Tower Hanoi",
+          "latlon": [
+            21.0269,
+            105.8568
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 130,
+          "from_year": 2002,
+          "until_year": 0
+        },
+        {
+          "name": "Keangnam Hanoi Landmark Tower",
+          "latlon": [
+            21.0169,
+            105.784
+          ],
+          "half_m": [
+            32,
+            30
+          ],
+          "yaw_deg": 0,
+          "height_m": 329,
+          "from_year": 2011,
+          "until_year": 0
+        },
+        {
+          "name": "Keangnam Residence Tower A",
+          "latlon": [
+            21.0177,
+            105.7829
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 212,
+          "from_year": 2011,
+          "until_year": 0
+        },
+        {
+          "name": "Keangnam Residence Tower B",
+          "latlon": [
+            21.0165,
+            105.7826
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 212,
+          "from_year": 2011,
+          "until_year": 0
+        },
+        {
+          "name": "EVN Tower A",
+          "latlon": [
+            21.0243,
+            105.8453
+          ],
+          "half_m": [
+            20,
+            16
+          ],
+          "yaw_deg": 0,
+          "height_m": 147,
+          "from_year": 2012,
+          "until_year": 0
+        },
+        {
+          "name": "EVN Tower B",
+          "latlon": [
+            21.0243,
+            105.8461
+          ],
+          "half_m": [
+            20,
+            16
+          ],
+          "yaw_deg": 0,
+          "height_m": 129,
+          "from_year": 2012,
+          "until_year": 0
+        },
+        {
+          "name": "Lotte Center Hanoi",
+          "latlon": [
+            21.0319,
+            105.8126
+          ],
+          "half_m": [
+            28,
+            24
+          ],
+          "yaw_deg": 0,
+          "height_m": 272,
+          "from_year": 2014,
+          "until_year": 0
+        },
+        {
+          "name": "Diamond Flower Tower",
+          "latlon": [
+            21.0056,
+            105.803
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 177,
+          "from_year": 2015,
+          "until_year": 0
+        },
+        {
+          "name": "Hanoi Landmark 51",
+          "latlon": [
+            20.981,
+            105.7689
+          ],
+          "half_m": [
+            24,
+            22
+          ],
+          "yaw_deg": 0,
+          "height_m": 185,
+          "from_year": 2018,
+          "until_year": 0
+        },
+        {
+          "name": "Discovery Complex A",
+          "latlon": [
+            21.0355,
+            105.7942
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 195,
+          "from_year": 2018,
+          "until_year": 0
+        },
+        {
+          "name": "Discovery Complex B",
+          "latlon": [
+            21.0355,
+            105.795
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 180,
+          "from_year": 2018,
+          "until_year": 0
+        },
+        {
+          "name": "Capital Place",
+          "latlon": [
+            21.0318,
+            105.8141
+          ],
+          "half_m": [
+            24,
+            22
+          ],
+          "yaw_deg": 0,
+          "height_m": 165,
+          "from_year": 2020,
+          "until_year": 0
+        },
+        {
+          "name": "TechnoPark Tower",
+          "latlon": [
+            20.9912,
+            105.9465
+          ],
+          "half_m": [
+            28,
+            26
+          ],
+          "yaw_deg": 0,
+          "height_m": 226,
+          "from_year": 2021,
+          "until_year": 0
+        }
+      ]
     }
   ]
 }

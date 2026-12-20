@@ -49,6 +49,9 @@ pub const GROUND_TOWN_FAMILY: &str = "southeast-asian-town-ground";
 /// Dai Viet's under the Tran stand on the ground; before, the [`Zone::Ground`] lands build on
 /// piles like the rest.
 pub const GROUND_FROM: f64 = 726.0;
+/// From 1010 CE (Lý Thái Tổ founding Thăng Long): the Red River Delta builds brick-and-timber
+/// houses on the ground rather than on piles.
+pub const RED_RIVER_GROUND_FROM: f64 = 1016.0;
 /// From 1850: the shophouse towns of the Straits Settlements,
 /// Bangkok after the Bowring Treaty (1855), Saigon and Batavia.
 pub const SHOPHOUSE_FROM: f64 = 176.0;
@@ -104,7 +107,8 @@ pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str 
     if !in_southeast_asia(lat, lon) {
         return row;
     }
-    let zone = if age.0 <= GROUND_FROM {
+    let red_river_delta = (20.0..=22.0).contains(&lat) && (105.0..=107.0).contains(&lon);
+    let zone = if age.0 <= GROUND_FROM || (red_river_delta && age.0 <= RED_RIVER_GROUND_FROM) {
         Zone::at(lat, lon)
     } else {
         Zone::Piles
@@ -270,6 +274,8 @@ mod tests {
         assert_eq!(family_for(PILES_FAMILY, bangkok, age(1776)), PILES_FAMILY);
         assert_eq!(family_for(PILES_FAMILY, bangkok, age(1857)), TOWN_FAMILY);
         assert_eq!(family_for(PILES_FAMILY, hanoi, age(1526)), GROUND_FAMILY);
+        // Lý-era Thăng Long (from 1010 CE) builds on the ground; Dong Son stays on piles.
+        assert_eq!(family_for(PILES_FAMILY, hanoi, age(1026)), GROUND_FAMILY);
         // The Dong Son's houses stood on piles.
         assert_eq!(family_for(PILES_FAMILY, hanoi, age(-500)), PILES_FAMILY);
         assert_eq!(

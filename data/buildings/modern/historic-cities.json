@@ -487,5 +487,21 @@
         -76.9006
       ]
     ]
+  },
+  {
+    "id": "hanoi-co-loa",
+    "name": "Hanoi: Cổ Loa Citadel",
+    "center": [
+      21.113,
+      105.873
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Cổ Loa Citadel",
+        21.113,
+        105.873
+      ]
+    ]
   }
 ]
