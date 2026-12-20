@@ -593,5 +593,31 @@
         109.0268
       ]
     ]
+  },
+  {
+    "id": "uruk-warka",
+    "name": "Uruk (Warka): Anu Ziggurat, Eanna Precinct, Irigal Sanctuary",
+    "center": [
+      31.3229,
+      45.6392
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Anu Ziggurat & White Temple",
+        31.3235,
+        45.63492
+      ],
+      [
+        "Eanna Precinct & Ziggurat",
+        31.32407,
+        45.6404
+      ],
+      [
+        "Irigal Sanctuary",
+        31.321,
+        45.6368
+      ]
+    ]
   }
 ]

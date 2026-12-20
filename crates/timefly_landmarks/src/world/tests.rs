@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 896);
+    assert_eq!(tested.len(), 899);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1256,4 +1256,29 @@ fn ur_monuments_evolve_across_eras() {
     assert!(occupied(&at("ur-giparu", -2000), -20.0, 8.0, 12.0));
     assert!(occupied(&at("ur-royal-cemetery", -2000), -18.0, 8.0, 0.0));
     assert!(!occupied(&at("ur-royal-cemetery", -2500), -18.0, 8.0, 0.0));
+}
+
+#[test]
+fn uruk_monuments_evolve_across_eras() {
+    assert!(occupied(&at("uruk-anu-ziggurat", -3000), -4.0, 18.0, 0.0));
+    assert!(occupied(&at("uruk-anu-ziggurat", -200), -18.0, 21.0, 0.0));
+    assert!(!occupied(&at("uruk-anu-ziggurat", 400), -18.0, 21.0, 0.0));
+    assert!(occupied(
+        &at("uruk-eanna-precinct", -2000),
+        -26.0,
+        24.0,
+        -8.0
+    ));
+    assert!(!occupied(
+        &at("uruk-eanna-precinct", 400),
+        -26.0,
+        24.0,
+        -8.0
+    ));
+    assert!(occupied(
+        &at("uruk-irigal-sanctuary", -200),
+        -20.0,
+        10.0,
+        0.0
+    ));
 }

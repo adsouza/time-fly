@@ -91585,6 +91585,204 @@
           ]
         }
       ]
+    },
+    {
+      "id": "uruk-anu-ziggurat",
+      "group": "uruk",
+      "rank": 1051,
+      "name": "Anu Ziggurat & White Temple (Bit Resh)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.3235,
+        45.63492
+      ],
+      "yaw_deg": 35.0,
+      "footprint": {
+        "rect": [
+          160,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-anu-ziggurat",
+            "phase": "white_temple"
+          },
+          "top_m": 19,
+          "caption": "White Temple crowning the battered mud-brick Anu terrace",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": -250,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-anu-ziggurat",
+            "phase": "seleucid"
+          },
+          "top_m": 22,
+          "caption": "Seleucid Bit Resh temple complex expanding the Anu sanctuary",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-anu-ziggurat",
+            "phase": "ruin"
+          },
+          "top_m": 12,
+          "caption": "eroded Anu Ziggurat tell",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-eanna-precinct",
+      "group": "uruk",
+      "rank": 1052,
+      "name": "Eanna Precinct & Ziggurat of Uruk",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.32407,
+        45.6404
+      ],
+      "yaw_deg": 35.0,
+      "footprint": {
+        "rect": [
+          220,
+          200
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-eanna-precinct",
+            "phase": "uruk"
+          },
+          "top_m": 11,
+          "caption": "Limestone Temple and stone-cone mosaic court of the Uruk IV period",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": -2100,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-eanna-precinct",
+            "phase": "ur3"
+          },
+          "top_m": 26,
+          "caption": "Ur-Nammu's three-tier Eanna Ziggurat inside its buttressed temenos",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-eanna-precinct",
+            "phase": "ruin"
+          },
+          "top_m": 14,
+          "caption": "eroded mud-brick core of the Eanna Ziggurat",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-irigal-sanctuary",
+      "group": "uruk",
+      "rank": 1053,
+      "name": "Irigal Sanctuary of Uruk",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.321,
+        45.6368
+      ],
+      "yaw_deg": 35.0,
+      "footprint": {
+        "rect": [
+          130,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-irigal-sanctuary",
+            "phase": "seleucid"
+          },
+          "top_m": 14,
+          "caption": "Seleucid Irigal sanctuary of Ishtar and Nanaya with glazed-brick frieze",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-irigal-sanctuary",
+            "phase": "ruin"
+          },
+          "top_m": 4.5,
+          "caption": "ruined terrace platform of the Irigal",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        }
+      ]
     }
   ]
 }

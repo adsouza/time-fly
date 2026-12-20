@@ -873,3 +873,18 @@ fn ur_waterways_stand_until_the_euphrates_avulsion() {
     );
     assert!(look("ur-west-harbour", -300).is_none());
 }
+
+#[test]
+fn uruk_canals_follow_its_active_occupation() {
+    let t = table();
+    let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
+    assert_eq!(
+        look("uruk-main-canal", -2500).map(|l| (l.state, l.width_m)),
+        Some((State::Water, 32.0))
+    );
+    assert_eq!(
+        look("uruk-north-harbour", -250).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert!(look("uruk-east-branch", 400).is_none());
+}

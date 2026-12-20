@@ -35,7 +35,8 @@ use std::sync::LazyLock;
 /// Historic Hanoi monuments occupy 1028–1037.
 /// Historic Xi'an monuments occupy 1038–1047.
 /// Historic Ur monuments occupy 1048–1050.
-pub const MAX_RANK: u32 = 1050;
+/// Historic Uruk monuments occupy 1051–1053.
+pub const MAX_RANK: u32 = 1053;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

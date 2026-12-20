@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 65);
+    assert_eq!(walls.len(), 66);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -817,6 +817,34 @@ fn ur_keeps_its_oval_rampart_through_the_neo_babylonian_revival() {
     }
     assert!(
         traced_standing(-300.0, [30.9615, 46.1052], 2000.0)
+            .next()
+            .is_none()
+    );
+}
+
+#[test]
+fn uruk_keeps_the_wall_of_gilgamesh_from_early_dynastic_to_parthian() {
+    let standing = |year: i32| {
+        let grid = flat_grid(31.3229, 45.6392, year);
+        let fps = region_footprints(&grid);
+        let fp = fps
+            .iter()
+            .find(|f| matches!(f.name.as_str(), "Uruk" | "Unug" | "Orchoi"))
+            .expect("Uruk");
+        let city = city_of(fp, f64::from(year)).expect("recorded Uruk");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(-3000), None);
+    for year in [-2500, -1500, -250, 200] {
+        assert_eq!(
+            standing(year),
+            Some(("uruk-gilgamesh-wall", Build::Earth)),
+            "{year}"
+        );
+    }
+    assert!(
+        traced_standing(400.0, [31.3229, 45.6392], 2000.0)
             .next()
             .is_none()
     );

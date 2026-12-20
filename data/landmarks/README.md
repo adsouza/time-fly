@@ -577,3 +577,19 @@ Neo-Babylonian city along its Euphrates paleochannel:
 - **Landmarks** (`landmarks.json`, existing `ziggurat-of-ur` rank 68 + ranks 1048–1050,
   [`world/ur.rs`](../../crates/timefly_landmarks/src/world/ur.rs)): Temenos Courtyard & E-nun-mah
   (1048), Giparu & Ningal Temple (1049), and Royal Cemetery & Ur III Mausolea (1050).
+
+## Historic Uruk
+
+Historic Uruk (Unug/Warka/Orchoi, Iraq) models the Uruk, Early Dynastic, Ur III, Babylonian, and
+Seleucid/Parthian city along its internal canal network:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): continuous
+  occupation from 3800 BCE to 300 CE with former names *Unug* and *Orchoi*.
+- **City walls** (`walls.json` and `walls.tfl`): the ~8.7 km mud-brick Wall of Gilgamesh
+  (`uruk-gilgamesh-wall`, 2800 BCE–300 CE) traced from OpenStreetMap way `1046022672`.
+- **Waterways** (`canal_sources/uruk.json`, compiled into `canals.tfc2`): five painted reaches
+  representing the main north–south canal trunk, twin side branches, and north/south harbour basins
+  (3500 BCE–300 CE).
+- **Landmarks** (`landmarks.json`, ranks 1051–1053,
+  [`world/uruk.rs`](../../crates/timefly_landmarks/src/world/uruk.rs)): Anu Ziggurat & White
+  Temple / Bit Resh (1051), Eanna Precinct & Ziggurat (1052), and Irigal Sanctuary (1053).
