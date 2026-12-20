@@ -2,133 +2,490 @@
   {
     "id": "suzhou-old-town",
     "name": "Suzhou: Historic Walled City, Tiger Hill, Hanshan Temple",
-    "center": [31.314, 120.595],
+    "center": [
+      31.314,
+      120.595
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Tiger Hill Pagoda", 31.337995, 120.576355],
-      ["Beisi Pagoda", 31.324543, 120.615402],
-      ["Panmen Gate", 31.290439, 120.613194],
-      ["Humble Administrator's Garden", 31.326487, 120.624945],
-      ["Hanshan Temple", 31.312518, 120.564285]
+      [
+        "Tiger Hill Pagoda",
+        31.337995,
+        120.576355
+      ],
+      [
+        "Beisi Pagoda",
+        31.324543,
+        120.615402
+      ],
+      [
+        "Panmen Gate",
+        31.290439,
+        120.613194
+      ],
+      [
+        "Humble Administrator's Garden",
+        31.326487,
+        120.624945
+      ],
+      [
+        "Hanshan Temple",
+        31.312518,
+        120.564285
+      ]
     ]
   },
   {
     "id": "suzhou-baodai",
     "name": "Suzhou: Baodai Bridge",
-    "center": [31.2588, 120.6495],
+    "center": [
+      31.2588,
+      120.6495
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Baodai Bridge", 31.258771, 120.6495]
+      [
+        "Baodai Bridge",
+        31.258771,
+        120.6495
+      ]
     ]
   },
   {
     "id": "yazd-old-town",
     "name": "Yazd: Historic City, Dowlat Abad, Jameh Mosque, Amir Chakhmaq, Atash Behram",
-    "center": [31.895, 54.364],
+    "center": [
+      31.895,
+      54.364
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Dowlat Abad Garden", 31.90181, 54.35377],
-      ["Shesh Badgir Ab Anbar", 31.88756, 54.36778],
-      ["Jameh Mosque of Yazd", 31.90139, 54.36861],
-      ["Amir Chakhmaq Complex", 31.89389, 54.36944],
-      ["Fahadan Badgir Quarter", 31.9051, 54.3705],
-      ["Yazd Atash Behram", 31.88114, 54.37331]
+      [
+        "Dowlat Abad Garden",
+        31.90181,
+        54.35377
+      ],
+      [
+        "Shesh Badgir Ab Anbar",
+        31.88756,
+        54.36778
+      ],
+      [
+        "Jameh Mosque of Yazd",
+        31.90139,
+        54.36861
+      ],
+      [
+        "Amir Chakhmaq Complex",
+        31.89389,
+        54.36944
+      ],
+      [
+        "Fahadan Badgir Quarter",
+        31.9051,
+        54.3705
+      ],
+      [
+        "Yazd Atash Behram",
+        31.88114,
+        54.37331
+      ]
     ]
   },
   {
     "id": "yazd-towers-of-silence",
     "name": "Yazd: Towers of Silence",
-    "center": [31.8219, 54.357],
+    "center": [
+      31.8219,
+      54.357
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Yazd Towers of Silence", 31.8219, 54.357]
+      [
+        "Yazd Towers of Silence",
+        31.8219,
+        54.357
+      ]
     ]
   },
   {
     "id": "mexico-city-guadalupe",
     "name": "Mexico City: Basilica of Guadalupe & Tepeyac",
-    "center": [19.485, -99.115],
+    "center": [
+      19.485,
+      -99.115
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Basilica of Our Lady of Guadalupe", 19.4847, -99.1178],
-      ["Cerro del Tepeyac", 19.4875, -99.1167]
+      [
+        "Basilica of Our Lady of Guadalupe",
+        19.4847,
+        -99.1178
+      ],
+      [
+        "Cerro del Tepeyac",
+        19.4875,
+        -99.1167
+      ]
     ]
   },
   {
     "id": "mexico-city-aicm-neza",
     "name": "Mexico City: Benito Juárez Airport & Nezahualcóyotl",
-    "center": [19.42, -99.035],
+    "center": [
+      19.42,
+      -99.035
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Mexico City International Airport (AICM)", 19.4363, -99.0721],
-      ["Ciudad Nezahualcóyotl", 19.4006, -99.0148]
+      [
+        "Mexico City International Airport (AICM)",
+        19.4363,
+        -99.0721
+      ],
+      [
+        "Ciudad Nezahualcóyotl",
+        19.4006,
+        -99.0148
+      ]
     ]
   },
   {
     "id": "mexico-city-iztapalapa",
     "name": "Mexico City: Iztapalapa & Cerro de la Estrella",
-    "center": [19.357, -99.067],
+    "center": [
+      19.357,
+      -99.067
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Iztapalapa", 19.3574, -99.0671],
-      ["Cerro de la Estrella", 19.3435, -99.0906]
+      [
+        "Iztapalapa",
+        19.3574,
+        -99.0671
+      ],
+      [
+        "Cerro de la Estrella",
+        19.3435,
+        -99.0906
+      ]
     ]
   },
   {
     "id": "mexico-city-xochimilco",
     "name": "Mexico City: Xochimilco Chinampas & Embarcadero",
-    "center": [19.264, -99.105],
+    "center": [
+      19.264,
+      -99.105
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Xochimilco", 19.2636, -99.1046],
-      ["Nativitas Embarcadero", 19.2543, -99.0933]
+      [
+        "Xochimilco",
+        19.2636,
+        -99.1046
+      ],
+      [
+        "Nativitas Embarcadero",
+        19.2543,
+        -99.0933
+      ]
     ]
   },
   {
     "id": "mexico-city-ecatepec",
     "name": "Mexico City: Ecatepec de Morelos",
-    "center": [19.601, -99.05],
+    "center": [
+      19.601,
+      -99.05
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Ecatepec de Morelos", 19.6012, -99.0507]
+      [
+        "Ecatepec de Morelos",
+        19.6012,
+        -99.0507
+      ]
     ]
   },
   {
     "id": "istanbul-fatih",
     "name": "Istanbul: Fatih Mosque & Western Historical Peninsula",
-    "center": [41.02, 28.948],
+    "center": [
+      41.02,
+      28.948
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Fatih Mosque", 41.01972, 28.94972]
+      [
+        "Fatih Mosque",
+        41.01972,
+        28.94972
+      ]
     ]
   },
   {
     "id": "istanbul-camlica",
     "name": "Istanbul: Çamlıca Tower & Üsküdar Hills",
-    "center": [41.016, 29.066],
+    "center": [
+      41.016,
+      29.066
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Çamlıca Tower", 41.01639, 29.06556]
+      [
+        "Çamlıca Tower",
+        41.01639,
+        29.06556
+      ]
     ]
   },
   {
     "id": "istanbul-bosphorus",
     "name": "Istanbul: Rumeli Hisarı, Anadolu Hisarı & Fatih Sultan Mehmet Bridge",
-    "center": [41.086, 29.062],
+    "center": [
+      41.086,
+      29.062
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Anadolu Hisarı", 41.08222, 29.06694],
-      ["Rumeli Hisarı", 41.08472, 29.05667],
-      ["Fatih Sultan Mehmet Bridge", 41.0911, 29.0616]
+      [
+        "Anadolu Hisarı",
+        41.08222,
+        29.06694
+      ],
+      [
+        "Rumeli Hisarı",
+        41.08472,
+        29.05667
+      ],
+      [
+        "Fatih Sultan Mehmet Bridge",
+        41.0911,
+        29.0616
+      ]
     ]
   },
   {
     "id": "istanbul-yss-bridge",
     "name": "Istanbul: Yavuz Sultan Selim Bridge & Northern Bosphorus",
-    "center": [41.203, 29.112],
+    "center": [
+      41.203,
+      29.112
+    ],
     "half_width_m": 5000,
     "sites": [
-      ["Yavuz Sultan Selim Bridge", 41.2028, 29.1117]
+      [
+        "Yavuz Sultan Selim Bridge",
+        41.2028,
+        29.1117
+      ]
+    ]
+  },
+  {
+    "id": "beijing-lugou-bridge",
+    "name": "Beijing: Lugou Bridge (Marco Polo Bridge)",
+    "center": [
+      39.8492,
+      116.2133
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Lugou Bridge (Marco Polo Bridge)",
+        39.8492,
+        116.2133
+      ]
+    ]
+  },
+  {
+    "id": "beijing-ming-tombs",
+    "name": "Beijing: Ming Tombs (Changling)",
+    "center": [
+      40.2923,
+      116.2248
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Ming Tombs (Changling)",
+        40.2923,
+        116.2248
+      ]
+    ]
+  },
+  {
+    "id": "delhi-nizamuddin-lodhi",
+    "name": "Delhi: Humayun's Tomb, Lodhi Gardens, Safdarjung's Tomb & Akshardham",
+    "center": [
+      28.598,
+      77.245
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Humayun's Tomb",
+        28.5933,
+        77.2507
+      ],
+      [
+        "Lodhi Gardens",
+        28.5931,
+        77.2197
+      ],
+      [
+        "Safdarjung's Tomb",
+        28.5893,
+        77.2106
+      ],
+      [
+        "Swaminarayan Akshardham",
+        28.6127,
+        77.2773
+      ]
+    ]
+  },
+  {
+    "id": "delhi-tughlaqabad",
+    "name": "Delhi: Tughlaqabad Fort & Ghiyasuddin Tughlaq Tomb",
+    "center": [
+      28.513,
+      77.261
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Tughlaqabad Fort",
+        28.513,
+        77.2606
+      ]
+    ]
+  },
+  {
+    "id": "delhi-wazirabad",
+    "name": "Delhi: Signature Bridge & Wazirabad",
+    "center": [
+      28.705,
+      77.232
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Signature Bridge",
+        28.7055,
+        77.232
+      ]
+    ]
+  },
+  {
+    "id": "lima-callao-airport",
+    "name": "Lima: Callao, Real Felipe Fortress & Jorge Chávez Airport",
+    "center": [
+      -12.045,
+      -77.125
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Fortaleza del Real Felipe",
+        -12.0622,
+        -77.1483
+      ],
+      [
+        "Port of Callao",
+        -12.055,
+        -77.147
+      ],
+      [
+        "Jorge Chávez International Airport",
+        -12.0219,
+        -77.1143
+      ]
+    ]
+  },
+  {
+    "id": "lima-san-juan-lurigancho",
+    "name": "Lima: San Juan de Lurigancho",
+    "center": [
+      -11.995,
+      -76.995
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "San Juan de Lurigancho",
+        -11.995,
+        -77.001
+      ]
+    ]
+  },
+  {
+    "id": "lima-cajamarquilla",
+    "name": "Lima: Cajamarquilla",
+    "center": [
+      -11.985,
+      -76.911
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Cajamarquilla",
+        -11.9853,
+        -76.9106
+      ]
+    ]
+  },
+  {
+    "id": "lima-norte-comas",
+    "name": "Lima: Comas & Lima Norte",
+    "center": [
+      -11.945,
+      -77.055
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Comas",
+        -11.933,
+        -77.05
+      ],
+      [
+        "Los Olivos",
+        -11.966,
+        -77.068
+      ]
+    ]
+  },
+  {
+    "id": "lima-sur-ves",
+    "name": "Lima: Villa El Salvador & Lima Sur",
+    "center": [
+      -12.205,
+      -76.945
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Villa El Salvador",
+        -12.212,
+        -76.94
+      ]
+    ]
+  },
+  {
+    "id": "lima-pachacamac",
+    "name": "Lima: Pachacámac Archaeological Sanctuary",
+    "center": [
+      -12.257,
+      -76.901
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Pachacámac Sanctuary",
+        -12.2572,
+        -76.9006
+      ]
     ]
   }
 ]

@@ -54,7 +54,7 @@ def simple_mapping(last_bce_row, last_row, **extra):
 
 def test_reads_292_rows_and_26_regions(shipped):
     columns, data = chron.read_sheet(CSV_TEXT)
-    assert len(data) == 294
+    assert len(data) == 296
     assert len(columns) == 26
     assert shipped["regions"][0] == "nilo-saharan"
     assert "frangistan" in shipped["regions"] and "japan-and-korea" in shipped["regions"]
@@ -404,7 +404,7 @@ def test_overrides_apply(shipped):
 
 def test_ids_are_unique_and_stable(shipped):
     ids = [e["id"] for e in shipped["entries"]]
-    assert len(ids) == len(set(ids)) == 437
+    assert len(ids) == len(set(ids)) == 440
     for e in shipped["entries"]:
         assert e["id"] == f"{e['region']}-{chron.slug(e['name'])}-{e['convention']}{e['year']}"
     assert chron.slug("Çatalhöyük") == "catalhoyuk"

@@ -67,7 +67,11 @@ fn landmark_table_validates() {
 fn the_validator_refuses_bad_tables() {
     let good = include_str!("../../../../data/landmarks/landmarks.json");
     let cases = [
-        ("\"rank\": 1,", "\"rank\": 999,", "rank outside the catalog"),
+        (
+            "\"rank\": 1,",
+            "\"rank\": 9999,",
+            "rank outside the catalog",
+        ),
         (
             "\"from\": -2560",
             "\"from\": -12000",

@@ -8,6 +8,7 @@ use super::modern::{Face::*, Field::*, Plan, Roof::*, Seats::*};
 pub(super) fn original(id: &str) -> Option<Plan> {
     Some(match id {
         "estadio-nacional-de-brasilia" => Plan(Track, Main, 2.2, [15, 19, 15, 24], Blue, Concrete),
+        "estadio-nacional-del-peru" => Plan(Track, Open, 2.4, [18, 22, 18, 24], Red, Concrete),
         "fnb-stadium" => Plan(Soccer, Open, 2.4, [23, 28, 23, 31], Orange, Concrete),
         "melbourne-cricket-ground" => Plan(Cricket, Main, 2.0, [12, 18, 14, 26], Green, Brick),
         "narendra-modi-stadium" => Plan(Cricket, Sides, 2.1, [14, 22, 14, 26], Blue, Concrete),
@@ -486,6 +487,14 @@ pub(super) fn modern(id: &str) -> Option<Plan> {
         "yuri-gagarin-stadium" => Plan(Track, Main, 2.2, [14, 20, 17, 24], Blue, Concrete),
         "zayed-sports-city-stadium" => Plan(Track, Ring, 2.2, [26, 30, 27, 30], Blue, Piers),
         "toronto-skydome" => Plan(Baseball, Dome, 2.7, [43, 43, 43, 43], Blue, Piers),
+        _ => return modern_added(id),
+    })
+}
+
+#[rustfmt::skip]
+fn modern_added(id: &str) -> Option<Plan> {
+    Some(match id {
+        "estadio-nacional-del-peru" => Plan(Track, Ring, 3.0, [28, 34, 28, 34], Red, Louvers),
         _ => return None,
     })
 }

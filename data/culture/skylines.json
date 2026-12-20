@@ -3984,6 +3984,198 @@
           "until_year": 2026
         }
       ]
+    },
+    {
+      "id": "lima-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Lima",
+      "origin": [
+        -12.075,
+        -77.03
+      ],
+      "dated": [
+        {
+          "name": "Edificio Javier Alzamora Valdez",
+          "latlon": [
+            -12.0548,
+            -77.0322
+          ],
+          "half_m": [
+            16,
+            10
+          ],
+          "yaw_deg": 12,
+          "height_m": 86,
+          "from_year": 1956,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Edificio El Pacífico",
+          "latlon": [
+            -12.0583,
+            -77.0342
+          ],
+          "half_m": [
+            14,
+            10
+          ],
+          "yaw_deg": 10,
+          "height_m": 76,
+          "from_year": 1968,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Centro Cívico de Lima",
+          "latlon": [
+            -12.0566,
+            -77.0366
+          ],
+          "half_m": [
+            22,
+            14
+          ],
+          "yaw_deg": 12,
+          "height_m": 109,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre BBVA",
+          "latlon": [
+            -12.0942,
+            -77.0226
+          ],
+          "half_m": [
+            18,
+            14
+          ],
+          "yaw_deg": 8,
+          "height_m": 137,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Chocavento",
+          "latlon": [
+            -12.0954,
+            -77.0282
+          ],
+          "half_m": [
+            16,
+            12
+          ],
+          "yaw_deg": 8,
+          "height_m": 107,
+          "from_year": 2001,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Interbank",
+          "latlon": [
+            -12.0819,
+            -77.0243
+          ],
+          "half_m": [
+            18,
+            12
+          ],
+          "yaw_deg": 15,
+          "height_m": 88,
+          "from_year": 2001,
+          "until_year": 2026
+        },
+        {
+          "name": "Hotel Westin Lima",
+          "latlon": [
+            -12.0913,
+            -77.0249
+          ],
+          "half_m": [
+            20,
+            14
+          ],
+          "yaw_deg": 8,
+          "height_m": 120,
+          "from_year": 2011,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Begonias",
+          "latlon": [
+            -12.0928,
+            -77.0252
+          ],
+          "half_m": [
+            16,
+            12
+          ],
+          "yaw_deg": 8,
+          "height_m": 120,
+          "from_year": 2013,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Banco de la Nación",
+          "latlon": [
+            -12.0867,
+            -77.0016
+          ],
+          "half_m": [
+            20,
+            16
+          ],
+          "yaw_deg": 5,
+          "height_m": 140,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Barlovento",
+          "latlon": [
+            -12.097,
+            -77.0245
+          ],
+          "half_m": [
+            18,
+            12
+          ],
+          "yaw_deg": 8,
+          "height_m": 107,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Forum",
+          "latlon": [
+            -12.095,
+            -77.024
+          ],
+          "half_m": [
+            16,
+            12
+          ],
+          "yaw_deg": 8,
+          "height_m": 104,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Rímac",
+          "latlon": [
+            -12.089,
+            -77.0255
+          ],
+          "half_m": [
+            16,
+            12
+          ],
+          "yaw_deg": 8,
+          "height_m": 100,
+          "from_year": 2020,
+          "until_year": 2026
+        }
+      ]
     }
   ]
 }

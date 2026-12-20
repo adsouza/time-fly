@@ -12,7 +12,7 @@
     {
       "rows": [
         132,
-        295
+        297
       ],
       "convention": "ce"
     }
@@ -219,7 +219,10 @@
     "andes-republic-of-peru-ce1824": "peru",
     "central-asia-khanate-of-bukhara-ce1500": "transoxiana",
     "mesoamerica-epiclassic-central-mexico-ce550": "central-mexico",
-    "mesoamerica-altepetl-of-central-mexico-ce1150": "central-mexico"
+    "mesoamerica-altepetl-of-central-mexico-ce1150": "central-mexico",
+    "andes-lima-culture-ce100": "central-peru-coast",
+    "andes-wari-coast-ce650": "central-peru-coast",
+    "andes-ichma-ce1000": "central-peru-coast"
   },
   "replaces": {
     "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
@@ -515,7 +518,10 @@
     "oceania-maori-ce1280": "1840 CE",
     "andes-republic-of-peru-ce1824": "1945 CE",
     "mesoamerica-epiclassic-central-mexico-ce550": "950 CE",
-    "mesoamerica-altepetl-of-central-mexico-ce1150": "1325 CE"
+    "mesoamerica-altepetl-of-central-mexico-ce1150": "1325 CE",
+    "andes-lima-culture-ce100": "650 CE",
+    "andes-wari-coast-ce650": "1000 CE",
+    "andes-ichma-ce1000": "1470 CE"
   },
   "labels": {
     "india-harappa-bce2610": "Harappan civilization"

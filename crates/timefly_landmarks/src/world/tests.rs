@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 839);
+    assert_eq!(tested.len(), 847);
 }
 #[test]
 fn suzhou_landmarks_evolve_across_their_historical_stages() {
@@ -1063,4 +1063,23 @@ fn istanbul_landmarks_and_crossings_evolve_across_eras() {
     assert!((top("crossing-fsm", 1988) - 165.0).abs() < 1.5);
     assert!(absent("crossing-yss", 2015));
     assert!((top("crossing-yss", 2016) - 322.0).abs() < 1.5);
+}
+
+#[test]
+fn lima_landmarks_evolve_accurately_over_time() {
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    assert!(standing_at(e("huaca-pucllana"), YearsBp::of_year(500)).is_some());
+    assert!(standing_at(e("huaca-pucllana"), YearsBp::of_year(1000)).is_some());
+    assert!(standing_at(e("pachacamac-sanctuary"), YearsBp::of_year(200)).is_some());
+    assert!(standing_at(e("pachacamac-sanctuary"), YearsBp::of_year(1470)).is_some());
+    assert!(standing_at(e("pachacamac-sanctuary"), YearsBp::of_year(1533)).is_some());
+    assert!(standing_at(e("lima-cathedral"), YearsBp::of_year(1526)).is_none());
+    assert!(standing_at(e("lima-cathedral"), YearsBp::of_year(1535)).is_some());
+    assert!(standing_at(e("lima-cathedral"), YearsBp::of_year(1622)).is_some());
+    assert!(standing_at(e("san-francisco-lima"), YearsBp::of_year(1672)).is_some());
+    assert!(standing_at(e("palacio-de-gobierno-lima"), YearsBp::of_year(1535)).is_some());
+    assert!(standing_at(e("palacio-de-gobierno-lima"), YearsBp::of_year(1938)).is_some());
+    assert!(standing_at(e("real-felipe-fortress"), YearsBp::of_year(1774)).is_some());
+    assert!(standing_at(e("huaca-mateo-salado"), YearsBp::of_year(1100)).is_some());
+    assert!(standing_at(e("puente-de-piedra-lima"), YearsBp::of_year(1610)).is_some());
 }

@@ -5988,3 +5988,16 @@ fn partial_district_emits_only_built_cell_runs() {
     // Unbuilt north-east corner (+200, -200) must not be paved.
     assert!(!has_paved(200.0, -200.0));
 }
+
+#[test]
+fn lima_uses_pre_colonial_style_at_1526_and_colonial_stone_by_1600() {
+    let here = latlon_to_geo(-12.0464, -77.0428);
+    let style_1526 = style_at(here, YearsBp::of_year(1526), Tier::Town);
+    assert_eq!(style_1526, Style::Plaza);
+    let style_1600 = style_at(here, YearsBp::of_year(1600), Tier::Town);
+    assert_eq!(style_1600, Style::Colonial);
+    assert_eq!(
+        coverage::family_at(here, YearsBp::of_year(1600), Tier::Town, style_1600),
+        "mediterranean-stone"
+    );
+}

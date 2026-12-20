@@ -1420,6 +1420,14 @@
       "deck_polygons": 165,
       "shore_polygons": 88,
       "shore_reach_m": 220
+    },
+    "callao": {
+      "areas": 4,
+      "centrelines": 6,
+      "buildings": 1,
+      "deck_polygons": 8,
+      "shore_polygons": 12,
+      "shore_reach_m": 220
     }
   },
   "without_unique_geometry": [
