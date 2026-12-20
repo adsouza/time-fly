@@ -492,4 +492,18 @@ mod tests {
         assert!(nearby(21.0319, 105.8126, 2014, 100.).contains(&272.));
         assert!(nearby(20.9912, 105.9465, 2026, 100.).contains(&226.));
     }
+
+    #[test]
+    fn xian_towers_rise_progressively_by_era() {
+        let zhongxin = geo_to_render(latlon_to_geo(34.2652, 108.9522));
+        let greenland = geo_to_render(latlon_to_geo(34.1972, 108.8672));
+        let glory = geo_to_render(latlon_to_geo(34.1924, 108.8634));
+        assert!(!claims(zhongxin, YearsBp::of_year(1991), 0.));
+        assert!(claims(zhongxin, YearsBp::of_year(2005), 0.));
+        assert!(!claims(greenland, YearsBp::of_year(2010), 0.));
+        assert!(claims(greenland, YearsBp::of_year(2016), 0.));
+        assert!(!claims(glory, YearsBp::of_year(2020), 0.));
+        assert!(claims(glory, YearsBp::of_year(2025), 0.));
+        assert!(claims(glory, YearsBp::of_year(2026), 0.));
+    }
 }

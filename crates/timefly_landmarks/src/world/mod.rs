@@ -32,6 +32,7 @@ mod temples;
 mod tests;
 mod theme_parks;
 mod towers;
+mod xian;
 mod yazd;
 
 const GLASS: Colour = [61, 109, 129];
@@ -231,6 +232,7 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| lima::build(s, id))
         .or_else(|| delhi::build(s, id))
         .or_else(|| hanoi::build(s, id))
+        .or_else(|| xian::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

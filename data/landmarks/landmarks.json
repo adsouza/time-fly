@@ -90803,6 +90803,560 @@
           ]
         }
       ]
+    },
+    {
+      "id": "banpo-neolithic-village",
+      "rank": 1038,
+      "group": "banpo-neolithic-village",
+      "name": "Banpo Neolithic Village",
+      "category": "Ancient sites",
+      "anchor": [
+        34.2738,
+        109.0487
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          120,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "banpo-neolithic-village",
+            "phase": "village"
+          },
+          "caption": "Yangshao culture moated village of thatched huts and central longhouse",
+          "top_m": 8.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Banpo"
+          ]
+        },
+        {
+          "from": -3600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "banpo-neolithic-village",
+            "phase": "ruined"
+          },
+          "caption": "Abandoned Neolithic settlement ditch and hut foundations",
+          "top_m": 2.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Banpo"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "banpo-neolithic-village",
+            "phase": "museum"
+          },
+          "caption": "Banpo Museum protective exhibition hall over the excavated site",
+          "top_m": 16.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Banpo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "han-weiyang-palace",
+      "rank": 1039,
+      "group": "han-weiyang-palace",
+      "name": "Weiyang Palace (Qiandian Hall)",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        34.3046,
+        108.8594
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          220,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "han-weiyang-palace",
+            "phase": "palace"
+          },
+          "caption": "Western Han imperial Qiandian Hall atop its rammed-earth terrace",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Weiyang_Palace"
+          ]
+        },
+        {
+          "from": 618,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "han-weiyang-palace",
+            "phase": "ruins"
+          },
+          "caption": "Surviving rammed-earth foundation platform of Han Weiyang Palace",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Weiyang_Palace"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daming-palace",
+      "rank": 1040,
+      "group": "daming-palace",
+      "name": "Daming Palace (Hanyuan Hall)",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        34.2906,
+        108.9585
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          240,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 662,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "daming-palace",
+            "phase": "palace"
+          },
+          "caption": "Tang imperial Hanyuan Hall with dragon-tail wings and corner pavilions",
+          "top_m": 38.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daming_Palace"
+          ]
+        },
+        {
+          "from": 904,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "daming-palace",
+            "phase": "ruins"
+          },
+          "caption": "Rammed-earth terrace ruins after the destruction of Chang'an",
+          "top_m": 15.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daming_Palace"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "daming-palace",
+            "phase": "park"
+          },
+          "caption": "Daming Palace National Heritage Park terrace and outline pavilions",
+          "top_m": 25.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daming_Palace"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "giant-wild-goose-pagoda",
+      "rank": 1041,
+      "group": "giant-wild-goose-pagoda",
+      "name": "Giant Wild Goose Pagoda",
+      "category": "temple",
+      "anchor": [
+        34.2194,
+        108.9642
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          96,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 652,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "giant-wild-goose-pagoda",
+            "phase": "five-storey"
+          },
+          "caption": "Xuanzang's five-storey brick pagoda built to house Sanskrit sutras",
+          "top_m": 54.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Giant_Wild_Goose_Pagoda"
+          ]
+        },
+        {
+          "from": 704,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "giant-wild-goose-pagoda",
+            "phase": "seven-storey"
+          },
+          "caption": "Seven-storey Tang brick pagoda rebuilt under Empress Wu Zetian",
+          "top_m": 64.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Giant_Wild_Goose_Pagoda"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "small-wild-goose-pagoda",
+      "rank": 1042,
+      "group": "small-wild-goose-pagoda",
+      "name": "Small Wild Goose Pagoda",
+      "category": "temple",
+      "anchor": [
+        34.2393,
+        108.9426
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          72,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 709,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "small-wild-goose-pagoda",
+            "phase": "fifteen-storey"
+          },
+          "caption": "Fifteen-storey Jianfu Temple dense-eave brick pagoda",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Small_Wild_Goose_Pagoda"
+          ]
+        },
+        {
+          "from": 1556,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "small-wild-goose-pagoda",
+            "phase": "damaged"
+          },
+          "caption": "Thirteen-storey pagoda surviving the 1556 Shaanxi earthquake",
+          "top_m": 43.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Small_Wild_Goose_Pagoda"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huaqing-palace",
+      "rank": 1043,
+      "group": "huaqing-palace",
+      "name": "Huaqing Palace",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        34.3646,
+        109.2141
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          140,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 747,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "huaqing-palace",
+            "phase": "tang"
+          },
+          "caption": "Tang imperial hot-spring bath pools and jade-tiled pavilions at Mount Li",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Huaqing_Pool"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "huaqing-palace",
+            "phase": "restored"
+          },
+          "caption": "Restored Huaqing Palace bath pavilions and courtyard gardens",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Huaqing_Pool"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xian-south-gate",
+      "rank": 1044,
+      "group": "xian-south-gate",
+      "name": "Xi'an South Gate (Yongningmen)",
+      "category": "gate",
+      "anchor": [
+        34.2528,
+        108.9424
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          140,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1374,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xian-south-gate",
+            "phase": "ming"
+          },
+          "caption": "Ming Yongningmen rampart gatehouse and barbican enclosure",
+          "top_m": 31.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortifications_of_Xi%27an"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "xian-south-gate",
+            "phase": "restored"
+          },
+          "caption": "Rebuilt arrow tower and restored southern ceremonial gate complex",
+          "top_m": 31.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortifications_of_Xi%27an"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xian-drum-tower",
+      "rank": 1045,
+      "group": "xian-drum-tower",
+      "name": "Xi'an Drum Tower",
+      "category": "tower",
+      "anchor": [
+        34.2623,
+        108.9383
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          88,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1380,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xian-drum-tower",
+            "phase": "ming"
+          },
+          "caption": "Ming brick archway plinth and triple-eave timber drum pavilion",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Drum_Tower_of_Xi%27an"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xian-bell-tower",
+      "rank": 1046,
+      "group": "xian-bell-tower",
+      "name": "Xi'an Bell Tower",
+      "category": "tower",
+      "anchor": [
+        34.261,
+        108.9423
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          72,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1384,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xian-bell-tower",
+            "phase": "original"
+          },
+          "caption": "Early Ming square brick plinth and timber bell pavilion",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bell_Tower_of_Xi%27an"
+          ]
+        },
+        {
+          "from": 1582,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "xian-bell-tower",
+            "phase": "ming"
+          },
+          "caption": "Relocated and heightened Ming bell tower with green-glazed eaves",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bell_Tower_of_Xi%27an"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "terracotta-warriors-museum",
+      "rank": 1047,
+      "group": "terracotta-warriors-museum",
+      "name": "Terracotta Army (Pit 1 Hall)",
+      "category": "museum",
+      "anchor": [
+        34.3849,
+        109.2785
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          220,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -210,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "terracotta-warriors-museum",
+            "phase": "buried"
+          },
+          "caption": "Subterranean Qin funerary vault covered by an earthen mound",
+          "top_m": 6.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Terracotta_Army"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "terracotta-warriors-museum",
+            "phase": "hangar"
+          },
+          "caption": "Vaulted steel-arch Pit 1 exhibition hall of the Emperor Qinshihuang Museum",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Terracotta_Army"
+          ]
+        }
+      ]
     }
   ]
 }

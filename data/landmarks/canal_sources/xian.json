@@ -1,0 +1,113 @@
+{
+"canal": {
+  "id": "xian-waterways",
+  "name": "Xi'an City Moat and Chang'an Imperial Pools",
+  "reaches": [
+    {
+      "id": "xian-city-moat",
+      "name": "Xi'an City Moat (护城河)",
+      "width_m": 32.0,
+      "depth_m": 3.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1370,
+          "state": "water",
+          "caption": "Ming moat excavated outside the 1370-1378 Xi'an city wall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortifications_of_Xi%27an (Ming wall and encircling moat, 1370-1378)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xian-qujiang-pool",
+      "name": "Qujiang Pool (曲江池)",
+      "width_m": 220.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 618,
+          "state": "water",
+          "caption": "Imperial pleasure lake at the southeastern corner of Tang Chang'an",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qujiang_Pool_Heritage_Park (Tang imperial lake restored 2008)"
+          ]
+        },
+        {
+          "from": 904,
+          "state": "dry",
+          "caption": "Silted after the fall of Tang Chang'an",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qujiang_Pool_Heritage_Park"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "water",
+          "caption": "Restored lake of Qujiang Pool Heritage Park",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qujiang_Pool_Heritage_Park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xian-taiye-pool",
+      "name": "Taiye Pool (太液池)",
+      "width_m": 260.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 662,
+          "state": "water",
+          "caption": "Central imperial lake inside the Tang Daming Palace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daming_Palace (Taiye Pool constructed 662-663 CE)"
+          ]
+        },
+        {
+          "from": 904,
+          "state": "dry",
+          "caption": "Drained and silted after Daming Palace was destroyed",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daming_Palace"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xian-kunming-pool",
+      "name": "Kunming Pool (昆明池)",
+      "width_m": 900.0,
+      "depth_m": 3.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -120,
+          "state": "water",
+          "caption": "Western Han naval training reservoir and imperial lake excavated by Emperor Wu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Emperor_Wu_of_Han (Kunming Pool excavated 120 BCE southwest of Chang'an)"
+          ]
+        },
+        {
+          "from": 800,
+          "state": "dry",
+          "caption": "Silted during the late Tang period",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kunming_Lake"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["xian-city-moat",[[34250800,108918200],[34250800,108969000],[34281000,108969000],[34281000,108918200],[34250800,108918200]]],
+["xian-qujiang-pool",[[34205500,108972000],[34203500,108978000],[34207500,108983500],[34211500,108986000]]],
+["xian-taiye-pool",[[34294800,108958500],[34298000,108963500],[34301500,108967800]]],
+["xian-kunming-pool",[[34208000,108774000],[34220000,108788000],[34231000,108806000]]]
+]}

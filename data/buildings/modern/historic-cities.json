@@ -503,5 +503,95 @@
         105.873
       ]
     ]
+  },
+  {
+    "id": "xian-qujiang-dayanta",
+    "name": "Xi'an: Giant Wild Goose Pagoda & Qujiang Pool",
+    "center": [
+      34.212,
+      108.965
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Giant Wild Goose Pagoda",
+        34.2194,
+        108.9642
+      ],
+      [
+        "Qujiang Pool",
+        34.2055,
+        108.978
+      ]
+    ]
+  },
+  {
+    "id": "xian-gaoxin-cbd",
+    "name": "Xi'an: Gaoxin High-Tech CBD",
+    "center": [
+      34.228,
+      108.885
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Gaoxin CBD",
+        34.228,
+        108.885
+      ]
+    ]
+  },
+  {
+    "id": "xian-han-changan",
+    "name": "Xi'an: Han Chang'an & Weiyang Palace",
+    "center": [
+      34.315,
+      108.875
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Weiyang Palace",
+        34.3046,
+        108.8594
+      ],
+      [
+        "Han Chang'an",
+        34.315,
+        108.875
+      ]
+    ]
+  },
+  {
+    "id": "xian-banpo",
+    "name": "Xi'an: Banpo Neolithic Village & Chanba",
+    "center": [
+      34.274,
+      109.049
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Banpo Neolithic Village",
+        34.2738,
+        109.0487
+      ]
+    ]
+  },
+  {
+    "id": "xian-olympic-center",
+    "name": "Xi'an: Olympic Sports Center",
+    "center": [
+      34.3775,
+      109.0268
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Xi'an Olympic Sports Center",
+        34.3775,
+        109.0268
+      ]
+    ]
   }
 ]

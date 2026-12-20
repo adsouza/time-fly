@@ -1497,3 +1497,34 @@ fn kind_rank_orders_ties_by_d5() {
     let ranks: Vec<u8> = order.iter().map(|&k| captions::kind_rank(k)).collect();
     assert_eq!(ranks, vec![0, 1, 2, 3, 4, 5]);
 }
+
+#[test]
+fn xian_arrival_captions_cover_banpo_through_present() {
+    let at = (34.261, 108.9423);
+    for (year, expected) in [
+        (-4000., "Yangshao culture · Banpo"),
+        (-900., "Western Zhou · Feng-Hao"),
+        (-220., "Qin dynasty · Xianyang"),
+        (1., "Western Han · Chang'an"),
+        (600., "Sui dynasty · Daxing"),
+        (700., "Tang dynasty · Chang'an"),
+        (1150., "Jin dynasty · Jingzhao"),
+        (1300., "Yuan dynasty · Fengyuan"),
+        (1526., "Ming dynasty · Xi'an"),
+        (1940., "Republic of China · Xijing"),
+        (2026., "People's Republic of China · Xi'an"),
+    ] {
+        assert_eq!(captions::xian_arrival(at.0, at.1, year), Some(expected));
+    }
+    for (year, expected) in [
+        (1026., "Five Dynasties & Northern Song · Jingzhao"),
+        (1526., "Ming dynasty · Xi'an"),
+        (1776., "Qing dynasty · Xi'an"),
+        (1929., "Republic of China · Xi'an"),
+        (2026., "People's Republic of China · Xi'an"),
+    ] {
+        let lines = Fly::new(at, ce(year), true).texts_over(24.);
+        assert!(lines.iter().any(|l| l == expected), "{year}: {lines:?}");
+    }
+    assert_eq!(captions::xian_arrival(39.9, 116.4, 700.), None);
+}

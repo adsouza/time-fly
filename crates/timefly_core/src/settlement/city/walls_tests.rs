@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 62);
+    assert_eq!(walls.len(), 64);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -776,4 +776,27 @@ fn hanoi_has_dai_la_thang_long_and_nguyen_citadel_walls() {
             .next()
             .is_none()
     );
+}
+
+#[test]
+fn xian_has_han_tang_and_ming_city_walls() {
+    let (walls, _) = traced();
+    let han = walls.iter().find(|w| w.id == "xian-han-changan").unwrap();
+    let tang = walls.iter().find(|w| w.id == "xian-tang-changan").unwrap();
+    let ming = walls.iter().find(|w| w.id == "xian").unwrap();
+    assert_eq!(han.build, Build::Earth);
+    assert_eq!(tang.build, Build::Earth);
+    assert_eq!(ming.build, Build::Rampart);
+    assert!(han.stands(100.0) && !han.stands(600.0));
+    assert!(!tang.stands(500.0) && tang.stands(700.0) && !tang.stands(1000.0));
+    assert!(!ming.stands(1300.0) && ming.stands(1500.0) && ming.stands(2026.0));
+    assert!(
+        traced_standing(100.0, [34.315, 108.875], 5000.0)
+            .any(|s| s.built == CalendarYear::from_chronology(-194).unwrap())
+    );
+    assert!(
+        traced_standing(700.0, [34.252, 108.943], 6000.0).any(|s| s.built == CalendarYear(582))
+    );
+    let (in_tang, _) = walled_shares("Chang'an", 34.261, 108.9423, 700);
+    assert!(in_tang > 0.9, "{in_tang}");
 }

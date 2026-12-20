@@ -4717,6 +4717,226 @@
           "until_year": 0
         }
       ]
+    },
+    {
+      "id": "xian-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Xi%27an",
+      "origin": [
+        34.23,
+        108.9
+      ],
+      "dated": [
+        {
+          "name": "Zhongxin Building (Bell Tower Area)",
+          "latlon": [
+            34.2652,
+            108.9522
+          ],
+          "half_m": [
+            18,
+            16
+          ],
+          "yaw_deg": 0,
+          "height_m": 128,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "Tangyan International Center",
+          "latlon": [
+            34.2215,
+            108.8842
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 152,
+          "from_year": 2006,
+          "until_year": 2026
+        },
+        {
+          "name": "Gaoxin International Business Center",
+          "latlon": [
+            34.2345,
+            108.8878
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 168,
+          "from_year": 2008,
+          "until_year": 2026
+        },
+        {
+          "name": "Sagon / Saige International Mall Tower",
+          "latlon": [
+            34.2236,
+            108.9472
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 165,
+          "from_year": 2013,
+          "until_year": 2026
+        },
+        {
+          "name": "Greenland Center Tower A",
+          "latlon": [
+            34.1972,
+            108.8672
+          ],
+          "half_m": [
+            24,
+            22
+          ],
+          "yaw_deg": 15,
+          "height_m": 270,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Greenland Center Tower B",
+          "latlon": [
+            34.1956,
+            108.8686
+          ],
+          "half_m": [
+            22,
+            20
+          ],
+          "yaw_deg": 15,
+          "height_m": 200,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "TUS / Qidi Tech Plaza",
+          "latlon": [
+            34.2312,
+            108.8902
+          ],
+          "half_m": [
+            18,
+            16
+          ],
+          "yaw_deg": 0,
+          "height_m": 158,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Maike Center Tower",
+          "latlon": [
+            34.1965,
+            108.8758
+          ],
+          "half_m": [
+            22,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 216,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Zhongda International South Tower",
+          "latlon": [
+            34.2248,
+            108.8942
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 182,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Xi'an International Trade Center",
+          "latlon": [
+            34.1932,
+            108.8794
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 228,
+          "from_year": 2020,
+          "until_year": 2026
+        },
+        {
+          "name": "Huahai / Yuhang CBD Tower",
+          "latlon": [
+            34.1994,
+            108.8812
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 188,
+          "from_year": 2021,
+          "until_year": 2026
+        },
+        {
+          "name": "Glory Xi'an Center",
+          "latlon": [
+            34.1924,
+            108.8634
+          ],
+          "half_m": [
+            26,
+            22
+          ],
+          "yaw_deg": 10,
+          "height_m": 350,
+          "from_year": 2022,
+          "until_year": 2026
+        },
+        {
+          "name": "China Resources MixC Tower",
+          "latlon": [
+            34.2124,
+            108.8886
+          ],
+          "half_m": [
+            22,
+            20
+          ],
+          "yaw_deg": 0,
+          "height_m": 218,
+          "from_year": 2023,
+          "until_year": 2026
+        },
+        {
+          "name": "Xi'an Silk Road International Center",
+          "latlon": [
+            34.2058,
+            108.8705
+          ],
+          "half_m": [
+            26,
+            22
+          ],
+          "yaw_deg": 0,
+          "height_m": 298,
+          "from_year": 2024,
+          "until_year": 2026
+        }
+      ]
     }
   ]
 }
