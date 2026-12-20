@@ -26,3 +26,76 @@ pub const TIER_BAND_M: f32 = 40.0;
 pub const CITY_NEAR_RANGE_M: f32 = 1_000.0;
 /// The houses and the block boxes crossfade over this band (m), centred on the near range.
 pub const CITY_BAND_M: f32 = 100.0;
+
+/// Load survey chunk geometry (`roads`, `freeways`, `buildings`, `surfaces`) ahead of
+/// `survey::MESH_RANGE_M` (3,200 m).
+pub const CHUNK_LOAD_M: f64 = 3_600.0;
+/// Keep loaded survey chunk geometry past `MESH_RANGE_M + CHUNK_M / 2` (3,400 m).
+pub const CHUNK_KEEP_M: f64 = 4_400.0;
+/// Load street detail pieces ahead of `street_detail::KEEP_M + CHUNK_M` (1,000 m).
+pub const STREET_LOAD_M: f64 = 1_200.0;
+/// Keep loaded street detail pieces past `street_detail::KEEP_M + CHUNK_M` (1,000 m).
+pub const STREET_KEEP_M: f64 = 1_800.0;
+
+/// How much close-range survey geometry a settlement tile builds and retains.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum TileDetail {
+    /// Buildings, roofs, and reservations only; no `survey.chunks`.
+    Far,
+    /// `survey.chunks` (`roads`, `freeways`, `buildings`, `surfaces`), no `chunk.street`.
+    Chunks,
+    /// Full detail including `chunk.street`.
+    #[default]
+    Street,
+}
+
+impl TileDetail {
+    pub fn chunks(self) -> bool {
+        self >= Self::Chunks
+    }
+
+    pub fn street(self) -> bool {
+        self >= Self::Street
+    }
+}
+
+/// The detail level wanted for a tile at `distance_m` from the camera.
+pub fn wanted_detail(distance_m: f64) -> TileDetail {
+    if distance_m <= STREET_LOAD_M {
+        TileDetail::Street
+    } else if distance_m <= CHUNK_LOAD_M {
+        TileDetail::Chunks
+    } else {
+        TileDetail::Far
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tile_detail_ordering_and_hysteresis_bounds() {
+        assert!(TileDetail::Far < TileDetail::Chunks);
+        assert!(TileDetail::Chunks < TileDetail::Street);
+        const {
+            assert!(STREET_LOAD_M < STREET_KEEP_M);
+            assert!(STREET_KEEP_M < CHUNK_LOAD_M);
+            assert!(CHUNK_LOAD_M < CHUNK_KEEP_M);
+        }
+
+        assert_eq!(wanted_detail(0.0), TileDetail::Street);
+        assert_eq!(wanted_detail(STREET_LOAD_M), TileDetail::Street);
+        assert_eq!(wanted_detail(STREET_LOAD_M + 1.0), TileDetail::Chunks);
+        assert_eq!(wanted_detail(CHUNK_LOAD_M), TileDetail::Chunks);
+        assert_eq!(wanted_detail(CHUNK_LOAD_M + 1.0), TileDetail::Far);
+        assert_eq!(
+            wanted_detail(BUILDING_BLOCK_RANGE_M as f64),
+            TileDetail::Far
+        );
+
+        assert!(!TileDetail::Far.chunks() && !TileDetail::Far.street());
+        assert!(TileDetail::Chunks.chunks() && !TileDetail::Chunks.street());
+        assert!(TileDetail::Street.chunks() && TileDetail::Street.street());
+    }
+}

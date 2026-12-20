@@ -391,7 +391,7 @@ impl Network {
         self.draw_landings(source, key, survey);
         if !self.furnished {
             self.furnished = true;
-            if !self.streets.is_empty() {
+            if survey.detail.street() && !self.streets.is_empty() {
                 self.furnish(source, key, survey);
             }
         }
@@ -493,6 +493,9 @@ impl Edge {
             near_shore: false,
         };
         drawn.reserve_levels(survey, lo, hi);
+        if !survey.detail.chunks() {
+            return;
+        }
         let Some((a, b)) = clip(self.a, self.b, lo, hi) else {
             return;
         };
@@ -525,7 +528,9 @@ impl Edge {
             let v = a.lerp(b, (j + 1) as f64 / steps as f64);
             drawn.step(survey, u, v);
         }
-        if let (Some(kerbs), Some(ends), false, 0) = (self.kerbs, ends, raised, self.crossing) {
+        if survey.detail.street()
+            && let (Some(kerbs), Some(ends), false, 0) = (self.kerbs, ends, raised, self.crossing)
+        {
             drawn.kerbs(survey, (a, b), &kerbs, ends);
         }
     }

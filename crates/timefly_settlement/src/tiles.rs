@@ -56,6 +56,9 @@ use crate::kits::{KitTable, shipped_kits};
 use crate::meshes::{carthage_court, courtyard_share, height_scale};
 use crate::reach::BUILDING_BLOCK_RANGE_M;
 use crate::reach::{BUILDING_FULL_RANGE_M, CITY_NEAR_RANGE_M};
+pub use crate::reach::{
+    CHUNK_KEEP_M, CHUNK_LOAD_M, STREET_KEEP_M, STREET_LOAD_M, TileDetail, wanted_detail,
+};
 use crate::reach::{SETTLEMENT_TILE_M, SITE_REACH_M};
 
 /// How far (m) from a region's centre its mapped playgrounds are read.
@@ -1045,12 +1048,23 @@ fn seat_roof_attachments(
 }
 
 impl TileJob {
-    /// The job placing `key`.
+    /// The job placing `key` at full detail ([`TileDetail::Street`]).
     pub fn new(source: &SettlementSource, key: SettlementTileKey) -> TileJob {
+        Self::with_detail(source, key, TileDetail::Street)
+    }
+
+    /// The job placing `key`, generating only the close-range survey geometry required by `detail`.
+    pub fn with_detail(
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        detail: TileDetail,
+    ) -> TileJob {
         let scan = with_inputs(source, |inputs| SiteScan::new(inputs, key.rect()));
+        let mut survey = crate::survey::Survey::default();
+        survey.detail = detail;
         TileJob {
             inputs: Default::default(),
-            survey: Default::default(),
+            survey,
             replacements: SurveyGround::default(),
             key,
             stage: Stage::Scan(scan),
@@ -1593,6 +1607,9 @@ impl TileJob {
         basis: &timefly_core::region::frame::FrameBasis,
         seat: &Seating,
     ) {
+        if !self.survey.detail.street() {
+            return;
+        }
         use timefly_core::settlement::city::{fabric, street_detail as detail};
         let (site, laid) = &self.sites[seat.index];
         let SiteOrigin::Fabric(d) = site.origin else {
@@ -1931,6 +1948,24 @@ impl TileJob {
         self.survey.finish_roof_paint();
         self.survey.streets = Default::default();
         self.survey.shore = Default::default();
+        self.survey.viaduct_levels = Default::default();
+        self.survey.paths = Default::default();
+        self.survey.planted_only = Default::default();
+        self.survey.pier_decks = Default::default();
+        self.survey.factory_zones.clear_boundary();
+        let rect = self.key.rect();
+        let lo = DVec2::from(rect.min_m) - 64.0;
+        let hi = DVec2::from(rect.min_m) + rect.size_m + 64.0;
+        for ground in [
+            &mut self.survey.ground,
+            &mut self.survey.generated_only,
+            &mut self.survey.factory_zones.area,
+            &mut self.survey.decks,
+        ] {
+            if !ground.is_empty() {
+                Arc::make_mut(ground).compact_to_rect(lo, hi);
+            }
+        }
         TileLayout {
             survey: self.survey,
             sites: self.sites,
@@ -3147,5 +3182,101 @@ mod stream_tests {
 
         assert!(seat(porch_idx, 20.0, 5.0).is_empty());
         assert!(seat(stepped_idx, 20.0, 5.0).is_empty());
+    }
+
+    #[test]
+    fn finish_clears_placement_only_survey_indices() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        let tri = [[10.0, 10.0], [20.0, 10.0], [10.0, 20.0]].map(DVec2::from);
+        Arc::make_mut(&mut job.survey.ground).insert(tri);
+        Arc::make_mut(&mut job.survey.generated_only).insert(tri);
+        Arc::make_mut(&mut job.survey.viaduct_levels).insert_with(tri, -5.0);
+        Arc::make_mut(&mut job.survey.paths).insert(tri);
+        Arc::make_mut(&mut job.survey.planted_only).insert(tri);
+        Arc::make_mut(&mut job.survey.pier_decks).insert_with(tri, 2.0);
+        job.survey.factory_zones.insert_boundary_for_test(tri);
+
+        let layout = job.finish();
+        assert!(layout.survey.viaduct_levels.is_empty());
+        assert!(layout.survey.paths.is_empty());
+        assert!(layout.survey.planted_only.is_empty());
+        assert!(layout.survey.pier_decks.is_empty());
+        assert!(layout.survey.factory_zones.boundary_is_empty());
+        assert!(!layout.survey.ground.is_empty());
+        assert!(!layout.survey.generated_only.is_empty());
+    }
+
+    #[test]
+    fn detail_tiers_preserve_buildings_and_roofs_while_skipping_chunks_and_street_detail() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let run = |detail| {
+            let mut job = TileJob::with_detail(&source, key, detail);
+            job.inputs = crate::survey::Inputs::with_modern_test_rows(&[(None, 120)]);
+            let lane = [DVec2::new(10., 30.), DVec2::new(32., 30.)];
+            crate::roads::access_lane(
+                &source,
+                &mut job.survey,
+                &SurveyGround::<f32>::default(),
+                lane[0],
+                lane[1],
+                6.,
+            );
+            job.survey
+                .lay_street_piece(crate::street_detail::Piece::Paint {
+                    corners: [
+                        Vec3::new(10., 30., 10.),
+                        Vec3::new(12., 30., 10.),
+                        Vec3::new(12., 30., 12.),
+                        Vec3::new(10., 30., 12.),
+                    ],
+                    colour: [255, 255, 255],
+                });
+            while !job.step(&source) {}
+            job.finish()
+        };
+        let far = run(TileDetail::Far);
+        let chunks = run(TileDetail::Chunks);
+        let street = run(TileDetail::Street);
+
+        assert_eq!(far.survey.detail, TileDetail::Far);
+        assert!(far.survey.chunks.is_empty());
+        assert_eq!(chunks.survey.detail, TileDetail::Chunks);
+        assert!(!chunks.survey.chunks.is_empty());
+        assert!(chunks.survey.chunks.values().all(|c| c.street.is_empty()));
+        assert_eq!(street.survey.detail, TileDetail::Street);
+        assert!(street.survey.chunks.values().any(|c| !c.street.is_empty()));
+
+        assert_eq!(far.buildings.len(), street.buildings.len());
+        assert_eq!(chunks.buildings.len(), street.buildings.len());
+        assert_eq!(
+            far.survey.roofs.pages.len(),
+            street.survey.roofs.pages.len()
+        );
+        assert_eq!(
+            chunks.survey.roofs.pages.len(),
+            street.survey.roofs.pages.len()
+        );
+    }
+
+    #[test]
+    fn finish_compacts_retained_survey_grounds_to_tile_margin() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        let inside = [[100.0, 100.0], [120.0, 100.0], [100.0, 120.0]].map(DVec2::from);
+        let straddling = [[-20.0, 100.0], [20.0, 100.0], [0.0, 120.0]].map(DVec2::from);
+        let far_outside =
+            [[5_000.0, 5_000.0], [5_020.0, 5_000.0], [5_000.0, 5_020.0]].map(DVec2::from);
+        for tri in [inside, straddling, far_outside] {
+            Arc::make_mut(&mut job.survey.ground).insert(tri);
+            Arc::make_mut(&mut job.survey.generated_only).insert(tri);
+        }
+        let layout = job.finish();
+        for g in [&layout.survey.ground, &layout.survey.generated_only] {
+            assert!(g.near(105.0, 105.0, 1.0));
+            assert!(g.near(-10.0, 105.0, 1.0));
+            assert!(!g.near(5_005.0, 5_005.0, 1.0));
+        }
     }
 }

@@ -298,8 +298,18 @@ pub(super) fn install_settlement_tiles(
             debug!(?key, "a stale settlement tile dropped");
             continue;
         }
-        if installed >= TILES_INSTALLED_PER_FRAME || tiles.shown.contains_key(&key) {
+        if installed >= TILES_INSTALLED_PER_FRAME {
             kept.push((generation, key, layout));
+            continue;
+        }
+        if let Some(existing) = tiles.shown.get_mut(&key) {
+            if layout.survey.detail > existing.layout.survey.detail {
+                let target = Arc::make_mut(&mut existing.layout);
+                target.survey.chunks = layout.survey.chunks;
+                target.survey.detail = layout.survey.detail;
+                tiles.dirty = true;
+                installed += 1;
+            }
             continue;
         }
         let r = key.rect();

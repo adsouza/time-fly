@@ -229,6 +229,26 @@ impl SettlementTiles {
         self.ready.retain(|(_, k, _)| keep.contains(k));
     }
 
+    /// Drops close-range geometry on already-shown tiles that moved past the keep thresholds.
+    fn downgrade_far_tiles(&mut self, camera: DVec2) {
+        for (&key, tile) in &mut self.shown {
+            let dist = key.distance_m(camera);
+            let detail = tile.layout.survey.detail;
+            if dist > CHUNK_KEEP_M && detail >= TileDetail::Chunks {
+                let layout = Arc::make_mut(&mut tile.layout);
+                layout.survey.chunks = Default::default();
+                layout.survey.detail = TileDetail::Far;
+            } else if dist > STREET_KEEP_M && detail == TileDetail::Street {
+                let layout = Arc::make_mut(&mut tile.layout);
+                let chunks = Arc::make_mut(&mut layout.survey.chunks);
+                for chunk in chunks.values_mut() {
+                    chunk.street = Vec::new();
+                }
+                layout.survey.detail = TileDetail::Chunks;
+            }
+        }
+    }
+
     /// Whether a result of `generation` belongs to the current one.
     pub fn accepts(&self, generation: u64) -> bool {
         generation == self.generation
@@ -587,6 +607,7 @@ pub(super) fn stream_settlement_tiles(
     let keep: std::collections::HashSet<SettlementTileKey> = needed.iter().map(|n| n.0).collect();
     packs.retain(tiles.generation, &keep);
     tiles.evict(&keep, &mut commands);
+    tiles.downgrade_far_tiles(camera);
 
     // Finished tasks.
     let mut finished = Vec::new();
@@ -605,10 +626,16 @@ pub(super) fn stream_settlement_tiles(
         Some(budget) => step_budgeted(tiles, &mut packs, &source, &needed, &keep, budget),
         None => start_tasks(tiles, &mut packs, &source, &needed),
     }
+    let active = active_tile_details(tiles, &needed);
+    packs.release_idle(&active);
 
-    // Report once every needed tile is placed after a change.
-    let all = needed.iter().all(|(k, _)| tiles.shown.contains_key(k))
-        && tiles.ready.is_empty()
+    // Report once every needed tile is placed at its wanted detail after a change.
+    let all = needed.iter().all(|(k, d)| {
+        tiles
+            .shown
+            .get(k)
+            .is_some_and(|t| t.layout.survey.detail >= wanted_detail(*d))
+    }) && tiles.ready.is_empty()
         && tiles.placing.is_empty()
         && tiles.job.is_none();
     if tiles.dirty {
@@ -637,11 +664,35 @@ fn finish_tile(job: TileJob) -> TileLayout {
     job.finish()
 }
 
-/// A tile no step or task has started on, and not yet shown.
-fn pending(tiles: &SettlementTiles, k: &SettlementTileKey) -> bool {
-    !tiles.shown.contains_key(k)
+/// Lists tiles that are pending, pack-waiting, placing, or upgrading to a higher detail level.
+fn active_tile_details(
+    tiles: &SettlementTiles,
+    needed: &[(SettlementTileKey, f64)],
+) -> Vec<(SettlementTileKey, TileDetail)> {
+    needed
+        .iter()
+        .filter_map(|(k, d)| {
+            let wanted = wanted_detail(*d);
+            tiles
+                .shown
+                .get(k)
+                .is_none_or(|t| t.layout.survey.detail < wanted)
+                .then_some((*k, wanted))
+        })
+        .collect()
+}
+
+/// A tile no step or task has started on, and not yet shown at `wanted` detail.
+fn pending(tiles: &SettlementTiles, k: &SettlementTileKey, wanted: TileDetail) -> bool {
+    tiles
+        .shown
+        .get(k)
+        .is_none_or(|t| t.layout.survey.detail < wanted)
         && !tiles.placing.contains_key(k)
-        && !tiles.ready.iter().any(|(_, r, _)| r == k)
+        && !tiles
+            .ready
+            .iter()
+            .any(|(_, r, layout)| r == k && layout.survey.detail >= wanted)
 }
 
 /// Steps the nearest pending tile's job while `budget` lasts, stopping before a further step
@@ -668,9 +719,10 @@ fn step_budgeted(
         tiles.job = None;
     }
     let mut stepped = false;
-    'tiles: for (k, _) in needed {
+    'tiles: for (k, d) in needed {
+        let wanted = wanted_detail(*d);
         let current = tiles.job.as_ref().is_some_and(|(_, j)| j.key() == *k);
-        if !current && (tiles.job.is_some() || !pending(tiles, k)) {
+        if !current && (tiles.job.is_some() || !pending(tiles, k, wanted)) {
             continue;
         }
         loop {
@@ -685,10 +737,10 @@ fn step_budgeted(
                 break 'tiles;
             }
             if tiles.job.is_none() {
-                let Some(inputs) = packs.for_tile(source, *k) else {
+                let Some(inputs) = packs.for_tile(source, *k, wanted) else {
                     continue 'tiles;
                 };
-                let mut job = TileJob::new(source, *k);
+                let mut job = TileJob::with_detail(source, *k, wanted);
                 job.inputs = inputs;
                 tiles.job = Some((generation, job));
             }
@@ -716,18 +768,19 @@ fn start_tasks(
     needed: &[(SettlementTileKey, f64)],
 ) {
     let generation = tiles.generation;
-    for (k, _) in needed {
+    for (k, d) in needed {
         if tiles.placing.len() >= MAX_SETTLEMENT_TILES_IN_FLIGHT {
             break;
         }
-        if pending(tiles, k) {
-            let Some(inputs) = packs.for_tile(source, *k) else {
+        let wanted = wanted_detail(*d);
+        if pending(tiles, k, wanted) {
+            let Some(inputs) = packs.for_tile(source, *k, wanted) else {
                 continue;
             };
             let source = source.clone();
             let key = *k;
             let task = AsyncComputeTaskPool::get().spawn(async move {
-                let mut job = TileJob::new(&source, key);
+                let mut job = TileJob::with_detail(&source, key, wanted);
                 job.inputs = inputs;
                 // Yield between steps: a task dropped when its region is left (or its tile
                 // evicted) then stops at its next step instead of running to the end.

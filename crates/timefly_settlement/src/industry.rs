@@ -56,6 +56,21 @@ pub struct FactoryZones {
 }
 
 impl FactoryZones {
+    /// Drops the parcel-boundary index once building placement has finished.
+    pub fn clear_boundary(&mut self) {
+        self.boundary = Default::default();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn insert_boundary_for_test(&mut self, face: [DVec2; 3]) {
+        Arc::make_mut(&mut self.boundary).insert(face);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn boundary_is_empty(&self) -> bool {
+        self.boundary.is_empty()
+    }
+
     /// Use a complete city plot. An edge inside the rectangle also detects a courtyard
     /// entirely enclosed by it. Internal triangulation and tile seams are not parcel edges.
     pub fn fit(&self, b: Building, band: Band, urban: bool) -> Option<(Building, Band)> {
@@ -399,22 +414,24 @@ impl Works<'_> {
         };
         let height = water_m + SHORE_HEIGHT_M;
         Arc::make_mut(&mut survey.shore).insert_with(face, height);
-        for part in clip(face, self.lo, self.hi) {
-            let centre = (part[0] + part[1] + part[2]) / 3.;
-            let cell = (centre / CHUNK_M).floor().as_ivec2();
-            let pts = part.map(|p| {
-                let y = self.shore_vertex_y(p, height, self.wash_level(p).is_some());
-                Vec3::new(p.x as f32, y, p.y as f32)
-            });
-            Arc::make_mut(&mut survey.chunks)
-                .entry((cell.x, cell.y))
-                .or_default()
-                .surfaces
-                .push(Surface {
-                    face: pts,
-                    colour: None,
+        if survey.detail.chunks() {
+            for part in clip(face, self.lo, self.hi) {
+                let centre = (part[0] + part[1] + part[2]) / 3.;
+                let cell = (centre / CHUNK_M).floor().as_ivec2();
+                let pts = part.map(|p| {
+                    let y = self.shore_vertex_y(p, height, self.wash_level(p).is_some());
+                    Vec3::new(p.x as f32, y, p.y as f32)
                 });
-            self.emit_shore_bulkhead(survey, part, height, water_m);
+                Arc::make_mut(&mut survey.chunks)
+                    .entry((cell.x, cell.y))
+                    .or_default()
+                    .surfaces
+                    .push(Surface {
+                        face: pts,
+                        colour: None,
+                    });
+                self.emit_shore_bulkhead(survey, part, height, water_m);
+            }
         }
         ShoreFace::Draw
     }
@@ -422,6 +439,9 @@ impl Works<'_> {
     /// A works ground face, on the ground (a wharf's a metre over the water surface), unless
     /// it lies in water more than half a metre deep (a wharf's never does).
     fn ground_face(&self, survey: &mut Survey, face: [DVec2; 3]) {
+        if !survey.detail.chunks() {
+            return;
+        }
         let grid = &self.source.grid;
         let centre = (face[0] + face[1] + face[2]) / 3.;
         if self.form != 15 && drawn_water_depth(grid, centre).1 > 0.5 {

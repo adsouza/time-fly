@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use crate::settlement::layout::OrientedRect;
-use bevy_math::DVec2;
+use bevy_math::{DVec2, Vec2};
 
 /// Each geographic frame's longitude/latitude bounds in ten-millionths of a degree and
 /// calendar-year extent. The web fetches the index with its other startup tables.
@@ -177,16 +177,43 @@ pub fn frame_covers(bounds: &[f64; 6], lat: f64, lon: f64, dy: f64, year: f64) -
 
 const CELL_M: f64 = 64.0;
 
+const MAX_COMPACT_GRID_CELLS: u64 = 262_144;
+
+#[derive(Clone, Debug)]
+enum CellIndex {
+    Dynamic(HashMap<(i32, i32), Vec<u32>>),
+    Compact {
+        min: (i32, i32),
+        width: u32,
+        height: u32,
+        offsets: Box<[u32]>,
+        entries: Box<[u32]>,
+    },
+}
+
+impl Default for CellIndex {
+    fn default() -> Self {
+        Self::Dynamic(HashMap::new())
+    }
+}
+
 #[derive(Clone, Default, Debug)]
 pub struct SurveyGround<T = ()> {
-    cells: HashMap<(i32, i32), Vec<usize>>,
-    triangles: Vec<([DVec2; 3], T)>,
+    origin: DVec2,
+    index: CellIndex,
+    triangles: Vec<([Vec2; 3], T)>,
 }
 
 fn cells(lo: DVec2, hi: DVec2) -> impl Iterator<Item = (i32, i32)> {
     let lo = (lo / CELL_M).floor().as_ivec2();
     let hi = (hi / CELL_M).floor().as_ivec2();
     (lo.x..=hi.x).flat_map(move |x| (lo.y..=hi.y).map(move |y| (x, y)))
+}
+
+fn cells_f32(origin: DVec2, t: [Vec2; 3]) -> impl Iterator<Item = (i32, i32)> {
+    let lo = t[0].min(t[1]).min(t[2]).as_dvec2() + origin;
+    let hi = t[0].max(t[1]).max(t[2]).as_dvec2() + origin;
+    cells(lo, hi)
 }
 
 impl SurveyGround {
@@ -196,14 +223,169 @@ impl SurveyGround {
 }
 
 impl<T> SurveyGround<T> {
+    fn ensure_dynamic(&mut self) -> &mut HashMap<(i32, i32), Vec<u32>> {
+        if let CellIndex::Compact {
+            min: (min_x, min_z),
+            width,
+            height,
+            offsets,
+            entries,
+        } = &self.index
+        {
+            let mut map = HashMap::new();
+            let w = *width as usize;
+            let h = *height as usize;
+            for dz in 0..h {
+                for dx in 0..w {
+                    let i = dz * w + dx;
+                    let start = offsets[i] as usize;
+                    let end = offsets[i + 1] as usize;
+                    if start < end {
+                        map.insert(
+                            (min_x + dx as i32, min_z + dz as i32),
+                            entries[start..end].to_vec(),
+                        );
+                    }
+                }
+            }
+            self.index = CellIndex::Dynamic(map);
+        }
+        match &mut self.index {
+            CellIndex::Dynamic(map) => map,
+            CellIndex::Compact { .. } => unreachable!(),
+        }
+    }
+
+    fn cell_slice(&self, key: (i32, i32)) -> &[u32] {
+        match &self.index {
+            CellIndex::Dynamic(map) => map.get(&key).map_or(&[], Vec::as_slice),
+            CellIndex::Compact {
+                min: (min_x, min_z),
+                width,
+                height,
+                offsets,
+                entries,
+            } => {
+                let dx = key.0.checked_sub(*min_x);
+                let dz = key.1.checked_sub(*min_z);
+                let (Some(dx), Some(dz)) = (dx, dz) else {
+                    return &[];
+                };
+                if dx < 0 || dz < 0 || dx as u32 >= *width || dz as u32 >= *height {
+                    return &[];
+                }
+                let i = dz as usize * *width as usize + dx as usize;
+                &entries[offsets[i] as usize..offsets[i + 1] as usize]
+            }
+        }
+    }
+
     /// Skyline districts retain the top elevation of each triangle. Ordinary
     /// ground reservations use the same index with a zero-sized payload.
     pub fn insert_with(&mut self, t: [DVec2; 3], value: T) {
-        let id = self.triangles.len();
-        self.triangles.push((t, value));
-        for key in cells(t[0].min(t[1]).min(t[2]), t[0].max(t[1]).max(t[2])) {
-            self.cells.entry(key).or_default().push(id);
+        if self.triangles.is_empty() {
+            self.origin = t[0];
         }
+        let id = u32::try_from(self.triangles.len()).expect("SurveyGround triangle count fits u32");
+        let local = t.map(|p| (p - self.origin).as_vec2());
+        self.triangles.push((local, value));
+        let map = self.ensure_dynamic();
+        for key in cells(t[0].min(t[1]).min(t[2]), t[0].max(t[1]).max(t[2])) {
+            map.entry(key).or_default().push(id);
+        }
+    }
+
+    /// Shrinks storage and packs the cell map into a flat CSR grid when its span is bounded.
+    pub fn compact(&mut self) {
+        self.triangles.shrink_to_fit();
+        let CellIndex::Dynamic(map) = &mut self.index else {
+            return;
+        };
+        if map.is_empty() {
+            return;
+        }
+        let (mut min_x, mut max_x) = (i32::MAX, i32::MIN);
+        let (mut min_z, mut max_z) = (i32::MAX, i32::MIN);
+        let mut total_entries = 0usize;
+        for (&(x, z), list) in map.iter() {
+            min_x = min_x.min(x);
+            max_x = max_x.max(x);
+            min_z = min_z.min(z);
+            max_z = max_z.max(z);
+            total_entries += list.len();
+        }
+        let width = u64::from(max_x.abs_diff(min_x)) + 1;
+        let height = u64::from(max_z.abs_diff(min_z)) + 1;
+        if width.saturating_mul(height) > MAX_COMPACT_GRID_CELLS
+            || u32::try_from(total_entries).is_err()
+        {
+            map.shrink_to_fit();
+            for list in map.values_mut() {
+                list.shrink_to_fit();
+            }
+            return;
+        }
+        let cell_count = (width * height) as usize;
+        let mut offsets = vec![0u32; cell_count + 1];
+        for (&(x, z), list) in map.iter() {
+            let i = (z - min_z) as usize * width as usize + (x - min_x) as usize;
+            offsets[i + 1] = u32::try_from(list.len()).expect("cell entry count fits u32");
+        }
+        for i in 0..cell_count {
+            offsets[i + 1] += offsets[i];
+        }
+        let mut entries = vec![0u32; total_entries];
+        for (&(x, z), list) in map.iter() {
+            let i = (z - min_z) as usize * width as usize + (x - min_x) as usize;
+            let start = offsets[i] as usize;
+            entries[start..start + list.len()].copy_from_slice(list);
+        }
+        self.index = CellIndex::Compact {
+            min: (min_x, min_z),
+            width: width as u32,
+            height: height as u32,
+            offsets: offsets.into_boxed_slice(),
+            entries: entries.into_boxed_slice(),
+        };
+    }
+
+    /// Drops triangles whose AABBs lie entirely outside `[lo, hi]`, re-anchors the origin,
+    /// and compacts the cell index.
+    pub fn compact_to_rect(&mut self, lo: DVec2, hi: DVec2) {
+        let old_origin = self.origin;
+        let old_triangles = std::mem::take(&mut self.triangles);
+        let mut kept: Vec<([DVec2; 3], T)> = Vec::new();
+        for (local, value) in old_triangles {
+            let world = local.map(|v| old_origin + v.as_dvec2());
+            let tri_min = world[0].min(world[1]).min(world[2]);
+            let tri_max = world[0].max(world[1]).max(world[2]);
+            if tri_max.x >= lo.x && tri_min.x <= hi.x && tri_max.y >= lo.y && tri_min.y <= hi.y {
+                kept.push((world, value));
+            }
+        }
+        if kept.is_empty() {
+            *self = Self {
+                origin: DVec2::ZERO,
+                index: CellIndex::default(),
+                triangles: Vec::new(),
+            };
+            return;
+        }
+        let new_origin = kept[0].0[0];
+        let mut triangles = Vec::with_capacity(kept.len());
+        let mut map: HashMap<(i32, i32), Vec<u32>> = HashMap::new();
+        for (world, value) in kept {
+            let id = u32::try_from(triangles.len()).expect("SurveyGround triangle count fits u32");
+            let local = world.map(|p| (p - new_origin).as_vec2());
+            for key in cells_f32(new_origin, local) {
+                map.entry(key).or_default().push(id);
+            }
+            triangles.push((local, value));
+        }
+        self.origin = new_origin;
+        self.triangles = triangles;
+        self.index = CellIndex::Dynamic(map);
+        self.compact();
     }
 
     pub fn is_empty(&self) -> bool {
@@ -216,22 +398,25 @@ impl<T> SurveyGround<T> {
 
     // A triangle spanning several cells can appear more than once.
     fn overlapping(&self, rect: &OrientedRect) -> impl Iterator<Item = &T> {
-        let corners = rect.corners().map(DVec2::from);
-        let (s, c) = rect.yaw.sin_cos();
-        let lo = corners
+        let corners_d = rect.corners().map(DVec2::from);
+        let lo = corners_d
             .into_iter()
             .fold(DVec2::splat(f64::INFINITY), DVec2::min);
-        let hi = corners
+        let hi = corners_d
             .into_iter()
             .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
+        let origin = self.origin;
+        let corners = corners_d.map(|p| (p - origin).as_vec2());
+        let (s, c) = rect.yaw.sin_cos();
+        let axis_x = Vec2::new(c as f32, -s as f32);
+        let axis_y = Vec2::new(s as f32, c as f32);
         cells(lo, hi)
-            .filter_map(move |key| self.cells.get(&key))
-            .flatten()
+            .flat_map(move |key| self.cell_slice(key))
             .filter_map(move |&i| {
-                let (t, value) = &self.triangles[i];
+                let (t, value) = &self.triangles[i as usize];
                 let axes = [
-                    DVec2::new(c, -s),
-                    DVec2::new(s, c),
+                    axis_x,
+                    axis_y,
                     (t[1] - t[0]).perp(),
                     (t[2] - t[1]).perp(),
                     (t[0] - t[2]).perp(),
@@ -240,8 +425,8 @@ impl<T> SurveyGround<T> {
                     .all(|axis| {
                         let p = t.map(|v| v.dot(*axis));
                         let q = corners.map(|v| v.dot(*axis));
-                        let min = |a: &[f64]| a.iter().copied().fold(f64::INFINITY, f64::min);
-                        let max = |a: &[f64]| a.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                        let min = |a: &[f32]| a.iter().copied().fold(f32::INFINITY, f32::min);
+                        let max = |a: &[f32]| a.iter().copied().fold(f32::NEG_INFINITY, f32::max);
                         min(&p) <= max(&q) && min(&q) <= max(&p)
                     })
                     .then_some(value)
@@ -579,5 +764,71 @@ mod tests {
             half: [15., 0.2],
             yaw: 0.8
         }));
+    }
+
+    #[test]
+    fn compact_matches_dynamic_and_supports_further_inserts() {
+        let mut ground = SurveyGround::<f32>::default();
+        let a = [[60., 0.], [70., 0.], [70., 10.]].map(DVec2::from);
+        let b = [[200., -50.], [220., -50.], [210., -30.]].map(DVec2::from);
+        ground.insert_with(a, 12.0);
+        ground.insert_with(b, 28.0);
+        let queries = [
+            lot(65., 3., [3., 1.], 0.2),
+            lot(72., 3., [0.5; 2], 0.),
+            lot(210., -40., [4., 4.], 0.5),
+            lot(0., 0., [5., 5.], 0.),
+        ];
+        let before: Vec<_> = queries.iter().map(|q| ground.roof_height(q)).collect();
+
+        ground.compact();
+        assert!(matches!(ground.index, CellIndex::Compact { .. }));
+        let after: Vec<_> = queries.iter().map(|q| ground.roof_height(q)).collect();
+        assert_eq!(before, after);
+        assert!(ground.near(65., 2., 0.5));
+        assert!(!ground.near(0., 0., 5.));
+        assert_eq!(ground.height_near(210., -40., 1.), Some(28.0));
+
+        // Inserting after compact unpacks cleanly back to Dynamic.
+        let c = [[0., 0.], [10., 0.], [0., 10.]].map(DVec2::from);
+        ground.insert_with(c, 7.0);
+        assert!(matches!(ground.index, CellIndex::Dynamic(_)));
+        assert_eq!(ground.height_near(2., 2., 0.5), Some(7.0));
+        assert_eq!(ground.height_near(210., -40., 1.), Some(28.0));
+    }
+
+    #[test]
+    fn compact_to_rect_keeps_interior_and_straddling_triangles_only() {
+        let mut ground = SurveyGround::default();
+        let inside = [[10., 10.], [20., 10.], [10., 20.]].map(DVec2::from);
+        let straddle = [[-10., 10.], [10., 10.], [0., 30.]].map(DVec2::from);
+        let outside = [[500., 500.], [520., 500.], [500., 520.]].map(DVec2::from);
+        ground.insert(inside);
+        ground.insert(straddle);
+        ground.insert(outside);
+
+        ground.compact_to_rect(DVec2::new(0., 0.), DVec2::new(100., 100.));
+        assert!(ground.near(12., 12., 0.1));
+        assert!(ground.near(-5., 15., 0.1));
+        assert!(!ground.near(505., 505., 1.));
+        assert!(matches!(ground.index, CellIndex::Compact { .. }));
+
+        // Clipping away everything resets to empty.
+        ground.compact_to_rect(DVec2::new(-5000., -5000.), DVec2::new(-4000., -4000.));
+        assert!(ground.is_empty());
+    }
+
+    #[test]
+    fn origin_relative_f32_preserves_sub_millimetre_precision_at_large_coordinates() {
+        let base = DVec2::new(100_000.0, -100_000.0);
+        let mut ground = SurveyGround::default();
+        ground.insert([
+            base + DVec2::new(0.0, 0.0),
+            base + DVec2::new(10.0, 0.0),
+            base + DVec2::new(10.0, 10.0),
+        ]);
+        ground.compact();
+        assert!(ground.near(base.x + 9.999, base.y + 0.001, 0.0005));
+        assert!(!ground.near(base.x + 10.002, base.y + 0.001, 0.0005));
     }
 }
