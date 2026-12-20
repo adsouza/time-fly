@@ -16,6 +16,7 @@ pub mod baroque;
 pub mod bascules;
 pub mod basilica;
 pub mod blocks;
+mod blue_mosque;
 pub mod bridges;
 pub mod buddha;
 pub mod cantilevers;
