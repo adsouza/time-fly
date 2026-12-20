@@ -91357,6 +91357,1041 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ur-temenos-enunmah",
+      "group": "ur",
+      "rank": 1048,
+      "name": "Temenos Courtyard & E-nun-mah of Ur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.962839,
+        46.104478
+      ],
+      "yaw_deg": 326.7,
+      "footprint": {
+        "rect": [
+          110,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ur-temenos-enunmah",
+            "phase": "ur3"
+          },
+          "top_m": 13,
+          "caption": "Ur III Courtyard of Nanna and E-nun-mah sanctuary treasury",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -550,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ur-temenos-enunmah",
+            "phase": "neobabylonian"
+          },
+          "top_m": 15,
+          "caption": "Nebuchadnezzar II and Nabonidus double Temenos enclosure wall and court",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ur-temenos-enunmah",
+            "phase": "ruin"
+          },
+          "top_m": 5.5,
+          "caption": "eroded mud-brick wall footings of E-nun-mah",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ur-giparu",
+      "group": "ur",
+      "rank": 1049,
+      "name": "Giparu & Ningal Temple of Ur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.961954,
+        46.103723
+      ],
+      "yaw_deg": 326.7,
+      "footprint": {
+        "rect": [
+          90,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ur-giparu",
+            "phase": "akkadian"
+          },
+          "top_m": 9,
+          "caption": "Akkadian residence of the high priestess Enheduanna",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -2100,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ur-giparu",
+            "phase": "ur3"
+          },
+          "top_m": 12,
+          "caption": "Ur III Giparu cloister and Ningal Temple twin courtyards",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -550,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ur-giparu",
+            "phase": "neobabylonian"
+          },
+          "top_m": 11,
+          "caption": "Neo-Babylonian Egipar rebuilt for Ennigaldi-Nanna with her antiquity hall",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ur-giparu",
+            "phase": "ruin"
+          },
+          "top_m": 4.5,
+          "caption": "eroded courtyard walls of the Giparu",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ur-royal-cemetery",
+      "group": "ur",
+      "rank": 1050,
+      "name": "Royal Cemetery & Ur III Mausolea",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.961394,
+        46.106176
+      ],
+      "yaw_deg": 326.7,
+      "footprint": {
+        "rect": [
+          95,
+          75
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ur-royal-cemetery",
+            "phase": "ed"
+          },
+          "top_m": 6,
+          "caption": "Early Dynastic royal tomb precinct outside the Temenos wall",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -2050,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ur-royal-cemetery",
+            "phase": "ur3"
+          },
+          "top_m": 12,
+          "caption": "Ur III baked-brick mausolea of Shulgi and Amar-Sin",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ur-royal-cemetery",
+            "phase": "ruin"
+          },
+          "top_m": 4,
+          "caption": "excavated burial pit mounds of the Royal Cemetery",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-anu-ziggurat",
+      "group": "uruk",
+      "rank": 1051,
+      "name": "Anu Ziggurat & White Temple (Bit Resh)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.3235,
+        45.63492
+      ],
+      "yaw_deg": 35.0,
+      "footprint": {
+        "rect": [
+          160,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-anu-ziggurat",
+            "phase": "white_temple"
+          },
+          "top_m": 19,
+          "caption": "White Temple crowning the battered mud-brick Anu terrace",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": -250,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-anu-ziggurat",
+            "phase": "seleucid"
+          },
+          "top_m": 22,
+          "caption": "Seleucid Bit Resh temple complex expanding the Anu sanctuary",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-anu-ziggurat",
+            "phase": "ruin"
+          },
+          "top_m": 12,
+          "caption": "eroded Anu Ziggurat tell",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-eanna-precinct",
+      "group": "uruk",
+      "rank": 1052,
+      "name": "Eanna Precinct & Ziggurat of Uruk",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.32407,
+        45.6404
+      ],
+      "yaw_deg": 35.0,
+      "footprint": {
+        "rect": [
+          220,
+          200
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-eanna-precinct",
+            "phase": "uruk"
+          },
+          "top_m": 11,
+          "caption": "Limestone Temple and stone-cone mosaic court of the Uruk IV period",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": -2100,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-eanna-precinct",
+            "phase": "ur3"
+          },
+          "top_m": 26,
+          "caption": "Ur-Nammu's three-tier Eanna Ziggurat inside its buttressed temenos",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-eanna-precinct",
+            "phase": "ruin"
+          },
+          "top_m": 14,
+          "caption": "eroded mud-brick core of the Eanna Ziggurat",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-irigal-sanctuary",
+      "group": "uruk",
+      "rank": 1053,
+      "name": "Irigal Sanctuary of Uruk",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.321,
+        45.6368
+      ],
+      "yaw_deg": 35.0,
+      "footprint": {
+        "rect": [
+          130,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-irigal-sanctuary",
+            "phase": "seleucid"
+          },
+          "top_m": 14,
+          "caption": "Seleucid Irigal sanctuary of Ishtar and Nanaya with glazed-brick frieze",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uruk-irigal-sanctuary",
+            "phase": "ruin"
+          },
+          "top_m": 4.5,
+          "caption": "ruined terrace platform of the Irigal",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Uruk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-etemenanki",
+      "group": "babylon",
+      "rank": 1054,
+      "name": "Etemenanki Ziggurat (Tower of Babel)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.53636,
+        44.42112
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          180,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-etemenanki",
+            "phase": "kassite"
+          },
+          "top_m": 46,
+          "caption": "Kassite stepped mud-brick ziggurat of Marduk",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": -600,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-etemenanki",
+            "phase": "neobabylonian"
+          },
+          "top_m": 91,
+          "caption": "Nebuchadnezzar II seven-tier Etemenanki crowned by the blue-glazed shrine of Marduk",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": -323,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-etemenanki",
+            "phase": "ruin"
+          },
+          "top_m": 6,
+          "caption": "dismantled square foundation pit of Etemenanki",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-esagila",
+      "group": "babylon",
+      "rank": 1055,
+      "name": "Esagila Temple of Marduk",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.5336,
+        44.4225
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          130,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-esagila",
+            "phase": "oldbab"
+          },
+          "top_m": 15,
+          "caption": "Old Babylonian sanctuary of Marduk south of Etemenanki",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": -600,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-esagila",
+            "phase": "neobabylonian"
+          },
+          "top_m": 22,
+          "caption": "Neo-Babylonian Esagila courtyard temple with baked-brick bastions",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-esagila",
+            "phase": "ruin"
+          },
+          "top_m": 5,
+          "caption": "buried temple mound of Esagila",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-ishtar-gate",
+      "group": "babylon",
+      "rank": 1056,
+      "name": "Ishtar Gate & Processional Way",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.543719,
+        44.422521
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          44,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-ishtar-gate",
+            "phase": "neobabylonian"
+          },
+          "top_m": 15,
+          "caption": "cobalt-blue glazed-brick Ishtar Gate and lion-walled Processional Way",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-ishtar-gate",
+            "phase": "ruin"
+          },
+          "top_m": 4.5,
+          "caption": "excavated lower brick gate foundations",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-ishtar-gate",
+            "phase": "modern"
+          },
+          "top_m": 12,
+          "caption": "modern half-scale blue-glazed reconstruction of the Ishtar Gate",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-southern-palace",
+      "group": "babylon",
+      "rank": 1057,
+      "name": "Southern Palace of Nebuchadnezzar II",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.542318,
+        44.42137
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          220,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-southern-palace",
+            "phase": "neobabylonian"
+          },
+          "top_m": 20,
+          "caption": "five state courtyards, blue-glazed Throne Room facade, and terraced gardens",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-southern-palace",
+            "phase": "ruin"
+          },
+          "top_m": 5,
+          "caption": "excavated mud-brick palace foundations",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-southern-palace",
+            "phase": "modern"
+          },
+          "top_m": 13,
+          "caption": "reconstructed brick walls of the Southern Palace",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-greek-theatre",
+      "group": "babylon",
+      "rank": 1058,
+      "name": "Greek Theatre of Babylon",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.542886,
+        44.430137
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          110,
+          95
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -325,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-greek-theatre",
+            "phase": "hellenistic"
+          },
+          "top_m": 12,
+          "caption": "Hellenistic brick theatre and adjoining palaestra courtyard",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-greek-theatre",
+            "phase": "ruin"
+          },
+          "top_m": 4,
+          "caption": "eroded theatre bowl and stage footings",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nineveh-sennacherib-palace",
+      "group": "nineveh",
+      "rank": 1059,
+      "name": "Southwest Palace of Sennacherib (Palace Without Rival)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.357126,
+        43.151412
+      ],
+      "yaw_deg": 25.0,
+      "footprint": {
+        "rect": [
+          220,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-sennacherib-palace",
+            "phase": "assyrian"
+          },
+          "top_m": 22,
+          "caption": "Sennacherib's Kuyunjik terrace palace with cedar-roofed state halls and lamassu portals",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": -611,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-sennacherib-palace",
+            "phase": "ruin"
+          },
+          "top_m": 8,
+          "caption": "burnt mud-brick tell of the Southwest Palace",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nineveh-ashurbanipal-palace",
+      "group": "nineveh",
+      "rank": 1060,
+      "name": "North Palace of Ashurbanipal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.3615,
+        43.152411
+      ],
+      "yaw_deg": 25.0,
+      "footprint": {
+        "rect": [
+          170,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -645,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-ashurbanipal-palace",
+            "phase": "assyrian"
+          },
+          "top_m": 20,
+          "caption": "North Palace of Ashurbanipal housing the royal library and lion-hunt reliefs",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": -611,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-ashurbanipal-palace",
+            "phase": "ruin"
+          },
+          "top_m": 6,
+          "caption": "collapsed mound of the North Palace",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nineveh-nebi-yunus",
+      "group": "nineveh",
+      "rank": 1061,
+      "name": "Nebi Yunus & Ekal Masharti Arsenal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.347828,
+        43.159443
+      ],
+      "yaw_deg": 20.0,
+      "footprint": {
+        "rect": [
+          160,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -690,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nebi-yunus",
+            "phase": "arsenal"
+          },
+          "top_m": 18,
+          "caption": "Assyrian ekal masharti royal arsenal and review palace on Tell Nebi Yunus",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": -611,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nebi-yunus",
+            "phase": "ruin"
+          },
+          "top_m": 7,
+          "caption": "ruined arsenal mound south of the Khosr",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": 1365,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nebi-yunus",
+            "phase": "shrine"
+          },
+          "top_m": 24,
+          "caption": "Mosque of the Prophet Jonah (Nebi Yunus) with fluted conical dome and minaret",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nebi-yunus",
+            "phase": "modern_ruin"
+          },
+          "top_m": 7,
+          "caption": "damaged mound of Nebi Yunus after the 2014 destruction",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nineveh-nergal-gate",
+      "group": "nineveh",
+      "rank": 1062,
+      "name": "Nergal Gate of Nineveh",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.371132,
+        43.147728
+      ],
+      "yaw_deg": 330.0,
+      "footprint": {
+        "rect": [
+          56,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nergal-gate",
+            "phase": "assyrian"
+          },
+          "top_m": 16,
+          "caption": "crenellated limestone-faced Assyrian gatehouse with winged-bull portal bastions",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": -611,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nergal-gate",
+            "phase": "ruin"
+          },
+          "top_m": 4,
+          "caption": "collapsed mud-brick gatehouse piers",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nergal-gate",
+            "phase": "reconstructed"
+          },
+          "top_m": 14,
+          "caption": "reconstructed Nergal Gate arch and flanking towers",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        }
+      ]
     }
   ]
 }

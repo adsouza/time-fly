@@ -1,0 +1,144 @@
+{
+"canal": {
+  "id": "uruk-canals",
+  "name": "Uruk Canal Network and Harbours",
+  "reaches": [
+    {
+      "id": "uruk-main-canal",
+      "name": "Uruk Central Canal",
+      "width_m": 32.0,
+      "depth_m": 2.5,
+      "level_m": 4.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "Main north–south canal trunk bisecting Uruk past the Eanna precinct",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Uruk geomagnetic canal network and twin harbour basins, van Ess & Fassbinder)"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "gone",
+          "caption": "silted after the final abandonment of Uruk",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-west-branch",
+      "name": "Uruk Western Canal",
+      "width_m": 16.0,
+      "depth_m": 2.0,
+      "level_m": 4.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "Western canal branch serving the Anu/Kullaba quarter",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Uruk geomagnetic canal network and twin harbour basins, van Ess & Fassbinder)"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "gone",
+          "caption": "silted after the final abandonment of Uruk",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-east-branch",
+      "name": "Uruk Eastern Canal",
+      "width_m": 16.0,
+      "depth_m": 2.0,
+      "level_m": 4.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "Eastern residential canal branch",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Uruk geomagnetic canal network and twin harbour basins, van Ess & Fassbinder)"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "gone",
+          "caption": "silted after the final abandonment of Uruk",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-north-harbour",
+      "name": "Uruk North Harbour",
+      "width_m": 42.0,
+      "depth_m": 2.5,
+      "level_m": 4.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "Northern harbour basin inside the city wall",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Uruk geomagnetic canal network and twin harbour basins, van Ess & Fassbinder)"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "gone",
+          "caption": "silted after the final abandonment of Uruk",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uruk-south-harbour",
+      "name": "Uruk South Harbour",
+      "width_m": 42.0,
+      "depth_m": 2.5,
+      "level_m": 4.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "Southern harbour basin near the South Canal Gate",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Uruk geomagnetic canal network and twin harbour basins, van Ess & Fassbinder)"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "gone",
+          "caption": "silted after the final abandonment of Uruk",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["uruk-main-canal",[[31339000,45636200],[31334000,45636900],[31328500,45637800],[31323000,45638200],[31317500,45639200],[31311500,45640400],[31306500,45641600]]],
+["uruk-west-branch",[[31330200,45637500],[31326500,45634000],[31321800,45633500],[31316800,45635200],[31313000,45639800]]],
+["uruk-east-branch",[[31328500,45637800],[31327000,45643000],[31322000,45645800],[31316500,45644200],[31313200,45640200]]],
+["uruk-north-harbour",[[31335000,45636400],[31333500,45638200],[31331800,45637200]]],
+["uruk-south-harbour",[[31313500,45639400],[31312200,45641600],[31310600,45640600]]]
+]}

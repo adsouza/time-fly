@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 64);
+    assert_eq!(walls.len(), 70);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -799,4 +799,125 @@ fn xian_has_han_tang_and_ming_city_walls() {
     );
     let (in_tang, _) = walled_shares("Chang'an", 34.261, 108.9423, 700);
     assert!(in_tang > 0.9, "{in_tang}");
+}
+
+#[test]
+fn ur_keeps_its_oval_rampart_through_the_neo_babylonian_revival() {
+    let standing = |year: i32| {
+        let grid = flat_grid(30.9615, 46.1052, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Ur").expect("Ur");
+        let city = city_of(fp, f64::from(year)).expect("recorded Ur");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(-2500), None);
+    for year in [-2000, -1500, -550] {
+        assert_eq!(standing(year), Some(("ur-rampart", Build::Earth)), "{year}");
+    }
+    assert!(
+        traced_standing(-300.0, [30.9615, 46.1052], 2000.0)
+            .next()
+            .is_none()
+    );
+}
+
+#[test]
+fn uruk_keeps_the_wall_of_gilgamesh_from_early_dynastic_to_parthian() {
+    let standing = |year: i32| {
+        let grid = flat_grid(31.3229, 45.6392, year);
+        let fps = region_footprints(&grid);
+        let fp = fps
+            .iter()
+            .find(|f| matches!(f.name.as_str(), "Uruk" | "Unug" | "Orchoi"))
+            .expect("Uruk");
+        let city = city_of(fp, f64::from(year)).expect("recorded Uruk");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(-3000), None);
+    for year in [-2500, -1500, -250, 200] {
+        assert_eq!(
+            standing(year),
+            Some(("uruk-gilgamesh-wall", Build::Earth)),
+            "{year}"
+        );
+    }
+    assert!(
+        traced_standing(400.0, [31.3229, 45.6392], 2000.0)
+            .next()
+            .is_none()
+    );
+}
+
+#[test]
+fn babylon_keeps_inner_and_outer_walls_without_touching_egyptian_babylon() {
+    let standing = |year: i32| {
+        let grid = flat_grid(32.5379, 44.4266, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Babylon").expect("Babylon");
+        let city = city_of(fp, f64::from(year)).expect("recorded Babylon");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert!(
+        traced_standing(-1900.0, [32.5379, 44.4266], 2000.0)
+            .next()
+            .is_none()
+    );
+    for year in [-1750, -550, 100] {
+        assert_eq!(
+            standing(year),
+            Some(("babylon-inner", Build::Rampart)),
+            "{year}"
+        );
+    }
+    assert!(
+        traced_standing(300.0, [32.5379, 44.4266], 2000.0)
+            .next()
+            .is_none()
+    );
+    // Nebuchadnezzar II outer enclosure wall stands only from 600 BCE to 200 CE.
+    let outer_built = CalendarYear::from_chronology(-600).unwrap();
+    let inner_built = CalendarYear::from_chronology(-1800).unwrap();
+    assert!(
+        traced_standing(-550.0, [32.5509, 44.4373], 3000.0)
+            .any(|s| s.built == outer_built && s.build == Build::Rampart)
+    );
+    assert!(!traced_standing(-1750.0, [32.5509, 44.4373], 3000.0).any(|s| s.built == outer_built));
+    assert!(!traced_standing(300.0, [32.5509, 44.4373], 3000.0).any(|s| s.built == outer_built));
+    // Egypt's Babylon must never inherit Iraq's walls.
+    assert!(!traced_standing(100.0, [30.0058, 31.2303], 3000.0).any(|s| s.built == inner_built));
+}
+
+#[test]
+fn nineveh_switches_from_citadel_to_sennacherib_stone_walls_until_612_bce() {
+    let standing = |year: i32| {
+        let grid = flat_grid(36.3571, 43.1555, year);
+        let fps = region_footprints(&grid);
+        let fp = fps
+            .iter()
+            .find(|f| matches!(f.name.as_str(), "Nineveh" | "Ninua"))
+            .expect("Nineveh");
+        let city = city_of(fp, f64::from(year)).expect("recorded Nineveh");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(-2000), None);
+    for year in [-1500, -850] {
+        assert_eq!(
+            standing(year),
+            Some(("nineveh-citadel", Build::Earth)),
+            "{year}"
+        );
+    }
+    assert_eq!(
+        standing(-650),
+        Some(("nineveh-sennacherib", Build::Masonry))
+    );
+    assert!(
+        traced_standing(-500.0, [36.3571, 43.1555], 3000.0)
+            .next()
+            .is_none()
+    );
 }

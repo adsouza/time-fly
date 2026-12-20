@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 893);
+    assert_eq!(tested.len(), 908);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1246,4 +1246,87 @@ fn delhi_landmarks_and_crossings_evolve_across_eras() {
     assert!(top("crossing-old-yamuna", 1866) > 20.0);
     assert!(absent("crossing-signature-bridge", 2017));
     assert!((top("crossing-signature-bridge", 2018) - 154.0).abs() < 2.0);
+}
+
+#[test]
+fn ur_monuments_evolve_across_eras() {
+    assert!(occupied(&at("ur-temenos-enunmah", -2000), -44.0, 8.0, 0.0));
+    assert!(occupied(&at("ur-temenos-enunmah", -500), -47.0, 12.0, 0.0));
+    assert!(!occupied(&at("ur-temenos-enunmah", 200), -47.0, 12.0, 0.0));
+    assert!(occupied(&at("ur-giparu", -2000), -20.0, 8.0, 12.0));
+    assert!(occupied(&at("ur-royal-cemetery", -2000), -18.0, 8.0, 0.0));
+    assert!(!occupied(&at("ur-royal-cemetery", -2500), -18.0, 8.0, 0.0));
+}
+
+#[test]
+fn uruk_monuments_evolve_across_eras() {
+    assert!(occupied(&at("uruk-anu-ziggurat", -3000), -4.0, 18.0, 0.0));
+    assert!(occupied(&at("uruk-anu-ziggurat", -200), -18.0, 21.0, 0.0));
+    assert!(!occupied(&at("uruk-anu-ziggurat", 400), -18.0, 21.0, 0.0));
+    assert!(occupied(
+        &at("uruk-eanna-precinct", -2000),
+        -26.0,
+        24.0,
+        -8.0
+    ));
+    assert!(!occupied(
+        &at("uruk-eanna-precinct", 400),
+        -26.0,
+        24.0,
+        -8.0
+    ));
+    assert!(occupied(
+        &at("uruk-irigal-sanctuary", -200),
+        -20.0,
+        10.0,
+        0.0
+    ));
+}
+
+#[test]
+fn babylon_monuments_evolve_across_eras() {
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+    assert!(standing_at(e("babylon-esagila"), YearsBp::of_year(-1750)).is_some());
+    assert!(standing_at(e("babylon-etemenanki"), YearsBp::of_year(-1200)).is_some());
+    assert!((top("babylon-etemenanki", -1200) - 46.0).abs() < 1.5);
+    assert!((top("babylon-etemenanki", -550) - 91.0).abs() < 1.5);
+    assert!((top("babylon-etemenanki", -250) - 6.0).abs() < 1.5);
+    assert!((top("babylon-esagila", -550) - 22.0).abs() < 1.5);
+    assert!((top("babylon-ishtar-gate", -550) - 15.0).abs() < 1.5);
+    assert!((top("babylon-ishtar-gate", 500) - 4.5).abs() < 1.5);
+    assert!((top("babylon-ishtar-gate", 2000) - 12.0).abs() < 1.5);
+    assert!((top("babylon-southern-palace", -550) - 20.0).abs() < 1.5);
+    assert!((top("babylon-southern-palace", 2000) - 13.0).abs() < 1.5);
+    assert!(standing_at(e("babylon-greek-theatre"), YearsBp::of_year(-550)).is_none());
+    assert!((top("babylon-greek-theatre", -250) - 12.0).abs() < 1.5);
+}
+
+#[test]
+fn nineveh_monuments_evolve_across_eras() {
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+    assert!(standing_at(e("nineveh-sennacherib-palace"), YearsBp::of_year(-680)).is_some());
+    assert!((top("nineveh-sennacherib-palace", -680) - 22.0).abs() < 1.5);
+    assert!((top("nineveh-sennacherib-palace", -500) - 8.0).abs() < 1.5);
+    assert!(standing_at(e("nineveh-ashurbanipal-palace"), YearsBp::of_year(-680)).is_none());
+    assert!((top("nineveh-ashurbanipal-palace", -630) - 20.0).abs() < 1.5);
+    assert!((top("nineveh-ashurbanipal-palace", -500) - 6.0).abs() < 1.5);
+    assert!((top("nineveh-nebi-yunus", -680) - 18.0).abs() < 1.5);
+    assert!((top("nineveh-nebi-yunus", -500) - 7.0).abs() < 1.5);
+    assert!((top("nineveh-nebi-yunus", 1500) - 24.0).abs() < 1.5);
+    assert!((top("nineveh-nebi-yunus", 2020) - 7.0).abs() < 1.5);
+    assert!((top("nineveh-nergal-gate", -680) - 16.0).abs() < 1.5);
+    assert!((top("nineveh-nergal-gate", -500) - 4.0).abs() < 1.5);
+    assert!((top("nineveh-nergal-gate", 1980) - 14.0).abs() < 1.5);
 }

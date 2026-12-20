@@ -1,0 +1,117 @@
+{
+"canal": {
+  "id": "ur-waterways",
+  "name": "Ur Euphrates Channel and Harbours",
+  "reaches": [
+    {
+      "id": "ur-euphrates-channel",
+      "name": "Ur Euphrates Paleochannel",
+      "width_m": 55.0,
+      "depth_m": 3.0,
+      "level_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "Euphrates paleochannel skirting the west edge of Ur",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Ur paleochannel and twin harbours documented by Woolley)"
+          ]
+        },
+        {
+          "from": -400,
+          "state": "gone",
+          "caption": "abandoned after the Euphrates shifted eastwards",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ur-north-harbour",
+      "name": "Ur North Harbour Basin",
+      "width_m": 52.0,
+      "depth_m": 2.5,
+      "level_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "North Harbour basin connecting the Euphrates into Ur",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Ur paleochannel and twin harbours documented by Woolley)"
+          ]
+        },
+        {
+          "from": -400,
+          "state": "gone",
+          "caption": "abandoned after the Euphrates shifted eastwards",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ur-west-harbour",
+      "name": "Ur West Harbour Basin",
+      "width_m": 45.0,
+      "depth_m": 2.5,
+      "level_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "West Harbour basin serving Ur's western quay",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Ur paleochannel and twin harbours documented by Woolley)"
+          ]
+        },
+        {
+          "from": -400,
+          "state": "gone",
+          "caption": "abandoned after the Euphrates shifted eastwards",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ur-interior-canal",
+      "name": "Ur Interior City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.0,
+      "level_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -3500,
+          "state": "water",
+          "caption": "Interior canal running SE from the North Harbour through Ur",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Ur paleochannel and twin harbours documented by Woolley)"
+          ]
+        },
+        {
+          "from": -400,
+          "state": "gone",
+          "caption": "abandoned after the Euphrates shifted eastwards",
+          "sources": [
+            "https://whc.unesco.org/document/169033"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["ur-euphrates-channel",[[30974000,46096000],[30969000,46098500],[30964800,46099800],[30960000,46102100],[30955000,46102500],[30949000,46107000]]],
+["ur-north-harbour",[[30967200,46099500],[30966200,46102200],[30965000,46104000],[30963600,46105000]]],
+["ur-west-harbour",[[30961200,46101900],[30960600,46101800],[30960000,46103200]]],
+["ur-interior-canal",[[30963600,46105000],[30961200,46106600],[30958800,46108200],[30956200,46109500]]]
+]}

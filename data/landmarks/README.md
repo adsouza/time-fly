@@ -562,3 +562,69 @@ imperial pools (`xian-qujiang-pool`, `xian-taiye-pool`, `xian-kunming-pool`) are
 `canal_sources/xian.json` and compiled into `canals.tfc2`. Heihe Jinpen Reservoir (2001) is omitted
 from `reservoir_lakes.{json,bin}` because its Overture surface area (`3.67 km²`) falls well below
 the `100 km²` global reservoir threshold and a single 3-arc-minute cell (~`25.6 km²`).
+
+## Historic Ur
+
+Historic Ur (Tell el-Muqayyar, Iraq) models the Sumerian, Ur III, Old Babylonian, Kassite, and
+Neo-Babylonian city along its Euphrates paleochannel:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): continuous
+  occupation from 3800 BCE to 400 BCE anchored on the walled mound core (`30.9615, 46.1052`).
+- **City walls** (`walls.json` and `walls.tfl`): oval mud-brick rampart (`ur-rampart`,
+  2100–400 BCE) pierced by the North Harbour, West Harbour, and SE land gate.
+- **Waterways** (`canal_sources/ur.json`, compiled into `canals.tfc2`): painted Euphrates
+  paleochannel, North & West Harbours, and interior city canal (3500–400 BCE).
+- **Landmarks** (`landmarks.json`, existing `ziggurat-of-ur` rank 68 + ranks 1048–1050,
+  [`world/ur.rs`](../../crates/timefly_landmarks/src/world/ur.rs)): Temenos Courtyard & E-nun-mah
+  (1048), Giparu & Ningal Temple (1049), and Royal Cemetery & Ur III Mausolea (1050).
+
+## Historic Uruk
+
+Historic Uruk (Unug/Warka/Orchoi, Iraq) models the Uruk, Early Dynastic, Ur III, Babylonian, and
+Seleucid/Parthian city along its internal canal network:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): continuous
+  occupation from 3800 BCE to 300 CE with former names *Unug* and *Orchoi*.
+- **City walls** (`walls.json` and `walls.tfl`): the ~8.7 km mud-brick Wall of Gilgamesh
+  (`uruk-gilgamesh-wall`, 2800 BCE–300 CE) traced from OpenStreetMap way `1046022672`.
+- **Waterways** (`canal_sources/uruk.json`, compiled into `canals.tfc2`): five painted reaches
+  representing the main north–south canal trunk, twin side branches, and north/south harbour basins
+  (3500 BCE–300 CE).
+- **Landmarks** (`landmarks.json`, ranks 1051–1053,
+  [`world/uruk.rs`](../../crates/timefly_landmarks/src/world/uruk.rs)): Anu Ziggurat & White
+  Temple / Bit Resh (1051), Eanna Precinct & Ziggurat (1052), and Irigal Sanctuary (1053).
+
+## Historic Babylon
+
+Historic Babylon (Hillah, Iraq) models the Old Babylonian, Kassite, Neo-Babylonian, Hellenistic,
+and Parthian city across both banks of the Euphrates:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): continuous
+  occupation from 1894 BCE to 200 CE for Iraq's Babylon (leaving Egypt's Babylon untouched).
+- **City walls** (`walls.json` and `walls.tfl`): double inner circuit (`babylon-inner`,
+  1800 BCE–200 CE, OSM way `1230319334`) and Nebuchadnezzar II outer enclosure (`babylon-outer`,
+  600 BCE–200 CE, OSM way `901146569`).
+- **Waterways** (`canal_sources/babylon.json`, compiled into `canals.tfc2`): painted
+  Euphrates/Arahtu channel, inner moat, Libil-hegalla canal, and outer moat.
+- **Landmarks** (`landmarks.json`, ranks 1054–1058,
+  [`world/babylon.rs`](../../crates/timefly_landmarks/src/world/babylon.rs)): Etemenanki Ziggurat
+  (1054), Esagila Temple (1055), Ishtar Gate & Processional Way (1056), Southern Palace of
+  Nebuchadnezzar II (1057), and Greek Theatre of Babylon (1058).
+
+## Historic Nineveh
+
+Historic Nineveh (Ninua / Kuyunjik, Mosul, Iraq) models the Bronze Age citadel and Neo-Assyrian
+imperial capital along the Khosr River:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): continuous
+  occupation from 2500 BCE to 612 BCE with former name *Ninua*.
+- **City walls** (`walls.json` and `walls.tfl`): Kuyunjik citadel earthwork (`nineveh-citadel`,
+  1800–700 BCE, OSM way `559435626`) and Sennacherib's 12 km limestone-faced wall
+  (`nineveh-sennacherib`, 700–612 BCE, OSM way `202644722`, split at mapped gates and Khosr river
+  crossings).
+- **Waterways** (`canal_sources/nineveh.json`, compiled into `canals.tfc2`): Khosr River
+  (continuous to present) and Sennacherib's eastern defensive moat (700–612 BCE).
+- **Landmarks** (`landmarks.json`, ranks 1059–1062,
+  [`world/nineveh.rs`](../../crates/timefly_landmarks/src/world/nineveh.rs)): Southwest Palace of
+  Sennacherib (1059), North Palace of Ashurbanipal (1060), Nebi Yunus & Ekal Masharti Arsenal
+  (1061), and Nergal Gate (1062).

@@ -858,3 +858,66 @@ fn alexandria_mahmudiya_and_damascus_barada_follow_historical_dates() {
         Some(State::Dry)
     );
 }
+
+#[test]
+fn ur_waterways_stand_until_the_euphrates_avulsion() {
+    let t = table();
+    let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
+    assert_eq!(
+        look("ur-euphrates-channel", -2000).map(|l| (l.state, l.width_m)),
+        Some((State::Water, 55.0))
+    );
+    assert_eq!(
+        look("ur-north-harbour", -550).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert!(look("ur-west-harbour", -300).is_none());
+}
+
+#[test]
+fn uruk_canals_follow_its_active_occupation() {
+    let t = table();
+    let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
+    assert_eq!(
+        look("uruk-main-canal", -2500).map(|l| (l.state, l.width_m)),
+        Some((State::Water, 32.0))
+    );
+    assert_eq!(
+        look("uruk-north-harbour", -250).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert!(look("uruk-east-branch", 400).is_none());
+}
+
+#[test]
+fn babylon_waterways_stand_through_the_parthian_era() {
+    let t = table();
+    let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
+    for id in [
+        "babylon-euphrates-arahtu",
+        "babylon-inner-moat",
+        "babylon-libil-hegalla",
+        "babylon-outer-moat",
+    ] {
+        assert_eq!(look(id, -550).map(|l| l.state), Some(State::Water), "{id}");
+        assert!(look(id, 300).is_none(), "{id}");
+    }
+}
+
+#[test]
+fn nineveh_khosr_persists_while_eastern_moat_dries_after_612_bce() {
+    let t = table();
+    let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
+    for y in [-1500, -650, 2026] {
+        assert_eq!(
+            look("nineveh-khosr-river", y).map(|l| l.state),
+            Some(State::Water),
+            "{y}"
+        );
+    }
+    assert_eq!(
+        look("nineveh-eastern-moat", -650).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert!(look("nineveh-eastern-moat", -500).is_none());
+}
