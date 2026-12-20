@@ -644,6 +644,19 @@
     [38.573429, -90.224647],
     [38.570731, -90.227505]
    ]
+  },
+  {
+   "id": "aswan",
+   "name": "The Nile through Aswan Low Dam",
+   "bbox": [32.84, 23.98, 32.91, 24.08],
+   "source": "Surveyed dam alignment anchored at aswan-low-dam (24.03617 N, 32.87387 E) along the First Cataract channel",
+   "points": [
+    [23.988, 32.879],
+    [24.012, 32.877],
+    [24.03617, 32.87387],
+    [24.055, 32.8735],
+    [24.073, 32.873]
+   ]
   }
   ]
 }

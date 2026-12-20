@@ -431,4 +431,16 @@ mod tests {
         assert!(r.check().is_err());
         assert!(reach().check().is_ok());
     }
+
+    #[test]
+    fn aswan_reach_parses_and_pins_dam_channel() {
+        let aswan = shipped()
+            .iter()
+            .find(|r| r.id == "aswan")
+            .expect("aswan reach present");
+        assert!(aswan.check().is_ok());
+        assert!(aswan.near_line(24.0361728, 32.8738705, 50.0));
+        let dir = crate::geo::geo_to_render(crate::geo::latlon_to_geo(24.0361728, 32.8738705)).0;
+        assert!(holds(dir));
+    }
 }

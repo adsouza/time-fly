@@ -544,6 +544,9 @@ fn replaced_deck(source: &SettlementSource, a: DVec2, b: DVec2, axis: DVec2) -> 
 }
 
 fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: DVec2) -> bool {
+    if matches!(p.stage.params, Params::Dam(_)) {
+        return p.contains(a, 15.) || p.contains(b, 15.) || p.contains((a + b) * 0.5, 15.);
+    }
     // The mapped deck follows a tighter coastal bend at the ends.
     let (margin, alignment) = match p.entry.id.as_str() {
         "crossing-sea-cliff" => (40., 0.6),
@@ -778,6 +781,24 @@ mod tests {
         let exit = p.point(0., 38.);
         assert!(landmark_span(&source, exit, p.axis));
         assert!(!landmark_span(&source, exit, p.axis.perp()));
+    }
+
+    #[test]
+    fn aswan_low_dam_suppresses_crossing_bridge_segments() {
+        let source = crate::test_support::flat_source_at(24.0361728, 32.8738705, 100.);
+        let dam = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "aswan-low-dam")
+            .unwrap();
+        let a = dam.point(-20., 0.);
+        let b = dam.point(20., 0.);
+        assert!(replaces_edge(&dam, a, b, dam.axis));
+        assert!(replaced_deck(&source, a, b, dam.axis));
+        let approach = dam.point(0., 25.);
+        assert!(replaces_edge(&dam, approach, dam.point(0., 45.), dam.axis.perp()));
+        let far = dam.point(0., 80.);
+        assert!(!replaces_edge(&dam, far, dam.point(0., 120.), dam.axis.perp()));
     }
 
     #[test]
