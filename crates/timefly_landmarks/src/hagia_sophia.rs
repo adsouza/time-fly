@@ -731,8 +731,6 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
     };
     let east_collapsed = (558..562).contains(&y) || (1346..1354).contains(&y);
     let west_collapsed = (989..994).contains(&y);
-    let any_collapse = east_collapsed || west_collapsed;
-    let dome_rise = if y < 562 { 9.75 } else { 16.0 };
 
     // Continuous nave + narthex floor (sits at y = 0.65 >= GROUND_TOP_M).
     box_solid(
@@ -742,6 +740,33 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
         Vec3::new(38.0, FLOOR_Y, 36.5),
     );
 
+    add_perimeter_and_galleries(m, wall_c, stripe_c, lod);
+    add_narthex(m, wall_c, stripe_c);
+    add_crossing_and_tympana(m, wall_c, stripe_c, lod);
+    add_drum_and_main_dome(
+        m,
+        y,
+        (east_collapsed, west_collapsed),
+        (wall_c, stripe_c, inner_dome_c),
+        lod,
+    );
+    add_semidomes_and_apse(m, east_collapsed, wall_c, inner_dome_c, lod);
+
+    // Era-specific interior fittings (visible when flying inside at Full & Mid).
+    if lod != Lod::Far {
+        add_interior_fittings(m, y);
+    }
+
+    // Dated exterior & courtyard additions.
+    add_courtyard_additions(m, y, wall_c, lod);
+}
+
+fn add_perimeter_and_galleries(
+    m: &mut Model,
+    wall_c: [u8; 3],
+    stripe_c: Option<[u8; 3]>,
+    lod: Lod,
+) {
     // Outer perimeter side walls (north & south) with exterior glazed window bays.
     for s in [-1.0_f32, 1.0] {
         let z0 = if s < 0.0 { -36.5 } else { 34.1 };
@@ -822,7 +847,9 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
             }
         }
     }
+}
 
+fn add_narthex(m: &mut Model, wall_c: [u8; 3], stripe_c: Option<[u8; 3]>) {
     // Exonarthex & Inner Narthex with CLEAR open western doorway: z in [-3.5, +3.5], y in [0.65, 8.65].
     for (x0, x1, h) in [
         (-52.0_f32, -50.0, 11.5),
@@ -917,7 +944,9 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
         Vec3::new(34.0, FLOOR_Y, 7.0),
         Vec3::new(36.0, 24.0, 36.5),
     );
+}
 
+fn add_crossing_and_tympana(m: &mut Model, wall_c: [u8; 3], stripe_c: Option<[u8; 3]>, lod: Lod) {
     // Four great crossing piers & upper pendentive square transition (y = 24..40).
     for sx in [-1.0_f32, 1.0] {
         for sz in [-1.0_f32, 1.0] {
@@ -1017,6 +1046,17 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
             );
         }
     }
+}
+
+fn add_drum_and_main_dome(
+    m: &mut Model,
+    y: i32,
+    (east_collapsed, west_collapsed): (bool, bool),
+    (wall_c, stripe_c, inner_dome_c): ([u8; 3], Option<[u8; 3]>, [u8; 3]),
+    lod: Lod,
+) {
+    let any_collapse = east_collapsed || west_collapsed;
+    let dome_rise = if y < 562 { 9.75 } else { 16.0 };
 
     // Hollow 40-window drum (y = 40.0..44.8).
     let dome_segs = match lod {
@@ -1162,7 +1202,15 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
             );
         }
     }
+}
 
+fn add_semidomes_and_apse(
+    m: &mut Model,
+    east_collapsed: bool,
+    wall_c: [u8; 3],
+    inner_dome_c: [u8; 3],
+    lod: Lod,
+) {
     // West & East great semi-domes (hollow shells opening into the nave).
     let semi_segs = if lod == Lod::Far { 6 } else { 12 };
     let semi_rings = if lod == Lod::Far { 2 } else { 3 };
@@ -1308,14 +1356,6 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
         wall_c,
         |_| false,
     );
-
-    // Era-specific interior fittings (visible when flying inside at Full & Mid).
-    if lod != Lod::Far {
-        add_interior_fittings(m, y);
-    }
-
-    // Dated exterior & courtyard additions.
-    add_courtyard_additions(m, y, wall_c, lod);
 }
 
 /// Exact-crown variant of [`hollow_dome`]: the outer peak reaches precisely `base_y + rise`.
@@ -1559,93 +1599,114 @@ fn add_interior_fittings(m: &mut Model, y: i32) {
 }
 
 fn add_courtyard_additions(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
-    let col_sides = if lod == Lod::Far { 6 } else { 8 };
-
-    // Justinianic Western Atrium (537–1453): open central archway along z in [-4.5, +4.5]!
     if y < 1453 {
-        box_solid(
-            m,
-            MARBLE_PALE,
-            Vec3::new(-73.0, -FOOTING_M, -25.0),
-            Vec3::new(-52.0, ATRIUM_FLOOR_Y, 25.0),
-        );
-        // Side porticos (north & south)
-        for s in [-1.0_f32, 1.0] {
-            let (za, zb) = if s < 0.0 {
-                (-25.0, -21.0)
-            } else {
-                (21.0, 25.0)
-            };
-            box_solid(
-                m,
-                wall_c,
-                Vec3::new(-73.0, ATRIUM_FLOOR_Y, za),
-                Vec3::new(-52.0, 7.6, zb),
-            );
-            box_part(
-                m,
-                LEAD,
-                Vec3::new(-73.2, 7.6, za),
-                Vec3::new(-52.0, 8.6, zb),
-            );
-            if lod != Lod::Far {
-                for i in 0..4 {
-                    let cx = -69.0 + i as f32 * 4.8;
-                    column(
-                        m,
-                        MARBLE_PALE,
-                        Vec2::new(cx, s * 20.2),
-                        ATRIUM_FLOOR_Y,
-                        7.2,
-                        0.42,
-                        col_sides,
-                    );
-                }
-            }
-        }
-        // West portico with clear central entrance gap (z in [-4.5, +4.5])
+        add_western_atrium(m, wall_c, lod);
+    }
+    add_baptistery(m, y, wall_c, lod);
+    if (1204..1453).contains(&y) {
+        add_latin_belfry(m, wall_c, lod);
+    }
+    add_buttresses(m, y, wall_c);
+    if (1453..1481).contains(&y) {
+        let wc = Vec2::new(-46.0, 32.0);
+        lathe(m.part(WOOD), wc, &[(1.6, 20.0), (1.4, 38.0)], 8, 0.0);
+        lathe(m.part(WOOD), wc, &[(2.3, 35.0), (2.3, 36.2)], 8, 0.0);
+        lathe(m.part(LEAD), wc, &[(1.7, 38.0), (0.0, 44.0)], 8, 0.0);
+        m.collide(Vec3::new(wc.x, 32.0, wc.y), Vec3::new(3.4, 24.0, 3.4));
+    }
+    if (1481..1935).contains(&y) {
+        add_madrasa(m, wall_c, lod);
+    }
+    add_ottoman_courtyard_monuments(m, y, wall_c, lod);
+}
+
+fn add_western_atrium(m: &mut Model, wall_c: [u8; 3], lod: Lod) {
+    let col_sides = if lod == Lod::Far { 6 } else { 8 };
+    // Justinianic Western Atrium (537–1453): open central archway along z in [-4.5, +4.5]!
+    box_solid(
+        m,
+        MARBLE_PALE,
+        Vec3::new(-73.0, -FOOTING_M, -25.0),
+        Vec3::new(-52.0, ATRIUM_FLOOR_Y, 25.0),
+    );
+    // Side porticos (north & south)
+    for s in [-1.0_f32, 1.0] {
+        let (za, zb) = if s < 0.0 {
+            (-25.0, -21.0)
+        } else {
+            (21.0, 25.0)
+        };
         box_solid(
             m,
             wall_c,
-            Vec3::new(-73.0, ATRIUM_FLOOR_Y, -25.0),
-            Vec3::new(-69.0, 7.6, -4.5),
-        );
-        box_solid(
-            m,
-            wall_c,
-            Vec3::new(-73.0, ATRIUM_FLOOR_Y, 4.5),
-            Vec3::new(-69.0, 7.6, 25.0),
-        );
-        box_solid(
-            m,
-            wall_c,
-            Vec3::new(-73.0, 7.6, -25.0),
-            Vec3::new(-69.0, 8.6, 25.0),
+            Vec3::new(-73.0, ATRIUM_FLOOR_Y, za),
+            Vec3::new(-52.0, 7.6, zb),
         );
         box_part(
             m,
             LEAD,
-            Vec3::new(-73.2, 8.6, -25.2),
-            Vec3::new(-68.8, 9.4, 25.2),
+            Vec3::new(-73.2, 7.6, za),
+            Vec3::new(-52.0, 8.6, zb),
         );
-        // Central marble phiale fountain (offset slightly south so z=0 flight path is clear!)
-        lathe(
-            m.part(MARBLE_PALE),
-            Vec2::new(-61.5, 9.0),
-            &[(2.8, ATRIUM_FLOOR_Y), (2.8, 1.8)],
-            8,
-            0.0,
-        );
-        lathe(
-            m.part(WATER),
-            Vec2::new(-61.5, 9.0),
-            &[(2.3, 1.8), (2.3, 1.9)],
-            8,
-            0.0,
-        );
-        m.collide(Vec3::new(-61.5, 1.2, 9.0), Vec3::new(5.2, 1.6, 5.2));
+        if lod != Lod::Far {
+            for i in 0..4 {
+                let cx = -69.0 + i as f32 * 4.8;
+                column(
+                    m,
+                    MARBLE_PALE,
+                    Vec2::new(cx, s * 20.2),
+                    ATRIUM_FLOOR_Y,
+                    7.2,
+                    0.42,
+                    col_sides,
+                );
+            }
+        }
     }
+    // West portico with clear central entrance gap (z in [-4.5, +4.5])
+    box_solid(
+        m,
+        wall_c,
+        Vec3::new(-73.0, ATRIUM_FLOOR_Y, -25.0),
+        Vec3::new(-69.0, 7.6, -4.5),
+    );
+    box_solid(
+        m,
+        wall_c,
+        Vec3::new(-73.0, ATRIUM_FLOOR_Y, 4.5),
+        Vec3::new(-69.0, 7.6, 25.0),
+    );
+    box_solid(
+        m,
+        wall_c,
+        Vec3::new(-73.0, 7.6, -25.0),
+        Vec3::new(-69.0, 8.6, 25.0),
+    );
+    box_part(
+        m,
+        LEAD,
+        Vec3::new(-73.2, 8.6, -25.2),
+        Vec3::new(-68.8, 9.4, 25.2),
+    );
+    // Central marble phiale fountain (offset slightly south so z=0 flight path is clear!)
+    lathe(
+        m.part(MARBLE_PALE),
+        Vec2::new(-61.5, 9.0),
+        &[(2.8, ATRIUM_FLOOR_Y), (2.8, 1.8)],
+        8,
+        0.0,
+    );
+    lathe(
+        m.part(WATER),
+        Vec2::new(-61.5, 9.0),
+        &[(2.3, 1.8), (2.3, 1.9)],
+        8,
+        0.0,
+    );
+    m.collide(Vec3::new(-61.5, 1.2, 9.0), Vec3::new(5.2, 1.6, 5.2));
+}
 
+fn add_baptistery(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
     // Byzantine Baptistery (537+, converted to Tomb of Mustafa I & Ibrahim in 1639).
     let bap_c = Vec2::new(-29.0, 46.0);
     lathe(
@@ -1669,46 +1730,46 @@ fn add_courtyard_additions(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
     if y >= 1639 {
         finial_crescent(m, bap_c, 14.5, 0.55);
     }
+}
 
+fn add_latin_belfry(m: &mut Model, wall_c: [u8; 3], lod: Lod) {
     // Latin / Late-Byzantine Western Bell Tower (1204–1453) above the west narthex.
-    if (1204..1453).contains(&y) {
-        box_solid(
-            m,
-            wall_c,
-            Vec3::new(-49.8, 22.0, -3.2),
-            Vec3::new(-43.2, 40.0, 3.2),
-        );
-        if lod != Lod::Far {
-            for s in [-1.0_f32, 1.0] {
-                box_glass(
-                    m,
-                    Vec3::new(-49.9, 34.0, s * 1.3 - 0.8),
-                    Vec3::new(-49.75, 38.2, s * 1.3 + 0.8),
-                );
-            }
+    box_solid(
+        m,
+        wall_c,
+        Vec3::new(-49.8, 22.0, -3.2),
+        Vec3::new(-43.2, 40.0, 3.2),
+    );
+    if lod != Lod::Far {
+        for s in [-1.0_f32, 1.0] {
+            box_glass(
+                m,
+                Vec3::new(-49.9, 34.0, s * 1.3 - 0.8),
+                Vec3::new(-49.75, 38.2, s * 1.3 + 0.8),
+            );
         }
-        lathe(
-            m.part(LEAD),
-            Vec2::new(-46.5, 0.0),
-            &[(4.6, 40.0), (0.0, 44.0)],
-            4,
-            PI * 0.25,
-        );
-        m.collide(Vec3::new(-46.5, 42.0, 0.0), Vec3::new(6.6, 4.0, 6.6));
-        finial_cross(m, Vec2::new(-46.5, 0.0), 44.0, 0.65);
     }
+    lathe(
+        m.part(LEAD),
+        Vec2::new(-46.5, 0.0),
+        &[(4.6, 40.0), (0.0, 44.0)],
+        4,
+        PI * 0.25,
+    );
+    m.collide(Vec3::new(-46.5, 42.0, 0.0), Vec3::new(6.6, 4.0, 6.6));
+    finial_cross(m, Vec2::new(-46.5, 0.0), 44.0, 0.65);
+}
 
+fn add_buttresses(m: &mut Model, y: i32, wall_c: [u8; 3]) {
     // Andronikos II Palaiologos's great western flying buttresses (1317+; clear of z in [-4.5, +4.5]).
     if y >= 1317 {
         for bz in [-25.0_f32, -11.0, 11.0, 25.0] {
-            // Lower outer pier
             box_solid(
                 m,
                 wall_c,
                 Vec3::new(-59.0, -FOOTING_M, bz - 2.0),
                 Vec3::new(-54.5, 11.5, bz + 2.0),
             );
-            // Upper stepped buttress arm
             box_solid(
                 m,
                 wall_c,
@@ -1717,50 +1778,6 @@ fn add_courtyard_additions(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
             );
         }
     }
-
-    // Early post-1453 temporary wooden minaret (1453–1481).
-    if (1453..1481).contains(&y) {
-        let wc = Vec2::new(-46.0, 32.0);
-        lathe(m.part(WOOD), wc, &[(1.6, 20.0), (1.4, 38.0)], 8, 0.0);
-        lathe(m.part(WOOD), wc, &[(2.3, 35.0), (2.3, 36.2)], 8, 0.0);
-        lathe(m.part(LEAD), wc, &[(1.7, 38.0), (0.0, 44.0)], 8, 0.0);
-        m.collide(Vec3::new(wc.x, 32.0, wc.y), Vec3::new(3.4, 24.0, 3.4));
-    }
-
-    // Ottoman Madrasa (1481–1935) along the north flank.
-    if (1481..1935).contains(&y) {
-        box_solid(
-            m,
-            wall_c,
-            Vec3::new(-22.0, -FOOTING_M, -59.0),
-            Vec3::new(14.0, 6.5, -53.0),
-        );
-        box_solid(
-            m,
-            wall_c,
-            Vec3::new(-22.0, -FOOTING_M, -53.0),
-            Vec3::new(-16.0, 6.5, -45.0),
-        );
-        box_solid(
-            m,
-            wall_c,
-            Vec3::new(8.0, -FOOTING_M, -53.0),
-            Vec3::new(14.0, 6.5, -45.0),
-        );
-        if lod != Lod::Far {
-            for i in 0..5 {
-                let mx = -19.0 + i as f32 * 7.5;
-                lathe(
-                    m.part(LEAD),
-                    Vec2::new(mx, -56.0),
-                    &[(2.4, 6.5), (1.6, 8.0), (0.0, 8.5)],
-                    8,
-                    0.0,
-                );
-            }
-        }
-    }
-
     // Mimar Sinan's south & east retaining buttresses (1577+).
     if y >= 1577 {
         for bx in [-26.0_f32, -9.0, 9.0, 26.0] {
@@ -1786,7 +1803,43 @@ fn add_courtyard_additions(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
             );
         }
     }
+}
 
+fn add_madrasa(m: &mut Model, wall_c: [u8; 3], lod: Lod) {
+    // Ottoman Madrasa (1481–1935) along the north flank.
+    box_solid(
+        m,
+        wall_c,
+        Vec3::new(-22.0, -FOOTING_M, -59.0),
+        Vec3::new(14.0, 6.5, -53.0),
+    );
+    box_solid(
+        m,
+        wall_c,
+        Vec3::new(-22.0, -FOOTING_M, -53.0),
+        Vec3::new(-16.0, 6.5, -45.0),
+    );
+    box_solid(
+        m,
+        wall_c,
+        Vec3::new(8.0, -FOOTING_M, -53.0),
+        Vec3::new(14.0, 6.5, -45.0),
+    );
+    if lod != Lod::Far {
+        for i in 0..5 {
+            let mx = -19.0 + i as f32 * 7.5;
+            lathe(
+                m.part(LEAD),
+                Vec2::new(mx, -56.0),
+                &[(2.4, 6.5), (1.6, 8.0), (0.0, 8.5)],
+                8,
+                0.0,
+            );
+        }
+    }
+}
+
+fn add_ottoman_courtyard_monuments(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
     // Princes' Tomb (Şehzadeler Türbesi, 1600+).
     if y >= 1600 {
         let pt = Vec2::new(35.0, 55.0);
