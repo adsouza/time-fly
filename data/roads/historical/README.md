@@ -23,3 +23,12 @@ Where OpenHistoricalMap lacks pre-1992 coverage for Beijing's Inner and Outer Ci
 - **1992–2026:** Second Ring Road segments along the demolished Ming wall line.
 
 Loaded by `crates/timefly_settlement/src/roads/historical.rs` with the same `prior`-respecting approach pass as dated bridge routes, so OHM and dated OSM always take priority and the modern survey takes over at 2026.
+
+## Supplemental Hanoi street ledger (`hanoi.json`)
+
+Where OpenHistoricalMap lacks pre-1995 coverage for central Hanoi, `hanoi.json` supplies 458 real street centreline chains extracted from Overture Maps release `2026-11-18.0` (`transportation/segment`, OpenStreetMap contributors, ODbL) and dated by era:
+
+- **1428–2026:** 340 Old Quarter (36 Guild Streets) and imperial axis chains (excluding Hoàn Kiếm Lake and the Imperial Citadel interior).
+- **1888–2026:** 118 French Quarter boulevard chains south and east of Hoàn Kiếm Lake.
+
+Loaded by `crates/timefly_settlement/src/roads/historical.rs` with the same `prior`-respecting approach pass as dated bridge routes, handing off cleanly to the 2026 modern survey.

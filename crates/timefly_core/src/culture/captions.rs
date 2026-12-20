@@ -340,6 +340,58 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static 
     }
 }
 
+pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static str> {
+    if !(20.4..=21.6).contains(&lat) || !(105.2..=106.5).contains(&lon) {
+        return None;
+    }
+    let d = |y, m, day| super::territories::date(y, m, day).0;
+    let eras: &[(f64, f64, &str)] = &[
+        (-257.0, -179.0, "Âu Lạc · Cổ Loa"),
+        (-179.0, -111.0, "Nanyue · Cổ Loa"),
+        (-111.0, 40.0, "Han dynasty · Giao Chỉ"),
+        (40.0, 43.0, "Trưng Sisters · Mê Linh"),
+        (43.0, 544.0, "Chinese domination · Giao Chỉ (Long Biên)"),
+        (544.0, 602.0, "Early Lý (Vạn Xuân) · Long Biên"),
+        (602.0, 938.0, "Tang–Sui · Annam Protectorate (Đại La)"),
+        (938.0, 968.0, "Ngô dynasty · Cổ Loa"),
+        (968.0, 1009.0, "Đinh & Early Lê · Đại Cồ Việt"),
+        (1009.0, 1225.0, "Lý dynasty · Đại Việt (Thăng Long)"),
+        (1225.0, 1400.0, "Trần dynasty · Đại Việt (Thăng Long)"),
+        (1400.0, 1407.0, "Hồ dynasty · Đông Đô"),
+        (1407.0, 1428.0, "Ming occupation · Đông Quan"),
+        (1428.0, 1527.0, "Later Lê · Đại Việt (Đông Kinh)"),
+        (1527.0, 1592.0, "Mạc dynasty · Đông Kinh"),
+        (1592.0, 1789.0, "Restored Lê & Trịnh Lords · Đông Kinh"),
+        (1789.0, 1802.0, "Tây Sơn · Bắc Thành"),
+        (1802.0, 1883.0, "Nguyễn dynasty · Việt Nam (Hà Nội)"),
+        (1883.0, d(1945, 3, 9), "French Indochina · Tonkin (Hanoi)"),
+        (d(1945, 3, 9), d(1945, 9, 2), "Japanese occupation · Hanoi"),
+        (
+            d(1945, 9, 2),
+            d(1946, 12, 19),
+            "Democratic Republic of Vietnam · Hanoi",
+        ),
+        (
+            d(1946, 12, 19),
+            d(1954, 10, 10),
+            "First Indochina War · French-held Hanoi",
+        ),
+        (
+            d(1954, 10, 10),
+            d(1976, 7, 2),
+            "Democratic Republic of Vietnam · Hanoi",
+        ),
+        (
+            d(1976, 7, 2),
+            f64::INFINITY,
+            "Socialist Republic of Vietnam · Hanoi",
+        ),
+    ];
+    eras.iter()
+        .find(|&&(start, end, _)| (start..end).contains(&year))
+        .map(|&(_, _, text)| text)
+}
+
 /// A local arrival and the broad chronology polygon it supersedes on this approach.
 fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static str)> {
     if let Some(text) = early_london_caption(geo, age) {
@@ -349,6 +401,9 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
     if let Some(text) = beijing_arrival(lat, lon, year) {
         return Some((text, "china"));
+    }
+    if let Some(text) = hanoi_arrival(lat, lon, year) {
+        return Some((text, "southeast-asia"));
     }
     if let Some(text) = super::palestine::arrival(lon, lat, year) {
         return Some((text, "levant"));

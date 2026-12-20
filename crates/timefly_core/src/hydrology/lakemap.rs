@@ -1322,4 +1322,20 @@ mod tests {
             .replace("\"x\"", "\"aswan-high-dam\"");
         assert!(reservoir_shores::parse(bytes, &swapped).is_err());
     }
+
+    #[test]
+    fn the_shipped_reservoir_lakes_hold_hoa_binh_reservoir_from_1988() {
+        let lakes = shipped_reservoir_lakes();
+        let (lat, lon) = (21.025, 104.875);
+        assert_eq!(lakes.filled_at(lat, lon, CalendarYear(1987)), None);
+        let (id, level_m) = lakes
+            .filled_at(lat, lon, CalendarYear(1988))
+            .expect("Hòa Bình Reservoir filled in 1988");
+        assert_eq!(lakes.lake(id).gdw_id, 5782);
+        assert_eq!(level_m, 116.0);
+        assert_eq!(
+            lakes.filled_at(lat, lon, CalendarYear(2026)),
+            Some((id, 116.0))
+        );
+    }
 }

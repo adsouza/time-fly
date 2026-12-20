@@ -90259,6 +90259,550 @@
           ]
         }
       ]
+    },
+    {
+      "id": "co-loa-citadel",
+      "rank": 1028,
+      "group": "co-loa-citadel",
+      "name": "Cổ Loa Citadel",
+      "category": "fortification",
+      "anchor": [
+        21.113,
+        105.873
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          280.0,
+          280.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -257,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "co-loa-citadel"
+          },
+          "top_m": 12.0,
+          "caption": "Triple-ring rammed-earth citadel of the Âu Lạc capital",
+          "sources": [
+            "https://en.wikipedia.org/wiki/C%E1%BB%95_Loa_Citadel (founded c. 257 BCE by An Dương Vương)"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "co-loa-citadel",
+            "phase": "weathered"
+          },
+          "top_m": 7.5,
+          "caption": "Weathered earthen ramparts and moats of Cổ Loa",
+          "sources": [
+            "https://en.wikipedia.org/wiki/C%E1%BB%95_Loa_Citadel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thang-long-imperial-citadel",
+      "rank": 1029,
+      "group": "thang-long-imperial-citadel",
+      "name": "Imperial Citadel of Thăng Long",
+      "category": "palace",
+      "anchor": [
+        21.0352,
+        105.8403
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          220.0,
+          180.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thang-long-imperial-citadel",
+            "phase": "ly"
+          },
+          "top_m": 19.5,
+          "caption": "Đoan Môn gate and Kính Thiên palace of Lý–Trần–Lê Thăng Long",
+          "sources": [
+            "https://whc.unesco.org/en/list/1328/ (established 1010 CE under Lý Thái Tổ)"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thang-long-imperial-citadel",
+            "phase": "nguyen"
+          },
+          "top_m": 33.4,
+          "caption": "Nguyễn Flag Tower (Cột Cờ) and Cửa Bắc added to the citadel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flag_Tower_of_Hanoi (built 1812, 33.4 m)"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thang-long-imperial-citadel"
+          },
+          "top_m": 33.4,
+          "caption": "Đoan Môn, Cột Cờ, and Cửa Bắc surviving after French demolition",
+          "sources": [
+            "https://whc.unesco.org/en/list/1328/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "temple-of-literature-hanoi",
+      "rank": 1030,
+      "group": "temple-of-literature-hanoi",
+      "name": "Temple of Literature (Văn Miếu)",
+      "category": "temple",
+      "anchor": [
+        21.0276,
+        105.8357
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          220.0,
+          90.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1070,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "temple-of-literature-hanoi",
+            "phase": "ly"
+          },
+          "top_m": 12.5,
+          "caption": "Imperial Academy and five walled courtyards",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi (built 1070 under Lý Thánh Tông)"
+          ]
+        },
+        {
+          "from": 1805,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "temple-of-literature-hanoi"
+          },
+          "top_m": 14.0,
+          "caption": "Khuê Văn Các pavilion added to the central courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi (Khuê Văn Các built 1805)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-pillar-pagoda",
+      "rank": 1031,
+      "group": "one-pillar-pagoda",
+      "name": "One Pillar Pagoda",
+      "category": "temple",
+      "anchor": [
+        21.0358,
+        105.8336
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          38.0,
+          38.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1049,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "one-pillar-pagoda"
+          },
+          "top_m": 10.5,
+          "caption": "Wooden lotus shrine balanced on a single stone pillar",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Pillar_Pagoda (built 1049 under Lý Thái Tông)"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "one-pillar-pagoda",
+            "phase": "ruined"
+          },
+          "top_m": 2.5,
+          "caption": "Ruined pillar following the 1954 demolition",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Pillar_Pagoda"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "one-pillar-pagoda"
+          },
+          "top_m": 10.5,
+          "caption": "Reconstructed pagoda over its square lotus pond",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Pillar_Pagoda (rebuilt 1955)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tran-quoc-pagoda",
+      "rank": 1032,
+      "group": "tran-quoc-pagoda",
+      "name": "Trấn Quốc Pagoda",
+      "category": "temple",
+      "anchor": [
+        21.0478,
+        105.8369
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          84.0,
+          52.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1615,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tran-quoc-pagoda"
+          },
+          "top_m": 16.0,
+          "caption": "West Lake islet temple and eleven-tier terracotta stupa",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tr%E1%BA%A5n_Qu%E1%BB%91c_Pagoda (relocated to Golden Fish Islet in 1615)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hoan-kiem-turtle-tower",
+      "rank": 1033,
+      "group": "hoan-kiem-turtle-tower",
+      "name": "Hoàn Kiếm Lake & Turtle Tower",
+      "category": "monument",
+      "anchor": [
+        21.0287,
+        105.8523
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          160.0,
+          80.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1428,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hoan-kiem-turtle-tower",
+            "phase": "early"
+          },
+          "top_m": 8.5,
+          "caption": "Islets of Hoàn Kiếm Lake at the centre of Đông Kinh",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ho%C3%A0n_Ki%E1%BA%BFm_Lake"
+          ]
+        },
+        {
+          "from": 1865,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hoan-kiem-turtle-tower",
+            "phase": "temple"
+          },
+          "top_m": 11.5,
+          "caption": "Ngọc Sơn Temple and the vermilion Thê Húc Bridge",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Jade_Mountain (restored 1865)"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hoan-kiem-turtle-tower",
+            "phase": "tower"
+          },
+          "top_m": 12.0,
+          "caption": "Three-tier Turtle Tower (Tháp Rùa) on the southern islet",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Turtle_Tower (built 1886)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-josephs-cathedral-hanoi",
+      "rank": 1034,
+      "group": "st-josephs-cathedral-hanoi",
+      "name": "St. Joseph's Cathedral",
+      "category": "church",
+      "anchor": [
+        21.0288,
+        105.8489
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          76.0,
+          48.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1057,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-josephs-cathedral-hanoi",
+            "phase": "pagoda"
+          },
+          "top_m": 28.0,
+          "caption": "Báo Thiên Pagoda rising beside Hoàn Kiếm Lake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Joseph%27s_Cathedral,_Hanoi (built on site of 1057 Báo Thiên Pagoda)"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-josephs-cathedral-hanoi"
+          },
+          "top_m": 31.5,
+          "caption": "Twin-tower Neo-Gothic granite cathedral",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Joseph%27s_Cathedral,_Hanoi (opened 1886, 31.5 m towers)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-bien-bridge",
+      "rank": 1035,
+      "group": "long-bien-bridge",
+      "name": "Long Biên Bridge",
+      "category": "bridge",
+      "anchor": [
+        21.0434,
+        105.8592
+      ],
+      "yaw_deg": 31.0,
+      "footprint": {
+        "rect": [
+          640.0,
+          26.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "long-bien-bridge"
+          },
+          "top_m": 22.0,
+          "caption": "French steel cantilever bridge across the Red River",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Long_Bi%C3%AAn_Bridge (completed 1902)"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "long-bien-bridge",
+            "phase": "damaged"
+          },
+          "top_m": 22.0,
+          "caption": "Wartime damaged central truss span",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Long_Bi%C3%AAn_Bridge (bombed 1967–1972)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hanoi-opera-house",
+      "rank": 1036,
+      "group": "hanoi-opera-house",
+      "name": "Hanoi Opera House",
+      "category": "civic",
+      "anchor": [
+        21.0242,
+        105.8576
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          96.0,
+          68.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hanoi-opera-house"
+          },
+          "top_m": 34.0,
+          "caption": "Beaux-Arts theatre with colonnade and mansard dome",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanoi_Opera_House (opened 1911)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-chi-minh-mausoleum",
+      "rank": 1037,
+      "group": "ho-chi-minh-mausoleum",
+      "name": "Ho Chi Minh Mausoleum",
+      "category": "monument",
+      "anchor": [
+        21.0367,
+        105.8347
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          90.0,
+          90.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1945,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ho-chi-minh-mausoleum",
+            "phase": "square"
+          },
+          "top_m": 6.0,
+          "caption": "Ba Đình Square review rostrum of 2 September 1945",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ba_%C4%90%C3%ACnh_Square"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ho-chi-minh-mausoleum"
+          },
+          "top_m": 21.6,
+          "caption": "Stepped grey granite mausoleum on Ba Đình Square",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ho_Chi_Minh_Mausoleum (inaugurated 1975, 21.6 m)"
+          ]
+        }
+      ]
     }
   ]
 }

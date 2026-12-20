@@ -481,4 +481,15 @@ mod tests {
         // CCTV HQ footprint stays cleared of surveyed boxes.
         assert!(nearby(39.91347, 116.45805, 2026, 30.).is_empty());
     }
+
+    #[test]
+    fn hanoi_towers_rise_progressively_by_era() {
+        assert!(nearby(21.0169, 105.7840, 1991, 800.).is_empty());
+        assert!(nearby(21.0269, 105.8568, 2002, 100.).contains(&130.));
+        assert!(!nearby(21.0169, 105.7840, 2010, 100.).contains(&329.));
+        assert!(nearby(21.0169, 105.7840, 2011, 100.).contains(&329.));
+        assert!(!nearby(21.0319, 105.8126, 2013, 100.).contains(&272.));
+        assert!(nearby(21.0319, 105.8126, 2014, 100.).contains(&272.));
+        assert!(nearby(20.9912, 105.9465, 2026, 100.).contains(&226.));
+    }
 }

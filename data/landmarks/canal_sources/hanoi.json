@@ -1,0 +1,288 @@
+{
+  "canal": {
+    "id": "hanoi-waterways",
+    "name": "Hanoi Lakes and Tô Lịch River",
+    "reaches": [
+      {
+        "id": "hanoi-west-lake",
+        "name": "West Lake (Hồ Tây)",
+        "width_m": 950.0,
+        "depth_m": 2.5,
+        "painted": true,
+        "stages": [
+          {
+            "from": -1000,
+            "state": "water",
+            "caption": "Red River oxbow lake north-west of the citadel",
+            "sources": [
+              "https://en.wikipedia.org/wiki/West_Lake_(Hanoi) (natural former meander of the Red River, ~5.3 km²)",
+              "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hanoi-truc-bach",
+        "name": "Trúc Bạch Lake",
+        "width_m": 320.0,
+        "depth_m": 2.0,
+        "painted": true,
+        "stages": [
+          {
+            "from": 1620,
+            "state": "water",
+            "caption": "separated from West Lake by the Thanh Niên dike in the 17th century",
+            "sources": [
+              "https://en.wikipedia.org/wiki/Tr%C3%BAc_B%E1%BA%A1ch_Lake (dike constructed 1620 CE splitting Trúc Bạch from Hồ Tây)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hanoi-hoan-kiem",
+        "name": "Hoàn Kiếm Lake (Hồ Gươm)",
+        "width_m": 220.0,
+        "depth_m": 2.0,
+        "painted": true,
+        "stages": [
+          {
+            "from": -500,
+            "state": "water",
+            "caption": "lake at the heart of historic Hanoi",
+            "sources": [
+              "https://en.wikipedia.org/wiki/Ho%C3%A0n_Ki%E1%BA%BFm_Lake (former Red River channel segment south of the Old Quarter)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hanoi-to-lich",
+        "name": "Tô Lịch River",
+        "width_m": 28.0,
+        "depth_m": 2.0,
+        "painted": true,
+        "stages": [
+          {
+            "from": 866,
+            "state": "water",
+            "caption": "historic western moat-river of Đại La and Thăng Long",
+            "sources": [
+              "https://en.wikipedia.org/wiki/T%C3%B4_L%E1%BB%8Bch_River",
+              "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "courses": [
+    [
+      "hanoi-west-lake",
+      [
+        [
+          21052500,
+          105812000
+        ],
+        [
+          21061500,
+          105817000
+        ],
+        [
+          21066000,
+          105825500
+        ],
+        [
+          21059000,
+          105833000
+        ],
+        [
+          21049000,
+          105834500
+        ]
+      ]
+    ],
+    [
+      "hanoi-truc-bach",
+      [
+        [
+          21044200,
+          105837500
+        ],
+        [
+          21048500,
+          105840000
+        ]
+      ]
+    ],
+    [
+      "hanoi-hoan-kiem",
+      [
+        [
+          21026200,
+          105852400
+        ],
+        [
+          21028900,
+          105852400
+        ],
+        [
+          21031500,
+          105852200
+        ]
+      ]
+    ],
+    [
+      "hanoi-to-lich",
+      [
+        [
+          21047990,
+          105804660
+        ],
+        [
+          21047500,
+          105804500
+        ],
+        [
+          21046710,
+          105804690
+        ],
+        [
+          21045990,
+          105805260
+        ],
+        [
+          21044960,
+          105805470
+        ],
+        [
+          21041490,
+          105805500
+        ],
+        [
+          21040020,
+          105806210
+        ],
+        [
+          21038960,
+          105806430
+        ],
+        [
+          21036870,
+          105806250
+        ],
+        [
+          21032550,
+          105803370
+        ],
+        [
+          21026920,
+          105798380
+        ],
+        [
+          21025430,
+          105797740
+        ],
+        [
+          21024340,
+          105797660
+        ],
+        [
+          21023790,
+          105797970
+        ],
+        [
+          21022030,
+          105800130
+        ],
+        [
+          21017140,
+          105803080
+        ],
+        [
+          21015440,
+          105804540
+        ],
+        [
+          21012760,
+          105807570
+        ],
+        [
+          21008530,
+          105814060
+        ],
+        [
+          21007470,
+          105815140
+        ],
+        [
+          21005720,
+          105816340
+        ],
+        [
+          21001520,
+          105818190
+        ],
+        [
+          21000010,
+          105818370
+        ],
+        [
+          20995050,
+          105814780
+        ],
+        [
+          20990930,
+          105813520
+        ],
+        [
+          20987860,
+          105813180
+        ],
+        [
+          20985220,
+          105814350
+        ],
+        [
+          20983290,
+          105815600
+        ],
+        [
+          20981980,
+          105816770
+        ],
+        [
+          20980350,
+          105818860
+        ],
+        [
+          20977950,
+          105824150
+        ],
+        [
+          20977150,
+          105825000
+        ],
+        [
+          20976600,
+          105825170
+        ],
+        [
+          20970660,
+          105824990
+        ],
+        [
+          20967590,
+          105823590
+        ],
+        [
+          20963030,
+          105817940
+        ],
+        [
+          20960410,
+          105813160
+        ]
+      ]
+    ]
+  ]
+}

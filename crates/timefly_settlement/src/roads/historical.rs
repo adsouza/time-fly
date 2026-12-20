@@ -38,6 +38,28 @@ static BEIJING_ROADS: LazyLock<Vec<IndexedRoad>> = LazyLock::new(|| {
         .collect()
 });
 
+static HANOI_ROADS: LazyLock<Vec<IndexedRoad>> = LazyLock::new(|| {
+    let raw: Vec<Road> =
+        serde_json::from_str(include_str!("../../../../data/roads/historical/hanoi.json"))
+            .expect("Hanoi historical street geometry");
+    raw.into_iter()
+        .map(|road| {
+            let (mut min_x, mut min_y) = (i32::MAX, i32::MAX);
+            let (mut max_x, mut max_y) = (i32::MIN, i32::MIN);
+            for &[x, y] in &road.points {
+                min_x = min_x.min(x);
+                max_x = max_x.max(x);
+                min_y = min_y.min(y);
+                max_y = max_y.max(y);
+            }
+            IndexedRoad {
+                bounds: [min_x, min_y, max_x, max_y],
+                road,
+            }
+        })
+        .collect()
+});
+
 pub fn routes(source: &SettlementSource, key: SettlementTileKey, year: f64) -> Vec<&'static Road> {
     if year >= f64::from(timefly_core::deep_time::PRESENT_YEAR_CE) {
         return Vec::new();
@@ -59,6 +81,25 @@ pub fn routes(source: &SettlementSource, key: SettlementTileKey, year: f64) -> V
         let min_y = ((lat - dy) * 1e7).floor() as i32;
         let max_y = ((lat + dy) * 1e7).ceil() as i32;
         for entry in BEIJING_ROADS.iter() {
+            let [bx0, by0, bx1, by1] = entry.bounds;
+            if bx1 >= min_x
+                && bx0 <= max_x
+                && by1 >= min_y
+                && by0 <= max_y
+                && entry.road.start <= year
+                && year < entry.road.end
+            {
+                out.push(&entry.road);
+            }
+        }
+    }
+    if (20.99..=21.07).contains(&lat) && (105.80..=105.89).contains(&lon) {
+        let dx = dy / lat.to_radians().cos().max(0.1);
+        let min_x = ((lon - dx) * 1e7).floor() as i32;
+        let max_x = ((lon + dx) * 1e7).ceil() as i32;
+        let min_y = ((lat - dy) * 1e7).floor() as i32;
+        let max_y = ((lat + dy) * 1e7).ceil() as i32;
+        for entry in HANOI_ROADS.iter() {
             let [bx0, by0, bx1, by1] = entry.bounds;
             if bx1 >= min_x
                 && bx0 <= max_x
@@ -161,5 +202,37 @@ mod tests {
         assert!(ring2_in(1992.) > 0);
         assert!(ring2_in(2025.) > 0);
         assert_eq!(ring2_in(2026.), 0);
+    }
+
+    #[test]
+    fn hanoi_historical_streets_distinguish_old_quarter_and_french_quarter() {
+        use crate::test_support::flat_source_at;
+        let mut ids: std::collections::HashSet<u64> =
+            ROUTES.values().flatten().map(|r| r.id).collect();
+        for entry in HANOI_ROADS.iter() {
+            let r = &entry.road;
+            assert!(ids.insert(r.id), "duplicate road id {}", r.id);
+            assert!(r.start < r.end && r.end <= 2026.);
+            assert!(r.width > 0. && r.crossing == 0 && r.conjectural == 0);
+            assert!(r.points.len() >= 2 && r.points.windows(2).all(|p| p[0] != p[1]));
+        }
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let old_q = flat_source_at(21.036, 105.850, 12.);
+        assert!(routes(&old_q, key, 1300.).is_empty());
+        assert!(!routes(&old_q, key, 1776.).is_empty());
+        assert!(!routes(&old_q, key, 1929.).is_empty());
+        assert!(routes(&old_q, key, 2026.).is_empty());
+
+        let french_q = flat_source_at(21.022, 105.852, 12.);
+        let fq_in = |year| {
+            routes(&french_q, key, year)
+                .into_iter()
+                .filter(|r| r.start == 1888.)
+                .count()
+        };
+        assert_eq!(fq_in(1776.), 0);
+        assert!(fq_in(1929.) > 0);
+        assert!(fq_in(1991.) > 0);
+        assert_eq!(fq_in(2026.), 0);
     }
 }

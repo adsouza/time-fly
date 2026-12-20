@@ -18,6 +18,7 @@ mod crossings;
 mod damascus;
 mod delhi;
 mod forts;
+mod hanoi;
 mod konark;
 mod lima;
 mod mexico;
@@ -229,6 +230,7 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| damascus::build(s, id))
         .or_else(|| lima::build(s, id))
         .or_else(|| delhi::build(s, id))
+        .or_else(|| hanoi::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

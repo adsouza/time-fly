@@ -78,6 +78,35 @@ fn beijing_imperial_waterways_appear_in_their_eras() {
 }
 
 #[test]
+fn hanoi_lakes_and_waterways_appear_in_their_eras() {
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let ids = |year: i32| {
+        let mut found: Vec<_> = for_region(&courses, &spec(21.035, 105.840, year))
+            .into_iter()
+            .map(|r| r.reach)
+            .filter(|id| id.starts_with("hanoi-"))
+            .collect();
+        found.sort_unstable();
+        found
+    };
+    assert_eq!(ids(400), ["hanoi-hoan-kiem", "hanoi-west-lake"]);
+    assert_eq!(
+        ids(1026),
+        ["hanoi-hoan-kiem", "hanoi-to-lich", "hanoi-west-lake"]
+    );
+    assert_eq!(
+        ids(1776),
+        [
+            "hanoi-hoan-kiem",
+            "hanoi-to-lich",
+            "hanoi-truc-bach",
+            "hanoi-west-lake"
+        ]
+    );
+}
+
+#[test]
 fn chicagos_engineered_main_stem_has_water_through_the_loop() {
     let (_, bytes) = shipped_parts();
     let courses = Courses::parse(bytes).unwrap();

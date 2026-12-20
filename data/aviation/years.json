@@ -56,6 +56,14 @@
   "ZBNY": [
    1910,
    "https://en.wikipedia.org/wiki/Beijing_Nanyuan_Airport (established 1910, China's oldest airport)"
+  ],
+  "VVGL": [
+   1936,
+   "Gia Lâm Airport opened 1936 (https://en.wikipedia.org/wiki/Gia_Lam_Airport)"
+  ],
+  "BACHMAI": [
+   1917,
+   "Bạch Mai Airfield opened 1917 under French Indochina (https://en.wikipedia.org/wiki/B%E1%BA%A1ch_Mai_Airfield)"
   ]
  },
  "closed": {
@@ -98,6 +106,10 @@
   "ZBNY": [
    2019,
    "https://en.wikipedia.org/wiki/Beijing_Nanyuan_Airport (closed 25 September 2019 when Beijing Daxing opened)"
+  ],
+  "BACHMAI": [
+   1975,
+   "Bạch Mai Airfield ceased military operations after 1975 (https://en.wikipedia.org/wiki/B%E1%BA%A1ch_Mai_Airfield)"
   ]
  },
  "opened_after_1991": {

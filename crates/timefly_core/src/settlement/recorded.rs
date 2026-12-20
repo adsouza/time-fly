@@ -792,4 +792,33 @@ mod tests {
             .unwrap();
         assert!(cahokia.occupied(YearsBp::of_year(1026)));
     }
+
+    #[test]
+    fn hanoi_tracks_thang_long_names_population_and_ancient_precursors() {
+        let hanoi = shipped_cities()
+            .iter()
+            .find(|c| c.name == "Hanoi")
+            .expect("Hanoi record");
+        assert_eq!(hanoi.name_in(1026.0), "Thăng Long");
+        assert_eq!(hanoi.name_in(1526.0), "Đông Kinh");
+        assert_eq!(hanoi.name_in(1776.0), "Đông Kinh");
+        assert_eq!(hanoi.name_in(1929.0), "Hà Nội");
+        assert!(hanoi.people_in(1026.0).unwrap() >= 20_000.0);
+        assert!(hanoi.people_in(1285.0).unwrap() < hanoi.people_in(1200.0).unwrap());
+        assert!(hanoi.people_in(1415.0).unwrap() < hanoi.people_in(1350.0).unwrap());
+
+        let sites = crate::settlement::shipped_sites();
+        let co_loa = sites.iter().find(|s| s.name == "Cổ Loa").expect("Cổ Loa");
+        assert!(co_loa.occupied(YearsBp::of_year(-200)));
+        assert!(co_loa.occupied(YearsBp::of_year(940)));
+        assert!(!co_loa.occupied(YearsBp::of_year(400)));
+        let long_bien = sites
+            .iter()
+            .find(|s| s.name == "Long Biên (Tống Bình)")
+            .expect("Long Biên");
+        assert!(long_bien.occupied(YearsBp::of_year(400)));
+        assert!(!long_bien.occupied(YearsBp::of_year(900)));
+        let dai_la = sites.iter().find(|s| s.name == "Đại La").expect("Đại La");
+        assert!(dai_la.occupied(YearsBp::of_year(900)));
+    }
 }

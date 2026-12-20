@@ -9,6 +9,7 @@ pub(super) fn original(id: &str) -> Option<Plan> {
     Some(match id {
         "estadio-nacional-de-brasilia" => Plan(Track, Main, 2.2, [15, 19, 15, 24], Blue, Concrete),
         "estadio-nacional-del-peru" => Plan(Track, Open, 2.4, [18, 22, 18, 24], Red, Concrete),
+        "hang-day-stadium" => Plan(Soccer, Main, 2.2, [10, 14, 10, 16], Red, Concrete),
         "fnb-stadium" => Plan(Soccer, Open, 2.4, [23, 28, 23, 31], Orange, Concrete),
         "melbourne-cricket-ground" => Plan(Cricket, Main, 2.0, [12, 18, 14, 26], Green, Brick),
         "narendra-modi-stadium" => Plan(Cricket, Sides, 2.1, [14, 22, 14, 26], Blue, Concrete),
@@ -496,6 +497,7 @@ fn modern_added(id: &str) -> Option<Plan> {
     Some(match id {
         "arun-jaitley-stadium" => Plan(Cricket, Sides, 2.0, [18, 26, 20, 28], Blue, Concrete),
         "estadio-nacional-del-peru" => Plan(Track, Ring, 3.0, [28, 34, 28, 34], Red, Louvers),
+        "hang-day-stadium" => Plan(Soccer, Sides, 2.5, [15, 22, 15, 24], Red, Concrete),
         "jawaharlal-nehru-stadium-delhi" => Plan(Track, Ring, 2.1, [26, 34, 26, 34], Blue, Truss),
         "workers-stadium-1959" => Plan(Track, Ring, 2.2, [28, 32, 28, 32], Green, Concrete),
         _ => return None,

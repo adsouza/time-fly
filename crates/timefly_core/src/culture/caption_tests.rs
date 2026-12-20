@@ -1437,6 +1437,58 @@ fn iwi_name_the_cities_of_aotearoa() {
     );
 }
 
+#[test]
+fn hanoi_captions_replace_wrong_southeast_asian_empires() {
+    for (year, expected) in [
+        (-200.0, Some("Âu Lạc · Cổ Loa")),
+        (41.0, Some("Trưng Sisters · Mê Linh")),
+        (250.0, Some("Chinese domination · Giao Chỉ (Long Biên)")),
+        (560.0, Some("Early Lý (Vạn Xuân) · Long Biên")),
+        (800.0, Some("Tang–Sui · Annam Protectorate (Đại La)")),
+        (940.0, Some("Ngô dynasty · Cổ Loa")),
+        (1026.0, Some("Lý dynasty · Đại Việt (Thăng Long)")),
+        (1300.0, Some("Trần dynasty · Đại Việt (Thăng Long)")),
+        (1415.0, Some("Ming occupation · Đông Quan")),
+        (1526.0, Some("Later Lê · Đại Việt (Đông Kinh)")),
+        (1776.0, Some("Restored Lê & Trịnh Lords · Đông Kinh")),
+        (1850.0, Some("Nguyễn dynasty · Việt Nam (Hà Nội)")),
+        (1929.0, Some("French Indochina · Tonkin (Hanoi)")),
+        (1946.0, Some("Democratic Republic of Vietnam · Hanoi")),
+        (1950.0, Some("First Indochina War · French-held Hanoi")),
+        (1960.0, Some("Democratic Republic of Vietnam · Hanoi")),
+        (1991.0, Some("Socialist Republic of Vietnam · Hanoi")),
+        (2026.0, Some("Socialist Republic of Vietnam · Hanoi")),
+    ] {
+        assert_eq!(
+            captions::hanoi_arrival(21.03, 105.85, year),
+            expected,
+            "{year}"
+        );
+    }
+    for (year, expected) in [
+        (250.0, "Chinese domination · Giao Chỉ (Long Biên)"),
+        (1026.0, "Lý dynasty · Đại Việt (Thăng Long)"),
+        (1526.0, "Later Lê · Đại Việt (Đông Kinh)"),
+        (1929.0, "French Indochina · Tonkin (Hanoi)"),
+        (1950.0, "First Indochina War · French-held Hanoi"),
+        (1991.0, "Socialist Republic of Vietnam · Hanoi"),
+        (2026.0, "Socialist Republic of Vietnam · Hanoi"),
+    ] {
+        let lines = Fly::new((21.03, 105.85), ce(year), true).texts_over(20.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{year}: {lines:?}"
+        );
+        assert!(
+            !lines.iter().any(|s| s.contains("Funan")
+                || s.contains("Srivijaya")
+                || s.contains("Khmer Empire")),
+            "{year}: {lines:?}"
+        );
+    }
+}
+
 /// D5 breaks a tie between captions of the same age and polygon by kind, in this order.
 #[test]
 fn kind_rank_orders_ties_by_d5() {

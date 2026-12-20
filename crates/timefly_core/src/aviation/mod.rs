@@ -1067,6 +1067,11 @@ mod tests {
         let berlin = |y| keys(y, 52.45, 13.35);
         assert!(berlin(1990).contains(&"TEMPELHOF") && berlin(2020).contains(&"TEGEL"));
         assert!(!berlin(2021).contains(&"TEGEL") && berlin(2021).contains(&"EDDB"));
+        let hanoi = |y| keys(y, 21.05, 105.84);
+        assert!(hanoi(1929).contains(&"BACHMAI") && !hanoi(1929).contains(&"VVGL"));
+        assert!(hanoi(1950).contains(&"BACHMAI") && hanoi(1950).contains(&"VVGL"));
+        assert!(hanoi(1991).contains(&"VVGL") && hanoi(1991).contains(&"VVNB"));
+        assert!(!hanoi(1991).contains(&"BACHMAI"));
         // A 1929 field hands over to the airport that grew on its site: at the midpoint of
         // their stops (1940 to Midway's 1950 row, 1960 to Stapleton's 1991 row).
         let chicago = |y| keys(y, 41.85, -87.8);
