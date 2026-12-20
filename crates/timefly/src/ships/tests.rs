@@ -428,6 +428,36 @@ fn every_kit_keeps_to_its_hull() {
     assert!(highest > harappan.form.deck_m + 1.5, "{highest}");
 }
 
+#[test]
+fn cargo_ship_hull_closes_ends_and_extends_deck_to_bow_and_stern() {
+    let kit = kits::kit("cargo-ship").unwrap();
+    let v = shipped_vessels()
+        .iter()
+        .find(|v| v.type_id == "cargo-ship")
+        .unwrap();
+    let mut b = timefly_landmarks::geometry::Builder::default();
+    meshes::hull(&mut b, &v.hull, &kit.form);
+    let half_l = v.hull.length_m as f32 / 2.0;
+    let deck_y = kit.form.deck_m - kit.form.deck_drop_m;
+    let positions = b.positions();
+    let has_end_cap = |sign: f32| {
+        positions
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .any(|pts| pts.iter().all(|p| (p.x - sign * half_l).abs() < 1e-3))
+    };
+    assert!(has_end_cap(-1.0), "stern transom must be closed");
+    assert!(has_end_cap(1.0), "bow transom must be closed");
+    let has_deck_at = |sign: f32| {
+        positions
+            .iter()
+            .any(|p| (p.x - sign * half_l).abs() < 1e-3 && (p.y - deck_y).abs() < 0.2)
+    };
+    assert!(has_deck_at(-1.0), "deck must reach stern ring");
+    assert!(has_deck_at(1.0), "deck must reach bow ring");
+}
+
 /// Oars sweep aft through the water and come out of it to swing forward; the stern wheel's
 /// paddles move aft along the bottom; a mast that carries sail is rigged.
 #[test]

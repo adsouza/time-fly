@@ -30,17 +30,16 @@ use crate::geometry::Builder;
 const WATER: [u8; 3] = [46, 70, 84];
 /// A reservoir's masonry rim.
 const RIM: [u8; 3] = [150, 144, 132];
-/// A mown meadow.
+/// A mown meadow colour (kept for regression tests ensuring meadows stay off the mesh).
+#[cfg(test)]
 const MEADOW: [u8; 3] = [104, 150, 70];
 /// Tree crowns, jittered tree by tree.
 const CROWN: [u8; 3] = [58, 92, 46];
 /// Trunks.
 const TRUNK: [u8; 3] = [72, 58, 46];
-/// How high (m) the water and the meadows lie over the pad, and how far (m) their sides, the
-/// rims and the trunks reach down under it. `grade_pad` zeroes terrain detail relief on the pad,
-/// so the meadows sit at [`GROUND_TOP_M`] and water just above it without floating into a raised
-/// mesa.
-const MEADOW_Y: f32 = super::models::GROUND_TOP_M;
+/// How high (m) the water lies over the pad, and how far (m) its sides, the rims and the
+/// trunks reach down under it. `grade_pad` zeroes terrain detail relief on the pad, so water sits
+/// just above [`GROUND_TOP_M`] without floating into a raised mesa.
 const WATER_Y: f32 = super::models::GROUND_TOP_M + 0.10;
 const SINK_M: f32 = 2.0;
 /// A reservoir's rim: its height (m) over the water and its width.
@@ -233,7 +232,9 @@ pub fn tree_placements(params: &Park) -> Vec<ParkTree> {
                 ParkTree {
                     local_xz: p,
                     crown_r_m: r,
-                    seed: params.seed ^ k,
+                    // Mix index bits into the upper seed bits so `ScatterInstance::shape`
+                    // (which shifts right by 12) spreads trees across all variants.
+                    seed: (params.seed ^ k).wrapping_mul(0x9E37_79B9),
                 },
             )
         })
@@ -253,16 +254,8 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
         }
     }
     let meadows = outlines(&params.lawn_outlines);
-    if lod != Lod::Far {
-        for &[x, z, l, w] in params.lawns.iter() {
-            let ring = outline(Vec2::new(x, z), Vec2::new(l, w) / 2.0, 0.0, 2.0);
-            flat(m.part(MEADOW), &ring, MEADOW_Y);
-            band(m.part(MEADOW), &ring, -SINK_M, MEADOW_Y);
-        }
-        for (ring, _) in &meadows {
-            prism(m.part(MEADOW), ring, -SINK_M, MEADOW_Y, false);
-        }
-    }
+    // Keep meadows/lawns as tree-free clearings on the textured terrain underneath rather
+    // than covering them with raised untextured solid green prisms.
     // At Lod::Full the shell spawns real BroadleafTree scatter pools from `tree_placements`.
     if lod != Lod::Full {
         let spots = tree_spots(params, &meadows, lod);
@@ -432,9 +425,13 @@ mod tests {
             }
         }
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
-        for c in [WATER, RIM, MEADOW] {
+        for c in [WATER, RIM] {
             assert!(colours.contains(&c), "{c:?}");
         }
+        assert!(
+            !colours.contains(&MEADOW),
+            "meadows should let textured terrain show"
+        );
         // At Lod::Full the shell spawns real broadleaf trees, not octahedra.
         assert!(!colours.contains(&TRUNK));
         // The reservoir sits low over the graded pad and its rim reaches below ground.
@@ -519,9 +516,13 @@ mod tests {
         let parsed = typed(params);
         let m = park(&parsed, Lod::Full).unwrap();
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
-        for c in [WATER, RIM, MEADOW] {
+        for c in [WATER, RIM] {
             assert!(colours.contains(&c), "{c:?}");
         }
+        assert!(
+            !colours.contains(&MEADOW),
+            "meadows should let textured terrain show"
+        );
         let lake: Vec<Vec2> = lake.iter().map(|&[x, z]| Vec2::new(x, z)).collect();
         let meadow: Vec<Vec2> = meadow.iter().map(|&[x, z]| Vec2::new(x, z)).collect();
         let tris: Vec<_> = m.triangles().collect();
@@ -565,5 +566,20 @@ mod tests {
         assert!(colours.contains(&WATER));
         assert!(!colours.contains(&MEADOW) && !colours.contains(&TRUNK));
         assert!(far.triangles().count() * 4 < mid);
+    }
+
+    #[test]
+    fn tree_placement_seeds_span_multiple_variants() {
+        let trees = tree_placements(&typed(params()));
+        assert!(!trees.is_empty());
+        let variants: std::collections::HashSet<usize> = trees
+            .iter()
+            .map(|t| ((t.seed & 0xFF_FFFF) as usize >> 12) % 3)
+            .collect();
+        assert_eq!(
+            variants.len(),
+            3,
+            "expected all 3 tree variants: {variants:?}"
+        );
     }
 }

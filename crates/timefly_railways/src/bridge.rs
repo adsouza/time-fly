@@ -9,14 +9,21 @@ const CLEARANCE: f32 = 8.;
 const APPROACH: f32 = 160.;
 const PANEL: f64 = 10.;
 type Key = (i32, i32);
+const SEAM_TOL_M: f64 = 2.;
+fn bin(p: DVec2) -> Key {
+    (
+        (p.x / SEAM_TOL_M).floor() as i32,
+        (p.y / SEAM_TOL_M).floor() as i32,
+    )
+}
 pub(super) fn key(p: DVec2) -> Key {
     ((p.x * 100.).round() as i32, (p.y * 100.).round() as i32)
 }
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Level {
-    water: f32,
-    distance: f32,
+    pub(super) water: f32,
+    pub(super) distance: f32,
 }
 impl Level {
     fn advance(self, d: f32) -> Self {
@@ -39,6 +46,7 @@ pub struct Profile {
     pub(super) ground: Vec<f32>,
     pub(super) grade: Vec<f32>,
     pub(super) step: f32,
+    pub(super) connected_wet_end: bool,
 }
 impl Profile {
     pub fn sample(
@@ -55,7 +63,13 @@ impl Profile {
                 let p = center + a.lerp(b, i as f64 / n as f64);
                 let w = blended_water(grid, p.x, p.y);
                 ground.push(timefly_core::terrain::blended_height_m(grid, p.x, p.y));
-                (w.ribbon_m >= 0. && w.thickness_m > 0.).then_some(Level {
+                // Ignore razor-thin standing-water shore edges (< 1.0 m deep) so coastal
+                // tracks grazing a coarse shore texel do not spawn an 8 m through-truss
+                // slicing at-grade across parallel shoreline highways.
+                let standing =
+                    f64::from(w.ribbon_m) >= timefly_core::hydrology::params::RIBBON_NONE_M;
+                let min_depth = if standing { 1.0 } else { 0.0 };
+                (w.ribbon_m >= 0. && w.thickness_m > min_depth).then_some(Level {
                     water: w.level_m,
                     distance: 0.,
                 })
@@ -70,6 +84,7 @@ impl Profile {
             ground,
             grade: vec![0.; n + 1],
             step: (a.distance(b) / n as f64) as f32,
+            connected_wet_end: false,
         }
     }
     pub fn panels(&self) -> usize {
@@ -121,22 +136,99 @@ fn improve(dst: &mut Option<Level>, src: Level) -> bool {
         false
     }
 }
+fn clear_wet_prefix(samples: &mut [Option<Level>], reverse: bool) -> bool {
+    let mut cleared = false;
+    let mut visit = |s: &mut Option<Level>| {
+        if s.is_some() {
+            *s = None;
+            cleared = true;
+            true
+        } else {
+            false
+        }
+    };
+    if reverse {
+        for s in samples.iter_mut().rev() {
+            if !visit(s) {
+                break;
+            }
+        }
+    } else {
+        for s in samples.iter_mut() {
+            if !visit(s) {
+                break;
+            }
+        }
+    }
+    cleared
+}
+
+fn prune_dead_end_wet_stubs(
+    edges: &mut [Profile],
+    neighbors: impl Fn(DVec2, bool, usize) -> Vec<(usize, usize)>,
+) -> Vec<bool> {
+    // Iteratively prune dead-end wet non-tram rail bridge stubs (e.g. disused piers or spurs)
+    // whose loose wet end lies strictly inside the draw RADIUS.
+    let mut pruned = vec![false; edges.len()];
+    loop {
+        let mut changed = false;
+        for i in 0..edges.len() {
+            if pruned[i] || edges[i].class & streetcars::NETWORK != 0 {
+                continue;
+            }
+            let n = edges[i].panels();
+            let (a, b) = (edges[i].a, edges[i].b);
+            let linked = |p| neighbors(p, false, i).into_iter().any(|(j, _)| !pruned[j]);
+            let mut cleared = false;
+            if !linked(a) && a.length() < RADIUS - 50. && edges[i].wet(0) {
+                cleared |= clear_wet_prefix(&mut edges[i].samples, false);
+            }
+            if !linked(b) && b.length() < RADIUS - 50. && edges[i].wet(n) {
+                cleared |= clear_wet_prefix(&mut edges[i].samples, true);
+            }
+            if cleared {
+                changed = true;
+                pruned[i] |= edges[i].samples.iter().all(Option::is_none);
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    pruned
+}
+
 pub(super) fn connect(edges: &mut [Profile]) {
     if !edges.iter().any(|e| e.samples.iter().any(Option::is_some)) {
         return;
     }
-    let mut ends: HashMap<(Key, bool), Vec<(usize, usize)>> = HashMap::new();
-    let mut queue = VecDeque::new();
+    type EndEntry = (usize, usize, DVec2);
+    let mut ends: HashMap<(Key, bool), Vec<EndEntry>> = HashMap::new();
     for (i, e) in edges.iter().enumerate() {
         let tram = e.class & streetcars::NETWORK != 0;
-        ends.entry((key(e.a), tram)).or_default().push((i, 0));
-        ends.entry((key(e.b), tram))
+        ends.entry((bin(e.a), tram)).or_default().push((i, 0, e.a));
+        ends.entry((bin(e.b), tram))
             .or_default()
-            .push((i, e.panels()));
-        if e.samples.iter().any(Option::is_some) {
-            queue.push_back(i)
-        }
+            .push((i, e.panels(), e.b));
     }
+    let tol2 = SEAM_TOL_M * SEAM_TOL_M;
+    let neighbors = |p: DVec2, tram: bool, self_idx: usize| -> Vec<(usize, usize)> {
+        let (bx, by) = bin(p);
+        (-1..=1)
+            .flat_map(|dx| (-1..=1).map(move |dy| (bx + dx, by + dy)))
+            .filter_map(|k| ends.get(&(k, tram)))
+            .flatten()
+            .filter(|&&(other, _, q)| other != self_idx && p.distance_squared(q) <= tol2)
+            .map(|&(other, j, _)| (other, j))
+            .collect()
+    };
+    let pruned = prune_dead_end_wet_stubs(edges, neighbors);
+    let mut queue: VecDeque<usize> = edges
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.samples.iter().any(Option::is_some))
+        .map(|(i, _)| i)
+        .collect();
     while let Some(i) = queue.pop_front() {
         let e = &mut edges[i];
         let n = e.panels();
@@ -153,12 +245,20 @@ pub(super) fn connect(edges: &mut [Profile]) {
         }
         for (p, l) in [(e.a, e.samples[0]), (e.b, e.samples[n])] {
             let Some(level) = l else { continue };
-            for &(other, j) in &ends[&(key(p), tram)] {
-                if improve(&mut edges[other].samples[j], level) {
-                    queue.push_back(other)
+            for (other, j) in neighbors(p, tram, i) {
+                if !pruned[other] && improve(&mut edges[other].samples[j], level) {
+                    queue.push_back(other);
                 }
             }
         }
+    }
+    for i in 0..edges.len() {
+        let tram = edges[i].class & streetcars::NETWORK != 0;
+        let n = edges[i].panels();
+        edges[i].connected_wet_end = edges[i].wet(n)
+            && neighbors(edges[i].b, tram, i)
+                .into_iter()
+                .any(|(j, jj)| !pruned[j] && edges[j].wet(jj));
     }
 }
 
@@ -381,6 +481,7 @@ mod tests {
             ground: vec![0.; 11],
             grade: vec![0.; 11],
             step: 10.,
+            connected_wet_end: false,
         };
         let mut edges = [
             edge(0., 100.),
@@ -528,5 +629,107 @@ mod tests {
                 .iter()
                 .all(|i| (*i as usize) < mesh.positions.len())
         );
+    }
+
+    #[test]
+    fn grazing_shallow_shore_water_does_not_trigger_through_truss() {
+        use timefly_core::{
+            deep_time::YearsBp,
+            geo::{geo_to_render, latlon_to_geo},
+            region::grid::{Field, RegionGrid, RegionSpec},
+        };
+        let make_grid = |depth: f32| {
+            let mut field = Field::dry(3, 1_000., vec![-depth; 9], vec![[0; 4]; 9]);
+            field.water_level_m_mut().fill(0.);
+            RegionGrid {
+                spec: RegionSpec {
+                    inner_res: 3,
+                    apron_res: 3,
+                    ..RegionSpec::new(
+                        geo_to_render(latlon_to_geo(0., 0.)),
+                        YearsBp::of_year(2026),
+                        1,
+                    )
+                },
+                inner: field.clone(),
+                apron: field,
+                boulders: Vec::new(),
+            }
+        };
+        let shallow = Profile::sample(
+            &make_grid(0.5),
+            DVec2::ZERO,
+            DVec2::new(-20., 0.),
+            DVec2::new(20., 0.),
+            None,
+        );
+        assert!(
+            shallow.samples.iter().all(Option::is_none),
+            "shallow < 1.0 m shore edge should not spawn a bridge truss"
+        );
+        let deep = Profile::sample(
+            &make_grid(2.0),
+            DVec2::ZERO,
+            DVec2::new(-20., 0.),
+            DVec2::new(20., 0.),
+            None,
+        );
+        assert!(
+            deep.samples.iter().all(Option::is_some),
+            "deep > 1.0 m standing water must still spawn a bridge"
+        );
+    }
+
+    #[test]
+    fn seam_join_bridges_quantized_endpoints_and_prunes_dead_end_wet_stubs() {
+        let wet = Some(Level {
+            water: 10.,
+            distance: 0.,
+        });
+        let edge = |ax: f64, ay: f64, bx: f64, by: f64, samples: Vec<Option<Level>>| Profile {
+            survey: None,
+            class: 0,
+            a: DVec2::new(ax, ay),
+            b: DVec2::new(bx, by),
+            ground: vec![0.; samples.len()],
+            grade: vec![0.; samples.len()],
+            step: 10.,
+            connected_wet_end: false,
+            samples,
+        };
+        // Two spans across a 0.1° cell seam separated by 1.2 m connect without terminal end posts.
+        let mut seam = [
+            edge(0., 0., 100., 0., vec![wet; 11]),
+            edge(101.2, 0., 200., 0., vec![wet; 11]),
+        ];
+        // Extend outer ends beyond RADIUS so they are not pruned as dead-end stubs.
+        seam[0].a = DVec2::new(-RADIUS, 0.);
+        seam[1].b = DVec2::new(RADIUS, 0.);
+        connect(&mut seam);
+        assert!(seam[0].connected_wet_end);
+        assert!(seam[0].samples.iter().all(Option::is_some));
+        assert!(seam[1].samples.iter().all(Option::is_some));
+
+        // Multi-segment dead-end wet stub inside RADIUS is pruned back to dry land.
+        let mut dry_to_wet = vec![None; 11];
+        for s in &mut dry_to_wet[5..] {
+            *s = wet;
+        }
+        let mut stub = [
+            edge(-100., 0., 0., 0., vec![None; 11]),
+            edge(0., 0., 100., 0., dry_to_wet),
+            edge(100., 0., 200., 0., vec![wet; 11]),
+        ];
+        connect(&mut stub);
+        assert!(stub[2].samples.iter().all(Option::is_none));
+        assert!(stub[1].samples.iter().all(Option::is_none));
+
+        // A river span clipped by RADIUS is kept.
+        let mut clipped = edge(-100., 0., RADIUS - 10., 0., vec![wet; 11]);
+        clipped.samples[0] = None;
+        let anchor = edge(-200., 0., -100., 0., vec![None; 11]);
+        let mut pair = [anchor, clipped];
+        connect(&mut pair);
+        assert!(pair[1].samples[10].is_some());
     }
 }

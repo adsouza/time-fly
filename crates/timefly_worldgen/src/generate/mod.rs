@@ -137,6 +137,10 @@ const SURVEY_RAMP_DEPTH_M: f64 = 5.0;
 /// [`SURVEYED_CHANNEL_GROUND_M`]: timefly_core::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
 const SURVEY_HILL_M: f64 = 70.0;
 
+/// Minimum carved depth (m) for a dry texel wetted by `harbour_bridge` so bilinear interpolation
+/// against adjacent bank texels keeps narrow sub-texel channels continuously below sea level.
+const BRIDGED_CHANNEL_DEPTH_M: f64 = 3.5;
+
 /// Continue the beach slope underwater. Returning to a shallow shelf offshore
 /// made the foam shader draw a second shoreline across open water.
 fn survey_bed_m(dir: RenderDir, year: timefly_core::deep_time::CalendarYear) -> f64 {
@@ -1378,7 +1382,8 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let ice = coarse.ice.max(snow).max(cap).clamp(0.0, 1.0);
         // The sea's shore only: a coast's coarse cell, where its texel's water rule lets the sea
         // stand. A low plain inland (Kanto's along the Tone) is no shore, however near sea level.
-        let shore = if sea && h > -SHORE_BAND_M && h <= SHORE_BAND_M {
+        let steep_coast = self.hydro.is_some_and(|hy| hy.has_coast_distances()) && coast_km <= 0.35;
+        let shore = if sea && h > -SHORE_BAND_M && (h <= SHORE_BAND_M || steep_coast) {
             SURFACE_SHORE
         } else {
             0
@@ -2079,7 +2084,12 @@ impl<F: CoarseField> Sampler<'_, F> {
         }
         // Deeper away from the surveyed line, as the land beside it rises
         // (survey_ramp_m), so the drawn shore follows the line, not the texels.
-        let bed = ground.m.min(survey_bed_m(at.dir, at.year));
+        let mut bed = ground.m.min(survey_bed_m(at.dir, at.year));
+        if correction == Some(true)
+            && !timefly_core::hydrology::coastmask::surveyed_water(at.dir, at.year)
+        {
+            bed = bed.min(-BRIDGED_CHANNEL_DEPTH_M);
+        }
         if at.h0 < 0.0 && carved.lake.is_none() && carved.hit.is_none() {
             ground.m = self.raised_shore_bed(at.kind, at.dir, bed);
             carved.h = ground.m;

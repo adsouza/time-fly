@@ -751,8 +751,22 @@ pub struct TileJob {
     playgrounds: Vec<crate::playgrounds::PlacedPlayground>,
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
-    had_modern: bool,
+    modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
+    /// World-space roof tops of accepted modern buildings, used to verify elevated `base > 0`
+    /// parts actually have a supporting structure beneath them.
+    placed_modern_tops: SurveyGround<f32>,
+    /// Elevated `base > 0` modern parts deferred until all ground-level buildings are seated.
+    pending_modern_elevated: Vec<PendingElevated>,
+}
+
+#[derive(Clone)]
+struct PendingElevated {
+    building: Building,
+    base: f32,
+    prior: Option<f32>,
+    pad: Option<Building>,
+    tank: Option<Building>,
 }
 
 #[derive(Clone)]
@@ -846,7 +860,7 @@ impl Placement {
             survey
                 .shore
                 .roof_height(&b.footprint)
-                .map_or(ground, |h| ground.max(h))
+                .map_or(highest, |h| highest.max(h))
         } else {
             ground
         };
@@ -940,15 +954,34 @@ fn drawn_height_m(b: &Building, band: Band, mesh: u16, above_ground_m: f32, uphi
         b.height_m + BUILDING_EMBED_M + above_ground_m
     } else if crate::meshes::MESHES[usize::from(mesh)] == "round_house" {
         crate::meshes::round_house_height(b.height_m, uphill_m)
-    } else {
+    } else if matches!(b.form, FORM_MOUND | FORM_SPHERE) {
         b.height_m * height_scale(mesh)
+    } else {
+        b.height_m * height_scale(mesh) + (uphill_m - BUILDING_EMBED_M).max(0.0)
     }
 }
 
+/// Whether a building footprint spanning `base_m..top_m` above ground intersects an elevated
+/// road or viaduct deck recorded in `survey.viaduct_levels` (positive lift values only).
+fn hits_viaduct(
+    survey: &crate::survey::Survey,
+    f: &timefly_core::settlement::OrientedRect,
+    base_m: f32,
+    top_m: f32,
+) -> bool {
+    if survey.viaduct_levels.is_empty() {
+        return false;
+    }
+    std::iter::once(f.centre)
+        .chain(f.corners())
+        .filter_map(|[x, z]| survey.viaduct_levels.height_near(x, z, 2.0))
+        .any(|lift| lift > 0.3 && base_m < lift + 3.0 && top_m > lift - 1.5)
+}
+
 /// Whether `b` (seated in `band`) can't stand where it is: on a railway, a mapped roof, a
-/// surveyed block or generated-only ground (unless mapped), surveyed ground, reserved works, a
-/// precinct, non-urban surveyed land (unless mapped), a factory on drawn water, a landmark or a
-/// canal.
+/// surveyed block or generated-only ground (unless mapped), surveyed ground, an elevated viaduct,
+/// reserved works, a precinct, non-urban surveyed land (unless mapped), a factory on drawn water,
+/// a landmark or a canal.
 fn blocked(
     source: &SettlementSource,
     survey: &crate::survey::Survey,
@@ -967,6 +1000,7 @@ fn blocked(
             || survey.blocks.overlaps(f)
             || survey.generated_only.overlaps(f)
             || survey.planted_only.overlaps(f)
+            || hits_viaduct(survey, f, 0.0, b.height_m)
     };
     let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
     let point_blocked =
@@ -1074,8 +1108,10 @@ impl TileJob {
             playgrounds: Vec::new(),
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
-            had_modern: false,
+            modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
+            placed_modern_tops: SurveyGround::default(),
+            pending_modern_elevated: Vec::new(),
         }
     }
 
@@ -1168,6 +1204,9 @@ impl TileJob {
             None if self.inputs.has_modern() => {
                 self.step_modern(source);
                 if !self.inputs.has_modern() {
+                    // Seat deferred elevated `base > 0` parts in ascending order now that all
+                    // ground-level hosts are placed, rejecting orphan floating pieces.
+                    self.seat_pending_modern_elevated(source);
                     // The tile's present-day buildings are in: its mapped playgrounds,
                     // car parks and pitches lie between them.
                     self.seat_mapped_playgrounds(source);
@@ -1212,7 +1251,11 @@ impl TileJob {
                     age.year() == CalendarYear::PRESENT,
                     age.calendar_year(),
                 )
-                .with_modern_survey(self.had_modern),
+                .with_modern_coverage(
+                    self.modern_coverage.as_deref().unwrap_or(&[]),
+                    DVec2::from(basis.dir_to_local(site.centre).unwrap_or_default()),
+                    carry.turn,
+                ),
             ));
         }
         let laid = regional_layout(&site, age);
@@ -1827,9 +1870,11 @@ impl TileJob {
     }
 
     fn step_modern(&mut self, source: &SettlementSource) {
-        self.had_modern = true;
-        let skyline = source.mapped_skyline.read().unwrap();
         let basis = source.grid.spec.frame().basis();
+        if self.modern_coverage.is_none() {
+            self.modern_coverage = Some(self.inputs.modern_coverage(&basis));
+        }
+        let skyline = source.mapped_skyline.read().unwrap();
         let kit = source.kits.kits.for_family("metro");
         let survey = &mut self.survey;
         let placed_ground = &mut self.placed_modern_ground;
@@ -1864,22 +1909,34 @@ impl TileJob {
                     None
                 };
                 let [x, z] = f.centre;
-                let base_m = base;
-                let hits_viaduct = survey
-                    .viaduct_levels
-                    .height_near(x, z, f.half[0].max(f.half[1]))
-                    .is_some_and(|neg| {
-                        let lift = -neg;
-                        lift > 0.3 && base_m < lift + 3.0 && b.height_m > lift - 1.5
-                    });
+                let hits_viaduct = hits_viaduct(survey, f, base, b.height_m);
+                let hits_rail = base < 6.0
+                    && source
+                        .rails
+                        .as_ref()
+                        .is_some_and(|r| r.overlaps_footprint(f.centre, f.half, f.yaw));
                 if (!owns && prior.is_none())
                     || hits_viaduct
+                    || hits_rail
                     || prior.is_some_and(|h| h >= b.height_m)
                     || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
                         timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
                             && !survey.shore.near(x, z, 0.)
                     })
                 {
+                    return;
+                }
+                if base > 0. {
+                    if !owns {
+                        return;
+                    }
+                    self.pending_modern_elevated.push(PendingElevated {
+                        building: b,
+                        base,
+                        prior,
+                        pad,
+                        tank,
+                    });
                     return;
                 }
                 let placement = Placement {
@@ -1902,49 +1959,121 @@ impl TileJob {
                 else {
                     return;
                 };
-                if base > 0. {
-                    // The building's measured height is its top above ground, including
-                    // the podium. Only the volume above its support is solid.
-                    let bottom = base.max(prior.unwrap_or_default());
-                    placed.ground_m += (placed.building.height_m - host_height_m) + bottom;
-                    placed.building.height_m = host_height_m - bottom;
-                } else {
-                    let [a, b, c, d] = corners;
-                    if prior.is_some()
-                        && 2.0 * f.half[0].min(f.half[1]) >= 4.0
-                        && 4.0 * f.half[0] * f.half[1] >= 25.0
-                    {
-                        // Only a substantial part that passed the same water, OHM and landmark
-                        // checks as its owner may displace a neighbouring proxy.
-                        self.replacements.insert([a, b, c]);
-                        self.replacements.insert([a, c, d]);
-                    }
-                    if !owns {
-                        return;
-                    }
-                    // Keep podiums, annexes and stacked parts intact.
-                    if !part {
-                        placed.style_mapped_house(source, survey);
-                        placed_ground.insert([a, b, c]);
-                        placed_ground.insert([a, c, d]);
-                    }
-                    let ground = Arc::make_mut(&mut survey.generated_only);
-                    ground.insert([a, b, c]);
-                    ground.insert([a, c, d]);
-                    survey.paint_mapped_roof(
-                        corners,
-                        source.kits.family(kit).material(placed.building.material),
-                    );
+                let [a, b, c, d] = corners;
+                let top_world = placed.ground_m + placed.building.height_m;
+                self.placed_modern_tops.insert_with([a, b, c], top_world);
+                self.placed_modern_tops.insert_with([a, c, d], top_world);
+                if prior.is_some()
+                    && 2.0 * f.half[0].min(f.half[1]) >= 4.0
+                    && 4.0 * f.half[0] * f.half[1] >= 25.0
+                {
+                    // Only a substantial part that passed the same water, OHM and landmark
+                    // checks as its owner may displace a neighbouring proxy.
+                    self.replacements.insert([a, b, c]);
+                    self.replacements.insert([a, c, d]);
                 }
+                if !owns {
+                    return;
+                }
+                // Keep podiums, annexes and stacked parts intact.
+                if !part {
+                    placed.style_mapped_house(source, survey);
+                    placed_ground.insert([a, b, c]);
+                    placed_ground.insert([a, c, d]);
+                }
+                let ground = Arc::make_mut(&mut survey.generated_only);
+                ground.insert([a, b, c]);
+                ground.insert([a, c, d]);
+                survey.paint_mapped_roof(
+                    corners,
+                    source.kits.family(kit).material(placed.building.material),
+                );
                 let attachments = seat_roof_attachments(&placed, host_height_m, pad, tank);
                 self.buildings.push(placed);
                 self.buildings.extend(attachments);
             });
     }
 
+    /// Seats deferred `base > 0` modern building parts in ascending elevation order, verifying
+    /// each part sits on a surviving lower building/roof and embedding it slightly to avoid gaps.
+    fn seat_pending_modern_elevated(&mut self, source: &SettlementSource) {
+        if self.pending_modern_elevated.is_empty() {
+            return;
+        }
+        let mut pending = std::mem::take(&mut self.pending_modern_elevated);
+        pending.sort_by(|a, b| a.base.total_cmp(&b.base));
+        let skyline = source.mapped_skyline.read().unwrap();
+        let kit = source.kits.kits.for_family("metro");
+        for item in pending {
+            let PendingElevated {
+                building: b,
+                base,
+                prior,
+                pad,
+                tank,
+            } = item;
+            let f = &b.footprint;
+            let corners = f.corners().map(DVec2::from);
+            let [x, z] = f.centre;
+            let host_height_m = b.height_m;
+            let placement = Placement {
+                kit,
+                style: Style::Metro,
+                urban: true,
+                carthage: false,
+                platform_top_m: None,
+                climate: climate_at(
+                    &source.grid,
+                    source.grid.spec.snapshot,
+                    x,
+                    z,
+                    building_seed(&b),
+                ),
+            };
+            let Some(mut placed) =
+                placement.seat(source, &self.survey, &skyline.roofs, b, Band::Mapped)
+            else {
+                continue;
+            };
+            let ground_ref = placed.ground_m + BUILDING_EMBED_M;
+            let placed_support = std::iter::once(f.centre)
+                .chain(f.corners())
+                .filter_map(|[cx, cz]| self.placed_modern_tops.height_near(cx, cz, 1.0))
+                .reduce(f32::max);
+            let prior_support = prior.map(|h| ground_ref + h);
+            let Some(support_y) = (match (placed_support, prior_support) {
+                (Some(a), Some(b)) => Some(a.max(b)),
+                (a, b) => a.or(b),
+            }) else {
+                // No ground-level, lower-tier, or skyline roof host survived beneath this part.
+                continue;
+            };
+            let bottom = base.max(prior.unwrap_or_default());
+            let base_world = ground_ref + bottom;
+            let top_world = placed.ground_m + placed.building.height_m;
+            // Reject orphan parts whose base floats well above the highest supporting roof.
+            if base_world > support_y + 2.0 || top_world <= base_world + 0.5 {
+                continue;
+            }
+            let seated_base = base_world.min(support_y);
+            placed.ground_m = seated_base;
+            placed.building.height_m = (top_world - seated_base).max(0.5);
+            // Elevated rooftop parts should never grow climbing vines starting in mid-air.
+            placed.temperate = false;
+            let [a, b, c, d] = corners;
+            self.placed_modern_tops.insert_with([a, b, c], top_world);
+            self.placed_modern_tops.insert_with([a, c, d], top_world);
+            let attachments = seat_roof_attachments(&placed, host_height_m, pad, tank);
+            self.buildings.push(placed);
+            self.buildings.extend(attachments);
+        }
+    }
+
     /// The placed tile (all of it once [`TileJob::step`] has said it is done).
     pub fn finish(mut self) -> TileLayout {
         // Street bearings are needed only while laying out the tile; reservations persist.
+        self.placed_modern_tops = Default::default();
+        self.pending_modern_elevated.clear();
         self.survey.finish_roof_paint();
         self.survey.streets = Default::default();
         self.survey.shore = Default::default();
@@ -2473,7 +2602,7 @@ mod mapped_neighbour_tests {
                 face.draw(origin, &mut colours, &mut bank);
             }
             if form == PIER_SHORE {
-                assert!(colours.is_empty());
+                assert!(colours.keys().all(|&c| c == [92, 88, 82]));
                 assert_eq!(bank.positions().len(), 3);
                 for p in bank.positions() {
                     assert_eq!(p.y, SHORE_HEIGHT_M);
@@ -2608,9 +2737,20 @@ mod mapped_neighbour_tests {
                 ],
                 77.,
             );
+            if base.is_some() {
+                job.inputs =
+                    crate::survey::Inputs::with_modern_test_rows(&[(Some(0), 50), (base, 120)]);
+            }
             job.step(&source);
-            let placed = job.buildings[0];
             let grade = 77.;
+            let placed = if base.is_some() {
+                *job.buildings
+                    .iter()
+                    .max_by(|a, b| a.ground_m.total_cmp(&b.ground_m))
+                    .unwrap()
+            } else {
+                job.buildings[0]
+            };
             let bottom = base.map_or(-BUILDING_EMBED_M, |_| 5.);
             assert!((placed.ground_m - (grade + bottom)).abs() < 1e-4);
             assert!((placed.ground_m + placed.building.height_m - (grade + 12.)).abs() < 1e-4);
@@ -2660,11 +2800,19 @@ mod mapped_neighbour_tests {
         let source = dry_source(0., 0.);
         let mut grounded = modern_job(&source, 0, Some(0));
         grounded.step(&source);
+        let f = grounded.buildings[0].building.footprint;
+        let [a, b, c, _] = f.corners().map(DVec2::from);
         let ground = grounded.buildings[0].ground_m + BUILDING_EMBED_M;
         assert_eq!(
             grounded.buildings[0].building.height_m,
             12. + BUILDING_EMBED_M
         );
+        source
+            .mapped_skyline
+            .write()
+            .unwrap()
+            .roofs
+            .insert_with([a, b, c], 5.);
         let mut job = modern_job(&source, 0, Some(50));
         let roofs = job.survey.roofs.clone();
         job.step(&source);
@@ -3191,7 +3339,7 @@ mod stream_tests {
         let tri = [[10.0, 10.0], [20.0, 10.0], [10.0, 20.0]].map(DVec2::from);
         Arc::make_mut(&mut job.survey.ground).insert(tri);
         Arc::make_mut(&mut job.survey.generated_only).insert(tri);
-        Arc::make_mut(&mut job.survey.viaduct_levels).insert_with(tri, -5.0);
+        Arc::make_mut(&mut job.survey.viaduct_levels).insert_with(tri, 5.0);
         Arc::make_mut(&mut job.survey.paths).insert(tri);
         Arc::make_mut(&mut job.survey.planted_only).insert(tri);
         Arc::make_mut(&mut job.survey.pier_decks).insert_with(tri, 2.0);
@@ -3205,6 +3353,169 @@ mod stream_tests {
         assert!(layout.survey.factory_zones.boundary_is_empty());
         assert!(!layout.survey.ground.is_empty());
         assert!(!layout.survey.generated_only.is_empty());
+    }
+
+    #[test]
+    fn elevated_viaduct_levels_populate_during_survey_and_block_buildings() {
+        use crate::roads;
+        let source = crate::test_support::flat_source_at(0., 0., 10.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut survey = crate::survey::Survey::default();
+        let mut network = roads::Network::default();
+        // Elevated roadway (lift 8 m) over a ground-level cross street (lift 0 m).
+        let viaduct_row: roads::Road =
+            serde_json::from_str("[1,1950,2027,10,1,1,0,0,[[0,0],[20000,0]]]").unwrap();
+        let ground_row: roads::Road =
+            serde_json::from_str("[2,1950,2027,8,1,0,0,0,[[0,0],[20000,0]]]").unwrap();
+        network.add(
+            [DVec2::new(-30.0, 0.0), DVec2::new(30.0, 0.0)],
+            &viaduct_row,
+            [70, 74, 78],
+            [DVec2::splat(-500.0), DVec2::splat(500.0)],
+            timefly_core::works::Clearance::default(),
+            None,
+        );
+        network.add(
+            [DVec2::new(0.0, -30.0), DVec2::new(0.0, 30.0)],
+            &ground_row,
+            [120, 120, 120],
+            [DVec2::splat(-500.0), DVec2::splat(500.0)],
+            timefly_core::works::Clearance::default(),
+            None,
+        );
+        network.seed(DVec2::new(-30.0, 0.0), 8.0);
+        network.seed(DVec2::new(30.0, 0.0), 8.0);
+        while network.pending() {
+            network.step(&source, key, &mut survey);
+        }
+        // `viaduct_levels` must be populated BEFORE `finish()` with positive lifts only,
+        // so the 0 m ground street does NOT mask the elevated viaduct.
+        assert!(!survey.viaduct_levels.is_empty());
+        let b_rect = timefly_core::settlement::OrientedRect {
+            centre: [0.0, 0.0],
+            half: [8.0, 8.0],
+            yaw: 0.0,
+        };
+        assert!(
+            hits_viaduct(&survey, &b_rect, 0.0, 20.0),
+            "building passing through 8 m viaduct must be rejected despite 0 m street underneath"
+        );
+        assert!(
+            !hits_viaduct(&survey, &b_rect, 0.0, 4.0),
+            "low structure clearly below 8 m viaduct should remain allowed"
+        );
+    }
+
+    #[test]
+    fn modern_buildings_clear_ground_level_rails_only_below_six_metres() {
+        let mut source = crate::test_support::flat_source_at(0., 0., 10.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let basis = source.grid.spec.frame().basis();
+        let mut probe = crate::survey::Inputs::with_modern_test_rows(&[(None, 120)]);
+        let mut centre = None;
+        probe.step_modern(&basis, key, |b, _, _, _, _, _| {
+            centre = Some(b.footprint.centre);
+        });
+        let [cx, cz] = centre.expect("fixture modern building");
+        let mut rails = timefly_core::works::RailClearance::default();
+        rails.add(DVec2::new(cx - 50.0, cz), DVec2::new(cx + 50.0, cz), true);
+        source.rails = Some(Arc::new(rails));
+
+        let mut ground = TileJob::new(&source, key);
+        ground.inputs = crate::survey::Inputs::with_modern_test_rows(&[(None, 120)]);
+        ground.step_modern(&source);
+        assert!(
+            ground.buildings.is_empty(),
+            "ground-level modern building must clear surveyed rail"
+        );
+
+        let mut elevated = TileJob::new(&source, key);
+        elevated.inputs = crate::survey::Inputs::with_modern_test_rows(&[(Some(80), 200)]);
+        elevated.step_modern(&source);
+        assert_eq!(
+            elevated.pending_modern_elevated.len(),
+            1,
+            "elevated part >= 6 m above track should remain eligible"
+        );
+    }
+
+    #[test]
+    fn elevated_modern_parts_require_support_and_disable_vines() {
+        let source = crate::test_support::flat_source_at(40.685, -73.982, 10.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let make_part = |x: f64, z: f64, base: f32, height: f32| PendingElevated {
+            building: Building {
+                form: FORM_HOUSE,
+                material: timefly_core::settlement::layout::MATERIAL_MONUMENT,
+                height_m: height,
+                footprint: timefly_core::settlement::OrientedRect {
+                    centre: [x, z],
+                    half: [6.0, 6.0],
+                    yaw: 0.0,
+                },
+            },
+            base,
+            prior: None,
+            pad: None,
+            tank: None,
+        };
+        let mut job = TileJob::new(&source, key);
+        // Orphan elevated part at (100, 100) with no host beneath it.
+        job.pending_modern_elevated
+            .push(make_part(100.0, 100.0, 20.0, 35.0));
+        // Supported elevated part at (0, 0) over a host whose roof stands at world y = 30.0 (10 + 20).
+        let host_corners = [
+            DVec2::new(-10.0, -10.0),
+            DVec2::new(10.0, -10.0),
+            DVec2::new(10.0, 10.0),
+            DVec2::new(-10.0, 10.0),
+        ];
+        job.placed_modern_tops
+            .insert_with([host_corners[0], host_corners[1], host_corners[2]], 30.0);
+        job.placed_modern_tops
+            .insert_with([host_corners[0], host_corners[2], host_corners[3]], 30.0);
+        job.pending_modern_elevated
+            .push(make_part(0.0, 0.0, 20.0, 35.0));
+
+        job.seat_pending_modern_elevated(&source);
+        assert_eq!(
+            job.buildings.len(),
+            1,
+            "orphan elevated part must be dropped"
+        );
+        let placed = &job.buildings[0];
+        assert!(!placed.temperate, "elevated part must not grow vines");
+        assert!(
+            (placed.ground_m - 30.0).abs() < 1e-4,
+            "part should seat flush onto supporting roof"
+        );
+        assert!((placed.ground_m + placed.building.height_m - 45.0).abs() < 0.5);
+    }
+
+    #[test]
+    fn sloped_hillside_buildings_lift_roofs_above_highest_corner() {
+        let b = Building {
+            form: FORM_HOUSE,
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+            height_m: 8.0,
+            footprint: timefly_core::settlement::OrientedRect {
+                centre: [0.0, 0.0],
+                half: [6.0, 6.0],
+                yaw: 0.0,
+            },
+        };
+        let mesh = 0; // non-round_house procedural mesh
+        let flat_h = drawn_height_m(&b, Band::Any, mesh, 0.0, BUILDING_EMBED_M);
+        let slope_h = drawn_height_m(&b, Band::Any, mesh, 0.0, 5.0 + BUILDING_EMBED_M);
+        assert!(
+            (slope_h - flat_h - 5.0).abs() < 1e-4,
+            "procedural hillside building must rise by uphill delta above embed"
+        );
+        let mapped_h = drawn_height_m(&b, Band::Mapped, mesh, 5.0, 5.0 + BUILDING_EMBED_M);
+        assert!(
+            (mapped_h - (8.0 + BUILDING_EMBED_M + 5.0)).abs() < 1e-4,
+            "mapped hillside building roof must clear highest corner"
+        );
     }
 
     #[test]

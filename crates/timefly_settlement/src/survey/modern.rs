@@ -123,6 +123,26 @@ impl Inputs {
         !self.modern.is_empty()
     }
 
+    /// Region-space AABBs of loaded present-day modern building frames with spatial bounds.
+    pub fn modern_coverage(&self, basis: &FrameBasis) -> Vec<[DVec2; 2]> {
+        self.modern
+            .iter()
+            .filter_map(|frame| {
+                let b = frame.bounds?;
+                let [w, s, e, n] = [b[0], b[1], b[2], b[3]].map(|v| v * 1e-7);
+                let mut lo = DVec2::splat(f64::INFINITY);
+                let mut hi = DVec2::splat(f64::NEG_INFINITY);
+                for (lat, lon) in [(s, w), (s, e), (n, w), (n, e)] {
+                    let (x, z) = basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))?;
+                    let p = DVec2::new(x, z);
+                    lo = lo.min(p);
+                    hi = hi.max(p);
+                }
+                lo.is_finite().then_some([lo, hi])
+            })
+            .collect()
+    }
+
     pub fn step_modern(
         &mut self,
         basis: &FrameBasis,

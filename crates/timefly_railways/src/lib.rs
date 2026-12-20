@@ -313,10 +313,9 @@ impl Build {
             else {
                 continue;
             };
-            // Before the present every drawn line keeps the generated buildings off: they have
-            // no surveyed rights of way to stand clear of (renders, 2026-12-18: a 1950
-            // hospital stood across Footscray's railway).
-            let keeps_buildings_off = edge.survey.is_some() || year != PRESENT_YEAR_CE;
+            // Keep ground-level buildings clear of every non-tram rail line (and all dated or
+            // surveyed lines) so tracks do not run through blocks without a survey box.
+            let keeps_buildings_off = !TRAM || edge.survey.is_some() || year != PRESENT_YEAR_CE;
             let radius = if keeps_buildings_off {
                 config.building_radius
             } else {
@@ -900,6 +899,25 @@ fn station(
         drawn_ground_m(near.grid, near.settings, q.x, q.y, lod)
     });
     let terrain = (ground[0] + ground[1]) * 0.5;
+    // Span surveyed concrete, steel, and stone viaducts level between their abutment ends
+    // instead of draping them down into steep coastal valleys.
+    let rise = match plan.mapped {
+        Some(v)
+            if rise > 0.
+                && plan.panels > 1
+                && matches!(
+                    v.style,
+                    urban::Style::Concrete | urban::Style::Steel | urban::Style::Brick
+                ) =>
+        {
+            let t = (s / plan.length).clamp(0., 1.) as f32;
+            let g0 = profile.ground[0] + v.at(0.);
+            let g1 = profile.ground[plan.panels] + v.at(1.);
+            let chord = g0 + (g1 - g0) * t;
+            (terrain + rise).max(chord) - terrain
+        }
+        _ => rise,
+    };
     let (mut heights, elevated) = settle_heights(ground, terrain, rise, shift, deck, || {
         profile.ground[index] + shift
     });
@@ -993,7 +1011,9 @@ fn next_station_s(
 /// Whether a bridge's run ends at `panel`: at the strip's last panel, off an elevated station,
 /// or where a wet panel's water is not the profile's.
 fn span_ends(plan: &StripPlan, profile: &bridge::Profile, st: &Station, panel: &Panel) -> bool {
-    panel.index == plan.panels || !st.elevated || (panel.wet && !profile.wet(panel.index))
+    (panel.index == plan.panels && !(panel.wet && profile.connected_wet_end))
+        || !st.elevated
+        || (panel.wet && !profile.wet(panel.index))
 }
 
 /// Whether a pier stands under `panel`: where support begins, every fifth panel and at each
@@ -1200,6 +1220,66 @@ mod tests {
             assert!(!column(30.));
             assert!(!column(-10.));
         }
+    }
+
+    #[test]
+    fn non_tram_present_day_tracks_reserve_building_clearance() {
+        use timefly_core::{
+            deep_time::YearsBp,
+            region::grid::{Field, RegionSpec},
+        };
+        let spec = RegionSpec {
+            inner_res: 3,
+            apron_res: 3,
+            ..RegionSpec::new(
+                geo_to_render(latlon_to_geo(43.645, -79.38)),
+                YearsBp::of_year(PRESENT_YEAR_CE),
+                1,
+            )
+        };
+        let field = Field::dry(3, 30_000., vec![75.; 9], vec![[0; 4]; 9]);
+        let grid = RegionGrid {
+            spec,
+            inner: field.clone(),
+            apron: field,
+            boulders: Default::default(),
+        };
+        let mut raw = [0u8; 12];
+        // Offset endpoint b by +0.002° east (~160 m); start/end years 0 (always active).
+        raw[4..6].copy_from_slice(&200i16.to_le_bytes());
+        let mut build = Build::default();
+        let config = BuildConfig {
+            building_radius: 1000.,
+            shore_height_m: 0.,
+            replaces_track: |_, _, _| false,
+        };
+        let cell = Cell {
+            tile: 0,
+            slot: 0,
+            lon: -79.38,
+            lat: 43.645,
+        };
+        build.collect::<false>(
+            &grid,
+            DVec2::ZERO,
+            CalendarYear(PRESENT_YEAR_CE),
+            cell,
+            &raw,
+            &[0],
+            &config,
+        );
+        let mid = grid
+            .spec
+            .frame()
+            .basis()
+            .dir_to_local(geo_to_render(latlon_to_geo(43.645, -79.379)))
+            .unwrap();
+        assert!(
+            build
+                .clearance
+                .overlaps_footprint([mid.0, mid.1], [4., 4.], 0.),
+            "present-day non-tram rail must keep ground buildings clear even without survey box"
+        );
     }
 
     mod properties {

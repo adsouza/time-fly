@@ -184,15 +184,72 @@ fn build(
                 // Kerbs, paint and street furniture are too low or thin for their shadows to
                 // show at the sun's cascade resolution, and would add a draw per cascade.
                 NotShadowCaster,
-                VisibilityRange {
-                    start_margin: 0.0..0.0,
-                    end_margin: FADE_M,
-                    // The culling from the mesh's middle too, as the fade measures.
-                    use_aabb: true,
-                },
+                // Abrupt range avoids VISIBILITY_RANGE_DITHER: under DepthPrepass with a
+                // sky-blue clear color, dithered discards let solid prepass depth punch
+                // sky-blue strips through the road and terrain underneath.
+                VisibilityRange::abrupt(0.0, FADE_M.end),
                 ChildOf(parent),
             ));
         }
     }
     parent
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::asset::AssetPlugin;
+    use timefly_settlement::street_detail::Piece;
+
+    #[test]
+    fn street_detail_uses_abrupt_visibility_range() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()));
+        app.init_asset::<Mesh>();
+        app.init_asset::<StandardMaterial>();
+        let tile = app.world_mut().spawn_empty().id();
+        let pieces = vec![Piece::Paint {
+            corners: [
+                Vec3::new(0.0, 0.1, 0.0),
+                Vec3::new(4.0, 0.1, 0.0),
+                Vec3::new(4.0, 0.1, 1.0),
+                Vec3::new(0.0, 0.1, 1.0),
+            ],
+            colour: [230, 230, 224],
+        }];
+        let mut drawn = Drawn::default();
+        let parent = {
+            let mut meshes = app.world_mut().remove_resource::<Assets<Mesh>>().unwrap();
+            let mut materials = app
+                .world_mut()
+                .remove_resource::<Assets<StandardMaterial>>()
+                .unwrap();
+            let mut queue = bevy::ecs::world::CommandQueue::default();
+            let mut commands = Commands::new(&mut queue, app.world());
+            let entity = build(
+                &mut commands,
+                (&mut meshes, &mut materials),
+                &mut drawn,
+                ((tile, 0, 0), DVec2::ZERO, DVec2::ZERO, DVec2::ZERO, &pieces),
+            );
+            queue.apply(app.world_mut());
+            app.world_mut().insert_resource(meshes);
+            app.world_mut().insert_resource(materials);
+            entity
+        };
+        app.world_mut().flush();
+        let mut ranges = app
+            .world_mut()
+            .query_filtered::<&VisibilityRange, With<ChildOf>>();
+        let found: Vec<_> = ranges.iter(app.world()).filter(|_| true).collect();
+        assert!(!found.is_empty(), "expected street detail child entity");
+        assert!(app.world().get::<ChildOf>(parent).is_some());
+        for range in found {
+            assert!(
+                range.is_abrupt(),
+                "street detail must use abrupt VisibilityRange to match DepthPrepass"
+            );
+            assert_eq!(range.end_margin.end, FADE_M.end);
+        }
+    }
 }

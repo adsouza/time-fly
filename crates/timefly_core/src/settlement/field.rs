@@ -385,7 +385,7 @@ impl SettlementField {
     }
 
     /// A city district's paved square, its temple's rings and its bazaars.
-    fn add_district(
+    pub(super) fn add_district(
         &mut self,
         basis: &FrameBasis,
         carry: &SiteCarry,
@@ -397,15 +397,74 @@ impl SettlementField {
         };
         let half = d.side_m() / 2.0;
         let main_m = super::city::grain(site.style).main_m;
-        let square = OrientedRect {
-            centre: [centre.0, centre.1],
-            half: [half, half],
-            yaw: f64::from(d.turn) + carry.turn,
-        };
-        self.paved
-            .push((square, super::city::Surface::code(d.main, d.lanes, main_m)));
-        if d.lanes == super::city::Surface::Garden {
-            self.add_planted(square, Planting::Yards);
+        let code = super::city::Surface::code(d.main, d.lanes, main_m);
+        let yaw = f64::from(d.turn) + carry.turn;
+        let n = super::city::DISTRICT_CELLS as usize;
+        let full_mask = (1u32 << (n * n)) - 1;
+        if d.mask & full_mask == full_mask {
+            let square = OrientedRect {
+                centre: [centre.0, centre.1],
+                half: [half, half],
+                yaw,
+            };
+            self.paved.push((square, code));
+            if d.lanes == super::city::Surface::Garden {
+                self.add_planted(square, Planting::Yards);
+            }
+        } else {
+            let cell = f64::from(d.cell_m);
+            let (sin_t, cos_t) = f64::from(d.turn).sin_cos();
+            let mut emit = |i0: usize, i1: usize, j0: usize, j1: usize| {
+                let tu = -half + (i0 + i1) as f64 * 0.5 * cell;
+                let tv = -half + (j0 + j1) as f64 * 0.5 * cell;
+                let Some(at) =
+                    carry.point(basis, [tu * cos_t + tv * sin_t, -tu * sin_t + tv * cos_t])
+                else {
+                    return;
+                };
+                let rect = OrientedRect {
+                    centre: [at.0, at.1],
+                    half: [(i1 - i0) as f64 * 0.5 * cell, (j1 - j0) as f64 * 0.5 * cell],
+                    yaw,
+                };
+                self.paved.push((rect, code));
+                if d.lanes == super::city::Surface::Garden {
+                    self.add_planted(rect, Planting::Yards);
+                }
+            };
+            let mut active: Vec<(usize, usize, usize)> = Vec::new();
+            for j in 0..n {
+                let mut runs = Vec::new();
+                let mut i = 0;
+                while i < n {
+                    if !d.built(i as i64, j as i64) {
+                        i += 1;
+                        continue;
+                    }
+                    let i0 = i;
+                    while i < n && d.built(i as i64, j as i64) {
+                        i += 1;
+                    }
+                    runs.push((i0, i));
+                }
+                let mut next = Vec::new();
+                for (i0, i1, j0) in active {
+                    if runs.contains(&(i0, i1)) {
+                        next.push((i0, i1, j0));
+                    } else {
+                        emit(i0, i1, j0, j);
+                    }
+                }
+                for (i0, i1) in runs {
+                    if !next.iter().any(|&(a, b, _)| a == i0 && b == i1) {
+                        next.push((i0, i1, j));
+                    }
+                }
+                active = next;
+            }
+            for (i0, i1, j0) in active {
+                emit(i0, i1, j0, n);
+            }
         }
         if let Some(t) = d.temple {
             let [tu, tv] = t.map(f64::from);

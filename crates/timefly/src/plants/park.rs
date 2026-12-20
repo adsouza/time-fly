@@ -11,13 +11,22 @@ use bevy::prelude::*;
 use timefly_core::region::biome::{BiomeClass, VegetationEra};
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
+use super::material::PlantMaterial;
 use super::meshes::{PLANT_VARIANTS, plant_lods};
+use super::thinning::thin_look;
 use super::tiles::{PLANT_POOL_CHUNK, PlantAssets, PoolKey};
 use super::{PlantSettings, PlantSurface};
 use crate::landmarks::ParkTrees;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::{ScatterAnchor, ScatterInstance, ScatterKind, ScatterPool, ScatterSet};
-use crate::scene::{PlantTileSystems, plant_range, plant_tag};
+use crate::scene::{
+    NO_CAP_M, PLANT_FADE_SHARE, PlantLod, PlantTier, PlantTileSystems, ScatterRange,
+    full_mesh_range_m, mid_mesh_range_m, plant_range, plant_tag,
+};
+
+/// Draw range (m) for park tree low LODs so `Lod::Full` keeps the entire 4.1 km park wooded
+/// until the landmark swaps to `Lod::Mid`.
+const PARK_TREE_RANGE_M: f32 = 3_500.0;
 
 pub(super) fn install(app: &mut App) {
     app.add_systems(
@@ -26,12 +35,51 @@ pub(super) fn install(app: &mut App) {
     );
 }
 
+fn park_tree_range(tier: PlantTier, lod: PlantLod) -> ScatterRange {
+    if lod == PlantLod::Low {
+        let full = full_mesh_range_m(SizeClass::Tree).unwrap_or(150.0);
+        let start = mid_mesh_range_m(tier, SizeClass::Tree).unwrap_or(full);
+        ScatterRange::Dithered {
+            start_m: start,
+            end_m: PARK_TREE_RANGE_M,
+            margin_m: PLANT_FADE_SHARE * full,
+        }
+    } else {
+        plant_range(tier, SizeClass::Tree, lod)
+    }
+}
+
+fn park_materials(
+    assets: &PlantAssets,
+    materials: &mut Assets<PlantMaterial>,
+    cached: &mut Option<[Handle<PlantMaterial>; 2]>,
+) -> [Handle<PlantMaterial>; 2] {
+    if let Some(handles) = cached {
+        return handles.clone();
+    }
+    let mut make = |surface: PlantSurface| {
+        let base = assets.material(SizeClass::Tree, surface);
+        let Some(mut cloned) = materials.get(base).cloned() else {
+            return base.clone();
+        };
+        // Park trees are curated landmark placements, not 400/ha rainforests: disable
+        // distance thinning so aerial views over Central Park keep their canopy intact.
+        cloned.extension.look.thin = thin_look(0.0, NO_CAP_M);
+        materials.add(cloned)
+    };
+    let pair = [make(PlantSurface::Solid), make(PlantSurface::Foliage)];
+    *cached = Some(pair.clone());
+    pair
+}
+
 fn sync(
     mut commands: Commands,
     parks: Query<(Entity, &ParkTrees)>,
     assets: Option<Res<PlantAssets>>,
+    mut materials: ResMut<Assets<PlantMaterial>>,
     settings: Res<PlantSettings>,
     mut spawned: Local<HashMap<Entity, Vec<Entity>>>,
+    mut cached_materials: Local<Option<[Handle<PlantMaterial>; 2]>>,
 ) {
     let live: HashSet<Entity> = parks.iter().map(|(e, _)| e).collect();
     spawned.retain(|landmark, pools| {
@@ -46,6 +94,7 @@ fn sync(
     let Some(assets) = assets else {
         return;
     };
+    let [solid_mat, foliage_mat] = park_materials(&assets, &mut materials, &mut cached_materials);
     for (landmark, park_trees) in parks.iter() {
         if spawned.contains_key(&landmark) {
             continue;
@@ -87,8 +136,11 @@ fn sync(
                 if shown.is_empty() {
                     continue;
                 }
-                let range = plant_range(settings.tier, SizeClass::Tree, lod);
-                let material = assets.material(SizeClass::Tree, surface).clone();
+                let range = park_tree_range(settings.tier, lod);
+                let material = match surface {
+                    PlantSurface::Solid => solid_mat.clone(),
+                    PlantSurface::Foliage => foliage_mat.clone(),
+                };
                 let e = commands
                     .spawn((
                         Name::new("Park broadleaf tree pool"),
@@ -100,7 +152,8 @@ fn sync(
                             local_m: park_trees.anchor,
                         },
                         ScatterPool::new(handles.to_vec(), material, range)
-                            .with_chunk(PLANT_POOL_CHUNK),
+                            .with_chunk(PLANT_POOL_CHUNK)
+                            .with_update_limit(1 << 20),
                         Transform::default(),
                         Visibility::Inherited,
                     ))
@@ -109,5 +162,20 @@ fn sync(
             }
         }
         spawned.insert(landmark, entities);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn park_tree_low_lod_covers_full_park_length() {
+        for tier in [PlantTier::Native, PlantTier::Web] {
+            match park_tree_range(tier, PlantLod::Low) {
+                ScatterRange::Dithered { end_m, .. } => assert_eq!(end_m, PARK_TREE_RANGE_M),
+                other => panic!("expected dithered range, got {other:?}"),
+            }
+        }
     }
 }

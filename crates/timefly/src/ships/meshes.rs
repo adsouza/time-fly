@@ -87,33 +87,34 @@ fn long_hull(b: &mut Builder, hull: &Hull, form: &HullForm) {
             tris.push([a + s, c + s + 1, a + s + 1]);
         }
     }
-    if form.ends == Ends::Square {
+    if form.ends == Ends::Square || form.end_share > 0.0 {
         for a in [0, 4 * HULL_RINGS] {
             tris.push([a, a + 1, a + 2]);
             tris.push([a, a + 2, a + 3]);
         }
     }
     b.add(&points, &tris);
-    // The deck, wherever the sheer is within 0.3 m of the deck's height.
-    let level: Vec<usize> = (0..=HULL_RINGS)
-        .filter(|&k| sheer_m(form, ring_u(k)) < form.deck_m + 0.3)
+    // Extend the deck through rising sheer so pointed bows and sterns are never hollow.
+    let deck_target = form.deck_m - form.deck_drop_m;
+    let deck: Vec<Vec3> = (0..=HULL_RINGS)
+        .flat_map(|k| {
+            let u = ring_u(k);
+            let x = u * half_l;
+            let w = half_b * half_beam_share(form, u);
+            let (top, bottom) = (sheer_m(form, u), bottom_m(form, u, draft));
+            let y = deck_target.max(bottom + 0.05).min(top - 0.02).max(bottom);
+            let t = ((y - bottom) / (top - bottom).max(1e-4)).clamp(0.0, 1.0);
+            let z = w * (form.chine + (1.0 - form.chine) * t) * 0.98;
+            [Vec3::new(x, y, -z), Vec3::new(x, y, z)]
+        })
         .collect();
-    for w in level.windows(2) {
-        if w[1] != w[0] + 1 {
-            continue;
-        }
-        let deck: Vec<Vec3> = w
-            .iter()
-            .flat_map(|&k| {
-                let (p, q) = (points[4 * k], points[4 * k + 3]);
-                [
-                    Vec3::new(p.x, form.deck_m - form.deck_drop_m, p.z * 0.97),
-                    Vec3::new(q.x, form.deck_m - form.deck_drop_m, q.z * 0.97),
-                ]
-            })
-            .collect();
-        b.add(&deck, &[[0, 2, 3], [0, 3, 1]]);
-    }
+    let deck_tris: Vec<[usize; 3]> = (0..HULL_RINGS)
+        .flat_map(|k| {
+            let a = 2 * k;
+            [[a, a + 2, a + 3], [a, a + 3, a + 1]]
+        })
+        .collect();
+    b.add(&deck, &deck_tris);
 }
 
 /// A round hull (the quffa): a bowl of [`BOWL_SIDES`] segments from the keel to a rim at the

@@ -323,7 +323,8 @@ impl District {
     }
 
     fn suburban(&self, style: Style, year: f64, distance: f64) -> bool {
-        garden_suburbs(style, year, self.per_ha) && (self.core < 160 || distance > 1200.)
+        garden_suburbs(style, year, self.per_ha)
+            && (self.core < 160 || (distance > 1200. && self.core < 200))
     }
 
     /// Its side (m).
