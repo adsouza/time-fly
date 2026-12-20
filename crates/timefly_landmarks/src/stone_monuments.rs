@@ -1,7 +1,7 @@
 //! Monument geometry for the Roman arcade, domed sanctuaries, French cathedral and prehistoric sites.
 use super::GroundGrid;
 use super::Seat;
-use super::castles::{Colour, GOLD, PALE, WHITE, block, round, segment, taper};
+use super::castles::{Colour, PALE, block, round, segment, taper};
 use super::historic_sanctuaries::{dome, sides};
 use super::models::{Lod, Model, jitter};
 use super::parts::{face, slab};
@@ -377,105 +377,6 @@ fn notre_dame(m: &mut Model, phase: &str, lod: Lod) {
             round(m, LEAD, q, &[(0.5, 43.), (0.36, 51.), (0., 54.)], 5);
         }
     }
-}
-
-fn rock(m: &mut Model, phase: &str, lod: Lod) {
-    let c = if phase == "umayyad" {
-        [148, 131, 85]
-    } else {
-        [51, 112, 144]
-    };
-    let p = Vec2::ZERO;
-    let steps = 8;
-    for j in 0..steps {
-        let a = (j as f32 - 0.5) * TAU / 8.;
-        let b = a + TAU / 8.;
-        let pos = |t: f32, r: f32| Vec2::from_angle(t) * r;
-        wedge(
-            m,
-            PALE,
-            p,
-            [a, b],
-            &[(0., 0.), (26.75, 0.), (26.75, 5.6), (0., 5.6)],
-        );
-        wedge(
-            m,
-            c,
-            p,
-            [a, b],
-            &[(0., 5.6), (26.75, 5.6), (26.75, 11.), (0., 11.)],
-        );
-        wedge(
-            m,
-            LEAD,
-            p,
-            [a, b],
-            &[(0., 11.), (27., 11.), (13.8, 16.), (0., 16.)],
-        );
-        let u = pos(a, 26.83);
-        let v = pos(b, 26.83);
-        let dir = (u + v).normalize();
-        for k in 0..7 {
-            let q = u.lerp(v, (k as f32 + 0.5) / 7.);
-            let tang = (v - u).normalize();
-            segment(
-                m,
-                if phase == "umayyad" {
-                    [96, 89, 62]
-                } else {
-                    [56, 78, 95]
-                },
-                q - tang * 0.63,
-                q + tang * 0.63,
-                7.,
-                9.1,
-                0.18,
-            );
-        }
-        if j % 2 == 0 {
-            let q = dir * 28.;
-            let edge = dir.perp();
-            for s in [-1., 1.] {
-                round(
-                    m,
-                    WHITE,
-                    q + edge * (2.7 * s),
-                    &[(0.54, 0.), (0.48, 5.5)],
-                    8,
-                );
-            }
-            segment(m, PALE, q - edge * 3.4, q + edge * 3.4, 5.5, 6.5, 4.);
-        }
-    }
-    // Inscribed strips approximate the octagonal enclosure below the eaves.
-    for j in -4..=4 {
-        let z = j as f32 * 5.;
-        let half = 24.7f32.min(34.9 - z.abs());
-        m.collide(Vec3::new(0., 6., z), Vec3::new(half * 2., 12., 5.));
-    }
-    round(
-        m,
-        c,
-        p,
-        &[(12.7, 13.), (12.5, 20.8), (11.1, 21.8)],
-        sides(lod),
-    );
-    dome(
-        m,
-        if phase == "gold" {
-            GOLD
-        } else if phase == "umayyad" {
-            [176, 153, 87]
-        } else {
-            LEAD
-        },
-        p,
-        21.6,
-        11.1,
-        12.7,
-        sides(lod),
-    );
-    round(m, GOLD, p, &[(0.65, 34.), (0.27, 35.9), (0.05, 37.)], 8);
 }
 
 /// The mapped upper terrace opens the approach on all sides of the sanctuary.
@@ -887,7 +788,7 @@ pub fn build(params: &StoneMonument, seat: &Seat, lod: Lod) -> Option<Model> {
     match site {
         "pantheon-rome" => pantheon(&mut m, phase, lod),
         "notre-dame-paris" => notre_dame(&mut m, phase, lod),
-        "dome-of-the-rock" => rock(&mut m, phase, lod),
+        "dome-of-the-rock" => super::dome_of_the_rock::build(&mut m, phase, lod),
         "rock-square" => rock_square(&mut m, phase, lod),
         "carnac" => menhirs(&mut m, params, lod, grid)?,
         "newgrange" => newgrange(&mut m, phase, lod),

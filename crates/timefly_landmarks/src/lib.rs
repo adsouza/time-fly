@@ -30,6 +30,7 @@ mod city_towers;
 pub mod colosseum;
 mod cultural_sites;
 pub mod dams;
+mod dome_of_the_rock;
 pub mod domes;
 pub mod doric;
 mod earthworks;
