@@ -25,7 +25,24 @@ printf '#!/bin/sh\nexit 1\n' > "$FAKEBIN/pgrep"
 chmod +x "$FAKEBIN/cargo" "$FAKEBIN/pgrep"
 
 export TIMEFLY_RUSTUP_BIN=/nonexistent   # keep the guard from prepending the real rustup
-export PATH="$FAKEBIN:$PATH"
+# Hide any host-installed cargo-sweep so tests control its presence via $FAKEBIN/cargo-sweep.
+BASE_PATH=""
+_idx=0
+IFS=: read -ra _pdirs <<< "$PATH"
+for _d in "${_pdirs[@]}"; do
+  if [ -n "$_d" ] && [ -x "$_d/cargo-sweep" ]; then
+    _sd="$TMP/nosweep.$_idx"; _idx=$((_idx + 1)); mkdir -p "$_sd"
+    for _e in "$_d"/*; do
+      [ -e "$_e" ] || [ -L "$_e" ] || continue
+      [ "${_e##*/}" = "cargo-sweep" ] && continue
+      ln -s "$_e" "$_sd/${_e##*/}" 2>/dev/null || true
+    done
+    BASE_PATH="${BASE_PATH:+$BASE_PATH:}$_sd"
+  else
+    BASE_PATH="${BASE_PATH:+$BASE_PATH:}$_d"
+  fi
+done
+export PATH="$FAKEBIN:$BASE_PATH"
 unset TIMEFLY_FAKE_FREE_MB TIMEFLY_TARGET_BUDGET_MB TIMEFLY_MIN_FREE_MB TIMEFLY_WARN_FREE_MB TIMEFLY_XCTRACE_MIN_FREE_MB
 
 OLD=200001010000     # touch -t stamps
@@ -704,6 +721,19 @@ mkfile "$ROOT/target/debug/incremental/fresh/x" 3
 TIMEFLY_TARGET_BUDGET_MB=4 TIMEFLY_MIN_FREE_MB=100 TIMEFLY_FAKE_FREE_MB=1000 guard >/dev/null 2>&1
 check "3h-old incremental session removed" test ! -e "$ROOT/target/debug/incremental/old3h"
 check "fresh incremental session kept" test -d "$ROOT/target/debug/incremental/fresh"
+
+echo "27. steps 1 and 2 skip when cargo/rustc is running"
+newroot 27
+mkfile "$ROOT/target/debug/incremental/stale/x" 3; age "$ROOT/target/debug/incremental/stale" $OLD
+printf '#!/bin/sh\nexit 0\n' > "$FAKEBIN/cargo-sweep"; chmod +x "$FAKEBIN/cargo-sweep"
+printf '#!/bin/sh\nexit 0\n' > "$FAKEBIN/pgrep"; chmod +x "$FAKEBIN/pgrep"
+out="$(TIMEFLY_TARGET_BUDGET_MB=1 TIMEFLY_MIN_FREE_MB=100 TIMEFLY_FAKE_FREE_MB=1000 guard 2>&1)"
+printf '#!/bin/sh\nexit 1\n' > "$FAKEBIN/pgrep"; chmod +x "$FAKEBIN/pgrep"
+rm -f "$FAKEBIN/cargo-sweep"
+check "running build preserves stale incremental session" test -d "$ROOT/target/debug/incremental/stale"
+check "running build skips cargo-sweep" bash -c '! grep -q sweep "$1"' _ "$CALLS"
+check "running build reports incremental skip" grep -qi 'incremental sessions' <<<"$out"
+check "running build reports cargo sweep skip" grep -qi 'cargo sweep' <<<"$out"
 
 echo
 echo "passed: $PASS  failed: $FAIL"
