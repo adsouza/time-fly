@@ -127,7 +127,13 @@ const LANES: &[(&str, &[Lane])] = &[
     ("crossing-dragon", &pair(333.0, 17.)),
     ("crossing-clifton", &pair(206.0, 7.)),
     ("crossing-huajiang", &pair(1445.0, 18.)),
-    ("crossing-sea-cliff", &pair(224.0, 8.)),
+    (
+        "crossing-sea-cliff",
+        &[
+            ([-224.0, 0.0], [-448.0, 163.36], 13.0),
+            ([224.0, 0.0], [448.0, -163.36], 13.0),
+        ],
+    ),
     ("crossing-old-london", &pair(140.0, 8.)),
     (
         "mont-saint-michel-causeway",
@@ -407,6 +413,14 @@ impl Landing {
         let hi = lo + rect.size_m;
         let n = (self.point.distance(end) / 4.).ceil() as usize;
         let h = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+        let start_y = h(self.point) + 0.18;
+        let ramp_m = self.point.distance(end).min(32.).max(1e-3);
+        let y_at = |p: DVec2| {
+            let t = (p.distance(self.point) / ramp_m).clamp(0., 1.);
+            let smooth = t * t * (3. - 2. * t);
+            let local_y = h(p) + 0.18;
+            start_y + (local_y - start_y) * smooth as f32
+        };
         let axis = (end - self.point).normalize();
         let half = axis.perp() * width * 0.5;
         let colour = if source.grid.spec.snapshot.calendar_year() < 1850. || width < 4. {
@@ -428,7 +442,7 @@ impl Landing {
                 let mid = (u + v) * 0.5;
                 let cell = (mid / CHUNK_M).floor().as_ivec2();
                 let corners = [u + half, v + half, v - half, u - half]
-                    .map(|p| Vec3::new(p.x as f32, h(p) + 0.18, p.y as f32));
+                    .map(|p| Vec3::new(p.x as f32, y_at(p), p.y as f32));
                 Arc::make_mut(&mut survey.chunks)
                     .entry((cell.x, cell.y))
                     .or_default()
@@ -705,5 +719,20 @@ mod tests {
         assert!(survey.generated_only.near(24., 10., 0.2));
         assert!(survey.ground.is_empty());
         assert!(survey.chunks.values().any(|c| !c.roads.is_empty()));
+    }
+
+    #[test]
+    fn sea_cliff_bridge_lanes_match_curved_deck_width_and_tangents() {
+        let sea_cliff = lanes("crossing-sea-cliff", None, false);
+        assert_eq!(sea_cliff.len(), 2);
+        let ([ax, az], [adx, adz], aw) = sea_cliff[0];
+        let ([bx, bz], [bdx, bdz], bw) = sea_cliff[1];
+        assert_eq!((ax, az, aw), (-224.0, 0.0, 13.0));
+        assert_eq!((bx, bz, bw), (224.0, 0.0, 13.0));
+        assert!(adx < 0.0 && adz > 0.0);
+        assert!(bdx > 0.0 && bdz < 0.0);
+        let slope = (26.0 * std::f64::consts::TAU) / 448.0;
+        assert!((adz / -adx - slope).abs() < 1e-3);
+        assert!((-bdz / bdx - slope).abs() < 1e-3);
     }
 }
