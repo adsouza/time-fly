@@ -408,6 +408,20 @@ pub(super) fn traced_standing_for(city: &RecordedCity, year: f64) -> Option<usiz
         .map(|(i, _)| i)
 }
 
+/// Whether `city` has a standing traced wall in calendar `year`.
+pub(in crate::settlement) fn has_traced_wall_at(city: &RecordedCity, year: f64) -> bool {
+    traced_standing_for(city, year).is_some()
+}
+
+/// Whether any standalone traced wall (`city: None`) stands in calendar `year` and encloses
+/// `[lat, lon]`.
+pub(in crate::settlement) fn standalone_traced_wall_holds(lat: f64, lon: f64, year: f64) -> bool {
+    traced()
+        .0
+        .iter()
+        .any(|w| w.city.is_none() && w.stands(year) && w.holds([lat, lon]))
+}
+
 /// How far (m) from `city`'s point the box of traced wall `wall` reaches.
 pub(super) fn traced_reach_m(city: &RecordedCity, wall: usize) -> f64 {
     let w = &traced().0[wall];

@@ -16,7 +16,7 @@ use bevy::shader::ShaderRef;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{EARTH_RADIUS_KM, geo_to_render};
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::settlement::documented::historical_centres;
+use timefly_core::settlement::documented::historical_markers;
 use timefly_core::terrain::blended_surface_m;
 
 use crate::application::flight::FlyEye;
@@ -126,22 +126,28 @@ fn region_style(agl_m: f64, sea_level_m: f32) -> Vec4 {
     )
 }
 
-fn regional_centres(age: YearsBp, grid: &RegionGrid) -> Vec<Vec3> {
+fn regional_centres(age: YearsBp, grid: &RegionGrid) -> Vec<MarkerDot> {
     let frame = grid.spec.frame().basis();
-    let mut points: Vec<_> = historical_centres(age)
-        .filter_map(|site| {
-            let (x, z) = frame.dir_to_local(geo_to_render(site))?;
-            (x.abs().max(z.abs()) <= grid.apron.size_m * 0.5)
-                .then(|| Vec3::new(x as f32, blended_surface_m(grid, x, z), z as f32))
+    let mut points: Vec<_> = historical_markers(age)
+        .into_iter()
+        .filter_map(|marker| {
+            let (x, z) = frame.dir_to_local(geo_to_render(marker.centre))?;
+            (x.abs().max(z.abs()) <= grid.apron.size_m * 0.5).then(|| {
+                MarkerDot::single(Vec3::new(x as f32, blended_surface_m(grid, x, z), z as f32))
+                    .with_detailed(marker.detailed)
+            })
         })
         .collect();
-    // Overlapping catalogues can attest the same centre. Draw it at normal opacity.
+    // Overlapping catalogues can attest the same centre. Draw it once, keeping `detailed`.
     points.sort_unstable_by(|a, b| {
-        a.x.total_cmp(&b.x)
-            .then(a.y.total_cmp(&b.y))
-            .then(a.z.total_cmp(&b.z))
+        a.centre
+            .x
+            .total_cmp(&b.centre.x)
+            .then(a.centre.y.total_cmp(&b.centre.y))
+            .then(a.centre.z.total_cmp(&b.centre.z))
+            .then(b.detailed.cmp(&a.detailed))
     });
-    points.dedup();
+    points.dedup_by(|a, b| a.centre == b.centre);
     points
 }
 
@@ -150,27 +156,46 @@ struct MarkerDot {
     centre: Vec3,
     /// Settlement diameter on the globe, or the distance at which a regional star disappears.
     size: f32,
+    /// High-fidelity historic city: embellish the red dot with radiating yellow spikes.
+    detailed: bool,
 }
 
 impl MarkerDot {
     fn single(centre: Vec3) -> Self {
-        Self { centre, size: 1. }
+        Self {
+            centre,
+            size: 1.,
+            detailed: false,
+        }
     }
 
     fn group(centre: Vec3) -> Self {
-        Self { centre, size: 4. }
+        Self {
+            centre,
+            size: 4.,
+            detailed: false,
+        }
+    }
+
+    fn with_detailed(mut self, detailed: bool) -> Self {
+        self.detailed = detailed;
+        self
     }
 }
 
 fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
-    // Three co-located vertices. UV_0 carries the billboard corner index and size.
+    // Three co-located vertices. UV_0 carries the billboard corner index and signed size
+    // (negative marks a detailed historic city with a radiating yellow-spike halo).
     let positions: Vec<_> = dots
         .iter()
         .flat_map(|dot| [dot.centre.to_array(); 3])
         .collect();
     let corners: Vec<_> = dots
         .iter()
-        .flat_map(|dot| [0., 1., 2.].map(|corner| [corner, dot.size]))
+        .flat_map(|dot| {
+            let encoded = if dot.detailed { -dot.size } else { dot.size };
+            [0., 1., 2.].map(|corner| [corner, encoded])
+        })
         .collect();
     Mesh::new(
         PrimitiveTopology::TriangleList,
@@ -315,9 +340,6 @@ impl MarkerBatch {
                 landmarks::regional(&scene.grid, view.sections)
             } else {
                 regional_centres(age, &scene.grid)
-                    .into_iter()
-                    .map(MarkerDot::single)
-                    .collect()
             }
         });
         BatchDraw {
@@ -488,7 +510,47 @@ mod tests {
         };
         let points = regional_centres(age, &grid);
         let (x, z) = grid.spec.frame().dir_to_local(new).unwrap();
-        assert!(points.contains(&Vec3::new(x as f32, 100., z as f32)));
-        assert!(points.iter().all(|p| p.x.abs().max(p.z.abs()) <= 2_000.));
+        assert!(
+            points
+                .iter()
+                .any(|p| p.centre == Vec3::new(x as f32, 100., z as f32))
+        );
+        assert!(
+            points
+                .iter()
+                .all(|p| p.centre.x.abs().max(p.centre.z.abs()) <= 2_000.)
+        );
+    }
+
+    #[test]
+    fn suzhou_and_yazd_emit_detailed_regional_dots_and_negative_uv_size() {
+        let field = |size| Field::dry(2, size, vec![10.; 4], vec![[0; 4]; 4]);
+        let age = YearsBp::of_year(1526);
+        for (name, lat, lon) in [("Suzhou", 31.3108, 120.6211), ("Yazd", 31.9005, 54.3685)] {
+            let dir = geo_to_render(latlon_to_geo(lat, lon));
+            let grid = RegionGrid {
+                spec: RegionSpec::new(dir, age, 1),
+                inner: field(4_000.),
+                apron: field(8_000.),
+                boulders: Vec::new(),
+            };
+            let points = regional_centres(age, &grid);
+            let dot = points
+                .iter()
+                .find(|p| p.centre.x.hypot(p.centre.z) < 500.)
+                .unwrap_or_else(|| panic!("{name} dot missing in 1526"));
+            assert!(dot.detailed, "{name} should be detailed in 1526");
+        }
+        let mesh = marker_mesh(&[
+            MarkerDot::single(Vec3::ZERO).with_detailed(true),
+            MarkerDot::single(Vec3::X),
+        ]);
+        let Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) =
+            mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+        else {
+            panic!("expected Float32x2 UV_0 attribute");
+        };
+        assert!(uvs[..3].iter().all(|uv| uv[1] == -1.));
+        assert!(uvs[3..].iter().all(|uv| uv[1] == 1.));
     }
 }

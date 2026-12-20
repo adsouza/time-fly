@@ -53,6 +53,7 @@ pub use playgrounds::Playground;
 pub use skyline::District as SkylineDistrict;
 pub use skyline::{clearing, green_code, green_ground, street_code};
 pub use survey::{SurveyGround, frame_covers};
+pub(in crate::settlement) use walls::{has_traced_wall_at, standalone_traced_wall_holds};
 pub use water_tower::{WATER_TOWERS_FROM_CE, municipal_region as water_tower_region};
 pub use worship::{Faith, WORSHIP_FROM_CE, design_for as worship_design, faith_at, temple_design};
 
