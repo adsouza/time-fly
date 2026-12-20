@@ -954,6 +954,8 @@ fn drawn_height_m(b: &Building, band: Band, mesh: u16, above_ground_m: f32, uphi
         b.height_m + BUILDING_EMBED_M + above_ground_m
     } else if crate::meshes::MESHES[usize::from(mesh)] == "round_house" {
         crate::meshes::round_house_height(b.height_m, uphill_m)
+    } else if matches!(b.form, FORM_MOUND | FORM_SPHERE) {
+        b.height_m * height_scale(mesh)
     } else {
         b.height_m * height_scale(mesh) + (uphill_m - BUILDING_EMBED_M).max(0.0)
     }

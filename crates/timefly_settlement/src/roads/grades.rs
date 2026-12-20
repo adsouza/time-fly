@@ -317,23 +317,8 @@ impl Network {
     /// Keeps dead-end, multi-segment, T-shaped, or looped waterfront `crossing == 1` pier
     /// networks at quay height instead of lifting them to overpass height, and drops detached
     /// all-wet pier fragments that have no dry-land or surveyed-shore connection.
-    fn suppress_dead_end_piers(
-        &mut self,
-        source: &SettlementSource,
-        key: SettlementTileKey,
-        survey: &Survey,
-    ) {
+    fn suppress_dead_end_piers(&mut self, source: &SettlementSource, survey: &Survey) {
         use std::collections::{HashMap, HashSet};
-        let rect = key.rect();
-        let lo = DVec2::from(rect.min_m) - HALO;
-        let hi = DVec2::from(rect.min_m) + rect.size_m + HALO;
-        let touches_halo = |p: DVec2| {
-            p.x <= lo.x + 50. || p.x >= hi.x - 50. || p.y <= lo.y + 50. || p.y >= hi.y - 50.
-        };
-        let is_open_water = |p: DVec2| {
-            timefly_core::settlement::sites::drawn_water(&source.grid, p.x, p.y).is_some()
-                && !survey.shore.near(p.x, p.y, 2.0)
-        };
         let is_waterfront = |p: DVec2| {
             timefly_core::settlement::sites::drawn_water(&source.grid, p.x, p.y).is_some()
                 || survey.shore.near(p.x, p.y, 2.0)
@@ -400,18 +385,10 @@ impl Network {
                     .is_some_and(|n| n.neighbours.len() <= 1 && is_waterfront(*p))
             });
             let all_wet = comp_nodes.values().all(|p| is_waterfront(*p));
-            let in_halo = comp_nodes.values().any(|p| touches_halo(*p));
-            let has_dead_open_water_leaf = comp_nodes.iter().any(|(k, p)| {
-                self.nodes
-                    .get(k)
-                    .is_some_and(|n| n.neighbours.len() <= 1 && is_open_water(*p))
-            });
-            if all_wet && dry_anchors == 0 && !on_shore && (all_path || !in_halo) {
+            if all_path && all_wet && dry_anchors == 0 && !on_shore {
                 drop_edges.extend(comp_edges);
                 pier_nodes.extend(comp_nodes.into_keys());
-            } else if (all_path && (dry_anchors < 2 || has_dead_waterfront_leaf))
-                || (!all_path && !in_halo && dry_anchors < 2 && has_dead_open_water_leaf)
-            {
+            } else if all_path && (dry_anchors < 2 || has_dead_waterfront_leaf) {
                 pier_nodes.extend(comp_nodes.into_keys());
             } else {
                 real_bridges.extend(comp_nodes.into_keys());
@@ -436,7 +413,7 @@ impl Network {
     pub fn step(&mut self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
         if !self.checked_gaps {
             self.checked_gaps = true;
-            self.suppress_dead_end_piers(source, key, survey);
+            self.suppress_dead_end_piers(source, survey);
             if !self.queue.is_empty() {
                 self.close_gaps(source, survey);
             }
