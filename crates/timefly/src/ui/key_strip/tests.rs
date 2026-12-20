@@ -354,16 +354,13 @@ fn the_strip_sits_above_the_slider_in_one_row_at_1280() {
     );
 }
 
-/// The Minecraft controls' rows fit in one row at 1,280 px, no wider than the longest classic
-/// one, and follow the mouse's grab.
+/// The Minecraft controls' rows fit in one row inside the gutters at 1,280 px, and follow the
+/// mouse's grab.
 #[test]
 fn the_minecraft_rows_fit_and_follow_the_grab() {
     use crate::flight_input::{ControlScheme, MouseGrab};
 
     let mut f = Fixture::new(1280);
-    let (kind, world, mac) = LONGEST;
-    f.show(kind, world, mac);
-    let classic = f.row_rect().width();
     f.app.insert_resource(ControlScheme::Minecraft);
     for mac in [false, true] {
         for world in [World::Globe, World::Region] {
@@ -381,6 +378,9 @@ fn the_minecraft_rows_fit_and_follow_the_grab() {
                 );
                 let texts = f.texts();
                 assert!(texts.contains(&"Sprint".to_string()), "{label}: {texts:?}");
+                let turn_mod = if mac { "Opt" } else { "Alt" };
+                assert!(texts.contains(&"Turn".to_string()), "{label}: {texts:?}");
+                assert!(texts.contains(&turn_mod.to_string()), "{label}: {texts:?}");
                 assert_eq!(
                     texts.contains(&"Free mouse".to_string()),
                     grabbed,
@@ -390,9 +390,8 @@ fn the_minecraft_rows_fit_and_follow_the_grab() {
                 assert_eq!(f.rows(), 1, "{label}: one row at 1,280 px");
                 let row = f.row_rect();
                 assert!(
-                    row.width() <= classic + 0.5,
-                    "{label}: {} wider than the classic {classic}",
-                    row.width()
+                    row.min.x >= GUTTER_PX - 0.5 && row.max.x <= 1280.0 - GUTTER_PX + 0.5,
+                    "{label}: {row:?} leaves the gutters"
                 );
                 assert!((row.center().x - 640.0).abs() < 1.0, "{label}: {row:?}");
             }

@@ -9,8 +9,8 @@ use crate::ui::throttle::Direction;
 pub enum Chip {
     /// One drawn arrow (the UI font has no arrow glyphs).
     Arrow(Direction),
-    /// Two drawn arrows in one chip (`[↑↓]`).
-    Arrows([Direction; 2]),
+    /// Multiple drawn arrows in one chip (`[↑↓]`, `[←→↑↓]`).
+    Arrows(&'static [Direction]),
     /// A key's or gesture's name.
     Word(&'static str),
     /// A gesture's name and two drawn arrows in one chip (`[2 fingers ↕]`).
@@ -57,12 +57,12 @@ const fn hint(chips: &'static [Chip], word: &'static str) -> Hint {
 /// The keys (owner's wording), with the climb modifier and the leave key per platform.
 const TURN: Hint = hint(&[Arrow(Left), Arrow(Right)], "Turn");
 const PITCH: Hint = hint(&[Arrow(Up), Arrow(Down)], "Pitch");
-const CRUISE: Hint = hint(&[Word("Shift"), Arrows([Up, Down])], "Cruise");
+const CRUISE: Hint = hint(&[Word("Shift"), Arrows(&[Up, Down])], "Cruise");
 /// The throttle keys' altitude modifier (`crate::flight_input::altitude_modifiers`): `Alt`,
 /// printed `Opt`, on a Mac.
-const CLIMB_MAC: Hint = hint(&[Word("Opt"), Arrows([Up, Down])], "Climb");
-const CLIMB_OTHER: Hint = hint(&[Word("Ctrl"), Arrows([Up, Down])], "Climb");
-const STRAFE: Hint = hint(&[Word("Shift"), Arrows([Left, Right])], "Strafe");
+const CLIMB_MAC: Hint = hint(&[Word("Opt"), Arrows(&[Up, Down])], "Climb");
+const CLIMB_OTHER: Hint = hint(&[Word("Ctrl"), Arrows(&[Up, Down])], "Climb");
+const STRAFE: Hint = hint(&[Word("Shift"), Arrows(&[Left, Right])], "Strafe");
 const STOP: Hint = hint(&[Word("Space")], "Stop");
 const LOOK: Hint = hint(&[Word("Drag")], "Look");
 const FLY_TO: Hint = hint(&[Word("2×Click")], "Fly to");
@@ -80,6 +80,9 @@ const SPRINT_CTRL_E: Hint = hint(&[Word("Ctrl"), Word("E")], "Sprint");
 /// Sprint on `E` alone where `Ctrl+W` closes the browser tab (a page cannot take it back): the
 /// web off a Mac.
 const SPRINT_E: Hint = hint(&[Word("E")], "Sprint");
+/// `Alt` (`Opt` on a Mac) with the arrows turns left/right and tilts up/down.
+const TURN_MAC: Hint = hint(&[Word("Opt"), Arrows(&[Left, Right, Up, Down])], "Turn");
+const TURN_OTHER: Hint = hint(&[Word("Alt"), Arrows(&[Left, Right, Up, Down])], "Turn");
 /// A click on the world grabs the mouse; grabbed, it looks as it moves, and `Esc` frees it.
 const GRAB: Hint = hint(&[Word("Click")], "Mouse look");
 const MOUSE_LOOK: Hint = hint(&[Word("Mouse")], "Look");
@@ -117,7 +120,8 @@ pub fn hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
     match (kind, keys) {
         (InputKind::Touch, _) => TOUCH.to_vec(),
         (InputKind::Keyboard, KeySet::Minecraft { mouse_grabbed }) => {
-            let mut row = vec![MOVE, UP, DOWN, sprint_hint(ctrl_w_closes_tab(mac))];
+            let turn = if mac { TURN_MAC } else { TURN_OTHER };
+            let mut row = vec![MOVE, UP, DOWN, sprint_hint(ctrl_w_closes_tab(mac)), turn];
             if mouse_grabbed {
                 row.extend([MOUSE_LOOK, RIGHT_CLICK_FLY_TO, SCROLL, FREE_MOUSE]);
             } else {
@@ -179,9 +183,9 @@ mod tests {
             [
                 &[Chip::Arrow(Left), Chip::Arrow(Right)][..],
                 &[Chip::Arrow(Up), Chip::Arrow(Down)],
-                &[Chip::Word("Shift"), Chip::Arrows([Up, Down])],
-                &[Chip::Word("Opt"), Chip::Arrows([Up, Down])],
-                &[Chip::Word("Shift"), Chip::Arrows([Left, Right])],
+                &[Chip::Word("Shift"), Chip::Arrows(&[Up, Down])],
+                &[Chip::Word("Opt"), Chip::Arrows(&[Up, Down])],
+                &[Chip::Word("Shift"), Chip::Arrows(&[Left, Right])],
                 &[Chip::Word("Space")],
                 &[Chip::Word("Drag")],
                 &[Chip::Word("2×Click")],
@@ -201,7 +205,10 @@ mod tests {
                 "Leave"
             ]
         );
-        assert_eq!(row[3].chips, [Chip::Word("Ctrl"), Chip::Arrows([Up, Down])]);
+        assert_eq!(
+            row[3].chips,
+            [Chip::Word("Ctrl"), Chip::Arrows(&[Up, Down])]
+        );
         assert_eq!(row[9].chips, [Chip::Word("Bksp")]);
         // The last hint follows the active world.
         let globe = hints(InputKind::Keyboard, World::Globe, false, KeySet::Classic);
@@ -315,6 +322,7 @@ mod tests {
                 "Up",
                 "Down",
                 "Sprint",
+                "Turn",
                 "Mouse look",
                 "Fly to",
                 "Climb",
@@ -334,6 +342,7 @@ mod tests {
                 &[Chip::Word("Space")],
                 &[Chip::Word("Shift")],
                 &[Chip::Word("Ctrl"), Chip::Word("E")],
+                &[Chip::Word("Alt"), Chip::Arrows(&[Left, Right, Up, Down])],
                 &[Chip::Word("Click")],
                 &[Chip::Word("Right-click")],
                 &[Chip::Word("Scroll")],
@@ -349,12 +358,17 @@ mod tests {
                 "Up",
                 "Down",
                 "Sprint",
+                "Turn",
                 "Look",
                 "Fly to",
                 "Climb",
                 "Free mouse",
                 "Leave"
             ]
+        );
+        assert_eq!(
+            chips_of(&row, "Turn"),
+            [&[Chip::Word("Opt"), Chip::Arrows(&[Left, Right, Up, Down])][..]]
         );
         assert_eq!(chips_of(&row, "Look"), [&[Chip::Word("Mouse")][..]]);
         assert_eq!(chips_of(&row, "Free mouse"), [&[Chip::Word("Esc")][..]]);
@@ -383,13 +397,29 @@ mod tests {
     fn the_minecraft_chips_name_the_keys_the_game_reads() {
         use bevy::input::keyboard::KeyCode;
 
-        use crate::flight_input::minecraft::SPRINT_KEYS;
+        use crate::flight_input::minecraft::{ALT_KEYS, SPRINT_KEYS};
         use crate::ui::credits::CREDITS_KEY;
         assert_eq!(
             SPRINT_KEYS,
             [KeyCode::ControlLeft, KeyCode::ControlRight, KeyCode::KeyE],
             "printed Ctrl and E"
         );
+        assert_eq!(
+            ALT_KEYS,
+            [KeyCode::AltLeft, KeyCode::AltRight],
+            "printed Opt on a Mac and Alt elsewhere"
+        );
+        for (mac, name) in [(true, "Opt"), (false, "Alt")] {
+            let row = hints(
+                InputKind::Keyboard,
+                World::Globe,
+                mac,
+                KeySet::Minecraft {
+                    mouse_grabbed: false,
+                },
+            );
+            assert_eq!(chips_of(&row, "Turn")[0][0], Chip::Word(name), "mac {mac}");
+        }
         assert_eq!(
             CREDITS_KEY,
             KeyCode::Escape,
