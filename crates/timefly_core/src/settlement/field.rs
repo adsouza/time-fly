@@ -399,7 +399,7 @@ impl SettlementField {
         let main_m = super::city::grain(site.style).main_m;
         let code = super::city::Surface::code(d.main, d.lanes, main_m);
         let yaw = f64::from(d.turn) + carry.turn;
-        let n = super::city::fabric::DISTRICT_CELLS as usize;
+        let n = super::city::DISTRICT_CELLS as usize;
         let full_mask = (1u32 << (n * n)) - 1;
         if d.mask & full_mask == full_mask {
             let square = OrientedRect {

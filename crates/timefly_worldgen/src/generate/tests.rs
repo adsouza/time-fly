@@ -2794,10 +2794,12 @@ mod water {
     /// (`rivers`, Spring and Headwaters; the Cameroon and Morocco shots). And again: a lake's
     /// outflow is no source, so it rises as no spring and draws no headwater (`rivers`,
     /// `leaves_lake`; the Salto Grande shot).
+    /// Re-pinned on 2026-12-19: dry backwater banks stay `RIVER_NONE` (Welland shot) and steep
+    /// coastal land within 350 m keeps `SURFACE_SHORE` (Wollongong shot).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0xbb8d_7a80_8599_afc5;
+        const GOLDEN: u64 = 0xc933_e5e6_a207_d72f;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();
