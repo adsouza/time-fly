@@ -5909,3 +5909,52 @@ fn only_thin_post_war_metros_paint_garden_suburbs_to_the_horizon() {
         );
     }
 }
+
+#[test]
+fn partial_district_emits_only_built_cell_runs() {
+    use super::city::fabric::{District, Surface};
+    // Build a 2x2 block in the north-west corner (cols 0..2, rows 0..2) plus a single cell (4, 4).
+    let mask = (1u32 << 0) | (1 << 1) | (1 << 5) | (1 << 6) | (1 << 24);
+    let d = District {
+        mask,
+        core: 100,
+        cell_m: 100.0,
+        turn: 0.0,
+        per_ha: 50.0,
+        main: Surface::Garden,
+        lanes: Surface::Garden,
+        temple: None,
+        bazaars: 0,
+        port: false,
+        carthage: false,
+        atlas: None,
+        play: None,
+        hospital: None,
+        worship: None,
+        station: None,
+        water_tower: false,
+    };
+    let mut site = a_site(Tier::Town, 5, 0, false);
+    site.style = Style::Modern;
+    site.centre = dir(-6.346, 107.326);
+    site.origin = SiteOrigin::Fabric(d);
+    let frame = crate::region::frame::RegionFrame {
+        center: site.centre,
+    };
+    let basis = frame.basis();
+    let carry = super::field::SiteCarry::new(&basis, &site).unwrap();
+    let mut field = super::field::SettlementField::default();
+    field.add_district(&basis, &carry, &site, d);
+    assert_eq!(field.paved().len(), 2, "2x2 block merges to 1 rect plus (4,4)");
+    let has_paved = |x: f64, z: f64| {
+        field.paved().iter().any(|(r, _)| {
+            let [lx, lz] = r.to_local(x, z);
+            lx.abs() <= r.half[0] && lz.abs() <= r.half[1]
+        })
+    };
+    // Built cells inside: (-150, -150) and (+200, +200).
+    assert!(has_paved(-150.0, -150.0));
+    assert!(has_paved(200.0, 200.0));
+    // Unbuilt north-east corner (+200, -200) must not be paved.
+    assert!(!has_paved(200.0, -200.0));
+}

@@ -1730,7 +1730,8 @@ fn garden_lots(xz: vec2<f32>, footprint: f32, grassy: f32, ground: vec3<f32>) ->
     let mown = smoothstep(-0.4, 0.6, brush(xz, 7.0, 0x5ab5u)) * octave_weight(footprint, 7.0);
     let tone = brush(xz, 40.0, 0x5ab4u);
     let dry = mix(YARD_GRAVEL, ground, 0.5);
-    let yard = mix(dry, mix(LAWN, LAWN_PALE, 0.35 * mown + 0.15 + 0.12 * tone), grassy);
+    let lawn_scale = clamp(dot(ground, LUMA) / 0.14, 0.62, 1.08);
+    let yard = mix(dry, mix(LAWN, LAWN_PALE, 0.35 * mown + 0.15 + 0.12 * tone) * lawn_scale, grassy);
     let hard_seen = octave_weight(footprint, HARD_SCALE_M);
     let colour = mix(yard, CONCRETE, HARD_SHARE * (1.0 - hard_seen));
     // Wear and dirt on the scale of a few metres.
