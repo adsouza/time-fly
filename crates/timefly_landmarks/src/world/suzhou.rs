@@ -13,6 +13,19 @@ const TAIHU: Colour = [132, 130, 122];
 const BRONZE: Colour = [148, 122, 68];
 const OCHRE: Colour = [204, 164, 72];
 
+pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
+    match id {
+        "tiger-hill-pagoda" => tiger_hill_pagoda(s),
+        "beisi-pagoda" => beisi_pagoda(s),
+        "panmen-gate" => panmen_gate(s),
+        "humble-administrators-garden" => humble_administrators_garden(s),
+        "baodai-bridge" => baodai_bridge(s),
+        "hanshan-temple" => hanshan_temple(s),
+        _ => return None,
+    }
+    Some(())
+}
+
 struct PagodaSpec {
     centre: [f32; 2],
     storeys: usize,

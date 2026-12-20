@@ -20446,17 +20446,54 @@
         "fitted": 118,
         "wings": 484
       }
+    },
+    "historic-suzhou-old-town": {
+      "first_pack": 3652,
+      "packs": 3,
+      "buildings": 36209,
+      "heights": {
+        "reported": 74,
+        "floors": 17,
+        "ghsl_2018": 36246,
+        "default": 7,
+        "podium": 11,
+        "part_height": 114,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 539,
+        "conflicts": 73,
+        "fitted": 46,
+        "wings": 216
+      }
+    },
+    "historic-suzhou-baodai": {
+      "first_pack": 3655,
+      "packs": 2,
+      "buildings": 20597,
+      "heights": {
+        "reported": 0,
+        "floors": 14,
+        "ghsl_2018": 20567,
+        "default": 60
+      },
+      "street_fits": {
+        "large": 625,
+        "conflicts": 23,
+        "fitted": 10,
+        "wings": 54
+      }
     }
   },
-  "buildings": 49505318,
-  "records": 50427125,
-  "bytes": 428869750,
+  "buildings": 49562124,
+  "records": 50484236,
+  "bytes": 429383784,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 289135,
-    "conflicts": 108250,
-    "fitted": 81938,
-    "wings": 384024
+    "large": 290299,
+    "conflicts": 108346,
+    "fitted": 81994,
+    "wings": 384294
   }
 }
