@@ -2361,3 +2361,11 @@ pub(super) const KHUZESTAN: &[[f64; 2]] = &[
 /// Beijing municipality bounding box, for Liao, Jin and Yuan fills where OHM is blank.
 pub(super) const BEIJING_AREA: &[[f64; 2]] =
     &[[115.4, 39.4], [117.5, 39.4], [117.5, 41.1], [115.4, 41.1]];
+
+/// Guanzhong plain around Chang'an / Xi'an (`[lon, lat]`).
+pub(super) const GUANZHONG_AREA: &[[f64; 2]] = &[
+    [106.80, 33.85],
+    [110.35, 33.85],
+    [110.35, 35.15],
+    [106.80, 35.15],
+];

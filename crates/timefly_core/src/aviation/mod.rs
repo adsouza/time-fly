@@ -1162,4 +1162,22 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn xian_hands_off_from_xiguan_to_xianyang_in_1991() {
+        let keys = |year: i32| -> Vec<&'static str> {
+            airports(&spec(year, 34.34, 108.84))
+                .into_iter()
+                .map(|a| a.key)
+                .collect()
+        };
+        assert!(!keys(1910).contains(&"ZLSN"));
+        assert!(keys(1929).contains(&"ZLSN"));
+        assert!(keys(1950).contains(&"ZLSN"));
+        assert!(!keys(1950).contains(&"ZLXY"));
+        assert!(!keys(1991).contains(&"ZLSN"));
+        assert!(keys(1991).contains(&"ZLXY"));
+        assert!(!keys(2026).contains(&"ZLSN"));
+        assert!(keys(2026).contains(&"ZLXY"));
+    }
 }

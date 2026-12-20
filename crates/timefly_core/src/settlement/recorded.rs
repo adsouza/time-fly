@@ -821,4 +821,54 @@ mod tests {
         let dai_la = sites.iter().find(|s| s.name == "Đại La").expect("Đại La");
         assert!(dai_la.occupied(YearsBp::of_year(900)));
     }
+
+    #[test]
+    fn xian_tracks_changan_centre_shift_names_sacks_and_zhou_precursors() {
+        let places = shipped_cities();
+        let active = |name: &str, year: f64| {
+            let mut hits = places
+                .iter()
+                .filter(|c| c.name == name && c.people_in(year).is_some());
+            let city = hits.next().unwrap_or_else(|| panic!("{name} in {year}"));
+            assert!(hits.next().is_none(), "overlapping {name} in {year}");
+            city
+        };
+        let han = active("Xian", 100.0);
+        assert_eq!([han.lat_deg, han.lon_deg], [34.315, 108.875]);
+        assert_eq!(han.name_in(100.0), "Chang'an");
+        assert_eq!(han.people_in(25.0), Some(60_000.0));
+        let sui = active("Xian", 582.0);
+        assert_eq!([sui.lat_deg, sui.lon_deg], [34.261, 108.9423]);
+        assert_eq!(sui.name_in(600.0), "Daxing");
+        assert_eq!(sui.name_in(700.0), "Chang'an");
+        assert_eq!(sui.people_in(700.0), Some(1_000_000.0));
+        assert_eq!(sui.people_in(905.0), Some(45_000.0));
+        assert_eq!(sui.name_in(1100.0), "Jingzhao");
+        assert_eq!(sui.name_in(1300.0), "Fengyuan");
+        assert_eq!(sui.name_in(1500.0), "Xi'an");
+        assert_eq!(sui.name_in(1940.0), "Xijing");
+        assert_eq!(han.pop, sui.pop);
+
+        let xianyang = active("Xianyang", -221.0);
+        assert_eq!(xianyang.people_in(-350.0), Some(40_000.0));
+        assert_eq!(xianyang.people_in(-221.0), Some(250_000.0));
+        assert_eq!(xianyang.people_in(-206.0), Some(20_000.0));
+        assert!(
+            places
+                .iter()
+                .filter(|c| c.name == "Xianyang")
+                .all(|c| c.people_in(-199.0).is_none())
+        );
+
+        let sites = crate::settlement::shipped_sites();
+        let banpo = sites.iter().find(|s| s.name == "Banpo").unwrap();
+        assert!(banpo.occupied(YearsBp::of_year(-4000)));
+        assert!(!banpo.occupied(YearsBp::of_year(-3000)));
+        let fenghao = sites
+            .iter()
+            .find(|s| s.name == "Feng-Hao (Western Zhou)")
+            .unwrap();
+        assert!(fenghao.occupied(YearsBp::of_year(-900)));
+        assert!(!fenghao.occupied(YearsBp::of_year(-700)));
+    }
 }

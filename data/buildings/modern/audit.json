@@ -20902,17 +20902,102 @@
         "fitted": 10,
         "wings": 37
       }
+    },
+    "historic-xian-qujiang-dayanta": {
+      "first_pack": 3750,
+      "packs": 2,
+      "buildings": 19348,
+      "heights": {
+        "reported": 29,
+        "floors": 37,
+        "ghsl_2018": 19524,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 570,
+        "conflicts": 80,
+        "fitted": 50,
+        "wings": 297
+      }
+    },
+    "historic-xian-gaoxin-cbd": {
+      "first_pack": 3752,
+      "packs": 2,
+      "buildings": 18456,
+      "heights": {
+        "reported": 28,
+        "floors": 42,
+        "ghsl_2018": 18589,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 811,
+        "conflicts": 94,
+        "fitted": 68,
+        "wings": 271
+      }
+    },
+    "historic-xian-han-changan": {
+      "first_pack": 3754,
+      "packs": 2,
+      "buildings": 24903,
+      "heights": {
+        "reported": 27,
+        "floors": 0,
+        "ghsl_2018": 25047,
+        "default": 16
+      },
+      "street_fits": {
+        "large": 948,
+        "conflicts": 70,
+        "fitted": 54,
+        "wings": 241
+      }
+    },
+    "historic-xian-banpo": {
+      "first_pack": 3756,
+      "packs": 2,
+      "buildings": 30555,
+      "heights": {
+        "reported": 18,
+        "floors": 61,
+        "ghsl_2018": 30710,
+        "default": 35
+      },
+      "street_fits": {
+        "large": 640,
+        "conflicts": 94,
+        "fitted": 66,
+        "wings": 335
+      }
+    },
+    "historic-xian-olympic-center": {
+      "first_pack": 3758,
+      "packs": 2,
+      "buildings": 20818,
+      "heights": {
+        "reported": 0,
+        "floors": 25,
+        "ghsl_2018": 20789,
+        "default": 88
+      },
+      "street_fits": {
+        "large": 631,
+        "conflicts": 41,
+        "fitted": 20,
+        "wings": 104
+      }
     }
   },
-  "buildings": 50908396,
-  "records": 51838821,
-  "bytes": 440697532,
+  "buildings": 51022476,
+  "records": 51953891,
+  "bytes": 441743033,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 297299,
-    "conflicts": 111254,
-    "fitted": 84364,
-    "wings": 394471
+    "large": 300899,
+    "conflicts": 111633,
+    "fitted": 84622,
+    "wings": 395719
   }
 }

@@ -823,4 +823,38 @@ fn alexandria_mahmudiya_and_damascus_barada_follow_historical_dates() {
         Some(State::Water)
     );
     assert!(look("damascus-qanawat", 1950).is_none());
+
+    assert!(look("xian-city-moat", 1300).is_none());
+    assert_eq!(
+        look("xian-city-moat", 1500).map(|l| (l.state, l.width_m)),
+        Some((State::Water, 32.0))
+    );
+    assert_eq!(
+        look("xian-qujiang-pool", 700).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert_eq!(
+        look("xian-qujiang-pool", 1500).map(|l| l.state),
+        Some(State::Dry)
+    );
+    assert_eq!(
+        look("xian-qujiang-pool", 2026).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert_eq!(
+        look("xian-taiye-pool", 700).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert_eq!(
+        look("xian-taiye-pool", 1200).map(|l| l.state),
+        Some(State::Dry)
+    );
+    assert_eq!(
+        look("xian-kunming-pool", 100).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert_eq!(
+        look("xian-kunming-pool", 900).map(|l| l.state),
+        Some(State::Dry)
+    );
 }

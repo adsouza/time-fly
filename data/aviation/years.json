@@ -64,6 +64,14 @@
   "BACHMAI": [
    1917,
    "Bạch Mai Airfield opened 1917 under French Indochina (https://en.wikipedia.org/wiki/B%E1%BA%A1ch_Mai_Airfield)"
+  ],
+  "ZLSN": [
+   1924,
+   "https://en.wikipedia.org/wiki/Xi%27an_Xiguan_Airport (Xi'an Xiguan airfield opened 1924)"
+  ],
+  "ZLXY": [
+   1991,
+   "https://en.wikipedia.org/wiki/Xi%27an_Xianyang_International_Airport (opened 1 September 1991)"
   ]
  },
  "closed": {
@@ -110,6 +118,10 @@
   "BACHMAI": [
    1975,
    "Bạch Mai Airfield ceased military operations after 1975 (https://en.wikipedia.org/wiki/B%E1%BA%A1ch_Mai_Airfield)"
+  ],
+  "ZLSN": [
+   1991,
+   "https://en.wikipedia.org/wiki/Xi%27an_Xiguan_Airport (closed 1 September 1991 when civil flights moved to ZLXY)"
   ]
  },
  "opened_after_1991": {

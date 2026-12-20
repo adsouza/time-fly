@@ -69,7 +69,43 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 883);
+    assert_eq!(tested.len(), 893);
+}
+#[test]
+fn xian_landmarks_evolve_across_their_historical_stages() {
+    let top = |id: &str, year: i32| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |acc, p| acc.max(p.y))
+    };
+    let absent = |id: &str, year: i32| {
+        let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+        standing_at(e, YearsBp::of_year(year)).is_none()
+    };
+    assert!(absent("banpo-neolithic-village", -4900));
+    assert!(top("banpo-neolithic-village", -4000) > 6.0);
+    assert!(top("banpo-neolithic-village", 100) < 3.0);
+    assert!(top("banpo-neolithic-village", 2026) > 15.0);
+
+    assert!(top("han-weiyang-palace", 1) > 30.0);
+    assert!(top("han-weiyang-palace", 700) < 17.0);
+
+    assert!(top("daming-palace", 700) > 34.0);
+    assert!(top("daming-palace", 1200) < 17.0);
+    assert!(top("daming-palace", 2026) > 23.0);
+
+    assert!((top("giant-wild-goose-pagoda", 680) - 54.0).abs() < 1.5);
+    assert!((top("giant-wild-goose-pagoda", 720) - 64.0).abs() < 1.5);
+    assert!((top("small-wild-goose-pagoda", 1000) - 45.0).abs() < 1.5);
+    assert!((top("small-wild-goose-pagoda", 1600) - 43.0).abs() < 1.5);
+
+    assert!((top("xian-bell-tower", 1400) - 30.0).abs() < 1.5);
+    assert!((top("xian-bell-tower", 1600) - 36.0).abs() < 1.5);
+    assert!((top("xian-drum-tower", 1500) - 34.0).abs() < 1.5);
+
+    assert!(top("terracotta-warriors-museum", 100) < 8.0);
+    assert!((top("terracotta-warriors-museum", 2026) - 22.0).abs() < 1.5);
 }
 #[test]
 fn hanoi_landmarks_evolve_across_their_historical_stages() {

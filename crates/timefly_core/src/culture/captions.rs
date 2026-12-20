@@ -392,6 +392,41 @@ pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static st
         .map(|&(_, _, text)| text)
 }
 
+pub(super) fn xian_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static str> {
+    if !(34.05..=34.50).contains(&lat) || !(108.60..=109.35).contains(&lon) {
+        return None;
+    }
+    const ERAS: &[(f64, f64, &str)] = &[
+        (-4800.0, -3600.0, "Yangshao culture · Banpo"),
+        (-1046.0, -771.0, "Western Zhou · Feng-Hao"),
+        (-350.0, -221.0, "State of Qin · Xianyang"),
+        (-221.0, -202.0, "Qin dynasty · Xianyang"),
+        (-202.0, 9.0, "Western Han · Chang'an"),
+        (9.0, 25.0, "Xin dynasty · Chang'an"),
+        (25.0, 220.0, "Eastern Han · Chang'an"),
+        (
+            220.0,
+            582.0,
+            "Sixteen Kingdoms & Northern Dynasties · Chang'an",
+        ),
+        (582.0, 618.0, "Sui dynasty · Daxing"),
+        (618.0, 907.0, "Tang dynasty · Chang'an"),
+        (907.0, 1127.0, "Five Dynasties & Northern Song · Jingzhao"),
+        (1127.0, 1234.0, "Jin dynasty · Jingzhao"),
+        (1234.0, 1271.0, "Mongol Empire · Jingzhao"),
+        (1271.0, 1368.0, "Yuan dynasty · Fengyuan"),
+        (1368.0, 1644.0, "Ming dynasty · Xi'an"),
+        (1644.0, 1912.0, "Qing dynasty · Xi'an"),
+        (1912.0, 1932.0, "Republic of China · Xi'an"),
+        (1932.0, 1945.0, "Republic of China · Xijing"),
+        (1945.0, 1949.0, "Republic of China · Xi'an"),
+        (1949.0, f64::INFINITY, "People's Republic of China · Xi'an"),
+    ];
+    ERAS.iter()
+        .find(|&&(from, until, _)| from <= year && year < until)
+        .map(|&(_, _, text)| text)
+}
+
 /// A local arrival and the broad chronology polygon it supersedes on this approach.
 fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static str)> {
     if let Some(text) = early_london_caption(geo, age) {
@@ -404,6 +439,9 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     }
     if let Some(text) = hanoi_arrival(lat, lon, year) {
         return Some((text, "southeast-asia"));
+    }
+    if let Some(text) = xian_arrival(lat, lon, year) {
+        return Some((text, "china"));
     }
     if let Some(text) = super::palestine::arrival(lon, lat, year) {
         return Some((text, "levant"));

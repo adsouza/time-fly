@@ -549,3 +549,16 @@ and UNESCO Old City layers along the Barada River:
   Joseph's Cathedral / Báo Thiên Pagoda (964), Long Biên Bridge (965), Hanoi Opera House (966),
   and Ho Chi Minh Mausoleum / Ba Đình Square (967), plus **Hàng Đẫy Stadium** (1934/1958,
   `stadiums.json`).
+
+## Historic Xi'an
+
+Ten multi-stage monuments (ranks 994–1003, [`world/xian.rs`](../../crates/timefly_landmarks/src/world/xian.rs))
+trace Chang'an and Xi'an from the Neolithic to the present: Banpo Neolithic Village (994), Han
+Weiyang Palace Qiandian Hall (995), Tang Daming Palace Hanyuan Hall (996), Giant Wild Goose Pagoda
+(997, 5-storey 652 CE → 7-storey 704 CE), Small Wild Goose Pagoda (998, 15-storey 709 CE → 13-storey
+after 1556), Huaqing Palace (999), South Gate / Yongningmen (1000), Drum Tower (1001), Bell Tower
+(1002, 1384 → 1582), and Terracotta Army Pit 1 Hall (1003). The Xi'an City Moat and Chang'an
+imperial pools (`xian-qujiang-pool`, `xian-taiye-pool`, `xian-kunming-pool`) are registered in
+`canal_sources/xian.json` and compiled into `canals.tfc2`. Heihe Jinpen Reservoir (2001) is omitted
+from `reservoir_lakes.{json,bin}` because its Overture surface area (`3.67 km²`) falls well below
+the `100 km²` global reservoir threshold and a single 3-arc-minute cell (~`25.6 km²`).

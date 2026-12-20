@@ -135,6 +135,12 @@ const BLANKS: &[Blank] = &[
     // Yuan (1271-1368) is filled as "Great Yuan" by empires::HOME_NAMES.
     ("Liao dynasty", &[BEIJING_AREA], YearCe(938.), YearCe(1122.)),
     ("Jin dynasty", &[BEIJING_AREA], YearCe(1125.), YearCe(1215.)),
+    (
+        "Jin dynasty",
+        &[GUANZHONG_AREA],
+        YearCe(1127.),
+        YearCe(1234.),
+    ),
 ];
 
 /// A survey name that holds too long or reaches too far: the name, what it
@@ -610,5 +616,24 @@ mod tests {
             "Beiping · Japanese occupation"
         );
         assert_eq!(line(&["China"], 116.4, 39.9, YearCe(1929.)), "China");
+    }
+
+    #[test]
+    fn jin_fills_guanzhong_without_overlapping_yuan() {
+        assert_eq!(
+            line(&[], 108.9423, 34.261, YearCe(1150.)),
+            "Jin dynasty",
+            "Xi'an under Jurchen Jin"
+        );
+        assert_eq!(
+            line(&[], 108.9423, 34.261, YearCe(1100.)),
+            "",
+            "before Jin conquest"
+        );
+        assert_eq!(
+            line(&[], 108.9423, 34.261, YearCe(1300.)),
+            "",
+            "Great Yuan comes from empires::HOME_NAMES"
+        );
     }
 }
