@@ -143,7 +143,7 @@ const WHITE_WATER: vec3<f32> = vec3<f32>(0.8276, 0.8689, 0.8481);
 // Flow speeds (m/s) over which water turns from standing to river: rivers run at 0.3 m/s or
 // more (LOWLAND_SPEED_MS), standing water has none, and where a river meets a lake the flow
 // fades to 0 exactly where the ribbon reaches RIBBON_NONE_M, so the look changes without a seam.
-const RIVER_SPEED_MPS: vec2<f32> = vec2<f32>(0.05, 0.3);
+const RIVER_SPEED_MPS: vec2<f32> = vec2<f32>(0.02, 0.12);
 // A river's ripples' largest slope (before the rapids' gain).
 const RIVER_RIPPLE_SLOPE: f32 = 0.06;
 // The surface highlights have time to travel before fading into the next pattern. The period

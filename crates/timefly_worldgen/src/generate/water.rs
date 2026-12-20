@@ -30,8 +30,9 @@
 //! water = the highest level (ties: lake, sea, river), except that a river whose ribbon is ≤ 0
 //!   at the texel (its water is not over the texel's centre) yields to the highest lake or sea
 //!   standing above h; no candidate: (h − NO_WATER_DROP_M, RIVER_NONE).
-//!   A river held at the surface of the lake it runs into (hit.backwater) that wins and stands
-//!   above h is that lake's backwater: (hit.level, RIVER_NONE), in its ribbon or not.
+//!   A river held at the surface of the lake it runs into (hit.backwater) that wins is that
+//!   lake's backwater: (hit.level, RIVER_NONE), including dry bank texels so bilinear blending
+//!   never swings flow speed along the shore.
 //! ```
 //!
 //! The backwater (2026-12-16, Tony's Lom Pangar bug shot): a river is held at its lake's level
@@ -482,7 +483,7 @@ pub(super) fn choose_water(
     };
     if river_wins {
         let r = river.expect("the river won");
-        if r.backwater && r.level_m > h {
+        if r.backwater {
             return Water {
                 level_m: r.level_m,
                 river: RIVER_NONE,
@@ -1552,9 +1553,9 @@ mod tests {
             "beside it, under its level"
         );
         let w = choose_water(678.0, 678.0, false, None, Some(&beside));
-        assert_ne!(
+        assert_eq!(
             w.river, RIVER_NONE,
-            "no standing water over ground above it"
+            "dry bank beside backwater must stay RIVER_NONE so bilinear blending does not mottle shore"
         );
         let flowing = RiverHit {
             backwater: false,
