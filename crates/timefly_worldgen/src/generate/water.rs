@@ -134,6 +134,40 @@ pub(super) fn reservoir_shore_m(
     h1 + weight * (surveyed - h1)
 }
 
+/// Applies dated historical drained lakes (such as the Basin of Mexico lake system prior to the
+/// *Desagüe*) to `lake` and ground height `h1`. Returns `Some(new_h1)` when the point falls inside
+/// a lake polygon, an island hole, or its outer shore feather band; `None` otherwise.
+pub(super) fn historical_lake_ground(
+    dir: RenderDir,
+    h1: f64,
+    year: timefly_core::deep_time::CalendarYear,
+    lake: &mut Option<LakeTap>,
+) -> Option<f64> {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let hit = timefly_core::hydrology::historical_lakes::sample(lat, lon, year)?;
+    if hit.shore_m < 0.0 {
+        let tap = LakeTap {
+            lake: timefly_core::hydrology::historical_lakes::HISTORICAL_LAKE_ID,
+            level_m: hit.level_m,
+            kind: LakeKind::Data,
+            shore_steps: 0.0,
+        };
+        if lake.is_none_or(|t| t.level_m < tap.level_m) {
+            *lake = Some(tap);
+        }
+        let depth = 0.8 + (-hit.shore_m * 0.015).min(3.2);
+        return Some(h1.min(f64::from(hit.level_m) - depth));
+    }
+    let rise = 1.0 + (hit.shore_m * 0.04).min(4.0);
+    let target = f64::from(hit.level_m) + rise;
+    if hit.on_island {
+        return Some(h1.max(target));
+    }
+    let w = (1.0 - hit.shore_m / timefly_core::hydrology::historical_lakes::SHORE_BLEND_M)
+        .clamp(0.0, 1.0);
+    Some(h1 + w * (h1.max(target) - h1))
+}
+
 /// A lake's tap where a reservoir's or a natural lake's shore box holds surveyed water in
 /// `year_ce` (box weight over a half), for a texel no lake reaches, on a lake's dam, or under a
 /// lower lake's tap (the caller keeps the higher): the nearest lake
@@ -1764,5 +1798,46 @@ mod tests {
             decode_river(RIVER_NONE),
             [RIBBON_NONE_M as f32, 0.0, 0.0, 0.0]
         );
+    }
+
+    #[test]
+    fn lake_texcoco_floods_basin_in_1526_keeps_tenochtitlan_dry_and_drains_by_1950() {
+        use timefly_core::deep_time::CalendarYear;
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        let at = |lat, lon| geo_to_render(latlon_to_geo(lat, lon));
+
+        // Open Lake Texcoco in 1526: water tap at 2240 m and carved bed below surface.
+        let mut lake = None;
+        let bed = historical_lake_ground(at(19.47, -99.00), 2245.0, CalendarYear(1526), &mut lake)
+            .expect("open Texcoco hit");
+        assert_eq!(lake.unwrap().level_m, 2240.0);
+        assert!(bed < 2240.0);
+
+        // Tenochtitlan island in 1526: no water tap, ground kept dry above 2240 m.
+        let mut island_lake = None;
+        let island_h = historical_lake_ground(
+            at(19.433, -99.133),
+            2238.0,
+            CalendarYear(1526),
+            &mut island_lake,
+        )
+        .expect("island hit");
+        assert!(island_lake.is_none());
+        assert!(island_h > 2240.0);
+
+        // Drained dry by 1950 and 2026.
+        for year in [1950, 2026] {
+            let mut modern_lake = None;
+            assert!(
+                historical_lake_ground(
+                    at(19.47, -99.00),
+                    2245.0,
+                    CalendarYear(year),
+                    &mut modern_lake
+                )
+                .is_none()
+            );
+            assert!(modern_lake.is_none());
+        }
     }
 }

@@ -43,5 +43,54 @@
     "sites": [
       ["Yazd Towers of Silence", 31.8219, 54.357]
     ]
+  },
+  {
+    "id": "mexico-city-guadalupe",
+    "name": "Mexico City: Basilica of Guadalupe & Tepeyac",
+    "center": [19.485, -99.115],
+    "half_width_m": 5000,
+    "sites": [
+      ["Basilica of Our Lady of Guadalupe", 19.4847, -99.1178],
+      ["Cerro del Tepeyac", 19.4875, -99.1167]
+    ]
+  },
+  {
+    "id": "mexico-city-aicm-neza",
+    "name": "Mexico City: Benito Juárez Airport & Nezahualcóyotl",
+    "center": [19.42, -99.035],
+    "half_width_m": 5000,
+    "sites": [
+      ["Mexico City International Airport (AICM)", 19.4363, -99.0721],
+      ["Ciudad Nezahualcóyotl", 19.4006, -99.0148]
+    ]
+  },
+  {
+    "id": "mexico-city-iztapalapa",
+    "name": "Mexico City: Iztapalapa & Cerro de la Estrella",
+    "center": [19.357, -99.067],
+    "half_width_m": 5000,
+    "sites": [
+      ["Iztapalapa", 19.3574, -99.0671],
+      ["Cerro de la Estrella", 19.3435, -99.0906]
+    ]
+  },
+  {
+    "id": "mexico-city-xochimilco",
+    "name": "Mexico City: Xochimilco Chinampas & Embarcadero",
+    "center": [19.264, -99.105],
+    "half_width_m": 5000,
+    "sites": [
+      ["Xochimilco", 19.2636, -99.1046],
+      ["Nativitas Embarcadero", 19.2543, -99.0933]
+    ]
+  },
+  {
+    "id": "mexico-city-ecatepec",
+    "name": "Mexico City: Ecatepec de Morelos",
+    "center": [19.601, -99.05],
+    "half_width_m": 5000,
+    "sites": [
+      ["Ecatepec de Morelos", 19.6012, -99.0507]
+    ]
   }
 ]

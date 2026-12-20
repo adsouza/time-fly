@@ -7,33 +7,173 @@
       "name": "Manhattan",
       "from_year": 2000,
       "eras": [
-        { "year": 1929, "from_year": 1900, "until_year": 1940, "cap_m": 245.0 },
-        { "year": 1950, "from_year": 1940, "until_year": 1960, "cap_m": 381.0 },
-        { "year": 1991, "from_year": 1960, "until_year": 2000, "cap_m": 420.0 }
+        {
+          "year": 1929,
+          "from_year": 1900,
+          "until_year": 1940,
+          "cap_m": 245.0
+        },
+        {
+          "year": 1950,
+          "from_year": 1940,
+          "until_year": 1960,
+          "cap_m": 381.0
+        },
+        {
+          "year": 1991,
+          "from_year": 1960,
+          "until_year": 2000,
+          "cap_m": 420.0
+        }
       ],
       "eras_note": "Before from_year the plan stands as each era draws it (packaging/bake_skyline_eras.py: today's cover, the heights of the buildings standing today built by the era's year, from NYC Open Data's Building Footprints). cap_m holds a building to the tallest of its day: the Woolworth Building's 241 m in 1929, the Empire State Building's 381 m in 1950, the World Trade Center's 417 m in 1991.",
-      "bbox": [-74.03, 40.69, -73.9, 40.89],
-      "division": { "name": "New York County", "subtype": "county", "part": "largest" },
-      "origin": [40.76445, -73.97302],
+      "bbox": [
+        -74.03,
+        40.69,
+        -73.9,
+        40.89
+      ],
+      "division": {
+        "name": "New York County",
+        "subtype": "county",
+        "part": "largest"
+      },
+      "origin": [
+        40.76445,
+        -73.97302
+      ],
       "origin_note": "Fifth Avenue at 59th Street, the south-east corner of Central Park.",
       "yaw_deg": 29.0,
       "cell_m": 100.0,
-      "avenues_u_m": [-1938.0, -1668.0, -1392.0, -1120.0, -855.0, -580.0, -305.0, 5.0, 165.0, 320.0, 475.0, 630.0, 850.0, 1070.0, 1290.0],
+      "avenues_u_m": [
+        -1938.0,
+        -1668.0,
+        -1392.0,
+        -1120.0,
+        -855.0,
+        -580.0,
+        -305.0,
+        5.0,
+        165.0,
+        320.0,
+        475.0,
+        630.0,
+        850.0,
+        1070.0,
+        1290.0
+      ],
       "avenues_note": "Twelfth (by the West Side Highway) to York Avenue across Midtown: the gaps in the footprints along 34th to 57th Street and 116th to 135th Street. Past either end, more at avenue_pitch_out_m.",
       "avenue_width_m": 30.0,
       "avenue_pitch_out_m": 260.0,
       "street_pitch_m": 80.45,
       "street_width_m": 18.3,
       "wide_street_width_m": 30.5,
-      "streets_v_m": [-4746.55, -4666.1, -4585.65, -4505.2, -4424.75, -4344.3, -4263.85, -4183.4, -4102.95, -4022.5, -3942.05, -3861.6, -3781.15, -3700.7, -3620.25, -3539.8, -3459.35, -3378.9, -3298.45, -3218.0, -3137.55, -3057.1, -2976.65, -2896.2, -2815.75, -2735.3, -2654.85, -2574.4, -2493.95, -2413.5, -2333.05, -2252.6, -2172.15, -2091.7, -2011.25, -1930.8, -1850.35, -1769.9, -1689.45, -1609.0, -1528.55, -1448.1, -1387.73, -1301.73, -1222.73, -1142.66, -1063.38, -983.77, -904.57, -825.13, -744.95, -643.6, -563.15, -482.7, -402.25, -321.8, -241.35, -160.9, -80.45, 0.0],
+      "streets_v_m": [
+        -4746.55,
+        -4666.1,
+        -4585.65,
+        -4505.2,
+        -4424.75,
+        -4344.3,
+        -4263.85,
+        -4183.4,
+        -4102.95,
+        -4022.5,
+        -3942.05,
+        -3861.6,
+        -3781.15,
+        -3700.7,
+        -3620.25,
+        -3539.8,
+        -3459.35,
+        -3378.9,
+        -3298.45,
+        -3218.0,
+        -3137.55,
+        -3057.1,
+        -2976.65,
+        -2896.2,
+        -2815.75,
+        -2735.3,
+        -2654.85,
+        -2574.4,
+        -2493.95,
+        -2413.5,
+        -2333.05,
+        -2252.6,
+        -2172.15,
+        -2091.7,
+        -2011.25,
+        -1930.8,
+        -1850.35,
+        -1769.9,
+        -1689.45,
+        -1609.0,
+        -1528.55,
+        -1448.1,
+        -1387.73,
+        -1301.73,
+        -1222.73,
+        -1142.66,
+        -1063.38,
+        -983.77,
+        -904.57,
+        -825.13,
+        -744.95,
+        -643.6,
+        -563.15,
+        -482.7,
+        -402.25,
+        -321.8,
+        -241.35,
+        -160.9,
+        -80.45,
+        0.0
+      ],
       "streets_note": "Numbered cross-street lines retain the 59th Street reference and regular pitch outside the audited Midtown streets. Within the measured area their positions use the length-weighted mean of the named east and west OpenStreetMap centrelines projected onto the plan axis (December 2026).",
       "street_at_origin": 59,
-      "wide_streets": [14, 23, 34, 42, 57, 72, 79, 86, 96, 106, 110, 116, 125, 135, 145, 155, 165, 181],
-      "district_m": [830.0, 1025.0],
-      "district_origin_m": [-15.0, 10.0],
+      "wide_streets": [
+        14,
+        23,
+        34,
+        42,
+        57,
+        72,
+        79,
+        86,
+        96,
+        106,
+        110,
+        116,
+        125,
+        135,
+        145,
+        155,
+        165,
+        181
+      ],
+      "district_m": [
+        830.0,
+        1025.0
+      ],
+      "district_origin_m": [
+        -15.0,
+        10.0
+      ],
       "district_note": "Districts are each one site; their edges run along Central Park's, so no district's built ground spans the park.",
       "open": [
-        { "name": "Central Park", "u_m": [-845.0, -15.0], "v_m": [10.0, 4110.0], "from_year": 1858 }
+        {
+          "name": "Central Park",
+          "u_m": [
+            -845.0,
+            -15.0
+          ],
+          "v_m": [
+            10.0,
+            4110.0
+          ],
+          "from_year": 1858
+        }
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Commissioners%27_Plan_of_1811 (grid 29 degrees east of true north; 200 ft blocks, 60 ft streets, 100 ft wide streets)",
@@ -45,12 +185,39 @@
       "id": "san-francisco",
       "name": "San Francisco",
       "from_year": 2000,
-      "bbox": [-122.426, 37.773, -122.392, 37.802],
-      "origin": [37.79286, -122.40279],
+      "bbox": [
+        -122.426,
+        37.773,
+        -122.392,
+        37.802
+      ],
+      "origin": [
+        37.79286,
+        -122.40279
+      ],
       "origin_note": "Montgomery Street at California Street, in the Financial District.",
       "yaw_deg": -9.05,
       "cell_m": 100.0,
-      "avenues_u_m": [-1734.4, -1594.2, -1447.7, -1301.3, -1154.9, -1008.5, -862.2, -715.8, -569.8, -423.6, -281.5, -145.7, -0.1, 145.5, 250.1, 354.9, 459.1, 564.7],
+      "avenues_u_m": [
+        -1734.4,
+        -1594.2,
+        -1447.7,
+        -1301.3,
+        -1154.9,
+        -1008.5,
+        -862.2,
+        -715.8,
+        -569.8,
+        -423.6,
+        -281.5,
+        -145.7,
+        -0.1,
+        145.5,
+        250.1,
+        354.9,
+        459.1,
+        564.7
+      ],
       "avenues_note": "The grid north of Market Street: Van Ness Avenue, Polk, Larkin, Hyde, Leavenworth, Jones, Taylor, Mason, Powell, Stockton, Grant, Kearny, Montgomery, Sansome, Battery, Front, Davis and Drumm Streets (the 50-vara blocks east of Montgomery are narrower).",
       "avenue_width_m": 21.0,
       "avenue_pitch_out_m": 125.0,
@@ -60,12 +227,66 @@
       "street_at_origin": 0,
       "street_note": "Street 0 is California Street; Geary (-5) to Broadway (6) lie within 15 m of the pitch.",
       "wide_streets": [],
-      "district_m": [840.0, 840.0],
-      "district_origin_m": [0.0, 0.0],
-      "open": [
-        { "name": "Union Square", "u_m": [-559.0, -434.5], "v_m": [-504.0, -423.0], "from_year": 1850 }
+      "district_m": [
+        840.0,
+        840.0
       ],
-      "clip_m": [[536.0, 592.0], [580.0, 525.0], [660.0, 325.0], [717.0, 275.0], [700.0, 225.0], [722.0, 175.0], [742.0, 109.0], [-1714.0, -1671.0], [-1714.0, 592.0]],
+      "district_origin_m": [
+        0.0,
+        0.0
+      ],
+      "open": [
+        {
+          "name": "Union Square",
+          "u_m": [
+            -559.0,
+            -434.5
+          ],
+          "v_m": [
+            -504.0,
+            -423.0
+          ],
+          "from_year": 1850
+        }
+      ],
+      "clip_m": [
+        [
+          536.0,
+          592.0
+        ],
+        [
+          580.0,
+          525.0
+        ],
+        [
+          660.0,
+          325.0
+        ],
+        [
+          717.0,
+          275.0
+        ],
+        [
+          700.0,
+          225.0
+        ],
+        [
+          722.0,
+          175.0
+        ],
+        [
+          742.0,
+          109.0
+        ],
+        [
+          -1714.0,
+          -1671.0
+        ],
+        [
+          -1714.0,
+          592.0
+        ]
+      ],
       "clip_note": "North of Market Street (20 m off its centre line, so the South of Market plan keeps the other side), east of Van Ness Avenue, south of Broadway and inland of The Embarcadero.",
       "sources": [
         "Overture Maps transportation theme, release 2026-11-18.0 (OpenStreetMap): the streets' centre lines, measured 2026-12-10 for the grid's bearing, its avenue lines and its street pitch",
@@ -77,12 +298,34 @@
       "id": "san-francisco-soma",
       "name": "San Francisco",
       "from_year": 2000,
-      "bbox": [-122.419, 37.765, -122.385, 37.798],
-      "origin": [37.786771, -122.398261],
+      "bbox": [
+        -122.419,
+        37.765,
+        -122.385,
+        37.798
+      ],
+      "origin": [
+        37.786771,
+        -122.398261
+      ],
       "origin_note": "2nd Street at Howard Street, South of Market.",
       "yaw_deg": 135.2,
       "cell_m": 100.0,
-      "avenues_u_m": [-713.2, -603.9, -495.6, -386.8, -278.1, -0.5, 276.7, 553.2, 830.0, 1106.5, 1383.6, 1660.0, 1852.1],
+      "avenues_u_m": [
+        -713.2,
+        -603.9,
+        -495.6,
+        -386.8,
+        -278.1,
+        -0.5,
+        276.7,
+        553.2,
+        830.0,
+        1106.5,
+        1383.6,
+        1660.0,
+        1852.1
+      ],
       "avenues_note": "South of Market the plan's avenues are the cross streets, from Spear, Main, Beale, Fremont and 1st Street by the Bay to 9th Street; past Spear, Steuart Street at avenue_pitch_out_m.",
       "avenue_width_m": 25.0,
       "avenue_pitch_out_m": 110.0,
@@ -91,10 +334,123 @@
       "wide_street_width_m": 25.1,
       "street_at_origin": 30,
       "street_note": "Streets parallel to Market Street: the 82.5 ft streets every third (Market 24, Mission 27, Howard 30, Folsom 33, Harrison 36, Bryant 39, Brannan 42, Townsend 45) with the 35 ft alleys between them (Minna, Natoma, Tehama, Clementina and the rest).",
-      "wide_streets": [24, 27, 30, 33, 36, 39, 42, 45, 48],
-      "district_m": [840.0, 840.0],
-      "district_origin_m": [0.0, 0.0],
-      "clip_m": [[1837.0, 1062.0], [1837.0, -367.0], [-863.0, -375.0], [-873.0, -225.0], [-865.0, -75.0], [-834.0, 25.0], [-802.0, 75.0], [-794.0, 125.0], [-792.0, 225.0], [-819.0, 275.0], [-793.0, 325.0], [-787.0, 375.0], [-768.0, 425.0], [-760.0, 475.0], [-651.0, 575.0], [-629.0, 625.0], [-596.0, 675.0], [-484.0, 725.0], [-435.0, 775.0], [-420.0, 825.0], [-329.0, 875.0], [-325.0, 925.0], [-205.0, 975.0], [-199.0, 1062.0]],
+      "wide_streets": [
+        24,
+        27,
+        30,
+        33,
+        36,
+        39,
+        42,
+        45,
+        48
+      ],
+      "district_m": [
+        840.0,
+        840.0
+      ],
+      "district_origin_m": [
+        0.0,
+        0.0
+      ],
+      "clip_m": [
+        [
+          1837.0,
+          1062.0
+        ],
+        [
+          1837.0,
+          -367.0
+        ],
+        [
+          -863.0,
+          -375.0
+        ],
+        [
+          -873.0,
+          -225.0
+        ],
+        [
+          -865.0,
+          -75.0
+        ],
+        [
+          -834.0,
+          25.0
+        ],
+        [
+          -802.0,
+          75.0
+        ],
+        [
+          -794.0,
+          125.0
+        ],
+        [
+          -792.0,
+          225.0
+        ],
+        [
+          -819.0,
+          275.0
+        ],
+        [
+          -793.0,
+          325.0
+        ],
+        [
+          -787.0,
+          375.0
+        ],
+        [
+          -768.0,
+          425.0
+        ],
+        [
+          -760.0,
+          475.0
+        ],
+        [
+          -651.0,
+          575.0
+        ],
+        [
+          -629.0,
+          625.0
+        ],
+        [
+          -596.0,
+          675.0
+        ],
+        [
+          -484.0,
+          725.0
+        ],
+        [
+          -435.0,
+          775.0
+        ],
+        [
+          -420.0,
+          825.0
+        ],
+        [
+          -329.0,
+          875.0
+        ],
+        [
+          -325.0,
+          925.0
+        ],
+        [
+          -205.0,
+          975.0
+        ],
+        [
+          -199.0,
+          1062.0
+        ]
+      ],
       "clip_note": "South of Market Street (20 m off its centre line), north of King Street, east of 9th Street and inland of The Embarcadero.",
       "sources": [
         "Overture Maps transportation theme, release 2026-11-18.0 (OpenStreetMap): the streets' centre lines, measured 2026-12-10 for the grid's bearing, its avenue lines and its street pitch",
@@ -113,13 +469,30 @@
           "until_year": 1960,
           "cap_m": 24.0,
           "from_today": true,
-          "within": { "name": "l'Eixample", "subtype": "macrohood" }
+          "within": {
+            "name": "l'Eixample",
+            "subtype": "macrohood"
+          }
         },
-        { "year": 1991, "from_year": 1960, "until_year": 2000, "cap_m": 75.0, "from_today": true }
+        {
+          "year": 1991,
+          "from_year": 1960,
+          "until_year": 2000,
+          "cap_m": 75.0,
+          "from_today": true
+        }
       ],
       "eras_note": "No survey dates Barcelona's buildings, so each era is today's blocks held to the heights of its day: in 1929 the cornices of the 1891 ordinance (about 20 m, an attic above) and only within today's Eixample district, Sant Martí's part of the grid still mostly factories; in 1991 no tower over about 75 m stood on the grid (the Olympic towers by the sea came in 1992, Torre Glòries in 2005).",
-      "bbox": [2.1, 41.355, 2.235, 41.43],
-      "origin": [41.3917, 2.1649],
+      "bbox": [
+        2.1,
+        41.355,
+        2.235,
+        41.43
+      ],
+      "origin": [
+        41.3917,
+        2.1649
+      ],
       "origin_note": "On Carrer d'Aragó by Passeig de Gràcia, in the Eixample.",
       "yaw_deg": 44.976,
       "skew_deg": 0.25,
@@ -127,13 +500,165 @@
       "cell_m": 50.0,
       "cover": "clipped",
       "heights": "known",
-      "avenues_u_m": [-1108.0, -974.5, -841.0, -708.5, -574.0, -438.0, -305.5, -171.5, -38.5, 96.0, 229.5, 378.5, 526.5, 661.5, 794.5, 930.0, 1060.0, 1193.5, 1326.0, 1459.0, 1597.5, 1732.0],
-      "avenue_widths_m": [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 30.0, 20.0, 20.0, 50.0, 20.0, 20.0, 20.0, 30.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0],
+      "avenues_u_m": [
+        -1108.0,
+        -974.5,
+        -841.0,
+        -708.5,
+        -574.0,
+        -438.0,
+        -305.5,
+        -171.5,
+        -38.5,
+        96.0,
+        229.5,
+        378.5,
+        526.5,
+        661.5,
+        794.5,
+        930.0,
+        1060.0,
+        1193.5,
+        1326.0,
+        1459.0,
+        1597.5,
+        1732.0
+      ],
+      "avenue_widths_m": [
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        30.0,
+        20.0,
+        20.0,
+        50.0,
+        20.0,
+        20.0,
+        20.0,
+        30.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
       "avenues_note": "The avenues parallel to the sea, from Buenos Aires and Londres by Gràcia to Doctor Trueta by the shore: Còrsega, Rosselló, Provença, Mallorca, València, Aragó (30 m), Consell de Cent, Diputació, Gran Via de les Corts Catalanes (50 m), Casp and Sepúlveda, Ausiàs Marc, Alí Bei, Sancho de Àvila (30 m), Almogàvers, Pallars, Pujades, Llull and Ramon Turró: the gaps between the buildings' fronts, measured across the whole grid. Past either end, more at avenue_pitch_out_m.",
       "avenue_width_m": 20.0,
       "avenue_pitch_out_m": 133.3,
-      "streets_v_m": [-2203.5, -2056.0, -1925.5, -1790.5, -1658.0, -1524.0, -1391.0, -1257.0, -1124.0, -988.5, -856.0, -721.0, -587.0, -451.0, -319.5, -133.0, 212.5, 346.0, 479.5, 613.0, 747.0, 880.0, 1014.0, 1147.5, 1281.5, 1415.0, 1557.0, 1694.5, 1817.0, 1956.5, 2084.0, 2217.5, 2351.5, 2487.0, 2620.5, 2751.5, 2887.0, 3016.0, 3149.5, 3287.0, 3419.5, 3553.0, 3687.5, 3822.0, 3956.0, 4089.0, 4222.0, 4356.5, 4490.0, 4623.5, 4757.0, 4889.0],
-      "street_widths_m": [44.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 28.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 28.0, 20.0, 20.0, 20.0, 20.0, 20.0, 50.0, 20.0, 20.0, 20.0, 20.0, 30.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 28.0, 20.0, 20.0, 24.0, 20.0, 20.0, 30.0, 20.0, 20.0, 60.0, 20.0],
+      "streets_v_m": [
+        -2203.5,
+        -2056.0,
+        -1925.5,
+        -1790.5,
+        -1658.0,
+        -1524.0,
+        -1391.0,
+        -1257.0,
+        -1124.0,
+        -988.5,
+        -856.0,
+        -721.0,
+        -587.0,
+        -451.0,
+        -319.5,
+        -133.0,
+        212.5,
+        346.0,
+        479.5,
+        613.0,
+        747.0,
+        880.0,
+        1014.0,
+        1147.5,
+        1281.5,
+        1415.0,
+        1557.0,
+        1694.5,
+        1817.0,
+        1956.5,
+        2084.0,
+        2217.5,
+        2351.5,
+        2487.0,
+        2620.5,
+        2751.5,
+        2887.0,
+        3016.0,
+        3149.5,
+        3287.0,
+        3419.5,
+        3553.0,
+        3687.5,
+        3822.0,
+        3956.0,
+        4089.0,
+        4222.0,
+        4356.5,
+        4490.0,
+        4623.5,
+        4757.0,
+        4889.0
+      ],
+      "street_widths_m": [
+        44.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        28.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        28.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        50.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        30.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        28.0,
+        20.0,
+        20.0,
+        24.0,
+        20.0,
+        20.0,
+        30.0,
+        20.0,
+        20.0,
+        60.0,
+        20.0
+      ],
       "streets_note": "The cross streets from Tarragona (44 m) by Plaça d'Espanya to Ca n'Oliva by the Besòs: Entença, Rocafort, Calàbria, Viladomat, Comte Borrell, Urgell (28 m), Villarroel, Casanova, Muntaner, Aribau, Enric Granados, Balmes, Rambla de Catalunya (28 m), Pau Claris, Llúria, Bruc, Girona, Bailèn, Passeig de Sant Joan (50 m), Roger de Flor, Nàpols, Sicília, Sardenya, Marina (30 m), Lepant, Padilla, Castillejos, Cartagena, Àvila, Independència, Ciutat de Granada, Roc Boronat, Llacuna, Rambla del Poblenou, Bilbao, Lope de Vega, Espronceda, Bac de Roda (28 m), Fluvià, Provençals, Selva de Mar, Treball, Agricultura, Josep Pla (30 m), Puigcerdà, Maresme and Rambla de Prim (60 m). Passeig de Gràcia, an older road a little off the grid, is a cut. Past either end, more at street_pitch_m.",
       "street_pitch_m": 133.3,
       "street_width_m": 20.0,
@@ -142,9 +667,15 @@
       "perimeter": {
         "chamfer_m": 14.1,
         "depth_m": 26.0,
-        "lot_m": [18.0, 34.0],
+        "lot_m": [
+          18.0,
+          34.0
+        ],
         "yard_cover": 0.45,
-        "yard_height_m": [4.0, 7.0],
+        "yard_height_m": [
+          4.0,
+          7.0
+        ],
         "walls": "rendered"
       },
       "perimeter_note": "Cerdà's blocks, 113.3 m between the fronts, their corners cut back 14.1 m along each side (a chamfer 20 m across, as wide as a street); the houses stand about 26 m deep round the courtyard, which workshops and garages have built over in most blocks (the buildings cover about 85% of the ring and 70% of the courtyards, measured 2026-12-11).",
@@ -152,66 +683,342 @@
         {
           "name": "Passeig de Gràcia",
           "width_m": 62.0,
-          "line_m": [[604.4, 15.8], [-907.3, 69.3]]
+          "line_m": [
+            [
+              604.4,
+              15.8
+            ],
+            [
+              -907.3,
+              69.3
+            ]
+          ]
         },
         {
           "name": "Avinguda Diagonal",
           "width_m": 52.0,
-          "line_m": [[-1343.0, -1246.4], [46.5, 1556.7], [1050.4, 3557.0], [1655.7, 4760.7]]
+          "line_m": [
+            [
+              -1343.0,
+              -1246.4
+            ],
+            [
+              46.5,
+              1556.7
+            ],
+            [
+              1050.4,
+              3557.0
+            ],
+            [
+              1655.7,
+              4760.7
+            ]
+          ]
         },
         {
           "name": "Avinguda Meridiana",
           "width_m": 56.0,
-          "line_m": [[619.2, 1970.1], [-928.6, 3525.5]]
+          "line_m": [
+            [
+              619.2,
+              1970.1
+            ],
+            [
+              -928.6,
+              3525.5
+            ]
+          ]
         },
         {
           "name": "Avinguda del Paral·lel",
           "width_m": 50.0,
-          "line_m": [[408.2, -2211.0], [1631.5, -993.4], [2043.7, -654.8]]
+          "line_m": [
+            [
+              408.2,
+              -2211.0
+            ],
+            [
+              1631.5,
+              -993.4
+            ],
+            [
+              2043.7,
+              -654.8
+            ]
+          ]
         },
         {
           "name": "Carrer de Pere IV",
           "width_m": 22.0,
-          "line_m": [[1374.9, 1591.3], [550.5, 4737.2]]
+          "line_m": [
+            [
+              1374.9,
+              1591.3
+            ],
+            [
+              550.5,
+              4737.2
+            ]
+          ]
         },
         {
           "name": "Avinguda de Roma",
           "width_m": 49.0,
-          "line_m": [[-47.7, -853.5], [-410.4, -2210.0]]
+          "line_m": [
+            [
+              -47.7,
+              -853.5
+            ],
+            [
+              -410.4,
+              -2210.0
+            ]
+          ]
         }
       ],
       "cuts_note": "The old roads the grid was laid across, and Avinguda de Roma over the old railway's trench to the Tarragona line, each fitted to its centre line (Overture's road segments) and as wide as the gap between the buildings' fronts on either side.",
       "green": [
-        { "name": "Poblenou superblock: Carrer de la Ciutat de Granada", "street_m": 2487.0, "u_m": [794.5, 1193.5], "from_year": 2016 },
-        { "name": "Poblenou superblock: Carrer de Roc Boronat", "street_m": 2620.5, "u_m": [794.5, 1193.5], "from_year": 2016 },
-        { "name": "Poblenou superblock: Carrer de Sancho d'Àvila", "avenue_m": 930.0, "v_m": [2351.5, 2751.5], "from_year": 2016 },
-        { "name": "Poblenou superblock: Carrer dels Almogàvers", "avenue_m": 1060.0, "v_m": [2351.5, 2751.5], "from_year": 2016 },
-        { "name": "Poblenou superblock: Ciutat de Granada × Sancho d'Àvila", "square_m": [930.0, 2487.0], "from_year": 2016 },
-        { "name": "Poblenou superblock: Ciutat de Granada × Almogàvers", "square_m": [1060.0, 2487.0], "from_year": 2016 },
-        { "name": "Poblenou superblock: Roc Boronat × Sancho d'Àvila", "square_m": [930.0, 2620.5], "from_year": 2016 },
-        { "name": "Poblenou superblock: Roc Boronat × Almogàvers", "square_m": [1060.0, 2620.5], "from_year": 2016 },
-        { "name": "Sant Antoni superblock: Carrer del Comte Borrell, Floridablanca to Manso", "street_m": -1257.0, "u_m": [661.5, 930.0], "from_year": 2019 },
-        { "name": "Sant Antoni superblock: Carrer de Tamarit, Viladomat to Comte d'Urgell", "avenue_m": 794.5, "v_m": [-1391.0, -1124.0], "from_year": 2019 },
-        { "name": "Sant Antoni superblock: Comte Borrell × Tamarit", "square_m": [794.5, -1257.0], "from_year": 2019 },
-        { "name": "Sant Antoni superblock: Carrer del Comte Borrell, Gran Via to Floridablanca", "street_m": -1257.0, "u_m": [378.5, 661.5], "from_year": 2019 },
-        { "name": "Sant Antoni superblock: Carrer de Tamarit, Calàbria to Viladomat", "avenue_m": 794.5, "v_m": [-1524.0, -1391.0], "from_year": 2019 },
-        { "name": "Sant Antoni superblock: Carrer de Tamarit, Comte d'Urgell to Villarroel", "avenue_m": 794.5, "v_m": [-1124.0, -988.5], "from_year": 2019 },
-        { "name": "Green axis: Carrer del Consell de Cent, Vilamarí to Passeig de Sant Joan", "avenue_m": 96.0, "v_m": [-1925.5, 880.0], "from_year": 2023 },
-        { "name": "Green axis: Carrer de Rocafort, Avinguda de Roma to Gran Via", "street_m": -1658.0, "u_m": [-262.8, 378.5], "from_year": 2023 },
-        { "name": "Green axis: Carrer del Comte Borrell, Avinguda de Roma to Gran Via", "street_m": -1257.0, "u_m": [-155.6, 378.5], "from_year": 2023 },
-        { "name": "Green axis: Carrer del Comte Borrell, Manso to Aldana", "street_m": -1257.0, "u_m": [930.0, 1326.0], "from_year": 2023 },
-        { "name": "Green axis: Carrer de Girona, Diagonal to Gran Via", "street_m": 613.0, "u_m": [-421.5, 378.5], "from_year": 2023 },
-        { "name": "Green axis square: Consell de Cent × Rocafort", "square_m": [96.0, -1658.0], "from_year": 2023 },
-        { "name": "Green axis square: Consell de Cent × Comte Borrell", "square_m": [96.0, -1257.0], "from_year": 2023 },
-        { "name": "Green axis square: Consell de Cent × Enric Granados", "square_m": [96.0, -451.0], "from_year": 2023 },
-        { "name": "Green axis square: Consell de Cent × Girona", "square_m": [96.0, 613.0], "from_year": 2023 }
+        {
+          "name": "Poblenou superblock: Carrer de la Ciutat de Granada",
+          "street_m": 2487.0,
+          "u_m": [
+            794.5,
+            1193.5
+          ],
+          "from_year": 2016
+        },
+        {
+          "name": "Poblenou superblock: Carrer de Roc Boronat",
+          "street_m": 2620.5,
+          "u_m": [
+            794.5,
+            1193.5
+          ],
+          "from_year": 2016
+        },
+        {
+          "name": "Poblenou superblock: Carrer de Sancho d'Àvila",
+          "avenue_m": 930.0,
+          "v_m": [
+            2351.5,
+            2751.5
+          ],
+          "from_year": 2016
+        },
+        {
+          "name": "Poblenou superblock: Carrer dels Almogàvers",
+          "avenue_m": 1060.0,
+          "v_m": [
+            2351.5,
+            2751.5
+          ],
+          "from_year": 2016
+        },
+        {
+          "name": "Poblenou superblock: Ciutat de Granada × Sancho d'Àvila",
+          "square_m": [
+            930.0,
+            2487.0
+          ],
+          "from_year": 2016
+        },
+        {
+          "name": "Poblenou superblock: Ciutat de Granada × Almogàvers",
+          "square_m": [
+            1060.0,
+            2487.0
+          ],
+          "from_year": 2016
+        },
+        {
+          "name": "Poblenou superblock: Roc Boronat × Sancho d'Àvila",
+          "square_m": [
+            930.0,
+            2620.5
+          ],
+          "from_year": 2016
+        },
+        {
+          "name": "Poblenou superblock: Roc Boronat × Almogàvers",
+          "square_m": [
+            1060.0,
+            2620.5
+          ],
+          "from_year": 2016
+        },
+        {
+          "name": "Sant Antoni superblock: Carrer del Comte Borrell, Floridablanca to Manso",
+          "street_m": -1257.0,
+          "u_m": [
+            661.5,
+            930.0
+          ],
+          "from_year": 2019
+        },
+        {
+          "name": "Sant Antoni superblock: Carrer de Tamarit, Viladomat to Comte d'Urgell",
+          "avenue_m": 794.5,
+          "v_m": [
+            -1391.0,
+            -1124.0
+          ],
+          "from_year": 2019
+        },
+        {
+          "name": "Sant Antoni superblock: Comte Borrell × Tamarit",
+          "square_m": [
+            794.5,
+            -1257.0
+          ],
+          "from_year": 2019
+        },
+        {
+          "name": "Sant Antoni superblock: Carrer del Comte Borrell, Gran Via to Floridablanca",
+          "street_m": -1257.0,
+          "u_m": [
+            378.5,
+            661.5
+          ],
+          "from_year": 2019
+        },
+        {
+          "name": "Sant Antoni superblock: Carrer de Tamarit, Calàbria to Viladomat",
+          "avenue_m": 794.5,
+          "v_m": [
+            -1524.0,
+            -1391.0
+          ],
+          "from_year": 2019
+        },
+        {
+          "name": "Sant Antoni superblock: Carrer de Tamarit, Comte d'Urgell to Villarroel",
+          "avenue_m": 794.5,
+          "v_m": [
+            -1124.0,
+            -988.5
+          ],
+          "from_year": 2019
+        },
+        {
+          "name": "Green axis: Carrer del Consell de Cent, Vilamarí to Passeig de Sant Joan",
+          "avenue_m": 96.0,
+          "v_m": [
+            -1925.5,
+            880.0
+          ],
+          "from_year": 2023
+        },
+        {
+          "name": "Green axis: Carrer de Rocafort, Avinguda de Roma to Gran Via",
+          "street_m": -1658.0,
+          "u_m": [
+            -262.8,
+            378.5
+          ],
+          "from_year": 2023
+        },
+        {
+          "name": "Green axis: Carrer del Comte Borrell, Avinguda de Roma to Gran Via",
+          "street_m": -1257.0,
+          "u_m": [
+            -155.6,
+            378.5
+          ],
+          "from_year": 2023
+        },
+        {
+          "name": "Green axis: Carrer del Comte Borrell, Manso to Aldana",
+          "street_m": -1257.0,
+          "u_m": [
+            930.0,
+            1326.0
+          ],
+          "from_year": 2023
+        },
+        {
+          "name": "Green axis: Carrer de Girona, Diagonal to Gran Via",
+          "street_m": 613.0,
+          "u_m": [
+            -421.5,
+            378.5
+          ],
+          "from_year": 2023
+        },
+        {
+          "name": "Green axis square: Consell de Cent × Rocafort",
+          "square_m": [
+            96.0,
+            -1658.0
+          ],
+          "from_year": 2023
+        },
+        {
+          "name": "Green axis square: Consell de Cent × Comte Borrell",
+          "square_m": [
+            96.0,
+            -1257.0
+          ],
+          "from_year": 2023
+        },
+        {
+          "name": "Green axis square: Consell de Cent × Enric Granados",
+          "square_m": [
+            96.0,
+            -451.0
+          ],
+          "from_year": 2023
+        },
+        {
+          "name": "Green axis square: Consell de Cent × Girona",
+          "square_m": [
+            96.0,
+            613.0
+          ],
+          "from_year": 2023
+        }
       ],
       "green_note": "Present only (the plan stands from 2000; the 1991 stop draws the 1991 era, which keeps no green ground). The superblocks (superilles) and green axes (eixos verds) laid on the grid's own lines: each street between the two crossings' centre lines, each square out to its corners' chamfers. Poblenou's superblock (September 2016) between Badajoz, Llacuna, Pallars and Tànger; Sant Antoni's round its market (May 2018: Comte Borrell from Floridablanca to Manso and Tamarit from Viladomat to Comte d'Urgell, with their crossing; the rest from late 2018); the Eixample's four green axes and four squares (2023). Horta's superblock (2019) lies off the grid and is not drawn.",
-      "mask": { "reach_m": 100.0, "tolerance_m": 12.0, "angle_deg": 3.0, "join_cells": 3, "min_cells": 400, "outside": [{ "name": "la Vila de Gràcia", "subtype": "microhood" }, { "name": "Ciutat Vella", "subtype": "macrohood" }, { "name": "el Poble-sec", "subtype": "microhood" }, { "name": "Hostafrancs", "subtype": "microhood" }] },
+      "mask": {
+        "reach_m": 100.0,
+        "tolerance_m": 12.0,
+        "angle_deg": 3.0,
+        "join_cells": 3,
+        "min_cells": 400,
+        "outside": [
+          {
+            "name": "la Vila de Gràcia",
+            "subtype": "microhood"
+          },
+          {
+            "name": "Ciutat Vella",
+            "subtype": "macrohood"
+          },
+          {
+            "name": "el Poble-sec",
+            "subtype": "microhood"
+          },
+          {
+            "name": "Hostafrancs",
+            "subtype": "microhood"
+          }
+        ]
+      },
       "mask_note": "Only where Overture's roads run along the plan's lines in both directions (Sants, the old town, Poble-sec and La Mina keep their own streets; the Vila de Gràcia, whose streets happen to run near the grid's lines, and the old town, Poble-sec and Hostafrancs below the grid's edge are left out by name), and only the grid's own pieces of 400 cells or more (1 km²), not the odd crossing elsewhere whose streets happen to line up.",
-      "district_m": [800.0, 800.0],
-      "district_origin_m": [0.0, 0.0],
-      "sources": ["https://en.wikipedia.org/wiki/The_Cerd%C3%A1_Plan (Ildefons Cerdà's plan of 1859, approved 1860: 113.3 m blocks with chamfered corners, 20 m streets, wider avenues, the Diagonal, Meridiana and Paral·lel across the grid; the 1891 ordinance's 20 m cornices)", "Overture Maps transportation theme, release 2026-11-18.0 (OpenStreetMap): the streets' centre lines, measured 2026-12-11 for the grid's bearings, its lines and the old roads' courses", "Overture Maps buildings theme, release 2026-11-18.0 (OpenStreetMap, from Spain's cadastre): the gaps between the buildings' fronts (the lines' widths), the chamfers, the ring's depth and the heights (floors at 3.6 m)", "Overture Maps divisions theme, release 2026-11-18.0: l'Eixample district (the 1929 era)"]
+      "district_m": [
+        800.0,
+        800.0
+      ],
+      "district_origin_m": [
+        0.0,
+        0.0
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/The_Cerd%C3%A1_Plan (Ildefons Cerdà's plan of 1859, approved 1860: 113.3 m blocks with chamfered corners, 20 m streets, wider avenues, the Diagonal, Meridiana and Paral·lel across the grid; the 1891 ordinance's 20 m cornices)",
+        "Overture Maps transportation theme, release 2026-11-18.0 (OpenStreetMap): the streets' centre lines, measured 2026-12-11 for the grid's bearings, its lines and the old roads' courses",
+        "Overture Maps buildings theme, release 2026-11-18.0 (OpenStreetMap, from Spain's cadastre): the gaps between the buildings' fronts (the lines' widths), the chamfers, the ring's depth and the heights (floors at 3.6 m)",
+        "Overture Maps divisions theme, release 2026-11-18.0: l'Eixample district (the 1929 era)"
+      ]
     }
   ],
   "surveys": [
@@ -366,207 +1173,2507 @@
     {
       "id": "london-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_London",
-      "origin": [51.5145, -0.105],
+      "origin": [
+        51.5145,
+        -0.105
+      ],
       "dated": [
-        { "name": "Empress State Building", "overture": "f5233a36-9cd0-4152-946e-2bbbac3036c9", "latlon": [51.487418, -0.199753], "half_m": [20, 20], "yaw_deg": 34, "height_m": 117, "from_year": 1961, "until_year": 2026 },
-        { "name": "Shell Centre", "overture": "f2d2affb-f82c-4abe-83e9-f3990ac4313a", "latlon": [51.50378, -0.116807], "half_m": [25, 15], "yaw_deg": 71, "height_m": 107, "from_year": 1961, "until_year": 2026 },
-        { "name": "Millbank Tower", "overture": "737cc1e1-1859-4a14-94fa-5943fafb7e5a", "latlon": [51.492248, -0.125887], "half_m": [17, 15], "yaw_deg": 76, "height_m": 119, "from_year": 1962, "until_year": 2026 },
-        { "name": "London Hilton on Park Lane", "overture": "f56511ad-5393-44d8-8013-5b1a1f2c140d", "latlon": [51.505562, -0.150108], "half_m": [17, 15], "yaw_deg": 114, "height_m": 101, "from_year": 1963, "until_year": 2026 },
-        { "name": "Portland House", "overture": "80146273-15a4-4b97-812a-8a206c36b0fc", "latlon": [51.497446, -0.141456], "half_m": [32, 12], "yaw_deg": 102, "height_m": 101, "from_year": 1963, "until_year": 2026 },
-        { "name": "Centre Point", "overture": "b968ee7e-90f7-4a87-a4b3-0e3f92d34b21", "latlon": [51.516186, -0.129737], "half_m": [20, 8], "yaw_deg": 105, "height_m": 117, "from_year": 1966, "until_year": 2026 },
-        { "name": "CityPoint", "overture": "7ac1e43c-e493-4484-9a29-ce2a89b70c68", "latlon": [51.519356, -0.089685], "half_m": [22, 22], "yaw_deg": 70, "height_m": 127, "from_year": 1967, "until_year": 2026 },
-        { "name": "Drapers' Gardens", "latlon": [51.5158, -0.087], "half_m": [16, 13], "yaw_deg": 75, "height_m": 100, "from_year": 1967, "until_year": 2007 },
-        { "name": "St Helen's", "overture": "89bc9503-db0e-4480-8286-5db995d63a97", "latlon": [51.514304, -0.081606], "half_m": [19, 18], "yaw_deg": 90, "height_m": 118, "from_year": 1969, "until_year": 2026 },
-        { "name": "Euston Tower", "overture": "9a537b18-14bc-4446-82e1-ea610ebf470e", "latlon": [51.525335, -0.139133], "half_m": [29, 27], "yaw_deg": 18, "height_m": 124, "from_year": 1970, "until_year": 2026 },
-        { "name": "Cromwell Tower", "overture": "cc909729-0006-4a88-ba2e-ca96919c923b", "latlon": [51.520574, -0.092788], "half_m": [12, 13], "yaw_deg": 69, "height_m": 123, "from_year": 1973, "until_year": 2026 },
-        { "name": "Guy's Tower", "overture": "b1ca69cd-5684-49b4-a572-bfe1448ff96b", "latlon": [51.503498, -0.087011], "half_m": [24, 23], "yaw_deg": 151, "height_m": 149, "from_year": 1974, "until_year": 2026 },
-        { "name": "Lauderdale Tower", "overture": "d16d6434-c544-427a-baef-5b645af94fb8", "latlon": [51.519886, -0.09675], "half_m": [12, 13], "yaw_deg": 107, "height_m": 123, "from_year": 1974, "until_year": 2026 },
-        { "name": "Shakespeare Tower", "overture": "8feefeef-14c2-4273-b592-588520a0dbd9", "latlon": [51.520236, -0.09489], "half_m": [12, 13], "yaw_deg": 159, "height_m": 123, "from_year": 1976, "until_year": 2026 },
-        { "name": "99 Bishopsgate", "overture": "7b57bfe3-50dc-4214-ac77-d21b08376e74", "latlon": [51.515947, -0.082593], "half_m": [18, 18], "yaw_deg": 82, "height_m": 104, "from_year": 1976, "until_year": 2026 },
-        { "name": "Southwark Towers", "latlon": [51.50453, -0.08644], "half_m": [20, 14], "yaw_deg": 140, "height_m": 100, "from_year": 1976, "until_year": 2009 },
-        { "name": "King's Reach Tower", "overture": "fb625699-a12c-4b6e-a681-357ddc1ec818", "latlon": [51.507591, -0.107866], "half_m": [21, 18], "yaw_deg": 101, "height_m": 111, "from_year": 1978, "until_year": 2026 },
-        { "name": "One Angel Court", "overture": "b1f91a03-5942-45ab-b812-5e67a54519aa", "latlon": [51.515214, -0.087235], "half_m": [20, 20], "yaw_deg": 95, "height_m": 101, "from_year": 1979, "until_year": 2026 },
-        { "name": "Tower 42", "overture": "d9725855-d926-4899-b169-06e50afd6232", "latlon": [51.515216, -0.083906], "half_m": [26, 18], "yaw_deg": 137, "height_m": 183, "from_year": 1980, "until_year": 2026 },
-        { "name": "Lloyd's building", "overture": "0b77f3ca-c77a-48c6-8d3a-607a1109a8bc", "latlon": [51.513006, -0.082428], "half_m": [39, 29], "yaw_deg": 67, "height_m": 88, "from_year": 1986, "until_year": 2026 }
+        {
+          "name": "Empress State Building",
+          "overture": "f5233a36-9cd0-4152-946e-2bbbac3036c9",
+          "latlon": [
+            51.487418,
+            -0.199753
+          ],
+          "half_m": [
+            20,
+            20
+          ],
+          "yaw_deg": 34,
+          "height_m": 117,
+          "from_year": 1961,
+          "until_year": 2026
+        },
+        {
+          "name": "Shell Centre",
+          "overture": "f2d2affb-f82c-4abe-83e9-f3990ac4313a",
+          "latlon": [
+            51.50378,
+            -0.116807
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 71,
+          "height_m": 107,
+          "from_year": 1961,
+          "until_year": 2026
+        },
+        {
+          "name": "Millbank Tower",
+          "overture": "737cc1e1-1859-4a14-94fa-5943fafb7e5a",
+          "latlon": [
+            51.492248,
+            -0.125887
+          ],
+          "half_m": [
+            17,
+            15
+          ],
+          "yaw_deg": 76,
+          "height_m": 119,
+          "from_year": 1962,
+          "until_year": 2026
+        },
+        {
+          "name": "London Hilton on Park Lane",
+          "overture": "f56511ad-5393-44d8-8013-5b1a1f2c140d",
+          "latlon": [
+            51.505562,
+            -0.150108
+          ],
+          "half_m": [
+            17,
+            15
+          ],
+          "yaw_deg": 114,
+          "height_m": 101,
+          "from_year": 1963,
+          "until_year": 2026
+        },
+        {
+          "name": "Portland House",
+          "overture": "80146273-15a4-4b97-812a-8a206c36b0fc",
+          "latlon": [
+            51.497446,
+            -0.141456
+          ],
+          "half_m": [
+            32,
+            12
+          ],
+          "yaw_deg": 102,
+          "height_m": 101,
+          "from_year": 1963,
+          "until_year": 2026
+        },
+        {
+          "name": "Centre Point",
+          "overture": "b968ee7e-90f7-4a87-a4b3-0e3f92d34b21",
+          "latlon": [
+            51.516186,
+            -0.129737
+          ],
+          "half_m": [
+            20,
+            8
+          ],
+          "yaw_deg": 105,
+          "height_m": 117,
+          "from_year": 1966,
+          "until_year": 2026
+        },
+        {
+          "name": "CityPoint",
+          "overture": "7ac1e43c-e493-4484-9a29-ce2a89b70c68",
+          "latlon": [
+            51.519356,
+            -0.089685
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 70,
+          "height_m": 127,
+          "from_year": 1967,
+          "until_year": 2026
+        },
+        {
+          "name": "Drapers' Gardens",
+          "latlon": [
+            51.5158,
+            -0.087
+          ],
+          "half_m": [
+            16,
+            13
+          ],
+          "yaw_deg": 75,
+          "height_m": 100,
+          "from_year": 1967,
+          "until_year": 2007
+        },
+        {
+          "name": "St Helen's",
+          "overture": "89bc9503-db0e-4480-8286-5db995d63a97",
+          "latlon": [
+            51.514304,
+            -0.081606
+          ],
+          "half_m": [
+            19,
+            18
+          ],
+          "yaw_deg": 90,
+          "height_m": 118,
+          "from_year": 1969,
+          "until_year": 2026
+        },
+        {
+          "name": "Euston Tower",
+          "overture": "9a537b18-14bc-4446-82e1-ea610ebf470e",
+          "latlon": [
+            51.525335,
+            -0.139133
+          ],
+          "half_m": [
+            29,
+            27
+          ],
+          "yaw_deg": 18,
+          "height_m": 124,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Cromwell Tower",
+          "overture": "cc909729-0006-4a88-ba2e-ca96919c923b",
+          "latlon": [
+            51.520574,
+            -0.092788
+          ],
+          "half_m": [
+            12,
+            13
+          ],
+          "yaw_deg": 69,
+          "height_m": 123,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Guy's Tower",
+          "overture": "b1ca69cd-5684-49b4-a572-bfe1448ff96b",
+          "latlon": [
+            51.503498,
+            -0.087011
+          ],
+          "half_m": [
+            24,
+            23
+          ],
+          "yaw_deg": 151,
+          "height_m": 149,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Lauderdale Tower",
+          "overture": "d16d6434-c544-427a-baef-5b645af94fb8",
+          "latlon": [
+            51.519886,
+            -0.09675
+          ],
+          "half_m": [
+            12,
+            13
+          ],
+          "yaw_deg": 107,
+          "height_m": 123,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Shakespeare Tower",
+          "overture": "8feefeef-14c2-4273-b592-588520a0dbd9",
+          "latlon": [
+            51.520236,
+            -0.09489
+          ],
+          "half_m": [
+            12,
+            13
+          ],
+          "yaw_deg": 159,
+          "height_m": 123,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "99 Bishopsgate",
+          "overture": "7b57bfe3-50dc-4214-ac77-d21b08376e74",
+          "latlon": [
+            51.515947,
+            -0.082593
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 82,
+          "height_m": 104,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Southwark Towers",
+          "latlon": [
+            51.50453,
+            -0.08644
+          ],
+          "half_m": [
+            20,
+            14
+          ],
+          "yaw_deg": 140,
+          "height_m": 100,
+          "from_year": 1976,
+          "until_year": 2009
+        },
+        {
+          "name": "King's Reach Tower",
+          "overture": "fb625699-a12c-4b6e-a681-357ddc1ec818",
+          "latlon": [
+            51.507591,
+            -0.107866
+          ],
+          "half_m": [
+            21,
+            18
+          ],
+          "yaw_deg": 101,
+          "height_m": 111,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "One Angel Court",
+          "overture": "b1f91a03-5942-45ab-b812-5e67a54519aa",
+          "latlon": [
+            51.515214,
+            -0.087235
+          ],
+          "half_m": [
+            20,
+            20
+          ],
+          "yaw_deg": 95,
+          "height_m": 101,
+          "from_year": 1979,
+          "until_year": 2026
+        },
+        {
+          "name": "Tower 42",
+          "overture": "d9725855-d926-4899-b169-06e50afd6232",
+          "latlon": [
+            51.515216,
+            -0.083906
+          ],
+          "half_m": [
+            26,
+            18
+          ],
+          "yaw_deg": 137,
+          "height_m": 183,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Lloyd's building",
+          "overture": "0b77f3ca-c77a-48c6-8d3a-607a1109a8bc",
+          "latlon": [
+            51.513006,
+            -0.082428
+          ],
+          "half_m": [
+            39,
+            29
+          ],
+          "yaw_deg": 67,
+          "height_m": 88,
+          "from_year": 1986,
+          "until_year": 2026
+        }
       ]
     },
     {
       "id": "paris-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures_in_the_Paris_region",
-      "origin": [48.87, 2.29],
+      "origin": [
+        48.87,
+        2.29
+      ],
       "dated": [
-        { "name": "Tour Initiale", "overture": "eb3f1b9d-f9b0-496d-be6b-af7438af43fb", "latlon": [48.88708, 2.251489], "half_m": [27, 15], "yaw_deg": 155, "height_m": 105, "from_year": 1966, "until_year": 2026 },
-        { "name": "Tour Europe", "overture": "454eda46-c21a-4a32-9efe-2a0b1535e4cc", "latlon": [48.891022, 2.245901], "half_m": [21, 12], "yaw_deg": 64, "height_m": 110, "from_year": 1969, "until_year": 2026 },
-        { "name": "Tour Les Poissons", "overture": "dba8b0d2-fcee-4111-b813-37e747a63249", "latlon": [48.894576, 2.251671], "half_m": [29, 13], "yaw_deg": 39, "height_m": 150, "from_year": 1970, "until_year": 2026 },
-        { "name": "Tour Aurore", "overture": "443518c2-9de5-4fa5-8ed3-c6e84ea069e7", "latlon": [48.890125, 2.247344], "half_m": [21, 12], "yaw_deg": 64, "height_m": 124, "from_year": 1970, "until_year": 2026 },
-        { "name": "Tour Atlantique", "overture": "246ed93a-dcbf-412e-b11c-18ec30ca978b", "latlon": [48.889585, 2.242087], "half_m": [21, 12], "yaw_deg": 64, "height_m": 106, "from_year": 1970, "until_year": 2026 },
-        { "name": "Tour Antoine et Cléopâtre", "overture": "d94dc62d-b7d3-48e9-ba2e-125a7b80bf04", "latlon": [48.829131, 2.357098], "half_m": [20, 22], "yaw_deg": 22, "height_m": 104, "from_year": 1970, "until_year": 2026 },
-        { "name": "Tour Cortina", "overture": "4ac6d5d9-af5a-4901-9fc8-1b6d58e21a11", "latlon": [48.824461, 2.364366], "half_m": [12, 12], "yaw_deg": 110, "height_m": 104, "from_year": 1970, "until_year": 2026 },
-        { "name": "Tour Ferrare", "overture": "81419ec3-e083-47e1-9e8b-2caaca660929", "latlon": [48.821158, 2.366401], "half_m": [12, 12], "yaw_deg": 109, "height_m": 102, "from_year": 1970, "until_year": 2026 },
-        { "name": "Tour Ravenne", "overture": "a2d0d4c3-cd18-47af-8e64-3f9f045ddf6e", "latlon": [48.820218, 2.364014], "half_m": [12, 12], "yaw_deg": 19, "height_m": 102, "from_year": 1970, "until_year": 2026 },
-        { "name": "Tour Seine", "overture": "0693cb2f-3c63-4d71-b3c5-d7f76c4b4785", "latlon": [48.851644, 2.285851], "half_m": [17, 11], "yaw_deg": 52, "height_m": 96, "from_year": 1970, "until_year": 2026 },
-        { "name": "Tour CGI", "overture": "24637f97-b039-434a-ae9d-6298a3825b44", "latlon": [48.890503, 2.247143], "half_m": [21, 12], "yaw_deg": 64, "height_m": 110, "from_year": 1971, "until_year": 2026 },
-        { "name": "Tour Europlaza", "overture": "e8954a04-ad1e-4597-93b9-5771223caba5", "latlon": [48.891676, 2.245067], "half_m": [24, 25], "yaw_deg": 154, "height_m": 123, "from_year": 1972, "until_year": 2026 },
-        { "name": "Tour Franklin", "overture": "d2b93d3f-b70a-4e6c-9736-4b8721e77d39", "latlon": [48.888974, 2.240274], "half_m": [23, 14], "yaw_deg": 65, "height_m": 115, "from_year": 1972, "until_year": 2026 },
-        { "name": "Tour Super-Italie", "overture": "3339529b-526f-48dc-a711-b5a9e7c5a428", "latlon": [48.821869, 2.359356], "half_m": [15, 13], "yaw_deg": 98, "height_m": 112, "from_year": 1972, "until_year": 2026 },
-        { "name": "Tour Fugue", "overture": "97ea43c1-8e16-44d7-954d-61d96521c12c", "latlon": [48.890281, 2.374294], "half_m": [14, 13], "yaw_deg": 52, "height_m": 108, "from_year": 1972, "until_year": 2026 },
-        { "name": "Tour Athènes", "overture": "4edbef89-3c11-46aa-827a-b4c817069d53", "latlon": [48.826084, 2.363775], "half_m": [12, 12], "yaw_deg": 19, "height_m": 104, "from_year": 1972, "until_year": 2026 },
-        { "name": "Tour Mexico", "overture": "fa465add-4148-4eb6-bde2-c6c40c2fcb62", "latlon": [48.825863, 2.364394], "half_m": [11, 18], "yaw_deg": 20, "height_m": 104, "from_year": 1972, "until_year": 2026 },
-        { "name": "Tour Sapporo", "overture": "702fe79b-0387-4866-8364-ae67ce227079", "latlon": [48.826415, 2.364464], "half_m": [11, 18], "yaw_deg": 19, "height_m": 104, "from_year": 1972, "until_year": 2026 },
-        { "name": "Tour Montparnasse", "overture": "54387c0a-6cb3-4e6c-a607-342198dc81a2", "latlon": [48.842113, 2.321978], "half_m": [18, 28], "yaw_deg": 140, "height_m": 210, "from_year": 1973, "until_year": 2026 },
-        { "name": "Tour Pleyel", "overture": "7406c9ac-e90d-46c2-be72-064c746d6cfd", "latlon": [48.920185, 2.345137], "half_m": [17, 17], "yaw_deg": 176, "height_m": 129, "from_year": 1973, "until_year": 2026 },
-        { "name": "Tour France", "overture": "93edcf3f-0cd9-4cb9-8754-112831498de2", "latlon": [48.883028, 2.247621], "half_m": [19, 11], "yaw_deg": 53, "height_m": 126, "from_year": 1973, "until_year": 2026 },
-        { "name": "Tour La Villette", "overture": "29cd3f1d-393a-42c0-b454-25b09d9d7f75", "latlon": [48.901654, 2.387726], "half_m": [27, 13], "yaw_deg": 164, "height_m": 125, "from_year": 1973, "until_year": 2026 },
-        { "name": "Opus 12", "overture": "903c1cb5-2266-4fe7-b901-d0ec803ef531", "latlon": [48.889717, 2.242661], "half_m": [12, 21], "yaw_deg": 154, "height_m": 106, "from_year": 1973, "until_year": 2026 },
-        { "name": "Tour Fiat", "overture": "1411b416-4440-40e0-b2cc-50f91e678b22", "latlon": [48.892492, 2.241895], "half_m": [21, 27], "yaw_deg": 154, "height_m": 178, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour GAN", "overture": "3758b3bd-ce22-4189-ba80-7e00588f6b50", "latlon": [48.888907, 2.24989], "half_m": [20, 20], "yaw_deg": 154, "height_m": 166, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour UAP", "overture": "1514e20f-d192-4feb-a5b5-f9ce554c998e", "latlon": [48.888825, 2.251612], "half_m": [32, 29], "yaw_deg": 155, "height_m": 159, "from_year": 1974, "until_year": 2026 },
-        { "name": "Hyatt Regency Paris Étoile", "overture": "46bf2773-7ea1-4cdf-b7b3-33294508e920", "latlon": [48.880239, 2.284318], "half_m": [32, 29], "yaw_deg": 152, "height_m": 137, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour Défense 2000", "overture": "921f20bd-f157-4760-9d92-0195e403a024", "latlon": [48.887503, 2.236676], "half_m": [15, 15], "yaw_deg": 65, "height_m": 137, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour W", "overture": "d09ba5ac-aaf2-4fa4-8079-a1d3051b5020", "latlon": [48.889271, 2.238926], "half_m": [21, 12], "yaw_deg": 64, "height_m": 122, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour Helsinki", "overture": "5022359d-1c93-4b6e-9542-d541e71a8152", "latlon": [48.82473, 2.363709], "half_m": [24, 9], "yaw_deg": 109, "height_m": 104, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour Chéops", "overture": "a9d467f6-94d1-4b83-9df1-bba0f52d4c0a", "latlon": [48.833382, 2.366225], "half_m": [12, 25], "yaw_deg": 45, "height_m": 103, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour Mykérinos", "overture": "ace0bed6-faaf-48a7-bcda-5df5d4bfbb9c", "latlon": [48.833512, 2.36706], "half_m": [15, 12], "yaw_deg": 134, "height_m": 103, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour Panorama", "overture": "7212e888-3fa8-4639-96cd-bd4592b173fd", "latlon": [48.84846, 2.284465], "half_m": [11, 16], "yaw_deg": 142, "height_m": 100, "from_year": 1974, "until_year": 2026 },
-        { "name": "Tour Ariane", "overture": "b93127cc-6c3b-4835-b6fd-710806d225a6", "latlon": [48.889327, 2.243685], "half_m": [31, 14], "yaw_deg": 154, "height_m": 152, "from_year": 1975, "until_year": 2026 },
-        { "name": "Tour Neptune", "overture": "e96632b7-0c0e-4de0-ab71-a06c7df5b17a", "latlon": [48.889499, 2.254057], "half_m": [32, 15], "yaw_deg": 154, "height_m": 117, "from_year": 1975, "until_year": 2026 },
-        { "name": "Tour Manhattan", "overture": "8e4751aa-0a29-4284-88f4-b629239929f8", "latlon": [48.889841, 2.248429], "half_m": [29, 22], "yaw_deg": 142, "height_m": 111, "from_year": 1975, "until_year": 2026 },
-        { "name": "Tour Gambetta", "overture": "5f3b86f6-20dd-4368-99db-5ee943607f30", "latlon": [48.894048, 2.243076], "half_m": [20, 11], "yaw_deg": 64, "height_m": 104, "from_year": 1975, "until_year": 2026 },
-        { "name": "Tour Ancône", "overture": "8b373cbf-e500-49ce-b578-5be961f655c3", "latlon": [48.821617, 2.368317], "half_m": [12, 12], "yaw_deg": 109, "height_m": 102, "from_year": 1975, "until_year": 2026 },
-        { "name": "Tour Bologne", "overture": "97fa6e26-69de-4fc4-8be1-b0caef3df693", "latlon": [48.821873, 2.367731], "half_m": [21, 10], "yaw_deg": 109, "height_m": 102, "from_year": 1975, "until_year": 2026 },
-        { "name": "Tour Anvers", "overture": "47a090e7-bbe0-4e76-9e29-2fedd2849009", "latlon": [48.824726, 2.366256], "half_m": [10, 21], "yaw_deg": 20, "height_m": 104, "from_year": 1976, "until_year": 2026 },
-        { "name": "Tour Londres", "overture": "da35acf5-e74c-408a-8441-f47d39ed9892", "latlon": [48.825145, 2.366488], "half_m": [24, 10], "yaw_deg": 110, "height_m": 104, "from_year": 1976, "until_year": 2026 },
-        { "name": "Tour Tokyo", "overture": "98b8e689-0d62-4225-b5bb-d0835e1ca8ba", "latlon": [48.823158, 2.367261], "half_m": [24, 10], "yaw_deg": 109, "height_m": 104, "from_year": 1976, "until_year": 2026 },
-        { "name": "Tour Prélude", "overture": "0737be30-ddb3-4962-b428-8473ec6bc8b8", "latlon": [48.889819, 2.372959], "half_m": [20, 13], "yaw_deg": 63, "height_m": 123, "from_year": 1979, "until_year": 2026 },
-        { "name": "Tour Cantate", "overture": "ecd57ad2-66de-4149-9a58-30af453fa7c5", "latlon": [48.890206, 2.373077], "half_m": [14, 13], "yaw_deg": 48, "height_m": 101, "from_year": 1979, "until_year": 2026 },
-        { "name": "Tour Totem", "overture": "7db1f5b0-35ce-4c2a-a1ae-c1c91e540662", "latlon": [48.850206, 2.283782], "half_m": [16, 14], "yaw_deg": 50, "height_m": 100, "from_year": 1979, "until_year": 2026 },
-        { "name": "Tour Elf", "overture": "b1e2c8a9-a26c-4d36-a5b3-5413e7fb69d6", "latlon": [48.892758, 2.243357], "half_m": [25, 25], "yaw_deg": 124, "height_m": 179, "from_year": 1985, "until_year": 2026 },
-        { "name": "Tour Michelet", "overture": "7023b5ae-45ff-497a-9b6b-14a7e1122075", "latlon": [48.888234, 2.245224], "half_m": [26, 13], "yaw_deg": 112, "height_m": 127, "from_year": 1985, "until_year": 2026 },
-        { "name": "Tour Eqho", "overture": "45dc12f1-41e6-4648-9cbd-573f60a34a36", "latlon": [48.892297, 2.246761], "half_m": [25, 25], "yaw_deg": 14, "height_m": 140, "from_year": 1988, "until_year": 2026 },
-        { "name": "Tour Séquoia", "overture": "e1de543d-8c4e-4489-9ee3-c8d6719cb13a", "latlon": [48.894107, 2.24013], "half_m": [33, 14], "yaw_deg": 46, "height_m": 105, "from_year": 1990, "until_year": 2026 }
+        {
+          "name": "Tour Initiale",
+          "overture": "eb3f1b9d-f9b0-496d-be6b-af7438af43fb",
+          "latlon": [
+            48.88708,
+            2.251489
+          ],
+          "half_m": [
+            27,
+            15
+          ],
+          "yaw_deg": 155,
+          "height_m": 105,
+          "from_year": 1966,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Europe",
+          "overture": "454eda46-c21a-4a32-9efe-2a0b1535e4cc",
+          "latlon": [
+            48.891022,
+            2.245901
+          ],
+          "half_m": [
+            21,
+            12
+          ],
+          "yaw_deg": 64,
+          "height_m": 110,
+          "from_year": 1969,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Les Poissons",
+          "overture": "dba8b0d2-fcee-4111-b813-37e747a63249",
+          "latlon": [
+            48.894576,
+            2.251671
+          ],
+          "half_m": [
+            29,
+            13
+          ],
+          "yaw_deg": 39,
+          "height_m": 150,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Aurore",
+          "overture": "443518c2-9de5-4fa5-8ed3-c6e84ea069e7",
+          "latlon": [
+            48.890125,
+            2.247344
+          ],
+          "half_m": [
+            21,
+            12
+          ],
+          "yaw_deg": 64,
+          "height_m": 124,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Atlantique",
+          "overture": "246ed93a-dcbf-412e-b11c-18ec30ca978b",
+          "latlon": [
+            48.889585,
+            2.242087
+          ],
+          "half_m": [
+            21,
+            12
+          ],
+          "yaw_deg": 64,
+          "height_m": 106,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Antoine et Cléopâtre",
+          "overture": "d94dc62d-b7d3-48e9-ba2e-125a7b80bf04",
+          "latlon": [
+            48.829131,
+            2.357098
+          ],
+          "half_m": [
+            20,
+            22
+          ],
+          "yaw_deg": 22,
+          "height_m": 104,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Cortina",
+          "overture": "4ac6d5d9-af5a-4901-9fc8-1b6d58e21a11",
+          "latlon": [
+            48.824461,
+            2.364366
+          ],
+          "half_m": [
+            12,
+            12
+          ],
+          "yaw_deg": 110,
+          "height_m": 104,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Ferrare",
+          "overture": "81419ec3-e083-47e1-9e8b-2caaca660929",
+          "latlon": [
+            48.821158,
+            2.366401
+          ],
+          "half_m": [
+            12,
+            12
+          ],
+          "yaw_deg": 109,
+          "height_m": 102,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Ravenne",
+          "overture": "a2d0d4c3-cd18-47af-8e64-3f9f045ddf6e",
+          "latlon": [
+            48.820218,
+            2.364014
+          ],
+          "half_m": [
+            12,
+            12
+          ],
+          "yaw_deg": 19,
+          "height_m": 102,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Seine",
+          "overture": "0693cb2f-3c63-4d71-b3c5-d7f76c4b4785",
+          "latlon": [
+            48.851644,
+            2.285851
+          ],
+          "half_m": [
+            17,
+            11
+          ],
+          "yaw_deg": 52,
+          "height_m": 96,
+          "from_year": 1970,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour CGI",
+          "overture": "24637f97-b039-434a-ae9d-6298a3825b44",
+          "latlon": [
+            48.890503,
+            2.247143
+          ],
+          "half_m": [
+            21,
+            12
+          ],
+          "yaw_deg": 64,
+          "height_m": 110,
+          "from_year": 1971,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Europlaza",
+          "overture": "e8954a04-ad1e-4597-93b9-5771223caba5",
+          "latlon": [
+            48.891676,
+            2.245067
+          ],
+          "half_m": [
+            24,
+            25
+          ],
+          "yaw_deg": 154,
+          "height_m": 123,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Franklin",
+          "overture": "d2b93d3f-b70a-4e6c-9736-4b8721e77d39",
+          "latlon": [
+            48.888974,
+            2.240274
+          ],
+          "half_m": [
+            23,
+            14
+          ],
+          "yaw_deg": 65,
+          "height_m": 115,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Super-Italie",
+          "overture": "3339529b-526f-48dc-a711-b5a9e7c5a428",
+          "latlon": [
+            48.821869,
+            2.359356
+          ],
+          "half_m": [
+            15,
+            13
+          ],
+          "yaw_deg": 98,
+          "height_m": 112,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Fugue",
+          "overture": "97ea43c1-8e16-44d7-954d-61d96521c12c",
+          "latlon": [
+            48.890281,
+            2.374294
+          ],
+          "half_m": [
+            14,
+            13
+          ],
+          "yaw_deg": 52,
+          "height_m": 108,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Athènes",
+          "overture": "4edbef89-3c11-46aa-827a-b4c817069d53",
+          "latlon": [
+            48.826084,
+            2.363775
+          ],
+          "half_m": [
+            12,
+            12
+          ],
+          "yaw_deg": 19,
+          "height_m": 104,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Mexico",
+          "overture": "fa465add-4148-4eb6-bde2-c6c40c2fcb62",
+          "latlon": [
+            48.825863,
+            2.364394
+          ],
+          "half_m": [
+            11,
+            18
+          ],
+          "yaw_deg": 20,
+          "height_m": 104,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Sapporo",
+          "overture": "702fe79b-0387-4866-8364-ae67ce227079",
+          "latlon": [
+            48.826415,
+            2.364464
+          ],
+          "half_m": [
+            11,
+            18
+          ],
+          "yaw_deg": 19,
+          "height_m": 104,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Montparnasse",
+          "overture": "54387c0a-6cb3-4e6c-a607-342198dc81a2",
+          "latlon": [
+            48.842113,
+            2.321978
+          ],
+          "half_m": [
+            18,
+            28
+          ],
+          "yaw_deg": 140,
+          "height_m": 210,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Pleyel",
+          "overture": "7406c9ac-e90d-46c2-be72-064c746d6cfd",
+          "latlon": [
+            48.920185,
+            2.345137
+          ],
+          "half_m": [
+            17,
+            17
+          ],
+          "yaw_deg": 176,
+          "height_m": 129,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour France",
+          "overture": "93edcf3f-0cd9-4cb9-8754-112831498de2",
+          "latlon": [
+            48.883028,
+            2.247621
+          ],
+          "half_m": [
+            19,
+            11
+          ],
+          "yaw_deg": 53,
+          "height_m": 126,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour La Villette",
+          "overture": "29cd3f1d-393a-42c0-b454-25b09d9d7f75",
+          "latlon": [
+            48.901654,
+            2.387726
+          ],
+          "half_m": [
+            27,
+            13
+          ],
+          "yaw_deg": 164,
+          "height_m": 125,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Opus 12",
+          "overture": "903c1cb5-2266-4fe7-b901-d0ec803ef531",
+          "latlon": [
+            48.889717,
+            2.242661
+          ],
+          "half_m": [
+            12,
+            21
+          ],
+          "yaw_deg": 154,
+          "height_m": 106,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Fiat",
+          "overture": "1411b416-4440-40e0-b2cc-50f91e678b22",
+          "latlon": [
+            48.892492,
+            2.241895
+          ],
+          "half_m": [
+            21,
+            27
+          ],
+          "yaw_deg": 154,
+          "height_m": 178,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour GAN",
+          "overture": "3758b3bd-ce22-4189-ba80-7e00588f6b50",
+          "latlon": [
+            48.888907,
+            2.24989
+          ],
+          "half_m": [
+            20,
+            20
+          ],
+          "yaw_deg": 154,
+          "height_m": 166,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour UAP",
+          "overture": "1514e20f-d192-4feb-a5b5-f9ce554c998e",
+          "latlon": [
+            48.888825,
+            2.251612
+          ],
+          "half_m": [
+            32,
+            29
+          ],
+          "yaw_deg": 155,
+          "height_m": 159,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Hyatt Regency Paris Étoile",
+          "overture": "46bf2773-7ea1-4cdf-b7b3-33294508e920",
+          "latlon": [
+            48.880239,
+            2.284318
+          ],
+          "half_m": [
+            32,
+            29
+          ],
+          "yaw_deg": 152,
+          "height_m": 137,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Défense 2000",
+          "overture": "921f20bd-f157-4760-9d92-0195e403a024",
+          "latlon": [
+            48.887503,
+            2.236676
+          ],
+          "half_m": [
+            15,
+            15
+          ],
+          "yaw_deg": 65,
+          "height_m": 137,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour W",
+          "overture": "d09ba5ac-aaf2-4fa4-8079-a1d3051b5020",
+          "latlon": [
+            48.889271,
+            2.238926
+          ],
+          "half_m": [
+            21,
+            12
+          ],
+          "yaw_deg": 64,
+          "height_m": 122,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Helsinki",
+          "overture": "5022359d-1c93-4b6e-9542-d541e71a8152",
+          "latlon": [
+            48.82473,
+            2.363709
+          ],
+          "half_m": [
+            24,
+            9
+          ],
+          "yaw_deg": 109,
+          "height_m": 104,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Chéops",
+          "overture": "a9d467f6-94d1-4b83-9df1-bba0f52d4c0a",
+          "latlon": [
+            48.833382,
+            2.366225
+          ],
+          "half_m": [
+            12,
+            25
+          ],
+          "yaw_deg": 45,
+          "height_m": 103,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Mykérinos",
+          "overture": "ace0bed6-faaf-48a7-bcda-5df5d4bfbb9c",
+          "latlon": [
+            48.833512,
+            2.36706
+          ],
+          "half_m": [
+            15,
+            12
+          ],
+          "yaw_deg": 134,
+          "height_m": 103,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Panorama",
+          "overture": "7212e888-3fa8-4639-96cd-bd4592b173fd",
+          "latlon": [
+            48.84846,
+            2.284465
+          ],
+          "half_m": [
+            11,
+            16
+          ],
+          "yaw_deg": 142,
+          "height_m": 100,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Ariane",
+          "overture": "b93127cc-6c3b-4835-b6fd-710806d225a6",
+          "latlon": [
+            48.889327,
+            2.243685
+          ],
+          "half_m": [
+            31,
+            14
+          ],
+          "yaw_deg": 154,
+          "height_m": 152,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Neptune",
+          "overture": "e96632b7-0c0e-4de0-ab71-a06c7df5b17a",
+          "latlon": [
+            48.889499,
+            2.254057
+          ],
+          "half_m": [
+            32,
+            15
+          ],
+          "yaw_deg": 154,
+          "height_m": 117,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Manhattan",
+          "overture": "8e4751aa-0a29-4284-88f4-b629239929f8",
+          "latlon": [
+            48.889841,
+            2.248429
+          ],
+          "half_m": [
+            29,
+            22
+          ],
+          "yaw_deg": 142,
+          "height_m": 111,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Gambetta",
+          "overture": "5f3b86f6-20dd-4368-99db-5ee943607f30",
+          "latlon": [
+            48.894048,
+            2.243076
+          ],
+          "half_m": [
+            20,
+            11
+          ],
+          "yaw_deg": 64,
+          "height_m": 104,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Ancône",
+          "overture": "8b373cbf-e500-49ce-b578-5be961f655c3",
+          "latlon": [
+            48.821617,
+            2.368317
+          ],
+          "half_m": [
+            12,
+            12
+          ],
+          "yaw_deg": 109,
+          "height_m": 102,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Bologne",
+          "overture": "97fa6e26-69de-4fc4-8be1-b0caef3df693",
+          "latlon": [
+            48.821873,
+            2.367731
+          ],
+          "half_m": [
+            21,
+            10
+          ],
+          "yaw_deg": 109,
+          "height_m": 102,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Anvers",
+          "overture": "47a090e7-bbe0-4e76-9e29-2fedd2849009",
+          "latlon": [
+            48.824726,
+            2.366256
+          ],
+          "half_m": [
+            10,
+            21
+          ],
+          "yaw_deg": 20,
+          "height_m": 104,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Londres",
+          "overture": "da35acf5-e74c-408a-8441-f47d39ed9892",
+          "latlon": [
+            48.825145,
+            2.366488
+          ],
+          "half_m": [
+            24,
+            10
+          ],
+          "yaw_deg": 110,
+          "height_m": 104,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Tokyo",
+          "overture": "98b8e689-0d62-4225-b5bb-d0835e1ca8ba",
+          "latlon": [
+            48.823158,
+            2.367261
+          ],
+          "half_m": [
+            24,
+            10
+          ],
+          "yaw_deg": 109,
+          "height_m": 104,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Prélude",
+          "overture": "0737be30-ddb3-4962-b428-8473ec6bc8b8",
+          "latlon": [
+            48.889819,
+            2.372959
+          ],
+          "half_m": [
+            20,
+            13
+          ],
+          "yaw_deg": 63,
+          "height_m": 123,
+          "from_year": 1979,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Cantate",
+          "overture": "ecd57ad2-66de-4149-9a58-30af453fa7c5",
+          "latlon": [
+            48.890206,
+            2.373077
+          ],
+          "half_m": [
+            14,
+            13
+          ],
+          "yaw_deg": 48,
+          "height_m": 101,
+          "from_year": 1979,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Totem",
+          "overture": "7db1f5b0-35ce-4c2a-a1ae-c1c91e540662",
+          "latlon": [
+            48.850206,
+            2.283782
+          ],
+          "half_m": [
+            16,
+            14
+          ],
+          "yaw_deg": 50,
+          "height_m": 100,
+          "from_year": 1979,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Elf",
+          "overture": "b1e2c8a9-a26c-4d36-a5b3-5413e7fb69d6",
+          "latlon": [
+            48.892758,
+            2.243357
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 124,
+          "height_m": 179,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Michelet",
+          "overture": "7023b5ae-45ff-497a-9b6b-14a7e1122075",
+          "latlon": [
+            48.888234,
+            2.245224
+          ],
+          "half_m": [
+            26,
+            13
+          ],
+          "yaw_deg": 112,
+          "height_m": 127,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Eqho",
+          "overture": "45dc12f1-41e6-4648-9cbd-573f60a34a36",
+          "latlon": [
+            48.892297,
+            2.246761
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 14,
+          "height_m": 140,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "Tour Séquoia",
+          "overture": "e1de543d-8c4e-4489-9ee3-c8d6719cb13a",
+          "latlon": [
+            48.894107,
+            2.24013
+          ],
+          "half_m": [
+            33,
+            14
+          ],
+          "yaw_deg": 46,
+          "height_m": 105,
+          "from_year": 1990,
+          "until_year": 2026
+        }
       ]
     },
     {
       "id": "tokyo-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_structures_in_Tokyo",
-      "origin": [35.68, 139.73],
+      "origin": [
+        35.68,
+        139.73
+      ],
       "dated": [
-        { "name": "Kasumigaseki Building", "overture": "b5711eeb-b36d-417c-8aa4-3e8cf9d3dfd5", "latlon": [35.671252, 139.747137], "half_m": [41, 21], "yaw_deg": 52, "height_m": 156, "from_year": 1968, "until_year": 2026 },
-        { "name": "World Trade Center Building", "latlon": [35.65631, 139.75671], "half_m": [25, 23], "yaw_deg": 173, "height_m": 163, "from_year": 1970, "until_year": 2021 },
-        { "name": "Keio Plaza Hotel", "overture": "4e9a4b13-24f8-4b6e-b2f0-b33b457865a9", "latlon": [35.689951, 139.694371], "half_m": [25, 25], "yaw_deg": 101, "height_m": 180, "from_year": 1971, "until_year": 2026 },
-        { "name": "Shinjuku Sumitomo Building", "overture": "fe05dbfa-97a9-4780-b8c4-56b75249b037", "latlon": [35.691258, 139.692434], "half_m": [27, 24], "yaw_deg": 71, "height_m": 210, "from_year": 1974, "until_year": 2026 },
-        { "name": "Shinjuku Mitsui Building", "overture": "19410512-1899-483b-9468-2784d5d04c64", "latlon": [35.691907, 139.693901], "half_m": [23, 30], "yaw_deg": 101, "height_m": 225, "from_year": 1974, "until_year": 2026 },
-        { "name": "Sompo Japan Building", "overture": "8181b2a3-c423-4829-96a3-bb4297a20793", "latlon": [35.692688, 139.696124], "half_m": [35, 23], "yaw_deg": 71, "height_m": 200, "from_year": 1976, "until_year": 2026 },
-        { "name": "Shinjuku Nomura Building", "overture": "1be3cf2d-9c24-4627-b7b8-e75899110b35", "latlon": [35.692993, 139.695378], "half_m": [28, 16], "yaw_deg": 71, "height_m": 209, "from_year": 1978, "until_year": 2026 },
-        { "name": "Sunshine 60", "latlon": [35.72889, 139.71806], "half_m": [35, 22], "yaw_deg": 146, "height_m": 240, "from_year": 1978, "until_year": 2026 },
-        { "name": "Shinjuku Center Building", "overture": "ac879f01-209c-464f-acb7-0c31b25cc482", "latlon": [35.691712, 139.695468], "half_m": [30, 21], "yaw_deg": 9, "height_m": 223, "from_year": 1979, "until_year": 2026 },
-        { "name": "Imperial Hotel Tower", "overture": "0a9ecde5-7f34-4d98-8cdd-4e201fecfe6e", "latlon": [35.671782, 139.759386], "half_m": [22, 22], "yaw_deg": 66, "height_m": 129, "from_year": 1983, "until_year": 2026 },
-        { "name": "Toshiba Building", "overture": "70f115f6-661f-4d98-964c-c316ab6f6389", "latlon": [35.651671, 139.757782], "half_m": [32, 30], "yaw_deg": 157, "height_m": 166, "from_year": 1984, "until_year": 2026 },
-        { "name": "NEC Supertower", "overture": "0656c22b-67f5-4d1b-a9df-3dd8aa3879d6", "latlon": [35.649398, 139.748069], "half_m": [40, 41], "yaw_deg": 82, "height_m": 180, "from_year": 1990, "until_year": 2026 },
-        { "name": "Tokyo Metropolitan Government Building", "overture": "0f2271ac-a0f2-4db2-9074-00dd943ef37d", "latlon": [35.689502, 139.691711], "half_m": [49, 21], "yaw_deg": 101, "height_m": 243, "from_year": 1991, "until_year": 2026 }
+        {
+          "name": "Kasumigaseki Building",
+          "overture": "b5711eeb-b36d-417c-8aa4-3e8cf9d3dfd5",
+          "latlon": [
+            35.671252,
+            139.747137
+          ],
+          "half_m": [
+            41,
+            21
+          ],
+          "yaw_deg": 52,
+          "height_m": 156,
+          "from_year": 1968,
+          "until_year": 2026
+        },
+        {
+          "name": "World Trade Center Building",
+          "latlon": [
+            35.65631,
+            139.75671
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 173,
+          "height_m": 163,
+          "from_year": 1970,
+          "until_year": 2021
+        },
+        {
+          "name": "Keio Plaza Hotel",
+          "overture": "4e9a4b13-24f8-4b6e-b2f0-b33b457865a9",
+          "latlon": [
+            35.689951,
+            139.694371
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 101,
+          "height_m": 180,
+          "from_year": 1971,
+          "until_year": 2026
+        },
+        {
+          "name": "Shinjuku Sumitomo Building",
+          "overture": "fe05dbfa-97a9-4780-b8c4-56b75249b037",
+          "latlon": [
+            35.691258,
+            139.692434
+          ],
+          "half_m": [
+            27,
+            24
+          ],
+          "yaw_deg": 71,
+          "height_m": 210,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Shinjuku Mitsui Building",
+          "overture": "19410512-1899-483b-9468-2784d5d04c64",
+          "latlon": [
+            35.691907,
+            139.693901
+          ],
+          "half_m": [
+            23,
+            30
+          ],
+          "yaw_deg": 101,
+          "height_m": 225,
+          "from_year": 1974,
+          "until_year": 2026
+        },
+        {
+          "name": "Sompo Japan Building",
+          "overture": "8181b2a3-c423-4829-96a3-bb4297a20793",
+          "latlon": [
+            35.692688,
+            139.696124
+          ],
+          "half_m": [
+            35,
+            23
+          ],
+          "yaw_deg": 71,
+          "height_m": 200,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Shinjuku Nomura Building",
+          "overture": "1be3cf2d-9c24-4627-b7b8-e75899110b35",
+          "latlon": [
+            35.692993,
+            139.695378
+          ],
+          "half_m": [
+            28,
+            16
+          ],
+          "yaw_deg": 71,
+          "height_m": 209,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Sunshine 60",
+          "latlon": [
+            35.72889,
+            139.71806
+          ],
+          "half_m": [
+            35,
+            22
+          ],
+          "yaw_deg": 146,
+          "height_m": 240,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Shinjuku Center Building",
+          "overture": "ac879f01-209c-464f-acb7-0c31b25cc482",
+          "latlon": [
+            35.691712,
+            139.695468
+          ],
+          "half_m": [
+            30,
+            21
+          ],
+          "yaw_deg": 9,
+          "height_m": 223,
+          "from_year": 1979,
+          "until_year": 2026
+        },
+        {
+          "name": "Imperial Hotel Tower",
+          "overture": "0a9ecde5-7f34-4d98-8cdd-4e201fecfe6e",
+          "latlon": [
+            35.671782,
+            139.759386
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 66,
+          "height_m": 129,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Toshiba Building",
+          "overture": "70f115f6-661f-4d98-964c-c316ab6f6389",
+          "latlon": [
+            35.651671,
+            139.757782
+          ],
+          "half_m": [
+            32,
+            30
+          ],
+          "yaw_deg": 157,
+          "height_m": 166,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "NEC Supertower",
+          "overture": "0656c22b-67f5-4d1b-a9df-3dd8aa3879d6",
+          "latlon": [
+            35.649398,
+            139.748069
+          ],
+          "half_m": [
+            40,
+            41
+          ],
+          "yaw_deg": 82,
+          "height_m": 180,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Tokyo Metropolitan Government Building",
+          "overture": "0f2271ac-a0f2-4db2-9074-00dd943ef37d",
+          "latlon": [
+            35.689502,
+            139.691711
+          ],
+          "half_m": [
+            49,
+            21
+          ],
+          "yaw_deg": 101,
+          "height_m": 243,
+          "from_year": 1991,
+          "until_year": 2026
+        }
       ]
     },
     {
       "id": "shanghai-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Shanghai",
-      "origin": [31.235, 121.47],
+      "origin": [
+        31.235,
+        121.47
+      ],
       "dated": [
-        { "name": "Sassoon House", "overture": "bf84cdc1-0db3-47ec-a9c4-4faa9a109acf", "latlon": [31.241085, 121.485078], "half_m": [22, 22], "yaw_deg": 101, "height_m": 77, "from_year": 1929, "until_year": 2026, "facing": "stone" },
-        { "name": "Park Hotel", "overture": "64ff37d4-ed69-464b-af4c-3ba55de36d38", "latlon": [31.235596, 121.466995], "half_m": [31, 15], "yaw_deg": 131, "height_m": 84, "from_year": 1934, "until_year": 2026, "facing": "brick" },
-        { "name": "Broadway Mansions", "overture": "8dff7d94-53d9-406e-b208-dd8562bbdafe", "latlon": [31.246321, 121.485493], "half_m": [34, 15], "yaw_deg": 169, "height_m": 77, "from_year": 1934, "until_year": 2026, "facing": "brick" },
-        { "name": "Shanghai Hotel", "overture": "95b8d41b-1871-470e-9933-d56d4911b965", "latlon": [31.22007, 121.439786], "half_m": [22, 22], "yaw_deg": 10, "height_m": 91, "from_year": 1983, "until_year": 2026 },
-        { "name": "Union Friendship Tower", "overture": "7cf0841f-35cc-416e-8edb-e62cd28cfac4", "latlon": [31.235096, 121.485476], "half_m": [28, 16], "yaw_deg": 108, "height_m": 106, "from_year": 1985, "until_year": 2026 },
-        { "name": "Shanghai Telecommunications Building", "overture": "90412bc9-6a26-44d5-bc67-1498e8c770e9", "latlon": [31.228742, 121.468913], "half_m": [25, 15], "yaw_deg": 24, "height_m": 123, "from_year": 1987, "until_year": 2026 },
-        { "name": "Jin Jiang Tower", "overture": "2c3abc85-9115-4908-9e19-d24da1ea657c", "latlon": [31.222532, 121.458169], "half_m": [19, 19], "yaw_deg": 28, "height_m": 153, "from_year": 1988, "until_year": 2026 },
-        { "name": "The Portman Ritz-Carlton", "overture": "05d1ae6c-9910-46c7-bd1b-a217a2323e46", "latlon": [31.229067, 121.44706], "half_m": [25, 11], "yaw_deg": 27, "height_m": 165, "from_year": 1990, "until_year": 2026 }
+        {
+          "name": "Sassoon House",
+          "overture": "bf84cdc1-0db3-47ec-a9c4-4faa9a109acf",
+          "latlon": [
+            31.241085,
+            121.485078
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 101,
+          "height_m": 77,
+          "from_year": 1929,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Park Hotel",
+          "overture": "64ff37d4-ed69-464b-af4c-3ba55de36d38",
+          "latlon": [
+            31.235596,
+            121.466995
+          ],
+          "half_m": [
+            31,
+            15
+          ],
+          "yaw_deg": 131,
+          "height_m": 84,
+          "from_year": 1934,
+          "until_year": 2026,
+          "facing": "brick"
+        },
+        {
+          "name": "Broadway Mansions",
+          "overture": "8dff7d94-53d9-406e-b208-dd8562bbdafe",
+          "latlon": [
+            31.246321,
+            121.485493
+          ],
+          "half_m": [
+            34,
+            15
+          ],
+          "yaw_deg": 169,
+          "height_m": 77,
+          "from_year": 1934,
+          "until_year": 2026,
+          "facing": "brick"
+        },
+        {
+          "name": "Shanghai Hotel",
+          "overture": "95b8d41b-1871-470e-9933-d56d4911b965",
+          "latlon": [
+            31.22007,
+            121.439786
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 10,
+          "height_m": 91,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "Union Friendship Tower",
+          "overture": "7cf0841f-35cc-416e-8edb-e62cd28cfac4",
+          "latlon": [
+            31.235096,
+            121.485476
+          ],
+          "half_m": [
+            28,
+            16
+          ],
+          "yaw_deg": 108,
+          "height_m": 106,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Shanghai Telecommunications Building",
+          "overture": "90412bc9-6a26-44d5-bc67-1498e8c770e9",
+          "latlon": [
+            31.228742,
+            121.468913
+          ],
+          "half_m": [
+            25,
+            15
+          ],
+          "yaw_deg": 24,
+          "height_m": 123,
+          "from_year": 1987,
+          "until_year": 2026
+        },
+        {
+          "name": "Jin Jiang Tower",
+          "overture": "2c3abc85-9115-4908-9e19-d24da1ea657c",
+          "latlon": [
+            31.222532,
+            121.458169
+          ],
+          "half_m": [
+            19,
+            19
+          ],
+          "yaw_deg": 28,
+          "height_m": 153,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "The Portman Ritz-Carlton",
+          "overture": "05d1ae6c-9910-46c7-bd1b-a217a2323e46",
+          "latlon": [
+            31.229067,
+            121.44706
+          ],
+          "half_m": [
+            25,
+            11
+          ],
+          "yaw_deg": 27,
+          "height_m": 165,
+          "from_year": 1990,
+          "until_year": 2026
+        }
       ]
     },
     {
       "id": "hong-kong-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Hong_Kong",
-      "origin": [22.28, 114.165],
+      "origin": [
+        22.28,
+        114.165
+      ],
       "dated": [
-        { "name": "HSBC Building (1935)", "latlon": [22.280285, 114.159537], "half_m": [30, 24], "yaw_deg": 165, "height_m": 70, "from_year": 1935, "until_year": 1981, "facing": "stone" },
-        { "name": "Jardine House", "overture": "e8a949f9-5736-45bd-bbb3-f4fb99a6f8f5", "latlon": [22.283, 114.159154], "half_m": [27, 18], "yaw_deg": 148, "height_m": 179, "from_year": 1972, "until_year": 2026 },
-        { "name": "Hopewell Centre", "overture": "0fa198bd-a538-4ff5-8ae1-36a8c3558f65", "latlon": [22.274593, 114.1716], "half_m": [25, 25], "yaw_deg": 151, "height_m": 222, "from_year": 1980, "until_year": 2026 },
-        { "name": "Sun Hung Kai Centre", "overture": "3c883ca5-3868-43ef-8347-1217eb5fdb15", "latlon": [22.280329, 114.176938], "half_m": [24, 16], "yaw_deg": 5, "height_m": 215, "from_year": 1981, "until_year": 2026 },
-        { "name": "China Resources Building", "overture": "6cc6fef7-93fa-4e15-953c-dd0f22b0b7f8", "latlon": [22.28002, 114.175472], "half_m": [29, 18], "yaw_deg": 4, "height_m": 178, "from_year": 1983, "until_year": 2026 },
-        { "name": "HSBC Main Building", "overture": "d11fcd1d-1e77-4d21-a0d9-91fb8ab45e8c", "latlon": [22.280285, 114.159537], "half_m": [33, 28], "yaw_deg": 165, "height_m": 179, "from_year": 1985, "until_year": 2026 },
-        { "name": "Queensway Government Offices", "overture": "a308b457-56d0-41bd-89a3-58cfda180382", "latlon": [22.277691, 114.163865], "half_m": [25, 20], "yaw_deg": 142, "height_m": 199, "from_year": 1985, "until_year": 2026 },
-        { "name": "Exchange Square", "overture": "46bc71ec-e7ca-4be9-81d9-ab7edf0df2bf", "latlon": [22.283893, 114.15824], "half_m": [27, 16], "yaw_deg": 60, "height_m": 188, "from_year": 1985, "until_year": 2026 },
-        { "name": "Lippo Centre Tower 1", "overture": "d19b4217-cde1-4b95-a1a3-bdc29e2369e5", "latlon": [22.279204, 114.163688], "half_m": [19, 19], "yaw_deg": 4, "height_m": 172, "from_year": 1988, "until_year": 2026 },
-        { "name": "Lippo Centre Tower 2", "overture": "b37146df-6956-4473-a90f-1de0d0c16c77", "latlon": [22.279489, 114.163316], "half_m": [20, 19], "yaw_deg": 52, "height_m": 186, "from_year": 1988, "until_year": 2026 },
-        { "name": "Bank of China Tower", "overture": "137579ca-1a6a-4fce-b1e2-913ac9088217", "latlon": [22.279268, 114.161569], "half_m": [27, 27], "yaw_deg": 74, "height_m": 367, "from_year": 1990, "until_year": 2026 },
-        { "name": "Standard Chartered Bank Building", "overture": "cbc69948-5a7d-450f-9959-a255aa3b8e12", "latlon": [22.280434, 114.159008], "half_m": [26, 9], "yaw_deg": 74, "height_m": 185, "from_year": 1990, "until_year": 2026 },
-        { "name": "Immigration Tower", "overture": "c3975f0b-6d6d-44c8-bbd8-2f6267bbeee0", "latlon": [22.279797, 114.17299], "half_m": [25, 21], "yaw_deg": 4, "height_m": 181, "from_year": 1990, "until_year": 2026 },
-        { "name": "Revenue Tower", "overture": "b3938e2d-214e-4d28-8134-7e1acfaa812a", "latlon": [22.279774, 114.171816], "half_m": [25, 22], "yaw_deg": 4, "height_m": 181, "from_year": 1990, "until_year": 2026 },
-        { "name": "Convention Plaza Office Tower", "overture": "fc26bb3e-6cfb-4ccd-b8a3-937a9125fec5", "latlon": [22.280958, 114.173775], "half_m": [22, 18], "yaw_deg": 94, "height_m": 181, "from_year": 1990, "until_year": 2026 },
-        { "name": "Two Pacific Place", "overture": "b5df0110-68c8-4187-8bda-dfda669bf550", "latlon": [22.277192, 114.164429], "half_m": [37, 18], "yaw_deg": 111, "height_m": 213, "from_year": 1991, "until_year": 2026 }
+        {
+          "name": "HSBC Building (1935)",
+          "latlon": [
+            22.280285,
+            114.159537
+          ],
+          "half_m": [
+            30,
+            24
+          ],
+          "yaw_deg": 165,
+          "height_m": 70,
+          "from_year": 1935,
+          "until_year": 1981,
+          "facing": "stone"
+        },
+        {
+          "name": "Jardine House",
+          "overture": "e8a949f9-5736-45bd-bbb3-f4fb99a6f8f5",
+          "latlon": [
+            22.283,
+            114.159154
+          ],
+          "half_m": [
+            27,
+            18
+          ],
+          "yaw_deg": 148,
+          "height_m": 179,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Hopewell Centre",
+          "overture": "0fa198bd-a538-4ff5-8ae1-36a8c3558f65",
+          "latlon": [
+            22.274593,
+            114.1716
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 151,
+          "height_m": 222,
+          "from_year": 1980,
+          "until_year": 2026
+        },
+        {
+          "name": "Sun Hung Kai Centre",
+          "overture": "3c883ca5-3868-43ef-8347-1217eb5fdb15",
+          "latlon": [
+            22.280329,
+            114.176938
+          ],
+          "half_m": [
+            24,
+            16
+          ],
+          "yaw_deg": 5,
+          "height_m": 215,
+          "from_year": 1981,
+          "until_year": 2026
+        },
+        {
+          "name": "China Resources Building",
+          "overture": "6cc6fef7-93fa-4e15-953c-dd0f22b0b7f8",
+          "latlon": [
+            22.28002,
+            114.175472
+          ],
+          "half_m": [
+            29,
+            18
+          ],
+          "yaw_deg": 4,
+          "height_m": 178,
+          "from_year": 1983,
+          "until_year": 2026
+        },
+        {
+          "name": "HSBC Main Building",
+          "overture": "d11fcd1d-1e77-4d21-a0d9-91fb8ab45e8c",
+          "latlon": [
+            22.280285,
+            114.159537
+          ],
+          "half_m": [
+            33,
+            28
+          ],
+          "yaw_deg": 165,
+          "height_m": 179,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Queensway Government Offices",
+          "overture": "a308b457-56d0-41bd-89a3-58cfda180382",
+          "latlon": [
+            22.277691,
+            114.163865
+          ],
+          "half_m": [
+            25,
+            20
+          ],
+          "yaw_deg": 142,
+          "height_m": 199,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Exchange Square",
+          "overture": "46bc71ec-e7ca-4be9-81d9-ab7edf0df2bf",
+          "latlon": [
+            22.283893,
+            114.15824
+          ],
+          "half_m": [
+            27,
+            16
+          ],
+          "yaw_deg": 60,
+          "height_m": 188,
+          "from_year": 1985,
+          "until_year": 2026
+        },
+        {
+          "name": "Lippo Centre Tower 1",
+          "overture": "d19b4217-cde1-4b95-a1a3-bdc29e2369e5",
+          "latlon": [
+            22.279204,
+            114.163688
+          ],
+          "half_m": [
+            19,
+            19
+          ],
+          "yaw_deg": 4,
+          "height_m": 172,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "Lippo Centre Tower 2",
+          "overture": "b37146df-6956-4473-a90f-1de0d0c16c77",
+          "latlon": [
+            22.279489,
+            114.163316
+          ],
+          "half_m": [
+            20,
+            19
+          ],
+          "yaw_deg": 52,
+          "height_m": 186,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "Bank of China Tower",
+          "overture": "137579ca-1a6a-4fce-b1e2-913ac9088217",
+          "latlon": [
+            22.279268,
+            114.161569
+          ],
+          "half_m": [
+            27,
+            27
+          ],
+          "yaw_deg": 74,
+          "height_m": 367,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Standard Chartered Bank Building",
+          "overture": "cbc69948-5a7d-450f-9959-a255aa3b8e12",
+          "latlon": [
+            22.280434,
+            114.159008
+          ],
+          "half_m": [
+            26,
+            9
+          ],
+          "yaw_deg": 74,
+          "height_m": 185,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Immigration Tower",
+          "overture": "c3975f0b-6d6d-44c8-bbd8-2f6267bbeee0",
+          "latlon": [
+            22.279797,
+            114.17299
+          ],
+          "half_m": [
+            25,
+            21
+          ],
+          "yaw_deg": 4,
+          "height_m": 181,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Revenue Tower",
+          "overture": "b3938e2d-214e-4d28-8134-7e1acfaa812a",
+          "latlon": [
+            22.279774,
+            114.171816
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 4,
+          "height_m": 181,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Convention Plaza Office Tower",
+          "overture": "fc26bb3e-6cfb-4ccd-b8a3-937a9125fec5",
+          "latlon": [
+            22.280958,
+            114.173775
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 94,
+          "height_m": 181,
+          "from_year": 1990,
+          "until_year": 2026
+        },
+        {
+          "name": "Two Pacific Place",
+          "overture": "b5df0110-68c8-4187-8bda-dfda669bf550",
+          "latlon": [
+            22.277192,
+            114.164429
+          ],
+          "half_m": [
+            37,
+            18
+          ],
+          "yaw_deg": 111,
+          "height_m": 213,
+          "from_year": 1991,
+          "until_year": 2026
+        }
       ]
     },
     {
       "id": "moscow-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Moscow",
-      "origin": [55.755, 37.61],
+      "origin": [
+        55.755,
+        37.61
+      ],
       "dated": [
-        { "name": "Kotelnicheskaya Embankment Building", "overture": "ab2eb983-68f8-4205-9d37-f269e63fbf82", "latlon": [55.747095, 37.642816], "half_m": [25, 23], "yaw_deg": 59, "height_m": 176, "from_year": 1952, "until_year": 2026, "facing": "stone" },
-        { "name": "Ministry of Foreign Affairs", "overture": "10481a08-80ec-4c21-ade5-3abda0b654c6", "latlon": [55.746107, 37.584491], "half_m": [25, 25], "yaw_deg": 104, "height_m": 172, "from_year": 1953, "until_year": 2026, "facing": "stone" },
-        { "name": "Red Gates Building", "overture": "4dc61136-4849-4f4b-9845-a7ee161d0da5", "latlon": [55.769839, 37.648856], "half_m": [22, 22], "yaw_deg": 67, "height_m": 133, "from_year": 1953, "until_year": 2026, "facing": "stone" },
-        { "name": "Kudrinskaya Square Building", "overture": "f9b4b8a2-ccf6-4e18-85ef-82c1bcd999d4", "latlon": [55.759133, 37.580847], "half_m": [22, 22], "yaw_deg": 161, "height_m": 156, "from_year": 1954, "until_year": 2026, "facing": "stone" },
-        { "name": "Hilton Moscow Leningradskaya", "overture": "25577981-35e1-4d47-adda-6e037185a6ec", "latlon": [55.774035, 37.651518], "half_m": [20, 20], "yaw_deg": 119, "height_m": 136, "from_year": 1954, "until_year": 2026, "facing": "stone" },
-        { "name": "Hotel Ukraina", "overture": "b2fc69bc-39d5-4641-ba21-3af6731e5b67", "latlon": [55.751469, 37.565562], "half_m": [22, 22], "yaw_deg": 117, "height_m": 206, "from_year": 1957, "until_year": 2026, "facing": "stone" }
+        {
+          "name": "Kotelnicheskaya Embankment Building",
+          "overture": "ab2eb983-68f8-4205-9d37-f269e63fbf82",
+          "latlon": [
+            55.747095,
+            37.642816
+          ],
+          "half_m": [
+            25,
+            23
+          ],
+          "yaw_deg": 59,
+          "height_m": 176,
+          "from_year": 1952,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Ministry of Foreign Affairs",
+          "overture": "10481a08-80ec-4c21-ade5-3abda0b654c6",
+          "latlon": [
+            55.746107,
+            37.584491
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 104,
+          "height_m": 172,
+          "from_year": 1953,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Red Gates Building",
+          "overture": "4dc61136-4849-4f4b-9845-a7ee161d0da5",
+          "latlon": [
+            55.769839,
+            37.648856
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 67,
+          "height_m": 133,
+          "from_year": 1953,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Kudrinskaya Square Building",
+          "overture": "f9b4b8a2-ccf6-4e18-85ef-82c1bcd999d4",
+          "latlon": [
+            55.759133,
+            37.580847
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 161,
+          "height_m": 156,
+          "from_year": 1954,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Hilton Moscow Leningradskaya",
+          "overture": "25577981-35e1-4d47-adda-6e037185a6ec",
+          "latlon": [
+            55.774035,
+            37.651518
+          ],
+          "half_m": [
+            20,
+            20
+          ],
+          "yaw_deg": 119,
+          "height_m": 136,
+          "from_year": 1954,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Hotel Ukraina",
+          "overture": "b2fc69bc-39d5-4641-ba21-3af6731e5b67",
+          "latlon": [
+            55.751469,
+            37.565562
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 117,
+          "height_m": 206,
+          "from_year": 1957,
+          "until_year": 2026,
+          "facing": "stone"
+        }
       ]
     },
     {
       "id": "sao-paulo-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_São_Paulo",
-      "origin": [-23.545, -46.64],
+      "origin": [
+        -23.545,
+        -46.64
+      ],
       "dated": [
-        { "name": "Martinelli Building", "overture": "9fbba421-4ca3-4d49-bbe6-919c1ba84358", "latlon": [-23.545526, -46.635216], "half_m": [31, 13], "yaw_deg": 150, "height_m": 105, "from_year": 1929, "until_year": 2026, "facing": "stone" },
-        { "name": "Altino Arantes Building", "overture": "f1cd1afb-c135-454f-9972-e6603ff0e950", "latlon": [-23.545791, -46.634121], "half_m": [20, 7], "yaw_deg": 47, "height_m": 161, "from_year": 1947, "until_year": 2026, "facing": "stone" },
-        { "name": "CBI Esplanada", "overture": "29274433-baef-4750-916a-afaedab45f76", "latlon": [-23.545329, -46.637316], "half_m": [14, 15], "yaw_deg": 144, "height_m": 84, "from_year": 1948, "until_year": 2026, "facing": "stone" },
-        { "name": "Mirante do Vale", "overture": "242f521b-221a-4a9d-a914-d8e9d5bf63d4", "latlon": [-23.54217, -46.635425], "half_m": [34, 9], "yaw_deg": 156, "height_m": 170, "from_year": 1960, "until_year": 2026 },
-        { "name": "Edifício Itália", "overture": "333f5c2a-20e9-4cef-98f1-a7f9a6b17633", "latlon": [-23.545518, -46.643573], "half_m": [19, 23], "yaw_deg": 14, "height_m": 165, "from_year": 1965, "until_year": 2026 }
+        {
+          "name": "Martinelli Building",
+          "overture": "9fbba421-4ca3-4d49-bbe6-919c1ba84358",
+          "latlon": [
+            -23.545526,
+            -46.635216
+          ],
+          "half_m": [
+            31,
+            13
+          ],
+          "yaw_deg": 150,
+          "height_m": 105,
+          "from_year": 1929,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Altino Arantes Building",
+          "overture": "f1cd1afb-c135-454f-9972-e6603ff0e950",
+          "latlon": [
+            -23.545791,
+            -46.634121
+          ],
+          "half_m": [
+            20,
+            7
+          ],
+          "yaw_deg": 47,
+          "height_m": 161,
+          "from_year": 1947,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "CBI Esplanada",
+          "overture": "29274433-baef-4750-916a-afaedab45f76",
+          "latlon": [
+            -23.545329,
+            -46.637316
+          ],
+          "half_m": [
+            14,
+            15
+          ],
+          "yaw_deg": 144,
+          "height_m": 84,
+          "from_year": 1948,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Mirante do Vale",
+          "overture": "242f521b-221a-4a9d-a914-d8e9d5bf63d4",
+          "latlon": [
+            -23.54217,
+            -46.635425
+          ],
+          "half_m": [
+            34,
+            9
+          ],
+          "yaw_deg": 156,
+          "height_m": 170,
+          "from_year": 1960,
+          "until_year": 2026
+        },
+        {
+          "name": "Edifício Itália",
+          "overture": "333f5c2a-20e9-4cef-98f1-a7f9a6b17633",
+          "latlon": [
+            -23.545518,
+            -46.643573
+          ],
+          "half_m": [
+            19,
+            23
+          ],
+          "yaw_deg": 14,
+          "height_m": 165,
+          "from_year": 1965,
+          "until_year": 2026
+        }
       ]
     },
     {
       "id": "sydney-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
-      "origin": [-33.868, 151.209],
+      "origin": [
+        -33.868,
+        151.209
+      ],
       "dated": [
-        { "name": "AMP Building", "overture": "2b39735b-5b82-4441-aafd-bedfd171dee0", "latlon": [-33.862104, 151.211608], "half_m": [22, 18], "yaw_deg": 174, "height_m": 115, "from_year": 1962, "until_year": 2026 },
-        { "name": "State Office Block", "latlon": [-33.865, 151.2121], "half_m": [20, 14], "yaw_deg": 80, "height_m": 128, "from_year": 1965, "until_year": 1997 },
-        { "name": "Australia Square", "overture": "13200372-92f8-4ac1-b1a8-de0f492ddf06", "latlon": [-33.864927, 151.207825], "half_m": [25, 30], "yaw_deg": 85, "height_m": 170, "from_year": 1967, "until_year": 2026 },
-        { "name": "AMP Centre", "overture": "00e00c53-c2cd-4817-a5a8-7a706a2026be", "latlon": [-33.862961, 151.211527], "half_m": [20, 20], "yaw_deg": 84, "height_m": 188, "from_year": 1976, "until_year": 2026 },
-        { "name": "MLC Centre", "overture": "2237531c-b05b-4202-92c8-e2ba6452440c", "latlon": [-33.868393, 151.209287], "half_m": [24, 24], "yaw_deg": 174, "height_m": 228, "from_year": 1977, "until_year": 2026 },
-        { "name": "201 Elizabeth Street", "overture": "c69db918-43ac-425e-b8c0-6f4b870eb59c", "latlon": [-33.87382, 151.209492], "half_m": [21, 18], "yaw_deg": 84, "height_m": 165, "from_year": 1978, "until_year": 2026 },
-        { "name": "Grosvenor Place", "overture": "e1c9a81e-e500-4e4f-9cf5-1268d7b09493", "latlon": [-33.862779, 151.207108], "half_m": [24, 25], "yaw_deg": 72, "height_m": 180, "from_year": 1988, "until_year": 2026 },
-        { "name": "Capita Centre", "overture": "0fc0560c-24c3-4d47-81f4-3e65c3d3707c", "latlon": [-33.866652, 151.20964], "half_m": [14, 23], "yaw_deg": 84, "height_m": 173, "from_year": 1989, "until_year": 2026 },
-        { "name": "Gateway Plaza", "overture": "3d56ad8e-6b34-4f6d-86cf-30ab466bbcf6", "latlon": [-33.862003, 151.209892], "half_m": [22, 22], "yaw_deg": 174, "height_m": 164, "from_year": 1989, "until_year": 2026 }
+        {
+          "name": "AMP Building",
+          "overture": "2b39735b-5b82-4441-aafd-bedfd171dee0",
+          "latlon": [
+            -33.862104,
+            151.211608
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 174,
+          "height_m": 115,
+          "from_year": 1962,
+          "until_year": 2026
+        },
+        {
+          "name": "State Office Block",
+          "latlon": [
+            -33.865,
+            151.2121
+          ],
+          "half_m": [
+            20,
+            14
+          ],
+          "yaw_deg": 80,
+          "height_m": 128,
+          "from_year": 1965,
+          "until_year": 1997
+        },
+        {
+          "name": "Australia Square",
+          "overture": "13200372-92f8-4ac1-b1a8-de0f492ddf06",
+          "latlon": [
+            -33.864927,
+            151.207825
+          ],
+          "half_m": [
+            25,
+            30
+          ],
+          "yaw_deg": 85,
+          "height_m": 170,
+          "from_year": 1967,
+          "until_year": 2026
+        },
+        {
+          "name": "AMP Centre",
+          "overture": "00e00c53-c2cd-4817-a5a8-7a706a2026be",
+          "latlon": [
+            -33.862961,
+            151.211527
+          ],
+          "half_m": [
+            20,
+            20
+          ],
+          "yaw_deg": 84,
+          "height_m": 188,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "MLC Centre",
+          "overture": "2237531c-b05b-4202-92c8-e2ba6452440c",
+          "latlon": [
+            -33.868393,
+            151.209287
+          ],
+          "half_m": [
+            24,
+            24
+          ],
+          "yaw_deg": 174,
+          "height_m": 228,
+          "from_year": 1977,
+          "until_year": 2026
+        },
+        {
+          "name": "201 Elizabeth Street",
+          "overture": "c69db918-43ac-425e-b8c0-6f4b870eb59c",
+          "latlon": [
+            -33.87382,
+            151.209492
+          ],
+          "half_m": [
+            21,
+            18
+          ],
+          "yaw_deg": 84,
+          "height_m": 165,
+          "from_year": 1978,
+          "until_year": 2026
+        },
+        {
+          "name": "Grosvenor Place",
+          "overture": "e1c9a81e-e500-4e4f-9cf5-1268d7b09493",
+          "latlon": [
+            -33.862779,
+            151.207108
+          ],
+          "half_m": [
+            24,
+            25
+          ],
+          "yaw_deg": 72,
+          "height_m": 180,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "Capita Centre",
+          "overture": "0fc0560c-24c3-4d47-81f4-3e65c3d3707c",
+          "latlon": [
+            -33.866652,
+            151.20964
+          ],
+          "half_m": [
+            14,
+            23
+          ],
+          "yaw_deg": 84,
+          "height_m": 173,
+          "from_year": 1989,
+          "until_year": 2026
+        },
+        {
+          "name": "Gateway Plaza",
+          "overture": "3d56ad8e-6b34-4f6d-86cf-30ab466bbcf6",
+          "latlon": [
+            -33.862003,
+            151.209892
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 174,
+          "height_m": 164,
+          "from_year": 1989,
+          "until_year": 2026
+        }
       ]
     },
     {
       "id": "toronto-towers",
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Toronto",
-      "origin": [43.648, -79.38],
+      "origin": [
+        43.648,
+        -79.38
+      ],
       "dated": [
-        { "name": "Traders Bank Building", "overture": "18aa7bd6-a614-47dd-9e71-a06d630f9ee5", "latlon": [43.648745, -79.3774], "half_m": [15, 13], "yaw_deg": 17, "height_m": 60, "from_year": 1906, "until_year": 2026 },
-        { "name": "Canadian Pacific Building", "overture": "de16be62-9a99-4c20-b50f-b22d068f0fc9", "latlon": [43.649011, -79.377578], "half_m": [10, 14], "yaw_deg": 16, "height_m": 65, "from_year": 1912, "until_year": 2026 },
-        { "name": "Royal Bank Building", "overture": "1d88d587-f62c-491c-8573-f77eb685ffb6", "latlon": [43.649449, -79.377737], "half_m": [13, 17], "yaw_deg": 16, "height_m": 89, "from_year": 1915, "until_year": 2026 },
-        { "name": "Sterling Tower", "overture": "4be6a710-2070-4424-b6ce-399ae1f3fe26", "latlon": [43.650955, -79.381517], "half_m": [9, 13], "yaw_deg": 106, "height_m": 90, "from_year": 1928, "until_year": 2026, "facing": "stone" },
-        { "name": "Royal York Hotel", "overture": "2d1aeded-c2c8-4ac5-b2c9-9fecf72e68a7", "latlon": [43.64591, -79.381499], "half_m": [25, 25], "yaw_deg": 106, "height_m": 124, "from_year": 1929, "until_year": 2026, "facing": "stone" },
-        { "name": "Commerce Court North", "overture": "3673676d-598a-4743-b746-7723e1c86496", "latlon": [43.64859, -79.379027], "half_m": [25, 22], "yaw_deg": 107, "height_m": 145, "from_year": 1931, "until_year": 2026, "facing": "stone" },
-        { "name": "Toronto-Dominion Bank Tower", "overture": "505ae93d-2d81-4572-8d2c-84668cc4a1cc", "latlon": [43.647528, -79.381071], "half_m": [20, 38], "yaw_deg": 106, "height_m": 223, "from_year": 1967, "until_year": 2026 },
-        { "name": "Commerce Court West", "overture": "026ae08c-6563-4e6f-a114-149fe2cb4394", "latlon": [43.648178, -79.379529], "half_m": [34, 18], "yaw_deg": 107, "height_m": 239, "from_year": 1973, "until_year": 2026 },
-        { "name": "First Canadian Place", "overture": "cc964f89-dd07-4eec-a0d1-8fc383c3b264", "latlon": [43.648766, -79.381691], "half_m": [28, 27], "yaw_deg": 16, "height_m": 298, "from_year": 1975, "until_year": 2026 },
-        { "name": "Royal Bank Plaza South Tower", "overture": "be63ef3d-17d8-490d-ae75-b3dd2d556959", "latlon": [43.64631, -79.379764], "half_m": [21, 26], "yaw_deg": 17, "height_m": 180, "from_year": 1979, "until_year": 2026 },
-        { "name": "Scotia Plaza", "overture": "dea4b551-1d62-46a6-a3f1-afbf24a8dd81", "latlon": [43.649482, -79.379553], "half_m": [35, 18], "yaw_deg": 108, "height_m": 275, "from_year": 1988, "until_year": 2026 },
-        { "name": "TD Canada Trust Tower", "overture": "7a4dd4a1-996a-46b1-9ad5-0870132c9ab3", "latlon": [43.646513, -79.37875], "half_m": [22, 22], "yaw_deg": 17, "height_m": 261, "from_year": 1990, "until_year": 2026 }
+        {
+          "name": "Traders Bank Building",
+          "overture": "18aa7bd6-a614-47dd-9e71-a06d630f9ee5",
+          "latlon": [
+            43.648745,
+            -79.3774
+          ],
+          "half_m": [
+            15,
+            13
+          ],
+          "yaw_deg": 17,
+          "height_m": 60,
+          "from_year": 1906,
+          "until_year": 2026
+        },
+        {
+          "name": "Canadian Pacific Building",
+          "overture": "de16be62-9a99-4c20-b50f-b22d068f0fc9",
+          "latlon": [
+            43.649011,
+            -79.377578
+          ],
+          "half_m": [
+            10,
+            14
+          ],
+          "yaw_deg": 16,
+          "height_m": 65,
+          "from_year": 1912,
+          "until_year": 2026
+        },
+        {
+          "name": "Royal Bank Building",
+          "overture": "1d88d587-f62c-491c-8573-f77eb685ffb6",
+          "latlon": [
+            43.649449,
+            -79.377737
+          ],
+          "half_m": [
+            13,
+            17
+          ],
+          "yaw_deg": 16,
+          "height_m": 89,
+          "from_year": 1915,
+          "until_year": 2026
+        },
+        {
+          "name": "Sterling Tower",
+          "overture": "4be6a710-2070-4424-b6ce-399ae1f3fe26",
+          "latlon": [
+            43.650955,
+            -79.381517
+          ],
+          "half_m": [
+            9,
+            13
+          ],
+          "yaw_deg": 106,
+          "height_m": 90,
+          "from_year": 1928,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Royal York Hotel",
+          "overture": "2d1aeded-c2c8-4ac5-b2c9-9fecf72e68a7",
+          "latlon": [
+            43.64591,
+            -79.381499
+          ],
+          "half_m": [
+            25,
+            25
+          ],
+          "yaw_deg": 106,
+          "height_m": 124,
+          "from_year": 1929,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Commerce Court North",
+          "overture": "3673676d-598a-4743-b746-7723e1c86496",
+          "latlon": [
+            43.64859,
+            -79.379027
+          ],
+          "half_m": [
+            25,
+            22
+          ],
+          "yaw_deg": 107,
+          "height_m": 145,
+          "from_year": 1931,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Toronto-Dominion Bank Tower",
+          "overture": "505ae93d-2d81-4572-8d2c-84668cc4a1cc",
+          "latlon": [
+            43.647528,
+            -79.381071
+          ],
+          "half_m": [
+            20,
+            38
+          ],
+          "yaw_deg": 106,
+          "height_m": 223,
+          "from_year": 1967,
+          "until_year": 2026
+        },
+        {
+          "name": "Commerce Court West",
+          "overture": "026ae08c-6563-4e6f-a114-149fe2cb4394",
+          "latlon": [
+            43.648178,
+            -79.379529
+          ],
+          "half_m": [
+            34,
+            18
+          ],
+          "yaw_deg": 107,
+          "height_m": 239,
+          "from_year": 1973,
+          "until_year": 2026
+        },
+        {
+          "name": "First Canadian Place",
+          "overture": "cc964f89-dd07-4eec-a0d1-8fc383c3b264",
+          "latlon": [
+            43.648766,
+            -79.381691
+          ],
+          "half_m": [
+            28,
+            27
+          ],
+          "yaw_deg": 16,
+          "height_m": 298,
+          "from_year": 1975,
+          "until_year": 2026
+        },
+        {
+          "name": "Royal Bank Plaza South Tower",
+          "overture": "be63ef3d-17d8-490d-ae75-b3dd2d556959",
+          "latlon": [
+            43.64631,
+            -79.379764
+          ],
+          "half_m": [
+            21,
+            26
+          ],
+          "yaw_deg": 17,
+          "height_m": 180,
+          "from_year": 1979,
+          "until_year": 2026
+        },
+        {
+          "name": "Scotia Plaza",
+          "overture": "dea4b551-1d62-46a6-a3f1-afbf24a8dd81",
+          "latlon": [
+            43.649482,
+            -79.379553
+          ],
+          "half_m": [
+            35,
+            18
+          ],
+          "yaw_deg": 108,
+          "height_m": 275,
+          "from_year": 1988,
+          "until_year": 2026
+        },
+        {
+          "name": "TD Canada Trust Tower",
+          "overture": "7a4dd4a1-996a-46b1-9ad5-0870132c9ab3",
+          "latlon": [
+            43.646513,
+            -79.37875
+          ],
+          "half_m": [
+            22,
+            22
+          ],
+          "yaw_deg": 17,
+          "height_m": 261,
+          "from_year": 1990,
+          "until_year": 2026
+        }
       ]
     },
     {
       "id": "lujiazui",
       "source": "osm-snapshot"
+    },
+    {
+      "id": "mexico-city-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mexico_City",
+      "origin": [
+        19.425,
+        -99.165
+      ],
+      "dated": [
+        {
+          "name": "Edificio La Nacional",
+          "latlon": [
+            19.4337,
+            -99.1416
+          ],
+          "half_m": [
+            16,
+            12
+          ],
+          "yaw_deg": 7,
+          "height_m": 55,
+          "from_year": 1932,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Edificio El Moro (Lotería Nacional)",
+          "latlon": [
+            19.4359,
+            -99.1499
+          ],
+          "half_m": [
+            20,
+            14
+          ],
+          "yaw_deg": 30,
+          "height_m": 107,
+          "from_year": 1946,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Torre Anáhuac",
+          "latlon": [
+            19.4347,
+            -99.1506
+          ],
+          "half_m": [
+            18,
+            12
+          ],
+          "yaw_deg": 30,
+          "height_m": 125,
+          "from_year": 1946,
+          "until_year": 2026,
+          "facing": "stone"
+        },
+        {
+          "name": "Torre Insignia (Banobras)",
+          "latlon": [
+            19.4494,
+            -99.1449
+          ],
+          "half_m": [
+            18,
+            14
+          ],
+          "yaw_deg": 7,
+          "height_m": 127,
+          "from_year": 1962,
+          "until_year": 2026
+        },
+        {
+          "name": "World Trade Center Mexico City",
+          "latlon": [
+            19.3939,
+            -99.1746
+          ],
+          "half_m": [
+            26,
+            22
+          ],
+          "yaw_deg": 18,
+          "height_m": 207,
+          "from_year": 1972,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Ejecutiva Pemex",
+          "latlon": [
+            19.4384,
+            -99.1749
+          ],
+          "half_m": [
+            22,
+            16
+          ],
+          "yaw_deg": 12,
+          "height_m": 214,
+          "from_year": 1984,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Altus",
+          "latlon": [
+            19.3836,
+            -99.2544
+          ],
+          "half_m": [
+            20,
+            16
+          ],
+          "yaw_deg": 15,
+          "height_m": 195,
+          "from_year": 1998,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Mayor",
+          "latlon": [
+            19.4242,
+            -99.1753
+          ],
+          "half_m": [
+            24,
+            18
+          ],
+          "yaw_deg": 25,
+          "height_m": 225,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre BBVA",
+          "latlon": [
+            19.4232,
+            -99.1744
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 25,
+          "height_m": 235,
+          "from_year": 2015,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Reforma",
+          "latlon": [
+            19.4247,
+            -99.1742
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 25,
+          "height_m": 246,
+          "from_year": 2016,
+          "until_year": 2026
+        },
+        {
+          "name": "Chapultepec Uno R509",
+          "latlon": [
+            19.4241,
+            -99.1765
+          ],
+          "half_m": [
+            20,
+            16
+          ],
+          "yaw_deg": 25,
+          "height_m": 241,
+          "from_year": 2019,
+          "until_year": 2026
+        },
+        {
+          "name": "Torre Mítikah",
+          "latlon": [
+            19.3587,
+            -99.1686
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 267,
+          "from_year": 2022,
+          "until_year": 2026
+        }
+      ]
     }
   ]
 }

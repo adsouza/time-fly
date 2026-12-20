@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 803);
+    assert_eq!(tested.len(), 811);
 }
 #[test]
 fn suzhou_landmarks_evolve_across_their_historical_stages() {

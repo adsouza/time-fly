@@ -3714,6 +3714,22 @@
    "end_game_age": 507.0
   },
   {
+   "id": "mesoamerica-epiclassic-central-mexico-ce550",
+   "region": "mesoamerica",
+   "name": "Epiclassic Central Mexico",
+   "kind": "Civilization",
+   "source_row": 147,
+   "source_text": "550",
+   "convention": "ce",
+   "year": 550,
+   "game_age": 1476.0,
+   "uncertain": false,
+   "polygon": "central-mexico",
+   "end_year": 950,
+   "end_convention": "ce",
+   "end_game_age": 1076.0
+  },
+  {
    "id": "andes-tiwanaku-ce550",
    "region": "andes",
    "name": "Tiwanaku",
@@ -4775,6 +4791,22 @@
    "end_year": 1850,
    "end_convention": "ce",
    "end_game_age": 176.0
+  },
+  {
+   "id": "mesoamerica-altepetl-of-central-mexico-ce1150",
+   "region": "mesoamerica",
+   "name": "Altepetl of Central Mexico",
+   "kind": "Civilization",
+   "source_row": 295,
+   "source_text": "1150",
+   "convention": "ce",
+   "year": 1150,
+   "game_age": 876.0,
+   "uncertain": false,
+   "polygon": "central-mexico",
+   "end_year": 1325,
+   "end_convention": "ce",
+   "end_game_age": 701.0
   },
   {
    "id": "west-africa-benin-kingdom-ce1180",

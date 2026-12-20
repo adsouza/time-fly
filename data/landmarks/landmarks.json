@@ -56336,8 +56336,34 @@
       "kind": "schematic",
       "stages": [
         {
-          "from": 1866,
+          "from": 1428,
           "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chapultepec",
+            "phase": "aztec"
+          },
+          "caption": "Royal Mexica hilltop park, shrine and aqueduct springs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chapultepec"
+          ]
+        },
+        {
+          "from": 1785,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chapultepec",
+            "phase": "viceregal"
+          },
+          "caption": "A viceregal palace rises on Chapultepec hill, later the Military Academy",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chapultepec_Castle"
+          ]
+        },
+        {
+          "from": 1866,
+          "state": "altered",
           "model": "world_site",
           "params": {
             "site": "chapultepec"
@@ -83321,6 +83347,418 @@
           "top_m": 37,
           "sources": [
             "https://en.wikipedia.org/wiki/Egyptian_Museum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cuicuilco",
+      "rank": 958,
+      "group": "cuicuilco",
+      "name": "Cuicuilco",
+      "category": "ancient",
+      "anchor": [
+        19.3016,
+        -99.1817
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          120,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cuicuilco"
+          },
+          "caption": "A monumental circular stepped pyramid anchors the southern Basin of Mexico",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cuicuilco"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cuicuilco",
+            "phase": "ruin"
+          },
+          "caption": "Buried to its lower tiers beneath Xitle's Pedregal basalt lava field",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cuicuilco"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cuicuilco",
+            "phase": "restored"
+          },
+          "caption": "Excavated circular stone tiers encircled by volcanic basalt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cuicuilco"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "templo-mayor",
+      "rank": 959,
+      "group": "templo-mayor",
+      "name": "Templo Mayor",
+      "category": "ancient",
+      "anchor": [
+        19.435,
+        -99.1314
+      ],
+      "yaw_deg": 7.0,
+      "footprint": {
+        "rect": [
+          92,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1325,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "templo-mayor"
+          },
+          "caption": "Twin-shrine main pyramid of Tenochtitlan dedicated to Tlaloc and Huitzilopochtli",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Templo_Mayor",
+            "https://lugares.inah.gob.mx/es/node/6116"
+          ]
+        },
+        {
+          "from": 1521,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "templo-mayor",
+            "phase": "ruins"
+          },
+          "caption": "Dismantled after the 1521 conquest and built over by colonial blocks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Templo_Mayor"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "templo-mayor",
+            "phase": "ruins"
+          },
+          "caption": "Nested pyramid phases excavated beside the Zócalo",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Templo_Mayor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mexico-city-cathedral",
+      "rank": 960,
+      "group": "mexico-city-cathedral",
+      "name": "Metropolitan Cathedral of Mexico City",
+      "category": "church",
+      "anchor": [
+        19.4343,
+        -99.1331
+      ],
+      "yaw_deg": 7.0,
+      "footprint": {
+        "rect": [
+          112,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1573,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mexico-city-cathedral",
+            "phase": "early"
+          },
+          "caption": "Colonial masonry cathedral under construction beside the main plaza",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mexico_City_Metropolitan_Cathedral"
+          ]
+        },
+        {
+          "from": 1667,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mexico-city-cathedral",
+            "phase": "mid"
+          },
+          "caption": "Completed nave, transepts and crossing dome before the twin bell towers",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mexico_City_Metropolitan_Cathedral"
+          ]
+        },
+        {
+          "from": 1813,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mexico-city-cathedral"
+          },
+          "caption": "Bell-topped towers and neoclassical clock pediment completed by Manuel Tolsá",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mexico_City_Metropolitan_Cathedral"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palacio-nacional",
+      "rank": 961,
+      "group": "palacio-nacional",
+      "name": "Palacio Nacional",
+      "category": "civic",
+      "anchor": [
+        19.4326,
+        -99.131
+      ],
+      "yaw_deg": 7.0,
+      "footprint": {
+        "rect": [
+          205,
+          115
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1522,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palacio-nacional",
+            "phase": "early"
+          },
+          "caption": "Two-story tezontle viceregal palace framing the east side of the Zócalo",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Palace_(Mexico)"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "palacio-nacional"
+          },
+          "caption": "Third story and elevated bell parapet added over the historic façade",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Palace_(Mexico)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "angel-de-la-independencia",
+      "rank": 962,
+      "group": "angel-de-la-independencia",
+      "name": "Ángel de la Independencia",
+      "category": "monument",
+      "anchor": [
+        19.427,
+        -99.1677
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          68,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "angel-de-la-independencia"
+          },
+          "caption": "Victory column raised along Paseo de la Reforma for the Independence Centennial",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Angel_of_Independence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palacio-de-bellas-artes",
+      "rank": 963,
+      "group": "palacio-de-bellas-artes",
+      "name": "Palacio de Bellas Artes",
+      "category": "civic",
+      "anchor": [
+        19.4352,
+        -99.1412
+      ],
+      "yaw_deg": 7.0,
+      "footprint": {
+        "rect": [
+          104,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palacio-de-bellas-artes"
+          },
+          "caption": "White Carrara marble cultural palace crowned by a polychrome stepped cupola",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palacio_de_Bellas_Artes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "torre-latinoamericana",
+      "rank": 964,
+      "group": "torre-latinoamericana",
+      "name": "Torre Latinoamericana",
+      "category": "skyscraper",
+      "anchor": [
+        19.4339,
+        -99.1406
+      ],
+      "yaw_deg": 7.0,
+      "footprint": {
+        "rect": [
+          42,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1956,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "torre-latinoamericana"
+          },
+          "caption": "Seismically engineered stepped skyscraper dominating the historic centre skyline",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_Latinoamericana"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "basilica-de-guadalupe",
+      "rank": 965,
+      "group": "basilica-de-guadalupe",
+      "name": "Basilica of Our Lady of Guadalupe",
+      "category": "church",
+      "anchor": [
+        19.4847,
+        -99.1178
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          110,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1709,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "basilica-de-guadalupe",
+            "phase": "old"
+          },
+          "top_m": 38,
+          "caption": "Baroque Old Basilica of Guadalupe (Pedro de Arrieta, 1709) at the foot of Tepeyac hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_Guadalupe"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "basilica-de-guadalupe",
+            "phase": "modern"
+          },
+          "top_m": 42,
+          "caption": "Circular sweeping-roofed Modern Basilica (Pedro Ramírez Vázquez, 1976)",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_Guadalupe"
           ]
         }
       ]

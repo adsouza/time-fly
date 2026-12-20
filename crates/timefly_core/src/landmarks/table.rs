@@ -26,7 +26,7 @@ use std::sync::LazyLock;
 /// Historic Suzhou sites occupy 935–940.
 /// Historic Yazd monuments and badgirs occupy 941–947.
 /// Historic Cairo monuments occupy 948–957.
-pub const MAX_RANK: u32 = 957;
+pub const MAX_RANK: u32 = 965;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

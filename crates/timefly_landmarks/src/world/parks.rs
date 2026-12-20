@@ -239,7 +239,48 @@ pub(super) fn ibirapuera(s: &mut Site) {
         });
     }
 }
+pub(super) fn chapultepec_aztec(s: &mut Site) {
+    // Wooded volcanic hill with pre-Hispanic royal shrine and stone aqueduct terrace (1428–1784).
+    s.turn(GRASS, [0., 0.], &[(110., 0.), (85., 22.), (65., 29.)]);
+    grove(
+        s,
+        42,
+        |t| (Vec2::from_angle(TAU * t) * 88.).into(),
+        12.,
+        22.,
+    );
+    s.block(STONE, [0., 0., 56., 40.], 24., 30.);
+    s.taper(PALE, [-8., 0., 28., 22.], 30., 37., [18., 16.]);
+    s.block(RED, [-8., 0., 12., 10.], 37., 42.);
+    s.block(STONE, [48., 0., 70., 6.], 14., 22.);
+}
+pub(super) fn chapultepec_viceregal(s: &mut Site) {
+    // Wooded hill crowned by the late-18th-century Viceregal palace / Military Academy (1785–1865).
+    s.turn(GRASS, [0., 0.], &[(110., 0.), (85., 22.), (65., 29.)]);
+    grove(
+        s,
+        38,
+        |t| (Vec2::from_angle(TAU * t) * 90.).into(),
+        12.,
+        22.,
+    );
+    s.block(STONE, [0., 0., 96., 54.], 23., 30.);
+    s.block(PALE, [-8., 0., 72., 38.], 30., 40.);
+    s.block(GRASS, [-8., 0., 42., 20.], 40., 40.5);
+    s.turn(STONE, [-38., 0.], &[(11., 30.), (11., 45.), (12., 46.)]);
+}
 pub(super) fn chapultepec(s: &mut Site) {
+    match s.phase {
+        Some("aztec") => {
+            chapultepec_aztec(s);
+            return;
+        }
+        Some("viceregal") => {
+            chapultepec_viceregal(s);
+            return;
+        }
+        _ => {}
+    }
     s.turn(GRASS, [0., 0.], &[(110., 0.), (85., 22.), (65., 29.)]);
     grove(
         s,

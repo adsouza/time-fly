@@ -791,6 +791,18 @@ For peoples whose documentary or archaeological horizon is easier to date than t
 | `north-america-timbisha-shoshone-ce1500` | 1849 CE | Death Valley National Park, The Timbisha Shoshone. The 1849 gold rush marks the contact-era display boundary. |
 | `north-america-massachusett-ce1500` | 1630 CE | Bragdon (1996), Native People of Southern New England. Boston founded in 1630. |
 
+### Central Mexico gaps filled
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Epiclassic Central Mexico | Mesoamerica | 550 CE | Cowgill (2015), *Ancient Teotihuacan*, and Diehl & Berlo (1989), *Mesoamerica after the Decline of Teotihuacan*. Covers the Epiclassic period in the Basin of Mexico between Teotihuacan's burning and the Toltec rise. |
+| Altepetl of Central Mexico | Mesoamerica | 1150 CE | Smith (2012), *The Aztecs* (3rd ed.). Covers the Early/Middle Postclassic city-states of the Basin of Mexico (Tenayuca, Azcapotzalco, Texcoco, Culhuacán) between Tula's decline and the founding of Tenochtitlan. |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `mesoamerica-epiclassic-central-mexico-ce550` | 950 CE | Gives way to the Toltec horizon at Tula about 950 CE. |
+| `mesoamerica-altepetl-of-central-mexico-ce1150` | 1325 CE | Transitions to the Aztec/Mexica era with the conventional founding of Tenochtitlan in 1325 CE. |
+
 ### Historical metro arrival captions
 
 Along Victoria Harbour, the two shores enter British administration separately. The local caption also follows the Japanese occupation and the 1997 transfer. The local area ends south of Boundary Street. [Hong Kong cessions and handover](https://www.loc.gov/loc/lcib/9708/hongkong.html) · [Occupation dates](https://assets.cambridge.org/97810092/02947/excerpt/9781009202947_excerpt.pdf#page=4)
