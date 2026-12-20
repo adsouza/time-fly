@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 74);
+    assert_eq!(walls.len(), 76);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -984,4 +984,31 @@ fn linzi_adds_the_tian_small_city_beside_the_great_city() {
     assert!(!near(-450.0, [36.8485, 118.3362]).contains(&small));
     assert!(near(-300.0, [36.8485, 118.3362]).contains(&small));
     assert!(near(400.0, [36.872, 118.3596]).is_empty());
+}
+
+#[test]
+fn mari_keeps_its_circular_rampart_until_hammurabi() {
+    let standing = |year: i32| {
+        let grid = flat_grid(34.5502, 40.888, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Mari").expect("Mari");
+        let city = city_of(fp, f64::from(year)).expect("recorded Mari");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    for year in [-2500, -1800] {
+        assert_eq!(
+            standing(year),
+            Some(("mari-rampart", Build::Rampart)),
+            "{year}"
+        );
+    }
+    // The outer dyke rings the rampart until both are abandoned.
+    let built = |year: f64| {
+        traced_standing(year, [34.5502, 40.888], 1500.0)
+            .map(|s| s.build)
+            .collect::<Vec<_>>()
+    };
+    assert!(built(-2000.0).contains(&Build::Earth));
+    assert!(built(-1500.0).is_empty());
 }

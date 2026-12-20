@@ -6,12 +6,14 @@ use super::parts::{face, prism, prism_colliders, wire};
 use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
 mod alexandria;
+mod amarna;
 mod angkor;
 mod architecture;
 mod babylon;
 mod beijing;
 mod cairo;
 mod campuses;
+mod caral;
 mod churches;
 mod city;
 mod colleges;
@@ -21,9 +23,11 @@ mod delhi;
 mod forts;
 mod hanoi;
 mod hattusa;
+mod knossos;
 mod konark;
 mod lima;
 mod linzi;
+mod mari;
 mod mexico;
 mod mosques;
 mod nineveh;
@@ -249,6 +253,10 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| thebes::build(s, id))
         .or_else(|| zhengzhou::build(s, id))
         .or_else(|| linzi::build(s, id))
+        .or_else(|| mari::build(s, id))
+        .or_else(|| amarna::build(s, id))
+        .or_else(|| caral::build(s, id))
+        .or_else(|| knossos::build(s, id))
         .or_else(|| city::build(s, id))
 }
 
