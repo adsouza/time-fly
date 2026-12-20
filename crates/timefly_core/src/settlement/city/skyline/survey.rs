@@ -435,4 +435,50 @@ mod tests {
         assert!(!claims(supernova, YearsBp::of_year(2020), 0.));
         assert!(claims(supernova, YearsBp::of_year(2025), 0.));
     }
+
+    #[test]
+    fn beijing_cbd_towers_rise_progressively_by_era() {
+        assert!(nearby(39.9116, 116.4606, 1950, 800.).is_empty());
+        assert!(nearby(39.9211, 116.4557, 1991, 100.).contains(&208.));
+        assert!(!nearby(39.9095, 116.4555, 1991, 100.).contains(&330.));
+        assert!(nearby(39.9095, 116.4555, 2010, 100.).contains(&330.));
+        assert!(!nearby(39.9116, 116.4606, 2017, 100.).contains(&528.));
+        assert!(nearby(39.9116, 116.4606, 2018, 100.).contains(&528.));
+        assert!(nearby(39.9116, 116.4606, 2026, 100.).contains(&528.));
+    }
+
+    #[test]
+    fn beijing_districts_survey_covers_outer_centres_without_claiming_inner_city() {
+        for (name, lat, lon) in [
+            ("CBD", 39.915, 116.450),
+            ("Financial Street", 39.916, 116.355),
+            ("Zhongguancun", 39.982, 116.316),
+            ("Wangjing", 39.997, 116.474),
+            ("Lize", 39.866, 116.323),
+        ] {
+            let modern = nearby(lat, lon, 2026, 200.);
+            assert!(
+                modern.len() > 5,
+                "{name} expected >5 buildings at 2026, got {}",
+                modern.len()
+            );
+            assert!(
+                modern.iter().any(|&h| h >= 20.0),
+                "{name} expected GHSL/reported heights >= 20 m, got max {:?}",
+                modern.iter().copied().fold(0.0_f32, f32::max)
+            );
+            assert!(
+                nearby(lat, lon, 1991, 200.).is_empty(),
+                "{name} should not contain 2026 survey buildings in 1991"
+            );
+        }
+        // Forbidden City / Inner City remains unclaimed for beijing-1 / historical fabric.
+        assert!(!claims(
+            geo_to_render(latlon_to_geo(39.916, 116.391)),
+            YearsBp::of_year(2026),
+            30.
+        ));
+        // CCTV HQ footprint stays cleared of surveyed boxes.
+        assert!(nearby(39.91347, 116.45805, 2026, 30.).is_empty());
+    }
 }

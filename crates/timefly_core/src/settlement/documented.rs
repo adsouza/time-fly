@@ -42,6 +42,11 @@ impl DocumentedSite {
 
     /// Whether one of its phases holds `age` (both ends included).
     pub fn occupied(&self, age: YearsBp) -> bool {
+        // OHM node 8372709808 (蓟城/幽州/燕京) places pre-Ming Beijing at Tiananmen,
+        // ~4.1 km northeast of Guang'anmen. Superseded by the relocated recorded city series.
+        if self.ohm_id == Some(8_372_709_808) && age.calendar_year() < 1368.0 {
+            return false;
+        }
         if let Some(intervals) = self
             .pleiades_id
             .and_then(|id| CATALOGUE.get()?.overrides.get(&id))

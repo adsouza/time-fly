@@ -1,0 +1,104 @@
+{
+"canal": {
+  "id": "beijing-waterways",
+  "name": "Beijing Imperial Waterways",
+  "reaches": [
+    {
+      "id": "beijing-three-seas",
+      "name": "Three Seas and Shichahai (Taiye Lake)",
+      "width_m": 150.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1179,
+          "state": "water",
+          "width_m": 100.0,
+          "caption": "Jin Taiye Lake excavated around Qionghua Island in 1179",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beihai_Park (excavated under the Jin dynasty in 1179 as Taiye Lake)",
+            "https://en.wikipedia.org/wiki/Zhongnanhai (linked imperial lakes of central Beijing)"
+          ]
+        },
+        {
+          "from": 1267,
+          "state": "water",
+          "width_m": 150.0,
+          "caption": "expanded into the Yuan Dadu lake chain (Jishuitan to Nanhai)",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shichahai (Shichahai, Beihai and Zhongnanhai expanded for Kublai Khan's Dadu)",
+            "https://en.wikipedia.org/wiki/Beihai_Park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beijing-changhe",
+      "name": "Changhe (Imperial Canal)",
+      "width_m": 30.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1292,
+          "state": "water",
+          "width_m": 20.0,
+          "caption": "Yuan water-supply channel dug from Kunming spring waters to Dadu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Guo_Shoujing (Baifu and Western Hills feeder canals into Dadu, 1292–1293)",
+            "https://en.wikipedia.org/wiki/Grand_Canal_(China)"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "water",
+          "width_m": 30.0,
+          "caption": "widened as the Qianlong Emperor's imperial barge route to the Summer Palace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summer_Palace (Changhe enlarged alongside Kunming Lake under Qianlong in 1750)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beijing-kunming-lake",
+      "name": "Kunming Lake",
+      "width_m": 180.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1750,
+          "state": "water",
+          "caption": "Wengshan Pond enlarged into Kunming Lake beneath Longevity Hill in 1750",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kunming_Lake (created in 1750 under the Qianlong Emperor as part of the Garden of Clear Ripples / Summer Palace)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beijing-inner-moat",
+      "name": "Inner City Moat of Beijing",
+      "width_m": 35.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1420,
+          "state": "water",
+          "caption": "Ming Inner City moat encircling the 1420 ramparts",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortifications_of_Beijing (outer protective moat completed alongside the Ming Inner City wall in 1419–1420)"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["beijing-three-seas",[[39945500,116368500],[39944000,116375000],[39941500,116380500],[39938200,116385800],[39934500,116386500],[39930500,116385500],[39926500,116382000],[39922000,116378500],[39917500,116376800],[39912500,116377500],[39908500,116379500]]],
+["beijing-changhe",[[39941500,116347500],[39942200,116336000],[39943800,116322000],[39946500,116308000],[39952000,116295000],[39961000,116284000],[39972500,116278000],[39983500,116274500]]],
+["beijing-kunming-lake",[[39995000,116260500],[39991500,116262500],[39987000,116266500],[39984000,116272500],[39985500,116277000],[39990000,116276000],[39993500,116271000],[39995000,116265500]]],
+["beijing-inner-moat",[[39950500,116346000],[39950500,116368000],[39950500,116391000],[39950500,116415000],[39950500,116438500],[39936000,116438500],[39920000,116438500],[39905000,116438500],[39896500,116436000],[39896500,116415000],[39896500,116391000],[39896500,116368000],[39896500,116347000],[39912000,116346000],[39930000,116346000],[39950500,116346000]]]
+]}

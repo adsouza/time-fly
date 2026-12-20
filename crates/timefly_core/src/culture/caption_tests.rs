@@ -919,6 +919,23 @@ fn regional_histories_keep_tibet_taiwan_kashmir_and_ukraine_distinct() {
             2026.,
             "People's Republic · Mainland China · since 1949 CE",
         ),
+        ((39.9, 116.4), 390., "Northern Wei · Youzhou"),
+        ((39.9, 116.4), 1026., "Liao dynasty · Nanjing (Yanjing)"),
+        (
+            (39.9, 116.4),
+            1526.,
+            "Ming · China · for 158 years, since 1368 CE",
+        ),
+        (
+            (39.9, 116.4),
+            1776.,
+            "Qing · China · for 132 years, since 1644 CE",
+        ),
+        (
+            (39.9, 116.4),
+            1929.,
+            "Republic of China · China · for 17 years, since 1912 CE",
+        ),
         ((44.95, 34.1), 2026., "Crimea · Ukraine"),
         ((48.01, 37.8), 2026., "Donbas · Ukraine"),
         (
@@ -941,6 +958,27 @@ fn regional_histories_keep_tibet_taiwan_kashmir_and_ukraine_distinct() {
                 || s.contains("Russian Empire")
                 || s.contains("British Raj")),
             "{lines:?}"
+        );
+    }
+}
+
+#[test]
+fn beijing_local_arrival_covers_non_stop_dynasties() {
+    for (year, expected) in [
+        (250., Some("Cao Wei · Youzhou")),
+        (400., Some("Northern Wei · Youzhou")),
+        (1026., Some("Liao dynasty · Nanjing (Yanjing)")),
+        (1123., Some("Northern Song · Yanshan")),
+        (1140., Some("Jin dynasty · Yanjing")),
+        (1180., Some("Jin dynasty · Zhongdu")),
+        (1240., Some("Mongol Empire · Yanjing")),
+        (1300., None),
+        (1940., Some("Japanese occupation · Beiping")),
+    ] {
+        assert_eq!(
+            captions::beijing_arrival(39.9, 116.4, year),
+            expected,
+            "{year}"
         );
     }
 }

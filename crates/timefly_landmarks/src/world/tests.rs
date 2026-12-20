@@ -69,7 +69,31 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 864);
+    assert_eq!(tested.len(), 873);
+}
+#[test]
+fn beijing_landmarks_evolve_across_their_historical_stages() {
+    // Old Summer Palace: Xiyanglou palace intact in 1800, ruined archway in 1929.
+    assert!(occupied(&at("old-summer-palace", 1800), 36.0, 26.0, 0.0));
+    assert!(!occupied(&at("old-summer-palace", 1929), 36.0, 26.0, 0.0));
+    assert!(occupied(&at("old-summer-palace", 1929), 34.0, 14.0, 0.0));
+
+    // Tiananmen Square: monument only in 1958, flanking halls in 1965, Mao Hall in 1991.
+    assert!(occupied(&at("tiananmen-square", 1958), 28.0, 20.0, 0.0));
+    assert!(!occupied(&at("tiananmen-square", 1958), 0.0, 20.0, -172.0));
+    assert!(occupied(&at("tiananmen-square", 1965), 0.0, 20.0, -172.0));
+    assert!(!occupied(&at("tiananmen-square", 1965), -108.0, 20.0, 0.0));
+    assert!(occupied(&at("tiananmen-square", 1991), -108.0, 20.0, 0.0));
+
+    // Zhengyangmen: barbican stands in 1526, removed after 1915; towers burned in 1900.
+    assert!(occupied(&at("zhengyangmen", 1526), 0.0, 8.0, 28.0));
+    assert!(!occupied(&at("zhengyangmen", 1929), 0.0, 8.0, 28.0));
+    assert!(!occupied(&at("zhengyangmen", 1905), 42.0, 25.0, 0.0));
+    assert!(occupied(&at("zhengyangmen", 1929), 42.0, 25.0, 0.0));
+
+    // Beihai White Dagoba crowns Qionghua Island from 1651 onward.
+    assert!(!occupied(&at("beihai-white-dagoba", 1200), 0.0, 48.0, 0.0));
+    assert!(occupied(&at("beihai-white-dagoba", 1776), 0.0, 48.0, 0.0));
 }
 #[test]
 fn suzhou_landmarks_evolve_across_their_historical_stages() {

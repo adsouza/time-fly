@@ -168,13 +168,18 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
                 return None;
             }
             let city = city_of(fp, year)?;
+            let latest_built = traced_matches(city)
+                .map(|(_, wall)| wall.built.as_f64())
+                .reduce(f64::max);
             if traced_matches(city).any(|(_, wall)| {
                 if city.occupation.as_ref().is_some_and(|o| o.wall.is_some()) {
                     // The archaeological course replaces the generated ring even before the
                     // Romans built it. After the medieval realignment the later rule takes over.
                     wall.until.is_none_or(|end| year < end.as_f64())
                 } else {
-                    year >= wall.built.as_f64()
+                    wall.stands(year)
+                        || (latest_built == Some(wall.built.as_f64())
+                            && year >= wall.built.as_f64())
                 }
             }) {
                 return None;

@@ -507,3 +507,23 @@ and UNESCO Old City layers along the Barada River:
   Jupiter / St. John Cathedral / Umayyad Mosque (255), Citadel of Damascus (988), Azem Palace
   (989), Khan As'ad Pasha (990), Bab Sharqi & Straight Street Gate (991), Tekkiye Sulaymaniyya
   (992), and Hejaz Railway Station (993).
+
+## Beijing (historic layers & monuments)
+
+- **Urban history & successive centres** (`data/culture/cities/cities.json`, `histories.json`,
+  `data/culture/sites/historical_centres.json`): extends Beijing back to the Yan capital at Ji
+  (770 BCE) alongside the Western Zhou site at Liulihe (1045–770 BCE), models the 1215 Mongol sack
+  of Zhongdu, relocates the urban core across Guang'anmen (Ji / Youzhou / Liao Nanjing), Jin
+  Zhongdu (1153), Yuan Dadu (1267), and Ming–Qing Beijing (1368), and suppresses the misplaced
+  pre-Ming OHM point at Tiananmen (node 8372709808).
+- **City walls** (`walls.json`, `walls.tfl`): adds sequential traced circuits for Jin Zhongdu
+  (`beijing-zhongdu`, 1153–1215) and Yuan Dadu (`beijing-dadu`, 1267–1368) alongside the Ming
+  Inner (1420–1965) and Outer (1553–1957) walls.
+- **Imperial waterways** (`canal_sources/beijing.json`, `canals.tfc2`): adds the Three Seas /
+  Taiye Lake (1179, expanded 1267), Changhe canal (1292, widened 1750), Kunming Lake (1750), and
+  the Ming Inner City Moat (1420).
+- **Landmarks** (`landmarks.json`, ranks 958–966): Lugou / Marco Polo Bridge (958), Tiananmen Gate
+  (959), Tiananmen Square (960), Drum and Bell Towers (961), Beihai White Dagoba (962), Yonghe
+  Temple (963), Old Summer Palace / Yuanmingyuan (964), Zhengyangmen / Qianmen (965), and Ming
+  Tombs Changling (966), plus the Kunming Lake apron on the Summer Palace and the 1959 Workers'
+  Stadium (`stadiums.json`).

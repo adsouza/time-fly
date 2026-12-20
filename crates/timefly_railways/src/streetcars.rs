@@ -234,4 +234,55 @@ mod tests {
         assert_eq!(count_active(28.6562, 77.2305, 1991), 0);
         assert_eq!(count_active(28.6562, 77.2305, 2026), 0);
     }
+
+    #[test]
+    fn beijing_historic_streetcars_run_1924_to_1966_and_keep_modern_edges() {
+        for cell_key in [4_649_913, 4_649_914, 4_649_963, 4_649_964] {
+            let raw = decode(cell_key).expect("Beijing streetcar cell");
+            let (edges, classes) = raw.split_at(raw.len() / 13 * 12);
+            assert!(classes.iter().all(|c| (6..=11).contains(&(c & !DIRECTED))));
+            let spans: Vec<(u16, u16)> = edges
+                .as_chunks::<12>()
+                .0
+                .iter()
+                .map(|e| {
+                    (
+                        u16::from_le_bytes([e[8], e[9]]),
+                        u16::from_le_bytes([e[10], e[11]]),
+                    )
+                })
+                .collect();
+            let historic = spans
+                .iter()
+                .filter(|&&(s, e)| s == 1924 && e == 1966)
+                .count();
+            assert!(historic > 0, "missing 1924..1966 edges in cell {cell_key}");
+            assert!(
+                spans
+                    .iter()
+                    .any(|&(s, e)| s == 1924 && active(s, e, CalendarYear(1929)))
+            );
+            assert!(
+                spans
+                    .iter()
+                    .any(|&(s, e)| s == 1924 && active(s, e, CalendarYear(1950)))
+            );
+            assert!(
+                !spans
+                    .iter()
+                    .any(|&(s, e)| s == 1924 && active(s, e, CalendarYear(1900)))
+            );
+            assert!(
+                !spans
+                    .iter()
+                    .any(|&(s, e)| s == 1924 && active(s, e, CalendarYear(1991)))
+            );
+            if cell_key == 4_649_913 {
+                assert_eq!(spans.iter().filter(|&&(s, e)| s == 0 && e == 0).count(), 9);
+            }
+            if cell_key == 4_649_963 {
+                assert_eq!(spans.iter().filter(|&&(s, e)| s == 0 && e == 0).count(), 4);
+            }
+        }
+    }
 }

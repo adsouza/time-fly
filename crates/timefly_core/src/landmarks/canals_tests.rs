@@ -43,6 +43,41 @@ fn the_shipped_table_dates_every_reach() {
 }
 
 #[test]
+fn beijing_imperial_waterways_appear_in_their_eras() {
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let ids = |year: i32| {
+        let mut found: Vec<_> = for_region(&courses, &spec(39.92, 116.38, year))
+            .into_iter()
+            .map(|r| r.reach)
+            .filter(|id| id.starts_with("beijing-"))
+            .collect();
+        found.sort_unstable();
+        found
+    };
+    assert!(ids(1026).is_empty());
+    assert_eq!(ids(1200), ["beijing-three-seas"]);
+    assert_eq!(ids(1300), ["beijing-changhe", "beijing-three-seas"]);
+    assert_eq!(
+        ids(1526),
+        [
+            "beijing-changhe",
+            "beijing-inner-moat",
+            "beijing-three-seas"
+        ]
+    );
+    assert_eq!(
+        ids(1776),
+        [
+            "beijing-changhe",
+            "beijing-inner-moat",
+            "beijing-kunming-lake",
+            "beijing-three-seas"
+        ]
+    );
+}
+
+#[test]
 fn chicagos_engineered_main_stem_has_water_through_the_loop() {
     let (_, bytes) = shipped_parts();
     let courses = Courses::parse(bytes).unwrap();

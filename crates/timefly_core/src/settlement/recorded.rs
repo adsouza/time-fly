@@ -662,14 +662,70 @@ mod tests {
         assert!(all.len() > 1_500);
         let at = |name: &str, lon_min: f64| {
             all.iter()
-                .find(|c| c.name == name && c.lon_deg > lon_min)
-                .and_then(|c| c.people_at(YearsBp::of_year(1776)))
+                .find_map(|c| {
+                    (c.name == name && c.lon_deg > lon_min)
+                        .then(|| c.people_at(YearsBp::of_year(1776)))
+                        .flatten()
+                })
                 .unwrap()
         };
         let london = at("London", -10.0);
         let beijing = at("Beijing", 100.0);
         assert!((700_000.0..800_000.0).contains(&london), "{london}");
         assert!((900_000.0..1_100_000.0).contains(&beijing), "{beijing}");
+    }
+
+    #[test]
+    fn beijing_tracks_successive_centres_names_sack_and_ancient_sites() {
+        let active = |year: f64| {
+            shipped_cities()
+                .iter()
+                .find(|c| c.name == "Beijing" && c.people_in(year).is_some())
+                .unwrap_or_else(|| panic!("no active Beijing in {year}"))
+        };
+        for (year, expected_name, lat, lon) in [
+            (-419.0, "Ji", 39.8894, 116.3500),
+            (26.0, "Youzhou", 39.8894, 116.3500),
+            (1026.0, "Nanjing (Yanjing)", 39.8894, 116.3500),
+            (1200.0, "Zhongdu", 39.8805, 116.3480),
+            (1300.0, "Dadu", 39.9405, 116.3910),
+            (1526.0, "Beijing", 39.9075, 116.39723),
+            (1935.0, "Beiping", 39.9075, 116.39723),
+            (1991.0, "Beijing", 39.9075, 116.39723),
+        ] {
+            let c = active(year);
+            assert_eq!(c.name_in(year), expected_name, "{year}");
+            assert!(
+                (c.lat_deg - lat).abs() < 1e-4 && (c.lon_deg - lon).abs() < 1e-4,
+                "{year}: ({}, {})",
+                c.lat_deg,
+                c.lon_deg
+            );
+        }
+        let pre_sack = active(1214.0).people_in(1214.0).unwrap();
+        let post_sack = active(1216.0).people_in(1216.0).unwrap();
+        assert!(
+            post_sack < pre_sack / 5.0,
+            "1215 sack: {pre_sack} -> {post_sack}"
+        );
+
+        let sites = crate::settlement::shipped_sites();
+        let liulihe = sites
+            .iter()
+            .find(|s| s.name == "Liulihe (Yan capital)")
+            .unwrap();
+        assert!(liulihe.occupied(YearsBp::of_year(-900)));
+        assert!(!liulihe.occupied(YearsBp::of_year(-400)));
+
+        let old_ohm: Vec<_> = sites
+            .iter()
+            .filter(|s| s.ohm_id == Some(8_372_709_808))
+            .collect();
+        assert!(!old_ohm.is_empty());
+        for s in old_ohm {
+            assert!(!s.occupied(YearsBp::of_year(26)), "{}", s.name);
+            assert!(!s.occupied(YearsBp::of_year(1026)), "{}", s.name);
+        }
     }
 
     #[test]

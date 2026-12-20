@@ -8,6 +8,7 @@ use std::f32::consts::{PI, TAU};
 mod alexandria;
 mod angkor;
 mod architecture;
+mod beijing;
 mod cairo;
 mod campuses;
 mod churches;
@@ -219,7 +220,8 @@ pub(super) fn build(
 }
 
 fn fallback(s: &mut Site, id: &str) -> Option<()> {
-    suzhou::build(s, id)
+    beijing::build(s, id)
+        .or_else(|| suzhou::build(s, id))
         .or_else(|| yazd::build(s, id))
         .or_else(|| cairo::build(s, id))
         .or_else(|| mexico::build(s, id))

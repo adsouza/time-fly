@@ -442,6 +442,10 @@ pub(super) fn butchart(s: &mut Site) {
     s.stairs([-4., 16., 3., 19.], 1., 16.);
 }
 pub(super) fn summer_palace(s: &mut Site) {
+    // Kunming Lake shoreline framing the southern foot of Longevity Hill.
+    s.block(WATER, [0.0, 114.0, 256.0, 68.0], 0.0, 0.7);
+    s.block(PALE, [0.0, 82.0, 256.0, 6.0], 0.0, 1.4);
+    s.block(PALE, [0.0, 114.0, 12.0, 66.0], 0.5, 2.2);
     s.turn(GRASS, [0., -31.], &[(113., 0.), (75., 18.), (33., 49.)]);
     for side in [-1., 1.] {
         grove(
@@ -451,6 +455,7 @@ pub(super) fn summer_palace(s: &mut Site) {
             0.,
             27.,
         );
+        // Long Corridor waterfront gallery along Kunming Lake.
         s.pavilion([side * 68., 93., 101., 8.], 1., 5., LEAF);
     }
     for j in 0..3 {

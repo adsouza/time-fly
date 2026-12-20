@@ -1075,6 +1075,15 @@ mod tests {
         let denver = |y| keys(y, 39.77, -104.88);
         assert!(denver(1959).contains(&"DENVER-MUNICIPAL") && !denver(1959).contains(&"STAPLETON"));
         assert!(denver(1960).contains(&"STAPLETON"));
+        let beijing = |y| keys(y, 39.78, 116.39);
+        assert!(beijing(1929).contains(&"NANYUAN") && !beijing(1929).contains(&"ZBAA"));
+        assert!(beijing(1950).contains(&"ZBNY") && !beijing(1950).contains(&"ZBAA"));
+        assert!(beijing(1991).contains(&"ZBNY") && beijing(1991).contains(&"ZBAA"));
+        assert!(
+            !beijing(2026).contains(&"ZBNY")
+                && beijing(2026).contains(&"ZBAA")
+                && beijing(2026).contains(&"ZBAD")
+        );
         assert!(keys(1776, 51.42, -0.3).is_empty());
     }
     #[test]

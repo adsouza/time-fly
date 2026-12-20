@@ -89741,6 +89741,524 @@
           "top_m": 154.0
         }
       ]
+    },
+    {
+      "id": "lugou-bridge",
+      "rank": 1019,
+      "group": "lugou-bridge",
+      "name": "Lugou Bridge (Marco Polo Bridge)",
+      "category": "bridge",
+      "anchor": [
+        39.8492,
+        116.2133
+      ],
+      "yaw_deg": 70.0,
+      "footprint": {
+        "rect": [
+          270.0,
+          26.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1192,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lugou-bridge",
+            "phase": "jin"
+          },
+          "caption": "11-arch Jin granite bridge across the Yongding River",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marco_Polo_Bridge (built 1189–1192 under the Jin dynasty; 266.5 m long with 11 arches and carved stone lion balustrades)"
+          ]
+        },
+        {
+          "from": 1698,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lugou-bridge",
+            "phase": "qing"
+          },
+          "caption": "restored under Kangxi with imperial stele pavilions",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marco_Polo_Bridge (rebuilt 1698 under the Kangxi Emperor after flooding)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiananmen-gate",
+      "rank": 1020,
+      "group": "tiananmen-gate",
+      "name": "Tiananmen",
+      "category": "monument",
+      "anchor": [
+        39.90872,
+        116.39128
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          96.0,
+          140.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1420,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tiananmen-gate",
+            "phase": "ming"
+          },
+          "top_m": 28.4,
+          "caption": "Ming Chengtianmen gatehouse above the Outer Golden Water River",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiananmen (first built as Chengtianmen in 1417–1420 under the Yongle Emperor)"
+          ]
+        },
+        {
+          "from": 1651,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiananmen-gate"
+          },
+          "top_m": 34.7,
+          "caption": "rebuilt as Qing Tiananmen with double-eaved yellow glazed roofs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiananmen (rebuilt 1651 under the Shunzhi Emperor and renamed Tiananmen; 34.7 m tall)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiananmen-square",
+      "rank": 1021,
+      "group": "tiananmen-square",
+      "name": "Tiananmen Square",
+      "category": "plaza",
+      "anchor": [
+        39.9032,
+        116.3913
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          340.0,
+          440.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tiananmen-square",
+            "phase": "monument"
+          },
+          "top_m": 38.0,
+          "caption": "Monument to the People's Heroes unveiled on the central axis",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monument_to_the_People%27s_Heroes (completed May 1958; 37.94 m granite obelisk)"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiananmen-square",
+            "phase": "square"
+          },
+          "top_m": 38.0,
+          "caption": "expanded plaza flanked by the Great Hall of the People and National Museum",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiananmen_Square (1959 Ten Great Buildings expansion)"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiananmen-square"
+          },
+          "top_m": 38.0,
+          "caption": "Chairman Mao Memorial Hall added at the southern end",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chairman_Mao_Memorial_Hall (completed September 1977)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beijing-drum-and-bell-towers",
+      "rank": 1022,
+      "group": "beijing-drum-and-bell-towers",
+      "name": "Drum and Bell Towers of Beijing",
+      "category": "monument",
+      "anchor": [
+        39.9409,
+        116.3895
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          180.0,
+          90.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1272,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beijing-drum-and-bell-towers",
+            "phase": "yuan"
+          },
+          "top_m": 40.6,
+          "caption": "Yuan Dadu Qizhenglou timber drum tower",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Drum_and_Bell_Towers_(Beijing) (original Qizhenglou built 1272 under Kublai Khan)"
+          ]
+        },
+        {
+          "from": 1420,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beijing-drum-and-bell-towers",
+            "phase": "ming"
+          },
+          "top_m": 46.7,
+          "caption": "Ming Yongle Drum Tower and timber Bell Tower",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Drum_and_Bell_Towers_(Beijing) (rebuilt 1420 under the Yongle Emperor)"
+          ]
+        },
+        {
+          "from": 1747,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beijing-drum-and-bell-towers"
+          },
+          "top_m": 47.3,
+          "caption": "Qianlong fireproof masonry and green-glazed-tile Bell Tower",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Drum_and_Bell_Towers_(Beijing) (Bell Tower rebuilt in brick and stone 1745–1747; 47.9 m)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beihai-white-dagoba",
+      "rank": 1023,
+      "group": "beihai-white-dagoba",
+      "name": "Beihai White Dagoba",
+      "category": "monument",
+      "anchor": [
+        39.9255,
+        116.3832
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          220.0,
+          220.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1179,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beihai-white-dagoba",
+            "phase": "jin"
+          },
+          "top_m": 36.0,
+          "caption": "Qionghua Island palace rising from Jin Taiye Lake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beihai_Park (Taiye Lake and Qionghua Island laid out in 1179 under the Jin dynasty)"
+          ]
+        },
+        {
+          "from": 1651,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beihai-white-dagoba"
+          },
+          "top_m": 57.9,
+          "caption": "35.9 m Tibetan-style White Dagoba crowning Jade Flower Island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/White_Dagoba,_Beihai_Park (built 1651 under the Shunzhi Emperor)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yonghe-temple",
+      "rank": 1024,
+      "group": "yonghe-temple",
+      "name": "Yonghe Temple (Lama Temple)",
+      "category": "temple",
+      "anchor": [
+        39.9472,
+        116.4109
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          280.0,
+          100.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1694,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yonghe-temple",
+            "phase": "mansion"
+          },
+          "top_m": 26.0,
+          "caption": "green-tiled princely residence of the future Yongzheng Emperor",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yonghe_Temple (built 1694 as the residence of Prince Yong)"
+          ]
+        },
+        {
+          "from": 1744,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "yonghe-temple"
+          },
+          "top_m": 26.0,
+          "caption": "converted to an imperial yellow-roofed Tibetan Buddhist lamasery",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yonghe_Temple (converted 1744 under the Qianlong Emperor)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-summer-palace",
+      "rank": 1025,
+      "group": "old-summer-palace",
+      "name": "Old Summer Palace (Yuanmingyuan)",
+      "category": "park",
+      "anchor": [
+        40.0081,
+        116.2981
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          140.0,
+          220.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1709,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "old-summer-palace",
+            "phase": "garden"
+          },
+          "top_m": 13.8,
+          "caption": "Qing imperial garden pavilions and lakes",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Summer_Palace (begun 1709 under the Kangxi Emperor)"
+          ]
+        },
+        {
+          "from": 1759,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "old-summer-palace"
+          },
+          "top_m": 28.5,
+          "caption": "European-style Baroque marble palaces of Xiyanglou",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Summer_Palace (Xiyanglou Western-style mansions built 1747–1759)"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "old-summer-palace",
+            "phase": "ruined"
+          },
+          "top_m": 15.8,
+          "caption": "marble ruins of Dashuifa after the 1860 burning",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Summer_Palace (looted and burned by Anglo-French forces in October 1860)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zhengyangmen",
+      "rank": 1026,
+      "group": "zhengyangmen",
+      "name": "Zhengyangmen (Qianmen)",
+      "category": "monument",
+      "anchor": [
+        39.8992,
+        116.3913
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          140.0,
+          90.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1420,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zhengyangmen",
+            "phase": "ming"
+          },
+          "top_m": 42.0,
+          "caption": "Ming Inner City gatehouse, semicircular barbican and archery tower",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zhengyangmen (built 1419–1420; 42 m gatehouse and 38 m archery tower)"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "zhengyangmen",
+            "phase": "ruined"
+          },
+          "top_m": 14.5,
+          "caption": "gate towers burned during the Boxer Rebellion",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zhengyangmen (towers damaged by fire in 1900)"
+          ]
+        },
+        {
+          "from": 1915,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "zhengyangmen"
+          },
+          "top_m": 42.0,
+          "caption": "barbican removed in 1915, leaving the twin gate and archery towers",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zhengyangmen (barbican demolished in 1915 to ease traffic)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ming-tombs-changling",
+      "rank": 1027,
+      "group": "ming-tombs-changling",
+      "name": "Changling (Ming Tombs)",
+      "category": "monument",
+      "anchor": [
+        40.2923,
+        116.2248
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          320.0,
+          160.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1424,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ming-tombs-changling"
+          },
+          "top_m": 27.5,
+          "caption": "Yongle Emperor's mausoleum with Ling'en Hall, Soul Tower and tumulus",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ming_Tombs (Changling built 1409–1424 for the Yongle Emperor; UNESCO World Heritage Site)"
+          ]
+        }
+      ]
     }
   ]
 }

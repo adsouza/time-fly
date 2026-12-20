@@ -313,6 +313,33 @@ fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     })
 }
 
+pub(super) fn beijing_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static str> {
+    if !(39.4..=41.1).contains(&lat) || !(115.4..=117.5).contains(&lon) {
+        return None;
+    }
+    if (super::territories::date(1937, 7, 29).0..super::territories::date(1945, 8, 15).0)
+        .contains(&year)
+    {
+        return Some("Japanese occupation · Beiping");
+    }
+    match year {
+        220.0..265.0 => Some("Cao Wei · Youzhou"),
+        265.0..317.0 => Some("Western Jin · Youzhou"),
+        317.0..386.0 => Some("Sixteen Kingdoms · Youzhou"),
+        386.0..534.0 => Some("Northern Wei · Youzhou"),
+        534.0..550.0 => Some("Eastern Wei · Youzhou"),
+        550.0..577.0 => Some("Northern Qi · Youzhou"),
+        577.0..581.0 => Some("Northern Zhou · Youzhou"),
+        907.0..938.0 => Some("Five Dynasties · Youzhou"),
+        938.0..1122.0 => Some("Liao dynasty · Nanjing (Yanjing)"),
+        1122.0..1125.0 => Some("Northern Song · Yanshan"),
+        1125.0..1153.0 => Some("Jin dynasty · Yanjing"),
+        1153.0..1215.0 => Some("Jin dynasty · Zhongdu"),
+        1215.0..1271.0 => Some("Mongol Empire · Yanjing"),
+        _ => None,
+    }
+}
+
 /// A local arrival and the broad chronology polygon it supersedes on this approach.
 fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static str)> {
     if let Some(text) = early_london_caption(geo, age) {
@@ -320,6 +347,9 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     }
     let year = age.calendar_year();
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    if let Some(text) = beijing_arrival(lat, lon, year) {
+        return Some((text, "china"));
+    }
     if let Some(text) = super::palestine::arrival(lon, lat, year) {
         return Some((text, "levant"));
     }
