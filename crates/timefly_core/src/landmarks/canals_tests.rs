@@ -716,3 +716,47 @@ fn cairo_khalij_and_ponds_follow_their_historical_dates() {
     assert_eq!(state("cairo-birkat-al-azbakiyya", 1929), None);
     assert_eq!(state("cairo-birkat-al-azbakiyya", 2026), None);
 }
+
+#[test]
+fn alexandria_mahmudiya_and_damascus_barada_follow_historical_dates() {
+    let t = table();
+    let look = |id: &str, year: i32| {
+        let (_, reach) = t.reach(id).unwrap();
+        assert!(reach.painted);
+        look_at(reach, CalendarYear(year))
+    };
+    assert!(look("alexandria-mahmudiya-east", -400).is_none());
+    assert_eq!(
+        look("alexandria-mahmudiya-east", 100).map(|l| (l.state, l.width_m)),
+        Some((State::Water, 14.0))
+    );
+    assert_eq!(
+        look("alexandria-mahmudiya-east", 1857).map(|l| (l.state, l.width_m)),
+        Some((State::Water, 24.0))
+    );
+    assert_eq!(
+        look("alexandria-mahmudiya-west", 1929).map(|l| (l.state, l.width_m)),
+        Some((State::Water, 24.0))
+    );
+    assert!(look("alexandria-mahmudiya-east", 2026).is_none());
+    assert!(look("alexandria-mahmudiya-west", 2026).is_none());
+
+    assert_eq!(
+        look("damascus-barada-main", -500).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert_eq!(
+        look("damascus-barada-main", 2026).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert_eq!(
+        look("damascus-banyas-moat", 1526).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert!(look("damascus-banyas-moat", 1991).is_none());
+    assert_eq!(
+        look("damascus-qanawat", 1929).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert!(look("damascus-qanawat", 1950).is_none());
+}

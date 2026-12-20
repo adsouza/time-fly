@@ -325,7 +325,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 45);
+    assert_eq!(walls.len(), 48);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -482,30 +482,54 @@ fn a_walled_shore_closes_against_the_water() {
 
 #[test]
 fn alexandrias_medieval_wall_stays_with_the_old_city() {
-    let enclosed = |lat, lon, year| {
-        walls(&flat_grid(lat, lon, year))
+    let standing = |lat, lon, year: i32| {
+        let grid = flat_grid(lat, lon, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Alexandria")?;
+        let city = city_of(fp, f64::from(year))?;
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(
+        standing(31.20009, 29.91874, 100),
+        Some(("alexandria-ancient", Build::Masonry))
+    );
+    assert_eq!(
+        standing(31.20009, 29.91874, 1526),
+        Some(("alexandria-arab", Build::Masonry))
+    );
+    // Traced wall suppresses procedural ring wall at 1526.
+    assert!(
+        !walls(&flat_grid(31.20009, 29.91874, 1526))
             .iter()
             .any(|wall| wall.name == "Alexandria")
-    };
-    assert!(enclosed(31.20009, 29.91874, 1526));
-    assert!(!enclosed(31.20082, 29.88723, 1776));
+    );
+    // Ottoman Turkish Town on the isthmus stays open outside the medieval enclosure.
+    assert_eq!(standing(31.20082, 29.88723, 1776), None);
+    assert!(
+        !walls(&flat_grid(31.20082, 29.88723, 1776))
+            .iter()
+            .any(|wall| wall.name == "Alexandria")
+    );
+    assert_eq!(standing(31.20009, 29.91874, 1929), None);
+    assert_eq!(standing(31.20009, 29.91874, 2026), None);
 }
 
 #[test]
-fn damascus_walls_in_stone_and_baghdad_in_mud_brick() {
+fn aleppo_walls_in_stone_and_baghdad_in_mud_brick() {
     let build = |lat, lon| {
         walls(&flat_grid(lat, lon, 1500))
             .into_iter()
             .map(|w| (w.name, w.build))
             .collect::<Vec<_>>()
     };
-    // Untraced STONE_MEDINA procedural stone wall check (Cairo uses traced ashlar walls).
-    let damascus = build(33.51, 36.31);
+    // Untraced STONE_MEDINA procedural stone wall check (Cairo, Alexandria and Damascus use traced ashlar walls).
+    let aleppo = build(36.20, 37.16);
     assert!(
-        damascus
+        aleppo
             .iter()
-            .any(|(n, b)| n == "Damascus" && *b == Build::Masonry),
-        "{damascus:?}"
+            .any(|(n, b)| n == "Aleppo" && *b == Build::Masonry),
+        "{aleppo:?}"
     );
     let baghdad = build(33.34, 44.4);
     assert!(
@@ -633,4 +657,35 @@ fn cairo_switches_from_fatimid_to_ayyubid_stone_walls_and_opens_after_1870() {
     let (ayyubid_in, walled_filled) = walled_shares("Cairo", 30.0494, 31.2602, 1526);
     assert!(ayyubid_in > 0.35, "{ayyubid_in}");
     assert!(walled_filled > 0.9, "{walled_filled}");
+}
+
+#[test]
+fn damascus_keeps_traced_stone_walls_from_roman_antiquity_to_present() {
+    let standing = |year: i32| {
+        let grid = flat_grid(33.511612, 36.309102, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Damascus").expect("Damascus");
+        let city = city_of(fp, f64::from(year)).expect("recorded Damascus");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(-100), None);
+    for year in [100, 750, 1526] {
+        assert_eq!(
+            standing(year),
+            Some(("damascus-walls", Build::Masonry)),
+            "{year}"
+        );
+    }
+    // Modern stops (2026) serve traced walls directly from traced_standing regardless of GHSL anchor.
+    assert!(
+        traced_standing(2026.0, [33.511612, 36.309102], 2000.0).any(|s| s.build == Build::Masonry)
+    );
+    assert!(
+        !walls(&flat_grid(33.511612, 36.309102, 1526))
+            .iter()
+            .any(|w| w.name == "Damascus")
+    );
+    let (_, walled_filled) = walled_shares("Damascus", 33.511612, 36.309102, 1526);
+    assert!(walled_filled > 0.7, "{walled_filled}");
 }

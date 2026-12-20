@@ -460,3 +460,50 @@ and adds ten triplanar-PBR landmarks (ranks 948–957,
   & Bayn al-Qasrayn (951), Bab al-Futuh & Al-Hakim Mosque (952), Bab Zuwayla & Al-Mu’ayyad Mosque
   (953), Mosque of Amr ibn al-As (954), Babylon Fortress & Hanging Church (955), Northern Cemetery
   (Faraj ibn Barquq & Sultan Qaytbay, 956), and the Egyptian Museum at Tahrir (957).
+
+## Historic Alexandria
+
+Historic Alexandria bridges the classical Ptolemaic/Roman polis, the medieval Arab enclosure,
+Ottoman Turkish Town, and the Belle Époque Eastern Harbour Corniche:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): bridges the
+  900–1150 CE Fatimid port gap (`1026 CE: 75,000`, `interpolate_gaps: true`) and adds alternate
+  names *al-Iskandariyya* and *Alexandria ad Aegyptum*.
+- **City walls** (`walls.json` and `walls.tfl`): sequential cut-stone circuits —
+  `alexandria-ancient` (320 BCE–870 CE) and `alexandria-arab` (870–1855 CE, keeping Ottoman Turkish
+  Town open on the isthmus).
+- **Waterway** (`canal_sources/alexandria.json`, compiled into `canals.tfc2`): the ancient
+  Khalij al-Iskandariyya (320 BCE, 14 m), Muhammad Ali's enlarged Mahmudiya Canal (1820 CE, 24 m),
+  and culverted removal (2020 CE).
+- **Urban fabric** (`crates/timefly_core/src/settlement/city/alexandria.rs`): Hellenistic
+  Hippodamian / Roman Castrum `mediterranean-stone` grid (331 BCE–641 CE), Corniche Downtown
+  modernization from 1860 CE, and Anfushi / Terbana Turkish Town preservation across 1950, 1991,
+  and 2026 including Present-day Overture surveys.
+- **Landmarks** (`landmarks.json`, ranks 958–963,
+  [`world/alexandria.rs`](../../crates/timefly_landmarks/src/world/alexandria.rs)): Pharos
+  Lighthouse & Citadel of Qaitbay (958), Mouseion & Great Library (959), Caesareum & Cleopatra's
+  Needles (960), Kom el-Dikka (961), Mosque of Abu al-Abbas al-Mursi (962), and Ras el-Tin Palace
+  (963).
+
+## Historic Damascus
+
+Historic Damascus models the continuous Aramaean, classical, Umayyad, Ayyubid, Ottoman, Mandate,
+and UNESCO Old City layers along the Barada River:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): bridges the
+  Hellenistic/Roman gap (`-200 CE: 35,000`, `100 CE: 45,000`) and Abbasid/Fatimid gap
+  (`950 CE: 65,000`), adding alternate names *Dimashq* and *al-Sham*.
+- **City walls** (`walls.json` and `walls.tfl`): traced Roman-to-surviving ashlar circuit
+  (`damascus-walls`, 64 BCE–present) with authentic gate openings.
+- **River and canals** (`canal_sources/damascus.json`, compiled into `canals.tfc2`): the painted
+  **Barada River** (1000 BCE–present), **Banyas Branch and Citadel Moat** (1000 BCE–1960 CE), and
+  **Qanawat Irrigation Branch** (1000 BCE–1950 CE).
+- **Urban fabric** (`crates/timefly_core/src/settlement/city/damascus.rs`): classical
+  Hippodamian / Castrum `mediterranean-stone` grid (332 BCE–636 CE), elevated mosque density
+  (`DAMASCUS_MOSQUE_SHARE = 0.50`) from 705 CE, western Mandate boulevards from 1900 CE, and UNESCO
+  Walled Old City preservation across 1950, 1991, and 2026 including Present-day Overture surveys.
+- **Landmarks** (`landmarks.json`, upgraded `umayyad` rank 255 + ranks 964–969,
+  [`world/damascus.rs`](../../crates/timefly_landmarks/src/world/damascus.rs)): Temple of Hadad /
+  Jupiter / St. John Cathedral / Umayyad Mosque (255), Citadel of Damascus (964), Azem Palace
+  (965), Khan As'ad Pasha (966), Bab Sharqi & Straight Street Gate (967), Tekkiye Sulaymaniyya
+  (968), and Hejaz Railway Station (969).

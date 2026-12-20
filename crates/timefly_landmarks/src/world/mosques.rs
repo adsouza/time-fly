@@ -362,33 +362,6 @@ pub(super) fn selimiye(s: &mut Site) {
     s.block(STONE, [0., 61., 55., 7.], 9., 10.);
     s.roundel(WHITE, [0., 32.], &[(4., 1.), (4., 3.)]);
 }
-pub(super) fn umayyad(s: &mut Site) {
-    s.block(PALE, [0., 0., 158., 98.], 0., 1.);
-    for z in [-9., -24., -39.] {
-        s.block(SAND, [0., z, 155., 15.], 1., 17.);
-        s.taper(TILE, [0., z, 155., 15.], 17., 23., [155., 0.6]);
-    }
-    s.block(SAND, [0., -23., 23., 44.], 0., 26.);
-    s.taper(PALE, [0., -23., 24., 45.], 26., 32., [1., 45.]);
-    s.turn(STONE, [0., -22.], &[(9., 27.), (9., 34.)]);
-    s.dome_on(METAL, [0., -22.], 34., 10., 9.);
-    s.colonnade(STONE, [0., 39., 144.], 1., 13., 26, 1.4);
-    s.block(TILE, [0., 43., 149., 11.], 13., 15.);
-    for x in [-73., 73.] {
-        s.block(SAND, [x, 21., 11., 44.], 1., 14.);
-    }
-    minaret(s, PALE, [73., -41.], 77., 4.);
-    for (x, z, h) in [(-73., -41., 48.), (-10., 43., 37.)] {
-        s.block(SAND, [x, z, 8., 8.], 0., h);
-        s.roundel(JADE, [x, z], &[(5., h), (0., h + 9.)]);
-    }
-    s.roundel(
-        STONE,
-        [-47., 19.],
-        &[(3., 1.), (3., 6.), (6., 6.1), (6., 12.)],
-    );
-    s.dome_on(METAL, [-47., 19.], 12., 6., 4.);
-}
 pub(super) fn cordoba(s: &mut Site) {
     s.block([204, 162, 118], [0., 0., 128., 177.], 0., 0.9);
     s.block(SAND, [0., -26., 128., 122.], 0.9, 12.);

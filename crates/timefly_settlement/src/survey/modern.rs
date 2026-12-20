@@ -7,7 +7,7 @@ use timefly_core::deep_time::PRESENT_YEAR_CE;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::{
-    BuildingUse, badgir, building_uses, cairo, skyline, water_tower,
+    BuildingUse, alexandria, badgir, building_uses, cairo, damascus, skyline, water_tower,
 };
 use timefly_core::settlement::{Building, OrientedRect};
 
@@ -116,18 +116,33 @@ fn building(
     // temples, synagogues, fire/police stations and water towers in their own kits.
     if let Some(kind) = used {
         building_uses::restyle(&mut b, kind, lat, lon);
-    } else if badgir::in_yazd_historic_core(lat, lon) && height_m <= badgir::ROOF_MAX_HEIGHT_M {
+    } else {
+        restyle_historic_modern_building(&mut b, lat, lon, height_m);
+    }
+    Some((b, used))
+}
+
+fn restyle_historic_modern_building(b: &mut Building, lat: f64, lon: f64, height_m: f32) {
+    use timefly_core::settlement::layout::{FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK};
+    if badgir::in_yazd_historic_core(lat, lon) && height_m <= badgir::ROOF_MAX_HEIGHT_M {
         // Keep Yazd's UNESCO historic core as flat mud-brick houses with rooftop badgirs
         // even under present-day Overture surveys.
-        b.material = timefly_core::settlement::layout::MATERIAL_MUD_BRICK;
-        b.form = timefly_core::settlement::layout::FORM_HOUSE;
+        b.material = MATERIAL_MUD_BRICK;
+        b.form = FORM_HOUSE;
     } else if cairo::in_cairo_historic_core(lat, lon) && height_m <= 18.0 {
         // Keep UNESCO Historic Cairo as warm flat-roofed limestone/plaster houses
         // under present-day Overture surveys while Downtown & outer Cairo stay metro.
-        b.material = timefly_core::settlement::layout::MATERIAL_BAKED_BRICK;
-        b.form = timefly_core::settlement::layout::FORM_HOUSE;
+        b.material = MATERIAL_BAKED_BRICK;
+        b.form = FORM_HOUSE;
+    } else if alexandria::in_alexandria_turkish_town(lat, lon) && height_m <= 18.0 {
+        // Preserve Alexandria's Anfushi / Terbana Ottoman Turkish Town fabric.
+        b.material = MATERIAL_BAKED_BRICK;
+        b.form = FORM_HOUSE;
+    } else if damascus::in_damascus_old_city(lat, lon) && height_m <= 16.0 {
+        // Preserve UNESCO Walled Old City Damascus courtyard houses under modern surveys.
+        b.material = MATERIAL_MUD_BRICK;
+        b.form = FORM_HOUSE;
     }
-    Some((b, used))
 }
 
 impl Inputs {
@@ -559,6 +574,43 @@ mod tests {
         };
         let (tower, _) = building(&tower_row, &basis, key).unwrap();
         assert_ne!(tower.material, MATERIAL_BAKED_BRICK);
+    }
+
+    #[test]
+    fn alexandria_turkish_town_and_damascus_old_city_keep_historic_fabric() {
+        use timefly_core::settlement::layout::{
+            FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK,
+        };
+        let check = |lat: f64, lon: f64, expected_mat| {
+            let basis = RegionFrame {
+                center: geo_to_render(latlon_to_geo(lat, lon)),
+            }
+            .basis();
+            let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
+            let row = Wing {
+                lat: (lat * 1e7) as i32,
+                lon: (lon * 1e7) as i32,
+                length: 120,
+                width: 100,
+                height: 100,
+                bearing: 0,
+                base: 0,
+            };
+            let (b, used) = building(&row, &basis, key).unwrap();
+            assert!(used.is_none());
+            assert_eq!(b.material, expected_mat);
+            assert_eq!(b.form, FORM_HOUSE);
+
+            let tower = Wing { height: 600, ..row };
+            let (t, _) = building(&tower, &basis, key).unwrap();
+            assert_ne!(t.material, expected_mat);
+        };
+        // Alexandria Ottoman Turkish Town (Anfushi / Abu al-Abbas al-Mursi).
+        check(31.2056, 29.8820, MATERIAL_BAKED_BRICK);
+        assert!(!alexandria::in_alexandria_turkish_town(31.2007, 29.8996));
+        // UNESCO Walled Old City Damascus.
+        check(33.5110, 36.3080, MATERIAL_MUD_BRICK);
+        assert!(!damascus::in_damascus_old_city(33.5125, 36.2914));
     }
 
     mod properties {

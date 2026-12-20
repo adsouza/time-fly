@@ -1,0 +1,80 @@
+{
+"canal": {
+  "id": "damascus-barada",
+  "name": "Barada River and Historic Damascus Canals",
+  "reaches": [
+    {
+      "id": "damascus-barada-main",
+      "name": "Barada River",
+      "width_m": 14.0,
+      "depth_m": 1.8,
+      "painted": true,
+      "stages": [
+        {
+          "from": -1000,
+          "state": "water",
+          "caption": "Barada River flowing east from Rabweh past Tekkiye Sulaymaniyya, north of the Citadel and Old City walls into the Ghouta oasis",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Barada",
+            "https://whc.unesco.org/en/list/20/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damascus-banyas-moat",
+      "name": "Banyas Branch and Citadel Moat",
+      "width_m": 8.0,
+      "depth_m": 1.4,
+      "painted": true,
+      "stages": [
+        {
+          "from": -1000,
+          "state": "water",
+          "caption": "Banyas branch of the Barada feeding the Citadel's western and southern moat and Old City fountains",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Barada"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "gone",
+          "caption": "culverted beneath modern downtown Damascus",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Barada"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damascus-qanawat",
+      "name": "Qanawat Irrigation Branch",
+      "width_m": 7.0,
+      "depth_m": 1.2,
+      "painted": true,
+      "stages": [
+        {
+          "from": -1000,
+          "state": "water",
+          "caption": "historic Qanawat branch watering the southern flank of the Old City",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Barada"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "gone",
+          "caption": "culverted under twentieth-century boulevards",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Barada"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["damascus-barada-main",[[33515000,36276000],[33513300,36291400],[33513000,36301800],[33514700,36310600],[33514300,36316800],[33514000,36328000]]],
+["damascus-banyas-moat",[[33513000,36288000],[33511200,36300500],[33510800,36304200]]],
+["damascus-qanawat",[[33511000,36286000],[33507800,36301000],[33506200,36307500]]]
+]}
