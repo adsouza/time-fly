@@ -452,7 +452,7 @@ fn walled_shares(name: &str, lat: f64, lon: f64, year: i32) -> (f64, f64) {
 #[test]
 fn a_city_fills_its_traced_wall_before_it_spills_past_it() {
     // Xi'an in 1500 and Rome (its Aurelian Wall far bigger than the town) keep inside.
-    let (xian_in, _) = walled_shares("Xian", 34.261, 108.9423, 1500);
+    let (xian_in, _) = walled_shares("Xi'an", 34.261, 108.9423, 1500);
     assert!(xian_in > 0.9, "{xian_in}");
     let (rome_in, _) = walled_shares("Rome", 41.9, 12.48, 1500);
     assert!(rome_in > 0.9, "{rome_in}");
