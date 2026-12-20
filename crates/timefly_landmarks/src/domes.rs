@@ -49,17 +49,19 @@ const SITES: &[(&str, &str)] = &[
 pub const LEAD: [u8; 3] = [122, 130, 134];
 pub const STONE: [u8; 3] = [216, 210, 196];
 pub const BRICK: [u8; 3] = [150, 84, 62];
-const GILT: [u8; 3] = [212, 172, 80];
+pub(super) const GILT: [u8; 3] = [212, 172, 80];
 /// A wall foot's reach (m) below the graded ground.
 const FOOTING_M: f32 = 1.0;
-/// Parts smaller than this (m²) are left out far off.
+/// Parts smaller than this (m²) and shorter than [`FAR_MIN_HEIGHT_M`] are left out far off.
 const FAR_MIN_M2: f32 = 60.0;
+/// Tall narrow structures (minarets, spires, towers) stay drawn far off regardless of area.
+const FAR_MIN_HEIGHT_M: f32 = 25.0;
 /// The sides of a dome or a cone.
 const SIDES: usize = 24;
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
-enum Roof {
+pub(super) enum Roof {
     Flat,
     Dome,
     Cone,
@@ -68,7 +70,7 @@ enum Roof {
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
-enum Finish {
+pub(super) enum Finish {
     Walls,
     Lead,
     Stone,
@@ -78,38 +80,38 @@ enum Finish {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Part {
-    outline_m: Vec<[f32; 2]>,
+pub(super) struct Part {
+    pub(super) outline_m: Vec<[f32; 2]>,
     #[serde(default)]
-    base_m: f32,
-    top_m: f32,
-    roof: Roof,
+    pub(super) base_m: f32,
+    pub(super) top_m: f32,
+    pub(super) roof: Roof,
     #[serde(default)]
-    roof_m: f32,
-    finish: Finish,
+    pub(super) roof_m: f32,
+    pub(super) finish: Finish,
     #[serde(default)]
-    from: Option<i32>,
+    pub(super) from: Option<i32>,
     #[serde(default)]
-    until: Option<i32>,
+    pub(super) until: Option<i32>,
 }
 
 /// The walls' colour from a year on.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Walls {
-    from: i32,
-    rgb: [u8; 3],
+pub(super) struct Walls {
+    pub(super) from: i32,
+    pub(super) rgb: [u8; 3],
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Site {
-    walls: Vec<Walls>,
-    parts: Vec<Part>,
+pub(super) struct Site {
+    pub(super) walls: Vec<Walls>,
+    pub(super) parts: Vec<Part>,
 }
 
 impl Site {
-    fn named(name: &str) -> Option<Self> {
+    pub(super) fn named(name: &str) -> Option<Self> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
         let s: Site = serde_json::from_str(text).ok()?;
         let ok = !s.walls.is_empty()
@@ -127,11 +129,11 @@ impl Site {
 }
 
 impl Part {
-    fn stands(&self, year: CalendarYear) -> bool {
+    pub(super) fn stands(&self, year: CalendarYear) -> bool {
         self.from.is_none_or(|f| f <= year) && self.until.is_none_or(|u| year < u)
     }
 
-    fn outline(&self) -> Vec<Vec2> {
+    pub(super) fn outline(&self) -> Vec<Vec2> {
         self.outline_m
             .iter()
             .map(|p| Vec2::new(p[0], p[1]))
@@ -150,7 +152,7 @@ impl Part {
 
 /// The part's walls up to its eaves, then its dome or cone over the outline's centre and mean
 /// radius.
-fn part(m: &mut Model, p: &Part, colour: [u8; 3], lod: Lod) {
+pub(super) fn part(m: &mut Model, p: &Part, colour: [u8; 3], lod: Lod) {
     let outline = p.outline();
     let eaves = p.top_m - p.roof_m;
     let foot = if p.base_m <= 0.0 {
@@ -231,6 +233,9 @@ fn gable(m: &mut Model, q: &[Vec2], eaves: f32, top: f32, colour: [u8; 3]) {
 
 /// Params: `site`, `year` (the stage's own: which parts stand and the walls' colour).
 pub fn surveyed_parts(st: &SiteYear, lod: Lod) -> Option<Model> {
+    if st.site == "hagia-sophia" {
+        return super::hagia_sophia::build(st.year, lod);
+    }
     let site = Site::named(&st.site)?;
     let year = st.year;
     let walls = site
@@ -242,7 +247,7 @@ pub fn surveyed_parts(st: &SiteYear, lod: Lod) -> Option<Model> {
         .rgb;
     let mut m = Model::default();
     for p in site.parts.iter().filter(|p| p.stands(year)) {
-        if lod == Lod::Far && p.area() < FAR_MIN_M2 {
+        if lod == Lod::Far && p.area() < FAR_MIN_M2 && (p.top_m - p.base_m) < FAR_MIN_HEIGHT_M {
             continue;
         }
         let colour = match p.finish {

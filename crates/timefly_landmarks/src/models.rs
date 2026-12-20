@@ -187,6 +187,31 @@ impl Model {
         }
     }
 
+    /// Take in `other`'s parts and colliders turned by `yaw` (radians, from `+x` toward `+z`)
+    /// about the origin and shifted to `origin` in the ground plane.
+    pub(super) fn extend_placed(&mut self, other: Model, origin: Vec2, yaw: f32) {
+        let (sin, cos) = yaw.sin_cos();
+        let place = |p: Vec3| {
+            Vec3::new(
+                origin.x + p.x * cos - p.z * sin,
+                p.y,
+                origin.y + p.x * sin + p.z * cos,
+            )
+        };
+        for (b, look, smooth) in other.parts {
+            let mut t = Builder::default();
+            t.append_with(&b, place);
+            self.parts.push((t, look, smooth));
+        }
+        for c in other.colliders {
+            self.colliders.push(Collider {
+                centre: place(c.centre),
+                yaw: c.yaw - yaw,
+                half: c.half,
+            });
+        }
+    }
+
     /// Batch flat, matching materials before converting a compound's parts into GPU meshes.
     pub(super) fn batch_flat_parts(&mut self) {
         let mut combined = Vec::<(Builder, Look, bool)>::new();
