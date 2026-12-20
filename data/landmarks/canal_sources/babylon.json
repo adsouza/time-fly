@@ -1,0 +1,117 @@
+{
+"canal": {
+  "id": "babylon-waterways",
+  "name": "Babylon Euphrates, Moats, and Libil-hegalla Canal",
+  "reaches": [
+    {
+      "id": "babylon-euphrates-arahtu",
+      "name": "Arahtu / Euphrates Channel",
+      "width_m": 95.0,
+      "depth_m": 4.0,
+      "level_m": 28.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -1800,
+          "state": "water",
+          "caption": "Euphrates channel dividing eastern and western Babylon",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/ (Euphrates/Arahtu channel, moats, and Libil-hegalla canal)"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "gone",
+          "caption": "silted after the Parthian decline of Babylon",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-inner-moat",
+      "name": "Inner Defensive Moat",
+      "width_m": 36.0,
+      "depth_m": 3.0,
+      "level_m": 28.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -1800,
+          "state": "water",
+          "caption": "Euphrates-fed moat ringing Imgur-Enlil and Nemed-Enlil",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/ (Euphrates/Arahtu channel, moats, and Libil-hegalla canal)"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "gone",
+          "caption": "silted after the Parthian decline of Babylon",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-libil-hegalla",
+      "name": "Libil-hegalla Canal",
+      "width_m": 18.0,
+      "depth_m": 2.0,
+      "level_m": 28.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -1800,
+          "state": "water",
+          "caption": "East–west Libil-hegalla canal passing beneath the Southern Palace and Processional Way",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/ (Euphrates/Arahtu channel, moats, and Libil-hegalla canal)"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "gone",
+          "caption": "silted after the Parthian decline of Babylon",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-outer-moat",
+      "name": "Nebuchadnezzar Outer Moat",
+      "width_m": 42.0,
+      "depth_m": 3.0,
+      "level_m": 28.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -600,
+          "state": "water",
+          "caption": "Outer defensive moat of Nebuchadnezzar II",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/ (Euphrates/Arahtu channel, moats, and Libil-hegalla canal)"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "gone",
+          "caption": "silted after the Parthian decline of Babylon",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["babylon-euphrates-arahtu",[[32568486,44396960],[32566556,44396681],[32564444,44397501],[32562202,44399508],[32561867,44401149],[32562650,44405773],[32562817,44410650],[32561438,44416958],[32559679,44419801],[32557653,44421883],[32555253,44422322],[32551002,44420536],[32545761,44416272],[32542619,44414077],[32538910,44412318],[32537572,44412720],[32534994,44415944],[32533393,44417157],[32529797,44417183],[32526003,44416556],[32522018,44416926],[32519159,44417656],[32517861,44418744],[32517381,44420987],[32517549,44423196],[32517083,44429506],[32516291,44436265],[32515296,44438738],[32513921,44439800],[32510026,44440556],[32508099,44440674],[32505710,44440221],[32504343,44439443],[32503543,44438585]]],
+["babylon-inner-moat",[[32526247,44428725],[32525375,44425777],[32525336,44424828],[32525968,44423831],[32527208,44422673],[32531525,44419390],[32532487,44418896],[32533634,44418874],[32536801,44418916],[32542189,44418874],[32544772,44419218],[32545834,44420160],[32546199,44421528],[32547675,44423930],[32547823,44424396],[32547646,44424825],[32546163,44425968],[32546067,44426298],[32546065,44426468],[32548333,44431303],[32548483,44431624],[32548284,44431690],[32546563,44432269],[32543759,44433307],[32540481,44434314],[32534755,44436190],[32533627,44436300],[32532899,44436126],[32530780,44431527],[32529337,44428223],[32528982,44427859],[32528508,44427764],[32526247,44428725]]],
+["babylon-libil-hegalla",[[32540500,44417000],[32540800,44422000],[32541200,44426500],[32541000,44433000],[32539800,44437500]]],
+["babylon-outer-moat",[[32531645,44440262],[32532803,44443996],[32535625,44448351],[32538375,44453973],[32539695,44452793],[32542372,44450497],[32545701,44448030],[32546641,44446141],[32548034,44443845],[32551561,44439854],[32553623,44437708],[32556064,44435005],[32558868,44432687],[32562214,44428224],[32568742,44426357],[32569692,44425357],[32569357,44422152],[32568561,44420242],[32567458,44420220],[32566644,44421486],[32566753,44422667],[32567349,44423117],[32568055,44423740],[32568525,44425413],[32565487,44426443],[32562883,44427216],[32561334,44427703],[32557403,44432752],[32555323,44434404],[32553768,44436550],[32551344,44439060],[32547708,44443202],[32545712,44445036],[32544163,44446592],[32541804,44449639],[32538556,44452793],[32537434,44450819],[32535444,44447322],[32534142,44444875],[32533129,44443438],[32532984,44442837],[32532658,44441742],[32531645,44440262],[32531645,44440262]]]
+]}

@@ -593,3 +593,20 @@ Seleucid/Parthian city along its internal canal network:
 - **Landmarks** (`landmarks.json`, ranks 1051–1053,
   [`world/uruk.rs`](../../crates/timefly_landmarks/src/world/uruk.rs)): Anu Ziggurat & White
   Temple / Bit Resh (1051), Eanna Precinct & Ziggurat (1052), and Irigal Sanctuary (1053).
+
+## Historic Babylon
+
+Historic Babylon (Hillah, Iraq) models the Old Babylonian, Kassite, Neo-Babylonian, Hellenistic,
+and Parthian city across both banks of the Euphrates:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): continuous
+  occupation from 1894 BCE to 200 CE for Iraq's Babylon (leaving Egypt's Babylon untouched).
+- **City walls** (`walls.json` and `walls.tfl`): double inner circuit (`babylon-inner`,
+  1800 BCE–200 CE, OSM way `1230319334`) and Nebuchadnezzar II outer enclosure (`babylon-outer`,
+  600 BCE–200 CE, OSM way `901146569`).
+- **Waterways** (`canal_sources/babylon.json`, compiled into `canals.tfc2`): painted
+  Euphrates/Arahtu channel, inner moat, Libil-hegalla canal, and outer moat.
+- **Landmarks** (`landmarks.json`, ranks 1054–1058,
+  [`world/babylon.rs`](../../crates/timefly_landmarks/src/world/babylon.rs)): Etemenanki Ziggurat
+  (1054), Esagila Temple (1055), Ishtar Gate & Processional Way (1056), Southern Palace of
+  Nebuchadnezzar II (1057), and Greek Theatre of Babylon (1058).

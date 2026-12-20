@@ -91783,6 +91783,346 @@
           ]
         }
       ]
+    },
+    {
+      "id": "babylon-etemenanki",
+      "group": "babylon",
+      "rank": 1054,
+      "name": "Etemenanki Ziggurat (Tower of Babel)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.53636,
+        44.42112
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          180,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-etemenanki",
+            "phase": "kassite"
+          },
+          "top_m": 46,
+          "caption": "Kassite stepped mud-brick ziggurat of Marduk",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": -600,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-etemenanki",
+            "phase": "neobabylonian"
+          },
+          "top_m": 91,
+          "caption": "Nebuchadnezzar II seven-tier Etemenanki crowned by the blue-glazed shrine of Marduk",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": -323,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-etemenanki",
+            "phase": "ruin"
+          },
+          "top_m": 6,
+          "caption": "dismantled square foundation pit of Etemenanki",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-esagila",
+      "group": "babylon",
+      "rank": 1055,
+      "name": "Esagila Temple of Marduk",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.5336,
+        44.4225
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          130,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-esagila",
+            "phase": "oldbab"
+          },
+          "top_m": 15,
+          "caption": "Old Babylonian sanctuary of Marduk south of Etemenanki",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": -600,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-esagila",
+            "phase": "neobabylonian"
+          },
+          "top_m": 22,
+          "caption": "Neo-Babylonian Esagila courtyard temple with baked-brick bastions",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-esagila",
+            "phase": "ruin"
+          },
+          "top_m": 5,
+          "caption": "buried temple mound of Esagila",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-ishtar-gate",
+      "group": "babylon",
+      "rank": 1056,
+      "name": "Ishtar Gate & Processional Way",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.543719,
+        44.422521
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          44,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-ishtar-gate",
+            "phase": "neobabylonian"
+          },
+          "top_m": 15,
+          "caption": "cobalt-blue glazed-brick Ishtar Gate and lion-walled Processional Way",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-ishtar-gate",
+            "phase": "ruin"
+          },
+          "top_m": 4.5,
+          "caption": "excavated lower brick gate foundations",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-ishtar-gate",
+            "phase": "modern"
+          },
+          "top_m": 12,
+          "caption": "modern half-scale blue-glazed reconstruction of the Ishtar Gate",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-southern-palace",
+      "group": "babylon",
+      "rank": 1057,
+      "name": "Southern Palace of Nebuchadnezzar II",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.542318,
+        44.42137
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          220,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-southern-palace",
+            "phase": "neobabylonian"
+          },
+          "top_m": 20,
+          "caption": "five state courtyards, blue-glazed Throne Room facade, and terraced gardens",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-southern-palace",
+            "phase": "ruin"
+          },
+          "top_m": 5,
+          "caption": "excavated mud-brick palace foundations",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-southern-palace",
+            "phase": "modern"
+          },
+          "top_m": 13,
+          "caption": "reconstructed brick walls of the Southern Palace",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-greek-theatre",
+      "group": "babylon",
+      "rank": 1058,
+      "name": "Greek Theatre of Babylon",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.542886,
+        44.430137
+      ],
+      "yaw_deg": 350.0,
+      "footprint": {
+        "rect": [
+          110,
+          95
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -325,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-greek-theatre",
+            "phase": "hellenistic"
+          },
+          "top_m": 12,
+          "caption": "Hellenistic brick theatre and adjoining palaestra courtyard",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-greek-theatre",
+            "phase": "ruin"
+          },
+          "top_m": 4,
+          "caption": "eroded theatre bowl and stage footings",
+          "sources": [
+            "https://whc.unesco.org/en/list/278/",
+            "https://en.wikipedia.org/wiki/Babylon"
+          ]
+        }
+      ]
     }
   ]
 }

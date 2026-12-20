@@ -619,5 +619,41 @@
         45.6368
       ]
     ]
+  },
+  {
+    "id": "babylon-hillah",
+    "name": "Babylon (Hillah): Etemenanki, Esagila, Ishtar Gate, Southern Palace, Greek Theatre",
+    "center": [
+      32.539,
+      44.425
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Etemenanki Ziggurat",
+        32.53636,
+        44.42112
+      ],
+      [
+        "Esagila Temple of Marduk",
+        32.5336,
+        44.4225
+      ],
+      [
+        "Ishtar Gate & Processional Way",
+        32.543719,
+        44.422521
+      ],
+      [
+        "Southern Palace of Nebuchadnezzar II",
+        32.542318,
+        44.42137
+      ],
+      [
+        "Greek Theatre of Babylon",
+        32.542886,
+        44.430137
+      ]
+    ]
   }
 ]

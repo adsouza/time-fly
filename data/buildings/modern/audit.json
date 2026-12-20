@@ -21004,17 +21004,34 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "historic-babylon-hillah": {
+      "first_pack": 3761,
+      "packs": 2,
+      "buildings": 27232,
+      "heights": {
+        "reported": 11,
+        "floors": 13,
+        "ghsl_2018": 27134,
+        "default": 91
+      },
+      "street_fits": {
+        "large": 40,
+        "conflicts": 7,
+        "fitted": 5,
+        "wings": 22
+      }
     }
   },
-  "buildings": 51023038,
-  "records": 51954453,
-  "bytes": 441747952,
+  "buildings": 51050270,
+  "records": 51981702,
+  "bytes": 441980931,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 300900,
-    "conflicts": 111633,
-    "fitted": 84622,
-    "wings": 395719
+    "large": 300940,
+    "conflicts": 111640,
+    "fitted": 84627,
+    "wings": 395741
   }
 }
