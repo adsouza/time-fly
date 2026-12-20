@@ -493,6 +493,7 @@ impl Survey {
 
     pub fn finish_roof_paint(&mut self) {
         crate::roads::freeway::check_columns(self);
+        self.prune_orphan_elevated_solids();
         let raster = Arc::make_mut(&mut self.roofs);
         // Reservations include unplaced modern proxies and neighbouring tiles.
         // Only the owners of actual roofs contribute ground colour and infill.
@@ -501,6 +502,49 @@ impl Survey {
             raster.cover(x, z);
         }
         raster.mark_paved();
+    }
+
+    /// Drops OHM `min_height > 0` solids that have no lower solid overlapping their 2D bounds
+    /// and reaching up to their base.
+    fn prune_orphan_elevated_solids(&mut self) {
+        fn bounds(s: &Solid) -> Option<(DVec2, DVec2)> {
+            let ring = s.rings.first()?;
+            let mut it = ring.iter().copied();
+            let first = it.next()?;
+            Some(it.fold((first, first), |(lo, hi), p| (lo.min(p), hi.max(p))))
+        }
+        let has_elevated = self
+            .chunks
+            .values()
+            .any(|c| c.buildings.iter().any(|s| s.base > 0.0));
+        if !has_elevated {
+            return;
+        }
+        let supports: Vec<((DVec2, DVec2), f32)> = self
+            .chunks
+            .values()
+            .flat_map(|c| c.buildings.iter())
+            .filter_map(|s| Some((bounds(s)?, s.ground_m + s.top)))
+            .collect();
+        for chunk in Arc::make_mut(&mut self.chunks).values_mut() {
+            chunk.buildings.retain(|s| {
+                if s.base <= 0.0 {
+                    return true;
+                }
+                let Some((lo, hi)) = bounds(s) else {
+                    return false;
+                };
+                let needed = s.foundation_m;
+                supports.iter().any(|&((slo, shi), stop)| {
+                    stop >= needed - 1.5
+                        && stop < s.ground_m + s.top - 0.1
+                        && slo.x <= hi.x
+                        && shi.x >= lo.x
+                        && slo.y <= hi.y
+                        && shi.y >= lo.y
+                })
+            });
+        }
     }
 
     pub fn reservations(&self) -> impl Iterator<Item = &Arc<SurveyGround>> {

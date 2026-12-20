@@ -753,9 +753,12 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         let mean = mix(base, albedo, 0.25);
         albedo = city_roofs(in.face_m, in.openings.yz, seed, mean, pixel);
     }
-    // Surface layers: baked brick, whitewash and stone. Keep ivy off glass and apartment blocks.
+    // Surface layers: baked brick, whitewash and stone. Keep ivy off glass, modern curtain walls,
+    // and apartment blocks.
     let masonry = layer == 0 || layer == 2 || layer == 6;
     if wall
+        && !modern
+        && code != 5u
         && code < RECESSED
         && code != 6u
         && glazing <= 0.0
