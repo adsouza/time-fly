@@ -916,16 +916,22 @@ fn suburban_plans_are_post_war_and_preserve_dense_centres_and_special_plans() {
         ..full(Style::Metro)
     };
     assert!(!dense.suburban(Style::Metro, 2026., 300.));
-    assert!(dense.suburban(Style::Metro, 2026., 4000.));
+    assert!(!dense.suburban(Style::Metro, 2026., 4000.));
+    let outer = District {
+        core: 190,
+        ..full(Style::Metro)
+    };
+    assert!(!outer.suburban(Style::Metro, 2026., 300.));
+    assert!(outer.suburban(Style::Metro, 2026., 4000.));
     assert!(full(Style::Grid).suburban(Style::Grid, 2026., 900.));
     for style in [Style::Lagoon, Style::TempleTown, Style::Medina] {
-        assert!(!dense.suburban(style, 2026., 4000.));
+        assert!(!outer.suburban(style, 2026., 4000.));
     }
     for year in [1900., 1929., 1949., 2027.] {
-        assert!(!dense.suburban(Style::Metro, year, 4000.));
+        assert!(!outer.suburban(Style::Metro, year, 4000.));
     }
     // The 1991 stop's car suburbs, as the Present's.
-    assert!(dense.suburban(Style::Metro, 1991., 4000.));
+    assert!(outer.suburban(Style::Metro, 1991., 4000.));
     // Karachi's outskirts are as crowded as its centre (GHS-POP: 462 a hectare).
     let karachi = District {
         per_ha: 462.0,
@@ -1430,4 +1436,18 @@ fn central_districts_signal_their_corner_from_the_1920s() {
     assert!(corner_signal(d(200), &s, 1857.0).is_none());
     assert!(corner_signal(d(120), &s, 1929.0).is_none());
     assert!(corner_signal(d(120), &s, 1950.0).is_some());
+}
+
+#[test]
+fn dense_downtown_cores_stay_paved_beyond_1200m() {
+    let make = |core| District {
+        core,
+        per_ha: 60.0,
+        ..full(Style::Modern)
+    };
+    assert!(!make(211).suburban(Style::Modern, 2026.0, 6_880.0));
+    assert!(!make(200).suburban(Style::Modern, 2026.0, 2_000.0));
+    assert!(make(199).suburban(Style::Modern, 2026.0, 2_000.0));
+    assert!(!make(180).suburban(Style::Modern, 2026.0, 800.0));
+    assert!(make(140).suburban(Style::Modern, 2026.0, 400.0));
 }

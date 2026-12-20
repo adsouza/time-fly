@@ -2665,7 +2665,7 @@ fn paint(
         var substrate = mix(garden_ground, mix(TRACK, METRO_STREET, look.plants.w), paved);
         // Only a laid garden district: a surveyed skyline's far blocks (Manhattan from across
         // the river) keep their paved substrate in a garden-suburb region.
-        let lots = select(0.0, district.paved, detached);
+        let lots = select(0.0, district.paved * (1.0 - paved), detached);
         if lots > 0.0 {
             urban = mix(urban, town_weight(xz, lu.z), lots);
             substrate = mix(substrate, garden_ground, lots);
