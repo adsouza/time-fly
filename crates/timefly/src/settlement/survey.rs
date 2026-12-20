@@ -86,6 +86,7 @@ impl SurveyPacks<'_, '_> {
         &mut self,
         source: &SettlementSource,
         key: SettlementTileKey,
+        detail: super::tiles::TileDetail,
     ) -> Option<Inputs> {
         let (Some(server), Some(assets)) = (&self.server, &self.assets) else {
             return Some(Inputs::default());
@@ -99,6 +100,9 @@ impl SurveyPacks<'_, '_> {
         let mut inputs = Inputs::default();
         let mut waiting = false;
         for &(layer, i) in ids.iter() {
+            if layer == Layer::ModernStreets && !detail.street() {
+                continue;
+            }
             let bundle = i / FRAMES_PER_PACK;
             let handle = cache.handles.entry((layer, bundle)).or_insert_with(|| {
                 crate::asset_retry::SceneryLoad::new(

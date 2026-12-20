@@ -443,6 +443,7 @@ pub struct Survey {
     pub shore: Arc<SurveyGround<f32>>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
+    pub detail: crate::reach::TileDetail,
     pub roofs: Arc<crate::mapped_roofs::RoofPages>,
     painted_blocks: timefly_core::settlement::city::survey::MappedCoverage,
 }
@@ -450,6 +451,9 @@ pub struct Survey {
 impl Survey {
     /// Lays a street detail piece into the chunk under it.
     pub fn lay_street_piece(&mut self, piece: crate::street_detail::Piece) {
+        if !self.detail.street() {
+            return;
+        }
         let at = piece.anchor();
         let cell = (DVec2::new(f64::from(at.x), f64::from(at.z)) / CHUNK_M)
             .floor()
@@ -827,6 +831,9 @@ impl Inputs {
 }
 
 fn push_solid(survey: &mut Survey, anchor: DVec2, solid: Solid) {
+    if !survey.detail.chunks() {
+        return;
+    }
     let cell = (anchor / CHUNK_M).floor().as_ivec2();
     Arc::make_mut(&mut survey.chunks)
         .entry((cell.x, cell.y))

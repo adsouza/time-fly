@@ -56,6 +56,9 @@ use crate::kits::{KitTable, shipped_kits};
 use crate::meshes::{carthage_court, courtyard_share, height_scale};
 use crate::reach::BUILDING_BLOCK_RANGE_M;
 use crate::reach::{BUILDING_FULL_RANGE_M, CITY_NEAR_RANGE_M};
+pub use crate::reach::{
+    CHUNK_KEEP_M, CHUNK_LOAD_M, STREET_KEEP_M, STREET_LOAD_M, TileDetail, wanted_detail,
+};
 use crate::reach::{SETTLEMENT_TILE_M, SITE_REACH_M};
 
 /// How far (m) from a region's centre its mapped playgrounds are read.
@@ -1045,12 +1048,23 @@ fn seat_roof_attachments(
 }
 
 impl TileJob {
-    /// The job placing `key`.
+    /// The job placing `key` at full detail ([`TileDetail::Street`]).
     pub fn new(source: &SettlementSource, key: SettlementTileKey) -> TileJob {
+        Self::with_detail(source, key, TileDetail::Street)
+    }
+
+    /// The job placing `key`, generating only the close-range survey geometry required by `detail`.
+    pub fn with_detail(
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        detail: TileDetail,
+    ) -> TileJob {
         let scan = with_inputs(source, |inputs| SiteScan::new(inputs, key.rect()));
+        let mut survey = crate::survey::Survey::default();
+        survey.detail = detail;
         TileJob {
             inputs: Default::default(),
-            survey: Default::default(),
+            survey,
             replacements: SurveyGround::default(),
             key,
             stage: Stage::Scan(scan),
@@ -1593,6 +1607,9 @@ impl TileJob {
         basis: &timefly_core::region::frame::FrameBasis,
         seat: &Seating,
     ) {
+        if !self.survey.detail.street() {
+            return;
+        }
         use timefly_core::settlement::city::{fabric, street_detail as detail};
         let (site, laid) = &self.sites[seat.index];
         let SiteOrigin::Fabric(d) = site.origin else {
@@ -3175,5 +3192,58 @@ mod stream_tests {
         assert!(layout.survey.factory_zones.boundary_is_empty());
         assert!(!layout.survey.ground.is_empty());
         assert!(!layout.survey.generated_only.is_empty());
+    }
+
+    #[test]
+    fn detail_tiers_preserve_buildings_and_roofs_while_skipping_chunks_and_street_detail() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let run = |detail| {
+            let mut job = TileJob::with_detail(&source, key, detail);
+            job.inputs = crate::survey::Inputs::with_modern_test_rows(&[(None, 120)]);
+            let lane = [DVec2::new(10., 30.), DVec2::new(32., 30.)];
+            crate::roads::access_lane(
+                &source,
+                &mut job.survey,
+                &SurveyGround::<f32>::default(),
+                lane[0],
+                lane[1],
+                6.,
+            );
+            job.survey
+                .lay_street_piece(crate::street_detail::Piece::Paint {
+                    corners: [
+                        Vec3::new(10., 30., 10.),
+                        Vec3::new(12., 30., 10.),
+                        Vec3::new(12., 30., 12.),
+                        Vec3::new(10., 30., 12.),
+                    ],
+                    colour: [255, 255, 255],
+                });
+            while !job.step(&source) {}
+            job.finish()
+        };
+        let far = run(TileDetail::Far);
+        let chunks = run(TileDetail::Chunks);
+        let street = run(TileDetail::Street);
+
+        assert_eq!(far.survey.detail, TileDetail::Far);
+        assert!(far.survey.chunks.is_empty());
+        assert_eq!(chunks.survey.detail, TileDetail::Chunks);
+        assert!(!chunks.survey.chunks.is_empty());
+        assert!(chunks.survey.chunks.values().all(|c| c.street.is_empty()));
+        assert_eq!(street.survey.detail, TileDetail::Street);
+        assert!(street.survey.chunks.values().any(|c| !c.street.is_empty()));
+
+        assert_eq!(far.buildings.len(), street.buildings.len());
+        assert_eq!(chunks.buildings.len(), street.buildings.len());
+        assert_eq!(
+            far.survey.roofs.pages.len(),
+            street.survey.roofs.pages.len()
+        );
+        assert_eq!(
+            chunks.survey.roofs.pages.len(),
+            street.survey.roofs.pages.len()
+        );
     }
 }

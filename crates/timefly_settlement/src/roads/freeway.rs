@@ -317,6 +317,9 @@ impl Segment {
         if let Some((a, b)) = clip(start, end, lo - margin, hi + margin) {
             profile.levels(survey, a, b, axis.perp(), rise);
         }
+        if !survey.detail.chunks() {
+            return;
+        }
         let Some((a, b)) = clip(start, end, lo, hi) else {
             return;
         };

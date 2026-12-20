@@ -422,7 +422,9 @@ impl Landing {
             let ground = Arc::make_mut(&mut survey.generated_only);
             ground.insert([a + half, b - half, a - half]);
             ground.insert([a + half, b + half, b - half]);
-            if let Some((u, v)) = clip(a, b, lo, hi) {
+            if survey.detail.chunks()
+                && let Some((u, v)) = clip(a, b, lo, hi)
+            {
                 let mid = (u + v) * 0.5;
                 let cell = (mid / CHUNK_M).floor().as_ivec2();
                 let corners = [u + half, v + half, v - half, u - half]

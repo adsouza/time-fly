@@ -127,6 +127,9 @@ pub fn access_lane(
     b: DVec2,
     width: f64,
 ) {
+    if !survey.detail.chunks() {
+        return;
+    }
     let Some(axis) = (b - a).try_normalize() else {
         return;
     };
@@ -173,6 +176,9 @@ pub fn access_lane(
 /// region-local corners: poured concrete, laid a little under the lanes so a driveway meets its
 /// street without the two flickering. None in a works' yard or precinct.
 pub fn hard_standing(source: &SettlementSource, survey: &mut Survey, corners: [DVec2; 4]) {
+    if !survey.detail.chunks() {
+        return;
+    }
     if corners
         .iter()
         .any(|p| source.works.reserved(p.x, p.y) || source.works.in_precinct(p.x, p.y))
@@ -419,7 +425,8 @@ impl Road {
         // A present-day street on the ground carries its kerbs, its tagged sides by its way; an
         // older stop's city street its era's, untagged
         // ([`timefly_core::settlement::city::street_detail::sidewalks_in`]).
-        let street = ((present || street_detail::sidewalks_in(year))
+        let street = (survey.detail.street()
+            && (present || street_detail::sidewalks_in(year))
             && self.path == 0
             && self.crossing == 0
             && !mask_modern_only(self))

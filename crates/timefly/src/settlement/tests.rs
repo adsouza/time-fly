@@ -1825,3 +1825,87 @@ fn survey_draw_renders_shipped_buildings_roads_and_elevated_decks() {
     );
     assert!(saw_facades, "expected SurveyWalls facade mesh");
 }
+
+#[test]
+fn tiles_upgrade_in_place_and_downgrade_past_keep_ranges() {
+    use super::tiles::{CHUNK_KEEP_M, CHUNK_LOAD_M, STREET_KEEP_M, TileDetail};
+    let mut app = app(unbounded());
+    let grid = plain();
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+
+    // Start far from tile (0, 0): beyond CHUNK_LOAD_M => Far.
+    look_from(&mut app, &grid, -CHUNK_LOAD_M - 100.0, 200.0);
+    settle(&mut app, 60);
+    let entity = {
+        let tiles = app.world().resource::<SettlementTiles>();
+        let tile = &tiles.shown[&key];
+        assert_eq!(tile.layout.survey.detail, TileDetail::Far);
+        assert!(tile.layout.survey.chunks.is_empty());
+        tile.entity
+    };
+
+    // Move inside CHUNK_LOAD_M (still outside STREET_LOAD_M): upgrades to Chunks in place.
+    app.world_mut().resource_mut::<Ready>().0.clear();
+    look_from(&mut app, &grid, -CHUNK_LOAD_M + 200.0, 200.0);
+    settle(&mut app, 60);
+    {
+        let tiles = app.world().resource::<SettlementTiles>();
+        let tile = &tiles.shown[&key];
+        assert_eq!(tile.entity, entity);
+        assert_eq!(tile.layout.survey.detail, TileDetail::Chunks);
+    }
+
+    // Move close to tile (0, 0): upgrades to Street in place.
+    app.world_mut().resource_mut::<Ready>().0.clear();
+    look_from(&mut app, &grid, 200.0, 200.0);
+    settle(&mut app, 60);
+    {
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        let tile = tiles.shown.get_mut(&key).unwrap();
+        assert_eq!(tile.entity, entity);
+        assert_eq!(tile.layout.survey.detail, TileDetail::Street);
+        let layout = Arc::make_mut(&mut tile.layout);
+        Arc::make_mut(&mut layout.survey.chunks)
+            .entry((0, 0))
+            .or_default()
+            .street
+            .push(timefly_settlement::street_detail::Piece::Paint {
+                corners: [
+                    Vec3::new(0.0, 0.0, 0.0),
+                    Vec3::new(1.0, 0.0, 0.0),
+                    Vec3::new(1.0, 0.0, 1.0),
+                    Vec3::new(0.0, 0.0, 1.0),
+                ],
+                colour: [255, 255, 255],
+            });
+    }
+
+    // Move past STREET_KEEP_M (inside CHUNK_KEEP_M): drops street pieces only.
+    look_from(&mut app, &grid, -STREET_KEEP_M - 100.0, 200.0);
+    app.update();
+    {
+        let tiles = app.world().resource::<SettlementTiles>();
+        let tile = &tiles.shown[&key];
+        assert_eq!(tile.entity, entity);
+        assert_eq!(tile.layout.survey.detail, TileDetail::Chunks);
+        assert!(!tile.layout.survey.chunks.is_empty());
+        assert!(
+            tile.layout
+                .survey
+                .chunks
+                .values()
+                .all(|c| c.street.is_empty())
+        );
+    }
+
+    // Move past CHUNK_KEEP_M: drops all chunks.
+    look_from(&mut app, &grid, -CHUNK_KEEP_M - 100.0, 200.0);
+    app.update();
+    {
+        let tiles = app.world().resource::<SettlementTiles>();
+        let tile = &tiles.shown[&key];
+        assert_eq!(tile.entity, entity);
+        assert_eq!(tile.layout.survey.detail, TileDetail::Far);
+        assert!(tile.layout.survey.chunks.is_empty());
+    }
+}
