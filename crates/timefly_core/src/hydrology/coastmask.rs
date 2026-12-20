@@ -738,9 +738,7 @@ pub fn harbour_bridge(
     neighbour: impl Fn(i32, i32) -> RenderDir,
 ) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    if !harbours::shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5) {
-        return false;
-    }
+    let in_harbour = harbours::shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5);
     let here = land_metres(lat, lon, year);
     if here <= 0.0 {
         return false;
@@ -758,6 +756,9 @@ pub fn harbour_bridge(
         }
     }) {
         return true;
+    }
+    if !in_harbour {
+        return false;
     }
     // A harbour channel slightly narrower than one texel (e.g. the Harlem River, 234-281 m
     // against 293 m texels) can slip cleanly between two dry columns. Sample along each dry
@@ -1922,6 +1923,79 @@ mod harbour_tests {
                     "Harlem River row j={j} dry at longitude phase={phase}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn goa_mandovi_mouth_stays_four_connected_across_grid_phases() {
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::region::frame::RegionFrame;
+        use std::collections::VecDeque;
+        let texel = 300_000.0 / 1024.0;
+        let frame = RegionFrame {
+            center: geo_to_render(latlon_to_geo(15.500, 73.811)),
+        }
+        .basis();
+        let local = |lat: f64, lon: f64| {
+            frame
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap()
+        };
+        let (west, east) = (local(15.500, 73.790).0, local(15.500, 73.840).0);
+        let (north, south) = (local(15.520, 73.811).1, local(15.480, 73.811).1);
+        let cols = ((east - west) / texel).ceil() as usize + 1;
+        let rows = ((south - north) / texel).ceil() as usize + 1;
+        for phase in 0..5 {
+            let ox = f64::from(phase) / 5.0 * texel;
+            let oz = f64::from(phase) / 5.0 * texel;
+            let at = |i: i32, j: i32| {
+                frame.local_to_dir(
+                    west + ox + f64::from(i) * texel,
+                    north + oz + f64::from(j) * texel,
+                )
+            };
+            let mut wet = vec![vec![false; cols]; rows];
+            for j in 0..rows {
+                for i in 0..cols {
+                    let d = at(i as i32, j as i32);
+                    wet[j][i] = surveyed_water(d, TODAY_CE)
+                        || harbour_bridge(d, TODAY_CE, |dx, dz| {
+                            at(i as i32 + dx, j as i32 + dz)
+                        });
+                }
+            }
+            // Start from wet cells along the western sea boundary; verify a 4-connected path
+            // reaches the eastern river bay boundary inside the Mandovi mouth.
+            let mut seen = vec![vec![false; cols]; rows];
+            let mut q = VecDeque::new();
+            for j in 0..rows {
+                if wet[j][0] {
+                    seen[j][0] = true;
+                    q.push_back((0usize, j));
+                }
+            }
+            let mut reached_east = false;
+            while let Some((x, y)) = q.pop_front() {
+                if x + 1 == cols {
+                    reached_east = true;
+                    break;
+                }
+                for (dx, dy) in [(1i32, 0), (-1, 0), (0, 1), (0, -1)] {
+                    let nx = x as i32 + dx;
+                    let ny = y as i32 + dy;
+                    if nx >= 0 && ny >= 0 && (nx as usize) < cols && (ny as usize) < rows {
+                        let (ux, uy) = (nx as usize, ny as usize);
+                        if wet[uy][ux] && !seen[uy][ux] {
+                            seen[uy][ux] = true;
+                            q.push_back((ux, uy));
+                        }
+                    }
+                }
+            }
+            assert!(
+                reached_east,
+                "Goa Mandovi mouth lost 4-connected channel at phase={phase}"
+            );
         }
     }
 
