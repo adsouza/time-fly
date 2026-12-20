@@ -688,3 +688,56 @@ Linzi (Zibo, Shandong, China), capital of the state of Qi:
   [`world/linzi.rs`](../../crates/timefly_landmarks/src/world/linzi.rs)): Huangongtai, the
   terraced palace platform in the Small City (1075), and the Jixia Academy halls by the west gate
   (1076).
+
+## Historic Mari
+
+Historic Mari (Tell Hariri, Syria), the planned circular city on the Euphrates:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  about 2900 BCE to Hammurabi's destruction in 1759 BCE, centred on the tell (`34.5502, 40.888`).
+- **City walls** (`walls.json` and `walls.tfl`): the inner rampart (`mari-rampart`, rampart) and
+  the outer flood dyke (`mari-dyke`, earth), both schematic rings (1.3 km and 1.9 km across) from
+  2900 to 1759 BCE.
+- **Landmarks** (`landmarks.json`, ranks 1077–1078,
+  [`world/mari.rs`](../../crates/timefly_landmarks/src/world/mari.rs)): the Great Royal Palace
+  (1077, Early Dynastic, then Zimri-Lim's palace, burnt in 1759 BCE) and the Temple of Ishtar
+  (1078).
+
+## Historic Amarna (Akhetaten)
+
+Akhenaten's capital, built from about 1346 BCE and left about 1332 BCE:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  1346 to 1332 BCE, centred on the Central City (`27.6465, 30.898`); the tabulated 1359 BCE
+  population (before the foundation) is replaced by 30,000 in 1340 BCE.
+- **City walls**: none; Akhetaten was an open city bounded by its stelae.
+- **Landmarks** (`landmarks.json`, ranks 1079–1082,
+  [`world/amarna.rs`](../../crates/timefly_landmarks/src/world/amarna.rs)): the Great Aten Temple
+  (1079) with its fields of offering tables, the Small Aten Temple (1080), the Great Palace and
+  King's House with the bridge over the Royal Road (1081), and the North Palace (1082). All are
+  foundations only after 1332 BCE.
+
+## Caral
+
+Caral (Supe valley, Peru), the oldest city of the Americas:
+
+- **Settlement history** (`data/culture/cities/ancient_towns.json` and `cities.json`): a new
+  plaza-style town of about 3,000 people from 2600 to 1800 BCE, drawn below the ancient population
+  threshold because it is a documented planned centre.
+- **Landmarks** (`landmarks.json`, ranks 1083–1085,
+  [`world/caral.rs`](../../crates/timefly_landmarks/src/world/caral.rs)): the Pirámide Mayor and
+  its sunken circular plaza (1083), the Amphitheatre Temple (1084), and the Pyramid of the Gallery
+  (1085), mounds after about 1800 BCE.
+
+## Knossos
+
+The Minoan palace town on Crete:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  1950 to 1100 BCE, centred on the palace (`35.2979, 25.1631`).
+- **City walls**: none; Minoan Knossos was unwalled.
+- **Landmarks** (`landmarks.json`, ranks 1086–1088,
+  [`world/knossos.rs`](../../crates/timefly_landmarks/src/world/knossos.rs)): the palace (1086;
+  the First Palace from 1900 BCE, the Neopalatial palace from 1700 BCE, ruined about 1375 BCE,
+  and Evans's concrete restorations from 1925), the Little Palace (1087), and the Theatral Area
+  with the Royal Road (1088).
