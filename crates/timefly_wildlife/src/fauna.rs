@@ -606,13 +606,7 @@ pub fn emu() -> Model {
             0.034,
         );
         for (len, z_off) in [(0.19, 0.), (0.145, -0.068), (0.145, 0.068)] {
-            taper(
-                &mut legs,
-                foot,
-                foot + v(len, -0.028, z_off),
-                0.036,
-                0.012,
-            );
+            taper(&mut legs, foot, foot + v(len, -0.028, z_off), 0.036, 0.012);
         }
     }
     oval(

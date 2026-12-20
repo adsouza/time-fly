@@ -267,10 +267,12 @@ mod tests {
         let land = v.land();
         let h = fixture(&land);
         let at = DVec3::Y * 120.;
-        for kind in [Zebra, Elephant, Giraffe, Roo, Penguin, Walrus, Lion, Llama, Emu]
-            .map(|s| modern::BASE + s as usize)
-            .into_iter()
-            .chain([cenozoic::BASE + cenozoic::Species::Bison as usize])
+        for kind in [
+            Zebra, Elephant, Giraffe, Roo, Penguin, Walrus, Lion, Llama, Emu,
+        ]
+        .map(|s| modern::BASE + s as usize)
+        .into_iter()
+        .chain([cenozoic::BASE + cenozoic::Species::Bison as usize])
         {
             let (lo, hi, gap) = group(kind).unwrap();
             for seed in 0..16 {
