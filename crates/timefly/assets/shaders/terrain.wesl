@@ -2882,7 +2882,8 @@ fn ramp(l: f32, floor_level: f32, lift: f32) -> f32 {
 fn paint_light(lit: vec3<f32>, albedo: vec3<f32>, snow: f32) -> vec3<f32> {
     let l = dot(lit, LUMA) / max(dot(albedo, LUMA), 1e-4) / max(look.light.x, 1e-6);
     let lift = mix(0.31, 0.58 - look.relief.z, snow);
-    let ramp_level = ramp(l, mix(0.27, look.relief.z, snow), lift);
+    let min_shade = mix(0.20, look.relief.z, snow);
+    let ramp_level = max(ramp(l, mix(0.27, look.relief.z, snow), lift), min_shade);
     // In deep shade `lit` is nearly all blue sky ambient, and scaling it up to the ramp's floor
     // would amplify that blue (vivid blotches on shaded cliffs). Below l = 0.15 the colour comes
     // from the albedo in full-sun light instead, at the same luminance; at and above 0.15 it is
