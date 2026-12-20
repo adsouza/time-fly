@@ -774,6 +774,17 @@ impl Inputs {
         if outline.on_landmark(batch.source) {
             return;
         }
+        if row.min_height < 6.0
+            && batch.source.rails.as_ref().is_some_and(|r| {
+                r.overlaps_footprint(
+                    ((outline.min + outline.max) * 0.5).to_array(),
+                    ((outline.max - outline.min) * 0.5).to_array(),
+                    0.0,
+                )
+            })
+        {
+            return;
+        }
         // In the present day, heightless generic OHM outlines fall back to 4-6 m and block real
         // Overture / mapped skyline skyscrapers underneath them (e.g. FiDi and Midtown Manhattan).
         if batch.layer == Layer::Buildings

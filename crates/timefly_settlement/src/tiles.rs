@@ -1902,8 +1902,14 @@ impl TileJob {
                 };
                 let [x, z] = f.centre;
                 let hits_viaduct = hits_viaduct(survey, f, base, b.height_m);
+                let hits_rail = base < 6.0
+                    && source
+                        .rails
+                        .as_ref()
+                        .is_some_and(|r| r.overlaps_footprint(f.centre, f.half, f.yaw));
                 if (!owns && prior.is_none())
                     || hits_viaduct
+                    || hits_rail
                     || prior.is_some_and(|h| h >= b.height_m)
                     || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
                         timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
@@ -3367,6 +3373,39 @@ mod stream_tests {
         assert!(
             !hits_viaduct(&survey, &b_rect, 0.0, 4.0),
             "low structure clearly below 8 m viaduct should remain allowed"
+        );
+    }
+
+    #[test]
+    fn modern_buildings_clear_ground_level_rails_only_below_six_metres() {
+        let mut source = crate::test_support::flat_source_at(0., 0., 10.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let basis = source.grid.spec.frame().basis();
+        let mut probe = crate::survey::Inputs::with_modern_test_rows(&[(None, 120)]);
+        let mut centre = None;
+        probe.step_modern(&basis, key, |b, _, _, _, _, _| {
+            centre = Some(b.footprint.centre);
+        });
+        let [cx, cz] = centre.expect("fixture modern building");
+        let mut rails = timefly_core::works::RailClearance::default();
+        rails.add(DVec2::new(cx - 50.0, cz), DVec2::new(cx + 50.0, cz), true);
+        source.rails = Some(Arc::new(rails));
+
+        let mut ground = TileJob::new(&source, key);
+        ground.inputs = crate::survey::Inputs::with_modern_test_rows(&[(None, 120)]);
+        ground.step_modern(&source);
+        assert!(
+            ground.buildings.is_empty(),
+            "ground-level modern building must clear surveyed rail"
+        );
+
+        let mut elevated = TileJob::new(&source, key);
+        elevated.inputs = crate::survey::Inputs::with_modern_test_rows(&[(Some(80), 200)]);
+        elevated.step_modern(&source);
+        assert_eq!(
+            elevated.pending_modern_elevated.len(),
+            1,
+            "elevated part >= 6 m above track should remain eligible"
         );
     }
 
