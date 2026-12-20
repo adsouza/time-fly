@@ -562,3 +562,18 @@ imperial pools (`xian-qujiang-pool`, `xian-taiye-pool`, `xian-kunming-pool`) are
 `canal_sources/xian.json` and compiled into `canals.tfc2`. Heihe Jinpen Reservoir (2001) is omitted
 from `reservoir_lakes.{json,bin}` because its Overture surface area (`3.67 km²`) falls well below
 the `100 km²` global reservoir threshold and a single 3-arc-minute cell (~`25.6 km²`).
+
+## Historic Ur
+
+Historic Ur (Tell el-Muqayyar, Iraq) models the Sumerian, Ur III, Old Babylonian, Kassite, and
+Neo-Babylonian city along its Euphrates paleochannel:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): continuous
+  occupation from 3800 BCE to 400 BCE anchored on the walled mound core (`30.9615, 46.1052`).
+- **City walls** (`walls.json` and `walls.tfl`): oval mud-brick rampart (`ur-rampart`,
+  2100–400 BCE) pierced by the North Harbour, West Harbour, and SE land gate.
+- **Waterways** (`canal_sources/ur.json`, compiled into `canals.tfc2`): painted Euphrates
+  paleochannel, North & West Harbours, and interior city canal (3500–400 BCE).
+- **Landmarks** (`landmarks.json`, existing `ziggurat-of-ur` rank 68 + ranks 1048–1050,
+  [`world/ur.rs`](../../crates/timefly_landmarks/src/world/ur.rs)): Temenos Courtyard & E-nun-mah
+  (1048), Giparu & Ningal Temple (1049), and Royal Cemetery & Ur III Mausolea (1050).

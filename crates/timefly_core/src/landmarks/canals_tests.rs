@@ -858,3 +858,18 @@ fn alexandria_mahmudiya_and_damascus_barada_follow_historical_dates() {
         Some(State::Dry)
     );
 }
+
+#[test]
+fn ur_waterways_stand_until_the_euphrates_avulsion() {
+    let t = table();
+    let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
+    assert_eq!(
+        look("ur-euphrates-channel", -2000).map(|l| (l.state, l.width_m)),
+        Some((State::Water, 55.0))
+    );
+    assert_eq!(
+        look("ur-north-harbour", -550).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert!(look("ur-west-harbour", -300).is_none());
+}

@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 64);
+    assert_eq!(walls.len(), 65);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -799,4 +799,25 @@ fn xian_has_han_tang_and_ming_city_walls() {
     );
     let (in_tang, _) = walled_shares("Chang'an", 34.261, 108.9423, 700);
     assert!(in_tang > 0.9, "{in_tang}");
+}
+
+#[test]
+fn ur_keeps_its_oval_rampart_through_the_neo_babylonian_revival() {
+    let standing = |year: i32| {
+        let grid = flat_grid(30.9615, 46.1052, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Ur").expect("Ur");
+        let city = city_of(fp, f64::from(year)).expect("recorded Ur");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(-2500), None);
+    for year in [-2000, -1500, -550] {
+        assert_eq!(standing(year), Some(("ur-rampart", Build::Earth)), "{year}");
+    }
+    assert!(
+        traced_standing(-300.0, [30.9615, 46.1052], 2000.0)
+            .next()
+            .is_none()
+    );
 }

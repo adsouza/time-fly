@@ -91357,6 +91357,234 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ur-temenos-enunmah",
+      "group": "ur",
+      "rank": 1048,
+      "name": "Temenos Courtyard & E-nun-mah of Ur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.962839,
+        46.104478
+      ],
+      "yaw_deg": 326.7,
+      "footprint": {
+        "rect": [
+          110,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ur-temenos-enunmah",
+            "phase": "ur3"
+          },
+          "top_m": 13,
+          "caption": "Ur III Courtyard of Nanna and E-nun-mah sanctuary treasury",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -550,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ur-temenos-enunmah",
+            "phase": "neobabylonian"
+          },
+          "top_m": 15,
+          "caption": "Nebuchadnezzar II and Nabonidus double Temenos enclosure wall and court",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ur-temenos-enunmah",
+            "phase": "ruin"
+          },
+          "top_m": 5.5,
+          "caption": "eroded mud-brick wall footings of E-nun-mah",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ur-giparu",
+      "group": "ur",
+      "rank": 1049,
+      "name": "Giparu & Ningal Temple of Ur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.961954,
+        46.103723
+      ],
+      "yaw_deg": 326.7,
+      "footprint": {
+        "rect": [
+          90,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ur-giparu",
+            "phase": "akkadian"
+          },
+          "top_m": 9,
+          "caption": "Akkadian residence of the high priestess Enheduanna",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -2100,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ur-giparu",
+            "phase": "ur3"
+          },
+          "top_m": 12,
+          "caption": "Ur III Giparu cloister and Ningal Temple twin courtyards",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -550,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ur-giparu",
+            "phase": "neobabylonian"
+          },
+          "top_m": 11,
+          "caption": "Neo-Babylonian Egipar rebuilt for Ennigaldi-Nanna with her antiquity hall",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ur-giparu",
+            "phase": "ruin"
+          },
+          "top_m": 4.5,
+          "caption": "eroded courtyard walls of the Giparu",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ur-royal-cemetery",
+      "group": "ur",
+      "rank": 1050,
+      "name": "Royal Cemetery & Ur III Mausolea",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.961394,
+        46.106176
+      ],
+      "yaw_deg": 326.7,
+      "footprint": {
+        "rect": [
+          95,
+          75
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ur-royal-cemetery",
+            "phase": "ed"
+          },
+          "top_m": 6,
+          "caption": "Early Dynastic royal tomb precinct outside the Temenos wall",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -2050,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ur-royal-cemetery",
+            "phase": "ur3"
+          },
+          "top_m": 12,
+          "caption": "Ur III baked-brick mausolea of Shulgi and Amar-Sin",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        },
+        {
+          "from": -400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ur-royal-cemetery",
+            "phase": "ruin"
+          },
+          "top_m": 4,
+          "caption": "excavated burial pit mounds of the Royal Cemetery",
+          "sources": [
+            "https://whc.unesco.org/document/169033",
+            "https://en.wikipedia.org/wiki/Ur"
+          ]
+        }
+      ]
     }
   ]
 }
