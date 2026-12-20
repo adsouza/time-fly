@@ -9,6 +9,7 @@
 //! names re-exported here (review 3 F8); the architecture check refuses a path into a city
 //! module from outside it. The city reads the settlement's site model freely.
 
+pub mod badgir;
 pub mod building_uses;
 pub mod civic;
 pub mod fabric;
@@ -34,6 +35,7 @@ use crate::{deep_time::YearsBp, geo::RenderDir};
 use super::layout::Layout;
 use super::{Site, SiteInputs, SiteOrigin, Tier};
 
+pub use badgir::{BADGIRS_FROM_CE, rooftop_chance as badgir_chance};
 pub use building_uses::BuildingUse;
 pub use civic::Ground as CivicGround;
 pub use fabric::District as FabricDistrict;

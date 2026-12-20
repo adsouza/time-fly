@@ -1357,6 +1357,7 @@ impl TileJob {
         }
         stand_on_mounds(&mut self.buildings[seat.first..]);
         self.stand_rooftop_water_towers(source, basis, seat.first);
+        self.stand_rooftop_badgirs(source, basis, seat.first);
         self.seat_playgrounds(source, basis, &seat, &placement, &skyline.roofs);
         self.seat_street_detail(source, basis, &seat);
         self.seat_grounds(source, basis, &seat);
@@ -1634,6 +1635,62 @@ impl TileJob {
                     seed: placed.seed ^ 0x7A17_0001,
                     kit: placed.kit,
                     mesh: tank_mesh,
+                    platform_base_m: None,
+                    stone_platform: false,
+                    temperate: placed.temperate,
+                    band: Band::CityHouse,
+                });
+            }
+        }
+        self.buildings.extend(added);
+    }
+
+    /// Places custom rooftop windcatchers (*badgirs*) across historic Yazd and nearby Iranian
+    /// desert towns from `BADGIRS_FROM_CE` onward. Seated in `Band::CityHouse` so they read
+    /// across the old city without consuming distant skyline block slots.
+    fn stand_rooftop_badgirs(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        first: usize,
+    ) {
+        use timefly_core::geo::geo_to_latlon;
+        use timefly_core::settlement::architecture::Design;
+        use timefly_core::settlement::city::badgir;
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_STEPPED};
+
+        let year = source.grid.spec.snapshot.calendar_year();
+        if year < badgir::BADGIRS_FROM_CE {
+            return;
+        }
+        let badgir_mesh = crate::meshes::regional_index(Design::RoofBadgir);
+        let mut added = Vec::new();
+        for placed in &self.buildings[first..] {
+            if matches!(placed.band, Band::CityBlock | Band::Detached)
+                || !matches!(
+                    placed.building.form,
+                    FORM_HOUSE | FORM_COURTYARD_HOUSE | FORM_STEPPED
+                )
+            {
+                continue;
+            }
+            let Some((seat_frac, is_courtyard)) = crate::meshes::badgir_seat_frac(placed.mesh)
+            else {
+                continue;
+            };
+            let [x, z] = placed.building.footprint.centre;
+            let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(x, z)));
+            if let Some(mut tower) =
+                badgir::rooftop_on(&placed.building, is_courtyard, lat, lon, year, placed.seed)
+            {
+                tower.height_m -= placed.building.height_m;
+                added.push(PlacedBuilding {
+                    building: tower,
+                    ground_m: placed.ground_m + placed.building.height_m * seat_frac
+                        - ROOF_TANK_EMBED_M,
+                    seed: placed.seed ^ 0xBAD6_1201,
+                    kit: placed.kit,
+                    mesh: badgir_mesh,
                     platform_base_m: None,
                     stone_platform: false,
                     temperate: placed.temperate,
@@ -3335,6 +3392,49 @@ mod stream_tests {
 
         assert!(seat(porch_idx, 20.0, 5.0).is_empty());
         assert!(seat(stepped_idx, 20.0, 5.0).is_empty());
+    }
+
+    #[test]
+    fn stand_rooftop_badgirs_seats_windcatchers_on_yazd_courtyard_houses() {
+        use timefly_core::settlement::architecture::Design;
+        use timefly_core::settlement::layout::FORM_COURTYARD_HOUSE;
+        let source = crate::test_support::flat_source_at(31.9005, 54.3685, 1200.0);
+        let basis = source.grid.spec.frame().basis();
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        for i in 0..40u32 {
+            job.buildings.push(PlacedBuilding {
+                building: Building {
+                    footprint: timefly_core::settlement::layout::OrientedRect {
+                        centre: [f64::from(i) * 20.0 - 400.0, 0.0],
+                        half: [9.0, 9.0],
+                        yaw: 0.0,
+                    },
+                    height_m: 6.5,
+                    form: FORM_COURTYARD_HOUSE,
+                    material: timefly_core::settlement::layout::MATERIAL_MUD_BRICK,
+                },
+                ground_m: 1200.0,
+                seed: i * 17 + 3,
+                kit: timefly_core::settlement::KitId(0),
+                mesh: 0,
+                platform_base_m: None,
+                stone_platform: false,
+                temperate: false,
+                band: Band::CityHouse,
+            });
+        }
+        job.stand_rooftop_badgirs(&source, &basis, 0);
+        let badgirs: Vec<_> = job
+            .buildings
+            .iter()
+            .filter(|b| b.building.form == Design::RoofBadgir.form())
+            .collect();
+        assert!(!badgirs.is_empty());
+        let expected_y = 1200.0 + 6.5 - ROOF_TANK_EMBED_M;
+        for b in badgirs {
+            assert!((b.ground_m - expected_y).abs() < 1e-4);
+            assert_eq!(b.band, Band::CityHouse);
+        }
     }
 
     #[test]

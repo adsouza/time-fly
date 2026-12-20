@@ -708,13 +708,17 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             let (lat, lon) = geo_to_latlon(render_to_geo(centre));
             let has_brownstones =
                 crate::settlement::architecture::brownstone_share(lat, lon, year) > 0.0;
-            let (style, main, lanes) =
-                if !has_brownstones && district.suburban(fp.style, year, u.hypot(v)) {
-                    (Style::Metro, Surface::Garden, Surface::Garden)
-                } else {
-                    let (main, lanes) = surfaces(fp.style, year);
-                    (fp.style, main, lanes)
-                };
+            let yazd_core = matches!(fp.style, Style::Modern | Style::Metro)
+                && super::badgir::in_yazd_historic_core(lat, lon);
+            let (style, main, lanes) = if yazd_core {
+                let (main, lanes) = surfaces(Style::Medina, year);
+                (Style::Medina, main, lanes)
+            } else if !has_brownstones && district.suburban(fp.style, year, u.hypot(v)) {
+                (Style::Metro, Surface::Garden, Surface::Garden)
+            } else {
+                let (main, lanes) = surfaces(fp.style, year);
+                (fp.style, main, lanes)
+            };
             let seed = hash3([ab[0], ab[1], fp.seed as i32], SEED);
             let port = port == Some(ab);
             // A ringed temple city's districts are rings, a bazaar city's its streets, and the
@@ -747,14 +751,18 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                     && district_water_tower(style, year, district.core, lat, lon, seed),
                 ..district
             };
-            let family = match crate::settlement::coverage::family_at(
-                render_to_geo(centre),
-                age,
-                Tier::Town,
-                style,
-            ) {
-                "metro" | "modern" if district.dense(style) => DENSE_FAMILY,
-                family => family,
+            let family = if yazd_core {
+                "near-east-mud-brick"
+            } else {
+                match crate::settlement::coverage::family_at(
+                    render_to_geo(centre),
+                    age,
+                    Tier::Town,
+                    style,
+                ) {
+                    "metro" | "modern" if district.dense(style) => DENSE_FAMILY,
+                    family => family,
+                }
             };
             out.push(Site {
                 origin: SiteOrigin::Fabric(district),

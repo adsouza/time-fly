@@ -1451,3 +1451,72 @@ fn dense_downtown_cores_stay_paved_beyond_1200m() {
     assert!(!make(180).suburban(Style::Modern, 2026.0, 800.0));
     assert!(make(140).suburban(Style::Modern, 2026.0, 400.0));
 }
+
+#[test]
+fn yazd_unesco_core_stays_mud_brick_medina_in_1950_1991_and_2026() {
+    use crate::deep_time::YearsBp;
+    use crate::geo::geo_to_latlon;
+    use crate::region::grid::{Field, RegionGrid, RegionSpec};
+    use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+    use crate::settlement::{KitId, Kits};
+
+    let centre = geo_to_render(latlon_to_geo(31.9005, 54.3685));
+    let field = |res: u32, size: f64| {
+        let n = (res * res) as usize;
+        Field::dry(res, size, vec![1200.0; n], vec![[0; 4]; n])
+    };
+    let mud_kit = KitId(42);
+    let kits = Kits::single().with_families(vec![("near-east-mud-brick".into(), mud_kit)]);
+    let tile = TileRect {
+        min_m: [-4000.0, -4000.0],
+        size_m: 8000.0,
+    };
+
+    for year in [1950, 1991, 2026] {
+        let grid = RegionGrid {
+            spec: RegionSpec {
+                inner_res: 65,
+                apron_res: 33,
+                ..RegionSpec::new(centre, YearsBp::of_year(year), 1)
+            },
+            inner: field(65, REGION_SIZE_M),
+            apron: field(33, APRON_SIZE_M),
+            boulders: vec![],
+        };
+        let basis = grid.spec.frame().basis();
+        let lu = |_: crate::geo::GeoDir| crate::landuse::LandUseSample::default();
+        let inputs = SiteInputs {
+            grid: &grid,
+            hydro: None,
+            landuse: &lu,
+            kits: &kits,
+            documented: &[],
+            first_farming: None,
+        };
+        let sites = sites_in(&inputs, &basis, tile);
+        let mut inside = 0usize;
+        let mut outside_modern = 0usize;
+        for s in sites {
+            let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+            let SiteOrigin::Fabric(d) = s.origin else {
+                continue;
+            };
+            if super::super::badgir::in_yazd_historic_core(lat, lon) {
+                assert_eq!(s.style, Style::Medina, "year {year} at ({lat}, {lon})");
+                assert_eq!(d.main, Surface::Earth, "year {year}");
+                assert_eq!(d.lanes, Surface::Earth, "year {year}");
+                assert_eq!(s.kit, mud_kit, "year {year}");
+                inside += 1;
+            } else if matches!(s.style, Style::Modern | Style::Metro) {
+                outside_modern += 1;
+            }
+        }
+        assert!(inside > 0, "expected Yazd core districts in {year}");
+        if year >= 1991 {
+            assert!(
+                outside_modern > 0,
+                "expected modern outer Yazd districts in {year}"
+            );
+        }
+    }
+}

@@ -116,6 +116,22 @@ pub fn open_solids(design: Design) -> Option<Vec<Solid>> {
             s.push(Solid::new([0.; 2], [0.48; 2], [0.34, 1.]));
             s
         }
+        RoofBadgir => {
+            let mut s = vec![
+                Solid::new([0.; 2], [0.46; 2], [0., 0.62]),
+                Solid::new([0.; 2], [0.44; 2], [0.59, 0.645]),
+            ];
+            for (x, z) in [(-0.34, -0.34), (-0.34, 0.34), (0.34, -0.34), (0.34, 0.34)] {
+                s.push(Solid::new([x, z], [0.065; 2], [0.60, 0.91]));
+            }
+            // Crossed vertical louver baffles inside the wind gallery.
+            s.push(Solid::new([0.; 2], [0.34, 0.04], [0.60, 0.91]));
+            s.push(Solid::new([0.; 2], [0.04, 0.34], [0.60, 0.91]));
+            // Two-tiered stepped Yazdi crown.
+            s.push(Solid::new([0.; 2], [0.49; 2], [0.90, 0.955]));
+            s.push(Solid::new([0.; 2], [0.43; 2], [0.95, 1.0]));
+            s
+        }
         Granary => {
             let mut s: Vec<_> = [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)]
                 .map(|(x, z)| Solid::new([x * 0.32, z * 0.32], [0.06; 2], [0., 0.28]))
@@ -524,6 +540,21 @@ fn civic(design: Design, b: &mut Builder) {
             b.drum(0., 0., 0.34, 0.80, 0.44, 0.44, Wall);
             b.drum(0., 0., 0.79, 1.0, 0.48, 0.02, Roof);
         }
+        RoofBadgir => {
+            // Sculptural Persian windcatcher: battered mud-brick shaft, projecting brick
+            // frieze collar, open four-sided vent gallery with slender corner piers and
+            // crossed internal louver baffles, and a two-tiered overhanging Yazdi crown.
+            b.openings = Openings::None;
+            b.hip([0.92, 0.92], [0.80, 0.80], 0., 0.62, Wall);
+            b.block([0., 0.59, 0.], [0.88, 0.055, 0.88], Roof);
+            for (x, z) in [(-0.34, -0.34), (-0.34, 0.34), (0.34, -0.34), (0.34, 0.34)] {
+                b.block([x, 0.60, z], [0.13, 0.31, 0.13], Wall);
+            }
+            b.block([0., 0.60, 0.], [0.68, 0.31, 0.08], Roof);
+            b.block([0., 0.60, 0.], [0.08, 0.31, 0.68], Roof);
+            b.block([0., 0.90, 0.], [0.98, 0.055, 0.98], Roof);
+            b.block([0., 0.95, 0.], [0.86, 0.05, 0.86], Wall);
+        }
         _ => {}
     }
 }
@@ -584,7 +615,7 @@ pub fn mesh(design: Design) -> Mesh {
         Brownstone => return super::brownstone(false),
         StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
         | WardHospital | Mosque | Synagogue | FireStation | PoliceStation | WaterTower
-        | RoofWaterTower => civic(design, &mut b),
+        | RoofWaterTower | RoofBadgir => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.
@@ -881,21 +912,29 @@ pub fn mesh(design: Design) -> Mesh {
                 b.block([0., 0., 0.4], [0.62, 0.45, 0.19], Wall);
             }
         }
-        WindTower | SahelHouse | Banco => {
+        WindTower => {
+            // Flat-roofed mud-brick house crowned by a detailed vented badgir and low dome.
+            b.hip([1.; 2], [0.94; 2], 0., 0.44, Wall);
+            b.block([0.22, 0.42, 0.22], [0.32, 0.28, 0.32], Wall);
+            b.block([0.22, 0.67, 0.22], [0.37, 0.04, 0.37], Roof);
+            for (dx, dz) in [(-0.12, -0.12), (-0.12, 0.12), (0.12, -0.12), (0.12, 0.12)] {
+                b.block([0.22 + dx, 0.69, 0.22 + dz], [0.06, 0.25, 0.06], Wall);
+            }
+            b.block([0.22, 0.69, 0.22], [0.24, 0.25, 0.045], Roof);
+            b.block([0.22, 0.93, 0.22], [0.40, 0.07, 0.40], Roof);
+            b.drum(-0.18, -0.16, 0.42, 0.56, 0.24, 0.08, Roof);
+        }
+        SahelHouse | Banco => {
             b.hip([1.; 2], [0.9; 2], 0., 0.58, Wall);
-            if design == WindTower {
-                b.block([0.22, 0., 0.22], [0.22, 1., 0.22], Wall);
-            } else {
-                for x in [-0.36, 0., 0.36] {
-                    b.block(
-                        [x, 0., 0.33],
-                        [0.18, if x == 0. { 1. } else { 0.78 }, 0.29],
-                        Wall,
-                    );
-                    if design == Banco {
-                        for y in [0.34, 0.49, 0.66] {
-                            b.block([x, y, 0.45], [0.045, 0.036, 0.1], Roof);
-                        }
+            for x in [-0.36, 0., 0.36] {
+                b.block(
+                    [x, 0., 0.33],
+                    [0.18, if x == 0. { 1. } else { 0.78 }, 0.29],
+                    Wall,
+                );
+                if design == Banco {
+                    for y in [0.34, 0.49, 0.66] {
+                        b.block([x, y, 0.45], [0.045, 0.036, 0.1], Roof);
                     }
                 }
             }
