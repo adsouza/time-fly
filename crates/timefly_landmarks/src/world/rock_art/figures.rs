@@ -170,6 +170,18 @@ pub(super) fn draw(
     }
 }
 
+/// Lays a small figure on a wall in one ink, its corners left sharp: a crowd costs little.
+pub(super) fn stamp(s: &mut Site, wall: &Wall, figure: &Figure, pose: Pose, ink: Ink) {
+    let place =
+        |run: &[P]| -> Vec<Vec2> { run.iter().map(|p| pose.place(Vec2::from(*p))).collect() };
+    for outline in figure.fills {
+        fill(s, wall, ink, &place(outline));
+    }
+    for (width, run) in figure.lines {
+        line(s, wall, ink, &place(run), width * pose.size);
+    }
+}
+
 /// Cuts a whole figure in outline, every line `width` of its size wide.
 pub(super) fn engrave(
     s: &mut Site,

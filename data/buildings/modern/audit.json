@@ -21723,17 +21723,119 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-huashan": {
+      "first_pack": 3827,
+      "packs": 1,
+      "buildings": 333,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 317,
+        "default": 16
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cerro-pintado": {
+      "first_pack": 3828,
+      "packs": 1,
+      "buildings": 966,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 692,
+        "default": 274
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cueva-pintada": {
+      "first_pack": 3829,
+      "packs": 1,
+      "buildings": 40,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 37,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bangudae": {
+      "first_pack": 3830,
+      "packs": 1,
+      "buildings": 2361,
+      "heights": {
+        "reported": 0,
+        "floors": 64,
+        "ghsl_2018": 2307,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 38,
+        "conflicts": 4,
+        "fitted": 4,
+        "wings": 18
+      }
+    },
+    "model-cerro-azul-lindosa": {
+      "first_pack": 3831,
+      "packs": 1,
+      "buildings": 192,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 114,
+        "default": 78
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-game-pass-shelter": {
+      "first_pack": 3832,
+      "packs": 1,
+      "buildings": 463,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 456,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51646186,
-  "records": 52578636,
-  "bytes": 447005541,
+  "buildings": 51650541,
+  "records": 52583005,
+  "bytes": 447044228,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 302155,
-    "conflicts": 111978,
-    "fitted": 84881,
-    "wings": 396883
+    "large": 302194,
+    "conflicts": 111982,
+    "fitted": 84885,
+    "wings": 396901
   }
 }

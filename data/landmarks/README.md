@@ -809,9 +809,9 @@ under the ODbL. The [wall table](../culture/cities/walls.json) lists the source
 ways. [Historical towns](../culture/cities/historical_towns.json) records the
 settlement assumptions used to regenerate the city table.
 
-## Prehistoric rock art (ranks 1152–1161)
+## Prehistoric rock art (ranks 1152–1167)
 
-Nine open-air sites and one cave, each a mass of modelled rock with flat walls that carry its
+Fifteen open-air sites and one cave, each a mass of modelled rock with flat walls that carry its
 best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world/rock_art/mod.rs)):
 
 | Rank | Site | Made |
@@ -826,6 +826,12 @@ best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world
 | 1159 | Fate Bell Shelter, Texas | 3500 BCE |
 | 1160 | Vitlycke at Tanum, Sweden | 1700 BCE |
 | 1161 | Lascaux, France | 19,500 BCE |
+| 1162 | Huashan on the Ming River, China | 450 BCE, full by 200 BCE |
+| 1163 | Cerro Pintado, Venezuela | 100 CE |
+| 1164 | Cueva Pintada, Sierra de San Francisco, Mexico | 4100 BCE, full by 1 CE |
+| 1165 | Bangudae, South Korea | 5000 BCE, full by 1500 BCE |
+| 1166 | Cerro Azul, La Lindosa, Colombia | 8300 BCE, full by 3000 BCE |
+| 1167 | Game Pass Shelter, Drakensberg, South Africa | 1000 BCE, full by 1000 CE |
 
 Lascaux stands at ground level inside a low modelled hill, with no hole cut in the ground. The
 entrance passage, the Hall of the Bulls and the Axial Gallery

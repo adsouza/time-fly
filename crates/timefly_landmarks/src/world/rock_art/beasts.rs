@@ -240,5 +240,27 @@ pub(super) const CAMEL: Figure = Figure {
     ],
 };
 
+/// A turtle from above, head up.
+pub(super) const TURTLE: Figure = Figure {
+    fills: &[&[
+        [0.0, 0.88],
+        [0.20, 0.78],
+        [0.30, 0.52],
+        [0.22, 0.26],
+        [0.0, 0.14],
+        [-0.22, 0.26],
+        [-0.30, 0.52],
+        [-0.20, 0.78],
+    ]],
+    lines: &[
+        (0.14, &[[0.0, 0.84], [0.0, 1.0]]),
+        (0.09, &[[0.20, 0.72], [0.40, 0.80], [0.46, 0.66]]),
+        (0.09, &[[-0.20, 0.72], [-0.40, 0.80], [-0.46, 0.66]]),
+        (0.08, &[[0.18, 0.28], [0.32, 0.14]]),
+        (0.08, &[[-0.18, 0.28], [-0.32, 0.14]]),
+        (0.05, &[[0.0, 0.18], [0.0, 0.0]]),
+    ],
+};
+
 #[cfg(test)]
-pub(super) const ALL: &[&Figure] = &[&AUROCHS, &HORSE, &IBEX, &DEER, &CAMEL];
+pub(super) const ALL: &[&Figure] = &[&AUROCHS, &HORSE, &IBEX, &DEER, &CAMEL, &TURTLE];

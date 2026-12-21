@@ -95,18 +95,20 @@ pub(super) fn lascaux(s: &mut Site) {
         // The outcrop round the mouth sinks into the turf on both sides, and the hill's front
         // falls back from it.
         let wander = noise(Vec2::new(x / 2.6, 0.0), 83);
-        let face = FACE_Z - 0.016 * (x.abs() - 4.0).max(0.0).powi(2) + 0.7 * wander * out;
-        let cliff = 5.3 - 4.3 * ease((x.abs() - 5.0) / 10.0) + 0.7 * wander;
+        let turf = FACE_Z - 0.016 * (x.abs() - 4.0).max(0.0).powi(2);
+        let brink = 5.3 - 4.3 * ease((x.abs() - 5.0) / 10.0);
+        // Only the bare rock wanders: carried up the turf, it would crease the hill.
+        let (face, cliff) = (turf + 0.7 * wander * out, brink + 0.7 * wander);
         let crest = HILL.y * (1.0 - (x / HILL.x).powi(2)).max(0.02).sqrt();
         // The hill's back is rounded in plan too.
         let back = |z: f32| z * (1.0 - 0.5 * (x / HILL.x).powi(2));
-        let rise = |share: f32| cliff + (crest - cliff).max(0.0) * share;
+        let rise = |share: f32| brink + (crest - brink).max(0.0) * share;
         vec![
             corner(face, foot, 5, rough, 0),
             corner(face - 0.5 * out, cliff, 2, 0.35, 1),
-            corner(face - 3.5, rise(0.42), 3, 0.5, 1),
-            corner(face - 8.0, rise(0.74), 4, 0.5, 1),
-            corner(face - 15.0, rise(0.96), 6, 0.5, 1),
+            corner(turf - 3.5, rise(0.42), 3, 0.5, 1),
+            corner(turf - 8.0, rise(0.74), 4, 0.5, 1),
+            corner(turf - 15.0, rise(0.96), 6, 0.5, 1),
             corner(-4.0, crest, 7, 0.5, 1),
             corner(back(-20.0), crest * 0.86, 5, 0.5, 1),
             corner(back(-31.0), crest * 0.52, 4, 0.5, 1),

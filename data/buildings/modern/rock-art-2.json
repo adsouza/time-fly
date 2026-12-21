@@ -1,0 +1,68 @@
+[
+  {
+    "id": "huashan",
+    "center": [
+      22.2587,
+      107.0123
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "huashan"
+    ]
+  },
+  {
+    "id": "cerro-pintado",
+    "center": [
+      5.5377,
+      -67.547
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cerro-pintado"
+    ]
+  },
+  {
+    "id": "cueva-pintada",
+    "center": [
+      27.633,
+      -113.069
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cueva-pintada"
+    ]
+  },
+  {
+    "id": "bangudae",
+    "center": [
+      35.6038,
+      129.1779
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bangudae"
+    ]
+  },
+  {
+    "id": "cerro-azul-lindosa",
+    "center": [
+      2.5306,
+      -72.8659
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cerro-azul-lindosa"
+    ]
+  },
+  {
+    "id": "game-pass-shelter",
+    "center": [
+      -29.3933,
+      29.6445
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "game-pass-shelter"
+    ]
+  }
+]

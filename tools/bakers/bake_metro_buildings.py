@@ -65,6 +65,7 @@ def windows(*, include_models=True):
                 # Model surveys added after the packs above: last, so their numbers hold.
                 ("model-additions.json", "model-"),
                 ("rock-art.json", "model-"),
+                ("rock-art-2.json", "model-"),
             ]
         )
     for filename, prefix in files:

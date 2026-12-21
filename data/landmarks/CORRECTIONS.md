@@ -84,7 +84,7 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 - **New monuments and crossings (ranks 1002–1018):** Qutb Minar complex (400/1193/1220/1311/1369), Tughlaqabad Fort & Ghiyasuddin Tughlaq Tomb (1321/1325), Hauz Khas (1300/1354), Firoz Shah Kotla (1354), Purana Qila (1533/1541), Lodhi Gardens (1444/1494), Humayun's Tomb (1570), Jantar Mantar (1724), Safdarjung's Tomb (1754), Gurudwara Bangla Sahib (1783/1947), Rashtrapati Bhavan (1929), Parliament House (1927/2023), India Gate (1931/1936), Connaught Place (1933), Swaminarayan Akshardham (2005), Old Yamuna Iron Bridge (1866), and Signature Bridge (2018), plus Arun Jaitley (1883) and Jawaharlal Nehru (1982) stadiums.
 - **Demography, styles, walls, Yamuna, aviation & transit:** Fixed Delhi's 1375 (`1,250,000 → 250,000`) and 1596 (`8,000 → 80,000`) population typos, added Indraprastha lead-in (`-500..350 CE`), re-geocoded mis-placed `"Gurgaon"` (`"Gargaon"`) to Garhgaon, Assam (`26.929, 94.742`); added Lutyens' New Delhi (`Modern`, 1911–1960) to `PLACE_STYLES`, Sultanate Indo-Islamic civic rule from 1193, and time-varying worship mix for Delhi; added Lal Kot, Tughlaqabad, Purana Qila, and Shahjahanabad traced walls; spliced the real Overture Maps Yamuna reach east of the Red Fort; fixed VIDP 1991 runways (`09/27` + `10/28`), added Safdarjung `VIDD` (1929+) and Hindon `VIDX` (1965+); added `delhi-towers` skyline survey and Old Delhi electric tramways (1908–1963).
 
-### Prehistoric rock art (ranks 1152–1161)
+### Prehistoric rock art (ranks 1152–1167)
 
 * Dates within a published span are single years chosen inside it. Sefar's rests on style alone.
 * The second stage of each engraved site marks when its lines have darkened. No source dates this: it is a modelling boundary.
@@ -95,4 +95,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Fariseu's largest aurochs is 3.5 m long, as published. The animals over and round it are representative.
 * Lascaux's hall is 17 m long, 6 m wide and 7 m high, as published. Its walls are straight, so that the animals lie flat, and its passage's and gallery's widths are estimates. The real cave lies under a hillside. The model puts its floor at ground level inside a hill of its own.
 * Lascaux's entrance fell in about 18,000 years ago. The model leaves a gap over the rocks, and leaves the bronze door ajar after 1963, so that the paintings can be reached at every stop. The Passageway, the Nave, the Apse, the Shaft and the Chamber of the Felines are left out.
+* Cueva de las Manos moved about 110 m north-east. The published point lies at the visitors' centre. The caves are mapped on the canyon wall above the path.
+* Cueva Pintada and Game Pass Shelter have no published positions. Cueva Pintada stands on the canyon's east wall between Santa Teresa and San Julio, facing the stream as described. Game Pass stands where the top krans turns north-east at the published height of 2,035 m, about 1 km south-east of the farm ruin mapped under that name.
+* Cerro Pintado stands on the dome mapped as Piedra Pintada, in the natural monument of that name. The model is about 160 m high and the dome about 200 m.
+* Huashan's published coordinates fall in the river. The model stands on the mapped point, 1.2 km away, on the west-facing cliff.
+* The sites from 1162 on fill in stages. The first and last dates come from the sources. The year each wall was full is a modelling choice.
+* Cerro Azul's first stage follows the painted flakes found in layers about 10,280 years old, not the older ochre. The claim that some of its animals are extinct Ice Age species is disputed, and none is drawn.
+* Game Pass's animals are drawn two to three times their real size, so that the fly can read them.
 * Australian rock art is left out: much of it belongs to living traditions.

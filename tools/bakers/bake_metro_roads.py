@@ -48,6 +48,7 @@ MODEL_FILES = (
     "historic-cities.json",
     "model-additions.json",
     "rock-art.json",
+    "rock-art-2.json",
 )
 
 

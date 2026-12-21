@@ -97869,8 +97869,8 @@
       "group": "cueva-de-las-manos",
       "name": "Cueva de las Manos",
       "category": "rock art",
-      "anchor": [-47.15583, -70.65722],
-      "yaw_deg": 225,
+      "anchor": [-47.155397, -70.655903],
+      "yaw_deg": 250,
       "footprint": {
         "rect": [73, 37]
       },
@@ -97879,9 +97879,9 @@
         "shoulder_m": 24
       },
       "precinct": {
-        "anchor": [-47.15583, -70.65722],
-        "rect": [130, 130],
-        "yaw_deg": 225,
+        "anchor": [-47.155397, -70.655903],
+        "rect": [100, 80],
+        "yaw_deg": 250,
         "sources": [
           "Builder's estimate: open ground before the shelter and the painted cliffs"
         ]
@@ -97900,6 +97900,7 @@
           "caption": "guanaco hunts painted along the canyon wall",
           "sources": [
             "https://en.wikipedia.org/wiki/Cueva_de_las_Manos (shelter mouth 15 m wide and 10 m high, 20 m deep; paintings also on the cliff faces beside it; Group A hunting scenes from about 7300 BCE, Group B hands from about 5000 to 1300 BCE, Group C signs from about 700 CE; over 2,000 hands, most of them left hands)",
+            "https://www.openstreetmap.org (the caves mapped at 47.15527° S, 70.65597° W, above the visitors' path)",
             "Builder's estimates: the choice and places of the figures; the shelter faces down the slope"
           ]
         },
@@ -98414,6 +98415,432 @@
             "https://www.universalis.fr/encyclopedie/lascaux/5-conservation-et-sauvegarde/ (the entrance fell in about 18,000 years ago; found September 1940; bronze door from 1947, opened to visitors July 1948, closed April 1963)",
             "https://en.wikipedia.org/wiki/Lascaux (45°03′13″ N, 1°10′12″ E; four black aurochs bulls, the longest 5.2 m, horses, stags and the “unicorn”; the Axial Diverticulum's aurochs, horses and ibexes, some on the ceiling)",
             "Builder's estimate: the door left ajar, so the paintings can still be reached"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huashan",
+      "outside_city": true,
+      "rank": 1162,
+      "group": "huashan",
+      "name": "Huashan rock art",
+      "category": "rock art",
+      "anchor": [22.25867, 107.01229],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [250, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "precinct": {
+        "anchor": [22.25867, 107.01229],
+        "rect": [300, 190],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: open ground at the cliff's foot down to the river"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "huashan",
+            "phase": "begun"
+          },
+          "caption": "red figures painted across a river cliff",
+          "sources": [
+            "https://whc.unesco.org/en/list/1508 (Zuojiang Huashan rock art: 38 sites on river cliffs, painted from the 5th century BCE to the 2nd century CE)",
+            "https://en.wikipedia.org/wiki/Zuojiang_Huashan_Rock_Art_Cultural_Landscape (the Huashan panel about 170 m long and 40 m high, with about 1,900 figures up to 3 m tall)",
+            "https://www.openstreetmap.org (花山岩画, 22.25867° N, 107.01207° E)",
+            "Builder's estimates: the middle of the cliff filled first; the cliff's shape"
+          ]
+        },
+        {
+          "from": -200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "huashan",
+            "phase": "fresh"
+          },
+          "caption": "hundreds of red dancers, drums and dogs on the cliff",
+          "sources": [
+            "https://whc.unesco.org/en/list/1508 (Zuojiang Huashan rock art: 38 sites on river cliffs, painted from the 5th century BCE to the 2nd century CE)",
+            "https://en.wikipedia.org/wiki/Zuojiang_Huashan_Rock_Art_Cultural_Landscape (the Huashan panel about 170 m long and 40 m high, with about 1,900 figures up to 3 m tall)",
+            "Builder's estimates: the year the whole panel was filled; a part of the figures is drawn"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "huashan",
+            "phase": "worn"
+          },
+          "caption": "the red figures slowly fading into the limestone",
+          "sources": [
+            "https://whc.unesco.org/en/list/1508 (Zuojiang Huashan rock art: 38 sites on river cliffs, painted from the 5th century BCE to the 2nd century CE)",
+            "Builder's estimate: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cerro-pintado",
+      "outside_city": true,
+      "rank": 1163,
+      "group": "cerro-pintado",
+      "name": "Cerro Pintado",
+      "category": "rock art",
+      "anchor": [5.53772, -67.54699],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [380, 322]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40
+      },
+      "precinct": {
+        "anchor": [5.53772, -67.54699],
+        "rect": [400, 360],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: bare granite and open ground at the dome's foot"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-pintado",
+            "phase": "fresh"
+          },
+          "caption": "a snake 42 m long cut into a granite dome",
+          "sources": [
+            "https://www.cambridge.org/core/product/147F83AA4381153C4D0F4EA4817B3766/core-reader (Riris et al. 2024: the Cerro Pintado snake about 42 m long, engraved less than 10 mm deep through the dark stain of a granite inselberg and facing the Orinoco; similar pottery dated 100 BCE–620 CE and 1030–1480 CE)",
+            "https://www.openstreetmap.org (Piedra Pintada, 5.53772° N, 67.54699° W, in the natural monument of that name)",
+            "Builder's estimates: the year within the span; the dome's shape, about half its true height; the places of the smaller figures"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-pintado",
+            "phase": "worn"
+          },
+          "caption": "the great snake darkening on the granite",
+          "sources": [
+            "https://www.cambridge.org/core/product/147F83AA4381153C4D0F4EA4817B3766/core-reader (Riris et al. 2024: the Cerro Pintado snake about 42 m long, engraved less than 10 mm deep through the dark stain of a granite inselberg and facing the Orinoco; similar pottery dated 100 BCE–620 CE and 1030–1480 CE)",
+            "Builder's estimate: how far the stain has grown back"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cueva-pintada",
+      "outside_city": true,
+      "rank": 1164,
+      "group": "cueva-pintada",
+      "name": "Cueva Pintada, Sierra de San Francisco",
+      "category": "rock art",
+      "anchor": [27.632955, -113.069043],
+      "yaw_deg": 199,
+      "footprint": {
+        "rect": [244, 98]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24
+      },
+      "precinct": {
+        "anchor": [27.632955, -113.069043],
+        "rect": [250, 120],
+        "yaw_deg": 199,
+        "sources": [
+          "Builder's estimate: bare ground on the scree below the shelter"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cueva-pintada",
+            "phase": "begun"
+          },
+          "caption": "red and black figures in a canyon shelter",
+          "sources": [
+            "https://whc.unesco.org/en/list/714 (Rock Paintings of the Sierra de San Francisco: people and animals over life size in rock shelters)",
+            "https://diposit.ub.edu/dspace/handle/2445/220527 (Cueva Pintada's shelters 212 m long, 182 m of them painted, in the Cañón de Santa Teresa and facing Cueva de las Flechas across the stream)",
+            "https://en.wikipedia.org/wiki/Great_Mural_Rock_Art (paint at Cueva del Ratón dated from 5290 ± 80 to 295 ± 115 years before present)",
+            "Builder's estimates: no exact position is published: the shelter stands on the canyon's east wall between Santa Teresa and San Julio; which figures came first"
+          ]
+        },
+        {
+          "from": 1,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cueva-pintada",
+            "phase": "fresh"
+          },
+          "caption": "a crowd of people, deer and sheep over life size",
+          "sources": [
+            "https://whc.unesco.org/en/list/714 (Rock Paintings of the Sierra de San Francisco: people and animals over life size in rock shelters)",
+            "https://diposit.ub.edu/dspace/handle/2445/220527 (Cueva Pintada's shelters 212 m long, 182 m of them painted, in the Cañón de Santa Teresa and facing Cueva de las Flechas across the stream)",
+            "Builder's estimates: the year the wall was full; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cueva-pintada",
+            "phase": "worn"
+          },
+          "caption": "the great murals fading after their painters had gone",
+          "sources": [
+            "https://whc.unesco.org/en/list/714 (Rock Paintings of the Sierra de San Francisco: people and animals over life size in rock shelters)",
+            "https://en.wikipedia.org/wiki/Great_Mural_Rock_Art (paint at Cueva del Ratón dated from 5290 ± 80 to 295 ± 115 years before present)",
+            "Builder's estimate: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bangudae",
+      "outside_city": true,
+      "rank": 1165,
+      "group": "bangudae",
+      "name": "Bangudae Petroglyphs",
+      "category": "rock art",
+      "anchor": [35.603792, 129.177855],
+      "yaw_deg": 240,
+      "footprint": {
+        "rect": [56, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "precinct": {
+        "anchor": [35.603792, 129.177855],
+        "rect": [60, 70],
+        "yaw_deg": 240,
+        "sources": [
+          "Builder's estimate: open ground between the panel and the stream"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bangudae",
+            "phase": "begun"
+          },
+          "caption": "whales, turtles and boats pecked into a rock face",
+          "sources": [
+            "https://whc.unesco.org/document/222066 (Petroglyphs along the Bangucheon Stream: the main panel about 8 m by 4.5 m, 312 figures, whales, turtles, boats, deer, boars, tigers and leopards)",
+            "https://en.wikipedia.org/wiki/Bangudae_Petroglyphs (whale bones with stone harpoon heads from nearby sites, 5500–4700 years old; under the water of Sayeon Dam for part of each year since 1965)",
+            "https://www.openstreetmap.org (대곡리 반구대 암각화, 35.60387° N, 129.17780° E, with its viewpoint to the north-west across the stream)",
+            "Builder's estimates: the year within the span; sea animals before land animals; the cliff's shape"
+          ]
+        },
+        {
+          "from": -1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bangudae",
+            "phase": "fresh"
+          },
+          "caption": "deer, boars and tigers cut among the whales",
+          "sources": [
+            "https://whc.unesco.org/document/222066 (Petroglyphs along the Bangucheon Stream: the main panel about 8 m by 4.5 m, 312 figures, whales, turtles, boats, deer, boars, tigers and leopards)",
+            "Builder's estimates: the year the panel was full; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bangudae",
+            "phase": "worn"
+          },
+          "caption": "the whales weathering toward the colour of the rock",
+          "sources": [
+            "https://whc.unesco.org/document/222066 (Petroglyphs along the Bangucheon Stream: the main panel about 8 m by 4.5 m, 312 figures, whales, turtles, boats, deer, boars, tigers and leopards)",
+            "Builder's estimate: the date the lines had dulled by"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cerro-azul-lindosa",
+      "outside_city": true,
+      "rank": 1166,
+      "group": "cerro-azul-lindosa",
+      "name": "Cerro Azul, La Lindosa",
+      "category": "rock art",
+      "anchor": [2.530616, -72.865934],
+      "yaw_deg": 190,
+      "footprint": {
+        "rect": [214, 98]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "precinct": {
+        "anchor": [2.530616, -72.865934],
+        "rect": [230, 120],
+        "yaw_deg": 190,
+        "sources": [
+          "Builder's estimate: a strip clear of trees along the foot of the painted walls"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-azul-lindosa",
+            "phase": "begun"
+          },
+          "caption": "red ochre animals and hands on a sandstone wall",
+          "sources": [
+            "https://lastjourney.exeter.ac.uk (Morcote-Ríos et al. 2020: Cerro Azul at 2°31′47.2″ N, 72°51′59.0″ W; people there from about 12,100 years ago; ochre and painted flakes of the wall from layers about 10,280 years old)",
+            "https://mdpi.com/2076-0752/13/4/135 (sixteen panels at Cerro Azul in red ochre: people, deer, tapirs, bats, monkeys, turtles, snakes, hands and geometric signs; 1,031 images on El Más Largo)",
+            "Builder's estimates: the middle wall painted first; the outcrop's shape, about half its true height"
+          ]
+        },
+        {
+          "from": -3000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-azul-lindosa",
+            "phase": "fresh"
+          },
+          "caption": "thousands of red figures along three walls",
+          "sources": [
+            "https://mdpi.com/2076-0752/13/4/135 (sixteen panels at Cerro Azul in red ochre: people, deer, tapirs, bats, monkeys, turtles, snakes, hands and geometric signs; 1,031 images on El Más Largo)",
+            "Builder's estimates: the year the walls were full; a part of the figures is drawn"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerro-azul-lindosa",
+            "phase": "worn"
+          },
+          "caption": "the red walls fading above the forest",
+          "sources": [
+            "https://lastjourney.exeter.ac.uk (Morcote-Ríos et al. 2020: Cerro Azul at 2°31′47.2″ N, 72°51′59.0″ W; people there from about 12,100 years ago; ochre and painted flakes of the wall from layers about 10,280 years old)",
+            "Builder's estimate: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game-pass-shelter",
+      "outside_city": true,
+      "rank": 1167,
+      "group": "game-pass-shelter",
+      "name": "Game Pass Shelter, Drakensberg",
+      "category": "rock art",
+      "anchor": [-29.393344, 29.644456],
+      "yaw_deg": 325,
+      "footprint": {
+        "rect": [102, 74]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "precinct": {
+        "anchor": [-29.393344, 29.644456],
+        "rect": [110, 90],
+        "yaw_deg": 325,
+        "sources": [
+          "Builder's estimate: grass on the slope below the shelter"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "game-pass-shelter",
+            "phase": "begun"
+          },
+          "caption": "a dying eland and the figure that holds its tail",
+          "sources": [
+            "https://sahris.sahra.org.za/sites/924220009 (Game Pass: an open shelter about 80 m long in the top krans, facing north-east over the Mooi valley; 367 paintings, 116 of them animals, mostly eland, and 154 people)",
+            "https://www.sciencedaily.com/releases/2017/06/170601124100.htm (San paintings of south-eastern Africa dated directly, the oldest in the Drakensberg about 3,000 years old)",
+            "https://www.metmuseum.org/essays/african-rock-art-game-pass (the dying eland, its hind legs crossed, and the part-human figure that holds its tail)",
+            "Builder's estimates: no exact position is published: the shelter stands on the north-eastern corner of the krans at about 2,035 m; which figures came first; the figures drawn larger than they are"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "game-pass-shelter",
+            "phase": "fresh"
+          },
+          "caption": "shaded eland and running hunters along a shelter",
+          "sources": [
+            "https://sahris.sahra.org.za/sites/924220009 (Game Pass: an open shelter about 80 m long in the top krans, facing north-east over the Mooi valley; 367 paintings, 116 of them animals, mostly eland, and 154 people)",
+            "https://www.metmuseum.org/essays/african-rock-art-game-pass (the dying eland, its hind legs crossed, and the part-human figure that holds its tail)",
+            "Builder's estimates: the year the wall was full; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "game-pass-shelter",
+            "phase": "worn"
+          },
+          "caption": "the San paintings fading on their sandstone wall",
+          "sources": [
+            "https://sahris.sahra.org.za/sites/924220009 (Game Pass: an open shelter about 80 m long in the top krans, facing north-east over the Mooi valley; 367 paintings, 116 of them animals, mostly eland, and 154 people)",
+            "Builder's estimate: how far the paint has faded"
           ]
         }
       ]
