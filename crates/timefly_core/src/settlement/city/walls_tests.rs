@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 79);
+    assert_eq!(walls.len(), 82);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -1044,4 +1044,37 @@ fn dur_sharrukin_stands_walled_from_sargon_to_the_fall_of_assyria() {
     assert_eq!(near(-720.0), 0);
     assert!(near(-700.0) >= 10);
     assert_eq!(near(-600.0), 0);
+}
+
+#[test]
+fn kairouan_traced_circuit_starts_with_the_historic_ramparts() {
+    let present = |year| {
+        traced_standing(year, [35.6785, 10.101], 1500.)
+            .any(|s| s.built == CalendarYear::from_chronology(1772).unwrap())
+    };
+    assert!(!present(1771.));
+    assert!(present(1772.));
+    assert!(present(2026.));
+}
+
+#[test]
+fn jaisalmer_traced_circuit_starts_with_the_historic_ramparts() {
+    let present = |year| {
+        traced_standing(year, [26.9127, 70.9127], 1500.)
+            .any(|s| s.built == CalendarYear::from_chronology(1156).unwrap())
+    };
+    assert!(!present(1155.));
+    assert!(present(1156.));
+    assert!(present(2026.));
+}
+
+#[test]
+fn harar_traced_circuit_starts_with_the_historic_ramparts() {
+    let present = |year| {
+        traced_standing(year, [9.3093, 42.1371], 1500.)
+            .any(|s| s.built == CalendarYear::from_chronology(1560).unwrap())
+    };
+    assert!(!present(1559.));
+    assert!(present(1560.));
+    assert!(present(2026.));
 }
