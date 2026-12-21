@@ -741,3 +741,55 @@ The Minoan palace town on Crete:
   the First Palace from 1900 BCE, the Neopalatial palace from 1700 BCE, ruined about 1375 BCE,
   and Evans's concrete restorations from 1925), the Little Palace (1087), and the Theatral Area
   with the Royal Road (1088).
+
+## Mycenae
+
+The Late Bronze Age citadel in the Argolid:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  1650 to 1100 BCE, centred below the acropolis (`37.7304, 22.757`).
+- **City walls** (`walls.json` and `walls.tfl`): the Cyclopean circuit (`mycenae-cyclopean`,
+  masonry, 1350–468 BCE) traced from OpenStreetMap relation `5248579`, split at the Lion Gate
+  and the North Gate.
+- **Landmarks** (`landmarks.json`, ranks 1089–1092,
+  [`world/mycenae.rs`](../../crates/timefly_landmarks/src/world/mycenae.rs)): the Lion Gate (1089),
+  Grave Circle A (1090, shaft graves from 1600 BCE, walled in about 1250 BCE), the palace megaron
+  (1091), and the Treasury of Atreus (1092).
+
+## Historic Nimrud (Kalhu)
+
+The Assyrian capital from Ashurnasirpal II to the empire's fall:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  879 to 612 BCE, centred on the citadel (`36.099, 43.3289`).
+- **City walls** (`walls.json` and `walls.tfl`): the citadel wall (`nimrud-citadel`, masonry,
+  879–612 BCE) round the tell mapped as OpenStreetMap way `295528281`. The 7.5 km outer wall is
+  not mapped and is left out.
+- **Landmarks** (`landmarks.json`, ranks 1093–1094,
+  [`world/nimrud.rs`](../../crates/timefly_landmarks/src/world/nimrud.rs)): the Northwest Palace of
+  Ashurnasirpal II (1093; ruined in 612 BCE, blown up in 2015) and the Ezida temple of Nabu (1094).
+
+## Khorsabad (Dur-Sharrukin)
+
+Sargon II's new capital, built 717–706 BCE and never more than sparsely populated:
+
+- **Settlement history**: none. The city never held a significant population, so it has no
+  population row; its walls and monuments stand on their own.
+- **City walls** (`walls.json` and `walls.tfl`): the city and citadel walls (`khorsabad-walls`,
+  masonry, 717–612 BCE) traced from OpenStreetMap ways `889522426`, `889522422`, and `889522425`,
+  split at the seven gates and citadel gate A.
+- **Landmarks** (`landmarks.json`, ranks 1095–1096,
+  [`world/khorsabad.rs`](../../crates/timefly_landmarks/src/world/khorsabad.rs)): Sargon II's palace
+  on its 12 m terrace, with the temple quarter and the painted ziggurat (1095), and the temple of
+  the Sebetti (1096).
+
+## Çatalhöyük
+
+The Neolithic proto-city on the Konya plain:
+
+- **Settlement history** (`data/culture/cities/ancient_towns.json` and `cities.json`): a new
+  packed-house town of about 6,000 people from 7500 to 5600 BCE.
+- **Landmarks** (`landmarks.json`, ranks 1097–1098,
+  [`world/catalhoyuk.rs`](../../crates/timefly_landmarks/src/world/catalhoyuk.rs)): the East Mound
+  (1097; roof-entered houses on a mound that grows into a 20 m tell, with today's excavation
+  shelters) and the Chalcolithic West Mound (1098).

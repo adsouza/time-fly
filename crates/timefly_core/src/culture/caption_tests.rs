@@ -1528,3 +1528,64 @@ fn xian_arrival_captions_cover_banpo_through_present() {
     }
     assert_eq!(captions::xian_arrival(39.9, 116.4, 700.), None);
 }
+
+/// The 1200, 1350 and 1450 CE stops name the polity that held each city then (2026-12-21).
+#[test]
+fn medieval_stops_name_the_polity_of_the_day() {
+    let first = |at: (f64, f64), year: f64| {
+        Fly::new(at, ce(year), true)
+            .texts_over(40.0)
+            .into_iter()
+            .next()
+            .unwrap_or_default()
+    };
+    for (at, year, want) in [
+        ((41.01, 28.97), 1450., "Byzantines · Constantinople"),
+        ((41.01, 28.97), 1200., "Byzantines · Constantinople"),
+        ((30.04, 31.24), 1200., "Ayyubids · Egypt"),
+        ((32.93, 35.08), 1200., "Crusader states · Crusader Coast"),
+        ((33.51, 36.29), 1200., "Ayyubids · Levant"),
+        ((33.31, 44.36), 1450., "Qara Qoyunlu · Mesopotamia"),
+        ((32.65, 51.67), 1450., "Timurids · Iran"),
+        ((39.65, 66.96), 1450., "Timurids · Central Asia"),
+        ((34.35, 62.20), 1350., "Kartids · Herat"),
+        ((37.18, -3.60), 1450., "Emirate of Granada · Granada"),
+        ((37.39, -5.98), 1350., "Crown of Castile · Castile"),
+        ((37.39, -5.98), 1200., "Almohads · Al-Andalus"),
+        ((41.39, 2.17), 1350., "Crown of Aragon · Aragon"),
+        ((34.03, -5.00), 1350., "Marinids · Morocco"),
+        ((36.81, 10.18), 1450., "Hafsids · Ifriqiya"),
+        (
+            (54.69, 25.28),
+            1350.,
+            "Grand Duchy of Lithuania · Lithuania",
+        ),
+        ((58.52, 31.27), 1350., "Novgorod Republic · Novgorod"),
+        ((47.55, 46.95), 1450., "Golden Horde · Steppes"),
+        ((59.33, 18.07), 1450., "Kalmar Union · Scandinavia"),
+        ((28.61, 77.21), 1200., "Ghurids · Hindustan"),
+        ((34.80, 114.31), 1200., "Jin dynasty · North China"),
+        ((35.01, 135.77), 1200., "Kamakura · Japan"),
+        ((7.47, 4.56), 1200., "Ife · Yorubaland"),
+        ((-13.53, -71.97), 1350., "Kingdom of Cusco · Cusco Valley"),
+    ] {
+        let line = first(at, year);
+        assert!(line.starts_with(want), "{at:?} at {year}: {line}");
+    }
+}
+
+/// A local arrival stands for the smaller regions drawn inside the one it replaces: Beijing's
+/// Jin line is not followed by North China's, nor Hanoi's dynasties by Vietnam's Dai Viet.
+#[test]
+fn a_local_arrival_also_replaces_the_regions_inside_its_own() {
+    let beijing = Fly::new((39.90, 116.40), ce(1200.), true).texts_over(40.0);
+    assert!(
+        beijing.iter().all(|t| !t.contains("North China")),
+        "{beijing:?}"
+    );
+    let hanoi = Fly::new((21.03, 105.85), ce(1350.), true).texts_over(40.0);
+    assert!(
+        hanoi.iter().all(|t| !t.contains("· Vietnam ·")),
+        "{hanoi:?}"
+    );
+}
