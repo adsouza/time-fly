@@ -198,7 +198,7 @@ pub enum BasculePaint {
     BlueWhite,
 }
 
-/// A causeway over tidal flats (Mont-Saint-Michel).
+/// A causeway over tidal flats (Mont-Saint-Michel) or a lake (Tenochtitlan's).
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Causeway {
@@ -209,6 +209,11 @@ pub struct Causeway {
     /// The course points (first, last) of a jetty.
     #[serde(default)]
     pub jetty: Option<[u32; 2]>,
+    /// The course points (first, last) of each short timber bridge over a cut in the bank
+    /// (Tenochtitlan's causeways, whose removable bridges let canoes through), on piles as a
+    /// jetty is.
+    #[serde(default)]
+    pub bridges: Vec<[u32; 2]>,
     #[serde(default)]
     pub facing: Facing,
 }

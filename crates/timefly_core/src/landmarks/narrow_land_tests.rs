@@ -85,3 +85,123 @@ fn a_ranked_entry_is_no_generic_one_and_narrow_land_never_captions() {
             .all(|n| !is_narrow_land(n.entry))
     );
 }
+
+/// Tenochtitlan's causeways, and the arms that part from the southern one at its fork.
+const TENOCHTITLAN: [&str; 5] = [
+    "tenochtitlan-tlacopan-causeway",
+    "tenochtitlan-tepeyac-causeway",
+    "tenochtitlan-iztapalapa-causeway",
+    "tenochtitlan-iztapalapa-causeway-east",
+    "tenochtitlan-coyoacan-causeway",
+];
+const FORK_ARMS: [&str; 2] = [
+    "tenochtitlan-iztapalapa-causeway-east",
+    "tenochtitlan-coyoacan-causeway",
+];
+
+#[test]
+fn tenochtitlans_causeways_stand_from_the_1430s_until_the_lake_drains() {
+    let at = |id: &str, year: i32| standing_at(entry(id), YearsBp::of_year(year)).is_some();
+    for id in TENOCHTITLAN {
+        assert!(
+            !at(id, 1350) && at(id, 1450) && at(id, 1526) && !at(id, 1776),
+            "{id}"
+        );
+    }
+    // Nezahualcóyotl's dike was finished about 1453, after the 1450 stop.
+    let dike = "nezahualcoyotl-dike";
+    assert!(!at(dike, 1450) && at(dike, 1526) && !at(dike, 1776));
+}
+
+/// The course's points `[x, z, top]` as `[lat, lon]`, on the plane tangent at the anchor
+/// (the courses are a few kilometres long).
+fn course_latlon(e: &Entry) -> Vec<(f64, f64)> {
+    use crate::landmarks::params::Params;
+    let Params::Causeway(p) = &e.stages[0].params else {
+        panic!("{} is a causeway", e.id);
+    };
+    let [lat0, lon0] = e.anchor;
+    let (sin, cos) = e.yaw_deg.to_radians().sin_cos();
+    let m = 111_195.0;
+    p.course_m
+        .iter()
+        .map(|&[x, z, _]| {
+            let (x, z) = (f64::from(x), f64::from(z));
+            let (east, north) = (x * sin + z * cos, x * cos - z * sin);
+            (
+                lat0 + north / m,
+                lon0 + east / (m * lat0.to_radians().cos()),
+            )
+        })
+        .collect()
+}
+
+/// Whether `(lat, lon)` lies on Lake Texcoco's water before the Desagüe, as the historical
+/// lakes table draws it (inside its shore, outside its islands). Read from the table's file:
+/// landmarks don't reach into hydrology.
+fn on_lake_texcoco((lat, lon): (f64, f64)) -> bool {
+    static LAKE: LazyLock<serde_json::Value> = LazyLock::new(|| {
+        let all: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../data/hydrology/historical_lakes.json"
+        ))
+        .expect("the historical lakes table is JSON");
+        all["lakes"]
+            .as_array()
+            .and_then(|l| l.iter().find(|l| l["id"] == "texcoco-pre-1650"))
+            .expect("Lake Texcoco before 1650")
+            .clone()
+    });
+    let inside = |ring: &serde_json::Value| {
+        let ring: Vec<[f64; 2]> = serde_json::from_value(ring.clone()).expect("a ring");
+        let mut inside = false;
+        for (i, &[a0, b0]) in ring.iter().enumerate() {
+            let [a1, b1] = ring[(i + 1) % ring.len()];
+            if (a0 > lat) != (a1 > lat) && b0 + (lat - a0) * (b1 - b0) / (a1 - a0) > lon {
+                inside = !inside;
+            }
+        }
+        inside
+    };
+    let holes = LAKE["holes"].as_array().expect("the lake's islands");
+    inside(&LAKE["ring"]) && !holes.iter().any(inside)
+}
+
+#[test]
+fn tenochtitlans_causeways_reach_the_drawn_land_and_bridge_their_cuts_over_water() {
+    use crate::landmarks::params::Params;
+    let wet = on_lake_texcoco;
+    let fork = *course_latlon(entry("tenochtitlan-iztapalapa-causeway"))
+        .last()
+        .unwrap();
+    for id in TENOCHTITLAN.iter().chain(&["nezahualcoyotl-dike"]) {
+        let e = entry(id);
+        let course = course_latlon(e);
+        let (first, last) = (course[0], *course.last().unwrap());
+        if FORK_ARMS.contains(id) {
+            // An arm starts at the fork, beside the southern causeway's end.
+            let apart = (first.0 - fork.0).hypot((first.1 - fork.1) * 0.94) * 111_195.0;
+            assert!(apart < 15.0, "{id}: {apart} m from the fork");
+        } else {
+            assert!(!wet(first), "{id} starts on land");
+        }
+        if *id == "tenochtitlan-iztapalapa-causeway" {
+            assert!(
+                wet(last),
+                "the southern causeway ends at its fork, in the lake"
+            );
+        } else {
+            assert!(!wet(last), "{id} ends on land");
+        }
+        let Params::Causeway(p) = &e.stages[0].params else {
+            unreachable!()
+        };
+        assert!(!p.bridges.is_empty(), "{id} has its cuts");
+        for &[a, b] in &p.bridges {
+            let (a, b) = (course[a as usize], course[b as usize]);
+            assert!(
+                wet(((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0)),
+                "{id}: a bridge on land"
+            );
+        }
+    }
+}

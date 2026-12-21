@@ -124,6 +124,520 @@
           "sources": ["https://en.wikipedia.org/wiki/Kai_Tak_Airport (the runway built out into Kowloon Bay 1956-1958 and lengthened in 1974; the airport closed on 6 July 1998; the Kai Tak Development, the cruise terminal of 2013 and the Runway Park on the strip since)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the runway's made land as data/hydrology/made_land.json draws it (kai-tak-runway)", "Builder's estimates (to cite): the strip drawn as level grass 5 m above the water behind sheer sea walls, without its buildings; while the airport ran (the 1991 stop) the strip is the airport's own runway grading"]
         }
       ]
+    },
+    {
+      "id": "tenochtitlan-tlacopan-causeway",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Tlacopan causeway",
+      "category": "causeway",
+      "anchor": [19.44119, -99.15899],
+      "yaw_deg": 290.86,
+      "footprint": {
+        "rect": [1582.0, 101.0],
+        "clear_m": [1582.0, 32.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 2240.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1430,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-789.9, 0.0, 1.8],
+              [-651.2, -19.8, 1.8],
+              [-457.0, -15.6, 1.8],
+              [-447.0, -15.4, 1.8],
+              [-18.6, -6.4, 1.8],
+              [-8.6, -6.2, 1.8],
+              [339.7, 1.2, 1.8],
+              [419.4, -6.6, 1.8],
+              [429.4, -7.6, 1.8],
+              [642.6, -28.5, 1.8],
+              [789.9, 0.0, 1.8]
+            ],
+            "width_m": 12.0,
+            "road": "gravel",
+            "bridges": [
+              [2, 3],
+              [4, 5],
+              [7, 8]
+            ]
+          },
+          "caption": "built after the Tepanec war of 1428",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Tenochtitlan (three causeways north to Tepeyac, south to Iztapalapa and west to Tlacopan, 'interrupted by bridges that allowed canoes and other water traffic to pass freely' and that 'could be pulled away, if necessary, to protect the city'; all three were in use when Cortés arrived in 1519)", "https://historicas.unam.mx/publicaciones/publicadigital/libros/809/809a-05-01-islachinampas.pdf (UNAM IIH: the calzadas of Tepeyac, Tenayuca, Nonoalco, Tlacopan, Chapultepec and Iztapalapa built or widened under Moctezuma Ilhuicamina, 1440-1469, and Ahuítzotl, 1486-1502; each also a dike against the salt water)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201131019 (Tenochtitlan's western causeway along Tacuba, Puente de Alvarado and Ribera de San Cosme to Tlacopan, 1400-1521)", "Dated from 1430, two years after Tenochtitlan and Tlacopan defeated Azcapotzalco in 1428 (builder's estimate: no surveyed year)", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 12 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 500 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        },
+        {
+          "from": 1650,
+          "state": "gone",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-789.9, 0.0, 1.8],
+              [-651.2, -19.8, 1.8],
+              [-457.0, -15.6, 1.8],
+              [-447.0, -15.4, 1.8],
+              [-18.6, -6.4, 1.8],
+              [-8.6, -6.2, 1.8],
+              [339.7, 1.2, 1.8],
+              [419.4, -6.6, 1.8],
+              [429.4, -7.6, 1.8],
+              [642.6, -28.5, 1.8],
+              [789.9, 0.0, 1.8]
+            ],
+            "width_m": 12.0,
+            "road": "gravel",
+            "bridges": [
+              [2, 3],
+              [4, 5],
+              [7, 8]
+            ]
+          },
+          "caption": "a city street on the drained land",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Tenochtitlan (three causeways north to Tepeyac, south to Iztapalapa and west to Tlacopan, 'interrupted by bridges that allowed canoes and other water traffic to pass freely' and that 'could be pulled away, if necessary, to protect the city'; all three were in use when Cortés arrived in 1519)", "https://historicas.unam.mx/publicaciones/publicadigital/libros/809/809a-05-01-islachinampas.pdf (UNAM IIH: the calzadas of Tepeyac, Tenayuca, Nonoalco, Tlacopan, Chapultepec and Iztapalapa built or widened under Moctezuma Ilhuicamina, 1440-1469, and Ahuítzotl, 1486-1502; each also a dike against the salt water)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201131019 (Tenochtitlan's western causeway along Tacuba, Puente de Alvarado and Ribera de San Cosme to Tlacopan, 1400-1521)", "Dated from 1430, two years after Tenochtitlan and Tlacopan defeated Azcapotzalco in 1428 (builder's estimate: no surveyed year)", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 12 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 500 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        }
+      ]
+    },
+    {
+      "id": "tenochtitlan-tepeyac-causeway",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Tepeyac causeway",
+      "category": "causeway",
+      "anchor": [19.47052, -99.12315],
+      "yaw_deg": 22.32,
+      "footprint": {
+        "rect": [3123.0, 61.0],
+        "clear_m": [3123.0, 29.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 2240.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1430,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-1560.4, 0.0, 1.8],
+              [-1082.9, -3.8, 1.8],
+              [-1072.9, -3.8, 1.8],
+              [-357.8, -9.4, 1.8],
+              [-347.8, -9.5, 1.8],
+              [-67.1, -11.7, 1.8],
+              [367.3, -8.6, 1.8],
+              [377.3, -8.5, 1.8],
+              [1092.4, -3.4, 1.8],
+              [1102.4, -3.3, 1.8],
+              [1560.4, 0.0, 1.8]
+            ],
+            "width_m": 9.0,
+            "road": "gravel",
+            "bridges": [
+              [1, 2],
+              [3, 4],
+              [6, 7],
+              [8, 9]
+            ]
+          },
+          "caption": "built after the Tepanec war of 1428",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Tenochtitlan (three causeways north to Tepeyac, south to Iztapalapa and west to Tlacopan, 'interrupted by bridges that allowed canoes and other water traffic to pass freely' and that 'could be pulled away, if necessary, to protect the city'; all three were in use when Cortés arrived in 1519)", "https://www.revistadelauniversidad.mx/downloads/962bf6d3-5a7a-409b-bdfe-11eac977ff8d/rum-OCT.1992-art%c3%adculos-las-obras-publicas.pdf (Revista de la Universidad, 1992: the calzada of Tepeyacac among the works after the 1428 war on Azcapotzalco; the 1449 flood and Nezahualcóyotl's albarrada of wood and stone, three leagues long, dividing the salt lake)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201133132 (the northern road through Tlatelolco, 1400-1521), continued to the foot of Tepeyac along the line of today's Calzada de los Misterios (https://en.wikipedia.org/wiki/Calzada_de_los_Misterios)", "Dated from 1430, after the 1428 war (builder's estimate: no surveyed year); drawn narrower than the western and southern causeways", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 9 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 800 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        },
+        {
+          "from": 1650,
+          "state": "gone",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-1560.4, 0.0, 1.8],
+              [-1082.9, -3.8, 1.8],
+              [-1072.9, -3.8, 1.8],
+              [-357.8, -9.4, 1.8],
+              [-347.8, -9.5, 1.8],
+              [-67.1, -11.7, 1.8],
+              [367.3, -8.6, 1.8],
+              [377.3, -8.5, 1.8],
+              [1092.4, -3.4, 1.8],
+              [1102.4, -3.3, 1.8],
+              [1560.4, 0.0, 1.8]
+            ],
+            "width_m": 9.0,
+            "road": "gravel",
+            "bridges": [
+              [1, 2],
+              [3, 4],
+              [6, 7],
+              [8, 9]
+            ]
+          },
+          "caption": "a city street on the drained land",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Tenochtitlan (three causeways north to Tepeyac, south to Iztapalapa and west to Tlacopan, 'interrupted by bridges that allowed canoes and other water traffic to pass freely' and that 'could be pulled away, if necessary, to protect the city'; all three were in use when Cortés arrived in 1519)", "https://www.revistadelauniversidad.mx/downloads/962bf6d3-5a7a-409b-bdfe-11eac977ff8d/rum-OCT.1992-art%c3%adculos-las-obras-publicas.pdf (Revista de la Universidad, 1992: the calzada of Tepeyacac among the works after the 1428 war on Azcapotzalco; the 1449 flood and Nezahualcóyotl's albarrada of wood and stone, three leagues long, dividing the salt lake)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201133132 (the northern road through Tlatelolco, 1400-1521), continued to the foot of Tepeyac along the line of today's Calzada de los Misterios (https://en.wikipedia.org/wiki/Calzada_de_los_Misterios)", "Dated from 1430, after the 1428 war (builder's estimate: no surveyed year); drawn narrower than the western and southern causeways", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 9 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 800 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        }
+      ]
+    },
+    {
+      "id": "tenochtitlan-iztapalapa-causeway",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Iztapalapa causeway",
+      "category": "causeway",
+      "anchor": [19.38849, -99.13878],
+      "yaw_deg": 188.23,
+      "footprint": {
+        "rect": [6414.0, 44.0],
+        "clear_m": [6414.0, 32.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 2240.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1432,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-3205.9, 0.0, 1.8],
+              [-2461.7, 0.0, 1.8],
+              [-2451.7, 0.0, 1.8],
+              [-1203.4, 0.0, 1.8],
+              [-1193.4, 0.0, 1.8],
+              [55.0, 0.0, 1.8],
+              [65.0, 0.0, 1.8],
+              [1313.3, 0.0, 1.8],
+              [1323.3, 0.0, 1.8],
+              [2571.7, 0.0, 1.8],
+              [2581.7, 0.0, 1.8],
+              [3205.9, 0.0, 1.8]
+            ],
+            "width_m": 12.0,
+            "road": "gravel",
+            "bridges": [
+              [1, 2],
+              [3, 4],
+              [5, 6],
+              [7, 8],
+              [9, 10]
+            ]
+          },
+          "caption": "begun under Itzcoatl in 1432",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Calzada_de_Tlalpan ('Construction of the causeway began during the reign of tlatoani Itzcoatl in 1432'; Cortés entered the city by it in 1519)", "https://en.wikipedia.org/wiki/Tenochtitlan (three causeways north to Tepeyac, south to Iztapalapa and west to Tlacopan, 'interrupted by bridges that allowed canoes and other water traffic to pass freely' and that 'could be pulled away, if necessary, to protect the city'; all three were in use when Cortés arrived in 1519)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201028672 'Calzada Ermita Iztapalapa' (1429-1635), the trunk south from the city to the fork where the roads to Coyoacán and Iztapalapa part", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 12 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 1200 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        },
+        {
+          "from": 1650,
+          "state": "gone",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-3205.9, 0.0, 1.8],
+              [-2461.7, 0.0, 1.8],
+              [-2451.7, 0.0, 1.8],
+              [-1203.4, 0.0, 1.8],
+              [-1193.4, 0.0, 1.8],
+              [55.0, 0.0, 1.8],
+              [65.0, 0.0, 1.8],
+              [1313.3, 0.0, 1.8],
+              [1323.3, 0.0, 1.8],
+              [2571.7, 0.0, 1.8],
+              [2581.7, 0.0, 1.8],
+              [3205.9, 0.0, 1.8]
+            ],
+            "width_m": 12.0,
+            "road": "gravel",
+            "bridges": [
+              [1, 2],
+              [3, 4],
+              [5, 6],
+              [7, 8],
+              [9, 10]
+            ]
+          },
+          "caption": "a city street on the drained land",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Calzada_de_Tlalpan ('Construction of the causeway began during the reign of tlatoani Itzcoatl in 1432'; Cortés entered the city by it in 1519)", "https://en.wikipedia.org/wiki/Tenochtitlan (three causeways north to Tepeyac, south to Iztapalapa and west to Tlacopan, 'interrupted by bridges that allowed canoes and other water traffic to pass freely' and that 'could be pulled away, if necessary, to protect the city'; all three were in use when Cortés arrived in 1519)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201028672 'Calzada Ermita Iztapalapa' (1429-1635), the trunk south from the city to the fork where the roads to Coyoacán and Iztapalapa part", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 12 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 1200 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        }
+      ]
+    },
+    {
+      "id": "tenochtitlan-iztapalapa-causeway-east",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Iztapalapa causeway (Mexicaltzingo arm)",
+      "category": "causeway",
+      "anchor": [19.35809, -99.12534],
+      "yaw_deg": 96.38,
+      "footprint": {
+        "rect": [3752.0, 101.0],
+        "clear_m": [3752.0, 30.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 2240.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1432,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-1874.9, 0.0, 1.8],
+              [-1278.9, 2.0, 1.8],
+              [-1268.9, 2.0, 1.8],
+              [-77.0, 6.0, 1.8],
+              [-67.0, 6.0, 1.8],
+              [300.8, 7.2, 1.8],
+              [351.1, 3.8, 1.8],
+              [397.9, -2.5, 1.8],
+              [424.4, -11.1, 1.8],
+              [473.6, -24.4, 1.8],
+              [508.8, -30.6, 1.8],
+              [928.8, 6.4, 1.8],
+              [1112.3, 13.8, 1.8],
+              [1119.0, 13.7, 1.8],
+              [1129.0, 13.5, 1.8],
+              [1874.9, 0.0, 1.8]
+            ],
+            "width_m": 10.0,
+            "road": "gravel",
+            "bridges": [
+              [1, 2],
+              [3, 4],
+              [13, 14]
+            ]
+          },
+          "caption": "begun under Itzcoatl in 1432",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Calzada_de_Tlalpan ('Construction of the causeway began during the reign of tlatoani Itzcoatl in 1432')", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201028673 'Calzada Ermita Iztapalapa' (1429-1635), east from the fork past Mexicaltzingo to Iztapalapa", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 10 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 1200 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        },
+        {
+          "from": 1650,
+          "state": "gone",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-1874.9, 0.0, 1.8],
+              [-1278.9, 2.0, 1.8],
+              [-1268.9, 2.0, 1.8],
+              [-77.0, 6.0, 1.8],
+              [-67.0, 6.0, 1.8],
+              [300.8, 7.2, 1.8],
+              [351.1, 3.8, 1.8],
+              [397.9, -2.5, 1.8],
+              [424.4, -11.1, 1.8],
+              [473.6, -24.4, 1.8],
+              [508.8, -30.6, 1.8],
+              [928.8, 6.4, 1.8],
+              [1112.3, 13.8, 1.8],
+              [1119.0, 13.7, 1.8],
+              [1129.0, 13.5, 1.8],
+              [1874.9, 0.0, 1.8]
+            ],
+            "width_m": 10.0,
+            "road": "gravel",
+            "bridges": [
+              [1, 2],
+              [3, 4],
+              [13, 14]
+            ]
+          },
+          "caption": "a road on the drained land",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Calzada_de_Tlalpan ('Construction of the causeway began during the reign of tlatoani Itzcoatl in 1432')", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201028673 'Calzada Ermita Iztapalapa' (1429-1635), east from the fork past Mexicaltzingo to Iztapalapa", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 10 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 1200 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        }
+      ]
+    },
+    {
+      "id": "tenochtitlan-coyoacan-causeway",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Coyoacán causeway",
+      "category": "causeway",
+      "anchor": [19.35633, -99.15021],
+      "yaw_deg": 241.21,
+      "footprint": {
+        "rect": [1676.0, 40.0],
+        "clear_m": [1676.0, 30.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 2240.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1432,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-837.2, 0.0, 1.8],
+              [-80.0, 0.0, 1.8],
+              [-70.0, 0.0, 1.8],
+              [837.2, 0.0, 1.8]
+            ],
+            "width_m": 10.0,
+            "road": "gravel",
+            "bridges": [
+              [1, 2]
+            ]
+          },
+          "caption": "begun under Itzcoatl in 1432",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Calzada_de_Tlalpan ('Construction of the causeway began during the reign of tlatoani Itzcoatl in 1432')", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201028673 'Calzada Ermita Iztapalapa' (1429-1635), west from the fork to Coyoacán", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 10 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 1200 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        },
+        {
+          "from": 1650,
+          "state": "gone",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-837.2, 0.0, 1.8],
+              [-80.0, 0.0, 1.8],
+              [-70.0, 0.0, 1.8],
+              [837.2, 0.0, 1.8]
+            ],
+            "width_m": 10.0,
+            "road": "gravel",
+            "bridges": [
+              [1, 2]
+            ]
+          },
+          "caption": "a road on the drained land",
+          "top_m": 1.8,
+          "sources": ["https://en.wikipedia.org/wiki/Calzada_de_Tlalpan ('Construction of the causeway began during the reign of tlatoani Itzcoatl in 1432')", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: way 201028673 'Calzada Ermita Iztapalapa' (1429-1635), west from the fork to Coyoacán", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): the road drawn as a packed-earth top 10 m wide and 1.8 m above the lake on stone-faced sides (Bernal Díaz's 'eight horsemen abreast'; Cortés's 'two lances wide'), with a removable timber bridge about every 1200 m of water where the cuts let canoes through", "The lake is drawn drained back from the city after 1650 (historical_lakes.json); from then the causeways are the city's land roads (Calzada de Tlalpan, México-Tacuba, de los Misterios)"]
+        }
+      ]
+    },
+    {
+      "id": "nezahualcoyotl-dike",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Dike of Nezahualcóyotl",
+      "category": "dam",
+      "anchor": [19.42307, -99.10028],
+      "yaw_deg": 176.18,
+      "footprint": {
+        "rect": [13431.0, 487.0],
+        "clear_m": [13431.0, 36.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 2240.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1453,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-6714.3, 0.0, 2.0],
+              [-6021.8, 3.5, 2.0],
+              [-4953.4, 117.2, 2.0],
+              [-4943.5, 118.3, 2.0],
+              [-4008.9, 217.7, 2.0],
+              [-2702.3, 210.3, 2.0],
+              [-1660.4, 103.5, 2.0],
+              [-1650.5, 102.5, 2.0],
+              [-1565.7, 93.8, 2.0],
+              [21.2, -55.7, 2.0],
+              [70.6, -60.8, 2.0],
+              [669.3, -115.5, 2.0],
+              [1593.2, -182.1, 2.0],
+              [1630.5, -178.0, 2.0],
+              [1640.4, -176.9, 2.0],
+              [3857.9, 65.7, 2.0],
+              [4920.0, 112.7, 2.0],
+              [4930.0, 113.2, 2.0],
+              [5356.8, 132.1, 2.0],
+              [5765.7, 149.9, 2.0],
+              [6714.3, 0.0, 2.0]
+            ],
+            "width_m": 16.0,
+            "road": "gravel",
+            "bridges": [
+              [2, 3],
+              [6, 7],
+              [13, 14],
+              [16, 17]
+            ]
+          },
+          "caption": "finished about 1453",
+          "top_m": 2.0,
+          "sources": ["https://en.wikipedia.org/wiki/Tenochtitlan (the levee of Nezahualcoyotl, built under Moctezuma I after the flood of 1449 and 'completed c. 1453', 'estimated to be 12 to 16 km' long, kept the spring-fed fresh water round the city and the brackish water east of it)", "https://historicas.unam.mx/publicaciones/publicadigital/libros/809/809a-05-01-islachinampas.pdf (UNAM IIH: the calzadas of Tepeyac, Tenayuca, Nonoalco, Tlacopan, Chapultepec and Iztapalapa built or widened under Moctezuma Ilhuicamina, 1440-1469, and Ahuítzotl, 1486-1502; the albarradón of about 1449, some 15 km long and 18 m wide)", "https://www.revistadelauniversidad.mx/downloads/962bf6d3-5a7a-409b-bdfe-11eac977ff8d/rum-OCT.1992-art%c3%adculos-las-obras-publicas.pdf (Revista de la Universidad, 1992: the calzada of Tepeyacac among the works after the 1428 war on Azcapotzalco; the 1449 flood and Nezahualcóyotl's albarrada of wood and stone, three leagues long, dividing the salt lake)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: ways 201028621 and 202129754 'Dique de Nezahualcoyotl' (1453-1635), from Atzacoalco south; its last 1.7 km to the shore at Iztapalapa, where the dike met the land, added (builder's estimate)", "Broken in 1521 to let Cortés's brigantines through and not mended (UNAM IIH, https://historicas.unam.mx/publicaciones/publicadigital/libros/809/809a-05-02-ciudadfortaleza.pdf); drawn whole until 1635, the year OpenHistoricalMap ends it", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): a stone-and-earth bank 16 m wide and 2 m above the lake, with a timber-bridged sluice about every 3 km"]
+        },
+        {
+          "from": 1635,
+          "state": "gone",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-6714.3, 0.0, 2.0],
+              [-6021.8, 3.5, 2.0],
+              [-4953.4, 117.2, 2.0],
+              [-4943.5, 118.3, 2.0],
+              [-4008.9, 217.7, 2.0],
+              [-2702.3, 210.3, 2.0],
+              [-1660.4, 103.5, 2.0],
+              [-1650.5, 102.5, 2.0],
+              [-1565.7, 93.8, 2.0],
+              [21.2, -55.7, 2.0],
+              [70.6, -60.8, 2.0],
+              [669.3, -115.5, 2.0],
+              [1593.2, -182.1, 2.0],
+              [1630.5, -178.0, 2.0],
+              [1640.4, -176.9, 2.0],
+              [3857.9, 65.7, 2.0],
+              [4920.0, 112.7, 2.0],
+              [4930.0, 113.2, 2.0],
+              [5356.8, 132.1, 2.0],
+              [5765.7, 149.9, 2.0],
+              [6714.3, 0.0, 2.0]
+            ],
+            "width_m": 16.0,
+            "road": "gravel",
+            "bridges": [
+              [2, 3],
+              [6, 7],
+              [13, 14],
+              [16, 17]
+            ]
+          },
+          "caption": "fallen to ruin after the conquest",
+          "top_m": 2.0,
+          "sources": ["https://en.wikipedia.org/wiki/Tenochtitlan (the levee of Nezahualcoyotl, built under Moctezuma I after the flood of 1449 and 'completed c. 1453', 'estimated to be 12 to 16 km' long, kept the spring-fed fresh water round the city and the brackish water east of it)", "https://historicas.unam.mx/publicaciones/publicadigital/libros/809/809a-05-01-islachinampas.pdf (UNAM IIH: the calzadas of Tepeyac, Tenayuca, Nonoalco, Tlacopan, Chapultepec and Iztapalapa built or widened under Moctezuma Ilhuicamina, 1440-1469, and Ahuítzotl, 1486-1502; the albarradón of about 1449, some 15 km long and 18 m wide)", "https://www.revistadelauniversidad.mx/downloads/962bf6d3-5a7a-409b-bdfe-11eac977ff8d/rum-OCT.1992-art%c3%adculos-las-obras-publicas.pdf (Revista de la Universidad, 1992: the calzada of Tepeyacac among the works after the 1428 war on Azcapotzalco; the 1449 flood and Nezahualcóyotl's albarrada of wood and stone, three leagues long, dividing the salt lake)", "OpenHistoricalMap contributors (CC0), retrieved 2026-12-21 through overpass-api.openhistoricalmap.org: ways 201028621 and 202129754 'Dique de Nezahualcoyotl' (1453-1635), from Atzacoalco south; its last 1.7 km to the shore at Iztapalapa, where the dike met the land, added (builder's estimate)", "Broken in 1521 to let Cortés's brigantines through and not mended (UNAM IIH, https://historicas.unam.mx/publicaciones/publicadigital/libros/809/809a-05-02-ciudadfortaleza.pdf); drawn whole until 1635, the year OpenHistoricalMap ends it", "drawn only over the water of data/hydrology/historical_lakes.json (texcoco-pre-1650), each end run about 120 m onto the drawn land", "Builder's estimates (to cite): a stone-and-earth bank 16 m wide and 2 m above the lake, with a timber-bridged sluice about every 3 km"]
+        }
+      ]
     }
   ]
 }

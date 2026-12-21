@@ -1,6 +1,7 @@
 //! Causeways (landmark plan D8 "tidal flats", Task 19): a road over the flats on a stone-faced
 //! embankment, or on a deck carried by piles where the water must pass (`causeway`). Mont-
-//! Saint-Michel's 1879 causeway and the 2014 dike-road and bridge that replaced it.
+//! Saint-Michel's 1879 causeway and the 2014 dike-road and bridge that replaced it; the
+//! causeways across Lake Texcoco to Tenochtitlan, their cuts spanned by timber bridges.
 //!
 //! Model space as [`super::models`]: `+x` along the footprint from its first end (the mount)
 //! to its second (the mainland), `+z` across, `+y` up from the water (the entry's fixed ground
@@ -22,6 +23,8 @@ const ASPHALT: [u8; 3] = [86, 86, 88];
 /// The bridge's deck (oak boards on steel) and its piles.
 const DECK: [u8; 3] = [150, 130, 104];
 const PILE: [u8; 3] = [110, 112, 116];
+/// A cut's timber bridge stands on wooden posts.
+const POST: [u8; 3] = [96, 78, 58];
 
 /// How far (m) the embankment and the piles reach below the water.
 const FOOTING_M: f32 = 1.5;
@@ -41,6 +44,8 @@ struct Causeway {
     course: Vec<Vec3>,
     /// The course's points from `jetty.0` to `jetty.1` stand on piles.
     jetty: Option<(usize, usize)>,
+    /// So do those of each bridge over a cut in the bank.
+    bridges: Vec<(usize, usize)>,
     width: f32,
     road: [u8; 3],
     facing: [u8; 3],
@@ -54,6 +59,11 @@ impl Causeway {
             .map(|&[x, z, y]| Vec3::new(x, y, z))
             .collect();
         let jetty = params.jetty.map(|[a, b]| (a as usize, b as usize));
+        let bridges: Vec<(usize, usize)> = params
+            .bridges
+            .iter()
+            .map(|&[a, b]| (a as usize, b as usize))
+            .collect();
         let road = match params.road {
             Road::Gravel => GRAVEL,
             Road::Asphalt => ASPHALT,
@@ -72,13 +82,14 @@ impl Causeway {
         {
             let last = course.len() - 1;
             let length = (b - a).xz().length();
-            if length > RAMP_M + 0.1 && jetty.is_none_or(|(_, j)| j < last) {
+            if length > RAMP_M + 0.1 && jetty.iter().chain(&bridges).all(|&(_, j)| j < last) {
                 course.insert(last, b.lerp(a, RAMP_M / length));
             }
             *course.last_mut()? = b.with_y(end);
         }
         let c = Causeway {
             jetty,
+            bridges,
             width,
             road,
             facing,
@@ -90,19 +101,30 @@ impl Causeway {
                 .windows(2)
                 .all(|w| (w[1] - w[0]).xz().length() > 0.1)
             && c.width > 0.0
-            && c.jetty.is_none_or(|(a, b)| a < b && b < c.course.len());
+            && c.jetty
+                .iter()
+                .chain(&c.bridges)
+                .all(|&(a, b)| a < b && b < c.course.len());
         ok.then_some(c)
     }
 
-    fn on_piles(&self, i: usize) -> bool {
+    fn on_jetty(&self, i: usize) -> bool {
         self.jetty.is_some_and(|(a, b)| (a..b).contains(&i))
+    }
+
+    fn on_piles(&self, i: usize) -> bool {
+        self.jetty
+            .iter()
+            .chain(&self.bridges)
+            .any(|&(a, b)| (a..b).contains(&i))
     }
 }
 
 /// A causeway: `course_m` (`[x, z, top]` points from the mount to the mainland), `width_m`,
 /// `road` (`gravel` or `asphalt`), `facing` (its sides: `stone`, the default, or a dike's
-/// `grass`), and `jetty` (`[first, last]`, the course's points between
-/// which it stands on piles); the shell adds `approach_end_m`.
+/// `grass`), `jetty` (`[first, last]`, the course's points between
+/// which it stands on piles) and `bridges` (more such spans: short timber bridges over the
+/// cuts in a bank); the shell adds `approach_end_m`.
 pub fn causeway(params: &CausewayParams, seat: &Seat, lod: Lod) -> Option<Model> {
     let c = Causeway::from_params(params, seat)?;
     let mut m = Model::default();
@@ -129,7 +151,7 @@ pub fn causeway(params: &CausewayParams, seat: &Seat, lod: Lod) -> Option<Model>
             }
             face(deck, &low, Vec3::NEG_Y);
             if lod != Lod::Far {
-                let piles = m.part(PILE);
+                let piles = m.part(if c.on_jetty(i) { PILE } else { POST });
                 let len = (b - a).xz().length();
                 let n = (len / PILE_STEP_M).ceil().max(1.0) as usize;
                 for k in 0..n {
@@ -204,14 +226,16 @@ pub fn causeway(params: &CausewayParams, seat: &Seat, lod: Lod) -> Option<Model>
                 );
             }
         }
-        // Colliders in short pieces along the segment.
+        // Colliders in short pieces along the segment, each the box round its stretch of road
+        // (not padded along the course: a short bridge's gap stays open between the banks).
         let len = (b - a).xz().length();
         let n = (len / PIECE_M).ceil().max(1.0) as usize;
+        let span = (across * half).abs();
         for k in 0..n {
             let p = a.lerp(b, k as f32 / n as f32);
             let q = a.lerp(b, (k + 1) as f32 / n as f32);
-            let lo = p.min(q) - Vec3::new(half, 0.0, half);
-            let hi = p.max(q) + Vec3::new(half, 0.0, half);
+            let lo = p.min(q) - span;
+            let hi = p.max(q) + span;
             let top = p.y.max(q.y);
             let bottom = if c.on_piles(i) {
                 p.y.min(q.y) - DECK_DEPTH_M
