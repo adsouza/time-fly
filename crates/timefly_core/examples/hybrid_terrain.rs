@@ -1,7 +1,8 @@
 //! Rebuild the course-dependent terrain tables for the modern hybrid river bake.
 //!
-//! `hybrid_terrain DIR` reads `DIR/prototype.json` and writes `ridged_steps.bin` and
-//! `course_floors.bin` there. `hybrid_terrain DIR --historical` cuts the past eras' small
+//! `hybrid_terrain DIR` reads `DIR/prototype.json`, stops its HydroRIVERS courses at the lake
+//! map's shores (`hybrid_cut_at_lakes`, rewriting `prototype.json`), and writes
+//! `ridged_steps.bin` and `course_floors.bin` there. `hybrid_terrain DIR --historical` cuts the past eras' small
 //! courses from the shipped tables (`small_course_rule`), writes them as `small_courses.bin`,
 //! and bakes `historical_ridged_steps.bin` and `historical_course_floors.bin` from the past
 //! eras' table (the curated baseline `data/hydrology/rivers_today.json` with those courses).
@@ -23,7 +24,8 @@ use timefly_core::{
         params::*,
         ridged::*,
         today_rivers::{
-            parse_today_rivers, past_table_json, past_table_json_of, small_course_rule,
+            hybrid_cut_at_lakes, parse_today_rivers, past_table_json, past_table_json_of,
+            small_course_rule,
         },
     },
     region::tiles::TileSet,
@@ -46,7 +48,11 @@ fn main() {
         fs::write(out.join("small_courses.bin"), small.to_bytes()).unwrap();
         past_table_json_of(&small)
     } else {
-        fs::read_to_string(out.join("prototype.json")).unwrap()
+        let (cut, n) =
+            hybrid_cut_at_lakes(&fs::read_to_string(out.join("prototype.json")).unwrap());
+        println!("{n} courses stopped at lake shores");
+        fs::write(out.join("prototype.json"), &cut).unwrap();
+        cut
     };
     let prefix = if historical { "historical_" } else { "" };
     let (steps, floors) = bake(&json, true);
