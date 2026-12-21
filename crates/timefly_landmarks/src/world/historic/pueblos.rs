@@ -118,3 +118,49 @@ pub(super) fn san_estevan(s: &mut Site) {
         }
     });
 }
+
+/// Spruce Tree House (Mesa Verde).
+pub(super) fn spruce_tree_house(s: &mut Site) {
+    let early = s.phase == Some("early");
+    let ruin = s.phase == Some("ruin");
+    // Successive sections of the cliff recede towards the ends of the alcove.
+    s.with_finish(Finish::Stone, |s| {
+        for i in -5..=5 {
+            let x = i as f32 * 8.;
+            let setback = x * x * 0.005;
+            s.block([149, 94, 64], [x, -18. + setback, 8., 8.], 0., 20.);
+            s.taper(
+                [184, 127, 84],
+                [x, -9. + setback, 8., 19.],
+                14.,
+                20.,
+                [8., 29.],
+            );
+            if early && i > 0 {
+                continue;
+            }
+            for j in 0..2 {
+                let z = -10. + setback + j as f32 * 6.;
+                let h = if early {
+                    3.
+                } else {
+                    (2 + (i + 5) % 3 - j) as f32 * 2.8
+                };
+                if ruin {
+                    court(s, SAND, [x, z, 7.8, 5.8], 0.55, 0., h * 0.7);
+                } else {
+                    s.block(SAND, [x, z, 7.8, 5.8], 0., h);
+                    s.block(SHADE, [x, z + 2.9, 1., 0.2], h - 2., h - 0.7);
+                }
+            }
+        }
+        for i in 0..if early { 3 } else { 8 } {
+            let x = (i as f32 - 3.5) * 10.;
+            let centre = Vec2::new(x, 6. + 0.006 * x * x);
+            s.ring(SAND, centre, [3.2, 3.9], 0., 1.3);
+            if !ruin {
+                s.turn(WOOD, centre.to_array(), &[(3.5, 1.2), (3.5, 1.5)]);
+            }
+        }
+    });
+}

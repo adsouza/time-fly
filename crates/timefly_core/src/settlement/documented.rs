@@ -354,6 +354,17 @@ fn mark_nearest_canals(
     }
 }
 
+// Keep one marker for Mesa Verde, using the main dwelling until it falls
+// into ruin. The models supply the houses without a city on top of the mesa.
+fn cliff_village(age: YearsBp) -> Option<GeoDir> {
+    crate::landmarks::table::shipped()
+        .entries
+        .iter()
+        .filter(|e| e.inhabited_cliff_dwelling_at(age))
+        .min_by_key(|e| e.rank)
+        .map(|e| latlon_to_geo(e.anchor[0], e.anchor[1]))
+}
+
 /// Historical settlement markers with cartographic priority and high-fidelity status at `age`.
 pub fn historical_markers(age: YearsBp) -> Vec<HistoricalMarker> {
     let year = age.calendar_year();
@@ -397,6 +408,13 @@ pub fn historical_markers(age: YearsBp) -> Vec<HistoricalMarker> {
             });
         }
     }
+    if let Some(centre) = cliff_village(age) {
+        out.push(HistoricalMarker {
+            centre,
+            priority: 1,
+            detailed: true,
+        });
+    }
     for ((city, priority), detailed) in active.into_iter().zip(detailed_city) {
         out.push(HistoricalMarker {
             centre: city.centre,
@@ -432,7 +450,10 @@ pub fn historical_marker_sites(age: YearsBp) -> impl Iterator<Item = (GeoDir, u3
             let people = city.people_at(age)?;
             (people >= 1.0).then_some((city.centre, people as u32))
         });
-    points.chain(footprints).chain(cities)
+    points
+        .chain(footprints)
+        .chain(cliff_village(age).map(|centre| (centre, 1)))
+        .chain(cities)
 }
 
 /// Curated layouts have priority over the population-derived city footprints.

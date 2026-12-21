@@ -58,6 +58,7 @@ fn americas(s: &mut Site, id: &str) -> Option<()> {
         "palenque-palace" => maya::palenque_palace(s),
         "palenque-cross" => maya::palenque_cross(s),
         "chan-chan-bandelier" => andes::chan_chan_bandelier(s),
+        "spruce-tree-house" => pueblos::spruce_tree_house(s),
         _ => return None,
     }
     Some(())

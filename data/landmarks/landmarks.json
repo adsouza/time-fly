@@ -96855,6 +96855,77 @@
           ]
         }
       ]
+    },
+    {
+      "id": "spruce-tree-house",
+      "group": "mesa-verde",
+      "rank": 1140,
+      "name": "Spruce Tree House",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.18395,
+        -108.48699
+      ],
+      "yaw_deg": 174,
+      "footprint": {
+        "rect": [
+          91,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1211,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "spruce-tree-house",
+            "phase": "early"
+          },
+          "top_m": 20,
+          "caption": "first rooms beneath the sandstone shelf",
+          "sources": [
+            "https://whc.unesco.org/en/list/27/",
+            "https://www.nps.gov/places/sth_overlook.htm"
+          ]
+        },
+        {
+          "from": 1278,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "spruce-tree-house",
+            "phase": "village"
+          },
+          "top_m": 20,
+          "caption": "masonry village with eight kivas",
+          "sources": [
+            "https://whc.unesco.org/en/list/27/",
+            "https://www.nps.gov/places/sth_overlook.htm"
+          ]
+        },
+        {
+          "from": 1290,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "spruce-tree-house",
+            "phase": "ruin"
+          },
+          "top_m": 20,
+          "caption": "roofless rooms sheltered by the alcove",
+          "sources": [
+            "https://whc.unesco.org/en/list/27/",
+            "https://www.nps.gov/places/sth_overlook.htm"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -54,7 +54,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
     let mut sites: Vec<_> = table::shipped()
         .entries
         .iter()
-        .filter(|e| e.outside_city)
+        .filter(|e| e.outside_city && !e.inhabited_cliff_dwelling_at(age))
         .filter_map(|e| {
             let stage = standing_at(e, age)?;
             let [length, width] = e.footprint.rect;
@@ -197,6 +197,8 @@ mod tests {
         for year in [1800, 1820, 2026] {
             assert!(marked("stonehenge", YearsBp::of_year(year)));
         }
+        assert!(!marked("cliff-palace", YearsBp::of_year(1200)));
+        assert!(marked("cliff-palace", YearsBp::of_year(1280)));
         assert!(!marked("eiffel-tower", YearsBp(0.)));
         assert!(!marked("central-park", YearsBp(0.)));
         assert!(marked("millpu", YearsBp(0.)));

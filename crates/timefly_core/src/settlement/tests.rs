@@ -1393,6 +1393,36 @@ fn historical_markers_highlight_saint_louis_with_the_island_quarter() {
 }
 
 #[test]
+fn historical_markers_follow_mesa_verde_occupation() {
+    let palace = latlon_to_geo(37.1671, -108.4734);
+    let spruce = latlon_to_geo(37.18395, -108.48699);
+    for (year, expected) in [
+        (1199, None),
+        (1200, Some(palace)),
+        (1279, Some(palace)),
+        (1280, Some(spruce)),
+        (1289, Some(spruce)),
+        (1290, None),
+    ] {
+        let age = YearsBp::of_year(year);
+        let dots: Vec<_> = documented::historical_markers(age)
+            .into_iter()
+            .filter(|m| m.centre == palace || m.centre == spruce)
+            .map(|m| (m.centre, m.detailed))
+            .collect();
+        assert_eq!(
+            dots.as_slice(),
+            expected.map(|p| (p, true)).as_slice(),
+            "{year}"
+        );
+        let centres: Vec<_> = documented::historical_centres(age)
+            .filter(|&p| p == palace || p == spruce)
+            .collect();
+        assert_eq!(centres.as_slice(), expected.as_slice(), "{year}");
+    }
+}
+
+#[test]
 fn historical_markers_highlight_modelled_city_centres() {
     // Check the actual city centre, not a neighbouring dot within landmark range.
     let mut by_year = std::collections::HashMap::new();

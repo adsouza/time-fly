@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 985);
+    assert_eq!(tested.len(), 986);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1458,6 +1458,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("uxmal-magician", 950, [0., 24., 0.], true),
         ("palenque-palace", 750, [-11., 20., -11.], true),
         ("chan-chan-bandelier", 1470, [-141., 5., -108.], false),
+        ("spruce-tree-house", 1290, [5., 1.4, 6.], false),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),
