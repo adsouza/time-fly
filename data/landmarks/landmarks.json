@@ -95138,6 +95138,174 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cheomseongdae",
+      "group": "gyeongju",
+      "rank": 1111,
+      "name": "Cheomseongdae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.8347,
+        129.21899
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          10,
+          10
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 647,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cheomseongdae",
+            "phase": "silla"
+          },
+          "top_m": 9.17,
+          "caption": "granite observatory with a square cap",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Cheomseongdae"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hwangnyongsa",
+      "group": "gyeongju",
+      "rank": 1112,
+      "name": "Hwangnyongsa",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.83671,
+        129.23291
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          150,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 570,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hwangnyongsa",
+            "phase": "hall"
+          },
+          "top_m": 18,
+          "caption": "Silla temple hall",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Hwangnyongsa"
+          ]
+        },
+        {
+          "from": 645,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hwangnyongsa",
+            "phase": "pagoda"
+          },
+          "top_m": 80,
+          "caption": "nine-storey timber pagoda",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Hwangnyongsa"
+          ]
+        },
+        {
+          "from": 1238,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hwangnyongsa",
+            "phase": "footings"
+          },
+          "top_m": 1.8,
+          "caption": "stone bases after the Mongol invasion",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Hwangnyongsa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daereungwon",
+      "group": "gyeongju",
+      "rank": 1113,
+      "name": "Daereungwon royal tombs",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.83753,
+        129.21305
+      ],
+      "yaw_deg": 4,
+      "footprint": {
+        "rect": [
+          210,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "daereungwon",
+            "phase": "early"
+          },
+          "top_m": 14,
+          "caption": "early Silla burial mounds",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Daereungwon"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "daereungwon",
+            "phase": "royal"
+          },
+          "top_m": 22,
+          "caption": "great paired tumuli and satellite burials",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Daereungwon"
+          ]
+        }
+      ]
     }
   ]
 }

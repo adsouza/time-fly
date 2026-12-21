@@ -21297,17 +21297,34 @@
         "fitted": 4,
         "wings": 11
       }
+    },
+    "historic-gyeongju": {
+      "first_pack": 3795,
+      "packs": 1,
+      "buildings": 13067,
+      "heights": {
+        "reported": 2,
+        "floors": 346,
+        "ghsl_2018": 12764,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 90,
+        "conflicts": 24,
+        "fitted": 14,
+        "wings": 78
+      }
     }
   },
-  "buildings": 51418344,
-  "records": 52350364,
-  "bytes": 445092641,
+  "buildings": 51431411,
+  "records": 52363495,
+  "bytes": 445205264,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301709,
-    "conflicts": 111819,
-    "fitted": 84760,
-    "wings": 396377
+    "large": 301799,
+    "conflicts": 111843,
+    "fitted": 84774,
+    "wings": 396455
   }
 }

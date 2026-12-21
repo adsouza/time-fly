@@ -61,6 +61,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Wards,
         family: "chinese-earth-timber",
     },
+    // Gyeongju
+    Quarter {
+        at: [35.837, 129.222],
+        extent: [0.004, 0.008],
+        from: 500,
+        style: Style::Wards,
+        family: "chinese-earth-timber",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

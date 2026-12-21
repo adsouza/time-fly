@@ -1041,5 +1041,31 @@
         112.17705
       ]
     ]
+  },
+  {
+    "id": "gyeongju",
+    "name": "Gyeongju: Cheomseongdae, Hwangnyongsa, Daereungwon royal tombs",
+    "center": [
+      35.836313,
+      129.22165
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Cheomseongdae",
+        35.8347,
+        129.21899
+      ],
+      [
+        "Hwangnyongsa",
+        35.83671,
+        129.23291
+      ],
+      [
+        "Daereungwon royal tombs",
+        35.83753,
+        129.21305
+      ]
+    ]
   }
 ]
