@@ -94750,6 +94750,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "wat-xieng-thong",
+      "group": "luang-prabang",
+      "rank": 1103,
+      "name": "Wat Xieng Thong",
+      "category": "Historic buildings",
+      "anchor": [
+        19.89749,
+        102.14315
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          64,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1560,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wat-xieng-thong",
+            "phase": "sim"
+          },
+          "top_m": 15,
+          "caption": "low sweeping roofs of the royal sim",
+          "sources": [
+            "https://whc.unesco.org/en/list/479/",
+            "https://en.wikipedia.org/wiki/Wat_Xieng_Thong"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wat-xieng-thong",
+            "phase": "carriage"
+          },
+          "top_m": 18,
+          "caption": "gilded funeral carriage hall beside the sim",
+          "sources": [
+            "https://whc.unesco.org/en/list/479/",
+            "https://en.wikipedia.org/wiki/Wat_Xieng_Thong"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haw-kham",
+      "group": "luang-prabang",
+      "rank": 1104,
+      "name": "Haw Kham",
+      "category": "Historic buildings",
+      "anchor": [
+        19.8921,
+        102.13555
+      ],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [
+          78,
+          59
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1904,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haw-kham",
+            "phase": "palace"
+          },
+          "top_m": 24,
+          "caption": "white palace with a gilded central spire",
+          "sources": [
+            "https://whc.unesco.org/en/list/479/",
+            "https://en.wikipedia.org/wiki/Royal_Palace,_Luang_Prabang"
+          ]
+        }
+      ]
     }
   ]
 }

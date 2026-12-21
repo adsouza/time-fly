@@ -21227,17 +21227,34 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "historic-luang-prabang": {
+      "first_pack": 3784,
+      "packs": 2,
+      "buildings": 27523,
+      "heights": {
+        "reported": 5,
+        "floors": 25,
+        "ghsl_2018": 26930,
+        "default": 570
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 3,
+        "fitted": 1,
+        "wings": 8
+      }
     }
   },
-  "buildings": 51261681,
-  "records": 52193619,
-  "bytes": 443774549,
+  "buildings": 51289204,
+  "records": 52221149,
+  "bytes": 444007659,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301515,
-    "conflicts": 111800,
-    "fitted": 84748,
-    "wings": 396327
+    "large": 301531,
+    "conflicts": 111803,
+    "fitted": 84749,
+    "wings": 396335
   }
 }

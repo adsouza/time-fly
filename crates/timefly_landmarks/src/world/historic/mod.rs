@@ -10,6 +10,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "aghlabid-basins" => maghreb::aghlabid_basins(s),
         "chua-cau" => asia::chua_cau(s),
         "hoi-an-merchants" => asia::hoi_an_merchants(s),
+        "wat-xieng-thong" => asia::wat_xieng_thong(s),
+        "haw-kham" => asia::haw_kham(s),
         _ => return None,
     }
     Some(())
@@ -46,6 +48,7 @@ fn dome(s: &mut Site, c: Colour, p: [f32; 2], base: f32, r: f32) {
     );
 }
 
+const GOLD: Colour = [227, 169, 58];
 const SHADE: Colour = [54, 42, 34];
 
 /// A tiled hip roof with a raised ridge parallel to the frontage.

@@ -29,6 +29,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Kampong,
         family: "southeast-asian-town-ground",
     },
+    // Luang Prabang
+    Quarter {
+        at: [19.893, 102.1374],
+        extent: [0.003, 0.006],
+        from: 1353,
+        style: Style::Kampong,
+        family: "southeast-asian-town",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

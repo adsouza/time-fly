@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 948);
+    assert_eq!(tested.len(), 950);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1438,6 +1438,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
     for (id, year, [x, y, z], added) in [
         ("uqba-mosque", 836, [57., 22., 0.], true),
         ("chua-cau", 1653, [0., 4., -4.], true),
+        ("wat-xieng-thong", 1962, [-8., 8., 17.], true),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

@@ -957,5 +957,26 @@
         108.3275
       ]
     ]
+  },
+  {
+    "id": "luang-prabang",
+    "name": "Luang Prabang: Wat Xieng Thong, Haw Kham",
+    "center": [
+      19.894795,
+      102.13935
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Wat Xieng Thong",
+        19.89749,
+        102.14315
+      ],
+      [
+        "Haw Kham",
+        19.8921,
+        102.13555
+      ]
+    ]
   }
 ]
