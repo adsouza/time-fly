@@ -30,7 +30,7 @@ use serde_json::Value;
 use super::course_floor::shipped_course_floors;
 use super::params::{DEPRESSION_EPS_M, TODAY_RIVER_BURN_M};
 use super::{CubeLattice, HydroGraph, MappedLake, NodeSource};
-use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
+use crate::deep_time::{CalendarYear, PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 
 /// The shipped table's JSON.
@@ -265,7 +265,7 @@ pub fn small_course_rule() -> SmallCourses {
         .flat_map(|(c, first, end)| {
             let k = index[c];
             off_mapped_lakes(&courses[c].points, first, end, |p| {
-                on_a_mapped_lake(&lattice, p)
+                on_a_mapped_lake(&lattice, p, None)
             })
             .into_iter()
             .map(move |(first, end)| (k, first as u32, end as u32))
@@ -315,10 +315,15 @@ pub fn off_mapped_lakes(
     out
 }
 
-/// Whether the node of `lattice` nearest `(lat, lon)` holds a lake of the shipped map in a past
-/// era, as the pass reads it ([`super::SnapshotSource`]'s `mapped`): not a lake a listed
-/// reservoir replaces (dry before its dam) and not a canal's (dry before the canal).
-fn on_a_mapped_lake(lattice: &CubeLattice, (lat, lon): (f64, f64)) -> bool {
+/// Whether the node of `lattice` nearest `(lat, lon)` holds a lake of the shipped map, as the
+/// pass reads it ([`super::SnapshotSource`]'s `mapped`): not a lake a listed reservoir replaces
+/// (dry before its dam), and a canal's only when its canal filled it by `filled_by` (never
+/// without: the past eras' small courses run on through a basin a canal later flooded).
+fn on_a_mapped_lake(
+    lattice: &CubeLattice,
+    (lat, lon): (f64, f64),
+    filled_by: Option<CalendarYear>,
+) -> bool {
     use super::lakemap::{canal_lake_year, shipped_lake_map, shipped_reservoir_lakes};
     let v = lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
     let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(lattice.dir(v)));
@@ -327,9 +332,75 @@ fn on_a_mapped_lake(lattice: &CubeLattice, (lat, lon): (f64, f64)) -> bool {
         .reservoir_at(lat, lon)
         .is_some_and(|r| listed.lake(r).replaces_lake_map);
     !replaced
-        && shipped_lake_map()
-            .lake_at(lat, lon)
-            .is_some_and(|id| canal_lake_year(id).is_none())
+        && shipped_lake_map().lake_at(lat, lon).is_some_and(|id| {
+            canal_lake_year(id).is_none_or(|y| filled_by.is_some_and(|by| y <= by))
+        })
+}
+
+/// The hybrid table `json` (one course per line, as `tools/bakers/hybrid/combine.py` writes it)
+/// with each unnamed course (HydroRIVERS') stopped at the shores of the lake map's lakes
+/// ([`off_mapped_lakes`]; a canal's lake where its canal had filled it by the first hybrid era,
+/// [`HYBRID_UNTIL_BP`]), and the number of courses it cut. Each piece keeps the course's other
+/// fields and its points as written. HydroRIVERS runs a lake's feeders on through the lake, and
+/// the burn routes every course node [`TODAY_RIVER_BURN_M`] below the lake's surface: the
+/// trench drained the lakes the past eras size by their basins (Weishan Lake was dry at 1776,
+/// 2026-12-21). Cutting a cut table changes nothing.
+pub fn hybrid_cut_at_lakes(json: &str) -> (String, usize) {
+    let lattice = CubeLattice {
+        n: super::params::HYDRO_RECENT_N,
+    };
+    let first = YearsBp(HYBRID_UNTIL_BP).year();
+    let mut out = String::with_capacity(json.len());
+    let mut cut = 0;
+    for line in json.split_inclusive('\n') {
+        let body = line.trim_end_matches(['\n', ',']);
+        let course = body
+            .starts_with("{\"name\":\"\",")
+            .then(|| body.split_once("\"points\":[["))
+            .flatten();
+        let Some((head, rest)) = course else {
+            out.push_str(line);
+            continue;
+        };
+        let inner = rest
+            .strip_suffix("]]}")
+            .expect("a course line ends its points");
+        let tokens: Vec<&str> = inner.split("],[").collect();
+        let points: Vec<(f64, f64)> = tokens
+            .iter()
+            .map(|t| {
+                let (a, b) = t.split_once(',').expect("a point is lat,lon");
+                (
+                    a.parse().expect("a latitude"),
+                    b.parse().expect("a longitude"),
+                )
+            })
+            .collect();
+        let runs = off_mapped_lakes(&points, 0, points.len() - 1, |p| {
+            on_a_mapped_lake(&lattice, p, Some(first))
+        });
+        if runs == [(0, points.len() - 1)] {
+            out.push_str(line);
+            continue;
+        }
+        cut += 1;
+        let tail = &line[body.len()..];
+        let pieces: Vec<String> = runs
+            .iter()
+            .map(|&(a, b)| format!("{head}\"points\":[[{}]]}}", tokens[a..=b].join("],[")))
+            .collect();
+        if pieces.is_empty() {
+            // A course wholly in a lake: drop it, and the comma before it if it was the last.
+            if !tail.contains(',') && out.ends_with(",\n") {
+                out.truncate(out.len() - 2);
+                out.push('\n');
+            }
+            continue;
+        }
+        out.push_str(&pieces.join(",\n"));
+        out.push_str(tail);
+    }
+    (out, cut)
 }
 
 /// The past eras' table as JSON, for baking its floors and ridged steps and for their stamps:
@@ -3374,6 +3445,36 @@ mod tests {
             small_course_pieces(&[course, far, again], &[&line]),
             [(0, 0, 2), (0, 4, 6), (1, 0, 1)]
         );
+    }
+
+    #[test]
+    fn the_shipped_hybrid_courses_stop_at_lake_shores() {
+        // `hybrid_terrain DIR` cut the table before it was installed; cutting it again changes
+        // nothing, so its floors and steps were baked against these bytes.
+        let (again, cut) = hybrid_cut_at_lakes(today_rivers_json());
+        assert_eq!(cut, 0);
+        assert_eq!(again, today_rivers_json());
+    }
+
+    #[test]
+    fn a_hybrid_course_through_a_lake_splits_at_its_shores() {
+        // Lake Victoria's nodes lie on the equator at 33° E; a course across it splits into the
+        // reach above the lake and the reach below, each written as it was, and one wholly in
+        // the lake, last in the array, goes with the comma before it.
+        let json = "{\"comment\": \"t\",\n\"rivers\": [\n\
+            {\"name\":\"Kept\",\"scalerank\":3,\"points\":[[-1.0,33.0],[1.0,33.0]]},\n\
+            {\"name\":\"\",\"scalerank\":8,\"points\":[[-3.0,33.0],[-2.5,33.0],[-1.0,33.0],[0.0,33.0],[2.5,34.0],[3.0,34.0]]},\n\
+            {\"name\":\"\",\"scalerank\":8,\"points\":[[-1.0,33.0],[-0.5,33.0]]}\n]}\n";
+        let (cut, n) = hybrid_cut_at_lakes(json);
+        assert_eq!(n, 2);
+        assert_eq!(
+            cut,
+            "{\"comment\": \"t\",\n\"rivers\": [\n\
+            {\"name\":\"Kept\",\"scalerank\":3,\"points\":[[-1.0,33.0],[1.0,33.0]]},\n\
+            {\"name\":\"\",\"scalerank\":8,\"points\":[[-3.0,33.0],[-2.5,33.0]]},\n\
+            {\"name\":\"\",\"scalerank\":8,\"points\":[[2.5,34.0],[3.0,34.0]]}\n]}\n"
+        );
+        parse_today_rivers(&cut).expect("the cut table parses");
     }
 
     #[test]

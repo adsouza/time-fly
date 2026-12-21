@@ -31,6 +31,7 @@ RUN=(
   "timefly_worldgen real_bake_region desert_band_share"
   "timefly_worldgen real_bake_region todays_lakes_on_the_real_overview"
   "timefly_worldgen real_bake_region past_closed_basins_keep_to_todays_lakes"
+  "timefly_worldgen real_bake_region weishan_lake_holds_water_from_the_canal_on"
   "timefly_worldgen real_bake_region ice_age_central_europe_is_tundra_or_steppe"
   "timefly_worldgen real_bake_region ice_age_shelf_is_tundra_or_steppe"
   "timefly_worldgen real_bake_region sahara_at_10_ka_is_greener_where_the_grids_are_wetter"
@@ -153,6 +154,7 @@ COST=(
   "volcano_island_reconstructions_on_real_tiles 27"
   "no_shallow_sea_stands_on_the_ice_in_east_antarctica 23"
   "past_closed_basins_keep_to_todays_lakes 23"
+  "weishan_lake_holds_water_from_the_canal_on 20"
   "chittagong_has_a_riverside_market_in_1526 21"
   "the_bare_shelf_coast_off_hainan_is_not_ruled_straight 20"
   "ice_age_shelf_is_tundra_or_steppe 19"
@@ -168,7 +170,7 @@ COST=(
 # unit of their summed COST, so the passes they share are built once. "unit-name test test ...".
 SHARE=(
   "ancient-rivers the_niles_old_branches_ran_past_bubastis_and_naukratis the_tigris_ran_past_girsu_and_lagash the_yellow_river_ran_north_past_dezhou the_mississippi_ran_down_its_older_courses every_vessel_sails_its_water_in_its_era_and_not_outside_it"
-  "later-rivers the_yellow_river_ran_past_xuzhou_to_the_yellow_sea the_brahmaputra_ran_past_mymensingh the_indus_ran_past_nasarpur sermermiut_stands_on_the_north_shore_in_1776 real_era_pass_crosses_the_worker_wire new_orleans_draws_its_lakes_and_keeps_the_mississippi"
+  "later-rivers the_yellow_river_ran_past_xuzhou_to_the_yellow_sea weishan_lake_holds_water_from_the_canal_on the_brahmaputra_ran_past_mymensingh the_indus_ran_past_nasarpur sermermiut_stands_on_the_north_shore_in_1776 real_era_pass_crosses_the_worker_wire new_orleans_draws_its_lakes_and_keeps_the_mississippi"
 )
 
 # The rivers' older courses, checked stop by stop over many regions (about half the core suite's

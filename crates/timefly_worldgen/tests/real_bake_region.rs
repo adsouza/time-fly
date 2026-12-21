@@ -3351,6 +3351,31 @@ fn past_closed_basins_keep_to_todays_lakes() {
     }
 }
 
+/// Weishan Lake, the southern basin of Nansi Lake north of Xuzhou: dry before the Grand Canal's
+/// new course of 1567 ponded it (`data/hydrology/canal_lakes.json`), and water at 1776. Until
+/// 2026-12-21 a HydroRIVERS course ran on through it and the burn's trench drained it at 1776.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn weishan_lake_holds_water_from_the_canal_on() {
+    let tap = |h: &timefly_core::hydrology::EraHydrology| {
+        h.lake_tap(geo_to_render(latlon_to_geo(34.62, 117.25)))
+            .map(|t| &h.lakes[t.lake as usize])
+            .map(|l| (l.level_m, l.area_km2))
+    };
+    let at_1526 = tap(&past_pass(0.5, true));
+    let at_1776 = tap(&past_pass(0.25, true));
+    println!("Weishan Lake: 1526 {at_1526:?}, 1776 {at_1776:?}");
+    assert_eq!(at_1526, None);
+    // The pass's lake fills the basin to its rim (36 m), 8 m over the mapped surface (28 m),
+    // and spreads up the Nansi chain to the north-west: about 2,800 km² (2026-12-21), where
+    // today's four lakes cover about 1,270. The upper bound catches a flood of the plain.
+    let (_, area) = at_1776.expect("Weishan Lake holds water at 1776");
+    assert!(
+        (100.0..4_000.0).contains(&area),
+        "Weishan Lake at 1776: {area} km2"
+    );
+}
+
 /// The Harappan towns this check measures, with the farthest the drawn water may lie from each
 /// (km): every one stood on a river or a flood channel (`data/hydrology/rivers_past.json`).
 const HARAPPAN_RIVER_TOWNS: [(&str, f64); 5] = [

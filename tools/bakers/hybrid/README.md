@@ -18,8 +18,12 @@ only replaces the hybrid set. The estuary overlay and Farakka diversion remain p
 The regional bakes select reaches at ≥20 m³/s. The merge retains courses
 outside the three regions and a named set of major courses and hand additions.
 It removes HydroRIVERS edges with both endpoints within 12 km of the protected
-lines, keeping joining edges. This heuristic and the named exceptions were tuned using regional route checks. See combine.py for the list. The compiled table contains
-15,597 lines. The floor and ridge tables must be generated against the same bytes.
+lines, keeping joining edges. This heuristic and the named exceptions were tuned using regional route checks. See combine.py for the list. `hybrid_terrain DIR`
+then stops each HydroRIVERS course at the lake map's shores (`hybrid_cut_at_lakes`, rewriting
+DIR/prototype.json before it bakes): HydroRIVERS runs a lake's feeders on through the lake, and
+the burn's trench drained lakes the eras from 1776 size by their basins (2026-12-21: 399 courses
+cut, Weishan Lake among their lakes). The compiled table contains 15,819 lines. The floor and
+ridge tables must be generated against the same bytes.
 
 [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers), HydroSHEDS,
 Lehner & Grill (2013), supplies both the new courses and the comparison reference.
