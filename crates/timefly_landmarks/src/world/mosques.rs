@@ -3,7 +3,7 @@ use super::*;
 use castles::GOLD;
 const JADE: Colour = [34, 123, 100];
 const BLUE: Colour = [43, 137, 166];
-const SAND: Colour = [197, 151, 98];
+pub(super) const SAND: Colour = [197, 151, 98];
 
 pub(super) fn samarra(s: &mut Site) {
     s.block(SAND, [0., -34., 158., 240.], 0., 0.65);
@@ -363,16 +363,27 @@ pub(super) fn selimiye(s: &mut Site) {
     s.roundel(WHITE, [0., 32.], &[(4., 1.), (4., 3.)]);
 }
 pub(super) fn cordoba(s: &mut Site) {
+    use super::cordoba::{self, AISLE_M};
+    // Up close the prayer hall (and the cathedral in it) is hollow, open from the courtyard.
+    let hollow = s.near();
+    let church = s.phase != Some("mosque");
     s.block([204, 162, 118], [0., 0., 128., 177.], 0., 0.9);
-    s.block(SAND, [0., -26., 128., 122.], 0.9, 12.);
+    if hollow {
+        cordoba::build(s);
+    } else {
+        s.block(SAND, [0., -26., 128., 122.], 0.9, 12.);
+    }
     for i in -9..=9 {
-        s.taper(
-            RED,
-            [i as f32 * 6.7, -26., 6.65, 122.],
-            12.,
-            15.,
-            [0.32, 122.],
-        );
+        let x = i as f32 * AISLE_M;
+        let spans = if hollow {
+            cordoba::roof_spans(x, church)
+        } else {
+            vec![[-87., 35.]]
+        };
+        for [z0, z1] in spans {
+            let len = z1 - z0;
+            s.taper(RED, [x, (z0 + z1) / 2., 6.65, len], 12., 15., [0.32, len]);
+        }
     }
     for side in [-1., 1.] {
         s.block(SAND, [side * 61., 61., 5., 54.], 0., 9.);
@@ -389,10 +400,12 @@ pub(super) fn cordoba(s: &mut Site) {
         }
     }
     s.block(SAND, [31., 82., 13., 13.], 0., 35.);
-    if s.phase != Some("mosque") {
-        s.block(PALE, [0., -27., 26., 82.], 12., 28.);
+    if church {
+        if !hollow {
+            s.block(PALE, [0., -27., 26., 82.], 12., 28.);
+            s.block(PALE, [0., -27., 66., 22.], 12., 29.);
+        }
         s.taper(RED, [0., -27., 28., 83.], 28., 37., [0.7, 80.]);
-        s.block(PALE, [0., -27., 66., 22.], 12., 29.);
         s.taper(RED, [0., -27., 67., 23.], 29., 36., [64., 1.]);
         s.dome_on(STONE, [0., -27.], 33., 12., 9.);
         if s.phase.is_none() {

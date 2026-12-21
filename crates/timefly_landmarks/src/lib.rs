@@ -75,6 +75,7 @@ pub mod river_temples;
 pub mod semuc;
 pub mod shells;
 pub mod sinhala;
+mod st_pauls;
 pub mod stadium;
 pub mod statues;
 mod stone_monuments;

@@ -354,6 +354,48 @@ pub(super) fn drum(
     }
 }
 
+/// Lid colliders for the upper half of a [`super::parts::hollow_dome`] over the full circle
+/// (radii `r`, from `base` with `rise`), whose own colliders stand upright and leave its flat
+/// top open: `slices` flat rings from 45° up to the crown, each cut in `segs` boxes.
+pub(super) fn dome_lid(m: &mut Model, c: Vec2, r: [f32; 2], base: f32, rise: f32, slices: usize) {
+    let rise_in = (rise - (r[1] - r[0]) * 0.7).max(0.5);
+    let ring = |phi: f32| {
+        let y = if phi >= std::f32::consts::FRAC_PI_2 - 1e-4 {
+            base + rise
+        } else {
+            base + 0.5 * (rise + rise_in) * phi.sin()
+        };
+        (r[1] * phi.cos(), y)
+    };
+    let segs = 16;
+    let step = std::f32::consts::TAU / segs as f32;
+    for i in 0..slices {
+        let phi0 = std::f32::consts::FRAC_PI_4 * (1.0 + i as f32 / slices as f32);
+        let phi1 = std::f32::consts::FRAC_PI_4 * (1.0 + (i + 1) as f32 / slices as f32);
+        let ((r0, y0), (r1, y1)) = (ring(phi0), ring(phi1));
+        // Half way between the slice's low and high edges, so the box barely dips under it.
+        let bottom = 0.5 * (y0 + y1);
+        let top = y1 + 0.6;
+        for k in 0..segs {
+            let t = (k as f32 + 0.5) * step;
+            let mid = 0.5 * (r0 + r1);
+            m.colliders.push(Collider {
+                yaw: -t,
+                centre: Vec3::new(
+                    c.x + mid * t.cos(),
+                    0.5 * (bottom + top),
+                    c.y + mid * t.sin(),
+                ),
+                half: Vec3::new(
+                    0.5 * (r0 - r1).max(0.3),
+                    0.5 * (top - bottom),
+                    r0 * (0.5 * step).tan(),
+                ),
+            });
+        }
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod probe {
     //! Checks shared by the interiors' tests.

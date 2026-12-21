@@ -518,7 +518,8 @@ fn gable_roofs_rise_to_their_ridge_over_the_long_sides() {
 #[test]
 fn st_pauls_stone_darkens_with_the_smoke_and_is_cleaned() {
     let walls = |from| {
-        let m = surveyed_parts(&st_pauls(from), Lod::Mid).unwrap();
+        // Far off, where only the outside is drawn (the hollow body keeps its inside stone).
+        let m = surveyed_parts(&st_pauls(from), Lod::Far).unwrap();
         m.meshes()
             .iter()
             .map(|(c, _)| *c)

@@ -429,8 +429,9 @@ fn philae_changes_islands() {
 fn cordoba_gains_a_crossing_above_the_prayer_hall() {
     for (year, crossing) in [(1026, false), (1776, true)] {
         let m = at("cordoba", year);
-        assert_eq!(occupied(&m, 0., 25., -27.), crossing);
-        assert!(occupied(&m, 48., 11., -27.));
+        // Up close the cathedral is hollow: its nave's vault over the prayer hall's ceiling.
+        assert_eq!(occupied(&m, 0., 28.2, -50.), crossing);
+        assert!(occupied(&m, 48., 12.3, -27.));
     }
 }
 #[test]
