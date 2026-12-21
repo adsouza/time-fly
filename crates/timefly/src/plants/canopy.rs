@@ -533,9 +533,10 @@ mod tests {
         let mut mesh = Crowns::default();
         mesh.add(&palm, DVec3::new(3., 10., 4.));
         let bark = plant_vertex_colour(PlantPart::Bark, 0., false);
-        let trunks = mesh
-            .indices
-            .chunks_exact(3)
+        let (triangles, remainder) = mesh.indices.as_chunks::<3>();
+        assert!(remainder.is_empty());
+        let trunks = triangles
+            .iter()
             .filter(|face| face.iter().all(|&i| mesh.colours[i as usize] == bark));
         assert_eq!(trunks.clone().count(), 3);
         for face in trunks {
