@@ -1836,6 +1836,38 @@ fn a_homestead_citys_districts_are_homesteads_of_round_houses() {
         // The homesteads' paths: streets between the lots and the yards' paths.
         assert!(l.paths.len() > l.buildings.len(), "{style:?}");
     }
+    // A whole district's homesteads reach every edge (no strip left between districts) and
+    // don't stand in straight lines (the render from 400 m showed rows and columns).
+    let d = District {
+        homesteads: true,
+        ..full(Style::Ring)
+    };
+    let mut s = site(Style::Ring, d, 9);
+    s.centre = zimbabwe;
+    let l = layout(d, &s);
+    let half = d.side_m() / 2.0;
+    let edge = |f: fn(&[f64; 2]) -> f64| {
+        l.buildings
+            .iter()
+            .map(|b| f(&b.footprint.centre))
+            .fold(f64::MIN, f64::max)
+    };
+    for far in [
+        edge(|c| c[0]),
+        edge(|c| -c[0]),
+        edge(|c| c[1]),
+        edge(|c| -c[1]),
+    ] {
+        assert!(far > half - 25.0, "{far}");
+    }
+    let mut xs: Vec<i64> = l
+        .buildings
+        .iter()
+        .map(|b| (b.footprint.centre[0] / 2.0).round() as i64)
+        .collect();
+    xs.sort_unstable();
+    xs.dedup();
+    assert!(xs.len() > 150, "{} distinct columns", xs.len());
     let d = full(Style::Medieval);
     let mut s = site(Style::Medieval, d, 5);
     s.centre = zimbabwe;
