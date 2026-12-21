@@ -27,6 +27,7 @@ mod forts;
 mod grand_central;
 mod hanoi;
 mod hattusa;
+mod historic;
 mod khorsabad;
 mod knossos;
 mod konark;
@@ -269,6 +270,7 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| nimrud::build(s, id))
         .or_else(|| khorsabad::build(s, id))
         .or_else(|| catalhoyuk::build(s, id))
+        .or_else(|| historic::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

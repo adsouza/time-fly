@@ -50,7 +50,8 @@ use std::sync::LazyLock;
 /// Historic Nimrud (Kalhu) monuments occupy 1093–1094.
 /// Khorsabad (Dur-Sharrukin) monuments occupy 1095–1096.
 /// Çatalhöyük monuments occupy 1097–1098.
-pub const MAX_RANK: u32 = 1098;
+/// Historic city ensembles (#825) begin at 1099.
+pub const MAX_RANK: u32 = 1144;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -308,6 +309,14 @@ pub enum PrecinctGround {
 }
 
 impl Entry {
+    /// Mesa Verde has no conventional city footprint. Its occupied dwellings
+    /// contribute a settlement dot instead of a standalone landmark star.
+    pub fn inhabited_cliff_dwelling_at(&self, age: crate::deep_time::YearsBp) -> bool {
+        matches!(self.id.as_str(), "cliff-palace" | "spruce-tree-house")
+            && super::standing_at(self, age)
+                .is_some_and(|s| matches!(s.state, State::Begun | State::Built))
+    }
+
     /// The radius (m) of the circle round the anchor that holds the footprint and its shoulder.
     pub fn reach_m(&self) -> f64 {
         let [l, w] = self.footprint.rect;

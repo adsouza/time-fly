@@ -14,7 +14,7 @@ railway and tram connections that supplement the regional maps at individual cro
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
 | `outside_city` | Optional, defaults to false. Mark a standalone destination outside the city on the globe and during descent. Use the main structure of a complex and leave its subsidiary parts unmarked. Only stages with a visible footprint qualify. |
-| `rank`, `group` | Catalog rank (1–934) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1 through `MAX_RANK`) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -793,3 +793,18 @@ The Neolithic proto-city on the Konya plain:
   [`world/catalhoyuk.rs`](../../crates/timefly_landmarks/src/world/catalhoyuk.rs)): the East Mound
   (1097; roof-entered houses on a mound that grows into a 20 m tell, with today's excavation
   shelters) and the Chalcolithic West Mound (1098).
+
+## Historic city ensembles (#825)
+
+Each land ensemble reserves a separate pad so streets, squares and relief can continue
+between monuments. Heights and plans are schematic. For recurring building types
+the anchor locates a representative block. Stage dates for gradual construction,
+abandonment and weathering are modelling boundaries within the cited periods.
+The city table uses the same convention for its additional footprint estimates.
+Surviving old quarters keep their local housing styles inside modern footprints.
+
+The stage sources in [the catalogue](landmarks.json) describe the structures.
+Locations and wall courses also use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under the ODbL. The [wall table](../culture/cities/walls.json) lists the source
+ways. [Historical towns](../culture/cities/historical_towns.json) records the
+settlement assumptions used to regenerate the city table.

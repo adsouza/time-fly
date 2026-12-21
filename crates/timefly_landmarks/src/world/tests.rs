@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 944);
+    assert_eq!(tested.len(), 990);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1309,6 +1309,14 @@ fn babylon_monuments_evolve_across_eras() {
 }
 
 #[test]
+fn uqba_doors_stay_with_the_expanded_hall() {
+    let original = at("uqba-mosque", 700);
+    let expanded = at("uqba-mosque", 900);
+    assert!(!occupied(&original, -23.4, 4., 32.));
+    assert!(occupied(&expanded, -23.4, 4., 32.));
+}
+
+#[test]
 fn nineveh_monuments_evolve_across_eras() {
     let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
     let top = |id, year| {
@@ -1422,4 +1430,43 @@ fn mycenae_nimrud_khorsabad_and_catalhoyuk_monuments_evolve_across_eras() {
     assert!((top("catalhoyuk-east-mound", -5000) - 20.0).abs() < 1.5);
     assert!((top("catalhoyuk-east-mound", 2020) - 26.0).abs() < 1.5);
     assert!(standing_at(e("catalhoyuk-west-mound"), YearsBp::of_year(-6500)).is_none());
+}
+
+#[test]
+fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
+    // Probe one architectural feature on either side of each change.
+    for (id, year, [x, y, z], added) in [
+        ("uqba-mosque", 836, [57., 22., 0.], true),
+        ("chua-cau", 1653, [0., 4., -4.], true),
+        ("wat-xieng-thong", 1962, [-8., 8., 17.], true),
+        ("fifty-five-windows", 1754, [-24., 6., 18.], true),
+        ("jaisalmer-raj-mahal", 1700, [0., 18., -10.], true),
+        ("rishengchang", 1823, [29., 6., 0.], true),
+        ("hwangnyongsa", 1238, [-18., 50., 0.], false),
+        ("ghadames-roofs", 1500, [10., 7., 7.], true),
+        ("djenne-market", 1861, [0., 7., 8.], true),
+        ("beit-al-ajaib", 2020, [0., 23., 13.], false),
+        ("harar-jugol", 1900, [0., 8., -16.], true),
+        ("sao-sebastiao", 1583, [0., 8., 32.], true),
+        ("pont-faidherbe", 1897, [0., 4., 0.], true),
+        ("ollanta-temple-hill", 1500, [47., 37., 1.], true),
+        ("al-qarawiyyin", 1143, [0., 5., 38.], true),
+        ("qorikancha", 1533, [0., 10., 23.], false),
+        ("lamu-fort", 1821, [0., 9., 16.], true),
+        ("taos-north", 1540, [3., 11., -10.], true),
+        ("acoma-rows", 1599, [-12., 4., -32.], false),
+        ("uxmal-magician", 950, [0., 24., 0.], true),
+        ("palenque-palace", 750, [-11., 20., -11.], true),
+        ("chan-chan-bandelier", 1470, [-141., 5., -108.], false),
+        ("spruce-tree-house", 1290, [5., 1.4, 6.], false),
+        ("tetitla", 650, [1., 5., 1.], false),
+        ("tikal-central-acropolis", 950, [0., 17., -35.], false),
+    ] {
+        assert_eq!(
+            occupied(&at(id, year - 1), x, y, z),
+            !added,
+            "{id} before {year}"
+        );
+        assert_eq!(occupied(&at(id, year), x, y, z), added, "{id} in {year}");
+    }
 }

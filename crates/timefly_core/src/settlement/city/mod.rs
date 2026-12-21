@@ -42,11 +42,11 @@ pub use badgir::{BADGIRS_FROM_CE, rooftop_chance as badgir_chance};
 pub use building_uses::BuildingUse;
 pub use civic::Ground as CivicGround;
 pub use fabric::District as FabricDistrict;
-pub(in crate::settlement) use fabric::layout_with_brownstones;
 pub use fabric::{
     BlockSurvey, DISTRICT_CELLS, STATIONS_FROM_CE, SiteBazaar, StreetBlock, Surface, grain,
     site_bazaars, temples_held,
 };
+pub(in crate::settlement) use fabric::{has_historic_quarter_at, layout_with_brownstones};
 pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay};
 pub use ghsl::{ModernCity, prepare_epoch};
 pub use playgrounds::Playground;
