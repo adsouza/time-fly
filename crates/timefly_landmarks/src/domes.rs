@@ -246,7 +246,20 @@ pub fn surveyed_parts(st: &SiteYear, lod: Lod) -> Option<Model> {
         .unwrap_or(&site.walls[0])
         .rgb;
     let mut m = Model::default();
-    for p in site.parts.iter().filter(|p| p.stands(year)) {
+    // Up close Wren's cathedral is hollow: its own shells replace the parts that fill it.
+    let hollow = st.site == "st-pauls" && super::st_pauls::hollow(year, lod);
+    if hollow {
+        super::st_pauls::build(&mut m, year, walls, lod);
+    }
+    for (i, p) in site
+        .parts
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.stands(year))
+    {
+        if hollow && super::st_pauls::replaces(i) {
+            continue;
+        }
         if lod == Lod::Far && p.area() < FAR_MIN_M2 && (p.top_m - p.base_m) < FAR_MIN_HEIGHT_M {
             continue;
         }

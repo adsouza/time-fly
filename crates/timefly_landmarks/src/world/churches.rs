@@ -161,36 +161,53 @@ pub(super) fn kizhi(s: &mut Site) {
 }
 
 pub(super) fn florence_duomo(s: &mut Site) {
+    use super::florence::{self, DOME, DRUM_TOP_M, OCTAGON_C as P, PHASE};
     let green = [74, 109, 96];
-    let p = Vec2::new(46., 0.);
-    s.block(WHITE, [-19., 0., 96., 40.], 0., 33.);
-    s.taper(RED, [-19., 0., 98., 42.], 33., 45., [98., 2.]);
-    for d in [Vec2::X, Vec2::Y, Vec2::NEG_Y] {
-        let a = p + d * 27.;
-        s.turn(
-            WHITE,
-            a.to_array(),
-            &[(19., 0.), (19., 30.), (15., 39.), (0., 46.)],
+    // Up close the cathedral is hollow, open to the fly through its west portals.
+    let hollow = s.near();
+    if hollow {
+        florence::build(s);
+        // The nave's roof stops at the octagon's west face.
+        let east = P.x - 25.87;
+        let west = -68.;
+        let mid = (east + west) / 2.;
+        s.taper(
+            RED,
+            [mid, 0., east - west, 42.],
+            33.,
+            45.,
+            [east - west, 2.],
         );
-    }
-    // Eight planar sails. Keep the marble ribs aligned with the vertices.
-    let profile = [(27., 53.), (26., 65.), (22., 77.), (15., 89.), (6., 98.)];
-    for (c, ring) in [(WHITE, &[(28., 0.), (28., 53.)][..]), (RED, &profile)] {
-        super::super::parts::lathe(s.m.part(c), p, ring, 8, 0.);
-    }
-    for ab in [(0., 54., 25.), (54., 78., 23.), (78., 97., 13.)] {
-        s.m.collide(
-            point(p, (ab.0 + ab.1) / 2.),
-            Vec3::new(ab.2 * 2., ab.1 - ab.0, ab.2 * 2.),
-        );
+    } else {
+        s.block(WHITE, [-19., 0., 96., 40.], 0., 33.);
+        s.taper(RED, [-19., 0., 98., 42.], 33., 45., [98., 2.]);
+        for d in [Vec2::X, Vec2::Y, Vec2::NEG_Y] {
+            let a = P + d * 27.;
+            s.turn(
+                WHITE,
+                a.to_array(),
+                &[(19., 0.), (19., 30.), (15., 39.), (0., 46.)],
+            );
+        }
+        // Eight planar sails. Keep the marble ribs aligned with the vertices.
+        for (c, ring) in [(WHITE, &[(28., 0.), (28., DRUM_TOP_M)][..]), (RED, &DOME)] {
+            super::super::parts::lathe(s.m.part(c), P, ring, 8, PHASE);
+        }
+        for ab in [(0., 54., 25.), (54., 78., 23.), (78., 97., 13.)] {
+            s.m.collide(
+                point(P, (ab.0 + ab.1) / 2.),
+                Vec3::new(ab.2 * 2., ab.1 - ab.0, ab.2 * 2.),
+            );
+        }
     }
     for i in 0..8 {
-        for pair in profile.windows(2) {
-            let at = |(r, y)| point(p + radial(i, 8) * r, y);
+        let out = Vec2::from_angle(PHASE + TAU * i as f32 / 8.);
+        for pair in DOME.windows(2) {
+            let at = |(r, y)| point(P + out * r, y);
             s.rod(WHITE, at(pair[0]), at(pair[1]), 0.74);
         }
     }
-    s.turn(WHITE, p.to_array(), &[(6., 97.), (5., 105.), (0.6, 116.)]);
+    s.turn(WHITE, P.to_array(), &[(6., 97.), (5., 105.), (0.6, 116.)]);
     s.block(WHITE, [-58., 32., 15., 15.], 0., 85.);
     s.turn(
         WHITE,
@@ -210,9 +227,22 @@ pub(super) fn florence_duomo(s: &mut Site) {
     }
     if s.phase.is_none() {
         for z in [-12., 0., 12.] {
-            s.block(green, [-67., z, 1.6, 9.], 0., 17.);
+            if hollow {
+                // The portal's green frame round its open door.
+                let (_, half, head) = florence::portals()
+                    .into_iter()
+                    .find(|p| p.0 == z)
+                    .expect("a portal");
+                for d in [-1., 1.] {
+                    let w = 4.5 - half;
+                    s.block(green, [-67.4, z + d * (half + w / 2.), 0.8, w], 0., 17.);
+                }
+                s.block(green, [-67.4, z, 0.8, 2. * half], head, 17.);
+            } else {
+                s.block(green, [-67., z, 1.6, 9.], 0., 17.);
+                s.block(DARK, [-68., z, 1., 6.], 0., 13.);
+            }
             s.taper(PALE, [-67., z, 2., 11.], 17., 25., [2., 0.2]);
-            s.block(DARK, [-68., z, 1., 6.], 0., 13.);
         }
     }
 }
