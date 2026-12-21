@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 946);
+    assert_eq!(tested.len(), 948);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1435,7 +1435,10 @@ fn mycenae_nimrud_khorsabad_and_catalhoyuk_monuments_evolve_across_eras() {
 #[test]
 fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
     // Probe one architectural feature on either side of each change.
-    for (id, year, [x, y, z], added) in [("uqba-mosque", 836, [57., 22., 0.], true)] {
+    for (id, year, [x, y, z], added) in [
+        ("uqba-mosque", 836, [57., 22., 0.], true),
+        ("chua-cau", 1653, [0., 4., -4.], true),
+    ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),
             !added,

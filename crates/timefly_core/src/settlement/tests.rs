@@ -1386,7 +1386,7 @@ fn historical_markers_follow_the_documented_settlement_phases() {
 fn historical_markers_highlight_modelled_city_centres() {
     // Check the actual city centre, not a neighbouring dot within landmark range.
     let mut by_year = std::collections::HashMap::new();
-    for (name, year) in [("Kairouan", 1000)] {
+    for (name, year) in [("Kairouan", 1000), ("Hội An", 1776)] {
         let city = recorded::shipped_cities()
             .iter()
             .find(|c| c.name == name)

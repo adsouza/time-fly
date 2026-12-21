@@ -21,6 +21,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Medina,
         family: "mediterranean-stone",
     },
+    // Hội An
+    Quarter {
+        at: [15.8775, 108.3286],
+        extent: [0.0021, 0.005],
+        from: 1550,
+        style: Style::Kampong,
+        family: "southeast-asian-town-ground",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

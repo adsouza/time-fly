@@ -94638,6 +94638,118 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chua-cau",
+      "group": "hoi-an",
+      "rank": 1101,
+      "name": "Chùa Cầu",
+      "category": "Historic buildings",
+      "anchor": [
+        15.87711,
+        108.32602
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          24,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1595,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chua-cau",
+            "phase": "bridge"
+          },
+          "top_m": 6,
+          "caption": "roofed timber crossing between the merchant quarters",
+          "sources": [
+            "https://whc.unesco.org/en/list/948/",
+            "https://en.wikipedia.org/wiki/Japanese_Covered_Bridge"
+          ]
+        },
+        {
+          "from": 1653,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chua-cau",
+            "phase": "shrine"
+          },
+          "top_m": 8,
+          "caption": "shrine to the north of the bridge",
+          "sources": [
+            "https://whc.unesco.org/en/list/948/",
+            "https://en.wikipedia.org/wiki/Japanese_Covered_Bridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hoi-an-merchants",
+      "group": "hoi-an",
+      "rank": 1102,
+      "name": "Trần Phú merchant houses",
+      "category": "Historic buildings",
+      "anchor": [
+        15.87708,
+        108.3275
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          66,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hoi-an-merchants",
+            "phase": "port"
+          },
+          "top_m": 6,
+          "caption": "single-storey trading houses with open light wells",
+          "sources": [
+            "https://whc.unesco.org/en/list/948/",
+            "https://en.wikipedia.org/wiki/Hội_An"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hoi-an-merchants",
+            "phase": "shop"
+          },
+          "top_m": 9,
+          "caption": "ochre shophouses with shuttered timber galleries",
+          "sources": [
+            "https://whc.unesco.org/en/list/948/",
+            "https://en.wikipedia.org/wiki/Hội_An"
+          ]
+        }
+      ]
     }
   ]
 }

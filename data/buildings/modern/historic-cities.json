@@ -936,5 +936,26 @@
         10.0954
       ]
     ]
+  },
+  {
+    "id": "hoi-an",
+    "name": "Hội An: Chùa Cầu, Trần Phú merchant houses",
+    "center": [
+      15.877095,
+      108.32676
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Chùa Cầu",
+        15.87711,
+        108.32602
+      ],
+      [
+        "Trần Phú merchant houses",
+        15.87708,
+        108.3275
+      ]
+    ]
   }
 ]

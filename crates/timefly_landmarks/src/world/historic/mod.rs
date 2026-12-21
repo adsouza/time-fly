@@ -1,12 +1,15 @@
 //! Dated monuments and residential ensembles of historic towns. All lengths in metres.
 //! Local +X follows the bearing in the catalogue, +Z points to its right.
 use super::*;
+mod asia;
 mod maghreb;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
         "uqba-mosque" => maghreb::uqba_mosque(s),
         "aghlabid-basins" => maghreb::aghlabid_basins(s),
+        "chua-cau" => asia::chua_cau(s),
+        "hoi-an-merchants" => asia::hoi_an_merchants(s),
         _ => return None,
     }
     Some(())
@@ -41,4 +44,16 @@ fn dome(s: &mut Site, c: Colour, p: [f32; 2], base: f32, r: f32) {
             (0., base + r),
         ],
     );
+}
+
+const SHADE: Colour = [54, 42, 34];
+
+/// A tiled hip roof with a raised ridge parallel to the frontage.
+fn hip(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
+    s.with_finish(Finish::RoofTile, |s| {
+        s.taper(c, [x, z, l, w], lo, hi, [l * 0.74, 0.45]);
+        if s.near() {
+            s.block(c, [x, z, l * 0.8, 0.6], hi - 0.15, hi + 0.2);
+        }
+    });
 }

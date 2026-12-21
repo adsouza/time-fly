@@ -21210,15 +21210,32 @@
         "fitted": 88,
         "wings": 435
       }
+    },
+    "historic-hoi-an": {
+      "first_pack": 3780,
+      "packs": 4,
+      "buildings": 55093,
+      "heights": {
+        "reported": 12,
+        "floors": 89,
+        "ghsl_2018": 54648,
+        "default": 344
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51206588,
-  "records": 52138526,
-  "bytes": 443321249,
+  "buildings": 51261681,
+  "records": 52193619,
+  "bytes": 443774549,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301496,
+    "large": 301515,
     "conflicts": 111800,
     "fitted": 84748,
     "wings": 396327
