@@ -65763,13 +65763,41 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "london-british-museum"
+            "site": "london-british-museum",
+            "phase": "quadrangle"
           },
-          "caption": "London, 1852",
+          "caption": "Smirke's museum round its open quadrangle, 1852",
           "sources": [
             "https://en.wikipedia.org/wiki/British_Museum"
           ],
-          "top_m": 28.0
+          "top_m": 25.0
+        },
+        {
+          "from": 1857,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-british-museum",
+            "phase": "reading-room"
+          },
+          "caption": "the Round Reading Room in the quadrangle, ringed by iron book stacks, 1857",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reading_Room_(British_Museum)"
+          ],
+          "top_m": 33.0
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-british-museum"
+          },
+          "caption": "Foster's Great Court roofs the cleared quadrangle, 2000",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Court_at_the_British_Museum"
+          ],
+          "top_m": 36.0
         }
       ]
     },

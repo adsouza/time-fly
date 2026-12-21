@@ -76,7 +76,20 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "reichstag-building" => {
             let ruin = matches!(s.phase, Some("frame" | "shell"));
             let body = if ruin { STONE } else { PALE };
-            s.masonry(body, [0., 0., 137., 96.], 0., 28.);
+            // Foster's building is hollow up close: the chamber under the open cupola.
+            let foster = s.phase.is_none() && s.near();
+            if foster {
+                super::super::reichstag::body(s, body);
+                s.facade(
+                    DARK,
+                    [0., 0., 137., 96.],
+                    0.,
+                    super::super::reichstag::WALL_TOP_M,
+                    false,
+                );
+            } else {
+                s.masonry(body, [0., 0., 137., 96.], 0., 28.);
+            }
             for (x, z) in [(54., 37.), (-54., 37.), (54., -37.), (-54., -37.)] {
                 s.masonry(STONE, [x, z, 23., 22.], 0., 36.);
             }
@@ -88,6 +101,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
                 }
                 Some("frame") => s.truss(METAL, [0., 0., 36., 36.], 28., 68.),
                 Some("shell" | "postwar") => {}
+                _ if foster => super::super::reichstag::dome(s),
                 _ => s.vault(GLASS, [0., 0., 40., 40.], 28., 47.),
             }
             s.portico(body, [0., 51., 47., 12.], 0., 33.);
