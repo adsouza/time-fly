@@ -3537,7 +3537,7 @@ fn sumerian_towns_stand_by_the_euphrates() {
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
 
-/// Towns on the Yellow River's course to the Yellow Sea of 1495-1855 CE, with their centres
+/// Towns on the Yellow River's course to the Yellow Sea of 1128-1855 CE, with their centres
 /// (lat, lon) and the farthest the drawn water may lie from each (km): the abandoned bed runs
 /// through Xuzhou and by Suqian and Huai'an's Qingjiangpu (`data/hydrology/rivers_past.json`).
 const YELLOW_SEA_RIVER_TOWNS: [(&str, (f64, f64), f64); 3] = [

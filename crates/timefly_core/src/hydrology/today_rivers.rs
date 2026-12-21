@@ -2084,17 +2084,24 @@ mod tests {
         );
     }
 
-    /// From 1495 to 1855 CE the Yellow River left today's course at Tongwaxiang (Lankao) for
-    /// the Yellow Sea, past Xuzhou, Suqian and Huai'an: at 1526 (the curated table) and 1776
-    /// (the modern hybrid) its course runs on unbroken from the Loess Plateau to the shore by
-    /// Binhai, and today's lower river to the Bohai is gone; from 1857 today's is back.
+    /// From 1128 to 1855 CE the Yellow River left today's course at Tongwaxiang (Lankao) for
+    /// the Yellow Sea, past Xuzhou, Suqian and Huai'an: at the medieval stops and 1526 (the
+    /// curated table) and 1776 (the modern hybrid) its course runs on unbroken from the Loess
+    /// Plateau to the shore by Binhai, and today's lower river to the Bohai is gone; from 1857
+    /// today's is back.
     #[test]
     fn the_yellow_river_ran_to_the_yellow_sea() {
         let near =
             |pts: &[(f64, f64)], at: (f64, f64), km: f64| pts.iter().any(|&p| patch_km(at, p) < km);
         let lanzhou = (36.06, 103.83);
         let bohai_mouth = (37.77, 119.17);
-        for (year, hybrid) in [(1526.0, false), (1776.0, true)] {
+        for (year, hybrid) in [
+            (1200.0, false),
+            (1350.0, false),
+            (1450.0, false),
+            (1526.0, false),
+            (1776.0, true),
+        ] {
             let courses = era_courses(bce_to_bp(1.0 - year));
             let river: Vec<&TodayRiver> = courses
                 .iter()
