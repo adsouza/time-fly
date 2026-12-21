@@ -96020,6 +96020,148 @@
           ]
         }
       ]
+    },
+    {
+      "id": "qorikancha",
+      "group": "cusco",
+      "rank": 1127,
+      "name": "Qorikancha and Santo Domingo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -13.52021,
+        -71.97541
+      ],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [
+          93,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qorikancha",
+            "phase": "sun"
+          },
+          "top_m": 13,
+          "caption": "gold band above the fitted stone of the Sun Temple",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Coricancha"
+          ]
+        },
+        {
+          "from": 1533,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qorikancha",
+            "phase": "stripped"
+          },
+          "top_m": 6,
+          "caption": "stripped Inca precinct",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Coricancha"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qorikancha",
+            "phase": "convent"
+          },
+          "top_m": 26,
+          "caption": "convent raised over the surviving Inca walls",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Coricancha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cusco-cathedral",
+      "group": "cusco",
+      "rank": 1128,
+      "name": "Cusco Cathedral",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -13.51628,
+        -71.97785
+      ],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [
+          94,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cusco-cathedral",
+            "phase": "palace"
+          },
+          "top_m": 10,
+          "caption": "Viracocha’s palace on the plaza",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Cusco_Cathedral"
+          ]
+        },
+        {
+          "from": 1560,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cusco-cathedral",
+            "phase": "works"
+          },
+          "top_m": 12,
+          "caption": "cathedral walls rising on the Inca site",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Cusco_Cathedral"
+          ]
+        },
+        {
+          "from": 1664,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cusco-cathedral",
+            "phase": "cathedral"
+          },
+          "top_m": 33,
+          "caption": "twin belfries above three naves",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Cusco_Cathedral"
+          ]
+        }
+      ]
     }
   ]
 }

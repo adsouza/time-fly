@@ -36,6 +36,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "ollanta-kancha" => andes::ollanta_kancha(s),
         "al-qarawiyyin" => maghreb::al_qarawiyyin(s),
         "chouara" => maghreb::chouara(s),
+        "qorikancha" => andes::qorikancha(s),
+        "cusco-cathedral" => andes::cusco_cathedral(s),
         _ => return None,
     }
     Some(())

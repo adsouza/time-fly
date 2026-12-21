@@ -133,6 +133,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Medina,
         family: "mediterranean-stone",
     },
+    // Cuzco
+    Quarter {
+        at: [-13.517, -71.978],
+        extent: [0.004, 0.005],
+        from: 1540,
+        style: Style::Colonial,
+        family: "mediterranean-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

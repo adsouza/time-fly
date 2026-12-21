@@ -1412,6 +1412,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Saint-Louis", 1776),
         ("Ollantaytambo", 1500),
         ("Fez", 1500),
+        ("Cuzco", 1500),
     ] {
         let city = recorded::shipped_cities()
             .iter()

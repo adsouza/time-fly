@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 972);
+    assert_eq!(tested.len(), 974);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1451,6 +1451,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("pont-faidherbe", 1897, [0., 4., 0.], true),
         ("ollanta-temple-hill", 1500, [47., 37., 1.], true),
         ("al-qarawiyyin", 1143, [0., 5., 38.], true),
+        ("qorikancha", 1533, [0., 10., 23.], false),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

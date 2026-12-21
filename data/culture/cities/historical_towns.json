@@ -18,7 +18,8 @@
     "harar-fabric": "Use the walled town east of the modern anchor, with compact courtyards. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/1189/",
     "ilha-mocambique-fabric": "Swahili port followed by the northern stone town and a shift to mainland ports. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/599/",
     "saint-louis-senegal-fabric": "Concentrate the trading post and colonial grid on the narrow island. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/956/",
-    "ollantaytambo-fabric": "Keep the Inca town east of Temple Hill occupied through the colonial period. Additional figures are schematic population equivalents for footprint sizing. https://en.wikipedia.org/wiki/Ollantaytambo"
+    "ollantaytambo-fabric": "Keep the Inca town east of Temple Hill occupied through the colonial period. Additional figures are schematic population equivalents for footprint sizing. https://en.wikipedia.org/wiki/Ollantaytambo",
+    "cusco-fabric": "Shift the historical centre to Haucaypata and keep occupation through the Spanish rebuilding. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/273/"
   },
   "revisions": [
     {"match": ["Kairouan", "Tunisia"], "add_pop": [[1150, 18000], [1900, 20000]], "set": {"years": [670, null], "occupation": {"from": 670, "interpolate_gaps": true, "people_per_ha": 360, "style": "medina"}, "historical_at": [35.6785, 10.101]}, "source": ["kairouan-fabric"]},
@@ -27,7 +28,8 @@
     {"match": ["Gyeongju", "Republic of Korea"], "add_pop": [[350, 9000], [700, 80000], [935, 52000], [1100, 22000], [1900, 16000]], "set": {"years": [350, null], "occupation": {"from": 350, "interpolate_gaps": true, "people_per_ha": 150}, "historical_at": [35.837, 129.222]}, "source": ["gyeongju-fabric"]},
     {"match": ["Djenné", "Mali"], "add_pop": [[1650, 14000], [1820, 9000]], "set": {"years": [1200, null], "occupation": {"from": 1200, "interpolate_gaps": true, "people_per_ha": 320, "style": "tell"}, "grow_from_start": true, "historical_at": [13.90527, -4.55537]}, "source": ["djenne-fabric"]},
     {"match": ["Zanzibar", "Tanzania"], "add_pop": [[1650, 2000], [1790, 8000]], "set": {"years": [1650, null], "occupation": {"from": 1650, "interpolate_gaps": true, "people_per_ha": 500, "style": "packed"}, "other": ["Stone Town"], "historical_at": [-6.162, 39.19]}, "source": ["stone-town-fabric"]},
-    {"match": ["Harar", "Ethiopia"], "add_pop": [[1500, 3000], [1600, 10000], [1850, 16000]], "set": {"years": [1500, null], "occupation": {"from": 1500, "interpolate_gaps": true, "people_per_ha": 450, "style": "medina"}, "historical_at": [9.3099, 42.1376]}, "source": ["harar-fabric"]}
+    {"match": ["Harar", "Ethiopia"], "add_pop": [[1500, 3000], [1600, 10000], [1850, 16000]], "set": {"years": [1500, null], "occupation": {"from": 1500, "interpolate_gaps": true, "people_per_ha": 450, "style": "medina"}, "historical_at": [9.3099, 42.1376]}, "source": ["harar-fabric"]},
+    {"match": ["Cuzco", "Peru"], "add_pop": [[1250, 2500], [1900, 25000]], "set": {"years": [1250, null], "occupation": {"from": 1250, "interpolate_gaps": true, "people_per_ha": 270}, "other": ["Cusco"], "historical_at": [-13.517, -71.978]}, "source": ["cusco-fabric"]}
   ],
   "towns": [
     {"name": "Yucu Dzaa", "country": "Mexico", "lat": 16.133, "lon": -97.609, "pop": [[1100, 1500], [1450, 21850], [1521, 21850]], "source": ["tututepec-reconstruction"], "years": [1100, 1522], "occupation": {"from": 1100, "interpolate_gaps": true, "until": 1522, "style": "plaza", "people_per_ha": 10}},
