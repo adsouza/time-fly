@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 37_833
+    assert len(tiles) == len(pins) == 37_918
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -96,6 +96,7 @@ def test_shipped_district_roads_and_coverage():
     models += json.loads((tables / "neighbourhoods.json").read_bytes())
     models += json.loads((tables / "city-gaps.json").read_bytes())
     models += json.loads((tables / "historic-cities.json").read_bytes())
+    models += json.loads((tables / "model-additions.json").read_bytes())
     for district in districts + models:
         lat, lon = district["center"]
         dy = math.degrees(district["half_width_m"] / 6371000)
@@ -139,6 +140,8 @@ def test_model_streets_in_shipped_packs():
         "uruk-anu-ziggurat",
         "uruk-eanna-precinct",
         "uruk-irigal-sanctuary",
+        # Island ruins of Kilwa Kisiwani, reached by footpaths from the landing.
+        "kilwa-great-mosque",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"

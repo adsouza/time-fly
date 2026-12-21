@@ -1,0 +1,35 @@
+[
+  {
+    "id": "djinguereber",
+    "center": [
+      16.7735,
+      -3.0074
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "djinguereber"
+    ]
+  },
+  {
+    "id": "kilwa-great-mosque",
+    "center": [
+      -8.955,
+      39.505
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "kilwa-great-mosque"
+    ]
+  },
+  {
+    "id": "mayapan",
+    "center": [
+      20.6293,
+      -89.4608
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "mayapan"
+    ]
+  }
+]

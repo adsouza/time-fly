@@ -97342,6 +97342,146 @@
       ]
     },
     {
+      "id": "djinguereber",
+      "rank": 1148,
+      "group": "djinguereber",
+      "name": "Djinguereber Mosque",
+      "category": "mosque",
+      "anchor": [16.771602, -3.010051],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [62, 74]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1327,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "djinguereber"
+          },
+          "caption": "Mansa Musa’s earthen mosque under a beam-studded minaret",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Djinguereber_Mosque (built for Mansa Musa, completed 1327; rebuilt from 1570 under Qadi Aqib; earth, straw and timber; 25 rows of piers running east–west, three inner courts, two minarets)",
+            "https://whc.unesco.org/en/list/119/",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the minaret's 16 m and the roof's height; the courts drawn as one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kilwa-great-mosque",
+      "rank": 1149,
+      "group": "kilwa-great-mosque",
+      "name": "Great Mosque of Kilwa",
+      "category": "mosque",
+      "anchor": [-8.95919, 39.498287],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [24, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kilwa-great-mosque",
+            "phase": "hall"
+          },
+          "caption": "a flat-roofed coral hall of sixteen bays",
+          "sources": [
+            "https://archnet.org/sites/3779 (northern hall about 12 m deep, 16 bays on nine pillars, 11th–12th centuries; al-Hasan ibn Sulaiman's southern extension with the Great Dome over a room about 4 m square, early 14th century, seen by Ibn Battuta in 1331; ruin after 1333; southern hall of 30 bays, six long and five wide, domed and barrel-vaulted, 1421–1442)",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa (northern roof fell in the late 18th century; the site abandoned in the 18th century)",
+            "https://whc.unesco.org/en/list/144/",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the extension's corridor, the abandonment dated 1750, wall and vault heights"
+          ]
+        },
+        {
+          "from": 1320,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kilwa-great-mosque",
+            "phase": "great-dome"
+          },
+          "caption": "al-Hasan ibn Sulaiman’s extension to the Great Dome",
+          "sources": [
+            "https://archnet.org/sites/3779 (northern hall about 12 m deep, 16 bays on nine pillars, 11th–12th centuries; al-Hasan ibn Sulaiman's southern extension with the Great Dome over a room about 4 m square, early 14th century, seen by Ibn Battuta in 1331; ruin after 1333; southern hall of 30 bays, six long and five wide, domed and barrel-vaulted, 1421–1442)",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa (northern roof fell in the late 18th century; the site abandoned in the 18th century)",
+            "https://whc.unesco.org/en/list/144/",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the extension's corridor, the abandonment dated 1750, wall and vault heights"
+          ]
+        },
+        {
+          "from": 1333,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kilwa-great-mosque",
+            "phase": "fallen"
+          },
+          "caption": "the extension fallen, the Great Dome left standing",
+          "sources": [
+            "https://archnet.org/sites/3779 (northern hall about 12 m deep, 16 bays on nine pillars, 11th–12th centuries; al-Hasan ibn Sulaiman's southern extension with the Great Dome over a room about 4 m square, early 14th century, seen by Ibn Battuta in 1331; ruin after 1333; southern hall of 30 bays, six long and five wide, domed and barrel-vaulted, 1421–1442)",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa (northern roof fell in the late 18th century; the site abandoned in the 18th century)",
+            "https://whc.unesco.org/en/list/144/",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the extension's corridor, the abandonment dated 1750, wall and vault heights"
+          ]
+        },
+        {
+          "from": 1421,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kilwa-great-mosque",
+            "phase": "domes"
+          },
+          "caption": "the southern hall rebuilt under domes and barrel vaults",
+          "sources": [
+            "https://archnet.org/sites/3779 (northern hall about 12 m deep, 16 bays on nine pillars, 11th–12th centuries; al-Hasan ibn Sulaiman's southern extension with the Great Dome over a room about 4 m square, early 14th century, seen by Ibn Battuta in 1331; ruin after 1333; southern hall of 30 bays, six long and five wide, domed and barrel-vaulted, 1421–1442)",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa (northern roof fell in the late 18th century; the site abandoned in the 18th century)",
+            "https://whc.unesco.org/en/list/144/",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the extension's corridor, the abandonment dated 1750, wall and vault heights"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kilwa-great-mosque",
+            "phase": "abandoned"
+          },
+          "caption": "the northern roof fallen in, the mosque abandoned",
+          "sources": [
+            "https://archnet.org/sites/3779 (northern hall about 12 m deep, 16 bays on nine pillars, 11th–12th centuries; al-Hasan ibn Sulaiman's southern extension with the Great Dome over a room about 4 m square, early 14th century, seen by Ibn Battuta in 1331; ruin after 1333; southern hall of 30 bays, six long and five wide, domed and barrel-vaulted, 1421–1442)",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa (northern roof fell in the late 18th century; the site abandoned in the 18th century)",
+            "https://whc.unesco.org/en/list/144/",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the extension's corridor, the abandonment dated 1750, wall and vault heights"
+          ]
+        }
+      ]
+    },
+    {
       "id": "mustansiriya",
       "rank": 1147,
       "group": "mustansiriya",
@@ -97405,6 +97545,219 @@
             "https://en.wikipedia.org/wiki/Mustansiriya_Madrasa (founded 1227, opened 6 April 1233; military use and neglect from the late 18th century; restored and opened to visitors in 1960)",
             "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
             "Builder's estimates: the decay dated 1800, the storey heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mayapan",
+      "outside_city": true,
+      "rank": 1150,
+      "group": "mayapan",
+      "name": "Mayapán",
+      "category": "ancient",
+      "anchor": [20.629316, -89.460834],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [70, 120]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1220,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [-17.0, -15.5, 17.0, 15.5],
+                "bodies": [
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.35, 0.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.6, 1.5],
+                "temple_survives": true
+              }
+            ],
+            "columns": [
+              {
+                "rect_m": [-5.0, -53.5, 5.0, -18.5],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-30.0, -58.0, 30.0, 25.0]
+              }
+            ]
+          },
+          "caption": "the Castillo of Kukulcán at the heart of the last Maya capital",
+          "sources": [
+            "https://difusion.inah.gob.mx/images/guias/mayapan.pdf (INAH: the Castillo of Kukulcán, nine stepped bodies, 18 m high on a base about 30 m a side, a temple facing north; Postclassic capital 1100–1450, burnt and abandoned in the mid-15th century)",
+            "https://en.wikipedia.org/wiki/Mayapan (capital from the 1220s to the 1440s; abandoned 1441 by the written record, about 1461 by excavation; the Castillo a radial pyramid of nine terraces and four stairs; INAH excavation and consolidation from the 1990s)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the Castillo's outline (34 × 31 m) and the Hall of the Kings",
+            "Builder's estimates: the bodies' rise and setback, the colonnade's rows, the plaza"
+          ]
+        },
+        {
+          "from": 1441,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "overgrown",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [-17.0, -15.5, 17.0, 15.5],
+                "bodies": [
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.35, 0.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.6, 1.5],
+                "temple_survives": false
+              }
+            ],
+            "columns": [
+              {
+                "rect_m": [-5.0, -53.5, 5.0, -18.5],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-30.0, -58.0, 30.0, 25.0]
+              }
+            ]
+          },
+          "caption": "burnt and abandoned after the revolt of the 1440s",
+          "sources": [
+            "https://difusion.inah.gob.mx/images/guias/mayapan.pdf (INAH: the Castillo of Kukulcán, nine stepped bodies, 18 m high on a base about 30 m a side, a temple facing north; Postclassic capital 1100–1450, burnt and abandoned in the mid-15th century)",
+            "https://en.wikipedia.org/wiki/Mayapan (capital from the 1220s to the 1440s; abandoned 1441 by the written record, about 1461 by excavation; the Castillo a radial pyramid of nine terraces and four stairs; INAH excavation and consolidation from the 1990s)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the Castillo's outline (34 × 31 m) and the Hall of the Kings",
+            "Builder's estimates: the bodies' rise and setback, the colonnade's rows, the plaza"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [-17.0, -15.5, 17.0, 15.5],
+                "bodies": [
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.6, 0.5, 0.5],
+                  [1.6, 0.35, 0.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.6, 1.5],
+                "temple_survives": false
+              }
+            ],
+            "columns": [
+              {
+                "rect_m": [-5.0, -53.5, 5.0, -18.5],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-30.0, -58.0, 30.0, 25.0]
+              }
+            ]
+          },
+          "caption": "excavated and consolidated from the late 1990s",
+          "sources": [
+            "https://difusion.inah.gob.mx/images/guias/mayapan.pdf (INAH: the Castillo of Kukulcán, nine stepped bodies, 18 m high on a base about 30 m a side, a temple facing north; Postclassic capital 1100–1450, burnt and abandoned in the mid-15th century)",
+            "https://en.wikipedia.org/wiki/Mayapan (capital from the 1220s to the 1440s; abandoned 1441 by the written record, about 1461 by excavation; the Castillo a radial pyramid of nine terraces and four stairs; INAH excavation and consolidation from the 1990s)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the Castillo's outline (34 × 31 m) and the Hall of the Kings",
+            "Builder's estimates: the bodies' rise and setback, the colonnade's rows, the plaza"
           ]
         }
       ]
