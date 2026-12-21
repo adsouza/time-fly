@@ -1067,5 +1067,21 @@
         129.21305
       ]
     ]
+  },
+  {
+    "id": "ghadames",
+    "name": "Ghadamès: Ghadamès roof streets",
+    "center": [
+      30.13273,
+      9.49745
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Ghadamès roof streets",
+        30.13273,
+        9.49745
+      ]
+    ]
   }
 ]

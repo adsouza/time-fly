@@ -21314,17 +21314,34 @@
         "fitted": 14,
         "wings": 78
       }
+    },
+    "historic-ghadames": {
+      "first_pack": 3796,
+      "packs": 1,
+      "buildings": 3454,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "ghsl_2018": 3406,
+        "default": 54
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 10
+      }
     }
   },
-  "buildings": 51431411,
-  "records": 52363495,
-  "bytes": 445205264,
+  "buildings": 51434865,
+  "records": 52366957,
+  "bytes": 445235153,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301799,
-    "conflicts": 111843,
-    "fitted": 84774,
-    "wings": 396455
+    "large": 301812,
+    "conflicts": 111845,
+    "fitted": 84776,
+    "wings": 396465
   }
 }

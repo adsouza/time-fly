@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 959);
+    assert_eq!(tested.len(), 960);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1443,6 +1443,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("jaisalmer-raj-mahal", 1700, [0., 18., -10.], true),
         ("rishengchang", 1823, [29., 6., 0.], true),
         ("hwangnyongsa", 1238, [-18., 50., 0.], false),
+        ("ghadames-roofs", 1500, [10., 7., 7.], true),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

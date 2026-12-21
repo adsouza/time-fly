@@ -69,6 +69,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Wards,
         family: "chinese-earth-timber",
     },
+    // Ghadamès
+    Quarter {
+        at: [30.13273, 9.49745],
+        extent: [0.0025, 0.0027],
+        from: 1000,
+        style: Style::Packed,
+        family: "near-east-mud-brick",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

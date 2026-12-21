@@ -95306,6 +95306,62 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ghadames-roofs",
+      "group": "ghadames",
+      "rank": 1114,
+      "name": "Ghadamès roof streets",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.13273,
+        9.49745
+      ],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [
+          104,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ghadames-roofs",
+            "phase": "oasis"
+          },
+          "top_m": 6,
+          "caption": "earthen houses lining shaded lanes",
+          "sources": [
+            "https://whc.unesco.org/en/list/362/",
+            "https://en.wikipedia.org/wiki/Ghadames"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ghadames-roofs",
+            "phase": "terraces"
+          },
+          "top_m": 11,
+          "caption": "upper rooms spanning alleys and limewashed rooftop paths",
+          "sources": [
+            "https://whc.unesco.org/en/list/362/",
+            "https://en.wikipedia.org/wiki/Ghadames"
+          ]
+        }
+      ]
     }
   ]
 }
