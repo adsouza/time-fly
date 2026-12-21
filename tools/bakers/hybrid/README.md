@@ -6,12 +6,13 @@ af, sa, eu, as, si and au shapefile ZIPs in ~/Data. Add `--install` to replace
 the three routing assets and update the estuary overlay. The script prints its scratch
 directory. Snapshots through 250 years BP use the hybrid courses. Older snapshots use
 rivers_today.json followed by the hybrid's small HydroRIVERS courses, each cut where it runs
-within 12 km of a curated or past course (`small_course_rule` in
+within 12 km of a curated or past course and at the lake map's shores (`small_course_rule` in
 `crates/timefly_core/src/hydrology/today_rivers.rs`), shipped as small_courses.bin, with
 historical_course_floors.bin and historical_ridged_steps.bin baked against that table:
 `cargo run --release -p timefly_core --example hybrid_terrain -- DIR --historical` writes all
 three; copy them over `data/hydrology/`. Regenerate them whenever the curated baseline, the
-hybrid table or the past courses change (tests check their stamps). The modern bake
+hybrid table, the past courses, the lake map, the canal lakes or the listed reservoirs change
+(tests check their stamps). The modern bake
 only replaces the hybrid set. The estuary overlay and Farakka diversion remain present-only.
 
 The regional bakes select reaches at ≥20 m³/s. The merge retains courses

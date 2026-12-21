@@ -1219,8 +1219,11 @@ is in `rivers_extra.json` and their licence texts are in `data/hydrology/attribu
 Eras older than 250 years burn this baseline followed by the [modern hybrid](../tools/bakers/hybrid/README.md)'s
 small HydroRIVERS courses (its unnamed scalerank-8 courses that are not the baseline's own), each
 cut where two points in a row lie within 12 km of a baseline course or a past course
-(`rivers_past.json`). The cut is shipped as `small_courses.bin` (13,107 stretches, written by `hybrid_terrain DIR --historical`), and
-`historical_course_floors.bin` and `historical_ridged_steps.bin` are baked against it. Before
+(`rivers_past.json`), and at the shores of the lake map's lakes (HydroRIVERS runs a lake's
+feeders on through it, and the burn sank a trench through the lake bed: Lake Urmia shrank to
+812 km² at 1 ka). The cut is shipped as `small_courses.bin` (13,204 stretches, written by
+`hybrid_terrain DIR --historical`), and `historical_course_floors.bin` and
+`historical_ridged_steps.bin` are baked against it. Before
 2026-12-21 the past eras burned the baseline alone, and the 10 km lattice drew every smaller
 river as straight links across the plains.
 

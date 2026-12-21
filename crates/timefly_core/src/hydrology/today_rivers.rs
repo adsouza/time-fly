@@ -178,14 +178,24 @@ impl SmallCourses {
 }
 
 /// FNV-1a over the tables the small courses are cut from: the curated baseline, the hybrid
-/// and the past courses, in that order.
+/// and the past courses, then the lake map, the canal lakes and the listed reservoirs whose
+/// lakes cut them ([`off_mapped_lakes`]), in that order.
 pub fn small_course_stamp() -> u64 {
-    [curated_json(), today_rivers_json(), PAST_RIVERS_JSON]
-        .iter()
-        .flat_map(|t| t.bytes())
-        .fold(0xcbf2_9ce4_8422_2325, |h, b| {
-            (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3)
-        })
+    use super::lakemap::{CANAL_LAKES_JSON, LAKE_MAP, RESERVOIR_LAKES, RESERVOIR_LAKES_JSON};
+    [
+        curated_json().as_bytes(),
+        today_rivers_json().as_bytes(),
+        PAST_RIVERS_JSON.as_bytes(),
+        LAKE_MAP,
+        CANAL_LAKES_JSON.as_bytes(),
+        RESERVOIR_LAKES,
+        RESERVOIR_LAKES_JSON.as_bytes(),
+    ]
+    .iter()
+    .flat_map(|t| t.iter().copied())
+    .fold(0xcbf2_9ce4_8422_2325, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3)
+    })
 }
 
 /// The shipped stretches as courses, built once: each a stretch of its hybrid course's points
@@ -221,8 +231,8 @@ fn courses_of(stretches: &[(u32, u32, u32)]) -> Vec<TodayRiver> {
 /// The small courses by the rule (what `small_courses.bin` holds): every hybrid course that is
 /// unnamed, of scalerank 8 and not a course of the curated baseline (HydroRIVERS' reaches, as
 /// read raw), cut by [`small_course_pieces`] against the baseline's courses and every past
-/// course, less any stretch a surveyed reach would splice (so a stretch reads the same raw or
-/// spliced).
+/// course and at the shores of mapped lakes ([`off_mapped_lakes`]), less any stretch a surveyed
+/// reach would splice (so a stretch reads the same raw or spliced).
 pub fn small_course_rule() -> SmallCourses {
     let mut protected: Vec<&[(f64, f64)]> = Vec::new();
     protected.extend(curated_rivers().iter().map(|r| r.points.as_slice()));
@@ -247,9 +257,19 @@ pub fn small_course_rule() -> SmallCourses {
         }
         k += 1;
     }
+    let lattice = CubeLattice {
+        n: super::params::HYDRO_RECENT_N,
+    };
     let stretches = small_course_pieces(&courses, &protected)
         .into_iter()
-        .map(|(c, first, end)| (index[c], first as u32, end as u32))
+        .flat_map(|(c, first, end)| {
+            let k = index[c];
+            off_mapped_lakes(&courses[c].points, first, end, |p| {
+                on_a_mapped_lake(&lattice, p)
+            })
+            .into_iter()
+            .map(move |(first, end)| (k, first as u32, end as u32))
+        })
         .filter(|&(c, first, end)| {
             let course = &courses[index.binary_search(&c).expect("an indexed course")];
             let mut points = course.points[first as usize..=end as usize].to_vec();
@@ -260,6 +280,56 @@ pub fn small_course_rule() -> SmallCourses {
         stamp: small_course_stamp(),
         stretches,
     }
+}
+
+/// The runs of points `first..=end` of `points` that `on_lake` leaves dry, as
+/// `(first, end)`, each of two points or more. HydroRIVERS runs a lake's feeders on through
+/// the lake to its outlet or centre, and a course burns its nodes [`TODAY_RIVER_BURN_M`] below
+/// the lake's surface: the burn dug a trench through the lake bed and a closed basin's lake
+/// shrank into it (Lake Urmia, 4,644 km² to 812 at 1 ka, 2026-12-21). A small course stops at
+/// the shore, as Natural Earth's do.
+pub fn off_mapped_lakes(
+    points: &[(f64, f64)],
+    first: usize,
+    end: usize,
+    mut on_lake: impl FnMut((f64, f64)) -> bool,
+) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut run: Option<usize> = None;
+    for j in first..=end {
+        let wet = on_lake(points[j]);
+        match (run, wet) {
+            (None, false) => run = Some(j),
+            (Some(a), true) => {
+                if j - 1 > a {
+                    out.push((a, j - 1));
+                }
+                run = None;
+            }
+            _ => {}
+        }
+    }
+    if let Some(a) = run.filter(|&a| end > a) {
+        out.push((a, end));
+    }
+    out
+}
+
+/// Whether the node of `lattice` nearest `(lat, lon)` holds a lake of the shipped map in a past
+/// era, as the pass reads it ([`super::SnapshotSource`]'s `mapped`): not a lake a listed
+/// reservoir replaces (dry before its dam) and not a canal's (dry before the canal).
+fn on_a_mapped_lake(lattice: &CubeLattice, (lat, lon): (f64, f64)) -> bool {
+    use super::lakemap::{canal_lake_year, shipped_lake_map, shipped_reservoir_lakes};
+    let v = lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
+    let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(lattice.dir(v)));
+    let listed = shipped_reservoir_lakes();
+    let replaced = listed
+        .reservoir_at(lat, lon)
+        .is_some_and(|r| listed.lake(r).replaces_lake_map);
+    !replaced
+        && shipped_lake_map()
+            .lake_at(lat, lon)
+            .is_some_and(|id| canal_lake_year(id).is_none())
 }
 
 /// The past eras' table as JSON, for baking its floors and ridged steps and for their stamps:
@@ -3303,6 +3373,24 @@ mod tests {
         assert_eq!(
             small_course_pieces(&[course, far, again], &[&line]),
             [(0, 0, 2), (0, 4, 6), (1, 0, 1)]
+        );
+    }
+
+    #[test]
+    fn small_courses_stop_at_lake_shores() {
+        let p: Vec<(f64, f64)> = (0..10).map(|i| (0.0, f64::from(i))).collect();
+        // Points 3-4 and 7 lie in lakes: the stretch 1..=9 splits round them.
+        let wet = |q: (f64, f64)| [3.0, 4.0, 7.0].contains(&q.1);
+        assert_eq!(
+            off_mapped_lakes(&p, 1, 9, wet),
+            vec![(1, 2), (5, 6), (8, 9)]
+        );
+        assert_eq!(off_mapped_lakes(&p, 0, 9, |_| false), vec![(0, 9)]);
+        assert!(off_mapped_lakes(&p, 0, 9, |_| true).is_empty());
+        // A lone dry point between two lakes (5) is no course.
+        assert_eq!(
+            off_mapped_lakes(&p, 0, 9, |q| q.1 != 5.0 && q.1 > 2.0),
+            vec![(0, 2)]
         );
     }
 

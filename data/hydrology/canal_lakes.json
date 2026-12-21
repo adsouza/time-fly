@@ -9,6 +9,15 @@
         "https://en.wikipedia.org/wiki/Great_Bitter_Lake (a salt lake between the north and south parts of the Suez Canal; before the canal it was a dry basin of salt beds, flooded from the sea when the canal was opened in 1869)",
         "https://en.wikipedia.org/wiki/Suez_Canal (opened 17 November 1869)"
       ]
+    },
+    {
+      "name": "Weishan Lake (Nansi Lake's southern basin, as the lake map holds it)",
+      "at": [34.62, 117.25],
+      "fill_year": 1567,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Nansi_Lake (several new lakes, Weishan among them, formed in the 1560s as a consequence of the Grand Canal's new course east of the lakes; Zhaoyang, the oldest of the four, is first recorded under the Yuan and Dushan came with the 1567 canal shift; the joined Weishan-Zhaoyang-Nanyang lake formed by the late 1600s and floods in 1871-73 merged it with Dushan into today's Nansi Lake)",
+        "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Nanyang New Canal moved the route east of Weishan Lake in 1566)"
+      ]
     }
   ]
 }
