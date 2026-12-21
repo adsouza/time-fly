@@ -111,3 +111,30 @@ pub(super) fn cusco_cathedral(s: &mut Site) {
         }
     });
 }
+
+/// Ñain An (Bandelier) (Chan Chan).
+pub(super) fn chan_chan_bandelier(s: &mut Site) {
+    let active = s.phase == Some("chimu");
+    let clay = [189, 151, 105];
+    let h = if active { 10. } else { 5. };
+    s.with_finish(Finish::Plaster, |s| {
+        // A single opening to the north, unlike the enclosed inner courts.
+        for z in [-144., 144.] {
+            s.taper(clay, [0., z, 360., 7.], 0., h, [360., 2.]);
+            s.block(clay, [177., z * 0.52, 6., 136.], 0., h);
+        }
+        s.block(clay, [-177., 0., 6., 286.], 0., h);
+        court(s, clay, [95., 0., 128., 238.], 3., 0., h * 0.6);
+        for i in 0..5 {
+            for j in 0..9 {
+                let x = -141. + i as f32 * 32.;
+                let z = -108. + j as f32 * 27.;
+                court(s, SAND, [x, z, 26., 23.], 2., 0., h * 0.4);
+                if active {
+                    s.taper(WOOD, [x, z, 27., 24.], 4., 6., [26., 3.]);
+                }
+            }
+        }
+        s.block(SAND, [122., 0., 38., 78.], 0., h * 0.5);
+    });
+}

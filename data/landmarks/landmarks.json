@@ -53482,8 +53482,8 @@
       "group": "chan-chan",
       "name": "Chan Chan · Nik An",
       "category": "ancient",
-      "anchor": [-8.1038, -79.0757],
-      "yaw_deg": 356,
+      "anchor": [-8.111126, -79.074817],
+      "yaw_deg": 18,
       "footprint": {
         "rect": [432, 290]
       },
@@ -53569,6 +53569,7 @@
           },
           "model": "talud_tablero",
           "sources": [
+            "https://www.openstreetmap.org/way/365920721 (Nik An enclosure centre and axis)",
             "https://chanchan.gob.pe/chan-chan-ejecutan-plan-de-mantenimiento-en-tres-conjuntos-amurallados/",
             "https://whc.unesco.org/en/list/366/",
             "Representative late Chimú enclosure of about 12 hectares. Wall heights, internal courts, 1400 construction and 1470 transition are approximate."
@@ -53649,6 +53650,7 @@
           },
           "model": "talud_tablero",
           "sources": [
+            "https://www.openstreetmap.org/way/365920721 (Nik An enclosure centre and axis)",
             "https://chanchan.gob.pe/chan-chan-ejecutan-plan-de-mantenimiento-en-tres-conjuntos-amurallados/",
             "https://whc.unesco.org/en/list/366/",
             "Representative late Chimú enclosure of about 12 hectares. Wall heights, internal courts, 1400 construction and 1470 transition are approximate."
@@ -96794,6 +96796,62 @@
           "sources": [
             "https://whc.unesco.org/en/list/411/",
             "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chan-chan-bandelier",
+      "group": "chan-chan",
+      "rank": 1139,
+      "name": "Ñain An (Bandelier)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -8.10357,
+        -79.07075
+      ],
+      "yaw_deg": 21,
+      "footprint": {
+        "rect": [
+          385,
+          315
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chan-chan-bandelier",
+            "phase": "chimu"
+          },
+          "top_m": 10,
+          "caption": "walled adobe courts and ranks of storerooms",
+          "sources": [
+            "https://whc.unesco.org/en/list/366/",
+            "https://www.openstreetmap.org/way/630946931"
+          ]
+        },
+        {
+          "from": 1470,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chan-chan-bandelier",
+            "phase": "ruin"
+          },
+          "top_m": 5,
+          "caption": "eroding enclosure and exposed foundations",
+          "sources": [
+            "https://whc.unesco.org/en/list/366/",
+            "https://www.openstreetmap.org/way/630946931"
           ]
         }
       ]

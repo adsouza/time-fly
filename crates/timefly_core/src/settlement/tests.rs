@@ -1418,6 +1418,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Acoma Pueblo", 1500),
         ("Uxmal", 1000),
         ("Palenque", 750),
+        ("Chanchan", 1450),
     ] {
         let city = recorded::shipped_cities()
             .iter()

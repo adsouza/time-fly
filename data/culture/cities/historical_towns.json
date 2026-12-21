@@ -24,7 +24,8 @@
     "taos-pueblo-fabric": "Concentrate adobe blocks on either side of the Rio Pueblo. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/492/",
     "acoma-pueblo-fabric": "Confine Sky City to the mesa and reflect the 1599 destruction and rebuilding. Additional figures are schematic population equivalents for footprint sizing. https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
     "uxmal-fabric": "Model the Puuc city’s growth and decline around the monumental core. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/791/",
-    "palenque-fabric": "Reconstruct the Classic settlement at Lakamha rather than the modern town. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/411/"
+    "palenque-fabric": "Reconstruct the Classic settlement at Lakamha rather than the modern town. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/411/",
+    "chan-chan-fabric": "Distribute the Chimú capital across its six-square-kilometre core and contract after conquest. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/366/"
   },
   "revisions": [
     {"match": ["Kairouan", "Tunisia"], "add_pop": [[1150, 18000], [1900, 20000]], "set": {"years": [670, null], "occupation": {"from": 670, "interpolate_gaps": true, "people_per_ha": 360, "style": "medina"}, "historical_at": [35.6785, 10.101]}, "source": ["kairouan-fabric"]},
@@ -34,7 +35,8 @@
     {"match": ["Djenné", "Mali"], "add_pop": [[1650, 14000], [1820, 9000]], "set": {"years": [1200, null], "occupation": {"from": 1200, "interpolate_gaps": true, "people_per_ha": 320, "style": "tell"}, "grow_from_start": true, "historical_at": [13.90527, -4.55537]}, "source": ["djenne-fabric"]},
     {"match": ["Zanzibar", "Tanzania"], "add_pop": [[1650, 2000], [1790, 8000]], "set": {"years": [1650, null], "occupation": {"from": 1650, "interpolate_gaps": true, "people_per_ha": 500, "style": "packed"}, "other": ["Stone Town"], "historical_at": [-6.162, 39.19]}, "source": ["stone-town-fabric"]},
     {"match": ["Harar", "Ethiopia"], "add_pop": [[1500, 3000], [1600, 10000], [1850, 16000]], "set": {"years": [1500, null], "occupation": {"from": 1500, "interpolate_gaps": true, "people_per_ha": 450, "style": "medina"}, "historical_at": [9.3099, 42.1376]}, "source": ["harar-fabric"]},
-    {"match": ["Cuzco", "Peru"], "add_pop": [[1250, 2500], [1900, 25000]], "set": {"years": [1250, null], "occupation": {"from": 1250, "interpolate_gaps": true, "people_per_ha": 270}, "other": ["Cusco"], "historical_at": [-13.517, -71.978]}, "source": ["cusco-fabric"]}
+    {"match": ["Cuzco", "Peru"], "add_pop": [[1250, 2500], [1900, 25000]], "set": {"years": [1250, null], "occupation": {"from": 1250, "interpolate_gaps": true, "people_per_ha": 270}, "other": ["Cusco"], "historical_at": [-13.517, -71.978]}, "source": ["cusco-fabric"]},
+    {"match": ["Chanchan", "Peru"], "add_pop": [[900, 2000], [1200, 14000], [1470, 25000], [1531, 2500]], "set": {"years": [900, 1532], "occupation": {"from": 900, "interpolate_gaps": true, "people_per_ha": 45, "style": "plaza", "until": 1532}, "other": ["Chancán", "Chan Chan"], "historical_at": [-8.106, -79.07454]}, "source": ["chan-chan-fabric"]}
   ],
   "towns": [
     {"name": "Yucu Dzaa", "country": "Mexico", "lat": 16.133, "lon": -97.609, "pop": [[1100, 1500], [1450, 21850], [1521, 21850]], "source": ["tututepec-reconstruction"], "years": [1100, 1522], "occupation": {"from": 1100, "interpolate_gaps": true, "until": 1522, "style": "plaza", "people_per_ha": 10}},
