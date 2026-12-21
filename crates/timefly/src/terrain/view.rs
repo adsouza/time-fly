@@ -16,8 +16,9 @@ use bevy::camera::Exposure;
 use bevy::camera::visibility::RenderLayers;
 use bevy::core_pipeline::prepass::DepthPrepass;
 use bevy::core_pipeline::tonemapping::Tonemapping;
+use bevy::light::cascade::Cascade;
 use bevy::light::cluster::ClusterConfig;
-use bevy::light::{CascadeShadowConfig, CascadeShadowConfigBuilder};
+use bevy::light::{CascadeShadowConfig, CascadeShadowConfigBuilder, Cascades};
 use bevy::prelude::*;
 use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
 use timefly_core::region::grid::RegionGrid;
@@ -50,6 +51,9 @@ pub const SHADOW_DISTANCE_M: f32 = 60_000.0;
 pub const FIRST_CASCADE_M: f32 = 2_500.0;
 /// Shadow cascades.
 pub const SHADOW_CASCADES: usize = 4;
+/// At least how far (shadow-map texels) off a surface its shadow is looked up: Bevy's normal
+/// bias, 1.8 texels across a texel's diagonal.
+pub const SHADOW_LIFT_TEXELS: f32 = 3.0;
 /// M2's ceiling: at or below this fly height [`view_ranges`] gives M2's render ranges exactly.
 pub const M2_CEILING_M: f32 = 60_000.0;
 /// M2's fog end (m): from the camera, where the clearest M2 fog (`fog_visibility_m`'s 460 km)
@@ -170,6 +174,29 @@ pub(super) fn apply_view_ranges(
     for mut config in &mut suns {
         if config.bounds != cascades.bounds {
             *config = cascades.clone();
+        }
+    }
+}
+
+/// Moves `cascade`'s near plane `by_m` toward the light, keeping its far plane.
+pub fn deepen_cascade(cascade: &mut Cascade, by_m: f32) {
+    // Reverse z, orthographic: the depth runs from 0 at the far plane to 1 at the near one, so
+    // more depth before the near plane scales it all.
+    let depth_m = cascade.clip_from_cascade.z_axis.z.recip();
+    let share = Mat4::from_scale(Vec3::new(1.0, 1.0, depth_m / (depth_m + by_m)));
+    cascade.clip_from_cascade = share * cascade.clip_from_cascade;
+    cascade.clip_from_world = share * cascade.clip_from_world;
+}
+
+/// Lets the region sun's shadows reach the ground right by the camera. Bevy starts a cascade at
+/// the sunniest corner of the view, but looks a surface up from [`SHADOW_LIFT_TEXELS`] off it,
+/// metres here; seen down-sun, what lies near the camera is then looked up before the cascade's
+/// start, and drawn in full sun wherever it stands (the walls of a cave).
+pub(super) fn deepen_cascades(mut suns: Query<&mut Cascades, With<TerrainSun>>) {
+    for mut cascades in &mut suns {
+        for cascade in cascades.cascades.values_mut().flatten() {
+            let by_m = cascade.texel_size * SHADOW_LIFT_TEXELS;
+            deepen_cascade(cascade, by_m);
         }
     }
 }

@@ -286,8 +286,15 @@ pub(super) fn boulder(s: &mut Site, tones: [Colour; 3], at: Vec3, r: Vec3, seed:
         for j in 0..cols {
             let p = |a: usize, b: usize| shape(a as f32 / rows as f32, b as f32 / cols as f32);
             let quad = [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)];
-            let tone = (chance(i * 31 + j, seed) * 2.99) as usize;
-            looks[tone].push((quad, (quad[0] + quad[2]) / 2.0 - centre));
+            let out = (quad[0] + quad[2]) / 2.0 - centre;
+            // Patches of colour wider than a facet, or the boulder is chequered.
+            let d = out / r;
+            let bed = noise(
+                Vec2::new(d.x + 0.6 * d.z, d.y * 1.5 + 0.8 * d.z) * 1.4,
+                seed ^ 5,
+            );
+            let tone = usize::from(bed > -0.2) + usize::from(bed > 0.3);
+            looks[tone].push((quad, out));
         }
     }
     for (colour, quads) in tones.iter().zip(looks) {

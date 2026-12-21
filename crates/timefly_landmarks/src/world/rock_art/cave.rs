@@ -156,7 +156,7 @@ impl Cave<'_> {
 
     fn tone(&self, at: Vec3) -> usize {
         let bed = noise(
-            Vec2::new(at.z / 1.6 + at.x.signum() * 20.0, at.y * 1.1),
+            Vec2::new(at.z / 1.6 + at.x * 0.9, at.y * 1.1),
             self.seed ^ 3,
         ) + 0.4 * noise(Vec2::new(at.z * 1.3 + at.x, at.y * 2.0), self.seed ^ 11);
         usize::from(bed > -0.3) + usize::from(bed > 0.35)
