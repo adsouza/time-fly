@@ -873,7 +873,8 @@ counters, and bug shots (`F12` or the desktop's camera button saves a screenshot
 `--from-shot` can restore). On the web a shot downloads its picture and copies a shared link in
 place of the JSON (`ui::share_link`): the same pose packed into the page's `?view=` by `application::snapshot::link`,
 which `--from-shot` also reads. The link holds the region's spec and the fly and camera to the bit,
-and a checksum of the ground's generation inputs, so a build that makes different ground there says so.
+and a checksum of the ground's generation inputs, so a build that makes it from others says so; the camera
+is held all the same, unless the new ground is over it.
 Old links must keep opening: a change to the fields takes a new version. Its fonts (`scene::fonts`) are subset
 OFL fonts embedded in the binary with `include_bytes!`, the same bytes natively and on the web,
 and a test checks every string the UI draws against each font's glyphs.
