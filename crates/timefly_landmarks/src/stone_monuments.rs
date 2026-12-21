@@ -209,95 +209,158 @@ fn rose(m: &mut Model, x: f32, z: f32, h: f32, r: f32) {
     }
 }
 
-fn notre_dame(m: &mut Model, phase: &str, lod: Lod) {
+/// One side of Notre-Dame's nave: the aisle's lead roofs and the flying buttresses.
+fn notre_dame_aisle(m: &mut Model, side: f32, hollow: bool, lod: Lod) {
+    let [t0, t1] = super::notre_dame::TRANSEPT;
+    // The aisles' lead roofs, broken by the transept's arms when it is hollow.
+    let spans: &[(f32, f32)] = if hollow {
+        &[(-55.5, t0), (t1, 41.5)]
+    } else {
+        &[(-55.5, 41.5)]
+    };
+    for &(a, b) in spans {
+        block(
+            m,
+            LEAD,
+            Vec2::new((a + b) * 0.5, side * 13.5),
+            17.2,
+            18.6,
+            Vec2::new(b - a, 7.1),
+        );
+    }
+    for i in 0..10 {
+        let x = -47. + i as f32 * 9.6;
+        // The transept's arms stand where two buttresses would.
+        if hollow && (t0 - 1.0..t1 + 1.0).contains(&x) {
+            continue;
+        }
+        block(
+            m,
+            PALE,
+            Vec2::new(x, side * 21.8),
+            0.,
+            16.8,
+            Vec2::new(2., 2.3),
+        );
+        let zz = |j: f32| side * (10.5 + j * 11.2);
+        let points = [
+            Vec2::new(zz(0.), 30.),
+            Vec2::new(zz(0.), 27.4),
+            Vec2::new(zz(0.55), 24.),
+            Vec2::new(zz(1.), 15.8),
+            Vec2::new(zz(1.), 19.3),
+            Vec2::new(zz(0.56), 26.7),
+        ];
+        slab(m.part(PALE), x - 0.85, x + 0.85, &points);
+        for j in 0..4 {
+            let z = zz((j as f32 + 0.5) / 4.);
+            let y = 29. - (j as f32 + 0.5) * 2.7;
+            m.collide(Vec3::new(x, y, z), Vec3::new(1.7, 3.3, 3.0));
+        }
+        if lod != Lod::Far {
+            block(
+                m,
+                WINDOW,
+                Vec2::new(x + 3.8, side * 10.94),
+                21.5,
+                29.,
+                Vec2::new(3., 0.18),
+            );
+        }
+    }
+}
+
+/// The apse's roof: a half cone east of the choir's last bay, hollow when the church is.
+fn notre_dame_apse_roof(m: &mut Model, apse: Vec2, hollow: bool) {
+    if hollow {
+        for k in 0..9 {
+            let a = -FRAC_PI_2 + PI * k as f32 / 9.;
+            let b = -FRAC_PI_2 + PI * (k + 1) as f32 / 9.;
+            super::parts::shell_seg(
+                m,
+                apse,
+                [a, b],
+                (0.02, 10.6, 28.),
+                (0.02, 0.05, 42.),
+                LEAD,
+                LEAD,
+                LEAD,
+                k == 0,
+                k == 8,
+                true,
+                false,
+            );
+            super::parts::shell_collide(m, apse, [a, b], (0., 10.6, 28.), (0., 3., 38.));
+        }
+    } else {
+        round(m, LEAD, apse, &[(10.6, 28.), (0., 42.)], 18);
+        block(m, PALE, Vec2::new(6., 0.), 0., 30.8, Vec2::new(16.4, 54.));
+    }
+}
+
+pub(super) fn notre_dame(m: &mut Model, phase: &str, lod: Lod) {
     let early = phase == "choir";
     let fire = phase == "fire";
     let start = if early { 14. } else { -56. };
+    // Up close the cathedral is hollow, open to the fly through its portals.
+    let hollow = super::notre_dame::hollow(phase, lod);
+    if hollow {
+        super::notre_dame::build(m, phase, lod);
+    }
     for side in [-1., 1.] {
-        block(
-            m,
-            PALE,
-            Vec2::new((start + 42.) * 0.5, side * 10.),
-            0.,
-            if early { 12. } else { 32. },
-            Vec2::new(42. - start, 1.8),
-        );
-        block(
-            m,
-            PALE,
-            Vec2::new((start + 43.) * 0.5, side * 16.7),
-            0.,
-            if early { 6. } else { 17.5 },
-            Vec2::new(43. - start, 2.5),
-        );
-        if !early {
+        if !hollow {
             block(
                 m,
-                LEAD,
-                Vec2::new(-7., side * 13.5),
-                17.2,
-                18.6,
-                Vec2::new(97., 7.1),
+                PALE,
+                Vec2::new((start + 42.) * 0.5, side * 10.),
+                0.,
+                if early { 12. } else { 32. },
+                Vec2::new(42. - start, 1.8),
             );
-            for i in 0..10 {
-                let x = -47. + i as f32 * 9.6;
-                block(
-                    m,
-                    PALE,
-                    Vec2::new(x, side * 21.8),
-                    0.,
-                    16.8,
-                    Vec2::new(2., 2.3),
-                );
-                let zz = |j: f32| side * (10.5 + j * 11.2);
-                let points = [
-                    Vec2::new(zz(0.), 30.),
-                    Vec2::new(zz(0.), 27.4),
-                    Vec2::new(zz(0.55), 24.),
-                    Vec2::new(zz(1.), 15.8),
-                    Vec2::new(zz(1.), 19.3),
-                    Vec2::new(zz(0.56), 26.7),
-                ];
-                slab(m.part(PALE), x - 0.85, x + 0.85, &points);
-                for j in 0..4 {
-                    let z = zz((j as f32 + 0.5) / 4.);
-                    let y = 29. - (j as f32 + 0.5) * 2.7;
-                    m.collide(Vec3::new(x, y, z), Vec3::new(1.7, 3.3, 3.0));
-                }
-                if lod != Lod::Far {
-                    block(
-                        m,
-                        WINDOW,
-                        Vec2::new(x + 3.8, side * 10.94),
-                        21.5,
-                        29.,
-                        Vec2::new(3., 0.18),
-                    );
-                }
-            }
+            block(
+                m,
+                PALE,
+                Vec2::new((start + 43.) * 0.5, side * 16.7),
+                0.,
+                if early { 6. } else { 17.5 },
+                Vec2::new(43. - start, 2.5),
+            );
+        }
+        if !early {
+            notre_dame_aisle(m, side, hollow, lod);
         }
     }
     let apse = Vec2::new(40., 0.);
     let high = if early { 10. } else { 28. };
-    round(
-        m,
-        PALE,
-        apse,
-        &[(16.5, 0.), (16.5, 16f32.min(high)), (10.5, high)],
-        18,
-    );
+    if !hollow {
+        round(
+            m,
+            PALE,
+            apse,
+            &[(16.5, 0.), (16.5, 16f32.min(high)), (10.5, high)],
+            18,
+        );
+    }
     if early {
         return;
     }
-    round(m, LEAD, apse, &[(10.6, 28.), (0., 42.)], 18);
-    block(m, PALE, Vec2::new(6., 0.), 0., 30.8, Vec2::new(16.4, 54.));
+    notre_dame_apse_roof(m, apse, hollow);
     if !fire {
         roof(m, LEAD, [-51., 41.], 22.4, 32., 44.);
         let mut trans = Model::default();
-        roof(&mut trans, LEAD, [-21., 33.], 16.8, 30.8, 40.5);
+        if hollow {
+            // Over a hollow crossing the transept's roof covers its arms alone, under the
+            // nave's taller roof between them.
+            roof(&mut trans, LEAD, [-21., -5.2], 16.8, 30.8, 40.5);
+            roof(&mut trans, LEAD, [17.2, 33.], 16.8, 30.8, 40.5);
+        } else {
+            roof(&mut trans, LEAD, [-21., 33.], 16.8, 30.8, 40.5);
+        }
         m.extend_turned(trans, Vec2::new(6., 0.), FRAC_PI_2);
     }
-    block(m, PALE, Vec2::new(-56., 0.), 0., 39., Vec2::new(15., 40.5));
+    if !hollow {
+        block(m, PALE, Vec2::new(-56., 0.), 0., 39., Vec2::new(15., 40.5));
+    }
     for side in [-1., 1.] {
         let z = side * 12.9;
         block(
@@ -343,7 +406,10 @@ fn notre_dame(m: &mut Model, phase: &str, lod: Lod) {
     }
     for j in -1..=1 {
         let z = j as f32 * 12.;
-        block(m, WINDOW, Vec2::new(-63.6, z), 0., 8.9, Vec2::new(0.22, 6.));
+        // Shadowed doors, or open portals up close.
+        if !hollow {
+            block(m, WINDOW, Vec2::new(-63.6, z), 0., 8.9, Vec2::new(0.22, 6.));
+        }
         slab(
             m.part(WINDOW),
             -63.74,

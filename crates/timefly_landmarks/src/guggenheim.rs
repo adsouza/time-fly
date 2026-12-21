@@ -21,25 +21,18 @@ fn slab(m: &mut Model, colour: Colour, ring: &[Vec2], lo: f32, hi: f32) {
 }
 
 // Fifth Avenue runs along -z. The rotunda occupies the 88th Street end (-x).
-const ROTUNDA: Vec2 = Vec2::new(-12., 0.);
+pub(super) const ROTUNDA: Vec2 = Vec2::new(-12., 0.);
 
 fn rotunda(m: &mut Model, lod: Lod, n: usize) {
     // The recessed ribbon windows show through between the turns of a single
     // concrete helix. The seam is buried in the stair shaft on the east.
     let radius = |y: f32| 13.1 + 0.19 * y;
-    round(
-        m,
-        SHADE,
-        ROTUNDA,
-        &[
-            (12.4, 0.),
-            (13.2, 5.),
-            (14.5, 12.),
-            (15.9, 19.),
-            (17.2, 26.),
-        ],
-        n,
-    );
+    let hollow = lod != Lod::Far;
+    if hollow {
+        super::guggenheim_rotunda::build(m, ROTUNDA, SHADE, n);
+    } else {
+        round(m, SHADE, ROTUNDA, &super::guggenheim_rotunda::WALL, n);
+    }
     let section = |i: usize| {
         let turn = i as f32 / n as f32;
         let dir = Vec2::from_angle(0.68 - TAU * turn);
@@ -57,7 +50,6 @@ fn rotunda(m: &mut Model, lod: Lod, n: usize) {
         }
     }
     // Broad level coping and the shallow, twelve-ribbed glazed crown.
-    round(m, IVORY, ROTUNDA, &[(18.04, 25.94), (18.1, 26.5)], n);
     let dome = [
         (9.2, 26.5),
         (8.9, 27.),
@@ -65,7 +57,23 @@ fn rotunda(m: &mut Model, lod: Lod, n: usize) {
         (4., 28.65),
         (0., 28.95),
     ];
-    round(m, GLASS, ROTUNDA, &dome, n);
+    if hollow {
+        // The roof's ring round the skylight, which closes the atrium overhead.
+        let ring: Vec<Vec2> = (0..n)
+            .map(|k| ROTUNDA + Vec2::from_angle(TAU * k as f32 / n as f32) * 18.1)
+            .chain(
+                (0..n)
+                    .rev()
+                    .map(|k| ROTUNDA + Vec2::from_angle(TAU * k as f32 / n as f32) * 9.15),
+            )
+            .collect();
+        roof_ring(m, &ring, n, 25.94, 26.5);
+        lathe(m.part(GLASS), ROTUNDA, &dome, n, 0.);
+        m.collide(at(ROTUNDA, 27.75), Vec3::new(18.4, 2.5, 18.4));
+    } else {
+        round(m, IVORY, ROTUNDA, &[(18.04, 25.94), (18.1, 26.5)], n);
+        round(m, GLASS, ROTUNDA, &dome, n);
+    }
     if lod == Lod::Full {
         let bars = m.part(IVORY);
         for i in 0..12 {
@@ -89,6 +97,28 @@ fn rotunda(m: &mut Model, lod: Lod, n: usize) {
     }
 }
 
+/// A flat annulus (`ring`: `n` outer points then `n` inner ones, reversed) from `lo` to `hi`,
+/// drawn and collided as quads round it.
+fn roof_ring(m: &mut Model, ring: &[Vec2], n: usize, lo: f32, hi: f32) {
+    for k in 0..n {
+        let j = (k + 1) % n;
+        let (o0, o1) = (ring[k], ring[j]);
+        let (i0, i1) = (ring[2 * n - 1 - k], ring[2 * n - 1 - j]);
+        let quad = [o0, o1, i1, i0];
+        prism(m.part(IVORY), &quad, lo, hi, true);
+    }
+    // Boxes round the ring, 24 of them, clear of the skylight's opening.
+    for k in 0..24 {
+        let a = TAU * (k as f32 + 0.5) / 24.;
+        let r = (18.1 + 9.15) * 0.5;
+        m.colliders.push(super::models::Collider {
+            yaw: -a,
+            centre: at(ROTUNDA + Vec2::from_angle(a) * r, (lo + hi) * 0.5),
+            half: Vec3::new((18.1 - 9.15) * 0.5, (hi - lo) * 0.5, r * TAU / 48. + 0.3),
+        });
+    }
+}
+
 /// Wright's bridge wraps the two circular wings above the recessed entry.
 pub(super) fn manhattan(lod: Lod, annex: f32, lobby: bool) -> Model {
     let mut m = Model::default();
@@ -106,16 +136,31 @@ pub(super) fn manhattan(lod: Lod, annex: f32, lobby: bool) -> Model {
         Vec2::new(61., 39.),
     );
     rotunda(&mut m, lod, n);
-    let stair = [(-5., 10.), (6., 4.), (6., 19.), (-4., 19.)].map(Vec2::from);
-    slab(&mut m, IVORY, &stair, 0., 25.9);
-    block(
-        &mut m,
-        IVORY,
-        Vec2::new(-15., 12.),
-        0.,
-        6.8,
-        Vec2::new(19., 10.),
-    );
+    let hollow = lod != Lod::Far;
+    let clear = super::guggenheim_rotunda::WALL[4].0 + 0.3;
+    if hollow {
+        // Up close the stair shaft and the wing wrap the hollow rotunda's wall.
+        let stair = [(1.5, 11.5), (6., 4.), (6., 19.), (-4., 19.)].map(Vec2::from);
+        slab(&mut m, IVORY, &stair, 0., 25.9);
+        let wing = super::guggenheim_rotunda::outside_circle(
+            Vec2::new(-24.5, 7.),
+            Vec2::new(-5.5, 17.),
+            ROTUNDA,
+            super::guggenheim_rotunda::outer(6.8) + 0.1,
+        );
+        slab(&mut m, IVORY, &wing, 0., 6.8);
+    } else {
+        let stair = [(-5., 10.), (6., 4.), (6., 19.), (-4., 19.)].map(Vec2::from);
+        slab(&mut m, IVORY, &stair, 0., 25.9);
+        block(
+            &mut m,
+            IVORY,
+            Vec2::new(-15., 12.),
+            0.,
+            6.8,
+            Vec2::new(19., 10.),
+        );
+    }
     // Round the southwest projection and the smaller returns at 89th Street.
     let mut bridge = Vec::new();
     for (start, (x, z, r)) in [
@@ -131,6 +176,11 @@ pub(super) fn manhattan(lod: Lod, annex: f32, lobby: bool) -> Model {
             let angle = TAU * (0.25 * (start + 1) as f32 + i as f32 / n as f32);
             bridge.push(Vec2::new(x, z) + Vec2::from_angle(angle) * r);
         }
+    }
+    if hollow {
+        // The bridge wraps the hollow rotunda's base rather than crossing its atrium.
+        let r = super::guggenheim_rotunda::outer(5.55) + 0.05;
+        bridge = super::guggenheim_rotunda::bite(&bridge, ROTUNDA, r);
     }
     slab(&mut m, IVORY, &bridge, 3.8, 5.55);
     if lobby {
@@ -198,7 +248,17 @@ pub(super) fn manhattan(lod: Lod, annex: f32, lobby: bool) -> Model {
     if annex > 0. {
         let centre = Vec2::new(12., 13.8);
         let size = Vec2::new(36., 9.75);
-        block(&mut m, [221, 215, 199], centre, 0., annex, size);
+        if hollow {
+            let outline = super::guggenheim_rotunda::outside_circle(
+                centre - size * 0.5,
+                centre + size * 0.5,
+                ROTUNDA,
+                clear,
+            );
+            slab(&mut m, [221, 215, 199], &outline, 0., annex);
+        } else {
+            block(&mut m, [221, 215, 199], centre, 0., annex, size);
+        }
         block(
             &mut m,
             GLASS,
@@ -487,7 +547,8 @@ mod tests {
         ] {
             let s = standing_at(e, YearsBp::of_year(year)).unwrap();
             let m = build(&s.params, &crate::Seat::default(), Lod::Full).unwrap();
-            assert!(hits(&m, at(ROTUNDA, 25.)));
+            // The skylight closes the hollow atrium overhead.
+            assert!(hits(&m, at(ROTUNDA, 27.5)));
             assert!(hits(&m, Vec3::new(5., 5., -11.)));
             assert_eq!(hits(&m, Vec3::new(5., 2., -11.)), lobby);
             assert_eq!(hits(&m, Vec3::new(19., 10., 14.)), annex);
