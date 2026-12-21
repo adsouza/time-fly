@@ -256,7 +256,8 @@ pub fn shipped_lake_map() -> &'static LakeMap {
 
 /// The lakes a canal filled (`data/hydrology/canal_lakes.json`): lakes of the shipped map that
 /// were dry basins before their canal let the sea in (the Great Bitter Lake, from the Suez
-/// Canal's opening in 1869). Each is found by a point inside it.
+/// Canal's opening in 1869) or ponded its water (Weishan Lake, from the Grand Canal's new
+/// course of 1567). Each is found by a point inside it.
 pub const CANAL_LAKES_JSON: &str = include_str!("../../../../data/hydrology/canal_lakes.json");
 
 /// The fill year (CE) of lake map lake `id` if a canal filled it ([`CANAL_LAKES_JSON`]): before
@@ -1014,6 +1015,14 @@ mod tests {
         assert_eq!(canal_lake_year(bitter), Some(CalendarYear(1869)));
         let victoria = map.lake_at(-1.0, 33.0).expect("Lake Victoria is mapped");
         assert_eq!(canal_lake_year(victoria), None);
+    }
+
+    #[test]
+    fn weishan_lake_forms_with_the_grand_canals_new_course() {
+        let weishan = shipped_lake_map()
+            .lake_at(34.62, 117.25)
+            .expect("Weishan Lake is mapped");
+        assert_eq!(canal_lake_year(weishan), Some(CalendarYear(1567)));
     }
 
     #[test]

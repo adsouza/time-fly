@@ -3301,7 +3301,20 @@ fn past_closed_basins_keep_to_todays_lakes() {
         if ka == 1.0 {
             assert!(area("Lake Urmia") > 1_000.0);
         } else {
-            assert!(area("Chad") > 20_000.0, "{}", area("Chad"));
+            // Mega-Chad by the lake whose exit lies in the basin, not by the tap in today's
+            // lake: its level (about 274 m) sits below today's surface there (282 m), so the
+            // tap read it only where a course's burn had sunk a node into it (2026-12-21: the
+            // small courses stop at lake shores, and the tap read no lake beside 69,000 km²).
+            let mega = h
+                .lakes
+                .iter()
+                .filter(|l| {
+                    let (la, lo) = geo_to_latlon(render_to_geo(h.lattice.dir(l.exit)));
+                    (7.0..18.0).contains(&la) && (12.0..20.0).contains(&lo)
+                })
+                .map(|l| l.area_km2)
+                .fold(0.0, f64::max);
+            assert!(mega > 20_000.0, "Mega-Chad {mega} km2");
         }
     }
 }
