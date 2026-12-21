@@ -24,8 +24,9 @@
 //! - **Coreness**: each cell keeps how near the core it lies (255 at the centre, falling to 1 at
 //!   the edge), which later steps read for the houses' height and the streets' grain.
 //! - **Land use** ([`paint_landuse`]): each inner texel takes the share of its area the cells
-//!   cover as built and as cleared, and loses that share of its cropland and pasture, so fields
-//!   no longer show between the houses. At the present-day stops the ground a city encloses
+//!   cover as cleared, and as built times the city's roof fill ([`CityFootprint::roof_fill`]: a
+//!   thinly settled city paints thin roofs), and loses that share of its cropland and pasture, so
+//!   fields no longer show between the houses. At the present-day stops the ground a city encloses
 //!   (its parks and open ground, which GHSL leaves unbuilt) keeps no farmland
 //!   ([`enclosed_farms`]) and only the built share and clearing its cells give it, so HYDE's
 //!   metro-wide built share doesn't roof it over, and no lattice village lays its fields there
@@ -169,6 +170,19 @@ impl CityFootprint {
     /// ([`METRO_ENCLOSED_REACH_M`]).
     pub fn is_metro(&self) -> bool {
         self.cell_m > CELL_M
+    }
+
+    /// The share of its ground's roofscape the paint draws ([`paint_landuse`]): its people a
+    /// hectare over its style's density ([`density_per_ha`]), at most 1, as its houses are
+    /// thinned to its people. A thinly settled city (Chan Chan's 45 a hectare, a third of a plaza
+    /// town's) drew a whole town's roofs and streets under the third of its houses that stand
+    /// (medieval-stops renders, 2026-12-21). Present-day cities (metro and modern styles, whose
+    /// people come from GHSL and their own counts) paint whole.
+    pub fn roof_fill(&self) -> f64 {
+        if self.is_metro() || matches!(self.style, Style::Metro | Style::Modern) {
+            return 1.0;
+        }
+        (self.people_per_ha / density_per_ha(self.style)).clamp(0.0, 1.0)
     }
 
     /// How many hectares it covers.
@@ -1351,6 +1365,8 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     let mut covered = vec![0.0f64; (res * res) as usize];
     // A homestead city's ground: cleared of woods, but no roofscape ([`homesteads`]).
     let mut cleared = vec![0.0f64; (res * res) as usize];
+    // The built share the paint draws: the covered share times each city's roof fill.
+    let mut roofed = vec![0.0f64; (res * res) as usize];
     // The metros' share alone, which the wider reach casts its rays from.
     let mut metro = if footprints.iter().any(CityFootprint::is_metro) {
         vec![0.0f64; (res * res) as usize]
@@ -1360,6 +1376,7 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     for fp in footprints {
         let side = fp.side();
         let homestead = homesteads(fp, grid.spec.snapshot);
+        let fill = fp.roof_fill();
         let towers = fp.towers.iter().map(|&k| (k % side, k / side, 0));
         // Half a cell's side, in texels.
         let h = 0.5 * fp.cell_m / texel_m;
@@ -1395,6 +1412,7 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
                             continue;
                         }
                         covered[k] += w;
+                        roofed[k] += w * fill;
                         if fp.is_metro() {
                             metro[k] += w;
                         }
@@ -1436,6 +1454,7 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
         }
     }
     for (k, (texel, &n)) in field.landuse_mut().iter_mut().zip(&covered).enumerate() {
+        let roof = roofed[k].min(1.0) as f32;
         if enclosed.get(k).copied().unwrap_or(false) {
             // GHSL's ground, not HYDE's: its 15′ built share is a whole metro's mean (0.47 over
             // Montreal at Present), so a park drew as roofs and grew no trees (Mount Royal).
@@ -1451,7 +1470,8 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
         }
         let share = n.min(1.0) as f32;
         let keep = |byte: u8| decode_landuse_share(byte).map_or(0.0, |v| v * (1.0 - share));
-        let raise = |byte: u8| decode_landuse_share(byte).map_or(share, |v| v.max(share));
+        let raise =
+            |byte: u8, share: f32| decode_landuse_share(byte).map_or(share, |v| v.max(share));
         let unknown = texel.iter().all(|&b| b == LANDUSE_UNKNOWN);
         let mut out = *texel;
         out[LANDUSE_CROPLAND] = encode_landuse_share(Some(if unknown {
@@ -1464,8 +1484,8 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
         } else {
             keep(texel[LANDUSE_PASTURE])
         }));
-        out[LANDUSE_BUILT] = encode_landuse_share(Some(raise(texel[LANDUSE_BUILT])));
-        out[LANDUSE_CLEARING] = encode_landuse_share(Some(raise(texel[LANDUSE_CLEARING])));
+        out[LANDUSE_BUILT] = encode_landuse_share(Some(raise(texel[LANDUSE_BUILT], roof)));
+        out[LANDUSE_CLEARING] = encode_landuse_share(Some(raise(texel[LANDUSE_CLEARING], share)));
         *texel = out;
     }
 }
@@ -1773,6 +1793,64 @@ mod tests {
         paint_landuse(&mut then, &fps);
         let park = texel(&then, 40.7812, -73.9665);
         assert!(share(&then, park, LANDUSE_BUILT) >= 0.46, "HYDE's in 1929");
+    }
+
+    /// A thinly settled city paints thin roofs: Chan Chan's 45 people a hectare (a plaza town's
+    /// 150) stands a third of its houses, and its built share is a third of its cells' cover,
+    /// where it drew a whole town's roofs and streets under them (1350 renders, 2026-12-21). Its
+    /// ground is still cleared and unfarmed between the houses, and a full town paints whole.
+    #[test]
+    fn a_thinly_settled_city_paints_thin_roofs() {
+        use crate::geo::latlon_to_geo;
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let grid = |lat: f64, lon: f64, year: i32| {
+            let spec = RegionSpec {
+                inner_res: 1025,
+                apron_res: 65,
+                ..RegionSpec::new(
+                    geo_to_render(latlon_to_geo(lat, lon)),
+                    YearsBp::of_year(year),
+                    1,
+                )
+            };
+            let field = |res: u32, size: f64| {
+                let n = (res * res) as usize;
+                let mut f = Field::dry(res, size, vec![100.0; n], vec![[0; 4]; n]);
+                f.landuse_mut()
+                    .fill([encode_landuse_share(Some(0.3)), 0, 0, 0]);
+                f
+            };
+            RegionGrid {
+                spec,
+                inner: field(1025, REGION_SIZE_M),
+                apron: field(65, APRON_SIZE_M),
+                boulders: vec![],
+            }
+        };
+        let at_centre = |g: &RegionGrid, ch: usize| {
+            let mid = g.inner.res() / 2;
+            decode_landuse_share(g.inner.landuse()[(mid * g.inner.res() + mid) as usize][ch])
+                .unwrap()
+        };
+        for (name, lat, lon, year, fill) in [
+            ("Chanchan", -8.106, -79.07454, 1350, 45.0 / 150.0),
+            ("Florence", 43.77103, 11.248, 1450, 1.0),
+        ] {
+            let mut g = grid(lat, lon, year);
+            let fps = footprints(&g, crate::settlement::recorded::shipped_cities());
+            let fp = fps.iter().find(|f| f.name == name).expect(name);
+            assert!(
+                (fp.roof_fill() - fill).abs() < 0.01,
+                "{name}: {}",
+                fp.roof_fill()
+            );
+            paint_landuse(&mut g, &fps);
+            let built = f64::from(at_centre(&g, LANDUSE_BUILT));
+            assert!((built - fill).abs() < 0.02, "{name}'s built share {built}");
+            assert!(at_centre(&g, LANDUSE_CLEARING) > 0.98, "{name}'s clearing");
+            assert_eq!(at_centre(&g, LANDUSE_CROPLAND), 0.0, "{name}'s fields");
+        }
     }
 
     #[test]
