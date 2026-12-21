@@ -96162,6 +96162,118 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lamu-fort",
+      "group": "lamu",
+      "rank": 1129,
+      "name": "Lamu Fort",
+      "category": "Historic buildings",
+      "anchor": [
+        -2.26937,
+        40.90212
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          56,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1813,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lamu-fort",
+            "phase": "base"
+          },
+          "top_m": 5,
+          "caption": "first storey of the Omani fort",
+          "sources": [
+            "https://whc.unesco.org/en/list/1055/",
+            "https://en.wikipedia.org/wiki/Lamu_Fort"
+          ]
+        },
+        {
+          "from": 1821,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lamu-fort",
+            "phase": "garrison"
+          },
+          "top_m": 12,
+          "caption": "two-storey coral fort overlooking the square",
+          "sources": [
+            "https://whc.unesco.org/en/list/1055/",
+            "https://en.wikipedia.org/wiki/Lamu_Fort"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lamu-waterfront",
+      "group": "lamu",
+      "rank": 1130,
+      "name": "Lamu waterfront houses",
+      "category": "Historic buildings",
+      "anchor": [
+        -2.26756,
+        40.90224
+      ],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [
+          82,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lamu-waterfront",
+            "phase": "coral"
+          },
+          "top_m": 7,
+          "caption": "coral courtyard houses",
+          "sources": [
+            "https://whc.unesco.org/en/list/1055/",
+            "https://en.wikipedia.org/wiki/Lamu"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lamu-waterfront",
+            "phase": "verandas"
+          },
+          "top_m": 11,
+          "caption": "timber verandas facing the waterfront",
+          "sources": [
+            "https://whc.unesco.org/en/list/1055/",
+            "https://en.wikipedia.org/wiki/Lamu"
+          ]
+        }
+      ]
     }
   ]
 }

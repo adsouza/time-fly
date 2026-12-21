@@ -21437,11 +21437,28 @@
         "fitted": 87,
         "wings": 339
       }
+    },
+    "historic-lamu": {
+      "first_pack": 3811,
+      "packs": 1,
+      "buildings": 5246,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "ghsl_2018": 5156,
+        "default": 88
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51601501,
-  "records": 52533895,
-  "bytes": 446622655,
+  "buildings": 51606747,
+  "records": 52539141,
+  "bytes": 446665803,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,

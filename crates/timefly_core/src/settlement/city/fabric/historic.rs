@@ -141,6 +141,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Colonial,
         family: "mediterranean-stone",
     },
+    // Lamu
+    Quarter {
+        at: [-2.2689, 40.9019],
+        extent: [0.0032, 0.0016],
+        from: 1350,
+        style: Style::Medina,
+        family: "mediterranean-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

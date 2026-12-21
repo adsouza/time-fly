@@ -204,3 +204,39 @@ pub(super) fn pont_faidherbe(s: &mut Site) {
     }
     s.block(STONE, [x, 0., 4., 12.], -2., 4.);
 }
+
+/// Lamu Fort (Lamu Old Town).
+pub(super) fn lamu_fort(s: &mut Site) {
+    let h = if s.phase == Some("base") { 5. } else { 12. };
+    s.with_finish(Finish::Stone, |s| {
+        court(s, SAND, [0., 0., 44., 38.], 8., 0., h - 1.);
+        for x in [-21., 21.] {
+            for z in [-18., 18.] {
+                s.turn(SAND, [x, z], &[(5., 0.), (4., h)]);
+            }
+        }
+        s.block(SHADE, [0., 19., 4., 0.5], 0., 4.);
+    });
+}
+
+/// Lamu waterfront houses (Lamu Old Town).
+pub(super) fn lamu_waterfront(s: &mut Site) {
+    for i in -2..=2 {
+        let x = i as f32 * 15.;
+        s.with_finish(Finish::Whitewash, |s| {
+            court(s, LIME, [x, -2., 14.6, 29.], 4., 0., 7.)
+        });
+        s.with_finish(Finish::Timber, |s| {
+            s.block(WOOD, [x, 12.6, 2., 0.5], 0., 3.);
+        });
+        if s.phase == Some("verandas") {
+            s.block(WHITE, [x, 8., 14.6, 9.], 7., 10.);
+            s.with_finish(Finish::Timber, |s| {
+                for y in [0., 3.5, 7.] {
+                    gallery(s, WOOD, [x, 14.5, 14., 4.], y, 3.5, 5);
+                }
+            });
+            s.block(SAND, [x, 10., 15., 14.], 10.5, 11.);
+        }
+    }
+}

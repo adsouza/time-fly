@@ -870,6 +870,7 @@
   {"name": "Laiwu", "other": [], "country": "China", "lat": 36.1833, "lon": 117.6667, "certainty": 1, "pop": [[2000, 1105000]], "source": ["modelski2003"]},
   {"name": "Lakkundi", "other": ["Lokkigundi"], "country": "India", "lat": 15.38931, "lon": 75.71693, "certainty": 1, "pop": [[1200, 25000]], "source": ["chandler1987"]},
   {"name": "Lamphun", "other": ["Haripunjai", "Lampun"], "country": "Thailand", "lat": 18.57446, "lon": 99.00872, "certainty": 1, "pop": [[1900, 12000]], "source": ["chandler1987"]},
+  {"name": "Lamu", "other": [], "country": "Kenya", "lat": -2.2689, "lon": 40.9019, "certainty": 2, "pop": [[1350, 1000], [1700, 2500], [1850, 5000], [1900, 4300]], "source": ["lamu-fabric"], "years": [1350, 1950], "occupation": {"from": 1350, "interpolate_gaps": true, "people_per_ha": 300, "style": "packed", "until": 1950}},
   {"name": "Lancaster", "other": ["Pennsylvania"], "country": "United States of America", "lat": 40.03972, "lon": -76.30444, "certainty": 3, "pop": [[1900, 41000]], "source": ["chandler1987"]},
   {"name": "Lancaster", "other": [], "country": "United Kingdom", "lat": 54.06667, "lon": -2.83333, "certainty": 1, "pop": [[1900, 39000]], "source": ["chandler1987"]},
   {"name": "Landsberg am Lech", "other": ["Landsberg"], "country": "Germany", "lat": 48.04778, "lon": 10.89889, "certainty": 1, "pop": [[1900, 33000]], "source": ["chandler1987"]},

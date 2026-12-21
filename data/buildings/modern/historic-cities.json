@@ -1204,5 +1204,26 @@
         -4.97087
       ]
     ]
+  },
+  {
+    "id": "lamu",
+    "name": "Lamu Old Town: Lamu Fort, Lamu waterfront houses",
+    "center": [
+      -2.268465,
+      40.90218
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Lamu Fort",
+        -2.26937,
+        40.90212
+      ],
+      [
+        "Lamu waterfront houses",
+        -2.26756,
+        40.90224
+      ]
+    ]
   }
 ]

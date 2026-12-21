@@ -1413,6 +1413,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Ollantaytambo", 1500),
         ("Fez", 1500),
         ("Cuzco", 1500),
+        ("Lamu", 1776),
     ] {
         let city = recorded::shipped_cities()
             .iter()
