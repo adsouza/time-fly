@@ -31,6 +31,7 @@ import numpy as np
 
 from timefly_bake import formats
 from timefly_bake.log import traced
+from timefly_bake.source_manifest import SourceManifest
 
 _log = logging.getLogger(__name__)
 
@@ -47,7 +48,6 @@ ATTRIBUTION = (
     "CC BY 4.0. Changes: BIO1 and BIO12 regridded to 1 degree."
 )
 
-_LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 _REDIRECTS = (301, 302, 303, 307, 308)
 _LRU_BLOCKS = 64
 _RUN_BLOCKS = 32  # most blocks one GET (and one read piece) may span
@@ -76,13 +76,6 @@ def _status(resp) -> int:
     return getattr(resp, "status", None) or resp.code
 
 
-def _safe_url(url: str) -> bool:
-    parts = urlsplit(url)
-    return bool(parts.hostname) and (
-        parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in _LOOPBACK)
-    )
-
-
 class RangeFile(io.RawIOBase):
     """A read-only seekable file over ``url``, fetched by ranged GETs.
 
@@ -94,7 +87,7 @@ class RangeFile(io.RawIOBase):
     """
 
     def __init__(self, url, size, block=1 << 20, cap_bytes=MAX_FETCH_BYTES, opener=None):
-        if not _safe_url(url):
+        if not SourceManifest.accepts_url(url):
             raise RangeError(f"url must be https: {url!r}")
         super().__init__()
         self.url, self.size, self.block, self.cap_bytes = url, int(size), int(block), cap_bytes
@@ -139,7 +132,7 @@ class RangeFile(io.RawIOBase):
         if _status(resp) in _REDIRECTS:
             target = urljoin(self.url, resp.headers.get("Location") or "")
             resp.close()
-            if not _safe_url(target):
+            if not SourceManifest.accepts_url(target):
                 raise RangeError(f"redirect must go to https, not {urlsplit(target).scheme!r}")
             resp = self._open(target, headers)
             if _status(resp) in _REDIRECTS:
@@ -400,6 +393,25 @@ def _age_label(age: float) -> str:
     return f"{age:g}"
 
 
+def _validate_source(entry, record_pins):
+    """Reject incomplete Figshare inputs before the first metadata request."""
+    for field in ("figshare_article", "figshare_file", "bytes"):
+        if type(entry.get(field)) is not int or entry[field] <= 0:
+            raise ValueError(f"beyer2020: {field} must be a positive integer")
+    url = entry.get("url")
+    if not SourceManifest.accepts_url(url):
+        raise ValueError("beyer2020: invalid range URL")
+    if not isinstance(entry.get("md5"), str) or not re.fullmatch(r"[0-9a-f]{32}", entry["md5"]):
+        raise ValueError("beyer2020: invalid Figshare md5")
+    if not record_pins:
+        pins = entry.get("variables")
+        for name in VARIABLES:
+            item = pins.get(name) if isinstance(pins, dict) else None
+            digest = item.get("sha256") if isinstance(item, dict) else None
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise ValueError(f"beyer2020: missing or malformed {name} sha256 pin")
+
+
 @traced
 def bake_climate(entry, out, opener=None, record_pins=False) -> dict:
     """Bake the Beyer climate grids described by the ``range_read`` ``entry`` into ``out``.
@@ -412,6 +424,7 @@ def bake_climate(entry, out, opener=None, record_pins=False) -> dict:
     """
     out = Path(out)
     started = time.perf_counter()
+    _validate_source(entry, record_pins)
     meta = figshare_file_meta(entry["figshare_article"], entry["figshare_file"], opener)
     if meta["size"] != entry["bytes"]:
         raise ValueError(f"figshare size {meta['size']} differs from the pinned {entry['bytes']}")

@@ -7,7 +7,7 @@ dates; relation 19773466 (通惠河) and relations 8144665/8144666 (浙东运河
 Tongji Canal is gone from the ground and from OpenStreetMap, so its course is traced by hand
 through the cities it is recorded to have passed (TONGJI), to within a few kilometres.
 
-    python3 packaging/bake_canals.py osm.json relations.json
+    python3 -I tools/bakers/bake_canals.py osm.json relations.json
 
 `osm.json` is an Overpass answer with `out tags geom` (see data/README.md, "Canal courses");
 `relations.json` the same relations with their members (`out body`).
@@ -26,7 +26,7 @@ from pathlib import Path
 _BAKE = str(Path(__file__).resolve().parents[2] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
-from timefly_bake import canal_sources
+from timefly_bake import canal_sources, overpass
 from timefly_bake.log import configure, traced
 
 SIMPLIFY_M = 10.0
@@ -140,30 +140,22 @@ def _nearest(line, p):
 
 
 @traced
-def main(osm_path, rel_path):
-    elements = json.load(open(osm_path))["elements"]
-    ways = {e["id"]: [(g["lat"], g["lon"]) for g in e["geometry"]]
-            for e in elements if e["type"] == "way" and e.get("geometry")}
-    relations = {r["id"]: r for r in json.load(open(rel_path))["elements"]}
-
-    def members(rid, role=None):
-        return [ways[m["ref"]] for m in relations[rid]["members"]
-                if m["type"] == "way" and m["ref"] in ways and (role is None or m.get("role", "") == role)]
-
-    main_stream = sorted(chains(members(1112801, "main_stream")), key=_length, reverse=True)
+def courses(lines):
+    """Cut and orient the four surveyed waterways, then add the historical course."""
+    main_stream = sorted(chains(lines[1112801]), key=_length, reverse=True)
     reaches = []
     for rid, start, end in GRAND_CANAL_CUTS:
         line = min(main_stream, key=lambda c: _metres(c[_nearest(c, start)], start) + _metres(c[_nearest(c, end)], end))
         i, j = _nearest(line, start), _nearest(line, end)
         part = line[i:j + 1] if i <= j else line[j:i + 1][::-1]
         reaches.append((rid, part))
-    tonghui = max(chains(members(19773466)), key=_length)
-    # Beijing's end first: the reach runs from Tongzhou (where "bei" ends) up to the city.
+    tonghui = max(chains(lines[19773466]), key=_length)
+    # Tongzhou first: the reach runs from Tongzhou (where "bei" ends) up to the city.
     if _metres(tonghui[0], (39.9217, 116.6656)) > _metres(tonghui[-1], (39.9217, 116.6656)):
         tonghui.reverse()
     reaches.append(("tonghui", tonghui))
-    west = max(chains(members(8144666)), key=_length)
-    east = max(chains(members(8144665)), key=_length)
+    west = max(chains(lines[8144666]), key=_length)
+    east = max(chains(lines[8144665]), key=_length)
     if west[0][1] > west[-1][1]:
         west.reverse()
     if east[0][1] > east[-1][1]:
@@ -171,9 +163,22 @@ def main(osm_path, rel_path):
     reaches.append(("zhedong", west + east[1:] if _metres(west[-1], east[0]) < 50 else west + east))
     reaches.append(("tongji", TONGJI))
 
-    canal_sources.update("grand", [(rid, simplify(line, SIMPLIFY_M)) for rid, line in reaches])
+    return [(rid, simplify(line, SIMPLIFY_M)) for rid, line in reaches]
+
+
+@traced
+def main(osm_path, rel_path):
+    lines = overpass.relation_lines(
+        json.loads(Path(osm_path).read_bytes()),
+        json.loads(Path(rel_path).read_bytes()),
+        {1112801: "main_stream", 19773466: None, 8144666: None, 8144665: None},
+    )
+    canal_sources.update("grand", courses(lines))
 
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:])
+    try:
+        main(*sys.argv[1:])
+    except ValueError as exc:
+        sys.exit(str(exc))

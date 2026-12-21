@@ -8,7 +8,7 @@ from its lower gate to its forebay's end, grown by half the reach's width, so th
 end stops at the lower gate and at the forebay; the lower guide walls stand in the water), and the summit pound is cut at Gamboa, where the Culebra Cut leaves
 the lake.
 
-    python3 -I packaging/bake_panama.py osm.json
+    python3 -I tools/bakers/bake_panama.py osm.json
 
 `osm.json` is the Overpass answer `panama_survey.py` writes (see data/README.md, "Canal
 courses"). The layout is `bake_canals.py`'s.
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 _BAKE = str(ROOT / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
-from timefly_bake import canal_sources
+from timefly_bake import canal_sources, overpass
 from timefly_bake.log import configure, traced
 SIMPLIFY_M = 5.0
 RESAMPLE_M = 10.0
@@ -62,10 +62,10 @@ def _dist(a, b):
 def chain(ways, ids):
     """The ways' points end to end, each turned to meet the last."""
     out = []
-    for k, w in enumerate(ids):
-        pts = [(g["lat"], g["lon"]) for g in ways[w]["geometry"]]
+    for w in ids:
+        pts = list(ways[w])
         if not out:
-            nxt = [(g["lat"], g["lon"]) for g in ways[ids[1]]["geometry"]] if len(ids) > 1 else pts
+            nxt = ways[ids[1]] if len(ids) > 1 else pts
             ends = (nxt[0], nxt[-1])
             if min(_dist(pts[0], e) for e in ends) < min(_dist(pts[-1], e) for e in ends):
                 pts.reverse()
@@ -75,7 +75,7 @@ def chain(ways, ids):
             pts.reverse()
         gap = _dist(out[-1], pts[0])
         if gap > 60.0:
-            sys.exit(f"way {w} starts {gap:.0f} m from the chain's end")
+            raise ValueError(f"way {w} starts {gap:.0f} m from the chain's end")
         out += pts[1:] if gap < 1.0 else pts
     return out
 
@@ -154,22 +154,20 @@ def cut(pts, locks, margin):
 def split_at(pts, at):
     k = min(range(len(pts)), key=lambda i: _dist(pts[i], at))
     if _dist(pts[k], at) > 50.0:
-        sys.exit(f"the route passes {_dist(pts[k], at):.0f} m from {at}")
+        raise ValueError(f"the route passes {_dist(pts[k], at):.0f} m from {at}")
     return pts[: k + 1], pts[k:]
 
 
 @traced
-def main(osm_path):
-    ways = {e["id"]: e for e in json.loads(Path(osm_path).read_text())["elements"]
-            if e["type"] == "way"}
-    entries = json.loads((ROOT / "data/landmarks/landmarks.json").read_text())["entries"]
-    locks = {e["id"]: Lock(e) for e in entries if e["group"] == "panama-canal"}
-    table = {"canals": [canal_sources.source("panama")["canal"]]}
-    widths = {}
-    for canal in table["canals"]:
-        for r in canal["reaches"]:
-            widths[r["id"]] = max([r["width_m"]] + [s.get("width_m", 0.0) for s in r["stages"]])
-    half = lambda rid: widths[rid] / 2
+def courses(ways, locks, reaches):
+    """Split the surveyed route at lock footprints and at the Gamboa cut."""
+    widths = {
+        r["id"]: max([r["width_m"]] + [s.get("width_m", 0.0) for s in r["stages"]])
+        for r in reaches
+    }
+
+    def half(rid):
+        return widths[rid] / 2
 
     baked = {}
     for k, (rid, ids) in enumerate(ROUTE):
@@ -178,7 +176,7 @@ def main(osm_path):
         margin = half("panama-culebra" if rid == "panama-lake-and-cut" else rid)
         runs = cut(pts, near, margin)
         if len(runs) != 1:
-            sys.exit(f"{rid}: {len(runs)} runs outside its locks")
+            raise ValueError(f"{rid}: {len(runs)} runs outside its locks")
         if rid == "panama-lake-and-cut":
             lake, culebra = split_at(runs[0], GAMBOA)
             baked["panama-gatun-lake"], baked["panama-culebra"] = lake, culebra
@@ -188,16 +186,27 @@ def main(osm_path):
         pts = resample(chain(ways, [way]))
         runs = cut(pts, [locks[lock]], max(half(below), half(above)))
         if len(runs) != 2:
-            sys.exit(f"way {way}: {len(runs)} runs outside {lock}")
+            raise ValueError(f"way {way}: {len(runs)} runs outside {lock}")
         # Below the lock is its lower end's side: the flight's axis points uphill.
         first = locks[lock].frame(runs[0][len(runs[0]) // 2])[0]
         lo, hi = (runs[0], runs[1]) if first < 0 else (runs[1], runs[0])
         baked[below], baked[above] = lo, hi
 
-    wanted = {r["id"] for c in table["canals"] if c["id"] == "panama-canal" for r in c["reaches"]}
-    if set(baked) != wanted:
-        sys.exit(f"baked {sorted(baked)} but the table has {sorted(wanted)}")
-    new = [(rid, simplify(baked[rid])) for rid in sorted(baked)]
+    if set(baked) != set(widths):
+        raise ValueError(f"baked {sorted(baked)} but the table has {sorted(widths)}")
+    return [(rid, simplify(baked[rid])) for rid in sorted(baked)]
+
+
+@traced
+def main(osm_path):
+    needed = [way for _, ids in ROUTE for way in ids] + [a[0] for a in ACCESS]
+    ways = overpass.way_lines(json.loads(Path(osm_path).read_bytes()), needed)
+    entries = json.loads((ROOT / "data/landmarks/landmarks.json").read_bytes())["entries"]
+    locks = {e["id"]: Lock(e) for e in entries if e["group"] == "panama-canal"}
+    canal = canal_sources.source("panama")["canal"]
+    if canal["id"] != "panama-canal":
+        raise ValueError("expected panama-canal metadata")
+    new = courses(ways, locks, canal["reaches"])
     canal_sources.update("panama", new)
     for rid, pts in new:
         km = sum(_dist(a, b) for a, b in zip(pts, pts[1:])) / 1000
@@ -206,4 +215,7 @@ def main(osm_path):
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:])
+    try:
+        main(*sys.argv[1:])
+    except ValueError as exc:
+        sys.exit(str(exc))
