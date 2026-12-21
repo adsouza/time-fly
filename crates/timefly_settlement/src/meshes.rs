@@ -1276,6 +1276,12 @@ fn yurt() -> Mesh {
 /// the wall; the doorway on the +z face.
 fn round_hut(wall: f32, eaves: f32) -> Mesh {
     let mut b = Builder::default();
+    round_hut_into(&mut b, wall, eaves);
+    b.mesh()
+}
+
+/// [`round_hut`]'s faces, added to `b`.
+fn round_hut_into(b: &mut Builder, wall: f32, eaves: f32) {
     let foot = octagon(0.0, wall);
     let wall_top = octagon(eaves, wall);
     let eave = octagon(eaves, 1.0);
@@ -1306,7 +1312,6 @@ fn round_hut(wall: f32, eaves: f32) -> Mesh {
     let mut ring = foot;
     ring.reverse();
     b.polygon(&ring, Part::Wall, false);
-    b.mesh()
 }
 
 /// A brush hut: a low dome of bent poles under brush, grass or bark, steep sides drawn in to a
@@ -1799,6 +1804,22 @@ pub fn detached_mesh() -> Mesh {
     b.mesh()
 }
 
+/// The meshes whose block tier is [`round_block_mesh`], not the box: round houses and yurts.
+pub const ROUND_BLOCK_MESHES: [&str; 2] = ["round_house", "yurt"];
+
+/// A round house at aerial distances (owner, 2026-12-21: Great Zimbabwe's huts turned to boxes
+/// past the full range): [`round_house`]'s wall and cone, flagged as the block tier (mean
+/// colours, no doorway), so a homestead's huts keep their cones out to the block range.
+pub fn round_block_mesh() -> Mesh {
+    let mut b = Builder::default();
+    round_hut_into(&mut b, ROUND_WALL, ROUND_EAVES);
+    for colour in &mut b.colours {
+        colour[1] = 1.;
+        colour[2] = 0.;
+    }
+    b.mesh()
+}
+
 /// A city street block's box (city fabric, the middle band): [`block_mesh`] with its top
 /// flagged [`Openings::CityBlock`], so the shader draws its houses' roofs and yards there.
 pub fn city_block_mesh() -> Mesh {
@@ -1938,8 +1959,31 @@ mod tests {
             .map(|(f, m)| (f.to_string(), m))
             .collect();
         out.push(("block".to_string(), block_mesh()));
+        out.push(("round block".to_string(), round_block_mesh()));
         out.push(("platform".to_string(), platform_mesh()));
         out
+    }
+
+    /// A round house's block tier keeps its wall and cone (the full mesh's positions), every
+    /// vertex flagged as the block tier and nothing painted on it.
+    #[test]
+    fn the_round_block_is_the_round_house_in_mean_colours() {
+        let block = round_block_mesh();
+        let full = &form_meshes()[mesh_index("round_house").unwrap()];
+        assert_eq!(
+            attribute3(&block, Mesh::ATTRIBUTE_POSITION),
+            attribute3(full, Mesh::ATTRIBUTE_POSITION)
+        );
+        let Some(VertexAttributeValues::Float32x4(c)) = block.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("no colours")
+        };
+        assert!(c.iter().all(|c| c[1] == 1.0 && c[2] == 0.0));
+        // Both parts, so the wall and the thatch keep their own mean colours.
+        for part in [Part::Wall, Part::Roof] {
+            assert!(c.iter().any(|c| (c[0] * 255.0).round() as u8 == part as u8));
+        }
+        assert!(ROUND_BLOCK_MESHES.iter().all(|m| mesh_index(m).is_some()));
     }
 
     /// Every edge (by position) is met by exactly one triangle in each direction.

@@ -279,6 +279,15 @@ const TOWN_HOUSE_M: f32 = 8.0;
 // cell's swing, so a 300 m step loses its corners; together they rarely pass the texel the
 // bilinear read reaches out to, where the outline would clip straight.
 const TOWN_EDGE_WARP_M: vec2<f32> = vec2<f32>(280.0, 150.0);
+// A town of the past (not the present-day palette, `look.plants.w`, nor a garden-suburb region,
+// `look.sun.w`): its footprint's cells are 100 m, its houses stand on every one, and its paint
+// ended 100-150 m past the last of them on top of a wander of up to 430 m, painted streets with
+// no houses round Granada, Timbuktu and Chan Chan (medieval-stops renders, 2026-12-21; Tony chose
+// to tighten). Its outline wanders by this share of TOWN_EDGE_WARP_M, and its built share fades
+// out over this range (x, y) of the blurred share, where the bilinear read of a texel's cover
+// crosses the cells' edge (about 0.5), so the paint ends within about 60 m of the houses.
+const PAST_TOWN_WARP_SHARE: f32 = 0.35;
+const PAST_TOWN_EDGE: vec2<f32> = vec2<f32>(0.3, 0.55);
 // How far the streets wander (m), on the same two noises: districts bend, blocks shift.
 const TOWN_STREET_WARP_M: vec2<f32> = vec2<f32>(140.0, 35.0);
 const TOWN_DISTRICT_M: f32 = 650.0;
@@ -2439,7 +2448,12 @@ fn paint(
             vec2<f32>(brush(xz, 1100.0, 0x70a2u), brush(xz, 1100.0, 0x70a3u)),
             vec2<f32>(brush(xz, 300.0, 0x70abu), brush(xz, 300.0, 0x70acu)),
         );
-        lu.z = landuse_at(params, xz + wander * TOWN_EDGE_WARP_M).z * (1.0 - land.y);
+        // A town of the past keeps close to its houses (PAST_TOWN_EDGE).
+        let past = (1.0 - look.plants.w) * (1.0 - look.sun.w);
+        let reach = TOWN_EDGE_WARP_M * mix(1.0, PAST_TOWN_WARP_SHARE, past);
+        let built = landuse_at(params, xz + wander * reach).z;
+        let edge = mix(1.0, smoothstep(PAST_TOWN_EDGE.x, PAST_TOWN_EDGE.y, built), past);
+        lu.z = built * edge * (1.0 - land.y);
     }
     // The dated boundary is sampled at the fragment, after HYDE and city-edge warping.
     // Its holes and uncovered neighbours keep the original sample.
