@@ -685,6 +685,7 @@
   {"name": "Ikkeri", "other": [], "country": "India", "lat": 14.135, "lon": 75.0226, "certainty": 3, "pop": [[1600, 48000]], "source": ["chandler1987"]},
   {"name": "Ikoso", "other": ["Shaki"], "country": "Guinea", "lat": 8.66667, "lon": 3.38333, "certainty": 3, "pop": [[1510, 60000], [1850, 40000], [1880, 40000]], "source": ["chandler1987"]},
   {"name": "Ilade", "other": [], "country": "Nigeria", "lat": 6.5667, "lon": 3.5333, "certainty": 3, "pop": [[1850, 30000]], "source": ["chandler1987"]},
+  {"name": "Ilha de Moçambique", "other": ["Island of Mozambique"], "country": "Mozambique", "lat": -15.033, "lon": 40.736, "certainty": 2, "pop": [[1350, 1100], [1600, 3000], [1800, 7000], [1900, 6000]], "source": ["ilha-mocambique-fabric"], "years": [1350, 1950], "occupation": {"from": 1350, "interpolate_gaps": true, "people_per_ha": 240, "until": 1950}},
   {"name": "Ilorin", "other": [], "country": "Nigeria", "lat": 8.5, "lon": 4.55, "certainty": 1, "pop": [[1850, 70000], [1853, 70000], [1856, 70000]], "source": ["chandler1987"]},
   {"name": "Imphal", "other": [], "country": "India", "lat": 24.80805, "lon": 93.9442, "certainty": 1, "pop": [[1900, 67000]], "source": ["chandler1987"]},
   {"name": "Incheon", "other": ["Inchon"], "country": "Republic of Korea", "lat": 37.45626, "lon": 126.70521, "certainty": 1, "pop": [[1950, 278000], [1975, 799000], [2000, 2308000]], "source": ["chandler1987", "modelski2003"]},

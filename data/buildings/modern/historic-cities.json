@@ -1120,5 +1120,26 @@
         42.13793
       ]
     ]
+  },
+  {
+    "id": "ilha-mocambique",
+    "name": "Ilha de Moçambique: Nossa Senhora do Baluarte, Fort São Sebastião",
+    "center": [
+      -15.02879,
+      40.74416
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Nossa Senhora do Baluarte",
+        -15.0288,
+        40.7449
+      ],
+      [
+        "Fort São Sebastião",
+        -15.02878,
+        40.74342
+      ]
+    ]
   }
 ]

@@ -101,6 +101,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Medina,
         family: "mediterranean-stone",
     },
+    // Ilha de Moçambique
+    Quarter {
+        at: [-15.033, 40.736],
+        extent: [0.003, 0.003],
+        from: 1550,
+        style: Style::Colonial,
+        family: "mediterranean-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

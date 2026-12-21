@@ -95601,6 +95601,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "baluarte-chapel",
+      "group": "ilha-mocambique",
+      "rank": 1119,
+      "name": "Nossa Senhora do Baluarte",
+      "category": "Historic buildings",
+      "anchor": [
+        -15.0288,
+        40.7449
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          24,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1522,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baluarte-chapel",
+            "phase": "manueline"
+          },
+          "top_m": 9,
+          "caption": "white vaulted chapel on the eastern point",
+          "sources": [
+            "https://whc.unesco.org/en/list/599/",
+            "https://en.wikipedia.org/wiki/Chapel_of_Nossa_Senhora_de_Baluarte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sao-sebastiao",
+      "group": "ilha-mocambique",
+      "rank": 1120,
+      "name": "Fort São Sebastião",
+      "category": "Historic buildings",
+      "anchor": [
+        -15.02878,
+        40.74342
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          208,
+          148
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1558,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sao-sebastiao",
+            "phase": "works"
+          },
+          "top_m": 4,
+          "caption": "coral-stone ramparts under construction",
+          "sources": [
+            "https://whc.unesco.org/en/list/599/",
+            "https://en.wikipedia.org/wiki/Island_of_Mozambique"
+          ]
+        },
+        {
+          "from": 1583,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sao-sebastiao",
+            "phase": "garrison"
+          },
+          "top_m": 13,
+          "caption": "bastioned fort guarding the channel",
+          "sources": [
+            "https://whc.unesco.org/en/list/599/",
+            "https://en.wikipedia.org/wiki/Island_of_Mozambique"
+          ]
+        }
+      ]
     }
   ]
 }

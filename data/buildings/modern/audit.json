@@ -21367,17 +21367,34 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "historic-ilha-mocambique": {
+      "first_pack": 3805,
+      "packs": 1,
+      "buildings": 2619,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 2609,
+        "default": 13
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
     }
   },
-  "buildings": 51548551,
-  "records": 52480680,
-  "bytes": 446168801,
+  "buildings": 51551170,
+  "records": 52483302,
+  "bytes": 446190300,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301853,
-    "conflicts": 111853,
-    "fitted": 84781,
-    "wings": 396488
+    "large": 301856,
+    "conflicts": 111854,
+    "fitted": 84782,
+    "wings": 396492
   }
 }

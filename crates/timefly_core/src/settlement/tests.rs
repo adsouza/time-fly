@@ -1398,6 +1398,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Djenné", 1500),
         ("Zanzibar", 1776),
         ("Harar", 1776),
+        ("Ilha de Moçambique", 1776),
     ] {
         let city = recorded::shipped_cities()
             .iter()

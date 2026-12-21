@@ -107,3 +107,47 @@ pub(super) fn harar_jugol(s: &mut Site) {
         hip(s, [128, 114, 88], [0., -14., 21., 17.], 10., 13.);
     }
 }
+
+/// Nossa Senhora do Baluarte (Ilha de Moçambique).
+pub(super) fn baluarte_chapel(s: &mut Site) {
+    s.with_finish(Finish::Whitewash, |s| {
+        s.block(WHITE, [2., 0., 13., 9.], 0., 5.);
+        s.taper(WHITE, [2., 0., 14., 10.], 5., 8., [14., 2.]);
+        for z in [-4., 0., 4.] {
+            s.block(LIME, [-8., z, 0.8, 0.8], 0., 4.);
+        }
+        s.block(LIME, [-6., 0., 6., 10.], 4., 4.5);
+        s.block(WHITE, [7., 0., 3., 3.], 6., 9.);
+    });
+}
+
+/// Fort São Sebastião (Ilha de Moçambique).
+pub(super) fn sao_sebastiao(s: &mut Site) {
+    let fort = s.phase == Some("garrison");
+    let h = if fort { 10. } else { 3. };
+    s.with_finish(Finish::Stone, |s| {
+        court(s, STONE, [0., 0., 158., 98.], 9., 0., h);
+        for x in [-76., 76.] {
+            for z in [-46., 46.] {
+                let p = Vec2::new(x, z);
+                s.polygon(
+                    SAND,
+                    &[
+                        p + Vec2::X * 24.,
+                        p + Vec2::Y * 23.,
+                        p - Vec2::X * 24.,
+                        p - Vec2::Y * 23.,
+                    ],
+                    0.,
+                    h + 1.,
+                );
+            }
+        }
+    });
+    if fort {
+        for z in [-32., 32.] {
+            s.block(LIME, [0., z, 116., 14.], 0., 9.);
+            hip(s, TILE, [0., z, 118., 16.], 9., 13.);
+        }
+    }
+}
