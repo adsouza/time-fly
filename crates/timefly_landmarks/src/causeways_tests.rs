@@ -177,3 +177,37 @@ fn a_breach_leaves_open_water_where_the_bank_stood() {
     p.insert("breaches".into(), json!([[2, 1]]));
     assert!(causeway(&p, Lod::Far).is_none());
 }
+
+#[test]
+fn the_road_runs_on_round_the_outside_of_a_bend() {
+    use serde_json::json;
+    let mut p = stage(1879);
+    // A 30° turn to the left (+z) at the origin.
+    let (sin, cos) = 30f32.to_radians().sin_cos();
+    let end = Vec3::new(cos, 0.0, sin) * 400.0;
+    p.insert(
+        "course_m".into(),
+        json!([[-400.0, 0.0, 3.0], [0.0, 0.0, 3.0], [end.x, end.z, 3.0]]),
+    );
+    let c = crate::models::from_json(&p)
+        .and_then(|(t, seat)| Causeway::from_params(&t, &seat))
+        .unwrap();
+    let half = c.width / 2.0;
+    // Just inside the road's edge on the outside of the bend, along its bisector (−z, turned
+    // back by half the turn): outside both stretches' squares.
+    let (bs, bc) = 15f32.to_radians().sin_cos();
+    let probe = Vec3::new(bs, 0.0, -bc) * (half * 0.95);
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = causeway(&p, lod).unwrap();
+        let covered = m.triangles().any(|[a, b, c]| {
+            (a.y - 3.0).abs() < 1e-3 && (b.y - 3.0).abs() < 1e-3 && (c.y - 3.0).abs() < 1e-3 && {
+                let w = |p: Vec3, q: Vec3| {
+                    (q.x - p.x) * (probe.z - p.z) - (q.z - p.z) * (probe.x - p.x)
+                };
+                let (u, v, t) = (w(a, b), w(b, c), w(c, a));
+                (u >= 0.0 && v >= 0.0 && t >= 0.0) || (u <= 0.0 && v <= 0.0 && t <= 0.0)
+            }
+        });
+        assert!(covered, "{lod:?}: the bend's outside is open");
+    }
+}
