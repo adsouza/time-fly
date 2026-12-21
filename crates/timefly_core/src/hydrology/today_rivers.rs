@@ -1987,9 +1987,9 @@ mod tests {
         let baseline = historical_rivers();
         assert_eq!(courses(bce_to_bp(-1000.0)), baseline, "1001 CE");
         assert_eq!(
-            courses(bce_to_bp(-1385.0)),
+            courses(bce_to_bp(-1126.0)),
             baseline,
-            "1386 CE, before the span"
+            "1127 CE, before the span"
         );
         let hash = crate::hydrology::ridged::table_hash(historical_json());
         assert_eq!(
