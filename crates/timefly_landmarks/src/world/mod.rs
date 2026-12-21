@@ -35,6 +35,7 @@ mod konark;
 mod lima;
 mod linzi;
 mod mari;
+mod medieval;
 mod mexico;
 mod mosques;
 mod mycenae;
@@ -273,6 +274,7 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| khorsabad::build(s, id))
         .or_else(|| catalhoyuk::build(s, id))
         .or_else(|| historic::build(s, id))
+        .or_else(|| medieval::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

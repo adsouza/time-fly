@@ -97208,6 +97208,206 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bibi-khanym",
+      "rank": 1145,
+      "group": "bibi-khanym",
+      "name": "Bibi-Khanym Mosque",
+      "category": "mosque",
+      "anchor": [39.66069, 66.979976],
+      "yaw_deg": 173,
+      "footprint": {
+        "rect": [112, 172]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1404,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-khanym",
+            "phase": "timurid"
+          },
+          "caption": "Timur’s great mosque, its dome facing a 35 m portal across a galleried court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bibi-Khanym_Mosque (built 1399–1404; 167 × 109 m, court 78 × 64 m, galleries on more than 400 marble columns, 35 m portal, dome about 40 m; restoration abandoned under Abdullah Khan II late in the 16th century and the ruins plundered for stone; the portal's inner arch fell in the 1897 earthquake; reconstruction from 1974, three domes and the portal restored late in the 20th century)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the galleries' loss dated 1600 and the restoration 2000; the side halls' and minarets' heights"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-khanym",
+            "phase": "decayed"
+          },
+          "caption": "repairs abandoned and the marble galleries carried off",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bibi-Khanym_Mosque (built 1399–1404; 167 × 109 m, court 78 × 64 m, galleries on more than 400 marble columns, 35 m portal, dome about 40 m; restoration abandoned under Abdullah Khan II late in the 16th century and the ruins plundered for stone; the portal's inner arch fell in the 1897 earthquake; reconstruction from 1974, three domes and the portal restored late in the 20th century)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the galleries' loss dated 1600 and the restoration 2000; the side halls' and minarets' heights"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-khanym",
+            "phase": "ruin"
+          },
+          "caption": "the portal’s arch brought down by the 1897 earthquake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bibi-Khanym_Mosque (built 1399–1404; 167 × 109 m, court 78 × 64 m, galleries on more than 400 marble columns, 35 m portal, dome about 40 m; restoration abandoned under Abdullah Khan II late in the 16th century and the ruins plundered for stone; the portal's inner arch fell in the 1897 earthquake; reconstruction from 1974, three domes and the portal restored late in the 20th century)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the galleries' loss dated 1600 and the restoration 2000; the side halls' and minarets' heights"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bibi-khanym",
+            "phase": "restored"
+          },
+          "caption": "domes and portal rebuilt from 1974",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bibi-Khanym_Mosque (built 1399–1404; 167 × 109 m, court 78 × 64 m, galleries on more than 400 marble columns, 35 m portal, dome about 40 m; restoration abandoned under Abdullah Khan II late in the 16th century and the ruins plundered for stone; the portal's inner arch fell in the 1897 earthquake; reconstruction from 1974, three domes and the portal restored late in the 20th century)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the galleries' loss dated 1600 and the restoration 2000; the side halls' and minarets' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gur-e-amir",
+      "rank": 1146,
+      "group": "gur-e-amir",
+      "name": "Gur-e-Amir",
+      "category": "architecture",
+      "anchor": [39.648512, 66.969168],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [50, 72]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1404,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gur-e-amir",
+            "phase": "timurid"
+          },
+          "caption": "Timur’s fluted-dome tomb beside Muhammad Sultan’s madrasa and khanqah",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gur-e-Amir (built 1403–1404; octagonal tomb, dome 15 m across; neglected from the late 17th century; dome, portal and minarets refurbished in the 1950s; Muhammad Sultan's madrasa and khanqah never rebuilt; part of one of the four minarets remains)",
+            "https://archnet.org/sites/2127 (modified octagon, entrance portal to the north, high drum under a ribbed dome, walled square court with minarets at its corners)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the madrasa's and khanqah's loss dated 1700; the heights of the drum, minarets and court walls"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gur-e-amir",
+            "phase": "tomb"
+          },
+          "caption": "the madrasa and khanqah fallen, the tomb alone in its court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gur-e-Amir (built 1403–1404; octagonal tomb, dome 15 m across; neglected from the late 17th century; dome, portal and minarets refurbished in the 1950s; Muhammad Sultan's madrasa and khanqah never rebuilt; part of one of the four minarets remains)",
+            "https://archnet.org/sites/2127 (modified octagon, entrance portal to the north, high drum under a ribbed dome, walled square court with minarets at its corners)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the madrasa's and khanqah's loss dated 1700; the heights of the drum, minarets and court walls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mustansiriya",
+      "rank": 1147,
+      "group": "mustansiriya",
+      "name": "Mustansiriya Madrasa",
+      "category": "architecture",
+      "anchor": [33.338525, 44.389855],
+      "yaw_deg": 132,
+      "footprint": {
+        "rect": [116, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1233,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mustansiriya",
+            "phase": "abbasid"
+          },
+          "caption": "the caliph al-Mustansir’s college of the four schools of law on the Tigris",
+          "sources": [
+            "https://archnet.org/sites/3836 (about 106 × 50 m; two-storey arcades round the court; iwans in the middle of the short sides; portal on the north-east front; south-west front on the Tigris)",
+            "https://en.wikipedia.org/wiki/Mustansiriya_Madrasa (founded 1227, opened 6 April 1233; military use and neglect from the late 18th century; restored and opened to visitors in 1960)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the decay dated 1800, the storey heights"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mustansiriya",
+            "phase": "decayed"
+          },
+          "caption": "upper arcades broken by long military use and neglect",
+          "sources": [
+            "https://archnet.org/sites/3836 (about 106 × 50 m; two-storey arcades round the court; iwans in the middle of the short sides; portal on the north-east front; south-west front on the Tigris)",
+            "https://en.wikipedia.org/wiki/Mustansiriya_Madrasa (founded 1227, opened 6 April 1233; military use and neglect from the late 18th century; restored and opened to visitors in 1960)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the decay dated 1800, the storey heights"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mustansiriya",
+            "phase": "abbasid"
+          },
+          "caption": "restored and opened to visitors in 1960",
+          "sources": [
+            "https://archnet.org/sites/3836 (about 106 × 50 m; two-storey arcades round the court; iwans in the middle of the short sides; portal on the north-east front; south-west front on the Tigris)",
+            "https://en.wikipedia.org/wiki/Mustansiriya_Madrasa (founded 1227, opened 6 April 1233; military use and neglect from the late 18th century; restored and opened to visitors in 1960)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the outline's centre, size and bearing",
+            "Builder's estimates: the decay dated 1800, the storey heights"
+          ]
+        }
+      ]
     }
   ]
 }
