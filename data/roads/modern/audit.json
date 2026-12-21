@@ -1,8 +1,8 @@
 {
-  "frames": 223711,
+  "frames": 223748,
   "freeway_rows_by_layer": {
-    "0": 480728,
-    "1": 78693,
+    "0": 481023,
+    "1": 78717,
     "2": 21933,
     "3": 7338,
     "4": 1419,
@@ -14,20 +14,20 @@
     "bridleway": 4599,
     "busway": 14396,
     "cycleway": 283649,
-    "footway": 7837301,
-    "minor": 7080949,
-    "motorway": 207132,
-    "path": 799201,
-    "pedestrian": 135344,
-    "primary": 495109,
+    "footway": 7837500,
+    "minor": 7082869,
+    "motorway": 207187,
+    "path": 799235,
+    "pedestrian": 135369,
+    "primary": 495203,
     "raceway": 2646,
-    "secondary": 556248,
-    "service": 6106409,
-    "steps": 437611,
-    "tertiary": 594898,
-    "track": 309710,
-    "trunk": 192449
+    "secondary": 556344,
+    "service": 6106443,
+    "steps": 437617,
+    "tertiary": 595130,
+    "track": 309726,
+    "trunk": 192533
   },
   "source": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14",
-  "tiles": 37423
+  "tiles": 37465
 }

@@ -21280,17 +21280,34 @@
         "fitted": 3,
         "wings": 10
       }
+    },
+    "historic-pingyao": {
+      "first_pack": 3792,
+      "packs": 3,
+      "buildings": 33349,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 33272,
+        "default": 84
+      },
+      "street_fits": {
+        "large": 141,
+        "conflicts": 7,
+        "fitted": 4,
+        "wings": 11
+      }
     }
   },
-  "buildings": 51384995,
-  "records": 52317008,
-  "bytes": 444808569,
+  "buildings": 51418344,
+  "records": 52350364,
+  "bytes": 445092641,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301568,
-    "conflicts": 111812,
-    "fitted": 84756,
-    "wings": 396366
+    "large": 301709,
+    "conflicts": 111819,
+    "fitted": 84760,
+    "wings": 396377
   }
 }

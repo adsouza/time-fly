@@ -9,7 +9,8 @@
     "hoi-an-fabric": "Model the Thu Bồn trading port and its contraction as shipping moved to Đà Nẵng. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/948/",
     "luang-prabang-fabric": "Anchor Lan Xang on the peninsula at the Mekong and Nam Khan confluence. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/479/",
     "bhaktapur-fabric": "Model the Malla capital around Durbar and Taumadhi Squares. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/121/",
-    "jaisalmer-fabric": "Fill Trikuta Hill first, spreading into the merchant town from the seventeenth century. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/247/"
+    "jaisalmer-fabric": "Fill Trikuta Hill first, spreading into the merchant town from the seventeenth century. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/247/",
+    "pingyao-fabric": "Tie the Ming county town and Qing banking centre to the existing Pingyao wall. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/812/"
   },
   "revisions": [
     {"match": ["Kairouan", "Tunisia"], "add_pop": [[1150, 18000], [1900, 20000]], "set": {"years": [670, null], "occupation": {"from": 670, "interpolate_gaps": true, "people_per_ha": 360, "style": "medina"}, "historical_at": [35.6785, 10.101]}, "source": ["kairouan-fabric"]},
@@ -27,6 +28,7 @@
     {"name": "San Jose", "country": "United States of America", "lat": 37.3345, "lon": -121.8912, "years": [1777, 1950], "occupation": {"from": 1777}, "grow_from_start": true, "pop": [[1870, 9089], [1880, 12567], [1890, 18060], [1900, 21500], [1910, 28946], [1920, 39642], [1930, 57651], [1940, 68457]], "source": ["bay-area-census"]},
     {"name": "Georgetown", "country": "United States of America", "lat": 38.9042, "lon": -77.061, "years": [1751, 1871], "occupation": {"from": 1751}, "grow_from_start": true, "pop": [[1800, 2993], [1810, 4948], [1820, 7360], [1830, 8441], [1840, 7312], [1850, 8366], [1860, 8733], [1870, 11384]], "source": ["dc-census-1900"]},
     {"name": "Hội An", "country": "Vietnam", "lat": 15.8775, "lon": 108.3286, "pop": [[1500, 2000], [1650, 9000], [1800, 11000], [1900, 7000]], "source": ["hoi-an-fabric"], "years": [1500, 1950], "occupation": {"from": 1500, "interpolate_gaps": true, "people_per_ha": 300, "style": "kampong", "until": 1950}, "other": ["Faifo", "Hoi An"]},
-    {"name": "Jaisalmer", "country": "India", "lat": 26.91265, "lon": 70.91265, "pop": [[1156, 1200], [1550, 4000], [1750, 11000], [1900, 12000]], "source": ["jaisalmer-fabric"], "years": [1156, 1950], "occupation": {"from": 1156, "interpolate_gaps": true, "people_per_ha": 400, "style": "packed", "until": 1950}}
+    {"name": "Jaisalmer", "country": "India", "lat": 26.91265, "lon": 70.91265, "pop": [[1156, 1200], [1550, 4000], [1750, 11000], [1900, 12000]], "source": ["jaisalmer-fabric"], "years": [1156, 1950], "occupation": {"from": 1156, "interpolate_gaps": true, "people_per_ha": 400, "style": "packed", "until": 1950}},
+    {"name": "Pingyao", "country": "China", "lat": 37.2035, "lon": 112.178, "pop": [[1370, 6000], [1650, 16000], [1850, 30000], [1900, 29000]], "source": ["pingyao-fabric"], "years": [1370, 1950], "occupation": {"from": 1370, "interpolate_gaps": true, "people_per_ha": 165, "style": "wards", "until": 1950}}
   ]
 }

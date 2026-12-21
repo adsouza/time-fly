@@ -1249,6 +1249,7 @@
   {"name": "Pilibhit", "other": [], "country": "India", "lat": 28.63098, "lon": 79.80338, "certainty": 1, "pop": [[1800, 30000], [1900, 33000]], "source": ["chandler1987"]},
   {"name": "Pingdu", "other": [], "country": "China", "lat": 36.7833, "lon": 119.9556, "certainty": 1, "pop": [[2000, 1296000]], "source": ["modelski2003"]},
   {"name": "Pingxiang", "other": ["Jiangxi province"], "country": "China", "lat": 27.6333, "lon": 113.85, "certainty": 2, "pop": [[2000, 1388000]], "source": ["modelski2003"]},
+  {"name": "Pingyao", "other": [], "country": "China", "lat": 37.2035, "lon": 112.178, "certainty": 2, "pop": [[1370, 6000], [1650, 16000], [1850, 30000], [1900, 29000]], "source": ["pingyao-fabric"], "years": [1370, 1950], "occupation": {"from": 1370, "interpolate_gaps": true, "people_per_ha": 165, "style": "wards", "until": 1950}},
   {"name": "Piotrkow", "other": [], "country": "Poland", "lat": 51.40517, "lon": 19.70302, "certainty": 3, "pop": [[1900, 32000]], "source": ["chandler1987"]},
   {"name": "Pirmasens", "other": [], "country": "Germany", "lat": 49.20145, "lon": 7.60529, "certainty": 1, "pop": [[1900, 30000]], "source": ["chandler1987"]},
   {"name": "Pisa", "other": [], "country": "Italy", "lat": 43.71553, "lon": 10.39659, "certainty": 1, "pop": [[1000, 9000], [1100, 20000], [1164, 20000], [1200, 25000], [1228, 25000], [1250, 50000], [1300, 25000], [1551, 9940], [1642, 12902], [1745, 14015], [1800, 17000], [1840, 21670], [1850, 23000], [1855, 23755]], "source": ["chandler1987"]},

@@ -53,6 +53,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Packed,
         family: "mediterranean-stone",
     },
+    // Pingyao
+    Quarter {
+        at: [37.2035, 112.178],
+        extent: [0.0068, 0.008],
+        from: 1370,
+        style: Style::Wards,
+        family: "chinese-earth-timber",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

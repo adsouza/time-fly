@@ -1392,6 +1392,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Luang Prabang", 1776),
         ("Bhaktapur", 1776),
         ("Jaisalmer", 1500),
+        ("Pingyao", 1776),
     ] {
         let city = recorded::shipped_cities()
             .iter()

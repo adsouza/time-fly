@@ -95041,6 +95041,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pingyao-market-tower",
+      "group": "pingyao",
+      "rank": 1109,
+      "name": "Shilou Market Tower",
+      "category": "Historic buildings",
+      "anchor": [
+        37.20379,
+        112.17897
+      ],
+      "yaw_deg": 13,
+      "footprint": {
+        "rect": [
+          20,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1688,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pingyao-market-tower",
+            "phase": "qing"
+          },
+          "top_m": 18.5,
+          "caption": "three glazed roofs over the South Street passage",
+          "sources": [
+            "https://whc.unesco.org/en/list/812/",
+            "https://imaginoso.com/china/pingyao/pingyao-city-tower-detail-view-south-elevation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rishengchang",
+      "group": "pingyao",
+      "rank": 1110,
+      "name": "Rishengchang draft bank",
+      "category": "Historic buildings",
+      "anchor": [
+        37.20443,
+        112.17705
+      ],
+      "yaw_deg": 13,
+      "footprint": {
+        "rect": [
+          70,
+          29
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1780,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rishengchang",
+            "phase": "dye"
+          },
+          "top_m": 6,
+          "caption": "dye merchant courtyard",
+          "sources": [
+            "https://whc.unesco.org/en/list/812/",
+            "https://en.wikipedia.org/wiki/Rishengchang"
+          ]
+        },
+        {
+          "from": 1823,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rishengchang",
+            "phase": "bank"
+          },
+          "top_m": 9,
+          "caption": "three successive courts of the draft bank",
+          "sources": [
+            "https://whc.unesco.org/en/list/812/",
+            "https://en.wikipedia.org/wiki/Rishengchang"
+          ]
+        }
+      ]
     }
   ]
 }

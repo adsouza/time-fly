@@ -1020,5 +1020,26 @@
         70.91199
       ]
     ]
+  },
+  {
+    "id": "pingyao",
+    "name": "Pingyao: Shilou Market Tower, Rishengchang draft bank",
+    "center": [
+      37.20411,
+      112.17801
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Shilou Market Tower",
+        37.20379,
+        112.17897
+      ],
+      [
+        "Rishengchang draft bank",
+        37.20443,
+        112.17705
+      ]
+    ]
   }
 ]

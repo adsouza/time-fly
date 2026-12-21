@@ -257,3 +257,35 @@ pub(super) fn jaisalmer_jain(s: &mut Site) {
         }
     });
 }
+
+/// Shilou Market Tower (Pingyao).
+pub(super) fn pingyao_market_tower(s: &mut Site) {
+    for z in [-4., 4.] {
+        s.block(STONE, [0., z, 10., 3.], 0., 5.);
+    }
+    for i in 0..3 {
+        let y = 5. + 4.5 * i as f32;
+        let l = 14. - 2. * i as f32;
+        s.block(RED, [0., 0., l - 4., l - 4.], y, y + 2.7);
+        hip(s, [88, 124, 82], [0., 0., l, l], y + 2.5, y + 4.5);
+    }
+}
+
+/// Rishengchang draft bank (Pingyao).
+pub(super) fn rishengchang(s: &mut Site) {
+    let bank = s.phase == Some("bank");
+    for i in 0..if bank { 3 } else { 1 } {
+        let x = -21. + 21. * i as f32;
+        s.with_finish(Finish::Brick, |s| {
+            court(s, [134, 129, 119], [x, 0., 21., 22.], 4., 0., 4.)
+        });
+        for z in [-9., 9.] {
+            hip(s, DARK, [x, z, 21., 5.], 4., 6.);
+        }
+        let y = if bank && i == 2 { 7. } else { 4. };
+        s.block(RED, [x + 8., 0., 5., 15.], 0., y);
+        s.with_finish(Finish::RoofTile, |s| {
+            s.taper(DARK, [x + 8., 0., 6., 16.], y, y + 2., [0.4, 15.]);
+        });
+    }
+}
