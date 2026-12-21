@@ -2,8 +2,9 @@
 //! fly. Wind always, louder high up and at speed; surf near a coast and open sea offshore;
 //! rivers, rapids and lake shores near them; the life of the land below (birdsong in forests,
 //! the jungle's din, crickets and cicadas in open country, frogs by fresh water), each only in
-//! eras that had it; and the murmur of towns where the land is built on, with motor traffic
-//! from the 1929 stop on and hooves and voices before.
+//! eras that had it; and the murmur of towns where the land is built on: a street of walkers
+//! from the 1929 stop on, a market's voices and hooves before. No bed has motor traffic or car
+//! horns: the game has no cars (Tony, 2026-12-21).
 //!
 //! - **Sensing** ([`survey`]): the region's coarse inner field (a texel every ~290 m) within
 //!   [`SURVEY_RADIUS_M`] of the fly, a few times a second: the nearest shore, river and lake
@@ -64,9 +65,9 @@ pub enum Bed {
     Cicadas,
     /// Frogs by fresh water.
     Frogs,
-    /// A modern town: traffic and voices.
+    /// A modern town: voices and footsteps in a street without cars.
     CityModern,
-    /// A town before cars: voices and trades.
+    /// An older town: the voices of a market.
     CityOld,
     /// Hooves and cart wheels in town streets.
     Hooves,
@@ -777,7 +778,7 @@ mod tests {
     }
 
     #[test]
-    fn towns_have_traffic_from_the_1929_stop_and_hooves_before() {
+    fn towns_have_a_modern_street_from_the_1929_stop_and_hooves_before() {
         let mut town = Surroundings {
             built: 0.6,
             ..at(20.0)
