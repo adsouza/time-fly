@@ -246,7 +246,7 @@ fn region_bench_reports_all_regions() {
         "Sundaland · 21 thousand years ago · 5 of 14",
         "Globe · Beringia to Rockies ice margin",
         "Panama · 3 million years ago · 10 of 14",
-        "Harappa on the Ravi, Mature Harappan · 4,285 years ago · 12 of 14",
+        "Harappa on the Ravi, Mature Harappan · about 4,300 years ago · 12 of 14",
         "Strait of Dover · Present · 14 of 14",
         "Memory cycles · Himalayas · 1 of 2",
     ] {
