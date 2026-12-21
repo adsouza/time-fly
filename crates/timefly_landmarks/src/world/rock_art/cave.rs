@@ -12,6 +12,8 @@ const BACKING_M: f32 = 2.5;
 const CAP_M: f32 = 0.6;
 /// The length (m) of a collider along the passage.
 const SLICE_M: f32 = 2.0;
+/// The floor's facets from wall to wall.
+const ACROSS: usize = 5;
 /// How far (m) the passage starts behind the rock's face, and how much wider than the mouth.
 const LIP_M: f32 = 0.03;
 
@@ -130,10 +132,17 @@ impl Cave<'_> {
             }
             let (n, foot) = (next.len() - 1, |ring: &[(Vec3, usize)], i: usize| ring[i].0);
             let across = |ring: &[(Vec3, usize)], k: usize| {
-                let p = foot(ring, 0).lerp(foot(ring, n), k as f32 / 4.0);
+                let (a, b) = (foot(ring, 0), foot(ring, n));
+                // Joints that wander, or the floor's patches draw lines down the passage.
+                let stray = if k.is_multiple_of(ACROSS) {
+                    0.0
+                } else {
+                    0.8 * noise(Vec2::new(a.z / 0.9, 7.0 * k as f32), self.seed ^ 13)
+                };
+                let p = a.lerp(b, (k as f32 + stray) / ACROSS as f32);
                 Vec3::new(p.x, FLOOR_M, p.z)
             };
-            for k in 0..4 {
+            for k in 0..ACROSS {
                 let quad = [
                     across(&last, k),
                     across(&last, k + 1),

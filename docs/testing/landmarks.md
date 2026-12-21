@@ -177,12 +177,12 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 
 ### Prehistoric rock art
 
-From the globe, find the blue squares at 21,000 years ago (Fariseu and Lascaux), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos and Sefar) and the Present (all ten). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
+From the globe, find the blue squares at 21,000 years ago (Fariseu and Lascaux), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos and Sefar) and the Present (all sixteen). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
 
 | Rank | Site and flight centre | Stops and flight |
 |---|---|---|
 | 1152 | Dabous, 18.03028, 7.58056 | Skim up the slope between the boulders at 5440 BCE. The giraffes' grooves are pale, and dull by 1930 BCE. |
-| 1153 | Cueva de las Manos, -47.15583, -70.65722 | Fly into the shelter mouth. Hunts only at 6720 BCE, hands from 4870 BCE, bright red signs from 750 CE. |
+| 1153 | Cueva de las Manos, -47.15540, -70.65590 | Fly into the shelter mouth. Hunts only at 6720 BCE, hands from 4870 BCE, bright red signs from 750 CE. |
 | 1154 | Fariseu, 41.0657, -7.10598 | At 21,000 years ago, hover in front of the leaning face. The rock stands clear of the river. |
 | 1155 | Qurta, 24.5985, 33.0263 | Fly along the dark band at 9970 BCE. Animals lie at every angle. |
 | 1156 | Jebel Misma, 27.2754, 40.0708 | Climb the cliff at 9970 BCE to the two rows of camels, 34 to 39 m up, and land on the ledge. |
@@ -191,3 +191,9 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu and Lascaux),
 | 1159 | Fate Bell Shelter, 29.69927, -101.31243 | Follow the shelter from end to end at 3410 BCE. |
 | 1160 | Vitlycke, 58.70111, 11.34111 | Pale carvings at 1620 BCE, grey by 420 BCE, red at 1991 and Present. |
 | 1161 | Lascaux, 45.05361, 1.17 | At 21,000 years ago, fly in at the west end of the hill, along the Hall of the Bulls and to the end of the gallery. At 9970 BCE go in over the fallen rock, at 1950 through the open door, and at Present between its leaves. |
+| 1162 | Huashan, 22.25867, 107.01229 | Come in over the river from the west. Figures only on the middle of the cliff at 420 BCE, along its whole length from 26 CE. |
+| 1163 | Cerro Pintado, 5.53772, -67.54699 | Look for the pale snake on the dark western face from about 500 m, at 250 CE. Follow it from the horned head to the tail. |
+| 1164 | Cueva Pintada, 27.63296, -113.06904 | Fly up the canyon wall and along the ledge. A few great figures at 3860 BCE, a crowd from 26 CE. |
+| 1165 | Bangudae, 35.60379, 129.17786 | Hover under the brow. Whales only at 4870 BCE, deer and tigers beside them from 1340 BCE. |
+| 1166 | Cerro Azul, 2.53062, -72.86593 | Skim the pale walls under the overhang. The middle wall only at 7440 BCE, all three from 2975 BCE. |
+| 1167 | Game Pass Shelter, -29.39334, 29.64446 | Fly under the overhang to the dying eland, just left of the middle, at 850 BCE. Files of hunters join from 1200 CE. |

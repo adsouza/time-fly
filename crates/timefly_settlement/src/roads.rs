@@ -364,6 +364,10 @@ impl Road {
         if self.crossing == 1 && replaced_deck(source, a, b, edge.axis) {
             return;
         }
+        // A rock modelled larger than the open ground it stands on hides the ways mapped there.
+        if under_rock_art(source, a, b) {
+            return;
+        }
         let [lo, hi] = edge.bounds;
         network.add(
             [a, b],
@@ -541,6 +545,14 @@ fn replaced_deck(source: &SettlementSource, a: DVec2, b: DVec2, axis: DVec2) -> 
         .works
         .landmarks()
         .any(|p| replaces_edge(p, a, b, axis))
+}
+
+fn under_rock_art(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
+    source
+        .works
+        .landmarks()
+        .filter(|p| p.entry.category == "rock art")
+        .any(|p| [a, b, (a + b) * 0.5].iter().any(|q| p.contains(*q, 0.)))
 }
 
 fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: DVec2) -> bool {
@@ -811,6 +823,16 @@ mod tests {
             dam.point(0., 120.),
             dam.axis.perp()
         ));
+    }
+
+    #[test]
+    fn a_painted_rock_hides_the_ways_mapped_under_it() {
+        let source = crate::test_support::flat_source_at(45.05361, 1.17, 100.);
+        let mut landmarks = source.works.landmarks();
+        let hill = landmarks.find(|p| p.entry.id == "lascaux").unwrap();
+        let (inside, outside) = (hill.point(0., 30.), hill.point(0., 60.));
+        assert!(under_rock_art(&source, inside, outside));
+        assert!(!under_rock_art(&source, outside, hill.point(0., 90.)));
     }
 
     #[test]

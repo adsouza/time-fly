@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 38_320
+    assert len(tiles) == len(pins) == 38_487
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -98,6 +98,7 @@ def test_shipped_district_roads_and_coverage():
     models += json.loads((tables / "historic-cities.json").read_bytes())
     models += json.loads((tables / "model-additions.json").read_bytes())
     models += json.loads((tables / "rock-art.json").read_bytes())
+    models += json.loads((tables / "rock-art-2.json").read_bytes())
     for district in districts + models:
         lat, lon = district["center"]
         dy = math.degrees(district["half_width_m"] / 6371000)
@@ -147,6 +148,10 @@ def test_model_streets_in_shipped_packs():
         # Desert rock art reached only by tracks.
         "dabous-giraffes",
         "jebel-misma-camels",
+        # Rock art in canyon, forest and mountain reserves, reached on foot.
+        "cerro-azul-lindosa",
+        "cueva-pintada",
+        "game-pass-shelter",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"

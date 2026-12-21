@@ -253,8 +253,8 @@ mod tests {
                 "qurta-aurochs"
             ]
         );
-        // The Bronze Age carvings of Vitlycke are the last to come.
-        for (age, count) in [(8_745., 6), (3_645., 10), (0., 10)] {
+        // Cerro Pintado, cut about 100 CE, is the last to come.
+        for (age, count) in [(8_745., 7), (3_645., 13), (0., 16)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }

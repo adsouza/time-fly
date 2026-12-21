@@ -60,8 +60,8 @@ pub(super) fn coa(s: &mut Site) {
     }
     let wall = Wall::over(0.0, FOOT, HEAD);
     let ink = |worn: f32, layer| Ink(groove(s, [240, 218, 186], SCHIST[1], worn), layer);
-    let (deep, fine) = (ink(0.3, 1), ink(0.45, 0));
-    engrave(s, &wall, &AUROCHS, pose(-2.2, 1.0, 3.5), deep, 0.011);
+    let (deep, fine) = (ink(0.18, 1), ink(0.3, 0));
+    engrave(s, &wall, &AUROCHS, pose(-2.2, 1.0, 3.5), deep, 0.015);
     for (figure, at) in [
         (&HORSE, pose(-4.4, 2.2, 1.7)),
         (&HORSE, pose(1.4, 2.7, 1.9).facing_right()),
@@ -71,7 +71,7 @@ pub(super) fn coa(s: &mut Site) {
         (&DEER, pose(3.2, 2.0, 1.1)),
         (&HORSE, pose(-0.6, 0.5, 1.4)),
     ] {
-        engrave(s, &wall, figure, at, fine, 0.014);
+        engrave(s, &wall, figure, at, fine, 0.02);
     }
 }
 

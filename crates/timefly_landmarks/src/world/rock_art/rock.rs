@@ -212,6 +212,17 @@ impl Rock<'_> {
         self.colliders(s, cave);
     }
 
+    /// How many slices the rock takes between two cuts: one where its surface is nearly level.
+    fn slices(section: &[Vec2], cut: &[f32]) -> f32 {
+        let climbs = section.windows(2).filter_map(|run| {
+            let ([a, b], deep) = ([run[0], run[1]], (run[1].x - run[0].x).abs());
+            let over = a.x.min(b.x) < cut[1] && a.x.max(b.x) > cut[0];
+            (over && deep > 0.0).then(|| (b.y - a.y).abs() * (cut[1] - cut[0]) / deep)
+        });
+        let climb = climbs.fold(0.0, f32::max);
+        (climb.min(cut[1] - cut[0]) / COLLIDER_M.y).ceil().max(1.0)
+    }
+
     /// Boxes through the rock and not across a shelter's mouth.
     fn colliders(&self, s: &mut Site, cave: Option<[Vec3; 2]>) {
         let columns = ((2.0 * self.half_m / COLLIDER_M.x).ceil() as usize).min(COLUMNS);
@@ -223,7 +234,7 @@ impl Rock<'_> {
             let mut cuts: Vec<f32> = section.iter().map(|p| p.x).collect();
             cuts.sort_unstable_by(f32::total_cmp);
             for pair in cuts.windows(2).filter(|p| p[1] - p[0] > 0.05) {
-                let slices = ((pair[1] - pair[0]) / COLLIDER_M.y).ceil();
+                let slices = Self::slices(&section, pair);
                 let deep = (pair[1] - pair[0]) / slices;
                 for k in 0..slices as usize {
                     let z = pair[0] + deep * (k as f32 + 0.5);
