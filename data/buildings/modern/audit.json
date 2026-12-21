@@ -21125,17 +21125,85 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "historic-mycenae-mykines": {
+      "first_pack": 3774,
+      "packs": 1,
+      "buildings": 2341,
+      "heights": {
+        "reported": 0,
+        "floors": 6,
+        "ghsl_2018": 2271,
+        "default": 67
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 5
+      }
+    },
+    "historic-nimrud-kalhu": {
+      "first_pack": 3775,
+      "packs": 1,
+      "buildings": 3840,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 3780,
+        "default": 60
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "historic-khorsabad-dur-sharrukin": {
+      "first_pack": 3776,
+      "packs": 1,
+      "buildings": 4588,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "ghsl_2018": 4475,
+        "default": 112
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "historic-catalhoyuk-cumra": {
+      "first_pack": 3777,
+      "packs": 1,
+      "buildings": 1750,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 1535,
+        "default": 215
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51172702,
-  "records": 52104290,
-  "bytes": 443032419,
+  "buildings": 51185221,
+  "records": 52116812,
+  "bytes": 443137009,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301290,
-    "conflicts": 111688,
-    "fitted": 84658,
-    "wings": 395887
+    "large": 301305,
+    "conflicts": 111690,
+    "fitted": 84660,
+    "wings": 395892
   }
 }
