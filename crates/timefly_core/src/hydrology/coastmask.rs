@@ -2479,6 +2479,8 @@ mod harbour_tests {
             ("Cát Bà town", 20.7270, 107.0480),
             ("Nuuk centre", 64.1751612, -51.7356927),
             ("Nuuk Kolonihavnen", 64.179, -51.744),
+            // The coast mask drew Kilwa Kisiwani's north shore as sea: its Great Mosque stood in water.
+            ("the Great Mosque of Kilwa", -8.95919, 39.498287),
         ];
         for (name, lat, lon) in land {
             assert!(
