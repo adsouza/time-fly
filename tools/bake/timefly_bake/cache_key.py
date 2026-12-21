@@ -18,7 +18,7 @@ The globe and climate bakes start in ``cli``, whose subcommands import their mod
 their closure is most of the package: what they leave out is the scripts beside it and the tests.
 
 Run from anywhere with the system Python (standard library only, Python 3.10 or later, no
-package imports) and print the key::
+third-party imports) and print the key::
 
     python3 -I tools/bake/timefly_bake/cache_key.py tiles
 
@@ -37,6 +37,13 @@ from pathlib import Path
 PACKAGE = "timefly_bake"
 _PACKAGE_DIR = Path(__file__).resolve().parent
 _REPO = _PACKAGE_DIR.parents[2]
+
+if __package__:
+    from .source_manifest import SourceManifest
+else:
+    # CI invokes this file directly with python -I before installing the package.
+    sys.path.insert(0, str(_PACKAGE_DIR))
+    from source_manifest import SourceManifest
 
 # Every raw file in data/sources.json except the tiles' own (the globe bake reads the rest).
 ALL_BUT_TILES = ("*",)
@@ -126,15 +133,17 @@ def digest(
         for name in closure(module, package_dir)
     ]
     lines += [f"{p.name} {_sha256(p)}" for p in extra]
-    doc = json.loads(sources.read_text(encoding="utf-8"))
-    entries = {e["path"]: e for e in doc["files"]}
+    manifest = SourceManifest.parse(sources.read_text(encoding="utf-8"))
+    entries = manifest.files
     if raw_paths == ALL_BUT_TILES:
+        if not entries:
+            raise ValueError(f"{sources}: expected a non-empty files list")
         raw_paths = tuple(sorted(set(entries) - set(PRESETS["tiles"][2])))
     for raw in raw_paths:
         if raw not in entries:
             raise KeyError(f"{raw} is not in {sources}")
         lines.append(f"sources.json[{raw}] {json.dumps(entries[raw], sort_keys=True)}")
-    streamed = {e.get("name"): e for e in doc.get("range_read", [])}
+    streamed = manifest.range_read
     for name in range_read:
         if name not in streamed:
             raise KeyError(f"range_read {name} is not in {sources}")

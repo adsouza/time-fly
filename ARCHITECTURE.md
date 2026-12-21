@@ -502,6 +502,19 @@ The bake tool is documented in detail in [`data/README.md`](data/README.md). In 
 | `timefly-bake chronology`, `regions`, `arrival`, `sites` | `data/culture/` | The chronology, culture regions, human arrival table and documented sites, committed and pinned by the build. |
 | `timefly-bake landuse`, `landuse-kk09` | `assets/landuse/` | HYDE 3.3 land-use steps with the KK09 clearing floor. Run on the owner's machine from HYDE files fetched in a browser; the output is committed. |
 
+The fetcher, climate bake and CI cache key use the same
+[manifest parser](tools/bake/timefly_bake/source_manifest.py). It indexes downloads by path
+and streamed inputs by name, rejects duplicate fields and ambiguous paths, and preserves
+each entry's metadata for cache keys. The fetcher validates the full download plan before
+starting it. The climate bake validates the selected source and its array pins before
+requesting the remote file metadata. Recording new pins skips the array pin check.
+
+The Grand Canal and Panama survey scripts pass Overpass JSON through
+[one adapter](tools/bake/timefly_bake/overpass.py). It resolves selected ways into ordered
+latitude and longitude pairs. The route calculations work on those pairs in memory.
+[Catalogue assembly](tools/bake/timefly_bake/canal_sources.py) checks the survey data
+before replacing a file. Tests rebuild the shipped bundle from the committed surveys.
+
 The binary formats (`.tfgrid`, `.tfrot`, `.tfplates`) are each a small header plus one zstd frame.
 The Python writers are in `tools/bake/timefly_bake/formats.py` and the Rust readers in
 `timefly_core::formats`, which treat every input as possibly corrupt (checked sizes, capped

@@ -5,6 +5,8 @@ from pathlib import Path as _Path
 _BAKE = str(_Path(__file__).resolve().parents[2] / "tools" / "bake")
 if _BAKE not in _sys.path:
     _sys.path.insert(0, _BAKE)
+from timefly_bake.fetch import load_sources  # noqa: E402
+from timefly_bake.regions import ADMIN0  # noqa: E402
 from timefly_bake.log import traced  # noqa: E402
 
 
@@ -26,13 +28,12 @@ HEADER = ["all", *(str(y) for y in YEARS)]
 
 
 def _countries(path):
-    pin = next(
-        s
-        for s in json.loads((PROJECT / "data/sources.json").read_bytes())["files"]
-        if s["path"].endswith("ne_50m_admin_0_countries.geojson")
-    )
+    sources = {s.path: s for s in load_sources(PROJECT / "data/sources.json")}
+    if ADMIN0 not in sources:
+        raise ValueError(f"missing source pin for {ADMIN0}")
+    pin = sources[ADMIN0]
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+    if len(raw) != pin.bytes or hashlib.sha256(raw).hexdigest() != pin.sha256:
         raise ValueError("unexpected Natural Earth release")
     for f in json.loads(raw)["features"]:
         p = f["properties"]

@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import http.client
-import json
 import logging
 import os
 import re
@@ -24,24 +23,20 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from timefly_bake import log
 from timefly_bake.log import traced
+from timefly_bake.source_manifest import SourceManifest, SourcesError
 
 _log = logging.getLogger(__name__)
 
 _SHA256 = re.compile(r"[0-9a-f]{64}")
-_LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 _CHUNK = 1 << 20
 _TIMEOUT_S = 60
 _ATTEMPTS = 3
 _USER_AGENT = "timefly-fetch/0.1"
-
-
-class SourcesError(ValueError):
-    """``sources.json`` is malformed or names an unsafe path or URL."""
 
 
 class FetchError(RuntimeError):
@@ -57,31 +52,10 @@ class Source:
     licence: str
 
 
-def _check_path(path: object) -> str:
-    if not isinstance(path, str) or not path or "\\" in path or "\0" in path:
-        raise SourcesError(f"bad path {path!r}")
-    pure = PurePosixPath(path)
-    if pure.is_absolute() or any(part in ("", ".", "..") for part in path.split("/")):
-        raise SourcesError(f"path {path!r} must stay inside the raw directory")
-    return pure.as_posix()
-
-
-def _check_url(url: object, path: str) -> str:
-    if not isinstance(url, str):
-        raise SourcesError(f"{path}: bad url {url!r}")
-    parts = urlsplit(url)
-    if parts.scheme == "https" and parts.hostname:
-        return url
-    if parts.scheme == "http" and parts.hostname in _LOOPBACK:
-        return url  # local test servers only
-    raise SourcesError(f"{path}: url must be https: {url!r}")
-
-
-def _parse_entry(raw: object) -> Source:
-    if not isinstance(raw, dict):
-        raise SourcesError(f"entry is not an object: {raw!r}")
-    path = _check_path(raw.get("path"))
-    url = _check_url(raw.get("url"), path)
+def _parse_entry(path: str, raw: dict) -> Source:
+    url = raw.get("url")
+    if not SourceManifest.accepts_url(url):
+        raise SourcesError(f"{path}: invalid download URL {url!r}")
     sha = raw.get("sha256")
     if not isinstance(sha, str) or not _SHA256.fullmatch(sha):
         raise SourcesError(f"{path}: sha256 must be 64 lowercase hex digits")
@@ -95,23 +69,21 @@ def _parse_entry(raw: object) -> Source:
 
 
 @traced
+def parse_sources(data: str) -> list[Source]:
+    """Validate the entire download plan before touching the raw directory."""
+    manifest = SourceManifest.parse(data)
+    if not manifest.files:
+        raise SourcesError("expected a non-empty 'files' list")
+    return [_parse_entry(key, row) for key, row in manifest.files.items()]
+
+
+@traced
 def load_sources(path: Path) -> list[Source]:
-    """Parse and validate ``sources.json`` (``{"files": [...]}``); raise ``SourcesError``."""
+    """Read a pinned download plan and identify the source file on failure."""
     try:
-        doc = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        return parse_sources(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, SourcesError) as exc:
         raise SourcesError(f"cannot read {path}: {exc}") from exc
-    files = doc.get("files") if isinstance(doc, dict) else None
-    if not isinstance(files, list) or not files:
-        raise SourcesError(f"{path}: expected a non-empty 'files' list")
-    sources = [_parse_entry(item) for item in files]
-    seen: set[str] = set()
-    for s in sources:
-        key = s.path.casefold()
-        if key in seen:
-            raise SourcesError(f"duplicate path {s.path}")
-        seen.add(key)
-    return sources
 
 
 @traced
