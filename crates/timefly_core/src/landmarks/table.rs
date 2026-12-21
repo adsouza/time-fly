@@ -55,7 +55,7 @@ use std::sync::LazyLock;
 /// Mustansiriya 1145–1147, then Djinguereber, Kilwa's Great Mosque and Mayapán 1148–1150.
 /// The Vessel, a later addition to New York's sites, takes 1151.
 /// Prehistoric rock art occupies 1152–1167.
-pub const MAX_RANK: u32 = 1176;
+pub const MAX_RANK: u32 = 1177;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -311,6 +311,9 @@ pub enum PrecinctGround {
     /// pine slopes round Mount Rushmore). The works grade clears its land use from the grid,
     /// so the paint and the plants read the same ground.
     Wild,
+    /// A meadow: open ground as `Open` is, but round, the ellipse within the rectangle, so a
+    /// clearing in a forest shows no straight edge or corner.
+    Meadow,
 }
 
 impl Entry {

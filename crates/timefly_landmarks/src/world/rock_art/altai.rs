@@ -4,7 +4,7 @@ use super::beasts::{AUROCHS, CATTLE, DEER, HORSE, IBEX, ridden};
 use super::figures::{Ink, P, Wall, draw, engrave, line, pose, ring};
 use super::game_pass::ARCHER;
 use super::lindosa::DANCER;
-use super::rock::{Rock, block, boulder, chance, corner, noise};
+use super::rock::{Rock, block, boulder, corner, noise};
 use super::*;
 
 const POLISHED: [Colour; 3] = [[84, 66, 60], [95, 75, 67], [106, 84, 74]];
@@ -77,9 +77,9 @@ pub(super) fn tsagaan_salaa(s: &mut Site) {
 /// The oldest figures, large and in outline: elk, wild oxen and horses, each alone.
 fn great_beasts(s: &mut Site, wall: &Wall, ink: Ink) {
     for (figure, x, y, size, width) in [
-        (&DEER, -9.8, 1.5, 2.4, 0.024),
+        (&DEER, -9.9, 1.6, 2.4, 0.024),
         (&AUROCHS, -6.8, 2.6, 2.9, 0.02),
-        (&DEER, -2.9, 0.7, 2.6, 0.022),
+        (&DEER, -2.9, 1.5, 2.4, 0.022),
         (&HORSE, 0.6, 3.1, 2.1, 0.024),
         (&AUROCHS, 3.4, 1.3, 3.1, 0.02),
         (&DEER, 7.4, 2.0, 2.2, 0.024),
@@ -91,11 +91,11 @@ fn great_beasts(s: &mut Site, wall: &Wall, ink: Ink) {
 /// The Bronze Age over them: chariots, archers at deer and goats, and a household on the move.
 fn herders(s: &mut Site, wall: &Wall, ink: Ink) {
     let both = [Some(ink), Some(ink)];
-    for (x, y, size) in [(-8.4, 0.5, 1.7), (1.0, 1.0, 1.8), (7.0, 0.5, 1.6)] {
+    for (x, y, size) in [(-9.0, 0.05, 1.4), (0.9, 0.95, 1.8), (7.4, 0.15, 1.5)] {
         chariot(s, wall, ink, Vec2::new(x, y), size);
     }
     for i in 0..4 {
-        let x = -5.6 + 1.5 * i as f32;
+        let x = -6.4 + 1.5 * i as f32;
         draw(s, wall, &CATTLE, pose(x, 0.3, 1.0), both);
         // The bundled tent on its back, and whoever leads or drives it.
         let load: [P; 3] = [[0.32, 0.72], [0.55, 0.82], [0.78, 0.72]];
@@ -103,17 +103,27 @@ fn herders(s: &mut Site, wall: &Wall, ink: Ink) {
         line(s, wall, ink, &load, 0.16);
         draw(s, wall, &DANCER, pose(x - 0.24, 0.3, 0.6), both);
     }
-    for k in 0..15_usize {
-        let r = |salt: usize| chance(5 * k + salt, 179);
-        let x = -10.0 + 1.33 * k as f32 + 0.4 * r(0);
-        let y = 2.0 + 3.0 * r(1);
-        let size = 0.55 + 0.25 * r(2);
-        match k % 4 {
-            0 => draw(s, wall, &ARCHER, pose(x + 0.3, y, 0.8), both),
-            1 => ridden(s, wall, &HORSE, [0.52, 0.66], pose(x, y, 0.85), ink),
-            2 => draw(s, wall, &DEER, pose(x, y, size), both),
-            _ => draw(s, wall, &IBEX, pose(x, y, size), both),
-        }
+    // In the gaps between the great beasts, which stay clear to read.
+    for (x, y, size) in [(-5.4, 1.75, 0.8), (-0.35, 4.3, 0.8), (4.3, 0.15, 0.8)] {
+        draw(s, wall, &ARCHER, pose(x, y, size), both);
+    }
+    for (x, y) in [(-6.9, 1.6), (2.9, 4.5), (5.6, 0.2)] {
+        ridden(s, wall, &HORSE, [0.52, 0.66], pose(x, y, 0.8), ink);
+    }
+    for (k, (x, y, size)) in [
+        (-7.3, 2.1, 0.55),
+        (-4.6, 1.7, 0.7),
+        (-3.6, 1.9, 0.6),
+        (-0.3, 3.0, 0.6),
+        (4.4, 4.5, 0.65),
+        (5.6, 4.4, 0.7),
+        (9.6, 1.0, 0.6),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let beast = if k % 3 == 1 { &DEER } else { &IBEX };
+        draw(s, wall, beast, pose(x, y, size), both);
     }
 }
 

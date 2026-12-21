@@ -809,9 +809,9 @@ under the ODbL. The [wall table](../culture/cities/walls.json) lists the source
 ways. [Historical towns](../culture/cities/historical_towns.json) records the
 settlement assumptions used to regenerate the city table.
 
-## Prehistoric rock art (ranks 1152–1176)
+## Prehistoric rock art (ranks 1152–1177)
 
-Twenty-four open-air sites and one cave, each a mass of modelled rock with flat walls that carry its
+Twenty-four open-air sites and two caves, each a mass of modelled rock with flat walls that carry its
 best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world/rock_art/mod.rs)):
 
 | Rank | Site | Made |
@@ -841,12 +841,17 @@ best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world
 | 1174 | Tsagaan Salaa, Mongolian Altai | 6000 BCE, full by 1300 BCE |
 | 1175 | Manda Guéli, Ennedi, Chad | 2300 BCE, full by 600 CE |
 | 1176 | Uan Muhuggiag, Tadrart Acacus, Libya | 5500 BCE, full by 1200 BCE |
+| 1177 | Cosquer Cave, France | 20,500 BCE, half flooded by 2500 BCE |
 
 Lascaux stands at ground level inside a low modelled hill, with no hole cut in the ground. The
 entrance passage, the Hall of the Bulls and the Axial Gallery
 ([`rock_art/cave.rs`](../../crates/timefly_landmarks/src/world/rock_art/cave.rs)) are open to
 the fly at every stop: past the fallen rock that choked the mouth from about 16,000 BCE, and
 between the leaves of the bronze door since 1948.
+
+Cosquer is one chamber in a limestone headland of its own, built with the same tools. It is dry at
+its first two stages. From 2500 BCE the sea covers its floor and has washed the foot of its walls
+bare.
 
 The figures are redrawn by hand as coloured shapes. No photograph or tracing is in the game.
 Art stays at every stop after it was made: colours start strong and weather toward the rock.

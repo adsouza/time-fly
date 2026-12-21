@@ -458,10 +458,10 @@ pub(super) fn paint_clearings(
     let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
     let mut rects: Vec<_> = landmarks
         .flat_map(|l| {
-            let open = l.precinct.filter(|_| !l.wild_precinct());
+            let open = l.open_ground();
             landmark_clearings(l)
                 .into_iter()
-                .chain(open.map(|a| area_clearing(&a)))
+                .chain(open.iter().map(area_clearing).collect::<Vec<_>>())
         })
         .chain(
             tiles

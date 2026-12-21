@@ -422,11 +422,7 @@ impl Works {
     /// a ground mark, where no tree stands either; a wild precinct keeps its trees.
     pub fn in_open_precinct(&self, x: f64, z: f64) -> bool {
         let p = DVec2::new(x, z);
-        self.landmarks()
-            .filter(|l| !l.wild_precinct())
-            .filter_map(|l| l.precinct)
-            .chain(self.open_areas().copied())
-            .any(|a| a.contains(p))
+        self.landmarks().any(|l| l.treeless(p)) || self.open_areas().any(|a| a.contains(p))
     }
 
     /// The wall pieces among the works (the Great Wall standing at the region's age).
@@ -794,6 +790,27 @@ mod tests {
         assert!(!khufu.wild_precinct());
         let west = khufu.point(-khufu.half.x - 200.0, 0.0);
         assert!(giza.in_open_precinct(west.x, west.y));
+    }
+
+    #[test]
+    fn a_meadow_is_open_and_round() {
+        // Tamgaly's canyon is steppe; the region's own cover is forest at some stops.
+        let works = Works::for_region(&spec(2026, 43.80393, 75.53424));
+        let rocks = works.landmarks().find(|l| l.entry.id == "tamgaly").unwrap();
+        let half = rocks.precinct.unwrap().half;
+        let side = rocks.point(0.9 * half.x, 0.0);
+        let corner = rocks.point(0.9 * half.x, 0.9 * half.y);
+        assert!(works.in_open_precinct(side.x, side.y));
+        assert!(!works.in_open_precinct(corner.x, corner.y));
+        // No house stands at the corner either way.
+        assert!(works.in_precinct(corner.x, corner.y));
+        // The paint's rectangles keep inside the round.
+        let steps = rocks.open_ground();
+        assert_eq!(steps.len(), 3);
+        for s in steps {
+            let reach = s.centre + 0.99 * (s.axis * s.half.x + s.axis.perp() * s.half.y);
+            assert!(works.in_open_precinct(reach.x, reach.y));
+        }
     }
 
     #[test]

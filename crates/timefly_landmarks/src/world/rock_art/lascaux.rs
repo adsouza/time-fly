@@ -602,7 +602,7 @@ const DAPPLES: &[[f32; 2]] = &[
 ];
 
 /// The stiff black mane laid along the neck of [`HORSE`].
-const MANE: Figure = Figure {
+pub(super) const MANE: Figure = Figure {
     fills: &[&[
         [0.13, 0.92],
         [0.17, 0.95],

@@ -243,10 +243,14 @@ mod tests {
             ids.sort_unstable();
             ids
         };
-        assert_eq!(squares(YearsBp(21_000.)), ["fariseu-aurochs", "lascaux"]);
+        assert_eq!(
+            squares(YearsBp(21_000.)),
+            ["cosquer", "fariseu-aurochs", "lascaux"]
+        );
         assert_eq!(
             squares(YearsBp(11_995.)),
             [
+                "cosquer",
                 "fariseu-aurochs",
                 "jebel-misma-camels",
                 "lascaux",
@@ -254,7 +258,7 @@ mod tests {
             ]
         );
         // Cerro Pintado, cut about 100 CE, is the last to come.
-        for (age, count) in [(8_745., 9), (3_645., 20), (0., 25)] {
+        for (age, count) in [(8_745., 10), (3_645., 21), (0., 26)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }

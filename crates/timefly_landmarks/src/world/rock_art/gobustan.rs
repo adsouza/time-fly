@@ -116,9 +116,13 @@ fn herds(s: &mut Site, ink: Ink) {
         let r = |salt: usize| chance(4 * k + salt, 151);
         let x = [-7.8, -6.4, -4.8, 1.6, 3.0, 5.6, 7.0][k];
         let beast = if k % 3 == 2 { &DEER } else { &IBEX };
-        let y = if x < 0.0 { 5.7 } else { 5.9 } + 0.3 * r(0);
-        let y = if (1.0..5.0).contains(&x) { 0.4 } else { y };
-        engrave(s, wall, beast, pose(x, y, 0.8 + 0.2 * r(1)), ink, 0.045);
+        // Over the men the antlers just clear the top of the face.
+        let (y, size) = if (1.0..5.0).contains(&x) {
+            (0.4 + 0.3 * r(0), 0.8 + 0.2 * r(1))
+        } else {
+            (5.58 + 0.08 * r(0), 0.64 + 0.08 * r(1))
+        };
+        engrave(s, wall, beast, pose(x, y, size), ink, 0.045);
     }
     for i in 0..4 {
         let at = pose(-2.4 + 0.7 * i as f32, 0.45, 0.8);

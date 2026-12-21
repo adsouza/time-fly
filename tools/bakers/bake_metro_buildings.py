@@ -67,6 +67,7 @@ def windows(*, include_models=True):
                 ("rock-art.json", "model-"),
                 ("rock-art-2.json", "model-"),
                 ("rock-art-3.json", "model-"),
+                ("rock-art-4.json", "model-"),
             ]
         )
     for filename, prefix in files:

@@ -3,7 +3,7 @@
 use super::beasts::{CATTLE, HORSE, PIED, ridden};
 use super::figures::{Figure, HUNTER, Ink, Wall, draw, pose, stamp};
 use super::lindosa::DANCER;
-use super::rock::{Rock, along, boulder, chance, corner, noise};
+use super::rock::{Rock, along, block, boulder, chance, corner, noise};
 use super::*;
 
 const SANDSTONE: [Colour; 3] = [[142, 88, 58], [174, 112, 74], [200, 138, 96]];
@@ -57,6 +57,20 @@ pub(super) fn manda_gueli(s: &mut Site) {
         section: &section,
     }
     .build(s);
+    // The towers it stands among, cut from the same plateau.
+    for (i, (at, yaw, size)) in [
+        ([-66.0, -14.0], 0.25, [17.0, 36.0, 22.0]),
+        ([62.0, -20.0], -0.3, [13.0, 44.0, 18.0]),
+        ([84.0, 2.0], 0.5, [8.0, 21.0, 11.0]),
+        ([-91.0, 6.0], -0.4, [7.0, 15.0, 10.0]),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        beside(s, Vec2::from(at), yaw, |o| {
+            block(o, SANDSTONE, size, 320 + i as u32)
+        });
+    }
     for (i, [x, z, r]) in [
         [-22.0, 25.0, 3.0],
         [-7.0, 27.5, 2.0],
