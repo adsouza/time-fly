@@ -67,3 +67,70 @@ pub(super) fn uxmal_governor(s: &mut Site) {
         }
     });
 }
+
+/// Palace of Palenque (Palenque).
+pub(super) fn palenque_palace(s: &mut Site) {
+    let ruin = s.phase == Some("ruin");
+    let c = if matches!(s.phase, Some("pakal" | "tower")) {
+        RED
+    } else {
+        PALE
+    };
+    s.with_finish(Finish::Stone, |s| {
+        s.taper(STONE, [0., 0., 93., 77.], 0., 8., [85., 69.]);
+        for x in [-20., 20.] {
+            for z in [-16., 16.] {
+                court(s, c, [x, z, 39., 31.], 5., 8., if ruin { 11. } else { 13. });
+                if !ruin {
+                    for dz in [-13., 13.] {
+                        s.taper(LIME, [x, z + dz, 39., 6.], 13., 15., [37., 3.]);
+                    }
+                }
+            }
+        }
+        if s.phase == Some("pakal") {
+            return;
+        }
+        for i in 0..4 {
+            let y = 8. + 3.5 * i as f32;
+            s.block(PALE, [-8., -8., 10., 10.], y, y + 0.5);
+            for x in [-11., -5.] {
+                for z in [-11., -5.] {
+                    s.block(c, [x, z, 2., 2.], y + 0.5, y + 3.5);
+                }
+            }
+        }
+        if !ruin {
+            s.taper(PALE, [-8., -8., 11., 11.], 22., 26., [5., 5.]);
+        }
+    });
+}
+
+/// Temple of the Cross (Palenque).
+pub(super) fn palenque_cross(s: &mut Site) {
+    let intact = s.phase == Some("sanctuary");
+    for i in 0..6 {
+        let a = i as f32;
+        s.block(
+            STONE,
+            [0., 0., 52. - 5. * a, 44. - 5. * a],
+            a * 2.,
+            a * 2. + 2.,
+        );
+    }
+    s.block(if intact { RED } else { PALE }, [0., 0., 21., 9.], 12., 17.);
+    s.taper(PALE, [0., 0., 22., 10.], 17., 18., [17., 5.]);
+    for i in 0..24 {
+        let a = i as f32;
+        s.block(PALE, [0., 24. - a * 0.7, 6., 1.6], 0., (a + 1.) * 0.5);
+    }
+    for x in [-6., 0., 6.] {
+        s.block(SHADE, [x, 4.5, 2.5, 0.35], 12., 16.);
+    }
+    if intact {
+        for i in -4..=4 {
+            s.block(LIME, [i as f32 * 1.8, 0., 1., 1.5], 18., 21.);
+        }
+        s.block(LIME, [0., 0., 17., 1.5], 21., 22.);
+    }
+}

@@ -61153,10 +61153,10 @@
       "group": "inscriptions",
       "name": "Temple of the Inscriptions",
       "category": "temple",
-      "anchor": [17.4836, -92.0468],
-      "yaw_deg": 274,
+      "anchor": [17.483605, -92.046947],
+      "yaw_deg": 303,
       "footprint": {
-        "rect": [64, 60]
+        "rect": [62, 56]
       },
       "ground": {
         "kind": "pad",
@@ -96652,6 +96652,148 @@
           "sources": [
             "https://whc.unesco.org/en/list/791/",
             "https://www.difusion.inah.gob.mx/images/guias/371/uxmal_editado.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palenque-palace",
+      "group": "palenque",
+      "rank": 1137,
+      "name": "Palace of Palenque",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.48407,
+        -92.04617
+      ],
+      "yaw_deg": 19,
+      "footprint": {
+        "rect": [
+          96,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 654,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-palace",
+            "phase": "pakal"
+          },
+          "top_m": 15,
+          "caption": "Pakal’s palace courts",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        },
+        {
+          "from": 750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-palace",
+            "phase": "tower"
+          },
+          "top_m": 26,
+          "caption": "four-storey tower over the courtyards",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-palace",
+            "phase": "ruin"
+          },
+          "top_m": 22,
+          "caption": "roofless galleries and tower",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-palace",
+            "phase": "restored"
+          },
+          "top_m": 26,
+          "caption": "stabilised masonry and reconstructed tower roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palenque-cross",
+      "group": "palenque",
+      "rank": 1138,
+      "name": "Temple of the Cross",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.48292,
+        -92.04523
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          60,
+          55
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 692,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-cross",
+            "phase": "sanctuary"
+          },
+          "top_m": 22,
+          "caption": "sanctuary with a pierced roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-cross",
+            "phase": "ruin"
+          },
+          "top_m": 18,
+          "caption": "exposed masonry of the Cross Group",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
           ]
         }
       ]

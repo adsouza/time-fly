@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 982);
+    assert_eq!(tested.len(), 984);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1456,6 +1456,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("taos-north", 1540, [3., 11., -10.], true),
         ("acoma-rows", 1599, [-12., 4., -32.], false),
         ("uxmal-magician", 950, [0., 24., 0.], true),
+        ("palenque-palace", 750, [-11., 20., -11.], true),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

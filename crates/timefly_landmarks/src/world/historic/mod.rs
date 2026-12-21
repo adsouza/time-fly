@@ -55,6 +55,8 @@ fn americas(s: &mut Site, id: &str) -> Option<()> {
         "san-estevan" => pueblos::san_estevan(s),
         "uxmal-magician" => maya::uxmal_magician(s),
         "uxmal-governor" => maya::uxmal_governor(s),
+        "palenque-palace" => maya::palenque_palace(s),
+        "palenque-cross" => maya::palenque_cross(s),
         _ => return None,
     }
     Some(())

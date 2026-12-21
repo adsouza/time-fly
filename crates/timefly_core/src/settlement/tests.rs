@@ -1417,6 +1417,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Taos Pueblo", 1500),
         ("Acoma Pueblo", 1500),
         ("Uxmal", 1000),
+        ("Palenque", 750),
     ] {
         let city = recorded::shipped_cities()
             .iter()
