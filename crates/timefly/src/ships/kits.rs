@@ -1325,6 +1325,117 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 paint(0.33, 0.24, 0.16, 0.85),
             )
         },
+        // A tall, flat-bottomed clinker hull with a straight raked stem and sternpost (low ends,
+        // little sheer), one mast with a broad square sail and a castle aft (the Bremen cog).
+        "cog" => VesselKit {
+            colours: vec![
+                paint(0.34, 0.25, 0.16, 0.85),
+                paint(0.45, 0.33, 0.21, 0.85),
+                paint(0.86, 0.82, 0.7, 0.9),
+            ],
+            sail_colour: 2,
+            masts: vec![Mast {
+                at: 0.1,
+                height_m: 18.0,
+                radius_m: 0.3,
+                rig: Rig::Square {
+                    width_m: 11.0,
+                    height_m: 10.0,
+                    foot_m: 3.5,
+                },
+            }],
+            cabins: vec![
+                Cabin {
+                    at: -0.78,
+                    length_share: 0.22,
+                    beam_share: 0.9,
+                    height_m: 2.4,
+                    base_m: 0.0,
+                    colour: 1,
+                },
+                Cabin {
+                    at: 0.85,
+                    length_share: 0.12,
+                    beam_share: 0.7,
+                    height_m: 1.2,
+                    base_m: 0.0,
+                    colour: 1,
+                },
+            ],
+            ..bare(
+                HullForm {
+                    deck_m: 3.2,
+                    prow_rise_m: 1.2,
+                    stern_rise_m: 1.4,
+                    rise_power: 1.5,
+                    fineness: 1.8,
+                    end_share: 0.08,
+                    flat_to: 0.75,
+                    chine: 0.85,
+                    ..BASE_FORM
+                },
+                paint(0.34, 0.25, 0.16, 0.85),
+            )
+        },
+        // A light hull with a raised stern, three masts of lateen sails (the caravela latina).
+        "caravel" => VesselKit {
+            colours: vec![paint(0.36, 0.26, 0.17, 0.85), COTTON],
+            sail_colour: 1,
+            masts: vec![
+                Mast {
+                    at: 0.3,
+                    height_m: 12.0,
+                    radius_m: 0.22,
+                    rig: Rig::Lateen {
+                        yard_m: 10.0,
+                        foot_m: 2.0,
+                        peak_m: 8.0,
+                    },
+                },
+                Mast {
+                    at: 0.0,
+                    height_m: 15.0,
+                    radius_m: 0.24,
+                    rig: Rig::Lateen {
+                        yard_m: 13.0,
+                        foot_m: 2.0,
+                        peak_m: 10.0,
+                    },
+                },
+                Mast {
+                    at: -0.5,
+                    height_m: 9.0,
+                    radius_m: 0.18,
+                    rig: Rig::Lateen {
+                        yard_m: 7.0,
+                        foot_m: 2.0,
+                        peak_m: 7.0,
+                    },
+                },
+            ],
+            cabins: vec![Cabin {
+                at: -0.8,
+                length_share: 0.2,
+                beam_share: 0.85,
+                height_m: 1.8,
+                base_m: 0.0,
+                colour: 0,
+            }],
+            ..bare(
+                HullForm {
+                    deck_m: 2.2,
+                    prow_rise_m: 1.6,
+                    stern_rise_m: 2.6,
+                    rise_power: 2.0,
+                    fineness: 2.6,
+                    end_share: 0.08,
+                    flat_to: 0.5,
+                    chine: 0.6,
+                    ..BASE_FORM
+                },
+                paint(0.36, 0.26, 0.17, 0.85),
+            )
+        },
         // A full-rigged ship with castles fore and aft: square sails stacked on the fore and
         // main masts, a lateen on the mizzen.
         "european-sailing-ship" => VesselKit {

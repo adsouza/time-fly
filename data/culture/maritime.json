@@ -260,6 +260,24 @@
       ]
     },
     {
+      "id": "cog",
+      "name": "Cog",
+      "era": ["1200 CE", "1500 CE"],
+      "hull": { "length_m": 23.0, "beam_m": 7.5, "draft_m": 2.3 },
+      "speed_mps": 2.5,
+      "look": "A tall, flat-bottomed clinker hull with straight raked stem and sternpost, a stern rudder, one mast with a single square sail and a castle aft: the Hanseatic League's carrier.",
+      "calls": [
+        "size: 23 m by 7.5 m, as the Bremen cog of about 1380",
+        "speed: 2.5 m/s, as the knarr",
+        "range: from the Hanse's rise about 1200 to the carracks and full-rigged ships of about 1500"
+      ],
+      "citations": [
+        "Lahn, W. (1992). Die Kogge von Bremen, Bd. 1: Bauteile und Bauablauf. Hamburg: Deutsches Schiffahrtsmuseum. (The Bremen cog of about 1380, 23.3 m by 7.6 m.)",
+        "Hutchinson, G. (1994). Medieval Ships and Shipping. London: Leicester University Press. (The cog's straight stem and sternpost, flat bottom and stern rudder, and its spread through the North Sea and Baltic from the 13th century.)",
+        "Dollinger, P. (1970). The German Hansa. London: Macmillan. (Trade from Lübeck through the Sound to Bergen, Bruges and London, and east to Gdańsk.)"
+      ]
+    },
+    {
       "id": "chinese-junk",
       "name": "Chinese junk",
       "era": ["200 BCE", "1950 CE"],
@@ -275,6 +293,23 @@
         "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)",
         "Green, J. (1983). The Song dynasty shipwreck at Quanzhou, Fujian Province, People's Republic of China. International Journal of Nautical Archaeology 12(3): 253-261. (A seagoing junk of the 1270s, about 34 m by 11 m.)",
         "Worcester, G. R. G. (1971). The Junks and Sampans of the Yangtze. Annapolis: Naval Institute Press."
+      ]
+    },
+    {
+      "id": "caravel",
+      "name": "Caravel",
+      "era": ["1440 CE", "1520 CE"],
+      "hull": { "length_m": 20.0, "beam_m": 6.5, "draft_m": 2.0 },
+      "speed_mps": 3.0,
+      "look": "A light carvel-built hull with a raised stern, two or three masts carrying lateen sails: the caravela latina of Henry the Navigator's voyages down the African coast.",
+      "calls": [
+        "size: 20 m by 6.5 m, about 50 tons",
+        "speed: 3 m/s, close to the wind under lateen sails",
+        "range: the lateen caravel's African voyages, from Cape Blanc (1441) until the full-rigged ships took over about 1520"
+      ],
+      "citations": [
+        "Elbl, M. M. (1985). The Portuguese caravel and European shipbuilding: phases of development and diversity. Revista da Universidade de Coimbra 33, 543-572. (The lateen caravel of the 15th-century voyages, of about 50 tons.)",
+        "Russell, P. E. (2000). Prince Henry 'the Navigator': A Life. New Haven: Yale University Press. (Cape Blanc 1441, the Senegal and Cape Verde 1444-45.)"
       ]
     },
     {
@@ -2625,6 +2660,48 @@
       ]
     },
     {
+      "id": "hanse-west-cog",
+      "type": "cog",
+      "culture": "Hanseatic, Frisian and English",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Dublin through the Channel and the Sound to Lübeck",
+        "points": [
+          [53.35, -6.05],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [49.85, -5.2],
+          [50.45, -1.3],
+          [50.6, 0.3],
+          [51.0, 1.5],
+          [51.6, 2.6],
+          [52.47, 4.45],
+          [53.5, 4.6],
+          [54.0, 8.3],
+          [55.5, 7.6],
+          [56.8, 7.9],
+          [57.3, 8.5],
+          [57.8, 10.0],
+          [57.85, 10.9],
+          [57.0, 11.6],
+          [56.2, 12.3],
+          [55.75, 12.75],
+          [55.3, 12.9],
+          [54.6, 12.6],
+          [54.5, 12.1],
+          [54.25, 11.35],
+          [54.0, 10.95]
+        ],
+        "note": "from Dublin round Land's End, up the Channel, along the Dutch coast by Amsterdam's outlet, round the Skaw and through the Sound to Lübeck"
+      },
+      "era": ["1200 CE", "1500 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Dollinger, P. (1970). The German Hansa. London: Macmillan. (Trade from Lübeck through the Sound to Bergen, Bruges and London, and east to Gdańsk.)",
+        "Hutchinson, G. (1994). Medieval Ships and Shipping. London: Leicester University Press. (The cog's straight stem and sternpost, flat bottom and stern rudder, and its spread through the North Sea and Baltic from the 13th century.)"
+      ]
+    },
+    {
       "id": "hanse-west-ship",
       "type": "european-sailing-ship",
       "culture": "Hanseatic, Dutch and English",
@@ -2776,6 +2853,33 @@
       ]
     },
     {
+      "id": "baltic-cog",
+      "type": "cog",
+      "culture": "Hanseatic",
+      "water": {
+        "kind": "coast",
+        "name": "Lübeck to Gdańsk",
+        "points": [
+          [54.0, 10.95],
+          [54.25, 11.35],
+          [54.5, 12.1],
+          [54.85, 13.6],
+          [54.8, 14.5],
+          [55.05, 16.5],
+          [54.95, 18.0],
+          [54.75, 19.0],
+          [54.5, 18.75]
+        ],
+        "note": "along the south Baltic coast from Lübeck past Rügen and Bornholm, round the Hel peninsula to Gdańsk"
+      },
+      "era": ["1200 CE", "1500 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Dollinger, P. (1970). The German Hansa. London: Macmillan. (Trade from Lübeck through the Sound to Bergen, Bruges and London, and east to Gdańsk.)",
+        "Hutchinson, G. (1994). Medieval Ships and Shipping. London: Leicester University Press. (The cog's straight stem and sternpost, flat bottom and stern rudder, and its spread through the North Sea and Baltic from the 13th century.)"
+      ]
+    },
+    {
       "id": "baltic-ship",
       "type": "european-sailing-ship",
       "culture": "Hanseatic",
@@ -2851,6 +2955,30 @@
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "bergen-cog",
+      "type": "cog",
+      "culture": "Hanseatic and Norwegian",
+      "water": {
+        "kind": "coast",
+        "name": "The Skaw to Bergen",
+        "points": [
+          [57.8, 10.0],
+          [57.9, 8.0],
+          [57.85, 7.0],
+          [58.6, 5.3],
+          [59.3, 4.95],
+          [60.45, 4.85]
+        ],
+        "note": "from the Skaw along Norway's south coast round Lindesnes and up the west coast to the skerries off Bergen"
+      },
+      "era": ["1200 CE", "1500 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Dollinger, P. (1970). The German Hansa. London: Macmillan. (Trade from Lübeck through the Sound to Bergen, Bruges and London, and east to Gdańsk.)",
+        "Hutchinson, G. (1994). Medieval Ships and Shipping. London: Leicester University Press. (The cog's straight stem and sternpost, flat bottom and stern rudder, and its spread through the North Sea and Baltic from the 13th century.)"
       ]
     },
     {
@@ -3552,6 +3680,32 @@
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "guinea-caravel",
+      "type": "caravel",
+      "culture": "Portuguese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Lisbon by the Canaries to Cape Verde",
+        "points": [
+          [38.675, -9.27],
+          [38.6, -9.6],
+          [36.9, -9.3],
+          [28.5, -13.5],
+          [21.0, -17.4],
+          [14.8, -17.7],
+          [14.6, -17.45]
+        ],
+        "note": "from the Tagus by the Canaries down the Saharan coast past Cape Blanc to Cape Verde, the reach of the voyages by 1450"
+      },
+      "era": ["1440 CE", "1520 CE"],
+      "traffic_per_100km": 0.1,
+      "calls": ["traffic: a tenth of a ship per 100 km, a few voyages a year"],
+      "citations": [
+        "Elbl, M. M. (1985). The Portuguese caravel and European shipbuilding: phases of development and diversity. Revista da Universidade de Coimbra 33, 543-572. (The lateen caravel of the 15th-century voyages, of about 50 tons.)",
+        "Russell, P. E. (2000). Prince Henry 'the Navigator': A Life. New Haven: Yale University Press. (Cape Blanc 1441, the Senegal and Cape Verde 1444-45.)"
       ]
     },
     {
@@ -4727,6 +4881,39 @@
       "calls": ["era: Venetian and Ragusan round ships from 1500 alongside the merchant galleys (to 1600), then Austrian sail from Trieste until steam took the trade"],
       "traffic_per_100km": 0.2,
       "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
+    },
+    {
+      "id": "atlantic-europe-cog",
+      "type": "cog",
+      "culture": "English, Hanseatic and Portuguese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Liverpool to Lisbon and Gibraltar",
+        "points": [
+          [53.47, -3.08],
+          [53.6, -3.5],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [48.5, -5.6],
+          [43.0, -10.0],
+          [40.0, -9.5],
+          [39.0, -9.6],
+          [38.6, -9.6],
+          [38.675, -9.27],
+          [38.55, -9.5],
+          [36.9, -9.3],
+          [36.45, -6.4],
+          [36.1, -6.15],
+          [35.95, -5.75]
+        ],
+        "note": "from the Mersey down St George's Channel, across the Bay of Biscay past Finisterre to the Tagus, and on by Cape St Vincent and Cádiz to Gibraltar"
+      },
+      "era": ["1200 CE", "1500 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": [
+        "Hutchinson, G. (1994). Medieval Ships and Shipping. London: Leicester University Press. (The cog's straight stem and sternpost, flat bottom and stern rudder, and its spread through the North Sea and Baltic from the 13th century.)",
+        "Childs, W. R. (1978). Anglo-Castilian Trade in the Later Middle Ages. Manchester: Manchester University Press. (English, Castilian and Portuguese ships carrying wine, salt and wool between England, the Bay of Biscay and Lisbon.)"
+      ]
     },
     {
       "id": "atlantic-europe-ship",

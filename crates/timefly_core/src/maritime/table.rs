@@ -186,6 +186,8 @@ mod tests {
             "polynesian-voyaging-canoe",
             "norse-longship",
             "norse-knarr",
+            "cog",
+            "caravel",
             "chinese-junk",
             "european-sailing-ship",
             "steamship",
