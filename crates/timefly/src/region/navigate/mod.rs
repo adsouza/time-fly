@@ -172,8 +172,11 @@ pub const CAPTION_TEXT: &str = "Descending...";
 /// The caption while a resumed flight descends to its saved place (the owner's wording,
 /// 2026-12-14).
 pub const RESUME_CAPTION_TEXT: &str = "Descending to your previous location\u{2026}";
+/// The caption while a view opened from a shared link descends to its place.
+pub const SHARED_CAPTION_TEXT: &str = "Descending to the shared location\u{2026}";
 
-/// A resumed flight descending over the globe to its saved place while its region loads
+/// A resumed flight, or a shared view, descending over the globe to its saved place while its
+/// region loads
 /// (`timefly_core::flight::resume`). The restore (`crate::application::snapshot`) inserts it
 /// when it asks for the region, steps it, and removes it once the fly is placed or the restore
 /// gives up.
@@ -194,9 +197,20 @@ pub struct ResumeDescent {
     pub elapsed_s: f64,
     /// The region's fly as saved: where the swap puts it.
     pub fly: FlyState,
+    /// Whether the place came from a shared link, not the player's own last flight.
+    pub shared: bool,
 }
 
 impl ResumeDescent {
+    /// The descent's caption.
+    pub fn caption_text(&self) -> &'static str {
+        if self.shared {
+            SHARED_CAPTION_TEXT
+        } else {
+            RESUME_CAPTION_TEXT
+        }
+    }
+
     /// Whether the descent has outlasted its pace and its region is still not in
     /// ([`timefly_core::flight::resume::descent_overdue`]).
     pub fn overdue(&self) -> bool {
@@ -996,13 +1010,13 @@ fn navigate(
         .resume
         .as_deref()
         .filter(|_| phase == NavPhase::Globe)
-        .map(|d| d.elapsed_s);
+        .map(|d| (d.elapsed_s, d.caption_text()));
     let show_caption = !climbing
         && !show_reconstruct
         && caption_shown(
             nav.generating_since
                 .map(|since| now_s - since)
-                .or(resume_caption),
+                .or(resume_caption.map(|(elapsed_s, _)| elapsed_s)),
             None,
         );
     let show_notice = fallback_notice_shown(nav.fallback_since, now_s, shown && !climbing);
@@ -1024,7 +1038,7 @@ fn navigate(
         age: building.filter(|_| show_reconstruct),
         motion,
         clouded: nav.density > 0.0,
-        resuming: resume_caption.is_some(),
+        resuming: resume_caption.map(|(_, text)| text),
         resume_held: resume_held(
             show_caption,
             resume_caption.is_some(),
@@ -1049,7 +1063,7 @@ pub enum ReconstructionMotion {
 /// (`ui::notices`) draws it; navigation draws nothing itself.
 #[derive(Resource, Default, PartialEq)]
 pub struct NavigationNotices {
-    /// "Descending..." ([`CAPTION_TEXT`]), or [`RESUME_CAPTION_TEXT`] while `resuming`.
+    /// "Descending..." ([`CAPTION_TEXT`]), or the text of `resuming`.
     pub caption: bool,
     /// "terrain detail unavailable here" ([`FALLBACK_NOTICE_TEXT`]).
     pub notice: bool,
@@ -1059,8 +1073,9 @@ pub struct NavigationNotices {
     pub motion: ReconstructionMotion,
     /// Whether navigation's cloud covers any of the view (its density is above zero).
     pub clouded: bool,
-    /// A resumed flight descends to its saved place: the caption names it.
-    pub resuming: bool,
+    /// A resumed flight or a shared view descends to its saved place: the caption that names it
+    /// ([`ResumeDescent::caption_text`]).
+    pub resuming: Option<&'static str>,
     /// A resumed flight has outlasted its descent's pace and still waits for its region (the
     /// descent eases on above the cloud): its line shows centred, with the dive's hourglass.
     pub resume_held: bool,

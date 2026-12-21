@@ -90,6 +90,10 @@ bevy_kira_audio = { version = "0.27", default-features = false, features = ["ogg
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: a bug shot's sidecar (`ui::bug_shot`) reads its f64 pose back to the bit.
 serde_json = { version = "1", features = ["float_roundtrip"] }
+# A shared view's link (`application::snapshot::link`): its text and its checksum. Both already in
+# the tree.
+base64 = "0.23"
+crc32fast = "1.5"
 bytemuck = { version = "1.19", features = ["derive"] }
 tracing = "0.1"
 thiserror = "2"
@@ -140,6 +144,8 @@ web-sys = { version = "0.3", features = [
     "Storage",
     # `?scrub-bench` and the other launch flags come from the page URL.
     "Location",
+    # A shared view leaves the address once the player flies on (`ui::share_link`).
+    "History",
     # The scrub bench reports the browser's user agent.
     "Navigator",
     # The web scrub bench measures cold load from navigation (`performance.now()`).

@@ -96,6 +96,10 @@ fn only_play_saves_and_only_a_plain_launch_resumes() {
             ..default()
         },
         LaunchArgs {
+            view: Some("code".to_string()),
+            ..default()
+        },
+        LaunchArgs {
             new_flight: true,
             ..default()
         },

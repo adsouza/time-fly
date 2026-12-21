@@ -1,0 +1,335 @@
+//! Shared views: on the web, a bug shot (`super::bug_shot`: `F12`, or the button in the top-right
+//! corner) downloads its picture and copies a link to exactly what is on screen
+//! (`application::snapshot::link`), where the desktop writes a sidecar. Whoever opens the link
+//! starts there: the same place, height, heading, camera and date.
+//!
+//! - **The link** is this page's own address with the view as its `view` parameter. Of the
+//!   parameters the page was opened with, only those that change what the world looks like
+//!   ([`SCENE_FLAGS`]) go along; the player's own settings do not.
+//! - **The clipboard** can refuse (an insecure page, a browser that wants the click itself). The
+//!   link then goes into the address bar, where it can be copied by hand, and the toast says so.
+//! - **Opening one** (`--view`, `?view=`) goes through the saved flight's restore
+//!   ([`RestoreKind::Link`]). The camera is held until the first input. From then on the flight
+//!   is the player's own, so the view leaves the address: a reload resumes the flight, while a
+//!   reload before any input shows the shared view again.
+use bevy::prelude::*;
+use timefly_flow::RestoreStage;
+
+use super::bug_shot::{LastShot, ShotRequested, ShotToast, corner_button, take_shot};
+use super::copyable::{ClipboardWriter, CopyableUiPlugin, Write};
+use super::{PANEL_COLOR, TEXT_COLOR};
+use crate::application::snapshot::link::{LinkError, VIEW_PARAM, encode};
+use crate::application::snapshot::{HeldCamera, RestoreKind, ShotRestore};
+use crate::scene::GlobeRenderStatus;
+
+/// The launch parameters a link hands on: they change what the world looks like.
+const SCENE_FLAGS: [&str; 2] = ["night", "no-dunes"];
+
+/// The toast once the link is on the clipboard.
+pub(crate) const COPIED_TEXT: &str = "Link to this view copied";
+/// The toast when the browser refused the clipboard.
+pub(crate) const REFUSED_TEXT: &str =
+    "The browser refused the clipboard: copy the link from the address bar instead";
+/// The toast when this build makes other ground at the shared place.
+pub(crate) const CHANGED_TEXT: &str =
+    "The world has changed here since this link was made, so the view may differ";
+/// The toast when the shared place would not load.
+pub(crate) const FAILED_TEXT: &str = "The shared place could not be loaded";
+
+/// The toast for a link that cannot be read.
+pub(crate) fn unreadable_text(error: &LinkError) -> String {
+    format!("Could not open the shared view: {error}")
+}
+
+/// The page's address, which links are made from: `base` up to the query, and the query with
+/// its `?` (or empty).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PageAddress {
+    pub base: String,
+    pub query: String,
+}
+
+impl PageAddress {
+    fn parameters(&self) -> impl Iterator<Item = &str> {
+        self.query
+            .trim_start_matches('?')
+            .split('&')
+            .filter(|pair| !pair.is_empty())
+    }
+
+    fn with_query<'a>(&self, parameters: impl Iterator<Item = &'a str>) -> PageAddress {
+        let joined = parameters.collect::<Vec<_>>().join("&");
+        PageAddress {
+            base: self.base.clone(),
+            query: if joined.is_empty() {
+                joined
+            } else {
+                format!("?{joined}")
+            },
+        }
+    }
+
+    /// The address that opens the view `code` ([`encode`]).
+    fn linking_to(&self, code: &str) -> PageAddress {
+        let view = format!("{VIEW_PARAM}={code}");
+        let kept = self.parameters().filter(|pair| SCENE_FLAGS.contains(pair));
+        self.with_query(kept.chain([view.as_str()]))
+    }
+
+    /// The address without its shared view.
+    fn without_view(&self) -> PageAddress {
+        self.with_query(
+            self.parameters()
+                .filter(|pair| pair.split('=').next() != Some(VIEW_PARAM)),
+        )
+    }
+
+    fn text(&self) -> String {
+        format!("{}{}", self.base, self.query)
+    }
+}
+
+/// The page the game runs in; `None` natively, where there is no address to share.
+#[derive(Resource, Clone, Debug, PartialEq, Eq)]
+pub struct SharePage(pub Option<PageAddress>);
+
+impl SharePage {
+    /// The page this game runs in.
+    fn here() -> SharePage {
+        #[cfg(target_arch = "wasm32")]
+        {
+            SharePage(web::address())
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            SharePage(None)
+        }
+    }
+
+    /// Shows `address` in the address bar, without loading it or adding to the history.
+    fn show(&mut self, address: PageAddress) {
+        #[cfg(target_arch = "wasm32")]
+        web::replace_address(&address.text());
+        self.0 = Some(address);
+    }
+}
+
+/// Why the link the game was opened with could not be read, until a toast has said so.
+#[derive(Resource, Clone, Debug)]
+pub struct UnreadableLink(pub LinkError);
+
+/// The link being copied, until the clipboard answers.
+#[derive(Resource, Default)]
+struct Sharing(Option<(PageAddress, Write)>);
+
+#[derive(Component)]
+struct ShareButton;
+
+/// Copies a link to each shot's view and reports on the one the game was opened with.
+pub(super) struct ShareLinkPlugin {
+    /// Whether to show the button (the web).
+    pub(super) button: bool,
+}
+
+impl Plugin for ShareLinkPlugin {
+    #[tracing::instrument(name = "ShareLinkPlugin::build", level = "debug", skip_all)]
+    fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<CopyableUiPlugin>() {
+            app.add_plugins(CopyableUiPlugin);
+        }
+        app.world_mut().get_resource_or_insert_with(SharePage::here);
+        app.init_resource::<Sharing>()
+            .add_systems(Update, (share_shot.after(take_shot), answer_share).chain())
+            .add_systems(
+                Update,
+                report_unreadable.run_if(resource_exists::<UnreadableLink>),
+            )
+            // After `Update`'s commands: the restore holds the camera through one.
+            .add_systems(Last, follow_opening.run_if(resource_exists::<ShotRestore>));
+        if self.button {
+            app.add_systems(Startup, spawn_button);
+        }
+    }
+}
+
+/// Two links of a chain, drawn from boxes (the UI font has no such glyph).
+fn spawn_button(mut commands: Commands) {
+    let link = |left: f32, top: f32| {
+        (
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(left),
+                top: px(top),
+                width: px(11),
+                height: px(6.5),
+                border: UiRect::all(px(1.5)),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            UiTransform::from_rotation(Rot2::degrees(-45.0)),
+            BorderColor::all(TEXT_COLOR.with_alpha(0.85)),
+            Pickable::IGNORE,
+        )
+    };
+    commands
+        .spawn((
+            Name::new("Share link button"),
+            ShareButton,
+            corner_button(),
+            BackgroundColor(PANEL_COLOR),
+            children![link(4.7, 8.6), link(10.3, 4.9)],
+        ))
+        .observe(
+            |_: On<PointerClick>, mut requests: MessageWriter<ShotRequested>| {
+                requests.write(ShotRequested);
+            },
+        );
+}
+
+/// Packs a new shot's view into a link and hands it to the clipboard. The picture and the link
+/// share one pose, so they show the same moment.
+fn share_shot(
+    last: Res<LastShot>,
+    page: Res<SharePage>,
+    mut shared: Local<Option<String>>,
+    mut clipboard: ClipboardWriter,
+    mut sharing: ResMut<Sharing>,
+) {
+    let (Some(page), Some(pose)) = (&page.0, &last.pose) else {
+        return;
+    };
+    if shared.as_ref() == Some(&pose.file) {
+        return;
+    }
+    *shared = Some(pose.file.clone());
+    let address = page.linking_to(&encode(pose));
+    // The link itself, so a report's log leads back to the view.
+    info!(link = address.text(), "a link to this view was made");
+    let write = clipboard.write(address.text());
+    sharing.0 = Some((address, write));
+}
+
+/// Says how the copy went; a refused link goes into the address bar.
+fn answer_share(
+    mut sharing: ResMut<Sharing>,
+    mut page: ResMut<SharePage>,
+    mut toast: ResMut<ShotToast>,
+    time: Res<Time<Real>>,
+) {
+    let Some(result) = sharing.0.as_ref().and_then(|(_, write)| write.answer()) else {
+        return;
+    };
+    let Some((address, _)) = sharing.0.take() else {
+        return;
+    };
+    let text = match result {
+        Ok(()) => COPIED_TEXT,
+        Err(error) => {
+            warn!("could not copy the link to the clipboard: {error}");
+            page.show(address);
+            REFUSED_TEXT
+        }
+    };
+    toast.show_link(text, time.elapsed_secs_f64());
+}
+
+/// Says that the link the game was opened with was no good, once there is a globe to say it over.
+fn report_unreadable(
+    link: Res<UnreadableLink>,
+    status: Option<Res<GlobeRenderStatus>>,
+    time: Res<Time<Real>>,
+    mut page: ResMut<SharePage>,
+    mut toast: ResMut<ShotToast>,
+    mut commands: Commands,
+) {
+    if !matches!(
+        status.as_deref(),
+        Some(GlobeRenderStatus::Interactive { .. })
+    ) {
+        return;
+    }
+    toast.show(unreadable_text(&link.0), time.elapsed_secs_f64());
+    commands.remove_resource::<UnreadableLink>();
+    if let Some(address) = page.0.as_ref().map(PageAddress::without_view) {
+        page.show(address);
+    }
+}
+
+/// How far an opened view has been followed.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+enum Opening {
+    /// Not there yet.
+    #[default]
+    Underway,
+    /// There, with the shared camera held.
+    Held,
+    /// The player's own flight now, or never there.
+    Over,
+}
+
+/// The next step of an opened view, and what to tell the player about it.
+fn opening_step(now: Opening, stage: RestoreStage, held: bool) -> (Opening, Option<&'static str>) {
+    match (now, stage) {
+        (Opening::Underway, RestoreStage::GaveUp) => (Opening::Over, Some(FAILED_TEXT)),
+        (Opening::Underway, RestoreStage::Placed) if held => (Opening::Held, None),
+        // The restore lets the camera go only over ground that has changed.
+        (Opening::Underway, RestoreStage::Placed) => (Opening::Over, Some(CHANGED_TEXT)),
+        (Opening::Held, _) if !held => (Opening::Over, None),
+        _ => (now, None),
+    }
+}
+
+/// Tells the player if the opened view is not quite the shared one, and takes the view out of
+/// the address once the flight is their own. A place that would not load stays in the address:
+/// a reload tries it again.
+fn follow_opening(
+    restore: Res<ShotRestore>,
+    held: Option<Res<HeldCamera>>,
+    time: Res<Time<Real>>,
+    mut opening: Local<Opening>,
+    mut page: ResMut<SharePage>,
+    mut toast: ResMut<ShotToast>,
+) {
+    if restore.kind != RestoreKind::Link || *opening == Opening::Over {
+        return;
+    }
+    let (next, text) = opening_step(*opening, restore.stage, held.is_some());
+    *opening = next;
+    if let Some(text) = text {
+        toast.show(text.to_string(), time.elapsed_secs_f64());
+    }
+    if next == Opening::Over
+        && restore.placed()
+        && let Some(address) = page.0.as_ref().map(PageAddress::without_view)
+    {
+        page.show(address);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+mod web {
+    use super::PageAddress;
+
+    pub(super) fn address() -> Option<PageAddress> {
+        let location = web_sys::window()?.location();
+        Some(PageAddress {
+            base: format!("{}{}", location.origin().ok()?, location.pathname().ok()?),
+            query: location.search().unwrap_or_default(),
+        })
+    }
+
+    /// The address only names the view, so a browser that will not change it costs nothing.
+    pub(super) fn replace_address(url: &str) {
+        let replaced = web_sys::window()
+            .ok_or(wasm_bindgen::JsValue::NULL)
+            .and_then(|w| w.history())
+            .and_then(|h| h.replace_state_with_url(&wasm_bindgen::JsValue::NULL, "", Some(url)));
+        if let Err(error) = replaced {
+            bevy::log::warn!("the address bar was not updated: {error:?}");
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "tests/share_link.rs"]
+mod tests;

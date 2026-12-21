@@ -21,6 +21,7 @@ pub mod minimap;
 pub mod notices;
 mod polygons;
 pub mod position;
+pub mod share_link;
 pub mod slider;
 mod sound_level;
 #[cfg(not(target_arch = "wasm32"))]
@@ -106,6 +107,9 @@ impl Plugin for GameUiPlugins {
             sound_level::SoundLevelPlugin,
         ))
         .add_plugins(crosshair::CrosshairPlugin)
+        .add_plugins(share_link::ShareLinkPlugin {
+            button: cfg!(target_arch = "wasm32"),
+        })
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
     }

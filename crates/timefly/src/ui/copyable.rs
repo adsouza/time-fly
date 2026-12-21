@@ -213,51 +213,71 @@ type WriteResult = Result<(), String>;
 #[cfg(target_arch = "wasm32")]
 type PendingWrite = std::sync::Arc<std::sync::Mutex<Option<WriteResult>>>;
 
-enum Write {
+/// A write to the clipboard and its outcome.
+pub(super) enum Write {
     Done(WriteResult),
     #[cfg(target_arch = "wasm32")]
     Pending(PendingWrite),
 }
 
-/// Writes `text` to the clipboard. Native writes go through Bevy's `Clipboard` and finish at
-/// once. The web writes itself (`browser_write_text`), as Bevy's web `Clipboard::set_text`
-/// reports success before the browser answers (and only logs a refusal), and the label must stay
-/// "Copy" when refused.
-fn write_clipboard(
-    clipboard: &mut Clipboard,
-    #[cfg(test)] test: &mut TestClipboard,
-    text: String,
-) -> Write {
+impl Write {
+    /// The outcome, once there is one. The browser's answer is taken: ask no more after it.
+    pub(super) fn answer(&self) -> Option<WriteResult> {
+        match self {
+            Write::Done(result) => Some(result.clone()),
+            #[cfg(target_arch = "wasm32")]
+            Write::Pending(pending) => pending.lock().ok()?.take(),
+        }
+    }
+}
+
+/// The clipboard, as the Copy buttons and the shared links write it.
+#[derive(SystemParam)]
+pub(super) struct ClipboardWriter<'w> {
+    #[cfg_attr(
+        any(test, target_arch = "wasm32"),
+        expect(dead_code, reason = "tests and the web write elsewhere")
+    )]
+    clipboard: ResMut<'w, Clipboard>,
     #[cfg(test)]
-    {
-        let _ = clipboard;
-        test.0 = text;
-        Write::Done(Ok(()))
-    }
-    #[cfg(all(not(test), target_arch = "wasm32"))]
-    {
-        let _ = clipboard;
-        let promise = match browser_write_text(&text) {
-            Ok(promise) => promise,
-            Err(error) => return Write::Done(Err(error)),
-        };
-        let pending = PendingWrite::default();
-        let answer = pending.clone();
-        wasm_bindgen_futures::spawn_local(async move {
-            // A refusal rejects the promise: an `Err` here, never a JS exception.
-            let result = wasm_bindgen_futures::JsFuture::from(promise)
-                .await
-                .map(|_| ())
-                .map_err(|refusal| format!("{refusal:?}"));
-            if let Ok(mut answer) = answer.lock() {
-                *answer = Some(result);
-            }
-        });
-        Write::Pending(pending)
-    }
-    #[cfg(all(not(test), not(target_arch = "wasm32")))]
-    {
-        Write::Done(clipboard.set_text(text).map_err(|e| e.to_string()))
+    test: ResMut<'w, TestClipboard>,
+}
+
+impl ClipboardWriter<'_> {
+    /// Writes `text` to the clipboard. Native writes go through Bevy's `Clipboard` and finish at
+    /// once. The web writes itself (`browser_write_text`), as Bevy's web `Clipboard::set_text`
+    /// reports success before the browser answers (and only logs a refusal), and the label must
+    /// stay "Copy" when refused.
+    pub(super) fn write(&mut self, text: String) -> Write {
+        #[cfg(test)]
+        {
+            self.test.0 = text;
+            Write::Done(Ok(()))
+        }
+        #[cfg(all(not(test), target_arch = "wasm32"))]
+        {
+            let promise = match browser_write_text(&text) {
+                Ok(promise) => promise,
+                Err(error) => return Write::Done(Err(error)),
+            };
+            let pending = PendingWrite::default();
+            let answer = pending.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                // A refusal rejects the promise: an `Err` here, never a JS exception.
+                let result = wasm_bindgen_futures::JsFuture::from(promise)
+                    .await
+                    .map(|_| ())
+                    .map_err(|refusal| format!("{refusal:?}"));
+                if let Ok(mut answer) = answer.lock() {
+                    *answer = Some(result);
+                }
+            });
+            Write::Pending(pending)
+        }
+        #[cfg(all(not(test), not(target_arch = "wasm32")))]
+        {
+            Write::Done(self.clipboard.set_text(text).map_err(|e| e.to_string()))
+        }
     }
 }
 
@@ -285,19 +305,11 @@ fn browser_write_text(text: &str) -> Result<js_sys::Promise, String> {
         .map_err(|_| "navigator.clipboard.writeText returned no promise".to_string())
 }
 
-#[cfg_attr(
-    test,
-    expect(
-        clippy::too_many_arguments,
-        reason = "a Bevy observer's parameters, with the test clipboard"
-    )
-)]
 fn copy_on_activate(
     activate: On<Activate>,
     mut buttons: Query<&mut CopyButton>,
     messages: Query<&EditableText, With<CopyableMessage>>,
-    mut clipboard: ResMut<Clipboard>,
-    #[cfg(test)] mut test_clipboard: ResMut<TestClipboard>,
+    mut clipboard: ClipboardWriter,
     real: Res<Time<Real>>,
     children: Query<&Children>,
     mut labels: Query<&mut Text, With<CopyLabel>>,
@@ -311,12 +323,7 @@ fn copy_on_activate(
         return;
     };
     let text = message.value().to_string();
-    match write_clipboard(
-        &mut clipboard,
-        #[cfg(test)]
-        &mut test_clipboard,
-        text,
-    ) {
+    match clipboard.write(text) {
         Write::Done(result) => {
             let label = answer(&mut copy, result, real.elapsed_secs_f64());
             set_label(button, label, &children, &mut labels);

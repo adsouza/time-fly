@@ -307,7 +307,10 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
     // A resumed flight whose region is late: its caption moves to the centred line, over the
     // hourglass.
     let line = if notices.resume_held {
-        Some((RESUME_CAPTION_TEXT, String::new()))
+        Some((
+            notices.resuming.unwrap_or(RESUME_CAPTION_TEXT),
+            String::new(),
+        ))
     } else {
         notices.age.map(|age| line_phrases(age, notices.motion))
     };
@@ -325,11 +328,7 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
     for mut node in &mut ui.reconstruct {
         show_node(&mut node, notices.age.is_some() || notices.resume_held);
     }
-    let caption = if notices.resuming {
-        RESUME_CAPTION_TEXT
-    } else {
-        CAPTION_TEXT
-    };
+    let caption = notices.resuming.unwrap_or(CAPTION_TEXT);
     for mut text in &mut ui.caption_text {
         if text.0 != caption {
             text.0 = caption.to_owned();

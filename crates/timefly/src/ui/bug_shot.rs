@@ -1,4 +1,4 @@
-//! Bug shots (M3 Task 12): `F12` ([`SHOT_KEY`]) or the HUD's camera button saves the window as
+//! Bug shots (M3 Task 12): `F12` ([`SHOT_KEY`]) or the desktop's camera button saves the window as
 //! a PNG named by where the fly is and how it looks, so the picture serves as a visual bug
 //! report, with a JSON sidecar ([`ShotPose`]) of the full pose beside it; `--from-shot <json>`
 //! starts the game at that pose ([`ShotRestore`]).
@@ -11,7 +11,8 @@
 //!   in whole degrees, and the era in whole years. Captures append a unique ID before `.png`
 //!   so consecutive shots of the same place keep distinct pairs. [`parse_shot_name`] reads both forms.
 //! - **The folder** ([`shot_folder`]): the pictures folder's `Time Fly`, or without one the
-//!   data folder's `shots`. On the web both files are browser downloads of the same names.
+//!   data folder's `shots`. On the web the PNG is a browser download, and in place of the sidecar
+//!   a link that opens the same view goes to the clipboard (`super::share_link`).
 //! - **Timing.** A Bevy screenshot captures a frame a few frames after its request, so the name
 //!   and the sidecar are fixed at the key press; a toast names the saved file's full path once
 //!   the picture is written (never before, and hidden while a shot is pending, so no toast is
@@ -125,6 +126,8 @@ pub struct ShotRequested;
 /// The toast's text and when it was shown (real seconds).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(super) struct ShotToast {
+    /// What became of the shot's link (`ui::share_link`), on a line of its own above `text`.
+    link: Option<&'static str>,
     text: String,
     shown_at: Option<f64>,
 }
@@ -160,8 +163,11 @@ impl Plugin for BugShotPlugin {
             .init_resource::<LastShot>()
             .add_plugins(ToastUiPlugin)
             .add_message::<ShotRequested>()
-            .add_systems(Startup, spawn_button)
             .add_systems(Update, take_shot.after(update_fly_place));
+        // The web's corner has the button that also copies a link instead (`ui::share_link`).
+        if !cfg!(target_arch = "wasm32") {
+            app.add_systems(Startup, spawn_button);
+        }
     }
 }
 
@@ -179,29 +185,36 @@ impl Plugin for ToastUiPlugin {
     }
 }
 
+/// The button in the window's top-right corner (Task 11c fix round 2, the owner's request), the
+/// frame-rate readout just left of it: the bug shot's, or on the web the shared link's.
+pub(super) fn corner_button() -> impl Bundle {
+    (
+        BlocksCamera,
+        Node {
+            position_type: PositionType::Absolute,
+            top: px(super::GUTTER_PX),
+            right: px(super::GUTTER_PX),
+            width: px(super::CORNER_BUTTON_PX.x),
+            height: px(super::CORNER_BUTTON_PX.y),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            border_radius: BorderRadius::all(px(4)),
+            ..default()
+        },
+        // Above the scene's UI, as the readout beside it.
+        GlobalZIndex(10),
+    )
+}
+
 /// A small camera drawn from boxes (the UI font has no camera glyph): a body, a lens and the
-/// viewfinder's bump. In the window's top-right corner (Task 11c fix round 2, the owner's
-/// request), the frame-rate readout just left of it.
+/// viewfinder's bump, in the [`corner_button`].
 fn spawn_button(mut commands: Commands) {
     commands
         .spawn((
             Name::new("Bug shot button"),
             ShotButton,
-            BlocksCamera,
-            Node {
-                position_type: PositionType::Absolute,
-                top: px(super::GUTTER_PX),
-                right: px(super::GUTTER_PX),
-                width: px(super::CORNER_BUTTON_PX.x),
-                height: px(super::CORNER_BUTTON_PX.y),
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                border_radius: BorderRadius::all(px(4)),
-                ..default()
-            },
+            corner_button(),
             BackgroundColor(PANEL_COLOR),
-            // Above the scene's UI, as the readout beside it.
-            GlobalZIndex(10),
         ))
         .with_children(|b| {
             b.spawn((
@@ -286,8 +299,35 @@ fn spawn_toast(mut commands: Commands) {
 
 impl ShotToast {
     pub(super) fn show(&mut self, text: String, now_s: f64) {
+        self.link = None;
+        self.show_picture(text, now_s);
+    }
+
+    /// Says what became of the shot's picture, below what is said of its link.
+    pub(super) fn show_picture(&mut self, text: String, now_s: f64) {
         self.text = text;
         self.shown_at = Some(now_s);
+    }
+
+    /// Says what became of the shot's link, above what is said of its picture: either can be
+    /// done first.
+    pub(super) fn show_link(&mut self, text: &'static str, now_s: f64) {
+        self.link = Some(text);
+        self.shown_at = Some(now_s);
+    }
+
+    /// Drops what was said of an earlier shot.
+    pub(super) fn clear(&mut self) {
+        *self = ShotToast::default();
+    }
+
+    /// The lines as drawn.
+    pub(super) fn text(&self) -> String {
+        match self.link {
+            Some(link) if self.text.is_empty() => link.to_string(),
+            Some(link) => format!("{link}\n{}", self.text),
+            None => self.text.clone(),
+        }
     }
 }
 
@@ -332,8 +372,11 @@ fn show_toast(
     // Never in a picture: hidden while a shot is pending.
     let shooting = pending.active(now);
     let shown = !shooting && toast.shown_at.is_some_and(|at| now - at < TOAST_S);
-    if toast.is_changed() && text.0 != toast.text {
-        text.0.clone_from(&toast.text);
+    if toast.is_changed() {
+        let next = toast.text();
+        if text.0 != next {
+            text.0 = next;
+        }
     }
     if let Ok(mut visibility) = roots.get_mut(parent.parent()) {
         visibility.set_if_neq(if shown {
@@ -344,10 +387,10 @@ fn show_toast(
     }
 }
 
-/// `F12` or the button: fixes the name and writes the sidecar now, and asks for the picture,
-/// which resolves a few frames later.
+/// `F12` or the button: fixes the name and writes the sidecar now (on the web `super::share_link`
+/// copies a link instead), and asks for the picture, which resolves a few frames later.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
-fn take_shot(
+pub(super) fn take_shot(
     keys: Option<Res<ButtonInput<KeyCode>>>,
     mut requests: MessageReader<ShotRequested>,
     sources: ShotSources,
@@ -376,19 +419,16 @@ fn take_shot(
         Some(dir) => dir.join(&pose.file),
         None => PathBuf::from(&pose.file),
     };
-    let json = match serde_json::to_string_pretty(&pose) {
-        Ok(json) => json,
-        Err(e) => {
-            error!(error = %e, "bug shot: the sidecar did not serialise");
-            return;
-        }
-    };
-    if let Err(e) = write_sidecar(&png, &json) {
+    // On the web the shared link carries the pose (`ui::share_link`).
+    if !cfg!(target_arch = "wasm32")
+        && let Err(e) = save_sidecar(&png, &pose)
+    {
         toast.show(shot_not_saved_text(&e), now);
         return;
     }
     info!(file = pose.file, world = ?pose.world, "bug shot requested");
     pending.0 = Some(now);
+    toast.clear();
     *last = LastShot {
         pose: Some(pose),
         png: Some(png.clone()),
@@ -412,9 +452,9 @@ fn take_shot(
                 if last.png.as_ref() == Some(&png) {
                     last.saved = true;
                 }
-                toast.show(shot_saved_text(&png, cfg!(target_arch = "wasm32")), now);
+                toast.show_picture(shot_saved_text(&png, cfg!(target_arch = "wasm32")), now);
             } else {
-                toast.show(shot_not_saved_text(&png.display().to_string()), now);
+                toast.show_picture(shot_not_saved_text(&png.display().to_string()), now);
             }
         },
     );
@@ -425,8 +465,12 @@ pub(crate) const NOTHING_TO_SHOOT_TEXT: &str = "Nothing to shoot yet";
 
 /// The toast for a shot that was saved (native) or downloaded (`downloaded`, web).
 pub(crate) fn shot_saved_text(png: &Path, downloaded: bool) -> String {
-    let verb = if downloaded { "downloaded" } else { "saved" };
-    format!("Bug shot {verb}: {}", png.display())
+    let done = if downloaded {
+        "Screenshot downloaded"
+    } else {
+        "Bug shot saved"
+    };
+    format!("{done}: {}", png.display())
 }
 
 /// The toast for a shot that was not saved, with the reason or the file.
@@ -434,46 +478,26 @@ pub(crate) fn shot_not_saved_text(detail: &str) -> String {
     format!("Bug shot not saved: {detail}")
 }
 
-/// Writes the sidecar beside `png` (native: into its folder, made if missing; web: a download).
-/// A failure logs here, at the file seam (spec §20).
+/// Writes the sidecar beside `png`, into its folder, made if missing. A failure logs here, at the
+/// file seam (spec §20).
 #[tracing::instrument(level = "debug", skip(json), err(level = "warn"))]
 fn write_sidecar(png: &Path, json: &str) -> Result<(), String> {
+    use std::io::Write;
     let name = sidecar_name(&png.file_name().unwrap_or_default().to_string_lossy());
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        use std::io::Write;
-        let dir = png.parent().unwrap_or(Path::new("."));
-        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        std::fs::File::create_new(dir.join(name))
-            .and_then(|mut file| file.write_all(json.as_bytes()))
-            .map_err(|e| e.to_string())
-    }
-    #[cfg(target_arch = "wasm32")]
-    {
-        web::download(&name, json).ok_or_else(|| "the browser refused the download".to_string())
-    }
+    let dir = png.parent().unwrap_or(Path::new("."));
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    std::fs::File::create_new(dir.join(name))
+        .and_then(|mut file| file.write_all(json.as_bytes()))
+        .map_err(|e| e.to_string())
 }
 
-#[cfg(target_arch = "wasm32")]
-mod web {
-    use wasm_bindgen::JsCast;
-
-    /// Offers `text` as a download named `filename`.
-    pub(super) fn download(filename: &str, text: &str) -> Option<()> {
-        let document = web_sys::window()?.document()?;
-        let parts = js_sys::Array::of1(&text.into());
-        let options = web_sys::BlobPropertyBag::new();
-        options.set_type("application/json");
-        let blob = web_sys::Blob::new_with_str_sequence_and_options(&parts, &options).ok()?;
-        let url = web_sys::Url::create_object_url_with_blob(&blob).ok()?;
-        let anchor: web_sys::HtmlAnchorElement =
-            document.create_element("a").ok()?.dyn_into().ok()?;
-        anchor.set_href(&url);
-        anchor.set_download(filename);
-        anchor.click();
-        let _ = web_sys::Url::revoke_object_url(&url);
-        Some(())
-    }
+/// Saves the pose beside the picture; `Err` with the reason when it was not saved.
+fn save_sidecar(png: &Path, pose: &ShotPose) -> Result<(), String> {
+    let json = serde_json::to_string_pretty(pose).map_err(|e| {
+        error!(error = %e, "bug shot: the sidecar did not serialise");
+        e.to_string()
+    })?;
+    write_sidecar(png, &json)
 }
 
 #[cfg(test)]

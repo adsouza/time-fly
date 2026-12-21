@@ -6,7 +6,7 @@
 //! `--keep-going`, `--night`, `--no-dunes`, `--worker=0|1` (web), `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
 //! `--controls=classic|minecraft`, `--ambient=on|off`,
 //! `--window WxH`, `--async-threads N`,
-//! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
+//! `--region LAT,LON,AGE_YEARS`, `--view <link>` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
 //! with `--` is the next flag, never a value.
 //! `--check-data` and `--hydro-check` take their optional values only as `--flag=VALUE`.
@@ -175,8 +175,13 @@ pub struct LaunchArgs {
     /// `--region=LAT,LON,AGE_YEARS` (web: `?region=LAT,LON,AGE_YEARS`): enter the region centred
     /// there once the globe data is ready.
     pub region: Option<RegionArg>,
+    /// `--view=CODE` (web: `?view=CODE`): open the view a shared link carries
+    /// (`crate::application::snapshot::link`); natively the whole link will do. It takes
+    /// precedence over `--region`, and `--from-shot` and the benches over it.
+    pub view: Option<String>,
     /// `--from-shot <json>` (native only): start at a bug shot's pose, read from its sidecar
-    /// (`crate::ui::bug_shot`); it takes precedence over `--region`, the benches over it.
+    /// (`crate::ui::bug_shot`) or from a shared link; it takes precedence over `--view` and
+    /// `--region`, the benches over it.
     pub from_shot: Option<String>,
     /// Set by the capture tours, not a flag: open the window hidden and unfocused, so a tour
     /// that renders offscreen never shows a window or takes the focus (macOS: the app is not
@@ -286,6 +291,7 @@ const TARGET_FPS_FLAG: &str = "--target-fps";
 const WINDOW_FLAG: &str = "--window";
 const ASYNC_THREADS_FLAG: &str = "--async-threads";
 const REGION_FLAG: &str = "--region";
+const VIEW_FLAG: &str = "--view";
 const FROM_SHOT_FLAG: &str = "--from-shot";
 
 /// Where `--region` asks to go: an era-frame latitude and longitude (degrees, as the globe shows
@@ -389,7 +395,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
 }
 
 /// The flags that take a value, as `--flag=value` or `--flag value`.
-const VALUE_FLAGS: [&str; 11] = [
+const VALUE_FLAGS: [&str; 12] = [
     PROBE_FLAG,
     NOISE_FLAG,
     CONTROLS_FLAG,
@@ -400,6 +406,7 @@ const VALUE_FLAGS: [&str; 11] = [
     WINDOW_FLAG,
     ASYNC_THREADS_FLAG,
     REGION_FLAG,
+    VIEW_FLAG,
     FROM_SHOT_FLAG,
 ];
 
@@ -494,6 +501,7 @@ impl LaunchArgs {
             TARGET_FPS_FLAG => parse_fps(v).map(|f| self.target_fps = Some(f)),
             ASYNC_THREADS_FLAG => parse_threads(v).map(|n| self.async_threads = Some(n)),
             REGION_FLAG => parse_region(v).map(|r| self.region = Some(r)),
+            VIEW_FLAG => (!v.is_empty()).then(|| self.view = Some(v.to_string())),
             FROM_SHOT_FLAG => (!v.is_empty()).then(|| self.from_shot = Some(v.to_string())),
             _ => parse_window_size(v).map(|s| self.window = Some(s)),
         }
@@ -1179,6 +1187,22 @@ mod tests {
     }
 
     #[test]
+    fn a_shared_view_opens_on_native_and_web() {
+        for parsed in [
+            parse_launch_args(args(&["--view=AbC-_9~22.870N_h047"])),
+            parse_launch_args(args(&["--view", "AbC-_9~22.870N_h047"])),
+            parse_query_args("?night&view=AbC-_9~22.870N_h047"),
+            // A chat program that escapes the tilde.
+            parse_query_args("?view=AbC-_9%7E22.870N_h047"),
+        ] {
+            assert_eq!(parsed.view.as_deref(), Some("AbC-_9~22.870N_h047"));
+            assert!(parsed.unknown.is_empty(), "{:?}", parsed.unknown);
+        }
+        assert_eq!(parse_query_args("?view=").view, None);
+        assert_eq!(parse_query_args("?view").view, None);
+    }
+
+    #[test]
     fn malformed_region_is_rejected() {
         for bad in [
             "46.5,10",
@@ -1265,7 +1289,7 @@ mod properties {
     use proptest::prelude::*;
 
     /// Every flag this build knows, without its `--`.
-    const KEYS: [&str; 17] = [
+    const KEYS: [&str; 18] = [
         "check-data",
         "hydro-check",
         "bake-ridged-steps",
@@ -1282,6 +1306,7 @@ mod properties {
         "target-fps",
         "window",
         "region",
+        "view",
         "from-shot",
     ];
 
