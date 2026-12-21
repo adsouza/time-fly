@@ -64,6 +64,7 @@ def windows(*, include_models=True):
                 ("historic-cities.json", "historic-"),
                 # Model surveys added after the packs above: last, so their numbers hold.
                 ("model-additions.json", "model-"),
+                ("rock-art.json", "model-"),
             ]
         )
     for filename, prefix in files:
@@ -73,7 +74,11 @@ def windows(*, include_models=True):
             dx = dy / math.cos(math.radians(lat))
             yield (
                 prefix + district["id"],
-                dict(target=district["center"], half_width_m=district["half_width_m"]),
+                dict(
+                    target=district["center"],
+                    half_width_m=district["half_width_m"],
+                    bare=district.get("bare", False),
+                ),
                 [(lon - dx, lat - dy, lon + dx, lat + dy)],
             )
 
@@ -164,7 +169,7 @@ def heights(rows, lon, lat, grid):
 
 
 @traced
-def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None):
+def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None, bare=False):
     # One owner per parent GERS ID. Only overlapping earlier windows can own
     # the same centroid. Keep the first in fixture order regardless of fetch order.
     rows = {row["id"]: row for row in raw if row["id"] not in NAMED}
@@ -186,6 +191,13 @@ def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None):
     keep &= (shapely.get_type_id(shapes) == 3) & (
         shapely.area(shapes) * scale.prod() >= 36
     )
+    if bare:
+        # A reviewed desert site: the survey is still there, with nothing in it.
+        if keep.any():
+            raise ValueError("bare survey window has buildings")
+        if street_audit is not None:
+            street_audit.update(large=0, conflicts=0, fitted=0, wings=0)
+        return np.empty(0, dtype=RECORD), {}, 0
     if not keep.any():
         raise ValueError("empty survey window")
     selected = np.array(list(rows.values()), dtype=object)[keep]
@@ -484,6 +496,9 @@ def encode(frame):
 
 @traced
 def bundles(records):
+    if not len(records):
+        return
+
     def axis(name):
         a = records[name]
         return spread(
@@ -515,7 +530,7 @@ def read(path):
 
 
 def _prepare(window, prior, cache, street_audit=None):
-    _, _, boxes = window
+    _, centre, boxes = window
     folder = inputs(cache, window)
     parts = read(folder / "parts.zst")
     return proxies(
@@ -525,6 +540,7 @@ def _prepare(window, prior, cache, street_audit=None):
         prior,
         parts=parts,
         street_audit=street_audit,
+        bare=centre.get("bare", False),
     )
 
 

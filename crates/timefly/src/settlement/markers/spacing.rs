@@ -48,7 +48,7 @@ enum Representation {
 #[derive(Default)]
 pub(super) struct GlobeDots {
     points: Vec<Vec3>,
-    detailed: Vec<bool>,
+    accents: Vec<bool>,
     priority_count: usize,
     selected: Vec<Representation>,
     view: Option<GlobeView>,
@@ -80,7 +80,7 @@ impl GlobeDots {
         sites.retain(|&(_, _, _, bits, _, _)| seen.insert(bits));
         let cities =
             sites.partition_point(|&(detailed_rank, rank, ..)| detailed_rank.0 || rank.0 > 0);
-        let (points, detailed): (Vec<_>, Vec<_>) = sites
+        let (points, accents): (Vec<_>, Vec<_>) = sites
             .into_iter()
             .map(|(_, _, _, _, point, is_detailed)| (point, is_detailed))
             .unzip();
@@ -88,19 +88,21 @@ impl GlobeDots {
             priority_count: cities,
             selected: vec![Representation::Hidden; points.len()],
             points,
-            detailed,
+            accents,
             view: None,
         }
     }
 
-    /// All landmarks keep their catalog priority when two glyphs coincide.
-    pub(super) fn landmarks(points: Vec<Vec3>) -> Self {
+    /// Landmarks in priority order, which decides when two glyphs coincide, each with whether
+    /// it is rock art.
+    pub(super) fn landmarks(sites: impl Iterator<Item = (Vec3, bool)>) -> Self {
+        let (points, accents): (Vec<_>, Vec<_>) = sites.unzip();
         let len = points.len();
         Self {
             priority_count: len,
             selected: vec![Representation::Hidden; len],
             points,
-            detailed: vec![false; len],
+            accents,
             view: None,
         }
     }
@@ -155,14 +157,12 @@ impl GlobeDots {
         Some(
             self.points
                 .iter()
-                .zip(&self.detailed)
+                .zip(&self.accents)
                 .zip(&self.selected)
-                .filter_map(|((&centre, &detailed), &kind)| match kind {
+                .filter_map(|((&centre, &accent), &kind)| match kind {
                     Representation::Hidden => None,
-                    Representation::Single => {
-                        Some(MarkerDot::single(centre).with_detailed(detailed))
-                    }
-                    Representation::Group => Some(MarkerDot::group(centre).with_detailed(detailed)),
+                    Representation::Single => Some(MarkerDot::single(centre).with_accent(accent)),
+                    Representation::Group => Some(MarkerDot::group(centre).with_accent(accent)),
                 })
                 .collect(),
         )
@@ -235,7 +235,7 @@ mod tests {
         let coastal = Vec3::new(0.4, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![city, neighbour, coastal, -Vec3::Z, Vec3::new(2., 0., 1.)],
-            detailed: vec![false; 5],
+            accents: vec![false; 5],
             priority_count: 1,
             selected: vec![Representation::Hidden; 5],
             view: None,
@@ -268,7 +268,7 @@ mod tests {
         let held = Vec3::new(-0.96, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![new, held],
-            detailed: vec![false; 2],
+            accents: vec![false; 2],
             priority_count: 0,
             selected: vec![Representation::Hidden; 2],
             view: None,
@@ -294,19 +294,19 @@ mod tests {
         let neighbour = Vec3::new(0.05, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![suzhou, neighbour],
-            detailed: vec![true, false],
+            accents: vec![true, false],
             priority_count: 2,
             selected: vec![Representation::Hidden; 2],
             view: None,
         };
         assert_eq!(
             dots.select(view(1.)),
-            Some(vec![MarkerDot::group(suzhou).with_detailed(true)])
+            Some(vec![MarkerDot::group(suzhou).with_accent(true)])
         );
         assert_eq!(
             dots.select(view(2.)),
             Some(vec![
-                MarkerDot::single(suzhou).with_detailed(true),
+                MarkerDot::single(suzhou).with_accent(true),
                 MarkerDot::single(neighbour),
             ])
         );

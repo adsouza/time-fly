@@ -74,8 +74,8 @@ fn the_validator_refuses_bad_tables() {
         ),
         (
             "\"from\": -2560",
-            "\"from\": -12000",
-            "a stage starts before 12 ka",
+            "\"from\": -24000",
+            "a stage starts before 26 ka",
         ),
         (
             "\"from\": 1356",

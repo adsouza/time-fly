@@ -47,6 +47,7 @@ MODEL_FILES = (
     "city-gaps.json",
     "historic-cities.json",
     "model-additions.json",
+    "rock-art.json",
 )
 
 

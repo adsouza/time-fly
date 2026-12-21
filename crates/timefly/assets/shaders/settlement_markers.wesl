@@ -17,8 +17,14 @@ struct Marker {
     @location(0) corner: vec2<f32>,
     @location(1) opacity: f32,
     // (dot_r, spike_len) in logical pixels. spike_len == 0 for ordinary dots and landmarks.
+    // A landmark's dot_r is negative where it is rock art, drawn as a blue square.
     @location(2) halo: vec2<f32>,
 }
+
+// A square starts to fade at this many times the distance where it is gone, and grows over
+// this many times that again on the way down.
+const SQUARE_FADE: f32 = 3.5;
+const SQUARE_GROWTH: f32 = 25.0;
 
 @vertex
 fn vertex(v: Vertex) -> Marker {
@@ -27,6 +33,8 @@ fn vertex(v: Vertex) -> Marker {
     var p = (get_world_from_local(v.instance) * vec4<f32>(v.centre, 1.0)).xyz;
     let eye = view.world_position;
     var opacity = style.y;
+    // How far a square has grown on the way down to where it starts to fade.
+    var square_growth = 0.0;
     if style.w == 0.0 {
         if dot(eye - p, p) <= 0.0 {
             return Marker(vec4<f32>(0.0, 0.0, -1.0, 1.0), corner, 0.0, vec2<f32>(0.0, 0.0));
@@ -40,8 +48,12 @@ fn vertex(v: Vertex) -> Marker {
         let range_m = distance(p, eye);
         opacity *= 1.0 - smoothstep(0.4 * style.w, style.w, range_m);
         if style.x < 0.0 {
-            // The star gives way to the model at its own visibility distance.
-            opacity *= smoothstep(v.glyph.y, 2.0 * v.glyph.y, range_m);
+            // The star gives way to the model at its own visibility distance. A square fades
+            // over a longer approach, gone just as the figures appear.
+            let end = abs(v.glyph.y);
+            let start = select(2.0, SQUARE_FADE, v.glyph.y < 0.0) * end;
+            opacity *= smoothstep(end, start, range_m);
+            square_growth = 1.0 - clamp(log(range_m / start) / log(SQUARE_GROWTH), 0.0, 1.0);
         }
         p = mix(p, eye, 0.008);
     }
@@ -51,6 +63,10 @@ fn vertex(v: Vertex) -> Marker {
     var radius = abs(style.x) * min(viewport.x, viewport.y) / 720.0;
     var halo = vec2<f32>(0.0, 0.0);
     if style.x < 0.0 {
+        if v.glyph.y < 0.0 {
+            halo.x = -1.0;
+            radius *= mix(0.22, 0.6, square_growth);
+        }
         if style.w == 0.0 {
             // Reserve a seven-pixel canvas for the growing asterisk. Keep its central
             // sample exactly on a pixel, including on high-DPI displays.
@@ -124,9 +140,41 @@ fn spike_halo(p: vec2<f32>, dist: f32, dot_r: f32, spike_len: f32, aa: f32) -> f
     return spike;
 }
 
+// Rock art: a blue square, three physical pixels wide from orbit growing to five by the
+// dive, then edged in dark blue over the region.
+fn rock_art_square(in: Marker, edge: f32, edge_fw: f32) -> vec4<f32> {
+    let blue = vec3<f32>(0.045, 0.24, 1.0);
+    if style.w == 0.0 {
+        let cell = floor(abs(in.corner) * 3.5 + 0.5);
+        let growth = (-style.x - 3.0) * 0.25;
+        let ink = clamp(2.0 + growth - max(cell.x, cell.y), 0.0, 1.0);
+        return vec4<f32>(blue, in.opacity * ink);
+    }
+    let aa = clamp(edge_fw, 0.02, 0.36);
+    let fill = 1.0 - smoothstep(0.76 - aa * 0.5, 0.76 + aa * 0.5, edge);
+    let ink = 1.0 - smoothstep(1.0 - aa, 1.0, edge);
+    return vec4<f32>(mix(vec3<f32>(0.004, 0.012, 0.06), blue, fill), in.opacity * ink);
+}
+
 @fragment
 fn fragment(in: Marker) -> @location(0) vec4<f32> {
+    // WebGPU takes derivatives only where every pixel of the draw runs the same path. The rock
+    // art square returns early for some markers and not others, so all of them come before it.
+    let r = length(in.corner);
+    let r_fw = fwidth(r);
     if style.x < 0.0 {
+        // Fold into one half of an upright five-point star. Its straight edge
+        // runs from the outer tip to the inner vertex at 36 degrees.
+        let p = in.corner;
+        let sector = 1.25663706;
+        let angle = abs(fract(atan2(p.x, p.y) / sector + 0.5) - 0.5) * sector;
+        let edge = length(p) * (cos(angle) + 3.077684 * sin(angle));
+        let square = max(abs(p.x), abs(p.y));
+        let edge_fw = fwidth(edge);
+        let square_fw = fwidth(square);
+        if in.halo.x < 0.0 {
+            return rock_art_square(in, square, square_fw);
+        }
         let gold = vec3<f32>(1.0, 0.68, 0.055);
         if style.w == 0.0 {
             // Reveal the two outer rings of pixels and the upright cross as we dive.
@@ -139,19 +187,11 @@ fn fragment(in: Marker) -> @location(0) vec4<f32> {
             return vec4<f32>(gold, in.opacity * ink);
         }
 
-        // Fold into one half of an upright five-point star. Its straight edge
-        // runs from the outer tip to the inner vertex at 36 degrees.
-        let p = in.corner;
-        let sector = 1.25663706;
-        let angle = abs(fract(atan2(p.x, p.y) / sector + 0.5) - 0.5) * sector;
-        let edge = length(p) * (cos(angle) + 3.077684 * sin(angle));
-        let aa = clamp(fwidth(edge), 0.02, 0.36);
+        let aa = clamp(edge_fw, 0.02, 0.36);
         let fill = 1.0 - smoothstep(0.73 - aa * 0.5, 0.73 + aa * 0.5, edge);
         let ink = 1.0 - smoothstep(1.0 - aa * 0.5, 1.0 + aa * 0.5, edge);
         return vec4<f32>(mix(vec3<f32>(0.095, 0.042, 0.006), gold, fill), in.opacity * ink);
     }
-    let r = length(in.corner);
-    let r_fw = fwidth(r);
     // Brick red (#AC3030 in sRGB), expressed in linear colour.
     let red = vec3<f32>(0.4125, 0.0296, 0.0296);
     if in.halo.y <= 0.0 {

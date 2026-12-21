@@ -4,6 +4,7 @@ import json
 import struct
 
 import numpy as np
+import pytest
 import shapely
 from shapely.affinity import rotate, translate
 import zstandard
@@ -20,6 +21,7 @@ from bake_metro_buildings import (
     RECORD,
     ROOT,
     bounds,
+    bundles,
     heights,
     proxies,
     windows,
@@ -274,7 +276,7 @@ def test_model_windows_cover_every_catalog_anchor():
         ]
 
     assigned = set()
-    for filename in ("models.json", "model-edges.json", "model-additions.json"):
+    for filename in ("models.json", "model-edges.json", "model-additions.json", "rock-art.json"):
         path = ROOT / "data/buildings/modern" / filename
         for site in json.loads(path.read_bytes()):
             boxes = routes["model-" + site["id"]]
@@ -284,7 +286,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 1039
+    assert len(assigned) == 1049
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -445,6 +447,9 @@ def test_mapped_buildings_around_models():
         # These former silica springs are on the present-day lakeshore.
         "pink-terrace",
         "white-terrace",
+        # Rock art in open desert and on the Tassili plateau.
+        "dabous-giraffes",
+        "sefar-great-god",
     }
 
 
@@ -463,7 +468,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1148
+    assert len(routes) == len(audit["approaches"]) == 1158
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0
@@ -484,6 +489,10 @@ def test_shipped_approaches():
             assert bounds(rows) == index[cursor]
             frames.append(rows)
             cursor += 1
+        if centre.get("bare"):
+            # Nothing mapped there reaches 36 square metres.
+            assert not frames and row["buildings"] == 0, key
+            continue
         assert frames and row["buildings"] > 0, key
         data = np.concatenate(frames)
         assert len(data) == sum(row["heights"].values())
@@ -644,3 +653,23 @@ def test_ground_level_slivers_are_rejected_while_elevated_masts_stay():
     rows, counts = _survey([fin, pillar, mast])
     assert counts["part_height"] == 1
     assert any(int(r["height"]) == 2100 for r in rows)
+
+
+def test_only_a_bare_window_may_be_empty():
+    grid = dict(transform=[1, 0, -0.5, 0, -1, 0.5], cells=[[0]])
+    side = 10 / METRES
+    hut, house = (
+        dict(id=key, geometry=shape.wkb_hex, height=None, num_floors=None)
+        for key, shape in [
+            ("hut", shapely.box(0, 0, side / 2, side / 2)),
+            ("house", shapely.box(0, 0, side, side)),
+        ]
+    )
+    boxes = [(-0.1, -0.1, 0.1, 0.1)]
+    with pytest.raises(ValueError, match="empty survey window"):
+        proxies([hut], grid, boxes, [])
+    rows, counts, buildings = proxies([hut], grid, boxes, [], bare=True)
+    assert (len(rows), counts, buildings) == (0, {}, 0)
+    assert list(bundles(rows)) == []
+    with pytest.raises(ValueError, match="has buildings"):
+        proxies([house], grid, boxes, [], bare=True)

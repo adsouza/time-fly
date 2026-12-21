@@ -21556,17 +21556,184 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-dabous-giraffes": {
+      "first_pack": 3818,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-cueva-de-las-manos": {
+      "first_pack": 3818,
+      "packs": 1,
+      "buildings": 15,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 2,
+        "default": 13
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-fariseu-aurochs": {
+      "first_pack": 3819,
+      "packs": 1,
+      "buildings": 2743,
+      "heights": {
+        "reported": 0,
+        "floors": 4,
+        "ghsl_2018": 2606,
+        "default": 136
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-qurta-aurochs": {
+      "first_pack": 3820,
+      "packs": 1,
+      "buildings": 5036,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 4982,
+        "default": 54
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-jebel-misma-camels": {
+      "first_pack": 3821,
+      "packs": 1,
+      "buildings": 78,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 56,
+        "default": 22
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-sefar-great-god": {
+      "first_pack": 3822,
+      "packs": 1,
+      "buildings": 8,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 0,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-laas-geel": {
+      "first_pack": 3823,
+      "packs": 1,
+      "buildings": 95,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 93,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-fate-bell-shelter": {
+      "first_pack": 3824,
+      "packs": 1,
+      "buildings": 45,
+      "heights": {
+        "reported": 2,
+        "floors": 0,
+        "ghsl_2018": 39,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-vitlycke-carvings": {
+      "first_pack": 3825,
+      "packs": 1,
+      "buildings": 3193,
+      "heights": {
+        "reported": 0,
+        "floors": 84,
+        "ghsl_2018": 2823,
+        "default": 303,
+        "part_floors": 9,
+        "part_height": 18
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 6,
+        "fitted": 5,
+        "wings": 25
+      }
+    },
+    "model-lascaux": {
+      "first_pack": 3826,
+      "packs": 1,
+      "buildings": 5980,
+      "heights": {
+        "reported": 963,
+        "floors": 9,
+        "ghsl_2018": 4929,
+        "default": 79
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51628993,
-  "records": 52561396,
-  "bytes": 446856642,
+  "buildings": 51646186,
+  "records": 52578636,
+  "bytes": 447005541,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 302128,
-    "conflicts": 111970,
-    "fitted": 84875,
-    "wings": 396854
+    "large": 302155,
+    "conflicts": 111978,
+    "fitted": 84881,
+    "wings": 396883
   }
 }

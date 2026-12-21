@@ -54,7 +54,8 @@ use std::sync::LazyLock;
 /// The medieval stops' monuments occupy 1145–1150: Bibi-Khanym, Gur-e-Amir and the
 /// Mustansiriya 1145–1147, then Djinguereber, Kilwa's Great Mosque and Mayapán 1148–1150.
 /// The Vessel, a later addition to New York's sites, takes 1151.
-pub const MAX_RANK: u32 = 1151;
+/// Prehistoric rock art occupies 1152–1161.
+pub const MAX_RANK: u32 = 1161;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -65,8 +66,9 @@ pub fn detailed_rank(rank: u32) -> bool {
 }
 
 /// The oldest calendar year a stage may start in: positions stay in modern coordinates, which
-/// hold within the cultural stops (12 ka).
-pub const OLDEST_YEAR: CalendarYear = match CalendarYear::from_chronology(-9974) {
+/// hold to 26 ka ([`crate::region::fine_relief::FINE_RELIEF_MAX_YEARS`]), which takes in the
+/// ice-age stop at 21 ka for the oldest rock art.
+pub const OLDEST_YEAR: CalendarYear = match CalendarYear::from_chronology(-23974) {
     Some(year) => year,
     None => unreachable!(),
 };
@@ -533,7 +535,7 @@ impl Relief {
 fn check_stages(stages: &[Stage]) -> Result<(), &'static str> {
     for (i, s) in stages.iter().enumerate() {
         if s.from < OLDEST_YEAR {
-            return Err("a stage starts before 12 ka");
+            return Err("a stage starts before 26 ka");
         }
         if s.from > CalendarYear::PRESENT {
             return Err("a stage starts after the present");

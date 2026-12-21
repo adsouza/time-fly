@@ -174,3 +174,20 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 |---|---|---|
 | 144 | Manhattan, 40.78301, -73.95889 | Look east across Fifth Avenue from Central Park. Compare the block in 1929, the spiral and low annex in 1991 and the taller limestone annex at Present. Fly over the glazed dome and follow the ribbon windows down to the entrance canopy. |
 | 145 | Saadiyat Island, 24.54018, 54.39896 | Approach from the west at Present. Check that the point joins Saadiyat to the south with water on the other three sides. Skim the seawall, enter the broad western cone and climb above the galleries to see the golden cone among nine silver ones. Return to 1991 to check that the museum and its reclaimed point disappear. |
+
+### Prehistoric rock art
+
+From the globe, find the blue squares at 21,000 years ago (Fariseu and Lascaux), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos and Sefar) and the Present (all ten). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
+
+| Rank | Site and flight centre | Stops and flight |
+|---|---|---|
+| 1152 | Dabous, 18.03028, 7.58056 | Skim up the slope between the boulders at 5440 BCE. The giraffes' grooves are pale, and dull by 1930 BCE. |
+| 1153 | Cueva de las Manos, -47.15583, -70.65722 | Fly into the shelter mouth. Hunts only at 6720 BCE, hands from 4870 BCE, bright red signs from 750 CE. |
+| 1154 | Fariseu, 41.0657, -7.10598 | At 21,000 years ago, hover in front of the leaning face. The rock stands clear of the river. |
+| 1155 | Qurta, 24.5985, 33.0263 | Fly along the dark band at 9970 BCE. Animals lie at every angle. |
+| 1156 | Jebel Misma, 27.2754, 40.0708 | Climb the cliff at 9970 BCE to the two rows of camels, 34 to 39 m up, and land on the ledge. |
+| 1157 | Sefar, 24.687, 9.651 | Fly between the pillars at 6720 BCE and under the overhang to the Great God. |
+| 1158 | Laas Geel, 9.78091, 44.44364 | Enter each of the three alcoves at 3410 BCE. |
+| 1159 | Fate Bell Shelter, 29.69927, -101.31243 | Follow the shelter from end to end at 3410 BCE. |
+| 1160 | Vitlycke, 58.70111, 11.34111 | Pale carvings at 1620 BCE, grey by 420 BCE, red at 1991 and Present. |
+| 1161 | Lascaux, 45.05361, 1.17 | At 21,000 years ago, fly in at the west end of the hill, along the Hall of the Bulls and to the end of the gallery. At 9970 BCE go in over the fallen rock, at 1950 through the open door, and at Present between its leaves. |

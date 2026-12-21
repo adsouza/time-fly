@@ -135,18 +135,18 @@ fn regional_centres(age: YearsBp, grid: &RegionGrid) -> Vec<MarkerDot> {
             let (x, z) = frame.dir_to_local(geo_to_render(marker.centre))?;
             (x.abs().max(z.abs()) <= grid.apron.size_m * 0.5).then(|| {
                 MarkerDot::single(Vec3::new(x as f32, blended_surface_m(grid, x, z), z as f32))
-                    .with_detailed(marker.detailed)
+                    .with_accent(marker.detailed)
             })
         })
         .collect();
-    // Overlapping catalogues can attest the same centre. Draw it once, keeping `detailed`.
+    // Overlapping catalogues can attest the same centre. Draw it once, keeping its accent.
     points.sort_unstable_by(|a, b| {
         a.centre
             .x
             .total_cmp(&b.centre.x)
             .then(a.centre.y.total_cmp(&b.centre.y))
             .then(a.centre.z.total_cmp(&b.centre.z))
-            .then(b.detailed.cmp(&a.detailed))
+            .then(b.accent.cmp(&a.accent))
     });
     points.dedup_by(|a, b| a.centre == b.centre);
     points
@@ -155,10 +155,12 @@ fn regional_centres(age: YearsBp, grid: &RegionGrid) -> Vec<MarkerDot> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct MarkerDot {
     centre: Vec3,
-    /// Settlement diameter on the globe, or the distance at which a regional star disappears.
+    /// Settlement diameter on the globe, or the distance at which a regional star or square
+    /// disappears.
     size: f32,
-    /// High-fidelity historic city: embellish the red dot with radiating yellow spikes.
-    detailed: bool,
+    /// The batch's second look: a high-fidelity historic city's red dot radiates yellow
+    /// spikes, and rock art takes a blue square in place of the landmark star.
+    accent: bool,
 }
 
 impl MarkerDot {
@@ -166,7 +168,7 @@ impl MarkerDot {
         Self {
             centre,
             size: 1.,
-            detailed: false,
+            accent: false,
         }
     }
 
@@ -174,19 +176,19 @@ impl MarkerDot {
         Self {
             centre,
             size: 4.,
-            detailed: false,
+            accent: false,
         }
     }
 
-    fn with_detailed(mut self, detailed: bool) -> Self {
-        self.detailed = detailed;
+    fn with_accent(mut self, accent: bool) -> Self {
+        self.accent = accent;
         self
     }
 }
 
 fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
     // Three co-located vertices. UV_0 carries the billboard corner index and signed size
-    // (negative marks a detailed historic city with a radiating yellow-spike halo).
+    // (negative marks the accent: a detailed city's yellow-spike halo, or rock art's square).
     let positions: Vec<_> = dots
         .iter()
         .flat_map(|dot| [dot.centre.to_array(); 3])
@@ -194,7 +196,7 @@ fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
     let corners: Vec<_> = dots
         .iter()
         .flat_map(|dot| {
-            let encoded = if dot.detailed { -dot.size } else { dot.size };
+            let encoded = if dot.accent { -dot.size } else { dot.size };
             [0., 1., 2.].map(|corner| [corner, encoded])
         })
         .collect();
@@ -540,10 +542,10 @@ mod tests {
                 .iter()
                 .find(|p| p.centre.x.hypot(p.centre.z) < 500.)
                 .unwrap_or_else(|| panic!("{name} dot missing in 1526"));
-            assert!(dot.detailed, "{name} should be detailed in 1526");
+            assert!(dot.accent, "{name} should be detailed in 1526");
         }
         let mesh = marker_mesh(&[
-            MarkerDot::single(Vec3::ZERO).with_detailed(true),
+            MarkerDot::single(Vec3::ZERO).with_accent(true),
             MarkerDot::single(Vec3::X),
         ]);
         let Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) =
