@@ -63,6 +63,7 @@ mod modern_sites;
 pub mod modern_spans;
 mod monuments;
 pub mod mughal;
+mod mughal_tomb;
 mod notre_dame;
 pub mod nubian;
 pub mod pagan;

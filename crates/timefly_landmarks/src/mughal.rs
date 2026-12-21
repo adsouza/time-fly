@@ -296,46 +296,11 @@ fn arch(w: f32, y0: f32, y1: f32) -> Vec<Vec2> {
     p
 }
 
-fn block(m: &mut Model, b: &Block, lod: Lod) {
+/// A solid block's collider and its pishtaqs' frames and arches.
+fn mass(m: &mut Model, b: &Block, lod: Lod) {
     let c = Vec2::from(b.at_m);
     let half = Vec2::from(b.size_m) / 2.0;
     let ch = b.chamfer_m;
-    let outline: Vec<Vec2> = [
-        (half.x, -half.y + ch),
-        (half.x, half.y - ch),
-        (half.x - ch, half.y),
-        (-half.x + ch, half.y),
-        (-half.x, half.y - ch),
-        (-half.x, -half.y + ch),
-        (-half.x + ch, -half.y),
-        (half.x - ch, -half.y),
-    ]
-    .iter()
-    .map(|&(x, z)| c + Vec2::new(x, z))
-    .collect::<Vec<_>>();
-    let mut outline = outline;
-    outline.dedup_by(|a, b| a.distance(*b) < 1e-3);
-    if outline
-        .first()
-        .zip(outline.last())
-        .is_some_and(|(a, z)| a.distance(*z) < 1e-3)
-    {
-        outline.pop();
-    }
-    let base = b.base_m - if b.base_m <= 0.0 { FOOTING_M } else { 0.0 };
-    prism(m.part(b.stone.colour()), &outline, base, b.top_m, true);
-    // A parapet's coping, a little proud.
-    let coping: Vec<Vec2> = outline
-        .iter()
-        .map(|p| c + (*p - c) * (1.0 + 0.4 / half.min_element()))
-        .collect();
-    prism(
-        m.part(b.stone.colour()),
-        &coping,
-        b.top_m - 0.6,
-        b.top_m + 0.4,
-        true,
-    );
     m.collide(
         Vec3::new(c.x, (b.base_m + b.top_m) / 2.0, c.y),
         Vec3::new(b.size_m[0], b.top_m - b.base_m, b.size_m[1]),
@@ -421,6 +386,54 @@ fn block(m: &mut Model, b: &Block, lod: Lod) {
                 }
             }
         }
+    }
+}
+
+fn block(m: &mut Model, b: &Block, lod: Lod) {
+    let c = Vec2::from(b.at_m);
+    let half = Vec2::from(b.size_m) / 2.0;
+    let ch = b.chamfer_m;
+    let outline: Vec<Vec2> = [
+        (half.x, -half.y + ch),
+        (half.x, half.y - ch),
+        (half.x - ch, half.y),
+        (-half.x + ch, half.y),
+        (-half.x, half.y - ch),
+        (-half.x, -half.y + ch),
+        (-half.x + ch, -half.y),
+        (half.x - ch, -half.y),
+    ]
+    .iter()
+    .map(|&(x, z)| c + Vec2::new(x, z))
+    .collect::<Vec<_>>();
+    let mut outline = outline;
+    outline.dedup_by(|a, b| a.distance(*b) < 1e-3);
+    if outline
+        .first()
+        .zip(outline.last())
+        .is_some_and(|(a, z)| a.distance(*z) < 1e-3)
+    {
+        outline.pop();
+    }
+    let base = b.base_m - if b.base_m <= 0.0 { FOOTING_M } else { 0.0 };
+    // A parapet's coping, a little proud.
+    let coping: Vec<Vec2> = outline
+        .iter()
+        .map(|p| c + (*p - c) * (1.0 + 0.4 / half.min_element()))
+        .collect();
+    prism(
+        m.part(b.stone.colour()),
+        &coping,
+        b.top_m - 0.6,
+        b.top_m + 0.4,
+        true,
+    );
+    // Up close the Taj Mahal's tomb is hollow, its iwans open into the chamber.
+    if super::mughal_tomb::hollow(b, lod) {
+        super::mughal_tomb::build(m, b, b.stone.colour(), lod);
+    } else {
+        prism(m.part(b.stone.colour()), &outline, base, b.top_m, true);
+        mass(m, b, lod);
     }
 
     for d in &b.domes {
