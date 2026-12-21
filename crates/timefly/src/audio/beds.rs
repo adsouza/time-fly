@@ -3,8 +3,9 @@
 //! rivers, rapids and lake shores near them; the life of the land below (birdsong in forests,
 //! the jungle's din, crickets and cicadas in open country, frogs by fresh water), each only in
 //! eras that had it; and the murmur of towns where the land is built on: a street of walkers
-//! from the 1929 stop on, a market's voices and hooves before. No bed has motor traffic or car
-//! horns: the game has no cars (Tony, 2026-12-21).
+//! speaking the country's languages from the 1929 stop on ([`super::streets`]), a market's voices
+//! and hooves before, and an Amazonian people's voices in the Americas' own towns. No bed has
+//! motor traffic or car horns: the game has no cars (Tony, 2026-12-21).
 //!
 //! - **Sensing** ([`survey`]): the region's coarse inner field (a texel every ~290 m) within
 //!   [`SURVEY_RADIUS_M`] of the fly, a few times a second: the nearest shore, river and lake
@@ -16,6 +17,9 @@
 //! - **Mixing** ([`levels`]): pure rules from the survey, the height above ground, the speed
 //!   and the age to a level (dB) per bed. Life fades fast with height (8.4 dB per doubling
 //!   above [`GROUND_EAR_M`]), towns and water carry further, and wind grows with height.
+//! - **Loading**: the beds heard everywhere load with the cues; a town's own ([`Bed::of_a_place`])
+//!   load when first wanted and make way for the next town's ([`load_wanted`]), since each takes
+//!   some 10 MB decoded.
 //! - **Playing** ([`run_beds`]): each audible bed loops on the ambience channel and glides to
 //!   its level, panned toward its water; beds that fall silent fade out. On the globe all fade,
 //!   and so do they while the player has them off (`N`, `SoundSettings::ambient`). The placed
@@ -28,10 +32,12 @@ use bevy_kira_audio::prelude::{
     AudioChannel, AudioControl, AudioInstance, AudioSource, AudioTween, PlaybackState,
 };
 use timefly_core::deep_time::YearsBp;
-use timefly_core::geo::RenderDir;
+use timefly_core::geo::{RenderDir, render_to_geo};
 use timefly_core::region::biome::BiomeClass;
-use timefly_core::region::grid::{Field, RegionGrid, decode_landuse_share};
+use timefly_core::region::grid::{Field, RegionGrid, RegionSpec, decode_landuse_share};
+use timefly_core::settlement::languages::{indigenous_americas, street_language};
 
+use super::streets::Street;
 use super::{Ambience, mix};
 use crate::region::ActiveRegion;
 use crate::scene::DrawnSettlements;
@@ -66,15 +72,18 @@ pub enum Bed {
     /// Frogs by fresh water.
     Frogs,
     /// A modern town: voices and footsteps in a street without cars.
-    CityModern,
+    Street(Street),
     /// An older town: the voices of a market.
     CityOld,
     /// Hooves and cart wheels in town streets.
     Hooves,
+    /// A town of the Americas' own peoples: talk in Tapirapé, a Tupi language.
+    CityAmericas,
 }
 
 impl Bed {
-    pub const ALL: [Bed; 15] = [
+    /// The beds heard all over the world.
+    const EVERYWHERE: [Bed; 14] = [
         Bed::Wind,
         Bed::Surf,
         Bed::SeaCalm,
@@ -87,7 +96,6 @@ impl Bed {
         Bed::Crickets,
         Bed::Cicadas,
         Bed::Frogs,
-        Bed::CityModern,
         Bed::CityOld,
         Bed::Hooves,
     ];
@@ -107,10 +115,16 @@ impl Bed {
             Bed::Crickets => "ambient/crickets.ogg",
             Bed::Cicadas => "ambient/cicadas.ogg",
             Bed::Frogs => "ambient/frogs.ogg",
-            Bed::CityModern => "ambient/city_modern.ogg",
+            Bed::Street(street) => street.file(),
             Bed::CityOld => "ambient/city_old.ogg",
             Bed::Hooves => "ambient/hooves.ogg",
+            Bed::CityAmericas => "ambient/city_americas.ogg",
         }
+    }
+
+    /// Whether only some towns have it, so its file loads when one is near.
+    fn of_a_place(self) -> bool {
+        matches!(self, Bed::Street(_) | Bed::CityAmericas)
     }
 }
 
@@ -155,6 +169,8 @@ pub struct Surroundings {
     pub sea: f32,
     pub ice: f32,
     pub built: f32,
+    /// The voices of the towns here.
+    pub town: Town,
     /// Each biome class's share of the nearby texels (land only, so sea dilutes them).
     pub biomes: [f32; 12],
 }
@@ -173,7 +189,38 @@ impl Default for Surroundings {
             sea: 0.0,
             ice: 0.0,
             built: 0.0,
+            town: Town::default(),
             biomes: [0.0; 12],
+        }
+    }
+}
+
+/// Whose voices are heard in the towns of a place and time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Town {
+    /// The recording a modern town plays.
+    pub street: Street,
+    /// Whether the town is one of the Americas' own peoples'.
+    pub indigenous_americas: bool,
+}
+
+impl Default for Town {
+    fn default() -> Self {
+        Town {
+            street: Street::Tours,
+            indigenous_americas: false,
+        }
+    }
+}
+
+impl Town {
+    /// The towns at local (x, z) `at_m` in `spec`'s region and age.
+    fn at(spec: &RegionSpec, at_m: DVec2) -> Town {
+        let geo = render_to_geo(spec.frame().local_to_dir(at_m.x, at_m.y));
+        let age = spec.snapshot;
+        Town {
+            street: street_language(geo, age).map_or(Town::default().street, Street::of),
+            indigenous_americas: indigenous_americas(geo, age),
         }
     }
 }
@@ -461,7 +508,10 @@ pub fn levels(s: &Surroundings, land_fauna: bool) -> Vec<BedLevel> {
     if s.built > 0.02 {
         let town = share_db(s.built) + height_db(agl, 40.0);
         if s.age.0 < 120.0 {
-            put(Bed::CityModern, -4.0 + town, None);
+            put(Bed::Street(s.town.street), -4.0 + town, None);
+        } else if s.town.indigenous_americas {
+            // No hooves: the Americas had no horses or carts before contact.
+            put(Bed::CityAmericas, -6.0 + town, None);
         } else {
             put(Bed::CityOld, -6.0 + town, None);
             if s.age.0 < 500.0 && s.built > 0.1 {
@@ -487,7 +537,7 @@ pub fn levels(s: &Surroundings, land_fauna: bool) -> Vec<BedLevel> {
     beds
 }
 
-/// The beds' files, loaded with the cues.
+/// The beds' files: those heard everywhere, and a place's own while it is near.
 #[derive(Resource, Default)]
 pub(super) struct BedBank(HashMap<Bed, Handle<AudioSource>>);
 
@@ -524,18 +574,58 @@ pub(super) fn preload(
     if view.is_none() || !bank.0.is_empty() {
         return;
     }
-    for bed in Bed::ALL {
-        bank.0
-            .insert(bed, server.load(format!("sounds/{}", bed.file())));
+    for bed in Bed::EVERYWHERE {
+        bank.0.insert(bed, load(&server, bed));
     }
 }
 
-/// The last survey: when and where, and the boulders of the grid it read.
+fn load(server: &AssetServer, bed: Bed) -> Handle<AudioSource> {
+    server.load(format!("sounds/{}", bed.file()))
+}
+
+/// Loads the mix's town beds, and lets go of other towns' once a new one is wanted.
+pub(super) fn load_wanted(mix: Res<BedMix>, server: Res<AssetServer>, mut bank: ResMut<BedBank>) {
+    let wanted = |bed: Bed| mix.0.iter().any(|level| level.bed == bed);
+    let missing: Vec<Bed> = mix
+        .0
+        .iter()
+        .map(|level| level.bed)
+        .filter(|bed| bed.of_a_place() && !bank.0.contains_key(bed))
+        .collect();
+    if missing.is_empty() {
+        return;
+    }
+    bank.0.retain(|bed, _| !bed.of_a_place() || wanted(*bed));
+    for bed in missing {
+        bank.0.insert(bed, load(&server, bed));
+    }
+}
+
+/// How far (m) the fly moves before its towns' voices are looked up again.
+const TOWN_EVERY_M: f64 = 2000.0;
+
+/// The last survey: when and where, the boulders of the grid it read, and the towns' voices
+/// with where they were looked up.
 #[derive(Default)]
 pub(super) struct Sensing {
     last: Option<(f64, DVec3)>,
     speed_mps: f32,
     boulders: Option<(std::sync::Weak<RegionGrid>, Vec<DVec2>)>,
+    town: Option<(DVec2, Town)>,
+}
+
+impl Sensing {
+    /// The voices of the towns at local `at_m`.
+    fn town_at(&mut self, grid: &RegionGrid, at_m: DVec2) -> Town {
+        match self.town {
+            Some((was, town)) if was.distance(at_m) < TOWN_EVERY_M => town,
+            _ => {
+                let town = Town::at(&grid.spec, at_m);
+                self.town = Some((at_m, town));
+                town
+            }
+        }
+    }
 }
 
 pub(super) fn sense(
@@ -585,6 +675,7 @@ pub(super) fn sense(
                 .collect()
         });
         sensing.boulders = Some((Arc::downgrade(grid), boulders));
+        sensing.town = None;
     }
     let boulders = sensing.boulders.as_ref().map_or(&[][..], |(_, b)| b);
     let ground = timefly_core::terrain::blended_height_m(grid, at.x, at.z);
@@ -599,6 +690,9 @@ pub(super) fn sense(
     s.speed_mps = sensing.speed_mps;
     let age = grid.spec.snapshot;
     s.age.0 = age.0;
+    if s.built > 0.0 {
+        s.town = sensing.town_at(grid, at.xz());
+    }
     mix.0 = levels(&s, timefly_core::fauna::has_land_fauna(age));
 }
 
@@ -675,6 +769,12 @@ fn follow(
     }
 }
 
+/// How far along its loop a bed starts (0–1): its own place for each, from its file's name.
+fn start_share(bed: Bed) -> f64 {
+    let sum: u32 = bed.file().bytes().map(u32::from).sum();
+    f64::from(sum * 37 % 100) / 100.0
+}
+
 /// Starts a bed's loop, fading in, somewhere along it, so a bed coming back doesn't repeat its
 /// opening.
 fn start(
@@ -685,7 +785,7 @@ fn start(
     (pan, fade): (f32, AudioTween),
 ) -> Handle<AudioInstance> {
     let length_s = data.sound.duration().as_secs_f64();
-    let start = (level.bed as usize * 37 % 100) as f64 / 100.0 * length_s;
+    let start = start_share(level.bed) * length_s;
     ambience
         .play(file.clone())
         .looped()
@@ -711,7 +811,12 @@ mod tests {
 
     #[test]
     fn every_bed_has_its_file() {
-        for bed in Bed::ALL {
+        let towns = Street::ALL.map(Bed::Street).into_iter();
+        for bed in Bed::EVERYWHERE
+            .into_iter()
+            .chain(towns)
+            .chain([Bed::CityAmericas])
+        {
             let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("assets/sounds")
                 .join(bed.file());
@@ -778,18 +883,112 @@ mod tests {
     }
 
     #[test]
-    fn towns_have_a_modern_street_from_the_1929_stop_and_hooves_before() {
+    fn towns_have_their_countrys_street_from_the_1929_stop_and_hooves_before() {
+        let street = Bed::Street(Street::Tunis);
         let mut town = Surroundings {
             built: 0.6,
+            town: Town {
+                street: Street::Tunis,
+                indigenous_americas: false,
+            },
             ..at(20.0)
         };
-        assert!(db_of(&levels(&town, true), Bed::CityModern).is_some());
+        assert!(db_of(&levels(&town, true), street).is_some());
         town.age = YearsBp(97.0); // 1929
-        assert!(db_of(&levels(&town, true), Bed::CityModern).is_some());
+        assert!(db_of(&levels(&town, true), street).is_some());
         town.age = YearsBp(250.0); // 1776
         let old = levels(&town, true);
-        assert!(db_of(&old, Bed::CityModern).is_none());
+        assert!(db_of(&old, street).is_none());
         assert!(db_of(&old, Bed::CityOld).is_some() && db_of(&old, Bed::Hooves).is_some());
+    }
+
+    #[test]
+    fn the_americas_own_towns_have_their_own_voices_and_no_hooves() {
+        let mut town = Surroundings {
+            built: 0.6,
+            age: YearsBp(500.0), // 1526
+            town: Town {
+                street: Street::Apan,
+                indigenous_americas: true,
+            },
+            ..at(20.0)
+        };
+        for age in [499.0, 1000.0] {
+            town.age = YearsBp(age);
+            let beds = levels(&town, true);
+            assert!(db_of(&beds, Bed::CityAmericas).is_some());
+            assert!(db_of(&beds, Bed::CityOld).is_none() && db_of(&beds, Bed::Hooves).is_none());
+        }
+        town.age = YearsBp(0.0);
+        let beds = levels(&town, true);
+        assert!(db_of(&beds, Bed::Street(Street::Apan)).is_some());
+        assert!(db_of(&beds, Bed::CityAmericas).is_none());
+    }
+
+    #[test]
+    fn a_town_speaks_the_language_of_where_the_fly_is() {
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        let spec = |lat, lon, year| {
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            RegionSpec::new(centre, YearsBp::of_year(year), 1)
+        };
+        // Reims, and 200 km south and north-east of it.
+        let reims = spec(49.26, 4.03, 1991);
+        assert_eq!(Town::at(&reims, DVec2::ZERO).street, Street::Tours);
+        assert_eq!(
+            Town::at(&reims, DVec2::new(0.0, 200e3)).street,
+            Street::Tours
+        );
+        assert_eq!(
+            Town::at(&reims, DVec2::new(200e3, -200e3)).street,
+            Street::Berlin
+        );
+        let tenochtitlan = Town::at(&spec(19.43, -99.13, 1450), DVec2::ZERO);
+        assert!(tenochtitlan.indigenous_americas);
+        let mexico_city = Town::at(&spec(19.43, -99.13, 1991), DVec2::ZERO);
+        assert_eq!(mexico_city.street, Street::Apan);
+        assert!(!mexico_city.indigenous_americas);
+    }
+
+    #[test]
+    fn a_towns_recording_loads_when_wanted_and_makes_way_for_the_next() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<AudioSource>()
+            .init_resource::<BedBank>()
+            .init_resource::<BedMix>()
+            .add_systems(Update, load_wanted);
+        let mut banked = |wanted: &[Bed]| {
+            app.world_mut().resource_mut::<BedMix>().0 = wanted
+                .iter()
+                .map(|&bed| BedLevel {
+                    bed,
+                    db: -10.0,
+                    toward: None,
+                    rate: 1.0,
+                })
+                .collect();
+            app.update();
+            let mut beds: Vec<Bed> = app
+                .world()
+                .resource::<BedBank>()
+                .0
+                .keys()
+                .copied()
+                .collect();
+            beds.sort();
+            beds
+        };
+        let (tours, berlin) = (Bed::Street(Street::Tours), Bed::Street(Street::Berlin));
+        // The beds heard everywhere are `preload`'s.
+        assert_eq!(banked(&[Bed::Wind]), []);
+        assert_eq!(banked(&[Bed::Wind, tours]), [tours]);
+        assert_eq!(
+            banked(&[Bed::Wind]),
+            [tours],
+            "kept until another is wanted"
+        );
+        assert_eq!(banked(&[berlin]), [berlin]);
     }
 
     #[test]
@@ -853,7 +1052,10 @@ mod tests {
         let at = DVec3::new(0.0, 30.0, 0.0);
         let town = |drawn: &dyn Fn(DVec2) -> bool| {
             let s = survey(&field, at, 10.0, &[], drawn);
-            (s.built, db_of(&levels(&s, true), Bed::CityModern))
+            (
+                s.built,
+                db_of(&levels(&s, true), Bed::Street(Street::Tours)),
+            )
         };
         let (none, quiet) = town(&|_| false);
         assert_eq!(none, 0.0);

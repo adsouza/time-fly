@@ -9,12 +9,12 @@
       "edits": "cut 0.00-14.00 s, mono 44.1 kHz, 300 Hz high-pass, tail crossfaded into a loop, levelled"
     },
     {
-      "file": "ambient/city_modern.ogg",
-      "title": "Pedestrian street or square in Tours, France",
-      "author": "nomadas",
-      "source": "https://freesound.org/people/nomadas/sounds/721482/",
+      "file": "ambient/city_americas.ogg",
+      "title": "Tapirapé voices.wav",
+      "author": "bruno.auzet",
+      "source": "https://freesound.org/people/bruno.auzet/sounds/570122/",
       "licence": "CC0-1.0",
-      "edits": "cut 94.50-125.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+      "edits": "cut 0.30-47.30 s, its two halves mixed, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
     },
     {
       "file": "ambient/city_old.ogg",
@@ -103,6 +103,158 @@
       "source": "https://freesound.org/people/amholma/sounds/376796/",
       "licence": "CC0-1.0",
       "edits": "cut 1.00-23.00 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/street_apan.ogg",
+      "title": "Mercado Apan Hgo.wav",
+      "author": "primisteka",
+      "source": "https://freesound.org/people/primisteka/sounds/462976/",
+      "licence": "CC0-1.0",
+      "edits": "cut 46.00-76.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_bali.ogg",
+      "title": "market 1.mp3",
+      "author": "alchemical",
+      "source": "https://freesound.org/people/alchemical/sounds/26332/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.30-30.60 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_bangkok.ogg",
+      "title": "Market Ambience, Chinatown, Bangkok, Thailand (Feb 22, 2019)",
+      "author": "marc.om",
+      "source": "https://freesound.org/people/marc.om/sounds/806522/",
+      "licence": "CC0-1.0",
+      "edits": "cut 6.00-36.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_berlin.ogg",
+      "title": "Busy city square",
+      "author": "barryshamir",
+      "source": "https://freesound.org/people/barryshamir/sounds/757838/",
+      "licence": "CC0-1.0",
+      "edits": "cut 51.50-76.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_diafarabe.ogg",
+      "title": "Market in Africa, in the small village of Diafarabé (Mali)",
+      "author": "felix.blume",
+      "source": "https://freesound.org/people/felix.blume/sounds/173153/",
+      "licence": "CC0-1.0",
+      "edits": "cut 22.00-52.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_ethiopia.ogg",
+      "title": "voices around an ethiopian fire.wav",
+      "author": "bruno.auzet",
+      "source": "https://freesound.org/people/bruno.auzet/sounds/527695/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-31.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_hawaii.ogg",
+      "title": "Shopping Street Ambience",
+      "author": "florianreichelt",
+      "source": "https://freesound.org/people/florianreichelt/sounds/451734/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-31.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_istanbul.ogg",
+      "title": "İstiklal Caddesi (Istıklal Street) Istanbul Field Recording.wav",
+      "author": "ozdemirtaylanozgur",
+      "source": "https://freesound.org/people/ozdemirtaylanozgur/sounds/625164/",
+      "licence": "CC0-1.0",
+      "edits": "cut 5.80-36.30 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_japan.ogg",
+      "title": "Ambient sound of shops in Japan",
+      "author": "jrussell_tm",
+      "source": "https://freesound.org/people/jrussell_tm/sounds/789672/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-31.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_kerala.ogg",
+      "title": "Food sellers in India",
+      "author": "barryshamir",
+      "source": "https://freesound.org/people/barryshamir/sounds/876451/",
+      "licence": "CC0-1.0",
+      "edits": "cut 8.50-39.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_krakow.ogg",
+      "title": "Florjanska Street, Krakow",
+      "author": "DreamArtSoundDesigners",
+      "source": "https://freesound.org/people/DreamArtSoundDesigners/sounds/699434/",
+      "licence": "CC0-1.0",
+      "edits": "cut 77.00-107.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_liuzhou.ogg",
+      "title": "Urban busy commercial pedestrian street in the holiday",
+      "author": "lastraindrop",
+      "source": "https://freesound.org/people/lastraindrop/sounds/790958/",
+      "licence": "CC0-1.0",
+      "edits": "cut 91.50-122.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_melbourne.ogg",
+      "title": "Ambience Outside Melbourne State Library.wav",
+      "author": "dnlburnett",
+      "source": "https://freesound.org/people/dnlburnett/sounds/360759/",
+      "licence": "CC0-1.0",
+      "edits": "cut 82.00-112.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_mumbai.ogg",
+      "title": "Mumbai - Market",
+      "author": "Lenguaverde",
+      "source": "https://freesound.org/people/Lenguaverde/sounds/453005/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-31.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_saigon.ogg",
+      "title": "Vietnam Streetmarket (Benh Thanh Market in HCMC)",
+      "author": "alexandereberle",
+      "source": "https://freesound.org/people/alexandereberle/sounds/447777/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-21.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_seoul.ogg",
+      "title": "Namdaemun street market, Seoul, Korea",
+      "author": "dikolson",
+      "source": "https://freesound.org/people/dikolson/sounds/405399/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-31.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_tours.ogg",
+      "title": "Pedestrian street or square in Tours, France",
+      "author": "nomadas",
+      "source": "https://freesound.org/people/nomadas/sounds/721482/",
+      "licence": "CC0-1.0",
+      "edits": "cut 94.50-125.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_tunis.ogg",
+      "title": "Ambience Medina Tunis",
+      "author": "YannSauvin",
+      "source": "https://freesound.org/people/YannSauvin/sounds/777275/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-31.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+    },
+    {
+      "file": "ambient/street_zanzibar.ogg",
+      "title": "Zanzibar - auction fish market",
+      "author": "urbanson4",
+      "source": "https://freesound.org/people/urbanson4/sounds/431407/",
+      "licence": "CC0-1.0",
+      "edits": "cut 88.50-119.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
     },
     {
       "file": "ambient/surf.ogg",

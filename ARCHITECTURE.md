@@ -929,9 +929,17 @@ shore, river and lake shore, the shares of sea, ice, built land and each biome) 
 rapids boulder; `beds::levels`, pure rules, turns that, the height above ground, the speed and
 the age into a level per bed: wind always (synthesised), surf or open sea, rivers, rapids,
 lakes, ice, the land's life by biome and era (songbirds from 50 Ma, jungle and cicadas from
-66 Ma, crickets from 240 Ma, frogs by fresh water), and towns (motor traffic from the 1929
-stop, voices and hooves before). Life fades fast with height; at most five beds play beside
-the wind.
+66 Ma, crickets from 240 Ma, frogs by fresh water), and towns. Life fades fast with height; at
+most five beds play beside the wind.
+
+A town from the 1929 stop on plays a street or market recorded where its language is spoken.
+`timefly_core::settlement::languages` gives the language group of a place: that of the nearest
+recorded city's country, with Australia told by its outline and India, Sri Lanka, Nigeria, Mali,
+Sudan and Uganda split where their language families meet. `audio::streets` gives each group its
+recording, or a neighbour's where no free one was found. Before 1929 a town has a market's voices
+and hooves, except the Americas' own towns, which have talk in Tapirapé, a Tupi language of
+Brazil. The game has no cars, so no recording may have motor traffic or horns. These town
+recordings load when first wanted and are dropped when the next town's is.
 
 The game's own moments are synthesised at startup (`audio::synth::Gesture`) and played by
 `audio::gestures`: a gust and a dragonfly darting off once at launch (on the web, at the first
