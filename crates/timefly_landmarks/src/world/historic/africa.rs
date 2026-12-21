@@ -26,3 +26,64 @@ pub(super) fn djenne_market(s: &mut Site) {
         }
     });
 }
+
+/// Old Fort of Zanzibar (Stone Town).
+pub(super) fn zanzibar_old_fort(s: &mut Site) {
+    s.with_finish(Finish::Stone, |s| {
+        let ochre = [161, 122, 82];
+        court(s, ochre, [0., 0., 78., 51.], 3., 0., 8.);
+        for x in [-38., 38.] {
+            for z in [-24., 24.] {
+                s.turn(ochre, [x, z], &[(6., 0.), (5.5, 10.), (6., 11.)]);
+            }
+        }
+        if s.near() {
+            for z in [-24., 24.] {
+                for i in -10..=10 {
+                    s.block(ochre, [i as f32 * 3.3, z, 1.7, 2.], 8., 9.);
+                }
+            }
+        }
+        if s.phase == Some("stage") {
+            for i in 0..5 {
+                let a = i as f32;
+                s.block(
+                    PALE,
+                    [29. - 2. * a, 0., 2., 29. - a * 2.],
+                    0.,
+                    4. - 0.65 * a,
+                );
+            }
+        }
+    });
+}
+
+/// House of Wonders (Stone Town).
+pub(super) fn beit_al_ajaib(s: &mut Site) {
+    let damaged = s.phase == Some("collapse");
+    s.with_finish(Finish::Whitewash, |s| {
+        s.block(WHITE, [0., -5., 40., 25.], 0., 17.);
+        if !damaged {
+            s.block(WHITE, [0., 9., 40., 5.], 0., 17.);
+            for i in -4..=4 {
+                for y in [0.5, 6., 11.5] {
+                    s.block([65, 103, 97], [i as f32 * 4.3, 11.5, 1.7, 0.3], y, y + 3.9);
+                }
+            }
+
+            for i in 0..3 {
+                gallery(s, LIME, [0., 14., 46., 5.], i as f32 * 5.5, 5.5, 12);
+            }
+        }
+    });
+    let (z, width) = if damaged { (-5., 26.) } else { (-0.5, 35.) };
+    s.block([135, 130, 120], [0., z, 46., width], 16.5, 18.);
+    if s.phase == Some("clock") {
+        s.with_finish(Finish::Whitewash, |s| {
+            s.block(WHITE, [0., 13., 7., 8.], 0., 27.);
+        });
+        s.block(SHADE, [0., 17., 4., 0.3], 21., 25.);
+        s.block([246, 237, 198], [0., 17.2, 3., 0.2], 21.5, 24.5);
+        hip(s, DARK, [0., 13., 9., 10.], 27., 30.);
+    }
+}

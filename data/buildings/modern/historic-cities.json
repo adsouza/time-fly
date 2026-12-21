@@ -1083,5 +1083,26 @@
         9.49745
       ]
     ]
+  },
+  {
+    "id": "stone-town",
+    "name": "Stone Town: Old Fort of Zanzibar, House of Wonders",
+    "center": [
+      -6.161075,
+      39.189265
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Old Fort of Zanzibar",
+        -6.16124,
+        39.1889
+      ],
+      [
+        "House of Wonders",
+        -6.16091,
+        39.18963
+      ]
+    ]
   }
 ]

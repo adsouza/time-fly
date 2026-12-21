@@ -95418,6 +95418,133 @@
           ]
         }
       ]
+    },
+    {
+      "id": "zanzibar-old-fort",
+      "group": "stone-town",
+      "rank": 1116,
+      "name": "Old Fort of Zanzibar",
+      "category": "Historic buildings",
+      "anchor": [
+        -6.16124,
+        39.1889
+      ],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [
+          94,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1710,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zanzibar-old-fort",
+            "phase": "oman"
+          },
+          "top_m": 11,
+          "caption": "Omani fort with round towers and open courtyard",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/Old_Fort_of_Zanzibar"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zanzibar-old-fort",
+            "phase": "stage"
+          },
+          "top_m": 11,
+          "caption": "courtyard amphitheatre",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/Old_Fort_of_Zanzibar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beit-al-ajaib",
+      "group": "stone-town",
+      "rank": 1117,
+      "name": "House of Wonders",
+      "category": "Historic buildings",
+      "anchor": [
+        -6.16091,
+        39.18963
+      ],
+      "yaw_deg": 236,
+      "footprint": {
+        "rect": [
+          51,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1883,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beit-al-ajaib",
+            "phase": "palace"
+          },
+          "top_m": 18,
+          "caption": "broad iron-supported verandas facing the sea",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/House_of_Wonders"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beit-al-ajaib",
+            "phase": "clock"
+          },
+          "top_m": 30,
+          "caption": "clock tower added after the bombardment",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/House_of_Wonders"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "beit-al-ajaib",
+            "phase": "collapse"
+          },
+          "top_m": 18,
+          "caption": "loss of the clock tower and front galleries",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/House_of_Wonders"
+          ]
+        }
+      ]
     }
   ]
 }

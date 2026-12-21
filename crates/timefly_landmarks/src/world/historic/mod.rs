@@ -24,6 +24,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "daereungwon" => asia::daereungwon(s),
         "ghadames-roofs" => maghreb::ghadames_roofs(s),
         "djenne-market" => africa::djenne_market(s),
+        "zanzibar-old-fort" => africa::zanzibar_old_fort(s),
+        "beit-al-ajaib" => africa::beit_al_ajaib(s),
         _ => return None,
     }
     Some(())
@@ -71,4 +73,21 @@ fn hip(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
             s.block(c, [x, z, l * 0.8, 0.6], hi - 0.15, hi + 0.2);
         }
     });
+}
+
+/// Veranda floor and a row of slender posts. Leave the gallery itself clear.
+fn gallery(s: &mut Site, c: Colour, [x, z, l, d]: [f32; 4], y: f32, h: f32, n: usize) {
+    s.block(
+        c,
+        [x, z, l, d],
+        y,
+        (y + 0.35).max(crate::models::GROUND_TOP_M),
+    );
+    for i in 0..=n {
+        let u = (i as f32 / n as f32 - 0.5) * (l - 0.6);
+        s.block(c, [x + u, z + d * 0.4, 0.45, 0.45], y, y + h);
+    }
+    if s.near() {
+        s.block(c, [x, z + d * 0.4, l, 0.2], y + 1., y + 1.25);
+    }
 }

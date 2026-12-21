@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 961);
+    assert_eq!(tested.len(), 963);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1445,6 +1445,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("hwangnyongsa", 1238, [-18., 50., 0.], false),
         ("ghadames-roofs", 1500, [10., 7., 7.], true),
         ("djenne-market", 1861, [0., 7., 8.], true),
+        ("beit-al-ajaib", 2020, [0., 23., 13.], false),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

@@ -21331,17 +21331,36 @@
         "fitted": 2,
         "wings": 10
       }
+    },
+    "historic-stone-town": {
+      "first_pack": 3797,
+      "packs": 5,
+      "buildings": 69849,
+      "heights": {
+        "reported": 9,
+        "floors": 4048,
+        "ghsl_2018": 65789,
+        "default": 18,
+        "part_floors": 15,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 8,
+        "fitted": 5,
+        "wings": 23
+      }
     }
   },
-  "buildings": 51434865,
-  "records": 52366957,
-  "bytes": 445235153,
+  "buildings": 51504714,
+  "records": 52436843,
+  "bytes": 445803625,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301812,
-    "conflicts": 111845,
-    "fitted": 84776,
-    "wings": 396465
+    "large": 301848,
+    "conflicts": 111853,
+    "fitted": 84781,
+    "wings": 396488
   }
 }

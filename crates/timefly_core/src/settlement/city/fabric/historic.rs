@@ -85,6 +85,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Tell,
         family: "near-east-mud-brick",
     },
+    // Zanzibar
+    Quarter {
+        at: [-6.162, 39.19],
+        extent: [0.0036, 0.0032],
+        from: 1700,
+        style: Style::Medina,
+        family: "mediterranean-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

@@ -1396,6 +1396,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Gyeongju", 750),
         ("Ghadamès", 1500),
         ("Djenné", 1500),
+        ("Zanzibar", 1776),
     ] {
         let city = recorded::shipped_cities()
             .iter()

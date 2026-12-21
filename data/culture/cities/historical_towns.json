@@ -13,14 +13,16 @@
     "pingyao-fabric": "Tie the Ming county town and Qing banking centre to the existing Pingyao wall. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/812/",
     "gyeongju-fabric": "Centre the Silla capital between the tumuli and Hwangnyongsa, then contract after 935. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/976/",
     "ghadames-fabric": "Model the caravan town, leaving the Roman garrison outside this phase. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/362/",
-    "djenne-fabric": "Keep the later market town distinct from Djenné-Djeno across the gap in observations. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/116/"
+    "djenne-fabric": "Keep the later market town distinct from Djenné-Djeno across the gap in observations. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/116/",
+    "stone-town-fabric": "Focus the port on the coral-stone town west of the former creek. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/173/"
   },
   "revisions": [
     {"match": ["Kairouan", "Tunisia"], "add_pop": [[1150, 18000], [1900, 20000]], "set": {"years": [670, null], "occupation": {"from": 670, "interpolate_gaps": true, "people_per_ha": 360, "style": "medina"}, "historical_at": [35.6785, 10.101]}, "source": ["kairouan-fabric"]},
     {"match": ["Luang Prabang", "Lao People's Democratic Republic"], "add_pop": [[1900, 15000]], "set": {"years": [1353, null], "occupation": {"from": 1353, "interpolate_gaps": true, "people_per_ha": 200, "style": "kampong"}, "grow_from_start": true, "historical_at": [19.893, 102.1374]}, "source": ["luang-prabang-fabric"]},
     {"match": ["Bhaktapur", "Nepal"], "add_pop": [[1200, 3000], [1500, 16000], [1750, 26000]], "set": {"years": [1200, null], "occupation": {"from": 1200, "interpolate_gaps": true, "people_per_ha": 350, "style": "grid"}, "historical_at": [27.672, 85.429]}, "source": ["bhaktapur-fabric"]},
     {"match": ["Gyeongju", "Republic of Korea"], "add_pop": [[350, 9000], [700, 80000], [935, 52000], [1100, 22000], [1900, 16000]], "set": {"years": [350, null], "occupation": {"from": 350, "interpolate_gaps": true, "people_per_ha": 150}, "historical_at": [35.837, 129.222]}, "source": ["gyeongju-fabric"]},
-    {"match": ["Djenné", "Mali"], "add_pop": [[1650, 14000], [1820, 9000]], "set": {"years": [1200, null], "occupation": {"from": 1200, "interpolate_gaps": true, "people_per_ha": 320, "style": "tell"}, "grow_from_start": true, "historical_at": [13.90527, -4.55537]}, "source": ["djenne-fabric"]}
+    {"match": ["Djenné", "Mali"], "add_pop": [[1650, 14000], [1820, 9000]], "set": {"years": [1200, null], "occupation": {"from": 1200, "interpolate_gaps": true, "people_per_ha": 320, "style": "tell"}, "grow_from_start": true, "historical_at": [13.90527, -4.55537]}, "source": ["djenne-fabric"]},
+    {"match": ["Zanzibar", "Tanzania"], "add_pop": [[1650, 2000], [1790, 8000]], "set": {"years": [1650, null], "occupation": {"from": 1650, "interpolate_gaps": true, "people_per_ha": 500, "style": "packed"}, "other": ["Stone Town"], "historical_at": [-6.162, 39.19]}, "source": ["stone-town-fabric"]}
   ],
   "towns": [
     {"name": "Yucu Dzaa", "country": "Mexico", "lat": 16.133, "lon": -97.609, "pop": [[1100, 1500], [1450, 21850], [1521, 21850]], "source": ["tututepec-reconstruction"], "years": [1100, 1522], "occupation": {"from": 1100, "interpolate_gaps": true, "until": 1522, "style": "plaza", "people_per_ha": 10}},
