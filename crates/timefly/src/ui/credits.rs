@@ -35,6 +35,7 @@ pub fn credits_display(open: bool) -> Display {
 pub struct CreditsPlugin;
 
 impl Plugin for CreditsPlugin {
+    #[tracing::instrument(name = "CreditsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<CreditsOpen>()
             .add_systems(Startup, spawn_credits)

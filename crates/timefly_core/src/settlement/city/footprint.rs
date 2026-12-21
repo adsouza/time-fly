@@ -1070,30 +1070,19 @@ pub const CITY_CLEARANCE_M: f64 = 300.0;
 /// Regions whose footprints [`region_footprints`] keeps.
 const KEPT_REGIONS: usize = 4;
 
-pub(super) type RegionKey = ([u64; 3], u64, u32, u32, u64);
+/// Both fields contribute to blended heights and water. Their extents
+/// are independently editable. Painting land use changes neither.
+#[derive(PartialEq)]
+pub(super) struct RegionKey {
+    spec: crate::region::grid::RegionSpec,
+    fields: [(crate::region::grid::GroundId, u32, u64); 2],
+}
 
-/// A region's key: its frame, age, resolution and seed, and a digest of its drawn ground and
-/// water (every 97th inner texel), so two grids of one spec but different ground (a test's)
-/// never share footprints.
 pub(super) fn region_key(grid: &RegionGrid) -> RegionKey {
-    let c = grid.spec.frame().basis().center;
-    let f = &grid.inner;
-    let digest = f
-        .elevation_m()
-        .iter()
-        .zip(f.water_level_m())
-        .step_by(97)
-        .fold(0xCBF2_9CE4_8422_2325u64, |h, (e, w)| {
-            let v = u64::from(e.to_bits()) << 32 | u64::from(w.to_bits());
-            (h ^ v).wrapping_mul(0x0100_0000_01B3)
-        });
-    (
-        [c.x.to_bits(), c.y.to_bits(), c.z.to_bits()],
-        grid.spec.snapshot.0.to_bits(),
-        grid.inner.res(),
-        grid.spec.seed,
-        digest,
-    )
+    RegionKey {
+        spec: grid.spec,
+        fields: [&grid.inner, &grid.apron].map(|f| (f.ground_id(), f.res(), f.size_m.to_bits())),
+    }
 }
 
 thread_local! {
@@ -1113,8 +1102,7 @@ fn keep(key: RegionKey, fps: Arc<Vec<CityFootprint>>) {
 }
 
 /// The recorded cities' footprints in the region `grid` ([`footprints`] of the shipped table),
-/// found once per region and thread: [`lay`] keeps them as it writes them, and a thread that
-/// hasn't seen the region finds them here on first use. A footprint reads the drawn ground, not the land use, so
+/// found once per region and thread. A footprint reads the drawn ground, not the land use, so
 /// before and after [`paint_landuse`] alike give the same.
 pub fn region_footprints(grid: &RegionGrid) -> Arc<Vec<CityFootprint>> {
     let key = region_key(grid);
@@ -1482,12 +1470,15 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     }
 }
 
-/// The recorded cities' footprints at the region's age, written into its land use and kept
-/// for [`region_footprints`]; returns them.
+/// Write the catalogue's footprints into land use. Only the build's immutable
+/// catalogue can share the cache used by region_footprints and city walls.
 pub fn lay(grid: &mut RegionGrid, cities: &[RecordedCity]) -> Arc<Vec<CityFootprint>> {
-    let fps = Arc::new(footprints(grid, cities));
+    let fps = if std::ptr::eq(cities, crate::settlement::recorded::shipped_cities()) {
+        region_footprints(grid)
+    } else {
+        Arc::new(footprints(grid, cities))
+    };
     paint_landuse(grid, &fps);
-    keep(region_key(grid), fps.clone());
     fps
 }
 
@@ -1956,6 +1947,45 @@ mod tests {
             apron: field(65, APRON_SIZE_M),
             boulders: vec![],
         }
+    }
+
+    #[test]
+    fn city_cache_tracks_ground_revisions_in_either_order() {
+        let mut grid = dry_region(-20.27, 30.93, YearsBp::of_year(1350));
+        let cities = crate::settlement::recorded::shipped_cities();
+        let first = lay(&mut grid, cities);
+        assert!(first.iter().any(|fp| fp.name == "Zimbabwe"));
+        let mut other = grid.clone();
+        assert!(Arc::ptr_eq(&first, &region_footprints(&other)));
+        let walls = super::super::walls::region_walls(&grid);
+        // Flood the city without touching any texel the sampled key read.
+        for (i, water) in other.inner.water_level_m_mut().iter_mut().enumerate() {
+            if !i.is_multiple_of(97) {
+                *water = 200.;
+            }
+        }
+        let changed = region_footprints(&other);
+        assert_ne!(*first, *changed);
+        assert_eq!(*changed, footprints(&other, cities));
+        assert!(!Arc::ptr_eq(
+            &walls,
+            &super::super::walls::region_walls(&other)
+        ));
+        assert!(Arc::ptr_eq(&first, &region_footprints(&grid)));
+        other.apron.water_level_m_mut()[1] += 2.0;
+        assert!(!Arc::ptr_eq(&changed, &region_footprints(&other)));
+        let key = region_key(&other);
+        other.inner.elevation_m_mut()[1] += 1.;
+        assert!(key != region_key(&other));
+        let key = region_key(&other);
+        other.inner.river_mut()[1] = [0; 4];
+        assert!(key != region_key(&other));
+        let key = region_key(&other);
+        other.inner.ground_features_mut().clear();
+        assert!(key != region_key(&other));
+        let custom = lay(&mut grid, &[]);
+        assert!(!custom.iter().any(|fp| fp.name == "Zimbabwe"));
+        assert!(Arc::ptr_eq(&first, &region_footprints(&grid)));
     }
 
     /// Great Zimbabwe in 1350: a homestead city's footprint clears its ground of woods but

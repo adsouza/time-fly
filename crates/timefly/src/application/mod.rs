@@ -4,6 +4,7 @@ pub mod placement;
 pub mod position;
 pub mod simulation;
 pub mod snapshot;
+pub mod view;
 
 /// Optional diagnostic capture. Retain a complete prefix so dropped events cannot
 /// turn a truncated history into a different scenario.

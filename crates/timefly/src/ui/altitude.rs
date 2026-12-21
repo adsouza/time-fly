@@ -25,6 +25,7 @@ pub struct HudColumn;
 pub(super) struct AltitudeOverlayPlugin;
 
 impl Plugin for AltitudeOverlayPlugin {
+    #[tracing::instrument(name = "AltitudeOverlayPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<FlyAltitude>()
             .add_systems(Startup, spawn_altitude)

@@ -788,6 +788,7 @@ pub struct RegionBoulders {
 pub struct BoulderPlugin;
 
 impl Plugin for BoulderPlugin {
+    #[tracing::instrument(name = "BoulderPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_boulder_systems(app);
     }

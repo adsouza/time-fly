@@ -94,6 +94,7 @@ pub(super) fn splash_node() -> impl Bundle {
 pub(super) struct SplashPlugin;
 
 impl Plugin for SplashPlugin {
+    #[tracing::instrument(name = "SplashPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, insert_splash).add_systems(
             PostUpdate,

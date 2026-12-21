@@ -1,0 +1,174 @@
+//! What flight and navigation need from presentation and what they ask it
+//! to show. The active region can change before the drawn region does.
+use std::sync::Arc;
+
+use bevy::prelude::*;
+use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::terrain::LodSettings;
+
+#[derive(Resource)]
+pub(crate) struct DrawnRegion {
+    pub grid: Arc<RegionGrid>,
+    pub camera: Entity,
+    pub settings: LodSettings,
+    pub holds_cloud: bool,
+}
+
+/// None while the tiles are settling. An absent resource means no plants.
+#[derive(Resource, Default)]
+pub struct PlantReadiness(pub(crate) Option<Arc<RegionGrid>>);
+
+impl PlantReadiness {
+    pub(crate) fn ready_for(&self, grid: &Arc<RegionGrid>) -> bool {
+        self.0.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid))
+    }
+}
+
+/// The trunks, boulders, buildings and hulls near the fly, nearest first.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct NearObstacles(pub Vec<Obstacle>);
+
+/// The system that rebuilds [`NearObstacles`]: after navigation has placed the fly, before
+/// the fly steps.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ObstacleSystems;
+
+/// The cloud's density this frame, from 0 (clear) to 1 (opaque). Transitions raise it from
+/// `Update`; it is cleared in `First`.
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
+pub struct CloudDensity(pub f32);
+
+impl CloudDensity {
+    /// Raises the density to `density` (clamped to `0..=1`; a non-finite value is ignored): the
+    /// frame takes the largest of its sources.
+    pub fn raise(&mut self, density: f32) {
+        if density.is_finite() {
+            let want = density.clamp(0.0, 1.0);
+            if want > self.0 {
+                self.0 = want;
+            }
+        }
+    }
+}
+
+/// Adds [`CloudDensity`] and its clearing at the start of each frame, once (navigation adds it
+/// too, so it runs headless without the cloud).
+pub fn add_cloud_density(app: &mut App) {
+    if !app.world().contains_resource::<CloudDensity>() {
+        app.init_resource::<CloudDensity>()
+            .add_systems(First, clear_cloud_density);
+    }
+}
+
+fn clear_cloud_density(mut density: ResMut<CloudDensity>) {
+    if density.0 != 0.0 {
+        density.0 = 0.0;
+    }
+}
+
+/// Systems that build, replace and tear down the `TerrainScene`. The sky and the water order
+/// themselves after it.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct TerrainSceneSystems;
+
+/// The system that switches between the globe and region cameras (`TerrainSettings::visible`).
+/// Whatever writes the fly's pose for the active camera (`crate::fly_camera::FlySystems::Apply`,
+/// `crate::globe_flight::GlobeFlightSystems::Apply`) runs after it, so on a swap frame the pose
+/// is the newly active world's.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct RegionViewSystems;
+
+/// What the terrain shows. Tasks 8 and 9 hide the terrain (and give the view back to the globe
+/// camera) with `visible = false`.
+#[derive(Resource, Copy, Clone, Debug, PartialEq, Eq)]
+pub struct TerrainSettings {
+    pub visible: bool,
+    pub wireframe: bool,
+    /// While set, a replaced `ActiveRegion` waits: the scene keeps drawing the grid it has.
+    /// Region navigation holds a snapshot change's new region until the fade fully covers the
+    /// view, then releases it in the frame it moves the camera, so terrain and camera change
+    /// together.
+    pub hold_swap: bool,
+}
+
+impl Default for TerrainSettings {
+    fn default() -> Self {
+        TerrainSettings {
+            visible: true,
+            wireframe: false,
+            hold_swap: false,
+        }
+    }
+}
+
+/// The camera that views a region. Spawned with the terrain scene, inactive until the view
+/// switches to it.
+///
+/// Its `Projection` has two writers, each owning one plane: the chase camera
+/// (`fly_camera::chase`) sets the near plane from the eye's distance to the fly, and
+/// `apply_view_ranges` sets the far plane from the fly's height. Nothing else writes it.
+#[derive(Component, Copy, Clone, Debug, Default)]
+pub struct RegionCamera;
+
+/// Marks the camera that shows the globe. Globe flight (`crate::globe_flight`) drives it.
+///
+/// Its `Projection` has one owner: `globe_flight::fit_globe_projection` sets the field of view
+/// and the far plane. `crate::globe::GlobeCameraSync` only copies it to the bridge cameras.
+#[derive(Component)]
+pub struct GlobeCamera;
+
+/// How far the globe is from being interactive, for the loading UI (Task 10) and diagnostics.
+#[derive(Resource, Clone, Debug, PartialEq, Default)]
+pub enum GlobeRenderStatus {
+    /// The globe data is loading or its plate geometry is being built.
+    #[default]
+    LoadingData,
+    /// The plate geometry is ready and the scene is being assembled.
+    SettingUpScene,
+    /// The scene is staged while the loading UI draws the graphics message.
+    WaitingForGraphics,
+    /// The scene is ready; GPU assets and pipelines are being prepared.
+    PreparingGpu,
+    /// The first interactive globe frame has been drawn (at this frame count).
+    Interactive { first_frame: u32 },
+    /// Loading or rendering failed; the message is for the user.
+    Failed(String),
+}
+
+/// The relief exaggeration the globe draws with (`GlobeParams.shape.y`): written each frame
+/// by globe flight from the fly's altitude (`globe_exaggeration`), applied to the surfaces in
+/// [`GlobeExaggerationSync`]. The CPU's own uses of `ELEVATION_EXAGGERATION` (ranking, the
+/// recent displacement) are unaffected.
+#[derive(Resource, Copy, Clone, Debug, PartialEq)]
+pub struct GlobeExaggeration(pub f32);
+
+impl Default for GlobeExaggeration {
+    fn default() -> Self {
+        GlobeExaggeration(timefly_core::globe::ELEVATION_EXAGGERATION as f32)
+    }
+}
+
+/// The system that copies [`GlobeExaggeration`] into the globe surfaces' uniforms, after the
+/// view for the age is applied (which rebuilds them). Whatever writes it runs before.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct GlobeExaggerationSync;
+
+/// The system that copies the globe camera's `Transform` and projection to the bridge cameras.
+/// Anything that moves the globe camera runs before it, so the bridge views never lag a frame.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct GlobeCameraSync;
+
+/// The region camera's vertical field of view.
+pub const REGION_FOV_DEG: f32 = 60.0;
+/// Near plane (m). Depth is reversed-Z with an infinite far plane, so 1 m costs little.
+pub const REGION_NEAR_M: f32 = 1.0;
+
+/// A window position (logical pixels) in a view whose logical size differs from the window's:
+/// the region camera's while it draws into the scaled image.
+pub fn window_to_view(position: Vec2, window_logical: Vec2, view_logical: Vec2) -> Vec2 {
+    if window_logical.x <= 0.0 || window_logical.y <= 0.0 {
+        return position;
+    }
+    position * view_logical / window_logical
+}

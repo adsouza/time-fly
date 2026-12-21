@@ -176,6 +176,7 @@ fn chevron_turn(mps: f64) -> Option<Rot2> {
 pub(super) struct ThrottleOverlayPlugin;
 
 impl Plugin for ThrottleOverlayPlugin {
+    #[tracing::instrument(name = "ThrottleOverlayPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<MeasuredSpeeds>()
             .add_systems(PostUpdate, update_throttle_lines);

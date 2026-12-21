@@ -508,6 +508,7 @@ pub struct ScrubBenchPlugin {
 }
 
 impl Plugin for ScrubBenchPlugin {
+    #[tracing::instrument(name = "ScrubBenchPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.insert_resource(ScrubBench::new(
             self.target_fps,

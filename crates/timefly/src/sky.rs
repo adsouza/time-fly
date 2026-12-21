@@ -168,6 +168,7 @@ pub struct RegionSky {
 pub struct SkyPlugin;
 
 impl Plugin for SkyPlugin {
+    #[tracing::instrument(name = "SkyPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let sky = Shader::from_wesl(
             include_str!("../assets/shaders/sky.wesl"),

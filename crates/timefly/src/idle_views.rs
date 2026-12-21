@@ -35,6 +35,7 @@ type ViewTextures = (
 pub struct IdleViewTexturesPlugin;
 
 impl Plugin for IdleViewTexturesPlugin {
+    #[tracing::instrument(name = "IdleViewTexturesPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
             return;

@@ -81,6 +81,7 @@ pub struct Captions {
 pub struct CaptionUiPlugin;
 
 impl Plugin for CaptionUiPlugin {
+    #[tracing::instrument(name = "CaptionUiPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_load_clock(app);
         app.add_message::<RegionEntered>()

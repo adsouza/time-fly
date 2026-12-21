@@ -119,6 +119,7 @@ fn starting_kind() -> InputKind {
 pub struct KeyStripPlugin;
 
 impl Plugin for KeyStripPlugin {
+    #[tracing::instrument(name = "KeyStripPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_message::<KeyboardInput>()
             .add_message::<MouseButtonInput>()

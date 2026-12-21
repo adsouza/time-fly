@@ -683,6 +683,7 @@ impl DiagnosticsPlugin {
 }
 
 impl Plugin for DiagnosticsPlugin {
+    #[tracing::instrument(name = "DiagnosticsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.insert_resource(DiagnosticsHandle(self.shared.clone()))
             .insert_resource(EndOnTeardown(self.shared.clone()))

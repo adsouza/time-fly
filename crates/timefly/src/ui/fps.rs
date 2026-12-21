@@ -70,6 +70,7 @@ struct FpsWindow {
 pub struct FpsOverlayPlugin;
 
 impl Plugin for FpsOverlayPlugin {
+    #[tracing::instrument(name = "FpsOverlayPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_polygon_count(app);
         app.add_systems(Startup, spawn_fps_overlay)

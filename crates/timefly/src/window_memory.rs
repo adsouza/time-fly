@@ -215,6 +215,7 @@ struct WindowMemory {
 }
 
 impl Plugin for WindowMemoryPlugin {
+    #[tracing::instrument(name = "WindowMemoryPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.insert_resource(WindowMemory {
             path: self.path.clone(),

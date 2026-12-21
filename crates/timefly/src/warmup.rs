@@ -193,6 +193,7 @@ struct WarmupDone(bool);
 pub struct RegionWarmupPlugin;
 
 impl Plugin for RegionWarmupPlugin {
+    #[tracing::instrument(name = "RegionWarmupPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<WarmupDone>().add_systems(
             Update,

@@ -142,6 +142,7 @@ fn flight_view(state: Option<&State<RegionState>>, phase: NavPhase) -> FlightVie
 pub(crate) struct FlightInputPlugin;
 
 impl Plugin for FlightInputPlugin {
+    #[tracing::instrument(name = "FlightInputPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_message::<TouchInput>()
             .add_message::<WindowFocused>()

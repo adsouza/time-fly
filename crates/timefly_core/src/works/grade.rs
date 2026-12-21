@@ -44,19 +44,19 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     grade_with(&mut grid.inner, &works);
     let pads = analytic_pads(&grid.inner, &works, wet);
     let knobs = relief_knobs(&grid.inner, &works, wet);
-    grid.inner.ground_features.extend(knobs);
+    grid.inner.ground_features_mut().extend(knobs);
     let hills = hill_knobs(&grid.inner, &grid.spec, wet);
-    grid.inner.ground_features.extend(hills);
+    grid.inner.ground_features_mut().extend(hills);
     // Cut surveyed channels after restoring narrow ridges, so their shores meet the ridge.
     if step_m(&grid.inner) <= MAX_GRADED_STEP_M {
         grid.inner
-            .ground_features
+            .ground_features_mut()
             .extend(super::gorges::records(&grid.spec));
         grid.inner
-            .ground_features
+            .ground_features_mut()
             .extend(excavation_records(&grid.spec));
     }
-    grid.inner.ground_features.extend(pads);
+    grid.inner.ground_features_mut().extend(pads);
 }
 
 /// Restore the envelope of a present-day excavation before cutting the benches of the

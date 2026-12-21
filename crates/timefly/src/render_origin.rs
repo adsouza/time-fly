@@ -107,6 +107,7 @@ pub struct RenderOriginSystems;
 pub struct RenderOriginPlugin;
 
 impl Plugin for RenderOriginPlugin {
+    #[tracing::instrument(name = "RenderOriginPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_render_origin(app);
     }

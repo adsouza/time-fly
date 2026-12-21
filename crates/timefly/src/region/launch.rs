@@ -9,8 +9,8 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
 use super::{RegionRequested, RequestPurpose};
+use crate::application::view::GlobeRenderStatus;
 use crate::args::RegionArg;
-use crate::scene::GlobeRenderStatus;
 use crate::time::{GlobeTimeWriter, TimeChangeCause, TimeChanged};
 
 /// The launch region, inserted by `crate::app` when `--region` was given.

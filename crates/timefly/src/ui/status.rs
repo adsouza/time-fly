@@ -64,6 +64,7 @@ pub struct StatusUiPlugin;
 pub(super) struct ShowStatus;
 
 impl Plugin for StatusUiPlugin {
+    #[tracing::instrument(name = "StatusUiPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         // The failure message is copyable text with a Copy button: it needs the sizing, the
         // label revert and the clipboard.

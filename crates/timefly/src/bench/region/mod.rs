@@ -693,6 +693,7 @@ pub fn regions_line(config: &RegionBenchConfig) -> String {
 pub struct RegionBenchPlugin(pub RegionBenchConfig);
 
 impl Plugin for RegionBenchPlugin {
+    #[tracing::instrument(name = "RegionBenchPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         // The time writer's resources, so the bench sets each region's age with or without
         // the time plugin (`init_resource` keeps a time the app already has).

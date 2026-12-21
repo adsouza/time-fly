@@ -394,6 +394,7 @@ pub fn build_tile(field: &RockField, rect: TileRect, measure: bool) -> Vec<Built
 pub struct VoxelRockPlugin;
 
 impl Plugin for VoxelRockPlugin {
+    #[tracing::instrument(name = "VoxelRockPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_rock_systems(app);
     }
@@ -515,9 +516,23 @@ fn spawn_tile(
     }
 }
 
-/// The needed tiles, nearest first, that are neither shown nor being placed.
-fn unplaced(needed: &[(i64, i64)], known: impl Fn(&(i64, i64)) -> bool) -> Vec<(i64, i64)> {
-    needed.iter().copied().filter(|k| !known(k)).collect()
+/// Plan in distance order. A pending settlement skips a tile without
+/// consuming a worker slot. Time-sliced placements share a frame budget.
+fn rock_placements<T>(
+    needed: &[(i64, i64)],
+    known: impl Fn(&(i64, i64)) -> bool,
+    reserve: impl Fn((i64, i64)) -> Option<T>,
+    parallel_in_flight: Option<usize>,
+) -> Vec<((i64, i64), T)> {
+    let limit =
+        parallel_in_flight.map_or(usize::MAX, |n| MAX_ROCK_TILES_IN_FLIGHT.saturating_sub(n));
+    needed
+        .iter()
+        .copied()
+        .filter(|key| !known(key))
+        .filter_map(|key| Some((key, reserve(key)?)))
+        .take(limit)
+        .collect()
 }
 
 /// Streams the rock tiles round the camera (module docs).
@@ -613,24 +628,19 @@ pub fn stream_rock_tiles(
     changed |= tiles.shown.len() != shown_before;
     tiles.placing.retain(|key, _| needed.contains(key));
     // New placements, nearest first.
-    for key in unplaced(&needed, |k| {
-        tiles.shown.contains_key(k) || tiles.placing.contains_key(k)
-    }) {
-        let in_flight = matches!(settings.mode, GenMode::Parallel)
-            && cfg!(not(target_arch = "wasm32"))
-            && tiles.placing.len() >= MAX_ROCK_TILES_IN_FLIGHT;
-        if in_flight {
-            break;
-        }
+    let parallel = matches!(settings.mode, GenMode::Parallel) && cfg!(not(target_arch = "wasm32"));
+    let plan = rock_placements(
+        &needed,
+        |k| tiles.shown.contains_key(k) || tiles.placing.contains_key(k),
+        |(x, z)| {
+            settlements.as_deref().map_or(Some(None), |s| {
+                s.field_for(rock_tile_rect(x, z), &view.grid)
+            })
+        },
+        parallel.then_some(tiles.placing.len()),
+    );
+    for (key, reserve) in plan {
         let rect = rock_tile_rect(key.0, key.1);
-        let reserve = match settlements
-            .as_deref()
-            .map(|s| s.field_for(rect, &view.grid))
-        {
-            None => None,
-            Some(Some(reserve)) => reserve,
-            Some(None) => continue,
-        };
         let placing = match settings.mode {
             #[cfg(not(target_arch = "wasm32"))]
             GenMode::Parallel => {
