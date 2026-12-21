@@ -686,5 +686,62 @@
         43.147728
       ]
     ]
+  },
+  {
+    "id": "hattusa-bogazkale",
+    "name": "Hattusa (Boğazkale): Büyükkale, Great Temple, Lion Gate, Yerkapı",
+    "center": [
+      40.0131,
+      34.6149
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Büyükkale, Royal Citadel of Hattusa",
+        40.016004,
+        34.619719
+      ],
+      [
+        "Great Temple of Hattusa (Temple 1)",
+        40.02001,
+        34.61552
+      ],
+      [
+        "Lion Gate of Hattusa",
+        40.01005,
+        34.61012
+      ],
+      [
+        "Yerkapı Rampart and Sphinx Gate",
+        40.00618,
+        34.61673
+      ],
+      [
+        "Temple Quarter of the Upper City",
+        40.0105,
+        34.617
+      ]
+    ]
+  },
+  {
+    "id": "linzi-zibo",
+    "name": "Linzi (Zibo): Huangong Terrace, Jixia Academy",
+    "center": [
+      36.8541,
+      118.3288
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Huangong Terrace (Huangongtai) of Linzi",
+        36.8545,
+        118.3317
+      ],
+      [
+        "Jixia Academy",
+        36.85361,
+        118.32599
+      ]
+    ]
   }
 ]
