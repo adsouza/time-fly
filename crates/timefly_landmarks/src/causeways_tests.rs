@@ -110,3 +110,70 @@ fn bad_parameters_make_no_causeway() {
     }));
     assert!(!with(&|_| {}));
 }
+
+#[test]
+fn tenochtitlans_causeways_let_the_water_through_their_cuts() {
+    let raw: Value = serde_json::from_str(timefly_core::landmarks::narrow_land::shipped_text())
+        .expect("the narrow land table is JSON");
+    let p = raw["entries"]
+        .as_array()
+        .and_then(|all| {
+            all.iter()
+                .find(|e| e["id"] == "tenochtitlan-tlacopan-causeway")
+        })
+        .and_then(|e| e["stages"][0]["params"].as_object())
+        .expect("the Tlacopan causeway's params")
+        .clone();
+    let c = crate::models::from_json(&p)
+        .and_then(|(t, seat)| Causeway::from_params(&t, &seat))
+        .unwrap();
+    assert!(c.jetty.is_none() && c.bridges.len() >= 2);
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = causeway(&p, lod).unwrap();
+        for &(a, b) in &c.bridges {
+            // Open water under the middle of each bridge's deck; the bank stands either side.
+            let mid = c.course[a].lerp(c.course[b], 0.5);
+            assert!(!hits(&m, mid.with_y(0.3)), "{lod:?}");
+            assert!(hits(&m, mid.with_y(mid.y - 0.3)), "{lod:?}");
+            let bank = c.course[a].lerp(c.course[a - 1], 0.5);
+            assert!(hits(&m, bank.with_y(0.3)), "{lod:?}");
+        }
+    }
+    // Their posts are timber, not the steel of Mont-Saint-Michel's jetty.
+    let m = causeway(&p, Lod::Full).unwrap();
+    let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
+    assert!(colours.contains(&POST) && !colours.contains(&PILE));
+}
+
+#[test]
+fn a_bridge_off_the_course_makes_no_causeway() {
+    use serde_json::json;
+    let mut p = stage(1879);
+    p.insert("bridges".into(), json!([[1, 1]]));
+    assert!(causeway(&p, Lod::Far).is_none());
+    p.insert("bridges".into(), json!([[0, 99]]));
+    assert!(causeway(&p, Lod::Far).is_none());
+}
+
+#[test]
+fn a_breach_leaves_open_water_where_the_bank_stood() {
+    use serde_json::json;
+    let mut p = stage(1879);
+    let course = json!([
+        [-900.0, 0.0, 3.0],
+        [-300.0, 0.0, 3.0],
+        [300.0, 0.0, 3.0],
+        [900.0, 0.0, 3.0]
+    ]);
+    p.insert("course_m".into(), course);
+    p.insert("breaches".into(), json!([[1, 2]]));
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = causeway(&p, lod).unwrap();
+        assert!(!hits(&m, Vec3::new(0.0, 0.3, 0.0)), "{lod:?}");
+        for x in [-600.0, 600.0] {
+            assert!(hits(&m, Vec3::new(x, 0.3, 0.0)), "{lod:?}");
+        }
+    }
+    p.insert("breaches".into(), json!([[2, 1]]));
+    assert!(causeway(&p, Lod::Far).is_none());
+}

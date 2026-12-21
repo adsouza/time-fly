@@ -93,10 +93,21 @@ type ModelAssets<'w> = (
     ResMut<'w, Assets<surface::SurfaceMaterial>>,
 );
 
+/// The depth bias of a causeway's materials (Mont-Saint-Michel's, Tenochtitlan's): a road a
+/// metre or two above a lake stays drawn over the water, whose depth `water.wesl` pulls toward
+/// the eye by [`crate::water::WATER_DEPTH_PULL`] of the distance. On the reverse-Z float depth buffer a
+/// constant bias of `b` moves a fragment between `b / 2^24` and `b / 2^23` of its distance
+/// nearer, so this keeps at least that share: from the medieval stops' 1450 render of
+/// Tenochtitlan (2026-12-21), the southern causeway, 1.8 m above the lake and 4 to 7 km
+/// off, had vanished under the water.
+pub const AFLOAT_DEPTH_BIAS: f32 = 12_000.0;
+
 /// The landmarks' materials, one per look, shared by every landmark.
 #[derive(Default)]
 struct Materials {
     matte: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    /// Matte looks with [`AFLOAT_DEPTH_BIAS`], for the parts of models that stand on water.
+    afloat: HashMap<[u8; 3], Handle<StandardMaterial>>,
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
     surface: HashMap<Look, Handle<surface::SurfaceMaterial>>,
 }
@@ -171,10 +182,16 @@ pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
     }
 }
 
+/// Whether a stage's model stands on water and draws with [`AFLOAT_DEPTH_BIAS`].
+fn afloat(params: &Params) -> bool {
+    matches!(params, Params::Causeway(_))
+}
+
 fn spawn_meshes(
     commands: &mut Commands,
     parent: Entity,
     parts: &ColourMeshes,
+    afloat: bool,
     looks: &mut Materials,
     (matte, glass, surface): (
         &mut Assets<StandardMaterial>,
@@ -190,6 +207,18 @@ fn spawn_meshes(
         ));
         let colour = look.colour;
         match look.finish {
+            Finish::Matte if afloat => child.insert(MeshMaterial3d(
+                looks
+                    .afloat
+                    .entry(colour)
+                    .or_insert_with(|| {
+                        matte.add(StandardMaterial {
+                            depth_bias: AFLOAT_DEPTH_BIAS,
+                            ..material(colour)
+                        })
+                    })
+                    .clone(),
+            )),
             Finish::Matte => child.insert(MeshMaterial3d(
                 looks
                     .matte
@@ -348,6 +377,7 @@ fn sync(
                     &mut commands,
                     e,
                     parts,
+                    afloat(&p.stage.params),
                     &mut s.materials,
                     (&mut materials, &mut glass, &mut surface),
                 );
@@ -369,6 +399,7 @@ fn sync(
                             &mut commands,
                             piece,
                             parts,
+                            false,
                             &mut s.materials,
                             (&mut materials, &mut glass, &mut surface),
                         );
@@ -413,6 +444,27 @@ fn sync(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn causeways_draw_over_the_waters_depth_pull() {
+        // The least share of the distance the bias moves a fragment nearer beats the water's
+        // pull, and the most stays within a few metres a kilometre.
+        let least = AFLOAT_DEPTH_BIAS / 2f32.powi(24);
+        assert!(least > 1.1 * crate::water::WATER_DEPTH_PULL, "{least}");
+        assert!(AFLOAT_DEPTH_BIAS / 2f32.powi(23) < 0.002);
+        let stage = |id: &str| {
+            &landmarks::narrow_land::shipped()
+                .entries
+                .iter()
+                .find(|e| e.id == id)
+                .expect("a strip of narrow land")
+                .stages[0]
+                .params
+        };
+        assert!(afloat(stage("tenochtitlan-tlacopan-causeway")));
+        assert!(afloat(stage("houtribdijk")));
+        assert!(!afloat(stage("roosevelt-island")));
+    }
     use crate::fly_camera::FlyState;
     use crate::terrain::tests::scene::{region, scene_app};
 
