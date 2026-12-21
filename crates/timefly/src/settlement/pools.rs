@@ -12,7 +12,8 @@
 //!
 //! - **Full tier:** the building's form mesh, out to [`BUILDING_FULL_RANGE_M`], casting shadows.
 //! - **Block tier:** the unit box ([`super::meshes::block_mesh`]) in the roof's mean colour, from
-//!   there out to [`BUILDING_BLOCK_RANGE_M`], casting none (R8).
+//!   there out to [`BUILDING_BLOCK_RANGE_M`], casting none (R8); a round house's or yurt's is
+//!   its wall and cone in their mean colours ([`super::meshes::round_block_mesh`]).
 //! - **Draw calls** grow with the forms in view (one bin per form and pass), never with the
 //!   buildings: every building of a form shares its mesh and its kit's material.
 //! - **Caps** ([`apply_caps`]): at most [`SettlementSettings::full_cap`] full meshes and
@@ -36,7 +37,10 @@ use timefly_core::settlement::{KitId, SettlementField};
 use super::finishes::Finish;
 use super::material::{SettlementMaterial, building_tag, settlement_material};
 use super::meshes::balconies;
-use super::meshes::{block_mesh, building_transform, city_block_mesh, form_meshes, platform_mesh};
+use super::meshes::{
+    MESHES, ROUND_BLOCK_MESHES, block_mesh, building_transform, city_block_mesh, form_meshes,
+    platform_mesh, round_block_mesh,
+};
 use super::textures::ensure_kit_textures;
 use super::tiles::{
     Band, PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey,
@@ -71,6 +75,8 @@ pub struct SettlementAssets {
     pub balconies: Vec<Handle<Mesh>>,
     /// A city street block's box ([`city_block_mesh`]).
     pub city_block: Handle<Mesh>,
+    /// A round house's block tier ([`round_block_mesh`]).
+    pub round_block: Handle<Mesh>,
     pub detached: Handle<Mesh>,
     pub brownstone: Handle<Mesh>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
@@ -102,6 +108,7 @@ pub(super) fn load_settlement_assets(
         block: meshes.add(block_mesh()),
         balconies: balconies::variants().map(|m| meshes.add(m)).collect(),
         city_block: meshes.add(city_block_mesh()),
+        round_block: meshes.add(round_block_mesh()),
         detached: meshes.add(super::meshes::detached_mesh()),
         brownstone: meshes.add(super::meshes::brownstone(true)),
         platform: meshes.add(platform_mesh()),
@@ -231,6 +238,8 @@ pub fn spawn_building_scaled(
         (assets.brownstone.clone(), block_range)
     } else if block && b.band == Band::Detached {
         (assets.detached.clone(), block_range)
+    } else if block && ROUND_BLOCK_MESHES.contains(&MESHES[usize::from(b.mesh)]) {
+        (assets.round_block.clone(), block_range)
     } else if block {
         (assets.block.clone(), block_range)
     } else {
