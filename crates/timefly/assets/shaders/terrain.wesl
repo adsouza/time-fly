@@ -50,7 +50,7 @@ import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, SURVEY_SHORE_TAG, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     across_span_m, cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
     grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
-    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, terrain_normal, to_local, vertex_ecology, volcanic_features,
+    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, surveyed_streets, terrain_normal, to_local, vertex_ecology, volcanic_features,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -1467,7 +1467,7 @@ fn town_weight(xz: vec2<f32>, built: f32) -> f32 {
     return smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
 }
 
-fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land: SettlementLand) -> vec4<f32> {
+fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land: SettlementLand, camera_distance: f32, streets: f32) -> vec4<f32> {
     let ringed = land.ringed;
     let ring = land.ring;
     let weight = town_weight(xz, built);
@@ -1521,6 +1521,18 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
         colour = mix(colour, RING_COURT * quarter, rc.court);
         return vec4<f32>(colour, weight);
     }
+    // A surveyed road grid and a second grid of roofs and lanes crossing
+    // it read as brickwork. Keep the quarter's tone and finer grain between
+    // the real streets, even where the survey includes no buildings.
+    let ground = mix(mean, METRO_ROOF_TAR * quarter, 0.63)
+        * (1.0 + 0.22 * brush(xz, 44.0, 0x70b2u));
+    if streets >= 1.0 {
+        return vec4<f32>(ground, weight);
+    }
+    // In a district with its own pavement, the painted lanes would run
+    // diagonally through the real streets. Bring them back beyond the district.
+    let pavement = land.paved * (1.0 - smoothstep(TOWN_NEAR_M.y, 2100.0, camera_distance));
+    let street_strength = TOWN_STREET_STRENGTH * (1.0 - pavement);
     let p = xz + wander * TOWN_STREET_WARP_M;
     // The main streets: along most of the districts' edges, wide enough to read from high up;
     // an edge's stretch is left out now and then, so they don't close into a grid.
@@ -1533,10 +1545,10 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
     let main = max(
         aa_line(to_x, TOWN_MAIN_STREET_M, footprint) * keep_x,
         aa_line(to_z, TOWN_MAIN_STREET_M, footprint) * keep_z,
-    ) * TOWN_STREET_STRENGTH;
+    ) * street_strength;
     let blocks_seen = octave_weight(footprint, TOWN_BLOCK_M.y);
     if blocks_seen <= 0.0 {
-        return vec4<f32>(mix(mean, street_tone, main), weight);
+        return vec4<f32>(mix(mix(mean, street_tone, main), ground, streets), weight);
     }
     let angle = (unit_hash(district, 0x70a4u) - 0.5) * 1.2;
     let axis = vec2<f32>(cos(angle), sin(angle));
@@ -1553,7 +1565,7 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
     let f = fract(bq) * size;
     let lane = TOWN_STREET_M * (0.6 + 0.6 * unit_hash(row_key, 0x70b1u));
     let to_street = min(min(f.x, size.x - f.x), min(f.y, size.y - f.y));
-    let street = aa_line(to_street, lane, footprint) * TOWN_STREET_STRENGTH;
+    let street = aa_line(to_street, lane, footprint) * street_strength;
     // Each block's roofs lean to one material (a row rebuilt at once, a parish of slate), so
     // blocks read apart before their houses do.
     let bh = unit_hash(block, 0x70a9u);
@@ -1584,7 +1596,7 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
     var colour = mix(block_mean, roof, houses_seen);
     colour = mix(mean, colour, blocks_seen);
     colour = mix(colour, street_tone, max(street * blocks_seen, main));
-    return vec4<f32>(colour, weight);
+    return vec4<f32>(mix(colour, ground, streets), weight);
 }
 
 // A city district's street ground at xz (city fabric, near band): the main streets' surface
@@ -1948,6 +1960,17 @@ fn fields_at(
     out.cover = mix(wild_cover * wild, out.cover, far) * (1.0 - margin);
     out.colour = mix(out.colour, pasture_colour, margin);
     out.weight = mix(out.weight, FIELD_STRENGTH, margin);
+    // A sparse grazing share can cross a whole holding's threshold mid-field
+    // (Angkor). Blend that fringe into the local grass instead of tracing the
+    // land-use grid's contours. Keep planted strips and village grazing distinct.
+    if strip.y <= 0.0 && !grazed && farm < 0.12 {
+        let sparse = 1.0 - smoothstep(0.04, 0.12, farm);
+        let fringe = smoothstep(0.0, 0.035, farm - h);
+        let grazing = is_pasture * (1.0 - 0.32 * fringe);
+        let blend = sparse * max(grazing, margin * 0.85) * (1.0 - far);
+        out.weight *= 1.0 - blend;
+        out.cover = mix(out.cover, wild_cover, blend);
+    }
     return out;
 }
 
@@ -2690,7 +2713,13 @@ fn paint(
             c = mix(c, roof, far * coverage);
         }
     } else if lu.z > TOWN_BUILT.x - 0.12 {
-        let town = town_at(xz, wander, lu.z, footprint, district);
+        // Street reservations outlive the meshes. Ease back to the
+        // roofscape across the chunks at the edge of the road draw range.
+        let range = distance(xz, to_local(params, params.camera.xz));
+        let diagonal = SURVEY_CHUNK_M * sqrt(2.0);
+        let road_fade = smoothstep(SURVEY_MESH_M - diagonal, SURVEY_MESH_M + 2.0 * diagonal, range);
+        let streets = surveyed_streets(xz) * (1.0 - road_fade);
+        let town = town_at(xz, wander, lu.z, footprint, district, camera_distance, streets);
         var far_colour = town.rgb;
         var weight = town.a;
         if garden > 0.0 {
@@ -2705,7 +2734,11 @@ fn paint(
         // a built footprint's cells (no crops left) keep their lawn and houses.
         let farms = smoothstep(SUBURB_FARMS_YIELD.x, SUBURB_FARMS_YIELD.y, lu.x + lu.y - lu.z);
         weight *= 1.0 - look.sun.w * farms;
-        let town_colour = mix(far_colour, district_ground, near);
+        // Mapped streets have their own surface. Keep the generic paving
+        // close to the eye so it doesn't wash out their contrast from above.
+        let mapped_paving = select(0.0, streets, !detached && !over && (district.street_code & 0xfu) == 4u);
+        let paving = near * (1.0 - mapped_paving * smoothstep(300.0, 650.0, camera_distance));
+        let town_colour = mix(far_colour, district_ground, paving);
         c = mix(c, town_colour, weight * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach));
     }
     // A playground's park (its lawn and play area, `settlement::playgrounds`) is laid over the

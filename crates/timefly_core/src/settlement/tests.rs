@@ -2856,6 +2856,105 @@ fn lattice_sites_keep_apart() {
     }
 }
 
+#[test]
+fn houses_stay_above_the_swash_on_a_gentle_shore() {
+    let mut g = plain();
+    reshape(&mut g, |x, _| (x * 0.01) as f32);
+    for field in [&mut g.inner, &mut g.apron] {
+        field.water_level_m_mut().fill(0.);
+    }
+    assert_eq!(sites::drawn_water(&g, 10., 0.), None);
+    assert!(sites::washes_over(&g, 10., 0.));
+    assert!(!sites::washes_over(&g, 50., 0.));
+    let site = a_site(Tier::Village, 5, 80, false);
+    let lu = farmed(400.);
+    let fit = fit_to_water(&inputs(&g, &lu, &[]), &site, layout(&site)).unwrap();
+    assert!(!fit.buildings.is_empty());
+    for b in fit.buildings {
+        for [x, z] in b.footprint.corners() {
+            assert!(crate::terrain::swash::swash_crest_m(&g, x, z) <= 0.);
+        }
+    }
+}
+
+#[test]
+fn nanjing_halls_and_gates_share_a_row_but_vary_by_district() {
+    use super::architecture::{Design, regional_layout};
+    let age = YearsBp::of_year(1929);
+    let grid = grid_at_age(
+        dir(32.05, 118.76667),
+        BiomeClass::TemperateBroadleaf,
+        0,
+        |_| 20.,
+        age,
+    );
+    let land = farmed(400.);
+    let tile = SiteTile {
+        min_m: [-2000.; 2],
+        size_m: 4000.,
+    };
+    let mut quarters = std::collections::HashSet::new();
+    let mut residential = 0;
+    for s in sites_in(&inputs(&grid, &land, &[]), tile) {
+        if !matches!(s.origin, SiteOrigin::Fabric(_)) {
+            continue;
+        }
+        let built = regional_layout(&s, age);
+        let Some(i) = built
+            .buildings
+            .iter()
+            .position(|b| b.form == Design::Palace.form() || b.form == Design::Pavilion.form())
+        else {
+            if built
+                .buildings
+                .iter()
+                .any(|b| b.form == Design::ChineseHouse.form())
+            {
+                residential += 1;
+            }
+            continue;
+        };
+        let hall = built.buildings[i].footprint;
+        let gate = built.buildings[i + 1];
+        assert_eq!(gate.form, Design::Gatehouse.form());
+        let [x, z] = gate.footprint.centre;
+        let [along, across] = hall.to_local(x, z);
+        assert!(across.abs() < 0.01 && along.abs() < 30.);
+        quarters.insert(hall.centre.map(|v| v > 0.));
+        assert_eq!(regional_layout(&s, age).buildings[i].footprint, hall);
+    }
+    assert!(residential > 0);
+    assert!(quarters.len() >= 3, "hall locations: {quarters:?}");
+}
+
+#[test]
+fn chinese_city_blocks_keep_their_houses_roof_finish() {
+    use super::architecture::{Design, regional_layout};
+    for (lat, lon, year) in [(32.05, 118.76667, 1929), (31.3108, 120.6211, 1450)] {
+        let age = YearsBp::of_year(year);
+        let grid = grid_at_age(
+            dir(lat, lon),
+            BiomeClass::TemperateBroadleaf,
+            0,
+            |_| 20.,
+            age,
+        );
+        let land = farmed(400.);
+        let tile = SiteTile {
+            min_m: [-500.; 2],
+            size_m: 1000.,
+        };
+        let layouts = sites_in(&inputs(&grid, &land, &[]), tile)
+            .into_iter()
+            .filter(|s| matches!(s.origin, SiteOrigin::Fabric(_)))
+            .map(|s| regional_layout(&s, age));
+        let house = Design::ChineseHouse.form();
+        assert!(layouts.into_iter().any(|l| !l.masses.is_empty()
+            && l.buildings.iter().any(|b| b.form == house)
+            && l.masses.iter().all(|b| b.form == house)));
+    }
+}
+
 /// A fitted layout keeps no building, path or field in drawn water, and a site mostly in water
 /// is dropped.
 #[test]
@@ -2913,14 +3012,17 @@ fn fitted_layouts_stay_out_of_water() {
         centre: basis.local_to_dir(x, 0.0),
         ..a_site(Tier::Village, 5, 80, false)
     };
-    let shore = village(4_150.0);
+    // Keep the same two distances from the high-water line as from the
+    // resting shoreline before WaterFit started allowing for the swash.
+    let reach = f64::from(crate::terrain::swash::SWASH_REACH_M);
+    let shore = village(4_150.0 + reach);
     let fit = fit_to_water(&i, &shore, layout(&shore)).expect("mostly dry");
     assert!(
         (60..80).contains(&fit.buildings.len()),
         "{}",
         fit.buildings.len()
     );
-    let bank = village(4_000.0);
+    let bank = village(4_000.0 + reach);
     let dry_houses = fit_to_water(&i, &bank, layout(&bank)).expect("documented shore settlement");
     assert!((1..60).contains(&dry_houses.buildings.len()));
     let procedural = Site {
@@ -6133,4 +6235,16 @@ fn lutyens_new_delhi_is_modern_while_shahjahanabad_stays_medina() {
     assert_eq!(style(28.614, 77.210, 1950.0), Style::Modern);
     assert_eq!(style(28.655, 77.235, 1929.0), Style::Medina);
     assert_eq!(style(28.655, 77.235, 1950.0), Style::Medina);
+}
+
+#[test]
+fn a_spit_has_sea_across_the_land_from_the_near_bank() {
+    let mut g = plain();
+    for field in [&mut g.inner, &mut g.apron] {
+        field.water_level_m_mut().fill(0.);
+    }
+    reshape(&mut g, |x, _| (10. - 0.01 * x.abs()) as f32);
+    assert!(sites::sea_on_both_sides(&g, 750., 0.));
+    reshape(&mut g, |x, _| (10. - 0.01 * x) as f32);
+    assert!(!sites::sea_on_both_sides(&g, 750., 0.));
 }

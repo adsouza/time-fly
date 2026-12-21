@@ -1530,6 +1530,9 @@ fn a_city_blocks_box_marks_only_its_top_for_roofs() {
         // Every face is the block tier's; only the top carries the roofs.
         assert_eq!(c[1], 1.0);
         assert_eq!(c[2] == code, n[1] > 0.5, "{c:?} {n:?}");
+        if n[1].abs() < 0.5 {
+            assert_eq!(c[2], super::meshes::Openings::Windows as u8 as f32 / 255.);
+        }
     }
     // The seed packs depth, frontage and fill as `city_roofs` reads them.
     let seed = super::material::city_block_seed(0xFFFF_FFFF, [8.5, 12.0], true);

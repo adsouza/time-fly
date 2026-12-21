@@ -218,6 +218,15 @@ pub fn spawn_building_scaled(
         (mesh.clone(), if block { block_range } else { full_range })
     } else if block && b.band == Band::CityBlock {
         (assets.city_block.clone(), block_range)
+    } else if block
+        && (matches!(
+            design,
+            Some(Design::Palace | Design::Pavilion | Design::Gatehouse)
+        ) || (b.band == Band::CityHouse && design == Some(Design::ChineseHouse)))
+    {
+        // The halls are sparse, and individual houses only reach the city block
+        // transition. Keep the tiled eaves instead of red cubes and flat slabs.
+        (assets.forms[usize::from(b.mesh)].clone(), block_range)
     } else if block && b.building.form == Design::Brownstone.form() {
         (assets.brownstone.clone(), block_range)
     } else if block && b.band == Band::Detached {

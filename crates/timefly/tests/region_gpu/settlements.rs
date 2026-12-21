@@ -22,7 +22,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         return;
     }
     let cell = surveyed_roof_cell(queries[n].xy);
-    out[n] = vec4<f32>(bitcast<f32>(cell), 0.0, 0.0, 0.0);
+    out[n] = vec4<f32>(bitcast<f32>(cell), surveyed_streets(queries[n].xy), 0.0, 0.0);
 }
 "#;
 
@@ -120,6 +120,9 @@ fn wesl_mapped_roofs_match_rust() {
     paint(190.0, -194.0, 12.0, 12.0, [0xf0, 0xa0, 0x50], true);
     paint(-80.0, -80.0, 48.0, 48.0, [0x70, 0x60, 0x50], false);
     tile.mark_paved();
+    let mut streets = timefly_settlement::frontages::StreetFrontages::default();
+    streets.insert(1, DVec2::new(10., 48.), DVec2::new(210., 48.), 4.);
+    tile.mark_streets(&streets);
 
     let mut rows = vec![[0.0f32; 4]; 2];
     append_atlas(&mut rows, &[&tile]);
@@ -137,7 +140,8 @@ fn wesl_mapped_roofs_match_rust() {
             return 0;
         }
         let i = (az * bounds[2] + ax) as usize;
-        let start = rows[header + 1 + i / 4][i % 4] as usize;
+        let entry = rows[header + 1 + i / 4][i % 4];
+        let start = if entry < 0. { -1. - entry } else { entry } as usize;
         if start == 0 {
             return 0;
         }
@@ -153,15 +157,28 @@ fn wesl_mapped_roofs_match_rust() {
         [191.0, -193.0], // +x,-z seam, pooled
         [193.0, -191.0], // +x,-z across seam
         [-56.0, -56.0],  // -x,-z paved cluster
-        [300.0, 300.0],  // outside bounds -> 0
-        [100.0, 100.0],  // empty page slot -> 0
+        [300.0, 300.0],  // no streets
+        [100.0, 100.0],  // street and roof page
+        [288.0, 96.0],   // street-only page
+        [456.0, 96.0],   // fading into the unmeasured area
+        [520.0, 96.0],   // no survey
     ]
     .into_iter()
     .map(|[x, z]| [x, z, 0.0, 0.0])
     .collect();
 
-    let src = format!("{}\n{ROOF_ENTRY}", wesl_fn(CDLOD, "surveyed_roof_cell"));
+    let src = format!(
+        "{}\n{}\n{}\n{ROOF_ENTRY}",
+        wesl_fn(CDLOD, "survey_page"),
+        wesl_fn(CDLOD, "surveyed_roof_cell"),
+        wesl_fn(CDLOD, "surveyed_streets")
+    );
     let got = evaluate_with_buffer(src, &queries, &rows);
+    assert_eq!(got[0][1], 1., "keep streets at the corner of a roof page");
+    assert_eq!(got[9][1], 1.);
+    assert_eq!(got[9][0].to_bits(), 0, "streets alone claim no roof");
+    assert!((got[10][1] - 0.5).abs() < 1e-5);
+    assert_eq!(got[11][1], 0.);
     let mut pooled_seen = 0;
     let mut paved_seen = 0;
     for (q, g) in queries.iter().zip(&got) {
@@ -262,7 +279,8 @@ fn city_roofs_cpu(p: Vec2, half: Vec2, seed: u32, roof: Vec3, pixel: f32) -> Vec
         } else {
             2u32
         };
-        let yard = if e >= depth { 1.0 } else { 0.0 };
+        let edge = (0.5 * pixel).max(0.01);
+        let yard = smoothstep(depth - edge, depth + edge, e);
         let open = (2.0 * half - 2.0 * depth).max(Vec2::ZERO);
         let yard_share = open.x * open.y / (4.0 * half.x * half.y).max(1.0);
         let id = (along / front).floor() as i32;
@@ -271,11 +289,15 @@ fn city_roofs_cpu(p: Vec2, half: Vec2, seed: u32, roof: Vec3, pixel: f32) -> Vec
         let slope = if e < 0.5 * depth { 1.08 } else { 0.9 };
         (finish_tint_cpu(house, true) * slope, yard, yard_share)
     };
-    let detail = (roof * tint).lerp(city_yard, yard);
-    let mean = roof.lerp(city_yard, yard_share);
     let small = front.min(depth);
     let seen = 1.0 - smoothstep(0.15 * small, 0.6 * small, pixel);
-    mean.lerp(detail, seen)
+    let garden_seen = if packed {
+        seen
+    } else {
+        1.0 - smoothstep(0.5 * depth, 1.5 * depth, pixel)
+    };
+    let courtyard = yard_share + garden_seen * (yard - yard_share);
+    roof.lerp(roof * tint, seen).lerp(city_yard, courtyard)
 }
 
 #[test]

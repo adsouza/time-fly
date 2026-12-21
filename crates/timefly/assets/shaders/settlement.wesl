@@ -457,18 +457,20 @@ fn city_roofs(p: vec2<f32>, half: vec2<f32>, seed: u32, roof: vec3<f32>, pixel: 
         let e = min(inner.x, inner.y);
         let along = select(p.x, p.y, across_x);
         let side = select(select(2u, 3u, p.y > 0.0), select(0u, 1u, p.x > 0.0), across_x);
-        yard = step(depth, e);
+        // The central garden spans many frontages. Keep its shape after the
+        // individual houses have faded, filtering its edge over one pixel.
+        let edge = max(0.5 * pixel, 0.01);
+        yard = smoothstep(depth - edge, depth + edge, e);
         let open = max(2.0 * half - 2.0 * depth, vec2<f32>(0.0));
         yard_share = open.x * open.y / max(4.0 * half.x * half.y, 1.0);
         let id = i32(floor(along / front));
         let house = pcg(seed ^ (side * 2654435761u) ^ (bitcast<u32>(id) * 73856093u));
         tint = finish_tint(house, true) * select(0.9, 1.08, e < 0.5 * depth);
     }
-    let detail = mix(roof * tint, CITY_YARD, yard);
-    let mean = mix(roof, CITY_YARD, yard_share);
     let small = min(front, depth);
     let seen = 1.0 - smoothstep(0.15 * small, 0.6 * small, pixel);
-    return mix(mean, detail, seen);
+    let garden_seen = select(1.0 - smoothstep(0.5 * depth, 1.5 * depth, pixel), seen, packed);
+    return mix(roof * mix(vec3<f32>(1.0), tint, seen), CITY_YARD, mix(yard_share, yard, garden_seen));
 }
 
 // A lattice point's value in [0, 1) for value noise, on the building of `seed`.
@@ -746,6 +748,17 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         let metal = max(post, rim);
         albedo = mix(GUARD_GLASS, RAIL_METAL, metal);
         glazing = 1.0 - metal;
+    }
+    // A row block can span twenty houses. Break up its blank wall by frontage
+    // and retain the average shade of recessed windows beyond individual bays.
+    if block && code == 2u && !modern && (seed & 0x10000u) == 0u {
+        let front = max(f32((seed >> 8u) & 0xffu) * 0.25, 4.0);
+        let lot = bitcast<u32>(i32(floor(in.face_m.x / front)));
+        let seen = 1.0 - smoothstep(0.3 * front, front, face_w.x);
+        let tone = mix(0.72, 1.08, unit(seed ^ (lot * 73856093u)));
+        let bays = filtered_band(in.face_m.x, max(face_w.x, 0.001), front / 3.0, 0.24 * front / 3.0, 0.76 * front / 3.0);
+        let floors = filtered_band(in.face_m.y, max(face_w.y, 0.001), 3.2, 0.9, 2.6);
+        albedo = mix(albedo * mix(0.9, tone, seen), RECESS, bays * floors);
     }
     // A city street block's top: its houses' roofs and yards.
     if block && u32(in.openings.x) == OPENINGS_CITY_BLOCK && face.y > 0.5 {

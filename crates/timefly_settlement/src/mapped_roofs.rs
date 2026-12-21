@@ -1,6 +1,6 @@
 //! Terrain paint from the dated OHM cap triangles and skyline footprints used by the meshes.
 //! A 12 m survey cell holds sixteen 3 m roof samples. Only occupied 192 m pages are uploaded.
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::prelude::*;
 use timefly_core::region::land_cover::Cover;
@@ -25,6 +25,9 @@ pub type Page = [u32; (PAGE * PAGE) as usize];
 #[derive(Debug, Default, Clone)]
 pub struct RoofPages {
     pub pages: HashMap<PageKey, Box<Page>>,
+    // Only a directory flag per 192 m page. Streets need no roof samples
+    // and must not claim a roof cell or evict crops from open countryside.
+    streets: HashSet<PageKey>,
 }
 
 impl RoofPages {
@@ -36,9 +39,15 @@ impl RoofPages {
         &mut page[(z.rem_euclid(PAGE) * PAGE + x.rem_euclid(PAGE)) as usize]
     }
 
-    #[cfg(test)]
     pub fn is_empty(&self) -> bool {
-        self.pages.is_empty()
+        self.pages.is_empty() && self.streets.is_empty()
+    }
+
+    pub fn mark_streets(&mut self, streets: &crate::frontages::StreetFrontages) {
+        self.streets.extend(streets.occupied_cells().map(|p| {
+            let page = (p / (PAGE as f64 * MAPPED_CELL_M)).floor().as_ivec2();
+            (page.x, page.y)
+        }));
     }
 
     pub fn excludes_generated_fields(&self, p: DVec2, cover: Option<Cover>) -> bool {
@@ -138,7 +147,9 @@ fn merge(a: u32, b: u32) -> u32 {
 /// Absolute page directory and packed sample masks after the immutable terrain features. The
 /// final row gives the header index; a zero trailer on the ordinary feature buffer disables it.
 pub fn append_atlas(rows: &mut Vec<[f32; 4]>, tiles: &[&RoofPages]) {
-    let keys = tiles.iter().flat_map(|tile| tile.pages.keys().copied());
+    let keys = tiles
+        .iter()
+        .flat_map(|tile| tile.pages.keys().chain(&tile.streets).copied());
     let Some(((min_x, min_z), (max_x, max_z))) = keys.map(|k| (k, k)).reduce(|(lo, hi), (a, b)| {
         (
             (lo.0.min(a.0), lo.1.min(a.1)),
@@ -171,6 +182,15 @@ pub fn append_atlas(rows: &mut Vec<[f32; 4]>, tiles: &[&RoofPages]) {
             }
         }
     }
+    // Flag streets after merging all roof pages. Negative directory entries
+    // store -(start + 1), so -1 represents streets with no measured roofs.
+    for &(x, z) in tiles.iter().flat_map(|tile| &tile.streets) {
+        let i = (z - min_z) as usize * width + (x - min_x) as usize;
+        let entry = &mut rows[header + 1 + i / 4][i % 4];
+        if *entry >= 0. {
+            *entry = -1. - *entry;
+        }
+    }
     let mut trailer = rows[header - 1];
     trailer[0] = header as f32;
     rows.push(trailer);
@@ -193,7 +213,8 @@ mod tests {
             return 0;
         }
         let i = (j * w + i) as usize;
-        let page = rows[header + 1 + i / 4][i % 4] as usize;
+        let entry = rows[header + 1 + i / 4][i % 4];
+        let page = if entry < 0. { -1. - entry } else { entry } as usize;
         if page == 0 {
             return 0;
         }
@@ -209,6 +230,26 @@ mod tests {
         for t in [[a, b, c], [d, c, a]] {
             page.triangle(t, [176, 80, 32], true);
         }
+    }
+
+    #[test]
+    fn street_pages_preserve_neighbouring_roofs_and_open_land() {
+        let mut streets = crate::frontages::StreetFrontages::default();
+        streets.insert(1, DVec2::new(-80., 10.), DVec2::new(20., 10.), 3.);
+        let mut roads = RoofPages::default();
+        roads.mark_streets(&streets);
+        assert!(!roads.is_empty());
+        assert!(roads.pages.is_empty());
+        assert!(!roads.excludes_generated_fields(DVec2::new(-10., 10.), None));
+        let mut roofs = RoofPages::default();
+        roofs.cover(0, 0);
+        let mut rows = vec![[0.; 4]];
+        append_atlas(&mut rows, &[&roads, &roofs, &roads]);
+        assert_eq!(rows[1], [-1., 0., 2., 1.]);
+        assert_eq!(rows[2][0], -1.);
+        assert!(rows[2][1] < -1.);
+        assert_eq!(word(&rows, -1, 0), 0);
+        assert_eq!(word(&rows, 0, 0), MAPPED);
     }
 
     #[test]

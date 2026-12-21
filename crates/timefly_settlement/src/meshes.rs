@@ -1812,6 +1812,9 @@ pub fn city_block_mesh() -> Mesh {
     );
     // The top is the cuboid's fifth face: four corners after the four walls'.
     let top = 4 * 4;
+    for c in &mut b.colours[..top] {
+        c[2] = Openings::Windows as u8 as f32 / 255.0;
+    }
     for c in &mut b.colours[top..top + 4] {
         c[2] = Openings::CityBlock as u8 as f32 / 255.0;
     }

@@ -111,9 +111,26 @@ fn wesl_fields_at_matches_rust() {
         queries.push([x, z, crop, pasture]);
     }
 
+    // A pasture outside Angkor crossed the farmed threshold partway across
+    // a holding. The first trace of grazing should blend into the grass.
+    let [x, z] = [15_694.4, 162.6];
+    let sparse = parcel_at([x, z]).h + 0.002;
+    assert!(sparse < 0.04);
+    let random_count = queries.len();
+    queries.extend([[x, z, 0., sparse], [x, z, 0., 0.25], [x, z, sparse, 0.]]);
     let got = evaluate(src, &queries);
+    let [edge, pasture, crop] = &got[random_count..] else {
+        panic!("missing parcel samples");
+    };
+    assert!(edge[0] < 0.05 && edge[2] > 0.9, "{edge:?}");
+    for sample in [pasture, crop] {
+        assert!(
+            (sample[0] - 0.75).abs() < 1e-3 && sample[2] < 1e-3,
+            "{sample:?}"
+        );
+    }
     let (mut crops, mut pastures, mut wilds, mut margins) = (0usize, 0usize, 0usize, 0usize);
-    for (q, g) in queries.iter().zip(&got) {
+    for (q, g) in queries[..random_count].iter().zip(&got) {
         let xz = [q[0], q[1]];
         let (crop, pasture) = (q[2], q[3]);
         let p = parcel_at(xz);

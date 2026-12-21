@@ -668,3 +668,25 @@ fn jerusalems_shrine_and_stairheads_share_the_single_raised_platform() {
     assert_eq!(shrine.ground.height_m, plaza.ground.height_m);
     assert_eq!(plaza.stages[0].from, shrine.stages[0].from);
 }
+
+#[test]
+fn grand_central_keeps_the_park_avenue_viaduct_clear() {
+    let terminal = for_region(&spec(40.7528, -73.9772, 2026))
+        .into_iter()
+        .find(|p| p.entry.id == "grand-central")
+        .unwrap();
+    // East and south offsets from the anchor, sampled along the two mapped
+    // carriageways and their bends in front of the 42nd Street doors.
+    let north = terminal.north();
+    for (east, south) in [
+        (-68.9, 14.4),
+        (-37.3, 50.2),
+        (9.8, 74.5),
+        (23.3, 70.5),
+        (68.1, -10.4),
+    ] {
+        let road = terminal.centre + north.perp() * east - north * south;
+        assert!(!terminal.contains(road, 4.), "{east}, {south}");
+    }
+    assert!(terminal.axis.perp().dot(-north) > 0.85);
+}

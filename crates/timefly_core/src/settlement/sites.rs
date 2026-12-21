@@ -90,6 +90,19 @@ pub fn drawn_water(grid: &RegionGrid, x: f64, z: f64) -> Option<f32> {
     (level > blended_height_m(grid, x, z) + WET_M).then_some(level)
 }
 
+/// A building needs dry ground even at the top of the swash. Keep the resting level
+/// for navigation, shore probes and landings. Outside a river ribbon the blended
+/// level can extend well beyond the drawn bank.
+pub fn washes_over(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    let w = crate::terrain::blended_water(grid, x, z);
+    if f64::from(w.ribbon_m) < crate::hydrology::params::RIBBON_NONE_M {
+        return w.ribbon_m >= 0. && w.thickness_m > WET_M;
+    }
+    w.thickness_m > 0.
+        || (w.thickness_m > -crate::terrain::swash::SWASH_MAX_AMPLITUDE_M
+            && crate::terrain::swash::swash_crest_m(grid, x, z) > 0.)
+}
+
 /// The climate of the site at region-local `(x, z)` at `age`: the biome of the texel the plants
 /// would read there for `seed` ([`crate::spatial::pick_texel`]), as that era's
 /// vegetation sees it.
@@ -393,6 +406,17 @@ pub fn decide_cell(
     } else {
         style_at(render_to_geo(cell.dir), age, tier)
     };
+    // A coarse population cell can span a bay. Don't infer a downtown and its farms
+    // on a narrow spit with sea on opposite sides (Sandy Hook). Surveyed buildings,
+    // recorded cities and smaller settlements are placed independently.
+    if style == Style::Metro
+        && tier == Tier::MarketTown
+        && ground.coast
+        && inputs.grid.surveyed_land().at(x, z).is_none()
+        && sea_on_both_sides(inputs.grid, x, z)
+    {
+        return d;
+    }
     let (lo, hi) = building_range(tier);
     let buildings = lo
         + ((f64::from(hi - lo + 1) * seed_unit(cell.seed, STREAM_BUILDINGS)) as u32).min(hi - lo);
@@ -414,6 +438,20 @@ pub fn decide_cell(
         room_m: None,
     });
     d
+}
+
+/// A shore site may sit well off the middle of a spit. Check the near bank
+/// within 500 m and the opposite one out to the site's water-search limit.
+pub(super) fn sea_on_both_sides(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    (0..PROBE_DIRECTIONS).any(|k| {
+        let a = std::f64::consts::TAU * k as f64 / PROBE_DIRECTIONS as f64;
+        let (dz, dx) = a.sin_cos();
+        let sea = |r: f64| {
+            drawn_water(grid, x + r * dx, z + r * dz)
+                .is_some_and(|h| h.abs() <= SEA_LEVEL_TOLERANCE_M)
+        };
+        sea(500.) && PROBE_RINGS_M.iter().rev().any(|r| sea(-r))
+    })
 }
 
 /// The great-circle distance (m) between unit vectors.
@@ -953,7 +991,7 @@ impl WaterFit {
         let wet = |p: [f64; 2]| {
             basis
                 .dir_to_local(local.local_to_dir(p[0], p[1]))
-                .is_some_and(|(x, z)| drawn_water(grid, x, z).is_some())
+                .is_some_and(|(x, z)| washes_over(grid, x, z))
         };
         let wet_rect = |r: &super::OrientedRect| wet(r.centre) || r.corners().into_iter().any(wet);
         if self.buildings.len() > 0 {

@@ -132,6 +132,7 @@ pub(super) fn clock(s: &mut Site, x: f32, z: f32, y: f32, r: f32) {
     }
 }
 pub(super) fn grand_central(s: &mut Site) {
+    // Leave the viaduct flanking the terminal to the mapped roads.
     super::grand_central::body(s);
     arcade(s, [0., 51., 62.], 10., 19., 3);
     s.colonnade(WHITE, [0., 52., 62.], 8., 31., 3, 2.8);
@@ -145,10 +146,6 @@ pub(super) fn grand_central(s: &mut Site) {
     }
     for sign in [-1., 1.] {
         s.block(PALE, [40. * sign, 47., 16., 11.], 0., 36.);
-        s.block(STONE, [53. * sign, 0., 9., 105.], 7., 8.);
-        for z in -3..=3 {
-            s.block(STONE, [53. * sign, z as f32 * 16., 6., 2.], 0., 7.);
-        }
         s.taper(STONE, [sign * 6., 51., 9., 4.], 32., 39., [2., 1.]);
     }
     s.block(PALE, [0., 50., 8., 5.], 30., 37.);

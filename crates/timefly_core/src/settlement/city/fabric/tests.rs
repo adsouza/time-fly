@@ -1001,6 +1001,7 @@ fn brownstone_blocks_face_out_and_keep_their_distant_mass() {
             .unwrap();
         let [_, towards_centre] = f.to_local(mass.footprint.centre[0], mass.footprint.centre[1]);
         assert!(towards_centre < 0.);
+        assert_eq!(mass.form, Design::Brownstone.form());
         assert!((mass.height_m - b.height_m).abs() < 0.001);
         assert!(
             f.corners()

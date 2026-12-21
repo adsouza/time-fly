@@ -2188,8 +2188,8 @@ fn street_blocks(
 }
 
 /// A block's least and greatest corner in its own axes, its houses' heights' sum, their count
-/// and how many are painted ([`masses`]).
-type Span = ([f64; 2], [f64; 2], f64, u32, u32);
+/// how many are painted and whether the row is brownstone ([`masses`]).
+type Span = ([f64; 2], [f64; 2], f64, u32, u32, bool);
 
 /// The middle band's stand-ins: for each block with a house standing, one box in the block's
 /// axes over all its houses, as tall as their mean (the shell draws it as a block-tier box where
@@ -2205,7 +2205,7 @@ fn masses(
 ) -> Vec<Building> {
     // Per block: its least and greatest corner in its own axes, the heights' sum and count,
     // and how many of its houses are painted.
-    let mut spans: Vec<Span> = vec![([f64::MAX; 2], [f64::MIN; 2], 0.0, 0, 0); blocks.len()];
+    let mut spans: Vec<Span> = vec![([f64::MAX; 2], [f64::MIN; 2], 0.0, 0, 0, false); blocks.len()];
     for (b, &of) in houses.iter().zip(block_of) {
         let Some(k) = of else { continue };
         let span = &mut spans[k];
@@ -2217,12 +2217,14 @@ fn masses(
         span.2 += f64::from(b.height_m);
         span.3 += 1;
         span.4 += u32::from(b.material == MATERIAL_MUD_BRICK);
+        // Brownstones are chosen by block, before the houses are laid.
+        span.5 |= b.form == Design::Brownstone.form();
     }
     blocks
         .iter()
         .zip(&spans)
         .filter(|(_, span)| span.3 > 0)
-        .map(|(block, &(lo, hi, sum, n, painted))| {
+        .map(|(block, &(lo, hi, sum, n, painted, brownstone))| {
             let mid = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
             let (s, c) = block.yaw.sin_cos();
             Building {
@@ -2235,7 +2237,11 @@ fn masses(
                     yaw: block.yaw,
                 },
                 height_m: (sum / f64::from(n)) as f32,
-                form,
+                form: if brownstone {
+                    Design::Brownstone.form()
+                } else {
+                    form
+                },
                 material: if by_paint && 2 * painted > n {
                     MATERIAL_MUD_BRICK
                 } else {
