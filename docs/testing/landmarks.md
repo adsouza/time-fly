@@ -177,7 +177,7 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 
 ### Prehistoric rock art
 
-From the globe, find the blue squares at 21,000 years ago (Fariseu and Lascaux), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos and Sefar) and the Present (all sixteen). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
+From the globe, find the blue squares at 21,000 years ago (Fariseu and Lascaux), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos, Sefar, Boqueirão da Pedra Furada and Gobustan) and the Present (all twenty-five). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
 
 | Rank | Site and flight centre | Stops and flight |
 |---|---|---|
@@ -197,3 +197,12 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu and Lascaux),
 | 1165 | Bangudae, 35.60379, 129.17786 | Hover under the brow. Whales only at 4870 BCE, deer and tigers beside them from 1340 BCE. |
 | 1166 | Cerro Azul, 2.53062, -72.86593 | Skim the pale walls under the overhang. The middle wall only at 7440 BCE, all three from 2975 BCE. |
 | 1167 | Game Pass Shelter, -29.39334, 29.64446 | Fly under the overhang to the dying eland, just left of the middle, at 850 BCE. Files of hunters join from 1200 CE. |
+| 1168 | Zoo Rock, Bhimbetka, 22.93739, 77.6112 | Fly under the overhang. Deer, bison and elephants at 5440 BCE, riders and drummers over them from 26 CE. |
+| 1169 | Boqueirão da Pedra Furada, -8.83595, -42.555574 | Follow the painted wall at the foot of the cliff at 9060 BCE. |
+| 1170 | Twyfelfontein, -20.5975, 14.375 | Hover over the leaning slab at 3860 BCE. The lion's bent tail ends in a paw. |
+| 1171 | Naquane, 46.02589, 10.35087 | Skim up the grey rock. Looms and praying people at 1340 BCE, warriors, huts and a labyrinth from 630 BCE. |
+| 1172 | Gobustan, 40.11237, 49.3795 | Fly between the boulders. Hunters and a row of dancers at 6720 BCE, great oxen and boats from 5440 BCE. |
+| 1173 | Tamgaly, 43.80393, 75.53424 | Face the dark steps at 1340 BCE: sun-headed gods over ten dancers. Goats and hunters join by 420 BCE. |
+| 1174 | Tsagaan Salaa, 49.333967, 88.395383 | Elk and wild oxen at 5440 BCE, chariots, archers and laden yaks from 1090 BCE. |
+| 1175 | Manda Guéli, 16.89, 21.76965 | Climb to the ledge 15 m up the cliff. Cattle at 2260 BCE, galloping camels over them from 640 CE. |
+| 1176 | Uan Muhuggiag, 24.8424, 10.5072 | Fly into the shelter. A boat at 5440 BCE, herds from 3410 BCE, a file of women from 1090 BCE. |

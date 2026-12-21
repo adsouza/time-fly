@@ -49,6 +49,7 @@ MODEL_FILES = (
     "model-additions.json",
     "rock-art.json",
     "rock-art-2.json",
+    "rock-art-3.json",
 )
 
 

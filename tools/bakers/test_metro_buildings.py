@@ -276,7 +276,7 @@ def test_model_windows_cover_every_catalog_anchor():
         ]
 
     assigned = set()
-    for filename in ("models.json", "model-edges.json", "model-additions.json", "rock-art.json", "rock-art-2.json"):
+    for filename in ("models.json", "model-edges.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json"):
         path = ROOT / "data/buildings/modern" / filename
         for site in json.loads(path.read_bytes()):
             boxes = routes["model-" + site["id"]]
@@ -286,7 +286,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 1055
+    assert len(assigned) == 1064
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -453,6 +453,10 @@ def test_mapped_buildings_around_models():
         # In a forest reserve and a canyon, with only small huts near.
         "cerro-azul-lindosa",
         "cueva-pintada",
+        # In the Ennedi and Acacus deserts and on summer pasture in the Altai.
+        "manda-gueli",
+        "uan-muhuggiag",
+        "tsagaan-salaa",
     }
 
 
@@ -471,7 +475,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1164
+    assert len(routes) == len(audit["approaches"]) == 1173
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

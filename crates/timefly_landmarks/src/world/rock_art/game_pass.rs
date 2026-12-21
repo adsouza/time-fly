@@ -5,9 +5,9 @@ use super::rock::{Rock, along, boulder, chance, corner, noise};
 use super::*;
 
 const SANDSTONE: [Colour; 3] = [[126, 112, 88], [152, 136, 108], [178, 160, 128]];
-const WALL: [Colour; 3] = [[152, 143, 142], [161, 152, 149], [170, 161, 156]];
+const WALL: [Colour; 3] = [[182, 172, 166], [191, 181, 174], [199, 189, 181]];
 const TURF: [Colour; 3] = [[112, 118, 62], [130, 134, 74], [150, 146, 90]];
-const RUST: Colour = [178, 76, 36];
+const RUST: Colour = [190, 82, 38];
 const CREAM: Colour = [232, 218, 194];
 const DARK: Colour = [96, 42, 32];
 
@@ -72,7 +72,7 @@ fn paint(s: &mut Site, inks: [Colour; 3]) {
     // The dying eland, its head down and hind legs crossed, and the hoofed man at its tail.
     let dying = pose(-0.9, 0.95, 1.5);
     eland(s, wall, dying, true, inks);
-    let man = pose(-0.9 + 1.5 * 1.16, 0.78, 1.12);
+    let man = pose(-0.9 + 1.5 * 1.08, 0.78, 1.12);
     let rust = Ink(inks[0], 5);
     draw(s, wall, &HOOFED_MAN, man, [Some(rust), Some(rust)]);
     if s.phase == Some("begun") {
@@ -295,7 +295,7 @@ const HOOFED_MAN: Figure = Figure {
 };
 
 /// A running archer, legs flung wide.
-const ARCHER: Figure = Figure {
+pub(super) const ARCHER: Figure = Figure {
     fills: &[&[[-0.12, 0.90], [-0.06, 0.98], [0.02, 0.93], [-0.03, 0.84]]],
     lines: &[
         (0.08, &[[-0.04, 0.86], [0.06, 0.52]]),

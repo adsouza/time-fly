@@ -27,6 +27,9 @@ pub(super) fn dome(s: &mut Site) {
         let (foot, head) = (at(FOOT.x, FOOT.y, 3), at(HEAD.x, HEAD.y, 3));
         let run = |(z, y): (f32, f32), rows, rough, look| corner(z, y, rows, rough, look);
         let rough = if past > 0.0 { 1.2 } else { 0.0 };
+        // The stain runs down the dome in tongues, and starts as raggedly.
+        let tongue = |seed| noise(Vec2::new(x / 13.0, 0.0), seed);
+        let (low, high) = (22.0 * tongue(12), 16.0 * tongue(14));
         vec![
             run(
                 (
@@ -37,10 +40,10 @@ pub(super) fn dome(s: &mut Site) {
                 1.6,
                 0,
             ),
-            run(at(132.0, 26.0, 5), 7, 1.4, 1),
+            run(at(132.0 - 0.7 * low, 26.0 + 0.7 * low, 5), 7, 1.4, 1),
             run(foot, 9, rough, 1),
             run(head, 7, 1.4, 1),
-            run(at(48.0, 132.0, 4), 6, 1.6, 0),
+            run(at(48.0 - 0.7 * high, 132.0 + 0.7 * high, 4), 6, 1.6, 0),
             run(at(6.0, 157.0, 6), 6, 2.4, 2),
             run(at(-48.0, 146.0, 7), 8, 2.6, 0),
             run(at(-98.0, 92.0, 9), 8, 2.2, 1),

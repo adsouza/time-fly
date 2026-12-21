@@ -261,7 +261,7 @@ const CAIMAN: Figure = Figure {
         (0.05, &[[0.58, 0.42], [0.64, 0.26], [0.56, 0.22]]),
     ],
 };
-const DANCER: Figure = Figure {
+pub(super) const DANCER: Figure = Figure {
     fills: &[
         &[[-0.08, 0.90], [0.0, 1.0], [0.08, 0.90], [0.0, 0.80]],
         &[[-0.09, 0.78], [0.09, 0.78], [0.06, 0.40], [-0.06, 0.40]],

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "bhimbetka",
+    "center": [
+      22.9374,
+      77.6112
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bhimbetka"
+    ]
+  },
+  {
+    "id": "boqueirao-da-pedra-furada",
+    "center": [
+      -8.836,
+      -42.5556
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "boqueirao-da-pedra-furada"
+    ]
+  },
+  {
+    "id": "twyfelfontein",
+    "center": [
+      -20.5975,
+      14.375
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "twyfelfontein"
+    ]
+  },
+  {
+    "id": "naquane",
+    "center": [
+      46.0259,
+      10.3509
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "naquane"
+    ]
+  },
+  {
+    "id": "gobustan-petroglyphs",
+    "center": [
+      40.1124,
+      49.3795
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "gobustan-petroglyphs"
+    ]
+  },
+  {
+    "id": "tamgaly",
+    "center": [
+      43.8039,
+      75.5342
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "tamgaly"
+    ]
+  },
+  {
+    "id": "tsagaan-salaa",
+    "center": [
+      49.334,
+      88.3954
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "tsagaan-salaa"
+    ]
+  },
+  {
+    "id": "manda-gueli",
+    "center": [
+      16.89,
+      21.7696
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "manda-gueli"
+    ]
+  },
+  {
+    "id": "uan-muhuggiag",
+    "center": [
+      24.8424,
+      10.5072
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "uan-muhuggiag"
+    ]
+  }
+]

@@ -809,9 +809,9 @@ under the ODbL. The [wall table](../culture/cities/walls.json) lists the source
 ways. [Historical towns](../culture/cities/historical_towns.json) records the
 settlement assumptions used to regenerate the city table.
 
-## Prehistoric rock art (ranks 1152–1167)
+## Prehistoric rock art (ranks 1152–1176)
 
-Fifteen open-air sites and one cave, each a mass of modelled rock with flat walls that carry its
+Twenty-four open-air sites and one cave, each a mass of modelled rock with flat walls that carry its
 best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world/rock_art/mod.rs)):
 
 | Rank | Site | Made |
@@ -832,6 +832,15 @@ best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world
 | 1165 | Bangudae, South Korea | 5000 BCE, full by 1500 BCE |
 | 1166 | Cerro Azul, La Lindosa, Colombia | 8300 BCE, full by 3000 BCE |
 | 1167 | Game Pass Shelter, Drakensberg, South Africa | 1000 BCE, full by 1000 CE |
+| 1168 | Zoo Rock at Bhimbetka, India | 5500 BCE, full by 100 BCE |
+| 1169 | Boqueirão da Pedra Furada, Serra da Capivara, Brazil | 9500 BCE |
+| 1170 | Twyfelfontein, Namibia | 3900 BCE |
+| 1171 | Rock 1 of Naquane, Val Camonica, Italy | 1350 BCE, full by 700 BCE |
+| 1172 | Gobustan, Azerbaijan | 6800 BCE, full by 5500 BCE |
+| 1173 | Tamgaly, Kazakhstan | 1350 BCE, full by 600 BCE |
+| 1174 | Tsagaan Salaa, Mongolian Altai | 6000 BCE, full by 1300 BCE |
+| 1175 | Manda Guéli, Ennedi, Chad | 2300 BCE, full by 600 CE |
+| 1176 | Uan Muhuggiag, Tadrart Acacus, Libya | 5500 BCE, full by 1200 BCE |
 
 Lascaux stands at ground level inside a low modelled hill, with no hole cut in the ground. The
 entrance passage, the Hall of the Bulls and the Axial Gallery

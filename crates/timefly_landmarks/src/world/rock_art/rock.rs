@@ -277,6 +277,30 @@ pub(super) fn rock_at(section: &[Vec2], z: f32) -> Vec<[f32; 2]> {
     crossings.as_chunks::<2>().0.to_vec()
 }
 
+/// A block of rock standing apart, its face near upright: half its length, its height and depth.
+pub(super) fn block(s: &mut Site, tones: [Colour; 3], [half, high, deep]: [f32; 3], seed: u32) {
+    let section = |x: f32| {
+        let crest = high * (1.0 + 0.16 * noise(Vec2::new(x / 3.0, 0.0), seed));
+        vec![
+            corner(0.5 * deep, 0.0, 3, 0.4, 0),
+            corner(0.46 * deep, 0.62 * high, 3, 0.6, 0),
+            corner(0.28 * deep, crest, 3, 0.5, 0),
+            corner(-0.34 * deep, 0.9 * crest, 4, 0.7, 0),
+            corner(-0.5 * deep, 0.0, 1, 0.0, 0),
+        ]
+    };
+    Rock {
+        half_m: half,
+        ends_m: 0.3 * half,
+        step_m: 0.9,
+        beds_m: Vec2::new(5.0, 1.6),
+        palettes: &[tones],
+        seed,
+        section: &section,
+    }
+    .build(s);
+}
+
 /// A weathered boulder of half-sizes `r`, sunk a third into the ground at `at`.
 pub(super) fn boulder(s: &mut Site, tones: [Colour; 3], at: Vec3, r: Vec3, seed: u32) {
     let (rows, cols) = (s.steps(8, 5, 3), s.steps(14, 8, 5));

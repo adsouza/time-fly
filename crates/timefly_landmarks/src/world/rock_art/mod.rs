@@ -1,4 +1,4 @@
-//! Prehistoric rock art (ranks 1152–1167): painted shelters and carved rocks in the open, and
+//! Prehistoric rock art (ranks 1152–1176): painted shelters and carved rocks in the open, and
 //! a painted cave to fly into ([`cave`]).
 //!
 //! Each site is a mass of modelled rock ([`rock`]) with flat walls that carry its best-known
@@ -7,14 +7,21 @@
 use super::*;
 use crate::geometry::Builder;
 
+mod acacus;
+mod altai;
 mod baja;
 mod bangudae;
 mod beasts;
+mod bhimbetka;
+mod camonica;
+mod capivara;
 mod cave;
 mod dabous;
 mod engraved;
+mod ennedi;
 mod figures;
 mod game_pass;
+mod gobustan;
 mod huashan;
 mod lascaux;
 mod lindosa;
@@ -22,12 +29,16 @@ mod painted;
 mod pintado;
 mod pinturas;
 mod rock;
+mod tamgaly;
 #[cfg(test)]
 mod tests;
+mod twyfel;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
         "bangudae" => bangudae::panel(s),
+        "bhimbetka" => bhimbetka::zoo_rock(s),
+        "boqueirao-da-pedra-furada" => capivara::pedra_furada(s),
         "cerro-azul-lindosa" => lindosa::cerro_azul(s),
         "cerro-pintado" => pintado::dome(s),
         "cueva-de-las-manos" => pinturas::cueva_de_las_manos(s),
@@ -36,16 +47,34 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "fariseu-aurochs" => engraved::coa(s),
         "fate-bell-shelter" => painted::fate_bell(s),
         "game-pass-shelter" => game_pass::shelter(s),
+        "gobustan-petroglyphs" => gobustan::terrace(s),
         "huashan" => huashan::cliff(s),
         "jebel-misma-camels" => engraved::misma(s),
         "laas-geel" => painted::laas_geel(s),
         "lascaux" => lascaux::lascaux(s),
+        "manda-gueli" => ennedi::manda_gueli(s),
+        "naquane" => camonica::naquane(s),
         "qurta-aurochs" => engraved::qurta(s),
         "sefar-great-god" => painted::sefar(s),
+        "tamgaly" => tamgaly::sun_gods(s),
+        "tsagaan-salaa" => altai::tsagaan_salaa(s),
+        "twyfelfontein" => twyfel::lion_man(s),
+        "uan-muhuggiag" => acacus::uan_muhuggiag(s),
         "vitlycke-carvings" => engraved::vitlycke(s),
         _ => return None,
     }
     Some(())
+}
+
+/// Builds a second rock apart and sets it at `at`, turned by `yaw`.
+fn beside(s: &mut Site, at: Vec2, yaw: f32, build: impl FnOnce(&mut Site)) {
+    let mut other = Site {
+        m: Model::default(),
+        lod: s.lod,
+        phase: s.phase,
+    };
+    build(&mut other);
+    s.m.extend_placed(other.m, at, yaw);
 }
 
 /// `a` turned a share `t` of the way to `b`.
