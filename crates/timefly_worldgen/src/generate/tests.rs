@@ -2796,10 +2796,12 @@ mod water {
     /// `leaves_lake`; the Salto Grande shot).
     /// Re-pinned on 2026-12-19: dry backwater banks stay `RIVER_NONE` (Welland shot) and steep
     /// coastal land within 350 m keeps `SURFACE_SHORE` (Wollongong shot).
+    /// Re-pinned on 2026-12-21: a lowland river's speed reads its bed's fall over up to ±10 km
+    /// (`rivers`, Speed; the Xuzhou renders).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0xc933_e5e6_a207_d72f;
+        const GOLDEN: u64 = 0x0cfc_f072_9295_853a;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();
