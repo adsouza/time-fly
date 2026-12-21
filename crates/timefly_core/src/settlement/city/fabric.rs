@@ -32,6 +32,11 @@
 //!   rings instead ([`rings`]): blocks of row houses back to back between car streets that
 //!   follow the temple court's walls out to the city's edge, cut by the four axial streets
 //!   and by cross lanes, the temple and its gateway in the district that holds it.
+//! - **Homestead cities**: Africa's homestead and ring towns before 1900 (Great Zimbabwe, Axum,
+//!   Oyo, Benin, Ibadan, Kano: [`District::homesteads`]) lay no streets of blocks: their
+//!   districts are homesteads of round houses round swept yards on the built ground
+//!   ([`compounds`]), with no block boxes, so each house draws out to the block range as a
+//!   village's does, and no paved district or roofscape under them (owner, 2026-12-21).
 //!
 //! Like every layout it reads no ground: the shell seats each house, and the water fit leaves
 //! out those in drawn water, never the whole district. Lattice sites already keep
@@ -217,6 +222,9 @@ pub struct District {
     pub station: Option<Design>,
     /// Whether this district holds a freestanding municipal water tower.
     pub water_tower: bool,
+    /// Whether it is laid as homesteads, not streets of blocks
+    /// ([`crate::settlement::africa::lays_compounds`]).
+    pub homesteads: bool,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -748,6 +756,11 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 water_tower: plain
                     && !suburban
                     && district_water_tower(style, year, district.core, lat, lon, seed),
+                homesteads: crate::settlement::africa::lays_compounds(
+                    style,
+                    render_to_geo(centre),
+                    age,
+                ),
                 ..district
             };
             let family = if let Some((_, ov_family)) = override_style {
@@ -1005,6 +1018,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     worship: None,
                     station: None,
                     water_tower: false,
+                    homesteads: false,
                 },
             ));
         }
@@ -1066,6 +1080,9 @@ pub(in crate::settlement) fn layout_with_brownstones(
     if let Some(t) = d.temple {
         return rings(d, site, t);
     }
+    if d.homesteads {
+        return compounds(d, site);
+    }
     let (houses, block_of, blocks, play) = grid(d, site, share);
     if d.bazaars != 0 {
         let (houses, block_of) = bazaars(d, site, houses, block_of);
@@ -1092,6 +1109,19 @@ pub(in crate::settlement) fn layout_with_brownstones(
         }
     }
     layout
+}
+
+/// A district of a homestead city (Great Zimbabwe, Mengo, Ibadan): its homesteads on its built
+/// ground ([`crate::settlement::africa::homestead_district`]), turned with the district.
+fn compounds(d: District, site: &Site) -> Layout {
+    let (s, c) = f64::from(d.turn).sin_cos();
+    crate::settlement::africa::homestead_district(
+        site,
+        d.houses_wanted(site.style).round() as usize,
+        d.side_m() / 2.0,
+        |u, v| d.built_at(u, v),
+        |u, v| [u * c + v * s, -u * s + v * c],
+    )
 }
 
 /// A fire or police station's concrete forecourt/apron along its front (`+z`).

@@ -74,6 +74,7 @@ fn full(style: Style) -> District {
         worship: None,
         station: None,
         water_tower: false,
+        homesteads: false,
     }
 }
 
@@ -1774,4 +1775,97 @@ fn alexandria_and_damascus_fabric_across_eras() {
         }
         assert!(old > 0, "Damascus Old City in {year}");
     }
+}
+
+/// Great Zimbabwe in 1350 (owner, 2026-12-21: drawn as square blocks, not round huts): a
+/// homestead city's districts are homesteads of round houses round their yards on the built
+/// ground, as many as its people need, with no street blocks and no block boxes; a district of
+/// streets at the same spot keeps its blocks.
+#[test]
+fn a_homestead_citys_districts_are_homesteads_of_round_houses() {
+    use crate::settlement::layout::FORM_HOUSE;
+    let zimbabwe = geo_to_render(latlon_to_geo(-20.27, 30.93));
+    // The two western columns of cells built.
+    let n = DISTRICT_CELLS;
+    let mask = (0..n).map(|jj| 0b11 << (jj * n)).sum::<u32>();
+    for style in [Style::Ring, Style::Homesteads] {
+        let d = District {
+            mask,
+            turn: 0.3,
+            homesteads: crate::settlement::africa::lays_compounds(
+                style,
+                latlon_to_geo(-20.27, 30.93),
+                crate::deep_time::YearsBp::of_year(1350),
+            ),
+            ..full(style)
+        };
+        assert!(d.homesteads, "{style:?}");
+        let mut s = site(style, d, 5);
+        s.centre = zimbabwe;
+        let l = layout(d, &s);
+        assert!(l.masses.is_empty(), "{style:?}");
+        assert!(l.street_blocks.is_empty(), "{style:?}");
+        let wanted = d.houses_wanted(style);
+        let got = l.buildings.len() as f64;
+        assert!(
+            got >= 0.85 * wanted && got <= wanted + 0.5,
+            "{style:?}: {got} of {wanted}"
+        );
+        let (sin, cos) = f64::from(d.turn).sin_cos();
+        let half = d.side_m() / 2.0;
+        for b in &l.buildings {
+            assert_eq!(b.form, FORM_HOUSE, "{style:?}");
+            assert_eq!(b.footprint.half[0], b.footprint.half[1], "{style:?}: round");
+            assert!(b.footprint.half[0] <= 2.8, "{style:?}: {b:?}");
+            assert!(b.height_m <= 5.5, "{style:?}: {b:?}");
+            for [x, z] in b.footprint.corners() {
+                let (u, v) = (x * cos - z * sin, x * sin + z * cos);
+                assert!(u.abs() < half && v.abs() < half, "{style:?}: {u} {v}");
+                assert!(d.built_at(u, v), "{style:?}: {u} {v} unbuilt");
+            }
+        }
+        // No two houses touch.
+        for (i, a) in l.buildings.iter().enumerate() {
+            for b in &l.buildings[i + 1..] {
+                let [ax, az] = a.footprint.centre;
+                let [bx, bz] = b.footprint.centre;
+                let gap = (ax - bx).hypot(az - bz) - a.footprint.half[0] - b.footprint.half[0];
+                assert!(gap > 0.5, "{style:?}: {a:?} {b:?}");
+            }
+        }
+        // The homesteads' paths: streets between the lots and the yards' paths.
+        assert!(l.paths.len() > l.buildings.len(), "{style:?}");
+    }
+    let d = full(Style::Medieval);
+    let mut s = site(Style::Medieval, d, 5);
+    s.centre = zimbabwe;
+    assert!(!layout(d, &s).masses.is_empty());
+}
+
+/// Africa's homestead cities are homesteads until the colonial towns' streets come in: Ibadan
+/// in 1857, not Nairobi or Johannesburg in 1929; nowhere outside Africa.
+#[test]
+fn homestead_cities_are_africas_before_the_colonial_towns() {
+    use crate::deep_time::YearsBp;
+    use crate::settlement::africa::lays_compounds;
+    let at = |lat, lon| latlon_to_geo(lat, lon);
+    let year = YearsBp::of_year;
+    assert!(lays_compounds(
+        Style::Homesteads,
+        at(7.38, 3.94),
+        year(1857)
+    ));
+    assert!(lays_compounds(Style::Ring, at(-20.27, 30.93), year(1450)));
+    assert!(!lays_compounds(
+        Style::Homesteads,
+        at(-1.29, 36.82),
+        year(1929)
+    ));
+    assert!(!lays_compounds(
+        Style::Homesteads,
+        at(-26.2, 28.05),
+        year(1929)
+    ));
+    assert!(!lays_compounds(Style::Tell, at(12.0, 8.5), year(1857)));
+    assert!(!lays_compounds(Style::Ring, at(-17.5, -149.6), year(1776)));
 }

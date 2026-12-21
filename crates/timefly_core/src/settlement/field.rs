@@ -24,6 +24,12 @@ fn urban_bounds(site: &Site, layout: &Layout) -> Option<OrientedRect> {
     built_bounds(layout, URBAN_MARGIN_M)
 }
 
+/// Whether a city district `site` is laid as homesteads, not streets of blocks: it paves no
+/// streets and clears its ground as a village does ([`super::africa::lays_compounds`]).
+fn homesteads(site: &Site) -> bool {
+    matches!(site.origin, super::SiteOrigin::Fabric(d) if d.homesteads)
+}
+
 /// The bounds of a layout's buildings' corners in its own frame, widened by `margin` (m);
 /// `None` for an empty layout.
 fn built_bounds(layout: &Layout, margin: f64) -> Option<OrientedRect> {
@@ -246,7 +252,9 @@ impl SettlementField {
 
     /// Adds one site's layout, carried onto the region's frame by `carry`.
     fn add_site(&mut self, basis: &FrameBasis, carry: &SiteCarry, site: &Site, layout: &Layout) {
-        if let super::SiteOrigin::Fabric(d) = site.origin {
+        if let super::SiteOrigin::Fabric(d) = site.origin
+            && !homesteads(site)
+        {
             self.add_district(basis, carry, site, d);
         }
         if let Some(bounds) = urban_bounds(site, layout)
@@ -313,6 +321,10 @@ impl SettlementField {
         // streets run on under them ([`super::city::fabric`]). A skyline district clears its
         // own ground out to its edges, turned with its grid.
         let bounds = match site.origin {
+            // A homestead city's district clears its ground as a village does.
+            super::SiteOrigin::Fabric(_) if homesteads(site) => {
+                built_bounds(layout, CLEARING_MARGIN_M)
+            }
             super::SiteOrigin::Fabric(_) => None,
             super::SiteOrigin::Skyline(d) => super::city::clearing(d, site.centre),
             _ => built_bounds(layout, CLEARING_MARGIN_M),
