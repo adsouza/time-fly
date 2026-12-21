@@ -49,6 +49,7 @@ pub(crate) fn land(view: &PlantView) -> Land<'_> {
 pub struct WildlifePlugin;
 
 impl Plugin for WildlifePlugin {
+    #[tracing::instrument(name = "WildlifePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         coat::register(app);
         install(app);

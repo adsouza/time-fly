@@ -72,8 +72,11 @@ use super::{
     RegionSystems, RequestId, RequestPurpose,
 };
 use crate::application::placement::{FlyPlacements, FlyPlacer};
+use crate::application::view::{
+    CloudDensity, DrawnRegion, NearObstacles, ObstacleSystems, PlantReadiness, TerrainSceneSystems,
+    TerrainSettings, add_cloud_density,
+};
 use crate::clock::LoadClock;
-use crate::cloud::{CloudDensity, add_cloud_density};
 use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::flight_input::{CRUISE_RANGE, FlightIntent, add_flight_input};
@@ -84,9 +87,6 @@ use crate::fly_camera::{
 use crate::globe_flight::{
     GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, globe_input,
 };
-use crate::plants::PlantTiles;
-use crate::scene::obstacles::NearObstacles;
-use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTimeWriter, TimeChangeCause};
 use timefly_core::flight::obstacles::clear_height_m;
 
@@ -120,7 +120,7 @@ pub struct PlacementClearance {
 /// [`clear_height_m`]); the placement then stops waiting.
 pub fn clear_placement(
     mut clearance: ResMut<PlacementClearance>,
-    tiles: Option<Res<PlantTiles>>,
+    tiles: Option<Res<PlantReadiness>>,
     region: Option<Res<ActiveRegion>>,
     near: Option<Res<NearObstacles>>,
     mut placer: FlyPlacer,
@@ -134,8 +134,7 @@ pub fn clear_placement(
         clearance.pending = false;
         return;
     };
-    let ready = tiles.settled() && tiles.grid().is_some_and(|g| Arc::ptr_eq(g, &region.grid));
-    if !ready {
+    if !tiles.ready_for(&region.grid) {
         return;
     }
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
@@ -161,7 +160,7 @@ pub fn add_placement_clearance(app: &mut App) {
         .add_systems(
             Update,
             clear_placement
-                .after(crate::scene::obstacles::ObstacleSystems)
+                .after(ObstacleSystems)
                 .before(FlySystems::Step),
         );
 }
@@ -462,6 +461,7 @@ pub struct TimeSelectionSystems;
 pub struct TimeSelectionPlugin;
 
 impl Plugin for TimeSelectionPlugin {
+    #[tracing::instrument(name = "TimeSelectionPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_message::<TimeSelectionRequested>().add_systems(
             Update,
@@ -502,6 +502,7 @@ pub const LEAVE_KEY: KeyCode = KeyCode::Backspace;
 pub struct RegionNavigationPlugin;
 
 impl Plugin for RegionNavigationPlugin {
+    #[tracing::instrument(name = "RegionNavigationPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_flight_input(app);
         crate::clock::add_load_clock(app);
@@ -724,7 +725,7 @@ struct NavWorld<'w> {
     /// The terrain on screen: during a snapshot change (or a climb out of one) it can still be
     /// the old region after `ActiveRegion` became the new one, and the fly's local position is
     /// in its frame.
-    scene: Option<Res<'w, TerrainScene>>,
+    scene: Option<Res<'w, DrawnRegion>>,
     /// A neighbour ready for a hop.
     pending: Option<Res<'w, PendingRegion>>,
 }
@@ -892,8 +893,9 @@ fn navigate(
         fields_settling: world
             .scene
             .as_deref()
-            .is_some_and(crate::terrain::TerrainScene::holds_cloud),
+            .is_some_and(|scene| scene.holds_cloud),
         resuming: world.resume.is_some(),
+        held_camera: world.held_camera.is_some(),
         region_fly: shown_frame.map(|frame| {
             fly_on_globe(
                 &frame,
@@ -912,17 +914,10 @@ fn navigate(
 
     // Decide.
     let before = nav.phase;
-    // Restored shots can be inside an automatic dive or climb threshold.
-    // Keep drawing that world (including its altitude-dependent cloud) until input resumes.
-    let (phase, actions) = if world.held_camera.is_some() {
-        (before, Vec::new())
-    } else {
-        let decision = step_nav(before, &inputs);
-        if let Some(trace) = trace.as_deref_mut() {
-            trace.navigation(before, inputs, decision.0, &decision.1);
-        }
-        decision
-    };
+    let (phase, actions) = step_nav(before, &inputs);
+    if let Some(trace) = trace.as_deref_mut() {
+        trace.navigation(before, inputs, phase, &actions);
+    }
 
     // Apply.
     let ease = Ease { dt_s, ground_m };

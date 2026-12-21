@@ -72,6 +72,7 @@ pub struct SoundPlugin {
 struct AmbientFlag(Option<bool>);
 
 impl Plugin for SoundPlugin {
+    #[tracing::instrument(name = "SoundPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         // Each channel plays through its own track, whose volume control is the player's
         // volume: a bus, so each sound keeps its own level under it.

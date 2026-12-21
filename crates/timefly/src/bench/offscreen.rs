@@ -35,6 +35,7 @@ const FRAME_WAIT: Duration = Duration::from_secs(5);
 pub struct OffscreenPlugin;
 
 impl Plugin for OffscreenPlugin {
+    #[tracing::instrument(name = "OffscreenPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<OffscreenTarget>().add_systems(
             PostUpdate,

@@ -33,11 +33,11 @@ use bevy::prelude::*;
 
 use crate::application::position::{FlyPlace, Place, ShotWorld};
 use crate::application::snapshot::{ShotPose, ShotRestore, ShotSources, parse_shot};
+use crate::application::view::GlobeRenderStatus;
 use crate::args::LaunchArgs;
 use crate::diagnostics::session::UtcTime;
 use crate::region::RegionState;
 use crate::region::navigate::{NavPhase, Navigation};
-use crate::scene::GlobeRenderStatus;
 
 /// The saved flight's file inside the state folder (native).
 pub const RESUME_FILE: &str = "resume.json";
@@ -188,6 +188,7 @@ impl ResumeSaver {
 }
 
 impl Plugin for ResumePlugin {
+    #[tracing::instrument(name = "ResumePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         crate::application::position::install(app);
         app.insert_resource(ResumeSaver::new(self.store.clone()))

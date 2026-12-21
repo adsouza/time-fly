@@ -26,6 +26,7 @@ use crate::data::BakeRevision;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::fly_camera::{CAMERA_CEILING_M, CLIMB_RANGE, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
+use crate::plants::PlantTiles;
 use crate::region::{RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose};
 use crate::time::{GlobeTime, TimePlugin};
 use crate::ui::notices::{DescendingCaption, FallbackNotice, ReconstructLine, ReconstructLineText};
@@ -804,7 +805,21 @@ fn inputs() -> NavInputs {
         time_queued: false,
         fields_settling: false,
         resuming: false,
+        held_camera: false,
     }
+}
+
+#[test]
+fn architecture_camera_hold_freezes_automatic_dive_until_release() {
+    let mut i = inputs();
+    i.globe_altitude_km = DIVE_ALTITUDE_KM;
+    i.held_camera = true;
+    assert_eq!(step_nav(NavPhase::Globe, &i), (NavPhase::Globe, vec![]));
+    i.held_camera = false;
+    assert!(matches!(
+        step_nav(NavPhase::Globe, &i).0,
+        NavPhase::Diving { .. }
+    ));
 }
 
 /// What the shell does around [`step_nav`], for the pure tests: one frame decided, then the

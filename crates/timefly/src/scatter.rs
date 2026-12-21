@@ -556,6 +556,7 @@ pub fn scatter_material(
 pub struct ScatterPlugin;
 
 impl Plugin for ScatterPlugin {
+    #[tracing::instrument(name = "ScatterPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let shader = Shader::from_wesl(
             include_str!("../assets/shaders/scatter.wesl"),

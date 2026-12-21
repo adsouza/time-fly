@@ -27,6 +27,7 @@ pub use time_glass::{
 pub struct NavNoticeUiPlugin;
 
 impl Plugin for NavNoticeUiPlugin {
+    #[tracing::instrument(name = "NavNoticeUiPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<NavigationNotices>()
             .add_systems(Startup, spawn_notices)

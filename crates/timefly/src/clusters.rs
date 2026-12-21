@@ -20,6 +20,7 @@ use bevy::prelude::*;
 pub struct NoClusteringPlugin;
 
 impl Plugin for NoClusteringPlugin {
+    #[tracing::instrument(name = "NoClusteringPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_observer(no_clusters_on_new_cameras)
             .add_systems(Startup, disable_gpu_clustering);

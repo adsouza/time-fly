@@ -72,6 +72,7 @@ use timefly_core::vegetation::lattice::TileRect;
 use timefly_core::vegetation::place::boulders::boulder_reach_m;
 use timefly_core::vegetation::place::{Plant, PlantField, TilePlacer, class_tile_m};
 
+use crate::application::view::PlantReadiness;
 use crate::boulders::{
     boulder_meshes, boulder_meshes_fine, field_boulder_material, scene_scatter_water,
 };
@@ -968,19 +969,30 @@ pub fn add_plant_tile_systems(app: &mut App) {
     app.add_message::<RegionSnapshotChanged>()
         .init_resource::<PlantSettings>()
         .init_resource::<PlantTiles>()
+        .init_resource::<PlantReadiness>()
         .add_domain_event::<PlantsChanged>()
         .add_systems(Startup, load_plant_assets)
         .add_systems(Update, bind_boulder_water.after(TerrainSceneSystems))
         .add_systems(
             PostUpdate,
             (
-                stream_plant_tiles.in_set(PlantTileSystems),
+                (stream_plant_tiles, publish_plant_readiness)
+                    .chain()
+                    .in_set(PlantTileSystems),
                 sync_plant_lod_ranges.after(PlantTileSystems),
             )
                 .before(RenderOriginSystems)
                 .before(update_scatter_pools::<PlantMaterial>)
                 .before(update_scatter_pools::<ScatterMaterial>),
         );
+}
+
+fn publish_plant_readiness(tiles: Res<PlantTiles>, mut ready: ResMut<PlantReadiness>) {
+    match tiles.grid().filter(|_| tiles.settled()) {
+        Some(grid) if !ready.ready_for(grid) => ready.0 = Some(grid.clone()),
+        None if ready.0.is_some() => ready.0 = None,
+        _ => {}
+    }
 }
 
 /// Keeps every live plant, field-boulder, and park-tree pool's `ScatterRange` matched to the
@@ -1110,6 +1122,16 @@ fn mark_placed_needed(tiles: &mut PlantTiles, needed: &[NeededTile]) {
     }
 }
 
+/// Only boulders can be placed before railway clearances arrive.
+fn plant_candidate(class: SizeClass, known: bool, rails_ready: bool) -> bool {
+    !known && (class == SizeClass::Boulder || rails_ready)
+}
+
+/// The first placement may start even on a spent frame to guarantee progress.
+fn plant_admission(in_flight: usize, spent: bool) -> bool {
+    in_flight < MAX_TILES_IN_FLIGHT && (in_flight == 0 || !spent)
+}
+
 /// Lists, places, shows and evicts the plant tiles (module docs).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn stream_plant_tiles(
@@ -1235,25 +1257,31 @@ fn stream_plant_tiles(
         None => placed_for + creating.elapsed() >= budget,
     };
     for t in needed.iter().filter(|t| within(t)) {
-        if tiles.placing.len() >= MAX_TILES_IN_FLIGHT {
+        let in_flight = tiles.placing.len();
+        if in_flight >= MAX_TILES_IN_FLIGHT {
             break;
         }
-        if tiles.tiles.contains_key(&t.key) || tiles.placing.contains_key(&t.key) {
-            continue;
-        }
-        if t.key.class != SizeClass::Boulder && tiles.rail_clearance.is_none() {
+        if !plant_candidate(
+            t.key.class,
+            tiles.tiles.contains_key(&t.key) || tiles.placing.contains_key(&t.key),
+            tiles.rail_clearance.is_some(),
+        ) {
             continue;
         }
         // Plants keep off the settlements: a tile waits until every settlement tile that can
         // reach it is placed (without settlements, nothing is reserved).
-        let reserve = match settlements
+        let Some(reserve) = settlements
             .as_deref()
-            .map(|s| s.field_for(t.key.rect(), &view.grid))
-        {
-            None => None,
-            Some(Some(reserve)) => reserve,
-            Some(None) => continue,
+            .map_or(Some(None), |s| s.field_for(t.key.rect(), &view.grid))
+        else {
+            continue;
         };
+        // Charge reservation work before deciding whether to start the placer.
+        let spent =
+            matches!(settings.mode, GenMode::Budgeted { budget } if new_placers_spent(budget));
+        if !plant_admission(in_flight, spent) {
+            break;
+        }
         let placing = match settings.mode {
             #[cfg(not(target_arch = "wasm32"))]
             GenMode::Parallel => {
@@ -1272,13 +1300,6 @@ fn stream_plant_tiles(
                         start.map_or(0.0, |s| s.elapsed().as_secs_f32() * 1e3),
                     )
                 }))
-            }
-            // Time-boxed: a new placer (its tile's boundary projected) only within the budget,
-            // or when none is in flight.
-            GenMode::Budgeted { budget }
-                if !tiles.placing.is_empty() && new_placers_spent(budget) =>
-            {
-                break;
             }
             _ => {
                 let field = PlantField {

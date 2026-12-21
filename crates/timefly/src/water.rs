@@ -691,6 +691,7 @@ pub struct DrawnWater {
 pub struct WaterPlugin;
 
 impl Plugin for WaterPlugin {
+    #[tracing::instrument(name = "WaterPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let water = Shader::from_wesl(
             include_str!("../assets/shaders/water.wesl"),

@@ -2417,3 +2417,15 @@ fn live_model_lod_scale_drop_refreshes_plant_pool_ranges_and_slots() {
     assert!(checked_pools > 0);
     assert!(checked_slots > 0);
 }
+
+#[test]
+fn architecture_plant_admission_respects_clearance_and_progress() {
+    use SizeClass::{Boulder, Tree};
+    assert!(!plant_candidate(Tree, false, false));
+    assert!(plant_candidate(Boulder, false, false));
+    assert!(!plant_candidate(Tree, true, true));
+    assert!(plant_candidate(Tree, false, true));
+    assert!(plant_admission(0, true));
+    assert!(!plant_admission(1, true));
+    assert!(!plant_admission(MAX_TILES_IN_FLIGHT, false));
+}

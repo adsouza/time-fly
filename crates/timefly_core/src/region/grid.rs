@@ -6,6 +6,8 @@
 //! It lives apart from the generator so that readers depend on the data, not on the code that
 //! makes it: the generator uses the drawn-surface rules in `terrain`, and `terrain` reads grids.
 
+use std::sync::Arc;
+
 use bevy_math::DVec3;
 use half::f16;
 
@@ -239,20 +241,44 @@ impl RegionSpec {
     }
 }
 
+/// Clones share a token until a writer requests mutable ground. A key
+/// keeps its token alive without retaining the field's large arrays.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct GroundId(Arc<()>);
+
+impl PartialEq for GroundId {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+/// Process-local cache metadata has no bearing on field equality or encoding.
+#[derive(Clone, Debug, Default)]
+pub(super) struct GroundRevision {
+    id: GroundId,
+}
+
+impl PartialEq for GroundRevision {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 /// One square grid centred on the region, row-major with row 0 at the north edge
 /// (`z = −size/2`) and column 0 at the west edge (`x = −size/2`). Each dense
 /// layer has `res × res` entries. After [`Self::free_rivers`] only the dense river
 /// layer is empty. Its footprint and geometry remain available through [`Self::sampled_river`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
-    pub(crate) ground_features: Vec<super::ground_feature::GroundFeature>,
+    pub(super) revision: GroundRevision,
+    pub(super) ground_features: Vec<super::ground_feature::GroundFeature>,
     /// The rock-layer zones over the field ([`super::strata`]): the inner field's, in eras
     /// drawn from today's terrain; empty elsewhere.
     pub(crate) strata: Vec<super::strata::StrataZone>,
     pub(crate) res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
-    pub(crate) elevation_m: Vec<f32>,
+    pub(super) elevation_m: Vec<f32>,
     /// `[biome class, vegetation era, ice × 255, shore flag]`.
     pub(crate) volcanic: Vec<super::volcano::VolcanicSurface>,
     pub(crate) surface: Vec<[u8; 4]>,
@@ -270,21 +296,30 @@ pub struct Field {
     pub(crate) surveyed_land: crate::region::land_cover::Survey,
     /// The water surface (m): sea level 0, a lake's level or a river's surface; where there is
     /// no water, [`NO_WATER_DROP_M`] below the ground ([`water`]'s rule).
-    pub(crate) water_level_m: Vec<f32>,
+    pub(super) water_level_m: Vec<f32>,
     /// f16 bits of `[ribbon_m, flow_east_mps, flow_north_mps, offset_m]` where the water is a
     /// river, [`RIVER_NONE`] elsewhere ([`water`]'s encoding).
-    pub(crate) river: Vec<[u16; 4]>,
+    pub(super) river: Vec<[u16; 4]>,
     /// One bit per texel, set on a river texel: kept by [`free_rivers`](Self::free_rivers)
     /// when it drops `river`, so readers still tell rivers from standing water
     /// ([`is_river`](Self::is_river)). Empty until then.
-    pub(crate) river_mask: Vec<u64>,
+    pub(super) river_mask: Vec<u64>,
     /// First packed river in each mask word.
-    pub(crate) river_starts: Vec<u32>,
+    pub(super) river_starts: Vec<u32>,
     /// Ribbon and offset bits for the set bits of the mask, in texel order.
-    pub(crate) river_geometry: Vec<[u16; 2]>,
+    pub(super) river_geometry: Vec<[u16; 2]>,
 }
 
 impl Field {
+    pub(crate) fn ground_id(&self) -> GroundId {
+        self.revision.id.clone()
+    }
+
+    fn changing_ground(&mut self) {
+        // No allocation while generating a field with no observers.
+        Arc::make_mut(&mut self.revision.id.0);
+    }
+
     /// A field with no water: every water level [`NO_WATER_DROP_M`] below the ground, no river,
     /// zero ecology bytes (the post-pass not run, the continent unknown) and no land use.
     pub fn dry(res: u32, size_m: f64, elevation_m: Vec<f32>, surface: Vec<[u8; 4]>) -> Field {
@@ -297,6 +332,7 @@ impl Field {
         let landuse = vec![LANDUSE_NONE; elevation_m.len()];
         let forest = vec![FOREST_NONE; elevation_m.len()];
         let field = Field {
+            revision: Default::default(),
             ground_features: Default::default(),
             strata: Vec::new(),
             volcanic: vec![Default::default(); elevation_m.len()],
@@ -337,6 +373,7 @@ impl Field {
     ) -> Field {
         let total = res as usize * res as usize;
         Field {
+            revision: Default::default(),
             ground_features,
             strata: Vec::new(),
             res,
@@ -358,6 +395,7 @@ impl Field {
     /// Appends rows a generator built (texel time), unchecked: the caller validates the whole
     /// field's shape once its rows are in.
     pub fn append_rows(&mut self, rows: FieldRows) {
+        self.changing_ground();
         self.elevation_m.extend(rows.elevation_m);
         self.surface.extend(rows.surface);
         self.volcanic.extend(rows.volcanic);
@@ -368,6 +406,7 @@ impl Field {
     }
     /// The region's ground features, for the generator's passes that record them.
     pub fn ground_features_mut(&mut self) -> &mut Vec<super::ground_feature::GroundFeature> {
+        self.changing_ground();
         &mut self.ground_features
     }
     /// The surveyed land cover projected onto the field.
@@ -378,6 +417,7 @@ impl Field {
         &self.elevation_m
     }
     pub fn elevation_m_mut(&mut self) -> &mut [f32] {
+        self.changing_ground();
         &mut self.elevation_m
     }
     pub fn volcanic(&self) -> &[super::volcano::VolcanicSurface] {
@@ -411,12 +451,14 @@ impl Field {
         &self.water_level_m
     }
     pub fn water_level_m_mut(&mut self) -> &mut [f32] {
+        self.changing_ground();
         &mut self.water_level_m
     }
     pub fn river(&self) -> &[[u16; 4]] {
         &self.river
     }
     pub fn river_mut(&mut self) -> &mut [[u16; 4]] {
+        self.changing_ground();
         &mut self.river
     }
 
@@ -609,7 +651,7 @@ impl RegionGrid {
         &mut self,
         keep: impl FnMut(&super::ground_feature::GroundFeature) -> bool,
     ) {
-        self.inner.ground_features.retain(keep);
+        self.inner.ground_features_mut().retain(keep);
     }
     /// The bytes its fields and boulders hold, by capacity.
     pub fn bytes(&self) -> usize {

@@ -240,3 +240,19 @@ fn the_fly_flown_into_rock_bounces_and_never_ends_inside_it() {
         assert!(bounced, "heading {k}: never bounced");
     }
 }
+
+#[test]
+fn architecture_rock_placements_skip_waiting_tiles_before_counting_slots() {
+    let needed = [(0, 0), (1, 0), (2, 0), (3, 0)];
+    let plan = |in_flight| {
+        rock_placements(
+            &needed,
+            |k| k.0 == 0,
+            |k| (k.0 != 1).then_some(k.0),
+            in_flight,
+        )
+    };
+    assert_eq!(plan(None), vec![((2, 0), 2), ((3, 0), 3)]);
+    assert_eq!(plan(Some(MAX_ROCK_TILES_IN_FLIGHT - 1)), vec![((2, 0), 2)]);
+    assert!(plan(Some(MAX_ROCK_TILES_IN_FLIGHT)).is_empty());
+}

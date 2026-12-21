@@ -384,14 +384,7 @@ pub fn scaled_size(full: UVec2, scale: f32) -> UVec2 {
     (full.as_vec2() * scale).round().as_uvec2().max(UVec2::ONE)
 }
 
-/// A window position (logical pixels) in a view whose logical size differs from the window's:
-/// the region camera's while it draws into the scaled image.
-pub fn window_to_view(position: Vec2, window_logical: Vec2, view_logical: Vec2) -> Vec2 {
-    if window_logical.x <= 0.0 || window_logical.y <= 0.0 {
-        return position;
-    }
-    position * view_logical / window_logical
-}
+pub use crate::application::view::window_to_view;
 
 /// The image the region camera draws into at `size`: uninitialised (it is drawn over every
 /// frame), sampled bilinearly by the stretch.

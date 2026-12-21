@@ -58,6 +58,8 @@ use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, drawn_ground_m, sel
 use tracing::instrument;
 
 use crate::application::flight::FlyEye;
+use crate::application::view::DrawnRegion;
+pub use crate::application::view::{RegionViewSystems, TerrainSceneSystems, TerrainSettings};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
@@ -96,22 +98,10 @@ pub const WIREFRAME_KEY: KeyCode = KeyCode::F2;
 
 const EARTH_RADIUS_M: f32 = (EARTH_RADIUS_KM * 1000.0) as f32;
 
-/// Systems that build, replace and tear down the [`TerrainScene`]. The sky and the water order
-/// themselves after it.
-#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct TerrainSceneSystems;
-
 /// The system that selects the patches and grows, shows and bounds the patch pool. The water
 /// orders itself after it, since it draws a patch of its own on every pool slot.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct TerrainPatchSystems;
-
-/// The system that switches between the globe and region cameras (`TerrainSettings::visible`).
-/// Whatever writes the fly's pose for the active camera (`crate::fly_camera::FlySystems::Apply`,
-/// `crate::globe_flight::GlobeFlightSystems::Apply`) runs after it, so on a swap frame the pose
-/// is the newly active world's.
-#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct RegionViewSystems;
 
 /// Terrain options set at launch.
 #[derive(Resource, Copy, Clone, Debug, PartialEq, Eq)]
@@ -161,29 +151,6 @@ pub fn metro_roofscape(
 ) -> bool {
     use timefly_core::settlement::{Style, Tier, style_at};
     style_at(timefly_core::geo::render_to_geo(centre), age, Tier::Town) == Style::Metro
-}
-
-/// What the terrain shows. Tasks 8 and 9 hide the terrain (and give the view back to the globe
-/// camera) with `visible = false`.
-#[derive(Resource, Copy, Clone, Debug, PartialEq, Eq)]
-pub struct TerrainSettings {
-    pub visible: bool,
-    pub wireframe: bool,
-    /// While set, a replaced [`ActiveRegion`] waits: the scene keeps drawing the grid it has.
-    /// Region navigation holds a snapshot change's new region until the fade fully covers the
-    /// view, then releases it in the frame it moves the camera, so terrain and camera change
-    /// together.
-    pub hold_swap: bool,
-}
-
-impl Default for TerrainSettings {
-    fn default() -> Self {
-        TerrainSettings {
-            visible: true,
-            wireframe: false,
-            hold_swap: false,
-        }
-    }
 }
 
 /// A pooled patch entity; it draws buffer slot `slot` (its [`MeshTag`]).
@@ -589,6 +556,7 @@ pub fn height_range_m(grid: &RegionGrid) -> [f32; 2] {
 pub struct TerrainCdlodPlugin;
 
 impl Plugin for TerrainCdlodPlugin {
+    #[tracing::instrument(name = "TerrainCdlodPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_terrain_shaders(&mut app.world_mut().resource_mut::<Assets<Shader>>());
         crate::textures::add_natural_textures(app);
@@ -629,7 +597,9 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
         .add_systems(
             Update,
             (
-                sync_terrain_scene.in_set(TerrainSceneSystems),
+                (sync_terrain_scene, publish_drawn_region)
+                    .chain()
+                    .in_set(TerrainSceneSystems),
                 toggle_wireframe,
                 sync_region_view.in_set(RegionViewSystems),
                 // The quality ladder (M4 Task 13d): the noise simplification, then the scale.
@@ -792,6 +762,38 @@ fn free_rivers(grid: &mut Arc<RegionGrid>) {
             );
         }
         None => debug!("the region grid is shared; its river texels stay"),
+    }
+}
+
+/// Publish after deferred scene insertion/removal. Navigation reads the
+/// previous frame before synchronization, flight reads this frame after it.
+fn publish_drawn_region(
+    mut commands: Commands,
+    scene: Option<Res<TerrainScene>>,
+    drawn: Option<ResMut<DrawnRegion>>,
+) {
+    let Some(scene) = scene else {
+        if drawn.is_some() {
+            commands.remove_resource::<DrawnRegion>();
+        }
+        return;
+    };
+    let next = || DrawnRegion {
+        grid: scene.grid.clone(),
+        camera: scene.camera,
+        settings: scene.settings,
+        holds_cloud: scene.holds_cloud(),
+    };
+    if let Some(mut drawn) = drawn {
+        if !Arc::ptr_eq(&drawn.grid, &scene.grid)
+            || drawn.camera != scene.camera
+            || drawn.settings != scene.settings
+            || drawn.holds_cloud != scene.holds_cloud()
+        {
+            *drawn = next();
+        }
+    } else {
+        commands.insert_resource(next());
     }
 }
 

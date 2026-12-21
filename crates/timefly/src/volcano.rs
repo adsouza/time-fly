@@ -23,6 +23,7 @@ use timefly_core::{
 
 pub struct VolcanoPlugin;
 impl Plugin for VolcanoPlugin {
+    #[tracing::instrument(name = "VolcanoPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_systems(
             Update,

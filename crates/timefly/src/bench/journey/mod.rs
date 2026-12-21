@@ -981,6 +981,7 @@ fn update_journey_banner(
 pub struct JourneyBenchPlugin(pub JourneyBenchConfig);
 
 impl Plugin for JourneyBenchPlugin {
+    #[tracing::instrument(name = "JourneyBenchPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.insert_resource(JourneyBench::new(self.0.clone()))
             // The time writer's resources, so the bench sets each route's age with or without

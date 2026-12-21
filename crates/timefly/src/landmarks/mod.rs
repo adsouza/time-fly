@@ -47,6 +47,7 @@ pub const COLLIDER_RANGE_M: f64 = 400.0;
 pub struct LandmarksPlugin;
 
 impl Plugin for LandmarksPlugin {
+    #[tracing::instrument(name = "LandmarksPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         glass::register(app);
         surface::register(app);

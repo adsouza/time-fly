@@ -174,6 +174,7 @@ fn tile_available(
 
 pub struct PoliticalMapPlugin;
 impl Plugin for PoliticalMapPlugin {
+    #[tracing::instrument(name = "PoliticalMapPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_asset::<Tile>()
             .init_asset::<Borders>()

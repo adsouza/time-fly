@@ -2,22 +2,22 @@
 use super::ReplayTrace;
 use super::placement::{FlyPlacements, FlyPlacer};
 use super::position::{FlyPlace, Place, ShotWorld};
+use crate::application::view::DrawnRegion;
+use crate::application::view::GlobeCameraSync;
+use crate::application::view::{GlobeCamera, GlobeRenderStatus};
 use crate::args::NoiseMode;
 use crate::args::RenderScaleArg;
 use crate::clock::{LoadClock, add_load_clock};
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::session::UtcTime;
 use crate::fly_camera::{FlyChase, FlyState, FlySystems, apply_fly};
-use crate::globe::GlobeCameraSync;
 use crate::globe_flight::{
     GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, apply_globe_flight,
 };
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, ResumeDescent};
 use crate::region::{ActiveRegion, RegionRequested, RegionState, RegionSystems, RequestPurpose};
 use crate::render_origin::RenderOrigin;
-use crate::scene::{GlobeCamera, GlobeRenderStatus};
 use crate::terrain::NoiseQuality;
-use crate::terrain::TerrainScene;
 use crate::terrain::render_scale::RenderScale;
 use crate::time::{GlobeTimeWriter, TimeChangeCause, TimeChanged};
 use bevy::ecs::system::SystemParam;
@@ -379,6 +379,7 @@ pub fn parse_shot(text: &str) -> Result<ShotPose, SnapshotError> {
 pub struct ShotRestorePlugin;
 
 impl Plugin for ShotRestorePlugin {
+    #[tracing::instrument(name = "ShotRestorePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_load_clock(app);
         app.add_message::<TimeChanged>()
@@ -426,7 +427,7 @@ pub(crate) struct ShotSources<'w, 's> {
     flight: Res<'w, GlobeFlightState>,
     look: Res<'w, GlobeLook>,
     fly: Res<'w, FlyState>,
-    scene: Option<Res<'w, TerrainScene>>,
+    scene: Option<Res<'w, DrawnRegion>>,
     session: Option<Res<'w, SessionInfo>>,
     windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
     globe_cameras: Query<'w, 's, &'static Transform, With<GlobeCamera>>,
@@ -875,7 +876,7 @@ fn descend_to_saved_place(
 /// space).
 fn hold_region_camera(
     held: Res<HeldCamera>,
-    scene: Option<Res<TerrainScene>>,
+    scene: Option<Res<DrawnRegion>>,
     origin: Option<Res<RenderOrigin>>,
     mut transforms: Query<&mut Transform>,
 ) {

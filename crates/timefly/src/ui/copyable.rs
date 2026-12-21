@@ -131,6 +131,7 @@ pub fn copy_button(target: Entity) -> impl Bundle {
 pub struct CopyableUiPlugin;
 
 impl Plugin for CopyableUiPlugin {
+    #[tracing::instrument(name = "CopyableUiPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         if !app.is_plugin_added::<ClipboardPlugin>() {
             app.add_plugins(ClipboardPlugin);
