@@ -87,3 +87,23 @@ pub(super) fn beit_al_ajaib(s: &mut Site) {
         hip(s, DARK, [0., 13., 9., 10.], 27., 30.);
     }
 }
+
+/// Jugol courtyard houses (Harar Jugol).
+pub(super) fn harar_jugol(s: &mut Site) {
+    s.with_finish(Finish::Whitewash, |s| {
+        for x in [-21., 0., 21.] {
+            for z in [-12., 12.] {
+                court(s, LIME, [x, z, 20., 20.], 1., 0., 3.);
+                s.block(WHITE, [x, z - 5., 18., 9.], 0., 6.);
+                s.block([66, 138, 138], [x, z + 10., 2., 0.3], 0., 2.6);
+            }
+        }
+    });
+    if s.phase == Some("merchant") {
+        s.block([193, 168, 114], [0., -16., 18., 10.], 6., 10.);
+        s.with_finish(Finish::Timber, |s| {
+            gallery(s, WOOD, [0., -9., 19., 4.], 6., 4., 7)
+        });
+        hip(s, [128, 114, 88], [0., -14., 21., 17.], 10., 13.);
+    }
+}

@@ -93,6 +93,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Medina,
         family: "mediterranean-stone",
     },
+    // Harar
+    Quarter {
+        at: [9.3099, 42.1376],
+        extent: [0.0035, 0.0045],
+        from: 1500,
+        style: Style::Medina,
+        family: "mediterranean-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

@@ -1104,5 +1104,21 @@
         39.18963
       ]
     ]
+  },
+  {
+    "id": "harar",
+    "name": "Harar Jugol: Jugol courtyard houses",
+    "center": [
+      9.30992,
+      42.13793
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Jugol courtyard houses",
+        9.30992,
+        42.13793
+      ]
+    ]
   }
 ]

@@ -21350,15 +21350,32 @@
         "fitted": 5,
         "wings": 23
       }
+    },
+    "historic-harar": {
+      "first_pack": 3802,
+      "packs": 3,
+      "buildings": 43837,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "ghsl_2018": 43771,
+        "default": 64
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51504714,
-  "records": 52436843,
-  "bytes": 445803625,
+  "buildings": 51548551,
+  "records": 52480680,
+  "bytes": 446168801,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301848,
+    "large": 301853,
     "conflicts": 111853,
     "fitted": 84781,
     "wings": 396488

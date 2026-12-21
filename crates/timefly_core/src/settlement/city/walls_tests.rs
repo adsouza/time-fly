@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 81);
+    assert_eq!(walls.len(), 82);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -1065,5 +1065,16 @@ fn jaisalmer_traced_circuit_starts_with_the_historic_ramparts() {
     };
     assert!(!present(1155.));
     assert!(present(1156.));
+    assert!(present(2026.));
+}
+
+#[test]
+fn harar_traced_circuit_starts_with_the_historic_ramparts() {
+    let present = |year| {
+        traced_standing(year, [9.3093, 42.1371], 1500.)
+            .any(|s| s.built == CalendarYear::from_chronology(1560).unwrap())
+    };
+    assert!(!present(1559.));
+    assert!(present(1560.));
     assert!(present(2026.));
 }

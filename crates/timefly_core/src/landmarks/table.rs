@@ -51,7 +51,7 @@ use std::sync::LazyLock;
 /// Khorsabad (Dur-Sharrukin) monuments occupy 1095–1096.
 /// Çatalhöyük monuments occupy 1097–1098.
 /// Historic city ensembles (#825) begin at 1099.
-pub const MAX_RANK: u32 = 1117;
+pub const MAX_RANK: u32 = 1118;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

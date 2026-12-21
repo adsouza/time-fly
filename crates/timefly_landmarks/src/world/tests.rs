@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 963);
+    assert_eq!(tested.len(), 964);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1446,6 +1446,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("ghadames-roofs", 1500, [10., 7., 7.], true),
         ("djenne-market", 1861, [0., 7., 8.], true),
         ("beit-al-ajaib", 2020, [0., 23., 13.], false),
+        ("harar-jugol", 1900, [0., 8., -16.], true),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

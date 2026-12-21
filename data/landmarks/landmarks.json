@@ -95545,6 +95545,62 @@
           ]
         }
       ]
+    },
+    {
+      "id": "harar-jugol",
+      "group": "harar",
+      "rank": 1118,
+      "name": "Jugol courtyard houses",
+      "category": "Historic buildings",
+      "anchor": [
+        9.30992,
+        42.13793
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          72,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1560,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "harar-jugol",
+            "phase": "adai"
+          },
+          "top_m": 6,
+          "caption": "whitewashed Harari compounds around stepped inner courts",
+          "sources": [
+            "https://whc.unesco.org/en/list/1189/",
+            "https://en.wikipedia.org/wiki/Harar"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "harar-jugol",
+            "phase": "merchant"
+          },
+          "top_m": 13,
+          "caption": "Indian merchant house with a timber gallery among the compounds",
+          "sources": [
+            "https://whc.unesco.org/en/list/1189/",
+            "https://en.wikipedia.org/wiki/Harar"
+          ]
+        }
+      ]
     }
   ]
 }
