@@ -660,6 +660,66 @@ fn place_globe(worlds: &mut RestoreWorlds, pose: &RestorePose) -> CameraShot {
     }
 }
 
+/// All the inputs to restoration after matching the frame's request outcomes.
+struct RestoreFrame {
+    kind: RestoreKind,
+    stage: RestoreStage,
+    wanted: Option<RegionSpec>,
+    active: Option<RegionSpec>,
+    shown: bool,
+    terrain_changed: bool,
+    interactive: bool,
+    state: Option<RegionState>,
+    phase: Option<NavPhase>,
+    failed: bool,
+    waited_s: f64,
+}
+
+struct RestorePlan {
+    observation: Observation,
+    action: RestoreAction,
+    set_time: bool,
+    descend: bool,
+    fallback_to_globe: bool,
+    same_spec: bool,
+    hold_region_camera: bool,
+}
+
+/// A resume tolerates a moved snapshot but must release a camera that could
+/// now be underground. A repro waits for the saved era and holds the exact shot.
+fn restore_plan(frame: RestoreFrame) -> RestorePlan {
+    let resume = frame.kind == RestoreKind::Resume;
+    let pair = frame.active.zip(frame.wanted);
+    let entered = frame.shown
+        && pair.is_some_and(|(active, want)| {
+            same_centre(active.center, want.center) && (resume || active.snapshot == want.snapshot)
+        });
+    let same_spec = pair.is_some_and(|(active, want)| same_spec(&active, &want));
+    let observation = Observation {
+        interactive: frame.interactive,
+        wants_region: frame.wanted.is_some(),
+        entered,
+        flying: frame.state.is_none_or(|s| s == RegionState::InRegion)
+            && frame.phase.is_none_or(|p| p == NavPhase::Flying),
+        failed: frame.failed,
+        waited_s: frame.waited_s,
+    };
+    let action = restore_step(frame.stage, observation);
+    RestorePlan {
+        observation,
+        action,
+        set_time: matches!(
+            action,
+            RestoreAction::RequestRegion | RestoreAction::PlaceGlobe
+        ),
+        descend: action == RestoreAction::RequestRegion && resume,
+        fallback_to_globe: action == RestoreAction::GiveUp && resume && frame.active.is_none(),
+        same_spec,
+        hold_region_camera: action == RestoreAction::PlaceRegion
+            && (!resume || (same_spec && !frame.terrain_changed)),
+    }
+}
+
 /// Steps a repro: the globe pose once the globe is interactive; or the region asked for, and
 /// the fly placed once it is entered. A region that fails to load, or is not flown in within
 /// [`RESTORE_GIVE_UP_S`], ends the repro with a warning (a resume then flies on over the globe
@@ -679,9 +739,7 @@ fn restore_shot(
     mut commands: Commands,
 ) {
     let restore = &mut *restore;
-    let resume = restore.kind == RestoreKind::Resume;
     let pose = &restore.pose;
-    let now = state.map(|s| *s.get());
     let mut failed = false;
     for event in outcomes.read() {
         let shown = matches!(event.result, RegionResult::Shown(_));
@@ -707,44 +765,38 @@ fn restore_shot(
         }
         failed |= restore.pending.observe(event.id, shown);
     }
-    let entered = restore.pending.shown
-        && pose.region.is_some_and(|(want, _)| {
-            region.as_ref().is_some_and(|r| {
-                same_centre(r.grid.spec.center, want.center)
-                    && (resume || r.grid.spec.snapshot == want.snapshot)
-            })
-        });
     let now_load = std::time::Duration::try_from_secs_f64(clock.elapsed_s).unwrap_or_default();
     let waited_s = restore
         .requested_at
         .map_or(0.0, |start| now_load.saturating_sub(start).as_secs_f64());
-    let observation = Observation {
+    let plan = restore_plan(RestoreFrame {
+        kind: restore.kind,
+        stage: restore.stage,
+        wanted: pose.region.map(|(spec, _)| spec),
+        active: region.as_ref().map(|r| r.grid.spec),
+        shown: restore.pending.shown,
+        terrain_changed: restore.terrain_changed,
         interactive: matches!(
             status.as_deref(),
             Some(GlobeRenderStatus::Interactive { .. })
         ),
-        wants_region: pose.region.is_some(),
-        entered,
-        flying: now.is_none_or(|s| s == RegionState::InRegion)
-            && nav.is_none_or(|n| n.phase == NavPhase::Flying),
+        state: state.map(|s| *s.get()),
+        phase: nav.map(|n| n.phase),
         failed,
         waited_s,
-    };
+    });
     if restore.stage == RestoreStage::Requested
         && !failed
         && let Some(trace) = trace.as_deref_mut()
     {
         trace.record(ReplayEvent::Frame {
-            entered,
-            flying: observation.flying,
+            entered: plan.observation.entered,
+            flying: plan.observation.flying,
             waited_s,
         });
     }
-    let action = restore_step(restore.stage, observation);
-    if matches!(
-        action,
-        RestoreAction::RequestRegion | RestoreAction::PlaceGlobe
-    ) {
+    let action = plan.action;
+    if plan.set_time {
         worlds.time.set(pose.era, TimeChangeCause::Restore);
     }
     let label = restore.label();
@@ -766,7 +818,7 @@ fn restore_shot(
             }
             restore.pending.id = Some(RequestId(id.id));
             restore.requested_at = Some(now_load);
-            if resume {
+            if plan.descend {
                 // The view swings round to the saved place and descends to it while the region
                 // loads (`timefly_core::flight::resume`).
                 let (_, fly) = pose.region.expect("a region pose");
@@ -811,7 +863,7 @@ fn restore_shot(
                 commands.write_message(crate::region::RegionCancelRequested(id));
             }
             // Failure messages arrive before NextState takes effect.
-            if resume && region.is_none() {
+            if plan.fallback_to_globe {
                 place_globe(&mut worlds, pose);
                 // A saved dive point at the flight floor would immediately dive again.
                 let globe = worlds.placer.globe_mut();
@@ -822,20 +874,21 @@ fn restore_shot(
         }
         RestoreAction::PlaceRegion => {
             commands.remove_resource::<ResumeDescent>();
-            let (want, fly) = pose.region.expect("entered a saved region");
-            let same = region
-                .as_ref()
-                .is_some_and(|r| same_spec(&r.grid.spec, &want));
+            let (_, fly) = pose.region.expect("entered a saved region");
             *worlds.placer.place_in_region() = fly;
             worlds.fly_chase.reset();
             // Changed ground can bury a saved camera. Let the chase reset on resume.
-            if !resume || (same && !restore.terrain_changed) {
+            if plan.hold_region_camera {
                 commands.insert_resource(HeldCamera {
                     world: ShotWorld::Region,
                     camera: pose.camera,
                 });
             }
-            info!(file = pose.file, same_spec = same, "{label}: in its region");
+            info!(
+                file = pose.file,
+                same_spec = plan.same_spec,
+                "{label}: in its region"
+            );
         }
     }
     restore.stage = action.next(restore.stage);
@@ -919,5 +972,92 @@ fn release_held_camera(
     if key || button || scrolled || touched {
         info!("the held camera is released");
         commands.remove_resource::<HeldCamera>();
+    }
+}
+
+#[cfg(test)]
+mod restore_tests {
+    use super::*;
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
+
+    #[test]
+    fn streaming_restore_distinguishes_repro_from_resume() {
+        let spec = RegionSpec::new(geo_to_render(latlon_to_geo(42., 3.)), YearsBp(0.), 1);
+        let frame = || RestoreFrame {
+            kind: RestoreKind::Resume,
+            stage: RestoreStage::Requested,
+            wanted: Some(spec),
+            active: Some(spec),
+            shown: true,
+            terrain_changed: false,
+            interactive: true,
+            state: Some(RegionState::InRegion),
+            phase: Some(NavPhase::Flying),
+            failed: false,
+            waited_s: 1.,
+        };
+        let request = restore_plan(RestoreFrame {
+            stage: RestoreStage::WaitGlobe,
+            ..frame()
+        });
+        assert!(request.set_time && request.descend);
+        assert!(restore_plan(frame()).hold_region_camera);
+        assert!(
+            !restore_plan(RestoreFrame {
+                terrain_changed: true,
+                ..frame()
+            })
+            .hold_region_camera
+        );
+        let moved = Some(RegionSpec {
+            snapshot: YearsBp(500.),
+            ..spec
+        });
+        let resumed = restore_plan(RestoreFrame {
+            active: moved,
+            ..frame()
+        });
+        assert_eq!(resumed.action, RestoreAction::PlaceRegion);
+        assert!(!resumed.hold_region_camera);
+        assert_eq!(
+            restore_plan(RestoreFrame {
+                kind: RestoreKind::Repro,
+                active: moved,
+                ..frame()
+            })
+            .action,
+            RestoreAction::Wait
+        );
+        assert!(
+            restore_plan(RestoreFrame {
+                kind: RestoreKind::Repro,
+                terrain_changed: true,
+                ..frame()
+            })
+            .hold_region_camera
+        );
+        assert_eq!(
+            restore_plan(RestoreFrame {
+                shown: false,
+                ..frame()
+            })
+            .action,
+            RestoreAction::Wait
+        );
+        assert!(
+            restore_plan(RestoreFrame {
+                active: None,
+                failed: true,
+                ..frame()
+            })
+            .fallback_to_globe
+        );
+        assert!(
+            !restore_plan(RestoreFrame {
+                failed: true,
+                ..frame()
+            })
+            .fallback_to_globe
+        );
     }
 }

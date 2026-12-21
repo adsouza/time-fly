@@ -1217,6 +1217,38 @@ pub(crate) fn climate_wait_max_s(hydro_wait_s: f64) -> f64 {
     (f64::from(HOLD_MAX_S) - hydro_wait_s - f64::from(EXPECTED_GEN_S)).max(0.0)
 }
 
+/// Only a neighbour crossing the same era must match a fallback already
+/// visible on screen. An explicit entry or time change can retry the era.
+fn keep_shown_biomes(purpose: RequestPurpose, neighbour_keeps_today: bool) -> bool {
+    purpose == RequestPurpose::Neighbour && neighbour_keeps_today
+}
+
+/// The timeout applies to both loads, but only a still-pending source falls
+/// back. An already resolved source (even an intentional absence) is kept.
+#[derive(Debug, PartialEq)]
+enum ClimatePlan {
+    Wait,
+    Start,
+    Timeout { climate: bool, landuse: bool },
+}
+
+fn climate_plan(
+    climate_ready: bool,
+    landuse_ready: bool,
+    since_s: f64,
+    max_s: f64,
+    now_s: f64,
+) -> ClimatePlan {
+    match climate_step(climate_ready && landuse_ready, since_s, max_s, now_s) {
+        ClimateStep::Wait => ClimatePlan::Wait,
+        ClimateStep::Start => ClimatePlan::Start,
+        ClimateStep::GiveUp => ClimatePlan::Timeout {
+            climate: !climate_ready,
+            landuse: !landuse_ready,
+        },
+    }
+}
+
 /// The climate stage (M4 Task 4): once the era's climate grids are in (or the region has none:
 /// the present, beyond 120 ka, or the climate unavailable), starts the run. It waits only on
 /// asset loads, each bounded by its timeout and the whole wait by [`climate_wait_max_s`], and
@@ -1239,8 +1271,10 @@ pub(super) fn advance_climate(
 ) {
     let Some(mut job) = job else { return };
     let spec = job.spec;
-    let keeps_today = job.purpose == RequestPurpose::Neighbour
-        && shown.neighbour_keeps_today(active.as_deref(), spec.snapshot);
+    let keeps_today = keep_shown_biomes(
+        job.purpose,
+        shown.neighbour_keeps_today(active.as_deref(), spec.snapshot),
+    );
     let Stage::Climate {
         needed_tiles,
         missing_tiles,
@@ -1276,31 +1310,40 @@ pub(super) fn advance_climate(
     // Land use is the same for a neighbour that keeps today's biomes: it reads the age.
     let landuse_ready =
         landuse_gate.region_landuse(spec.snapshot, landuse, &server, &mut grids, now_s);
-    let ready = climate_ready.is_some() && landuse_ready.is_some();
+    let plan = climate_plan(
+        climate_ready.is_some(),
+        landuse_ready.is_some(),
+        *since_s,
+        *max_s,
+        now_s,
+    );
     if let Some(mut trace) = trace {
         trace.record(ReplayEvent::Climate {
-            ready,
+            ready: plan == ClimatePlan::Start,
             since_s: *since_s,
             max_s: *max_s,
             now_s,
         });
     }
-    let (climate, landuse_steps) = match climate_step(ready, *since_s, *max_s, now_s) {
-        ClimateStep::Wait => return,
-        ClimateStep::Start => (climate_ready.flatten(), landuse_ready.flatten()),
-        ClimateStep::GiveUp => {
+    match plan {
+        ClimatePlan::Wait => return,
+        ClimatePlan::Start => {}
+        ClimatePlan::Timeout {
+            climate,
+            landuse: missing_landuse,
+        } => {
             let why = format!(
                 "did not load within the {max_s:.1} s the hop's hold leaves after the era's pass"
             );
-            if climate_ready.is_none() {
+            if climate {
                 gate.give_up(wait, &format!("the climate grids {why}"));
             }
-            if landuse_ready.is_none() {
+            if missing_landuse {
                 landuse_gate.give_up(landuse, &format!("the land-use steps {why}"));
             }
-            (climate_ready.flatten(), landuse_ready.flatten())
         }
-    };
+    }
+    let (climate, landuse_steps) = (climate_ready.flatten(), landuse_ready.flatten());
     debug!(
         age_years = spec.snapshot.0,
         climate = if climate.is_some() { "era" } else { "today" },
@@ -1357,12 +1400,40 @@ pub(super) fn advance_climate(
         },
         land_use: landuse.source(spec.snapshot),
     };
-    #[cfg(not(target_arch = "wasm32"))]
-    let run = match settings.mode {
+    let run = start_generation(
+        settings.mode,
+        inputs,
+        probe,
+        #[cfg(not(target_arch = "wasm32"))]
+        early.take(),
+        #[cfg(target_arch = "wasm32")]
+        hydro_cache.as_deref(),
+    );
+    job.stage = Stage::Running {
+        provenance,
+        run,
+        tiles_fetched: *tiles_fetched,
+        bytes_fetched: *bytes_fetched,
+        fallback,
+        hydro_wait: *hydro_wait,
+        hydrology,
+        apron_uses_overview,
+        historical_biomes,
+    };
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn start_generation(
+    mode: GenMode,
+    inputs: GenInputs,
+    probe: Duration,
+    early: Option<EarlyFillTask>,
+) -> Running {
+    match mode {
         GenMode::Parallel => {
             // The run takes up the lattice fill started with the tiles, waiting for it if need
             // be, and shares its cancel flag.
-            let (fill, cancel) = match early.take() {
+            let (fill, cancel) = match early {
                 Some(e) => (e.task, e.cancel),
                 None => (None, crate::work::CancelOnDrop(Arc::default())),
             };
@@ -1380,36 +1451,31 @@ pub(super) fn advance_climate(
             }
         }
         GenMode::Budgeted { budget } => Running::Budgeted(BudgetedRun::new(inputs, budget, probe)),
+    }
+}
+
+// On the web the worker makes every region while it runs, whatever the mode (the web's is
+// time-boxed); the time-boxed run on the main thread is the fallback.
+#[cfg(target_arch = "wasm32")]
+fn start_generation(
+    mode: GenMode,
+    inputs: GenInputs,
+    probe: Duration,
+    hydro_cache: Option<&crate::hydro::HydroCache>,
+) -> Running {
+    let budget = match mode {
+        GenMode::Budgeted { budget } => budget,
+        GenMode::Parallel => web_budget(),
     };
-    // On the web the worker makes every region while it runs, whatever the mode (the web's is
-    // time-boxed); the time-boxed run on the main thread is the fallback.
-    #[cfg(target_arch = "wasm32")]
-    let run = {
-        let budget = match settings.mode {
-            GenMode::Budgeted { budget } => budget,
-            GenMode::Parallel => web_budget(),
-        };
-        // The era's pass inputs, for the worker to run its own pass on.
-        let pass = inputs.hydro.as_ref().and_then(|h| {
-            let (kept, pass) = hydro_cache.as_deref()?.with_inputs(h.age)?;
-            Arc::ptr_eq(&kept, h).then_some(pass)
-        });
-        match super::worker::submit(inputs, pass.as_deref(), probe) {
-            Ok(run) => Running::Worker(run),
-            Err(inputs) => Running::Budgeted(BudgetedRun::new(*inputs, budget, probe)),
-        }
-    };
-    job.stage = Stage::Running {
-        provenance,
-        run,
-        tiles_fetched: *tiles_fetched,
-        bytes_fetched: *bytes_fetched,
-        fallback,
-        hydro_wait: *hydro_wait,
-        hydrology,
-        apron_uses_overview,
-        historical_biomes,
-    };
+    // The era's pass inputs, for the worker to run its own pass on.
+    let pass = inputs.hydro.as_ref().and_then(|h| {
+        let (kept, pass) = hydro_cache?.with_inputs(h.age)?;
+        Arc::ptr_eq(&kept, h).then_some(pass)
+    });
+    match super::worker::submit(inputs, pass.as_deref(), probe) {
+        Ok(run) => Running::Worker(run),
+        Err(inputs) => Running::Budgeted(BudgetedRun::new(*inputs, budget, probe)),
+    }
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -1574,6 +1640,48 @@ mod tests {
     use timefly_core::surface::{FrameMeta, FrameSource};
 
     use super::*;
+
+    #[test]
+    fn streaming_climate_keeps_shown_biomes_only_for_neighbours() {
+        assert!(keep_shown_biomes(RequestPurpose::Neighbour, true));
+        assert!(!keep_shown_biomes(RequestPurpose::Neighbour, false));
+        for purpose in [
+            RequestPurpose::Enter,
+            RequestPurpose::Snapshot,
+            RequestPurpose::Approach,
+        ] {
+            assert!(!keep_shown_biomes(purpose, true));
+        }
+    }
+
+    #[test]
+    fn streaming_climate_falls_back_only_for_unresolved_inputs() {
+        use ClimatePlan::*;
+        let plan = |climate, landuse, now| climate_plan(climate, landuse, 2., 3., now);
+        assert_eq!(plan(true, false, 4.9), Wait);
+        assert_eq!(
+            plan(false, true, 5.),
+            Timeout {
+                climate: true,
+                landuse: false
+            }
+        );
+        assert_eq!(
+            plan(true, false, 5.),
+            Timeout {
+                climate: false,
+                landuse: true
+            }
+        );
+        assert_eq!(
+            plan(false, false, 6.),
+            Timeout {
+                climate: true,
+                landuse: true
+            }
+        );
+        assert_eq!(plan(true, true, 5.), Start);
+    }
 
     /// ICE-6G frames at 0 and 21 ka, the bridge at 30 ka and a PaleoDEM at 100 Ma; the sea
     /// stood 120 m lower at 21 ka.

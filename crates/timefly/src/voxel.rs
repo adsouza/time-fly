@@ -46,6 +46,7 @@ use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::region::biome::{BiomeClass, VegetationEra};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
+use timefly_core::settlement::SettlementField;
 use timefly_core::spatial::TileRect;
 use timefly_core::terrain::blended_height_m;
 use timefly_core::voxel::mesh::{Mesher, RockMesh};
@@ -64,6 +65,7 @@ use crate::scatter::{
 };
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::plant_tag;
+use crate::scene::stream::{GridStep, grid_step};
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::settlement::tiles::SettlementTiles;
 use crate::terrain::material::{PaletteKind, palette_image};
@@ -179,13 +181,52 @@ enum Placing {
     Steps(Box<TileSteps>),
 }
 
-/// A shown tile: its entity, its features, and the frame it was last needed in.
+impl Placing {
+    fn start(
+        mode: GenMode,
+        view: &PlantView,
+        reserve: Option<Arc<SettlementField>>,
+        rect: TileRect,
+        measure: bool,
+    ) -> Self {
+        #[cfg(target_arch = "wasm32")]
+        let _ = measure;
+        match mode {
+            #[cfg(not(target_arch = "wasm32"))]
+            GenMode::Parallel => {
+                let (grid, lod) = (view.grid.clone(), view.settings);
+                Placing::Task(AsyncComputeTaskPool::get().spawn(async move {
+                    let field = RockField {
+                        settlements: reserve.as_deref(),
+                        ..RockField::new(&grid, lod)
+                    };
+                    build_tile(&field, rect, measure)
+                }))
+            }
+            _ => {
+                // Placement itself is cheap (most cells are turned away unread); the meshing is
+                // what the time box slices.
+                let field = RockField {
+                    settlements: reserve.as_deref(),
+                    ..RockField::new(&view.grid, view.settings)
+                };
+                Placing::Steps(Box::new(TileSteps {
+                    features: features_in(&field, rect),
+                    next: 0,
+                    mesher: None,
+                    built: Vec::new(),
+                }))
+            }
+        }
+    }
+}
+
+/// A shown tile and its collision and drawing data.
 #[derive(Debug)]
 struct ShownTile {
     entity: Entity,
     features: Vec<RockFeature>,
     triangles: usize,
-    last_needed: u64,
 }
 
 /// The rock tiles: the grid they belong to, the shown ones and those being placed.
@@ -195,7 +236,6 @@ pub struct RockTiles {
     awaiting: Option<RegionSpec>,
     shown: HashMap<(i64, i64), ShownTile>,
     placing: HashMap<(i64, i64), Placing>,
-    frame: u64,
 }
 
 impl RockTiles {
@@ -207,19 +247,21 @@ impl RockTiles {
         changed_to: Option<RegionSpec>,
         commands: &mut Commands,
     ) -> bool {
-        if let Some(spec) = changed_to
-            && self.grid.as_ref().is_none_or(|g| g.spec != spec)
-        {
-            self.clear(commands);
-            self.awaiting = (grid.spec != spec).then_some(spec);
-        }
-        if self.awaiting.is_some_and(|spec| grid.spec != spec) {
-            return false;
-        }
-        self.awaiting = None;
-        if !self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid)) {
-            self.clear(commands);
-            self.grid = Some(grid.clone());
+        match grid_step(self.grid.as_ref(), self.awaiting, changed_to, grid) {
+            GridStep::Await(spec) => {
+                if self.grid.is_some() {
+                    self.clear(commands);
+                }
+                self.awaiting = Some(spec);
+                return false;
+            }
+            GridStep::Replace => {
+                self.clear(commands);
+                self.awaiting = None;
+
+                self.grid = Some(grid.clone());
+            }
+            GridStep::Continue => {}
         }
         true
     }
@@ -481,7 +523,6 @@ fn spawn_tile(
     rock: &RockMaterials,
     key: (i64, i64),
     built: Vec<BuiltFeature>,
-    frame: u64,
 ) -> ShownTile {
     let rect = rock_tile_rect(key.0, key.1);
     let anchor = DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]);
@@ -512,27 +553,77 @@ fn spawn_tile(
         entity,
         features: built.into_iter().map(|b| b.feature).collect(),
         triangles,
-        last_needed: frame,
     }
 }
 
-/// Plan in distance order. A pending settlement skips a tile without
-/// consuming a worker slot. Time-sliced placements share a frame budget.
-fn rock_placements<T>(
-    needed: &[(i64, i64)],
-    known: impl Fn(&(i64, i64)) -> bool,
-    reserve: impl Fn((i64, i64)) -> Option<T>,
-    parallel_in_flight: Option<usize>,
-) -> Vec<((i64, i64), T)> {
-    let limit =
-        parallel_in_flight.map_or(usize::MAX, |n| MAX_ROCK_TILES_IN_FLIGHT.saturating_sub(n));
-    needed
-        .iter()
+type RockKey = (i64, i64);
+
+struct RockPlan<T> {
+    install: Vec<(RockKey, T)>,
+    evict: Vec<RockKey>,
+    cancel: Vec<RockKey>,
+    candidates: Vec<RockKey>,
+    slots: usize,
+}
+
+impl<T> RockPlan<T> {
+    /// A grid swap can clear the collision surface even if no jobs finished.
+    fn changes_obstacles(&self, grid_cleared: bool) -> bool {
+        grid_cleared || !self.install.is_empty() || !self.evict.is_empty()
+    }
+
+    // Gather reservations lazily, stopping at the worker limit. Waiting for a
+    // settlement never consumes a slot or blocks a farther, ready tile.
+    fn starts<R>(&self, reserve: impl Fn(RockKey) -> Option<R>) -> Vec<(RockKey, R)> {
+        self.candidates
+            .iter()
+            .copied()
+            .filter_map(|key| Some((key, reserve(key)?)))
+            .take(self.slots)
+            .collect()
+    }
+}
+
+/// Finished jobs have already left the queue. Keep their results in the wider
+/// retention window, but spend worker slots only inside the placement window.
+fn rock_plan<T, S, P>(
+    needed: &[RockKey],
+    keep: &[RockKey],
+    shown: &HashMap<RockKey, S>,
+    placing: &HashMap<RockKey, P>,
+    mut finished: Vec<(RockKey, T)>,
+    parallel: bool,
+) -> RockPlan<T> {
+    finished.retain(|(k, _)| keep.contains(k));
+    let cancel: Vec<_> = placing
+        .keys()
+        .filter(|k| !needed.contains(k))
         .copied()
-        .filter(|key| !known(key))
-        .filter_map(|key| Some((key, reserve(key)?)))
-        .take(limit)
-        .collect()
+        .collect();
+    let slots = if parallel {
+        MAX_ROCK_TILES_IN_FLIGHT.saturating_sub(placing.len() - cancel.len())
+    } else {
+        usize::MAX
+    };
+    RockPlan {
+        evict: shown
+            .keys()
+            .filter(|k| !keep.contains(k))
+            .copied()
+            .collect(),
+        candidates: needed
+            .iter()
+            .copied()
+            .filter(|k| {
+                !shown.contains_key(k)
+                    && !placing.contains_key(k)
+                    && !finished.iter().any(|(key, _)| key == k)
+            })
+            .collect(),
+        slots,
+        cancel,
+        install: finished,
+    }
 }
 
 /// Streams the rock tiles round the camera (module docs).
@@ -571,21 +662,58 @@ pub fn stream_rock_tiles(
         );
         return;
     }
-    tiles.frame += 1;
-    let frame = tiles.frame;
     let camera = view.camera_local_m;
     let ground = f64::from(blended_height_m(&view.grid, camera.x, camera.z));
     let needed = needed_rock_tiles(camera, ground, ROCK_WINDOW_M);
     let keep = needed_rock_tiles(camera, ground, ROCK_KEEP_M);
-    let mut changed = false;
-    for key in &needed {
-        if let Some(t) = tiles.shown.get_mut(key) {
-            t.last_needed = frame;
+    let finished = gather_finished(tiles, &needed, settings.mode, start);
+    let parallel = matches!(settings.mode, GenMode::Parallel) && cfg!(not(target_arch = "wasm32"));
+    let plan = rock_plan(
+        &needed,
+        &keep,
+        &tiles.shown,
+        &tiles.placing,
+        finished,
+        parallel,
+    );
+    let starts = plan.starts(|(x, z)| {
+        settlements.as_deref().map_or(Some(None), |s| {
+            s.field_for(rock_tile_rect(x, z), &view.grid)
+        })
+    });
+    let changed = plan.changes_obstacles(before != tiles.shown.len());
+    for (key, built) in plan.install {
+        if stats.measure {
+            stats.mesh_ms.extend(built.iter().map(|b| b.ms));
         }
+        let tile = spawn_tile(&mut commands, &mut meshes, &rock, key, built);
+        tiles.shown.insert(key, tile);
     }
-    // Finished placements become tiles.
-    let mut finished: Vec<((i64, i64), Vec<BuiltFeature>)> = Vec::new();
-    match settings.mode {
+    for key in plan.evict {
+        let tile = tiles.shown.remove(&key).expect("planned from shown tiles");
+        commands.entity(tile.entity).despawn();
+    }
+    for key in plan.cancel {
+        tiles.placing.remove(&key);
+    }
+    for (key, reserve) in starts {
+        let rect = rock_tile_rect(key.0, key.1);
+        let placing = Placing::start(settings.mode, &view, reserve, rect, stats.measure);
+        tiles.placing.insert(key, placing);
+    }
+    publish(tiles, &mut stats, &mut obstacles, changed);
+    stats.stream_ms = start.elapsed().as_secs_f64() * 1e3;
+}
+
+/// Collect completed worker results or step the frame's budget on the main thread.
+fn gather_finished(
+    tiles: &mut RockTiles,
+    needed: &[RockKey],
+    mode: GenMode,
+    start: Instant,
+) -> Vec<(RockKey, Vec<BuiltFeature>)> {
+    let mut finished = Vec::new();
+    match mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
             tiles.placing.retain(|&key, placing| match placing {
@@ -600,78 +728,12 @@ pub fn stream_rock_tiles(
             });
         }
         #[cfg(target_arch = "wasm32")]
-        GenMode::Parallel => step_nearest(tiles, &needed, start + web_rock_budget(), &mut finished),
+        GenMode::Parallel => step_nearest(tiles, needed, start + web_rock_budget(), &mut finished),
         GenMode::Budgeted { budget } => {
-            step_nearest(tiles, &needed, start + budget, &mut finished);
+            step_nearest(tiles, needed, start + budget, &mut finished);
         }
     }
-    for (key, built) in finished {
-        if !keep.contains(&key) {
-            continue;
-        }
-        if stats.measure {
-            stats.mesh_ms.extend(built.iter().map(|b| b.ms));
-        }
-        let tile = spawn_tile(&mut commands, &mut meshes, &rock, key, built, frame);
-        tiles.shown.insert(key, tile);
-        changed = true;
-    }
-    // Tiles out of reach go; placements no longer needed are dropped (a task with it).
-    let shown_before = tiles.shown.len();
-    tiles.shown.retain(|key, t| {
-        let kept = keep.contains(key);
-        if !kept {
-            commands.entity(t.entity).despawn();
-        }
-        kept
-    });
-    changed |= tiles.shown.len() != shown_before;
-    tiles.placing.retain(|key, _| needed.contains(key));
-    // New placements, nearest first.
-    let parallel = matches!(settings.mode, GenMode::Parallel) && cfg!(not(target_arch = "wasm32"));
-    let plan = rock_placements(
-        &needed,
-        |k| tiles.shown.contains_key(k) || tiles.placing.contains_key(k),
-        |(x, z)| {
-            settlements.as_deref().map_or(Some(None), |s| {
-                s.field_for(rock_tile_rect(x, z), &view.grid)
-            })
-        },
-        parallel.then_some(tiles.placing.len()),
-    );
-    for (key, reserve) in plan {
-        let rect = rock_tile_rect(key.0, key.1);
-        let placing = match settings.mode {
-            #[cfg(not(target_arch = "wasm32"))]
-            GenMode::Parallel => {
-                let (grid, lod, measure) = (view.grid.clone(), view.settings, stats.measure);
-                Placing::Task(AsyncComputeTaskPool::get().spawn(async move {
-                    let field = RockField {
-                        settlements: reserve.as_deref(),
-                        ..RockField::new(&grid, lod)
-                    };
-                    build_tile(&field, rect, measure)
-                }))
-            }
-            _ => {
-                // Placement itself is cheap (most cells are turned away unread); the meshing is
-                // what the time box slices.
-                let field = RockField {
-                    settlements: reserve.as_deref(),
-                    ..RockField::new(&view.grid, view.settings)
-                };
-                Placing::Steps(Box::new(TileSteps {
-                    features: features_in(&field, rect),
-                    next: 0,
-                    mesher: None,
-                    built: Vec::new(),
-                }))
-            }
-        };
-        tiles.placing.insert(key, placing);
-    }
-    publish(tiles, &mut stats, &mut obstacles, changed);
-    stats.stream_ms = start.elapsed().as_secs_f64() * 1e3;
+    finished
 }
 
 /// Steps the nearest needed tile being placed (then the next) until `deadline`, moving finished

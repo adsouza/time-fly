@@ -119,8 +119,16 @@ These come from the design spec (§19 and §20) and are followed throughout:
   pure function, write the result. For example, navigation's decision is
   `timefly_flow::navigate::step_nav`, a pure function of one frame's inputs, and
   `region::navigate` is the shell around it.
-  For example, an opaque hop placement requests a throttle reset. The shell applies it to
-  the input resources before placing the fly. The core can cache immutable, build-pinned data:
+  An opaque hop placement requests a throttle reset. The shell applies it to the input
+  resources before placing the fly.
+  Tile streaming uses the same pattern in stages. Plants and rocks share
+  [the grid transition rules](crates/timefly/src/scene/stream.rs). After collecting finished
+  work, [the plant planner](crates/timefly/src/plants/tiles/plan.rs) decides visibility,
+  distance caps, pool refreshes, eviction and placement priority. The shell gathers settlement
+  reservations one tile at a time so the budget check includes each lookup and the cost of
+  starting earlier placements. [The rock planner](crates/timefly/src/voxel.rs) keeps finished
+  tiles in a wider window than the one used for starting work.
+  The core can cache immutable, build-pinned data:
   `hydrology::levels::shipped_lake_levels` parses the same shipped bytes once, independently
   of the clock, caller and order of queries.
 - **Deterministic memos.** Apart from those `OnceLock`s, the core holds no locks, cells or
