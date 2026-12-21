@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 908);
+    assert_eq!(tested.len(), 944);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1330,4 +1330,96 @@ fn nineveh_monuments_evolve_across_eras() {
     assert!((top("nineveh-nergal-gate", -680) - 16.0).abs() < 1.5);
     assert!((top("nineveh-nergal-gate", -500) - 4.0).abs() < 1.5);
     assert!((top("nineveh-nergal-gate", 1980) - 14.0).abs() < 1.5);
+}
+
+#[test]
+fn hattusa_thebes_zhengzhou_and_linzi_monuments_evolve_across_eras() {
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+    assert!(standing_at(e("hattusa-buyukkale"), YearsBp::of_year(-1700)).is_none());
+    assert!((top("hattusa-buyukkale", -1300) - 16.0).abs() < 1.5);
+    assert!((top("hattusa-buyukkale", -1000) - 6.0).abs() < 1.5);
+    assert!((top("hattusa-yerkapi", -1300) - 28.0).abs() < 1.5);
+    assert!((top("hattusa-lion-gate", 2000) - 6.6).abs() < 1.5);
+    assert!((top("thebes-luxor-temple", -1350) - 20.5).abs() < 1.5);
+    assert!((top("thebes-luxor-temple", -1200) - 25.0).abs() < 1.5);
+    assert!(standing_at(e("thebes-avenue-of-sphinxes"), YearsBp::of_year(-1000)).is_none());
+    assert!((top("thebes-avenue-of-sphinxes", 1000) - 1.9).abs() < 1.5);
+    assert!((top("thebes-ramesseum", -1200) - 22.0).abs() < 1.5);
+    assert!((top("thebes-ramesseum", 0) - 14.0).abs() < 1.5);
+    assert!(occupied(&at("thebes-medinet-habu", -1100), 146., 10., -11.));
+    assert!(!occupied(&at("thebes-malkata", -1000), -60., 6., -20.));
+    assert!(occupied(
+        &at("zhengzhou-palace-platforms", -1500),
+        -40.,
+        1.,
+        -30.
+    ));
+    assert!((top("linzi-huangongtai", 1000) - 14.0).abs() < 1.5);
+    assert!(standing_at(e("linzi-jixia-academy"), YearsBp::of_year(-400)).is_none());
+}
+
+#[test]
+fn mari_amarna_caral_and_knossos_monuments_evolve_across_eras() {
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+    // Zimri-Lim's palace rises over the Early Dynastic one, then Hammurabi burns it.
+    assert!((top("mari-royal-palace", -2400) - 9.0).abs() < 1.5);
+    assert!((top("mari-royal-palace", -1780) - 12.0).abs() < 1.5);
+    assert!((top("mari-royal-palace", -1500) - 4.5).abs() < 1.5);
+    // Akhetaten stands for barely a generation.
+    assert!(standing_at(e("amarna-great-aten-temple"), YearsBp::of_year(-1400)).is_none());
+    assert!((top("amarna-great-aten-temple", -1340) - 10.0).abs() < 1.5);
+    assert!((top("amarna-great-aten-temple", -1000) - 1.5).abs() < 1.5);
+    assert!(occupied(&at("amarna-great-palace", -1340), 10., 8., 30.));
+    assert!(!occupied(&at("amarna-great-palace", -1000), 10., 8., 30.));
+    // Caral's pyramid climbs 28 m above its sunken circular plaza.
+    assert!((top("caral-piramide-mayor", -2500) - 29.0).abs() < 1.5);
+    assert!(standing_at(e("caral-galeria"), YearsBp::of_year(-2550)).is_none());
+    // Knossos: the Neopalatial east wing, the ruin, then Evans's concrete.
+    assert!((top("knossos-palace", -1800) - 8.0).abs() < 1.5);
+    assert!((top("knossos-palace", -1500) - 14.0).abs() < 1.5);
+    assert!((top("knossos-palace", 1900) - 3.5).abs() < 1.5);
+    assert!((top("knossos-palace", 1950) - 9.5).abs() < 1.5);
+    assert!((top("knossos-little-palace", -1500) - 8.0).abs() < 1.5);
+}
+
+#[test]
+fn mycenae_nimrud_khorsabad_and_catalhoyuk_monuments_evolve_across_eras() {
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+    // The Lion Gate's relief stands over the passage from about 1250 BCE.
+    assert!(standing_at(e("mycenae-lion-gate"), YearsBp::of_year(-1300)).is_none());
+    assert!(!occupied(&at("mycenae-lion-gate", -1200), 0., 2., 0.));
+    assert!(occupied(&at("mycenae-lion-gate", -1200), 0., 4.2, 0.));
+    assert!((top("mycenae-treasury-of-atreus", 2000) - 14.0).abs() < 1.5);
+    assert!((top("mycenae-palace", -1300) - 9.0).abs() < 1.5);
+    // Nimrud: Ashurnasirpal's throne room, the ruin, the rubble of 2015.
+    assert!((top("nimrud-northwest-palace", -800) - 13.0).abs() < 1.5);
+    assert!((top("nimrud-northwest-palace", 1950) - 3.5).abs() < 1.5);
+    assert!((top("nimrud-northwest-palace", 2020) - 2.0).abs() < 1.5);
+    // Khorsabad's palace terrace and its painted ziggurat.
+    assert!((top("khorsabad-palace", -710) - 36.0).abs() < 1.5);
+    assert!(occupied(&at("khorsabad-palace", -710), 0., 6., 0.));
+    assert!((top("khorsabad-palace", 0) - 28.0).abs() < 1.5);
+    // Çatalhöyük's East Mound grows house on house into its tell.
+    assert!(top("catalhoyuk-east-mound", -7000) < top("catalhoyuk-east-mound", -6600));
+    assert!((top("catalhoyuk-east-mound", -5000) - 20.0).abs() < 1.5);
+    assert!((top("catalhoyuk-east-mound", 2020) - 26.0).abs() < 1.5);
+    assert!(standing_at(e("catalhoyuk-west-mound"), YearsBp::of_year(-6500)).is_none());
 }

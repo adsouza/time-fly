@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 70);
+    assert_eq!(walls.len(), 79);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -920,4 +920,128 @@ fn nineveh_switches_from_citadel_to_sennacherib_stone_walls_until_612_bce() {
             .next()
             .is_none()
     );
+}
+
+#[test]
+fn hattusa_keeps_its_stone_socled_circuit_until_the_bronze_age_collapse() {
+    let standing = |year: i32| {
+        let grid = flat_grid(40.0148, 34.617, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Hattusa").expect("Hattusa");
+        let city = city_of(fp, f64::from(year)).expect("recorded Hattusa");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(-1600), None);
+    for year in [-1500, -1300, -1200] {
+        assert_eq!(
+            standing(year),
+            Some(("hattusa-walls", Build::Masonry)),
+            "{year}"
+        );
+    }
+    assert!(
+        traced_standing(-1000.0, [40.0148, 34.617], 2000.0)
+            .next()
+            .is_none()
+    );
+}
+
+#[test]
+fn zhengzhou_shang_city_stands_inside_its_erligang_rampart() {
+    let standing = |year: i32| {
+        let grid = flat_grid(34.751, 113.681, year);
+        let fps = region_footprints(&grid);
+        let fp = fps
+            .iter()
+            .find(|f| f.name == "Zhengzhou Shang City")
+            .expect("Zhengzhou Shang City");
+        let city = city_of(fp, f64::from(year)).expect("recorded Zhengzhou Shang City");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(
+        standing(-1500),
+        Some(("zhengzhou-shang-wall", Build::Rampart))
+    );
+    assert!(
+        traced_standing(-1200.0, [34.7558, 113.6747], 2000.0)
+            .next()
+            .is_none()
+    );
+}
+
+#[test]
+fn linzi_adds_the_tian_small_city_beside_the_great_city() {
+    let great = CalendarYear::from_chronology(-550).unwrap();
+    let small = CalendarYear::from_chronology(-386).unwrap();
+    let near = |year: f64, at| {
+        traced_standing(year, at, 3000.0)
+            .map(|s| s.built)
+            .collect::<Vec<_>>()
+    };
+    assert!(near(-450.0, [36.872, 118.3596]).contains(&great));
+    assert!(!near(-450.0, [36.8485, 118.3362]).contains(&small));
+    assert!(near(-300.0, [36.8485, 118.3362]).contains(&small));
+    assert!(near(400.0, [36.872, 118.3596]).is_empty());
+}
+
+#[test]
+fn mari_keeps_its_circular_rampart_until_hammurabi() {
+    let standing = |year: i32| {
+        let grid = flat_grid(34.5502, 40.888, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Mari").expect("Mari");
+        let city = city_of(fp, f64::from(year)).expect("recorded Mari");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    for year in [-2500, -1800] {
+        assert_eq!(
+            standing(year),
+            Some(("mari-rampart", Build::Rampart)),
+            "{year}"
+        );
+    }
+    // The outer dyke rings the rampart until both are abandoned.
+    let built = |year: f64| {
+        traced_standing(year, [34.5502, 40.888], 1500.0)
+            .map(|s| s.build)
+            .collect::<Vec<_>>()
+    };
+    assert!(built(-2000.0).contains(&Build::Earth));
+    assert!(built(-1500.0).is_empty());
+}
+
+#[test]
+fn mycenae_and_nimrud_keep_their_citadel_walls() {
+    let standing = |name: &str, at: [f64; 2], year: i32| {
+        let grid = flat_grid(at[0], at[1], year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == name).expect(name);
+        let city = city_of(fp, f64::from(year)).expect(name);
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(
+        standing("Mycenae", [37.7304, 22.757], -1300),
+        Some(("mycenae-cyclopean", Build::Masonry))
+    );
+    assert_eq!(
+        standing("Nimrud", [36.099, 43.3289], -800),
+        Some(("nimrud-citadel", Build::Masonry))
+    );
+    assert!(
+        traced_standing(-500.0, [36.099, 43.3289], 1500.0)
+            .next()
+            .is_none()
+    );
+}
+
+#[test]
+fn dur_sharrukin_stands_walled_from_sargon_to_the_fall_of_assyria() {
+    let near = |year: f64| traced_standing(year, [36.5036, 43.2338], 1500.0).count();
+    assert_eq!(near(-720.0), 0);
+    assert!(near(-700.0) >= 10);
+    assert_eq!(near(-600.0), 0);
 }

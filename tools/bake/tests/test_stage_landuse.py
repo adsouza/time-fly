@@ -84,7 +84,7 @@ def test_fails_on_another_step_count(tmp_path):
     source = fake_bake(tmp_path / "landuse", LABELS)
     out = stage(source, tmp_path / "site" / "landuse")
     assert out.returncode != 0
-    assert "lists 3 steps, expected 29" in out.stderr
+    assert "lists 3 steps, expected 32" in out.stderr
 
 
 def test_fails_on_a_missing_or_altered_step(tmp_path):
@@ -114,7 +114,7 @@ def test_the_committed_bake_stages(tmp_path):
     assert out.returncode == 0, out.stderr
     manifest = json.loads((SHIPPED / "manifest.json").read_text())
     labels = [s["label"] for s in manifest["steps"]]
-    unread = {"1200AD", "1300AD", "1400AD", "1700AD", "2000AD"}
+    unread = {"1700AD", "2000AD"}
     assert labels == [s for s in landuse.STEPS if s not in unread]
 
 

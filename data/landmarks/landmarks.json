@@ -92420,6 +92420,2155 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hattusa-buyukkale",
+      "group": "hattusa",
+      "rank": 1063,
+      "name": "Büyükkale, Royal Citadel of Hattusa",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        40.016004,
+        34.619719
+      ],
+      "yaw_deg": 20.0,
+      "footprint": {
+        "rect": [
+          260,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-buyukkale",
+            "phase": "old"
+          },
+          "top_m": 14,
+          "caption": "Old Hittite royal citadel on the Büyükkale ridge",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa"
+          ]
+        },
+        {
+          "from": -1350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-buyukkale",
+            "phase": "empire"
+          },
+          "top_m": 16,
+          "caption": "Empire-period palace with the pillared audience hall and tablet archives",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa",
+            "https://www.openstreetmap.org/relation/1598209 (OpenStreetMap contributors, ODbL: site outline, mapped gates and temple walls)"
+          ]
+        },
+        {
+          "from": -1180,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-buyukkale",
+            "phase": "ruin"
+          },
+          "top_m": 6,
+          "caption": "burnt stone socles of the palace terraces",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hattusa-great-temple",
+      "group": "hattusa",
+      "rank": 1064,
+      "name": "Great Temple of Hattusa (Temple 1)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        40.02001,
+        34.61552
+      ],
+      "yaw_deg": 40.0,
+      "footprint": {
+        "rect": [
+          170,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-great-temple",
+            "phase": "empire"
+          },
+          "top_m": 12.5,
+          "caption": "temple of the Storm God of Hatti and the Sun Goddess of Arinna inside its storerooms",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa",
+            "https://www.openstreetmap.org/way/1210999807 (OpenStreetMap contributors, ODbL: Temple 1)"
+          ]
+        },
+        {
+          "from": -1180,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-great-temple",
+            "phase": "ruin"
+          },
+          "top_m": 2.8,
+          "caption": "excavated stone socles of the temple and its storerooms",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hattusa-lion-gate",
+      "group": "hattusa",
+      "rank": 1065,
+      "name": "Lion Gate of Hattusa",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        40.01005,
+        34.61012
+      ],
+      "yaw_deg": 140.0,
+      "footprint": {
+        "rect": [
+          44,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-lion-gate",
+            "phase": "empire"
+          },
+          "top_m": 13.5,
+          "caption": "towered city gate with lion-carved jambs and a parabolic arch",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa",
+            "https://www.openstreetmap.org/relation/16174053 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -1180,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-lion-gate",
+            "phase": "ruin"
+          },
+          "top_m": 6.6,
+          "caption": "lion jambs standing in the stone gate socle",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hattusa-yerkapi",
+      "group": "hattusa",
+      "rank": 1066,
+      "name": "Yerkapı Rampart and Sphinx Gate",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        40.00618,
+        34.61673
+      ],
+      "yaw_deg": 95.0,
+      "footprint": {
+        "rect": [
+          260,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-yerkapi",
+            "phase": "empire"
+          },
+          "top_m": 28,
+          "caption": "stone-faced rampart with the Sphinx Gate and postern tunnel",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa",
+            "https://www.openstreetmap.org/way/1418962955 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -1180,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-yerkapi",
+            "phase": "ruin"
+          },
+          "top_m": 21,
+          "caption": "the glacis and postern tunnel, the gate towers fallen",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hattusa-upper-city-temples",
+      "group": "hattusa",
+      "rank": 1067,
+      "name": "Temple Quarter of the Upper City",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        40.0105,
+        34.617
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          240,
+          200
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-upper-city-temples",
+            "phase": "empire"
+          },
+          "top_m": 9,
+          "caption": "courtyard temples of the thirteenth-century Upper City",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa"
+          ]
+        },
+        {
+          "from": -1180,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hattusa-upper-city-temples",
+            "phase": "ruin"
+          },
+          "top_m": 2,
+          "caption": "stone foundations of some thirty temples",
+          "sources": [
+            "https://whc.unesco.org/en/list/377/",
+            "https://en.wikipedia.org/wiki/Hattusa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thebes-luxor-temple",
+      "group": "thebes",
+      "rank": 1068,
+      "name": "Luxor Temple",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.699587,
+        32.639259
+      ],
+      "yaw_deg": 36.0,
+      "footprint": {
+        "rect": [
+          270,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1390,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-luxor-temple",
+            "phase": "amenhotep3"
+          },
+          "top_m": 20.5,
+          "caption": "Amenhotep III's sanctuary, sun court and processional colonnade",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Luxor_Temple",
+            "https://www.openstreetmap.org/way/1079039494 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-luxor-temple",
+            "phase": "ramesside"
+          },
+          "top_m": 25,
+          "caption": "Ramesses II's court, pylon, seated colossi and obelisk pair",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Luxor_Temple",
+            "https://www.openstreetmap.org/way/1079039494 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-luxor-temple",
+            "phase": "ruin"
+          },
+          "top_m": 25,
+          "caption": "unroofed temple inside the Roman camp",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Luxor_Temple",
+            "https://www.openstreetmap.org/way/1079039494 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": 1836,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-luxor-temple",
+            "phase": "paris"
+          },
+          "top_m": 25,
+          "caption": "one obelisk left after its pair went to the Place de la Concorde",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Luxor_Temple",
+            "https://www.openstreetmap.org/way/1079039494 (OpenStreetMap contributors, ODbL)",
+            "https://en.wikipedia.org/wiki/Luxor_Obelisks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thebes-avenue-of-sphinxes",
+      "group": "thebes",
+      "rank": 1069,
+      "name": "Avenue of Sphinxes",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.70715,
+        32.6471
+      ],
+      "yaw_deg": 43.7,
+      "footprint": {
+        "rect": [
+          1980,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -380,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-avenue-of-sphinxes",
+            "phase": "nectanebo"
+          },
+          "top_m": 3.1,
+          "caption": "Nectanebo I's sphinx-lined way from Luxor to Karnak",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt",
+            "https://www.openstreetmap.org/way/384948047 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-avenue-of-sphinxes",
+            "phase": "ruin"
+          },
+          "top_m": 1.9,
+          "caption": "broken sphinxes along the buried way",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-avenue-of-sphinxes",
+            "phase": "restored"
+          },
+          "top_m": 3.1,
+          "caption": "excavated avenue reopened in 2021",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt",
+            "https://en.wikipedia.org/wiki/Avenue_of_Sphinxes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thebes-medinet-habu",
+      "group": "thebes",
+      "rank": 1070,
+      "name": "Medinet Habu (Mortuary Temple of Ramesses III)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.719661,
+        32.601077
+      ],
+      "yaw_deg": 138.0,
+      "footprint": {
+        "rect": [
+          320,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1170,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-medinet-habu",
+            "phase": "ramesses3"
+          },
+          "top_m": 24,
+          "caption": "Ramesses III's temple and palace inside a fortified wall and High Gate",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt",
+            "https://www.openstreetmap.org/way/89828345 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-medinet-habu",
+            "phase": "ruin"
+          },
+          "top_m": 24,
+          "caption": "pylons and court after the town of Djeme was abandoned",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thebes-ramesseum",
+      "group": "thebes",
+      "rank": 1071,
+      "name": "Ramesseum",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.727808,
+        32.610345
+      ],
+      "yaw_deg": 130.0,
+      "footprint": {
+        "rect": [
+          300,
+          230
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1270,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-ramesseum",
+            "phase": "ramesses2"
+          },
+          "top_m": 22,
+          "caption": "Ramesses II's mortuary temple with vaulted storerooms and colossus",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt",
+            "https://www.openstreetmap.org/way/89828305 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-ramesseum",
+            "phase": "ruin"
+          },
+          "top_m": 14,
+          "caption": "broken pylons and the fallen colossus of Ramesses II",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thebes-malkata",
+      "group": "thebes",
+      "rank": 1072,
+      "name": "Malkata Palace of Amenhotep III",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.715632,
+        32.593089
+      ],
+      "yaw_deg": 40.0,
+      "footprint": {
+        "rect": [
+          300,
+          220
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1390,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-malkata",
+            "phase": "amenhotep3"
+          },
+          "top_m": 8.5,
+          "caption": "painted mud-brick jubilee palace of Amenhotep III",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt",
+            "https://www.openstreetmap.org/way/346643540 (OpenStreetMap contributors, ODbL)",
+            "https://en.wikipedia.org/wiki/Malkata"
+          ]
+        },
+        {
+          "from": -1330,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-malkata",
+            "phase": "ruin"
+          },
+          "top_m": 2.1,
+          "caption": "low wall stubs of the abandoned palace",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thebes-deir-el-medina",
+      "group": "thebes",
+      "rank": 1073,
+      "name": "Deir el-Medina Workmen's Village",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.72846,
+        32.60139
+      ],
+      "yaw_deg": 8.0,
+      "footprint": {
+        "rect": [
+          140,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-deir-el-medina",
+            "phase": "village"
+          },
+          "top_m": 5,
+          "caption": "walled village of the royal tomb-builders",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt",
+            "https://www.openstreetmap.org/way/89828313 (OpenStreetMap contributors, ODbL)",
+            "https://en.wikipedia.org/wiki/Deir_el-Medina"
+          ]
+        },
+        {
+          "from": -1070,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "thebes-deir-el-medina",
+            "phase": "ruin"
+          },
+          "top_m": 1.9,
+          "caption": "excavated house walls along the village street",
+          "sources": [
+            "https://whc.unesco.org/en/list/87/",
+            "https://en.wikipedia.org/wiki/Thebes,_Egypt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zhengzhou-palace-platforms",
+      "group": "zhengzhou-shang",
+      "rank": 1074,
+      "name": "Palace Platforms of the Zhengzhou Shang City",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.7601,
+        113.681
+      ],
+      "yaw_deg": 20.0,
+      "footprint": {
+        "rect": [
+          220,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zhengzhou-palace-platforms",
+            "phase": "erligang"
+          },
+          "top_m": 9.2,
+          "caption": "timber halls on rammed-earth platforms in the north-east palace district",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zhengzhou_Shang_City",
+            "https://www.openstreetmap.org/way/1373271219 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -1300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "zhengzhou-palace-platforms",
+            "phase": "ruin"
+          },
+          "top_m": 1.2,
+          "caption": "rammed-earth platform foundations",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zhengzhou_Shang_City"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linzi-huangongtai",
+      "group": "linzi",
+      "rank": 1075,
+      "name": "Huangong Terrace (Huangongtai) of Linzi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.8545,
+        118.3317
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          110,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -386,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "linzi-huangongtai",
+            "phase": "qi"
+          },
+          "top_m": 29.6,
+          "caption": "terraced palace hall of the Tian kings of Qi in the Small City",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Linzi",
+            "https://www.cssn.cn/skgz/bwyc/202310/t20231027_5693144.shtml (Small City layout, Huangong terrace 260 m from the west wall)"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "linzi-huangongtai",
+            "phase": "ruin"
+          },
+          "top_m": 14,
+          "caption": "eroded 14 m rammed-earth platform",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Linzi",
+            "https://www.cssn.cn/skgz/bwyc/202310/t20231027_5693144.shtml (Small City layout, Huangong terrace 260 m from the west wall)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linzi-jixia-academy",
+      "group": "linzi",
+      "rank": 1076,
+      "name": "Jixia Academy",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.85361,
+        118.32599
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          160,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -360,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "linzi-jixia-academy",
+            "phase": "warring-states"
+          },
+          "top_m": 9.6,
+          "caption": "lecture halls of the Jixia scholars outside the Ji gate",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Linzi",
+            "https://www.cssn.cn/skgz/bwyc/202310/t20231027_5693144.shtml (Small City layout, Huangong terrace 260 m from the west wall)",
+            "https://en.wikipedia.org/wiki/Jixia_Academy",
+            "https://www.openstreetmap.org/node/13937739512 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -221,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "linzi-jixia-academy",
+            "phase": "ruin"
+          },
+          "top_m": 1.4,
+          "caption": "rammed-earth footings of the academy",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Linzi",
+            "https://www.cssn.cn/skgz/bwyc/202310/t20231027_5693144.shtml (Small City layout, Huangong terrace 260 m from the west wall)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mari-royal-palace",
+      "group": "mari",
+      "rank": 1077,
+      "name": "Great Royal Palace of Mari",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.5516,
+        40.888
+      ],
+      "yaw_deg": 167.5,
+      "footprint": {
+        "rect": [
+          200,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mari-royal-palace",
+            "phase": "early"
+          },
+          "top_m": 9,
+          "caption": "Early Dynastic palace of the kings of Mari",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mari,_Syria"
+          ]
+        },
+        {
+          "from": -1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mari-royal-palace",
+            "phase": "zimri-lim"
+          },
+          "top_m": 12,
+          "caption": "Great Royal Palace of the shakkanakku and of Zimri-Lim, some 260 rooms round its courts",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mari,_Syria",
+            "https://www.openstreetmap.org/way/964056563 (OpenStreetMap contributors, ODbL: Palace of Zimri-Lim)"
+          ]
+        },
+        {
+          "from": -1759,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mari-royal-palace",
+            "phase": "ruin"
+          },
+          "top_m": 4.5,
+          "caption": "walls of the palace Hammurabi burnt, standing to 4–5 m",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mari,_Syria"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mari-ishtar-temple",
+      "group": "mari",
+      "rank": 1078,
+      "name": "Temple of Ishtar at Mari",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.55124,
+        40.8859
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          60,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mari-ishtar-temple",
+            "phase": "early-dynastic"
+          },
+          "top_m": 8,
+          "caption": "Early Dynastic temple of Ishtar, where the statue of Ebih-Il stood",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mari,_Syria",
+            "https://www.openstreetmap.org/way/858246882 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -1759,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mari-ishtar-temple",
+            "phase": "ruin"
+          },
+          "top_m": 2.2,
+          "caption": "excavated walls of the Ishtar temple",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mari,_Syria"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amarna-great-aten-temple",
+      "group": "amarna",
+      "rank": 1079,
+      "name": "Great Aten Temple (Per-Aten), Akhetaten",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.650491,
+        30.900847
+      ],
+      "yaw_deg": 103.0,
+      "footprint": {
+        "rect": [
+          700,
+          300
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1346,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amarna-great-aten-temple",
+            "phase": "akhenaten"
+          },
+          "top_m": 10,
+          "caption": "Akhenaten's open-air temple of the Aten, its courts filled with offering tables",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amarna",
+            "https://www.openstreetmap.org/way/126613336 (OpenStreetMap contributors, ODbL: Great Aten Temple enclosure)"
+          ]
+        },
+        {
+          "from": -1332,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "amarna-great-aten-temple",
+            "phase": "ruin"
+          },
+          "top_m": 1.5,
+          "caption": "gypsum foundation beds of the dismantled temple",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amarna"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amarna-small-aten-temple",
+      "group": "amarna",
+      "rank": 1080,
+      "name": "Small Aten Temple (Hut-Aten), Akhetaten",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.64506,
+        30.89594
+      ],
+      "yaw_deg": 103.0,
+      "footprint": {
+        "rect": [
+          200,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1346,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amarna-small-aten-temple",
+            "phase": "akhenaten"
+          },
+          "top_m": 9,
+          "caption": "the king's own temple of the Aten beside the Great Palace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amarna"
+          ]
+        },
+        {
+          "from": -1332,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "amarna-small-aten-temple",
+            "phase": "ruin"
+          },
+          "top_m": 1.6,
+          "caption": "outline of the temple enclosure and sanctuary",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amarna"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amarna-great-palace",
+      "group": "amarna",
+      "rank": 1081,
+      "name": "Great Palace and King's House, Akhetaten",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.6468,
+        30.8953
+      ],
+      "yaw_deg": 13.0,
+      "footprint": {
+        "rect": [
+          440,
+          280
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1346,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amarna-great-palace",
+            "phase": "akhenaten"
+          },
+          "top_m": 10,
+          "caption": "the state palace and the King's House, joined by the bridge over the Royal Road",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amarna",
+            "https://en.wikipedia.org/wiki/Amarna#Central_City"
+          ]
+        },
+        {
+          "from": -1332,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "amarna-great-palace",
+            "phase": "ruin"
+          },
+          "top_m": 1.4,
+          "caption": "foundations of the palaces either side of the Royal Road",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amarna"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amarna-north-palace",
+      "group": "amarna",
+      "rank": 1082,
+      "name": "North Palace, Akhetaten",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.67009,
+        30.90339
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          150,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1340,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amarna-north-palace",
+            "phase": "akhenaten"
+          },
+          "top_m": 7,
+          "caption": "palace round a garden court and pool, its walls painted with birds",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amarna"
+          ]
+        },
+        {
+          "from": -1332,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "amarna-north-palace",
+            "phase": "ruin"
+          },
+          "top_m": 1.8,
+          "caption": "excavated walls of the North Palace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amarna"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caral-piramide-mayor",
+      "group": "caral",
+      "rank": 1083,
+      "name": "Pirámide Mayor, Caral",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -10.89056,
+        -77.52158
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          160,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caral-piramide-mayor",
+            "phase": "caral"
+          },
+          "top_m": 29,
+          "caption": "terraced platform pyramid of the Supe valley's first city, its sunken circular plaza in front",
+          "sources": [
+            "https://whc.unesco.org/en/list/1269/",
+            "https://en.wikipedia.org/wiki/Caral",
+            "https://www.openstreetmap.org/way/156255349 (OpenStreetMap contributors, ODbL: site outline and mapped pyramids)"
+          ]
+        },
+        {
+          "from": -1800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "caral-piramide-mayor",
+            "phase": "ruin"
+          },
+          "top_m": 18,
+          "caption": "mound of the abandoned Pirámide Mayor",
+          "sources": [
+            "https://whc.unesco.org/en/list/1269/",
+            "https://en.wikipedia.org/wiki/Caral"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caral-anfiteatro",
+      "group": "caral",
+      "rank": 1084,
+      "name": "Amphitheatre Temple, Caral",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -10.89489,
+        -77.52259
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          70,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caral-anfiteatro",
+            "phase": "caral"
+          },
+          "top_m": 10,
+          "caption": "temple platform above the great sunken circular plaza",
+          "sources": [
+            "https://whc.unesco.org/en/list/1269/",
+            "https://en.wikipedia.org/wiki/Caral",
+            "https://www.openstreetmap.org/way/156255349 (OpenStreetMap contributors, ODbL: site outline and mapped pyramids)"
+          ]
+        },
+        {
+          "from": -1800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "caral-anfiteatro",
+            "phase": "ruin"
+          },
+          "top_m": 6,
+          "caption": "mound of the Amphitheatre Temple",
+          "sources": [
+            "https://whc.unesco.org/en/list/1269/",
+            "https://en.wikipedia.org/wiki/Caral"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caral-galeria",
+      "group": "caral",
+      "rank": 1085,
+      "name": "Pyramid of the Gallery, Caral",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -10.89352,
+        -77.5195
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          80,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caral-galeria",
+            "phase": "caral"
+          },
+          "top_m": 12,
+          "caption": "terraced pyramid crowned by its long gallery",
+          "sources": [
+            "https://whc.unesco.org/en/list/1269/",
+            "https://en.wikipedia.org/wiki/Caral",
+            "https://www.openstreetmap.org/way/156255349 (OpenStreetMap contributors, ODbL: site outline and mapped pyramids)"
+          ]
+        },
+        {
+          "from": -1800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "caral-galeria",
+            "phase": "ruin"
+          },
+          "top_m": 8,
+          "caption": "mound of the Pyramid of the Gallery",
+          "sources": [
+            "https://whc.unesco.org/en/list/1269/",
+            "https://en.wikipedia.org/wiki/Caral"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knossos-palace",
+      "group": "knossos",
+      "rank": 1086,
+      "name": "Palace of Knossos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.297945,
+        25.162816
+      ],
+      "yaw_deg": 93.0,
+      "footprint": {
+        "rect": [
+          200,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "knossos-palace",
+            "phase": "old"
+          },
+          "top_m": 8,
+          "caption": "the First Palace round its long central court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Knossos",
+            "https://www.openstreetmap.org/way/24258942 (OpenStreetMap contributors, ODbL: palace outline)"
+          ]
+        },
+        {
+          "from": -1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "knossos-palace",
+            "phase": "new"
+          },
+          "top_m": 14,
+          "caption": "the Neopalatial palace, its east wing terraced down the slope round the Grand Staircase",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Knossos",
+            "https://www.openstreetmap.org/way/24258942 (OpenStreetMap contributors, ODbL: palace outline)"
+          ]
+        },
+        {
+          "from": -1375,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "knossos-palace",
+            "phase": "ruin"
+          },
+          "top_m": 3.5,
+          "caption": "burnt stone socles, storerooms and gypsum floors",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Knossos"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "knossos-palace",
+            "phase": "evans"
+          },
+          "top_m": 9.5,
+          "caption": "Evans's concrete restorations of the North Entrance, the throne room and the Grand Staircase",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Knossos",
+            "https://en.wikipedia.org/wiki/Arthur_Evans"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knossos-little-palace",
+      "group": "knossos",
+      "rank": 1087,
+      "name": "Little Palace of Knossos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.29935,
+        25.15992
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          44,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "knossos-little-palace",
+            "phase": "neopalatial"
+          },
+          "top_m": 8,
+          "caption": "the Little Palace at the end of the Royal Road",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Knossos"
+          ]
+        },
+        {
+          "from": -1375,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "knossos-little-palace",
+            "phase": "ruin"
+          },
+          "top_m": 2,
+          "caption": "excavated walls of the Little Palace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Knossos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knossos-theatral-area",
+      "group": "knossos",
+      "rank": 1088,
+      "name": "Theatral Area and Royal Road, Knossos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.29866,
+        25.16218
+      ],
+      "yaw_deg": 280.0,
+      "footprint": {
+        "rect": [
+          120,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "knossos-theatral-area",
+            "phase": "neopalatial"
+          },
+          "top_m": 3.8,
+          "caption": "stepped theatral area at the head of the paved Royal Road",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Knossos"
+          ]
+        },
+        {
+          "from": -1375,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "knossos-theatral-area",
+            "phase": "ruin"
+          },
+          "top_m": 2.8,
+          "caption": "steps of the theatral area and the Royal Road's paving",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Knossos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mycenae-lion-gate",
+      "group": "mycenae",
+      "rank": 1089,
+      "name": "Lion Gate of Mycenae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.73083,
+        22.75646
+      ],
+      "yaw_deg": 30.0,
+      "footprint": {
+        "rect": [
+          32,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-lion-gate",
+            "phase": "bronze-age"
+          },
+          "top_m": 8,
+          "caption": "the citadel's main gate, two lions carved over its lintel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae",
+            "https://en.wikipedia.org/wiki/Lion_Gate"
+          ]
+        },
+        {
+          "from": -1100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-lion-gate",
+            "phase": "ruin"
+          },
+          "top_m": 7.6,
+          "caption": "the Lion Gate, its bastion fallen",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae",
+            "https://en.wikipedia.org/wiki/Lion_Gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mycenae-grave-circle-a",
+      "group": "mycenae",
+      "rank": 1090,
+      "name": "Grave Circle A, Mycenae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.73049,
+        22.75643
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          30,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-grave-circle-a",
+            "phase": "shaft-graves"
+          },
+          "top_m": 1.4,
+          "caption": "royal shaft graves under their stelae",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae"
+          ]
+        },
+        {
+          "from": -1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-grave-circle-a",
+            "phase": "enclosure"
+          },
+          "top_m": 1.6,
+          "caption": "the shaft graves walled into the citadel inside a ring of slabs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mycenae-palace",
+      "group": "mycenae",
+      "rank": 1091,
+      "name": "Palace of Mycenae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.73032,
+        22.7579
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          70,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-palace",
+            "phase": "palace"
+          },
+          "top_m": 9,
+          "caption": "the palace on the summit, its megaron round a great hearth",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae"
+          ]
+        },
+        {
+          "from": -1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-palace",
+            "phase": "ruin"
+          },
+          "top_m": 3,
+          "caption": "burnt walls of the megaron and its hearth",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mycenae-treasury-of-atreus",
+      "group": "mycenae",
+      "rank": 1092,
+      "name": "Treasury of Atreus",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.72688,
+        22.75398
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          80,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-treasury-of-atreus",
+            "phase": "tholos"
+          },
+          "top_m": 14,
+          "caption": "the great tholos tomb under its mound, reached by a 36 m dromos",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Treasury_of_Atreus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nimrud-northwest-palace",
+      "group": "nimrud",
+      "rank": 1093,
+      "name": "Northwest Palace of Ashurnasirpal II, Nimrud",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.09915,
+        43.32755
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          200,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-northwest-palace",
+            "phase": "ashurnasirpal"
+          },
+          "top_m": 13,
+          "caption": "Ashurnasirpal II's palace, its throne room lined with carved alabaster",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud",
+            "https://www.openstreetmap.org/way/345277831 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -612,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-northwest-palace",
+            "phase": "ruin"
+          },
+          "top_m": 3.5,
+          "caption": "the palace's excavated rooms and their orthostats",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-northwest-palace",
+            "phase": "destroyed"
+          },
+          "top_m": 2,
+          "caption": "rubble of the palace blown up in 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nimrud-nabu-temple",
+      "group": "nimrud",
+      "rank": 1094,
+      "name": "Temple of Nabu (Ezida), Nimrud",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.09721,
+        43.33029
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          90,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -798,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-nabu-temple",
+            "phase": "ezida"
+          },
+          "top_m": 12,
+          "caption": "the Ezida, temple of Nabu with its twin cellae",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud"
+          ]
+        },
+        {
+          "from": -612,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-nabu-temple",
+            "phase": "ruin"
+          },
+          "top_m": 2.6,
+          "caption": "excavated walls of the Ezida",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khorsabad-palace",
+      "group": "khorsabad",
+      "rank": 1095,
+      "name": "Palace of Sargon II, Dur-Sharrukin",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.5101,
+        43.228
+      ],
+      "yaw_deg": 34.0,
+      "footprint": {
+        "rect": [
+          300,
+          240
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -713,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khorsabad-palace",
+            "phase": "sargon"
+          },
+          "top_m": 36,
+          "caption": "Sargon II's palace on its 12 m terrace, with its temples and painted ziggurat",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dur-Sharrukin",
+            "https://www.openstreetmap.org/way/492103140 (OpenStreetMap contributors, ODbL: citadel and palace terrace)"
+          ]
+        },
+        {
+          "from": -612,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khorsabad-palace",
+            "phase": "ruin"
+          },
+          "top_m": 28,
+          "caption": "mound of the palace terrace and the ziggurat's stump",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dur-Sharrukin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khorsabad-sebetti-temple",
+      "group": "khorsabad",
+      "rank": 1096,
+      "name": "Temple of the Sebetti, Dur-Sharrukin",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.50646,
+        43.22627
+      ],
+      "yaw_deg": 34.0,
+      "footprint": {
+        "rect": [
+          44,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -713,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khorsabad-sebetti-temple",
+            "phase": "sargon"
+          },
+          "top_m": 7,
+          "caption": "temple of the Seven, by the citadel's west gate",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dur-Sharrukin",
+            "https://www.openstreetmap.org/way/890221228 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -612,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khorsabad-sebetti-temple",
+            "phase": "ruin"
+          },
+          "top_m": 1.8,
+          "caption": "excavated walls of the Sebetti temple",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dur-Sharrukin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalhoyuk-east-mound",
+      "group": "catalhoyuk",
+      "rank": 1097,
+      "name": "Çatalhöyük East Mound",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.66683,
+        32.82761
+      ],
+      "yaw_deg": 121.6,
+      "footprint": {
+        "rect": [
+          450,
+          280
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -7400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-east-mound",
+            "phase": "early"
+          },
+          "top_m": 8,
+          "caption": "Neolithic houses packed wall to wall, entered through their roofs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/",
+            "https://www.openstreetmap.org/way/192245191 (OpenStreetMap contributors, ODbL: site outline)"
+          ]
+        },
+        {
+          "from": -6700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-east-mound",
+            "phase": "middle"
+          },
+          "top_m": 15,
+          "caption": "the town at its height, rebuilt house on house into a rising mound",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/"
+          ]
+        },
+        {
+          "from": -5950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-east-mound",
+            "phase": "mound"
+          },
+          "top_m": 20,
+          "caption": "the abandoned East Mound, a tell some 20 m high",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-east-mound",
+            "phase": "shelters"
+          },
+          "top_m": 26,
+          "caption": "the South and North excavation shelters over the mound",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalhoyuk-west-mound",
+      "group": "catalhoyuk",
+      "rank": 1098,
+      "name": "Çatalhöyük West Mound",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.66611,
+        32.82279
+      ],
+      "yaw_deg": 133.0,
+      "footprint": {
+        "rect": [
+          280,
+          280
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -6000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-west-mound",
+            "phase": "chalcolithic"
+          },
+          "top_m": 9,
+          "caption": "Early Chalcolithic houses across the Çarşamba from the East Mound",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/",
+            "https://www.openstreetmap.org/way/222073718 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -5500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-west-mound",
+            "phase": "mound"
+          },
+          "top_m": 7.5,
+          "caption": "the West Mound's tell",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/"
+          ]
+        }
+      ]
     }
   ]
 }

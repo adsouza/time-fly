@@ -1676,6 +1676,14 @@ same command holds each cell's cropland and grazing between that cell's 1600 and
 Density and built-up stay as HYDE has them, and outside Europe the hold changes little: Ohio's
 cropland reads 7, 115 and 162 at 1800, 1850 and 1900.
 
+### Medieval steps (1200, 1300 and 1400 CE)
+
+The 1200, 1300 and 1400 CE steps were added for the medieval stops (owner, 2026-12-21), baked on the
+owner's Mac from HYDE 3.3's `1200AD`, `1300AD` and `1400AD` zips and `general_files.zip`, then
+floored with KK09 like their neighbours. Before them the 1200, 1350 and 1450 stops read blends of
+1100 and 1500, so the Black Death's 1350 and the recovery after read the same farmland as the
+High Middle Ages.
+
 ## Ridged steps into today's courses
 
 | File | Size (bytes) | Steps |

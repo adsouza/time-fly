@@ -38,7 +38,19 @@ use std::sync::LazyLock;
 /// Historic Uruk monuments occupy 1051–1053.
 /// Historic Babylon monuments occupy 1054–1058.
 /// Historic Nineveh monuments occupy 1059–1062.
-pub const MAX_RANK: u32 = 1062;
+/// Historic Hattusa monuments occupy 1063–1067.
+/// Historic Thebes monuments occupy 1068–1073.
+/// Historic Zhengzhou Shang City monuments occupy 1074.
+/// Historic Linzi monuments occupy 1075–1076.
+/// Historic Mari monuments occupy 1077–1078.
+/// Historic Amarna (Akhetaten) monuments occupy 1079–1082.
+/// Caral monuments occupy 1083–1085.
+/// Knossos monuments occupy 1086–1088.
+/// Mycenae monuments occupy 1089–1092.
+/// Historic Nimrud (Kalhu) monuments occupy 1093–1094.
+/// Khorsabad (Dur-Sharrukin) monuments occupy 1095–1096.
+/// Çatalhöyük monuments occupy 1097–1098.
+pub const MAX_RANK: u32 = 1098;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

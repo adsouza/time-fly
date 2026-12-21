@@ -628,3 +628,168 @@ imperial capital along the Khosr River:
   [`world/nineveh.rs`](../../crates/timefly_landmarks/src/world/nineveh.rs)): Southwest Palace of
   Sennacherib (1059), North Palace of Ashurbanipal (1060), Nebi Yunus & Ekal Masharti Arsenal
   (1061), and Nergal Gate (1062).
+
+## Historic Hattusa
+
+Historic Hattusa (Boğazkale, Turkey) models the Hittite capital from Hattusili I's refoundation to
+its abandonment after the Bronze Age collapse:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  1650 BCE to 1180 BCE, centred between the Lower City and the Upper City (`40.0148, 34.617`).
+- **City walls** (`walls.json` and `walls.tfl`): the stone-socled mud-brick casemate circuit
+  (`hattusa-walls`, 1550–1180 BCE, masonry) round the Lower and Upper City, a schematic course
+  split at the Lion, Sphinx (Yerkapı), and King's Gates.
+- **Landmarks** (`landmarks.json`, ranks 1063–1067,
+  [`world/hattusa.rs`](../../crates/timefly_landmarks/src/world/hattusa.rs)): Büyükkale royal
+  citadel (1063, Old Kingdom and Empire phases), Great Temple of the Storm God and Sun Goddess of
+  Arinna (1064), Lion Gate (1065), Yerkapı rampart with its postern tunnel and Sphinx Gate (1066),
+  and the Upper City temple quarter (1067). All stand ruined after 1180 BCE.
+
+## Historic Thebes (Waset)
+
+Historic Thebes (Luxor, Egypt) adds the New Kingdom and Late Period monuments of both banks beside
+the existing `karnak` and `hatshepsut` (Deir el-Bahari) landmarks, which are unchanged:
+
+- **Settlement history**: Waset's existing history (2054–662 BCE) already covers it.
+- **Waterways** (`canal_sources/thebes.json`, compiled into `canals.tfc2`): Amenhotep III's
+  Birket Habu harbour basin and its channel to the Nile, holding water for his jubilees
+  (1361–1330 BCE) and gone after.
+- **Landmarks** (`landmarks.json`, ranks 1068–1073,
+  [`world/thebes.rs`](../../crates/timefly_landmarks/src/world/thebes.rs)): Luxor Temple (1068,
+  Amenhotep III's core, then Ramesses II's pylon, obelisks, and court; one obelisk gone to Paris
+  from 1836), the 2.7 km Avenue of Sphinxes to Karnak (1069, Nectanebo I, buried, then restored and
+  reopened in 2021), Medinet Habu (1070), the Ramesseum (1071), Malkata palace (1072), and the
+  walled workmen's village of Deir el-Medina (1073).
+
+## Zhengzhou Shang City
+
+The Erligang-period Shang capital under modern Zhengzhou (Henan, China):
+
+- **Settlement history**: the existing Zhengzhou phase (1599–1299 BCE) already covers it.
+- **City walls** (`walls.json` and `walls.tfl`): the ~7 km rammed-earth inner wall
+  (`zhengzhou-shang-wall`, 1550–1300 BCE, rampart) traced from its surviving sections mapped as
+  OpenStreetMap `historic=city_wall` ways, with schematic joins across the lost stretches.
+- **Landmarks** (`landmarks.json`, rank 1074,
+  [`world/zhengzhou.rs`](../../crates/timefly_landmarks/src/world/zhengzhou.rs)): the palace
+  platforms in the north-east of the walled city (1074), thatched halls on rammed-earth
+  foundations, ruined after 1300 BCE.
+
+## Historic Linzi
+
+Linzi (Zibo, Shandong, China), capital of the state of Qi:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  Duke Xian's move c. 859 BCE to the end of the Western Jin (300 CE), centred on the Great City
+  (`36.87, 118.356`).
+- **City walls** (`walls.json` and `walls.tfl`): the Great City rampart (`linzi-great-city`,
+  550 BCE–300 CE) and the Tian Qi Small City (`linzi-small-city`, 386 BCE–300 CE) reaching into
+  its south-west corner. Both courses are schematic.
+- **Landmarks** (`landmarks.json`, ranks 1075–1076,
+  [`world/linzi.rs`](../../crates/timefly_landmarks/src/world/linzi.rs)): Huangongtai, the
+  terraced palace platform in the Small City (1075), and the Jixia Academy halls by the west gate
+  (1076).
+
+## Historic Mari
+
+Historic Mari (Tell Hariri, Syria), the planned circular city on the Euphrates:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  about 2900 BCE to Hammurabi's destruction in 1759 BCE, centred on the tell (`34.5502, 40.888`).
+- **City walls** (`walls.json` and `walls.tfl`): the inner rampart (`mari-rampart`, rampart) and
+  the outer flood dyke (`mari-dyke`, earth), both schematic rings (1.3 km and 1.9 km across) from
+  2900 to 1759 BCE.
+- **Landmarks** (`landmarks.json`, ranks 1077–1078,
+  [`world/mari.rs`](../../crates/timefly_landmarks/src/world/mari.rs)): the Great Royal Palace
+  (1077, Early Dynastic, then Zimri-Lim's palace, burnt in 1759 BCE) and the Temple of Ishtar
+  (1078).
+
+## Historic Amarna (Akhetaten)
+
+Akhenaten's capital, built from about 1346 BCE and left about 1332 BCE:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  1346 to 1332 BCE, centred on the Central City (`27.6465, 30.898`); the tabulated 1359 BCE
+  population (before the foundation) is replaced by 30,000 in 1340 BCE.
+- **City walls**: none; Akhetaten was an open city bounded by its stelae.
+- **Landmarks** (`landmarks.json`, ranks 1079–1082,
+  [`world/amarna.rs`](../../crates/timefly_landmarks/src/world/amarna.rs)): the Great Aten Temple
+  (1079) with its fields of offering tables, the Small Aten Temple (1080), the Great Palace and
+  King's House with the bridge over the Royal Road (1081), and the North Palace (1082). All are
+  foundations only after 1332 BCE.
+
+## Caral
+
+Caral (Supe valley, Peru), the oldest city of the Americas:
+
+- **Settlement history** (`data/culture/cities/ancient_towns.json` and `cities.json`): a new
+  plaza-style town of about 3,000 people from 2600 to 1800 BCE, drawn below the ancient population
+  threshold because it is a documented planned centre.
+- **Landmarks** (`landmarks.json`, ranks 1083–1085,
+  [`world/caral.rs`](../../crates/timefly_landmarks/src/world/caral.rs)): the Pirámide Mayor and
+  its sunken circular plaza (1083), the Amphitheatre Temple (1084), and the Pyramid of the Gallery
+  (1085), mounds after about 1800 BCE.
+
+## Knossos
+
+The Minoan palace town on Crete:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  1950 to 1100 BCE, centred on the palace (`35.2979, 25.1631`).
+- **City walls**: none; Minoan Knossos was unwalled.
+- **Landmarks** (`landmarks.json`, ranks 1086–1088,
+  [`world/knossos.rs`](../../crates/timefly_landmarks/src/world/knossos.rs)): the palace (1086;
+  the First Palace from 1900 BCE, the Neopalatial palace from 1700 BCE, ruined about 1375 BCE,
+  and Evans's concrete restorations from 1925), the Little Palace (1087), and the Theatral Area
+  with the Royal Road (1088).
+
+## Mycenae
+
+The Late Bronze Age citadel in the Argolid:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  1650 to 1100 BCE, centred below the acropolis (`37.7304, 22.757`).
+- **City walls** (`walls.json` and `walls.tfl`): the Cyclopean circuit (`mycenae-cyclopean`,
+  masonry, 1350–468 BCE) traced from OpenStreetMap relation `5248579`, split at the Lion Gate
+  and the North Gate.
+- **Landmarks** (`landmarks.json`, ranks 1089–1092,
+  [`world/mycenae.rs`](../../crates/timefly_landmarks/src/world/mycenae.rs)): the Lion Gate (1089),
+  Grave Circle A (1090, shaft graves from 1600 BCE, walled in about 1250 BCE), the palace megaron
+  (1091), and the Treasury of Atreus (1092).
+
+## Historic Nimrud (Kalhu)
+
+The Assyrian capital from Ashurnasirpal II to the empire's fall:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  879 to 612 BCE, centred on the citadel (`36.099, 43.3289`).
+- **City walls** (`walls.json` and `walls.tfl`): the citadel wall (`nimrud-citadel`, masonry,
+  879–612 BCE) round the tell mapped as OpenStreetMap way `295528281`. The 7.5 km outer wall is
+  not mapped and is left out.
+- **Landmarks** (`landmarks.json`, ranks 1093–1094,
+  [`world/nimrud.rs`](../../crates/timefly_landmarks/src/world/nimrud.rs)): the Northwest Palace of
+  Ashurnasirpal II (1093; ruined in 612 BCE, blown up in 2015) and the Ezida temple of Nabu (1094).
+
+## Khorsabad (Dur-Sharrukin)
+
+Sargon II's new capital, built 717–706 BCE and never more than sparsely populated:
+
+- **Settlement history**: none. The city never held a significant population, so it has no
+  population row; its walls and monuments stand on their own.
+- **City walls** (`walls.json` and `walls.tfl`): the city and citadel walls (`khorsabad-walls`,
+  masonry, 717–612 BCE) traced from OpenStreetMap ways `889522426`, `889522422`, and `889522425`,
+  split at the seven gates and citadel gate A.
+- **Landmarks** (`landmarks.json`, ranks 1095–1096,
+  [`world/khorsabad.rs`](../../crates/timefly_landmarks/src/world/khorsabad.rs)): Sargon II's palace
+  on its 12 m terrace, with the temple quarter and the painted ziggurat (1095), and the temple of
+  the Sebetti (1096).
+
+## Çatalhöyük
+
+The Neolithic proto-city on the Konya plain:
+
+- **Settlement history** (`data/culture/cities/ancient_towns.json` and `cities.json`): a new
+  packed-house town of about 6,000 people from 7500 to 5600 BCE.
+- **Landmarks** (`landmarks.json`, ranks 1097–1098,
+  [`world/catalhoyuk.rs`](../../crates/timefly_landmarks/src/world/catalhoyuk.rs)): the East Mound
+  (1097; roof-entered houses on a mound that grows into a 20 m tell, with today's excavation
+  shelters) and the Chalcolithic West Mound (1098).
