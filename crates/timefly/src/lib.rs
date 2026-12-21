@@ -71,7 +71,7 @@ mod work;
 #[cfg(test)]
 mod world_consistency;
 
-use application::snapshot::{ShotPose, ShotRestore, ShotRestorePlugin};
+use application::snapshot::{ShotPose, ShotRestore, ShotRestorePlugin, link};
 use args::LaunchArgs;
 use bench::ScrubBenchPlugin;
 use bench::globe::{GlobeBenchConfig, GlobeBenchPlugin};
@@ -245,6 +245,23 @@ fn shot_to_restore(args: &LaunchArgs) -> Option<Result<ShotPose, String>> {
     }
 }
 
+/// Logs what the sender of a shared view saw it with, for whoever looks into a report made as a
+/// link: the build, and the terrain quality their machine had stepped down to.
+fn log_shared_view(app: &mut App, pose: &ShotPose) {
+    let build = pose.build_sha.clone();
+    let (noise, scale) = (pose.noise.as_ref().map(|n| n.reduction), pose.render_scale);
+    let window = pose.window.logical_size();
+    app.add_systems(Startup, move || {
+        info!(
+            build,
+            ?window,
+            ?noise,
+            ?scale,
+            "opening a shared view, as its sender saw it"
+        );
+    });
+}
+
 /// Builds the Time Fly app. Plugins are added here as milestones land.
 pub fn app(
     session: &Session,
@@ -253,6 +270,16 @@ pub fn app(
     let mut args = session.args().clone();
     // A repro opens a window of its shot's (logical) size unless `--window` chooses another.
     let shot = shot_to_restore(&args);
+    // A shared link (`--view`) opens its view; one that cannot be read is reported over the
+    // globe, and the launch is a plain one.
+    let (shared, unreadable) = match args.view.as_deref().map(link::decode) {
+        Some(Ok(view)) => (Some(view), None),
+        Some(Err(error)) => (None, Some(error)),
+        None => (None, None),
+    };
+    if unreadable.is_some() {
+        args.view = None;
+    }
     if let Some(Ok(pose)) = &shot {
         application::snapshot::repro_window(&mut args, pose);
     }
@@ -484,8 +511,11 @@ pub fn app(
     };
     let uses_default_opening = match &shot {
         Some(shot) => shot.is_err(),
-        None => args.region.is_none() && resumed.is_none(),
+        None => args.region.is_none() && shared.is_none() && resumed.is_none(),
     };
+    if let Some(error) = unreadable.filter(|_| bench.is_none()) {
+        app.insert_resource(ui::share_link::UnreadableLink(error));
+    }
     if bench.is_none() && uses_default_opening {
         time::set_starting_age(&mut app, opening_age());
     }
@@ -520,7 +550,11 @@ pub fn app(
                     });
                 }
                 None => {
-                    if let Some(pose) = resumed {
+                    if let Some(view) = shared {
+                        time::set_starting_age(&mut app, YearsBp(view.pose.era_years));
+                        log_shared_view(&mut app, &view.pose);
+                        app.insert_resource(ShotRestore::shared(view));
+                    } else if let Some(pose) = resumed {
                         // The saved era from the first frame, so the globe loads it once.
                         time::set_starting_age(&mut app, YearsBp(pose.era_years));
                         app.insert_resource(ShotRestore::resume(pose));

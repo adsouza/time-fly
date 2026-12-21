@@ -29,6 +29,7 @@ use bevy::window::PrimaryWindow;
 use timefly_flow::replay::Event as ReplayEvent;
 mod validation;
 pub use validation::{PoseError, plausible};
+pub mod link;
 mod wire;
 use crate::region::{RegionOutcome, RegionResult};
 use std::path::{Path, PathBuf};
@@ -89,6 +90,20 @@ impl ShotName {
             world: place.world,
         }
     }
+
+    /// The parts a name takes from a pose, without its time ([`place_words`] has none).
+    fn of_pose(pose: &ShotPose) -> ShotName {
+        ShotName {
+            utc: UtcTime::from_unix_millis(0),
+            lat_deg: pose.lat_deg,
+            lon_deg: pose.lon_deg,
+            altitude_m: pose.altitude_m,
+            heading_deg: pose.heading_deg,
+            look_pitch_deg: pose.look_pitch_deg,
+            era_years: pose.era_years,
+            world: pose.world,
+        }
+    }
 }
 
 fn world_word(world: ShotWorld) -> &'static str {
@@ -102,13 +117,21 @@ fn world_word(world: ShotWorld) -> &'static str {
 pub fn shot_name(name: &ShotName) -> String {
     let t = name.utc;
     format!(
-        "timefly_{:04}{:02}{:02}-{:02}{:02}{:02}_{}_{}_{}m_h{:03}_p{}_{}y_{}.png",
+        "timefly_{:04}{:02}{:02}-{:02}{:02}{:02}_{}.png",
         t.year,
         t.month,
         t.day,
         t.hour,
         t.minute,
         t.second,
+        place_words(name),
+    )
+}
+
+/// Where a view is, in the words of a shot's name: `22.870N_71.420E_8101m_h047_p15_0y_region`.
+pub fn place_words(name: &ShotName) -> String {
+    format!(
+        "{}_{}_{}m_h{:03}_p{}_{}y_{}",
         compact_latitude(name.lat_deg, NAME_DECIMALS),
         compact_longitude(name.lon_deg, NAME_DECIMALS),
         name.altitude_m.round() as i64,
@@ -360,14 +383,21 @@ pub enum SnapshotError {
     Decode(#[from] serde_json::Error),
     #[error("sidecar version {0} (this build reads {SIDECAR_VERSION})")]
     Version(u32),
+    #[error(transparent)]
+    Link(#[from] link::LinkError),
     #[error("a region shot without its region")]
     MissingRegion,
     #[error("invalid saved flight: {0}")]
     InvalidPose(#[from] PoseError),
 }
 
+/// Reads a sidecar file, or the view a shared link carries ([`link`]) given in its place, so
+/// that a report made as a link replays as one made as a shot does.
 #[tracing::instrument(level = "debug", fields(path = %path.display()), err(level = "warn"))]
 pub fn load_shot(path: &Path) -> Result<ShotPose, SnapshotError> {
+    if let Some(code) = path.to_str().and_then(link::code_in) {
+        return Ok(link::decode(code)?.pose);
+    }
     parse_shot(&std::fs::read_to_string(path)?)
 }
 pub fn parse_shot(text: &str) -> Result<ShotPose, SnapshotError> {
@@ -524,12 +554,34 @@ pub enum RestoreKind {
     /// only where the region is generated as it was saved (other ground could bury it), and a
     /// region that fails or never comes leaves the fly over the globe where it was.
     Resume,
+    /// A view opened from a shared link ([`link`]): restored as a resume is, over ground that
+    /// may have changed since the link was made.
+    Link,
+}
+
+/// What a saved pose knows of the ground it was saved on.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SavedGround {
+    /// Everything the region was generated from (a sidecar).
+    Inputs(crate::region::GenerationContract),
+    /// Its fingerprint ([`link::ground_tag`]), all a link has room for.
+    Tag(u32),
+}
+
+impl SavedGround {
+    /// Whether a region generated from `current` has the ground the pose was saved on.
+    fn matches(&self, current: &crate::region::GenerationContract) -> bool {
+        match self {
+            Self::Inputs(saved) => saved == current,
+            Self::Tag(saved) => link::ground_tag(current) == Some(*saved),
+        }
+    }
 }
 
 /// Only placement data crosses from the saved schema into the live restoration.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RestorePose {
-    pub generation: Option<crate::region::GenerationContract>,
+    pub ground: Option<SavedGround>,
     pub file: String,
     pub era: YearsBp,
     pub globe: GlobeFlight,
@@ -551,7 +603,7 @@ impl From<ShotPose> for RestorePose {
             .filter(|_| saved.world == ShotWorld::Region)
             .map(|r| (r.spec(), r.fly()));
         Self {
-            generation: saved.generation,
+            ground: saved.generation.map(SavedGround::Inputs),
             file: saved.file,
             era: YearsBp(saved.era_years),
             globe: GlobeFlight {
@@ -566,7 +618,7 @@ impl From<ShotPose> for RestorePose {
     }
 }
 
-/// A `--from-shot` repro, or a resumed flight: the pose and its progress.
+/// A `--from-shot` repro, a resumed flight or a shared view: the pose and its progress.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct ShotRestore {
     pub pose: RestorePose,
@@ -598,6 +650,14 @@ impl ShotRestore {
         }
     }
 
+    /// Opens a view from a shared link ([`RestoreKind::Link`]).
+    pub fn shared(view: link::SharedView) -> ShotRestore {
+        let mut restore = ShotRestore::new(view.pose);
+        restore.kind = RestoreKind::Link;
+        restore.pose.ground = view.ground.map(SavedGround::Tag);
+        restore
+    }
+
     /// Whether the pose is still being restored (so the saved flight is not overwritten yet).
     pub fn restoring(&self) -> bool {
         matches!(
@@ -611,6 +671,7 @@ impl ShotRestore {
         match self.kind {
             RestoreKind::Repro => "from shot",
             RestoreKind::Resume => "resume",
+            RestoreKind::Link => "shared view",
         }
     }
 
@@ -685,10 +746,10 @@ struct RestorePlan {
     hold_region_camera: bool,
 }
 
-/// A resume tolerates a moved snapshot but must release a camera that could
+/// A resume or a shared view tolerates a moved snapshot but must release a camera that could
 /// now be underground. A repro waits for the saved era and holds the exact shot.
 fn restore_plan(frame: RestoreFrame) -> RestorePlan {
-    let resume = frame.kind == RestoreKind::Resume;
+    let resume = frame.kind != RestoreKind::Repro;
     let pair = frame.active.zip(frame.wanted);
     let entered = frame.shown
         && pair.is_some_and(|(active, want)| {
@@ -745,12 +806,16 @@ fn restore_shot(
         let shown = matches!(event.result, RegionResult::Shown(_));
         if restore.pending.id == Some(event.id)
             && let RegionResult::Shown(inputs) = &event.result
-            && let Some(saved) = &pose.generation
-            && saved != &inputs.contract
+            && let Some(saved) = &pose.ground
+            && !saved.matches(&inputs.contract)
         {
             restore.terrain_changed = true;
+            let saved_generator = match saved {
+                SavedGround::Inputs(saved) => Some(saved.generator),
+                SavedGround::Tag(_) => None,
+            };
             warn!(
-                saved_generator = saved.generator,
+                saved_generator,
                 current_generator = inputs.contract.generator,
                 "saved region generation inputs differ from this build"
             );
@@ -837,6 +902,7 @@ fn restore_shot(
                     loaded_at: None,
                     elapsed_s: 0.0,
                     fly,
+                    shared: restore.kind == RestoreKind::Link,
                 });
             }
             info!(

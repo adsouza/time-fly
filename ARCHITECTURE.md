@@ -212,7 +212,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
 - In the game, `application::placement` owns discontinuous moves and their counter.
   `application::position` projects the active flight for consumers including the HUD and
   resume saver. `application::snapshot` owns the sidecar format and restoration. The UI
-  owns screenshot capture, downloads, buttons and toasts.
+  owns screenshot capture, downloads, shared links' clipboard and address, buttons and toasts.
 - Commands describe intent. Navigation requests a leave with `RegionLeaveRequested`.
   The region system queues `RegionLeft` after removing the active region and job.
   A failed generation carries its purpose and typed cause in `RegionGenerationFailed`.
@@ -869,8 +869,12 @@ naming the culture or geologic epoch below the fly, chosen by the core's `captio
 back while a transition line or the cloud shows), loading and failure status, credits (`Esc`), altitude, position and
 compass readouts, the regional minimap (`?`: the land and water of the 7 × 7 regions round the
 current one, read from the region's apron and turned heading-up), frame-rate and polygon
-counters, and bug shots (`F12` or the camera button saves a screenshot plus a JSON pose that
-`--from-shot` can restore). Its fonts (`scene::fonts`) are subset
+counters, and bug shots (`F12` or the desktop's camera button saves a screenshot plus a JSON pose that
+`--from-shot` can restore). On the web a shot downloads its picture and copies a shared link in
+place of the JSON (`ui::share_link`): the same pose packed into the page's `?view=` by `application::snapshot::link`,
+which `--from-shot` also reads. The link holds the region's spec and the fly and camera to the bit,
+and a checksum of the ground's generation inputs, so a build that makes different ground there says so.
+Old links must keep opening: a change to the fields takes a new version. Its fonts (`scene::fonts`) are subset
 OFL fonts embedded in the binary with `include_bytes!`, the same bytes natively and on the web,
 and a test checks every string the UI draws against each font's glyphs.
 
@@ -956,7 +960,8 @@ The same code builds for both targets. The main differences are:
   remember window geometry. The web uses `localStorage` and browser downloads. Both save the
   flight as it goes (`resume`: a bug shot's sidecar in the state folder's `resume.json`, or
   `localStorage`'s `timefly.resume`) and restore it at the next plain launch through the
-  bug-shot repro's steps.
+  bug-shot repro's steps. A shared link (`?view=`) opens through them too, and leaves the
+  address at the player's first input, so that a reload resumes their own flight.
 - **Build.** `cargo run --profile web-release --target wasm32-unknown-unknown -p timefly` from
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
   the same profile, runs `wasm-bindgen`, and assembles `packaging/web/index.html` with the baked
