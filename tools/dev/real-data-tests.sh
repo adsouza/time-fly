@@ -58,6 +58,7 @@ RUN=(
   "timefly_worldgen real_bake_region beirut_has_one_port_landing_in_each_city_layout"
   "timefly_worldgen real_bake_region jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis"
   "timefly_worldgen real_bake_region rivers_stop_at_the_coast"
+  "timefly_worldgen real_bake_region real_era_pass_crosses_the_worker_wire"
   "timefly_worldgen real_bake_region bioko_has_one_shoreline"
   "timefly_worldgen real_bake_region gallipoli_beach_crosses_sea_level_between_texel_centres"
   "timefly_worldgen real_bake_region sibling_streams_do_not_run_side_by_side"
@@ -167,7 +168,7 @@ COST=(
 # unit of their summed COST, so the passes they share are built once. "unit-name test test ...".
 SHARE=(
   "ancient-rivers the_niles_old_branches_ran_past_bubastis_and_naukratis the_tigris_ran_past_girsu_and_lagash the_yellow_river_ran_north_past_dezhou the_mississippi_ran_down_its_older_courses every_vessel_sails_its_water_in_its_era_and_not_outside_it"
-  "later-rivers the_yellow_river_ran_past_xuzhou_to_the_yellow_sea the_brahmaputra_ran_past_mymensingh the_indus_ran_past_nasarpur sermermiut_stands_on_the_north_shore_in_1776 new_orleans_draws_its_lakes_and_keeps_the_mississippi"
+  "later-rivers the_yellow_river_ran_past_xuzhou_to_the_yellow_sea the_brahmaputra_ran_past_mymensingh the_indus_ran_past_nasarpur sermermiut_stands_on_the_north_shore_in_1776 real_era_pass_crosses_the_worker_wire new_orleans_draws_its_lakes_and_keeps_the_mississippi"
 )
 
 # The rivers' older courses, checked stop by stop over many regions (about half the core suite's

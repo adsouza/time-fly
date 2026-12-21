@@ -842,7 +842,9 @@ impl RiverGraph {
                 self.bucket_caps.len(),
             )
             && valid_list(&self.upstream_start, &self.upstream, count)
-            && self.nodes.windows(2).all(|w| w[0].node < w[1].node)
+            // A delta fork's arms repeat their head's lattice node ([`GraphBuild::with_deltas`]),
+            // so the nodes ascend but are not strictly increasing.
+            && self.nodes.is_sorted_by_key(|n| n.node)
             && self.nodes.iter().all(|node| {
                 node.node < cells
                     && match node.down {
