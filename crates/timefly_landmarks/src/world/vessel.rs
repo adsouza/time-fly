@@ -372,7 +372,11 @@ fn lift(s: &mut Site, work: &mut Steelwork) {
     }
 }
 
-pub(super) fn vessel(s: &mut Site) {
+pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
+    (id == "newyorkcity-vessel").then(|| vessel(s))
+}
+
+fn vessel(s: &mut Site) {
     let mut work = Steelwork::default();
     let n = s.steps(40, 30, 20);
     let paving: Vec<_> = (0..n).map(|i| radial(i, n) * 23.4).collect();

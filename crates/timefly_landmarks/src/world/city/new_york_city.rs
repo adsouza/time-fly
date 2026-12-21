@@ -154,7 +154,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
                 );
             }
         }
-        "vessel" => super::super::vessel::vessel(s),
         "washington-square-arch" => {
             s.gate(WHITE, [0., 0., 18., 6.], 0., 22.);
             s.statue(WHITE, [6., 3., 2., 2.], 0., 7.);
