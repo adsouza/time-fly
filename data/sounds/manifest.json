@@ -10,11 +10,11 @@
     },
     {
       "file": "ambient/city_modern.ogg",
-      "title": "1.MUMBAI TRAFFIC.aif",
-      "author": "rohanpp786",
-      "source": "https://freesound.org/people/rohanpp786/sounds/319360/",
+      "title": "Pedestrian street or square in Tours, France",
+      "author": "nomadas",
+      "source": "https://freesound.org/people/nomadas/sounds/721482/",
       "licence": "CC0-1.0",
-      "edits": "cut 0.50-14.50 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+      "edits": "cut 94.50-125.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
     },
     {
       "file": "ambient/city_old.ogg",

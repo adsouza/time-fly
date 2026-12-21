@@ -5705,12 +5705,14 @@ name = "timefly"
 version = "0.1.0"
 dependencies = [
  "async-lock",
+ "base64",
  "bevy",
  "bevy_internal",
  "bevy_kira_audio",
  "blocking",
  "bytemuck",
  "console_error_panic_hook",
+ "crc32fast",
  "directories",
  "fd-lock",
  "futures-channel",

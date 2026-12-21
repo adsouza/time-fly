@@ -29,9 +29,12 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 - `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up.
 - `N` (for noise) turns the ambient sound of wind, water, wildlife and towns off or on; the other sounds keep playing.
 - `Esc` shows or hides the dataset credits.
-- `F12`, or the camera button, saves a screenshot with a record of where you are, for bug reports.
+- On the desktop, `F12` or the camera button in the top-right corner saves a screenshot with a record of where you are, for bug reports.
+- In the browser, the link button in the same corner downloads a screenshot and copies a link to exactly what you are looking at. Anyone who opens the link starts at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong.
 
 The game remembers where you were flying, how high and which way, the time, and whether you were over the globe or in a region, and starts there the next time you play, on the desktop and in the browser alike. To start at the usual opening instead, launch with `--new-flight` (on the web, add `?new-flight` to the address).
+
+A shared link opens on the desktop too, with `--view=` and the link in quotes. The world is generated the same way for everyone, so the land, plants and buildings match. Moving things such as animals, boats and trains run on each player's own clock, so they will be elsewhere on their paths. If an update to the game has changed the world at that place since the link was made, the game says so. Your own saved flight is kept until you fly on from the shared view.
 
 ## Minecraft-style controls
 

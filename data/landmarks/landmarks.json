@@ -97777,6 +97777,43 @@
       ]
     },
     {
+      "id": "newyorkcity-vessel",
+      "rank": 1151,
+      "group": "newyorkcity-vessel",
+      "name": "The Vessel",
+      "category": "parks & attractions",
+      "anchor": [40.753804, -74.002158],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [48, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2019,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-vessel"
+          },
+          "caption": "New York City, 2019",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vessel_(structure) (opened March 15, 2019; 150 ft high, 50 ft across at the base and 150 ft at the top; 154 flights, 80 landings, about 2,500 steps; steel mesh fitted for the October 2024 reopening, not drawn)",
+            "https://www.architecturalrecord.com/articles/13967-vessel-has-landed-heatherwicks-sculptural-structure-opens-at-hudson-yards (copper-coloured stainless steel cladding)",
+            "OpenStreetMap contributors via Overture Maps 2026-12-16.0 (ODbL): the centre, the 46.8 m outline and the five-pointed atrium at the foot",
+            "https://commons.wikimedia.org/wiki/File:NYC_Vessel.jpg and https://commons.wikimedia.org/wiki/File:Inside_the_Vessel.jpg (the zigzag bands, their profile, the paired outer and atrium flights and the lift)",
+            "Builder's estimates: the radii of the levels between the foot and the top, the depth of the landings, and which side the lift climbs"
+          ],
+          "top_m": 45.7
+        }
+      ]
+    },
+    {
       "id": "dabous-giraffes",
       "outside_city": true,
       "rank": 1152,

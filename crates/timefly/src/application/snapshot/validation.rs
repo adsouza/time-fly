@@ -12,7 +12,7 @@ const MAX_REGION_OFFSET_M: f64 = REGION_SIZE_M;
 const MIN_REGION_HEIGHT_M: f64 = -100_000.0;
 const MAX_GLOBE_ALTITUDE_KM: f64 = 100_000.0;
 
-#[derive(Debug, PartialEq, thiserror::Error)]
+#[derive(Clone, Debug, PartialEq, thiserror::Error)]
 pub enum PoseError {
     #[error("saved coordinates are outside the globe")]
     Coordinates,

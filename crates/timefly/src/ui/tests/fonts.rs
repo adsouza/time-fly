@@ -11,11 +11,13 @@ use ttf_parser::Face;
 
 use bevy::prelude::*;
 
+use crate::application::snapshot::link::LinkError;
 use crate::bench::region::banner::{BannerKey, banner_lines_for};
 use crate::bench::region::{BENCH_REGIONS, PathKind, Segment};
 use crate::diagnostics::notice::{notice_text, saved_phrase};
 use crate::region::navigate::{
-    CAPTION_TEXT, FALLBACK_NOTICE_TEXT, RESUME_CAPTION_TEXT, hop_text, reconstruct_text,
+    CAPTION_TEXT, FALLBACK_NOTICE_TEXT, RESUME_CAPTION_TEXT, SHARED_CAPTION_TEXT, hop_text,
+    reconstruct_text,
 };
 use crate::scene::GlobeRenderStatus;
 use crate::scene::fonts::*;
@@ -28,6 +30,7 @@ use crate::ui::fps::{
     fps_label, model_lod_label, noise_label, polygons_label, render_scale_label, window_size_label,
 };
 use crate::ui::position::{Place, ShotWorld, THEN_LABEL, write_readout};
+use crate::ui::share_link;
 use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION, slider_labels};
 use crate::ui::status::{
     BUILDING_PLATES_TEXT, LOADING_TEXT, loading_progress_text, status_message,
@@ -220,6 +223,17 @@ fn drawn() -> Vec<Drawn> {
         add(Ui, "crash notice button", button.label().to_string());
     }
     add(Ui, "toast", NOTHING_TO_SHOOT_TEXT.to_string());
+    for text in [
+        share_link::COPIED_TEXT,
+        share_link::REFUSED_TEXT,
+        share_link::CHANGED_TEXT,
+        share_link::FAILED_TEXT,
+    ] {
+        add(Ui, "toast", text.to_string());
+    }
+    for error in [LinkError::Damaged, LinkError::Version(2)] {
+        add(Ui, "toast", share_link::unreadable_text(&error));
+    }
     for downloaded in [false, true] {
         add(
             Ui,
@@ -288,6 +302,7 @@ fn drawn() -> Vec<Drawn> {
     }
     add(Narrative, "hop line", hop_text());
     add(Narrative, "resume caption", RESUME_CAPTION_TEXT.to_string());
+    add(Narrative, "shared caption", SHARED_CAPTION_TEXT.to_string());
 
     // key_strip: every chip's and hint's word, in every variant.
     {

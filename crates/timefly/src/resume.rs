@@ -17,7 +17,7 @@
 //!   in a region. A dive, a hop or a snapshot change keeps the last settled pose, and so does a
 //!   resume still under way, so a slow start never overwrites the flight it is restoring.
 //! - **Who:** plain play launches ([`saves_flight`]). The benchmarks, probes, data checks and
-//!   bug-shot repros neither save nor resume; `--region` and `--new-flight` save but start
+//!   bug-shot repros neither save nor resume; `--region`, `--view` and `--new-flight` save but start
 //!   where they say ([`resumes_flight`]). `TIMEFLY_LOG_DIR` moves the file with the logs, so
 //!   tests and CI never touch the player's.
 //! - **Falling back:** a saved flight that is missing, unreadable, from another sidecar version
@@ -32,7 +32,9 @@ pub use crate::application::snapshot::{PoseError, plausible};
 use bevy::prelude::*;
 
 use crate::application::position::{FlyPlace, Place, ShotWorld};
-use crate::application::snapshot::{ShotPose, ShotRestore, ShotSources, parse_shot};
+use crate::application::snapshot::{
+    HeldCamera, RestoreKind, ShotPose, ShotRestore, ShotSources, parse_shot,
+};
 use crate::application::view::GlobeRenderStatus;
 use crate::args::LaunchArgs;
 use crate::diagnostics::session::UtcTime;
@@ -62,9 +64,9 @@ pub fn saves_flight(args: &LaunchArgs) -> bool {
 }
 
 /// Whether this launch starts at the saved flight: a play launch that does not name its own
-/// start (`--region`) or ask for the usual opening (`--new-flight`).
+/// start (`--region`, `--view`) or ask for the usual opening (`--new-flight`).
 pub fn resumes_flight(args: &LaunchArgs) -> bool {
-    saves_flight(args) && args.region.is_none() && !args.new_flight
+    saves_flight(args) && args.region.is_none() && args.view.is_none() && !args.new_flight
 }
 
 /// Where the saved flight is kept.
@@ -202,7 +204,7 @@ impl Plugin for ResumePlugin {
 fn save_flight(
     sources: ShotSources,
     place: Res<FlyPlace>,
-    restore: Option<Res<ShotRestore>>,
+    (restore, held): (Option<Res<ShotRestore>>, Option<Res<HeldCamera>>),
     nav: Option<Res<Navigation>>,
     state: Option<Res<State<RegionState>>>,
     status: Option<Res<GlobeRenderStatus>>,
@@ -214,7 +216,9 @@ fn save_flight(
     let Some(now_place) = place.0 else {
         return;
     };
-    if restore.is_some_and(|r| r.restoring()) {
+    // Nor is a shared view the player only looks at: their own flight stays saved until they
+    // fly on from it.
+    if restore.is_some_and(|r| r.restoring() || (r.kind == RestoreKind::Link && held.is_some())) {
         return;
     }
     let globe_interactive = status
