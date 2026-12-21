@@ -122,11 +122,11 @@
     },
     {
       "file": "ambient/street_bangkok.ogg",
-      "title": "Market Ambience, Chinatown, Bangkok, Thailand (Feb 22, 2019)",
-      "author": "marc.om",
-      "source": "https://freesound.org/people/marc.om/sounds/806522/",
+      "title": "Thailand-Bangkok_Chinatown_Walk_trough_a_Market_in_a_narrow_Alley.mp3",
+      "author": "onkelhoste",
+      "source": "https://freesound.org/people/onkelhoste/sounds/457367/",
       "licence": "CC0-1.0",
-      "edits": "cut 6.00-36.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
+      "edits": "cut 49.00-69.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled, peaks limited to -3 dBFS"
     },
     {
       "file": "ambient/street_berlin.ogg",
