@@ -602,6 +602,9 @@ pub fn format_years_bp(y: YearsBp) -> String {
     if years == 1 {
         return "1 year ago".to_string();
     }
+    if let Some(about) = about_stop(v, years) {
+        return about;
+    }
     if years < 10_000 {
         return format!("{} years ago", group_thousands(years));
     }
@@ -623,6 +626,34 @@ pub fn format_years_bp(y: YearsBp) -> String {
         // 425 tenths and then 43 million.
         format!("{} million years ago", (v / 1.0e6).round() as u64)
     }
+}
+
+/// A stop at an uneven age reads as a round one, "about 825 years ago" for 1200 CE (Tony,
+/// 2026-12-21: this wording for all stops). Ages under 1,000 round to 25 years, ages under
+/// 10,000 to two figures ("about 3,600 years ago" for 1620 BCE), older ones to the thousand.
+/// Ages between stops, met while dragging, keep their exact count.
+fn about_stop(v: f64, years: u64) -> Option<String> {
+    if !StopCatalog::shipped()
+        .stops()
+        .iter()
+        .any(|s| (s.age.0 - v).abs() < 0.5)
+    {
+        return None;
+    }
+    let step = match years {
+        0..1_000 => 25,
+        1_000..10_000 => 100,
+        _ => 1_000,
+    };
+    let round = (years + step / 2) / step * step;
+    if round == years {
+        return None;
+    }
+    Some(if round < 10_000 {
+        format!("about {} years ago", group_thousands(round))
+    } else {
+        format!("about {} thousand years ago", round / 1_000)
+    })
 }
 
 fn group_thousands(n: u64) -> String {
@@ -938,6 +969,37 @@ mod tests {
         assert_eq!(l(10_000_000.0), "10 million years ago");
         // Rounded once, not via tenths (425 tenths would round on to 43).
         assert_eq!(l(42_498_528.9), "42 million years ago");
+    }
+    #[test]
+    fn uneven_stops_read_as_round_ages() {
+        let l = |v: f64| format_years_bp(YearsBp(v));
+        // 1200, 1350 and 1450 CE.
+        assert_eq!(l(826.0), "about 825 years ago");
+        assert_eq!(l(676.0), "about 675 years ago");
+        assert_eq!(l(576.0), "about 575 years ago");
+        // The cultural grid: 940 CE, 1620 BCE, 9440 BCE and 9970 BCE.
+        assert_eq!(l(1_086.0), "about 1,100 years ago");
+        assert_eq!(l(3_645.0), "about 3,600 years ago");
+        assert_eq!(l(11_085.0), "about 11 thousand years ago");
+        assert_eq!(l(11_995.0), "about 12 thousand years ago");
+        // Round stops and ages between stops keep their own words.
+        assert_eq!(l(250.0), "250 years ago");
+        assert_eq!(l(1_000.0), "1,000 years ago");
+        assert_eq!(l(21_000.0), "21 thousand years ago");
+        assert_eq!(l(827.0), "827 years ago");
+        assert_eq!(l(11_086.0), "11 thousand years ago");
+    }
+    #[test]
+    fn every_stop_has_its_own_words() {
+        let labels: Vec<_> = StopCatalog::shipped()
+            .stops()
+            .iter()
+            .map(|s| format_years_bp(s.age))
+            .collect();
+        let mut unique = labels.clone();
+        unique.sort();
+        unique.dedup();
+        assert_eq!(unique.len(), labels.len(), "{labels:?}");
     }
     #[test]
     fn snapshots_ascending() {

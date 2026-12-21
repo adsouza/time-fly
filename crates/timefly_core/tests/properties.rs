@@ -92,6 +92,16 @@ fn label_value(label: &str) -> Option<(f64, f64)> {
     if let Some(n) = label.strip_suffix(" thousand years ago") {
         return Some((number(n)? * 1e3, 500.0));
     }
+    // An uneven stop's round words (`about_stop`): to 25 years, two figures, or the thousand.
+    if let Some(rest) = label.strip_prefix("about ") {
+        if let Some(n) = rest.strip_suffix(" thousand years ago") {
+            return Some((number(n)? * 1e3, 500.0));
+        }
+        if let Some(n) = rest.strip_suffix(" years ago") {
+            let v = number(n)?;
+            return Some((v, if v < 1e3 { 12.5 } else { 50.0 }));
+        }
+    }
     if label == "1 year ago" {
         return Some((1.0, 0.5));
     }

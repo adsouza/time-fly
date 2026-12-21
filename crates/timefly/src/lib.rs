@@ -94,7 +94,7 @@ use ui::GameUiPlugins;
 pub const APP_ID: &str = "io.github.adsouza.TimeFly";
 
 /// The game opens at the stop nearest 12,000 years ago: the oldest cultural stop, 11,995 years
-/// ago (9970 BCE), which the time readout shows as "12 thousand years ago".
+/// ago (9970 BCE), which the time readout shows as "about 12 thousand years ago".
 fn opening_age() -> YearsBp {
     StopCatalog::shipped().nearest(YearsBp(12_000.0))
 }
