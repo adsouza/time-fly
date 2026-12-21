@@ -107,12 +107,13 @@ fn a_burnt_course_is_refined_in_its_own_canyon() {
 
 #[test]
 fn the_river_tile_margin_covers_the_fine_floor_window_and_the_corridor() {
-    // The margin: at least the fine floor's window plus two lattice steps and the corridor.
+    // The margin: at least the fine floor's window plus two lattice steps and the corridor,
+    // and the widest river's speed baseline either side (`rivers`, Speed: ±10 km).
     let m = crate::generate::river_tile_margin_m(&CubeLattice { n: 900 });
     let spacing = CubeLattice { n: 900 }.mean_spacing_m();
     let outside_window = m - timefly_core::hydrology::params::FINE_FLOOR_WINDOW_M;
     assert!(
-        outside_window > 2.4 * spacing && outside_window < 120_000.0,
+        outside_window > 2.4 * spacing && outside_window < 130_000.0,
         "{m}"
     );
 }
