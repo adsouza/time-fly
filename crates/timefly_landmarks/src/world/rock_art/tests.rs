@@ -21,6 +21,15 @@ const SITES: &[(&str, &[&str])] = &[
     ("bangudae", &["begun", "fresh", "worn"]),
     ("cerro-azul-lindosa", &["begun", "fresh", "worn"]),
     ("game-pass-shelter", &["begun", "fresh", "worn"]),
+    ("bhimbetka", &["begun", "fresh", "worn"]),
+    ("boqueirao-da-pedra-furada", &["fresh", "worn"]),
+    ("twyfelfontein", &["fresh", "worn"]),
+    ("naquane", &["begun", "fresh", "worn"]),
+    ("gobustan-petroglyphs", &["begun", "fresh", "worn"]),
+    ("tamgaly", &["begun", "fresh", "worn"]),
+    ("tsagaan-salaa", &["begun", "fresh", "worn"]),
+    ("manda-gueli", &["begun", "fresh", "worn"]),
+    ("uan-muhuggiag", &["begun", "herds", "fresh", "worn"]),
     ("lascaux", &["painted", "choked", "shown", "closed"]),
 ];
 
@@ -38,20 +47,27 @@ fn solid(boxes: &[Collider], p: Vec3) -> bool {
 #[test]
 fn every_outline_fills_completely() {
     let figures: Vec<&Figure> = [
+        acacus::ALL,
         baja::ALL,
         bangudae::ALL,
         beasts::ALL,
+        camonica::ALL,
+        capivara::ALL,
         engraved::ALL,
+        ennedi::ALL,
         game_pass::ALL,
+        gobustan::ALL,
         huashan::ALL,
         lascaux::ALL,
         lindosa::ALL,
         painted::ALL,
         pintado::ALL,
         pinturas::ALL,
+        tamgaly::ALL,
+        twyfel::ALL,
     ]
     .concat();
-    assert_eq!(figures.len(), 55);
+    assert_eq!(figures.len(), 74);
     for (f, figure) in figures.iter().enumerate() {
         for outline in figure.fills {
             let points: Vec<Vec2> = outline.iter().map(|p| Vec2::from(*p)).collect();
@@ -104,6 +120,10 @@ fn shelters_are_open_to_the_fly_and_backed_by_rock() {
         ("cueva-pintada", "fresh", [70.0, 12.0, 0.5]),
         ("bangudae", "fresh", [0.0, 5.0, 5.8]),
         ("game-pass-shelter", "fresh", [0.0, 5.0, 7.0]),
+        ("gobustan-petroglyphs", "fresh", [0.0, 5.0, 4.14]),
+        ("tamgaly", "fresh", [0.0, 5.0, 5.2]),
+        ("manda-gueli", "fresh", [0.0, 19.0, 8.5]),
+        ("uan-muhuggiag", "fresh", [0.0, 3.0, 6.6]),
     ] {
         let boxes = site(id, phase, Lod::Full).colliders;
         let wall = Vec3::from(at);
@@ -117,7 +137,7 @@ fn shelters_are_open_to_the_fly_and_backed_by_rock() {
     }
 }
 
-/// Cerro Pintado's slab and the walls of La Lindosa slope, so their boxes step: the fly still
+/// Slabs and leaning walls slope, so their boxes step: the fly still
 /// comes within two metres of the figures and not through them.
 #[test]
 fn sloping_walls_let_the_fly_near_and_stop_it() {
@@ -128,6 +148,15 @@ fn sloping_walls_let_the_fly_near_and_stop_it() {
             Vec3::new(0.0, 0.56, 0.83),
         ),
         ("cerro-azul-lindosa", [0.0, 8.1, 22.0], Vec3::Z),
+        ("bhimbetka", [0.0, 4.35, 3.65], Vec3::Z),
+        ("boqueirao-da-pedra-furada", [0.0, 5.0, 15.0], Vec3::Z),
+        (
+            "twyfelfontein",
+            [0.0, 2.85, 2.3],
+            Vec3::new(0.0, 0.48, 0.88),
+        ),
+        ("tsagaan-salaa", [0.0, 3.0, 3.1], Vec3::new(0.0, 0.53, 0.85)),
+        ("naquane", [0.0, 2.75, 1.4], Vec3::new(0.0, 0.9, 0.44)),
     ] {
         let boxes = site(id, "fresh", Lod::Full).colliders;
         let wall = Vec3::from(at);

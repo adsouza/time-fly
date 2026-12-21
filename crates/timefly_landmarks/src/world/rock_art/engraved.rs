@@ -434,7 +434,7 @@ fn ship(s: &mut Site, wall: &Wall, ink: Ink, at: Vec2, size: f32, crew: usize) {
     }
 }
 
-const WARRIOR: Figure = Figure {
+pub(super) const WARRIOR: Figure = Figure {
     fills: &[
         &[[-0.06, 0.94], [0.0, 1.0], [0.06, 0.94], [0.0, 0.86]],
         &[[-0.42, 1.02], [-0.26, 0.98], [-0.26, 0.86], [-0.40, 0.80]],
@@ -505,7 +505,7 @@ const RUNNER: Figure = Figure {
         ),
     ],
 };
-const SOLE: Figure = Figure {
+pub(super) const SOLE: Figure = Figure {
     fills: &[&[
         [0.0, 0.0],
         [0.13, 0.10],

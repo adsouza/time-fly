@@ -8,7 +8,7 @@ use crate::parts::triangulate;
 /// How far (m) a mark lies proud of its wall, and each layer over the last.
 const LAYER_M: f32 = 0.012;
 
-type P = [f32; 2];
+pub(super) type P = [f32; 2];
 
 /// A flat stretch of rock: a point on it, and its directions right and up as seen from outside.
 #[derive(Clone, Copy)]
@@ -67,6 +67,14 @@ impl Pose {
     }
     pub fn turned(self, turn: f32) -> Pose {
         Pose { turn, ..self }
+    }
+    /// A pose `share` the size at the point `p` of this one, turned and facing alike.
+    pub fn on(self, p: P, share: f32) -> Pose {
+        Pose {
+            at: self.place(Vec2::from(p)),
+            size: self.size * share,
+            ..self
+        }
     }
     fn place(&self, p: Vec2) -> Vec2 {
         let p = if self.right { Vec2::new(-p.x, p.y) } else { p };
@@ -210,6 +218,14 @@ pub(super) fn trace(s: &mut Site, wall: &Wall, figure: &Figure, pose: Pose, ink:
         let run: Vec<Vec2> = run.into_iter().map(|p| pose.place(p)).collect();
         line(s, wall, ink, &run, width * pose.size);
     }
+}
+
+/// A ring of `r` metres, its line `width` wide.
+pub(super) fn ring(s: &mut Site, wall: &Wall, ink: Ink, at: Vec2, r: f32, width: f32) {
+    let run: Vec<Vec2> = (0..=12)
+        .map(|i| at + Vec2::from_angle(TAU * i as f32 / 12.0) * r)
+        .collect();
+    line(s, wall, ink, &run, width);
 }
 
 /// A round dab of `r` metres with a wandering edge.

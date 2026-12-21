@@ -1,6 +1,6 @@
 //! Huashan on the Ming River in Guangxi: a karst cliff crowded with red figures, their arms
 //! raised and knees bent, round leaders with ringed swords, dogs and bronze drums.
-use super::figures::{Figure, Ink, Wall, dab, draw, line, pose, stamp};
+use super::figures::{Figure, Ink, Wall, dab, draw, pose, ring, stamp};
 use super::rock::{Rock, along, boulder, chance, corner, noise};
 use super::*;
 
@@ -135,11 +135,11 @@ fn court(s: &mut Site, wall: &Wall, at: Vec2, cell: Vec2, seed: u32, ink: Ink) {
         [Some(ink), Some(ink)],
     );
     let hilt = mid + Vec2::new(-0.40, 0.44) * size;
-    ring(s, wall, ink, hilt, 0.07 * size);
+    ring(s, wall, ink, hilt, 0.07 * size, 0.021 * size);
     let dog = pose(mid.x, mid.y - 0.45 * size, 0.42 * size);
     stamp(s, wall, &DOG, dog, ink);
     let drum = mid + Vec2::new(0.70 * side, 0.12) * size;
-    ring(s, wall, ink, drum, 0.17 * size);
+    ring(s, wall, ink, drum, 0.17 * size, 0.051 * size);
     dab(s, wall, ink, drum, 0.07 * size, seed);
     // The files on both sides, and one overhead.
     let reach = 0.52 * size;
@@ -185,13 +185,6 @@ fn files(s: &mut Site, wall: &Wall, [lo, hi]: [Vec2; 2], seed: u32, ink: Ink) {
         }
         y += 1.1 * size;
     }
-}
-
-fn ring(s: &mut Site, wall: &Wall, ink: Ink, at: Vec2, r: f32) {
-    let run: Vec<Vec2> = (0..=12)
-        .map(|i| at + Vec2::from_angle(TAU * i as f32 / 12.0) * r)
-        .collect();
-    line(s, wall, ink, &run, 0.3 * r);
 }
 
 /// The figure of every panel on the Zuo and Ming: seen from the front, elbows out and hands

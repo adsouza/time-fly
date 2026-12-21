@@ -15,17 +15,6 @@ fn worn(s: &Site, by: f32) -> f32 {
     if s.phase == Some("fresh") { 0.0 } else { by }
 }
 
-/// Builds a second rock apart and sets it at `at`, turned by `yaw`.
-fn beside(s: &mut Site, at: Vec2, yaw: f32, build: impl FnOnce(&mut Site)) {
-    let mut other = Site {
-        m: Model::default(),
-        lod: s.lod,
-        phase: s.phase,
-    };
-    build(&mut other);
-    s.m.extend_placed(other.m, at, yaw);
-}
-
 const TASSILI: [Colour; 3] = [[150, 96, 62], [168, 112, 74], [184, 128, 88]];
 const TASSILI_WALL: [Colour; 3] = [[190, 146, 106], [198, 153, 112], [204, 160, 118]];
 const PATINA: [Colour; 3] = [[84, 62, 52], [112, 80, 62], [136, 98, 72]];

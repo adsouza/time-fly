@@ -97880,11 +97880,12 @@
       },
       "precinct": {
         "anchor": [-47.155397, -70.655903],
-        "rect": [100, 80],
+        "rect": [400, 400],
         "yaw_deg": 250,
         "sources": [
-          "Builder's estimate: open ground before the shelter and the painted cliffs"
-        ]
+          "Builder's estimate: the canyon's own dry scrub round the caves"
+        ],
+        "ground": "wild"
       },
       "tier": 2,
       "kind": "schematic",
@@ -98436,11 +98437,11 @@
         "shoulder_m": 14
       },
       "precinct": {
-        "anchor": [22.25867, 107.01229],
-        "rect": [300, 190],
+        "anchor": [22.25867, 107.011843],
+        "rect": [200, 50],
         "yaw_deg": 180,
         "sources": [
-          "Builder's estimate: open ground at the cliff's foot down to the river"
+          "Builder's estimate: open ground at the cliff's foot"
         ]
       },
       "tier": 2,
@@ -98510,11 +98511,11 @@
         "shoulder_m": 40
       },
       "precinct": {
-        "anchor": [5.53772, -67.54699],
-        "rect": [400, 360],
+        "anchor": [5.53772, -67.548544],
+        "rect": [190, 40],
         "yaw_deg": 180,
         "sources": [
-          "Builder's estimate: bare granite and open ground at the dome's foot"
+          "Builder's estimate: open ground at the foot of the snake's slab"
         ]
       },
       "tier": 2,
@@ -98643,8 +98644,8 @@
         "shoulder_m": 12
       },
       "precinct": {
-        "anchor": [35.603792, 129.177855],
-        "rect": [60, 70],
+        "anchor": [35.603956, 129.177739],
+        "rect": [44, 26],
         "yaw_deg": 240,
         "sources": [
           "Builder's estimate: open ground between the panel and the stream"
@@ -98716,8 +98717,8 @@
         "shoulder_m": 22
       },
       "precinct": {
-        "anchor": [2.530616, -72.865934],
-        "rect": [230, 120],
+        "anchor": [2.530683, -72.866315],
+        "rect": [180, 30],
         "yaw_deg": 190,
         "sources": [
           "Builder's estimate: a strip clear of trees along the foot of the painted walls"
@@ -98789,11 +98790,12 @@
       },
       "precinct": {
         "anchor": [-29.393344, 29.644456],
-        "rect": [110, 90],
+        "rect": [400, 400],
         "yaw_deg": 325,
         "sources": [
-          "Builder's estimate: grass on the slope below the shelter"
-        ]
+          "Builder's estimate: the hillside's own grass and trees round the shelter"
+        ],
+        "ground": "wild"
       },
       "tier": 2,
       "kind": "schematic",
@@ -98840,6 +98842,654 @@
           "caption": "the San paintings fading on their sandstone wall",
           "sources": [
             "https://sahris.sahra.org.za/sites/924220009 (Game Pass: an open shelter about 80 m long in the top krans, facing north-east over the Mooi valley; 367 paintings, 116 of them animals, mostly eland, and 154 people)",
+            "Builder's estimate: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bhimbetka",
+      "outside_city": true,
+      "rank": 1168,
+      "group": "bhimbetka",
+      "name": "Zoo Rock, Bhimbetka",
+      "category": "rock art",
+      "anchor": [22.93739, 77.6112],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [78, 28]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "precinct": {
+        "anchor": [22.937246, 77.611257],
+        "rect": [60, 22],
+        "yaw_deg": 70,
+        "sources": [
+          "Builder's estimate: bare rock and trodden ground before the shelters"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bhimbetka",
+            "phase": "begun"
+          },
+          "caption": "deer, bison and elephants painted in white and red",
+          "sources": [
+            "https://whc.unesco.org/en/list/925 (Rock Shelters of Bhimbetka: five clusters of natural rock shelters with paintings from the Mesolithic to the historical period)",
+            "https://en.wikipedia.org/wiki/Bhimbetka_rock_shelters (Zoo Rock with its elephants, swamp deer, bison and deer; stylised animals and hunts of the Mesolithic, riders of the early historic period; white, red and yellow paint; sandstone and quartzite)",
+            "https://www.openstreetmap.org (Bhimbetka Rock Shelters, 22.93739° N, 77.6112° E)",
+            "Builder's estimates: the year within the Mesolithic; Zoo Rock drawn at the reserve's mapped point; the rock's shape; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": -100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bhimbetka",
+            "phase": "fresh"
+          },
+          "caption": "riders and drummers painted over the old herds",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bhimbetka_rock_shelters (Zoo Rock with its elephants, swamp deer, bison and deer; stylised animals and hunts of the Mesolithic, riders of the early historic period; white, red and yellow paint; sandstone and quartzite)",
+            "Builder's estimate: the year within the early historic period"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bhimbetka",
+            "phase": "worn"
+          },
+          "caption": "layer on layer of herds and riders, fading",
+          "sources": [
+            "https://whc.unesco.org/en/list/925 (Rock Shelters of Bhimbetka: five clusters of natural rock shelters with paintings from the Mesolithic to the historical period)",
+            "Builder's estimate: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boqueirao-da-pedra-furada",
+      "outside_city": true,
+      "rank": 1169,
+      "group": "boqueirao-da-pedra-furada",
+      "name": "Boqueirão da Pedra Furada",
+      "category": "rock art",
+      "anchor": [-8.83595, -42.555574],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [118, 70]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "precinct": {
+        "anchor": [-8.836179, -42.555342],
+        "rect": [100, 26],
+        "yaw_deg": 45,
+        "sources": [
+          "Builder's estimate: open ground along the foot of the painted wall"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boqueirao-da-pedra-furada",
+            "phase": "fresh"
+          },
+          "caption": "deer, capybaras and dancers under a sandstone cliff",
+          "sources": [
+            "https://revistas.usp.br/revmae/article/download/109380/107865/196208 (Toca do Boqueirão da Pedra Furada at 8°50′10″ S, 42°33.20′ W: 70 m wide and open to the south)",
+            "https://bradshawfoundation.com/south_america/serra_da_capivara/pedra_furada/index.php (over 1,150 images; ochre in many tones, yellow, white, black and grey; hunts, ceremonies and daily life of the Nordeste tradition from about 12,000 years ago)",
+            "Builder's estimates: the shelter set at the foot of the mapped cliff 240 m west of the published point, which lies on the valley floor; the cliff's shape; the choice and places of the figures; the figures drawn larger than they are"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "boqueirao-da-pedra-furada",
+            "phase": "worn"
+          },
+          "caption": "the red figures fading along the foot of the cliff",
+          "sources": [
+            "https://bradshawfoundation.com/south_america/serra_da_capivara/pedra_furada/index.php (over 1,150 images; ochre in many tones, yellow, white, black and grey; hunts, ceremonies and daily life of the Nordeste tradition from about 12,000 years ago)",
+            "Builder's estimate: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twyfelfontein",
+      "outside_city": true,
+      "rank": 1170,
+      "group": "twyfelfontein",
+      "name": "Twyfelfontein",
+      "category": "rock art",
+      "anchor": [-20.5975, 14.375],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [56, 38]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "precinct": {
+        "anchor": [-20.5975, 14.375],
+        "rect": [400, 400],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: the valley's own stony scrub round the slabs"
+        ],
+        "ground": "wild"
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "twyfelfontein",
+            "phase": "fresh"
+          },
+          "caption": "a lion with a paw at the end of its tail, among game",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Twyfelfontein (engravings between about 6,000 and 1,000 years old, chiselled through dark varnish into paler sandstone; the Lion Man on the Löwenplatte of site 10 at 20°35′51″ S, 14°22′30″ E, its bent tail ending in a paw)",
+            "https://whc.unesco.org/en/list/1255 (Twyfelfontein or /Ui-//aes: rhinoceros, elephant, ostrich and giraffe, human and animal footprints)",
+            "Builder's estimates: the year within the span; the slab's shape; the places of the figures round the lion"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "twyfelfontein",
+            "phase": "worn"
+          },
+          "caption": "the lion and giraffes darkening on red sandstone",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Twyfelfontein (engravings between about 6,000 and 1,000 years old, chiselled through dark varnish into paler sandstone; the Lion Man on the Löwenplatte of site 10 at 20°35′51″ S, 14°22′30″ E, its bent tail ending in a paw)",
+            "Builder's estimate: how far the varnish has grown back"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naquane",
+      "outside_city": true,
+      "rank": 1171,
+      "group": "naquane",
+      "name": "Rock 1 of Naquane, Val Camonica",
+      "category": "rock art",
+      "anchor": [46.02589, 10.35087],
+      "yaw_deg": 170,
+      "footprint": {
+        "rect": [46, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "precinct": {
+        "anchor": [46.02587, 10.350704],
+        "rect": [44, 18],
+        "yaw_deg": 170,
+        "sources": [
+          "Builder's estimate: a clearing below the engraved rock"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naquane",
+            "phase": "begun"
+          },
+          "caption": "looms and praying people cut into glacier-smoothed rock",
+          "sources": [
+            "https://www.rupestre.net/tracce/wp-content/uploads/2026/05/Grande-Roccia-Aquane-review-OB-march-2026-low.pdf (Naquane rock 1: over 34 m long and more than 8 m high where engraved, its looms and a labyrinth with duellists)",
+            "https://bradshawfoundation.com/italy/valcamonica/index.php (rock 1 with more than 2,000 figures; 97 % of the valley's figures from the Bronze and Iron Ages)",
+            "https://www.openstreetmap.org (Parco Nazionale delle Incisioni Rupestri di Naquane, 46.02589° N, 10.35087° E)",
+            "Builder's estimates: the rock drawn at the park's mapped point; the year within the Bronze Age; its slope"
+          ]
+        },
+        {
+          "from": -700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naquane",
+            "phase": "fresh"
+          },
+          "caption": "warriors, deer hunts, huts and a labyrinth on one rock",
+          "sources": [
+            "https://www.rupestre.net/tracce/wp-content/uploads/2026/05/Grande-Roccia-Aquane-review-OB-march-2026-low.pdf (Naquane rock 1: over 34 m long and more than 8 m high where engraved, its looms and a labyrinth with duellists)",
+            "https://bradshawfoundation.com/italy/valcamonica/index.php (rock 1 with more than 2,000 figures; 97 % of the valley's figures from the Bronze and Iron Ages)",
+            "Builder's estimates: the year within the Iron Age; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naquane",
+            "phase": "worn"
+          },
+          "caption": "the engraved rock greying among the trees",
+          "sources": [
+            "https://bradshawfoundation.com/italy/valcamonica/index.php (rock 1 with more than 2,000 figures; 97 % of the valley's figures from the Bronze and Iron Ages)",
+            "Builder's estimate: how far the lines had dulled"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gobustan-petroglyphs",
+      "outside_city": true,
+      "rank": 1172,
+      "group": "gobustan-petroglyphs",
+      "name": "Gobustan petroglyphs",
+      "category": "rock art",
+      "anchor": [40.11237, 49.3795],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [72, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "precinct": {
+        "anchor": [40.11237, 49.3795],
+        "rect": [400, 400],
+        "yaw_deg": 60,
+        "sources": [
+          "Builder's estimate: the terrace's own dry steppe among the boulders"
+        ],
+        "ground": "wild"
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -6800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gobustan-petroglyphs",
+            "phase": "begun"
+          },
+          "caption": "tall hunters and a row of dancers cut into limestone",
+          "sources": [
+            "https://donsmaps.com/gobustan.html (human silhouettes of the 8th–6th millennia BCE; bulls and boats with a sun on the bow from the 6th to the 3rd; oxen and goats larger than life; blocks of shell limestone)",
+            "https://whc.unesco.org/en/list/1076 (Gobustan Rock Art Cultural Landscape: more than 6,000 engravings on three areas of a plateau of rocky boulders)",
+            "https://www.openstreetmap.org (the reserve's entrance to the upper terrace of Böyükdaş, 40.11174° N, 49.3788° E)",
+            "Builder's estimates: the blocks stand 90 m north-east of the mapped entrance, on the terrace's rock field; figures of several stones drawn on one"
+          ]
+        },
+        {
+          "from": -5500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gobustan-petroglyphs",
+            "phase": "fresh"
+          },
+          "caption": "wild oxen larger than life and boats full of rowers",
+          "sources": [
+            "https://donsmaps.com/gobustan.html (human silhouettes of the 8th–6th millennia BCE; bulls and boats with a sun on the bow from the 6th to the 3rd; oxen and goats larger than life; blocks of shell limestone)",
+            "Builder's estimates: the year within the span; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gobustan-petroglyphs",
+            "phase": "worn"
+          },
+          "caption": "oxen, boats and dancers weathering on their boulders",
+          "sources": [
+            "https://whc.unesco.org/en/list/1076 (Gobustan Rock Art Cultural Landscape: more than 6,000 engravings on three areas of a plateau of rocky boulders)",
+            "Builder's estimate: how far the lines had dulled"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tamgaly",
+      "outside_city": true,
+      "rank": 1173,
+      "group": "tamgaly",
+      "name": "Tamgaly petroglyphs",
+      "category": "rock art",
+      "anchor": [43.80393, 75.53424],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [50, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "precinct": {
+        "anchor": [43.80393, 75.53424],
+        "rect": [400, 400],
+        "yaw_deg": 70,
+        "sources": [
+          "Builder's estimate: the canyon's own steppe round the rocks"
+        ],
+        "ground": "wild"
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tamgaly",
+            "phase": "begun"
+          },
+          "caption": "sun-headed gods over a row of ten dancers",
+          "sources": [
+            "https://whc.unesco.org/document/151865 (Tamgaly: sun-heads and beasts of the second half of the 14th and the 13th century BCE, large, deeply cut and visible from 20–50 m; a vertical panel with six or seven gods over ten dancing men; shiny black stone; hunts of the early Iron Age)",
+            "https://en.wikipedia.org/wiki/Tamgaly (five groups in a small canyon with about 3,000 figures; Middle Bronze Age figures 25–30 cm, some up to 1 m)",
+            "https://www.openstreetmap.org (group IV, 43.80393° N, 75.53424° E)",
+            "Builder's estimates: the rock steps' shape; the beasts beside the great panel gathered from the other groups; the figures drawn larger than they are"
+          ]
+        },
+        {
+          "from": -600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tamgaly",
+            "phase": "fresh"
+          },
+          "caption": "wild goats and hunters cut among the sun gods",
+          "sources": [
+            "https://whc.unesco.org/document/151865 (Tamgaly: sun-heads and beasts of the second half of the 14th and the 13th century BCE, large, deeply cut and visible from 20–50 m; a vertical panel with six or seven gods over ten dancing men; shiny black stone; hunts of the early Iron Age)",
+            "Builder's estimates: the year within the early Iron Age; the places of the figures"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tamgaly",
+            "phase": "worn"
+          },
+          "caption": "the sun-headed gods on their dark shining rock",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tamgaly (five groups in a small canyon with about 3,000 figures; Middle Bronze Age figures 25–30 cm, some up to 1 m)",
+            "Builder's estimate: how far the lines had dulled"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tsagaan-salaa",
+      "outside_city": true,
+      "rank": 1174,
+      "group": "tsagaan-salaa",
+      "name": "Tsagaan Salaa petroglyphs, Mongolian Altai",
+      "category": "rock art",
+      "anchor": [49.333967, 88.395383],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [60, 26]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "precinct": {
+        "anchor": [49.333967, 88.395383],
+        "rect": [400, 400],
+        "yaw_deg": 100,
+        "sources": [
+          "Builder's estimate: the slope's own grass round the outcrop"
+        ],
+        "ground": "wild"
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -6000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tsagaan-salaa",
+            "phase": "begun"
+          },
+          "caption": "elk and wild oxen pecked into ice-polished rock",
+          "sources": [
+            "https://whc.unesco.org/en/list/1382 (Petroglyphic Complexes of the Mongolian Altai: large wild animals of the early Holocene, 11,000–6,000 years ago in its synthesis and BCE in its description, then herding, and horse-dependent life in the early first millennium BCE; Tsagaan Salaa–Baga Oigor at 49°20′2.28″ N, 88°23′43.38″ E)",
+            "https://en.wikipedia.org/wiki/Tsagaan_Salaa_petroglyphs (about 10,000 figures over some 15 km², on the southern side of the valley)",
+            "Builder's estimates: the year, inside both spans; the outcrop stands at the published centre of the complex; its shape"
+          ]
+        },
+        {
+          "from": -1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tsagaan-salaa",
+            "phase": "fresh"
+          },
+          "caption": "chariots, archers and laden yaks among the old elk",
+          "sources": [
+            "https://whc.unesco.org/en/list/1382 (Petroglyphic Complexes of the Mongolian Altai: large wild animals of the early Holocene, 11,000–6,000 years ago in its synthesis and BCE in its description, then herding, and horse-dependent life in the early first millennium BCE; Tsagaan Salaa–Baga Oigor at 49°20′2.28″ N, 88°23′43.38″ E)",
+            "Builder's estimates: the year within the Bronze Age; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tsagaan-salaa",
+            "phase": "worn"
+          },
+          "caption": "elk and chariots dulling above the river",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tsagaan_Salaa_petroglyphs (about 10,000 figures over some 15 km², on the southern side of the valley)",
+            "Builder's estimate: how far the lines had dulled"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manda-gueli",
+      "outside_city": true,
+      "rank": 1175,
+      "group": "manda-gueli",
+      "name": "Manda Guéli, Ennedi",
+      "category": "rock art",
+      "anchor": [16.89, 21.76965],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [82, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "precinct": {
+        "anchor": [16.89, 21.76965],
+        "rect": [400, 400],
+        "yaw_deg": 0,
+        "sources": [
+          "Builder's estimate: the desert's own sand and scrub"
+        ],
+        "ground": "wild"
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manda-gueli",
+            "phase": "begun"
+          },
+          "caption": "pied cattle and small dark people in a high shelter",
+          "sources": [
+            "https://fjexpeditions.com/expeditions/past/ennedi18/ennedi18.htm (Archeï 04, Manda Guili: camels excellently preserved on a wall about 4 m high whose ledge is gone, over cattle and small dark figures in the Hohou style)",
+            "https://www.i-voyages.net/arches-perdues-peintures-rupestres-l-rsquo-ennedi/ (Manda Guéli: a perched cave a few kilometres from the guelta d'Archeï, its white and brown camels ridden at speed)",
+            "Builder's estimates: no exact position is published: the shelter stands in the cliff 1.7 km south-west of the guelta d'Archeï; the year within the cattle herders' time; the cliff's shape"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "manda-gueli",
+            "phase": "fresh"
+          },
+          "caption": "camel riders at full gallop over the old cattle",
+          "sources": [
+            "https://fjexpeditions.com/expeditions/past/ennedi18/ennedi18.htm (Archeï 04, Manda Guili: camels excellently preserved on a wall about 4 m high whose ledge is gone, over cattle and small dark figures in the Hohou style)",
+            "https://www.i-voyages.net/arches-perdues-peintures-rupestres-l-rsquo-ennedi/ (Manda Guéli: a perched cave a few kilometres from the guelta d'Archeï, its white and brown camels ridden at speed)",
+            "http://ennedi.free.fr/camel3.htm (the camel period beginning in the first millennium CE)",
+            "Builder's estimates: the year within the first millennium; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "manda-gueli",
+            "phase": "worn"
+          },
+          "caption": "white and red camels fading over the cattle",
+          "sources": [
+            "http://ennedi.free.fr/camel3.htm (the camel period beginning in the first millennium CE)",
+            "Builder's estimate: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uan-muhuggiag",
+      "outside_city": true,
+      "rank": 1176,
+      "group": "uan-muhuggiag",
+      "name": "Uan Muhuggiag, Tadrart Acacus",
+      "category": "rock art",
+      "anchor": [24.8424, 10.5072],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [90, 66]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "precinct": {
+        "anchor": [24.8424, 10.5072],
+        "rect": [400, 400],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the desert's own sand and scrub"
+        ],
+        "ground": "wild"
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uan-muhuggiag",
+            "phase": "begun"
+          },
+          "caption": "round-headed people in a boat on a shelter wall",
+          "sources": [
+            "https://asartdata.uniroma1.it/node/1035 (Uan Muhuggiag: a long shelter on the left bank of the Wadi Teshuinat; the boat of the Round Heads, a herd of red and white cattle, about 30 women under loads in a scene 5 m long, white figures of two triangles; people there about 8,900–3,000 years ago)",
+            "https://en.wikipedia.org/wiki/Uan_Muhuggiag (a painting of oxen older than about 4,700 years on a fallen rock)",
+            "Builder's estimates: published positions disagree by several kilometres: the shelter stands at the foot of the cliff on the left bank near 24.84° N, 10.51° E; the year within the Round Heads' last phase; the cliff's shape"
+          ]
+        },
+        {
+          "from": -3800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uan-muhuggiag",
+            "phase": "herds"
+          },
+          "caption": "red and white cattle painted round the old boat",
+          "sources": [
+            "https://asartdata.uniroma1.it/node/1035 (Uan Muhuggiag: a long shelter on the left bank of the Wadi Teshuinat; the boat of the Round Heads, a herd of red and white cattle, about 30 women under loads in a scene 5 m long, white figures of two triangles; people there about 8,900–3,000 years ago)",
+            "https://en.wikipedia.org/wiki/Uan_Muhuggiag (a painting of oxen older than about 4,700 years on a fallen rock)",
+            "Builder's estimate: the year, some centuries before the date of the fallen piece"
+          ]
+        },
+        {
+          "from": -1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uan-muhuggiag",
+            "phase": "fresh"
+          },
+          "caption": "a file of women under loads above the herds",
+          "sources": [
+            "https://asartdata.uniroma1.it/node/1035 (Uan Muhuggiag: a long shelter on the left bank of the Wadi Teshuinat; the boat of the Round Heads, a herd of red and white cattle, about 30 women under loads in a scene 5 m long, white figures of two triangles; people there about 8,900–3,000 years ago)",
+            "Builder's estimates: the year within the last herders' time; the places of the figures"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uan-muhuggiag",
+            "phase": "worn"
+          },
+          "caption": "herds, women and boat fading in the dry valley",
+          "sources": [
+            "https://asartdata.uniroma1.it/node/1035 (Uan Muhuggiag: a long shelter on the left bank of the Wadi Teshuinat; the boat of the Round Heads, a herd of red and white cattle, about 30 women under loads in a scene 5 m long, white figures of two triangles; people there about 8,900–3,000 years ago)",
             "Builder's estimate: how far the paint has faded"
           ]
         }
