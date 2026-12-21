@@ -148,6 +148,12 @@ const RIPARIAN_TINT: f32 = 0.8;
 // green outright where the stony plain's gravel only tints it, so a bank on an erg read as bare
 // beside a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04).
 const RIPARIAN_DESERT_GONE: f32 = 0.4;
+// A sand sea gives way to stony plain on farmed and built land: the erg's share fades over this
+// range of cropland plus built share (HYDE, or a settlement's clearing). Ploughland and towns
+// don't stand on moving dunes, and the sea hid the fields (`farmable`) outright: Baghdad's west
+// bank in 1200, cropland 0.28 on both banks of the Tigris, drew the Round City on bare dunes
+// (medieval-stops renders, 2026-12-21). Grazing is left out: HYDE's rangeland covers the deserts.
+const FARMED_ERG_GONE: vec2<f32> = vec2<f32>(0.05, 0.3);
 // A river's gallery strip (`timefly_core::vegetation::params::GALLERY_REACH_M`): all gallery
 // within GALLERY_REACH_M.x (m) of the water's edge, none past GALLERY_REACH_M.y, both farther by
 // GALLERY_REACH_PER_HALF_WIDTH times the river's half-width (at most GALLERY_HALF_WIDTH_CAP_M), and
@@ -2184,14 +2190,18 @@ struct Desert {
     mottle: f32,
 }
 
-// xz is the region-local position, p its planet position; footprint the pixel's size (m).
+// xz is the region-local position, p its planet position; footprint the pixel's size (m); worked
+// the cropland plus built share, which turns the sand sea to stony plain (FARMED_ERG_GONE). It is
+// weighed here, not on the result, so the stony plain's detail below is drawn wherever it shows.
 fn desert_at(
     xz: vec2<f32>, p: vec3<f32>, footprint: f32, slope: f32, fine_detail: f32, medium_detail: f32,
+    worked: f32,
 ) -> Desert {
     var d: Desert;
     let mask = planet_noise(p, look.patterns.x, 213u)
         + SAND_SEA_DETAIL * planet_noise(p, look.patterns.x / 3.0, 225u);
-    let raw_sea = smoothstep(SAND_SEA_EDGE.x, SAND_SEA_EDGE.y, mask);
+    let raw_sea = smoothstep(SAND_SEA_EDGE.x, SAND_SEA_EDGE.y, mask)
+        * (1.0 - smoothstep(FARMED_ERG_GONE.x, FARMED_ERG_GONE.y, worked));
     d.sea = raw_sea * (1.0 - smoothstep(DUNE_SLOPE.x, DUNE_SLOPE.y, slope));
     d.gradient = vec2<f32>(0.0);
     d.tone = 0.0;
@@ -2592,7 +2602,8 @@ fn paint(
     // Deserts (spec §5.3): sand seas with creeping dunes, and stony plain elsewhere. The sand
     // weight blends like every other surface value, so desert edges stay soft. No dunes under
     // the sea (the water plane covers height < 0) or on beaches; rock and snow are masked below.
-    // Nor on a river's green bank (RIPARIAN_DESERT_GONE).
+    // Nor on a river's green bank (RIPARIAN_DESERT_GONE), and the erg turns to stony plain on
+    // farmed and built land (FARMED_ERG_GONE).
     var dune_sea = 0.0;
     var dune_gradient = vec2<f32>(0.0);
     let desert_ground = surf.sand * (1.0 - canopy) * (1.0 - beach) * smoothstep(0.0, 2.0, height)
@@ -2606,7 +2617,7 @@ fn paint(
         );
     }
     if desert_ground > 0.0 {
-        let desert = desert_at(xz, pp, footprint, slope, fine_detail, medium_detail);
+        let desert = desert_at(xz, pp, footprint, slope, fine_detail, medium_detail, lu.x + lu.z);
         let sea = desert.sea;
         dune_sea = desert_ground * sea;
         dune_gradient = desert.gradient;
