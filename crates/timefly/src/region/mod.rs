@@ -525,6 +525,7 @@ pub struct RegionSwapSystems;
 pub struct RegionPlugin;
 
 impl Plugin for RegionPlugin {
+    #[tracing::instrument(name = "RegionPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_asset::<CpuGrid>()
             .init_asset_loader::<CpuGridLoader>()

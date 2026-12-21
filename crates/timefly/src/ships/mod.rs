@@ -384,6 +384,7 @@ pub(crate) fn load_ship_assets(
 pub struct ShipsPlugin;
 
 impl Plugin for ShipsPlugin {
+    #[tracing::instrument(name = "ShipsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_headless_ship_systems(app);
     }

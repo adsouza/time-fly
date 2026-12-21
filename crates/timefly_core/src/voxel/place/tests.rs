@@ -53,9 +53,9 @@ fn grid(g: &Ground, h: impl Fn(f64, f64) -> f32) -> RegionGrid {
             *e = [0, 0, g.roughness, 255];
         }
         if let Some(level) = g.water_m {
-            for (w, &e) in f.water_level_m.iter_mut().zip(&f.elevation_m) {
-                if e < level {
-                    *w = level;
+            for i in 0..n {
+                if f.elevation_m()[i] < level {
+                    f.water_level_m_mut()[i] = level;
                 }
             }
         }
@@ -176,12 +176,14 @@ fn a_tidal_channel_at_sea_level_is_not_a_cliffed_coast() {
     let t = tile(-420., -2_000., 4_000.);
     let sea_rocks = |grid: &RegionGrid| place(grid, t).into_iter().any(|r| r.water_m.is_some());
     assert!(sea_rocks(&g));
-    g.inner.ground_features.push(GroundFeature::gorge_water(
-        [-250., -2_100.],
-        [-250., 2_100.],
-        [0.; 2],
-        300.,
-    ));
+    g.inner
+        .ground_features_mut()
+        .push(GroundFeature::gorge_water(
+            [-250., -2_100.],
+            [-250., 2_100.],
+            [0.; 2],
+            300.,
+        ));
     assert!(!sea_rocks(&g));
 }
 

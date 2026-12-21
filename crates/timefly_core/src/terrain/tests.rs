@@ -1366,7 +1366,7 @@ fn volcano_lake_beds_keep_the_crater_wall_lighting() {
     // bank. Switching to 8 m normal samples here drew a square around Ambrym.
     let wall = |grid: &RegionGrid| surface_normal(grid, [0., 0.], 390., 390.);
     let before = wall(&grid);
-    grid.inner.ground_features.push(GroundFeature {
+    grid.inner.ground_features_mut().push(GroundFeature {
         centre: [0., 0.],
         half_span_m: 54.,
         elevation_m: 500.,
@@ -1451,7 +1451,12 @@ fn a_river_s_dry_banks_are_not_water_on_a_field() {
             vec![[0; 4]; n * n],
         );
         // Every texel 'offset' m off the centreline of a river 40 m wide.
-        f.river = vec![crate::region::grid::encode_river(20.0 - offset, 0.5, 0.0, offset); n * n];
+        f.river_mut().fill(crate::region::grid::encode_river(
+            20.0 - offset,
+            0.5,
+            0.0,
+            offset,
+        ));
         f
     };
     let step = (crate::region::REGION_SIZE_M / (n - 1) as f64) as f32;
@@ -1460,7 +1465,7 @@ fn a_river_s_dry_banks_are_not_water_on_a_field() {
     assert!(drawn::field_wet(&banked(5.0), p));
     // Standing water over the ground is water; dry land is not.
     let mut lake = banked(0.0);
-    lake.river = vec![crate::region::grid::RIVER_NONE; n * n];
+    lake.river_mut().fill(crate::region::grid::RIVER_NONE);
     assert!(!drawn::field_wet(&lake, p));
     lake.water_level_m_mut().fill(510.0);
     assert!(drawn::field_wet(&lake, p));

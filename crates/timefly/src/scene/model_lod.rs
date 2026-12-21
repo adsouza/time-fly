@@ -355,6 +355,7 @@ pub struct ModelLodSystems;
 pub struct ModelLodPlugin;
 
 impl Plugin for ModelLodPlugin {
+    #[tracing::instrument(name = "ModelLodPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<PolygonCount>()
             .init_resource::<ModelLodScale>()

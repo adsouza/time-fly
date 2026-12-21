@@ -403,6 +403,76 @@ fn setup(
     add(eggs, [190, 225, 218], Part::Nest);
 }
 
+/// Pick perches independently of tile arrival order. Each group has its own
+/// slot budget so distant raptors cannot be crowded out by nearby songbirds.
+fn select_perches<'a>(
+    camera_m: DVec3,
+    perches: impl IntoIterator<Item = &'a Perch>,
+) -> [Option<&'a Perch>; SLOTS] {
+    let mut songs = Vec::new();
+    let mut raptors = Vec::new();
+    let mut parrots = Vec::new();
+    let mut other = Vec::new();
+    for p in perches {
+        let d = p.root.distance_squared(camera_m);
+        match p.species() {
+            PerchedAnimal::Songbird if d < (RANGE + 2.).powi(2) => songs.push((d, p)),
+            PerchedAnimal::Songbird => {}
+            _ if d >= (crown::RANGE + 1.).powi(2) => {}
+            PerchedAnimal::Raptor | PerchedAnimal::BaldEagle => raptors.push((d, p)),
+            bird if PerchedAnimal::PARROTS.contains(&bird) => parrots.push((d, p)),
+            _ => other.push((d, p)),
+        }
+    }
+    for (near, cap) in [
+        (&mut songs, SONGBIRDS),
+        (&mut raptors, RAPTORS),
+        (&mut parrots, PARROTS),
+        (&mut other, OTHER),
+    ] {
+        near.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.seed.cmp(&b.1.seed)));
+        near.truncate(cap);
+    }
+    let mut selected = [None; SLOTS];
+    for (start, near) in [
+        (0, songs),
+        (SONGBIRDS, raptors),
+        (FIRST_PARROT, parrots),
+        (FIRST_OTHER, other),
+    ] {
+        for (slot, (_, p)) in selected[start..].iter_mut().zip(near) {
+            *slot = Some(p);
+        }
+    }
+    selected
+}
+
+type Responses = std::collections::HashMap<u32, Response>;
+
+/// Advance each response once even when a bird has several paint layers.
+fn perch_frame(
+    selected: [Option<&Perch>; SLOTS],
+    mut watching: Responses,
+    origin: &RenderOrigin,
+    camera: Vec3,
+    clock: f32,
+    dt: f32,
+) -> ([Option<Pose>; SLOTS], Responses) {
+    watching.retain(|seed, _| selected.iter().flatten().any(|p| p.seed == *seed));
+    let poses = selected.map(|p| {
+        p.map(|p| {
+            p.pose(
+                origin,
+                camera,
+                clock,
+                dt,
+                watching.entry(p.seed).or_default(),
+            )
+        })
+    });
+    (poses, watching)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn draw(
     view: Option<Res<PlantView>>,
@@ -410,7 +480,7 @@ fn draw(
     origin: Res<RenderOrigin>,
     time: Res<Time>,
     cached: Query<&Perches>,
-    mut watching: Local<std::collections::HashMap<u32, Response>>,
+    mut watching: Local<Responses>,
     mut calls: MessageWriter<crate::audio::SoundAt>,
     mut slots: Query<(
         &Slot,
@@ -423,91 +493,43 @@ fn draw(
         .as_ref()
         .map(|v| origin.to_render(v.camera_local_m))
         .unwrap_or_default();
-    let mut songs = Vec::new();
-    let mut raptors = Vec::new();
-    let mut parrots = Vec::new();
-    let mut other = Vec::new();
-    if let Some(view) = view
+    let selected = if let Some(view) = view
         && has_perched_animals(view.grid.spec.snapshot)
     {
-        for tile in tiles
+        let perches = tiles
             .placed()
             .filter(|t| t.nearby_tree(&view, crown::RANGE))
-        {
-            let Ok(perches) = cached.get(tile.entity) else {
-                continue;
-            };
-            for p in &perches.0 {
-                let d = p.root.distance_squared(view.camera_local_m);
-                match p.species() {
-                    PerchedAnimal::Songbird if d < (RANGE + 2.).powi(2) => songs.push((d, p)),
-                    PerchedAnimal::Songbird => {}
-                    _ if d >= (crown::RANGE + 1.).powi(2) => {}
-                    PerchedAnimal::Raptor | PerchedAnimal::BaldEagle => raptors.push((d, p)),
-                    bird if PerchedAnimal::PARROTS.contains(&bird) => parrots.push((d, p)),
-                    _ => other.push((d, p)),
-                }
-            }
-        }
-    }
-    for (near, cap) in [
-        (&mut songs, SONGBIRDS),
-        (&mut raptors, RAPTORS),
-        (&mut parrots, PARROTS),
-        (&mut other, OTHER),
-    ] {
-        near.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.seed.cmp(&b.1.seed)));
-        near.truncate(cap);
-    }
-    watching.retain(|seed, _| {
-        songs
-            .iter()
-            .chain(&raptors)
-            .chain(&parrots)
-            .chain(&other)
-            .any(|(_, p)| p.seed == *seed)
-    });
-    let clock = time.elapsed_secs_wrapped();
-    // Advance each response once, even though a head has several paint layers.
-    let mut poses = [None; SLOTS];
-    for (start, near) in [
-        (0, songs),
-        (SONGBIRDS, raptors),
-        (FIRST_PARROT, parrots),
-        (FIRST_OTHER, other),
-    ] {
-        for (i, (_, p)) in near.into_iter().enumerate() {
-            let response = watching.entry(p.seed).or_default();
-            let pose = p.pose(&origin, camera, clock, time.delta_secs(), response);
-            if pose.called
-                && let Some(voice) = super::voices::of_perched(pose.species)
-            {
-                calls.write(crate::audio::SoundAt {
-                    voice,
-                    at_m: p.root,
-                });
-            }
-            poses[start + i] = Some(pose);
+            .filter_map(|tile| cached.get(tile.entity).ok())
+            .flat_map(|perches| &perches.0);
+        select_perches(view.camera_local_m, perches)
+    } else {
+        [None; SLOTS]
+    };
+    let (poses, next) = perch_frame(
+        selected,
+        std::mem::take(&mut *watching),
+        &origin,
+        camera,
+        time.elapsed_secs_wrapped(),
+        time.delta_secs(),
+    );
+    *watching = next;
+    for pose in poses.iter().flatten().filter(|pose| pose.called) {
+        if let Some(voice) = super::voices::of_perched(pose.species) {
+            calls.write(crate::audio::SoundAt {
+                voice,
+                at_m: pose.root,
+            });
         }
     }
     for (Slot(i, part), mut transform, mut visibility, collider) in &mut slots {
-        let Some(pose) = poses[*i].filter(|p| match *part {
-            Part::Nest => p.nest,
-            Part::HeadFor(bird) | Part::BodyFor(bird) => bird == p.species,
-            _ => true,
-        }) else {
+        let Some((pose, t)) = poses[*i].and_then(|p| p.part(*part).map(|t| (p, t))) else {
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
         if let Some(mut collider) = collider {
             collider.assign(pose.root);
         }
-        let t = match part {
-            Part::Head | Part::HeadFor(_) => pose.head,
-            Part::Body | Part::BodyFor(_) | Part::Fork => pose.body,
-            Part::Wing(wing) => wing.pose(pose.body, pose.spread),
-            _ => pose.branch,
-        };
         transform.set_if_neq(t);
         visibility.set_if_neq(Visibility::Inherited);
     }
@@ -524,6 +546,19 @@ struct Pose {
     nest: bool,
     /// The animal has just noticed the fly (its call plays now).
     called: bool,
+}
+
+impl Pose {
+    fn part(self, part: Part) -> Option<Transform> {
+        Some(match part {
+            Part::Nest if !self.nest => return None,
+            Part::HeadFor(bird) | Part::BodyFor(bird) if bird != self.species => return None,
+            Part::Head | Part::HeadFor(_) => self.head,
+            Part::Body | Part::BodyFor(_) | Part::Fork => self.body,
+            Part::Wing(wing) => wing.pose(self.body, self.spread),
+            _ => self.branch,
+        })
+    }
 }
 
 impl Perch {
@@ -593,6 +628,64 @@ impl Perch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn architecture_perch_selection_is_stable_and_caps_groups_separately() {
+        let song = |seed| Perch {
+            seed,
+            root: DVec3::X,
+            yaw: 0.,
+            sway: 0.,
+            seat: Seat::Songbird { nest: false },
+        };
+        let mut birds: Vec<_> = (1..=SONGBIRDS as u32 + 2).map(song).collect();
+        birds.push(Perch {
+            root: DVec3::X * (RANGE + 2.),
+            ..song(0)
+        });
+        birds.push(Perch {
+            seat: Seat::Crown {
+                rise: 1.,
+                width: 1.,
+                species: PerchedAnimal::Raptor,
+            },
+            ..song(100)
+        });
+        let picked = select_perches(DVec3::ZERO, &birds);
+        assert_eq!(picked[0].unwrap().seed, 1);
+        assert_eq!(picked[SONGBIRDS - 1].unwrap().seed, SONGBIRDS as u32);
+        assert_eq!(picked[SONGBIRDS].unwrap().seed, 100);
+        let seeds = |xs: [Option<&Perch>; SLOTS]| xs.map(|p| p.map(|p| p.seed));
+        assert_eq!(
+            seeds(picked),
+            seeds(select_perches(DVec3::ZERO, birds.iter().rev()))
+        );
+        let (poses, watching) = perch_frame(
+            picked,
+            Responses::default(),
+            &RenderOrigin::default(),
+            Vec3::ZERO,
+            1.,
+            0.1,
+        );
+        assert_eq!(watching.len(), SONGBIRDS + 1);
+        assert!(poses[0].unwrap().part(Part::Nest).is_none());
+        assert!(
+            poses[SONGBIRDS]
+                .unwrap()
+                .part(Part::HeadFor(PerchedAnimal::BaldEagle))
+                .is_none()
+        );
+        let (_, watching) = perch_frame(
+            [None; SLOTS],
+            watching,
+            &RenderOrigin::default(),
+            Vec3::ZERO,
+            1.,
+            0.1,
+        );
+        assert!(watching.is_empty());
+    }
 
     #[test]
     fn perched_birds_include_animated_wings_but_skip_branches_and_nests() {

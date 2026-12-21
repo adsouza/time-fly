@@ -35,8 +35,9 @@
 //! ([`EraHydrology`]), each field's rivers are refined ([`rivers`]) in [`RegionPrep`]'s rivers
 //! phases, and every texel's height is carved and its water chosen by [`water`]'s rule: the
 //! stored height, a water level and a river texel, plus boulders in the inner field's rapids.
-//! All of it is a function of the direction and the pass, so overlap stays exact. Without a
-//! pass the heights and surface codes are M3's, bit for bit.
+//! Water point samples agree exactly for a shared direction and pass. The boulder
+//! list excludes the blend band and can be truncated by the per-region cap.
+//! Without a pass the heights and surface codes are M3's, bit for bit.
 //!
 //! **Ecology (M4 Task 3).** Each texel also gets four ecology bytes ([`ecology`]): its
 //! continent at texel time, from its lattice key, and its riparian weight, roughness and water

@@ -84,6 +84,7 @@ impl RailReservations {
 
 pub struct RailwayPlugin;
 impl Plugin for RailwayPlugin {
+    #[tracing::instrument(name = "RailwayPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         crate::clock::add_load_clock(app);
         // New trains whistle (traffic::drive); the sound plugin plays it when there is one.

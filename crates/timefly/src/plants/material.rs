@@ -551,6 +551,7 @@ pub fn plant_card_mesh() -> Mesh {
 pub struct PlantMaterialPlugin;
 
 impl Plugin for PlantMaterialPlugin {
+    #[tracing::instrument(name = "PlantMaterialPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let shader = Shader::from_wesl(
             include_str!("../../assets/shaders/plants.wesl"),

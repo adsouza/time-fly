@@ -709,6 +709,7 @@ impl GpuTimeShared {
 pub struct GpuTimePlugin;
 
 impl Plugin for GpuTimePlugin {
+    #[tracing::instrument(name = "GpuTimePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let shared = GpuTimeShared::default();
         app.init_resource::<GpuBenchmarkScope>()

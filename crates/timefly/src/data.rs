@@ -647,6 +647,7 @@ impl Default for GlobeDataPlugin {
 }
 
 impl Plugin for GlobeDataPlugin {
+    #[tracing::instrument(name = "GlobeDataPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_asset::<GlobeManifest>()
             .init_asset_loader::<GlobeManifestLoader>()

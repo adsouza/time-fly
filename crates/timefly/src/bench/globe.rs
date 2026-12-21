@@ -335,6 +335,7 @@ impl GlobeBench {
 pub struct GlobeBenchPlugin(pub GlobeBenchConfig);
 
 impl Plugin for GlobeBenchPlugin {
+    #[tracing::instrument(name = "GlobeBenchPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.insert_resource(GlobeBench::new(self.0.clone()))
             // The time writer's resources, with or without the time plugin.

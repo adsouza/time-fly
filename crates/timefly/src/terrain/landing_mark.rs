@@ -49,6 +49,7 @@ pub struct LandingMark {
 pub struct LandingMarkPlugin;
 
 impl Plugin for LandingMarkPlugin {
+    #[tracing::instrument(name = "LandingMarkPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let mut config = GizmoConfig {
             render_layers: RenderLayers::layer(TERRAIN_LAYER),

@@ -178,6 +178,7 @@ pub struct MarkShadowGizmos;
 /// Draws the marks; needs the gizmo plugin, so headless apps leave it out.
 pub struct WildlifeMarkPlugin;
 impl Plugin for WildlifeMarkPlugin {
+    #[tracing::instrument(name = "WildlifeMarkPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let config = |depth_bias| {
             let mut config = GizmoConfig {

@@ -88,23 +88,7 @@ pub const HOLE_FLY_LENGTHS: f32 = 1.0;
 /// On the globe the cloud takes the era's sky with no biome haze (temperate broadleaf has none).
 pub const GLOBE_TINT_BIOME: BiomeClass = BiomeClass::TemperateBroadleaf;
 
-/// The cloud's density this frame, from 0 (clear) to 1 (opaque). Transitions raise it from
-/// `Update`; it is cleared in `First`.
-#[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
-pub struct CloudDensity(pub f32);
-
-impl CloudDensity {
-    /// Raises the density to `density` (clamped to `0..=1`; a non-finite value is ignored): the
-    /// frame takes the largest of its sources.
-    pub fn raise(&mut self, density: f32) {
-        if density.is_finite() {
-            let want = density.clamp(0.0, 1.0);
-            if want > self.0 {
-                self.0 = want;
-            }
-        }
-    }
-}
+pub use crate::application::view::{CloudDensity, add_cloud_density};
 
 /// The cloud's systems: in `PostUpdate`, after every transition (`Update`) and before the
 /// transforms propagate and the frame is extracted for rendering.
@@ -197,6 +181,7 @@ struct CloudMotion {
 pub struct CloudPlugin;
 
 impl Plugin for CloudPlugin {
+    #[tracing::instrument(name = "CloudPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
         // The cloud imports the shared noise; whichever plugin builds first registers it.
@@ -212,15 +197,6 @@ impl Plugin for CloudPlugin {
     }
 }
 
-/// Adds [`CloudDensity`] and its clearing at the start of each frame, once (navigation adds it
-/// too, so it runs headless without the cloud).
-pub fn add_cloud_density(app: &mut App) {
-    if !app.world().contains_resource::<CloudDensity>() {
-        app.init_resource::<CloudDensity>()
-            .add_systems(First, clear_cloud_density);
-    }
-}
-
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_cloud_systems(app: &mut App) {
     add_cloud_density(app);
@@ -229,12 +205,6 @@ pub(crate) fn add_cloud_systems(app: &mut App) {
         .configure_sets(PostUpdate, CloudSystems.before(TransformSystems::Propagate))
         .add_systems(Startup, spawn_cloud)
         .add_systems(PostUpdate, update_cloud.in_set(CloudSystems));
-}
-
-fn clear_cloud_density(mut density: ResMut<CloudDensity>) {
-    if density.0 != 0.0 {
-        density.0 = 0.0;
-    }
 }
 
 fn spawn_cloud(

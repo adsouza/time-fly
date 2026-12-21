@@ -26,6 +26,7 @@ use timefly_core::{
 pub struct AerialwaysPlugin;
 
 impl Plugin for AerialwaysPlugin {
+    #[tracing::instrument(name = "AerialwaysPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_systems(
             Update,

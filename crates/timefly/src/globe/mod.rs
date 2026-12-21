@@ -325,28 +325,7 @@ impl GlobeFeatures {
     }
 }
 
-/// The relief exaggeration the globe draws with (`GlobeParams.shape.y`): written each frame
-/// by globe flight from the fly's altitude (`globe_exaggeration`), applied to the surfaces in
-/// [`GlobeExaggerationSync`]. The CPU's own uses of `ELEVATION_EXAGGERATION` (ranking, the
-/// recent displacement) are unaffected.
-#[derive(Resource, Copy, Clone, Debug, PartialEq)]
-pub struct GlobeExaggeration(pub f32);
-
-impl Default for GlobeExaggeration {
-    fn default() -> Self {
-        GlobeExaggeration(ELEVATION_EXAGGERATION as f32)
-    }
-}
-
-/// The system that copies [`GlobeExaggeration`] into the globe surfaces' uniforms, after the
-/// view for the age is applied (which rebuilds them). Whatever writes it runs before.
-#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
-pub struct GlobeExaggerationSync;
-
-/// The system that copies the globe camera's `Transform` and projection to the bridge cameras.
-/// Anything that moves the globe camera runs before it, so the bridge views never lag a frame.
-#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
-pub struct GlobeCameraSync;
+pub use crate::application::view::{GlobeCameraSync, GlobeExaggeration, GlobeExaggerationSync};
 
 /// An offscreen camera of the bridge, rendering one globe layer.
 #[derive(Component)]
@@ -437,6 +416,7 @@ struct GlobePrepare {
 pub struct GlobePlugin;
 
 impl Plugin for GlobePlugin {
+    #[tracing::instrument(name = "GlobePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_globe_shaders(&mut app.world_mut().resource_mut::<Assets<Shader>>());
         let probe = RenderProbe::default();

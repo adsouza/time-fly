@@ -75,13 +75,14 @@ Level sizes are chosen so f32 world coordinates stay precise inside every world 
 
 ### 5.2 A world is a function
 
-A world is fully determined by **(level, crust position, era, seed)**. Generation is deterministic, and nothing generated is saved.
+For a given build and source inputs (including fallback choices), a world is fully determined by **(level, crust position, era, seed)**. Generation is deterministic, and nothing generated is saved.
 
 **Positions on tracked crust** use the source model's stable plate ID and canonical plate-fixed latitude/longitude. The forward lookup applies the plate rotation only when its rotation and the position's footprint are both valid at that age. Normalize longitude to `(-180°, 180°]` and use zero longitude at the poles. Dense rotation-table indices are internal to a particular bake.
 
 **Looking up a position in the other direction** *(call)*: at the requested age, inverse-rotate the era-space direction for each candidate plate and query the plate-fixed footprint at the resulting point. Reject candidates without a valid circuit or footprint at that age. Among valid overlaps, use the highest visible land surface, breaking ties by ascending source plate ID. Where there is no visible land, use the lowest valid plate ID. A point with no valid candidate uses an **era-fixed** key (snapshot age and canonical geographic coordinates). It remains explorable in that era. Deep-time gaps beyond the available terrain coverage use the ocean surface and a coarse ocean-floor fallback. When time changes, a traveller on era-fixed terrain or newly invalid crust returns to the globe.
 
-- Use this lookup for each terrain sample, including across plate boundaries. The generator uses **resolved position, era, and seed** for terrain and a canonical crust-space lattice for seeding small-scale detail. A world's centre only sets its window. Overlapping worlds agree at the same geographic point and resolution, including at boundaries and in fallback areas.
+- Use this lookup for each terrain sample, including across plate boundaries. The generator uses **resolved position, era, and seed** for terrain and a canonical crust-space lattice for seeding small-scale detail. A world's centre only sets its window. Compare overlapping worlds at the same geographic point, resolution and source level, including at boundaries and in fallback areas. Base terrain, continental keys and river samples agree bit for bit.
+- **Derived fields.** Region projections have different texel centres. On aligned windows, riparian and water-fade bytes agree within one step where the same water sources and paths fit inside both windows. Roughness agrees with a complete slope stencil. Neighbourhoods cut off by an edge can differ, including water distance, one-sided slopes and farmland redistribution. A city's boundary can reflect interpolation of local ground. For the rapids rock exclusions see §7.
 - Each world is laid out in its era's frame, with north up for that era. On a snapshot change, rebuild around the same still-valid crust position in the new era's orientation, hidden by the crossfade.
 - The recent globe displays the ice and sea-level grids in geographic coordinates. For those ages, use the present-day plate orientation in both lookup directions and evaluate validity at the requested age.
 
@@ -354,7 +355,7 @@ are best effort and can open the web app regardless of browser identity.
 
 - `cargo check --target wasm32-unknown-unknown` and the native build pass. Verify rendering natively on Metal and in Chrome WebGPU on the development Mac, and on Vulkan using CI-built x86-64 Linux packages (.deb and Flatpak) that the owner runs manually on a test-only Linux machine. Record the adapter and backend used.
 - No mesh shaders, `MeshletMesh`, `std::thread` in core loops, or 64-bit atomics.
-- The generator is deterministic (same inputs, same outputs), and overlapping worlds agree where they overlap.
+- The generator is deterministic (same inputs, same outputs), and overlap checks distinguish exact samples, bounded ecology differences and window-dependent edges (§5.2).
 - The Rust and WESL noise golden tests pass.
 - No cracks or T-junctions between CDLOD rings. Voxel rock sits on the drawn ground with no float or gap (there is no voxel–terrain blend edge, ruling V-R1).
 - Collider count stays bounded no matter how big the world is (M4: the swept test sees only instances within ~50 m, under a cap, in the densest forest).
@@ -442,7 +443,7 @@ Outside the core:
 | Presentation | meshes, materials, UI, cameras, input; the shell's layers are in ARCHITECTURE.md | game crate (shell) |
 | Diagnostics | logging, tracing, crash reports | game crate (generic subdomain, §20) |
 
-The bake tool is the **anti-corruption layer**. Source quirks (PALEOMAP plate numbering, netCDF axis order, ICE-6G_C percentages, the 1950 BP convention) never leak past it. The one source fact the domain keeps is a PaleoDEM's source reconstruction age, because rendering needs it.
+The bake tool is the **anti-corruption layer**. Source quirks (PALEOMAP plate numbering, netCDF axis order, ICE-6G_C percentages, source BP timestamps) are normalized there. The domain retains a PaleoDEM's source reconstruction age for rendering. The calendar also converts game ages to conventional BP for geological epoch labels. Dataset-specific date conversion stays in the bake.
 
 **Value objects.** Use a newtype wherever two quantities share a representation but must never mix: stable plate ID vs dense plate index, geographic vs render-frame direction. Elsewhere use unit suffixes (`_myr`, `_m`, `_km`).
 
@@ -466,7 +467,7 @@ The bake tool is the **anti-corruption layer**. Source quirks (PALEOMAP plate nu
 The goal is to debug a problem from what the session recorded, without reproducing it.
 
 **Tracing as an aspect.** Instrumentation sits at seams, not scattered through function bodies *(call)*:
-- Bevy's `trace` feature wraps every system and schedule in a span.
+- On native builds Bevy's `trace` feature wraps every system and schedule in a span. Web builds omit these per-frame spans to limit browser memory use.
 - Shell boundaries (asset loaders, file I/O, GPU resource creation, plugin setup) carry `#[instrument]` attributes that record identifying fields and log returned errors.
 - Registering a domain event or a state also registers a generic logger for it, so every time change, load-state transition and frame selection is logged without per-site code.
 - The core gets attributes only on coarse entry points (parsers, aggregate constructors, the resolver). It never instruments per-sample functions and has no log statements in function bodies.

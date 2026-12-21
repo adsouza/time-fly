@@ -67,10 +67,6 @@ pub const CROWN_REACH_SHARE: f64 = 0.3;
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct NearTreeTops(pub Vec<TreeTop>);
 
-/// The trunks, boulders, buildings and hulls near the fly (module docs), nearest first.
-#[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub struct NearObstacles(pub Vec<Obstacle>);
-
 /// The drawn buildings of the region, as [`Obstacle::OrientedBox`]es (region-local), for
 /// [`NearObstacles`] to take the nearest of: one chunk per settlement tile, made once when the
 /// tile is drawn, so a change of tiles copies only the chunks' pointers. The settlement drawing
@@ -207,7 +203,4 @@ pub fn tree_top(p: &Plant) -> Option<TreeTop> {
 #[derive(Resource, Default)]
 pub struct LandmarkObstacles(pub Vec<Obstacle>);
 
-/// The system that rebuilds [`NearObstacles`]: after navigation has placed the fly, before
-/// the fly steps.
-#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct ObstacleSystems;
+pub use crate::application::view::{NearObstacles, ObstacleSystems};

@@ -47,6 +47,7 @@ SETTLEMENT_MEMOS = {
     "tiles.rs": "cached placement lookup tables",
 }
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
+TEXGEN = ROOT / "timefly_texgen"
 TEXGEN_DEPS = ()
 # Region generation: the one place that puts the core's contexts together into a region's grid.
 # Pure, like the core (no state but its memos, no logs); it reads the core and nothing reads it
@@ -141,10 +142,17 @@ MEMOS = {
     "region/coarse/modern.rs": "SupportCache: support nodes, pure functions of their index",
     "settlement/styles.rs": "style per site cell, capped at 4,096",
     "settlement/coverage.rs": "kit family per site cell, capped at 4,096",
-    "settlement/city/footprint.rs": "city footprints per region (frame, age, seed, ground digest), the last 4",
+    "settlement/city/footprint.rs": "city footprints per region (spec, inner and apron ground revisions), the last 4",
     "settlement/city/walls.rs": "city walls per region (the footprints' key), the last 4",
 }
 IMPURE = re.compile(r"\b(?:Mutex|RwLock|RefCell|Cell<|thread_local!|Box::leak|static\s+mut|Atomic[A-Z]\w*)")
+# Effects are forbidden even inside an approved memo. Duration arithmetic,
+# in-memory codecs and explicitly seeded random generators remain available.
+EFFECT = re.compile(
+    r"\b(?:std::(?:fs|env|net|process|thread)\b|(?:Instant|SystemTime)::now\b"
+    r"|(?:rand::(?:rng|thread_rng|random|random_range)|getrandom::fill|fastrand::\w+)\b"
+    r"|(?:e?print(?:ln)?|dbg)!)"
+)
 # Spec §20: the functional core carries `#[instrument]` only on coarse entry points and never
 # emits log statements inside function bodies.
 CORE_LOG = re.compile(r"\b(?:(?:tracing|log|bevy::log)::)?(?:trace|debug|info|warn|error)!")
@@ -213,9 +221,13 @@ WRITERS = {
     # The keys and pointer set the fly's intent; navigation clears it across a swap; the journey
     # bench scripts it.
     "FlightIntent": {"flight_input/mod.rs", "region/navigate/mod.rs", "bench/journey/mod.rs"},
-    # Navigation lowers terrain detail and thickens the cloud for a swap; their owners restore them.
+    # Navigation switches views and raises cloud cover during a swap.
     "TerrainSettings": {"terrain/mod.rs", "region/navigate/mod.rs"},
-    "CloudDensity": {"cloud.rs", "region/navigate/mod.rs"},
+    "CloudDensity": {"application/view.rs", "region/navigate/mod.rs"},
+    "NearObstacles": {"plants/obstacles.rs"},
+    "GlobeRenderStatus": {"globe/mod.rs"},
+    "DrawnRegion": {"terrain/mod.rs"},
+    "PlantReadiness": {"plants/tiles.rs"},
     # The region bench resets the counters it reads between regions.
     "RockStats": {"voxel.rs", "bench/region/mod.rs"},
     "PlantTiles": {"plants/tiles.rs", "bench/region/mod.rs"},
@@ -249,30 +261,15 @@ PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
-ADAPTER_SEAMS = {
-    # Resume checks `GlobeRenderStatus` so it only autosaves once the globe is interactive.
-    "resume.rs": {"scene"},
-}
 LAYER_SEAMS = {
-    # The place shown is the scene's region, which differs from the active one during a replace.
-    "application/position.rs": {"terrain"},
-    # A bug shot's repro restores the globe and terrain cameras it captured.
-    "application/snapshot.rs": {"globe", "scene", "terrain"},
-    # Input yields to the pointer over UI, and picks its target on the drawn globe and terrain.
+    # Reproduction records the renderer's noise quality and scale.
+    "application/snapshot.rs": {"terrain"},
+    # Input yields to UI focus and shortcut keys.
     "flight_input/mod.rs": {"ui"},
-    "flight_input/target.rs": {"scene", "terrain"},
-    # The flies collide with what is drawn: the terrain surface, the plants' trunks, the
-    # creature's body, and the globe's drawn height.
-    "fly_camera/chase.rs": {"terrain"},
-    "fly_camera/mod.rs": {"creature", "scene", "terrain"},
-    # The fly's step also collides with the survey chunks, buildings and landmarks along its path.
+    # Both cameras animate the fly. Long steps query individual scene chunks.
+    "fly_camera/mod.rs": {"creature"},
     "fly_camera/path.rs": {"scene"},
-    "globe_flight.rs": {"creature", "globe", "scene", "terrain"},
-    # The launch flags pick a place on the loaded globe.
-    "region/launch.rs": {"scene"},
-    # Navigation holds the swap until the terrain scene and plant tiles are ready, and drives the
-    # cloud it fades through.
-    "region/navigate/mod.rs": {"cloud", "plants", "scene", "terrain"},
+    "globe_flight.rs": {"creature"},
 }
 
 # The shell speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
@@ -415,7 +412,7 @@ def path_is_tests(relative):
 
 
 def aspect_violations(app_root):
-    """Spec §20 in the shell: loaders and file writes are instrumented at their seam, and
+    """Spec §20 in the shell: plugin setup, loaders and file I/O are instrumented, and
     every domain event is registered through `DiagnosticsAppExt`, which registers its logger."""
     sources = {}
     for path in sorted((app_root / "src").rglob("*.rs")):
@@ -425,6 +422,15 @@ def aspect_violations(app_root):
         sources[relative] = production(path)
     everything = "\n".join(sources.values())
     for relative, source in sources.items():
+        for plugin in re.finditer(r"\bimpl\s+(?:[\w:]+::)?Plugin\s+for\s+(\w+)[^{]*\{", source):
+            end = block_end(source, plugin.end())
+            build = re.search(r"\bfn\s+build\b", source[plugin.end():end])
+            if build:
+                attrs = source[plugin.end():plugin.end() + build.start()]
+                name = rf'\bname\s*=\s*"{plugin[1]}::build"'
+                if not any(re.search(name, args) and re.search(r"\bskip_all\b", args)
+                           for args in re.findall(r"#\[(?:tracing::)?instrument\(([^]]*)\)\]", attrs)):
+                    yield f"{relative}: {plugin[1]}::build needs a named #[instrument] with skip_all (spec §20)"
         for loader in re.finditer(r"impl\s+AssetLoader\s+for\s+(\w+)", source):
             body = source[loader.end():]
             load = re.search(r"\bfn\s+load\b", body)
@@ -646,7 +652,7 @@ def writes(source, state):
 def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
-    geom_root=GEOM, railways_root=RAILWAYS,
+    geom_root=GEOM, railways_root=RAILWAYS, texgen_root=TEXGEN,
 ):
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
@@ -701,9 +707,8 @@ def violations(
         } - {"lib", "main"}
         for module in sorted(shell_modules - SHELL_LAYERS):
             yield f"shell module {module} needs a layer entry (STATE_LAYER/ADAPTERS/PRESENTATION/SHELL_SUPPORT)"
-    pure_roots = [core_root] + ([flow_root] if flow_root and (flow_root / "src").exists() else [])
-    if worldgen_root and (worldgen_root / "src").exists():
-        pure_roots.append(worldgen_root)
+    pure_roots = [root for root in (core_root, flow_root, worldgen_root, texgen_root)
+                  if root and (root / "src").exists()]
     shell_imports = {}
     seams_used = set()
     fat_slimmed = set()
@@ -744,6 +749,9 @@ def violations(
                 if relative.as_posix() not in memos:
                     for found in sorted(set(IMPURE.findall(source))):
                         yield f"{relative} holds mutable state ({found}); pure core code keeps none"
+                if not path_is_tests(relative) and EFFECT.search(source):
+                    for found in sorted(set(EFFECT.findall(code_only(source)))):
+                        yield f"{relative} uses {found} in pure code; supply inputs from the shell"
                 for found in sorted(set(CORE_LOG.findall(source))):
                     yield f"{relative} logs in pure core ({found}); return data to the shell instead"
             if crate == core_root and module in CONTEXTS:
@@ -766,10 +774,9 @@ def violations(
                 }
                 if not path.stem.endswith("_tests"):
                     shell_imports.setdefault(module, set()).update(imported & SHELL_LAYERS)
-                for seams in (LAYER_SEAMS, ADAPTER_SEAMS):
-                    for target in seams.get(relative.as_posix(), ()):
-                        if re.search(rf"\b(?:crate|super)::{target}\b", source):
-                            seams_used.add((relative.as_posix(), target))
+                for target in LAYER_SEAMS.get(relative.as_posix(), ()):
+                    if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                        seams_used.add((relative.as_posix(), target))
                 if "bench" in imported and not relative.as_posix().startswith(BENCH_IMPORTERS):
                     yield f"{relative} cannot import bench; a bench drives the game, the game never reads it"
             if crate == app_root and module in STATE_LAYER:
@@ -780,7 +787,7 @@ def violations(
                         yield f"{relative} (state) cannot import {target} (presentation)"
             if crate == app_root and module in ADAPTERS:
                 for target in PRESENTATION:
-                    if target in denied or target in ADAPTER_SEAMS.get(relative.as_posix(), ()):
+                    if target in denied:
                         continue
                     if re.search(rf"\b(?:crate|super)::{target}\b", source):
                         yield f"{relative} (adapter) cannot import {target} (presentation)"
@@ -894,11 +901,10 @@ def violations(
                     yield f"CONTEXTS[{mod!r}] lists unused edge {dep!r}; remove it"
         for key in sorted(fat_slimmed):
             yield f"FAT_SYSTEMS lists {key}, which is no longer fat; remove it"
-        for seams in (LAYER_SEAMS, ADAPTER_SEAMS):
-            for file, targets in seams.items():
-                for target in sorted(targets):
-                    if (file, target) not in seams_used:
-                        yield f"the seam {file} -> {target} is no longer used; remove it"
+        for file, targets in LAYER_SEAMS.items():
+            for target in sorted(targets):
+                if (file, target) not in seams_used:
+                    yield f"the seam {file} -> {target} is no longer used; remove it"
     if app_root.exists():
         yield from aspect_violations(app_root)
 
@@ -1046,7 +1052,6 @@ def check_negative_examples():
         (core / "src/flight.rs").write_text("use crate::settlement::sites::SiteOrigin;")
         (app / "src/application.rs").write_text("use crate::ui::position;")
         (wg / "src/generate").mkdir()
-        (wg / "src/generate/fine.rs").write_text("static FINE: Mutex<u8> = Mutex::new(0);")
         (wg / "src/fine.rs").write_text("thread_local! { static F: RefCell<u8> = RefCell::new(0); }")
         (wg / "src/lib.rs").write_text("fn run() { info!(\"generated\"); }")
         (app / "src/other.rs").write_text(
@@ -1174,12 +1179,28 @@ def check_negative_examples():
             "fn save() { std::fs::write(p, b); } "
             "#[tracing::instrument(err)] fn kept() { std::fs::write(p, b); }"
         )
+        (app / "src/plugin.rs").write_text(
+            "impl Plugin for BarePlugin { fn build(&self, app: &mut App) {} } "
+            'impl Plugin for LoggedPlugin { #[tracing::instrument(name = "LoggedPlugin::build", skip_all)] '
+            'fn build(&self, app: &mut App) {} } '
+            'impl Plugin for Nameless { #[instrument(skip_all)] fn build(&self, app: &mut App) {} }'
+        )
+        (wg / "src/generate/fine.rs").write_text(
+            "static FINE: Mutex<u8> = Mutex::new(0); use std::{fs as files, time::Instant as Clock}; "
+            "fn run() { let _ = Clock::now(); files::read(path); rand::rng(); } "
+            "#[cfg(test)] mod tests { fn t() { std::env::var(key); } }"
+        )
         (app / "src/event.rs").write_text(
             "#[derive(Message, Debug)] pub struct Lost; "
             "#[derive(Message, Debug)] pub struct Logged; "
             "fn build(app: &mut App) { app.add_domain_event::<Logged>(); app.init_state::<Mode>(); }"
         )
         expected = {
+            "plugin.rs: BarePlugin::build needs a named #[instrument] with skip_all (spec §20)",
+            "plugin.rs: Nameless::build needs a named #[instrument] with skip_all (spec §20)",
+            "generate/fine.rs uses std::fs in pure code; supply inputs from the shell",
+            "generate/fine.rs uses Instant::now in pure code; supply inputs from the shell",
+            "generate/fine.rs uses rand::rng in pure code; supply inputs from the shell",
             "culture.rs cannot import settlement",
             "culture.rs cannot import vegetation",
             "spatial.rs cannot import vegetation",

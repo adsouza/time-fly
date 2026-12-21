@@ -140,6 +140,7 @@ impl FontRole {
 pub struct UiFontsPlugin;
 
 impl Plugin for UiFontsPlugin {
+    #[tracing::instrument(name = "UiFontsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let mut fonts = app.world_mut().resource_mut::<Assets<Font>>();
         for (id, bytes) in MAP_FACES {

@@ -38,10 +38,8 @@ use crate::scene::{
 
 /// The debug camera's downward pitch.
 pub const DEBUG_PITCH_DEG: f32 = 20.0;
-/// The region camera's vertical field of view.
-pub const REGION_FOV_DEG: f32 = 60.0;
-/// Near plane (m). Depth is reversed-Z with an infinite far plane, so 1 m costs little.
-pub const REGION_NEAR_M: f32 = 1.0;
+pub use crate::application::view::{REGION_FOV_DEG, REGION_NEAR_M};
+
 /// Far plane (m) up to [`M2_CEILING_M`], used for culling only: beyond the apron's corner seen
 /// from its centre. Higher up, [`view_ranges`] pushes it out.
 pub const REGION_FAR_M: f32 = 2_000_000.0;

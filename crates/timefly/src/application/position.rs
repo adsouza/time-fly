@@ -3,9 +3,9 @@
 //! meter and the minimap sample it). The HUD reads these, never the flight state itself.
 use crate::application::flight::{FlyState, GlobeFlightState, GlobeLook};
 use crate::application::placement::FlyPlacements;
+use crate::application::view::DrawnRegion;
 use crate::fly_camera::chase_look_pitch_deg;
 use crate::region::navigate::GEOGRAPHIC_FRAME_MAX_YEARS;
-use crate::terrain::TerrainScene;
 use crate::time::GlobeTime;
 use bevy::math::DVec3;
 use bevy::prelude::*;
@@ -165,7 +165,7 @@ pub fn region_place(fly: &FlyState, spec: &RegionSpec) -> Place {
 pub(crate) fn update_fly_place(
     altitude: Res<FlyAltitude>,
     fly: Res<FlyState>,
-    scene: Option<Res<TerrainScene>>,
+    scene: Option<Res<DrawnRegion>>,
     flight: Res<GlobeFlightState>,
     look: Res<GlobeLook>,
     time: Option<Res<GlobeTime>>,
@@ -202,6 +202,7 @@ pub(crate) fn install(app: &mut App) {
 }
 struct PositionPlugin;
 impl Plugin for PositionPlugin {
+    #[tracing::instrument(name = "PositionPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<FlyPlace>()
             .init_resource::<FlyAltitude>()

@@ -34,9 +34,9 @@ pub const CHASE_ARM_RADIUS_M: f64 = 0.05;
 pub const CHASE_ARM_EASE_S: f64 = 0.5;
 
 /// The region camera's near plane (m) for an eye `eye_to_fly_m` from the fly: 5% of that,
-/// between 2 cm and [`REGION_NEAR_M`](crate::terrain::view::REGION_NEAR_M).
+/// between 2 cm and [`REGION_NEAR_M`](crate::application::view::REGION_NEAR_M).
 pub fn region_near_m(eye_to_fly_m: f64) -> f32 {
-    (0.05 * eye_to_fly_m as f32).clamp(0.02, crate::terrain::view::REGION_NEAR_M)
+    (0.05 * eye_to_fly_m as f32).clamp(0.02, crate::application::view::REGION_NEAR_M)
 }
 
 /// The chase camera's spring arm (ruling R11-1): how much of the fly→eye line the camera may
@@ -327,7 +327,7 @@ impl FlyChase {
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn apply_fly(
     fly: Res<FlyState>,
-    scene: Option<Res<TerrainScene>>,
+    scene: Option<Res<DrawnRegion>>,
     time: Res<Time>,
     mut origin: ResMut<RenderOrigin>,
     mut chase: ResMut<FlyChase>,

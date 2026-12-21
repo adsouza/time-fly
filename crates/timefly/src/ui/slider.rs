@@ -173,6 +173,7 @@ pub const PRESENT_CAPTION: &str = "Present";
 pub struct SliderUiPlugin;
 
 impl Plugin for SliderUiPlugin {
+    #[tracing::instrument(name = "SliderUiPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<UiIdle>()
             .init_resource::<UiOpacity>()

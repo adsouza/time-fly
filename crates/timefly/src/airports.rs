@@ -28,6 +28,7 @@ pub(crate) struct AirportObstacles(pub Vec<Obstacle>);
 
 pub struct AirportsPlugin;
 impl Plugin for AirportsPlugin {
+    #[tracing::instrument(name = "AirportsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<AirportObstacles>()
             .add_systems(Update, sync.after(TerrainSceneSystems));

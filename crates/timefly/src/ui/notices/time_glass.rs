@@ -100,6 +100,7 @@ pub(super) struct TimeGlass {
 pub struct TimeGlassMaterialPlugin;
 
 impl Plugin for TimeGlassMaterialPlugin {
+    #[tracing::instrument(name = "TimeGlassMaterialPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         if app.get_sub_app(RenderApp).is_none() {
             return;

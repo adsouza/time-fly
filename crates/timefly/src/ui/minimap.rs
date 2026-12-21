@@ -82,6 +82,7 @@ struct MinimapDot;
 pub(super) struct MinimapPlugin;
 
 impl Plugin for MinimapPlugin {
+    #[tracing::instrument(name = "MinimapPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<MinimapShown>()
             .add_systems(Startup, spawn_minimap.after(spawn_position))

@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bevy::log::tracing::field::{Field, Visit};
+use bevy::log::tracing::span::{Attributes, Id};
 use bevy::log::tracing::{Event, Level, Subscriber};
 use bevy::log::tracing_subscriber::Layer;
 use bevy::log::tracing_subscriber::layer::Context;
@@ -190,22 +191,8 @@ impl RecorderLayer {
                 .eprint(&format!("Time Fly: could not save the log: {e}"));
         }
     }
-}
 
-impl<S: Subscriber> Layer<S> for RecorderLayer {
-    fn on_event(&self, event: &Event<'_>, _ctx: Context<'_, S>) {
-        let meta = event.metadata();
-        let mut text = FieldText::default();
-        event.record(&mut text);
-        let line = format_line(
-            self.shared.started.elapsed(),
-            meta.level(),
-            meta.target(),
-            &text.message,
-            &text.fields,
-        );
-        let is_error = *meta.level() == Level::ERROR;
-
+    fn record_line(&self, line: String, is_error: bool) {
         IN_RECORDER.with(|f| f.set(true));
         let dump = {
             let mut recorder = lock(&self.shared.recorder);
@@ -219,9 +206,64 @@ impl<S: Subscriber> Layer<S> for RecorderLayer {
     }
 }
 
+impl<S: Subscriber> Layer<S> for RecorderLayer {
+    fn on_new_span(&self, attrs: &Attributes<'_>, _id: &Id, _ctx: Context<'_, S>) {
+        // A plugin can fail before it emits any event. Keep just its setup
+        // marker, never the per-frame spans that would crowd out the log.
+        let meta = attrs.metadata();
+        if meta.name().ends_with("::build") && meta.target().starts_with("timefly::") {
+            self.record_line(
+                format_line(
+                    self.shared.started.elapsed(),
+                    meta.level(),
+                    meta.target(),
+                    meta.name(),
+                    "",
+                ),
+                false,
+            );
+        }
+    }
+
+    fn on_event(&self, event: &Event<'_>, _ctx: Context<'_, S>) {
+        let meta = event.metadata();
+        let mut text = FieldText::default();
+        event.record(&mut text);
+        let line = format_line(
+            self.shared.started.elapsed(),
+            meta.level(),
+            meta.target(),
+            &text.message,
+            &text.fields,
+        );
+        self.record_line(line, *meta.level() == Level::ERROR);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn architecture_recorder_keeps_plugin_setup_but_skips_frame_spans() {
+        use bevy::log::tracing_subscriber::{Registry, prelude::*};
+        let shared = crate::diagnostics::tests::test_shared();
+        let subscriber = Registry::default().with(RecorderLayer::new(shared.clone()));
+        tracing::subscriber::with_default(subscriber, || {
+            let mut app = bevy::prelude::App::new();
+            app.add_plugins(crate::time::TimePlugin);
+            let _span = tracing::debug_span!("draw_frame").entered();
+        });
+        let lines = lock(&shared.recorder).snapshot();
+        assert_eq!(
+            lines
+                .iter()
+                .filter(|s| s.contains("TimePlugin::build"))
+                .count(),
+            1
+        );
+        assert!(!lines.iter().any(|s| s.contains("draw_frame")));
+    }
 
     #[test]
     fn keeps_order_oldest_first() {
