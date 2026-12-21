@@ -177,7 +177,7 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 
 ### Prehistoric rock art
 
-From the globe, find the blue squares at 21,000 years ago (Fariseu alone), 11,995 (with Qurta and Jebel Misma) and 6720 BCE (with Cueva de las Manos and Sefar). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m. The four younger sites keep the yellow star.
+From the globe, find the blue squares at 21,000 years ago (Fariseu and Lascaux), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos and Sefar) and the Present (all ten). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
 
 | Rank | Site and flight centre | Stops and flight |
 |---|---|---|
@@ -190,3 +190,4 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu alone), 11,99
 | 1158 | Laas Geel, 9.78091, 44.44364 | Enter each of the three alcoves at 3410 BCE. |
 | 1159 | Fate Bell Shelter, 29.69927, -101.31243 | Follow the shelter from end to end at 3410 BCE. |
 | 1160 | Vitlycke, 58.70111, 11.34111 | Pale carvings at 1620 BCE, grey by 420 BCE, red at 1991 and Present. |
+| 1161 | Lascaux, 45.05361, 1.17 | At 21,000 years ago, fly in at the west end of the hill, along the Hall of the Bulls and to the end of the gallery. At 9970 BCE go in over the fallen rock, at 1950 through the open door, and at Present between its leaves. |

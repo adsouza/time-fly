@@ -53,8 +53,8 @@ use std::sync::LazyLock;
 /// Historic city ensembles (#825) begin at 1099.
 /// The medieval stops' monuments occupy 1145–1150: Bibi-Khanym, Gur-e-Amir and the
 /// Mustansiriya 1145–1147, then Djinguereber, Kilwa's Great Mosque and Mayapán 1148–1150.
-/// Prehistoric rock art in the open occupies 1152–1160.
-pub const MAX_RANK: u32 = 1160;
+/// Prehistoric rock art occupies 1152–1161.
+pub const MAX_RANK: u32 = 1161;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

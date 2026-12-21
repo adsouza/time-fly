@@ -159,7 +159,7 @@ struct MarkerDot {
     /// disappears.
     size: f32,
     /// The batch's second look: a high-fidelity historic city's red dot radiates yellow
-    /// spikes, and early rock art takes a blue square in place of the landmark star.
+    /// spikes, and rock art takes a blue square in place of the landmark star.
     accent: bool,
 }
 
@@ -188,7 +188,7 @@ impl MarkerDot {
 
 fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
     // Three co-located vertices. UV_0 carries the billboard corner index and signed size
-    // (negative marks the accent: a detailed city's yellow-spike halo, or early rock art's square).
+    // (negative marks the accent: a detailed city's yellow-spike halo, or rock art's square).
     let positions: Vec<_> = dots
         .iter()
         .flat_map(|dot| [dot.centre.to_array(); 3])

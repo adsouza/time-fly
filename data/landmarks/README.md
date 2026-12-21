@@ -809,10 +809,10 @@ under the ODbL. The [wall table](../culture/cities/walls.json) lists the source
 ways. [Historical towns](../culture/cities/historical_towns.json) records the
 settlement assumptions used to regenerate the city table.
 
-## Prehistoric rock art (ranks 1152–1160)
+## Prehistoric rock art (ranks 1152–1161)
 
-Nine open-air sites, each a mass of modelled rock with flat walls that carry its best-known
-figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world/rock_art/mod.rs)):
+Nine open-air sites and one cave, each a mass of modelled rock with flat walls that carry its
+best-known figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world/rock_art/mod.rs)):
 
 | Rank | Site | Made |
 |---|---|---|
@@ -825,12 +825,19 @@ figures ([`world/rock_art/`](../../crates/timefly_landmarks/src/world/rock_art/m
 | 1158 | Laas Geel, Somaliland | 3500 BCE |
 | 1159 | Fate Bell Shelter, Texas | 3500 BCE |
 | 1160 | Vitlycke at Tanum, Sweden | 1700 BCE |
+| 1161 | Lascaux, France | 19,500 BCE |
+
+Lascaux stands at ground level inside a low modelled hill, with no hole cut in the ground. The
+entrance passage, the Hall of the Bulls and the Axial Gallery
+([`rock_art/cave.rs`](../../crates/timefly_landmarks/src/world/rock_art/cave.rs)) are open to
+the fly at every stop: past the fallen rock that choked the mouth from about 16,000 BCE, and
+between the leaves of the bronze door since 1948.
 
 The figures are redrawn by hand as coloured shapes. No photograph or tracing is in the game.
 Art stays at every stop after it was made: colours start strong and weather toward the rock.
 
-An entry in the category `rock art` whose first stage starts by 7000 BCE is marked with a small
-blue square in place of the landmark star. The square grows on the way down, then fades from
-about 3 km and is gone at 900 m, where the figures are drawn.
+An entry in the category `rock art`, whatever its age, is marked with a small blue square in
+place of the landmark star. The square grows on the way down, then fades from about 3 km and is
+gone at 900 m, where the figures are drawn.
 
 Stages may start as early as 26 ka, the oldest age that keeps modern coordinates.

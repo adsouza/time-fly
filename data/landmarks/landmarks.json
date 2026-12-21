@@ -98208,6 +98208,20 @@
         "kind": "pad",
         "shoulder_m": 10
       },
+      "precinct": {
+        "anchor": [
+          58.70111,
+          11.34111
+        ],
+        "rect": [
+          70,
+          80
+        ],
+        "yaw_deg": 110,
+        "sources": [
+          "Builder's estimate: open ground round the slab, so that its carvings can be seen from the air among today's woods"
+        ]
+      },
       "tier": 2,
       "kind": "schematic",
       "stages": [
@@ -98253,6 +98267,108 @@
             "https://en.wikipedia.org/wiki/Rock_Carvings_in_Tanum (the Vitlycke rock, 22 by 6 m, nearly 300 carvings; Bronze Age, about 1800–500 BCE; then beside the shore; painted red in modern times to make them easier to see)",
             "https://whc.unesco.org/en/list/557",
             "Builder's estimates: the decade the painting began"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lascaux",
+      "outside_city": true,
+      "rank": 1161,
+      "group": "lascaux",
+      "name": "Lascaux",
+      "category": "rock art",
+      "anchor": [
+        45.05361,
+        1.17
+      ],
+      "yaw_deg": 190,
+      "footprint": {
+        "rect": [
+          36,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "precinct": {
+        "anchor": [
+          45.05361,
+          1.17
+        ],
+        "rect": [
+          60,
+          110
+        ],
+        "yaw_deg": 190,
+        "sources": [
+          "Builder's estimate: open ground round the hill and before its mouth"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -19500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lascaux",
+            "phase": "painted"
+          },
+          "caption": "a painted cave of bulls, horses and stags",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lascaux (45°03′13″ N, 1°10′12″ E; four black aurochs bulls, the longest 5.2 m, horses, stags and the “unicorn”; the Axial Diverticulum's aurochs, horses and ibexes, some on the ceiling)",
+            "https://archeologie.culture.gouv.fr/lascaux/en/dating-figures-lascaux (reindeer bone dated 21,500–21,000 years before present)",
+            "https://wikimonde.com/article/Grotte_de_Lascaux (the Hall of the Bulls 17 m long, 6 m wide and 7 m high, the gallery beyond about as long; the first entrance's roof fell in long ago)",
+            "Builder's estimates: the year within the span; a low hill holding the hall and gallery at ground level; the animals' places along straight walls; the passage's and gallery's widths"
+          ]
+        },
+        {
+          "from": -16000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lascaux",
+            "phase": "choked"
+          },
+          "caption": "the entrance choked by fallen rock",
+          "sources": [
+            "https://www.universalis.fr/encyclopedie/lascaux/5-conservation-et-sauvegarde/ (the entrance fell in about 18,000 years ago; found September 1940; bronze door from 1947, opened to visitors July 1948, closed April 1963)",
+            "https://en.wikipedia.org/wiki/Lascaux (45°03′13″ N, 1°10′12″ E; four black aurochs bulls, the longest 5.2 m, horses, stags and the “unicorn”; the Axial Diverticulum's aurochs, horses and ibexes, some on the ceiling)",
+            "Builder's estimate: a gap left over the fallen rock, so the paintings can still be reached"
+          ]
+        },
+        {
+          "from": 1948,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lascaux",
+            "phase": "shown"
+          },
+          "caption": "the painted cave open to visitors",
+          "sources": [
+            "https://www.universalis.fr/encyclopedie/lascaux/5-conservation-et-sauvegarde/ (the entrance fell in about 18,000 years ago; found September 1940; bronze door from 1947, opened to visitors July 1948, closed April 1963)",
+            "https://en.wikipedia.org/wiki/Lascaux (45°03′13″ N, 1°10′12″ E; four black aurochs bulls, the longest 5.2 m, horses, stags and the “unicorn”; the Axial Diverticulum's aurochs, horses and ibexes, some on the ceiling)",
+            "Builder's estimates: the steps' and door's shapes"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lascaux",
+            "phase": "closed"
+          },
+          "caption": "closed to visitors to save its paintings",
+          "sources": [
+            "https://www.universalis.fr/encyclopedie/lascaux/5-conservation-et-sauvegarde/ (the entrance fell in about 18,000 years ago; found September 1940; bronze door from 1947, opened to visitors July 1948, closed April 1963)",
+            "https://en.wikipedia.org/wiki/Lascaux (45°03′13″ N, 1°10′12″ E; four black aurochs bulls, the longest 5.2 m, horses, stags and the “unicorn”; the Axial Diverticulum's aurochs, horses and ibexes, some on the ceiling)",
+            "Builder's estimate: the door left ajar, so the paintings can still be reached"
           ]
         }
       ]

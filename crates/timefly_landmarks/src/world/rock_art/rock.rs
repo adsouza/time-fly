@@ -103,37 +103,67 @@ impl Rock<'_> {
     }
 
     /// The section's points at `x`, each run cut to `share` of its rows, wandering by its
-    /// roughness, and the palette of the run each starts.
-    fn points(&self, x: f32, share: f32) -> Vec<(Vec3, usize)> {
+    /// roughness, and the palette of the run each starts. Past the foot each point strays along
+    /// the rock by up to `stray` metres, and along its run, so the facets are no grid.
+    fn points(&self, x: f32, share: f32, stray: f32) -> Vec<(Vec3, usize)> {
         let section = self.standing(x);
-        let stand = self.stand(x);
+        let beside = self.standing(x + stray);
         let mut out = Vec::new();
         for (i, c) in section.iter().enumerate() {
-            let Some(next) = section.get(i + 1) else {
-                out.push((Vec3::new(x, c.at.y, c.at.x), c.palette));
-                break;
+            let last = i + 1 == section.len();
+            let rows = if last {
+                1
+            } else {
+                ((c.rows as f32 * share).round() as usize).max(1)
             };
-            let run = next.at - c.at;
-            // Up the face the rock lies behind: outward is to the right of the way along.
-            let out_of = Vec2::new(run.y, -run.x).normalize_or_zero();
-            let before = i.checked_sub(1).map_or(0.0, |j| section[j].rough);
-            let rows = ((c.rows as f32 * share).round() as usize).max(1);
             for r in 0..rows {
-                let t = r as f32 / rows as f32;
-                let p = c.at + run * t;
-                let rough = if r == 0 { before.min(c.rough) } else { c.rough };
-                let grain = Vec2::new(x / 5.0, (p.y - 0.6 * p.x) / 3.0);
-                let wander = 0.7 * noise(grain, self.seed)
-                    + 0.3 * noise(grain * 3.1, self.seed.wrapping_add(7));
-                let q = p + out_of * (wander * rough * stand);
-                out.push((Vec3::new(x, q.y, q.x), c.palette));
+                let k = out.len() as i32;
+                let off = |salt| lattice((x * 16.0).round() as i32, k, self.seed ^ salt);
+                let mut shift = if k == 0 || last { 0.0 } else { off(22) * stray };
+                // Not where a shelter's side turns in, which would raise fins there.
+                if (beside[i].at.x - c.at.x).abs() > 1.2 * stray {
+                    shift = 0.0;
+                }
+                let along = if r == 0 || stray == 0.0 {
+                    0.0
+                } else {
+                    0.32 * off(21)
+                };
+                let t = (r as f32 + along) / rows as f32;
+                out.push((self.point(x + shift, i, r == 0, t), c.palette));
             }
         }
         out
     }
 
+    /// The surface at `x`, a share `t` along run `i` of the section, or on the corner it starts.
+    fn point(&self, x: f32, i: usize, corner: bool, t: f32) -> Vec3 {
+        let section = self.standing(x);
+        let c = section[i];
+        let Some(next) = section.get(i + 1) else {
+            return Vec3::new(x, c.at.y, c.at.x);
+        };
+        let run = next.at - c.at;
+        // Up the face the rock lies behind: outward is to the right of the way along.
+        let out_of = Vec2::new(run.y, -run.x).normalize_or_zero();
+        let before = i.checked_sub(1).map_or(0.0, |j| section[j].rough);
+        let rough = if corner { before.min(c.rough) } else { c.rough };
+        let p = c.at + run * t;
+        let grain = Vec2::new(x / 5.0, (p.y - 0.6 * p.x) / 3.0);
+        let wander =
+            0.7 * noise(grain, self.seed) + 0.3 * noise(grain * 3.1, self.seed.wrapping_add(7));
+        let q = p + out_of * (wander * rough * self.stand(x));
+        Vec3::new(x, q.y, q.x)
+    }
+
     /// Draws the rock and stands its colliders.
     pub fn build(&self, s: &mut Site) {
+        self.build_over(s, None);
+    }
+
+    /// As [`Rock::build`], but with no collider under the top of the box `cave` (two corners),
+    /// whose walls the caller stands.
+    pub fn build_over(&self, s: &mut Site, cave: Option<[Vec3; 2]>) {
         let (step, share) = match s.lod {
             Lod::Full => (self.step_m, 1.0),
             Lod::Mid => (self.step_m * 2.5, 0.5),
@@ -146,9 +176,16 @@ impl Rock<'_> {
             .iter()
             .map(|p| p.iter().map(|_| Builder::default()).collect())
             .collect();
-        let mut last = self.points(at(0), share);
+        let stray = |c: usize| {
+            if c == 0 || c == columns {
+                0.0
+            } else {
+                0.6 * self.half_m / columns as f32
+            }
+        };
+        let mut last = self.points(at(0), share, stray(0));
         for c in 1..=columns {
-            let next = self.points(at(c), share);
+            let next = self.points(at(c), share, stray(c));
             for r in 0..next.len() - 1 {
                 let quad = [last[r].0, next[r].0, next[r + 1].0, last[r + 1].0];
                 let mid = (quad[0] + quad[2]) / 2.0;
@@ -172,11 +209,11 @@ impl Rock<'_> {
                 }
             }
         }
-        self.colliders(s);
+        self.colliders(s, cave);
     }
 
     /// Boxes through the rock and not across a shelter's mouth.
-    fn colliders(&self, s: &mut Site) {
+    fn colliders(&self, s: &mut Site, cave: Option<[Vec3; 2]>) {
         let columns = ((2.0 * self.half_m / COLLIDER_M.x).ceil() as usize).min(COLUMNS);
         let width = 2.0 * self.half_m / columns as f32;
         for c in 0..columns {
@@ -190,7 +227,15 @@ impl Rock<'_> {
                 let deep = (pair[1] - pair[0]) / slices;
                 for k in 0..slices as usize {
                     let z = pair[0] + deep * (k as f32 + 0.5);
+                    let over = cave.filter(|[lo, hi]| {
+                        let reach = Vec2::new(width, deep) / 2.0;
+                        x + reach.x > lo.x
+                            && x - reach.x < hi.x
+                            && z + reach.y > lo.z
+                            && z - reach.y < hi.z
+                    });
                     for [y0, y1] in rock_at(&section, z) {
+                        let y0 = over.map_or(y0, |[_, hi]| y0.max(hi.y));
                         if y1 > 0.3 && y1 - y0 > 0.2 {
                             s.m.collide(
                                 Vec3::new(x, (y0 + y1) / 2.0, z),
@@ -205,7 +250,7 @@ impl Rock<'_> {
 }
 
 /// The heights between which a section is rock at `z`, from the ground up.
-fn rock_at(section: &[Vec2], z: f32) -> Vec<[f32; 2]> {
+pub(super) fn rock_at(section: &[Vec2], z: f32) -> Vec<[f32; 2]> {
     let mut crossings = vec![-SKIRT_M];
     for i in 0..section.len() - 1 {
         let (a, b) = (section[i], section[i + 1]);

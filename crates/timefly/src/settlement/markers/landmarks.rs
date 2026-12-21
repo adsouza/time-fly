@@ -3,7 +3,7 @@ use super::{GlobeDots, MarkerDot, view_ranges};
 use crate::landmarks::models::{FULL_RANGE_M, far_range_m};
 use bevy::{math::DVec2, prelude::*};
 use timefly_core::{
-    deep_time::{CalendarYear, YearsBp},
+    deep_time::YearsBp,
     flight::altitudes::{CLOUD_TOP_KM, GLOBE_START_ALTITUDE_KM},
     geo::{EARTH_RADIUS_KM, geo_to_render, latlon_to_geo},
     landmarks::{canals, lines, marks, standing_at, table},
@@ -33,21 +33,12 @@ struct Site {
     anchor: [f64; 2],
     size_m: f64,
     height_m: f64,
-    /// Rock art made by [`EARLY_ROCK_ART`]: a small blue square in place of the star.
-    early_rock_art: bool,
+    /// Rock art of any age: a small blue square in place of the star.
+    rock_art: bool,
 }
 
-/// The table's category for rock art.
+/// The table's category for rock art, marked with blue squares (owner's request, 2026-12-21).
 const ROCK_ART: &str = "rock art";
-/// Rock art from up to here is marked with blue squares (owner's request, 2026-12-21).
-const EARLY_ROCK_ART: CalendarYear = match CalendarYear::from_chronology(-7000) {
-    Some(year) => year,
-    None => unreachable!(),
-};
-
-fn is_early_rock_art(e: &table::Entry) -> bool {
-    e.category == ROCK_ART && e.stages[0].from <= EARLY_ROCK_ART
-}
 
 impl Site {
     fn direction(&self) -> timefly_core::geo::RenderDir {
@@ -59,7 +50,7 @@ impl Site {
     ///
     /// A square instead stays until the figures themselves are drawn.
     fn fade_end_m(&self) -> f32 {
-        if self.early_rock_art {
+        if self.rock_art {
             return FULL_RANGE_M as f32;
         }
         (32. * self.size_m.max(self.height_m)).min(0.5 * far_range_m(self.size_m)) as f32
@@ -82,7 +73,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 anchor: e.anchor,
                 size_m: length.max(width),
                 height_m: stage.top_m.unwrap_or(0.),
-                early_rock_art: is_early_rock_art(e),
+                rock_art: e.category == ROCK_ART,
             })
         })
         .collect();
@@ -115,7 +106,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
             anchor: mid.to_array(),
             height_m: 0.,
             size_m: extent.x.max(extent.y * mid.x.to_radians().cos()),
-            early_rock_art: false,
+            rock_art: false,
         });
     }
     // The Panama Canal already has its locks. On the other ranked canals,
@@ -131,7 +122,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 anchor: course.points[course.points.len() / 2],
                 size_m: look.width_m,
                 height_m: 0.,
-                early_rock_art: false,
+                rock_art: false,
             });
         }
     }
@@ -156,19 +147,19 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 anchor,
                 size_m: 100.,
                 height_m: 0.,
-                early_rock_art: false,
+                rock_art: false,
             });
         }
     }
     // The few squares come first: a busy neighbour's star must not hide one at altitude.
-    sites.sort_by_key(|s| (!s.early_rock_art, s.rank));
+    sites.sort_by_key(|s| (!s.rock_art, s.rank));
     sites
 }
 
 pub(super) fn globe(age: YearsBp, wall: Option<&lines::Sections>) -> GlobeDots {
     GlobeDots::landmarks(sites(age, wall).iter().map(|site| {
         let point = (site.direction().0 * EARTH_RADIUS_KM).as_vec3();
-        (point, site.early_rock_art)
+        (point, site.rock_art)
     }))
 }
 
@@ -181,7 +172,7 @@ pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec
             (x.abs().max(z.abs()) <= REGION_SIZE_M * 0.5).then(|| MarkerDot {
                 centre: Vec3::new(x as f32, blended_surface_m(grid, x, z), z as f32),
                 size: site.fade_end_m(),
-                accent: site.early_rock_art,
+                accent: site.rock_art,
             })
         })
         .collect()
@@ -237,12 +228,12 @@ mod tests {
     }
 
     #[test]
-    fn squares_mark_the_rock_art_made_by_7000_bce_at_every_later_stop() {
+    fn squares_mark_the_rock_art_of_any_age_at_every_later_stop() {
         let squares = |age| -> Vec<_> {
             let all = sites(age, None);
             // Squares lead, so no neighbour's star hides one on the globe.
-            let count = all.iter().filter(|s| s.early_rock_art).count();
-            assert!(all[..count].iter().all(|s| s.early_rock_art));
+            let count = all.iter().filter(|s| s.rock_art).count();
+            assert!(all[..count].iter().all(|s| s.rock_art));
             let mut ids: Vec<_> = table::shipped()
                 .entries
                 .iter()
@@ -252,25 +243,20 @@ mod tests {
             ids.sort_unstable();
             ids
         };
-        let early = [
-            "cueva-de-las-manos",
-            "fariseu-aurochs",
-            "jebel-misma-camels",
-            "qurta-aurochs",
-            "sefar-great-god",
-        ];
-        assert_eq!(squares(YearsBp(21_000.)), ["fariseu-aurochs"]);
+        assert_eq!(squares(YearsBp(21_000.)), ["fariseu-aurochs", "lascaux"]);
         assert_eq!(
             squares(YearsBp(11_995.)),
-            ["fariseu-aurochs", "jebel-misma-camels", "qurta-aurochs"]
+            [
+                "fariseu-aurochs",
+                "jebel-misma-camels",
+                "lascaux",
+                "qurta-aurochs"
+            ]
         );
-        for age in [8_745., 3_645., 0.] {
-            assert_eq!(squares(YearsBp(age)), early);
+        // The Bronze Age carvings of Vitlycke are the last to come.
+        for (age, count) in [(8_745., 6), (3_645., 10), (0., 10)] {
+            assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
-        // Younger art keeps the landmarks' star.
-        let now = sites(YearsBp(0.), None);
-        let giraffes = now.iter().find(|s| s.anchor == [18.03028, 7.58056]);
-        assert!(giraffes.is_some_and(|s| !s.early_rock_art));
     }
 
     #[test]

@@ -94,7 +94,7 @@ impl GlobeDots {
     }
 
     /// Landmarks in priority order, which decides when two glyphs coincide, each with whether
-    /// it is early rock art.
+    /// it is rock art.
     pub(super) fn landmarks(sites: impl Iterator<Item = (Vec3, bool)>) -> Self {
         let (points, accents): (Vec<_>, Vec<_>) = sites.unzip();
         let len = points.len();

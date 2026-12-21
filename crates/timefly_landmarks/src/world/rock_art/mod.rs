@@ -1,4 +1,5 @@
-//! Prehistoric rock art (ranks 1151 on): painted shelters and carved rocks in the open.
+//! Prehistoric rock art (ranks 1152–1161): painted shelters and carved rocks in the open, and
+//! a painted cave to fly into ([`cave`]).
 //!
 //! Each site is a mass of modelled rock ([`rock`]) with flat walls that carry its best-known
 //! figures ([`figures`]), redrawn as coloured shapes and drawn at full detail only. Colours
@@ -7,9 +8,11 @@ use super::*;
 use crate::geometry::Builder;
 
 mod beasts;
+mod cave;
 mod dabous;
 mod engraved;
 mod figures;
+mod lascaux;
 mod painted;
 mod pinturas;
 mod rock;
@@ -24,6 +27,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "fate-bell-shelter" => painted::fate_bell(s),
         "jebel-misma-camels" => engraved::misma(s),
         "laas-geel" => painted::laas_geel(s),
+        "lascaux" => lascaux::lascaux(s),
         "qurta-aurochs" => engraved::qurta(s),
         "sefar-great-god" => painted::sefar(s),
         "vitlycke-carvings" => engraved::vitlycke(s),

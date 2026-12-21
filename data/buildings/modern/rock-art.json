@@ -1,0 +1,113 @@
+[
+  {
+    "id": "dabous-giraffes",
+    "center": [
+      18.0303,
+      7.5806
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "dabous-giraffes"
+    ],
+    "bare": true
+  },
+  {
+    "id": "cueva-de-las-manos",
+    "center": [
+      -47.1558,
+      -70.6572
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cueva-de-las-manos"
+    ]
+  },
+  {
+    "id": "fariseu-aurochs",
+    "center": [
+      41.0657,
+      -7.106
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "fariseu-aurochs"
+    ]
+  },
+  {
+    "id": "qurta-aurochs",
+    "center": [
+      24.5985,
+      33.0263
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "qurta-aurochs"
+    ]
+  },
+  {
+    "id": "jebel-misma-camels",
+    "center": [
+      27.2754,
+      40.0708
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "jebel-misma-camels"
+    ]
+  },
+  {
+    "id": "sefar-great-god",
+    "center": [
+      24.687,
+      9.651
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "sefar-great-god"
+    ]
+  },
+  {
+    "id": "laas-geel",
+    "center": [
+      9.7809,
+      44.4436
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "laas-geel"
+    ]
+  },
+  {
+    "id": "fate-bell-shelter",
+    "center": [
+      29.6993,
+      -101.3124
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "fate-bell-shelter"
+    ]
+  },
+  {
+    "id": "vitlycke-carvings",
+    "center": [
+      58.7011,
+      11.3411
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "vitlycke-carvings"
+    ]
+  },
+  {
+    "id": "lascaux",
+    "center": [
+      45.0536,
+      1.17
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "lascaux"
+    ]
+  }
+]
