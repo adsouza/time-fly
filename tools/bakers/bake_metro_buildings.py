@@ -62,6 +62,8 @@ def windows(*, include_models=True):
                 ("neighbourhoods.json", "neighbourhood-"),
                 ("city-gaps.json", "gap-"),
                 ("historic-cities.json", "historic-"),
+                # Model surveys added after the packs above: last, so their numbers hold.
+                ("model-additions.json", "model-"),
             ]
         )
     for filename, prefix in files:
