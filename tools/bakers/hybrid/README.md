@@ -4,9 +4,14 @@ Run `bash tools/dev/hybrid/run.sh` from the checkout root with the
 baked tiles, cached Cargo dependencies, Brotli CLI, Python with numpy, scipy, pyshp 3 and shapely 2.2 and the HydroRIVERS v1
 af, sa, eu, as, si and au shapefile ZIPs in ~/Data. Add `--install` to replace
 the three routing assets and update the estuary overlay. The script prints its scratch
-directory. Snapshots through 250 years BP use the hybrid courses. Older snapshots use rivers_today.json with historical_course_floors.bin
-and historical_ridged_steps.bin. These are the curated tables from 592740f.
-Regenerate them together if the curated baseline changes. The modern bake
+directory. Snapshots through 250 years BP use the hybrid courses. Older snapshots use
+rivers_today.json followed by the hybrid's small HydroRIVERS courses, each cut where it runs
+within 12 km of a curated or past course (`small_course_rule` in
+`crates/timefly_core/src/hydrology/today_rivers.rs`), shipped as small_courses.bin, with
+historical_course_floors.bin and historical_ridged_steps.bin baked against that table:
+`cargo run --release -p timefly_core --example hybrid_terrain -- DIR --historical` writes all
+three; copy them over `data/hydrology/`. Regenerate them whenever the curated baseline, the
+hybrid table or the past courses change (tests check their stamps). The modern bake
 only replaces the hybrid set. The estuary overlay and Farakka diversion remain present-only.
 
 The regional bakes select reaches at ≥20 m³/s. The merge retains courses

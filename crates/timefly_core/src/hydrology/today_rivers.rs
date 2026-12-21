@@ -1,5 +1,8 @@
 //! Hybrid modern courses: HydroRIVERS ≥20 m³/s in Africa, South America and Eurasia,
 //! with curated exceptions and Natural Earth elsewhere. See tools/bakers/hybrid.
+//! Eras through [`HYBRID_UNTIL_BP`] burn that table; older ones burn the curated baseline
+//! (Natural Earth, which every past course is fitted to) with the hybrid's small courses
+//! ([`past_table_json`]).
 //!
 //! Where the terrain is today's ([`NodeSource::todays_terrain`](super::NodeSource)), the pass
 //! burns each course into its routing after the straits: along the course's nodes
@@ -44,13 +47,344 @@ pub(super) fn uses_hybrid(age: YearsBp) -> bool {
     age.0 <= HYBRID_UNTIL_BP
 }
 
-fn historical_json() -> &'static str {
+/// The curated baseline's JSON: Natural Earth's courses, which every past course is fitted
+/// to ([`small_courses`] adds the small ones for the past eras).
+fn curated_json() -> &'static str {
     crate::packed::packed_text!("hydrology/rivers_today.json")
 }
 
+/// The curated baseline, parsed once (the surveyed reaches spliced in).
+fn curated_rivers() -> &'static [TodayRiver] {
+    static BASE: OnceLock<Vec<TodayRiver>> = OnceLock::new();
+    BASE.get_or_init(|| parse_today_rivers(curated_json()).expect("curated historical baseline"))
+}
+
+/// The courses the eras older than [`HYBRID_UNTIL_BP`] burn: the curated baseline, then
+/// [`small_courses`]. Built once.
 fn historical_rivers() -> &'static [TodayRiver] {
     static BASE: OnceLock<Vec<TodayRiver>> = OnceLock::new();
-    BASE.get_or_init(|| parse_today_rivers(historical_json()).expect("curated historical baseline"))
+    BASE.get_or_init(|| {
+        let mut all = curated_rivers().to_vec();
+        all.extend_from_slice(small_courses());
+        all
+    })
+}
+
+/// How near (km, straight through the Earth) a small course's points may come to the curated
+/// baseline's courses or to a past course before the past eras' table cuts the edge between them
+/// ([`small_course_rule`]): the hybrid's own merge rule (`tools/bakers/hybrid/combine.py`).
+pub const SMALL_COURSE_CLEAR_KM: f64 = 12.0;
+
+/// The largest share of a small course's edges [`small_course_pieces`] may cut and still keep its
+/// rest.
+pub const SMALL_COURSE_MAX_CUT: f64 = 0.5;
+
+/// The protected lines are filled in to points this far apart (degrees of latitude or
+/// longitude) before the [`SMALL_COURSE_CLEAR_KM`] test, as the hybrid's merge does.
+const SMALL_COURSE_FILL_DEG: f64 = 0.02;
+
+/// The shipped small courses' bytes ([`SmallCourses`]).
+pub fn small_courses_bytes() -> &'static [u8] {
+    include_bytes!("../../../../data/hydrology/small_courses.bin")
+}
+
+/// The past eras' small courses (2026-12-21): stretches of the hybrid table's HydroRIVERS
+/// reaches of 20 m³/s and more, which the eras older than [`HYBRID_UNTIL_BP`] burn after the
+/// curated baseline ([`small_course_rule`]). Before them the past eras burned the baseline alone,
+/// so the lattice drew every smaller river along its 10 km links: straight chords across plains
+/// (the North China Plain by Xuzhou at 1200–1526). Small valleys barely move in the Holocene;
+/// the large rivers that did keep their curated and dated courses.
+///
+/// **The data.** `data/hydrology/small_courses.bin`, written by `hybrid_terrain DIR
+/// --historical` (it bakes the past eras' floors and ridged steps against the same table).
+/// Little-endian: `"TFSMALL1"`, `stamp: u64` ([`small_course_stamp`] of the tables it was cut
+/// from; a test fails when it is stale), `count: u32`, then `count` stretches, each as three
+/// unsigned LEB128 numbers: its hybrid course's index (as [`TodayRiverReader::raw`] reads the
+/// table) less the one before's (the first less 0), its first point's index, and its point
+/// count less 2. Ordered by course, then first point.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SmallCourses {
+    pub stamp: u64,
+    /// `(hybrid course, first point, last point)`.
+    pub stretches: Vec<(u32, u32, u32)>,
+}
+
+const SMALL_MAGIC: &[u8; 8] = b"TFSMALL1";
+
+fn leb128(out: &mut Vec<u8>, mut v: u32) {
+    loop {
+        let b = (v & 0x7f) as u8;
+        v >>= 7;
+        if v == 0 {
+            out.push(b);
+            return;
+        }
+        out.push(b | 0x80);
+    }
+}
+
+fn read_leb128(bytes: &[u8], at: &mut usize) -> Result<u32, String> {
+    let mut v: u64 = 0;
+    for shift in (0..35).step_by(7) {
+        let b = *bytes.get(*at).ok_or("small courses: cut short")?;
+        *at += 1;
+        v |= u64::from(b & 0x7f) << shift;
+        if b & 0x80 == 0 {
+            return u32::try_from(v).map_err(|_| "small courses: number too large".into());
+        }
+    }
+    Err("small courses: number too long".into())
+}
+
+impl SmallCourses {
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut out = SMALL_MAGIC.to_vec();
+        out.extend_from_slice(&self.stamp.to_le_bytes());
+        out.extend_from_slice(&(self.stretches.len() as u32).to_le_bytes());
+        let mut last = 0;
+        for &(course, first, end) in &self.stretches {
+            leb128(&mut out, course - last);
+            leb128(&mut out, first);
+            leb128(&mut out, end - first - 1);
+            last = course;
+        }
+        out
+    }
+
+    pub fn parse(bytes: &[u8]) -> Result<Self, String> {
+        if bytes.len() < 20 || &bytes[..8] != SMALL_MAGIC {
+            return Err("small courses: bad header".into());
+        }
+        let stamp = u64::from_le_bytes(bytes[8..16].try_into().expect("8 bytes"));
+        let count = u32::from_le_bytes(bytes[16..20].try_into().expect("4 bytes"));
+        let mut at = 20;
+        let mut course = 0u32;
+        let mut stretches = Vec::with_capacity(count as usize);
+        for _ in 0..count {
+            course = course
+                .checked_add(read_leb128(bytes, &mut at)?)
+                .ok_or("small courses: course overflows")?;
+            let first = read_leb128(bytes, &mut at)?;
+            let end = first
+                .checked_add(read_leb128(bytes, &mut at)? + 1)
+                .ok_or("small courses: point overflows")?;
+            stretches.push((course, first, end));
+        }
+        if at != bytes.len() {
+            return Err("small courses: trailing bytes".into());
+        }
+        Ok(Self { stamp, stretches })
+    }
+}
+
+/// FNV-1a over the tables the small courses are cut from: the curated baseline, the hybrid
+/// and the past courses, in that order.
+pub fn small_course_stamp() -> u64 {
+    [curated_json(), today_rivers_json(), PAST_RIVERS_JSON]
+        .iter()
+        .flat_map(|t| t.bytes())
+        .fold(0xcbf2_9ce4_8422_2325, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3)
+        })
+}
+
+/// The shipped stretches as courses, built once: each a stretch of its hybrid course's points
+/// as the table holds them.
+pub fn small_courses() -> &'static [TodayRiver] {
+    static SMALL: OnceLock<Vec<TodayRiver>> = OnceLock::new();
+    SMALL.get_or_init(|| {
+        let index = SmallCourses::parse(small_courses_bytes()).expect("the small courses parse");
+        courses_of(&index.stretches)
+    })
+}
+
+/// `stretches` of the hybrid table's courses (read raw) as courses.
+fn courses_of(stretches: &[(u32, u32, u32)]) -> Vec<TodayRiver> {
+    let mut reader = TodayRiverReader::raw(today_rivers_json());
+    let mut out = Vec::with_capacity(stretches.len());
+    let mut at = 0u32;
+    let mut current = reader.next_river().expect("the shipped rivers parse");
+    for &(course, first, end) in stretches {
+        while at < course {
+            current = reader.next_river().expect("the shipped rivers parse");
+            at += 1;
+        }
+        let r = current.as_ref().expect("a small course's hybrid course");
+        out.push(TodayRiver {
+            points: r.points[first as usize..=end as usize].to_vec(),
+            ..r.clone()
+        });
+    }
+    out
+}
+
+/// The small courses by the rule (what `small_courses.bin` holds): every hybrid course that is
+/// unnamed, of scalerank 8 and not a course of the curated baseline (HydroRIVERS' reaches, as
+/// read raw), cut by [`small_course_pieces`] against the baseline's courses and every past
+/// course, less any stretch a surveyed reach would splice (so a stretch reads the same raw or
+/// spliced).
+pub fn small_course_rule() -> SmallCourses {
+    let mut protected: Vec<&[(f64, f64)]> = Vec::new();
+    protected.extend(curated_rivers().iter().map(|r| r.points.as_slice()));
+    protected.extend(
+        shipped_past_rivers()
+            .iter()
+            .map(|p| p.river.points.as_slice()),
+    );
+    let mut raw = TodayRiverReader::raw(curated_json());
+    let mut own = std::collections::HashSet::new();
+    while let Some(r) = raw.next_river().expect("the curated rivers parse") {
+        own.insert(point_bits(&r.points));
+    }
+    let mut reader = TodayRiverReader::raw(today_rivers_json());
+    let mut courses = Vec::new();
+    let mut index = Vec::new();
+    let mut k = 0u32;
+    while let Some(r) = reader.next_river().expect("the shipped rivers parse") {
+        if r.name.is_empty() && r.scalerank == 8 && !own.contains(&point_bits(&r.points)) {
+            courses.push(r);
+            index.push(k);
+        }
+        k += 1;
+    }
+    let stretches = small_course_pieces(&courses, &protected)
+        .into_iter()
+        .map(|(c, first, end)| (index[c], first as u32, end as u32))
+        .filter(|&(c, first, end)| {
+            let course = &courses[index.binary_search(&c).expect("an indexed course")];
+            let mut points = course.points[first as usize..=end as usize].to_vec();
+            !super::surveyed_reaches::splice(&mut points, super::surveyed_reaches::shipped())
+        })
+        .collect();
+    SmallCourses {
+        stamp: small_course_stamp(),
+        stretches,
+    }
+}
+
+/// The past eras' table as JSON, for baking its floors and ridged steps and for their stamps:
+/// the curated baseline's JSON with the courses of `small` added at the end of its array.
+pub fn past_table_json_of(small: &SmallCourses) -> String {
+    with_courses(curated_json(), &courses_of(&small.stretches))
+}
+
+/// [`past_table_json_of`] the shipped small courses, built once.
+pub fn past_table_json() -> &'static str {
+    static TEXT: OnceLock<String> = OnceLock::new();
+    TEXT.get_or_init(|| {
+        past_table_json_of(&SmallCourses::parse(small_courses_bytes()).expect("small courses"))
+    })
+}
+
+fn point_bits(points: &[(f64, f64)]) -> Vec<[u64; 2]> {
+    points
+        .iter()
+        .map(|p| [p.0.to_bits(), p.1.to_bits()])
+        .collect()
+}
+
+/// A (lat, lon) point on a sphere of the Earth's mean radius (km).
+fn earth_km(p: (f64, f64)) -> [f64; 3] {
+    let (lat, lon) = (p.0.to_radians(), p.1.to_radians());
+    let r = 6371.0;
+    [
+        r * lat.cos() * lon.cos(),
+        r * lat.cos() * lon.sin(),
+        r * lat.sin(),
+    ]
+}
+
+/// The stretches `(course, first point, last point)` of `courses` left once every edge whose two
+/// points both lie within [`SMALL_COURSE_CLEAR_KM`] of a point of `protected` (its lines filled
+/// in every [`SMALL_COURSE_FILL_DEG`]) is cut out; a stretch needs two points. A course joining
+/// a protected line keeps the first point inside its corridor, so it still reaches the river.
+/// A course with more than [`SMALL_COURSE_MAX_CUT`] of its edges cut is a protected river
+/// mapped again and is left out whole: the hybrid maps the Yellow River by HydroRIVERS, and
+/// its stretch over the delta built since 1855 would have run to today's mouth in 1200.
+pub fn small_course_pieces(
+    courses: &[TodayRiver],
+    protected: &[&[(f64, f64)]],
+) -> Vec<(usize, usize, usize)> {
+    let cell = |p: [f64; 3]| p.map(|c| (c / SMALL_COURSE_CLEAR_KM).floor() as i32);
+    let mut grid: HashMap<[i32; 3], Vec<[f64; 3]>> = HashMap::new();
+    for line in protected {
+        for (k, &a) in line.iter().enumerate() {
+            let b = line.get(k + 1).copied().unwrap_or(a);
+            let steps = ((b.0 - a.0).abs().max((b.1 - a.1).abs()) / SMALL_COURSE_FILL_DEG)
+                .ceil()
+                .max(1.0) as usize;
+            let last = if k + 1 == line.len() { 1 } else { steps };
+            for i in 0..last {
+                let t = i as f64 / steps as f64;
+                let p = earth_km((a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t));
+                grid.entry(cell(p)).or_default().push(p);
+            }
+        }
+    }
+    let clear2 = SMALL_COURSE_CLEAR_KM * SMALL_COURSE_CLEAR_KM;
+    let near = |p: (f64, f64)| {
+        let q = earth_km(p);
+        let c = cell(q);
+        (-1..=1).any(|i| {
+            (-1..=1).any(|j| {
+                (-1..=1).any(|k| {
+                    grid.get(&[c[0] + i, c[1] + j, c[2] + k]).is_some_and(|v| {
+                        v.iter().any(|o| {
+                            (0..3).map(|d| (o[d] - q[d]) * (o[d] - q[d])).sum::<f64>() < clear2
+                        })
+                    })
+                })
+            })
+        })
+    };
+    let mut out = Vec::new();
+    for (c, r) in courses.iter().enumerate() {
+        let p = &r.points;
+        let close: Vec<bool> = p.iter().map(|&q| near(q)).collect();
+        let cut = close.windows(2).filter(|w| w[0] && w[1]).count();
+        if cut as f64 > SMALL_COURSE_MAX_CUT * (p.len() - 1) as f64 {
+            continue;
+        }
+        let mut start = 0;
+        for j in 0..p.len().saturating_sub(1) {
+            if close[j] && close[j + 1] {
+                if j > start {
+                    out.push((c, start, j));
+                }
+                start = j + 1;
+            }
+        }
+        if start + 1 < p.len() {
+            out.push((c, start, p.len() - 1));
+        }
+    }
+    out
+}
+
+/// `json` (a table: `{ …, "rivers": [ … ] }`, the array closed by its last `]`) with `courses`
+/// added at the end of its array.
+fn with_courses(json: &str, courses: &[TodayRiver]) -> String {
+    use std::fmt::Write;
+    let close = json.rfind(']').expect("a table's rivers array");
+    let mut out = String::with_capacity(json.len() + courses.len() * 400);
+    out.push_str(json[..close].trim_end());
+    for r in courses {
+        let name = serde_json::to_string(&r.name).expect("a name serialises");
+        write!(
+            out,
+            ",\n{{\"name\":{name},\"scalerank\":{},\"points\":[",
+            r.scalerank
+        )
+        .expect("writing to a String");
+        for (k, (lat, lon)) in r.points.iter().enumerate() {
+            let sep = if k == 0 { "" } else { "," };
+            write!(out, "{sep}[{lat},{lon}]").expect("writing to a String");
+        }
+        out.push_str("]}");
+    }
+    out.push('\n');
+    out.push_str(&json[close..]);
+    out
 }
 
 /// One course: its name (empty where Natural Earth gives none) and its centreline (lat, lon
@@ -102,6 +436,8 @@ fn river_from(k: usize, r: &Value) -> Result<TodayRiver, String> {
 /// check the rest of the document ([`parse_today_rivers`] does).
 pub struct TodayRiverReader<'a> {
     text: &'a str,
+    /// Whether the surveyed reaches are spliced in.
+    splice: bool,
     /// Where the next element starts, once the array is found.
     pos: Option<usize>,
     done: bool,
@@ -111,7 +447,16 @@ pub struct TodayRiverReader<'a> {
 impl<'a> TodayRiverReader<'a> {
     pub fn new(text: &'a str) -> Self {
         Self {
+            splice: true,
+            ..Self::raw(text)
+        }
+    }
+
+    /// A reader of the courses as the table holds them, without the surveyed reaches.
+    pub fn raw(text: &'a str) -> Self {
+        Self {
             text,
+            splice: false,
             pos: None,
             done: false,
             count: 0,
@@ -169,7 +514,9 @@ impl<'a> TodayRiverReader<'a> {
             .map_err(|e| format!("river {}: {e}", self.count))?;
         let mut river = river_from(self.count, &value)?;
         // A surveyed reach replaces the mapped course through a landmark city.
-        super::surveyed_reaches::splice(&mut river.points, super::surveyed_reaches::shipped());
+        if self.splice {
+            super::surveyed_reaches::splice(&mut river.points, super::surveyed_reaches::shipped());
+        }
         self.count += 1;
         let at = self.skip_ws(pos + values.byte_offset());
         match self.text.as_bytes().get(at) {
@@ -528,10 +875,11 @@ fn shipped_plans(hybrid: bool) -> &'static [Option<DetourPlan>] {
                 if !reaches {
                     return None;
                 }
+                // The past courses are fitted to the curated baseline, never to a small course.
                 let table = if hybrid {
                     shipped_today_rivers()
                 } else {
-                    historical_rivers()
+                    curated_rivers()
                 };
                 p.resolve(table)
                     .expect("the past detours fit today's courses")
@@ -632,7 +980,7 @@ pub(crate) fn era_offtakes(lattice: &CubeLattice, age: YearsBp) -> Vec<Offtake> 
     let table = if uses_hybrid(age) {
         shipped_today_rivers()
     } else {
-        historical_rivers()
+        curated_rivers()
     };
     let nodes = |course: &TodayRiver, points: &[(f64, f64)]| {
         let course = TodayRiver {
@@ -1535,6 +1883,9 @@ pub(crate) struct TodayBurn {
     /// The era's detours of today's courses ([`era_detours`]).
     detours: Vec<(&'static PastRiver, &'static DetourPlan)>,
     reader: TodayRiverReader<'static>,
+    /// After the curated baseline, a past era's small courses ([`small_courses`]), read as the
+    /// burn goes; none for the hybrid's eras.
+    small: Option<SmallReader>,
     /// The next of [`TodayTable::Given`]'s courses.
     next: usize,
     /// The course whose nodes are being found, and the surface of the mapped lake its first
@@ -1547,6 +1898,56 @@ pub(crate) struct TodayBurn {
     applying: Option<usize>,
     /// The level table's lakes by map id ([`table_surfaces`]).
     table: Vec<(u16, f32)>,
+}
+
+/// The shipped small courses read one at a time, in the order [`small_courses`] holds them, from
+/// the hybrid table as the burn goes (the time-boxed pass reads no table whole at once).
+struct SmallReader {
+    reader: TodayRiverReader<'static>,
+    stretches: &'static [(u32, u32, u32)],
+    next: usize,
+    /// The hybrid course read last, and its index.
+    current: Option<(u32, TodayRiver)>,
+}
+
+/// The shipped small courses' stretches, parsed once.
+fn small_stretches() -> &'static [(u32, u32, u32)] {
+    static INDEX: OnceLock<Vec<(u32, u32, u32)>> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        SmallCourses::parse(small_courses_bytes())
+            .expect("the small courses parse")
+            .stretches
+    })
+}
+
+impl SmallReader {
+    fn new() -> Self {
+        Self {
+            reader: TodayRiverReader::raw(today_rivers_json()),
+            stretches: small_stretches(),
+            next: 0,
+            current: None,
+        }
+    }
+
+    fn next_course(&mut self) -> Option<TodayRiver> {
+        let &(course, first, end) = self.stretches.get(self.next)?;
+        self.next += 1;
+        while self.current.as_ref().is_none_or(|(k, _)| *k < course) {
+            let k = self.current.as_ref().map_or(0, |(k, _)| k + 1);
+            let r = self
+                .reader
+                .next_river()
+                .expect("the shipped rivers parse")
+                .expect("a small course's hybrid course");
+            self.current = Some((k, r));
+        }
+        let (_, r) = self.current.as_ref().expect("the course just read");
+        Some(TodayRiver {
+            points: r.points[first as usize..=end as usize].to_vec(),
+            ..r.clone()
+        })
+    }
 }
 
 /// How near a mapped lake's node a course node reads that lake's surface, in mean spacings: a
@@ -1628,8 +2029,9 @@ impl TodayBurn {
             reader: TodayRiverReader::new(if uses_hybrid(age) {
                 today_rivers_json()
             } else {
-                historical_json()
+                curated_json()
             }),
+            small: (!uses_hybrid(age)).then(SmallReader::new),
             next: 0,
             course: None,
             burnt: BurntNodes::default(),
@@ -1659,6 +2061,9 @@ impl TodayBurn {
                     }
                 }
                 None => {
+                    if let Some(r) = self.small.as_mut().and_then(SmallReader::next_course) {
+                        return Some(r);
+                    }
                     self.next_past += 1;
                     return self.past.get(self.next_past - 1).map(|&r| r.clone());
                 }
@@ -1991,7 +2396,7 @@ mod tests {
             baseline,
             "1127 CE, before the span"
         );
-        let hash = crate::hydrology::ridged::table_hash(historical_json());
+        let hash = crate::hydrology::ridged::table_hash(past_table_json());
         assert_eq!(
             crate::hydrology::ridged::historical_ridged_steps().table_hash,
             hash
@@ -2862,6 +3267,98 @@ mod tests {
             "{:?}",
             indus.points
         );
+    }
+
+    #[test]
+    fn small_courses_are_cut_where_they_run_beside_a_protected_line() {
+        // A protected line due north along 30° E; a small course runs east to it, follows it
+        // for a while about 5 km off, then leaves eastward.
+        let line: Vec<(f64, f64)> = (0..=20)
+            .map(|k| (10.0 + 0.05 * f64::from(k), 30.0))
+            .collect();
+        let course = TodayRiver {
+            name: String::new(),
+            scalerank: 8,
+            points: vec![
+                (10.2, 30.5),
+                (10.2, 30.3),
+                (10.2, 30.045),
+                (10.4, 30.045),
+                (10.6, 30.045),
+                (10.6, 30.3),
+                (10.6, 30.5),
+            ],
+        };
+        // The first stretch keeps the point inside the corridor, so it still reaches the line;
+        // the edges beside it go; the last stretch starts at the last point beside it.
+        let far = TodayRiver {
+            points: vec![(20.0, 40.0), (20.1, 40.1)],
+            ..course.clone()
+        };
+        // A course mostly beside the line maps that river again: left out whole.
+        let again = TodayRiver {
+            points: vec![(10.0, 30.02), (10.3, 30.02), (10.6, 30.02), (10.7, 30.3)],
+            ..course.clone()
+        };
+        assert_eq!(
+            small_course_pieces(&[course, far, again], &[&line]),
+            [(0, 0, 2), (0, 4, 6), (1, 0, 1)]
+        );
+    }
+
+    #[test]
+    fn the_small_courses_round_trip() {
+        let small = SmallCourses {
+            stamp: 7,
+            stretches: vec![(0, 0, 1), (0, 3, 300), (200, 5, 9)],
+        };
+        assert_eq!(SmallCourses::parse(&small.to_bytes()), Ok(small.clone()));
+        let mut bytes = small.to_bytes();
+        bytes.push(0);
+        assert!(SmallCourses::parse(&bytes).is_err());
+        assert!(SmallCourses::parse(&small.to_bytes()[..25]).is_err());
+    }
+
+    #[test]
+    fn the_shipped_small_courses_are_the_rules() {
+        // Re-bake with `hybrid_terrain DIR --historical` when this fails (tools/bakers/hybrid).
+        let shipped = SmallCourses::parse(small_courses_bytes()).unwrap();
+        assert_eq!(
+            shipped.stamp,
+            small_course_stamp(),
+            "stale small_courses.bin"
+        );
+        assert!(
+            shipped == small_course_rule(),
+            "small_courses.bin is not the rule's"
+        );
+    }
+
+    #[test]
+    fn the_past_eras_burn_the_baseline_then_the_small_courses() {
+        let past = historical_rivers();
+        let curated = curated_rivers();
+        assert_eq!(&past[..curated.len()], curated);
+        let small = &past[curated.len()..];
+        assert_eq!(small, small_courses());
+        assert!(small.len() > 10_000, "{} small courses", small.len());
+        assert!(small.iter().all(|r| r.name.is_empty() && r.scalerank == 8));
+        // The table the floors and ridged steps are stamped with reads as the same courses.
+        assert_eq!(parse_today_rivers(past_table_json()).unwrap(), past);
+        // The burn reads them in the same order, one at a time.
+        let mut reader = SmallReader::new();
+        let mut read = Vec::new();
+        while let Some(r) = reader.next_course() {
+            read.push(r);
+        }
+        assert_eq!(read, small);
+        // By Xuzhou the lattice drew a straight channel north-east of the city at 1200–1526,
+        // where HydroRIVERS maps a course from the 1776 stop on (2026-12-21).
+        assert!(small.iter().any(|r| {
+            r.points
+                .iter()
+                .any(|&(la, lo)| (34.0..34.6).contains(&la) && (116.9..117.6).contains(&lo))
+        }));
     }
 
     #[test]

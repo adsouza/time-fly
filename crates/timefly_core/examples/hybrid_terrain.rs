@@ -1,10 +1,12 @@
 //! Rebuild the course-dependent terrain tables for the modern hybrid river bake.
 //!
 //! `hybrid_terrain DIR` reads `DIR/prototype.json` and writes `ridged_steps.bin` and
-//! `course_floors.bin` there. `hybrid_terrain DIR --historical` reads the curated baseline
-//! (`data/hydrology/rivers_today.json`) instead and writes `historical_ridged_steps.bin` and
-//! `historical_course_floors.bin`. Either way the 60″ ground is the region tiles' with the
-//! fine relief boxes added ([`timefly_core::region::fine_relief`]), as the regions draw it.
+//! `course_floors.bin` there. `hybrid_terrain DIR --historical` cuts the past eras' small
+//! courses from the shipped tables (`small_course_rule`), writes them as `small_courses.bin`,
+//! and bakes `historical_ridged_steps.bin` and `historical_course_floors.bin` from the past
+//! eras' table (the curated baseline `data/hydrology/rivers_today.json` with those courses).
+//! Either way the 60″ ground is the region tiles' with the fine relief boxes added
+//! ([`timefly_core::region::fine_relief`]), as the regions draw it.
 //!
 //! `hybrid_terrain DIR --relief-patch` (2026-12-11) changes only what the relief boxes change:
 //! it bakes both tables with and without the boxes and moves each shipped file in
@@ -16,7 +18,13 @@ use timefly_core::{
     formats::read_tfgrid,
     geo::*,
     hydrology::{
-        CubeLattice, course_floor::*, params::*, ridged::*, today_rivers::parse_today_rivers,
+        CubeLattice,
+        course_floor::*,
+        params::*,
+        ridged::*,
+        today_rivers::{
+            parse_today_rivers, past_table_json, past_table_json_of, small_course_rule,
+        },
     },
     region::tiles::TileSet,
 };
@@ -25,17 +33,18 @@ fn main() {
     let mode = std::env::args().nth(2);
     let out = Path::new(&dir);
     if mode.as_deref() == Some("--relief-patch") {
-        for (table, prefix) in [
-            ("data/hydrology/rivers_hybrid.json", ""),
-            ("data/hydrology/rivers_today.json", "historical_"),
-        ] {
-            relief_patch(out, table, prefix);
+        let hybrid = fs::read_to_string("data/hydrology/rivers_hybrid.json").unwrap();
+        for (json, prefix) in [(hybrid.as_str(), ""), (past_table_json(), "historical_")] {
+            relief_patch(out, json, prefix);
         }
         return;
     }
     let historical = mode.as_deref() == Some("--historical");
     let json = if historical {
-        fs::read_to_string("data/hydrology/rivers_today.json").unwrap()
+        let small = small_course_rule();
+        println!("{} small courses", small.stretches.len());
+        fs::write(out.join("small_courses.bin"), small.to_bytes()).unwrap();
+        past_table_json_of(&small)
     } else {
         fs::read_to_string(out.join("prototype.json")).unwrap()
     };
@@ -45,13 +54,13 @@ fn main() {
     write(out, prefix, n, hash, steps, floors);
 }
 
-/// The shipped `{prefix}` tables moved by what the relief boxes change, written into `out`.
-fn relief_patch(out: &Path, table: &str, prefix: &str) {
+/// The shipped `{prefix}` tables of the course table `json` moved by what the relief boxes
+/// change, written into `out`.
+fn relief_patch(out: &Path, json: &str, prefix: &str) {
     use std::collections::{BTreeMap, BTreeSet};
-    let json = fs::read_to_string(table).unwrap();
-    let (n, hash) = (HYDRO_RECENT_N, table_hash(&json));
-    let (base_steps, base_floors) = bake(&json, false);
-    let (steps, floors) = bake(&json, true);
+    let (n, hash) = (HYDRO_RECENT_N, table_hash(json));
+    let (base_steps, base_floors) = bake(json, false);
+    let (steps, floors) = bake(json, true);
     let shipped = |f: &str| fs::read(format!("data/hydrology/{prefix}{f}")).unwrap();
     let old_steps = RidgedSteps::parse(&shipped("ridged_steps.bin")).unwrap();
     let old_floors = CourseFloors::parse(&shipped("course_floors.bin")).unwrap();
