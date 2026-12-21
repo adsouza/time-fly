@@ -55,3 +55,7 @@ Modern towns play a recording from where their language is spoken (`audio::stree
 someone who also recorded Japan was in Hawaii. No free, car-free recording was found on
 2026-12-21 of Persian, Burmese, Hausa, or any Nilo-Saharan or Khoisan language in a town; those
 places borrow a neighbour's.
+
+Voices must carry the whole loop. The first Bangkok cut opened on seconds of market noise with no
+voice (owner 2026-12-21), so check the classifier's speech score window by window, not only its
+mean.
