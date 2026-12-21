@@ -743,5 +743,83 @@
         118.32599
       ]
     ]
+  },
+  {
+    "id": "mari-tell-hariri",
+    "name": "Mari (Tell Hariri): Royal Palace, Temple of Ishtar",
+    "center": [
+      34.5514,
+      40.8869
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Great Royal Palace of Mari",
+        34.5516,
+        40.888
+      ],
+      [
+        "Temple of Ishtar at Mari",
+        34.55124,
+        40.8859
+      ]
+    ]
+  },
+  {
+    "id": "amarna-tell-el-amarna",
+    "name": "Amarna (Tell el-Amarna): Great Aten Temple, Great Palace, North Palace",
+    "center": [
+      27.6576,
+      30.8993
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Great Aten Temple (Per-Aten), Akhetaten",
+        27.650491,
+        30.900847
+      ],
+      [
+        "Small Aten Temple (Hut-Aten), Akhetaten",
+        27.64506,
+        30.89594
+      ],
+      [
+        "Great Palace and King's House, Akhetaten",
+        27.6468,
+        30.8953
+      ],
+      [
+        "North Palace, Akhetaten",
+        27.67009,
+        30.90339
+      ]
+    ]
+  },
+  {
+    "id": "caral-supe",
+    "name": "Caral (Supe Valley): Pirámide Mayor, Amphitheatre Temple, Gallery Pyramid",
+    "center": [
+      -10.8927,
+      -77.521
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Pirámide Mayor, Caral",
+        -10.89056,
+        -77.52158
+      ],
+      [
+        "Amphitheatre Temple, Caral",
+        -10.89489,
+        -77.52259
+      ],
+      [
+        "Pyramid of the Gallery, Caral",
+        -10.89352,
+        -77.5195
+      ]
+    ]
   }
 ]
