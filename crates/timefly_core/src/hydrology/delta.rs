@@ -712,6 +712,12 @@ mod tests {
         assert_eq!(nodes[2].bed_m, 4.);
         assert_eq!(nodes[1].down, Down::River(3));
         assert_eq!(nodes[2].down, Down::River(4));
+        // The arm repeats its head's lattice node, and the era still crosses the worker's wire
+        // (2026-12-21: the strict order check refused every era with a fork on the web).
+        assert_eq!(nodes[1].node, nodes[2].node);
+        let era = crate::hydrology::EraHydrology::with_rivers(lattice, vec![], graph);
+        let back = crate::hydrology::EraHydrology::from_bytes(&era.to_bytes());
+        assert_eq!(back.expect("the era decodes"), era);
     }
     #[test]
     fn an_arm_reached_before_its_head_still_follows_its_new_receiver() {
