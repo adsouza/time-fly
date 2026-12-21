@@ -1422,7 +1422,9 @@ impl TileJob {
     ) {
         let (site, laid) = &self.sites[seat.index];
         let houses = laid.buildings.len();
-        let city = matches!(site.origin, SiteOrigin::Fabric(_));
+        // A city district whose houses no street-block box stands in for past the near band (a
+        // homestead city's) draws them as any village's are, out to the block range.
+        let city = matches!(site.origin, SiteOrigin::Fabric(_)) && !laid.masses.is_empty();
         let detached = crate::suburbs::district(site).is_some();
         let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
             if timefly_core::settlement::city::skyline::has_mapped_footprints(d));

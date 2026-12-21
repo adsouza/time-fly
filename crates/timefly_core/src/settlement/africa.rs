@@ -29,7 +29,7 @@ use super::layout::{
     MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect, Path, fields, house_height,
 };
 use super::sites::seed_unit_at;
-use super::{Site, SiteOrigin, Tier};
+use super::{Site, SiteOrigin, Style, Tier};
 use crate::deep_time::YearsBp;
 use crate::geo::{GeoDir, geo_to_latlon, render_to_geo};
 
@@ -248,7 +248,7 @@ const EMPTY_SHARE: [f64; 2] = [0.25, 0.08];
 /// paths that wander a little between them. The lattice is turned along the site's axis and
 /// stretched along it.
 pub fn homesteads(site: &Site) -> Layout {
-    use std::f64::consts::{SQRT_2, TAU};
+    use std::f64::consts::TAU;
     let n = site.buildings.max(1) as usize;
     let town = usize::from(site.tier >= Tier::MarketTown);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
@@ -270,14 +270,7 @@ pub fn homesteads(site: &Site) -> Layout {
         to_site(u, v)
     };
     let most = MOST_HOUSES[town];
-    let hmax = HOUSE_HALF_M[1];
-    // The yard's radius that keeps the most houses and their granary apart, a slot left for
-    // the gate; and the room a homestead may wander in its lot.
-    let slots_most = most + 2;
-    let ring_r =
-        (2.0 * hmax * SQRT_2 + 1.0) / (2.0 * (std::f64::consts::PI / slots_most as f64).sin());
-    let reach = ring_r + hmax * SQRT_2;
-    let room = (pitch / 2.0 - CORNER_JITTER_M - STREET_M[town] / 2.0 - 0.5 - reach).max(0.0);
+    let room = yard_room(town);
     let mut out = Layout::default();
     let mut placed = 0;
     let mut extent: f64 = 0.0;
@@ -301,52 +294,176 @@ pub fn homesteads(site: &Site) -> Layout {
         let jitter = |a: u64| room * (2.0 * unit(STREAM_COMPOUND, 8 * kk + a) - 1.0);
         let yard = to_site(i as f64 * pu + jitter(0), j as f64 * pitch + jitter(1));
         let gate_at = [(sw[0] + se[0]) / 2.0, (sw[1] + se[1]) / 2.0];
-        let gate = (gate_at[1] - yard[1]).atan2(gate_at[0] - yard[0]);
-        out.paths.push(Path {
-            points: vec![yard, gate_at],
-            width_m: YARD_PATH_M,
-        });
         let houses = (1 + (unit(STREAM_COMPOUND, 8 * kk + 2) * most as f64) as usize)
             .min(most)
             .min(n - placed);
         let granary = usize::from(placed + houses < n);
-        let slots = houses + granary + 1;
-        let r = ((2.0 * hmax * SQRT_2 + 1.0) / (2.0 * (std::f64::consts::PI / slots as f64).sin()))
-            .max(hmax * SQRT_2 + 2.0)
-            .min(ring_r);
-        for slot in 1..slots {
-            let a = gate + slot as f64 * TAU / slots as f64;
-            let draw = |b: u64| unit(STREAM_COMPOUND, 8 * kk + 3 + b + 16 * slot as u64);
-            let is_granary = slot == slots - 1 && granary == 1;
-            let half = if is_granary {
-                GRANARY_HALF_M
-            } else {
-                HOUSE_HALF_M[0] + (hmax - HOUSE_HALF_M[0]) * draw(0)
-            };
-            let (dc, ds) = (a.cos(), a.sin());
-            out.buildings.push(Building {
-                footprint: OrientedRect {
-                    centre: [yard[0] + r * dc, yard[1] + r * ds],
-                    half: [half, half],
-                    yaw: -a,
-                },
-                height_m: if is_granary {
-                    GRANARY_HEIGHT_M
-                } else {
-                    house_height(HOUSE_HEIGHT_M, draw(1))
-                },
-                form: FORM_HOUSE,
-                material: MATERIAL_MUD_BRICK,
-            });
-            out.paths.push(Path {
-                points: vec![yard, [yard[0] + (r - half) * dc, yard[1] + (r - half) * ds]],
-                width_m: YARD_PATH_M,
-            });
-        }
+        compound(site, &mut out, kk, yard, gate_at, houses, granary);
         placed += houses + granary;
     }
     if site.farming {
         out.fields = fields(site, extent + 20.0);
+    }
+    out
+}
+
+/// The yard's radius that keeps the most houses of a village's (`town` 0) or a town's (1)
+/// homestead and their granary apart, a slot left for the gate.
+fn yard_radius(town: usize) -> f64 {
+    let hmax = HOUSE_HALF_M[1];
+    let slots_most = MOST_HOUSES[town] + 2;
+    (2.0 * hmax * std::f64::consts::SQRT_2 + 1.0)
+        / (2.0 * (std::f64::consts::PI / slots_most as f64).sin())
+}
+
+/// The room (m) a homestead's yard may wander from its lot's middle, clear of the lot's
+/// streets.
+fn yard_room(town: usize) -> f64 {
+    let reach = yard_radius(town) + HOUSE_HALF_M[1] * std::f64::consts::SQRT_2;
+    let pitch = [VILLAGE_PITCH_M, TOWN_PITCH_M][town];
+    (pitch / 2.0 - CORNER_JITTER_M - STREET_M[town] / 2.0 - 0.5 - reach).max(0.0)
+}
+
+/// Lays one homestead of lot `kk` round its swept `yard` (site frame): `houses` round houses
+/// and `granary` (0 or 1) granaries in a ring, a slot left for the gate toward `gate_at`; the
+/// path from the gate and one from the yard to each door.
+fn compound(
+    site: &Site,
+    out: &mut Layout,
+    kk: u64,
+    yard: [f64; 2],
+    gate_at: [f64; 2],
+    houses: usize,
+    granary: usize,
+) {
+    use std::f64::consts::{SQRT_2, TAU};
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let town = usize::from(site.tier >= Tier::MarketTown);
+    let hmax = HOUSE_HALF_M[1];
+    let gate = (gate_at[1] - yard[1]).atan2(gate_at[0] - yard[0]);
+    out.paths.push(Path {
+        points: vec![yard, gate_at],
+        width_m: YARD_PATH_M,
+    });
+    let slots = houses + granary + 1;
+    let r = ((2.0 * hmax * SQRT_2 + 1.0) / (2.0 * (std::f64::consts::PI / slots as f64).sin()))
+        .max(hmax * SQRT_2 + 2.0)
+        .min(yard_radius(town));
+    for slot in 1..slots {
+        let a = gate + slot as f64 * TAU / slots as f64;
+        let draw = |b: u64| unit(STREAM_COMPOUND, 8 * kk + 3 + b + 16 * slot as u64);
+        let is_granary = slot == slots - 1 && granary == 1;
+        let half = if is_granary {
+            GRANARY_HALF_M
+        } else {
+            HOUSE_HALF_M[0] + (hmax - HOUSE_HALF_M[0]) * draw(0)
+        };
+        let (dc, ds) = (a.cos(), a.sin());
+        out.buildings.push(Building {
+            footprint: OrientedRect {
+                centre: [yard[0] + r * dc, yard[1] + r * ds],
+                half: [half, half],
+                yaw: -a,
+            },
+            height_m: if is_granary {
+                GRANARY_HEIGHT_M
+            } else {
+                house_height(HOUSE_HEIGHT_M, draw(1))
+            },
+            form: FORM_HOUSE,
+            material: MATERIAL_MUD_BRICK,
+        });
+        out.paths.push(Path {
+            points: vec![yard, [yard[0] + (r - half) * dc, yard[1] + (r - half) * ds]],
+            width_m: YARD_PATH_M,
+        });
+    }
+}
+
+/// The mean buildings of a town's homestead: one to [`MOST_HOUSES`] houses and a granary.
+const TOWN_COMPOUND_MEAN: f64 = 3.5;
+
+/// Whether a recorded city's district of `style` at `geo` and `age` is laid as homesteads
+/// ([`homestead_district`]) rather than as streets of blocks: a homestead or ring style in
+/// Africa south of the Sahara (Great Zimbabwe, Axum, Oyo, Benin, Ibadan, Kumasi, Kano), before
+/// [`COLONIAL_FROM`]. From then the colonial towns' streets stand (Johannesburg, Nairobi and
+/// Lagos in 1929).
+pub fn lays_compounds(style: Style, geo: GeoDir, age: YearsBp) -> bool {
+    let (lat, lon) = geo_to_latlon(geo);
+    matches!(style, Style::Homesteads | Style::Ring) && in_africa(lat, lon) && age.0 > COLONIAL_FROM
+}
+
+/// A recorded city's district laid as homesteads (owner, 2026-12-21: Great Zimbabwe in 1350
+/// drew blocks of square houses and street-block boxes, where its people lived in daga round
+/// houses round swept yards, the homesteads packed between and below the stone enclosures;
+/// Huffman 1996, Pikirayi 2001): a town's homesteads ([`homesteads`]) on a lattice of lots
+/// over the district's built ground, `n` buildings in all, the lots thinned evenly; no street
+/// blocks and no block boxes. The district's square is `half_m` either side of its middle;
+/// `built_at(u, v)` says whether its local point is built, and `to_site` turns it into the
+/// site's frame.
+pub fn homestead_district(
+    site: &Site,
+    n: usize,
+    half_m: f64,
+    built_at: impl Fn(f64, f64) -> bool,
+    to_site: impl Fn(f64, f64) -> [f64; 2],
+) -> Layout {
+    const TOWN: usize = 1;
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let pitch = TOWN_PITCH_M;
+    let lots = (2.0 * half_m / pitch).floor().max(1.0) as i64;
+    let lo = -pitch * lots as f64 / 2.0;
+    let corner = |i: i64, j: i64| {
+        let k = (((i + 4096) as u64) << 16) | (j + 4096) as u64;
+        let d = |a: u64| CORNER_JITTER_M * (2.0 * unit(STREAM_CORNER, 2 * k + a) - 1.0);
+        [lo + i as f64 * pitch + d(0), lo + j as f64 * pitch + d(1)]
+    };
+    // The lots wholly on built ground.
+    let built: Vec<(i64, i64)> = (0..lots)
+        .flat_map(|j| (0..lots).map(move |i| (i, j)))
+        .filter(|&(i, j)| {
+            [(0., 0.), (1., 0.), (0., 1.), (1., 1.)]
+                .iter()
+                .all(|&(a, b)| {
+                    let u = lo + (i as f64 + a) * pitch;
+                    let v = lo + (j as f64 + b) * pitch;
+                    // A hair inside the lot, so a lot edge on a cell edge reads its own cell.
+                    built_at(u + (0.5 - a) * 0.01, v + (0.5 - b) * 0.01)
+                })
+        })
+        .collect();
+    let keep =
+        (n as f64 / (TOWN_COMPOUND_MEAN * built.len().max(1) as f64)).min(1.0 - EMPTY_SHARE[TOWN]);
+    let room = yard_room(TOWN);
+    let mut out = Layout::default();
+    let mut placed = 0;
+    for (i, j) in built {
+        let kk = (i * lots + j) as u64;
+        let at = |p: [f64; 2]| to_site(p[0], p[1]);
+        // The streets on the lot's south and west sides.
+        let (nw, sw, se) = (corner(i, j), corner(i, j + 1), corner(i + 1, j + 1));
+        for points in [vec![at(nw), at(sw)], vec![at(sw), at(se)]] {
+            out.paths.push(Path {
+                points,
+                width_m: STREET_M[TOWN],
+            });
+        }
+        if placed >= n || unit(STREAM_CELL, 1 + kk) >= keep {
+            continue;
+        }
+        let jitter = |a: u64| room * (2.0 * unit(STREAM_COMPOUND, 8 * kk + a) - 1.0);
+        let middle = lo + pitch / 2.0;
+        let yard = at([
+            middle + i as f64 * pitch + jitter(0),
+            middle + j as f64 * pitch + jitter(1),
+        ]);
+        let gate_at = at([(sw[0] + se[0]) / 2.0, (sw[1] + se[1]) / 2.0]);
+        let houses = (1 + (unit(STREAM_COMPOUND, 8 * kk + 2) * MOST_HOUSES[TOWN] as f64) as usize)
+            .min(MOST_HOUSES[TOWN])
+            .min(n - placed);
+        let granary = usize::from(placed + houses < n);
+        compound(site, &mut out, kk, yard, gate_at, houses, granary);
+        placed += houses + granary;
     }
     out
 }

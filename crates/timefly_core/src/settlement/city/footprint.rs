@@ -1338,6 +1338,17 @@ fn encloses_within(grid: &RegionGrid, fps: &[CityFootprint], dir: RenderDir, rea
     })
 }
 
+/// Whether `fp` is a homestead city ([`crate::settlement::africa::lays_compounds`]): its
+/// districts are homesteads of round houses, which the paint must not cover with a roofscape of
+/// blocks and lanes, so it clears the city's ground of woods and leaves its built share alone.
+fn homesteads(fp: &CityFootprint, age: YearsBp) -> bool {
+    crate::settlement::africa::lays_compounds(
+        fp.style,
+        render_to_geo(fp.frame.local_to_dir(0.0, 0.0)),
+        age,
+    )
+}
+
 /// Writes the footprints into the inner field's land use (module docs).
 pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     let region = grid.spec.frame().basis();
@@ -1346,6 +1357,8 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     let last = f64::from(res - 1);
     let texel_m = size_m / last;
     let mut covered = vec![0.0f64; (res * res) as usize];
+    // A homestead city's ground: cleared of woods, but no roofscape ([`homesteads`]).
+    let mut cleared = vec![0.0f64; (res * res) as usize];
     // The metros' share alone, which the wider reach casts its rays from.
     let mut metro = if footprints.iter().any(CityFootprint::is_metro) {
         vec![0.0f64; (res * res) as usize]
@@ -1354,6 +1367,7 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     };
     for fp in footprints {
         let side = fp.side();
+        let homestead = homesteads(fp, grid.spec.snapshot);
         let towers = fp.towers.iter().map(|&k| (k % side, k / side, 0));
         // Half a cell's side, in texels.
         let h = 0.5 * fp.cell_m / texel_m;
@@ -1384,6 +1398,10 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
                     let w = wr * overlap(col, c as f64);
                     if w > 0.0 {
                         let k = (r as u32 * res + c as u32) as usize;
+                        if homestead {
+                            cleared[k] += w;
+                            continue;
+                        }
                         covered[k] += w;
                         if fp.is_metro() {
                             metro[k] += w;
@@ -1418,6 +1436,13 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
         Vec::new()
     };
     let field = &mut grid.inner;
+    for (texel, &n) in field.landuse_mut().iter_mut().zip(&cleared) {
+        if n > 0.0 {
+            let share = n.min(1.0) as f32;
+            let was = decode_landuse_share(texel[LANDUSE_CLEARING]).unwrap_or(0.0);
+            texel[LANDUSE_CLEARING] = encode_landuse_share(Some(was.max(share)));
+        }
+    }
     for (k, (texel, &n)) in field.landuse_mut().iter_mut().zip(&covered).enumerate() {
         if enclosed.get(k).copied().unwrap_or(false) {
             // GHSL's ground, not HYDE's: its 15′ built share is a whole metro's mean (0.47 over
@@ -1927,6 +1952,50 @@ mod tests {
             apron: field(65, APRON_SIZE_M),
             boulders: vec![],
         }
+    }
+
+    /// Great Zimbabwe in 1350: a homestead city's footprint clears its ground of woods but
+    /// paints no roofscape of blocks and lanes over it (its built share stays HYDE's), where a
+    /// city of streets raises its built share.
+    #[test]
+    fn a_homestead_city_clears_its_ground_but_paints_no_roofscape() {
+        use crate::geo::latlon_to_geo;
+        let mut grid = dry_region(-20.27, 30.93, YearsBp::of_year(1350));
+        let fps = footprints(&grid, crate::settlement::recorded::shipped_cities());
+        let zimbabwe = fps
+            .iter()
+            .find(|f| f.name == "Zimbabwe")
+            .expect("Great Zimbabwe lays a footprint");
+        assert!(
+            homesteads(zimbabwe, YearsBp::of_year(1350)),
+            "{:?}",
+            zimbabwe.style
+        );
+        paint_landuse(&mut grid, &fps);
+        let (x, z) = grid
+            .spec
+            .frame()
+            .basis()
+            .dir_to_local(geo_to_render(latlon_to_geo(-20.2667, 30.9333)))
+            .unwrap();
+        let last = f64::from(grid.inner.res() - 1);
+        let col = ((x / grid.inner.size_m + 0.5) * last).round() as u32;
+        let row = ((z / grid.inner.size_m + 0.5) * last).round() as u32;
+        let texel = grid.inner.landuse()[(row * grid.inner.res() + col) as usize];
+        assert!(decode_landuse_share(texel[LANDUSE_BUILT]).unwrap_or(0.0) < 0.01);
+        // 100 m cells on the test grid's 293 m texels: about half of each.
+        assert!(decode_landuse_share(texel[LANDUSE_CLEARING]).unwrap() > 0.3);
+        // Córdoba's medina in 1026 raises its built share.
+        let mut grid = dry_region(37.885, -4.78, YearsBp(1000.0));
+        let fps = footprints(&grid, crate::settlement::recorded::shipped_cities());
+        assert!(!fps.iter().any(|fp| homesteads(fp, YearsBp(1000.0))));
+        paint_landuse(&mut grid, &fps);
+        assert!(
+            grid.inner
+                .landuse()
+                .iter()
+                .any(|t| decode_landuse_share(t[LANDUSE_BUILT]).unwrap_or(0.0) > 0.5)
+        );
     }
 
     #[test]
