@@ -132,13 +132,17 @@ pub(super) fn clock(s: &mut Site, x: f32, z: f32, y: f32, r: f32) {
     }
 }
 pub(super) fn grand_central(s: &mut Site) {
-    s.block(STONE, [0., -7., 97., 90.], 0., 29.);
-    s.taper(COPPER, [0., -7., 72., 90.], 29., 40., [36., 83.]);
-    s.block(PALE, [0., 44., 94., 14.], 0., 32.);
+    super::grand_central::body(s);
     arcade(s, [0., 51., 62.], 10., 19., 3);
     s.colonnade(WHITE, [0., 52., 62.], 8., 31., 3, 2.8);
     s.block(WHITE, [0., 51., 97., 5.], 30., 32.);
-    arcade(s, [0., 51., 87.], 1., 6., 13);
+    // Up close the three middle doors stand open into the waiting room.
+    let bay = 87. / 13.;
+    for i in 0..13 {
+        if !(s.near() && (5..=7).contains(&i)) {
+            arcade(s, [bay * (i as f32 - 6.), 51., bay], 1., 6., 1);
+        }
+    }
     for sign in [-1., 1.] {
         s.block(PALE, [40. * sign, 47., 16., 11.], 0., 36.);
         s.block(STONE, [53. * sign, 0., 9., 105.], 7., 8.);
@@ -216,7 +220,19 @@ pub(super) fn kanazawa(s: &mut Site) {
     }
 }
 pub(super) fn st_pancras(s: &mut Site) {
-    shed(s, [0., -25., 73., 218.], 12., 18., 7);
+    use super::st_pancras as shed_room;
+    let (north, south) = (shed_room::NORTH_Z, 84.);
+    let span = 2. * shed_room::HALF_M;
+    let (spring, rise) = (shed_room::SPRING_M, shed_room::RISE_M);
+    shed(
+        s,
+        [0., (north + south) * 0.5, span, south - north],
+        spring,
+        rise,
+        7,
+    );
+    shed_room::enclose(s);
+    shed_room::fittings(s);
     if s.phase.is_none() {
         tracks(s, [0., -177., 72., 86.], 7);
         s.block(METAL, [0., -174., 72., 82.], 8., 9.);

@@ -646,8 +646,15 @@ impl Queue<'_> {
         {
             return false;
         }
-        self.local
-            .is_none_or(|(_, polygon)| entry.polygon != polygon)
+        // The local arrival also stands for the smaller regions drawn inside the one it
+        // replaces: Beijing's Jin line over North China's, Hanoi's dynasties over Vietnam's.
+        self.local.is_none_or(|(_, polygon)| {
+            let area = |id: &str| self.regions.id(id).map(|r| self.regions.area_km2(r));
+            match (area(&entry.polygon), area(polygon)) {
+                (Some(inner), Some(outer)) => entry.polygon != polygon && inner > outer,
+                _ => entry.polygon != polygon,
+            }
+        })
     }
 
     /// Began and ended since the next older stop, or the end of one that did: kept in the data,

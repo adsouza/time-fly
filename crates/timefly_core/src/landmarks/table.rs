@@ -46,9 +46,13 @@ use std::sync::LazyLock;
 /// Historic Amarna (Akhetaten) monuments occupy 1079–1082.
 /// Caral monuments occupy 1083–1085.
 /// Knossos monuments occupy 1086–1088.
+/// Mycenae monuments occupy 1089–1092.
+/// Historic Nimrud (Kalhu) monuments occupy 1093–1094.
+/// Khorsabad (Dur-Sharrukin) monuments occupy 1095–1096.
+/// Çatalhöyük monuments occupy 1097–1098.
 /// The medieval stops' monuments (Bibi-Khanym, Gur-e-Amir, Djinguereber, Kilwa's Great Mosque,
-/// the Mustansiriya and Mayapán) occupy 1089–1094.
-pub const MAX_RANK: u32 = 1094;
+/// the Mustansiriya and Mayapán) occupy 1099–1104.
+pub const MAX_RANK: u32 = 1104;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

@@ -93962,8 +93962,589 @@
       ]
     },
     {
-      "id": "bibi-khanym",
+      "id": "mycenae-lion-gate",
+      "group": "mycenae",
       "rank": 1089,
+      "name": "Lion Gate of Mycenae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.73083,
+        22.75646
+      ],
+      "yaw_deg": 30.0,
+      "footprint": {
+        "rect": [
+          32,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-lion-gate",
+            "phase": "bronze-age"
+          },
+          "top_m": 8,
+          "caption": "the citadel's main gate, two lions carved over its lintel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae",
+            "https://en.wikipedia.org/wiki/Lion_Gate"
+          ]
+        },
+        {
+          "from": -1100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-lion-gate",
+            "phase": "ruin"
+          },
+          "top_m": 7.6,
+          "caption": "the Lion Gate, its bastion fallen",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae",
+            "https://en.wikipedia.org/wiki/Lion_Gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mycenae-grave-circle-a",
+      "group": "mycenae",
+      "rank": 1090,
+      "name": "Grave Circle A, Mycenae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.73049,
+        22.75643
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          30,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-grave-circle-a",
+            "phase": "shaft-graves"
+          },
+          "top_m": 1.4,
+          "caption": "royal shaft graves under their stelae",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae"
+          ]
+        },
+        {
+          "from": -1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-grave-circle-a",
+            "phase": "enclosure"
+          },
+          "top_m": 1.6,
+          "caption": "the shaft graves walled into the citadel inside a ring of slabs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mycenae-palace",
+      "group": "mycenae",
+      "rank": 1091,
+      "name": "Palace of Mycenae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.73032,
+        22.7579
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          70,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-palace",
+            "phase": "palace"
+          },
+          "top_m": 9,
+          "caption": "the palace on the summit, its megaron round a great hearth",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae"
+          ]
+        },
+        {
+          "from": -1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-palace",
+            "phase": "ruin"
+          },
+          "top_m": 3,
+          "caption": "burnt walls of the megaron and its hearth",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mycenae"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mycenae-treasury-of-atreus",
+      "group": "mycenae",
+      "rank": 1092,
+      "name": "Treasury of Atreus",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.72688,
+        22.75398
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          80,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mycenae-treasury-of-atreus",
+            "phase": "tholos"
+          },
+          "top_m": 14,
+          "caption": "the great tholos tomb under its mound, reached by a 36 m dromos",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Treasury_of_Atreus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nimrud-northwest-palace",
+      "group": "nimrud",
+      "rank": 1093,
+      "name": "Northwest Palace of Ashurnasirpal II, Nimrud",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.09915,
+        43.32755
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          200,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-northwest-palace",
+            "phase": "ashurnasirpal"
+          },
+          "top_m": 13,
+          "caption": "Ashurnasirpal II's palace, its throne room lined with carved alabaster",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud",
+            "https://www.openstreetmap.org/way/345277831 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -612,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-northwest-palace",
+            "phase": "ruin"
+          },
+          "top_m": 3.5,
+          "caption": "the palace's excavated rooms and their orthostats",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-northwest-palace",
+            "phase": "destroyed"
+          },
+          "top_m": 2,
+          "caption": "rubble of the palace blown up in 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nimrud-nabu-temple",
+      "group": "nimrud",
+      "rank": 1094,
+      "name": "Temple of Nabu (Ezida), Nimrud",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.09721,
+        43.33029
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          90,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -798,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-nabu-temple",
+            "phase": "ezida"
+          },
+          "top_m": 12,
+          "caption": "the Ezida, temple of Nabu with its twin cellae",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud"
+          ]
+        },
+        {
+          "from": -612,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nimrud-nabu-temple",
+            "phase": "ruin"
+          },
+          "top_m": 2.6,
+          "caption": "excavated walls of the Ezida",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nimrud"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khorsabad-palace",
+      "group": "khorsabad",
+      "rank": 1095,
+      "name": "Palace of Sargon II, Dur-Sharrukin",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.5101,
+        43.228
+      ],
+      "yaw_deg": 34.0,
+      "footprint": {
+        "rect": [
+          300,
+          240
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -713,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khorsabad-palace",
+            "phase": "sargon"
+          },
+          "top_m": 36,
+          "caption": "Sargon II's palace on its 12 m terrace, with its temples and painted ziggurat",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dur-Sharrukin",
+            "https://www.openstreetmap.org/way/492103140 (OpenStreetMap contributors, ODbL: citadel and palace terrace)"
+          ]
+        },
+        {
+          "from": -612,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khorsabad-palace",
+            "phase": "ruin"
+          },
+          "top_m": 28,
+          "caption": "mound of the palace terrace and the ziggurat's stump",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dur-Sharrukin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khorsabad-sebetti-temple",
+      "group": "khorsabad",
+      "rank": 1096,
+      "name": "Temple of the Sebetti, Dur-Sharrukin",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.50646,
+        43.22627
+      ],
+      "yaw_deg": 34.0,
+      "footprint": {
+        "rect": [
+          44,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -713,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khorsabad-sebetti-temple",
+            "phase": "sargon"
+          },
+          "top_m": 7,
+          "caption": "temple of the Seven, by the citadel's west gate",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dur-Sharrukin",
+            "https://www.openstreetmap.org/way/890221228 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -612,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khorsabad-sebetti-temple",
+            "phase": "ruin"
+          },
+          "top_m": 1.8,
+          "caption": "excavated walls of the Sebetti temple",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dur-Sharrukin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalhoyuk-east-mound",
+      "group": "catalhoyuk",
+      "rank": 1097,
+      "name": "Çatalhöyük East Mound",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.66683,
+        32.82761
+      ],
+      "yaw_deg": 121.6,
+      "footprint": {
+        "rect": [
+          450,
+          280
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -7400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-east-mound",
+            "phase": "early"
+          },
+          "top_m": 8,
+          "caption": "Neolithic houses packed wall to wall, entered through their roofs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/",
+            "https://www.openstreetmap.org/way/192245191 (OpenStreetMap contributors, ODbL: site outline)"
+          ]
+        },
+        {
+          "from": -6700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-east-mound",
+            "phase": "middle"
+          },
+          "top_m": 15,
+          "caption": "the town at its height, rebuilt house on house into a rising mound",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/"
+          ]
+        },
+        {
+          "from": -5950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-east-mound",
+            "phase": "mound"
+          },
+          "top_m": 20,
+          "caption": "the abandoned East Mound, a tell some 20 m high",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-east-mound",
+            "phase": "shelters"
+          },
+          "top_m": 26,
+          "caption": "the South and North excavation shelters over the mound",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalhoyuk-west-mound",
+      "group": "catalhoyuk",
+      "rank": 1098,
+      "name": "Çatalhöyük West Mound",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.66611,
+        32.82279
+      ],
+      "yaw_deg": 133.0,
+      "footprint": {
+        "rect": [
+          280,
+          280
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -6000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-west-mound",
+            "phase": "chalcolithic"
+          },
+          "top_m": 9,
+          "caption": "Early Chalcolithic houses across the Çarşamba from the East Mound",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/",
+            "https://www.openstreetmap.org/way/222073718 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -5500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "catalhoyuk-west-mound",
+            "phase": "mound"
+          },
+          "top_m": 7.5,
+          "caption": "the West Mound's tell",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%87atalh%C3%B6y%C3%BCk",
+            "https://whc.unesco.org/en/list/1405/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bibi-khanym",
+      "rank": 1099,
       "group": "bibi-khanym",
       "name": "Bibi-Khanym Mosque",
       "category": "mosque",
@@ -94043,7 +94624,7 @@
     },
     {
       "id": "gur-e-amir",
-      "rank": 1090,
+      "rank": 1100,
       "group": "gur-e-amir",
       "name": "Gur-e-Amir",
       "category": "architecture",
@@ -94095,7 +94676,7 @@
     },
     {
       "id": "djinguereber",
-      "rank": 1091,
+      "rank": 1101,
       "group": "djinguereber",
       "name": "Djinguereber Mosque",
       "category": "mosque",
@@ -94130,7 +94711,7 @@
     },
     {
       "id": "kilwa-great-mosque",
-      "rank": 1092,
+      "rank": 1102,
       "group": "kilwa-great-mosque",
       "name": "Great Mosque of Kilwa",
       "category": "mosque",
@@ -94235,7 +94816,7 @@
     },
     {
       "id": "mustansiriya",
-      "rank": 1093,
+      "rank": 1103,
       "group": "mustansiriya",
       "name": "Mustansiriya Madrasa",
       "category": "architecture",
@@ -94304,7 +94885,7 @@
     {
       "id": "mayapan",
       "outside_city": true,
-      "rank": 1094,
+      "rank": 1104,
       "group": "mayapan",
       "name": "Mayapán",
       "category": "ancient",

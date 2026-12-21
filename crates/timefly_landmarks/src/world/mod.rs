@@ -14,6 +14,7 @@ mod beijing;
 mod cairo;
 mod campuses;
 mod caral;
+mod catalhoyuk;
 mod churches;
 mod city;
 mod colleges;
@@ -23,8 +24,10 @@ mod damascus;
 mod delhi;
 mod florence;
 mod forts;
+mod grand_central;
 mod hanoi;
 mod hattusa;
+mod khorsabad;
 mod knossos;
 mod konark;
 mod lima;
@@ -33,9 +36,12 @@ mod mari;
 mod medieval;
 mod mexico;
 mod mosques;
+mod mycenae;
+mod nimrud;
 mod nineveh;
 mod parks;
 mod registan;
+mod st_pancras;
 mod stations;
 mod suzhou;
 mod temples;
@@ -260,6 +266,10 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| amarna::build(s, id))
         .or_else(|| caral::build(s, id))
         .or_else(|| knossos::build(s, id))
+        .or_else(|| mycenae::build(s, id))
+        .or_else(|| nimrud::build(s, id))
+        .or_else(|| khorsabad::build(s, id))
+        .or_else(|| catalhoyuk::build(s, id))
         .or_else(|| medieval::build(s, id))
         .or_else(|| city::build(s, id))
 }

@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 939);
+    assert_eq!(tested.len(), 949);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1392,4 +1392,34 @@ fn mari_amarna_caral_and_knossos_monuments_evolve_across_eras() {
     assert!((top("knossos-palace", 1900) - 3.5).abs() < 1.5);
     assert!((top("knossos-palace", 1950) - 9.5).abs() < 1.5);
     assert!((top("knossos-little-palace", -1500) - 8.0).abs() < 1.5);
+}
+
+#[test]
+fn mycenae_nimrud_khorsabad_and_catalhoyuk_monuments_evolve_across_eras() {
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+    // The Lion Gate's relief stands over the passage from about 1250 BCE.
+    assert!(standing_at(e("mycenae-lion-gate"), YearsBp::of_year(-1300)).is_none());
+    assert!(!occupied(&at("mycenae-lion-gate", -1200), 0., 2., 0.));
+    assert!(occupied(&at("mycenae-lion-gate", -1200), 0., 4.2, 0.));
+    assert!((top("mycenae-treasury-of-atreus", 2000) - 14.0).abs() < 1.5);
+    assert!((top("mycenae-palace", -1300) - 9.0).abs() < 1.5);
+    // Nimrud: Ashurnasirpal's throne room, the ruin, the rubble of 2015.
+    assert!((top("nimrud-northwest-palace", -800) - 13.0).abs() < 1.5);
+    assert!((top("nimrud-northwest-palace", 1950) - 3.5).abs() < 1.5);
+    assert!((top("nimrud-northwest-palace", 2020) - 2.0).abs() < 1.5);
+    // Khorsabad's palace terrace and its painted ziggurat.
+    assert!((top("khorsabad-palace", -710) - 36.0).abs() < 1.5);
+    assert!(occupied(&at("khorsabad-palace", -710), 0., 6., 0.));
+    assert!((top("khorsabad-palace", 0) - 28.0).abs() < 1.5);
+    // Çatalhöyük's East Mound grows house on house into its tell.
+    assert!(top("catalhoyuk-east-mound", -7000) < top("catalhoyuk-east-mound", -6600));
+    assert!((top("catalhoyuk-east-mound", -5000) - 20.0).abs() < 1.5);
+    assert!((top("catalhoyuk-east-mound", 2020) - 26.0).abs() < 1.5);
+    assert!(standing_at(e("catalhoyuk-west-mound"), YearsBp::of_year(-6500)).is_none());
 }
