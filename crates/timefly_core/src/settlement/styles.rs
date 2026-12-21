@@ -217,6 +217,33 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Goryeo", Style::Wards),
     ("Joseon", Style::Wards),
     ("Al-Andalus", Style::Medina),
+    ("Almohads", Style::Medina),
+    ("Emirate of Granada", Style::Medina),
+    // The 1200, 1350 and 1450 CE stops' cultures (2026-12-21) where no region rule speaks:
+    // the Islamic dynasties' medinas, Castile's and Aragon's medieval towns, Great Zimbabwe's
+    // enclosures and the Jin's walled wards.
+    ("Ayyubids", Style::Medina),
+    ("Abbasids", Style::Medina),
+    ("Ilkhanate", Style::Medina),
+    ("Jalayirids", Style::Medina),
+    ("Qara Qoyunlu", Style::Medina),
+    ("Khwarazmians", Style::Medina),
+    ("Timurids", Style::Medina),
+    ("Eldiguzids", Style::Medina),
+    ("Chobanids", Style::Medina),
+    ("Ghurids", Style::Medina),
+    ("Kartids", Style::Medina),
+    ("Bahmani sultanate", Style::Medina),
+    ("Bengal sultanate", Style::Medina),
+    ("Marinids", Style::Medina),
+    ("Hafsids", Style::Medina),
+    ("Zayyanids", Style::Medina),
+    ("Kingdom of Castile", Style::Medieval),
+    ("Crown of Castile", Style::Medieval),
+    ("Crown of Aragon", Style::Medieval),
+    ("Kingdom of Valencia", Style::Medieval),
+    ("Kingdom of Zimbabwe", Style::Ring),
+    ("Jin dynasty", Style::Wards),
     ("Pueblo peoples", Style::Packed),
     ("Thirteen Colonies", Style::Colonial),
     // Cape Town, Stellenbosch and Graaff-Reinet: gabled Cape Dutch houses on lots along
@@ -272,7 +299,8 @@ pub const METRO_FROM: f64 = 56.0;
 /// - **Medieval** Europe from Rome's fall (476 CE).
 /// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
 ///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071, and
-///   Al-Andalus from 711 until Granada fell (1492), medieval after that.
+///   Al-Andalus from 711 until Seville fell (1248), medieval after that, but Granada's medina
+///   to 1492 ([`PLACE_STYLES`]).
 /// - **Wards** in China from the Song (960) until the modern blocks: Yuan Dadu, Ming and Qing
 ///   Beijing, Xi'an and the provincial capitals kept the walled, compass-square plan with the
 ///   palace or yamen to the north (the Yuan, Ming and Qing rows are wards too).
@@ -400,7 +428,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("isthmus", 507.0, false, Style::Colonial),
     ("sierra-nevada", 426.0, false, Style::Colonial),
     ("southern-cone", 489.0, false, Style::Colonial),
-    ("al-andalus", 534.0, false, Style::Medieval),
+    ("al-andalus", 778.0, false, Style::Medieval),
     ("al-andalus", 1315.0, false, Style::Medina),
     ("frangistan", 1550.0, false, Style::Medieval),
     ("arabia", 1394.0, false, Style::Medina),
@@ -629,6 +657,47 @@ pub const CAPTION_REGIONS: &[&str] = &[
     "brazil-coast",
     "tonga",
     "hawaii",
+    // The 1200, 1350 and 1450 CE stops' caption regions (2026-12-21).
+    "constantinople",
+    "crusader-coast",
+    "azerbaijan",
+    "georgia",
+    "khwarazm",
+    "afghanistan",
+    "herat",
+    "iran-and-khorasan",
+    "hindustan",
+    "deccan",
+    "bengal",
+    "nepal",
+    "north-china",
+    "western-xia",
+    "golden-horde",
+    "lithuania",
+    "kyiv",
+    "novgorod",
+    "bulgaria",
+    "serbia",
+    "denmark",
+    "norway",
+    "scandinavia",
+    "almohad-al-andalus",
+    "granada",
+    "aragon",
+    "valencia",
+    "ifriqiya",
+    "tlemcen",
+    "zimbabwe",
+    "kanem",
+    "yorubaland",
+    "cusco",
+    "srivijaya",
+    "malaya",
+    "iraq",
+    "castile",
+    "crown-of-castile",
+    "delhi-sultanate",
+    "cambodia",
 ];
 
 /// Whether `region` is one of the [`CAPTION_REGIONS`].
@@ -696,6 +765,8 @@ pub type PlaceStyle = (&'static str, [f64; 2], [f64; 2], [f64; 2], Style);
 ///   courtyard grid).
 /// - Constantinople (196–1452 CE): Severan Roman and Byzantine imperial capital (Castrum plan;
 ///   avoids coastal snapping into Anatolia's 1071 CE Manzikert medina switch).
+/// - Nasrid Granada (1248–1491 CE): the emirate's towns (Granada, Málaga, Almería) kept the
+///   medina after Castile took Seville and Al-Andalus's other towns turned medieval.
 pub const PLACE_STYLES: &[PlaceStyle] = &[
     (
         "Venice",
@@ -724,6 +795,13 @@ pub const PLACE_STYLES: &[PlaceStyle] = &[
         [28.60, 29.35],
         [196.0, 1453.0],
         Style::Castrum,
+    ),
+    (
+        "Nasrid Granada",
+        [36.0, 37.55],
+        [-5.65, -1.6],
+        [1248.0, 1492.0],
+        Style::Medina,
     ),
     (
         "Shahjahanabad",
