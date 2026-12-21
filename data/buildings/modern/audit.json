@@ -21401,17 +21401,34 @@
         "fitted": 1,
         "wings": 5
       }
+    },
+    "historic-ollantaytambo": {
+      "first_pack": 3808,
+      "packs": 1,
+      "buildings": 2831,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 2723,
+        "default": 112
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 5
+      }
     }
   },
-  "buildings": 51579138,
-  "records": 52511274,
-  "bytes": 446422466,
+  "buildings": 51581969,
+  "records": 52514109,
+  "bytes": 446445883,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301859,
-    "conflicts": 111856,
-    "fitted": 84783,
-    "wings": 396497
+    "large": 301861,
+    "conflicts": 111857,
+    "fitted": 84784,
+    "wings": 396502
   }
 }

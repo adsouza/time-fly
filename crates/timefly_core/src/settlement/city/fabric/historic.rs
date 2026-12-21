@@ -117,6 +117,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Colonial,
         family: "mediterranean-stone",
     },
+    // Ollantaytambo
+    Quarter {
+        at: [-13.2578, -72.2638],
+        extent: [0.0017, 0.0018],
+        from: 1450,
+        style: Style::Grid,
+        family: "american-adobe-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

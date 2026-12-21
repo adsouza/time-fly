@@ -2,6 +2,7 @@
 //! Local +X follows the bearing in the catalogue, +Z points to its right.
 use super::*;
 mod africa;
+mod andes;
 mod asia;
 mod maghreb;
 
@@ -31,6 +32,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "sao-sebastiao" => africa::sao_sebastiao(s),
         "saint-louis-cathedral" => africa::saint_louis_cathedral(s),
         "pont-faidherbe" => africa::pont_faidherbe(s),
+        "ollanta-temple-hill" => andes::ollanta_temple_hill(s),
+        "ollanta-kancha" => andes::ollanta_kancha(s),
         _ => return None,
     }
     Some(())

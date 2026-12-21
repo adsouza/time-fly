@@ -1162,5 +1162,26 @@
         -16.50114
       ]
     ]
+  },
+  {
+    "id": "ollantaytambo",
+    "name": "Ollantaytambo: Temple Hill, Ollantaytambo kanchas",
+    "center": [
+      -13.2573,
+      -72.265215
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Temple Hill",
+        -13.25738,
+        -72.26677
+      ],
+      [
+        "Ollantaytambo kanchas",
+        -13.25722,
+        -72.26366
+      ]
+    ]
   }
 ]

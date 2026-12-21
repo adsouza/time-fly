@@ -95796,6 +95796,118 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ollanta-temple-hill",
+      "group": "ollantaytambo",
+      "rank": 1123,
+      "name": "Temple Hill",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -13.25738,
+        -72.26677
+      ],
+      "yaw_deg": 283,
+      "footprint": {
+        "rect": [
+          118,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ollanta-temple-hill",
+            "phase": "terraces"
+          },
+          "top_m": 34,
+          "caption": "steep retaining terraces up Temple Hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ollantaytambo",
+            "https://www.perurail.com/blog-en/the-archaeological-complex-of-ollantaytambo/"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ollanta-temple-hill",
+            "phase": "monoliths"
+          },
+          "top_m": 38,
+          "caption": "unfinished wall of six pink monoliths",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ollantaytambo",
+            "https://www.perurail.com/blog-en/the-archaeological-complex-of-ollantaytambo/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ollanta-kancha",
+      "group": "ollantaytambo",
+      "rank": 1124,
+      "name": "Ollantaytambo kanchas",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -13.25722,
+        -72.26366
+      ],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [
+          100,
+          85
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ollanta-kancha",
+            "phase": "inca"
+          },
+          "top_m": 7,
+          "caption": "stone courtyard blocks on the Inca grid",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ollantaytambo",
+            "https://en.wikipedia.org/wiki/Ollantaytambo"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ollanta-kancha",
+            "phase": "colonial"
+          },
+          "top_m": 7,
+          "caption": "tiled roofs above surviving stone walls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ollantaytambo",
+            "https://en.wikipedia.org/wiki/Ollantaytambo"
+          ]
+        }
+      ]
     }
   ]
 }
