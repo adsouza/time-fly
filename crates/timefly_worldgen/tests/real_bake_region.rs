@@ -3208,6 +3208,38 @@ fn build_past_pass(ka: f64, anchored: bool) -> timefly_core::hydrology::EraHydro
     h
 }
 
+/// A real era's pass, and a region built from it, cross the web region worker's wire intact: the worker runs the pass and
+/// sends its bytes to the page, which validates them ([`EraHydrology::from_bytes`]). On
+/// 2026-12-21 the validation refused every era whose rivers fork in a delta (an arm repeats its
+/// head's lattice node), so the web's worker was retired at the first pass: the page ran its own
+/// slow copy, regions entered without their water, and the water arrived later through a second
+/// cloud transition, which read as a time jump after a resumed descent.
+///
+/// [`EraHydrology::from_bytes`]: timefly_core::hydrology::EraHydrology::from_bytes
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn real_era_pass_crosses_the_worker_wire() {
+    use timefly_core::hydrology::EraHydrology;
+    let ka = YearsBp::of_year(1776).0 / 1000.0;
+    let h = past_pass(ka, true);
+    let nodes = h.rivers.nodes();
+    assert!(
+        nodes.windows(2).any(|w| w[0].node == w[1].node),
+        "1776 has delta forks (arms share their head's node), so the check covers them"
+    );
+    let back = EraHydrology::from_bytes(&h.to_bytes())
+        .unwrap_or_else(|e| panic!("the 1776 era's bytes are refused: {e}"));
+    assert!(back == h, "the 1776 era changed on the wire");
+    // The region the worker builds from it crosses back too: the Pearl River's delta.
+    let (grid, _, _) = region_grid_with_water(22.4, 113.5, ka * 1000.0, Some(&h), None);
+    let back = timefly_core::region::grid::RegionGrid::from_bytes(&grid.to_bytes())
+        .unwrap_or_else(|e| panic!("the Pearl River delta's region bytes are refused: {e}"));
+    assert!(
+        back == grid,
+        "the Pearl River delta's region changed on the wire"
+    );
+}
+
 /// Closed basins and lakes the past-lake checks tap: `(name, lat, lon)`.
 const BASIN_TAPS: [(&str, f64, f64); 17] = [
     ("Konya plain (Catalhoyuk)", 37.67, 32.83),

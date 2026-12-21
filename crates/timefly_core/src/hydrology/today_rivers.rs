@@ -349,7 +349,7 @@ pub fn hybrid_cut_at_lakes(json: &str) -> (String, usize) {
     let lattice = CubeLattice {
         n: super::params::HYDRO_RECENT_N,
     };
-    let first = CalendarYear(PRESENT_YEAR_CE - HYBRID_UNTIL_BP as i32);
+    let first = YearsBp(HYBRID_UNTIL_BP).year();
     let mut out = String::with_capacity(json.len());
     let mut cut = 0;
     for line in json.split_inclusive('\n') {

@@ -429,6 +429,8 @@ BEYER_ENTRY = "beyer2020"
 
 
 def _climate_main(argv) -> int:
+    from timefly_bake.source_manifest import SourceManifest
+
     p = argparse.ArgumentParser(
         prog="timefly-bake climate",
         description="Bake past climate (Beyer et al. 2020 BIO1 and BIO12) by HTTP range requests.",
@@ -445,9 +447,12 @@ def _climate_main(argv) -> int:
     log.configure(args.out, args.log_level)
     try:
         try:
-            doc = json.loads(args.sources.read_text(encoding="utf-8"))
-            entry = next(e for e in doc.get("range_read", []) if e.get("name") == BEYER_ENTRY)
-        except (OSError, ValueError, StopIteration):
+            sources = SourceManifest.parse(args.sources.read_text(encoding="utf-8"))
+            entry = sources.range_read[BEYER_ENTRY]
+        except (OSError, ValueError) as exc:
+            _log.error("invalid sources in %s: %s", args.sources, exc)
+            return 1
+        except KeyError:
             _log.error("%s has no range_read entry named %s", args.sources, BEYER_ENTRY)
             return 1
         try:
