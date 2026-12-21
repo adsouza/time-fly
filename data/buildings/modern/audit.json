@@ -21384,17 +21384,34 @@
         "fitted": 1,
         "wings": 4
       }
+    },
+    "historic-saint-louis-senegal": {
+      "first_pack": 3806,
+      "packs": 2,
+      "buildings": 27968,
+      "heights": {
+        "reported": 2,
+        "floors": 4092,
+        "ghsl_2018": 23819,
+        "default": 59
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 5
+      }
     }
   },
-  "buildings": 51551170,
-  "records": 52483302,
-  "bytes": 446190300,
+  "buildings": 51579138,
+  "records": 52511274,
+  "bytes": 446422466,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301856,
-    "conflicts": 111854,
-    "fitted": 84782,
-    "wings": 396492
+    "large": 301859,
+    "conflicts": 111856,
+    "fitted": 84783,
+    "wings": 396497
   }
 }

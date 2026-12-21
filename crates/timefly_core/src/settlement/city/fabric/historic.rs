@@ -109,6 +109,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Colonial,
         family: "mediterranean-stone",
     },
+    // Saint-Louis
+    Quarter {
+        at: [16.026, -16.50485],
+        extent: [0.008, 0.00145],
+        from: 1750,
+        style: Style::Colonial,
+        family: "mediterranean-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

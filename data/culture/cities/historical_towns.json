@@ -16,7 +16,8 @@
     "djenne-fabric": "Keep the later market town distinct from Djenné-Djeno across the gap in observations. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/116/",
     "stone-town-fabric": "Focus the port on the coral-stone town west of the former creek. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/173/",
     "harar-fabric": "Use the walled town east of the modern anchor, with compact courtyards. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/1189/",
-    "ilha-mocambique-fabric": "Swahili port followed by the northern stone town and a shift to mainland ports. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/599/"
+    "ilha-mocambique-fabric": "Swahili port followed by the northern stone town and a shift to mainland ports. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/599/",
+    "saint-louis-senegal-fabric": "Concentrate the trading post and colonial grid on the narrow island. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/956/"
   },
   "revisions": [
     {"match": ["Kairouan", "Tunisia"], "add_pop": [[1150, 18000], [1900, 20000]], "set": {"years": [670, null], "occupation": {"from": 670, "interpolate_gaps": true, "people_per_ha": 360, "style": "medina"}, "historical_at": [35.6785, 10.101]}, "source": ["kairouan-fabric"]},
@@ -41,6 +42,7 @@
     {"name": "Jaisalmer", "country": "India", "lat": 26.91265, "lon": 70.91265, "pop": [[1156, 1200], [1550, 4000], [1750, 11000], [1900, 12000]], "source": ["jaisalmer-fabric"], "years": [1156, 1950], "occupation": {"from": 1156, "interpolate_gaps": true, "people_per_ha": 400, "style": "packed", "until": 1950}},
     {"name": "Pingyao", "country": "China", "lat": 37.2035, "lon": 112.178, "pop": [[1370, 6000], [1650, 16000], [1850, 30000], [1900, 29000]], "source": ["pingyao-fabric"], "years": [1370, 1950], "occupation": {"from": 1370, "interpolate_gaps": true, "people_per_ha": 165, "style": "wards", "until": 1950}},
     {"name": "Ghadamès", "country": "Libya", "lat": 30.13273, "lon": 9.49745, "pop": [[800, 1500], [1500, 5500], [1850, 7000], [1900, 5000]], "source": ["ghadames-fabric"], "years": [800, 1950], "occupation": {"from": 800, "interpolate_gaps": true, "people_per_ha": 300, "style": "packed", "until": 1950}, "other": ["Ghadames"]},
-    {"name": "Ilha de Moçambique", "country": "Mozambique", "lat": -15.033, "lon": 40.736, "pop": [[1350, 1100], [1600, 3000], [1800, 7000], [1900, 6000]], "source": ["ilha-mocambique-fabric"], "years": [1350, 1950], "occupation": {"from": 1350, "interpolate_gaps": true, "people_per_ha": 240, "until": 1950}, "other": ["Island of Mozambique"]}
+    {"name": "Ilha de Moçambique", "country": "Mozambique", "lat": -15.033, "lon": 40.736, "pop": [[1350, 1100], [1600, 3000], [1800, 7000], [1900, 6000]], "source": ["ilha-mocambique-fabric"], "years": [1350, 1950], "occupation": {"from": 1350, "interpolate_gaps": true, "people_per_ha": 240, "until": 1950}, "other": ["Island of Mozambique"]},
+    {"name": "Saint-Louis", "country": "Senegal", "lat": 16.026, "lon": -16.50485, "pop": [[1659, 500], [1800, 4500], [1870, 12000], [1900, 16000]], "source": ["saint-louis-senegal-fabric"], "years": [1659, 1950], "occupation": {"from": 1659, "interpolate_gaps": true, "people_per_ha": 300, "style": "colonial", "until": 1950}}
   ]
 }

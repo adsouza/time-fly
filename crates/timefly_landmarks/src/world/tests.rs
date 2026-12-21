@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 966);
+    assert_eq!(tested.len(), 968);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1448,6 +1448,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("beit-al-ajaib", 2020, [0., 23., 13.], false),
         ("harar-jugol", 1900, [0., 8., -16.], true),
         ("sao-sebastiao", 1583, [0., 8., 32.], true),
+        ("pont-faidherbe", 1897, [0., 4., 0.], true),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

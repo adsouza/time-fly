@@ -151,3 +151,56 @@ pub(super) fn sao_sebastiao(s: &mut Site) {
         }
     }
 }
+
+/// Saint-Louis Cathedral (Saint-Louis).
+pub(super) fn saint_louis_cathedral(s: &mut Site) {
+    s.block([216, 168, 118], [0., 0., 37., 18.], 0., 10.);
+    for z in [-9., 9.] {
+        for i in -2..=3 {
+            let x = i as f32 * 4.8;
+            s.block(LIME, [x, z, 2.4, 0.45], 1., 8.);
+            s.block(SHADE, [x, z * 1.025, 1.7, 0.24], 1.6, 7.6);
+        }
+    }
+    hip(s, RED, [0., 0., 39., 20.], 10., 14.);
+    for z in [-8., 8.] {
+        s.block(LIME, [-17., z, 7., 6.], 0., 15.);
+        s.block(SHADE, [-20.5, z, 0.25, 2.], 11., 14.);
+        s.taper(TILE, [-17., z, 8., 7.], 15., 18., [1., 1.]);
+    }
+    for i in -2..=2 {
+        s.block(WHITE, [-20., 3. * i as f32, 1., 1.], 0., 9.);
+    }
+    s.block(LIME, [-19., 0., 5., 14.], 9., 10.);
+}
+
+/// Pont Faidherbe (Saint-Louis).
+pub(super) fn pont_faidherbe(s: &mut Site) {
+    if s.phase == Some("pontoon") {
+        s.block(WOOD, [0., 0., 507., 4.], 1.5, 2.);
+        for i in 0..40 {
+            s.block(DARK, [(i as f32 - 19.5) * 8.75, 0., 3., 7.], 0., 1.5);
+        }
+        return;
+    }
+    s.block(DARK, [0., 0., 507.35, 10.5], 4., 5.);
+    let mut x = -253.675;
+    for span in [36.55, 42.95, 78.26, 78.26, 78.26, 78.26, 78.26, 36.55] {
+        s.block(STONE, [x, 0., 4., 12.], -2., 4.);
+        let n = s.steps(16, 10, 6);
+        for z in [-5., 5.] {
+            let p = |i: usize| {
+                let t = i as f32 / n as f32;
+                Vec3::new(x + t * span, 5. + span * 0.125 * (t * PI).sin(), z)
+            };
+            for i in 0..n {
+                s.beam(METAL, p(i), p(i + 1), 0.3);
+                if i > 0 {
+                    s.beam(METAL, p(i), Vec3::new(p(i).x, 5., z), 0.16);
+                }
+            }
+        }
+        x += span;
+    }
+    s.block(STONE, [x, 0., 4., 12.], -2., 4.);
+}

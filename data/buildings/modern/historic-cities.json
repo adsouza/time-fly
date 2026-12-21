@@ -1141,5 +1141,26 @@
         40.74342
       ]
     ]
+  },
+  {
+    "id": "saint-louis-senegal",
+    "name": "Saint-Louis: Saint-Louis Cathedral, Pont Faidherbe",
+    "center": [
+      16.02524,
+      -16.50283
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Saint-Louis Cathedral",
+        16.02471,
+        -16.50452
+      ],
+      [
+        "Pont Faidherbe",
+        16.02577,
+        -16.50114
+      ]
+    ]
   }
 ]

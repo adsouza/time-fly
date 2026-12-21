@@ -95698,6 +95698,104 @@
           ]
         }
       ]
+    },
+    {
+      "id": "saint-louis-cathedral",
+      "group": "saint-louis-senegal",
+      "rank": 1121,
+      "name": "Saint-Louis Cathedral",
+      "category": "Historic buildings",
+      "anchor": [
+        16.02471,
+        -16.50452
+      ],
+      "yaw_deg": 187,
+      "footprint": {
+        "rect": [
+          50,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1828,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-louis-cathedral",
+            "phase": "church"
+          },
+          "top_m": 18,
+          "caption": "twin towers on the south side of the square",
+          "sources": [
+            "https://whc.unesco.org/en/list/956/",
+            "https://mapcarta.com/W195136947"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pont-faidherbe",
+      "group": "saint-louis-senegal",
+      "rank": 1122,
+      "name": "Pont Faidherbe",
+      "category": "bridge",
+      "anchor": [
+        16.02577,
+        -16.50114
+      ],
+      "yaw_deg": 92.6,
+      "footprint": {
+        "rect": [
+          516,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1865,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pont-faidherbe",
+            "phase": "pontoon"
+          },
+          "top_m": 2,
+          "caption": "wooden deck carried across the channel on pontoons",
+          "sources": [
+            "https://whc.unesco.org/en/list/956/",
+            "https://en.wikipedia.org/wiki/Faidherbe_Bridge"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pont-faidherbe",
+            "phase": "steel"
+          },
+          "top_m": 15,
+          "caption": "eight riveted metal spans to Sor",
+          "sources": [
+            "https://whc.unesco.org/en/list/956/",
+            "https://en.wikipedia.org/wiki/Faidherbe_Bridge"
+          ]
+        }
+      ]
     }
   ]
 }

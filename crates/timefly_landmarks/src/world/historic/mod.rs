@@ -29,6 +29,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "harar-jugol" => africa::harar_jugol(s),
         "baluarte-chapel" => africa::baluarte_chapel(s),
         "sao-sebastiao" => africa::sao_sebastiao(s),
+        "saint-louis-cathedral" => africa::saint_louis_cathedral(s),
+        "pont-faidherbe" => africa::pont_faidherbe(s),
         _ => return None,
     }
     Some(())
