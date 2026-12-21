@@ -565,7 +565,7 @@ table's Region is the sheet's column, and `mapping.json` places each entry in it
 |---|---|---|
 | `anatolia-byzantines-ce395` | 1071 CE | The Seljuks broke Byzantine Anatolia at Manzikert in 1071 (Treadgold 1997); the medina rule starts then. |
 | `nilo-saharan-makuria-ce580` | 1312 CE | A Muslim king took Dongola's throne in 1317, after the Mamluk campaigns of the 1310s (Welsby 2002); about 1312. |
-| `frangistan-al-andalus-ce711` | 1492 CE | Granada surrendered in 1492 (Kennedy 1996). |
+| `frangistan-al-andalus-ce711` | 1085 CE | Toledo fell to Castile in 1085 (Kennedy 1996); the south continues as the Almohads' Al-Andalus (1147–1238) and Nasrid Granada (1238–1492), each in its own region (2026-12-21). |
 | `japan-and-korea-heian-ce794` | 1185 CE | The Genpei War ended in 1185 and the Kamakura shogunate began (Cambridge History of Japan vol. 3). |
 | `central-asia-kara-khanids-ce840` | 1212 CE | The Khwarazmshah ended the western Kara-Khanids in 1212 (Golden 1990). |
 | `frangistan-scotland-ce843` | 1707 CE | The Acts of Union, 1707. |
@@ -820,3 +820,147 @@ The sixteenth-century Ciliwung port belonged to the kingdom of Sunda until its c
 
 - Added region `central-peru-coast` (11.45°S–13.35°S, 76.3°W–77.6°W) to `data/culture/regions.json`, closing the gap between `norte-chico` and `south-peru-coast` across the Chillón, Rímac, and Lurín valleys.
 - Added **Lima Culture** (100–650 CE), **Wari Coast** (650–1000 CE, Pachacámac/Cajamarquilla horizon), and **Ichma** (1000–1470 CE) in `civilizations.csv` and `mapping.json`.
+
+## The medieval stops (2026-12-21)
+
+The 1200, 1350 and 1450 CE stops (PR #843) left large holes and wrong names in the captions: Iran, Iraq after 1258, Central Asia after the Kara-Khanids, the Maghreb after the Zirids, Scandinavia, Castile and Aragon, the Balkans after 1204 read nothing, and Constantinople read the Seljuks and Ottomans, Seville and Toledo read Al-Andalus to 1492, Vilnius read Poland, Novgorod and Kyiv read Moscow, and Ife read Kanem. Each gap is filled with the polity that held the place at the stops, in a region drawn for it where the column's region is too wide (`region_outlines.json`; they are caption regions in `settlement::styles`). Changed regions of existing entries: the Crusader states keep only the coast they held after 1187 (`crusader-coast`); Srivijaya is drawn over Sumatra and the Malay peninsula (`srivijaya`), where Khmer had shadowed it everywhere; Kanem is drawn round Lake Chad (`kanem`) instead of all West Africa; the Delhi sultanate's region leaves out Nepal and Sri Lanka (`delhi-sultanate`). Dates are the usual ones in the cited reference works.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Byzantine Constantinople | Anatolia | 330 CE | https://en.wikipedia.org/wiki/Constantinople Captioned as Byzantines in the `constantinople` region. |
+| Latin Empire | Frangistan | 1204 CE | https://en.wikipedia.org/wiki/Latin_Empire Region `constantinople`. |
+| Byzantine Constantinople | Anatolia | 1261 CE | https://en.wikipedia.org/wiki/Fall_of_Constantinople Captioned as Byzantines in the `constantinople` region. |
+| Ayyubids | Egypt | 1171 CE | https://en.wikipedia.org/wiki/Ayyubid_dynasty |
+| Ayyubids | Levant | 1174 CE | https://en.wikipedia.org/wiki/Ayyubid_dynasty |
+| Abbasids | Mesopotamia | 1157 CE | https://en.wikipedia.org/wiki/Abbasid_Caliphate Region `iraq`. |
+| Ilkhanate | Mesopotamia | 1258 CE | https://en.wikipedia.org/wiki/Ilkhanate Region `iraq`. |
+| Jalayirids | Mesopotamia | 1336 CE | https://en.wikipedia.org/wiki/Jalayirid_Sultanate Region `iraq`. |
+| Qara Qoyunlu | Mesopotamia | 1410 CE | https://en.wikipedia.org/wiki/Qara_Qoyunlu Region `iraq`. |
+| Khwarazmians | Persia | 1194 CE | https://en.wikipedia.org/wiki/Khwarazmian_Empire Region `iran-and-khorasan`. |
+| Ilkhanate | Persia | 1256 CE | https://en.wikipedia.org/wiki/Ilkhanate |
+| Timurids | Persia | 1381 CE | https://en.wikipedia.org/wiki/Timurid_Empire Region `iran-and-khorasan`. |
+| Eldiguzids | Persia | 1136 CE | https://en.wikipedia.org/wiki/Eldiguzids Region `azerbaijan`. |
+| Chobanids | Persia | 1338 CE | https://en.wikipedia.org/wiki/Chobanids Region `azerbaijan`. |
+| Qara Qoyunlu | Persia | 1406 CE | https://en.wikipedia.org/wiki/Qara_Qoyunlu Region `azerbaijan`. |
+| Kingdom of Georgia | Persia | 1008 CE | https://en.wikipedia.org/wiki/Kingdom_of_Georgia Region `georgia`. |
+| Khwarazmians | Central Asia | 1077 CE | https://en.wikipedia.org/wiki/Anushtegin_dynasty Region `khwarazm`. |
+| Chagatai Khanate | Central Asia | 1227 CE | https://en.wikipedia.org/wiki/Chagatai_Khanate |
+| Timurids | Central Asia | 1370 CE | https://en.wikipedia.org/wiki/Timurid_Empire |
+| Ghurids | Central Asia | 1148 CE | https://en.wikipedia.org/wiki/Ghurid_dynasty Region `afghanistan`. |
+| Kartids | Central Asia | 1245 CE | https://en.wikipedia.org/wiki/Kart_dynasty Region `herat`. |
+| Ghurids | India | 1192 CE | https://en.wikipedia.org/wiki/Second_Battle_of_Tarain Region `hindustan`. |
+| Bahmani sultanate | India | 1347 CE | https://en.wikipedia.org/wiki/Bahmani_Sultanate Region `deccan`. |
+| Bengal sultanate | India | 1352 CE | https://en.wikipedia.org/wiki/Bengal_Sultanate Region `bengal`. |
+| Malla dynasty | India | 1201 CE | https://en.wikipedia.org/wiki/Malla_dynasty_(Nepal) Region `nepal`. |
+| Kingdom of Polonnaruwa | India | 1070 CE | https://en.wikipedia.org/wiki/Kingdom_of_Polonnaruwa Region `sri-lanka`. |
+| Kingdom of Dambadeniya | India | 1220 CE | https://en.wikipedia.org/wiki/Kingdom_of_Dambadeniya Region `sri-lanka`. |
+| Kingdom of Gampola | India | 1341 CE | https://en.wikipedia.org/wiki/Kingdom_of_Gampola Region `sri-lanka`. |
+| Kingdom of Kotte | India | 1412 CE | https://en.wikipedia.org/wiki/Kingdom_of_Kotte Region `sri-lanka`. |
+| Jin dynasty | China | 1115 CE | https://en.wikipedia.org/wiki/Jin_dynasty_(1115%E2%80%931234) Region `north-china`. |
+| Western Xia | China | 1038 CE | https://en.wikipedia.org/wiki/Western_Xia Region `western-xia`. |
+| Khamag Mongol | Steppes | 1130 CE | https://en.wikipedia.org/wiki/Khamag_Mongol Region `mongolia`. |
+| Golden Horde | Steppes | 1242 CE | https://en.wikipedia.org/wiki/Golden_Horde Region `golden-horde`. |
+| Grand Duchy of Lithuania | Frangistan | 1236 CE | https://en.wikipedia.org/wiki/Grand_Duchy_of_Lithuania Region `lithuania`. |
+| Principality of Kiev | Frangistan | 1240 CE | https://en.wikipedia.org/wiki/Principality_of_Kiev Region `kyiv`. |
+| Novgorod Republic | Frangistan | 1136 CE | https://en.wikipedia.org/wiki/Novgorod_Republic Region `novgorod`. |
+| Second Bulgarian Empire | Frangistan | 1185 CE | https://en.wikipedia.org/wiki/Second_Bulgarian_Empire Region `bulgaria`. |
+| Ottomans | Frangistan | 1365 CE | https://en.wikipedia.org/wiki/Rumelia_Eyalet Region `balkans`. |
+| Kingdom of Serbia | Frangistan | 1217 CE | https://en.wikipedia.org/wiki/Kingdom_of_Serbia_(medieval) Region `serbia`. |
+| Serbian Empire | Frangistan | 1346 CE | https://en.wikipedia.org/wiki/Serbian_Empire Region `serbia`. |
+| Serbian Despotate | Frangistan | 1402 CE | https://en.wikipedia.org/wiki/Serbian_Despotate Region `serbia`. |
+| Kingdom of Denmark | Frangistan | 1066 CE | https://en.wikipedia.org/wiki/Denmark_in_the_Middle_Ages Region `denmark`. |
+| Kingdom of Norway | Frangistan | 1066 CE | https://en.wikipedia.org/wiki/Kingdom_of_Norway_(872%E2%80%931397) Region `norway`. |
+| Kingdom of Sweden | Frangistan | 1066 CE | https://en.wikipedia.org/wiki/Sweden_in_the_Middle_Ages Region `sweden`. |
+| Kalmar Union | Frangistan | 1397 CE | https://en.wikipedia.org/wiki/Kalmar_Union Region `scandinavia`. |
+| Kingdom of Castile | Frangistan | 1065 CE | https://en.wikipedia.org/wiki/Kingdom_of_Castile Region `castile`. |
+| Crown of Castile | Frangistan | 1230 CE | https://en.wikipedia.org/wiki/Crown_of_Castile Region `crown-of-castile`. |
+| Crown of Aragon | Frangistan | 1164 CE | https://en.wikipedia.org/wiki/Crown_of_Aragon Region `aragon`. |
+| Kingdom of Valencia | Frangistan | 1238 CE | https://en.wikipedia.org/wiki/Kingdom_of_Valencia Region `valencia`. |
+| Almohads | Frangistan | 1147 CE | https://en.wikipedia.org/wiki/Almohad_Caliphate Region `almohad-al-andalus`. |
+| Emirate of Granada | Frangistan | 1238 CE | https://en.wikipedia.org/wiki/Emirate_of_Granada Region `granada`. |
+| Almohads | Maghreb | 1147 CE | https://en.wikipedia.org/wiki/Almohad_Caliphate |
+| Marinids | Maghreb | 1244 CE | https://en.wikipedia.org/wiki/Marinid_Sultanate Region `morocco`. |
+| Hafsids | Maghreb | 1229 CE | https://en.wikipedia.org/wiki/Hafsid_dynasty Region `ifriqiya`. |
+| Zayyanids | Maghreb | 1235 CE | https://en.wikipedia.org/wiki/Kingdom_of_Tlemcen Region `tlemcen`. |
+| Zagwe dynasty | East Africa | 1137 CE | https://en.wikipedia.org/wiki/Zagwe_dynasty Region `ethiopian-highlands`. |
+| Kingdom of Zimbabwe | Southern Africa | 1220 CE | https://en.wikipedia.org/wiki/Kingdom_of_Zimbabwe Region `zimbabwe`. |
+| Ife | West Africa | 1100 CE | https://en.wikipedia.org/wiki/Ife_Empire Region `yorubaland`. |
+| Kingdom of Cusco | Andes | 1200 CE | https://en.wikipedia.org/wiki/Kingdom_of_Cusco Region `cusco`. |
+| Kamakura | Japan and Korea | 1185 CE | https://en.wikipedia.org/wiki/Kamakura_period |
+| Kediri | Southeast Asia | 1042 CE | https://en.wikipedia.org/wiki/Kediri_Kingdom Region `java`. |
+| Singhasari | Southeast Asia | 1222 CE | https://en.wikipedia.org/wiki/Singhasari Region `java`. |
+| Pinya | Southeast Asia | 1313 CE | https://en.wikipedia.org/wiki/Pinya_Kingdom Region `myanmar`. |
+| Ava | Southeast Asia | 1365 CE | https://en.wikipedia.org/wiki/Ava_Kingdom Region `myanmar`. |
+| Sukhothai | Southeast Asia | 1238 CE | https://en.wikipedia.org/wiki/Sukhothai_Kingdom Region `thailand`. |
+| Malacca sultanate | Southeast Asia | 1400 CE | https://en.wikipedia.org/wiki/Malacca_Sultanate Region `malaya`. |
+| Kingdom of Cambodia | Southeast Asia | 1431 CE | https://en.wikipedia.org/wiki/Post-Angkor_period Region `cambodia`. |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `anatolia-byzantine-constantinople-ce330` | 1204 CE | Byzantine Constantinople's end, 1204 CE (https://en.wikipedia.org/wiki/Constantinople). |
+| `frangistan-latin-empire-ce1204` | 1261 CE | Latin Empire's end, 1261 CE (https://en.wikipedia.org/wiki/Latin_Empire). |
+| `anatolia-byzantine-constantinople-ce1261` | 1453 CE | Byzantine Constantinople's end, 1453 CE (https://en.wikipedia.org/wiki/Fall_of_Constantinople). |
+| `egypt-ayyubids-ce1171` | 1250 CE | Ayyubids's end, 1250 CE (https://en.wikipedia.org/wiki/Ayyubid_dynasty). |
+| `levant-ayyubids-ce1174` | 1260 CE | Ayyubids's end, 1260 CE (https://en.wikipedia.org/wiki/Ayyubid_dynasty). |
+| `mesopotamia-abbasids-ce1157` | 1258 CE | Abbasids's end, 1258 CE (https://en.wikipedia.org/wiki/Abbasid_Caliphate). |
+| `mesopotamia-ilkhanate-ce1258` | 1335 CE | Ilkhanate's end, 1335 CE (https://en.wikipedia.org/wiki/Ilkhanate). |
+| `mesopotamia-jalayirids-ce1336` | 1432 CE | Jalayirids's end, 1432 CE (https://en.wikipedia.org/wiki/Jalayirid_Sultanate). |
+| `mesopotamia-qara-qoyunlu-ce1410` | 1468 CE | Qara Qoyunlu's end, 1468 CE (https://en.wikipedia.org/wiki/Qara_Qoyunlu). |
+| `persia-khwarazmians-ce1194` | 1231 CE | Khwarazmians's end, 1231 CE (https://en.wikipedia.org/wiki/Khwarazmian_Empire). |
+| `persia-ilkhanate-ce1256` | 1357 CE | Ilkhanate's end, 1357 CE (https://en.wikipedia.org/wiki/Ilkhanate). |
+| `persia-timurids-ce1381` | 1507 CE | Timurids's end, 1507 CE (https://en.wikipedia.org/wiki/Timurid_Empire). |
+| `persia-eldiguzids-ce1136` | 1225 CE | Eldiguzids's end, 1225 CE (https://en.wikipedia.org/wiki/Eldiguzids). |
+| `persia-chobanids-ce1338` | 1357 CE | Chobanids's end, 1357 CE (https://en.wikipedia.org/wiki/Chobanids). |
+| `persia-qara-qoyunlu-ce1406` | 1468 CE | Qara Qoyunlu's end, 1468 CE (https://en.wikipedia.org/wiki/Qara_Qoyunlu). |
+| `persia-kingdom-of-georgia-ce1008` | 1490 CE | Kingdom of Georgia's end, 1490 CE (https://en.wikipedia.org/wiki/Kingdom_of_Georgia). |
+| `central-asia-khwarazmians-ce1077` | 1231 CE | Khwarazmians's end, 1231 CE (https://en.wikipedia.org/wiki/Anushtegin_dynasty). |
+| `central-asia-chagatai-khanate-ce1227` | 1370 CE | Chagatai Khanate's end, 1370 CE (https://en.wikipedia.org/wiki/Chagatai_Khanate). |
+| `central-asia-timurids-ce1370` | 1507 CE | Timurids's end, 1507 CE (https://en.wikipedia.org/wiki/Timurid_Empire). |
+| `central-asia-ghurids-ce1148` | 1215 CE | Ghurids's end, 1215 CE (https://en.wikipedia.org/wiki/Ghurid_dynasty). |
+| `central-asia-kartids-ce1245` | 1381 CE | Kartids's end, 1381 CE (https://en.wikipedia.org/wiki/Kart_dynasty). |
+| `india-ghurids-ce1192` | 1206 CE | Ghurids's end, 1206 CE (https://en.wikipedia.org/wiki/Second_Battle_of_Tarain). |
+| `india-bahmani-sultanate-ce1347` | 1527 CE | Bahmani sultanate's end, 1527 CE (https://en.wikipedia.org/wiki/Bahmani_Sultanate). |
+| `india-bengal-sultanate-ce1352` | 1576 CE | Bengal sultanate's end, 1576 CE (https://en.wikipedia.org/wiki/Bengal_Sultanate). |
+| `india-malla-dynasty-ce1201` | 1769 CE | Malla dynasty's end, 1769 CE (https://en.wikipedia.org/wiki/Malla_dynasty_(Nepal)). |
+| `india-kingdom-of-polonnaruwa-ce1070` | 1232 CE | Kingdom of Polonnaruwa's end, 1232 CE (https://en.wikipedia.org/wiki/Kingdom_of_Polonnaruwa). |
+| `india-kingdom-of-dambadeniya-ce1220` | 1345 CE | Kingdom of Dambadeniya's end, 1345 CE (https://en.wikipedia.org/wiki/Kingdom_of_Dambadeniya). |
+| `india-kingdom-of-gampola-ce1341` | 1408 CE | Kingdom of Gampola's end, 1408 CE (https://en.wikipedia.org/wiki/Kingdom_of_Gampola). |
+| `india-kingdom-of-kotte-ce1412` | 1597 CE | Kingdom of Kotte's end, 1597 CE (https://en.wikipedia.org/wiki/Kingdom_of_Kotte). |
+| `china-jin-dynasty-ce1115` | 1234 CE | Jin dynasty's end, 1234 CE (https://en.wikipedia.org/wiki/Jin_dynasty_(1115%E2%80%931234)). |
+| `china-western-xia-ce1038` | 1227 CE | Western Xia's end, 1227 CE (https://en.wikipedia.org/wiki/Western_Xia). |
+| `steppes-khamag-mongol-ce1130` | 1206 CE | Khamag Mongol's end, 1206 CE (https://en.wikipedia.org/wiki/Khamag_Mongol). |
+| `steppes-golden-horde-ce1242` | 1502 CE | Golden Horde's end, 1502 CE (https://en.wikipedia.org/wiki/Golden_Horde). |
+| `frangistan-grand-duchy-of-lithuania-ce1236` | 1569 CE | Grand Duchy of Lithuania's end, 1569 CE (https://en.wikipedia.org/wiki/Grand_Duchy_of_Lithuania). |
+| `frangistan-principality-of-kiev-ce1240` | 1471 CE | Principality of Kiev's end, 1471 CE (https://en.wikipedia.org/wiki/Principality_of_Kiev). |
+| `frangistan-novgorod-republic-ce1136` | 1478 CE | Novgorod Republic's end, 1478 CE (https://en.wikipedia.org/wiki/Novgorod_Republic). |
+| `frangistan-second-bulgarian-empire-ce1185` | 1396 CE | Second Bulgarian Empire's end, 1396 CE (https://en.wikipedia.org/wiki/Second_Bulgarian_Empire). |
+| `frangistan-ottomans-ce1365` | 1453 CE | Ottomans's end, 1453 CE (https://en.wikipedia.org/wiki/Rumelia_Eyalet). |
+| `frangistan-kingdom-of-serbia-ce1217` | 1346 CE | Kingdom of Serbia's end, 1346 CE (https://en.wikipedia.org/wiki/Kingdom_of_Serbia_(medieval)). |
+| `frangistan-serbian-empire-ce1346` | 1371 CE | Serbian Empire's end, 1371 CE (https://en.wikipedia.org/wiki/Serbian_Empire). |
+| `frangistan-serbian-despotate-ce1402` | 1459 CE | Serbian Despotate's end, 1459 CE (https://en.wikipedia.org/wiki/Serbian_Despotate). |
+| `frangistan-kingdom-of-denmark-ce1066` | 1397 CE | Kingdom of Denmark's end, 1397 CE (https://en.wikipedia.org/wiki/Denmark_in_the_Middle_Ages). |
+| `frangistan-kingdom-of-norway-ce1066` | 1397 CE | Kingdom of Norway's end, 1397 CE (https://en.wikipedia.org/wiki/Kingdom_of_Norway_(872%E2%80%931397)). |
+| `frangistan-kingdom-of-sweden-ce1066` | 1397 CE | Kingdom of Sweden's end, 1397 CE (https://en.wikipedia.org/wiki/Sweden_in_the_Middle_Ages). |
+| `frangistan-kalmar-union-ce1397` | 1523 CE | Kalmar Union's end, 1523 CE (https://en.wikipedia.org/wiki/Kalmar_Union). |
+| `frangistan-kingdom-of-castile-ce1065` | 1230 CE | Kingdom of Castile's end, 1230 CE (https://en.wikipedia.org/wiki/Kingdom_of_Castile). |
+| `frangistan-crown-of-castile-ce1230` | 1479 CE | Crown of Castile's end, 1479 CE (https://en.wikipedia.org/wiki/Crown_of_Castile). |
+| `frangistan-crown-of-aragon-ce1164` | 1479 CE | Crown of Aragon's end, 1479 CE (https://en.wikipedia.org/wiki/Crown_of_Aragon). |
+| `frangistan-kingdom-of-valencia-ce1238` | 1479 CE | Kingdom of Valencia's end, 1479 CE (https://en.wikipedia.org/wiki/Kingdom_of_Valencia). |
+| `frangistan-almohads-ce1147` | 1238 CE | Almohads's end, 1238 CE (https://en.wikipedia.org/wiki/Almohad_Caliphate). |
+| `frangistan-emirate-of-granada-ce1238` | 1492 CE | Emirate of Granada's end, 1492 CE (https://en.wikipedia.org/wiki/Emirate_of_Granada). |
+| `maghreb-almohads-ce1147` | 1269 CE | Almohads's end, 1269 CE (https://en.wikipedia.org/wiki/Almohad_Caliphate). |
+| `maghreb-marinids-ce1244` | 1465 CE | Marinids's end, 1465 CE (https://en.wikipedia.org/wiki/Marinid_Sultanate). |
+| `maghreb-hafsids-ce1229` | 1574 CE | Hafsids's end, 1574 CE (https://en.wikipedia.org/wiki/Hafsid_dynasty). |
+| `maghreb-zayyanids-ce1235` | 1556 CE | Zayyanids's end, 1556 CE (https://en.wikipedia.org/wiki/Kingdom_of_Tlemcen). |
+| `east-africa-zagwe-dynasty-ce1137` | 1270 CE | Zagwe dynasty's end, 1270 CE (https://en.wikipedia.org/wiki/Zagwe_dynasty). |
+| `southern-africa-kingdom-of-zimbabwe-ce1220` | 1450 CE | Kingdom of Zimbabwe's end, 1450 CE (https://en.wikipedia.org/wiki/Kingdom_of_Zimbabwe). |
+| `west-africa-ife-ce1100` | 1420 CE | Ife's end, 1420 CE (https://en.wikipedia.org/wiki/Ife_Empire). |
+| `andes-kingdom-of-cusco-ce1200` | 1438 CE | Kingdom of Cusco's end, 1438 CE (https://en.wikipedia.org/wiki/Kingdom_of_Cusco). |
+| `japan-and-korea-kamakura-ce1185` | 1333 CE | Kamakura's end, 1333 CE (https://en.wikipedia.org/wiki/Kamakura_period). |
+| `southeast-asia-kediri-ce1042` | 1222 CE | Kediri's end, 1222 CE (https://en.wikipedia.org/wiki/Kediri_Kingdom). |
+| `southeast-asia-singhasari-ce1222` | 1292 CE | Singhasari's end, 1292 CE (https://en.wikipedia.org/wiki/Singhasari). |
+| `southeast-asia-pinya-ce1313` | 1365 CE | Pinya's end, 1365 CE (https://en.wikipedia.org/wiki/Pinya_Kingdom). |
+| `southeast-asia-ava-ce1365` | 1555 CE | Ava's end, 1555 CE (https://en.wikipedia.org/wiki/Ava_Kingdom). |
+| `southeast-asia-sukhothai-ce1238` | 1438 CE | Sukhothai's end, 1438 CE (https://en.wikipedia.org/wiki/Sukhothai_Kingdom). |
+| `southeast-asia-malacca-sultanate-ce1400` | 1511 CE | Malacca sultanate's end, 1511 CE (https://en.wikipedia.org/wiki/Malacca_Sultanate). |
+| `southeast-asia-kingdom-of-cambodia-ce1431` | 1863 CE | Kingdom of Cambodia's end, 1863 CE (https://en.wikipedia.org/wiki/Post-Angkor_period). |
