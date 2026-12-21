@@ -149,6 +149,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Medina,
         family: "mediterranean-stone",
     },
+    // Taos Pueblo
+    Quarter {
+        at: [36.43885, -105.54478],
+        extent: [0.0012, 0.0013],
+        from: 1300,
+        style: Style::Packed,
+        family: "pueblo",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

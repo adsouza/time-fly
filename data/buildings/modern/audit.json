@@ -21454,17 +21454,34 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "historic-taos-pueblo": {
+      "first_pack": 3812,
+      "packs": 1,
+      "buildings": 4301,
+      "heights": {
+        "reported": 3053,
+        "floors": 6,
+        "ghsl_2018": 1247,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 10
+      }
     }
   },
-  "buildings": 51606747,
-  "records": 52539141,
-  "bytes": 446665803,
+  "buildings": 51611048,
+  "records": 52543450,
+  "bytes": 446705413,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 302094,
-    "conflicts": 111966,
-    "fitted": 84871,
-    "wings": 396841
+    "large": 302106,
+    "conflicts": 111968,
+    "fitted": 84873,
+    "wings": 396851
   }
 }

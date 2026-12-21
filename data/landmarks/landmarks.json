@@ -96274,6 +96274,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "taos-north",
+      "group": "taos-pueblo",
+      "rank": 1131,
+      "name": "Hlauuma, North House",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.43957,
+        -105.54504
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          133,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taos-north",
+            "phase": "early"
+          },
+          "top_m": 6,
+          "caption": "low adobe cluster north of the stream",
+          "sources": [
+            "https://whc.unesco.org/en/list/492/",
+            "https://en.wikipedia.org/wiki/Taos_Pueblo"
+          ]
+        },
+        {
+          "from": 1540,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "taos-north",
+            "phase": "terraces"
+          },
+          "top_m": 15,
+          "caption": "five terraces of stepped adobe rooms",
+          "sources": [
+            "https://whc.unesco.org/en/list/492/",
+            "https://en.wikipedia.org/wiki/Taos_Pueblo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taos-south",
+      "group": "taos-pueblo",
+      "rank": 1132,
+      "name": "Hlaukwima, South House",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.43809,
+        -105.54425
+      ],
+      "yaw_deg": 268,
+      "footprint": {
+        "rect": [
+          110,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taos-south",
+            "phase": "south"
+          },
+          "top_m": 12,
+          "caption": "terraced South House facing the plaza",
+          "sources": [
+            "https://whc.unesco.org/en/list/492/",
+            "https://en.wikipedia.org/wiki/Taos_Pueblo"
+          ]
+        }
+      ]
     }
   ]
 }

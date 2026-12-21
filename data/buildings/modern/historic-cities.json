@@ -1225,5 +1225,26 @@
         40.90224
       ]
     ]
+  },
+  {
+    "id": "taos-pueblo",
+    "name": "Taos Pueblo: Hlauuma, North House, Hlaukwima, South House",
+    "center": [
+      36.43883,
+      -105.544645
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Hlauuma, North House",
+        36.43957,
+        -105.54504
+      ],
+      [
+        "Hlaukwima, South House",
+        36.43809,
+        -105.54425
+      ]
+    ]
   }
 ]

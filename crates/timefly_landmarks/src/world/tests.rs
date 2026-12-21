@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 976);
+    assert_eq!(tested.len(), 978);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1453,6 +1453,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("al-qarawiyyin", 1143, [0., 5., 38.], true),
         ("qorikancha", 1533, [0., 10., 23.], false),
         ("lamu-fort", 1821, [0., 9., 16.], true),
+        ("taos-north", 1540, [3., 11., -10.], true),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

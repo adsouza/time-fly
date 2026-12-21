@@ -5,6 +5,7 @@ mod africa;
 mod andes;
 mod asia;
 mod maghreb;
+mod pueblos;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
@@ -32,14 +33,23 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "sao-sebastiao" => africa::sao_sebastiao(s),
         "saint-louis-cathedral" => africa::saint_louis_cathedral(s),
         "pont-faidherbe" => africa::pont_faidherbe(s),
-        "ollanta-temple-hill" => andes::ollanta_temple_hill(s),
-        "ollanta-kancha" => andes::ollanta_kancha(s),
         "al-qarawiyyin" => maghreb::al_qarawiyyin(s),
         "chouara" => maghreb::chouara(s),
-        "qorikancha" => andes::qorikancha(s),
-        "cusco-cathedral" => andes::cusco_cathedral(s),
         "lamu-fort" => africa::lamu_fort(s),
         "lamu-waterfront" => africa::lamu_waterfront(s),
+        _ => return americas(s, id),
+    }
+    Some(())
+}
+
+fn americas(s: &mut Site, id: &str) -> Option<()> {
+    match id {
+        "ollanta-temple-hill" => andes::ollanta_temple_hill(s),
+        "ollanta-kancha" => andes::ollanta_kancha(s),
+        "qorikancha" => andes::qorikancha(s),
+        "cusco-cathedral" => andes::cusco_cathedral(s),
+        "taos-north" => pueblos::taos_north(s),
+        "taos-south" => pueblos::taos_south(s),
         _ => return None,
     }
     Some(())

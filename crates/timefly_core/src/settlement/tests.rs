@@ -1414,6 +1414,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Fez", 1500),
         ("Cuzco", 1500),
         ("Lamu", 1776),
+        ("Taos Pueblo", 1500),
     ] {
         let city = recorded::shipped_cities()
             .iter()
