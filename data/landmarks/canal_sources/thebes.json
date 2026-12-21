@@ -1,0 +1,65 @@
+{
+"canal": {
+  "id": "thebes-birket-habu",
+  "name": "Birket Habu Harbour of Malkata",
+  "reaches": [
+    {
+      "id": "thebes-birket-habu-basin",
+      "name": "Birket Habu Basin",
+      "width_m": 420.0,
+      "depth_m": 3.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -1361,
+          "state": "water",
+          "caption": "harbour basin dug for Amenhotep III's first jubilee",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Malkata (Birket Habu, the T-shaped harbour basin dug for Amenhotep III's jubilees)",
+            "https://www.openstreetmap.org/node/9786687070 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -1330,
+          "state": "gone",
+          "caption": "silted basin outlined by its spoil mounds",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Malkata (Birket Habu, the T-shaped harbour basin dug for Amenhotep III's jubilees)",
+            "https://www.openstreetmap.org/node/9786687070 (OpenStreetMap contributors, ODbL)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thebes-birket-habu-channel",
+      "name": "Birket Habu Channel to the Nile",
+      "width_m": 110.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -1361,
+          "state": "water",
+          "caption": "channel linking the harbour basin to the Nile",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Malkata (Birket Habu, the T-shaped harbour basin dug for Amenhotep III's jubilees)",
+            "https://www.openstreetmap.org/node/9786687070 (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": -1330,
+          "state": "gone",
+          "caption": "silted channel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Malkata (Birket Habu, the T-shaped harbour basin dug for Amenhotep III's jubilees)",
+            "https://www.openstreetmap.org/node/9786687070 (OpenStreetMap contributors, ODbL)"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["thebes-birket-habu-basin",[[25712000,32593500],[25705300,32594600],[25696500,32596200]]],
+["thebes-birket-habu-channel",[[25704500,32595500],[25703500,32604000],[25701500,32615000]]]
+]}

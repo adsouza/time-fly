@@ -21040,17 +21040,102 @@
         "fitted": 28,
         "wings": 126
       }
+    },
+    "historic-hattusa-bogazkale": {
+      "first_pack": 3768,
+      "packs": 1,
+      "buildings": 2200,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "ghsl_2018": 2064,
+        "default": 135
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "historic-linzi-zibo": {
+      "first_pack": 3769,
+      "packs": 2,
+      "buildings": 24765,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 24217,
+        "default": 558
+      },
+      "street_fits": {
+        "large": 152,
+        "conflicts": 3,
+        "fitted": 1,
+        "wings": 11
+      }
+    },
+    "historic-mari-tell-hariri": {
+      "first_pack": 3771,
+      "packs": 1,
+      "buildings": 10563,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 10246,
+        "default": 317
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "historic-amarna-tell-el-amarna": {
+      "first_pack": 3772,
+      "packs": 1,
+      "buildings": 12941,
+      "heights": {
+        "reported": 8,
+        "floors": 0,
+        "ghsl_2018": 12877,
+        "default": 63
+      },
+      "street_fits": {
+        "large": 10,
+        "conflicts": 4,
+        "fitted": 2,
+        "wings": 9
+      }
+    },
+    "historic-caral-supe": {
+      "first_pack": 3773,
+      "packs": 1,
+      "buildings": 543,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 402,
+        "default": 141
+      },
+      "street_fits": {
+        "large": 15,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51121690,
-  "records": 52053261,
-  "bytes": 442597726,
+  "buildings": 51172702,
+  "records": 52104290,
+  "bytes": 443032419,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301113,
-    "conflicts": 111681,
-    "fitted": 84655,
-    "wings": 395867
+    "large": 301290,
+    "conflicts": 111688,
+    "fitted": 84658,
+    "wings": 395887
   }
 }

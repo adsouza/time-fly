@@ -6,12 +6,14 @@ use super::parts::{face, prism, prism_colliders, wire};
 use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
 mod alexandria;
+mod amarna;
 mod angkor;
 mod architecture;
 mod babylon;
 mod beijing;
 mod cairo;
 mod campuses;
+mod caral;
 mod churches;
 mod city;
 mod colleges;
@@ -22,8 +24,12 @@ mod delhi;
 mod florence;
 mod forts;
 mod hanoi;
+mod hattusa;
+mod knossos;
 mod konark;
 mod lima;
+mod linzi;
+mod mari;
 mod mexico;
 mod mosques;
 mod nineveh;
@@ -34,12 +40,14 @@ mod suzhou;
 mod temples;
 #[cfg(test)]
 mod tests;
+mod thebes;
 mod theme_parks;
 mod towers;
 mod ur;
 mod uruk;
 mod xian;
 mod yazd;
+mod zhengzhou;
 
 const GLASS: Colour = [61, 109, 129];
 const METAL: Colour = [172, 186, 192];
@@ -243,6 +251,14 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| uruk::build(s, id))
         .or_else(|| babylon::build(s, id))
         .or_else(|| nineveh::build(s, id))
+        .or_else(|| hattusa::build(s, id))
+        .or_else(|| thebes::build(s, id))
+        .or_else(|| zhengzhou::build(s, id))
+        .or_else(|| linzi::build(s, id))
+        .or_else(|| mari::build(s, id))
+        .or_else(|| amarna::build(s, id))
+        .or_else(|| caral::build(s, id))
+        .or_else(|| knossos::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

@@ -921,3 +921,14 @@ fn nineveh_khosr_persists_while_eastern_moat_dries_after_612_bce() {
     );
     assert!(look("nineveh-eastern-moat", -500).is_none());
 }
+
+#[test]
+fn birket_habu_holds_water_only_for_amenhotep_iiis_jubilees() {
+    let t = table();
+    let look = |id, y| look_at(t.reach(id).unwrap().1, CalendarYear(y));
+    for id in ["thebes-birket-habu-basin", "thebes-birket-habu-channel"] {
+        assert!(look(id, -1400).is_none(), "{id}");
+        assert_eq!(look(id, -1350).map(|l| l.state), Some(State::Water), "{id}");
+        assert!(look(id, -1300).is_none(), "{id}");
+    }
+}
