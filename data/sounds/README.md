@@ -43,3 +43,9 @@ From the downloaded original (or Freesound's high-quality preview of a CC0 sound
 ends, mix to mono, normalise to about −16 LUFS (one-shots peak at −1 dBFS), and encode with
 `ffmpeg -i in.wav -ac 1 -ar 44100 -c:a libvorbis -q:a 2 out.ogg`. Loops are cut at zero
 crossings with a short cross-fade so they repeat without a click.
+
+The game has no cars, so no recording may have motor traffic or car horns in it (owner
+2026-12-21). A title, a spectrogram glance or a tag is not enough to tell: read the recordist's
+description, run the cut through an audio event classifier (YAMNet's vehicle and horn classes),
+and look for tones that hold one pitch for a few tenths of a second, which is how a horn too
+faint for the classifier shows.

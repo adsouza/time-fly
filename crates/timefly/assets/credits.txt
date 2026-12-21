@@ -418,7 +418,6 @@ Geysers and volcanoes, from Freesound (freesound.org), CC0 1.0 unless noted:
   "Steam.wav" by sniperous
 
 Surroundings, from Freesound (freesound.org), CC0 1.0 unless noted:
-  "1.MUMBAI TRAFFIC.aif" by rohanpp786
   "Birds_Singing.wav" by ivolipa
   "crickets" by FreethinkerAnon
   "Field-recording at night at Brazil Thick vegetation.wav" by Mrthenoronha
@@ -427,6 +426,7 @@ Surroundings, from Freesound (freesound.org), CC0 1.0 unless noted:
   "icebergs 01" by rucisko
   "Market Fair Ambience" by ElevatorFan2020
   "Paardengetrappel.001(13).wav" by kupper
+  "Pedestrian street or square in Tours, France" by nomadas
   "R28-19-Swamp or Jungle Background.wav" by craigsmith
   "Rushing River Loop" by ThanksForTheInspiration
   "Stream, Running Water | Aviemore Scotland" by BurghRecords
