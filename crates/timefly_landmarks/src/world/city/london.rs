@@ -47,15 +47,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.masonry(BRICK, [0., 0., 65., 161.], 0., 55.);
             s.chimney();
         }
-        "british-museum" => {
-            s.masonry(SAND, [71., 0., 33., 131.], 0., 24.);
-            s.masonry(SAND, [-71., 0., 33., 131.], 0., 24.);
-            s.masonry(PALE, [0., 58., 176., 31.], 0., 24.);
-            s.masonry(PALE, [0., -59., 174., 29.], 0., 23.);
-            s.portico(PALE, [0., 79., 72., 15.], 0., 25.);
-            s.drum(STONE, [0., 0., 44., 44.], 0., 21.);
-            s.vault(GLASS, [0., 0., 126., 102.], 15., 28.);
-        }
+        "british-museum" => british_museum(s),
         "bt-tower" => {
             s.drum(METAL, [0., 0., 15., 15.], 0., 110.);
             s.drum(GLASS, [0., 0., 23., 23.], 110., 158.);
@@ -249,4 +241,49 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         _ => return None,
     }
     Some(())
+}
+
+// Smirke's quadrangle (1852), the Reading Room and its book stacks in the court
+// (1857), Foster's Great Court (2000); hollow up close (see `great_court`).
+fn british_museum(s: &mut Site) {
+    use super::super::great_court as court;
+    s.masonry(SAND, [71., 0., 33., 131.], 0., 24.);
+    s.masonry(SAND, [-71., 0., 33., 131.], 0., 24.);
+    let south = [0., 58., 176., 31.];
+    if s.near() {
+        court::south_range(s);
+        s.facade(DARK, south, 0., court::SOUTH_TOP_M, false);
+    } else {
+        s.masonry(PALE, south, 0., 24.);
+    }
+    s.masonry(PALE, [0., -59., 174., 29.], 0., 23.);
+    s.portico(PALE, [0., 79., 72., 15.], 0., 25.);
+    let drum = match s.phase {
+        Some("quadrangle") => None,
+        Some("reading-room") => Some(court::DRUM_TOP_M[0]),
+        _ => Some(court::DRUM_TOP_M[1]),
+    };
+    if let Some(top) = drum {
+        if s.near() {
+            court::reading_room(s, top);
+        } else {
+            s.drum(STONE, [0., 0., 44., 44.], 0., top);
+            s.vault(
+                court::LEAD,
+                [0., 0., 44., 44.],
+                top,
+                top + court::DOME_RISE_M,
+            );
+        }
+    }
+    match s.phase {
+        Some("quadrangle") => {}
+        Some("reading-room") => court::stacks(s),
+        _ => {
+            court::roof(s);
+            if s.near() {
+                court::stairs(s);
+            }
+        }
+    }
 }
