@@ -30,6 +30,7 @@ pub mod manifest;
 pub mod mix;
 pub mod place;
 pub mod retry;
+pub mod streets;
 pub mod synth;
 
 use bevy::prelude::*;
@@ -118,6 +119,7 @@ impl Plugin for SoundPlugin {
                     beds::preload,
                     retry::retry_failed,
                     beds::sense,
+                    beds::load_wanted,
                     beds::run_beds,
                     open_ambience,
                     gestures::launch,

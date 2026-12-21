@@ -39,6 +39,7 @@ pub mod documented;
 pub mod farms;
 pub mod field;
 pub mod japan;
+pub mod languages;
 pub mod layout;
 pub mod madagascar;
 mod ohm;

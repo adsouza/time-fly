@@ -49,3 +49,9 @@ The game has no cars, so no recording may have motor traffic or car horns in it 
 description, run the cut through an audio event classifier (YAMNet's vehicle and horn classes),
 and look for tones that hold one pitch for a few tenths of a second, which is how a horn too
 faint for the classifier shows.
+
+Modern towns play a recording from where their language is spoken (`audio::streets`, owner
+2026-12-21), so read where it was made in the recordist's description: a "Shopping Street" by
+someone who also recorded Japan was in Hawaii. No free, car-free recording was found on
+2026-12-21 of Persian, Burmese, Hausa, or any Nilo-Saharan or Khoisan language in a town; those
+places borrow a neighbour's.
