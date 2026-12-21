@@ -945,8 +945,11 @@ pub fn footprint_of(
     let radius_m = (wanted as f64 / std::f64::consts::PI).sqrt() * cell_m;
     // A traced wall standing round the city: the grid takes it all in, and the city fills
     // what it encloses before it spills past it.
-    let wall = super::walls::traced_standing_for(city, age.calendar_year());
-    let reach_m = wall.map_or(0.0, |w| super::walls::traced_reach_m(city, w));
+    let walls = super::walls::traced_circuit_for(city, age.calendar_year());
+    let reach_m = walls
+        .iter()
+        .map(|&w| super::walls::traced_reach_m(city, w))
+        .fold(0.0, f64::max);
     let frame = RegionFrame {
         center: geo_to_render(city.centre),
     }
@@ -968,8 +971,9 @@ pub fn footprint_of(
         city: frame,
         half_extent_m,
     };
-    let inside = wall
-        .and_then(|w| {
+    let inside = (!walls.is_empty())
+        .then_some(&walls)
+        .and_then(|walls| {
             // The drawn water by cell, where a walled shore needs no wall.
             let side = half * 2;
             let water: Vec<bool> = (0..side * side)
@@ -980,7 +984,7 @@ pub fn footprint_of(
                         .is_some_and(|(rx, rz)| probe.wet_at(rx, rz))
                 })
                 .collect();
-            super::walls::traced_interior(w, &frame, cell_m, half, reach_m, &water)
+            super::walls::traced_interior(walls, &frame, cell_m, half, reach_m, &water)
         })
         .or_else(|| {
             let core = historical_core(&city.name, age.calendar_year())?;
