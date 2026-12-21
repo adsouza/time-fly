@@ -641,8 +641,8 @@ fn about_stop(v: f64, years: u64) -> Option<String> {
         return None;
     }
     let step = match years {
-        ..1_000 => 25,
-        ..10_000 => 100,
+        0..1_000 => 25,
+        1_000..10_000 => 100,
         _ => 1_000,
     };
     let round = (years + step / 2) / step * step;
