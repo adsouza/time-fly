@@ -96513,6 +96513,148 @@
           ]
         }
       ]
+    },
+    {
+      "id": "uxmal-magician",
+      "group": "uxmal",
+      "rank": 1135,
+      "name": "Pyramid of the Magician",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        20.36085,
+        -89.76968
+      ],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [
+          76,
+          67
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-magician",
+            "phase": "early"
+          },
+          "top_m": 16,
+          "caption": "earlier sanctuary within the later pyramid",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-magician",
+            "phase": "puuc"
+          },
+          "top_m": 35,
+          "caption": "oval pyramid with steep axial stairs",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-magician",
+            "phase": "ruin"
+          },
+          "top_m": 32,
+          "caption": "weathered limestone sanctuary",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-magician",
+            "phase": "conserved"
+          },
+          "top_m": 35,
+          "caption": "consolidated temple and western stair",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uxmal-governor",
+      "group": "uxmal",
+      "rank": 1136,
+      "name": "Governor’s Palace",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        20.35874,
+        -89.77116
+      ],
+      "yaw_deg": 343,
+      "footprint": {
+        "rect": [
+          154,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-governor",
+            "phase": "court"
+          },
+          "top_m": 20,
+          "caption": "long Puuc mosaic frieze on a stepped platform",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://www.difusion.inah.gob.mx/images/guias/371/uxmal_editado.pdf"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-governor",
+            "phase": "stone"
+          },
+          "top_m": 19,
+          "caption": "exposed stone chambers",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://www.difusion.inah.gob.mx/images/guias/371/uxmal_editado.pdf"
+          ]
+        }
+      ]
     }
   ]
 }

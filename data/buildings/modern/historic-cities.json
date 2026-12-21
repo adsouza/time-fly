@@ -1267,5 +1267,26 @@
         -107.58257
       ]
     ]
+  },
+  {
+    "id": "uxmal",
+    "name": "Uxmal: Pyramid of the Magician, Governor’s Palace",
+    "center": [
+      20.359795,
+      -89.77042
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Pyramid of the Magician",
+        20.36085,
+        -89.76968
+      ],
+      [
+        "Governor’s Palace",
+        20.35874,
+        -89.77116
+      ]
+    ]
   }
 ]

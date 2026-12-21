@@ -5,6 +5,7 @@ mod africa;
 mod andes;
 mod asia;
 mod maghreb;
+mod maya;
 mod pueblos;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
@@ -52,6 +53,8 @@ fn americas(s: &mut Site, id: &str) -> Option<()> {
         "taos-south" => pueblos::taos_south(s),
         "acoma-rows" => pueblos::acoma_rows(s),
         "san-estevan" => pueblos::san_estevan(s),
+        "uxmal-magician" => maya::uxmal_magician(s),
+        "uxmal-governor" => maya::uxmal_governor(s),
         _ => return None,
     }
     Some(())

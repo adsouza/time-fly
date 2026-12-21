@@ -22,7 +22,8 @@
     "cusco-fabric": "Shift the historical centre to Haucaypata and keep occupation through the Spanish rebuilding. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/273/",
     "lamu-fabric": "Fit the coral town to the sixteen-hectare old centre. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/1055/",
     "taos-pueblo-fabric": "Concentrate adobe blocks on either side of the Rio Pueblo. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/492/",
-    "acoma-pueblo-fabric": "Confine Sky City to the mesa and reflect the 1599 destruction and rebuilding. Additional figures are schematic population equivalents for footprint sizing. https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm"
+    "acoma-pueblo-fabric": "Confine Sky City to the mesa and reflect the 1599 destruction and rebuilding. Additional figures are schematic population equivalents for footprint sizing. https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+    "uxmal-fabric": "Model the Puuc city’s growth and decline around the monumental core. Additional figures are schematic population equivalents for footprint sizing. https://whc.unesco.org/en/list/791/"
   },
   "revisions": [
     {"match": ["Kairouan", "Tunisia"], "add_pop": [[1150, 18000], [1900, 20000]], "set": {"years": [670, null], "occupation": {"from": 670, "interpolate_gaps": true, "people_per_ha": 360, "style": "medina"}, "historical_at": [35.6785, 10.101]}, "source": ["kairouan-fabric"]},
@@ -53,6 +54,7 @@
     {"name": "Ollantaytambo", "country": "Peru", "lat": -13.2578, "lon": -72.2638, "pop": [[1450, 1800], [1536, 3200], [1600, 1500], [1900, 2100]], "source": ["ollantaytambo-fabric"], "years": [1450, 1950], "occupation": {"from": 1450, "interpolate_gaps": true, "people_per_ha": 230, "style": "grid", "until": 1950}},
     {"name": "Lamu", "country": "Kenya", "lat": -2.2689, "lon": 40.9019, "pop": [[1350, 1000], [1700, 2500], [1850, 5000], [1900, 4300]], "source": ["lamu-fabric"], "years": [1350, 1950], "occupation": {"from": 1350, "interpolate_gaps": true, "people_per_ha": 300, "style": "packed", "until": 1950}},
     {"name": "Taos Pueblo", "country": "United States of America", "lat": 36.43885, "lon": -105.54478, "pop": [[1300, 500], [1540, 1600], [1900, 600]], "source": ["taos-pueblo-fabric"], "years": [1300, 1950], "occupation": {"from": 1300, "interpolate_gaps": true, "people_per_ha": 350, "style": "packed", "until": 1950}},
-    {"name": "Acoma Pueblo", "country": "United States of America", "lat": 34.89639, "lon": -107.582, "pop": [[1150, 400], [1580, 1600], [1600, 400], [1750, 800], [1900, 600]], "source": ["acoma-pueblo-fabric"], "years": [1150, 1950], "occupation": {"from": 1150, "interpolate_gaps": true, "people_per_ha": 350, "style": "packed", "until": 1950}}
+    {"name": "Acoma Pueblo", "country": "United States of America", "lat": 34.89639, "lon": -107.582, "pop": [[1150, 400], [1580, 1600], [1600, 400], [1750, 800], [1900, 600]], "source": ["acoma-pueblo-fabric"], "years": [1150, 1950], "occupation": {"from": 1150, "interpolate_gaps": true, "people_per_ha": 350, "style": "packed", "until": 1950}},
+    {"name": "Uxmal", "country": "Mexico", "lat": 20.3602, "lon": -89.771, "pop": [[600, 2500], [900, 20000], [1000, 12000], [1099, 1000]], "source": ["uxmal-fabric"], "years": [600, 1100], "occupation": {"from": 600, "interpolate_gaps": true, "people_per_ha": 65, "style": "plaza", "until": 1100}}
   ]
 }
