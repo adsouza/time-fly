@@ -1390,6 +1390,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Kairouan", 1000),
         ("Hội An", 1776),
         ("Luang Prabang", 1776),
+        ("Bhaktapur", 1776),
     ] {
         let city = recorded::shipped_cities()
             .iter()

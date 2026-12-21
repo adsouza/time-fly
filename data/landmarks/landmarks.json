@@ -94847,6 +94847,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nyatapola",
+      "group": "bhaktapur",
+      "rank": 1105,
+      "name": "Nyatapola Temple",
+      "category": "Historic buildings",
+      "anchor": [
+        27.67141,
+        85.42937
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          38,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1702,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nyatapola",
+            "phase": "malla"
+          },
+          "top_m": 33,
+          "caption": "five pagoda roofs above five guardian terraces",
+          "sources": [
+            "https://whc.unesco.org/en/list/121/",
+            "https://en.wikipedia.org/wiki/Nyatapola_Temple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fifty-five-windows",
+      "group": "bhaktapur",
+      "rank": 1106,
+      "name": "Palace of Fifty-five Windows",
+      "category": "Historic buildings",
+      "anchor": [
+        27.67217,
+        85.42861
+      ],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [
+          74,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1708,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fifty-five-windows",
+            "phase": "palace"
+          },
+          "top_m": 14,
+          "caption": "brick and carved timber palace",
+          "sources": [
+            "https://whc.unesco.org/en/list/121/",
+            "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+          ]
+        },
+        {
+          "from": 1754,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fifty-five-windows",
+            "phase": "gate"
+          },
+          "top_m": 16,
+          "caption": "gilded portal to the royal courts",
+          "sources": [
+            "https://whc.unesco.org/en/list/121/",
+            "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+          ]
+        }
+      ]
     }
   ]
 }

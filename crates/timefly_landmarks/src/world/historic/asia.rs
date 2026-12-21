@@ -121,3 +121,72 @@ pub(super) fn haw_kham(s: &mut Site) {
     }
     s.turn(GOLD, [0., 0.], &[(2., 18.), (0., 24.)]);
 }
+
+/// Nyatapola Temple (Bhaktapur).
+pub(super) fn nyatapola(s: &mut Site) {
+    for i in 0..5 {
+        let a = i as f32;
+        let l = 31. - a * 4.;
+        s.with_finish(Finish::Brick, |s| {
+            s.block(BRICK, [0., 0., l, l], 2. * a, 2. * a + 2.)
+        });
+        let roof = 18. - a * 2.6;
+        let lo = 10. + a * 4.;
+        s.block(WOOD, [0., 0., roof - 5., roof - 5.], lo, lo + 3.);
+        s.with_finish(Finish::RoofTile, |s| {
+            s.taper(
+                TILE,
+                [0., 0., roof, roof],
+                lo + 2.5,
+                lo + 4.,
+                [roof * 0.55, roof * 0.55],
+            )
+        });
+        for x in [-3., 3.] {
+            s.turn(
+                STONE,
+                [x, l * 0.5 - 1.],
+                &[(0.85, 2. * a + 2.), (0.55, 2. * a + 4.)],
+            );
+        }
+    }
+    for i in 0..25 {
+        let a = i as f32;
+        s.block(PALE, [0., 17. - 0.42 * a, 4., 0.5], 0., 0.4 * (a + 1.));
+    }
+    s.turn(GOLD, [0., 0.], &[(1., 30.), (0., 33.)]);
+}
+
+/// Palace of Fifty-five Windows (Bhaktapur).
+pub(super) fn fifty_five_windows(s: &mut Site) {
+    s.with_finish(Finish::Brick, |s| {
+        court(s, BRICK, [0., 0., 62., 34.], 9., 0., 11.)
+    });
+    for z in [-13., 13.] {
+        hip(s, TILE, [0., z, 65., 12.], 11., 14.);
+    }
+    for x in [-26., 26.] {
+        s.with_finish(Finish::RoofTile, |s| {
+            s.taper(TILE, [x, 0., 12., 26.], 11., 14., [0.5, 21.]);
+        });
+    }
+    s.with_finish(Finish::Timber, |s| {
+        for i in -5..=5 {
+            let x = i as f32 * 4.8;
+            s.block(WOOD, [x, 17., 2.8, 0.5], 0., 4.);
+            s.block(SHADE, [x, 17.25, 2.2, 0.3], 0., 3.6);
+        }
+        s.block(WOOD, [0., 17.1, 60., 0.8], 7.5, 10.7);
+        if s.near() {
+            for i in -27..=27 {
+                s.block(SHADE, [i as f32 * 1.05, 17.6, 0.76, 0.3], 8., 10.);
+            }
+        }
+    });
+    if s.phase == Some("gate") {
+        for x in [-29., -24.] {
+            s.block(GOLD, [x, 18., 1.5, 3.], 0., 11.);
+        }
+        s.taper(GOLD, [-26.5, 18., 9., 4.], 10., 16., [1., 1.]);
+    }
+}

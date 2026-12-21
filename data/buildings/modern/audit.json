@@ -21244,17 +21244,36 @@
         "fitted": 1,
         "wings": 8
       }
+    },
+    "historic-bhaktapur": {
+      "first_pack": 3786,
+      "packs": 5,
+      "buildings": 81651,
+      "heights": {
+        "reported": 20,
+        "floors": 624,
+        "ghsl_2018": 80720,
+        "default": 301,
+        "podium": 3,
+        "part_height": 44
+      },
+      "street_fits": {
+        "large": 18,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 21
+      }
     }
   },
-  "buildings": 51289204,
-  "records": 52221149,
-  "bytes": 444007659,
+  "buildings": 51370855,
+  "records": 52302861,
+  "bytes": 444689877,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301531,
-    "conflicts": 111803,
-    "fitted": 84749,
-    "wings": 396335
+    "large": 301549,
+    "conflicts": 111808,
+    "fitted": 84753,
+    "wings": 396356
   }
 }

@@ -978,5 +978,26 @@
         102.13555
       ]
     ]
+  },
+  {
+    "id": "bhaktapur",
+    "name": "Bhaktapur: Nyatapola Temple, Palace of Fifty-five Windows",
+    "center": [
+      27.67179,
+      85.42899
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Nyatapola Temple",
+        27.67141,
+        85.42937
+      ],
+      [
+        "Palace of Fifty-five Windows",
+        27.67217,
+        85.42861
+      ]
+    ]
   }
 ]

@@ -37,6 +37,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Kampong,
         family: "southeast-asian-town",
     },
+    // Bhaktapur
+    Quarter {
+        at: [27.672, 85.429],
+        extent: [0.003, 0.005],
+        from: 1200,
+        style: Style::Grid,
+        family: "chinese-earth-timber",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {
