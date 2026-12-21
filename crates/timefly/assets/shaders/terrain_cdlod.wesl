@@ -59,6 +59,34 @@ struct TerrainParams {
 @group(constants::MATERIAL_BIND_GROUP) @binding(115) var<storage, read> volcanic_features: array<vec4<f32>>;
 
 // The active settlement tiles append sparse roof pages to the terrain feature buffer.
+// Negative directory entries flag mapped surface streets (mapped_roofs::append_atlas).
+fn survey_page(header: u32, bounds: vec4<i32>, page: vec2<i32>) -> f32 {
+    let at = page - bounds.xy;
+    if any(at < vec2<i32>(0)) || any(at >= bounds.zw) { return 0.0; }
+    let i = u32(at.y * bounds.z + at.x);
+    return volcanic_features[header + 1u + i / 4u][i % 4u];
+}
+
+// Blend across page boundaries. Give a mapped street its whole block, then
+// let the painted lanes return over the neighbouring unsurveyed blocks.
+fn surveyed_streets(xz: vec2<f32>) -> f32 {
+    let header = u32(volcanic_features[arrayLength(&volcanic_features) - 1u].x);
+    if header == 0u { return 0.0; }
+    let bounds = vec4<i32>(volcanic_features[header]);
+    let q = xz / 192.0 - 0.5;
+    let p = vec2<i32>(floor(q));
+    let f = fract(q);
+    let flags = vec4<f32>(
+        survey_page(header, bounds, p),
+        survey_page(header, bounds, p + vec2<i32>(1, 0)),
+        survey_page(header, bounds, p + vec2<i32>(0, 1)),
+        survey_page(header, bounds, p + vec2<i32>(1, 1)),
+    );
+    let streets = select(vec4<f32>(0.0), vec4<f32>(1.0), flags < vec4<f32>(0.0));
+    let pair = mix(streets.xz, streets.yw, f.x);
+    return smoothstep(0.0, 0.25, mix(pair.x, pair.y, f.y));
+}
+
 // Each 12 m cell contains sixteen 3 m roof samples, RGB444 and a neighborhood bit.
 fn surveyed_roof_cell(xz: vec2<f32>) -> u32 {
     let header = u32(volcanic_features[arrayLength(&volcanic_features) - 1u].x);
@@ -66,10 +94,8 @@ fn surveyed_roof_cell(xz: vec2<f32>) -> u32 {
     let bounds = vec4<i32>(volcanic_features[header]);
     let cell = vec2<i32>(floor(xz / 12.0));
     let page = vec2<i32>(floor(xz / 192.0));
-    let at = page - bounds.xy;
-    if any(at < vec2<i32>(0)) || any(at >= bounds.zw) { return 0u; }
-    let i = u32(at.y * bounds.z + at.x);
-    let start = u32(volcanic_features[header + 1u + i / 4u][i % 4u]);
+    let entry = survey_page(header, bounds, page);
+    let start = u32(select(entry, -1.0 - entry, entry < 0.0));
     if start == 0u { return 0u; }
     let within = vec2<u32>(cell - 16 * page);
     let j = within.y * 16u + within.x;

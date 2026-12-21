@@ -509,6 +509,13 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
     let Some(t) = tradition(site, age) else {
         return out;
     };
+    // The distant blocks are made before the regional houses are styled.
+    // Keep their roof finish across the transition from individual houses.
+    if let Some(house) = t.house {
+        for block in &mut out.masses {
+            block.form = house.form();
+        }
+    }
     // A fraction of villages have a small sanctuary. Palaces, castles and
     // monumental civic complexes need a town. Hamlets only receive houses.
     let sanctuary = site.tier == Tier::Village
@@ -539,14 +546,25 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
         _ => 1,
     };
     let town = (site.tier >= Tier::MarketTown || sanctuary) && !ringed_elsewhere && temples > 0;
+    let civic_start = if !town {
+        None
+    } else if t.house == Some(ChineseHouse) && matches!(site.origin, super::SiteOrigin::Fabric(_)) {
+        chinese_hall_plot(site.seed, &out.buildings)
+    } else {
+        Some(0)
+    };
     let mut civic = std::iter::repeat_n([Some(t.civic), t.companion], temples)
         .flatten()
         .flatten();
-    for b in &mut out.buildings {
+    for (i, b) in out.buildings.iter_mut().enumerate() {
         if matches!(b.form, FORM_SPHERE | FORM_MOUND | FORM_PALISADE) {
             continue;
         }
-        let feature = if town { civic.next() } else { None };
+        let feature = if civic_start.is_some_and(|start| i >= start) {
+            civic.next()
+        } else {
+            None
+        };
         let residence = if b.form == FORM_STEPPED {
             None
         } else {
@@ -580,6 +598,25 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
         b.form = design.form();
     }
     out
+}
+
+/// The first two plots are always at the same corner of a 500 m district.
+/// Give roughly a third of districts a hall and gate, on neighbouring plots
+/// in a seeded row. Keep the order of the houses intact for water fitting.
+fn chinese_hall_plot(seed: u32, buildings: &[Building]) -> Option<usize> {
+    use super::sites::seed_unit_at;
+    if buildings.len() < 2 || seed_unit_at(seed, 76, 0) >= 1. / 3. {
+        return None;
+    }
+    let n = buildings.len() - 1;
+    let start = (seed_unit_at(seed, 76, 1) * n as f64) as usize;
+    (start..n).chain(0..start).find(|&i| {
+        let a = buildings[i].footprint;
+        let b = buildings[i + 1].footprint;
+        let [along, across] = a.to_local(b.centre[0], b.centre[1]);
+        // Allow the party gap and the variation in house width, but no street.
+        a.yaw == b.yaw && across.abs() < 0.01 && along.abs() <= a.half[0] + b.half[0] + 2.
+    })
 }
 
 /// Picks the first eligible building at or after `start` (wrapping) not already in `used`.

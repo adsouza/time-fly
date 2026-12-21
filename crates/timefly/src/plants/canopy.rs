@@ -144,6 +144,23 @@ impl Crowns {
             let b = first + 2 + (i + 1) % 5;
             self.indices.extend([first, b, a, first + 1, a, b]);
         }
+        // A tapered three-sided trunk connects the crown to the ground from
+        // every heading. Its tip ends inside the crown (Angkor's floating palms).
+        let trunk = self.positions.len() as u32;
+        let bark = plant_vertex_colour(PlantPart::Bark, 0., false);
+        self.positions
+            .push((base + Vec3::Y * (shoulder * h)).to_array());
+        self.normals.push(Vec3::Y.to_array());
+        self.colours.push(bark);
+        for i in 0..3 {
+            let angle = plant.yaw + std::f32::consts::TAU * i as f32 / 3.;
+            let side = Vec3::new(angle.cos(), 0., angle.sin());
+            self.positions.push((base + side * (0.04 * h)).to_array());
+            self.normals.push(side.to_array());
+            self.colours.push(bark);
+            self.indices
+                .extend([trunk, trunk + 1 + (i + 1) % 3, trunk + 1 + i]);
+        }
     }
 
     fn mesh(self) -> Mesh {
@@ -500,6 +517,34 @@ pub(super) fn add_systems(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_distant_palm_has_a_trunk_from_ground_into_the_crown() {
+        use timefly_core::region::biome::{BiomeClass, VegetationEra};
+        let palm = Plant {
+            kind: PlantKind::Palm,
+            local_m: DVec3::new(4., 12., 9.),
+            height_m: 20.,
+            yaw: 0.7,
+            seed: 9,
+            biome: BiomeClass::TemperateBroadleaf,
+            era: VegetationEra::Modern,
+        };
+        let mut mesh = Crowns::default();
+        mesh.add(&palm, DVec3::new(3., 10., 4.));
+        let bark = plant_vertex_colour(PlantPart::Bark, 0., false);
+        let (triangles, remainder) = mesh.indices.as_chunks::<3>();
+        assert!(remainder.is_empty());
+        let trunks = triangles
+            .iter()
+            .filter(|face| face.iter().all(|&i| mesh.colours[i as usize] == bark));
+        assert_eq!(trunks.clone().count(), 3);
+        for face in trunks {
+            let mut heights = face.iter().map(|&i| mesh.positions[i as usize][1]);
+            assert!(heights.clone().any(|y| y == 2.));
+            assert!(heights.any(|y| y > 2. + 0.64 * palm.height_m));
+        }
+    }
 
     #[test]
     fn range_tracks_sustained_gpu_load_and_recovers_slowly() {

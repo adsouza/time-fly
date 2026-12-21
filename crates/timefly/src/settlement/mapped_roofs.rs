@@ -65,7 +65,7 @@ pub(super) fn paint(
     let mut shown: Vec<_> = tiles
         .shown()
         .filter(|_| same_grid)
-        .filter(|(_, t)| !t.layout.survey.roofs.pages.is_empty())
+        .filter(|(_, t)| !t.layout.survey.roofs.is_empty())
         .map(|(k, t)| ((*k, t.entity), &*t.layout.survey.roofs))
         .collect();
     shown.sort_unstable_by_key(|(id, _)| *id);

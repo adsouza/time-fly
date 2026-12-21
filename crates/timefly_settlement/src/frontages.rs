@@ -32,6 +32,13 @@ fn cells(a: DVec2, b: DVec2) -> impl Iterator<Item = (i32, i32)> {
 }
 
 impl StreetFrontages {
+    /// Coarse terrain coverage of the surface streets used to align houses.
+    pub(crate) fn occupied_cells(&self) -> impl Iterator<Item = DVec2> + '_ {
+        self.cells
+            .keys()
+            .map(|&(x, z)| (DVec2::new(x as f64, z as f64) + 0.5) * CELL)
+    }
+
     pub fn insert(&mut self, id: u64, a: DVec2, b: DVec2, half: f64) {
         if a.distance_squared(b) < 0.01 {
             return;

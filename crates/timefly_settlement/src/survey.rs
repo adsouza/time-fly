@@ -502,6 +502,7 @@ impl Survey {
             raster.cover(x, z);
         }
         raster.mark_paved();
+        raster.mark_streets(&self.streets);
     }
 
     /// Drops OHM `min_height > 0` solids that have no lower solid overlapping their 2D bounds

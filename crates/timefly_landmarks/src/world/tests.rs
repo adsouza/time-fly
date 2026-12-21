@@ -205,6 +205,12 @@ fn suzhou_landmarks_evolve_across_their_historical_stages() {
     assert!(occupied(&at("beisi-pagoda", 1026), 0.0, 30.0, -14.0));
     assert!(!occupied(&at("beisi-pagoda", 1026), 0.0, 62.0, -14.0));
     assert!(occupied(&at("beisi-pagoda", 1229), 0.0, 62.0, -14.0));
+    for year in [26, 1229, 1450] {
+        let gate = at("panmen-gate", year);
+        // No raised lawn projecting out into the moat, and no gap below the gate.
+        assert!(!occupied(&gate, -180., 0.5, 60.));
+        assert!(occupied(&gate, -148., 0.3, -8.));
+    }
     assert!(!occupied(&at("panmen-gate", 26), 146.0, 25.0, 0.0));
     assert!(occupied(&at("panmen-gate", 1229), 146.0, 25.0, 0.0));
     assert!(!occupied(&at("panmen-gate", 1229), -142.0, 4.0, -52.0));

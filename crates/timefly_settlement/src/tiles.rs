@@ -2022,7 +2022,7 @@ impl TileJob {
                     || hits_rail
                     || prior.is_some_and(|h| h >= b.height_m)
                     || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
-                        timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
+                        timefly_core::settlement::sites::washes_over(&source.grid, x, z)
                             && !survey.shore.near(x, z, 0.)
                     })
                 {

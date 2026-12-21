@@ -250,9 +250,20 @@ pub(super) fn beisi_pagoda(s: &mut Site) {
 
 /// Panmen Gate & Ruiguang Pagoda (footprint 380 x 140 m, +X points NE from Panmen toward Ruiguang).
 pub(super) fn panmen_gate(s: &mut Site) {
-    s.block(GRASS, [0.0, 0.0, 372.0, 134.0], 0.0, 0.65);
-    // Moat channel entering the twin water gate at the SW end (-148, 0).
-    s.block(WATER, [-146.0, 28.0, 74.0, 36.0], 0.65, 1.05);
+    // The wall crosses this long site diagonally. Let the terrain carry the
+    // lawn right up to the moat, and seat the gate and grove on it directly.
+
+    // Join the twin openings to the 16 m painted channel (suzhou-inner-69)
+    // where it turns past the gate at (-159, 31).
+    let channel = [
+        [-154., 10.],
+        [-127., 10.],
+        [-134., 24.],
+        [-151., 34.],
+        [-165., 29.],
+        [-156., 20.],
+    ];
+    s.polygon([38, 57, 55], &channel.map(Vec2::from), 0., 0.55);
     let wall_col = if s.phase == Some("wu") {
         [152, 128, 92]
     } else {
@@ -260,15 +271,15 @@ pub(super) fn panmen_gate(s: &mut Site) {
     };
     let wall_h = if s.phase == Some("wu") { 6.5 } else { 8.5 };
     // Panmen Gate bastion and barbican around (-148, -4).
-    s.block(wall_col, [-148.0, -8.0, 44.0, 38.0], 0.65, wall_h);
-    s.block(DARK, [-148.0, 10.5, 9.0, 3.0], 0.65, 5.2);
-    s.block(DARK, [-132.0, 10.5, 6.0, 3.0], 0.65, 4.6);
+    s.block(wall_col, [-148.0, -8.0, 44.0, 38.0], 0.0, wall_h);
+    s.block(DARK, [-148.0, 10.5, 9.0, 3.0], 0.0, 5.2);
+    s.block(DARK, [-132.0, 10.5, 6.0, 3.0], 0.0, 4.6);
     jiangnan_hall(s, [-148.0, -8.0, 30.0, 16.0], wall_h, 6.2, PLASTER);
     if s.phase != Some("wu") {
         // Wumen humpback stone bridge over the moat approach.
-        s.block(GRANITE, [-108.0, 28.0, 24.0, 8.0], 0.65, 4.2);
-        s.block(GRANITE, [-126.0, 28.0, 16.0, 7.5], 0.65, 2.8);
-        s.block(GRANITE, [-90.0, 28.0, 16.0, 7.5], 0.65, 2.8);
+        s.block(GRANITE, [-108.0, 28.0, 24.0, 8.0], 0.0, 4.2);
+        s.block(GRANITE, [-126.0, 28.0, 16.0, 7.5], 0.0, 2.8);
+        s.block(GRANITE, [-90.0, 28.0, 16.0, 7.5], 0.0, 2.8);
         // Song Ruiguang Pagoda (43.2 m, 7 storeys) at the NE end (+146, 0).
         octagonal_pagoda(
             s,
@@ -288,15 +299,15 @@ pub(super) fn panmen_gate(s: &mut Site) {
     }
     if s.phase.is_none() {
         // Surviving Yuan/Ming barbican forecourt wing curving out in front of the water-and-land gate.
-        s.block(GRANITE, [-120.0, -28.0, 36.0, 10.0], 0.65, 8.2);
-        s.block(GRANITE, [-168.0, -34.0, 10.0, 42.0], 0.65, 8.2);
-        s.block(GRANITE, [-142.0, -52.0, 56.0, 9.0], 0.65, 8.2);
+        s.block(GRANITE, [-120.0, -28.0, 36.0, 10.0], 0.0, 8.2);
+        s.block(GRANITE, [-168.0, -34.0, 10.0, 42.0], 0.0, 8.2);
+        s.block(GRANITE, [-142.0, -52.0, 56.0, 9.0], 0.0, 8.2);
     }
     grove(
         s,
         12,
         |t| [-60.0 + 165.0 * t, -22.0 + 28.0 * (t * PI).sin()],
-        0.65,
+        0.0,
         10.0,
     );
 }
