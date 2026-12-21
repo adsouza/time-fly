@@ -915,5 +915,378 @@
         32.82279
       ]
     ]
+  },
+  {
+    "id": "kairouan",
+    "name": "Kairouan: Great Mosque of Kairouan, Aghlabid Basins",
+    "center": [
+      35.684175,
+      10.099615
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Great Mosque of Kairouan",
+        35.68174,
+        10.10383
+      ],
+      [
+        "Aghlabid Basins",
+        35.68661,
+        10.0954
+      ]
+    ]
+  },
+  {
+    "id": "hoi-an",
+    "name": "Hội An: Chùa Cầu, Trần Phú merchant houses",
+    "center": [
+      15.877095,
+      108.32676
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Chùa Cầu",
+        15.87711,
+        108.32602
+      ],
+      [
+        "Trần Phú merchant houses",
+        15.87708,
+        108.3275
+      ]
+    ]
+  },
+  {
+    "id": "luang-prabang",
+    "name": "Luang Prabang: Wat Xieng Thong, Haw Kham",
+    "center": [
+      19.894795,
+      102.13935
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Wat Xieng Thong",
+        19.89749,
+        102.14315
+      ],
+      [
+        "Haw Kham",
+        19.8921,
+        102.13555
+      ]
+    ]
+  },
+  {
+    "id": "bhaktapur",
+    "name": "Bhaktapur: Nyatapola Temple, Palace of Fifty-five Windows",
+    "center": [
+      27.67179,
+      85.42899
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Nyatapola Temple",
+        27.67141,
+        85.42937
+      ],
+      [
+        "Palace of Fifty-five Windows",
+        27.67217,
+        85.42861
+      ]
+    ]
+  },
+  {
+    "id": "jaisalmer",
+    "name": "Jaisalmer: Raj Mahal of Jaisalmer, Jain temple cluster",
+    "center": [
+      26.91246,
+      70.91266
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Raj Mahal of Jaisalmer",
+        26.91282,
+        70.91333
+      ],
+      [
+        "Jain temple cluster",
+        26.9121,
+        70.91199
+      ]
+    ]
+  },
+  {
+    "id": "pingyao",
+    "name": "Pingyao: Shilou Market Tower, Rishengchang draft bank",
+    "center": [
+      37.20411,
+      112.17801
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Shilou Market Tower",
+        37.20379,
+        112.17897
+      ],
+      [
+        "Rishengchang draft bank",
+        37.20443,
+        112.17705
+      ]
+    ]
+  },
+  {
+    "id": "gyeongju",
+    "name": "Gyeongju: Cheomseongdae, Hwangnyongsa, Daereungwon royal tombs",
+    "center": [
+      35.836313,
+      129.22165
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Cheomseongdae",
+        35.8347,
+        129.21899
+      ],
+      [
+        "Hwangnyongsa",
+        35.83671,
+        129.23291
+      ],
+      [
+        "Daereungwon royal tombs",
+        35.83753,
+        129.21305
+      ]
+    ]
+  },
+  {
+    "id": "ghadames",
+    "name": "Ghadamès: Ghadamès roof streets",
+    "center": [
+      30.13273,
+      9.49745
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Ghadamès roof streets",
+        30.13273,
+        9.49745
+      ]
+    ]
+  },
+  {
+    "id": "stone-town",
+    "name": "Stone Town: Old Fort of Zanzibar, House of Wonders",
+    "center": [
+      -6.161075,
+      39.189265
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Old Fort of Zanzibar",
+        -6.16124,
+        39.1889
+      ],
+      [
+        "House of Wonders",
+        -6.16091,
+        39.18963
+      ]
+    ]
+  },
+  {
+    "id": "harar",
+    "name": "Harar Jugol: Jugol courtyard houses",
+    "center": [
+      9.30992,
+      42.13793
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Jugol courtyard houses",
+        9.30992,
+        42.13793
+      ]
+    ]
+  },
+  {
+    "id": "ilha-mocambique",
+    "name": "Ilha de Moçambique: Nossa Senhora do Baluarte, Fort São Sebastião",
+    "center": [
+      -15.02879,
+      40.74416
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Nossa Senhora do Baluarte",
+        -15.0288,
+        40.7449
+      ],
+      [
+        "Fort São Sebastião",
+        -15.02878,
+        40.74342
+      ]
+    ]
+  },
+  {
+    "id": "saint-louis-senegal",
+    "name": "Saint-Louis: Saint-Louis Cathedral, Pont Faidherbe",
+    "center": [
+      16.02524,
+      -16.50283
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Saint-Louis Cathedral",
+        16.02471,
+        -16.50452
+      ],
+      [
+        "Pont Faidherbe",
+        16.02577,
+        -16.50114
+      ]
+    ]
+  },
+  {
+    "id": "ollantaytambo",
+    "name": "Ollantaytambo: Temple Hill, Ollantaytambo kanchas",
+    "center": [
+      -13.2573,
+      -72.265215
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Temple Hill",
+        -13.25738,
+        -72.26677
+      ],
+      [
+        "Ollantaytambo kanchas",
+        -13.25722,
+        -72.26366
+      ]
+    ]
+  },
+  {
+    "id": "fes-el-bali",
+    "name": "Fez: Al-Qarawiyyin Mosque, Chouara tannery",
+    "center": [
+      34.0654,
+      -4.97207
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Al-Qarawiyyin Mosque",
+        34.06476,
+        -4.97327
+      ],
+      [
+        "Chouara tannery",
+        34.06604,
+        -4.97087
+      ]
+    ]
+  },
+  {
+    "id": "lamu",
+    "name": "Lamu Old Town: Lamu Fort, Lamu waterfront houses",
+    "center": [
+      -2.268465,
+      40.90218
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Lamu Fort",
+        -2.26937,
+        40.90212
+      ],
+      [
+        "Lamu waterfront houses",
+        -2.26756,
+        40.90224
+      ]
+    ]
+  },
+  {
+    "id": "taos-pueblo",
+    "name": "Taos Pueblo: Hlauuma, North House, Hlaukwima, South House",
+    "center": [
+      36.43883,
+      -105.544645
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Hlauuma, North House",
+        36.43957,
+        -105.54504
+      ],
+      [
+        "Hlaukwima, South House",
+        36.43809,
+        -105.54425
+      ]
+    ]
+  },
+  {
+    "id": "acoma-pueblo",
+    "name": "Acoma Pueblo: Sky City mesa houses, San Estévan del Rey Mission",
+    "center": [
+      34.89589,
+      -107.58222
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Sky City mesa houses",
+        34.89646,
+        -107.58187
+      ],
+      [
+        "San Estévan del Rey Mission",
+        34.89532,
+        -107.58257
+      ]
+    ]
+  },
+  {
+    "id": "uxmal",
+    "name": "Uxmal: Pyramid of the Magician, Governor’s Palace",
+    "center": [
+      20.359795,
+      -89.77042
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Pyramid of the Magician",
+        20.36085,
+        -89.76968
+      ],
+      [
+        "Governor’s Palace",
+        20.35874,
+        -89.77116
+      ]
+    ]
   }
 ]

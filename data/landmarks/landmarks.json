@@ -53482,8 +53482,8 @@
       "group": "chan-chan",
       "name": "Chan Chan · Nik An",
       "category": "ancient",
-      "anchor": [-8.1038, -79.0757],
-      "yaw_deg": 356,
+      "anchor": [-8.111126, -79.074817],
+      "yaw_deg": 18,
       "footprint": {
         "rect": [432, 290]
       },
@@ -53569,6 +53569,7 @@
           },
           "model": "talud_tablero",
           "sources": [
+            "https://www.openstreetmap.org/way/365920721 (Nik An enclosure centre and axis)",
             "https://chanchan.gob.pe/chan-chan-ejecutan-plan-de-mantenimiento-en-tres-conjuntos-amurallados/",
             "https://whc.unesco.org/en/list/366/",
             "Representative late Chimú enclosure of about 12 hectares. Wall heights, internal courts, 1400 construction and 1470 transition are approximate."
@@ -53649,6 +53650,7 @@
           },
           "model": "talud_tablero",
           "sources": [
+            "https://www.openstreetmap.org/way/365920721 (Nik An enclosure centre and axis)",
             "https://chanchan.gob.pe/chan-chan-ejecutan-plan-de-mantenimiento-en-tres-conjuntos-amurallados/",
             "https://whc.unesco.org/en/list/366/",
             "Representative late Chimú enclosure of about 12 hectares. Wall heights, internal courts, 1400 construction and 1470 transition are approximate."
@@ -61153,10 +61155,10 @@
       "group": "inscriptions",
       "name": "Temple of the Inscriptions",
       "category": "temple",
-      "anchor": [17.4836, -92.0468],
-      "yaw_deg": 274,
+      "anchor": [17.483605, -92.046947],
+      "yaw_deg": 303,
       "footprint": {
-        "rect": [64, 60]
+        "rect": [62, 56]
       },
       "ground": {
         "kind": "pad",
@@ -94543,8 +94545,2645 @@
       ]
     },
     {
-      "id": "bibi-khanym",
+      "id": "uqba-mosque",
+      "group": "kairouan",
       "rank": 1099,
+      "name": "Great Mosque of Kairouan",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.68174,
+        10.10383
+      ],
+      "yaw_deg": 331,
+      "footprint": {
+        "rect": [
+          132,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 670,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uqba-mosque",
+            "phase": "foundation"
+          },
+          "top_m": 6,
+          "caption": "first prayer enclosure",
+          "sources": [
+            "https://whc.unesco.org/en/list/499/",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan"
+          ]
+        },
+        {
+          "from": 836,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uqba-mosque",
+            "phase": "aghlabid"
+          },
+          "top_m": 31.5,
+          "caption": "hypostyle hall and three-stage square minaret",
+          "sources": [
+            "https://whc.unesco.org/en/list/499/",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aghlabid-basins",
+      "group": "kairouan",
+      "rank": 1100,
+      "name": "Aghlabid Basins",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.68661,
+        10.0954
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          178,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aghlabid-basins",
+            "phase": "reservoir"
+          },
+          "top_m": 4.8,
+          "caption": "settling tank and buttressed main reservoir",
+          "sources": [
+            "https://whc.unesco.org/en/list/499/",
+            "https://en.wikipedia.org/wiki/Aghlabid_Basins"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chua-cau",
+      "group": "hoi-an",
+      "rank": 1101,
+      "name": "Chùa Cầu",
+      "category": "Historic buildings",
+      "anchor": [
+        15.87711,
+        108.32602
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          24,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1595,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chua-cau",
+            "phase": "bridge"
+          },
+          "top_m": 6,
+          "caption": "roofed timber crossing between the merchant quarters",
+          "sources": [
+            "https://whc.unesco.org/en/list/948/",
+            "https://en.wikipedia.org/wiki/Japanese_Covered_Bridge"
+          ]
+        },
+        {
+          "from": 1653,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chua-cau",
+            "phase": "shrine"
+          },
+          "top_m": 8,
+          "caption": "shrine to the north of the bridge",
+          "sources": [
+            "https://whc.unesco.org/en/list/948/",
+            "https://en.wikipedia.org/wiki/Japanese_Covered_Bridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hoi-an-merchants",
+      "group": "hoi-an",
+      "rank": 1102,
+      "name": "Trần Phú merchant houses",
+      "category": "Historic buildings",
+      "anchor": [
+        15.87708,
+        108.3275
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          66,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hoi-an-merchants",
+            "phase": "port"
+          },
+          "top_m": 6,
+          "caption": "single-storey trading houses with open light wells",
+          "sources": [
+            "https://whc.unesco.org/en/list/948/",
+            "https://en.wikipedia.org/wiki/Hội_An"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hoi-an-merchants",
+            "phase": "shop"
+          },
+          "top_m": 9,
+          "caption": "ochre shophouses with shuttered timber galleries",
+          "sources": [
+            "https://whc.unesco.org/en/list/948/",
+            "https://en.wikipedia.org/wiki/Hội_An"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wat-xieng-thong",
+      "group": "luang-prabang",
+      "rank": 1103,
+      "name": "Wat Xieng Thong",
+      "category": "Historic buildings",
+      "anchor": [
+        19.89749,
+        102.14315
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          64,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1560,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wat-xieng-thong",
+            "phase": "sim"
+          },
+          "top_m": 15,
+          "caption": "low sweeping roofs of the royal sim",
+          "sources": [
+            "https://whc.unesco.org/en/list/479/",
+            "https://en.wikipedia.org/wiki/Wat_Xieng_Thong"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wat-xieng-thong",
+            "phase": "carriage"
+          },
+          "top_m": 18,
+          "caption": "gilded funeral carriage hall beside the sim",
+          "sources": [
+            "https://whc.unesco.org/en/list/479/",
+            "https://en.wikipedia.org/wiki/Wat_Xieng_Thong"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haw-kham",
+      "group": "luang-prabang",
+      "rank": 1104,
+      "name": "Haw Kham",
+      "category": "Historic buildings",
+      "anchor": [
+        19.8921,
+        102.13555
+      ],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [
+          78,
+          59
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1904,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haw-kham",
+            "phase": "palace"
+          },
+          "top_m": 24,
+          "caption": "white palace with a gilded central spire",
+          "sources": [
+            "https://whc.unesco.org/en/list/479/",
+            "https://en.wikipedia.org/wiki/Royal_Palace,_Luang_Prabang"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyatapola",
+      "group": "bhaktapur",
+      "rank": 1105,
+      "name": "Nyatapola Temple",
+      "category": "Historic buildings",
+      "anchor": [
+        27.67141,
+        85.42937
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          38,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1702,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nyatapola",
+            "phase": "malla"
+          },
+          "top_m": 33,
+          "caption": "five pagoda roofs above five guardian terraces",
+          "sources": [
+            "https://whc.unesco.org/en/list/121/",
+            "https://en.wikipedia.org/wiki/Nyatapola_Temple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fifty-five-windows",
+      "group": "bhaktapur",
+      "rank": 1106,
+      "name": "Palace of Fifty-five Windows",
+      "category": "Historic buildings",
+      "anchor": [
+        27.67217,
+        85.42861
+      ],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [
+          74,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1708,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fifty-five-windows",
+            "phase": "palace"
+          },
+          "top_m": 14,
+          "caption": "brick and carved timber palace",
+          "sources": [
+            "https://whc.unesco.org/en/list/121/",
+            "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+          ]
+        },
+        {
+          "from": 1754,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fifty-five-windows",
+            "phase": "gate"
+          },
+          "top_m": 16,
+          "caption": "gilded portal to the royal courts",
+          "sources": [
+            "https://whc.unesco.org/en/list/121/",
+            "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jaisalmer-raj-mahal",
+      "group": "jaisalmer",
+      "rank": 1107,
+      "name": "Raj Mahal of Jaisalmer",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        26.91282,
+        70.91333
+      ],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [
+          67,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1156,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jaisalmer-raj-mahal",
+            "phase": "keep"
+          },
+          "top_m": 12,
+          "caption": "sandstone keep on Trikuta Hill",
+          "sources": [
+            "https://whc.unesco.org/en/list/247/",
+            "https://en.wikipedia.org/wiki/Jaisalmer_Fort"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jaisalmer-raj-mahal",
+            "phase": "palace"
+          },
+          "top_m": 26,
+          "caption": "palace galleries with projecting bays and domed chhatris",
+          "sources": [
+            "https://whc.unesco.org/en/list/247/",
+            "https://en.wikipedia.org/wiki/Jaisalmer_Fort"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jaisalmer-jain",
+      "group": "jaisalmer",
+      "rank": 1108,
+      "name": "Jain temple cluster",
+      "category": "Historic buildings",
+      "anchor": [
+        26.9121,
+        70.91199
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          52,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jaisalmer-jain",
+            "phase": "temples"
+          },
+          "top_m": 17,
+          "caption": "cluster of ribbed sandstone shikharas",
+          "sources": [
+            "https://whc.unesco.org/en/list/247/",
+            "https://en.wikipedia.org/wiki/Jaisalmer_Fort"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pingyao-market-tower",
+      "group": "pingyao",
+      "rank": 1109,
+      "name": "Shilou Market Tower",
+      "category": "Historic buildings",
+      "anchor": [
+        37.20379,
+        112.17897
+      ],
+      "yaw_deg": 13,
+      "footprint": {
+        "rect": [
+          20,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1688,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pingyao-market-tower",
+            "phase": "qing"
+          },
+          "top_m": 18.5,
+          "caption": "three glazed roofs over the South Street passage",
+          "sources": [
+            "https://whc.unesco.org/en/list/812/",
+            "https://imaginoso.com/china/pingyao/pingyao-city-tower-detail-view-south-elevation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rishengchang",
+      "group": "pingyao",
+      "rank": 1110,
+      "name": "Rishengchang draft bank",
+      "category": "Historic buildings",
+      "anchor": [
+        37.20443,
+        112.17705
+      ],
+      "yaw_deg": 13,
+      "footprint": {
+        "rect": [
+          70,
+          29
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1780,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rishengchang",
+            "phase": "dye"
+          },
+          "top_m": 6,
+          "caption": "dye merchant courtyard",
+          "sources": [
+            "https://whc.unesco.org/en/list/812/",
+            "https://en.wikipedia.org/wiki/Rishengchang"
+          ]
+        },
+        {
+          "from": 1823,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rishengchang",
+            "phase": "bank"
+          },
+          "top_m": 9,
+          "caption": "three successive courts of the draft bank",
+          "sources": [
+            "https://whc.unesco.org/en/list/812/",
+            "https://en.wikipedia.org/wiki/Rishengchang"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cheomseongdae",
+      "group": "gyeongju",
+      "rank": 1111,
+      "name": "Cheomseongdae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.8347,
+        129.21899
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          10,
+          10
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 647,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cheomseongdae",
+            "phase": "silla"
+          },
+          "top_m": 9.17,
+          "caption": "granite observatory with a square cap",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Cheomseongdae"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hwangnyongsa",
+      "group": "gyeongju",
+      "rank": 1112,
+      "name": "Hwangnyongsa",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.83671,
+        129.23291
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          150,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 570,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hwangnyongsa",
+            "phase": "hall"
+          },
+          "top_m": 18,
+          "caption": "Silla temple hall",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Hwangnyongsa"
+          ]
+        },
+        {
+          "from": 645,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hwangnyongsa",
+            "phase": "pagoda"
+          },
+          "top_m": 80,
+          "caption": "nine-storey timber pagoda",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Hwangnyongsa"
+          ]
+        },
+        {
+          "from": 1238,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hwangnyongsa",
+            "phase": "footings"
+          },
+          "top_m": 1.8,
+          "caption": "stone bases after the Mongol invasion",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Hwangnyongsa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daereungwon",
+      "group": "gyeongju",
+      "rank": 1113,
+      "name": "Daereungwon royal tombs",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.83753,
+        129.21305
+      ],
+      "yaw_deg": 4,
+      "footprint": {
+        "rect": [
+          210,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "daereungwon",
+            "phase": "early"
+          },
+          "top_m": 14,
+          "caption": "early Silla burial mounds",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Daereungwon"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "daereungwon",
+            "phase": "royal"
+          },
+          "top_m": 22,
+          "caption": "great paired tumuli and satellite burials",
+          "sources": [
+            "https://whc.unesco.org/en/list/976/",
+            "https://en.wikipedia.org/wiki/Daereungwon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ghadames-roofs",
+      "group": "ghadames",
+      "rank": 1114,
+      "name": "Ghadamès roof streets",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.13273,
+        9.49745
+      ],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [
+          104,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ghadames-roofs",
+            "phase": "oasis"
+          },
+          "top_m": 6,
+          "caption": "earthen houses lining shaded lanes",
+          "sources": [
+            "https://whc.unesco.org/en/list/362/",
+            "https://en.wikipedia.org/wiki/Ghadames"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ghadames-roofs",
+            "phase": "terraces"
+          },
+          "top_m": 11,
+          "caption": "upper rooms spanning alleys and limewashed rooftop paths",
+          "sources": [
+            "https://whc.unesco.org/en/list/362/",
+            "https://en.wikipedia.org/wiki/Ghadames"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "djenne-market",
+      "group": "djenne",
+      "rank": 1115,
+      "name": "Djenné market quarter",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        13.90597,
+        -4.55499
+      ],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [
+          94,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "djenne-market",
+            "phase": "market"
+          },
+          "top_m": 5,
+          "caption": "raised earth compounds off the mosque square",
+          "sources": [
+            "https://whc.unesco.org/en/list/116/",
+            "https://en.wikipedia.org/wiki/Djenné"
+          ]
+        },
+        {
+          "from": 1861,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "djenne-market",
+            "phase": "porches"
+          },
+          "top_m": 10,
+          "caption": "buttressed two-storey houses with projecting toron",
+          "sources": [
+            "https://whc.unesco.org/en/list/116/",
+            "https://en.wikipedia.org/wiki/Djenné"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zanzibar-old-fort",
+      "group": "stone-town",
+      "rank": 1116,
+      "name": "Old Fort of Zanzibar",
+      "category": "Historic buildings",
+      "anchor": [
+        -6.16124,
+        39.1889
+      ],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [
+          94,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1710,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zanzibar-old-fort",
+            "phase": "oman"
+          },
+          "top_m": 11,
+          "caption": "Omani fort with round towers and open courtyard",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/Old_Fort_of_Zanzibar"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zanzibar-old-fort",
+            "phase": "stage"
+          },
+          "top_m": 11,
+          "caption": "courtyard amphitheatre",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/Old_Fort_of_Zanzibar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beit-al-ajaib",
+      "group": "stone-town",
+      "rank": 1117,
+      "name": "House of Wonders",
+      "category": "Historic buildings",
+      "anchor": [
+        -6.16091,
+        39.18963
+      ],
+      "yaw_deg": 236,
+      "footprint": {
+        "rect": [
+          51,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1883,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beit-al-ajaib",
+            "phase": "palace"
+          },
+          "top_m": 18,
+          "caption": "broad iron-supported verandas facing the sea",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/House_of_Wonders"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beit-al-ajaib",
+            "phase": "clock"
+          },
+          "top_m": 30,
+          "caption": "clock tower added after the bombardment",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/House_of_Wonders"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "beit-al-ajaib",
+            "phase": "collapse"
+          },
+          "top_m": 18,
+          "caption": "loss of the clock tower and front galleries",
+          "sources": [
+            "https://whc.unesco.org/en/list/173/",
+            "https://en.wikipedia.org/wiki/House_of_Wonders"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harar-jugol",
+      "group": "harar",
+      "rank": 1118,
+      "name": "Jugol courtyard houses",
+      "category": "Historic buildings",
+      "anchor": [
+        9.30992,
+        42.13793
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          72,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1560,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "harar-jugol",
+            "phase": "adai"
+          },
+          "top_m": 6,
+          "caption": "whitewashed Harari compounds around stepped inner courts",
+          "sources": [
+            "https://whc.unesco.org/en/list/1189/",
+            "https://en.wikipedia.org/wiki/Harar"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "harar-jugol",
+            "phase": "merchant"
+          },
+          "top_m": 13,
+          "caption": "Indian merchant house with a timber gallery among the compounds",
+          "sources": [
+            "https://whc.unesco.org/en/list/1189/",
+            "https://en.wikipedia.org/wiki/Harar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baluarte-chapel",
+      "group": "ilha-mocambique",
+      "rank": 1119,
+      "name": "Nossa Senhora do Baluarte",
+      "category": "Historic buildings",
+      "anchor": [
+        -15.0288,
+        40.7449
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          24,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1522,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baluarte-chapel",
+            "phase": "manueline"
+          },
+          "top_m": 9,
+          "caption": "white vaulted chapel on the eastern point",
+          "sources": [
+            "https://whc.unesco.org/en/list/599/",
+            "https://en.wikipedia.org/wiki/Chapel_of_Nossa_Senhora_de_Baluarte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sao-sebastiao",
+      "group": "ilha-mocambique",
+      "rank": 1120,
+      "name": "Fort São Sebastião",
+      "category": "Historic buildings",
+      "anchor": [
+        -15.02878,
+        40.74342
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          208,
+          148
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1558,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "sao-sebastiao",
+            "phase": "works"
+          },
+          "top_m": 4,
+          "caption": "coral-stone ramparts under construction",
+          "sources": [
+            "https://whc.unesco.org/en/list/599/",
+            "https://en.wikipedia.org/wiki/Island_of_Mozambique"
+          ]
+        },
+        {
+          "from": 1583,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sao-sebastiao",
+            "phase": "garrison"
+          },
+          "top_m": 13,
+          "caption": "bastioned fort guarding the channel",
+          "sources": [
+            "https://whc.unesco.org/en/list/599/",
+            "https://en.wikipedia.org/wiki/Island_of_Mozambique"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-louis-cathedral",
+      "group": "saint-louis-senegal",
+      "rank": 1121,
+      "name": "Saint-Louis Cathedral",
+      "category": "Historic buildings",
+      "anchor": [
+        16.02471,
+        -16.50452
+      ],
+      "yaw_deg": 187,
+      "footprint": {
+        "rect": [
+          50,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1828,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-louis-cathedral",
+            "phase": "church"
+          },
+          "top_m": 18,
+          "caption": "twin towers on the south side of the square",
+          "sources": [
+            "https://whc.unesco.org/en/list/956/",
+            "https://mapcarta.com/W195136947"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pont-faidherbe",
+      "group": "saint-louis-senegal",
+      "rank": 1122,
+      "name": "Pont Faidherbe",
+      "category": "bridge",
+      "anchor": [
+        16.02577,
+        -16.50114
+      ],
+      "yaw_deg": 92.6,
+      "footprint": {
+        "rect": [
+          516,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1865,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pont-faidherbe",
+            "phase": "pontoon"
+          },
+          "top_m": 2,
+          "caption": "wooden deck carried across the channel on pontoons",
+          "sources": [
+            "https://whc.unesco.org/en/list/956/",
+            "https://en.wikipedia.org/wiki/Faidherbe_Bridge"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pont-faidherbe",
+            "phase": "steel"
+          },
+          "top_m": 15,
+          "caption": "eight riveted metal spans to Sor",
+          "sources": [
+            "https://whc.unesco.org/en/list/956/",
+            "https://en.wikipedia.org/wiki/Faidherbe_Bridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ollanta-temple-hill",
+      "group": "ollantaytambo",
+      "rank": 1123,
+      "name": "Temple Hill",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -13.25738,
+        -72.26677
+      ],
+      "yaw_deg": 283,
+      "footprint": {
+        "rect": [
+          118,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ollanta-temple-hill",
+            "phase": "terraces"
+          },
+          "top_m": 34,
+          "caption": "steep retaining terraces up Temple Hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ollantaytambo",
+            "https://www.perurail.com/blog-en/the-archaeological-complex-of-ollantaytambo/"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ollanta-temple-hill",
+            "phase": "monoliths"
+          },
+          "top_m": 38,
+          "caption": "unfinished wall of six pink monoliths",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ollantaytambo",
+            "https://www.perurail.com/blog-en/the-archaeological-complex-of-ollantaytambo/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ollanta-kancha",
+      "group": "ollantaytambo",
+      "rank": 1124,
+      "name": "Ollantaytambo kanchas",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -13.25722,
+        -72.26366
+      ],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [
+          100,
+          85
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ollanta-kancha",
+            "phase": "inca"
+          },
+          "top_m": 7,
+          "caption": "stone courtyard blocks on the Inca grid",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ollantaytambo",
+            "https://en.wikipedia.org/wiki/Ollantaytambo"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ollanta-kancha",
+            "phase": "colonial"
+          },
+          "top_m": 7,
+          "caption": "tiled roofs above surviving stone walls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ollantaytambo",
+            "https://en.wikipedia.org/wiki/Ollantaytambo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-qarawiyyin",
+      "group": "fes-el-bali",
+      "rank": 1125,
+      "name": "Al-Qarawiyyin Mosque",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.06476,
+        -4.97327
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          91,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 859,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-qarawiyyin",
+            "phase": "idrisid"
+          },
+          "top_m": 8,
+          "caption": "first prayer enclosure",
+          "sources": [
+            "https://whc.unesco.org/en/list/170/",
+            "https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin"
+          ]
+        },
+        {
+          "from": 956,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-qarawiyyin",
+            "phase": "zenata"
+          },
+          "top_m": 26.75,
+          "caption": "enlarged courtyard with square minaret",
+          "sources": [
+            "https://whc.unesco.org/en/list/170/",
+            "https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin"
+          ]
+        },
+        {
+          "from": 1143,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-qarawiyyin",
+            "phase": "almoravid"
+          },
+          "top_m": 26.75,
+          "caption": "ten parallel roofs of the extended hall",
+          "sources": [
+            "https://whc.unesco.org/en/list/170/",
+            "https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chouara",
+      "group": "fes-el-bali",
+      "rank": 1126,
+      "name": "Chouara tannery",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.06604,
+        -4.97087
+      ],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [
+          67,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chouara",
+            "phase": "vats"
+          },
+          "top_m": 9,
+          "caption": "lime pits and dye vats beside the river",
+          "sources": [
+            "https://whc.unesco.org/en/list/170/",
+            "https://en.wikipedia.org/wiki/Chouara_Tannery"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qorikancha",
+      "group": "cusco",
+      "rank": 1127,
+      "name": "Qorikancha and Santo Domingo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -13.52021,
+        -71.97541
+      ],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [
+          93,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qorikancha",
+            "phase": "sun"
+          },
+          "top_m": 13,
+          "caption": "gold band above the fitted stone of the Sun Temple",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Coricancha"
+          ]
+        },
+        {
+          "from": 1533,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "qorikancha",
+            "phase": "stripped"
+          },
+          "top_m": 6,
+          "caption": "stripped Inca precinct",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Coricancha"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qorikancha",
+            "phase": "convent"
+          },
+          "top_m": 26,
+          "caption": "convent raised over the surviving Inca walls",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Coricancha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cusco-cathedral",
+      "group": "cusco",
+      "rank": 1128,
+      "name": "Cusco Cathedral",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -13.51628,
+        -71.97785
+      ],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [
+          94,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cusco-cathedral",
+            "phase": "palace"
+          },
+          "top_m": 10,
+          "caption": "Viracocha’s palace on the plaza",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Cusco_Cathedral"
+          ]
+        },
+        {
+          "from": 1560,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "cusco-cathedral",
+            "phase": "works"
+          },
+          "top_m": 12,
+          "caption": "cathedral walls rising on the Inca site",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Cusco_Cathedral"
+          ]
+        },
+        {
+          "from": 1664,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cusco-cathedral",
+            "phase": "cathedral"
+          },
+          "top_m": 33,
+          "caption": "twin belfries above three naves",
+          "sources": [
+            "https://whc.unesco.org/en/list/273/",
+            "https://en.wikipedia.org/wiki/Cusco_Cathedral"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lamu-fort",
+      "group": "lamu",
+      "rank": 1129,
+      "name": "Lamu Fort",
+      "category": "Historic buildings",
+      "anchor": [
+        -2.26937,
+        40.90212
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          56,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1813,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lamu-fort",
+            "phase": "base"
+          },
+          "top_m": 5,
+          "caption": "first storey of the Omani fort",
+          "sources": [
+            "https://whc.unesco.org/en/list/1055/",
+            "https://en.wikipedia.org/wiki/Lamu_Fort"
+          ]
+        },
+        {
+          "from": 1821,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lamu-fort",
+            "phase": "garrison"
+          },
+          "top_m": 12,
+          "caption": "two-storey coral fort overlooking the square",
+          "sources": [
+            "https://whc.unesco.org/en/list/1055/",
+            "https://en.wikipedia.org/wiki/Lamu_Fort"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lamu-waterfront",
+      "group": "lamu",
+      "rank": 1130,
+      "name": "Lamu waterfront houses",
+      "category": "Historic buildings",
+      "anchor": [
+        -2.26756,
+        40.90224
+      ],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [
+          82,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lamu-waterfront",
+            "phase": "coral"
+          },
+          "top_m": 7,
+          "caption": "coral courtyard houses",
+          "sources": [
+            "https://whc.unesco.org/en/list/1055/",
+            "https://en.wikipedia.org/wiki/Lamu"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lamu-waterfront",
+            "phase": "verandas"
+          },
+          "top_m": 11,
+          "caption": "timber verandas facing the waterfront",
+          "sources": [
+            "https://whc.unesco.org/en/list/1055/",
+            "https://en.wikipedia.org/wiki/Lamu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taos-north",
+      "group": "taos-pueblo",
+      "rank": 1131,
+      "name": "Hlauuma, North House",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.43957,
+        -105.54504
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          133,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taos-north",
+            "phase": "early"
+          },
+          "top_m": 6,
+          "caption": "low adobe cluster north of the stream",
+          "sources": [
+            "https://whc.unesco.org/en/list/492/",
+            "https://en.wikipedia.org/wiki/Taos_Pueblo"
+          ]
+        },
+        {
+          "from": 1540,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "taos-north",
+            "phase": "terraces"
+          },
+          "top_m": 15,
+          "caption": "five terraces of stepped adobe rooms",
+          "sources": [
+            "https://whc.unesco.org/en/list/492/",
+            "https://en.wikipedia.org/wiki/Taos_Pueblo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taos-south",
+      "group": "taos-pueblo",
+      "rank": 1132,
+      "name": "Hlaukwima, South House",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.43809,
+        -105.54425
+      ],
+      "yaw_deg": 268,
+      "footprint": {
+        "rect": [
+          110,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taos-south",
+            "phase": "south"
+          },
+          "top_m": 12,
+          "caption": "terraced South House facing the plaza",
+          "sources": [
+            "https://whc.unesco.org/en/list/492/",
+            "https://en.wikipedia.org/wiki/Taos_Pueblo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acoma-rows",
+      "group": "acoma-pueblo",
+      "rank": 1133,
+      "name": "Sky City mesa houses",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.89646,
+        -107.58187
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          158,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "acoma-rows",
+            "phase": "early"
+          },
+          "top_m": 6,
+          "caption": "short sandstone rows",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/Acoma_Pueblo"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "acoma-rows",
+            "phase": "mesa"
+          },
+          "top_m": 9,
+          "caption": "three parallel rows on the mesa",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/Acoma_Pueblo"
+          ]
+        },
+        {
+          "from": 1599,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "acoma-rows",
+            "phase": "damage"
+          },
+          "top_m": 3,
+          "caption": "surviving rooms after the siege",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/Acoma_Pueblo"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "acoma-rows",
+            "phase": "rebuilt"
+          },
+          "top_m": 9,
+          "caption": "rebuilt terraced dwellings",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/Acoma_Pueblo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-estevan",
+      "group": "acoma-pueblo",
+      "rank": 1134,
+      "name": "San Estévan del Rey Mission",
+      "category": "Historic buildings",
+      "anchor": [
+        34.89532,
+        -107.58257
+      ],
+      "yaw_deg": 2,
+      "footprint": {
+        "rect": [
+          86,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1629,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "san-estevan",
+            "phase": "walls"
+          },
+          "top_m": 5,
+          "caption": "mission walls rising on the mesa",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/San_Estévan_del_Rey_Mission_Church"
+          ]
+        },
+        {
+          "from": 1641,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-estevan",
+            "phase": "mission"
+          },
+          "top_m": 15,
+          "caption": "adobe nave, twin bells and convento",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/San_Estévan_del_Rey_Mission_Church"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uxmal-magician",
+      "group": "uxmal",
+      "rank": 1135,
+      "name": "Pyramid of the Magician",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        20.36085,
+        -89.76968
+      ],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [
+          76,
+          67
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-magician",
+            "phase": "early"
+          },
+          "top_m": 16,
+          "caption": "earlier sanctuary within the later pyramid",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-magician",
+            "phase": "puuc"
+          },
+          "top_m": 35,
+          "caption": "oval pyramid with steep axial stairs",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-magician",
+            "phase": "ruin"
+          },
+          "top_m": 32,
+          "caption": "weathered limestone sanctuary",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-magician",
+            "phase": "conserved"
+          },
+          "top_m": 35,
+          "caption": "consolidated temple and western stair",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uxmal-governor",
+      "group": "uxmal",
+      "rank": 1136,
+      "name": "Governor’s Palace",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        20.35874,
+        -89.77116
+      ],
+      "yaw_deg": 343,
+      "footprint": {
+        "rect": [
+          154,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-governor",
+            "phase": "court"
+          },
+          "top_m": 20,
+          "caption": "long Puuc mosaic frieze on a stepped platform",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://www.difusion.inah.gob.mx/images/guias/371/uxmal_editado.pdf"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "uxmal-governor",
+            "phase": "stone"
+          },
+          "top_m": 19,
+          "caption": "exposed stone chambers",
+          "sources": [
+            "https://whc.unesco.org/en/list/791/",
+            "https://www.difusion.inah.gob.mx/images/guias/371/uxmal_editado.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palenque-palace",
+      "group": "palenque",
+      "rank": 1137,
+      "name": "Palace of Palenque",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.48407,
+        -92.04617
+      ],
+      "yaw_deg": 19,
+      "footprint": {
+        "rect": [
+          96,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 654,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-palace",
+            "phase": "pakal"
+          },
+          "top_m": 15,
+          "caption": "Pakal’s palace courts",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        },
+        {
+          "from": 750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-palace",
+            "phase": "tower"
+          },
+          "top_m": 26,
+          "caption": "four-storey tower over the courtyards",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-palace",
+            "phase": "ruin"
+          },
+          "top_m": 22,
+          "caption": "roofless galleries and tower",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-palace",
+            "phase": "restored"
+          },
+          "top_m": 26,
+          "caption": "stabilised masonry and reconstructed tower roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palenque-cross",
+      "group": "palenque",
+      "rank": 1138,
+      "name": "Temple of the Cross",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.48292,
+        -92.04523
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          60,
+          55
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 692,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-cross",
+            "phase": "sanctuary"
+          },
+          "top_m": 22,
+          "caption": "sanctuary with a pierced roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "palenque-cross",
+            "phase": "ruin"
+          },
+          "top_m": 18,
+          "caption": "exposed masonry of the Cross Group",
+          "sources": [
+            "https://whc.unesco.org/en/list/411/",
+            "https://en.wikipedia.org/wiki/Palenque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chan-chan-bandelier",
+      "group": "chan-chan",
+      "rank": 1139,
+      "name": "Ñain An (Bandelier)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -8.10357,
+        -79.07075
+      ],
+      "yaw_deg": 21,
+      "footprint": {
+        "rect": [
+          385,
+          315
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chan-chan-bandelier",
+            "phase": "chimu"
+          },
+          "top_m": 10,
+          "caption": "walled adobe courts and ranks of storerooms",
+          "sources": [
+            "https://whc.unesco.org/en/list/366/",
+            "https://www.openstreetmap.org/way/630946931"
+          ]
+        },
+        {
+          "from": 1470,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chan-chan-bandelier",
+            "phase": "ruin"
+          },
+          "top_m": 5,
+          "caption": "eroding enclosure and exposed foundations",
+          "sources": [
+            "https://whc.unesco.org/en/list/366/",
+            "https://www.openstreetmap.org/way/630946931"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spruce-tree-house",
+      "group": "mesa-verde",
+      "rank": 1140,
+      "name": "Spruce Tree House",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.18395,
+        -108.48699
+      ],
+      "yaw_deg": 174,
+      "footprint": {
+        "rect": [
+          91,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1211,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "spruce-tree-house",
+            "phase": "early"
+          },
+          "top_m": 20,
+          "caption": "first rooms beneath the sandstone shelf",
+          "sources": [
+            "https://whc.unesco.org/en/list/27/",
+            "https://www.nps.gov/places/sth_overlook.htm"
+          ]
+        },
+        {
+          "from": 1278,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "spruce-tree-house",
+            "phase": "village"
+          },
+          "top_m": 20,
+          "caption": "masonry village with eight kivas",
+          "sources": [
+            "https://whc.unesco.org/en/list/27/",
+            "https://www.nps.gov/places/sth_overlook.htm"
+          ]
+        },
+        {
+          "from": 1290,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "spruce-tree-house",
+            "phase": "ruin"
+          },
+          "top_m": 20,
+          "caption": "roofless rooms sheltered by the alcove",
+          "sources": [
+            "https://whc.unesco.org/en/list/27/",
+            "https://www.nps.gov/places/sth_overlook.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tetitla",
+      "group": "teotihuacan",
+      "rank": 1141,
+      "name": "Tetitla apartment compound",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        19.68859,
+        -98.85373
+      ],
+      "yaw_deg": 15.5,
+      "footprint": {
+        "rect": [
+          66,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tetitla",
+            "phase": "apartments"
+          },
+          "top_m": 5.1,
+          "caption": "plastered rooms around a grid of patios",
+          "sources": [
+            "https://whc.unesco.org/en/list/414/",
+            "https://anth.la.psu.edu/wp-content/uploads/sites/3/2022/06/Evans-Nichols-2016-Water-temples-Teotihuacan.pdf#page=14"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tetitla",
+            "phase": "ruin"
+          },
+          "top_m": 1.6,
+          "caption": "exposed courtyard partitions",
+          "sources": [
+            "https://whc.unesco.org/en/list/414/",
+            "https://anth.la.psu.edu/wp-content/uploads/sites/3/2022/06/Evans-Nichols-2016-Water-temples-Teotihuacan.pdf#page=14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atetelco",
+      "group": "teotihuacan",
+      "rank": 1142,
+      "name": "Atetelco",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        19.68958,
+        -98.85721
+      ],
+      "yaw_deg": 15.5,
+      "footprint": {
+        "rect": [
+          82,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "atetelco",
+            "phase": "apartments"
+          },
+          "top_m": 7,
+          "caption": "painted apartment patios and central platform",
+          "sources": [
+            "https://whc.unesco.org/en/list/414/",
+            "https://en.wikipedia.org/wiki/Teotihuacan"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "atetelco",
+            "phase": "ruin"
+          },
+          "top_m": 2,
+          "caption": "low walls around the platform",
+          "sources": [
+            "https://whc.unesco.org/en/list/414/",
+            "https://en.wikipedia.org/wiki/Teotihuacan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tikal-central-acropolis",
+      "group": "tikal",
+      "rank": 1143,
+      "name": "Central Acropolis",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.22119,
+        -89.62315
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          206,
+          93
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-central-acropolis",
+            "phase": "palace"
+          },
+          "top_m": 11,
+          "caption": "early royal residence south of the plaza",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        },
+        {
+          "from": 750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-central-acropolis",
+            "phase": "courts"
+          },
+          "top_m": 19,
+          "caption": "six raised courts of the royal acropolis",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-central-acropolis",
+            "phase": "ruin"
+          },
+          "top_m": 12,
+          "caption": "overgrown palace platforms",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-central-acropolis",
+            "phase": "excavation"
+          },
+          "top_m": 15,
+          "caption": "exposed palace galleries",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tikal-group-g",
+      "group": "tikal",
+      "rank": 1144,
+      "name": "Group G",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.21893,
+        -89.62007
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          126,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-group-g",
+            "phase": "palace"
+          },
+          "top_m": 12,
+          "caption": "vaulted palace ranges with a second storey",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-group-g",
+            "phase": "ruin"
+          },
+          "top_m": 5,
+          "caption": "ruined ranges south of the Méndez Causeway",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bibi-khanym",
+      "rank": 1145,
       "group": "bibi-khanym",
       "name": "Bibi-Khanym Mosque",
       "category": "mosque",
@@ -94624,7 +97263,7 @@
     },
     {
       "id": "gur-e-amir",
-      "rank": 1100,
+      "rank": 1146,
       "group": "gur-e-amir",
       "name": "Gur-e-Amir",
       "category": "architecture",
@@ -94676,7 +97315,7 @@
     },
     {
       "id": "djinguereber",
-      "rank": 1101,
+      "rank": 1147,
       "group": "djinguereber",
       "name": "Djinguereber Mosque",
       "category": "mosque",
@@ -94711,7 +97350,7 @@
     },
     {
       "id": "kilwa-great-mosque",
-      "rank": 1102,
+      "rank": 1148,
       "group": "kilwa-great-mosque",
       "name": "Great Mosque of Kilwa",
       "category": "mosque",
@@ -94816,7 +97455,7 @@
     },
     {
       "id": "mustansiriya",
-      "rank": 1103,
+      "rank": 1149,
       "group": "mustansiriya",
       "name": "Mustansiriya Madrasa",
       "category": "architecture",
@@ -94885,7 +97524,7 @@
     {
       "id": "mayapan",
       "outside_city": true,
-      "rank": 1104,
+      "rank": 1150,
       "group": "mayapan",
       "name": "Mayapán",
       "category": "ancient",

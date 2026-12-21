@@ -1383,6 +1383,92 @@ fn historical_markers_follow_the_documented_settlement_phases() {
 }
 
 #[test]
+fn historical_markers_highlight_saint_louis_with_the_island_quarter() {
+    let centre = latlon_to_geo(16.026, -16.50485);
+    for (year, detailed) in [(1749, false), (1750, true)] {
+        let markers = documented::historical_markers(YearsBp::of_year(year));
+        let dot = markers.iter().find(|m| m.centre == centre).unwrap();
+        assert_eq!(dot.detailed, detailed, "{year}");
+    }
+}
+
+#[test]
+fn historical_markers_follow_mesa_verde_occupation() {
+    let palace = latlon_to_geo(37.1671, -108.4734);
+    let spruce = latlon_to_geo(37.18395, -108.48699);
+    for (year, expected) in [
+        (1199, None),
+        (1200, Some(palace)),
+        (1279, Some(palace)),
+        (1280, Some(spruce)),
+        (1289, Some(spruce)),
+        (1290, None),
+    ] {
+        let age = YearsBp::of_year(year);
+        let dots: Vec<_> = documented::historical_markers(age)
+            .into_iter()
+            .filter(|m| m.centre == palace || m.centre == spruce)
+            .map(|m| (m.centre, m.detailed))
+            .collect();
+        assert_eq!(
+            dots.as_slice(),
+            expected.map(|p| (p, true)).as_slice(),
+            "{year}"
+        );
+        let centres: Vec<_> = documented::historical_centres(age)
+            .filter(|&p| p == palace || p == spruce)
+            .collect();
+        assert_eq!(centres.as_slice(), expected.as_slice(), "{year}");
+    }
+}
+
+#[test]
+fn historical_markers_highlight_modelled_city_centres() {
+    // Check the actual city centre, not a neighbouring dot within landmark range.
+    let mut by_year = std::collections::HashMap::new();
+    for (name, year) in [
+        ("Kairouan", 1000),
+        ("Hội An", 1776),
+        ("Luang Prabang", 1776),
+        ("Bhaktapur", 1776),
+        ("Jaisalmer", 1500),
+        ("Pingyao", 1776),
+        ("Gyeongju", 750),
+        ("Ghadamès", 1500),
+        ("Djenné", 1500),
+        ("Zanzibar", 1776),
+        ("Harar", 1776),
+        ("Ilha de Moçambique", 1776),
+        ("Saint-Louis", 1776),
+        ("Ollantaytambo", 1500),
+        ("Fez", 1500),
+        ("Cuzco", 1500),
+        ("Lamu", 1776),
+        ("Taos Pueblo", 1500),
+        ("Acoma Pueblo", 1500),
+        ("Uxmal", 1000),
+        ("Palenque", 750),
+        ("Chanchan", 1450),
+        ("Teotihuacan", 500),
+        ("Tikal", 750),
+    ] {
+        let city = recorded::shipped_cities()
+            .iter()
+            .find(|c| c.name == name)
+            .unwrap();
+        let markers = by_year
+            .entry(year)
+            .or_insert_with(|| documented::historical_markers(YearsBp::of_year(year)));
+        assert!(
+            markers
+                .iter()
+                .any(|m| m.centre == city.centre && m.detailed),
+            "{name} in {year}"
+        );
+    }
+}
+
+#[test]
 fn historical_markers_mark_detailed_historic_cities_by_era() {
     let is_detailed = |year: i32, lat: f64, lon: f64| {
         let target = geo_to_render(latlon_to_geo(lat, lon)).0;
