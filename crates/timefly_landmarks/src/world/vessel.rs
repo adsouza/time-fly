@@ -102,6 +102,17 @@ impl Landing {
         let at = Vec2::from_angle(self.bearing() + sign * HALF_SPAN) * r;
         point(at, deck_y(self.level))
     }
+    /// The open part of the landing's end, `sign` ways round, between the flights that meet it.
+    /// The first and last landings have flights on their outer rim alone.
+    fn gap(self, sign: f32) -> [Vec3; 2] {
+        let w = self.flight_m();
+        let atrium = if self.level == 1 || self.level == LEVELS {
+            0.
+        } else {
+            w
+        };
+        [(Rim::Outer, w), (Rim::Atrium, atrium)].map(|(rim, inset)| self.corner(rim, sign, inset))
+    }
     /// The two landings a half-storey up, with the way round to each.
     fn above(self) -> [(Landing, f32); 2] {
         let level = self.level + 1;
@@ -150,7 +161,8 @@ fn plaza_flights() -> impl Iterator<Item = Flight> {
     (0..SIDES).filter(|&side| side != LIFT_SIDE).map(|side| {
         let top = Landing { level: 1, side };
         let out = Vec2::from_angle(top.bearing());
-        let across = out.perp() * 0.85;
+        // As wide as the landing's atrium edge, so no rim shows beside the top step.
+        let across = out.perp() * top.radii()[1] * HALF_SPAN.sin();
         let edge = top.radii()[1] * HALF_SPAN.cos();
         let ends = |r: f32, y: f32| [point(out * r - across, y), point(out * r + across, y)];
         Flight {
@@ -324,7 +336,7 @@ fn landing_colliders(m: &mut Model, a: Landing) {
 }
 
 /// The lift: two curved tubes leaning with the atrium's edge, and its cab.
-fn lift(s: &mut Site) {
+fn lift(s: &mut Site, work: &mut Steelwork) {
     let out = Vec2::from_angle(
         Landing {
             level: 1,
@@ -336,12 +348,22 @@ fn lift(s: &mut Site) {
         .chain((1..=LEVELS).map(|level| point(out * (RADII[level - 1][1] - 1.5), deck_y(level))))
         .collect();
     let stride = s.steps(1, 2, 8);
-    let across = point(out.perp() * 0.8, 0.);
+    let across = point(out.perp(), 0.);
+    // One section at each stop, shared by the tube below it and the tube above.
+    let section = |p: Vec3| {
+        [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)]
+            .map(|(x, z)| p + (point(out, 0.) * x + across * z) * 0.12)
+    };
     let stops: Vec<Vec3> = path.iter().copied().step_by(stride).collect();
     for ends in stops.array_windows::<2>() {
         for side in [-1., 1.] {
-            let [a, b] = ends.map(|p| p + across * side);
-            s.beam(STEEL, a, b, 0.24);
+            let [a, b] = ends.map(|p| section(p + across * 0.8 * side));
+            work.skin(&a, &b, &[Strip::Steel; 4]);
+        }
+    }
+    for (end, up) in [(stops[0], -Vec3::Y), (stops[stops.len() - 1], Vec3::Y)] {
+        for side in [-1., 1.] {
+            face(&mut work.steel, &section(end + across * 0.8 * side), up);
         }
     }
     if s.near() {
@@ -369,6 +391,10 @@ pub(super) fn vessel(s: &mut Site) {
                     work.rail(a.corner(rim, -1., 0.), a.corner(rim, 1., 0.), s.full());
                 }
             }
+            for sign in [-1., 1.] {
+                let [outer, atrium] = a.gap(sign);
+                work.rail(outer, atrium, s.full());
+            }
         }
     }
     for f in flights().into_iter().chain(plaza_flights()) {
@@ -379,11 +405,11 @@ pub(super) fn vessel(s: &mut Site) {
         }
         if s.near() {
             work.rail(f.foot[0], f.head[0], s.full());
-            work.rail(f.foot[1], f.head[1], false);
+            work.rail(f.foot[1], f.head[1], s.full());
         }
     }
+    lift(s, &mut work);
     work.into_model(&mut s.m);
-    lift(s);
 }
 
 #[cfg(test)]

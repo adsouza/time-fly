@@ -82,3 +82,25 @@ fn the_fly_can_climb_the_atrium_and_slip_between_the_landings() {
     let deck = Vec3::new((outer + atrium) / 2., deck_y(3) - 0.5, 0.);
     assert!(hits(&m.colliders, deck, 0.1));
 }
+
+#[test]
+fn every_inner_handrail_ends_at_a_post_on_the_landing() {
+    let posts: Vec<[Vec3; 3]> = at(Lod::Full)
+        .triangles()
+        .filter(|t| {
+            let [a, b, c] = t.map(|p| p.y);
+            (a.max(b).max(c) - a.min(b).min(c) - RAIL_M).abs() < 0.05
+        })
+        .collect();
+    for a in landings() {
+        for foot in [-1., 1.].into_iter().flat_map(|sign| a.gap(sign)) {
+            let near = |p: &Vec3| p.xz().distance(foot.xz()) < 0.05 && p.y > foot.y - 0.05;
+            assert!(
+                posts.iter().any(|t| t.iter().all(near)),
+                "level {} side {}: no post at {foot}",
+                a.level,
+                a.side
+            );
+        }
+    }
+}
