@@ -734,7 +734,10 @@ uv run --script tools/bakers/bake_islands.py data/hydrology/islands.json data/hy
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about a minute a
 box over HTTPS, kept in CACHE_DIR if given), then rasterises about 45 minutes more.
 The 7,142,893-byte output (98 tiles) had SHA-256
-`70988c50862ebfc0d2f9c34599fea927d13ab4d8f93dba2a4ffc5ce4557311be` (2026-12-15). The shore is today's at every stop, as Natural Earth's coastline is.
+`70988c50862ebfc0d2f9c34599fea927d13ab4d8f93dba2a4ffc5ce4557311be` (2026-12-15). The `kilwa` box
+(2026-12-21, Overture release 2026-11-18.0) was baked alone and appended last, as a full bake
+would place it: 7,155,368 bytes (99 tiles), SHA-256
+`fb96cc4fb750d1811bc2f7ded23dd152409c9bf7bd05c8dde985d9f751627ab8`. The shore is today's at every stop, as Natural Earth's coastline is.
 
 ## Mangrove forests
 

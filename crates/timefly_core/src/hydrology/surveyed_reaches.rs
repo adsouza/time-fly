@@ -287,6 +287,33 @@ mod tests {
     }
 
     #[test]
+    fn both_course_tables_carry_the_tigris_past_the_mustansiriya() {
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
+        let baghdad = shipped()
+            .iter()
+            .find(|r| r.id == "baghdad")
+            .expect("Baghdad");
+        let pts: Vec<(f64, f64)> = baghdad.points.iter().map(|&[a, b]| (a, b)).collect();
+        // The Mustansiriya (33.33853, 44.38986) stands on the east bank: the channel runs about
+        // 150 m west of it, where the tables' courses ran over 550 m off.
+        let (i, t, d) = locate(&pts, (33.33853, 44.38986));
+        let (p, q) = (pts[i], pts[i + 1]);
+        let foot = (p.0 + t * (q.0 - p.0), p.1 + t * (q.1 - p.1));
+        assert!(d < 250.0 && foot.1 < 44.38986, "{foot:?} ({d} m)");
+        for json in [
+            today_rivers_json(),
+            crate::packed::packed_text!("hydrology/rivers_today.json"),
+        ] {
+            let rivers = parse_today_rivers(json).expect("the table parses");
+            let taking = rivers
+                .iter()
+                .filter(|r| r.points.windows(pts.len()).any(|w| w == pts.as_slice()))
+                .count();
+            assert_eq!(taking, 1, "expected 1 Tigris taking the Baghdad reach");
+        }
+    }
+
+    #[test]
     fn the_arda_and_maritsa_take_the_surveyed_bends_in_thrace() {
         use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
         let rivers = parse_today_rivers(today_rivers_json()).unwrap();

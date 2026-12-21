@@ -205,6 +205,11 @@
       "wetland_land": true,
       "min_water_m": 250,
       "river_mouth_m": 150
+    },
+    {
+      "id": "kilwa",
+      "name": "Kilwa Kisiwani and Songo Mnara, off Kilwa Masoko",
+      "bbox": [39.44, -9.1, 39.62, -8.86]
     }
   ]
 }
