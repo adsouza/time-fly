@@ -14,6 +14,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "haw-kham" => asia::haw_kham(s),
         "nyatapola" => asia::nyatapola(s),
         "fifty-five-windows" => asia::fifty_five_windows(s),
+        "jaisalmer-raj-mahal" => asia::jaisalmer_raj_mahal(s),
+        "jaisalmer-jain" => asia::jaisalmer_jain(s),
         _ => return None,
     }
     Some(())

@@ -94944,6 +94944,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "jaisalmer-raj-mahal",
+      "group": "jaisalmer",
+      "rank": 1107,
+      "name": "Raj Mahal of Jaisalmer",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        26.91282,
+        70.91333
+      ],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [
+          67,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1156,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jaisalmer-raj-mahal",
+            "phase": "keep"
+          },
+          "top_m": 12,
+          "caption": "sandstone keep on Trikuta Hill",
+          "sources": [
+            "https://whc.unesco.org/en/list/247/",
+            "https://en.wikipedia.org/wiki/Jaisalmer_Fort"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jaisalmer-raj-mahal",
+            "phase": "palace"
+          },
+          "top_m": 26,
+          "caption": "palace galleries with projecting bays and domed chhatris",
+          "sources": [
+            "https://whc.unesco.org/en/list/247/",
+            "https://en.wikipedia.org/wiki/Jaisalmer_Fort"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jaisalmer-jain",
+      "group": "jaisalmer",
+      "rank": 1108,
+      "name": "Jain temple cluster",
+      "category": "Historic buildings",
+      "anchor": [
+        26.9121,
+        70.91199
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          52,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jaisalmer-jain",
+            "phase": "temples"
+          },
+          "top_m": 17,
+          "caption": "cluster of ribbed sandstone shikharas",
+          "sources": [
+            "https://whc.unesco.org/en/list/247/",
+            "https://en.wikipedia.org/wiki/Jaisalmer_Fort"
+          ]
+        }
+      ]
     }
   ]
 }

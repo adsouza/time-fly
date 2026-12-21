@@ -21263,17 +21263,34 @@
         "fitted": 4,
         "wings": 21
       }
+    },
+    "historic-jaisalmer": {
+      "first_pack": 3791,
+      "packs": 1,
+      "buildings": 14140,
+      "heights": {
+        "reported": 0,
+        "floors": 4,
+        "ghsl_2018": 13765,
+        "default": 378
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 10
+      }
     }
   },
-  "buildings": 51370855,
-  "records": 52302861,
-  "bytes": 444689877,
+  "buildings": 51384995,
+  "records": 52317008,
+  "bytes": 444808569,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301549,
-    "conflicts": 111808,
-    "fitted": 84753,
-    "wings": 396356
+    "large": 301568,
+    "conflicts": 111812,
+    "fitted": 84756,
+    "wings": 396366
   }
 }

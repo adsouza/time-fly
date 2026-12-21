@@ -190,3 +190,70 @@ pub(super) fn fifty_five_windows(s: &mut Site) {
         s.taper(GOLD, [-26.5, 18., 9., 4.], 10., 16., [1., 1.]);
     }
 }
+
+/// Raj Mahal of Jaisalmer (Jaisalmer).
+pub(super) fn jaisalmer_raj_mahal(s: &mut Site) {
+    let palace = s.phase == Some("palace");
+    let stone = [219, 167, 82];
+    s.with_finish(Finish::Stone, |s| {
+        court(s, stone, [0., 0., 48., 34.], 9., 0., 12.);
+        for x in [-22., 22.] {
+            s.turn(stone, [x, 16.], &[(7., 0.), (6., 11.), (6.8, 12.)]);
+        }
+        if palace {
+            s.block(stone, [0., -10., 43., 13.], 12., 21.);
+            for i in -3..=3 {
+                let x = i as f32 * 4.5;
+                s.block(SAND, [x, 17., 3.8, 2.], 6., 10.);
+                s.block(SHADE, [x, 18., 2.8, 0.35], 6.4, 9.6);
+                s.block(stone, [x, 17.8, 4.2, 2.4], 9.6, 10.);
+            }
+
+            for i in -3..=3 {
+                let x = i as f32 * 6.;
+                s.taper(SAND, [x, -17., 2., 2.], 12., 15., [4., 4.]);
+                s.block(GOLD, [x, -17., 4., 4.], 15., 19.);
+                if s.near() {
+                    s.block(SHADE, [x, -19., 2.5, 0.4], 16., 18.);
+                }
+                s.turn(SAND, [x, -14.], &[(1.5, 21.), (1.5, 23.5)]);
+                dome(s, stone, [x, -14.], 23.5, 2.5);
+            }
+        }
+    });
+}
+
+/// Jain temple cluster (Jaisalmer).
+pub(super) fn jaisalmer_jain(s: &mut Site) {
+    s.with_finish(Finish::Stone, |s| {
+        for (x, z, h) in [
+            (-12., -7., 17.),
+            (6., -8., 14.),
+            (-4., 9., 15.),
+            (13., 8., 12.),
+        ] {
+            s.block(SAND, [x, z, 14., 14.], 0., 5.);
+            for i in 0..5 {
+                let r = 6. - i as f32;
+                let y = 5. + i as f32 * (h - 6.) / 5.;
+                s.turn(
+                    [222, 175, 100],
+                    [x, z],
+                    &[(r, y), (r - 1.2, y + (h - 6.) / 5.)],
+                );
+            }
+            if s.near() {
+                for j in 0..12 {
+                    let p = Vec2::new(x, z) + radial(j, 12) * 5.;
+                    s.turn(
+                        SAND,
+                        p.to_array(),
+                        &[(1.4, 5.), (0.7, h * 0.6), (0., h * 0.75)],
+                    );
+                }
+                s.block(SHADE, [x, z + 7., 2., 0.3], 0., 4.);
+            }
+            dome(s, GOLD, [x, z], h - 1., 1.);
+        }
+    });
+}

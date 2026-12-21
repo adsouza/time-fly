@@ -999,5 +999,26 @@
         85.42861
       ]
     ]
+  },
+  {
+    "id": "jaisalmer",
+    "name": "Jaisalmer: Raj Mahal of Jaisalmer, Jain temple cluster",
+    "center": [
+      26.91246,
+      70.91266
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Raj Mahal of Jaisalmer",
+        26.91282,
+        70.91333
+      ],
+      [
+        "Jain temple cluster",
+        26.9121,
+        70.91199
+      ]
+    ]
   }
 ]

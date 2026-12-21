@@ -45,6 +45,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Grid,
         family: "chinese-earth-timber",
     },
+    // Jaisalmer
+    Quarter {
+        at: [26.91265, 70.91265],
+        extent: [0.002, 0.0023],
+        from: 1156,
+        style: Style::Packed,
+        family: "mediterranean-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {
