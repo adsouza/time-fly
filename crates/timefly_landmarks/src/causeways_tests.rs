@@ -154,3 +154,26 @@ fn a_bridge_off_the_course_makes_no_causeway() {
     p.insert("bridges".into(), json!([[0, 99]]));
     assert!(causeway(&p, Lod::Far).is_none());
 }
+
+#[test]
+fn a_breach_leaves_open_water_where_the_bank_stood() {
+    use serde_json::json;
+    let mut p = stage(1879);
+    let course = json!([
+        [-900.0, 0.0, 3.0],
+        [-300.0, 0.0, 3.0],
+        [300.0, 0.0, 3.0],
+        [900.0, 0.0, 3.0]
+    ]);
+    p.insert("course_m".into(), course);
+    p.insert("breaches".into(), json!([[1, 2]]));
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = causeway(&p, lod).unwrap();
+        assert!(!hits(&m, Vec3::new(0.0, 0.3, 0.0)), "{lod:?}");
+        for x in [-600.0, 600.0] {
+            assert!(hits(&m, Vec3::new(x, 0.3, 0.0)), "{lod:?}");
+        }
+    }
+    p.insert("breaches".into(), json!([[2, 1]]));
+    assert!(causeway(&p, Lod::Far).is_none());
+}

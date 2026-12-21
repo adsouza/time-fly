@@ -108,9 +108,24 @@ fn tenochtitlans_causeways_stand_from_the_1430s_until_the_lake_drains() {
             "{id}"
         );
     }
-    // Nezahualcóyotl's dike was finished about 1453, after the 1450 stop.
+    // Nezahualcóyotl's dike was finished about 1453, after the 1450 stop, and stands broken
+    // at 1526: Cortés breached it in several places in 1521 to let his brigantines through.
     let dike = "nezahualcoyotl-dike";
     assert!(!at(dike, 1450) && at(dike, 1526) && !at(dike, 1776));
+    let breaches = |id: &str, year: i32| {
+        let stage = standing_at(entry(id), YearsBp::of_year(year)).expect("standing");
+        match &stage.params {
+            crate::landmarks::params::Params::Causeway(p) => (stage.state, p.breaches.len()),
+            _ => panic!("{id} is a causeway"),
+        }
+    };
+    assert_eq!(breaches(dike, 1500), (table::State::Built, 0));
+    let (state, n) = breaches(dike, 1526);
+    assert!(state == table::State::Ruined && n >= 3, "{state:?} {n}");
+    // The causeways themselves stayed in use, whole.
+    for id in TENOCHTITLAN {
+        assert_eq!(breaches(id, 1526).1, 0, "{id}");
+    }
 }
 
 /// The course's points `[x, z, top]` as `[lat, lon]`, on the plane tangent at the anchor
@@ -196,11 +211,16 @@ fn tenochtitlans_causeways_reach_the_drawn_land_and_bridge_their_cuts_over_water
             unreachable!()
         };
         assert!(!p.bridges.is_empty(), "{id} has its cuts");
-        for &[a, b] in &p.bridges {
+        // Its bridges and, at any stage, its breaches cut the bank over water.
+        let breaches = e.stages.iter().flat_map(|s| match &s.params {
+            Params::Causeway(p) => p.breaches.clone(),
+            _ => vec![],
+        });
+        for [a, b] in p.bridges.iter().copied().chain(breaches) {
             let (a, b) = (course[a as usize], course[b as usize]);
             assert!(
                 wet(((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0)),
-                "{id}: a bridge on land"
+                "{id}: a cut on land"
             );
         }
     }

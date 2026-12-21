@@ -46,6 +46,8 @@ struct Causeway {
     jetty: Option<(usize, usize)>,
     /// So do those of each bridge over a cut in the bank.
     bridges: Vec<(usize, usize)>,
+    /// Nothing stands between the points of each breach.
+    breaches: Vec<(usize, usize)>,
     width: f32,
     road: [u8; 3],
     facing: [u8; 3],
@@ -59,11 +61,10 @@ impl Causeway {
             .map(|&[x, z, y]| Vec3::new(x, y, z))
             .collect();
         let jetty = params.jetty.map(|[a, b]| (a as usize, b as usize));
-        let bridges: Vec<(usize, usize)> = params
-            .bridges
-            .iter()
-            .map(|&[a, b]| (a as usize, b as usize))
-            .collect();
+        let spans = |s: &[[u32; 2]]| -> Vec<(usize, usize)> {
+            s.iter().map(|&[a, b]| (a as usize, b as usize)).collect()
+        };
+        let (bridges, breaches) = (spans(&params.bridges), spans(&params.breaches));
         let road = match params.road {
             Road::Gravel => GRAVEL,
             Road::Asphalt => ASPHALT,
@@ -82,7 +83,8 @@ impl Causeway {
         {
             let last = course.len() - 1;
             let length = (b - a).xz().length();
-            if length > RAMP_M + 0.1 && jetty.iter().chain(&bridges).all(|&(_, j)| j < last) {
+            let spans = jetty.iter().chain(&bridges).chain(&breaches);
+            if length > RAMP_M + 0.1 && spans.clone().all(|&(_, j)| j < last) {
                 course.insert(last, b.lerp(a, RAMP_M / length));
             }
             *course.last_mut()? = b.with_y(end);
@@ -90,6 +92,7 @@ impl Causeway {
         let c = Causeway {
             jetty,
             bridges,
+            breaches,
             width,
             road,
             facing,
@@ -104,12 +107,17 @@ impl Causeway {
             && c.jetty
                 .iter()
                 .chain(&c.bridges)
+                .chain(&c.breaches)
                 .all(|&(a, b)| a < b && b < c.course.len());
         ok.then_some(c)
     }
 
     fn on_jetty(&self, i: usize) -> bool {
         self.jetty.is_some_and(|(a, b)| (a..b).contains(&i))
+    }
+
+    fn breached(&self, i: usize) -> bool {
+        self.breaches.iter().any(|&(a, b)| (a..b).contains(&i))
     }
 
     fn on_piles(&self, i: usize) -> bool {
@@ -124,12 +132,16 @@ impl Causeway {
 /// `road` (`gravel` or `asphalt`), `facing` (its sides: `stone`, the default, or a dike's
 /// `grass`), `jetty` (`[first, last]`, the course's points between
 /// which it stands on piles) and `bridges` (more such spans: short timber bridges over the
-/// cuts in a bank); the shell adds `approach_end_m`.
+/// cuts in a bank) and `breaches` (spans where the bank is gone); the shell adds
+/// `approach_end_m`.
 pub fn causeway(params: &CausewayParams, seat: &Seat, lod: Lod) -> Option<Model> {
     let c = Causeway::from_params(params, seat)?;
     let mut m = Model::default();
     let half = c.width / 2.0;
     for i in 0..c.course.len() - 1 {
+        if c.breached(i) {
+            continue;
+        }
         let (a, b) = (c.course[i], c.course[i + 1]);
         let along = (b - a).xz().normalize();
         let across = Vec3::new(-along.y, 0.0, along.x);

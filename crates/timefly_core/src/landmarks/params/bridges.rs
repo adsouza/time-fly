@@ -214,6 +214,10 @@ pub struct Causeway {
     /// jetty is.
     #[serde(default)]
     pub bridges: Vec<[u32; 2]>,
+    /// The course points (first, last) of each breach: the bank is gone there and the water
+    /// runs through (Nezahualcóyotl's dike after 1521).
+    #[serde(default)]
+    pub breaches: Vec<[u32; 2]>,
     #[serde(default)]
     pub facing: Facing,
 }
