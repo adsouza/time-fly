@@ -290,7 +290,7 @@ fn small_pads_lie_flat_among_the_ground_features() {
     // As `grade` does, over those works alone.
     grade_with(&mut g.inner, &works);
     let laid = analytic_pads(&g.inner, &works, &texel_wet);
-    g.inner.ground_features.extend(laid);
+    g.inner.ground_features_mut().extend(laid);
     assert_eq!(digest(&g.inner), digest(&before.inner));
     assert_eq!(
         g.ground_features().len(),
@@ -360,7 +360,7 @@ fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
         assert!(!rushmore.contains(p, radius), "{e} {n} {radius}");
     }
     // The ground under a knob's centre reaches its top; far off it is untouched.
-    g.inner.ground_features.extend(knobs.iter().copied());
+    g.inner.ground_features_mut().extend(knobs.iter().copied());
     let blended = |g: &RegionGrid, x: f32, z: f32| {
         let h = g
             .inner
@@ -496,7 +496,7 @@ mod lit {
         let mut g = grid(2026, 29.98, 31.13);
         g.inner = slope(0.04);
         g.apron = slope(0.04);
-        g.inner.ground_features.push(GroundFeature::pad(
+        g.inner.ground_features_mut().push(GroundFeature::pad(
             [0.0, 0.0],
             [115.0, 115.0],
             0.0,
@@ -507,7 +507,7 @@ mod lit {
         assert_ne!(blended_height_m(&g, x, z), lit_height_m(&g, x, z));
         let n = surface_normal(&g, [x, z], x, z);
         let mut bare = g.clone();
-        bare.inner.ground_features.clear();
+        bare.inner.ground_features_mut().clear();
         assert_eq!(n, surface_normal(&bare, [x, z], x, z));
     }
 }

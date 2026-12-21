@@ -25,6 +25,7 @@ struct ShownAt(Option<f64>);
 pub(super) struct SoundLevelPlugin;
 
 impl Plugin for SoundLevelPlugin {
+    #[tracing::instrument(name = "SoundLevelPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<ShownAt>()
             .add_systems(Startup, spawn)

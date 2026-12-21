@@ -110,6 +110,9 @@ use timefly_core::flight::obstacles::CONTACT_SLOP_M;
 pub use timefly_core::flight::obstacles::Obstacle;
 
 use crate::application::position::{Altitude, FlyAltitude};
+use crate::application::view::NearObstacles;
+use crate::application::view::REGION_FOV_DEG;
+use crate::application::view::{DrawnRegion, RegionViewSystems, TerrainSceneSystems};
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
@@ -117,9 +120,6 @@ use crate::flight_input::{FlightIntent, ThrottleControl, ThrottleLimits, add_fli
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
 use crate::render_origin::{RenderOrigin, add_render_origin};
-use crate::scene::obstacles::NearObstacles;
-use crate::terrain::view::REGION_FOV_DEG;
-use crate::terrain::{RegionViewSystems, TerrainScene, TerrainSceneSystems};
 
 /// The least height above the drawn surface ([`flight_surface_m`]: the drawn ground or the water
 /// over it) the fly ends any step at (M4 design §5.5; M2/M3's was 150 m, kept by navigation as
@@ -263,6 +263,7 @@ pub enum FlySystems {
 pub struct FlyCameraPlugin;
 
 impl Plugin for FlyCameraPlugin {
+    #[tracing::instrument(name = "FlyCameraPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_render_origin(app);
         add_flight_input(app);

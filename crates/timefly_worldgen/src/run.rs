@@ -317,7 +317,7 @@ pub fn lake_tiles_needed(
 
 /// How far beyond the inner square a region reads its tiles: [`TILE_MARGIN_M`], or with the
 /// era's pass enabled (`hydro_sizes`), the reach of its rivers' refinement on the era's lattice
-/// ([`river_tile_margin_m`], about 116 km on the recent lattice), whichever is wider.
+/// ([`river_tile_margin_m`], about 244 km on the recent lattice), whichever is wider.
 pub fn tile_margin_m(timeline: &Timeline, age_myr: f64, hydro_sizes: Option<LatticeSizes>) -> f64 {
     hydro_sizes.map_or(TILE_MARGIN_M, |sizes| {
         let (lattice, _) = hydro_lattice_for(timeline, age_myr, sizes);

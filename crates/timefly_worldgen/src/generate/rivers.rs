@@ -23,9 +23,9 @@
 //!   m = m_down + (1 − t)·len.
 //! Gather: R = refined segments whose coarse arc comes within
 //!   half_size + V(w, 2·subpoint) + 1.5·max(w, w_down) + relax + 2·subpoint (relax below)
-//!   of the region's square; D = the refined segments up to 500 m downstream of R; then every
-//!   refined segment upstream of R ∪ D whose end lies within L + 500 m of path above the
-//!   start of an R or D segment.
+//!   of the region's square; D = the refined segments up to H(w) downstream of R (H the speed's
+//!   half baseline below, w its node's width); then every refined segment upstream of R ∪ D
+//!   whose end lies within L + H(w) of path above the start of an R or D segment.
 //! Relax (interior minima only, Task 6 fix round 1): a river node → the lowest interior local
 //!   minimum of floor_at on a 7 × 7 grid over ±C in its own north/east: a grid point with
 //!   |i|, |j| ≤ 2 (off the border) strictly lower than both row neighbours (i ± 1) or both
@@ -191,9 +191,16 @@
 //!   lowland speed, so the reach is silty. The bed's local steps had made the lower Mississippi
 //!   run at 3 m/s, clear and deep, drawn near black.
 //!   level = max(bed − LEVEL_BELOW_BED × d(Q at the sub-point, Head taper), end).
-//!   slope = (bed(x ⊖ 500 m) − bed(x ⊕ 500 m)) / span of the bed without the fine floor (the
+//!   slope(h) = (bed(x ⊖ h) − bed(x ⊕ h)) / span of the bed without the fine floor (the
 //!   valley's gradient, not the steps the fine ground's pits leave), along the main branch
-//!   upstream, clamped at a source or a terminal end; speed and rapid by river_speed_mps.
+//!   upstream, clamped at a source or a terminal end.
+//! Speed (2026-12-21): rapid = smoothstep(RAPID_SLOPE, slope(500 m)); where it is 0 the speed is
+//!   Manning's on slope(H), H = clamp(SPEED_SLOPE_HALF_PER_WIDTH·w, 500 m,
+//!   SPEED_SLOPE_HALF_MAX_M) for the sub-point's width w (river_speed_on). The bed without the
+//!   fine floor is the running lowest coarse floor upstream, a staircase: on a plain it runs
+//!   flat, then drops a few metres where the course crosses lower ground. Over ±500 m one such
+//!   step ran the Yellow River's old course past Xuzhou (1128–1855) at 3 m/s, clear water drawn
+//!   near black in a silty river; over ±10 km it flows under 1.5 m/s.
 //! Tangent (unit flow direction at a sub-point): a central difference of the meandered
 //!   centreline between nodes; at a node, the node's own meander (its A, λ and normal held)
 //!   evaluated one sub-point spacing either side along its travel bisector, so every segment
@@ -253,8 +260,25 @@ use timefly_core::hydrology::{CubeLattice, Down, EraHydrology, HydroGraph, River
 use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use timefly_core::region::noise::fbm;
 
-/// Half the slope's baseline along the coarse path (m).
+/// Half the slope's baseline along the coarse path (m): the local slope, which decides a
+/// rapid.
 pub const SLOPE_HALF_M: f64 = 500.0;
+/// Half the baseline (m) of the slope a lowland river's speed reads, per metre of its width
+/// ([`speed_slope_half_m`]).
+pub const SPEED_SLOPE_HALF_PER_WIDTH: f64 = 60.0;
+/// The longest half baseline (m) of the slope a lowland river's speed reads: a river of about
+/// 1,100 m³/s and more.
+pub const SPEED_SLOPE_HALF_MAX_M: f64 = 10_000.0;
+
+/// Half the baseline (m) of the slope a lowland river `w_m` wide flows by:
+/// [`SPEED_SLOPE_HALF_PER_WIDTH`] × w, from [`SLOPE_HALF_M`] to [`SPEED_SLOPE_HALF_MAX_M`]. A
+/// river's surface smooths its bed's steps over a backwater length that grows with its size,
+/// so a big river reads the valley's fall over kilometres: over ±500 m, a 2 m step in the bed
+/// along the Yellow River's old course past Xuzhou ran it at 3 m/s, clear and near black
+/// (module docs, Speed).
+pub fn speed_slope_half_m(w_m: f64) -> f64 {
+    (SPEED_SLOPE_HALF_PER_WIDTH * w_m).clamp(SLOPE_HALF_M, SPEED_SLOPE_HALF_MAX_M)
+}
 /// A valley reaches this many texels past the channel's edge.
 const VALLEY_TEXELS: f64 = 3.0;
 /// How far below the coarse floor at its head a river's water rises (m): a source is a spring
@@ -326,9 +350,15 @@ pub use timefly_core::hydrology::hydraulic_geometry;
 /// the slope over [`RAPID_SLOPE`]; where it is 0 the speed is Manning's
 /// `depth^(2/3)·√slope / MANNING_N` clamped to the lowland range, elsewhere `3 + 3·rapid`.
 pub fn river_speed_mps(depth_m: f32, slope: f32) -> (f32, f32) {
-    let s = f64::from(slope).max(0.0);
-    let rapid = smoothstep(RAPID_SLOPE[0], RAPID_SLOPE[1], s);
+    river_speed_on(depth_m, slope, slope)
+}
+
+/// [`river_speed_mps`] with the rapid read from the `local` slope and a lowland speed from the
+/// `reach`'s ([`speed_slope_half_m`]).
+pub fn river_speed_on(depth_m: f32, local: f32, reach: f32) -> (f32, f32) {
+    let rapid = smoothstep(RAPID_SLOPE[0], RAPID_SLOPE[1], f64::from(local).max(0.0));
     if rapid == 0.0 {
+        let s = f64::from(reach).max(0.0);
         let v = f64::from(depth_m).max(0.0).powf(2.0 / 3.0) * s.sqrt() / MANNING_N;
         (
             v.clamp(LOWLAND_SPEED_MS[0], LOWLAND_SPEED_MS[1]) as f32,
@@ -393,7 +423,7 @@ fn gather_reach_m(w: f64, w_down: f64, relax_m: f64, subpoint_m: f64) -> f64 {
 /// frame's local metres): a segment gathered at the edge of its reach, its start node a lattice
 /// step further, the incision window and the slope baseline above it, one more step for the
 /// segment that straddles the window's end, and the relaxation around that segment. Rivers are
-/// widest at [`MAX_CHANNEL_DISCHARGE_M3S`](timefly_core::hydrology::params::MAX_CHANNEL_DISCHARGE_M3S). About 158 km on the recent lattice at
+/// widest at [`MAX_CHANNEL_DISCHARGE_M3S`](timefly_core::hydrology::params::MAX_CHANNEL_DISCHARGE_M3S). About 239 km on the recent lattice at
 /// [`SUBPOINT_M`](timefly_core::hydrology::params::SUBPOINT_M).
 pub fn river_read_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
     let relax = relax_reach_m(lattice);
@@ -401,7 +431,7 @@ pub fn river_read_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
     let gather =
         gather_reach_m(w, w, relax, subpoint_m) * LOCAL_SLACK + 0.5 * GATHER_SAMPLE_M + 1.0;
     let step = MAX_STEP_SPACINGS * lattice.mean_spacing_m();
-    LOCAL_SLACK * (gather + 2.0 * step + FINE_FLOOR_WINDOW_M + 2.0 * SLOPE_HALF_M + relax)
+    LOCAL_SLACK * (gather + 2.0 * step + FINE_FLOOR_WINDOW_M + 2.0 * SPEED_SLOPE_HALF_MAX_M + relax)
 }
 
 /// How far beyond a region's inner field its river refinement reads the terrain (m), for
@@ -409,7 +439,7 @@ pub fn river_read_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
 /// the farthest read ([`river_read_reach_m`] at
 /// [`SUBPOINT_M`](timefly_core::hydrology::params::SUBPOINT_M)) plus
 /// [`TILE_MARGIN_M`](timefly_core::region::tiles::TILE_MARGIN_M) for the coarse lattice's taps around
-/// it. About 163 km on the recent lattice. Generation owns it: the reach is its rivers'.
+/// it. About 244 km on the recent lattice. Generation owns it: the reach is its rivers'.
 pub fn river_tile_margin_m(lattice: &CubeLattice) -> f64 {
     timefly_core::region::tiles::TILE_MARGIN_M
         + river_read_reach_m(lattice, timefly_core::hydrology::params::SUBPOINT_M)
@@ -424,8 +454,8 @@ fn fine_near_m(subpoint_m: f64) -> f64 {
 }
 
 /// How far beyond its region's square the end of a river segment the region refines (or
-/// reads 500 m past, for its slope) can lie: the gather's reach for the widest river, the
-/// segment's own length and the slope's baseline. A lake that such a river ends in has a
+/// reads past, for its speed's slope) can lie: the gather's reach for the widest river, the
+/// segment's own length and the widest river's speed baseline. A lake that such a river ends in has a
 /// footprint node this close ([`super::lakefit::lakes_near`]).
 pub fn river_end_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
     let relax = relax_reach_m(lattice);
@@ -433,7 +463,7 @@ pub fn river_end_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
     LOCAL_SLACK
         * (LOCAL_SLACK * gather_reach_m(w, w, relax, subpoint_m)
             + MAX_STEP_SPACINGS * lattice.mean_spacing_m()
-            + SLOPE_HALF_M
+            + SPEED_SLOPE_HALF_MAX_M
             + GATHER_SAMPLE_M)
 }
 
@@ -1627,7 +1657,7 @@ pub struct SubPoint {
 enum Role {
     /// Can touch the region: refined in full.
     Reach,
-    /// Within 500 m downstream of a reach segment: the slope's far end.
+    /// Within the speed's half baseline downstream of a reach segment: the slope's far end.
     Down,
     /// Upstream within the incision window: relaxed for its floor only.
     Window,
@@ -1895,10 +1925,10 @@ impl<'a> RiverBuilder<'a> {
                 reach.push(i);
             }
         }
-        // D: up to 500 m downstream of R.
+        // D: up to the speed's half baseline downstream of R.
         let mut downs: Vec<u32> = Vec::new();
         for &i in &reach {
-            let mut left = SLOPE_HALF_M;
+            let mut left = speed_slope_half_m(width_m(nodes[i as usize].discharge_m3s));
             let mut next = refined_down(i);
             while let Some(j) = next {
                 downs.push(j);
@@ -1916,7 +1946,8 @@ impl<'a> RiverBuilder<'a> {
         let mut work: Vec<u32> = Vec::new();
         for &j in reach.iter().chain(&downs) {
             path.ensure(j);
-            let t = path.m_start(j) + SLOPE_HALF_M + window_m;
+            let half = speed_slope_half_m(width_m(nodes[j as usize].discharge_m3s));
+            let t = path.m_start(j) + half + window_m;
             let e = threshold.entry(j).or_insert(f64::NEG_INFINITY);
             if t > *e {
                 *e = t;
@@ -2554,9 +2585,9 @@ impl<'a> RiverBuilder<'a> {
         self.path.seg_bed(seg.river, m).min(best)
     }
 
-    /// The point 500 m up the main branch from `m` on `s`, clamped at a source.
-    fn up_point(&self, mut s: usize, m: f64) -> (usize, f64) {
-        let target = m + SLOPE_HALF_M;
+    /// The point `half` up the main branch from `m` on `s`, clamped at a source.
+    fn up_point(&self, mut s: usize, m: f64, half: f64) -> (usize, f64) {
+        let target = m + half;
         loop {
             if target <= self.segs[s].m_start {
                 return (s, target);
@@ -2568,9 +2599,9 @@ impl<'a> RiverBuilder<'a> {
         }
     }
 
-    /// The point 500 m downstream from `m` on `s`, clamped at the refined river's end.
-    fn down_point(&self, mut s: usize, m: f64) -> (usize, f64) {
-        let target = m - SLOPE_HALF_M;
+    /// The point `half` downstream from `m` on `s`, clamped at the refined river's end.
+    fn down_point(&self, mut s: usize, m: f64, half: f64) -> (usize, f64) {
+        let target = m - half;
         loop {
             if target >= self.segs[s].m_down {
                 return (s, target);
@@ -2582,9 +2613,10 @@ impl<'a> RiverBuilder<'a> {
         }
     }
 
-    fn slope_at(&self, s: usize, m: f64) -> f64 {
-        let (su, mu) = self.up_point(s, m);
-        let (sd, md) = self.down_point(s, m);
+    /// The bed's fall over `half` either side of `m` on `s` (module docs, Bed and Speed).
+    fn slope_at(&self, s: usize, m: f64, half: f64) -> f64 {
+        let (su, mu) = self.up_point(s, m, half);
+        let (sd, md) = self.down_point(s, m, half);
         let span = mu - md;
         if span > 0.0 {
             ((self.bed_at(su, mu, false) - self.bed_at(sd, md, false)) / span).max(0.0)
@@ -2707,12 +2739,18 @@ impl<'a> RiverBuilder<'a> {
         let level = (bed - LEVEL_BELOW_BED * f64::from(d)).max(end);
         // Held at the water it ends in, the river is in that water's backwater: its surface is
         // flat, so it flows slowly whatever the bed's steps (module docs, Sea floor).
-        let slope = if level > bed - LEVEL_BELOW_BED * f64::from(d) {
-            0.0
+        let (speed, rapid) = if level > bed - LEVEL_BELOW_BED * f64::from(d) {
+            river_speed_mps(d, 0.0)
         } else {
-            self.slope_at(s, m) as f32
+            let local = self.slope_at(s, m, SLOPE_HALF_M);
+            let half = speed_slope_half_m(f64::from(w));
+            let reach = if half > SLOPE_HALF_M {
+                self.slope_at(s, m, half)
+            } else {
+                local
+            };
+            river_speed_on(d, local as f32, reach as f32)
         };
-        let (speed, rapid) = river_speed_mps(d, slope);
         let dir = if seg.role == Role::Reach || k == 0 {
             self.meander(s, k, key_at)
         } else {
@@ -5466,8 +5504,9 @@ mod tests {
     }
 
     /// Brute force over the global graph: every refined segment with a sub-point inside the
-    /// window of a point a reach or down segment needs (its own sub-points, and the slope's
-    /// point 500 m up), and every segment within 500 m downstream of a reach segment, is gathered.
+    /// window of a point a reach or down segment needs (its own sub-points, and the speed's
+    /// slope point its half baseline up), and every segment within that baseline downstream of a
+    /// reach segment, is gathered.
     fn assert_gather_is_complete(hydro: &EraHydrology, centre: RenderDir) -> usize {
         let mut b = RiverBuilder::new(
             hydro,
@@ -5483,7 +5522,10 @@ mod tests {
             .segs
             .iter()
             .filter(|s| s.role != Role::Window)
-            .map(|s| (s.river, s.m_start + SLOPE_HALF_M, s.role))
+            .map(|s| {
+                let half = speed_slope_half_m(width_m(nodes[s.river as usize].discharge_m3s));
+                (s.river, s.m_start + half, s.role)
+            })
             .collect();
         let mut checked = 0;
         for (river, top, role) in needs {
@@ -5504,13 +5546,16 @@ mod tests {
                 }
             }
             if role == Role::Reach {
-                let mut left = SLOPE_HALF_M;
+                let mut left = speed_slope_half_m(width_m(nodes[river as usize].discharge_m3s));
                 let mut j = river;
                 while let Down::River(d) = nodes[j as usize].down {
                     if !refined(d) || left <= 0.0 {
                         break;
                     }
-                    assert!(gathered.contains(&d), "{d} is within 500 m below {river}");
+                    assert!(
+                        gathered.contains(&d),
+                        "{d} is within the speed baseline below {river}"
+                    );
                     b.path.ensure(d);
                     left -= b.path.len(d);
                     j = d;

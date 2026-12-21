@@ -58,6 +58,7 @@ pub use timefly_settlement::reach::{
 pub struct SettlementPlugin;
 
 impl Plugin for SettlementPlugin {
+    #[tracing::instrument(name = "SettlementPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_asset::<survey::Pack>()
             .init_asset_loader::<survey::Loader>()

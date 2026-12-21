@@ -664,6 +664,7 @@ pub struct HydroSystems;
 pub struct HydroPlugin;
 
 impl Plugin for HydroPlugin {
+    #[tracing::instrument(name = "HydroPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_asset::<ClimateManifest>()
             .init_asset_loader::<ClimateManifestLoader>()

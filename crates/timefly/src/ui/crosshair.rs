@@ -21,6 +21,7 @@ pub struct Crosshair;
 pub struct CrosshairPlugin;
 
 impl Plugin for CrosshairPlugin {
+    #[tracing::instrument(name = "CrosshairPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<MouseGrab>()
             .add_systems(Startup, spawn_crosshair)

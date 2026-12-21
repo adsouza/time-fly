@@ -188,6 +188,7 @@ fn measure_speeds(
 pub(super) struct MeasuredSpeedPlugin;
 
 impl Plugin for MeasuredSpeedPlugin {
+    #[tracing::instrument(name = "MeasuredSpeedPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<MeasuredSpeeds>()
             .init_resource::<FlyPlacements>()

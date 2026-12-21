@@ -2654,7 +2654,11 @@ fn shot_rivers_dump() {
     let rivers = g.rivers(FieldKind::Inner).expect("a pass");
     let nodes = h.rivers.nodes();
     let mut sp = fs::File::create(out.join("subpoints.csv")).unwrap();
-    writeln!(sp, "river,k,x,z,coarse,bed,level,hw,depth,node,down").unwrap();
+    writeln!(
+        sp,
+        "river,k,x,z,coarse,bed,level,hw,depth,speed,rapid,node,down"
+    )
+    .unwrap();
     for p in rivers.subpoints() {
         let Some((x, z)) = frame.dir_to_local(RenderDir(p.dir)) else {
             continue;
@@ -2662,8 +2666,18 @@ fn shot_rivers_dump() {
         let n = &nodes[p.river as usize];
         writeln!(
             sp,
-            "{},{},{x:.1},{z:.1},{:.2},{:.2},{:.2},{:.1},{:.2},{},\"{:?}\"",
-            p.river, p.k, p.coarse_m, p.bed_m, p.level_m, p.half_width_m, p.depth_m, n.node, n.down
+            "{},{},{x:.1},{z:.1},{:.2},{:.2},{:.2},{:.1},{:.2},{:.2},{:.2},{},\"{:?}\"",
+            p.river,
+            p.k,
+            p.coarse_m,
+            p.bed_m,
+            p.level_m,
+            p.half_width_m,
+            p.depth_m,
+            p.speed_mps,
+            p.rapid,
+            n.node,
+            n.down
         )
         .unwrap();
     }
@@ -3562,13 +3576,15 @@ const YELLOW_SEA_RIVER_TOWNS: [(&str, (f64, f64), f64); 3] = [
 /// The Yellow River's southern course (asked for 2026-12-15 after Sumer's Euphrates: "Might
 /// also be worth doing this for other major rivers"). At the 1526 stop (the curated table) and
 /// the 1776 stop (the modern hybrid) each of [`YELLOW_SEA_RIVER_TOWNS`] has drawn river water
-/// within its reach, and the pass's river by Xuzhou carries the Yellow River (over 300 m³/s).
+/// within its reach, and the pass's river by Xuzhou carries the Yellow River (over 300 m³/s),
+/// silty: under 2 m/s within 30 km of the city.
 /// Prints each town's distance and the discharge of the pass's nearest river node.
 #[test]
 #[ignore = "needs the real bake, tiles and climate under assets/"]
 fn the_yellow_river_ran_past_xuzhou_to_the_yellow_sea() {
     use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::settlement::bce_age;
+    use timefly_worldgen::generate::FieldKind;
     use timefly_worldgen::generate::RegionPrep;
     use timefly_worldgen::generate::river_tile_margin_m;
     let globe = data().join("globe");
@@ -3630,6 +3646,22 @@ fn the_yellow_river_ran_past_xuzhou_to_the_yellow_sea() {
                 assert!(
                     q > 300.0,
                     "{year}: the Yellow River by Xuzhou carries {q} m3/s"
+                );
+                // A silty river: its bed's steps on the levee ridge ran it at 3 m/s over a
+                // kilometre west of the city, clear water drawn near black (2026-12-21).
+                let generator = RegionGenerator::new(spec, &field, Some(&h));
+                let rivers = generator.rivers(FieldKind::Inner).expect("a pass");
+                let fastest = rivers
+                    .subpoints()
+                    .iter()
+                    .filter(|p| p.half_width_m >= 40.0)
+                    .filter(|p| p.dir.angle_between(centre.0) * 6_371_000.0 < 30_000.0)
+                    .map(|p| p.speed_mps)
+                    .fold(0.0_f32, f32::max);
+                println!("{year} Xuzhou: the Yellow River's fastest {fastest:.2} m/s");
+                assert!(
+                    fastest < 2.0,
+                    "{year}: the Yellow River by Xuzhou runs at {fastest} m/s, not silty"
                 );
             }
         }

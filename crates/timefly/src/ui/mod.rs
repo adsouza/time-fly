@@ -82,6 +82,7 @@ pub struct BlocksCamera;
 pub struct GameUiPlugins;
 
 impl Plugin for GameUiPlugins {
+    #[tracing::instrument(name = "GameUiPlugins::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         // Also added by `StatusUiPlugin` and the in-game notice when absent: every adder checks.
         if !app.is_plugin_added::<copyable::CopyableUiPlugin>() {

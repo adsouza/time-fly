@@ -747,6 +747,8 @@ pub struct NavInputs {
     /// (`timefly_core::flight::resume`): the restore asked for that region, so no dive or
     /// approach starts under it, and the shell holds the region's entry for the opaque cloud.
     pub resuming: bool,
+    /// A restored shot stays in its world until input resumes.
+    pub held_camera: bool,
 }
 
 /// What [`step_nav`] asks the shell to do.
@@ -1022,6 +1024,9 @@ fn emerge_movement(world: World, elapsed_s: f32, i: &NavInputs) -> Option<NavAct
 
 /// The next phase and the actions to apply, from this frame's inputs.
 pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
+    if i.held_camera {
+        return (phase, Vec::new());
+    }
     let mut actions = Vec::new();
     let a = &mut actions;
     let next = match phase {

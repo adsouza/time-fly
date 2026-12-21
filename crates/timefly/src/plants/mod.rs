@@ -46,6 +46,7 @@ pub use tiles::{PlantSettings, PlantTiles, PlantsChanged};
 pub struct PlantPlugin;
 
 impl Plugin for PlantPlugin {
+    #[tracing::instrument(name = "PlantPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.add_plugins(PlantMaterialPlugin);
         canopy::add_systems(app);

@@ -311,6 +311,7 @@ pub fn wing_material() -> DragonflyMaterial {
 pub struct CreaturePlugin;
 
 impl Plugin for CreaturePlugin {
+    #[tracing::instrument(name = "CreaturePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let shader = Shader::from_wesl(
             include_str!("../../assets/shaders/dragonfly.wesl"),

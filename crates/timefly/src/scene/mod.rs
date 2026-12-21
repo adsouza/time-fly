@@ -69,14 +69,7 @@ pub fn full_sun_illumination() -> f32 {
         / core::f32::consts::PI
 }
 
-/// The camera that views a region. Spawned with the terrain scene, inactive until the view
-/// switches to it.
-///
-/// Its `Projection` has two writers, each owning one plane: the chase camera
-/// (`fly_camera::chase`) sets the near plane from the eye's distance to the fly, and
-/// `apply_view_ranges` sets the far plane from the fly's height. Nothing else writes it.
-#[derive(Component, Copy, Clone, Debug, Default)]
-pub struct RegionCamera;
+pub use crate::application::view::RegionCamera;
 
 /// The region's directional light (shadow-casting, on [`TERRAIN_LAYER`]). The globe's own sun
 /// is a different entity, with [`GlobeSun`].
@@ -86,35 +79,14 @@ pub struct TerrainSun;
 /// Direction toward the globe's sun in the render frame.
 pub const SUN_DIRECTION: Vec3 = Vec3::new(0.55, 0.32, 0.77);
 
-/// Marks the camera that shows the globe. Globe flight (`crate::globe_flight`) drives it.
-///
-/// Its `Projection` has one owner: `globe_flight::fit_globe_projection` sets the field of view
-/// and the far plane. `crate::globe::GlobeCameraSync` only copies it to the bridge cameras.
-#[derive(Component)]
-pub struct GlobeCamera;
+pub use crate::application::view::GlobeCamera;
 
 /// Marks the globe's sun. The region has its own ([`TerrainSun`]), which
 /// must not steer the globe materials' sun direction.
 #[derive(Component)]
 pub struct GlobeSun;
 
-/// How far the globe is from being interactive, for the loading UI (Task 10) and diagnostics.
-#[derive(Resource, Clone, Debug, PartialEq, Default)]
-pub enum GlobeRenderStatus {
-    /// The globe data is loading or its plate geometry is being built.
-    #[default]
-    LoadingData,
-    /// The plate geometry is ready and the scene is being assembled.
-    SettingUpScene,
-    /// The scene is staged while the loading UI draws the graphics message.
-    WaitingForGraphics,
-    /// The scene is ready; GPU assets and pipelines are being prepared.
-    PreparingGpu,
-    /// The first interactive globe frame has been drawn (at this frame count).
-    Interactive { first_frame: u32 },
-    /// Loading or rendering failed; the message is for the user.
-    Failed(String),
-}
+pub use crate::application::view::GlobeRenderStatus;
 
 /// The least light a boulder's face shows, as a share of full sun: the terrain light ramp's
 /// shade band, so a face turned from the sun reads as the terrain's shade, never black.

@@ -102,6 +102,7 @@ struct HeadingText;
 pub(super) struct PositionOverlayPlugin;
 
 impl Plugin for PositionOverlayPlugin {
+    #[tracing::instrument(name = "PositionOverlayPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         crate::application::position::install(app);
         app.add_systems(Startup, spawn_position.after(spawn_altitude))

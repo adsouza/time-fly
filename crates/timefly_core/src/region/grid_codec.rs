@@ -467,6 +467,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
         .collect::<Result<Vec<_>, GridDecodeError>>()?;
     let surveyed_land = Survey::decode(rows).map_err(GridDecodeError::Invalid)?;
     let field = Field {
+        revision: Default::default(),
         ground_features,
         strata,
         res,

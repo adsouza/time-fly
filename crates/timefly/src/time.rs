@@ -122,6 +122,7 @@ pub const YOUNGER_KEY: KeyCode = KeyCode::BracketRight;
 pub struct TimePlugin;
 
 impl Plugin for TimePlugin {
+    #[tracing::instrument(name = "TimePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<GlobeTime>()
             .add_leveled_domain_event::<TimeChanged>()

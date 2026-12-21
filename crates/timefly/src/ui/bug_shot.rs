@@ -153,6 +153,7 @@ struct ShotButton;
 pub(super) struct BugShotPlugin;
 
 impl Plugin for BugShotPlugin {
+    #[tracing::instrument(name = "BugShotPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<ShotFolder>()
             .init_resource::<ShotTarget>()
@@ -168,6 +169,7 @@ impl Plugin for BugShotPlugin {
 pub(super) struct ToastUiPlugin;
 
 impl Plugin for ToastUiPlugin {
+    #[tracing::instrument(name = "ToastUiPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<ShotToast>()
             .init_resource::<ShotPending>()

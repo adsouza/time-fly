@@ -17,7 +17,7 @@ The main components are listed below.
 2. **`timefly_core`** (Rust) is the functional core: pure functions and validated values for deep
    time, plate tectonics, the paleo-surface timeline, the region kernel, rivers and lakes,
    vegetation, flight, and the people of the last 12,000 years: the chronology and its captions,
-   land use, settlements and boats. It has no Bevy app or ECS, and no I/O, clocks or globals.
+   land use, settlements and boats. It has no Bevy app, ECS, I/O or clocks. Its shared tables are fixed by the build.
    **`timefly_worldgen`** (Rust) is region generation: the one place that puts the core's
    contexts together into a region's grid (terrain, rivers and lakes, ecology, land use, built
    works), natively or time-sliced on the web, and the worker's wire format. It is pure like the
@@ -114,7 +114,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 These come from the design spec (§19 and §20) and are followed throughout:
 
 - **Functional core, imperative shell.** Anything that decides what the player sees belongs in a
-  pure function in `timefly_core` (or a pure function in the shell module), where a unit test can
+  pure function in `timefly_core`, another pure Rust crate or the shell, where a unit test can
   reach it. Shell systems follow *gather → decide → apply*: read components and resources, call a
   pure function, write the result. For example, navigation's decision is
   `timefly_flow::navigate::step_nav`, a pure function of one frame's inputs, and
@@ -127,8 +127,14 @@ These come from the design spec (§19 and §20) and are followed throughout:
   leaked statics. A few memos may: each keeps answers that are pure functions of their key, so
   the cache never changes a result, and each is listed with its reason in `MEMOS` in
   `tools/dev/check-architecture.py` (the era's `EraMemo` and inlet bits, the past courses' lines for the last two eras, the coarse field's
-  support nodes, the settlement style and kit cells, the cities' footprints per region). Region generation keeps the era's fine
-  heights in the era's `EraMemo`, so hydrology holds them without importing generation.
+  support nodes, the settlement style and kit cells, the cities' footprints and walls per region).
+  City caches read only the shipped catalogue. Their keys include the region spec, both
+  fields' dimensions and their ground revisions. Copies share a revision until a writer
+  requests elevations, water, river geometry or ground features. Land-use paint and
+  lossless river compaction preserve it. Each key keeps its token alive without retaining
+  the terrain arrays. The tokens are absent from grid equality and the worker format.
+  Region generation keeps fine heights in the era's `EraMemo`, so hydrology holds them
+  without importing generation.
 - **Time writes and HUD reads.** Runtime age changes go through `GlobeTimeWriter::set`,
   which updates the age and emits one `TimeChanged` in the same system call. Likewise every
   placement of the fly (a jump, not flight) goes through `FlyPlacer`, which records it in
@@ -136,9 +142,20 @@ These come from the design spec (§19 and §20) and are followed throughout:
   as the slider use `GlobeTime` directly. A separate read model serves a different question:
   the speed HUD reads `MeasuredSpeeds`, derived from successive flight samples so that it
   shows actual motion during strafing, scrolling and automatic flight.
-- **A world is a function.** A region is fully determined by its position on the crust, its era
-  and a seed. Nothing generated is saved, and overlapping regions agree texel for texel because
-  every texel is a pure function of its direction, the era's field and the seed.
+- **A world is a function.** Generation repeats for the same region spec, seed and
+  source inputs, including the same fallback choices. Generated regions are never saved.
+  Overlap depends on what is compared (design §5.2).
+  - **Exact.** Compare the same direction, resolution and source level. Base terrain,
+    continental keys and river samples agree bit for bit. Two independently projected
+    regions generally have different texel centres.
+  - **Bounded.** On aligned windows with the same water sources and paths, riparian
+    and water-fade bytes agree within one quantization step. Roughness matches where
+    the slope stencil fits both windows.
+  - **Window dependent.** A lake outside one window, a one-sided slope at the edge,
+    local farmland redistribution and the inner/apron rock exclusion band can change
+    derived values. The rapids boulder cap can also truncate a region's list.
+    [Overlap tests](crates/timefly_worldgen/src/generate/tests.rs) cover exact point
+    samples and the limits of the ecology comparison.
 - **One source of truth across CPU and GPU.** Logic that both the CPU and a shader need keeps a CPU
   reference in the core, and tests compare the two. Examples: `timefly_core::globe` mirrors
   `globe.wesl`, `region::noise` mirrors `noise.wesl` (pinned by golden tables in
@@ -147,7 +164,8 @@ These come from the design spec (§19 and §20) and are followed throughout:
 - **Validating aggregates.** The crust model and the timeline have validating constructors, so the
   shell only ever holds valid ones. A failed validation is a load error, never a panic.
 - **The bake tool is the anti-corruption layer.** Source quirks (plate numbering, netCDF axis order,
-  the 1950 BP convention) stop at the bake. The game reads only the bake's own formats.
+  source BP timestamps) are normalized at the bake. The domain uses conventional BP for
+  geological epoch labels. The game reads only the bake's own formats.
 - **Units and newtypes.** Quantities that share a representation but must not mix get newtypes
   (for example `YearsBp`, plate ID versus plate index). Elsewhere names carry unit suffixes
   (`_m`, `_km`, `_myr`, `_s`). The globe world uses kilometres; region worlds use metres.
@@ -155,8 +173,12 @@ These come from the design spec (§19 and §20) and are followed throughout:
   (`diagnostics::aspects`), so call sites don't log by hand. Navigation phase changes
   (`NavPhaseChanged`), region outcomes, slider drags (`SliderDragged`) and time changes (with
   their `TimeChangeCause`) all log this way. Asset loaders and file writes carry
-  `#[instrument(err)]` at their seam (`storage::replace` for state and `storage::cache_file` for downloads). The
-  architecture check enforces all three: every `Message` type registers through
+  `#[instrument(err)]` at their seam (`storage::replace` for state and `storage::cache_file` for downloads). Each plugin's
+  `build` has a named debug span with arguments skipped. These run once during setup,
+  including on the web. Once the subscriber is installed, the flight recorder keeps the
+  plugin name on entry so even a failure before the first event leaves a record. The
+  diagnostics plugin itself starts before the subscriber is installed.
+  The architecture check enforces setup spans and event registration. Every `Message` type registers through
   `DiagnosticsAppExt` unless `QUIET_MESSAGES` names it, every `AssetLoader::load` is
   instrumented, and file writes, file reads and downloads outside `storage`, diagnostics and
   the headless tools sit in an instrumented function (`FILE_WRITERS`, `FILE_READERS`).
@@ -213,17 +235,25 @@ table is generated from the checker's lists (`--write-context-table`).
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
-The checker's `LAYER_SEAMS` and `ADAPTER_SEAMS` list the places where state or adapters still
-read what is drawn, each with its reason: the flies collide with the drawn terrain, trunks and
-creature, navigation holds a swap until the terrain scene and plant tiles are ready, input yields
-to the pointer over UI, and `resume` checks `GlobeRenderStatus` before autosaving. The lists only
-shrink: the checker fails on a seam that is no longer used. Every top-level Rust module in
-`timefly/src` must be classified into one of these layers.
+The checker classifies every top-level Rust module. Its `LAYER_SEAMS` list allows
+five state imports from presentation. Adapters have no presentation imports. Snapshot
+capture reads render settings, input yields to UI focus, both cameras animate the
+creature and long flight steps query scene obstacles. An unused exception fails CI.
+
+`application::view` owns the contract between navigation and presentation. Terrain
+publishes `DrawnRegion` after syncing its scene, including the camera, grid, LOD settings
+and whether a staged upload still needs cloud cover. Navigation sees the previous frame
+before synchronization. Flight, position and snapshot readers see the new one afterwards.
+Plants publish `PlantReadiness` after streaming. Placement waits for the exact grid
+whose obstacles it must clear. The same module owns the nearby obstacles, terrain
+settings, camera markers, globe readiness and cloud density. A held camera is an input
+to `step_nav`, so replay also checks frames where a restored shot suppresses an automatic
+dive or climb.
 
 Presentation imports must be acyclic. For example, audio reads the drawn settlement tiles
 through a snapshot in `scene`. What several features share lives in `scene`, which imports no other presentation
-module: the render layers, the region and globe cameras and suns, the region's light and air
-(`sky_tint`, `region_look`), `GlobeRenderStatus`, the shade floor, the shared noise shader and
+module: the render layers, the region and globe suns, the region's light and air
+(`sky_tint`, `region_look`), the shade floor, the shared noise shader and
 fonts, the plants' view, tier ranges and mesh tag, the obstacle types the fly collides with
 (`scene::obstacles`, with the moving `Body` and the animals' tail and peck motions), the
 settlement tile grid and road decks, and the geyser clearings. The shader warm-up, which builds
@@ -246,7 +276,7 @@ refuses `FlyState` in a presentation module outside its tests.
 
 A system gathers what it needs from the ECS, hands it to a decide fn that tests reach without an
 `App` (`timefly_wildlife::survey::decide`, `flight_input::decide_intent`, `pools::Tier::slot`,
-`railways::advance`, `crops::plan_rows`), and applies what comes back. The checker counts each
+`railways::advance`, `crops::plan_rows`, `birds::select_perches`, `plant_admission`, `rock_placements`), and applies what comes back. The checker counts each
 system's own branches and refuses more than `FAT_SYSTEM_BRANCHES` (40); `FAT_SYSTEMS` lists the
 scripted bench drivers, and only shrinks. Dated cutoffs the shell reads have one name in the core
 (`deep_time::LAST_GLACIAL_MAXIMUM` for the recent stops, `fauna::is_cenozoic` and
@@ -254,7 +284,8 @@ scripted bench drivers, and only shrinks. Dated cutoffs the shell reads have one
 
 Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
 checks core dependencies, grouped imports, simple aliases, Bevy resource writers and the
-diagnostics aspect (above). Navigation draws nothing: it publishes `NavigationNotices`, and
+diagnostics aspect (above). Even in approved memo files it flags direct uses of common
+filesystem, network, environment, clock, random and console APIs in pure crates. Navigation draws nothing: it publishes `NavigationNotices`, and
 `ui::notices` draws them, so `region` may not import `ui`.
 It checks explicit mutable access, removal and constructor-based insertion. Resource
 types inferred from variables, cross-file re-exports and macros still need review.
@@ -401,8 +432,8 @@ so a place and an age always give the same answer on every region that covers it
 - **Settlements** (`timefly_core::settlement`): documented sites first (`data/culture/sites/`,
   baked by `timefly-bake sites`; the largest Harappan ones get a city plan, `settlement::city`),
   then an era-frame lattice of candidate sites gated by arrival, ground, water and population
-  density. A layout is a pure function of its site in the site's own tangent frame, so
-  overlapping regions agree on every footprint. Each culture builds in a layout style
+  density. Each site uses its own tangent frame. A city's footprint also depends on
+  terrain and water sampled from its region, so interpolation can affect the boundary. Each culture builds in a layout style
   (`styles`) and with a kit family (`coverage`, `data/culture/kits.json`). The reserved
   footprints (`SettlementField`) keep plants out of buildings, paths and fields.
 - **Watercraft** (`timefly_core::maritime`): the cited vessel table (`maritime.json`): hull types

@@ -94,6 +94,7 @@ pub fn hint_alpha(since_drag_start_s: Option<f32>, since_release_s: Option<f32>)
 pub(super) struct TimeHintPlugin;
 
 impl Plugin for TimeHintPlugin {
+    #[tracing::instrument(name = "TimeHintPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<TimeKeysLearned>()
             .add_systems(Startup, (spawn_time_hint, capture_bases).chain())

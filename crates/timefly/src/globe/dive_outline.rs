@@ -121,6 +121,7 @@ pub fn dive_outline_points(dir: DVec3, eye: DVec3, fly: DVec3) -> Vec<Vec3> {
 pub struct DiveOutlinePlugin;
 
 impl Plugin for DiveOutlinePlugin {
+    #[tracing::instrument(name = "DiveOutlinePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let mut config = GizmoConfig {
             render_layers: RenderLayers::layer(FLY_LAYER),

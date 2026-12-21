@@ -436,7 +436,7 @@ fn walled_shares(name: &str, lat: f64, lon: f64, year: i32) -> (f64, f64) {
     let reach = traced_reach_m(city, wall);
     let dry = vec![false; fp.cells.len()];
     let inside =
-        traced_interior(wall, &fp.frame, fp.cell_m, fp.half, reach, &dry).expect("enclosed");
+        traced_interior(&[wall], &fp.frame, fp.cell_m, fp.half, reach, &dry).expect("enclosed");
     let built: Vec<bool> = fp.cells.iter().map(|c| *c > 0).collect();
     let both = built
         .iter()
@@ -494,10 +494,20 @@ fn a_walled_shore_closes_against_the_water() {
     let dry = vec![false; sea.len()];
     let count = |m: Option<Vec<bool>>| m.map_or(0, |m| m.iter().filter(|c| **c).count());
     let open = count(traced_interior(
-        wall, &fp.frame, fp.cell_m, fp.half, reach, &dry,
+        &[wall],
+        &fp.frame,
+        fp.cell_m,
+        fp.half,
+        reach,
+        &dry,
     ));
     let shut = count(traced_interior(
-        wall, &fp.frame, fp.cell_m, fp.half, reach, &sea,
+        &[wall],
+        &fp.frame,
+        fp.cell_m,
+        fp.half,
+        reach,
+        &sea,
     ));
     assert!(shut > open * 2 && shut > 800, "{open} → {shut}");
 }
@@ -1077,4 +1087,51 @@ fn harar_traced_circuit_starts_with_the_historic_ramparts() {
     assert!(!present(1559.));
     assert!(present(1560.));
     assert!(present(2026.));
+}
+
+/// Constantinople's sea walls close the circuit its land walls leave open on the shores:
+/// in 1450 its footprint fills that circuit round its point by Hagia Sophia out to the
+/// peninsula's tip, where with the land walls' box alone it stopped in a straight line
+/// east of Hagia Sophia (1450 renders, 2026-12-21). The palace walls join from 1459.
+#[test]
+fn constantinople_fills_its_sea_walls_out_to_the_tip() {
+    let ids = |city: &RecordedCity, year: f64| -> Vec<&str> {
+        traced_circuit_for(city, year)
+            .into_iter()
+            .map(|w| traced().0[w].id.as_str())
+            .collect()
+    };
+    let grid = flat_grid(41.0086, 28.9802, 1450);
+    let fps = region_footprints(&grid);
+    let fp = fps
+        .iter()
+        .find(|f| f.name == "Constantinople")
+        .expect("Constantinople");
+    let city = city_of(fp, 1450.0).expect("recorded");
+    assert_eq!(ids(city, 1450.0), ["istanbul", "istanbul-sea-walls"]);
+    assert_eq!(
+        ids(city, 1500.0),
+        ["istanbul", "istanbul-sea-walls", "istanbul-topkapi"]
+    );
+    // The cell at the Hagia Irene, inside the sea walls by the tip: enclosed by the circuit,
+    // not by the land walls alone, and built.
+    let circuit = traced_circuit_for(city, 1450.0);
+    let reach = circuit
+        .iter()
+        .map(|&w| traced_reach_m(city, w))
+        .fold(0.0, f64::max);
+    let dry = vec![false; fp.cells.len()];
+    let enclosed = |walls: &[usize]| {
+        traced_interior(walls, &fp.frame, fp.cell_m, fp.half, reach, &dry).expect("a circuit")
+    };
+    let (x, z) = fp
+        .frame
+        .dir_to_local(geo_to_render(latlon_to_geo(41.0095, 28.9810)))
+        .unwrap();
+    let side = fp.side();
+    let cell = |v: f64| (v / fp.cell_m + f64::from(fp.half)).floor() as usize;
+    let k = cell(z) * side as usize + cell(x);
+    assert!(enclosed(&circuit)[k]);
+    assert!(!enclosed(&circuit[..1])[k]);
+    assert!(fp.cells[k] > 0);
 }

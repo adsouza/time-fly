@@ -28,6 +28,7 @@ pub struct LoadClock {
 pub struct LoadClockPlugin;
 
 impl Plugin for LoadClockPlugin {
+    #[tracing::instrument(name = "LoadClockPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_resource::<LoadClock>()
             .add_systems(PreUpdate, tick_load_clock);

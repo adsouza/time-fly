@@ -47,6 +47,9 @@ use timefly_core::flight::globe::{
 };
 
 use crate::application::position::{Altitude, FlyAltitude};
+use crate::application::view::GlobeCamera;
+use crate::application::view::RegionViewSystems;
+use crate::application::view::{GlobeCameraSync, GlobeExaggeration, GlobeExaggerationSync};
 use crate::creature::FlyPose;
 use crate::diagnostics::DiagnosticsContext;
 use crate::flight_input::{
@@ -56,11 +59,9 @@ use crate::fly_camera::{
     ChaseGlide, FlyFlourish, FlyTurn, KeyInput, LOOK_RADIANS_PER_PX, MAX_STEP_S, TURN_DEG_PER_S,
     fly_speed,
 };
-use crate::globe::{EARTH_RADIUS_KM, GlobeCameraSync, GlobeExaggeration, GlobeExaggerationSync};
 use crate::region::RegionState;
 use crate::region::navigate::{NavPhase, Navigation};
-use crate::scene::GlobeCamera;
-use crate::terrain::RegionViewSystems;
+use timefly_core::globe::EARTH_RADIUS_KM;
 
 /// Trackpad pixels per scroll line.
 pub const PIXELS_PER_LINE: f32 = 24.0;
@@ -113,6 +114,7 @@ impl GlobeChase {
 pub struct GlobeFlightPlugin;
 
 impl Plugin for GlobeFlightPlugin {
+    #[tracing::instrument(name = "GlobeFlightPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         add_flight_input(app);
         app.init_resource::<GlobeFlightState>()

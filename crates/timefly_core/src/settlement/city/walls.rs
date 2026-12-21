@@ -413,6 +413,29 @@ pub(super) fn traced_standing_for(city: &RecordedCity, year: f64) -> Option<usiz
         .map(|(i, _)| i)
 }
 
+/// The traced walls whose circuit `city`'s footprint fills in calendar `year`: its own
+/// standing wall ([`traced_standing_for`]) first, then every standalone traced wall
+/// (`city: None`) standing round its point, as Constantinople's sea walls close the circuit
+/// its land walls leave open on the shores (1450 renders, 2026-12-21: with the land walls
+/// alone, the enclosure stopped at their box, so the city filled the west and left the
+/// peninsula's tip bare east of a straight line). Empty without a wall of its own.
+pub(super) fn traced_circuit_for(city: &RecordedCity, year: f64) -> Vec<usize> {
+    let Some(own) = traced_standing_for(city, year) else {
+        return Vec::new();
+    };
+    let at = [city.lat_deg, city.lon_deg];
+    std::iter::once(own)
+        .chain(
+            traced()
+                .0
+                .iter()
+                .enumerate()
+                .filter(|(_, w)| w.city.is_none() && w.stands(year) && w.holds(at))
+                .map(|(i, _)| i),
+        )
+        .collect()
+}
+
 /// Whether `city` has a standing traced wall in calendar `year`.
 pub(in crate::settlement) fn has_traced_wall_at(city: &RecordedCity, year: f64) -> bool {
     traced_standing_for(city, year).is_some()
@@ -442,13 +465,14 @@ pub(super) fn traced_reach_m(city: &RecordedCity, wall: usize) -> f64 {
 const ENCLOSE_RAYS: usize = 24;
 const ENCLOSE_SHARE: f64 = 0.625;
 
-/// The cells of a footprint grid (`cell_m`, `half`, in `frame`) that traced wall `wall`
-/// encloses, its own cells among them: a cell is enclosed when at least [`ENCLOSE_SHARE`] of
-/// [`ENCLOSE_RAYS`] rays from it meet the wall, or the drawn water (`water`, by cell) a walled
-/// shore stops at, within `reach_m`. Water cells are never enclosed. `None` if it encloses
-/// fewer cells than it covers (a stretch of wall, not a circuit).
+/// The cells of a footprint grid (`cell_m`, `half`, in `frame`) that traced walls `walls`
+/// enclose together, their own cells among them: a cell is enclosed when at least
+/// [`ENCLOSE_SHARE`] of [`ENCLOSE_RAYS`] rays from it meet a wall, or the drawn water
+/// (`water`, by cell) a walled shore stops at, within `reach_m`. Water cells are never
+/// enclosed. `None` if they enclose fewer cells than they cover (a stretch of wall, not a
+/// circuit).
 pub(super) fn traced_interior(
-    wall: usize,
+    walls: &[usize],
     frame: &crate::region::frame::FrameBasis,
     cell_m: f64,
     half: u32,
@@ -466,7 +490,7 @@ pub(super) fn traced_interior(
     let local = |[lat, lon]: [f64; 2]| {
         frame.dir_to_local(geo_to_render(crate::geo::latlon_to_geo(lat, lon)))
     };
-    for (_, s) in traced().1.iter().filter(|(i, _)| *i == wall) {
+    for (_, s) in traced().1.iter().filter(|(i, _)| walls.contains(i)) {
         for w in s.points.windows(2) {
             let (Some(a), Some(b)) = (local(w[0]), local(w[1])) else {
                 continue;
@@ -495,7 +519,7 @@ pub(super) fn traced_interior(
         .collect();
     let step = cell_m / 2.0;
     let steps = (reach_m / step).ceil() as usize;
-    // Only cells within the wall's bounding box can be enclosed.
+    // Only cells within the walls' bounding box can be enclosed.
     let (mut lo, mut hi) = ((side, side), (0, 0));
     for (k, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
         let (i, j) = (k % side, k / side);

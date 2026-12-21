@@ -60,6 +60,7 @@ impl Material for MarkerMaterial {
 pub(super) struct SettlementMarkersPlugin;
 
 impl Plugin for SettlementMarkersPlugin {
+    #[tracing::instrument(name = "SettlementMarkersPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.world_mut()
             .resource_mut::<Assets<Shader>>()

@@ -141,6 +141,7 @@ fn shade_floor() -> f32 {
 pub struct SettlementMaterialPlugin;
 
 impl Plugin for SettlementMaterialPlugin {
+    #[tracing::instrument(name = "SettlementMaterialPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         let shader = Shader::from_wesl(
             include_str!("../../assets/shaders/settlement.wesl"),

@@ -529,6 +529,7 @@ fn release_abandoned_steps(mut landuse: ResMut<LandUse>) {
 pub struct LandUsePlugin;
 
 impl Plugin for LandUsePlugin {
+    #[tracing::instrument(name = "LandUsePlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_asset::<LandUseManifest>()
             .init_asset_loader::<LandUseManifestLoader>()
