@@ -264,7 +264,49 @@ pub fn causeway(params: &CausewayParams, seat: &Seat, lod: Lod) -> Option<Model>
             );
         }
     }
+    fill_bends(&c, &mut m);
     Some(m)
+}
+
+/// Closes the open joint on the outside of each bend of the bank: each stretch is drawn square
+/// to its own course, so a turn left a wedge of water between them, about 1.8 m wide at the
+/// road's edge at the Tlacopan causeway's 17° bend (the second render pass of PR 857). A
+/// triangle of road and a stretch of the battered side fill it.
+fn fill_bends(c: &Causeway, m: &mut Model) {
+    let half = c.width / 2.0;
+    let bank = |i: usize| !c.on_piles(i) && !c.breached(i);
+    for i in 1..c.course.len() - 1 {
+        if !bank(i - 1) || !bank(i) {
+            continue;
+        }
+        let p = c.course[i];
+        let dir = |a: Vec3, b: Vec3| {
+            let d = (b - a).xz().normalize();
+            (Vec3::new(d.x, 0.0, d.y), Vec3::new(-d.y, 0.0, d.x))
+        };
+        let ((_, across_in), (along_out, across_out)) =
+            (dir(c.course[i - 1], p), dir(p, c.course[i + 1]));
+        let turn = across_in.dot(along_out);
+        if turn.abs() < 1e-3 {
+            continue;
+        }
+        // The outside of the bend is away from the way it turns.
+        let s = -turn.signum();
+        let (top_in, top_out) = (p + across_in * half * s, p + across_out * half * s);
+        face(m.part(c.road), &[p, top_in, top_out], Vec3::Y);
+        let wide = half + (p.y + FOOTING_M) * BATTER;
+        let foot = p.with_y(-FOOTING_M);
+        face(
+            m.part(c.facing),
+            &[
+                top_in,
+                top_out,
+                foot + across_out * wide * s,
+                foot + across_in * wide * s,
+            ],
+            (across_in + across_out) * s + Vec3::Y,
+        );
+    }
 }
 
 #[cfg(test)]
