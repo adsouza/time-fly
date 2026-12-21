@@ -1246,5 +1246,26 @@
         -105.54425
       ]
     ]
+  },
+  {
+    "id": "acoma-pueblo",
+    "name": "Acoma Pueblo: Sky City mesa houses, San Estévan del Rey Mission",
+    "center": [
+      34.89589,
+      -107.58222
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Sky City mesa houses",
+        34.89646,
+        -107.58187
+      ],
+      [
+        "San Estévan del Rey Mission",
+        34.89532,
+        -107.58257
+      ]
+    ]
   }
 ]

@@ -50,6 +50,8 @@ fn americas(s: &mut Site, id: &str) -> Option<()> {
         "cusco-cathedral" => andes::cusco_cathedral(s),
         "taos-north" => pueblos::taos_north(s),
         "taos-south" => pueblos::taos_south(s),
+        "acoma-rows" => pueblos::acoma_rows(s),
+        "san-estevan" => pueblos::san_estevan(s),
         _ => return None,
     }
     Some(())

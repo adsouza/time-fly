@@ -157,6 +157,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Packed,
         family: "pueblo",
     },
+    // Acoma Pueblo
+    Quarter {
+        at: [34.89639, -107.582],
+        extent: [0.0011, 0.0017],
+        from: 1150,
+        style: Style::Packed,
+        family: "pueblo",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

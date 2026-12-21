@@ -71,3 +71,50 @@ pub(super) fn taos_south(s: &mut Site) {
     );
     adobe_row(s, [16., 8.], &[1, 1, 1, 1, 1, 1], 9., SAND);
 }
+
+/// Sky City mesa houses (Acoma Pueblo).
+pub(super) fn acoma_rows(s: &mut Site) {
+    let stone = [196, 152, 108];
+    if s.phase == Some("damage") {
+        adobe_row(s, [-28., -4.], &[1, 1, 1, 1], 9., stone);
+        return;
+    }
+    adobe_row(
+        s,
+        [0., -7.],
+        &[1, 2, 2, 2, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 1, 1, 1, 1],
+        13.,
+        stone,
+    );
+    if s.phase != Some("early") {
+        for z in [-38., 22.] {
+            adobe_row(
+                s,
+                [-6., z],
+                &[
+                    2, 2, 3, 3, 2, 2, 3, 3, 3, 2, 2, 1, 2, 2, 2, 3, 3, 2, 1, 1, 1,
+                ],
+                15.,
+                stone,
+            );
+        }
+    }
+}
+
+/// San Estévan del Rey Mission (Acoma Pueblo).
+pub(super) fn san_estevan(s: &mut Site) {
+    s.with_finish(Finish::Plaster, |s| {
+        let h = if s.phase == Some("mission") { 11. } else { 5. };
+        let clay = [183, 135, 97];
+        s.taper(clay, [8., -7., 47., 19.], 0., h, [45., 17.]);
+        court(s, clay, [-26., 0., 27., 50.], 1., 0., 1.6);
+        if h > 5. {
+            court(s, clay, [9., 13., 42., 19.], 5., 0., 4.);
+            for z in [-14., 0.] {
+                s.taper(clay, [-14., z, 6., 6.], 0., 15., [4., 4.]);
+                s.block(SHADE, [-16.4, z, 0.6, 2.], 11., 13.);
+            }
+            s.block(WOOD, [-15.5, -7., 0.6, 3.], 0., 5.);
+        }
+    });
+}

@@ -96371,6 +96371,148 @@
           ]
         }
       ]
+    },
+    {
+      "id": "acoma-rows",
+      "group": "acoma-pueblo",
+      "rank": 1133,
+      "name": "Sky City mesa houses",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.89646,
+        -107.58187
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          158,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "acoma-rows",
+            "phase": "early"
+          },
+          "top_m": 6,
+          "caption": "short sandstone rows",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/Acoma_Pueblo"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "acoma-rows",
+            "phase": "mesa"
+          },
+          "top_m": 9,
+          "caption": "three parallel rows on the mesa",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/Acoma_Pueblo"
+          ]
+        },
+        {
+          "from": 1599,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "acoma-rows",
+            "phase": "damage"
+          },
+          "top_m": 3,
+          "caption": "surviving rooms after the siege",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/Acoma_Pueblo"
+          ]
+        },
+        {
+          "from": 1650,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "acoma-rows",
+            "phase": "rebuilt"
+          },
+          "top_m": 9,
+          "caption": "rebuilt terraced dwellings",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/Acoma_Pueblo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-estevan",
+      "group": "acoma-pueblo",
+      "rank": 1134,
+      "name": "San Estévan del Rey Mission",
+      "category": "Historic buildings",
+      "anchor": [
+        34.89532,
+        -107.58257
+      ],
+      "yaw_deg": 2,
+      "footprint": {
+        "rect": [
+          86,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1629,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "san-estevan",
+            "phase": "walls"
+          },
+          "top_m": 5,
+          "caption": "mission walls rising on the mesa",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/San_Estévan_del_Rey_Mission_Church"
+          ]
+        },
+        {
+          "from": 1641,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-estevan",
+            "phase": "mission"
+          },
+          "top_m": 15,
+          "caption": "adobe nave, twin bells and convento",
+          "sources": [
+            "https://www.nps.gov/articles/000/acoma-pueblo-ancient-city-in-the-sky.htm",
+            "https://en.wikipedia.org/wiki/San_Estévan_del_Rey_Mission_Church"
+          ]
+        }
+      ]
     }
   ]
 }

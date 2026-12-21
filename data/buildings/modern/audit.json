@@ -21471,15 +21471,32 @@
         "fitted": 2,
         "wings": 10
       }
+    },
+    "historic-acoma-pueblo": {
+      "first_pack": 3813,
+      "packs": 1,
+      "buildings": 108,
+      "heights": {
+        "reported": 7,
+        "floors": 1,
+        "ghsl_2018": 96,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51611048,
-  "records": 52543450,
-  "bytes": 446705413,
+  "buildings": 51611156,
+  "records": 52543558,
+  "bytes": 446706499,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 302106,
+    "large": 302108,
     "conflicts": 111968,
     "fitted": 84873,
     "wings": 396851
