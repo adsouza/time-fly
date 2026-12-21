@@ -134,3 +134,65 @@ pub(super) fn palenque_cross(s: &mut Site) {
         s.block(LIME, [0., 0., 17., 1.5], 21., 22.);
     }
 }
+
+/// Central Acropolis (Tikal).
+pub(super) fn tikal_central_acropolis(s: &mut Site) {
+    let early = s.phase == Some("palace");
+    let overgrown = s.phase == Some("ruin");
+    let active = s.phase == Some("courts");
+    let stone = if overgrown { [109, 126, 72] } else { PALE };
+    s.with_finish(Finish::Stone, |s| {
+        for i in -1..=1 {
+            for z in [-21., 21.] {
+                if early && (i != 0 || z > 0.) {
+                    continue;
+                }
+                let x = i as f32 * 63.;
+                let h = if early {
+                    5.
+                } else if i == 0 {
+                    9.
+                } else {
+                    6.
+                };
+                s.taper(stone, [x, z, 63., 42.], 0., h, [57., 38.]);
+                court(
+                    s,
+                    stone,
+                    [x, z, 54., 35.],
+                    7.,
+                    h,
+                    h + if overgrown { 3. } else { 6. },
+                );
+                if active {
+                    s.block(RED, [x, z - 14., 45., 7.], h + 6., h + 10.);
+                    for j in -3..=3 {
+                        s.block(
+                            SHADE,
+                            [x + j as f32 * 6., z - 10.5, 2., 0.4],
+                            h + 6.,
+                            h + 9.,
+                        );
+                    }
+                }
+            }
+        }
+    });
+}
+
+/// Group G (Tikal).
+pub(super) fn tikal_group_g(s: &mut Site) {
+    let intact = s.phase == Some("palace");
+    let h = if intact { 7. } else { 5. };
+    court(s, PALE, [0., 0., 113., 60.], 9., 0., h);
+    if intact {
+        for x in [-11., 11.] {
+            s.block(LIME, [x, -25., 20., 9.], 7., 12.);
+        }
+        for i in -6..=6 {
+            for z in [-21., 21.] {
+                s.block(SHADE, [i as f32 * 7., z, 2.4, 0.5], 0., 4.);
+            }
+        }
+    }
+}

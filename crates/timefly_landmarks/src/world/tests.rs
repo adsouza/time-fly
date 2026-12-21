@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 988);
+    assert_eq!(tested.len(), 990);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1460,6 +1460,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("chan-chan-bandelier", 1470, [-141., 5., -108.], false),
         ("spruce-tree-house", 1290, [5., 1.4, 6.], false),
         ("tetitla", 650, [1., 5., 1.], false),
+        ("tikal-central-acropolis", 950, [0., 17., -35.], false),
     ] {
         assert_eq!(
             occupied(&at(id, year - 1), x, y, z),

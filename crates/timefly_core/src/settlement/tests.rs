@@ -1450,6 +1450,7 @@ fn historical_markers_highlight_modelled_city_centres() {
         ("Palenque", 750),
         ("Chanchan", 1450),
         ("Teotihuacan", 500),
+        ("Tikal", 750),
     ] {
         let city = recorded::shipped_cities()
             .iter()

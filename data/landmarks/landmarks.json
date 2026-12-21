@@ -97038,6 +97038,148 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tikal-central-acropolis",
+      "group": "tikal",
+      "rank": 1143,
+      "name": "Central Acropolis",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.22119,
+        -89.62315
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          206,
+          93
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-central-acropolis",
+            "phase": "palace"
+          },
+          "top_m": 11,
+          "caption": "early royal residence south of the plaza",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        },
+        {
+          "from": 750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-central-acropolis",
+            "phase": "courts"
+          },
+          "top_m": 19,
+          "caption": "six raised courts of the royal acropolis",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-central-acropolis",
+            "phase": "ruin"
+          },
+          "top_m": 12,
+          "caption": "overgrown palace platforms",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-central-acropolis",
+            "phase": "excavation"
+          },
+          "top_m": 15,
+          "caption": "exposed palace galleries",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tikal-group-g",
+      "group": "tikal",
+      "rank": 1144,
+      "name": "Group G",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.21893,
+        -89.62007
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          126,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-group-g",
+            "phase": "palace"
+          },
+          "top_m": 12,
+          "caption": "vaulted palace ranges with a second storey",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tikal-group-g",
+            "phase": "ruin"
+          },
+          "top_m": 5,
+          "caption": "ruined ranges south of the Méndez Causeway",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/",
+            "https://en.wikipedia.org/wiki/Tikal"
+          ]
+        }
+      ]
     }
   ]
 }

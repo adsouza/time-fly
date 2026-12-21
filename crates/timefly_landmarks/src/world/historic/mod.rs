@@ -62,6 +62,8 @@ fn americas(s: &mut Site, id: &str) -> Option<()> {
         "spruce-tree-house" => pueblos::spruce_tree_house(s),
         "tetitla" => mexico::tetitla(s),
         "atetelco" => mexico::atetelco(s),
+        "tikal-central-acropolis" => maya::tikal_central_acropolis(s),
+        "tikal-group-g" => maya::tikal_group_g(s),
         _ => return None,
     }
     Some(())
