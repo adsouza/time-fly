@@ -15,6 +15,7 @@ pub mod obstacles;
 pub(crate) mod peck;
 mod plant_ranges;
 mod plant_view;
+pub(crate) mod stream;
 pub(crate) mod tail;
 mod towns;
 

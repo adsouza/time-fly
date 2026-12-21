@@ -92,6 +92,7 @@ use crate::scene::PlantLod;
 use crate::scene::RegionCamera;
 use crate::scene::ScatterRange;
 use crate::scene::plant_tag;
+use crate::scene::stream::{GridStep, grid_step};
 use crate::scene::{
     PLANT_FADE_SHARE, PlantTier, PlantTileSystems, PlantView, full_mesh_range_scaled_m,
     mid_mesh_range_scaled_m, plant_range_scaled,
@@ -533,6 +534,49 @@ enum Placing {
     Steps(Box<TilePlacer>, Option<Arc<SettlementField>>),
 }
 
+impl Placing {
+    fn start(
+        mode: GenMode,
+        view: &PlantView,
+        reserve: Option<Arc<SettlementField>>,
+        key: TileKey,
+        measure: bool,
+    ) -> Self {
+        #[cfg(target_arch = "wasm32")]
+        let _ = measure;
+        match mode {
+            #[cfg(not(target_arch = "wasm32"))]
+            GenMode::Parallel => {
+                let (grid, lod) = (view.grid.clone(), view.settings);
+
+                Placing::Task(bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
+                    let start = measure.then(Instant::now);
+                    let field = PlantField {
+                        settlements: reserve.as_deref(),
+                        ..PlantField::new(&grid, lod)
+                    };
+                    let plants =
+                        timefly_core::vegetation::place::place_tile(&field, key.class, key.rect());
+                    (
+                        plants,
+                        start.map_or(0.0, |s| s.elapsed().as_secs_f32() * 1e3),
+                    )
+                }))
+            }
+            _ => {
+                let field = PlantField {
+                    settlements: reserve.as_deref(),
+                    ..PlantField::new(&view.grid, view.settings)
+                };
+                Placing::Steps(
+                    Box::new(TilePlacer::new(&field, key.class, key.rect())),
+                    reserve,
+                )
+            }
+        }
+    }
+}
+
 /// A placed tile.
 #[derive(Debug)]
 pub struct PlacedTile {
@@ -857,30 +901,31 @@ impl PlantTiles {
         changed_to: Option<timefly_core::region::grid::RegionSpec>,
         commands: &mut Commands,
     ) -> bool {
-        if let Some(spec) = changed_to
-            && self.grid.as_ref().is_none_or(|g| g.spec != spec)
-        {
-            info!(
-                tiles = self.tiles.len(),
-                "plant tiles cleared: a snapshot change"
-            );
-            self.clear(commands);
-            self.awaiting = (grid.spec != spec).then_some(spec);
-        }
-        if self.awaiting.is_some_and(|spec| grid.spec != spec) {
-            return false;
-        }
-        self.awaiting = None;
-        if !self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid)) {
-            if self.grid.is_some() {
-                info!(
-                    tiles = self.tiles.len(),
-                    "plant tiles cleared: a new region grid"
-                );
+        match grid_step(self.grid.as_ref(), self.awaiting, changed_to, grid) {
+            GridStep::Await(spec) => {
+                if self.grid.is_some() {
+                    info!(
+                        tiles = self.tiles.len(),
+                        "plant tiles cleared: a snapshot change"
+                    );
+                    self.clear(commands);
+                }
+                self.awaiting = Some(spec);
+                return false;
             }
-            self.clear(commands);
-            self.geysers = crate::scene::GeyserClearings::new(grid.spec);
-            self.grid = Some(grid.clone());
+            GridStep::Replace => {
+                if self.grid.is_some() {
+                    info!(
+                        tiles = self.tiles.len(),
+                        "plant tiles cleared: a new region grid"
+                    );
+                }
+                self.clear(commands);
+                self.awaiting = None;
+                self.geysers = crate::scene::GeyserClearings::new(grid.spec);
+                self.grid = Some(grid.clone());
+            }
+            GridStep::Continue => {}
         }
         true
     }
@@ -1224,8 +1269,9 @@ fn stream_plant_tiles(
     let placed_for = start.elapsed();
     #[cfg(test)]
     let cpu_placed_for = thread_cpu_time().saturating_sub(cpu_start);
-    tiles.show_needed(&mut commands);
-    tiles.thin_and_cap(
+    let plan = tiles.plan(&settings, camera, scale, &needed, &needed_per_class);
+    tiles.apply_display(
+        &plan,
         &mut commands,
         &assets,
         &settings,
@@ -1233,17 +1279,10 @@ fn stream_plant_tiles(
         camera,
         scale,
     );
-    let cap_m = tiles.cap_m;
-    let within = |t: &NeededTile| within_cap(t, &cap_m);
-    let wanted: HashMap<TileKey, NeededTile> = needed
-        .iter()
-        .filter(|t| within(t))
-        .map(|t| (t.key, *t))
-        .collect();
-    // Placements no longer wanted are dropped (a task is cancelled with it).
-    tiles.placing.retain(|k, _| wanted.contains_key(k));
-    let placing = &tiles.placing;
-    tiles.stepped_ms.retain(|k, _| placing.contains_key(k));
+    for key in &plan.placements.cancel {
+        tiles.placing.remove(key);
+        tiles.stepped_ms.remove(key);
+    }
     // New placements, by priority.
     let creating = Instant::now();
     #[cfg(test)]
@@ -1256,63 +1295,17 @@ fn stream_plant_tiles(
         Some(cells) => worked_cells >= cells,
         None => placed_for + creating.elapsed() >= budget,
     };
-    for t in needed.iter().filter(|t| within(t)) {
-        let in_flight = tiles.placing.len();
-        if in_flight >= MAX_TILES_IN_FLIGHT {
-            break;
-        }
-        if !plant_candidate(
-            t.key.class,
-            tiles.tiles.contains_key(&t.key) || tiles.placing.contains_key(&t.key),
-            tiles.rail_clearance.is_some(),
-        ) {
-            continue;
-        }
-        // Plants keep off the settlements: a tile waits until every settlement tile that can
-        // reach it is placed (without settlements, nothing is reserved).
-        let Some(reserve) = settlements
-            .as_deref()
-            .map_or(Some(None), |s| s.field_for(t.key.rect(), &view.grid))
-        else {
-            continue;
-        };
-        // Charge reservation work before deciding whether to start the placer.
-        let spent =
-            matches!(settings.mode, GenMode::Budgeted { budget } if new_placers_spent(budget));
-        if !plant_admission(in_flight, spent) {
-            break;
-        }
-        let placing = match settings.mode {
-            #[cfg(not(target_arch = "wasm32"))]
-            GenMode::Parallel => {
-                let (grid, lod, key) = (view.grid.clone(), view.settings, t.key);
-                let measure = tiles.tile_ms.is_some();
-                Placing::Task(bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
-                    let start = measure.then(Instant::now);
-                    let field = PlantField {
-                        settlements: reserve.as_deref(),
-                        ..PlantField::new(&grid, lod)
-                    };
-                    let plants =
-                        timefly_core::vegetation::place::place_tile(&field, key.class, key.rect());
-                    (
-                        plants,
-                        start.map_or(0.0, |s| s.elapsed().as_secs_f32() * 1e3),
-                    )
-                }))
-            }
-            _ => {
-                let field = PlantField {
-                    settlements: reserve.as_deref(),
-                    ..PlantField::new(&view.grid, view.settings)
-                };
-                Placing::Steps(
-                    Box::new(TilePlacer::new(&field, t.key.class, t.key.rect())),
-                    reserve,
-                )
-            }
-        };
-        tiles.placing.insert(t.key, placing);
+    let starts = plan.placements.starts(
+        |key| {
+            settlements
+                .as_deref()
+                .map_or(Some(None), |s| s.field_for(key.rect(), &view.grid))
+        },
+        || matches!(settings.mode, GenMode::Budgeted { budget } if new_placers_spent(budget)),
+    );
+    for (key, reserve) in starts {
+        let placing = Placing::start(settings.mode, &view, reserve, key, tiles.tile_ms.is_some());
+        tiles.placing.insert(key, placing);
     }
     tiles.place_ms = (placed_for + creating.elapsed()).as_secs_f64() * 1e3;
     #[cfg(test)]
@@ -1320,16 +1313,16 @@ fn stream_plant_tiles(
         let cpu = cpu_placed_for + thread_cpu_time().saturating_sub(cpu_creating);
         tiles.place_cpu_ms = cpu.as_secs_f64() * 1e3;
     }
-    tiles.evict(&mut commands, &needed_per_class);
+    tiles.evict(&mut commands, &plan.evict);
     tiles.stream_ms = start.elapsed().as_secs_f64() * 1e3;
 
     // Settled: nothing placing, every wanted tile placed, every shown pool settled.
-    let settled = tiles.placing.is_empty()
-        && wanted.keys().all(|k| tiles.tiles.contains_key(k))
-        && tiles.pools_settled(|e| {
+    let settled = plan.placements.settled(|| {
+        tiles.pools_settled(|e| {
             pools.get(e).is_ok_and(|p| p.settled())
                 || boulder_pools.get(e).is_ok_and(|p| p.settled())
-        });
+        })
+    });
     tiles.settled = settled;
     if settled && tiles.dirty {
         tiles.dirty = false;
@@ -1458,6 +1451,7 @@ fn slowed<T>(slowdown: u32, work: impl FnOnce() -> T) -> T {
     out
 }
 
+mod plan;
 mod pools;
 
 #[cfg(test)]

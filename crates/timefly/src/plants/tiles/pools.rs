@@ -282,31 +282,14 @@ impl PlantTiles {
         placed
     }
 
-    /// Shows the tiles needed this frame and hides the rest (cached, or no longer needed).
-    pub(super) fn show_needed(&mut self, commands: &mut Commands) {
-        for t in self.tiles.values_mut() {
-            let show = t.last_needed == self.frame;
-            if show != t.shown {
-                t.shown = show;
-                self.dirty = true;
-                commands.entity(t.entity).insert(if show {
-                    Visibility::Inherited
-                } else {
-                    Visibility::Hidden
-                });
-            }
-        }
-    }
-
-    /// Distance thinning and the cap (ruling R9-1). Each shown tile's pools hold the prefix of
-    /// their instances that can show from the tile's nearest point ([`PlacedPool::wanted`]).
-    /// Each class's drawn instances (fade above 0 at their distance from `camera`, within the
-    /// class's end) are counted; where they outnumber the cap, the cap distance is the
-    /// cap-plus-first nearest one's, so no more than the cap are nearer, and the class's
-    /// materials fade instances out inside it. The materials' value shrinks at once and grows
-    /// only by more than 2 m, so a moving camera rarely rewrites them.
-    pub(super) fn thin_and_cap(
+    /// Apply visibility and cap decisions before refreshing any pool sets.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "display plan and its Bevy resources"
+    )]
+    pub(super) fn apply_display(
         &mut self,
+        plan: &plan::PlantPlan,
         commands: &mut Commands,
         assets: &PlantAssets,
         settings: &PlantSettings,
@@ -314,39 +297,20 @@ impl PlantTiles {
         camera3: DVec3,
         lod_scale: f32,
     ) {
-        let camera = DVec2::new(camera3.x, camera3.z);
-        let mut distances: [Vec<f32>; 4] = Default::default();
-        for t in self.tiles.values_mut().filter(|t| t.shown) {
-            let c = t.key.class as usize;
-            let r = t.key.rect();
-            let nearest = DVec2::new(
-                camera.x.clamp(r.min_m[0], r.min_m[0] + r.size_m),
-                camera.y.clamp(r.min_m[1], r.min_m[1] + r.size_m),
-            );
-            let near = nearest.distance(camera) as f32;
-            let end = class_end_m(settings.tier, t.key.class);
-            for &(reach, at, _) in t.reach.iter().take_while(|r| r.0 > near) {
-                let d = at.distance(camera) as f32;
-                if d < reach.min(end) {
-                    distances[c].push(d);
-                }
-            }
+        for &(key, show) in &plan.visibility {
+            let t = self.tiles.get_mut(&key).expect("planned from placed tiles");
+            t.shown = show;
+            self.dirty = true;
+            commands.entity(t.entity).insert(if show {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            });
         }
         for class in STREAMED_CLASSES {
             let c = class as usize;
-            let cap = settings.caps[c];
-            let d = &mut distances[c];
-            let desired = if d.len() > cap {
-                *d.select_nth_unstable_by(cap, f32::total_cmp).1
-            } else {
-                NO_CAP_M
-            };
             let current = self.cap_m[c];
-            let next = if current.is_nan() || desired < current || desired > current + 2.0 {
-                desired
-            } else {
-                current
-            };
+            let next = plan.caps[c].distance;
             if next.to_bits() != current.to_bits() {
                 self.cap_m[c] = next;
                 if class == SizeClass::Boulder {
@@ -361,7 +325,8 @@ impl PlantTiles {
                     }
                 }
             }
-            if desired < NO_CAP_M && !self.cap_warned[c] {
+            if let Some(desired) = plan.caps[c].warn_at {
+                let cap = settings.caps[c];
                 self.cap_warned[c] = true;
                 self.cap_warnings += 1;
                 warn!(
@@ -371,41 +336,13 @@ impl PlantTiles {
                     "plant cap reached; the farthest instances fade out"
                 );
             }
-            self.drawn[c] = d.iter().filter(|&&x| x < self.cap_m[c]).count();
+            self.drawn[c] = plan.caps[c].drawn;
         }
-        // The sets, under the cap now in the materials: refreshed where the cap distance has
-        // changed or the camera has moved past the deadline since the tile's last refresh, then
-        // the farthest moved past [`REFRESH_M`] while the frame's work lasts.
-        let mut due: Vec<(TileKey, f64, bool)> = self
-            .tiles
-            .values()
-            .filter(|t| t.shown)
-            .filter_map(|t| {
-                let moved = t.refreshed_at.distance(camera3);
-                let cap = self.cap_m[t.key.class as usize];
-                let forced = moved > REFRESH_DEADLINE_M
-                    || (cap - t.refreshed_cap_m).abs() > CAP_REFRESH_M
-                    || t.refreshed_lod_scale != lod_scale;
-                (forced || moved > REFRESH_M).then_some((t.key, moved, forced))
-            })
-            .collect();
-        due.sort_by(|a, b| b.2.cmp(&a.2).then(b.1.total_cmp(&a.1)));
-        let mut work = 0usize;
-        for (key, _, forced) in due {
-            if !forced && work >= REFRESH_WORK {
-                break;
-            }
-            let Some(t) = self.tiles.get_mut(&key) else {
-                continue;
-            };
+        for &(key, near) in &plan.refresh {
+            let t = self.tiles.get_mut(&key).expect("planned from placed tiles");
             let cap = self.cap_m[t.key.class as usize];
             let r = t.key.rect();
             let anchor = DVec3::new(r.min_m[0], 0.0, r.min_m[1]);
-            let nearest = DVec2::new(
-                camera.x.clamp(r.min_m[0], r.min_m[0] + r.size_m),
-                camera.y.clamp(r.min_m[1], r.min_m[1] + r.size_m),
-            );
-            let near = nearest.distance(camera) as f32;
             let at = (camera3 - anchor).as_vec3();
             for pool in &mut t.pools {
                 if t.refreshed_lod_scale != lod_scale {
@@ -414,7 +351,6 @@ impl PlantTiles {
                             .visibility_range();
                     pool.lod_m = [bevy_range.start_margin.start, bevy_range.end_margin.end];
                 }
-                work += pool.reach.partition_point(|&r| r + SET_SLACK_M > near);
                 if pool.refresh(at, cap, near) {
                     commands.entity(pool.entity).insert(ScatterSet {
                         kind: pool_scatter_kind(&pool.key),
@@ -428,40 +364,20 @@ impl PlantTiles {
         }
     }
 
-    /// Keeps each class's placed tiles within [`CACHE_FACTOR`] × its needed set: the tiles least
-    /// recently needed go first (the farthest of them first), their pools to the free list.
-    pub(super) fn evict(&mut self, commands: &mut Commands, needed_per_class: &[usize; 4]) {
-        let mut by_class: [Vec<TileKey>; 4] = Default::default();
-        for t in self.tiles.values() {
-            by_class[t.key.class as usize].push(t.key);
-        }
-        for (c, keys) in by_class.iter_mut().enumerate() {
-            let keep = CACHE_FACTOR * needed_per_class[c];
-            if keys.len() <= keep {
-                continue;
+    /// Return the evicted tiles' pools to the free list.
+    pub(super) fn evict(&mut self, commands: &mut Commands, keys: &[TileKey]) {
+        for k in keys {
+            let t = self.tiles.remove(k).expect("planned from placed tiles");
+            let root = self.free_root(commands);
+            for pool in t.pools {
+                commands.entity(pool.entity).insert(ChildOf(root));
+                self.free
+                    .entry((pool.key, pool.material))
+                    .or_default()
+                    .push(pool.entity);
             }
-            keys.sort_by(|a, b| {
-                let (ta, tb) = (&self.tiles[a], &self.tiles[b]);
-                ta.last_needed
-                    .cmp(&tb.last_needed)
-                    .then(tb.distance_m.total_cmp(&ta.distance_m))
-            });
-            let excess = keys.len() - keep;
-            for k in keys.iter().take(excess) {
-                let Some(t) = self.tiles.remove(k) else {
-                    continue;
-                };
-                let root = self.free_root(commands);
-                for pool in t.pools {
-                    commands.entity(pool.entity).insert(ChildOf(root));
-                    self.free
-                        .entry((pool.key, pool.material))
-                        .or_default()
-                        .push(pool.entity);
-                }
-                commands.entity(t.entity).despawn();
-                self.dirty = true;
-            }
+            commands.entity(t.entity).despawn();
+            self.dirty = true;
         }
     }
 }

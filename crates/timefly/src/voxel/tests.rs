@@ -127,6 +127,15 @@ fn rock_streams_round_a_low_camera_and_clears_from_high_up() {
     app.insert_resource(view(&grid, 1_000.0, 500.0, 30.0));
     settle(&mut app);
     assert!(app.world().resource::<RockStats>().tiles > 0);
+    // A replacement grid initially has no finished placements. Its first
+    // frame must still withdraw the old grid's collision surface.
+    let rebuilt = Arc::new((*grid).clone());
+    app.insert_resource(view(&rebuilt, 1_000.0, 500.0, 30.0));
+    app.update();
+    assert!(app.world().resource::<RockObstacles>().0.is_empty());
+    assert_eq!(app.world().resource::<RockStats>().tiles, 0);
+    settle(&mut app);
+    assert!(app.world().resource::<RockStats>().tiles > 0);
     app.world_mut().remove_resource::<PlantView>();
     app.update();
     app.update();
@@ -243,16 +252,52 @@ fn the_fly_flown_into_rock_bounces_and_never_ends_inside_it() {
 
 #[test]
 fn architecture_rock_placements_skip_waiting_tiles_before_counting_slots() {
-    let needed = [(0, 0), (1, 0), (2, 0), (3, 0)];
-    let plan = |in_flight| {
-        rock_placements(
-            &needed,
-            |k| k.0 == 0,
-            |k| (k.0 != 1).then_some(k.0),
-            in_flight,
-        )
-    };
-    assert_eq!(plan(None), vec![((2, 0), 2), ((3, 0), 3)]);
-    assert_eq!(plan(Some(MAX_ROCK_TILES_IN_FLIGHT - 1)), vec![((2, 0), 2)]);
-    assert!(plan(Some(MAX_ROCK_TILES_IN_FLIGHT)).is_empty());
+    let needed = [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0)];
+    let mut keep = needed.to_vec();
+    keep.push((7, 0));
+    let shown = HashMap::from([((0, 0), ()), ((9, 0), ())]);
+    let placing = HashMap::from([((1, 0), ()), ((2, 0), ()), ((3, 0), ()), ((7, 0), ())]);
+    let finished = vec![((4, 0), 4), ((8, 0), 8)];
+    let plan = rock_plan(&needed, &keep, &shown, &placing, finished, true);
+    assert_eq!(plan.install, vec![((4, 0), 4)]);
+    assert_eq!(plan.cancel, [(7, 0)]);
+    assert_eq!(plan.evict, [(9, 0)]);
+    assert_eq!(plan.slots, 1);
+    assert_eq!(plan.candidates, [(5, 0), (6, 0)]);
+    assert_eq!(
+        plan.starts(|k| (k.0 != 5).then_some(k.0)),
+        vec![((6, 0), 6)]
+    );
+    assert_eq!(plan.starts(Some).len(), 1);
+    let stepped = rock_plan(&needed, &keep, &shown, &placing, vec![((7, 0), 7)], false);
+    assert_eq!(stepped.install, vec![((7, 0), 7)]);
+    assert_eq!(stepped.starts(Some).len(), 3);
+}
+
+#[test]
+fn streaming_grid_waits_for_the_latest_snapshot_and_detects_rebuilds() {
+    let grid = steep_grid();
+    let mut next = grid.spec;
+    next.snapshot = YearsBp(1000.);
+    let rebuilt = Arc::new((*grid).clone());
+    assert_eq!(
+        grid_step(Some(&grid), None, None, &grid),
+        GridStep::Continue
+    );
+    assert_eq!(
+        grid_step(Some(&grid), None, None, &rebuilt),
+        GridStep::Replace
+    );
+    assert_eq!(
+        grid_step(Some(&grid), None, Some(next), &grid),
+        GridStep::Await(next)
+    );
+    assert_eq!(
+        grid_step(None, Some(next), None, &grid),
+        GridStep::Await(next)
+    );
+    assert_eq!(
+        grid_step(None, Some(next), Some(grid.spec), &grid),
+        GridStep::Replace
+    );
 }
