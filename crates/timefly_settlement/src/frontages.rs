@@ -214,6 +214,38 @@ fn transformed(rect: OrientedRect, old: &OrientedRect, new: &OrientedRect) -> Or
     }
 }
 
+/// The least half-side (m) of a piece of a street block split round a surveyed lane
+/// ([`block_pieces`]): about one house wide.
+pub const BLOCK_PIECE_MIN_HALF_M: f64 = 4.0;
+
+/// Block `b` cut in halves along each side long enough to leave pieces at least
+/// [`BLOCK_PIECE_MIN_HALF_M`] across: four pieces, two, or none. A street block a mapped
+/// lane crosses is tried again in these, and each of them in its own, so the pieces between
+/// the lanes still stand (Granada 1450 renders, 2026-12-21: the Albaicín's and the Realejo's
+/// surveyed lanes left bare ground under the city, every block touching a lane dropped).
+pub fn block_pieces(b: &Building) -> Vec<Building> {
+    let split = b.footprint.half.map(|h| h >= 2.0 * BLOCK_PIECE_MIN_HALF_M);
+    if !split[0] && !split[1] {
+        return Vec::new();
+    }
+    let half = [0, 1].map(|k| b.footprint.half[k] / if split[k] { 2.0 } else { 1.0 });
+    let steps = |k: usize| -> &'static [f64] { if split[k] { &[-1.0, 1.0] } else { &[0.0] } };
+    let (s, c) = b.footprint.yaw.sin_cos();
+    let [cx, cz] = b.footprint.centre;
+    steps(0)
+        .iter()
+        .flat_map(|&i| steps(1).iter().map(move |&j| (i * half[0], j * half[1])))
+        .map(|(u, v)| Building {
+            footprint: OrientedRect {
+                centre: [cx + u * c + v * s, cz - u * s + v * c],
+                half,
+                yaw: b.footprint.yaw,
+            },
+            ..*b
+        })
+        .collect()
+}
+
 /// A city block and its near-detail houses get the same rigid transform. A block
 /// spanning an intersection can be left out while eligible individual lots still fit.
 #[derive(Clone)]
@@ -269,8 +301,7 @@ impl StreetFit {
         basis: &FrameBasis,
         budget: usize,
     ) -> bool {
-        let n = self.masses.len() + self.houses.len();
-        let end = (self.next + budget).min(n);
+        let end = (self.next + budget).min(self.masses.len() + self.houses.len());
         while self.next < end {
             let i = self.next;
             self.next += 1;
@@ -304,7 +335,14 @@ impl StreetFit {
                 Some(_) => None,
                 None => survey.streets.fit(original, &survey.ground, &survey.blocks),
             };
-            let Some(fit) = fit else { continue };
+            let Some(fit) = fit else {
+                // A block too big for the room between the mapped lanes stands in pieces
+                // that fit (Granada 1450: the Albaicín's lanes left their blocks bare).
+                if mass && !survey.blocks.overlaps(&original) {
+                    self.masses.extend(block_pieces(&b));
+                }
+                continue;
+            };
             if !mass && fit == original && self.moved.overlaps(&fit) {
                 continue;
             }
@@ -342,7 +380,7 @@ impl StreetFit {
                 self.layout.buildings.push(b);
             }
         }
-        end == n
+        self.next == self.masses.len() + self.houses.len()
     }
 }
 
@@ -441,15 +479,65 @@ mod tests {
             .iter()
             .find(|b| b.footprint.half == [3., 3.]);
         assert_ne!(moved_inner, Some(&inner));
-        // The block on surveyed ground where it would move to: left out, its house fitted alone.
+        // The block on surveyed ground where it would move to: left out, its house fitted
+        // alone; its pieces would move onto that ground too, so none stands.
         let fitted = region(&moved_block);
         let [a, b, c, d] = fitted.corners().map(DVec2::from);
         let ground = std::sync::Arc::make_mut(&mut survey.ground);
         ground.insert([a, b, c]);
         ground.insert([a, c, d]);
         let (mut fit, _) = street_fit(layout);
-        assert!(fit.step(&survey, &basis, 8));
+        while !fit.step(&survey, &basis, 8) {}
         assert!(fit.layout.masses.is_empty());
+    }
+
+    /// A block a mapped lane cuts across, too big to stand whole by its street, stands as
+    /// pieces on either side of the lane, each smaller than the block and clear of the lane.
+    #[test]
+    fn a_block_cut_by_a_lane_stands_in_pieces_either_side() {
+        let block = building([0., 0.], [20., 10.], 1);
+        let layout = Layout {
+            masses: vec![block],
+            ..Layout::default()
+        };
+        let (mut fit, basis) = street_fit(layout);
+        let carry = fit.carry;
+        let region = |b: &Building| carry.building(&basis, b).unwrap().footprint;
+        let block_at = region(&block);
+        let along = DVec2::new(block_at.yaw.cos(), -block_at.yaw.sin());
+        let across = along.perp();
+        let centre = DVec2::from(block_at.centre);
+        let mut survey = crate::survey::Survey::default();
+        // The street along its long side, at its curb already.
+        let kerb = centre + across * 14.;
+        std::sync::Arc::make_mut(&mut survey.streets).insert(
+            1,
+            kerb - along * 200.,
+            kerb + along * 200.,
+            3.,
+        );
+        // A lane 4 m wide across its middle.
+        let ground = std::sync::Arc::make_mut(&mut survey.ground);
+        let [p, q] = [centre - across * 60., centre + across * 60.];
+        let side = along * 2.;
+        ground.insert([p - side, q - side, q + side]);
+        ground.insert([p - side, q + side, p + side]);
+        while !fit.step(&survey, &basis, 8) {}
+        let masses = &fit.layout.masses;
+        assert!(!masses.contains(&block));
+        let sides: Vec<f64> = masses
+            .iter()
+            .map(|m| (DVec2::from(region(m).centre) - centre).dot(along))
+            .collect();
+        assert!(
+            sides.iter().any(|s| *s < -5.) && sides.iter().any(|s| *s > 5.),
+            "{sides:?}"
+        );
+        for m in masses {
+            let r = region(m);
+            assert!(!survey.ground.overlaps(&r), "{r:?}");
+            assert!(r.half[0] < block.footprint.half[0]);
+        }
     }
     fn lot(p: DVec2) -> OrientedRect {
         OrientedRect {
@@ -623,5 +711,60 @@ mod tests {
         assert!(f.corners().iter().all(|&[x, z]| lot.contains(x, z, 0.001)));
         assert!(style(&streets, 30., 2026.).is_none());
         assert!(style(&streets, 12., 1800.).is_none());
+    }
+}
+
+#[cfg(test)]
+mod block_piece_tests {
+    use super::*;
+    use timefly_core::settlement::{FormId, MaterialId};
+
+    fn block(half: [f64; 2], yaw: f64) -> Building {
+        Building {
+            footprint: OrientedRect {
+                centre: [30., -12.],
+                half,
+                yaw,
+            },
+            height_m: 9.,
+            form: FormId(3),
+            material: MaterialId(1),
+        }
+    }
+
+    /// A turned block splits into four quarters that tile it exactly; a quarter too narrow to
+    /// halve across splits along its length; a house-sized piece not at all. Every piece
+    /// keeps the block's turn, height and form.
+    #[test]
+    fn a_street_block_splits_into_pieces_that_tile_it() {
+        let b = block([20., 10.], 0.7);
+        let pieces = block_pieces(&b);
+        assert_eq!(pieces.len(), 4);
+        for p in &pieces {
+            assert_eq!(p.footprint.half, [10., 5.]);
+            assert_eq!((p.footprint.yaw, p.height_m, p.form), (0.7, 9., FormId(3)));
+            for [x, z] in p.footprint.corners() {
+                assert!(b.footprint.contains(x, z, 1e-9), "{x}, {z}");
+            }
+        }
+        let local: Vec<[f64; 2]> = pieces
+            .iter()
+            .map(|p| {
+                b.footprint
+                    .to_local(p.footprint.centre[0], p.footprint.centre[1])
+            })
+            .collect();
+        for want in [[-10., -5.], [-10., 5.], [10., -5.], [10., 5.]] {
+            assert!(
+                local
+                    .iter()
+                    .any(|l| (l[0] - want[0]).hypot(l[1] - want[1]) < 1e-9),
+                "{want:?} in {local:?}"
+            );
+        }
+        let halves = block_pieces(&pieces[0]);
+        assert_eq!(halves.len(), 2);
+        assert!(halves.iter().all(|p| p.footprint.half == [5., 5.]));
+        assert!(block_pieces(&halves[0]).is_empty());
     }
 }
