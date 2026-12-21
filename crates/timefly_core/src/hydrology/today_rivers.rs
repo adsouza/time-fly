@@ -296,8 +296,8 @@ pub fn off_mapped_lakes(
 ) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     let mut run: Option<usize> = None;
-    for j in first..=end {
-        let wet = on_lake(points[j]);
+    for (j, &p) in points.iter().enumerate().take(end + 1).skip(first) {
+        let wet = on_lake(p);
         match (run, wet) {
             (None, false) => run = Some(j),
             (Some(a), true) => {
