@@ -77,6 +77,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Packed,
         family: "near-east-mud-brick",
     },
+    // Djenné
+    Quarter {
+        at: [13.90527, -4.55537],
+        extent: [0.0037, 0.004],
+        from: 1200,
+        style: Style::Tell,
+        family: "near-east-mud-brick",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {

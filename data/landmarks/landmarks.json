@@ -95362,6 +95362,62 @@
           ]
         }
       ]
+    },
+    {
+      "id": "djenne-market",
+      "group": "djenne",
+      "rank": 1115,
+      "name": "Djenné market quarter",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        13.90597,
+        -4.55499
+      ],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [
+          94,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "djenne-market",
+            "phase": "market"
+          },
+          "top_m": 5,
+          "caption": "raised earth compounds off the mosque square",
+          "sources": [
+            "https://whc.unesco.org/en/list/116/",
+            "https://en.wikipedia.org/wiki/Djenné"
+          ]
+        },
+        {
+          "from": 1861,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "djenne-market",
+            "phase": "porches"
+          },
+          "top_m": 10,
+          "caption": "buttressed two-storey houses with projecting toron",
+          "sources": [
+            "https://whc.unesco.org/en/list/116/",
+            "https://en.wikipedia.org/wiki/Djenné"
+          ]
+        }
+      ]
     }
   ]
 }

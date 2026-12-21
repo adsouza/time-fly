@@ -1,6 +1,7 @@
 //! Dated monuments and residential ensembles of historic towns. All lengths in metres.
 //! Local +X follows the bearing in the catalogue, +Z points to its right.
 use super::*;
+mod africa;
 mod asia;
 mod maghreb;
 
@@ -22,6 +23,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "hwangnyongsa" => asia::hwangnyongsa(s),
         "daereungwon" => asia::daereungwon(s),
         "ghadames-roofs" => maghreb::ghadames_roofs(s),
+        "djenne-market" => africa::djenne_market(s),
         _ => return None,
     }
     Some(())
