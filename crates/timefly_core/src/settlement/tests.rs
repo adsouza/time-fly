@@ -1383,6 +1383,27 @@ fn historical_markers_follow_the_documented_settlement_phases() {
 }
 
 #[test]
+fn historical_markers_highlight_modelled_city_centres() {
+    // Check the actual city centre, not a neighbouring dot within landmark range.
+    let mut by_year = std::collections::HashMap::new();
+    for (name, year) in [("Kairouan", 1000)] {
+        let city = recorded::shipped_cities()
+            .iter()
+            .find(|c| c.name == name)
+            .unwrap();
+        let markers = by_year
+            .entry(year)
+            .or_insert_with(|| documented::historical_markers(YearsBp::of_year(year)));
+        assert!(
+            markers
+                .iter()
+                .any(|m| m.centre == city.centre && m.detailed),
+            "{name} in {year}"
+        );
+    }
+}
+
+#[test]
 fn historical_markers_mark_detailed_historic_cities_by_era() {
     let is_detailed = |year: i32, lat: f64, lon: f64| {
         let target = geo_to_render(latlon_to_geo(lat, lon)).0;

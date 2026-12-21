@@ -915,5 +915,26 @@
         32.82279
       ]
     ]
+  },
+  {
+    "id": "kairouan",
+    "name": "Kairouan: Great Mosque of Kairouan, Aghlabid Basins",
+    "center": [
+      35.684175,
+      10.099615
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Great Mosque of Kairouan",
+        35.68174,
+        10.10383
+      ],
+      [
+        "Aghlabid Basins",
+        35.68661,
+        10.0954
+      ]
+    ]
   }
 ]

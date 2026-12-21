@@ -1,0 +1,58 @@
+//! Keep the lanes and low roofs of surviving quarters inside later urban footprints.
+//! Ellipses cover the old centre only. The underlying city still controls occupancy,
+//! including the transition to satellite coverage. See historical_towns.json.
+use super::Style;
+
+struct Quarter {
+    at: [f64; 2],
+    // Angular semi-axes, latitude first.
+    extent: [f64; 2],
+    from: i32,
+    style: Style,
+    family: &'static str,
+}
+
+const QUARTERS: &[Quarter] = &[
+    // Kairouan
+    Quarter {
+        at: [35.6785, 10.101],
+        extent: [0.005, 0.004],
+        from: 670,
+        style: Style::Medina,
+        family: "mediterranean-stone",
+    },
+];
+
+pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {
+    let q = QUARTERS.iter().find(|q| {
+        let north = lat - q.at[0];
+        if north.abs() > q.extent[0] || year < f64::from(q.from) {
+            return false;
+        }
+        let east = lon - q.at[1];
+        (north / q.extent[0]).powi(2) + (east / q.extent[1]).powi(2) <= 1.0
+    })?;
+    Some((q.style, q.family))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn traditional_fabric_stays_local_and_dated() {
+        for q in QUARTERS {
+            let [lat, lon] = q.at;
+            let year = f64::from(q.from);
+            assert_eq!(district(year - 1., lat, lon), None);
+            assert_eq!(district(year, lat, lon), Some((q.style, q.family)));
+            assert_eq!(district(2026., lat, lon), Some((q.style, q.family)));
+            assert_eq!(district(2026., lat + q.extent[0] * 1.1, lon), None);
+            assert_eq!(district(2026., lat, lon - q.extent[1] * 1.1), None);
+            assert!(
+                crate::settlement::coverage::KIT_FAMILIES
+                    .iter()
+                    .any(|(id, _)| *id == q.family)
+            );
+        }
+    }
+}

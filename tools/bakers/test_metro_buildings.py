@@ -382,6 +382,7 @@ def test_model_windows_cover_every_catalog_anchor():
         "nimrud-kalhu",
         "khorsabad-dur-sharrukin",
         "catalhoyuk-cumra",
+        "kairouan",
     ]
     for prefix, sites in [
         ("travel-", travel),
@@ -445,7 +446,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1127
+    assert len(routes) == len(audit["approaches"]) == 1128
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

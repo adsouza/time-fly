@@ -803,6 +803,12 @@ pub fn hospital(style: Style, year: f64, seed: u32) -> Option<Design> {
         })
 }
 
+mod historic;
+
+pub(in crate::settlement) fn has_historic_quarter_at(year: f64, lat: f64, lon: f64) -> bool {
+    historic::district(year, lat, lon).is_some()
+}
+
 /// City-specific historic core preservation, classical stone grid, and 19th/20th-century
 /// boulevard transitions (Yazd, Cairo, Alexandria, and Damascus).
 fn historic_district_override(
@@ -828,6 +834,7 @@ fn historic_district_override(
         return Some(ov);
     }
     damascus_district_override(base_style, year, lat, lon)
+        .or_else(|| historic::district(year, lat, lon))
 }
 
 fn alexandria_district_override(

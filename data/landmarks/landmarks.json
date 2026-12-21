@@ -94541,6 +94541,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "uqba-mosque",
+      "group": "kairouan",
+      "rank": 1099,
+      "name": "Great Mosque of Kairouan",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.68174,
+        10.10383
+      ],
+      "yaw_deg": 331,
+      "footprint": {
+        "rect": [
+          132,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 670,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "uqba-mosque",
+            "phase": "foundation"
+          },
+          "top_m": 6,
+          "caption": "first prayer enclosure",
+          "sources": [
+            "https://whc.unesco.org/en/list/499/",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan"
+          ]
+        },
+        {
+          "from": 836,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "uqba-mosque",
+            "phase": "aghlabid"
+          },
+          "top_m": 31.5,
+          "caption": "hypostyle hall and three-stage square minaret",
+          "sources": [
+            "https://whc.unesco.org/en/list/499/",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aghlabid-basins",
+      "group": "kairouan",
+      "rank": 1100,
+      "name": "Aghlabid Basins",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.68661,
+        10.0954
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          178,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aghlabid-basins",
+            "phase": "reservoir"
+          },
+          "top_m": 4.8,
+          "caption": "settling tank and buttressed main reservoir",
+          "sources": [
+            "https://whc.unesco.org/en/list/499/",
+            "https://en.wikipedia.org/wiki/Aghlabid_Basins"
+          ]
+        }
+      ]
     }
   ]
 }

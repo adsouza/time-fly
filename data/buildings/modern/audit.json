@@ -21193,17 +21193,34 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "historic-kairouan": {
+      "first_pack": 3778,
+      "packs": 2,
+      "buildings": 21367,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "ghsl_2018": 21669,
+        "default": 44
+      },
+      "street_fits": {
+        "large": 191,
+        "conflicts": 110,
+        "fitted": 88,
+        "wings": 435
+      }
     }
   },
-  "buildings": 51185221,
-  "records": 52116812,
-  "bytes": 443137009,
+  "buildings": 51206588,
+  "records": 52138526,
+  "bytes": 443321249,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301305,
-    "conflicts": 111690,
-    "fitted": 84660,
-    "wings": 395892
+    "large": 301496,
+    "conflicts": 111800,
+    "fitted": 84748,
+    "wings": 396327
   }
 }

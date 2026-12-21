@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 944);
+    assert_eq!(tested.len(), 946);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1309,6 +1309,14 @@ fn babylon_monuments_evolve_across_eras() {
 }
 
 #[test]
+fn uqba_doors_stay_with_the_expanded_hall() {
+    let original = at("uqba-mosque", 700);
+    let expanded = at("uqba-mosque", 900);
+    assert!(!occupied(&original, -23.4, 4., 32.));
+    assert!(occupied(&expanded, -23.4, 4., 32.));
+}
+
+#[test]
 fn nineveh_monuments_evolve_across_eras() {
     let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
     let top = |id, year| {
@@ -1422,4 +1430,17 @@ fn mycenae_nimrud_khorsabad_and_catalhoyuk_monuments_evolve_across_eras() {
     assert!((top("catalhoyuk-east-mound", -5000) - 20.0).abs() < 1.5);
     assert!((top("catalhoyuk-east-mound", 2020) - 26.0).abs() < 1.5);
     assert!(standing_at(e("catalhoyuk-west-mound"), YearsBp::of_year(-6500)).is_none());
+}
+
+#[test]
+fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
+    // Probe one architectural feature on either side of each change.
+    for (id, year, [x, y, z], added) in [("uqba-mosque", 836, [57., 22., 0.], true)] {
+        assert_eq!(
+            occupied(&at(id, year - 1), x, y, z),
+            !added,
+            "{id} before {year}"
+        );
+        assert_eq!(occupied(&at(id, year), x, y, z), added, "{id} in {year}");
+    }
 }

@@ -369,6 +369,7 @@ pub fn historical_markers(age: YearsBp) -> Vec<HistoricalMarker> {
         .iter()
         .map(|&(city, _)| {
             super::city::has_traced_wall_at(city, year)
+                || super::city::has_historic_quarter_at(year, city.lat_deg, city.lon_deg)
                 || super::city::badgir_chance(city.lat_deg, city.lon_deg, year) > 0.0
         })
         .collect();
