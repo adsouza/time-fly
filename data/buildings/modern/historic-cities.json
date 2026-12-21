@@ -686,5 +686,234 @@
         43.147728
       ]
     ]
+  },
+  {
+    "id": "hattusa-bogazkale",
+    "name": "Hattusa (Boğazkale): Büyükkale, Great Temple, Lion Gate, Yerkapı",
+    "center": [
+      40.0131,
+      34.6149
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Büyükkale, Royal Citadel of Hattusa",
+        40.016004,
+        34.619719
+      ],
+      [
+        "Great Temple of Hattusa (Temple 1)",
+        40.02001,
+        34.61552
+      ],
+      [
+        "Lion Gate of Hattusa",
+        40.01005,
+        34.61012
+      ],
+      [
+        "Yerkapı Rampart and Sphinx Gate",
+        40.00618,
+        34.61673
+      ],
+      [
+        "Temple Quarter of the Upper City",
+        40.0105,
+        34.617
+      ]
+    ]
+  },
+  {
+    "id": "linzi-zibo",
+    "name": "Linzi (Zibo): Huangong Terrace, Jixia Academy",
+    "center": [
+      36.8541,
+      118.3288
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Huangong Terrace (Huangongtai) of Linzi",
+        36.8545,
+        118.3317
+      ],
+      [
+        "Jixia Academy",
+        36.85361,
+        118.32599
+      ]
+    ]
+  },
+  {
+    "id": "mari-tell-hariri",
+    "name": "Mari (Tell Hariri): Royal Palace, Temple of Ishtar",
+    "center": [
+      34.5514,
+      40.8869
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Great Royal Palace of Mari",
+        34.5516,
+        40.888
+      ],
+      [
+        "Temple of Ishtar at Mari",
+        34.55124,
+        40.8859
+      ]
+    ]
+  },
+  {
+    "id": "amarna-tell-el-amarna",
+    "name": "Amarna (Tell el-Amarna): Great Aten Temple, Great Palace, North Palace",
+    "center": [
+      27.6576,
+      30.8993
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Great Aten Temple (Per-Aten), Akhetaten",
+        27.650491,
+        30.900847
+      ],
+      [
+        "Small Aten Temple (Hut-Aten), Akhetaten",
+        27.64506,
+        30.89594
+      ],
+      [
+        "Great Palace and King's House, Akhetaten",
+        27.6468,
+        30.8953
+      ],
+      [
+        "North Palace, Akhetaten",
+        27.67009,
+        30.90339
+      ]
+    ]
+  },
+  {
+    "id": "caral-supe",
+    "name": "Caral (Supe Valley): Pirámide Mayor, Amphitheatre Temple, Gallery Pyramid",
+    "center": [
+      -10.8927,
+      -77.521
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Pirámide Mayor, Caral",
+        -10.89056,
+        -77.52158
+      ],
+      [
+        "Amphitheatre Temple, Caral",
+        -10.89489,
+        -77.52259
+      ],
+      [
+        "Pyramid of the Gallery, Caral",
+        -10.89352,
+        -77.5195
+      ]
+    ]
+  },
+  {
+    "id": "mycenae-mykines",
+    "name": "Mycenae (Mykines): Lion Gate, Grave Circle A, Palace, Treasury of Atreus",
+    "center": [
+      37.7289,
+      22.7559
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Lion Gate of Mycenae",
+        37.73083,
+        22.75646
+      ],
+      [
+        "Grave Circle A, Mycenae",
+        37.73049,
+        22.75643
+      ],
+      [
+        "Palace of Mycenae",
+        37.73032,
+        22.7579
+      ],
+      [
+        "Treasury of Atreus",
+        37.72688,
+        22.75398
+      ]
+    ]
+  },
+  {
+    "id": "nimrud-kalhu",
+    "name": "Nimrud (Kalhu): Northwest Palace, Temple of Nabu",
+    "center": [
+      36.0982,
+      43.3289
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Northwest Palace of Ashurnasirpal II, Nimrud",
+        36.09915,
+        43.32755
+      ],
+      [
+        "Temple of Nabu (Ezida), Nimrud",
+        36.09721,
+        43.33029
+      ]
+    ]
+  },
+  {
+    "id": "khorsabad-dur-sharrukin",
+    "name": "Khorsabad (Dur-Sharrukin): Palace of Sargon II, Temple of the Sebetti",
+    "center": [
+      36.5083,
+      43.2271
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Palace of Sargon II, Dur-Sharrukin",
+        36.5101,
+        43.228
+      ],
+      [
+        "Temple of the Sebetti, Dur-Sharrukin",
+        36.50646,
+        43.22627
+      ]
+    ]
+  },
+  {
+    "id": "catalhoyuk-cumra",
+    "name": "Çatalhöyük (Çumra): East Mound, West Mound",
+    "center": [
+      37.6665,
+      32.8252
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Çatalhöyük East Mound",
+        37.66683,
+        32.82761
+      ],
+      [
+        "Çatalhöyük West Mound",
+        37.66611,
+        32.82279
+      ]
+    ]
   }
 ]
