@@ -38,20 +38,21 @@ fn a_view_leaves_the_address_alone_otherwise() {
 fn an_opened_view_is_followed_until_the_flight_is_the_players_own() {
     use Opening::*;
     use RestoreStage::*;
-    for (now, stage, held, next) in [
-        (Underway, WaitGlobe, false, (Underway, None)),
-        (Underway, Requested, false, (Underway, None)),
-        (Underway, Placed, true, (Held, None)),
-        (Underway, Placed, false, (Over, Some(CHANGED_TEXT))),
-        (Underway, GaveUp, false, (Over, Some(FAILED_TEXT))),
-        (Held, Placed, true, (Held, None)),
-        (Held, Placed, false, (Over, None)),
-        (Over, Placed, false, (Over, None)),
+    for (now, stage, held, updated, next) in [
+        (Underway, WaitGlobe, false, false, (Underway, None)),
+        (Underway, Requested, false, true, (Underway, None)),
+        (Underway, Placed, true, false, (Held, None)),
+        (Underway, Placed, true, true, (Held, Some(UPDATED_TEXT))),
+        (Underway, Placed, false, true, (Over, Some(CHANGED_TEXT))),
+        (Underway, GaveUp, false, false, (Over, Some(FAILED_TEXT))),
+        (Held, Placed, true, true, (Held, None)),
+        (Held, Placed, false, true, (Over, None)),
+        (Over, Placed, false, true, (Over, None)),
     ] {
         assert_eq!(
-            opening_step(now, stage, held),
+            opening_step(now, stage, held, updated),
             next,
-            "{now:?} {stage:?} {held}"
+            "{now:?} {stage:?} {held} {updated}"
         );
     }
 }
@@ -208,6 +209,13 @@ mod apps {
         assert_eq!(seen.0.0, sent.0.0);
         assert_eq!((seen.1, seen.2, seen.3), (sent.1, sent.2, sent.3));
         // Only looked at, the address still names the view: a reload shows it again.
+        assert_eq!(address(&reader), link);
+        // A modifier alone starts a shortcut of the browser's, such as copying the address.
+        reader
+            .world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::SuperLeft);
+        reader.update();
         assert_eq!(address(&reader), link);
         // The player's first input makes the flight their own, and a reload resumes that.
         reader

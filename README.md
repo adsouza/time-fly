@@ -34,7 +34,7 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 
 The game remembers where you were flying, how high and which way, the time, and whether you were over the globe or in a region, and starts there the next time you play, on the desktop and in the browser alike. To start at the usual opening instead, launch with `--new-flight` (on the web, add `?new-flight` to the address).
 
-A shared link opens on the desktop too, with `--view=` and the link in quotes. The world is generated the same way for everyone, so the land, plants and buildings match. Moving things such as animals, boats and trains run on each player's own clock, so they will be elsewhere on their paths. If an update to the game has changed the world at that place since the link was made, the game says so. Your own saved flight is kept until you fly on from the shared view.
+A shared link opens on the desktop too, with `--view=` and the link in quotes. The world is generated the same way for everyone, so the land, plants and buildings match. Moving things such as animals, boats and trains run on each player's own clock, so they will be elsewhere on their paths. If the game has been updated since the link was made, it says so, as details may differ. Your own saved flight is kept until you fly on from the shared view.
 
 ## Minecraft-style controls
 

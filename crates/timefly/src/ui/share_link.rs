@@ -30,9 +30,12 @@ pub(crate) const COPIED_TEXT: &str = "Link to this view copied";
 /// The toast when the browser refused the clipboard.
 pub(crate) const REFUSED_TEXT: &str =
     "The browser refused the clipboard: copy the link from the address bar instead";
-/// The toast when this build makes other ground at the shared place.
+/// The toast when this build makes the shared place from other data than the sender's did.
+pub(crate) const UPDATED_TEXT: &str =
+    "The game has been updated since this link was made, so details may differ";
+/// The toast when the shared camera would now be underground.
 pub(crate) const CHANGED_TEXT: &str =
-    "The world has changed here since this link was made, so the view may differ";
+    "The ground has changed here since this link was made, so the view is not quite the same";
 /// The toast when the shared place would not load.
 pub(crate) const FAILED_TEXT: &str = "The shared place could not be loaded";
 
@@ -268,11 +271,18 @@ enum Opening {
 }
 
 /// The next step of an opened view, and what to tell the player about it.
-fn opening_step(now: Opening, stage: RestoreStage, held: bool) -> (Opening, Option<&'static str>) {
+fn opening_step(
+    now: Opening,
+    stage: RestoreStage,
+    held: bool,
+    updated: bool,
+) -> (Opening, Option<&'static str>) {
     match (now, stage) {
         (Opening::Underway, RestoreStage::GaveUp) => (Opening::Over, Some(FAILED_TEXT)),
-        (Opening::Underway, RestoreStage::Placed) if held => (Opening::Held, None),
-        // The restore lets the camera go only over ground that has changed.
+        (Opening::Underway, RestoreStage::Placed) if held => {
+            (Opening::Held, updated.then_some(UPDATED_TEXT))
+        }
+        // The restore lets the camera go only where new ground is over it.
         (Opening::Underway, RestoreStage::Placed) => (Opening::Over, Some(CHANGED_TEXT)),
         (Opening::Held, _) if !held => (Opening::Over, None),
         _ => (now, None),
@@ -293,7 +303,12 @@ fn follow_opening(
     if restore.kind != RestoreKind::Link || *opening == Opening::Over {
         return;
     }
-    let (next, text) = opening_step(*opening, restore.stage, held.is_some());
+    let (next, text) = opening_step(
+        *opening,
+        restore.stage,
+        held.is_some(),
+        restore.ground_changed(),
+    );
     *opening = next;
     if let Some(text) = text {
         toast.show(text.to_string(), time.elapsed_secs_f64());

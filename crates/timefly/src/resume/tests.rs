@@ -11,6 +11,7 @@ use timefly_core::region::grid::RegionSpec;
 
 use super::*;
 use crate::application::position::{globe_place, region_place};
+use crate::application::snapshot::link::SharedView;
 use crate::application::snapshot::{
     CameraShot, HeldCamera, RestoreKind, RestoreStage, ShotInputs, ShotRestorePlugin, WindowShot,
     shot_pose,
@@ -498,10 +499,14 @@ mod regions {
     }
 
     fn resumed_pose(snapshot: YearsBp, pose: ShotPose) -> App {
+        restored(snapshot, ShotRestore::resume(pose))
+    }
+
+    fn restored(snapshot: YearsBp, restore: ShotRestore) -> App {
         let mut app = super::apps::globe_app(None);
         app.insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
             .insert_resource(BuildSnapshot(snapshot))
-            .insert_resource(ShotRestore::resume(pose))
+            .insert_resource(restore)
             .add_systems(Last, enter_requested);
         for _ in 0..10 {
             app.update();
@@ -538,6 +543,27 @@ mod regions {
         let app = resumed_pose(age, pose);
         assert!(app.world().resource::<ShotRestore>().placed());
         assert!(app.world().get_resource::<HeldCamera>().is_none());
+    }
+
+    /// Most updates change what a region is generated from: a shared view outlasts them, but not
+    /// ground that has risen over its camera (the stand-in's is flat, at 0 m).
+    #[test]
+    fn a_shared_view_keeps_its_camera_over_changed_ground_unless_buried() {
+        for (eye_m, held) in [(120.0, true), (0.1, false), (-40.0, false)] {
+            let mut pose = region_pose();
+            pose.camera.eye[1] = eye_m;
+            let camera = pose.camera;
+            let age = YearsBp(pose.region.as_ref().unwrap().snapshot_years);
+            let view = SharedView {
+                pose,
+                ground: Some(1),
+            };
+            let app = restored(age, ShotRestore::shared(view));
+            let restore = app.world().resource::<ShotRestore>();
+            assert!(restore.placed() && restore.ground_changed());
+            let kept = app.world().get_resource::<HeldCamera>().map(|h| h.camera);
+            assert_eq!(kept, held.then_some(camera), "an eye at {eye_m} m");
+        }
     }
 
     #[test]

@@ -554,8 +554,9 @@ pub enum RestoreKind {
     /// only where the region is generated as it was saved (other ground could bury it), and a
     /// region that fails or never comes leaves the fly over the globe where it was.
     Resume,
-    /// A view opened from a shared link ([`link`]): restored as a resume is, over ground that
-    /// may have changed since the link was made.
+    /// A view opened from a shared link ([`link`]): restored as a resume is, except that its
+    /// camera is held over changed ground too (most updates change what a region is generated
+    /// from, and few change the ground in view), unless that ground buries it.
     Link,
 }
 
@@ -675,6 +676,12 @@ impl ShotRestore {
         }
     }
 
+    /// Whether the region is generated from other inputs than the saved one was, so it may look
+    /// different.
+    pub fn ground_changed(&self) -> bool {
+        self.terrain_changed
+    }
+
     /// Whether the pose is restored.
     pub fn placed(&self) -> bool {
         self.stage == RestoreStage::Placed
@@ -682,7 +689,7 @@ impl ShotRestore {
 }
 
 /// The camera held at a shot's pose until the player's first input (keys other than
-/// [`SHOT_KEY`], a mouse button or the scroll wheel).
+/// [`SHOT_KEY`] and [`MODIFIER_KEYS`], a mouse button or the scroll wheel).
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
 pub struct HeldCamera {
     pub world: ShotWorld,
@@ -729,6 +736,8 @@ struct RestoreFrame {
     active: Option<RegionSpec>,
     shown: bool,
     terrain_changed: bool,
+    /// The active region's ground is above the saved camera.
+    camera_buried: bool,
     interactive: bool,
     state: Option<RegionState>,
     phase: Option<NavPhase>,
@@ -746,8 +755,9 @@ struct RestorePlan {
     hold_region_camera: bool,
 }
 
-/// A resume or a shared view tolerates a moved snapshot but must release a camera that could
-/// now be underground. A repro waits for the saved era and holds the exact shot.
+/// A resume or a shared view tolerates a moved snapshot. A resume releases a camera that could
+/// now be underground, a shared view only one that is. A repro waits for the saved era and
+/// holds the exact shot.
 fn restore_plan(frame: RestoreFrame) -> RestorePlan {
     let resume = frame.kind != RestoreKind::Repro;
     let pair = frame.active.zip(frame.wanted);
@@ -756,6 +766,7 @@ fn restore_plan(frame: RestoreFrame) -> RestorePlan {
             same_centre(active.center, want.center) && (resume || active.snapshot == want.snapshot)
         });
     let same_spec = pair.is_some_and(|(active, want)| same_spec(&active, &want));
+    let same_ground = same_spec && !frame.terrain_changed;
     let observation = Observation {
         interactive: frame.interactive,
         wants_region: frame.wanted.is_some(),
@@ -777,8 +788,21 @@ fn restore_plan(frame: RestoreFrame) -> RestorePlan {
         fallback_to_globe: action == RestoreAction::GiveUp && resume && frame.active.is_none(),
         same_spec,
         hold_region_camera: action == RestoreAction::PlaceRegion
-            && (!resume || (same_spec && !frame.terrain_changed)),
+            && match frame.kind {
+                RestoreKind::Repro => true,
+                RestoreKind::Resume => same_ground,
+                RestoreKind::Link => same_ground || !frame.camera_buried,
+            },
     }
+}
+
+/// How far above the ground a restored camera must be: its near plane, and then some.
+const CLEAR_OF_GROUND_M: f64 = 0.5;
+
+/// Whether a saved region camera is under the ground of `grid`.
+fn buried(grid: &timefly_core::region::grid::RegionGrid, camera: &CameraShot) -> bool {
+    let eye = DVec3::from_array(camera.eye);
+    eye.y < crate::terrain::ground_under_m(grid, eye) + CLEAR_OF_GROUND_M
 }
 
 /// Steps a repro: the globe pose once the globe is interactive; or the region asked for, and
@@ -841,6 +865,9 @@ fn restore_shot(
         active: region.as_ref().map(|r| r.grid.spec),
         shown: restore.pending.shown,
         terrain_changed: restore.terrain_changed,
+        camera_buried: region
+            .as_ref()
+            .is_some_and(|r| buried(&r.grid, &pose.camera)),
         interactive: matches!(
             status.as_deref(),
             Some(GlobeRenderStatus::Interactive { .. })
@@ -943,7 +970,7 @@ fn restore_shot(
             let (_, fly) = pose.region.expect("entered a saved region");
             *worlds.placer.place_in_region() = fly;
             worlds.fly_chase.reset();
-            // Changed ground can bury a saved camera. Let the chase reset on resume.
+            // Changed ground can bury a saved camera. Let the chase reset then.
             if plan.hold_region_camera {
                 commands.insert_resource(HeldCamera {
                     world: ShotWorld::Region,
@@ -1019,6 +1046,19 @@ fn hold_globe_camera(held: Res<HeldCamera>, mut cameras: Query<&mut Transform, W
     }
 }
 
+/// Keys that do nothing in the game alone, but go before the browser's or the system's own
+/// shortcuts: copying the address, a screen capture or another window must not move the view.
+const MODIFIER_KEYS: [KeyCode; 8] = [
+    KeyCode::ShiftLeft,
+    KeyCode::ShiftRight,
+    KeyCode::ControlLeft,
+    KeyCode::ControlRight,
+    KeyCode::AltLeft,
+    KeyCode::AltRight,
+    KeyCode::SuperLeft,
+    KeyCode::SuperRight,
+];
+
 /// The player's first input lets the chase camera go.
 fn release_held_camera(
     held: Option<Res<HeldCamera>>,
@@ -1031,7 +1071,10 @@ fn release_held_camera(
     if held.is_none() {
         return;
     }
-    let key = keys.is_some_and(|k| k.get_just_pressed().any(|&code| code != SHOT_KEY));
+    let key = keys.is_some_and(|k| {
+        k.get_just_pressed()
+            .any(|code| *code != SHOT_KEY && !MODIFIER_KEYS.contains(code))
+    });
     let button = mouse.is_some_and(|m| m.get_just_pressed().next().is_some());
     let scrolled = scroll.is_some_and(|s| s.delta != Vec2::ZERO);
     let touched = touches.is_some_and(|t| t.iter_just_pressed().next().is_some());
@@ -1056,6 +1099,7 @@ mod restore_tests {
             active: Some(spec),
             shown: true,
             terrain_changed: false,
+            camera_buried: false,
             interactive: true,
             state: Some(RegionState::InRegion),
             phase: Some(NavPhase::Flying),
@@ -1074,6 +1118,26 @@ mod restore_tests {
                 ..frame()
             })
             .hold_region_camera
+        );
+        // A link's camera outlasts an update, unless the new ground is over it.
+        let changed = |camera_buried| {
+            restore_plan(RestoreFrame {
+                kind: RestoreKind::Link,
+                terrain_changed: true,
+                camera_buried,
+                ..frame()
+            })
+        };
+        assert!(changed(false).hold_region_camera);
+        assert!(!changed(true).hold_region_camera);
+        assert!(
+            restore_plan(RestoreFrame {
+                kind: RestoreKind::Link,
+                camera_buried: true,
+                ..frame()
+            })
+            .hold_region_camera,
+            "the sender's own ground"
         );
         let moved = Some(RegionSpec {
             snapshot: YearsBp(500.),
