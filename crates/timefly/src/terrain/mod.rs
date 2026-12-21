@@ -45,6 +45,7 @@ use std::sync::Arc;
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::{NoAutoAabb, RenderLayers, VisibilitySystems};
+use bevy::light::SimulationLightSystems;
 use bevy::math::{DVec2, DVec3};
 use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::pbr::MaterialPlugin;
@@ -80,7 +81,9 @@ pub use noise_quality::{NoiseQuality, NoiseTally, WEB_NOISE_SIMPLIFY_BELOW_FPS};
 pub use overlays::{TerrainMappedFeatures, TerrainRailCuts};
 pub use render_scale::{RenderScale, ScaleTally};
 use render_scale::{add_render_scale, measure_frame_load, update_quality_ladder};
-use view::{apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
+use view::{
+    apply_view_ranges, deepen_cascades, fly_view_ranges, spawn_region_view, sync_region_view,
+};
 
 /// The most patches drawn at once: the patch buffer's slots and the pool's ceiling. Above
 /// [`select_patches_into`]' worst case for any camera over the region from half a metre above the
@@ -616,6 +619,9 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
                     .in_set(TerrainPatchSystems)
                     .before(VisibilitySystems::VisibilityPropagate),
                 apply_view_ranges.before(bevy::camera::CameraUpdateSystems),
+                deepen_cascades
+                    .after(SimulationLightSystems::UpdateDirectionalLightCascades)
+                    .before(SimulationLightSystems::UpdateLightFrusta),
             ),
         );
     add_render_scale(app);

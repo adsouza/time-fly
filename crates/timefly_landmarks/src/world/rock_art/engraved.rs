@@ -14,8 +14,8 @@ fn groove(s: &Site, pale: Colour, rock: Colour, worn: f32) -> Colour {
     )
 }
 
-const SCHIST: [Colour; 3] = [[92, 76, 72], [108, 86, 76], [126, 97, 78]];
-const SCHIST_EDGE: [Colour; 3] = [[70, 60, 58], [98, 80, 70], [146, 110, 78]];
+const SCHIST: [Colour; 3] = [[142, 118, 104], [158, 131, 112], [174, 145, 118]];
+const SCHIST_EDGE: [Colour; 3] = [[124, 106, 96], [148, 122, 104], [180, 142, 104]];
 
 /// The Fariseu rock: a leaning face of schist over the Côa, its animals drawn one over
 /// another, the largest an aurochs 3.5 m long.
@@ -59,7 +59,7 @@ pub(super) fn coa(s: &mut Site) {
         return;
     }
     let wall = Wall::over(0.0, FOOT, HEAD);
-    let ink = |worn: f32, layer| Ink(groove(s, [222, 190, 150], SCHIST[1], worn), layer);
+    let ink = |worn: f32, layer| Ink(groove(s, [240, 218, 186], SCHIST[1], worn), layer);
     let (deep, fine) = (ink(0.3, 1), ink(0.45, 0));
     engrave(s, &wall, &AUROCHS, pose(-2.2, 1.0, 3.5), deep, 0.011);
     for (figure, at) in [

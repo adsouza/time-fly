@@ -97878,6 +97878,14 @@
         "kind": "pad",
         "shoulder_m": 24
       },
+      "precinct": {
+        "anchor": [-47.15583, -70.65722],
+        "rect": [130, 130],
+        "yaw_deg": 225,
+        "sources": [
+          "Builder's estimate: open ground before the shelter and the painted cliffs"
+        ]
+      },
       "tier": 2,
       "kind": "schematic",
       "stages": [
@@ -98322,8 +98330,8 @@
       "yaw_deg": 190,
       "footprint": {
         "rect": [
-          36,
-          62
+          68,
+          84
         ]
       },
       "ground": {
@@ -98336,8 +98344,8 @@
           1.17
         ],
         "rect": [
-          60,
-          110
+          80,
+          130
         ],
         "yaw_deg": 190,
         "sources": [

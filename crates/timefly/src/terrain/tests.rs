@@ -1620,6 +1620,88 @@ fn view_ranges_match_m2_below_sixty_km() {
     }
 }
 
+/// Bevy looks a surface's shadow up from off the surface, which near a camera looking down-sun is
+/// before the cascade's start, where nothing casts a shadow. The region's cascades start earlier.
+#[test]
+fn shadows_reach_the_ground_beside_a_camera_that_looks_down_sun() {
+    use bevy::light::cascade::build_directional_light_cascades;
+    use bevy::light::{Cascades, DirectionalLight, DirectionalLightShadowMap};
+
+    let mut app = App::new();
+    app.init_resource::<DirectionalLightShadowMap>();
+    let sunward = crate::scene::REGION_SUN_DIRECTION.normalize();
+    let eye = Vec3::new(120.0, 230.0, -75.0);
+    let camera = app
+        .world_mut()
+        .spawn((
+            Camera::default(),
+            Projection::Perspective(PerspectiveProjection {
+                fov: view::REGION_FOV_DEG.to_radians(),
+                aspect_ratio: 16.0 / 9.0,
+                near: view::REGION_NEAR_M,
+                far: REGION_FAR_M,
+                ..default()
+            }),
+            GlobalTransform::from(
+                Transform::from_translation(eye).looking_to(-sunward.with_y(0.0), Vec3::Y),
+            ),
+        ))
+        .id();
+    let sun = app
+        .world_mut()
+        .spawn((
+            TerrainSun,
+            DirectionalLight {
+                shadow_maps_enabled: true,
+                ..default()
+            },
+            view::region_cascades(&view_ranges(0.0)),
+            Cascades::default(),
+            GlobalTransform::from(Transform::default().looking_to(-sunward, Vec3::Y)),
+        ))
+        .id();
+    app.add_systems(
+        Update,
+        (
+            build_directional_light_cascades,
+            |mut seen: Local<bool>, mut commands: Commands, suns: Query<&Cascades>| {
+                if !std::mem::replace(&mut *seen, true) {
+                    let first = suns.single().unwrap().cascades.values().next().unwrap()[0].clone();
+                    commands.insert_resource(Built(first));
+                }
+            },
+            view::deepen_cascades,
+        )
+            .chain(),
+    );
+    app.update();
+    let built = app.world().resource::<Built>().0.clone();
+    let deep = app.world().get::<Cascades>(sun).unwrap().cascades[&camera][0].clone();
+    // A wall 3 m before the camera, facing the sun, as the shader looks it up.
+    let wall = eye - 3.0 * sunward.with_y(0.0).normalize();
+    let looked_up = wall + sunward * 1.8 * std::f32::consts::SQRT_2 * built.texel_size;
+    let at = |c: &bevy::light::cascade::Cascade, p: Vec3| c.clip_from_world.project_point3(p);
+    assert!(
+        at(&built, looked_up).z > 1.0,
+        "Bevy's own cascade misses it"
+    );
+    let z = at(&deep, looked_up).z;
+    assert!((0.9..1.0).contains(&z), "{z}");
+    // Only the depth changes, and the far plane stays.
+    let far = eye - 2_000.0 * sunward;
+    let (a, b) = (at(&built, far), at(&deep, far));
+    assert!((a - b).xy().length() < 1e-6 && b.z < a.z && b.z > 0.0);
+    let floor = |c: &bevy::light::cascade::Cascade| {
+        c.world_from_cascade
+            .transform_point3(Vec3::NEG_Z / c.clip_from_cascade.z_axis.z)
+    };
+    assert!(at(&deep, floor(&built)).z.abs() < 1e-3);
+}
+
+/// The first cascade as Bevy built it.
+#[derive(Resource)]
+struct Built(bevy::light::cascade::Cascade);
+
 /// From every reachable chase camera at 60–300 km, looking anywhere from 89° down to 10° up,
 /// the view's top edge (the farthest it sees along each azimuth) reaches the apron's edge only
 /// where that edge is already past the fog's end.
