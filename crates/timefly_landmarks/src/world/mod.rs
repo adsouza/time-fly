@@ -55,6 +55,7 @@ mod theme_parks;
 mod towers;
 mod ur;
 mod uruk;
+mod vessel;
 mod xian;
 mod yazd;
 mod zhengzhou;
