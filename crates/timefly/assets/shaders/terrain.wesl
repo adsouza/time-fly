@@ -2181,14 +2181,18 @@ struct Desert {
     mottle: f32,
 }
 
-// xz is the region-local position, p its planet position; footprint the pixel's size (m).
+// xz is the region-local position, p its planet position; footprint the pixel's size (m); worked
+// the cropland plus built share, which turns the sand sea to stony plain (FARMED_ERG_GONE). It is
+// weighed here, not on the result, so the stony plain's detail below is drawn wherever it shows.
 fn desert_at(
     xz: vec2<f32>, p: vec3<f32>, footprint: f32, slope: f32, fine_detail: f32, medium_detail: f32,
+    worked: f32,
 ) -> Desert {
     var d: Desert;
     let mask = planet_noise(p, look.patterns.x, 213u)
         + SAND_SEA_DETAIL * planet_noise(p, look.patterns.x / 3.0, 225u);
-    let raw_sea = smoothstep(SAND_SEA_EDGE.x, SAND_SEA_EDGE.y, mask);
+    let raw_sea = smoothstep(SAND_SEA_EDGE.x, SAND_SEA_EDGE.y, mask)
+        * (1.0 - smoothstep(FARMED_ERG_GONE.x, FARMED_ERG_GONE.y, worked));
     d.sea = raw_sea * (1.0 - smoothstep(DUNE_SLOPE.x, DUNE_SLOPE.y, slope));
     d.gradient = vec2<f32>(0.0);
     d.tone = 0.0;
@@ -2599,8 +2603,8 @@ fn paint(
         );
     }
     if desert_ground > 0.0 {
-        let desert = desert_at(xz, pp, footprint, slope, fine_detail, medium_detail);
-        let sea = desert.sea * (1.0 - smoothstep(FARMED_ERG_GONE.x, FARMED_ERG_GONE.y, lu.x + lu.z));
+        let desert = desert_at(xz, pp, footprint, slope, fine_detail, medium_detail, lu.x + lu.z);
+        let sea = desert.sea;
         dune_sea = desert_ground * sea;
         dune_gradient = desert.gradient;
         // Erg: the ground colour, lighter on crests and darker in the interdune troughs.
