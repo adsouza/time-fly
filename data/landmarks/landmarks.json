@@ -96926,6 +96926,118 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tetitla",
+      "group": "teotihuacan",
+      "rank": 1141,
+      "name": "Tetitla apartment compound",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        19.68859,
+        -98.85373
+      ],
+      "yaw_deg": 15.5,
+      "footprint": {
+        "rect": [
+          66,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tetitla",
+            "phase": "apartments"
+          },
+          "top_m": 5.1,
+          "caption": "plastered rooms around a grid of patios",
+          "sources": [
+            "https://whc.unesco.org/en/list/414/",
+            "https://anth.la.psu.edu/wp-content/uploads/sites/3/2022/06/Evans-Nichols-2016-Water-temples-Teotihuacan.pdf#page=14"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tetitla",
+            "phase": "ruin"
+          },
+          "top_m": 1.6,
+          "caption": "exposed courtyard partitions",
+          "sources": [
+            "https://whc.unesco.org/en/list/414/",
+            "https://anth.la.psu.edu/wp-content/uploads/sites/3/2022/06/Evans-Nichols-2016-Water-temples-Teotihuacan.pdf#page=14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atetelco",
+      "group": "teotihuacan",
+      "rank": 1142,
+      "name": "Atetelco",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        19.68958,
+        -98.85721
+      ],
+      "yaw_deg": 15.5,
+      "footprint": {
+        "rect": [
+          82,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "atetelco",
+            "phase": "apartments"
+          },
+          "top_m": 7,
+          "caption": "painted apartment patios and central platform",
+          "sources": [
+            "https://whc.unesco.org/en/list/414/",
+            "https://en.wikipedia.org/wiki/Teotihuacan"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "atetelco",
+            "phase": "ruin"
+          },
+          "top_m": 2,
+          "caption": "low walls around the platform",
+          "sources": [
+            "https://whc.unesco.org/en/list/414/",
+            "https://en.wikipedia.org/wiki/Teotihuacan"
+          ]
+        }
+      ]
     }
   ]
 }

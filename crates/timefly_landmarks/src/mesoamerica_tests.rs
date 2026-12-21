@@ -71,7 +71,7 @@ fn every_stage_builds_inside_its_footprint() {
         let [l, w] = e.footprint.rect;
         for s in &e.stages {
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let m = talud_tablero(&s.json(), lod)
+                let m = crate::models::build(&s.params, &Default::default(), lod)
                     .unwrap_or_else(|| panic!("{} {} builds", e.id, s.from));
                 assert!(
                     m.triangles().flatten().all(|p| f64::from(p.x.abs()) <= l / 2.0
@@ -80,7 +80,12 @@ fn every_stage_builds_inside_its_footprint() {
                     e.id,
                     s.from
                 );
-                assert!((top(&m) - summit(site(&s.params)).unwrap()).abs() < 0.01);
+                let height = match s.model() {
+                    "talud_tablero" => summit(site(&s.params)).unwrap(),
+                    "world_site" => s.top_m.expect("apartment height") as f32,
+                    other => panic!("unexpected Teotihuacan model {other}"),
+                };
+                assert!((top(&m) - height).abs() < 0.01);
             }
         }
     }

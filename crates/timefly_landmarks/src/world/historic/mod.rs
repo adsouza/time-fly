@@ -6,6 +6,7 @@ mod andes;
 mod asia;
 mod maghreb;
 mod maya;
+mod mexico;
 mod pueblos;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
@@ -59,6 +60,8 @@ fn americas(s: &mut Site, id: &str) -> Option<()> {
         "palenque-cross" => maya::palenque_cross(s),
         "chan-chan-bandelier" => andes::chan_chan_bandelier(s),
         "spruce-tree-house" => pueblos::spruce_tree_house(s),
+        "tetitla" => mexico::tetitla(s),
+        "atetelco" => mexico::atetelco(s),
         _ => return None,
     }
     Some(())
