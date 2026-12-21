@@ -89,9 +89,6 @@ fn label_value(label: &str) -> Option<(f64, f64)> {
         };
         return Some((v * 1e6, tol));
     }
-    if let Some(n) = label.strip_suffix(" thousand years ago") {
-        return Some((number(n)? * 1e3, 500.0));
-    }
     // An uneven stop's round words (`about_stop`): to 25 years, two figures, or the thousand.
     if let Some(rest) = label.strip_prefix("about ") {
         if let Some(n) = rest.strip_suffix(" thousand years ago") {
@@ -101,6 +98,9 @@ fn label_value(label: &str) -> Option<(f64, f64)> {
             let v = number(n)?;
             return Some((v, if v < 1e3 { 12.5 } else { 50.0 }));
         }
+    }
+    if let Some(n) = label.strip_suffix(" thousand years ago") {
+        return Some((number(n)? * 1e3, 500.0));
     }
     if label == "1 year ago" {
         return Some((1.0, 0.5));
@@ -120,6 +120,17 @@ fn label_value(label: &str) -> Option<(f64, f64)> {
     }
     let n = label.strip_suffix(" years ago")?;
     Some((number(n)?, 0.5))
+}
+
+/// The random ages meet a stop's half year too rarely to try every wording, so each stop's label
+/// is read here (2026-12-21: "about 12 thousand years ago" failed only now and then).
+#[test]
+fn every_stops_label_reads_as_its_age() {
+    for stop in StopCatalog::shipped().stops() {
+        let label = format_years_bp(stop.age);
+        let (v, tol) = label_value(&label).unwrap_or_else(|| panic!("unparsed label {label:?}"));
+        assert!((v - stop.age.0).abs() <= tol, "{} -> {label:?}", stop.age.0);
+    }
 }
 
 proptest! {
