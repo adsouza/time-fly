@@ -89,3 +89,54 @@ pub(super) fn ghadames_roofs(s: &mut Site) {
         }
     });
 }
+
+/// Al-Qarawiyyin Mosque (Fez).
+pub(super) fn al_qarawiyyin(s: &mut Site) {
+    let green = [36, 108, 76];
+    if s.phase == Some("idrisid") {
+        court(s, LIME, [0., 0., 34., 26.], 5., 0., 6.);
+        hip(s, green, [0., 10., 35., 8.], 6., 8.);
+        return;
+    }
+    s.with_finish(Finish::Whitewash, |s| {
+        court(s, WHITE, [0., -22., 76., 34.], 5., 0., 7.);
+        s.block(WHITE, [-34., -22., 8., 8.], 0., 22.75);
+        dome(s, WHITE, [-34., -22.], 22.75, 4.);
+    });
+    let n = if s.phase == Some("almoravid") { 10 } else { 7 };
+    for i in 0..n {
+        let z = -5. + i as f32 * 5.;
+        s.block(LIME, [0., z, 78., 5.], 0., 9.);
+        hip(s, green, [0., z, 80., 5.], 9., 12.);
+    }
+    s.turn(
+        WATER,
+        [0., -22.],
+        &[(3., 0.), (3., crate::models::GROUND_TOP_M)],
+    );
+}
+
+/// Chouara tannery (Fez).
+pub(super) fn chouara(s: &mut Site) {
+    s.with_finish(Finish::Plaster, |s| {
+        court(s, SAND, [0., 0., 63., 46.], 6., 0., 9.)
+    });
+    let dye = [
+        LIME,
+        LIME,
+        LIME,
+        [133, 55, 31],
+        [151, 90, 48],
+        [180, 121, 43],
+        [100, 62, 51],
+    ];
+    for i in -6..=6 {
+        for j in -4..=4 {
+            let x = i as f32 * 3.7 + (j % 2) as f32 * 0.75;
+            let z = j as f32 * 3.45;
+            let c = dye[((i + 6) * 9 + (j + 4)) as usize % dye.len()];
+            s.turn([183, 148, 95], [x, z], &[(1.8, 0.), (1.8, 1.4)]);
+            s.turn(c, [x, z], &[(1.5, 1.4), (1.5, 1.48)]);
+        }
+    }
+}

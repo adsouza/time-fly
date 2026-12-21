@@ -95908,6 +95908,118 @@
           ]
         }
       ]
+    },
+    {
+      "id": "al-qarawiyyin",
+      "group": "fes-el-bali",
+      "rank": 1125,
+      "name": "Al-Qarawiyyin Mosque",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.06476,
+        -4.97327
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          91,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 859,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-qarawiyyin",
+            "phase": "idrisid"
+          },
+          "top_m": 8,
+          "caption": "first prayer enclosure",
+          "sources": [
+            "https://whc.unesco.org/en/list/170/",
+            "https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin"
+          ]
+        },
+        {
+          "from": 956,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-qarawiyyin",
+            "phase": "zenata"
+          },
+          "top_m": 26.75,
+          "caption": "enlarged courtyard with square minaret",
+          "sources": [
+            "https://whc.unesco.org/en/list/170/",
+            "https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin"
+          ]
+        },
+        {
+          "from": 1143,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-qarawiyyin",
+            "phase": "almoravid"
+          },
+          "top_m": 26.75,
+          "caption": "ten parallel roofs of the extended hall",
+          "sources": [
+            "https://whc.unesco.org/en/list/170/",
+            "https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chouara",
+      "group": "fes-el-bali",
+      "rank": 1126,
+      "name": "Chouara tannery",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.06604,
+        -4.97087
+      ],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [
+          67,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chouara",
+            "phase": "vats"
+          },
+          "top_m": 9,
+          "caption": "lime pits and dye vats beside the river",
+          "sources": [
+            "https://whc.unesco.org/en/list/170/",
+            "https://en.wikipedia.org/wiki/Chouara_Tannery"
+          ]
+        }
+      ]
     }
   ]
 }

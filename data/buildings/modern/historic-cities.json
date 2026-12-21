@@ -1183,5 +1183,26 @@
         -72.26366
       ]
     ]
+  },
+  {
+    "id": "fes-el-bali",
+    "name": "Fez: Al-Qarawiyyin Mosque, Chouara tannery",
+    "center": [
+      34.0654,
+      -4.97207
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Al-Qarawiyyin Mosque",
+        34.06476,
+        -4.97327
+      ],
+      [
+        "Chouara tannery",
+        34.06604,
+        -4.97087
+      ]
+    ]
   }
 ]

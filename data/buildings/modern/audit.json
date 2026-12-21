@@ -21418,17 +21418,36 @@
         "fitted": 1,
         "wings": 5
       }
+    },
+    "historic-fes-el-bali": {
+      "first_pack": 3809,
+      "packs": 2,
+      "buildings": 19532,
+      "heights": {
+        "reported": 1,
+        "floors": 53,
+        "ghsl_2018": 18503,
+        "default": 1226,
+        "podium": 1,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 233,
+        "conflicts": 109,
+        "fitted": 87,
+        "wings": 339
+      }
     }
   },
-  "buildings": 51581969,
-  "records": 52514109,
-  "bytes": 446445883,
+  "buildings": 51601501,
+  "records": 52533895,
+  "bytes": 446622655,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 301861,
-    "conflicts": 111857,
-    "fitted": 84784,
-    "wings": 396502
+    "large": 302094,
+    "conflicts": 111966,
+    "fitted": 84871,
+    "wings": 396841
   }
 }

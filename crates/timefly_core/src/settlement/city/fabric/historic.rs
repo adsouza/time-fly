@@ -125,6 +125,14 @@ const QUARTERS: &[Quarter] = &[
         style: Style::Grid,
         family: "american-adobe-stone",
     },
+    // Fes el-Bali. Leave the separate Fes Jdid centre to the city history.
+    Quarter {
+        at: [34.0643, -4.9734],
+        extent: [0.005, 0.007],
+        from: 789,
+        style: Style::Medina,
+        family: "mediterranean-stone",
+    },
 ];
 
 pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {
