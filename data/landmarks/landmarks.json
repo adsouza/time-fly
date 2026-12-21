@@ -97775,6 +97775,487 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dabous-giraffes",
+      "outside_city": true,
+      "rank": 1152,
+      "group": "dabous-giraffes",
+      "name": "Dabous Giraffes",
+      "category": "rock art",
+      "anchor": [18.03028, 7.58056],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [27, 21]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -6000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dabous-giraffes",
+            "phase": "fresh"
+          },
+          "caption": "two giraffes ground into a sandstone slope",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dabous_Giraffes (two giraffes, about 6 m tall, on a sandstone outcrop; about 8,000–6,000 years ago)",
+            "Builder's estimates: the year within that span; the outcrop's shape, after open-licensed photographs on Wikimedia Commons"
+          ]
+        },
+        {
+          "from": -2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dabous-giraffes",
+            "phase": "worn"
+          },
+          "caption": "the grooves darkened by desert varnish",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dabous_Giraffes",
+            "Builder's estimates: varnish darkens a groove over thousands of years; the date it shows from"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cueva-de-las-manos",
+      "outside_city": true,
+      "rank": 1153,
+      "group": "cueva-de-las-manos",
+      "name": "Cueva de las Manos",
+      "category": "rock art",
+      "anchor": [-47.15583, -70.65722],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [73, 37]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -7300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cueva-de-las-manos",
+            "phase": "hunts"
+          },
+          "caption": "guanaco hunts painted along the canyon wall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cueva_de_las_Manos (shelter mouth 15 m wide and 10 m high, 20 m deep; paintings also on the cliff faces beside it; Group A hunting scenes from about 7300 BCE, Group B hands from about 5000 to 1300 BCE, Group C signs from about 700 CE; over 2,000 hands, most of them left hands)",
+            "Builder's estimates: the choice and places of the figures; the shelter faces down the slope"
+          ]
+        },
+        {
+          "from": -5000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cueva-de-las-manos",
+            "phase": "hands"
+          },
+          "caption": "stencilled hands crowded over the old hunts",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cueva_de_las_Manos (shelter mouth 15 m wide and 10 m high, 20 m deep; paintings also on the cliff faces beside it; Group A hunting scenes from about 7300 BCE, Group B hands from about 5000 to 1300 BCE, Group C signs from about 700 CE; over 2,000 hands, most of them left hands)",
+            "Builder's estimates: about 400 of the hands are drawn"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cueva-de-las-manos",
+            "phase": "signs"
+          },
+          "caption": "zigzags, dots and lizards added in bright red",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cueva_de_las_Manos (shelter mouth 15 m wide and 10 m high, 20 m deep; paintings also on the cliff faces beside it; Group A hunting scenes from about 7300 BCE, Group B hands from about 5000 to 1300 BCE, Group C signs from about 700 CE; over 2,000 hands, most of them left hands)",
+            "Builder's estimates: the places of the signs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fariseu-aurochs",
+      "outside_city": true,
+      "rank": 1154,
+      "group": "fariseu-aurochs",
+      "name": "Fariseu, Côa Valley",
+      "category": "rock art",
+      "anchor": [41.0657, -7.10598],
+      "yaw_deg": 352,
+      "footprint": {
+        "rect": [29, 16]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -21000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fariseu-aurochs",
+            "phase": "fresh"
+          },
+          "caption": "Ice Age animals engraved beside the river",
+          "sources": [
+            "https://whc.unesco.org/en/list/866 (open-air engravings on schist along the Côa, 22,000–8,000 BCE)",
+            "https://whc.unesco.org/en/list/866/maps (Quinta do Fariseu, component 866-010: 41°03′56.52″ N, 7°06′21.52″ W)",
+            "https://rewildingeurope.com/news/archaeological-find-in-greater-coa-valley-throws-spotlight-on-human-wildlife-coexistence/ (the 3.5 m aurochs found at Fariseu)",
+            "Builder's estimates: the year within the span; the rock's shape and the smaller animals' places"
+          ]
+        },
+        {
+          "from": -8000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fariseu-aurochs",
+            "phase": "worn"
+          },
+          "caption": "the engravings weathering toward the colour of the schist",
+          "sources": [
+            "https://whc.unesco.org/en/list/866 (open-air engravings on schist along the Côa, 22,000–8,000 BCE)",
+            "https://whc.unesco.org/en/list/866/maps (Quinta do Fariseu, component 866-010: 41°03′56.52″ N, 7°06′21.52″ W)",
+            "https://rewildingeurope.com/news/archaeological-find-in-greater-coa-valley-throws-spotlight-on-human-wildlife-coexistence/ (the 3.5 m aurochs found at Fariseu)",
+            "Builder's estimates: the date the lines have dulled by, set at the end of the Palaeolithic work"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qurta-aurochs",
+      "outside_city": true,
+      "rank": 1155,
+      "group": "qurta-aurochs",
+      "name": "Qurta",
+      "category": "rock art",
+      "anchor": [24.5985, 33.0263],
+      "yaw_deg": 195,
+      "footprint": {
+        "rect": [55, 29]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -13000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qurta-aurochs",
+            "phase": "fresh"
+          },
+          "caption": "aurochs hammered into the cliff above the Nile plain",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qurta (at least 185 figures on sandstone cliffs, mostly bovids, often over 0.8 m and up to 1.8 m; hammered and incised; at least 15,000 years old)",
+            "Builder's estimates: the panel set on the scarp nearest the published point; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": -5000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qurta-aurochs",
+            "phase": "worn"
+          },
+          "caption": "the lines darkened by desert varnish",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qurta",
+            "Builder's estimates: the date the varnish shows from"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jebel-misma-camels",
+      "outside_city": true,
+      "rank": 1156,
+      "group": "jebel-misma-camels",
+      "name": "Jebel Misma camels",
+      "category": "rock art",
+      "anchor": [27.2754, 40.0708],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [97, 63]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -10800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jebel-misma-camels",
+            "phase": "fresh"
+          },
+          "caption": "life-size camels carved high above a seasonal lake",
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC12485027/ (Jebel Misma panel JMI18: 19 camels and 3 equids, each 1.7–2.6 m, about 23 m along two faces 34 and 39 m above the ground beside a playa; 12,800–11,400 years ago)",
+            "https://www.geonames.org/104084 (Jibāl al Mismā, 27.28348, 40.07122)",
+            "Builder's estimates: no coordinates are published for the panel: it stands on the mountain's eastern cliff over the basin; the year within the span"
+          ]
+        },
+        {
+          "from": -5000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jebel-misma-camels",
+            "phase": "worn"
+          },
+          "caption": "the camels darkening with the cliff over a dry lake bed",
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC12485027/ (Jebel Misma panel JMI18: 19 camels and 3 equids, each 1.7–2.6 m, about 23 m along two faces 34 and 39 m above the ground beside a playa; 12,800–11,400 years ago)",
+            "https://www.geonames.org/104084 (Jibāl al Mismā, 27.28348, 40.07122)",
+            "Builder's estimates: the date the varnish shows from"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sefar-great-god",
+      "outside_city": true,
+      "rank": 1157,
+      "group": "sefar-great-god",
+      "name": "Sefar, Tassili n’Ajjer",
+      "category": "rock art",
+      "anchor": [24.687, 9.651],
+      "yaw_deg": 325,
+      "footprint": {
+        "rect": [50, 32]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -7000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sefar-great-god",
+            "phase": "fresh"
+          },
+          "caption": "the Great God and its worshippers in a sandstone shelter",
+          "sources": [
+            "https://smarthistory.org/?p=15539 (Tassili n'Ajjer: the Round Head paintings, figures several metres tall in sandstone shelters)",
+            "https://whc.unesco.org/en/list/179",
+            "https://aroundus.com/ (Sefar, 24.687, 9.651)",
+            "Builder's estimates: the date rests on style; the shelter's and pillars' shapes; the figures redrawn from published views"
+          ]
+        },
+        {
+          "from": -2500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sefar-great-god",
+            "phase": "worn"
+          },
+          "caption": "the paint faded as the Sahara dried",
+          "sources": [
+            "https://smarthistory.org/?p=15539 (Tassili n'Ajjer: the Round Head paintings, figures several metres tall in sandstone shelters)",
+            "https://whc.unesco.org/en/list/179",
+            "Builder's estimates: the date the paint has faded by, after the end of the green Sahara"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laas-geel",
+      "outside_city": true,
+      "rank": 1158,
+      "group": "laas-geel",
+      "name": "Laas Geel",
+      "category": "rock art",
+      "anchor": [9.78091, 44.44364],
+      "yaw_deg": 352,
+      "footprint": {
+        "rect": [55, 41]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "laas-geel",
+            "phase": "fresh"
+          },
+          "caption": "cattle and herders painted in granite alcoves",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Laas_Geel (about ten painted alcoves; cattle with decorated necks and people with open arms; about 3500–2500 BCE)",
+            "Builder's estimates: three alcoves stand for the ten; the places of the cattle"
+          ]
+        },
+        {
+          "from": -1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "laas-geel",
+            "phase": "worn"
+          },
+          "caption": "painted cattle still bright under the overhangs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Laas_Geel",
+            "Builder's estimates: a little fading: the paintings are unusually well preserved"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fate-bell-shelter",
+      "outside_city": true,
+      "rank": 1159,
+      "group": "fate-bell-shelter",
+      "name": "Fate Bell Shelter",
+      "category": "rock art",
+      "anchor": [29.69927, -101.31243],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [155, 41]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fate-bell-shelter",
+            "phase": "fresh"
+          },
+          "caption": "tall painted figures along a canyon shelter",
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC12652245 (Pecos River style murals from about 3800–3400 BCE to about 600–900 CE)",
+            "https://tpwd.texas.gov/state-parks/seminole-canyon (Fate Bell Shelter in Seminole Canyon)",
+            "Builder's estimates: the shelter 137 m long and 12 m deep; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fate-bell-shelter",
+            "phase": "worn"
+          },
+          "caption": "the last Pecos River paintings, slowly fading",
+          "sources": [
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC12652245",
+            "Builder's estimates: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vitlycke-carvings",
+      "outside_city": true,
+      "rank": 1160,
+      "group": "vitlycke-carvings",
+      "name": "Vitlycke, Tanum",
+      "category": "rock art",
+      "anchor": [58.70111, 11.34111],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [33, 20]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vitlycke-carvings",
+            "phase": "fresh"
+          },
+          "caption": "ships and warriors pecked into granite near the shore",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_Carvings_in_Tanum (the Vitlycke rock, 22 by 6 m, nearly 300 carvings; Bronze Age, about 1800–500 BCE; then beside the shore; painted red in modern times to make them easier to see)",
+            "https://whc.unesco.org/en/list/557",
+            "Builder's estimates: the year within the span; the slab laid along the slope; the choice and places of the figures"
+          ]
+        },
+        {
+          "from": -500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vitlycke-carvings",
+            "phase": "worn"
+          },
+          "caption": "carvings weathering back to grey granite",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_Carvings_in_Tanum (the Vitlycke rock, 22 by 6 m, nearly 300 carvings; Bronze Age, about 1800–500 BCE; then beside the shore; painted red in modern times to make them easier to see)",
+            "https://whc.unesco.org/en/list/557"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vitlycke-carvings",
+            "phase": "painted"
+          },
+          "caption": "the carvings filled with red paint for visitors",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rock_Carvings_in_Tanum (the Vitlycke rock, 22 by 6 m, nearly 300 carvings; Bronze Age, about 1800–500 BCE; then beside the shore; painted red in modern times to make them easier to see)",
+            "https://whc.unesco.org/en/list/557",
+            "Builder's estimates: the decade the painting began"
+          ]
+        }
+      ]
     }
   ]
 }

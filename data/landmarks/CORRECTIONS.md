@@ -83,3 +83,14 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 - **New monuments and crossings (ranks 1002–1018):** Qutb Minar complex (400/1193/1220/1311/1369), Tughlaqabad Fort & Ghiyasuddin Tughlaq Tomb (1321/1325), Hauz Khas (1300/1354), Firoz Shah Kotla (1354), Purana Qila (1533/1541), Lodhi Gardens (1444/1494), Humayun's Tomb (1570), Jantar Mantar (1724), Safdarjung's Tomb (1754), Gurudwara Bangla Sahib (1783/1947), Rashtrapati Bhavan (1929), Parliament House (1927/2023), India Gate (1931/1936), Connaught Place (1933), Swaminarayan Akshardham (2005), Old Yamuna Iron Bridge (1866), and Signature Bridge (2018), plus Arun Jaitley (1883) and Jawaharlal Nehru (1982) stadiums.
 - **Demography, styles, walls, Yamuna, aviation & transit:** Fixed Delhi's 1375 (`1,250,000 → 250,000`) and 1596 (`8,000 → 80,000`) population typos, added Indraprastha lead-in (`-500..350 CE`), re-geocoded mis-placed `"Gurgaon"` (`"Gargaon"`) to Garhgaon, Assam (`26.929, 94.742`); added Lutyens' New Delhi (`Modern`, 1911–1960) to `PLACE_STYLES`, Sultanate Indo-Islamic civic rule from 1193, and time-varying worship mix for Delhi; added Lal Kot, Tughlaqabad, Purana Qila, and Shahjahanabad traced walls; spliced the real Overture Maps Yamuna reach east of the Red Fort; fixed VIDP 1991 runways (`09/27` + `10/28`), added Safdarjung `VIDD` (1929+) and Hindon `VIDX` (1965+); added `delhi-towers` skyline survey and Old Delhi electric tramways (1908–1963).
+
+### Prehistoric rock art (ranks 1152–1160)
+
+* Dates within a published span are single years chosen inside it. Sefar's rests on style alone.
+* The second stage of each engraved site marks when its lines have darkened. No source dates this: it is a modelling boundary.
+* Jebel Misma's panel has no published coordinates. The model stands on the mountain's eastern cliff over the basin, about 900 m from the [mapped mountain](https://www.geonames.org/104084). Its height above the ground, length and number of animals follow the [2025 survey](https://pmc.ncbi.nlm.nih.gov/articles/PMC12485027/).
+* Qurta's panel is on the scarp about 600 m from the published point, which lies on the plain.
+* Shelters face down the local slope. Their true bearings were not found.
+* Vitlycke's red paint starts at a 1960 stage. The practice is modern but its first year was not found. The slab is laid along the slope.
+* Fariseu's largest aurochs is 3.5 m long, as published. The animals over and round it are representative.
+* Australian rock art is left out: much of it belongs to living traditions.
