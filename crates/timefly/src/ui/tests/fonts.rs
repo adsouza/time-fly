@@ -557,6 +557,8 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
                 .to_string()
         })
         .filter(|p| p != "scene/fonts.rs" && p != "ui/tests/fonts.rs")
+        // The download's own window has two plain English lines, in Bevy's font.
+        .filter(|p| p != "tables/native/progress.rs")
         .collect();
     found.sort();
     assert_eq!(

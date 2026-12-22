@@ -39,13 +39,15 @@ pub enum TablesError {
     },
     Incomplete(InstallError),
     Interrupted,
+    /// The player closed the download's window (native).
+    Stopped,
 }
 
 impl TablesError {
     /// The message the player sees.
     pub fn message(&self) -> String {
         match self {
-            Self::Incomplete(_) | Self::Interrupted => {
+            Self::Incomplete(_) | Self::Interrupted | Self::Stopped => {
                 "Time Fly could not finish loading its data. Reload the page.".to_owned()
             }
             Self::Fetch { path, .. } => format!(
@@ -63,6 +65,7 @@ impl TablesError {
         match self {
             Self::Incomplete(error) => error.to_string(),
             Self::Interrupted => "table loading ended without a result".into(),
+            Self::Stopped => "the player stopped the download".into(),
             Self::Fetch { path, detail } => format!("{path}: {detail}"),
             Self::Stale { path } => format!("{path}: size or hash differs from this build's"),
         }

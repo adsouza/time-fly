@@ -6,6 +6,7 @@ use crate::application::view::DrawnRegion;
 use crate::application::view::GlobeCameraSync;
 pub use crate::application::view::{CameraShot, HeldCamera};
 use crate::application::view::{GlobeCamera, GlobeRenderStatus};
+use crate::args::ControlScheme;
 use crate::args::NoiseMode;
 use crate::args::RenderScaleArg;
 use crate::clock::{LoadClock, add_load_clock};
@@ -637,6 +638,8 @@ pub struct ShotRestore {
     terrain_changed: bool,
     /// The player asked to stop ([`Self::cancel`]).
     cancel: bool,
+    /// The player has given an input since the restore ended ([`Self::only_viewed`]).
+    flown: bool,
 }
 
 impl ShotRestore {
@@ -653,6 +656,7 @@ impl ShotRestore {
             pending: PendingRestore::default(),
             terrain_changed: false,
             cancel: false,
+            flown: false,
         }
     }
 
@@ -696,6 +700,12 @@ impl ShotRestore {
             self.stage,
             RestoreStage::WaitGlobe | RestoreStage::Requested
         )
+    }
+
+    /// Whether a shared view is still only looked at: it was placed, or given up on, and the
+    /// player has not touched the controls since. Their own saved flight is kept until they do.
+    pub fn only_viewed(&self) -> bool {
+        self.kind == RestoreKind::Link && !self.flown
     }
 
     /// Whether the player can still call the flight off: it is on its way over the globe and its
@@ -1111,7 +1121,8 @@ fn hold_globe_camera(held: Res<HeldCamera>, mut cameras: Query<&mut Transform, W
     }
 }
 
-/// Keys that do nothing in the game alone, but go before the browser's or the system's own
+/// Keys that do nothing in the game alone (but `Shift` descends with the Minecraft controls,
+/// [`plays`]), but go before the browser's or the system's own
 /// shortcuts: copying the address, a screen capture or another window must not move the view.
 const MODIFIER_KEYS: [KeyCode; 8] = [
     KeyCode::ShiftLeft,
@@ -1124,28 +1135,44 @@ const MODIFIER_KEYS: [KeyCode; 8] = [
     KeyCode::SuperRight,
 ];
 
-/// The player's first input lets the chase camera go.
+/// Whether pressing `code` is a move in the game rather than half of a system shortcut.
+fn plays(code: KeyCode, scheme: Option<&ControlScheme>) -> bool {
+    let descends = scheme == Some(&ControlScheme::Minecraft)
+        && matches!(code, KeyCode::ShiftLeft | KeyCode::ShiftRight);
+    code != SHOT_KEY && (descends || !MODIFIER_KEYS.contains(&code))
+}
+
+/// The player's first input lets the chase camera go, and makes a shared view their flight.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn release_held_camera(
     held: Option<Res<HeldCamera>>,
+    restore: Option<ResMut<ShotRestore>>,
+    scheme: Option<Res<ControlScheme>>,
     keys: Option<Res<ButtonInput<KeyCode>>>,
     mouse: Option<Res<ButtonInput<MouseButton>>>,
     scroll: Option<Res<AccumulatedMouseScroll>>,
     touches: Option<Res<Touches>>,
     mut commands: Commands,
 ) {
-    if held.is_none() {
+    let viewed = restore.filter(|r| r.only_viewed() && !r.restoring());
+    if held.is_none() && viewed.is_none() {
         return;
     }
     let key = keys.is_some_and(|k| {
         k.get_just_pressed()
-            .any(|code| *code != SHOT_KEY && !MODIFIER_KEYS.contains(code))
+            .any(|code| plays(*code, scheme.as_deref()))
     });
     let button = mouse.is_some_and(|m| m.get_just_pressed().next().is_some());
     let scrolled = scroll.is_some_and(|s| s.delta != Vec2::ZERO);
     let touched = touches.is_some_and(|t| t.iter_just_pressed().next().is_some());
     if key || button || scrolled || touched {
-        info!("the held camera is released");
-        commands.remove_resource::<HeldCamera>();
+        if held.is_some() {
+            info!("the held camera is released");
+            commands.remove_resource::<HeldCamera>();
+        }
+        if let Some(mut restore) = viewed {
+            restore.flown = true;
+        }
     }
 }
 
@@ -1153,6 +1180,20 @@ fn release_held_camera(
 mod restore_tests {
     use super::*;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
+
+    /// `Shift` is half of a system shortcut with the classic keys and a descent with
+    /// Minecraft's, where it must let a held camera go.
+    #[test]
+    fn shift_plays_only_with_the_minecraft_controls() {
+        let minecraft = Some(&ControlScheme::Minecraft);
+        for shift in [KeyCode::ShiftLeft, KeyCode::ShiftRight] {
+            assert!(plays(shift, minecraft));
+            assert!(!plays(shift, Some(&ControlScheme::Classic)) && !plays(shift, None));
+        }
+        assert!(!plays(KeyCode::ControlLeft, minecraft));
+        assert!(!plays(SHOT_KEY, minecraft));
+        assert!(plays(KeyCode::KeyW, None));
+    }
 
     #[test]
     fn streaming_restore_distinguishes_repro_from_resume() {

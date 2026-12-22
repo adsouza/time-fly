@@ -228,6 +228,15 @@ pub struct Startup {
     pub problem: Option<String>,
 }
 
+impl Startup {
+    /// The store this launch may write its changes to: none when the saved settings could not
+    /// be read, so the sound keys change the level for the session and leave the player's file,
+    /// with its mistake, as it is.
+    pub fn writable(&self, store: SettingsStore) -> Option<SettingsStore> {
+        self.problem.is_none().then_some(store)
+    }
+}
+
 /// The settings a launch starts with, from what `load` found: the saved ones, or the defaults
 /// when none are saved or they cannot be read. A play launch (`play`) with none saves the
 /// defaults, so the file is there to edit; one that cannot read them leaves them alone. With
@@ -406,6 +415,11 @@ mod tests {
         assert_eq!(start.settings, Settings::default());
         assert!(!start.save, "the player's file is theirs to fix");
         assert!(start.problem.is_some());
+        // Nor may a key press later in the session write over it.
+        assert_eq!(start.writable(SettingsStore::File("s.json".into())), None);
+        let good = startup_settings(Ok(None), None, true, false);
+        let store = SettingsStore::File("s.json".into());
+        assert_eq!(good.writable(store.clone()), Some(store));
     }
 
     #[test]

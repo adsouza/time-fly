@@ -222,3 +222,36 @@ fn pages_then_offline() {
         assert_eq!(pin(&rail), reader.pins[Path::new("railways/525.rail")]);
     }
 }
+
+/// A body is read in pieces, each reported as it comes, one byte past the size at most, and a
+/// refusal ends the download.
+#[test]
+fn a_download_reports_its_pieces_and_can_be_stopped() {
+    let answer = |status: u16, bytes: Vec<u8>| {
+        ureq::http::Response::builder()
+            .status(status)
+            .body(ureq::Body::builder().data(bytes))
+            .unwrap()
+    };
+    let size = PIECE_BYTES * 2 + 10;
+    let whole = vec![7; size as usize];
+    let mut pieces = Vec::new();
+    let read = read_response(answer(200, whole.clone()), "u", size, |n| {
+        pieces.push(n);
+        Ok(())
+    });
+    assert_eq!(read.unwrap(), whole);
+    assert_eq!(pieces, [PIECE_BYTES, PIECE_BYTES, 10]);
+    let long = read_response(answer(200, vec![7; 100]), "u", 10, |_| Ok(()));
+    assert_eq!(long.unwrap().len(), 11);
+    let mut calls = 0;
+    let stopped = read_response(answer(200, whole), "u", size, |_| {
+        calls += 1;
+        Err(io::Error::other("stopped"))
+    });
+    assert!(stopped.is_err() && calls == 1);
+    assert!(matches!(
+        read_response(answer(503, vec![]), "u", 10, |_| Ok(())),
+        Err(AssetReaderError::HttpError(503))
+    ));
+}
