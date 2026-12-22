@@ -116,3 +116,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Cosquer's sea came in slowly. The model draws the chamber dry until 2500 BCE and half flooded after, with the paint gone just over the water. No source gives that year.
 * Cosquer's hands stand on the chamber's right wall and its black animals on the left. The sources put the hands on the east side. The other places are the builder's.
 * Australian rock art is left out: much of it belongs to living traditions.
+
+### Sistine Chapel (rank 1178)
+
+* No stop of the time slider lies between 1450 and 1526, so the blue vault of 1483 is not seen at any. The 1526 stop shows the ceiling with the altar wall as it was before the Last Judgment.
+* The Vatican gives the hall's length, width and height inside. The floor's height over the ground, the basement, the guard rooms and the roof are estimates.
+* The vault is one curved surface between the published heights: a cove off each wall with a web over each window. The real pendentives and ribs are drawn only by the painting.
+* The Assumption, the Nativity and the Finding of Moses were lost under the Last Judgment. Plain blue fields stand for them.
+* The painted hangings, the pavement and the marble screen follow photographs in outline only. The singers' gallery and the popes' figures are left out.

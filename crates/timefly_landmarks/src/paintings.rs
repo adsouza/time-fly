@@ -1,0 +1,134 @@
+//! Paintings on a building's walls and vaults, shown from photographs of the real ones.
+//!
+//! A landmark's colours are generated, with no image files (O16). Frescoes are the exception
+//! (Tony's ruling, 2026-12-22): a [`Painting`] names a [`PICTURES`] entry and carries the surface
+//! it is painted on. It hangs a hair in front of the plaster, so the building stands complete
+//! while its pictures load, and only a building's close-up model has any.
+
+use crate::prelude::*;
+use bevy_asset::RenderAssetUsages;
+use bevy_mesh::{Indices, PrimitiveTopology};
+
+use super::models::Model;
+
+/// Every picture the models hang: the files `landmarks/paintings/<name>.fresco.jpg` of the
+/// shell's assets, each with its source and licence in `data/landmarks/paintings.json`.
+pub const PICTURES: [&str; 16] = [
+    "sistine-ceiling",
+    "sistine-judgment",
+    "sistine-moses-1",
+    "sistine-moses-2",
+    "sistine-moses-3",
+    "sistine-moses-4",
+    "sistine-moses-5",
+    "sistine-moses-6",
+    "sistine-christ-1",
+    "sistine-christ-2",
+    "sistine-christ-3",
+    "sistine-christ-4",
+    "sistine-christ-5",
+    "sistine-christ-6",
+    "sistine-resurrection",
+    "sistine-body-of-moses",
+];
+
+/// How far (m) a painting stands out from its wall, to win the depth test against it.
+pub(super) const PROUD_M: f32 = 0.03;
+
+/// A picture on the surface it is painted on.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Painting {
+    /// Its name in [`PICTURES`].
+    pub picture: &'static str,
+    pub(super) corners: Vec<Corner>,
+    triangles: Vec<[u32; 3]>,
+}
+
+/// A point of a painted surface.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(super) struct Corner {
+    pub at: Vec3,
+    /// The way the surface faces.
+    pub out: Vec3,
+    /// Where it lies on the picture, from its top left corner to (1, 1).
+    pub uv: Vec2,
+}
+
+impl Painting {
+    /// `picture` on the grid of `cells[0]` by `cells[1]` cells over `at(u, v)`, for `u` and `v`
+    /// from 0 to 1.
+    pub(super) fn sheet(
+        picture: &'static str,
+        cells: [usize; 2],
+        at: impl Fn(f32, f32) -> Corner,
+    ) -> Self {
+        let [cols, rows] = cells;
+        let corners: Vec<Corner> = (0..=rows)
+            .flat_map(|r| (0..=cols).map(move |c| (c, r)))
+            .map(|(c, r)| at(c as f32 / cols as f32, r as f32 / rows as f32))
+            .collect();
+        let mut triangles = Vec::new();
+        for r in 0..rows {
+            for c in 0..cols {
+                let i = r * (cols + 1) + c;
+                let quad = [i, i + 1, i + cols + 2, i + cols + 1];
+                for t in [[0, 1, 2], [0, 2, 3]] {
+                    let mut t = t.map(|k| quad[k]);
+                    let [a, b, c] = t.map(|k| corners[k].at);
+                    if (b - a).cross(c - a).dot(corners[t[0]].out) < 0.0 {
+                        t.swap(1, 2);
+                    }
+                    triangles.push(t.map(|k| k as u32));
+                }
+            }
+        }
+        Self {
+            picture,
+            corners,
+            triangles,
+        }
+    }
+
+    /// `picture` whole on a flat wall: `top_left`, then along its top and down its side as a
+    /// viewer before it sees them.
+    pub(super) fn panel(picture: &'static str, top_left: Vec3, right: Vec3, down: Vec3) -> Self {
+        let out = down.cross(right).normalize();
+        Self::sheet(picture, [1, 1], |u, v| Corner {
+            at: top_left + right * u + down * v + out * PROUD_M,
+            out,
+            uv: Vec2::new(u, v),
+        })
+    }
+
+    /// Carried by a move of the model it hangs in.
+    pub(super) fn placed(mut self, place: impl Fn(Vec3) -> Vec3) -> Self {
+        let origin = place(Vec3::ZERO);
+        for c in &mut self.corners {
+            c.at = place(c.at);
+            c.out = place(c.out) - origin;
+        }
+        self
+    }
+
+    /// Its mesh, to draw with the picture as its colour.
+    pub fn mesh(&self) -> Mesh {
+        let of = |f: fn(&Corner) -> [f32; 3]| self.corners.iter().map(f).collect::<Vec<_>>();
+        let uv: Vec<[f32; 2]> = self.corners.iter().map(|c| c.uv.into()).collect();
+        Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::RENDER_WORLD,
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, of(|c| c.at.into()))
+        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, of(|c| c.out.into()))
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
+        .with_inserted_indices(Indices::U32(
+            self.triangles.iter().flatten().copied().collect(),
+        ))
+    }
+}
+
+impl Model {
+    pub(super) fn hang(&mut self, painting: Painting) {
+        self.paintings.push(painting);
+    }
+}

@@ -20,6 +20,7 @@ pub use timefly_landmarks::*;
 pub mod eyes;
 pub mod glass;
 pub mod lamps;
+pub mod paintings;
 pub mod surface;
 pub mod wall_scene;
 
@@ -63,6 +64,7 @@ impl Plugin for LandmarksPlugin {
             .init_resource::<Beckons>()
             .init_asset::<wall_scene::WallAsset>()
             .init_asset_loader::<wall_scene::WallLoader>()
+            .init_asset_loader::<paintings::FrescoLoader>()
             .add_systems(Startup, wall_scene::load_wall)
             .add_systems(
                 Update,
@@ -70,7 +72,7 @@ impl Plugin for LandmarksPlugin {
                     sync,
                     animate_eye,
                     animate_moving,
-                    animate_lights,
+                    (animate_lights, paintings::unveil),
                     eyes::sync,
                     wall_scene::sync,
                 )
@@ -164,13 +166,15 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
 
-/// The meshes and the four kinds of material the landmarks draw with.
+/// The meshes and the four kinds of material the landmarks draw with, and the server of their
+/// paintings' pictures.
 type ModelAssets<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
     ResMut<'w, Assets<glass::GlassMaterial>>,
     ResMut<'w, Assets<surface::SurfaceMaterial>>,
     ResMut<'w, Assets<lamps::LampMaterial>>,
+    Option<Res<'w, AssetServer>>,
 );
 
 /// The depth bias of a causeway's materials (Mont-Saint-Michel's, Tenochtitlan's): a road a
@@ -212,6 +216,8 @@ struct Scene {
     eye_parts: HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
     /// The moving parts' meshes, by landmark, mover and tier.
     moving_parts: HashMap<(usize, usize, Lod), Vec<ColourMeshes>>,
+    /// The pictures on the landmarks' walls, by landmark and tier.
+    paintings: HashMap<(usize, Lod), paintings::Gallery>,
 }
 
 /// How far each landmark's movers ([`moving`]) have opened, 0 closed to 1, by the landmark's place
@@ -402,7 +408,7 @@ fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials, mut glass, mut surface, mut lamplit): ModelAssets,
+    (mut meshes, mut materials, mut glass, mut surface, mut lamplit, pictures): ModelAssets,
     mut state: Local<Scene>,
     (mut obstacles_out, mut openings, mut lights, mut beckons): (
         ResMut<LandmarkObstacles>,
@@ -423,6 +429,7 @@ fn sync(
         }
         s.meshes.clear();
         s.moving_parts.clear();
+        s.paintings.clear();
         openings.0.clear();
         s.materials.lit.clear();
         lights.0.clear();
@@ -468,6 +475,14 @@ fn sync(
                 let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
                     model_of(p, lod, &shown.seat)
                         .map(|m| {
+                            let hung = paintings::hang(
+                                &m.paintings,
+                                &shown.lamps,
+                                pictures.as_deref(),
+                                &mut meshes,
+                                &mut lamplit,
+                            );
+                            s.paintings.insert((i, lod), hung);
                             // The water's colour bands blend by colour; these sites have no
                             // glass.
                             let blended = |blend: &dyn Fn(&mut ColourParts)| {
@@ -525,6 +540,7 @@ fn sync(
                     &mut s.materials,
                     (&mut materials, &mut glass, &mut surface, &mut lamplit),
                 );
+                paintings::spawn(&mut commands, e, i, s.paintings.get(&(i, lod)));
                 if matches!(p.stage.params, Params::LondonEye(_)) {
                     let moving = s
                         .eye_parts

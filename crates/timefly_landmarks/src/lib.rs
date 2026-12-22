@@ -70,6 +70,7 @@ mod mughal_tomb;
 mod notre_dame;
 pub mod nubian;
 pub mod pagan;
+pub mod paintings;
 pub mod park;
 pub mod parts;
 pub mod precincts;

@@ -143,6 +143,9 @@ mkdir -p "$lib/assets/landmarks"
 install -m 0644 "$assets/landmarks/great_wall.tfl" "$lib/assets/landmarks/"
 # The canal courses are compiled in; the separate ODbL database ships beside them.
 install -m 0644 "$assets/landmarks/canals.tfc2" "$lib/assets/landmarks/"
+# The photographs of the Sistine Chapel's frescoes (`landmarks/paintings.rs`).
+mkdir -p "$lib/assets/landmarks/paintings"
+cp "$assets"/landmarks/paintings/*.jpg "$lib/assets/landmarks/paintings/"
 
 cat >"$out/bin/time-fly" <<'WRAPPER'
 #!/bin/sh

@@ -57,6 +57,8 @@ bevy = { version = "0.20", default-features = false, features = [
     "bevy_material",
     "bevy_text",
     "bevy_window",
+    # The splash, and the landmarks' paintings (`landmarks::paintings`).
+    "jpeg",
     "png",
     "bevy_light",
     "ktx2",
@@ -103,10 +105,9 @@ thiserror = "2"
 wgpu = { version = "30.0.2", default-features = false }
 
 # basis-universal builds a C++ transcoder that needs a libc sysroot, which wasm32-unknown-unknown
-# does not have, so it is enabled on native targets only. `jpeg` decodes the splash image the
-# native loading screen embeds (`ui::status`); the web page draws its own startup screen.
+# does not have, so it is enabled on native targets only.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-bevy = { version = "0.20", default-features = false, features = ["basis-universal", "jpeg"] }
+bevy = { version = "0.20", default-features = false, features = ["basis-universal"] }
 # Bevy's internal crate (one copy in the lock file, under `bevy`), only to carry `system-spans`
 # (see [features]).
 bevy_internal = { version = "0.20", default-features = false, optional = true }
