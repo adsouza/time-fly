@@ -56,6 +56,7 @@ MODEL_FILES = (
     "mines.json",
     "sedlec.json",
     "mines-2.json",
+    "yogini.json",
 )
 
 

@@ -198,3 +198,30 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The nave has its published length, width and height. Its floor lies 16 m down, within the published 3 to 17 m.
 * The way in is 68 m long and slopes, as the game's ground is level where the real church is cut into a bank.
 * The saints, the panes and the screen follow descriptions in outline.
+
+### Chausath Yogini Temple, Hirapur (rank 1194)
+
+* Wikipedia's coordinates lie 370 m off. The game uses the Archaeological Survey's, which agree with the satellite picture.
+* The plan follows the published 10.50 by 10.50 by 2.10 m. The wall's thickness, the porch and the middle hall are estimates from photographs, and the hall stands about 0.65 m over the wall.
+* Each goddess has the head, the arms, the stance and the mount that two published descriptions give her. Where they differ, the game follows the more detailed one. What her arms do and hold is made up.
+* The round arches of the middle hall came with the repairs. Before them the game shows beams, as no record of the first openings was found.
+* The year of the ruin, 1568, rests on the tradition that Kalapahad broke the temple. How much had fallen by 1953 is a guess.
+* The small shrine in the yard, the garden, the walls of the compound and the pond are left out.
+
+### Chausath Yogini Temple, Ranipur-Jharial (rank 1195)
+
+* The ring has its published widths, 16.60 m outside and 13.60 m inside. Its height, about 2.45 m, is an estimate from photographs.
+* The three shrines have measured sizes from the survey's reports on the lesser shrines. Which report belongs to which shrine is a guess.
+* Sources give 62 or fewer surviving yoginis. The game has 62, and which two are lost is a guess, as are each dancer's head and arms.
+* No date was found for the filling of the south door. The game shows it filled from 1853, when the temple was first described.
+* The Someswara temple, the brick Indralath temple and the site's other shrines are left out.
+
+### Chausath Yogini Temple, Bhedaghat (rank 1196)
+
+* The ring has its published widths, 116 ft 2 in and 130 ft 9 in, and its gallery the published width and height. The regional survey's page gives the same figures in metres by mistake.
+* Each goddess has the mount, the arms and the head of Cunningham's list, clockwise from the west door. The page that gives the list does not say which way it runs. Only clockwise puts the third entrance on the south-east. What her arms do and hold is made up.
+* The ring stands without pillars or roof until 1155, following the scholars who hold that these came in the 12th century.
+* The first temple in the court and the curved tower of 1155 are guesses from the Kalachuris' other temples. The heights of the present temple, its hall and its pavilion are estimates from photographs.
+* No source gives a sure year for the breaking of the goddesses. Tradition names Muhammad of Ghor, and others the Mughals. The game shows them broken from 1564, when the Mughals took the kingdom of Garha.
+* Descriptions say which figures have only their legs left and which places are empty. For the others the game guesses what is broken.
+* The older statues brought here from earlier temples, the inscriptions, the terraces outside the wall and the long stairs up the hill are left out.

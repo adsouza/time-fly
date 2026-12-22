@@ -1,0 +1,35 @@
+[
+  {
+    "id": "hirapur",
+    "center": [
+      20.225,
+      85.8788
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "hirapur-yogini-temple"
+    ]
+  },
+  {
+    "id": "ranipur-jharial",
+    "center": [
+      20.2829,
+      82.9642
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "ranipur-jharial-yogini-temple"
+    ]
+  },
+  {
+    "id": "bhedaghat",
+    "center": [
+      23.1298,
+      79.8014
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bhedaghat-yogini-temple"
+    ]
+  }
+]

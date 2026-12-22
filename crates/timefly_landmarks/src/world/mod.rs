@@ -78,6 +78,7 @@ mod waterloo;
 mod wieliczka;
 mod xian;
 mod yazd;
+mod yogini;
 mod zhengzhou;
 
 const GLASS: Colour = [61, 109, 129];
@@ -312,6 +313,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| hallstatt::build(s, id))
         .or_else(|| old_timers::build(s, id))
         .or_else(|| st_elijah::build(s, id))
+        .or_else(|| yogini::build(s, id))
         .or_else(|| city::build(s, id))
 }
 
