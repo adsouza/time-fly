@@ -49,6 +49,14 @@ use crate::render_origin::RenderOrigin;
 pub(super) const SAVED_TABLE: Handle<ShaderBuffer> =
     uuid_handle!("5b0c1c6e-1df1-4b2e-8e0a-0d5c5f1a7002");
 
+/// What stands in for the pages before there are any: a texel each, on the one layer of an array.
+/// A default handle is Bevy's plain white texture, which the ground's bind group can't take.
+const NO_PAGES: [Handle<Image>; 3] = [
+    uuid_handle!("5b0c1c6e-1df1-4b2e-8e0a-0d5c5f1a7003"),
+    uuid_handle!("5b0c1c6e-1df1-4b2e-8e0a-0d5c5f1a7004"),
+    uuid_handle!("5b0c1c6e-1df1-4b2e-8e0a-0d5c5f1a7005"),
+];
+
 /// The pages' formats, 12 bytes a texel: `terrain.wesl`'s `Texel` says what each holds.
 const SAVED_FORMATS: [TextureFormat; 3] = [
     TextureFormat::Rgba8UnormSrgb,
@@ -77,13 +85,25 @@ fn pages_for(size: UVec2) -> u32 {
         .clamp(FEWEST_PAGES, MOST_PAGES)
 }
 
-/// The textures that hold the ground's paint. Without a view yet, no pages.
-#[derive(Clone, Debug, Default, PartialEq)]
+/// The textures that hold the ground's paint. Without a view yet, no pages ([`NO_PAGES`]).
+#[derive(Clone, Debug, PartialEq)]
 pub struct SavedImages {
     pub albedo: Handle<Image>,
     pub shape: Handle<Image>,
     pub kinds: Handle<Image>,
     pages: u32,
+}
+
+impl Default for SavedImages {
+    fn default() -> SavedImages {
+        let [albedo, shape, kinds] = NO_PAGES;
+        SavedImages {
+            albedo,
+            shape,
+            kinds,
+            pages: 0,
+        }
+    }
 }
 
 impl SavedImages {
@@ -103,6 +123,15 @@ impl SavedImages {
 
     fn handles(&self) -> [&Handle<Image>; 3] {
         [&self.albedo, &self.shape, &self.kinds]
+    }
+}
+
+/// Makes [`NO_PAGES`].
+fn stand_in(images: &mut Assets<Image>) {
+    for (handle, format) in NO_PAGES.iter().zip(SAVED_FORMATS) {
+        images
+            .insert(handle.id(), page_image(1, 1, format))
+            .expect("the ground's stand-in pages have fixed asset IDs");
     }
 }
 
@@ -181,6 +210,8 @@ pub(super) fn add_ground_tiles(app: &mut App) {
         .resource_mut::<Assets<ShaderBuffer>>()
         .insert(SAVED_TABLE.id(), table)
         .expect("the ground's tile table has a fixed asset ID");
+    let mut images = app.world_mut().resource_mut::<Assets<Image>>();
+    stand_in(&mut images);
     let tiles = GroundTiles::default();
     render::add_drawing(app, tiles.painted.clone());
     app.insert_resource(tiles)
@@ -313,6 +344,23 @@ mod tests {
         // WebGPU promises 256 layers of 2048 texels a side.
         assert!(MOST_PAGES / PAGES_A_SIDE.pow(2) <= 256 && PAGES_A_SIDE * select::PAGE <= 2048);
         assert_eq!(PAGE_STEP % PAGES_A_SIDE.pow(2), 0);
+    }
+
+    /// The ground is bound before its first pages exist, and again while there is no view.
+    #[test]
+    fn without_pages_the_ground_still_gets_texture_arrays() {
+        let mut images = Assets::<Image>::default();
+        stand_in(&mut images);
+        let made = SavedImages::new(FEWEST_PAGES, &mut images);
+        for saved in [&SavedImages::default(), &made] {
+            for (handle, format) in saved.handles().into_iter().zip(SAVED_FORMATS) {
+                let image = images.get(handle).expect("the ground's page image");
+                let view = image.texture_view_descriptor.as_ref();
+                let dimension = view.and_then(|view| view.dimension);
+                assert_eq!(dimension, Some(TextureViewDimension::D2Array));
+                assert_eq!(image.texture_descriptor.format, format);
+            }
+        }
     }
 
     #[test]
