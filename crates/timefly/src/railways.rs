@@ -288,10 +288,13 @@ fn show_build(
         commands.entity(id).despawn();
     }
     if let Some(cuts) = rail_cuts {
-        let rows = std::mem::take(&mut finished.cuts).rows(st.center);
+        let built = std::mem::take(&mut finished.cuts);
+        let areas = built.areas(st.center);
+        let rows = built.rows(st.center);
         cuts.set(
             &scene.grid,
             buffers.add(ShaderBuffer::new(rows, RenderAssetUsages::RENDER_WORLD)),
+            areas,
         );
     }
     if finished.points.is_empty() && finished.cars.is_empty() {

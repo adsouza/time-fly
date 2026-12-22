@@ -42,10 +42,14 @@
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::math::DVec3;
-use bevy::pbr::{ExtendedMaterial, MaterialExtension};
+use bevy::mesh::MeshVertexBufferLayoutRef;
+use bevy::pbr::{
+    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
+};
 use bevy::prelude::*;
 use bevy::render::render_resource::{
-    AsBindGroup, Extent3d, ShaderType, TextureDimension, TextureFormat,
+    AsBindGroup, Extent3d, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+    TextureDimension, TextureFormat,
 };
 use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
@@ -1343,6 +1347,21 @@ impl MaterialExtension for TerrainExtension {
     // depth in the main pass only. Its prepass shader still draws the sun's shadow maps.
     fn enable_prepass() -> bool {
         false
+    }
+
+    // Ground with no holes in it draws without the shader's `discard` ([`super::holes`]).
+    fn specialize(
+        _pipeline: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        layout: &MeshVertexBufferLayoutRef,
+        _key: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        if layout.0.contains(super::holes::ATTRIBUTE_SOLID)
+            && let Some(fragment) = descriptor.fragment.as_mut()
+        {
+            fragment.shader_defs.push("SOLID_GROUND".into());
+        }
+        Ok(())
     }
 }
 

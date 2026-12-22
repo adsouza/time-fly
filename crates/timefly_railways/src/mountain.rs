@@ -139,6 +139,18 @@ impl Cuts {
             }
         }
     }
+    /// The `[min, max]` corners of the bins that hold a cutting, in the metres of `center`: a
+    /// cutting is listed in every bin its width reaches, and the shader reads no other bin.
+    pub fn areas(&self, center: DVec2) -> Vec<[DVec2; 2]> {
+        self.bins
+            .keys()
+            .map(|cell| {
+                let corner = DVec2::new((cell % 96) as f64, (cell / 96) as f64) - 48.;
+                let min = center + corner * 128.;
+                [min, min + 128.]
+            })
+            .collect()
+    }
     pub fn rows(self, center: DVec2) -> Vec<[f32; 4]> {
         let mut rows = vec![[0f32; 4]];
         if !self.bins.is_empty() {
@@ -393,6 +405,12 @@ mod tests {
                 .values()
                 .all(|v| v[0][0][3] == HALF && v[0][1][3] == APERTURE)
         );
+        // The four bins round the origin, 128 m square, moved with the anchor.
+        let center = DVec2::new(1000., -500.);
+        let mut areas = cuts.areas(center);
+        areas.sort_by(|[a, _], [b, _]| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+        assert_eq!(areas[0], [center - 128., center]);
+        assert_eq!(areas[3], [center, center + 128.]);
         assert!(mesh.mesh().is_some());
     }
 
