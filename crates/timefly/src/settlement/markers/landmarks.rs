@@ -304,9 +304,10 @@ mod tests {
             mines.map(|s| s.rank).collect::<Vec<_>>()
         };
         assert!(spades(1600).is_empty());
+        assert_eq!(spades(-589), [1191]);
         assert_eq!(spades(1655), [1187]);
-        assert_eq!(spades(1991), [1187]);
-        assert_eq!(spades(2026), [1183, 1187]);
+        assert_eq!(spades(1991), [1187, 1189, 1190, 1191, 1192]);
+        assert_eq!(spades(2026), [1183, 1187, 1189, 1190, 1191, 1192, 1193]);
         // Over the region the mine's own spade stands, and no star beside it.
         let centre = geo_to_render(latlon_to_geo(49.98305, 20.0557));
         let field = |size| Field::dry(2, size, vec![250.; 4], vec![[0; 4]; 4]);

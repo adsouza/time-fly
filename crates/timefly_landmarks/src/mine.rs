@@ -25,6 +25,12 @@ const HEWN_M: f32 = 0.35;
 /// The size (m) of the carved surface's cells, and of the slabs along `x` it is carved in.
 const CELL_M: f32 = 1.0;
 const SLAB_M: f32 = 16.0;
+/// A slab with a hall this high and wide (m) in it is carved in cells twice the size.
+const GREAT_M: f32 = 30.0;
+/// The tallest (m) boxes that stand in for a dome or for leaning walls.
+const BAND_M: f32 = 4.0;
+/// The widest (m) half opening of a tunnel into the foot of a round room.
+const OPENING_M: f32 = 3.5;
 /// The longest (m) boxes over a sloping roof, and the most each lies under the one before.
 const STEP_M: f32 = 5.5;
 const DROP_M: f32 = 0.7;
@@ -41,6 +47,10 @@ pub(super) enum Roof {
     Flat,
     /// A round room with a dome, springing at this height (m) over its floor.
     Dome(f32),
+    /// As [`Roof::Dome`], over a floor of still water.
+    Bell(f32),
+    /// Side walls that lean in over the floor, to this half width (m) at the roof.
+    Leaning(f32),
     /// Flat, over a floor of still water that shows it upside down. What a mirror shows is a hall
     /// of the same shape under the floor.
     Mirrored,
@@ -81,39 +91,65 @@ impl Hall {
         0.5 * (self.lo.xz() + self.hi.xz())
     }
 
+    /// Whether still water lies on the floor.
+    pub fn mirrored(&self) -> bool {
+        matches!(self.roof, Roof::Mirrored | Roof::Bell(_))
+    }
+
+    /// Where a round room's dome springs (m over its floor).
+    pub fn spring(&self) -> Option<f32> {
+        match self.roof {
+            Roof::Dome(spring) | Roof::Bell(spring) => Some(spring),
+            _ => None,
+        }
+    }
+
     /// What a mirror on the floor shows at `p`, or `p`.
     fn unmirrored(&self, p: Vec3) -> Vec3 {
         let floor = self.floor(p.x);
-        if self.roof == Roof::Mirrored && p.y < floor {
+        if self.mirrored() && p.y < floor {
             return p.with_y(2.0 * floor - p.y);
         }
         p
     }
 
+    /// The size (m) of the cells its walls ask for.
+    fn cell(&self) -> f32 {
+        let great = self.height().min(self.hi.z - self.lo.z) >= GREAT_M;
+        if great { 2.0 * CELL_M } else { CELL_M }
+    }
+
     /// The distance (m) of `p` out of the hall: below 0 inside it.
     fn distance(&self, p: Vec3) -> f32 {
         let up = self.unmirrored(p).y - self.floor(p.x);
-        if let Roof::Dome(spring) = self.roof {
+        if let Some(spring) = self.spring() {
             let flat = p.xz() - self.centre();
             let r = 0.5 * (self.hi.x - self.lo.x);
             let radii = Vec3::new(r, self.height() - spring, r);
             return if up > spring {
                 egg(Vec3::new(flat.x, up - spring, flat.y), Vec3::ZERO, radii)
+            } else if self.mirrored() {
+                flat.length() - r
             } else {
                 (flat.length() - r).max(-up)
             };
         }
         let past = |lo: f32, hi: f32, v: f32| (lo - v).max(v - hi);
-        let y = if self.roof == Roof::Mirrored {
+        let y = if self.mirrored() {
             up - self.height()
         } else {
             past(0.0, self.height(), up)
         };
-        let d = Vec3::new(
-            past(self.lo.x, self.hi.x, p.x),
-            y,
-            past(self.lo.z, self.hi.z, p.z),
-        );
+        let half = 0.5 * (self.hi.z - self.lo.z);
+        let z = if let Roof::Leaning(top) = self.roof {
+            // The distance to a leaning wall is measured square to it.
+            let lean = (half - top) / self.height();
+            let out = (p.z - self.centre().y).abs() - (half - lean * up.clamp(0.0, self.height()));
+            out / (1.0 + lean * lean).sqrt()
+        } else {
+            past(self.lo.z, self.hi.z, p.z)
+        };
+        let d = Vec3::new(past(self.lo.x, self.hi.x, p.x), y, z);
         d.max(Vec3::ZERO).length() + d.max_element().min(0.0)
     }
 
@@ -125,6 +161,54 @@ impl Hall {
             half_width_m: 0.5 * f64::from(self.hi.z - self.lo.z),
             height_m: f64::from(self.height()),
         }
+    }
+
+    /// The height (m over its floor) and the half width of the boxes that stand in for a dome or
+    /// for leaning walls, from the lowest to the narrowest. Each stands on the floor within the
+    /// ones before, and none reaches into the rock.
+    fn bands(&self) -> Vec<[f32; 2]> {
+        let count = |rise: f32| (rise / BAND_M).ceil().max(4.0) as usize;
+        let half = 0.5 * (self.hi.z - self.lo.z);
+        if let Some(spring) = self.spring() {
+            let rise = self.height() - spring;
+            let n = count(rise);
+            let turn = |i: usize| std::f32::consts::FRAC_PI_2 * i as f32 / n as f32;
+            // The crown is left to the last box's roof.
+            return std::iter::once([spring, half])
+                .chain((1..n).map(|i| [spring + rise * turn(i).sin(), half * turn(i).cos()]))
+                .collect();
+        }
+        if let Roof::Leaning(top) = self.roof {
+            let n = count(self.height());
+            return (1..=n)
+                .map(|i| i as f32 / n as f32)
+                .map(|t| [self.height() * t, half + (top - half) * t])
+                .collect();
+        }
+        Vec::new()
+    }
+
+    /// The boxes that a round or leaning hall is made of, or the hall itself.
+    fn boxes(&self) -> Vec<Hall> {
+        let bands = self.bands();
+        if bands.is_empty() {
+            return vec![*self];
+        }
+        let c = self.centre();
+        let round = self.spring().is_some();
+        bands
+            .into_iter()
+            .map(|[height, half]| {
+                let mut b = *self;
+                b.roof = Roof::Flat;
+                b.hi.y = self.lo.y + height;
+                (b.lo.z, b.hi.z) = (c.y - half, c.y + half);
+                if round {
+                    (b.lo.x, b.hi.x) = (c.x - half, c.x + half);
+                }
+                b
+            })
+            .collect()
     }
 
     /// Its level boxes, end to end along `x`: one, unless it slopes.
@@ -244,15 +328,36 @@ impl Mine {
         let end = self.halls.iter().map(|h| h.hi.x).fold(from_x, f32::max) + 2.0;
         let slabs = ((end - from_x) / SLAB_M).ceil() as usize;
         let mut faces: Vec<([u8; 3], Vec<Vec<Vec3>>)> = Vec::new();
-        for i in 0..slabs {
-            // One cell over its own cells at each end, where it meets its neighbours'.
-            let x0 = from_x + SLAB_M * i as f32 - CELL_M;
-            let x1 = x0 + SLAB_M + CELL_M;
-            let near: Vec<&Hall> = self
-                .halls
+        let near = |[x0, x1]: [f32; 2]| -> Vec<&Hall> {
+            self.halls
                 .iter()
                 .filter(|h| h.lo.x < x1 + 3.0 && h.hi.x > x0 - 3.0)
-                .collect();
+                .collect()
+        };
+        let slab = |i: usize| {
+            let x0 = from_x + SLAB_M * i as f32;
+            [x0, x0 + SLAB_M]
+        };
+        let cells: Vec<f32> = (0..slabs)
+            .map(|i| {
+                near(slab(i))
+                    .iter()
+                    .map(|h| h.cell())
+                    .fold(CELL_M, f32::max)
+            })
+            .collect();
+        for i in 0..slabs {
+            let cell = cells[i];
+            // Great cells lap over their neighbours' small ones, as their corners don't meet.
+            let lap = |k: Option<usize>| match k.and_then(|k| cells.get(k)) {
+                Some(&other) if other < cell => cell,
+                _ => 0.0,
+            };
+            let [x0, x1] = slab(i);
+            // One cell over its own cells at the near end, where it meets its neighbour's.
+            let x0 = x0 - cell - lap(i.checked_sub(1));
+            let x1 = x1 + lap(Some(i + 1));
+            let near = near([x0, x1]);
             for z in clusters(&near) {
                 let near: Vec<&Hall> = near
                     .iter()
@@ -260,9 +365,11 @@ impl Mine {
                     .filter(|h| h.lo.z >= z.start && h.hi.z <= z.end)
                     .collect();
                 let [low, high] = heights(&near, [x0, x1]);
-                let lo = Vec3::new(x0, low, z.start).floor() - Vec3::new(0.0, 2.0, 2.0);
-                let hi = Vec3::new(x1, high, z.end).ceil() + Vec3::new(0.0, 2.0, 2.0);
-                let skin = surface(|p| Self::rock(&near, p), lo, hi, CELL_M);
+                // On one lattice for all the slabs of a size.
+                let on = |v: f32| cell * v.div_euclid(cell);
+                let lo = Vec3::new(x0, on(low) - 2.0 * cell, on(z.start) - 2.0 * cell);
+                let hi = Vec3::new(x1, on(high) + 3.0 * cell, on(z.end) + 3.0 * cell);
+                let skin = surface(|p| Self::rock(&near, p), lo, hi, cell);
                 let mut drawn = Vec::new();
                 let mut bedded = HashSet::new();
                 for t in &skin.triangles {
@@ -303,7 +410,8 @@ impl Mine {
 
     /// The boxes behind the faces, open where one hall runs into another, and the rooms.
     pub fn collide(&self, m: &mut Model) {
-        let steps: Vec<Hall> = self.halls.iter().flat_map(Hall::steps).collect();
+        let boxes: Vec<Hall> = self.halls.iter().flat_map(Hall::boxes).collect();
+        let steps: Vec<Hall> = boxes.iter().flat_map(Hall::steps).collect();
         for (i, hall) in steps.iter().enumerate() {
             let others = steps
                 .iter()
@@ -326,12 +434,12 @@ impl Mine {
                     face.collide(m, others.clone());
                 }
             }
-            if let Roof::Dome(spring) = hall.roof {
-                round_off(m, hall, spring);
-            }
+        }
+        for hall in self.halls.iter().filter(|h| h.spring().is_some()) {
+            round_off(m, hall);
         }
         m.rooms
-            .extend(self.halls.iter().chain([&self.porch]).map(Hall::room));
+            .extend(boxes.iter().chain([&self.porch]).map(Hall::room));
     }
 }
 
@@ -479,11 +587,7 @@ fn heights(halls: &[&Hall], x: [f32; 2]) -> [f32; 2] {
     for h in halls {
         for x in x.map(|x| x.clamp(h.lo.x, h.hi.x)) {
             let floor = h.floor(x);
-            let depth = if h.roof == Roof::Mirrored {
-                h.height()
-            } else {
-                0.0
-            };
+            let depth = if h.mirrored() { h.height() } else { 0.0 };
             low = low.min(floor - depth);
             high = high.max(floor + h.height());
         }
@@ -569,36 +673,28 @@ fn cut(r: Rect, hole: Rect) -> Vec<Rect> {
     .collect()
 }
 
-/// The corners of a domed hall's box, and the rock between its dome and the box's roof. Below the
-/// dome's spring only the corners are closed: tunnels come in between them.
-fn round_off(m: &mut Model, hall: &Hall, spring: f32) {
+/// The corners of a round hall's boxes, each level's over the one below. At its foot, up to the
+/// dome's spring, tunnels come in between them.
+fn round_off(m: &mut Model, hall: &Hall) {
     let c = hall.centre();
-    let r = 0.5 * (hall.hi.x - hall.lo.x);
-    let floor = hall.lo.y;
-    let mut ring = |y: [f32; 2], r: f32, sides: usize, half: f32| {
-        for k in 0..sides {
-            let turn = std::f32::consts::TAU * (k as f32 + 0.5) / sides as f32;
+    let mut foot = 0.0;
+    for (i, [head, r]) in hall.bands().into_iter().enumerate() {
+        let full = r * std::f32::consts::FRAC_PI_8.tan();
+        let half = if i == 0 {
+            (r - OPENING_M * std::f32::consts::SQRT_2).clamp(0.11 * r, full)
+        } else {
+            full
+        };
+        for k in 0..4 {
+            let turn = std::f32::consts::FRAC_PI_2 * (k as f32 + 0.5);
             let at = c + Vec2::from_angle(turn) * (r + 0.5 * THICK_M);
             m.colliders.push(super::models::Collider {
                 yaw: -turn,
-                centre: Vec3::new(at.x, floor + 0.5 * (y[0] + y[1]), at.y),
-                half: Vec3::new(0.5 * THICK_M, 0.5 * (y[1] - y[0]), half),
+                centre: Vec3::new(at.x, hall.lo.y + 0.5 * (foot + head), at.y),
+                half: Vec3::new(0.5 * THICK_M, 0.5 * (head - foot), half),
             });
         }
-    };
-    ring([0.0, spring], r, 4, 0.11 * r);
-    let rise = hall.height() - spring;
-    const RINGS: usize = 4;
-    for i in 0..RINGS {
-        let [t0, t1] = [i, i + 1].map(|i| i as f32 / RINGS as f32);
-        let mid = 0.5 * (t0 + t1);
-        let r = r * (1.0 - mid * mid).sqrt();
-        ring(
-            [spring + rise * t0, spring + rise * t1],
-            r,
-            8,
-            (r + THICK_M) * (std::f32::consts::PI / 8.0).tan(),
-        );
+        foot = head;
     }
 }
 

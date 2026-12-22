@@ -152,6 +152,9 @@ pub fn bound_dune_tilt(base: Vec2, dune: Vec2, to_sun: Vec3) -> Vec2 {
     dune + across * ((allowed - along) / len2)
 }
 
+/// The most mines in one region whose mouths the ground is left out of: Coober Pedy has two.
+pub const MOUTHS: usize = 2;
+
 /// The painterly look's uniform (`TerrainLook` in `terrain.wesl`).
 #[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
 pub struct TerrainLook {
@@ -195,10 +198,10 @@ pub struct TerrainLook {
     pub plants: Vec4,
     /// Longitude and latitude rates and centre phase, two waves per wind belt.
     pub dune_waves: [Vec4; 12],
-    /// Where a mine's tunnel comes out of the hill, and the ground is left out: `xyz`, its floor
-    /// at the mouth and where the hill has closed over it (region-local m); `w`, half its width
-    /// and its height (m). Zeros where the region has none.
-    pub mouth: [Vec4; 2],
+    /// Where the tunnels of up to [`MOUTHS`] mines come out of the hill, and the ground is left
+    /// out, two to each: `xyz`, its floor at the mouth and where the hill has closed over it
+    /// (region-local m); `w`, half its width and its height (m). Zeros where there are fewer.
+    pub mouths: [Vec4; 2 * MOUTHS],
 }
 
 impl Default for TerrainLook {
@@ -264,7 +267,7 @@ pub fn terrain_look(
                 turn,
             ))
         }),
-        mouth: [Vec4::ZERO; 2],
+        mouths: [Vec4::ZERO; 2 * MOUTHS],
         plants: {
             let (range, band) =
                 crate::scene::canopy_floor_range(crate::scene::PlantTier::current());
@@ -1471,7 +1474,7 @@ mod tests {
                 "sun",
                 "plants",
                 "dune_waves",
-                "mouth"
+                "mouths"
             ]
         );
     }

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "khewra",
+    "center": [
+      32.6465,
+      73.006
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "khewra-salt-mine"
+    ]
+  },
+  {
+    "id": "turda",
+    "center": [
+      46.587,
+      23.783
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "turda-salt-mine"
+    ]
+  },
+  {
+    "id": "hallstatt",
+    "center": [
+      47.5615,
+      13.64
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "hallstatt-salt-mine"
+    ]
+  },
+  {
+    "id": "coober-pedy",
+    "center": [
+      -29.0118,
+      134.764
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "old-timers-mine",
+      "st-elijah-coober-pedy"
+    ]
+  }
+]

@@ -62,7 +62,9 @@ use std::sync::LazyLock;
 /// Isfahan's great square and the Sheikh Lotfollah Mosque on it take 1185–1186.
 /// The salt mines, which the fly can enter, take 1183 (Zipaquirá) and 1187 (Wieliczka).
 /// The Sedlec Ossuary takes 1188.
-pub const MAX_RANK: u32 = 1188;
+/// The mines after the first two take 1189 (Khewra), 1190 (Turda), 1191 (Hallstatt), 1192 (the Old
+/// Timers Mine) and 1193 (St Elijah's church, dug by miners).
+pub const MAX_RANK: u32 = 1193;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

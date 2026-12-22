@@ -159,3 +159,40 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The two lost pyramids stand in the middle bays to the north and south from 1511 until Rint's work of 1870. Their real places are not known.
 * A few hundred skulls and long bones stand for the 10,000 people whose bones Rint used, and each pyramid shows only the ends of its outer bones. The skulls are a tenth larger than life.
 * The towers stand upright. The real ones lean by up to half a metre. The restoration under way since 2014, its scaffolds and its new stairs are left out.
+
+### Khewra Salt Mine (rank 1189)
+
+* The mine lies far under the real ridge. The game's hill is lower, so the tunnel falls 12.6 m on its way in, where the real one is level.
+* The tunnel has its published width and height, and the Assembly Hall its height of 75 m. The hall's plan, the six rooms, Chandni Chowk, the balcony and the stairs are estimates.
+* One straight way joins the famous chambers. The real mine has nineteen levels of rooms.
+* No date was found for the salt-brick mosque, only "about fifty years ago". The game shows it from 1970.
+* The lights' colours, the crystals and the salt Minar-e-Pakistan stand where the builder put them.
+
+### Turda Salt Mine (rank 1190)
+
+* The Franz Josef Gallery is 240 m long in the game, not 917 m, and falls 20.6 m, as the game's ground does not climb over the mine as the real hill does.
+* The Terezia Mine is entered half way up its wall. Visitors really come down to it from the Rudolf Mine by stairs and a lift.
+* Sources give the Terezia Mine 75 m or 87 m across. The game has 75 m.
+* The Ghizela Mine and the new entrance of 2010 are left out. The Iosif Mine is seen from its balcony only.
+* The mines are far older than the gallery. The game shows them from 1870, when it was finished and the way in was level.
+
+### Hallstatt Salt Mine (rank 1191)
+
+* The Iron Age hall and the Christina Gallery open at one place in the game. The real adits lay elsewhere in the high valley, and their mouths are lost.
+* The Bronze Age mines, before about 1245 BCE, are left out. Their staircase is shown where visitors see it, from 2015.
+* The Iron Age mine ends about 350 BCE, when the Man in Salt died. The true date is not known.
+* The gallery is 130 m long, and the two slides and the lake follow one another along it. The mine's 12 levels and 24 km of galleries are left out.
+* The first visitors' mine of 1926 was entered by the Katharina-Theresia adit. The game uses the Christina Gallery for it.
+* The mine has been closed for rebuilding since September 2025. The game keeps it open.
+
+### Old Timers Mine, Coober Pedy (rank 1192)
+
+* No plan or size was found. The drives are wider and higher than the miners' own, so that the view has room behind the fly, and their places are estimates.
+* The miners climbed down shafts. The game adds a sloping way in from 1916.
+* The mine was filled in when its miners left, and found again in 1968. The game keeps it open.
+
+### Church of St Elijah, Coober Pedy (rank 1193)
+
+* The nave has its published length, width and height. Its floor lies 16 m down, within the published 3 to 17 m.
+* The way in is 68 m long and slopes, as the game's ground is level where the real church is cut into a bank.
+* The saints, the panes and the screen follow descriptions in outline.

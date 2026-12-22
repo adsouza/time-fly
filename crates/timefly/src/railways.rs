@@ -54,7 +54,7 @@ fn config() -> BuildConfig {
     BuildConfig {
         building_radius: BUILDING_RADIUS,
         shore_height_m: crate::scene::SHORE_HEIGHT_M,
-        replaces_track: crate::landmarks::channel_terminals::replaces_track,
+        replaces_track: crate::landmarks::replaces_track,
     }
 }
 

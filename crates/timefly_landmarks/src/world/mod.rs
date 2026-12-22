@@ -28,12 +28,14 @@ mod florence;
 mod forts;
 mod grand_central;
 mod great_court;
+mod hallstatt;
 mod hanoi;
 mod hassan_ii;
 mod hattusa;
 mod historic;
 mod isfahan;
 mod japan;
+mod khewra;
 mod khorsabad;
 mod knossos;
 mod konark;
@@ -43,10 +45,12 @@ mod lotus;
 mod mari;
 mod medieval;
 mod mexico;
+mod mining;
 mod mosques;
 mod mycenae;
 mod nimrud;
 mod nineveh;
+mod old_timers;
 mod parks;
 mod registan;
 mod reichstag;
@@ -55,6 +59,7 @@ mod salt_cathedral;
 mod sedlec;
 mod shah_mosque;
 mod sistine;
+mod st_elijah;
 mod st_pancras;
 mod stations;
 mod suzhou;
@@ -65,6 +70,7 @@ mod thebes;
 mod theme_parks;
 mod tilya_kori;
 mod towers;
+mod turda;
 mod ur;
 mod uruk;
 mod vessel;
@@ -301,6 +307,11 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| salt_cathedral::build(s, id))
         .or_else(|| wieliczka::build(s, id))
         .or_else(|| sedlec::build(s, id))
+        .or_else(|| khewra::build(s, id))
+        .or_else(|| turda::build(s, id))
+        .or_else(|| hallstatt::build(s, id))
+        .or_else(|| old_timers::build(s, id))
+        .or_else(|| st_elijah::build(s, id))
         .or_else(|| city::build(s, id))
 }
 
@@ -309,8 +320,21 @@ pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
     match site {
         salt_cathedral::ID => Some(salt_cathedral::mouth()),
         wieliczka::ID => Some(wieliczka::mouth()),
+        khewra::ID => Some(khewra::mouth()),
+        turda::ID => Some(turda::mouth()),
+        hallstatt::ID => Some(hallstatt::mouth()),
+        old_timers::ID => Some(old_timers::mouth()),
+        st_elijah::ID => Some(st_elijah::mouth()),
         _ => None,
     }
+}
+
+/// Whether the mapped railway edge from `a` to `b` (latitude, longitude) lies in a mine or across
+/// its yard, where the model has its own rails.
+pub(super) fn replaces_track(a: [f64; 2], b: [f64; 2]) -> bool {
+    let mut key = [a, b].map(|p| [p[1], p[0]].map(|v| (v * 1e5).round() as i32));
+    key.sort_unstable();
+    hallstatt::TRACKS.contains(&key)
 }
 
 fn point(p: Vec2, y: f32) -> Vec3 {

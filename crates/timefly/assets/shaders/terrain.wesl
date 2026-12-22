@@ -102,10 +102,10 @@ struct TerrainLook {
     // roofscape takes the present-day palette (METRO_ROOF_GRAVEL).
     plants: vec4<f32>,
     dune_waves: array<vec4<f32>, 12>,
-    // Where a mine's tunnel comes out of the hill, and the ground is left out: xyz, its floor at
-    // the mouth and where the hill has closed over it (local m); w, half its width and its
-    // height (m). Zeros where the region has none.
-    mouth: array<vec4<f32>, 2>,
+    // Where the tunnels of up to two mines come out of the hill, and the ground is left out, two
+    // to each: xyz, its floor at the mouth and where the hill has closed over it (local m); w,
+    // half its width and its height (m). Zeros where there are fewer.
+    mouths: array<vec4<f32>, 4>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
@@ -3119,14 +3119,17 @@ fn in_rail_cut(xz: vec2<f32>, height: f32) -> bool {
 
 // Whether the ground at `xz` lies across a mine's mouth (timefly_landmarks::mouth).
 fn in_mouth(xz: vec2<f32>, height: f32) -> bool {
-    let a = look.mouth[0];
-    if a.w == 0.0 { return false; }
-    let b = look.mouth[1];
-    let axis = b.xz - a.xz;
-    let t = dot(xz - a.xz, axis) / dot(axis, axis);
-    if t < 0.0 || t > 1.0 { return false; }
-    let foot = mix(a.xyz, b.xyz, t);
-    return distance(xz, foot.xz) < a.w && height < foot.y + b.w;
+    for (var i = 0u; i < 4u; i += 2u) {
+        let a = look.mouths[i];
+        if a.w == 0.0 { return false; }
+        let b = look.mouths[i + 1u];
+        let axis = b.xz - a.xz;
+        let t = dot(xz - a.xz, axis) / dot(axis, axis);
+        if t < 0.0 || t > 1.0 { continue; }
+        let foot = mix(a.xyz, b.xyz, t);
+        if distance(xz, foot.xz) < a.w && height < foot.y + b.w { return true; }
+    }
+    return false;
 }
 
 // See GeyserClearings::append. Interpolate cover weights, never class numbers.

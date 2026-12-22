@@ -72,8 +72,8 @@ pub use events::{
     TerrainWireframeToggled,
 };
 use material::{
-    PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension, TerrainLook,
-    TerrainMaterial, TerrainParams, add_terrain_shaders, ecology_image, height_image,
+    MOUTHS, PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension,
+    TerrainLook, TerrainMaterial, TerrainParams, add_terrain_shaders, ecology_image, height_image,
     palette_image, patch_instance, surface_image, terrain_buffer_bytes, terrain_look, water_image,
     write_patch_slots,
 };
@@ -142,20 +142,23 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
         grid.spec.snapshot,
     ));
     look.sun.w = f32::from(timefly_core::settlement::city::footprint::garden_suburb_region(grid));
-    look.mouth = mine_mouth(grid);
+    look.mouths = mine_mouths(grid);
     look
 }
 
-/// [`TerrainLook::mouth`] for the region's mine: the first by rank, should it have more.
-fn mine_mouth(grid: &RegionGrid) -> [Vec4; 2] {
+/// [`TerrainLook::mouths`] for the region's mines: the first by rank, should it have more.
+fn mine_mouths(grid: &RegionGrid) -> [Vec4; 2 * MOUTHS] {
     let settings = LodSettings::region();
-    timefly_core::landmarks::for_region(&grid.spec)
+    let mut out = [Vec4::ZERO; 2 * MOUTHS];
+    let mines = timefly_core::landmarks::for_region(&grid.spec);
+    let mouths = mines
         .iter()
-        .find_map(|p| timefly_landmarks::mouth(grid, &settings, p))
-        .map_or([Vec4::ZERO; 2], |m| {
-            let [a, b] = m.ends.map(|e| e.as_vec3());
-            [a.extend(m.half_width_m), b.extend(m.height_m)]
-        })
+        .filter_map(|p| timefly_landmarks::mouth(grid, &settings, p));
+    for (pair, m) in out.as_chunks_mut::<2>().0.iter_mut().zip(mouths) {
+        let [a, b] = m.ends.map(|e| e.as_vec3());
+        pair.copy_from_slice(&[a.extend(m.half_width_m), b.extend(m.height_m)]);
+    }
+    out
 }
 
 /// Whether a region centred on `centre` at `age` paints its city roofscape in the present-day

@@ -22071,17 +22071,86 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-khewra": {
+      "first_pack": 3852,
+      "packs": 1,
+      "buildings": 10364,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 10263,
+        "default": 101
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 1
+      }
+    },
+    "model-turda": {
+      "first_pack": 3853,
+      "packs": 1,
+      "buildings": 12770,
+      "heights": {
+        "reported": 0,
+        "floors": 27,
+        "ghsl_2018": 12706,
+        "default": 56
+      },
+      "street_fits": {
+        "large": 42,
+        "conflicts": 13,
+        "fitted": 8,
+        "wings": 27
+      }
+    },
+    "model-hallstatt": {
+      "first_pack": 3854,
+      "packs": 1,
+      "buildings": 1623,
+      "heights": {
+        "reported": 1057,
+        "floors": 32,
+        "ghsl_2018": 500,
+        "default": 33,
+        "part_height": 6
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-coober-pedy": {
+      "first_pack": 3855,
+      "packs": 1,
+      "buildings": 1640,
+      "heights": {
+        "reported": 652,
+        "floors": 0,
+        "ghsl_2018": 904,
+        "default": 86
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 3
+      }
     }
   },
-  "buildings": 51765483,
-  "records": 52699380,
-  "bytes": 448060619,
+  "buildings": 51791880,
+  "records": 52725803,
+  "bytes": 448289330,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 303118,
-    "conflicts": 112302,
-    "fitted": 85153,
-    "wings": 398128
+    "large": 303166,
+    "conflicts": 112317,
+    "fitted": 85163,
+    "wings": 398159
   }
 }

@@ -991,7 +991,12 @@ mod tests {
                     assert!(meshes.iter().all(|(_, mesh)| mesh.count_vertices() > 0));
                     // One mesh per colour.
                     for (i, (c, _)) in meshes.iter().enumerate() {
-                        assert!(meshes[..i].iter().all(|(d, _)| d != c));
+                        assert!(
+                            meshes[..i].iter().all(|(d, _)| d != c),
+                            "{} {} {c:?}",
+                            e.id,
+                            s.from
+                        );
                     }
                 }
             }

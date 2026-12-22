@@ -55,6 +55,7 @@ MODEL_FILES = (
     "pisa.json",
     "mines.json",
     "sedlec.json",
+    "mines-2.json",
 )
 
 
