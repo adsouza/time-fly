@@ -625,6 +625,750 @@
       "edits": "cut 0.50-13.50 s, mono 44.1 kHz, 20 Hz high-pass, tail crossfaded into a loop, levelled"
     },
     {
+      "file": "score/bass_30.ogg",
+      "title": "BKCtbss_SusVib_F#0_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_F%230_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.66 s)"
+    },
+    {
+      "file": "score/bass_34.ogg",
+      "title": "BKCtbss_SusVib_A#0_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_A%230_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-5.20 s)"
+    },
+    {
+      "file": "score/bass_38.ogg",
+      "title": "BKCtbss_SusVib_D1_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_D1_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.36 s)"
+    },
+    {
+      "file": "score/bass_42.ogg",
+      "title": "BKCtbss_SusVib_F#1_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_F%231_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-5.02 s)"
+    },
+    {
+      "file": "score/bass_45.ogg",
+      "title": "BKCtbss_SusVib_A1_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Solo%20Contrabass/SusVib/BKCtbss_SusVib_A1_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.81 s)"
+    },
+    {
+      "file": "score/cellos_40.ogg",
+      "title": "susvib_E1_v3_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E1_v3_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-3.91 s)"
+    },
+    {
+      "file": "score/cellos_43.ogg",
+      "title": "susvib_G1_v3_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G1_v3_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.12 s)"
+    },
+    {
+      "file": "score/cellos_47.ogg",
+      "title": "susvib_B1_v3_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B1_v3_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.13 s)"
+    },
+    {
+      "file": "score/cellos_50.ogg",
+      "title": "susvib_D2_v3_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_D2_v3_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.61 s)"
+    },
+    {
+      "file": "score/cellos_53.ogg",
+      "title": "susvib_F2_v3_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_F2_v3_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-3.97 s)"
+    },
+    {
+      "file": "score/cellos_57.ogg",
+      "title": "susvib_A2_v3_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_A2_v3_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-5.36 s)"
+    },
+    {
+      "file": "score/clarinet_65.ogg",
+      "title": "DCClar_susLong_F3_v2_rr1_sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v2_rr1_sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-3.08 s)"
+    },
+    {
+      "file": "score/clarinet_70.ogg",
+      "title": "DCClar_susLong_A#3_v2_rr1_sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Clarinet/susLong/DCClar_susLong_A%233_v2_rr1_sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-2.98 s)"
+    },
+    {
+      "file": "score/clarinet_74.ogg",
+      "title": "DCClar_susLong_D4_v2_rr1_sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v2_rr1_sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-3.28 s)"
+    },
+    {
+      "file": "score/clarinet_77.ogg",
+      "title": "DCClar_susLong_F4_v2_rr1_sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v2_rr1_sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-2.92 s)"
+    },
+    {
+      "file": "score/cymbal_60.ogg",
+      "title": "susp_hit_softmall_roll2_cresc.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/VSCO%201%20Percussion/varMetal/Cymbals/susp/susp_hit_softmall_roll2_cresc.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 8.4 s with a fade"
+    },
+    {
+      "file": "score/flute_72.ogg",
+      "title": "LDFlute_susvib_C4_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.14 s)"
+    },
+    {
+      "file": "score/flute_76.ogg",
+      "title": "LDFlute_susvib_E4_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.18 s)"
+    },
+    {
+      "file": "score/flute_81.ogg",
+      "title": "LDFlute_susvib_A4_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.10 s)"
+    },
+    {
+      "file": "score/flute_84.ogg",
+      "title": "LDFlute_susvib_C5_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.68 s)"
+    },
+    {
+      "file": "score/harp_38.ogg",
+      "title": "KSHarp_D2_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D2_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_41.ogg",
+      "title": "KSHarp_F2_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F2_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_45.ogg",
+      "title": "KSHarp_A2_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A2_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_52.ogg",
+      "title": "KSHarp_E3_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E3_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_55.ogg",
+      "title": "KSHarp_G3_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G3_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_59.ogg",
+      "title": "KSHarp_B3_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B3_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_62.ogg",
+      "title": "KSHarp_D4_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D4_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_65.ogg",
+      "title": "KSHarp_F4_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F4_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_69.ogg",
+      "title": "KSHarp_A4_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A4_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_72.ogg",
+      "title": "KSHarp_C5_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C5_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/harp_76.ogg",
+      "title": "KSHarp_E5_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E5_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
+    },
+    {
+      "file": "score/horn_57.ogg",
+      "title": "MOHorn_sus_A2_v3_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/F%20Horn/sus/MOHorn_sus_A2_v3_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-3.92 s)"
+    },
+    {
+      "file": "score/horn_60.ogg",
+      "title": "MOHorn_sus_C3_v3_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/F%20Horn/sus/MOHorn_sus_C3_v3_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-3.23 s)"
+    },
+    {
+      "file": "score/horn_74.ogg",
+      "title": "MOHorn_sus_D4_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/F%20Horn/sus/MOHorn_sus_D4_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-3.13 s)"
+    },
+    {
+      "file": "score/piano_30.ogg",
+      "title": "JHPiano_Sus_Close_F#1_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_F%231_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_34.ogg",
+      "title": "JHPiano_Sus_Close_A#1_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_A%231_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_38.ogg",
+      "title": "JHPiano_Sus_Close_D2_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_D2_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_42.ogg",
+      "title": "JHPiano_Sus_Close_F#2_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_F%232_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_46.ogg",
+      "title": "JHPiano_Sus_Close_A#2_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_A%232_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_50.ogg",
+      "title": "JHPiano_Sus_Close_D3_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_D3_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_54.ogg",
+      "title": "JHPiano_Sus_Close_F#3_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_F%233_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_58.ogg",
+      "title": "JHPiano_Sus_Close_A#3_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_A%233_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_64.ogg",
+      "title": "JHPiano_Sus_Close_E4_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_E4_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_68.ogg",
+      "title": "JHPiano_Sus_Close_G#4_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_G%234_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_72.ogg",
+      "title": "JHPiano_Sus_Close_C5_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_C5_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_76.ogg",
+      "title": "JHPiano_Sus_Close_E5_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_E5_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_80.ogg",
+      "title": "JHPiano_Sus_Close_G#5_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_G%235_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_84.ogg",
+      "title": "JHPiano_Sus_Close_C6_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_C6_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/piano_90.ogg",
+      "title": "JHPiano_Sus_Close_F#6_vl2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Grand%20Piano,%20Steinway%20B/Sus/JHPiano_Sus_Close_F%236_vl2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 5.9 s with a fade"
+    },
+    {
+      "file": "score/short_strings_36.ogg",
+      "title": "spic_C1_v2_RR1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_C1_v2_RR1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.9 s with a fade"
+    },
+    {
+      "file": "score/short_strings_40.ogg",
+      "title": "spic_E1_v2_RR1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E1_v2_RR1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.9 s with a fade"
+    },
+    {
+      "file": "score/short_strings_43.ogg",
+      "title": "spic_G1_v2_RR1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G1_v2_RR1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.9 s with a fade"
+    },
+    {
+      "file": "score/short_strings_47.ogg",
+      "title": "spic_B1_v2_RR1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B1_v2_RR1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.9 s with a fade"
+    },
+    {
+      "file": "score/short_strings_50.ogg",
+      "title": "spic_D2_v2_RR1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_D2_v2_RR1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.9 s with a fade"
+    },
+    {
+      "file": "score/short_strings_55.ogg",
+      "title": "Violas_spic_G2_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/spic/Violas_spic_G2_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.7 s with a fade"
+    },
+    {
+      "file": "score/short_strings_59.ogg",
+      "title": "Violas_spic_B2_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/spic/Violas_spic_B2_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.9 s with a fade"
+    },
+    {
+      "file": "score/short_strings_62.ogg",
+      "title": "Violas_spic_D3_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/spic/Violas_spic_D3_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.9 s with a fade"
+    },
+    {
+      "file": "score/short_strings_65.ogg",
+      "title": "Violas_spic_F3_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/spic/Violas_spic_F3_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.6 s with a fade"
+    },
+    {
+      "file": "score/short_strings_69.ogg",
+      "title": "Violas_spic_A3_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/spic/Violas_spic_A3_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.7 s with a fade"
+    },
+    {
+      "file": "score/short_strings_72.ogg",
+      "title": "Violas_spic_C4_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/spic/Violas_spic_C4_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.7 s with a fade"
+    },
+    {
+      "file": "score/short_strings_76.ogg",
+      "title": "Violas_spic_E4_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/spic/Violas_spic_E4_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.7 s with a fade"
+    },
+    {
+      "file": "score/short_strings_79.ogg",
+      "title": "Violas_spic_G4_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/spic/Violas_spic_G4_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.5 s with a fade"
+    },
+    {
+      "file": "score/timpani_41.ogg",
+      "title": "Timpani1_Hit_v3_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/timpani_47.ogg",
+      "title": "Timpani2_Hit_v3_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/timpani_49.ogg",
+      "title": "Timpani3_Hit_v3_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Percussion/Timpani/Timpani3_Hit_v3_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/timpani_52.ogg",
+      "title": "Timpani4_Hit_v3_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Percussion/Timpani/Timpani4_Hit_v3_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/timpani_54.ogg",
+      "title": "Timpani5_Hit_v3_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Percussion/Timpani/Timpani5_Hit_v3_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/tremolo_55.ogg",
+      "title": "VlnEns_Trem_G2_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/Trem/VlnEns_Trem_G2_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.51 s)"
+    },
+    {
+      "file": "score/tremolo_62.ogg",
+      "title": "VlnEns_Trem_D3_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/Trem/VlnEns_Trem_D3_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.67 s)"
+    },
+    {
+      "file": "score/tremolo_69.ogg",
+      "title": "VlnEns_Trem_A3_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/Trem/VlnEns_Trem_A3_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.89 s)"
+    },
+    {
+      "file": "score/tremolo_76.ogg",
+      "title": "VlnEns_Trem_E4_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/Trem/VlnEns_Trem_E4_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.49 s)"
+    },
+    {
+      "file": "score/tremolo_83.ogg",
+      "title": "VlnEns_Trem_B4_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/Trem/VlnEns_Trem_B4_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.47 s)"
+    },
+    {
+      "file": "score/vibraphone_64.ogg",
+      "title": "Vibes_soft_E3_v2_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_E3_v2_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/vibraphone_67.ogg",
+      "title": "Vibes_soft_G3_v2_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_G3_v2_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/vibraphone_71.ogg",
+      "title": "Vibes_soft_B3_v2_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_B3_v2_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/vibraphone_74.ogg",
+      "title": "Vibes_soft_D4_v2_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_D4_v2_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/vibraphone_77.ogg",
+      "title": "Vibes_soft_F4_v2_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_F4_v2_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/vibraphone_81.ogg",
+      "title": "Vibes_soft_A4_v2_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_A4_v2_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 6.0 s with a fade"
+    },
+    {
+      "file": "score/violas_55.ogg",
+      "title": "ViolaEns_susvib_G2_v2_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/susvib/ViolaEns_susvib_G2_v2_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.73 s)"
+    },
+    {
+      "file": "score/violas_59.ogg",
+      "title": "ViolaEns_susvib_B2_v2_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/susvib/ViolaEns_susvib_B2_v2_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-5.14 s)"
+    },
+    {
+      "file": "score/violas_62.ogg",
+      "title": "ViolaEns_susvib_D3_v2_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/susvib/ViolaEns_susvib_D3_v2_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-5.09 s)"
+    },
+    {
+      "file": "score/violas_65.ogg",
+      "title": "ViolaEns_susvib_F3_v2_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/susvib/ViolaEns_susvib_F3_v2_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.63 s)"
+    },
+    {
+      "file": "score/violas_69.ogg",
+      "title": "ViolaEns_susvib_A3_v2_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Viola%20Section/susvib/ViolaEns_susvib_A3_v2_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-5.35 s)"
+    },
+    {
+      "file": "score/violins_55.ogg",
+      "title": "VlnEns_susVib_G2_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_G2_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-5.07 s)"
+    },
+    {
+      "file": "score/violins_59.ogg",
+      "title": "VlnEns_susVib_B2_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_B2_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-5.34 s)"
+    },
+    {
+      "file": "score/violins_62.ogg",
+      "title": "VlnEns_susVib_D3_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_D3_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-4.77 s)"
+    },
+    {
+      "file": "score/violins_66.ogg",
+      "title": "VlnEns_susVib_F#3_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_F%233_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-4.33 s)"
+    },
+    {
+      "file": "score/violins_69.ogg",
+      "title": "VlnEns_susVib_A3_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_A3_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-4.15 s)"
+    },
+    {
+      "file": "score/violins_72.ogg",
+      "title": "VlnEns_susVib_C4_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_C4_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-4.20 s)"
+    },
+    {
+      "file": "score/violins_76.ogg",
+      "title": "VlnEns_susVib_E4_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_E4_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-4.97 s)"
+    },
+    {
+      "file": "score/violins_79.ogg",
+      "title": "VlnEns_susVib_G4_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_G4_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-5.40 s)"
+    },
+    {
+      "file": "score/violins_83.ogg",
+      "title": "VlnEns_susVib_B4_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_B4_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-4.65 s)"
+    },
+    {
+      "file": "score/violins_86.ogg",
+      "title": "VlnEns_susVib_D5_v2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/susVib/VlnEns_susVib_D5_v2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-5.15 s)"
+    },
+    {
       "file": "vehicles/boat_motor.ogg",
       "title": "River Motor Boat Jungle Cruise.wav",
       "author": "paulprit",

@@ -311,7 +311,7 @@ jobs:
   #          Then the railway coverage check, on the lib test binary this shard built.
   #   lib:   the rest of the timefly lib (plants' fade test, about 66 s, is its longest) and the
   #          feature crates' (timefly_geom, timefly_landmarks, timefly_railways, timefly_wildlife,
-  #          timefly_settlement, timefly_texgen), which were part of it until they moved out.
+  #          timefly_settlement, timefly_texgen, timefly_score), which were part of it until they moved out.
   #   core:  timefly_core's, timefly_worldgen's, timefly_flow's and timefly_worker's unit tests and
   #          test files. A new workspace
   #          package's tests need adding here or in `check`.
@@ -334,7 +334,7 @@ jobs:
             save: true
             railways: true
           - shard: lib
-            packages: -p timefly -p timefly_geom -p timefly_landmarks -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen --lib
+            packages: -p timefly -p timefly_geom -p timefly_landmarks -p timefly_railways -p timefly_wildlife -p timefly_settlement -p timefly_texgen -p timefly_score --lib
             filter: "--skip world_consistency::"
             group: lib
             save: false

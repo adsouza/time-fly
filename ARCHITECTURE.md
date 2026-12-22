@@ -55,7 +55,11 @@ The main components are listed below.
 9. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
-10. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web.
+10. **`timefly_score`** (Rust) holds the globe's music, a MIDI file, and the sampler that performs
+   it: the score's events, the orchestra's table, voices, the hall and the player that fades,
+   rests and starts over. It has no Bevy and does not allocate while playing; the shell's
+   `audio::music` loads the instruments' recordings and runs it on the audio thread.
+11. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web.
    It depends only on the core, worldgen and the JavaScript bindings. The game tests its engine
    natively using the same wire messages.
 
@@ -79,6 +83,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_railways (railway geometry, tiles, routing, stock)
                                          timefly_wildlife (animal models and survey)
                                          timefly_settlement (building kits, tile layout) + timefly_texgen
+                                         timefly_score (the globe's music)
 ```
 
 ## Repository layout
@@ -95,6 +100,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
+| `crates/timefly_score/` | The globe's music (`data/deep_time.mid`) and the sampler that plays it; no Bevy. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
@@ -888,11 +894,11 @@ shows a "didn't close normally" notice on the next launch after a crash. Nothing
 ### Sound
 
 `audio` plays the game's sounds through Kira (`bevy_kira_audio`; Bevy's own audio feature
-stays off) on two channels, effects and ambience, each on a track whose volume control is the
+stays off) on three channels, effects, ambience and music, each on a track whose volume control is the
 player's volume, so a sound keeps its own level beneath it. `M` mutes, `-` and `=` step the
-volume, `N` turns the ambient beds off and on (the placed loops and effects play on), and all
-of it is remembered as `"sound"` in the player's settings file (`settings`); `--ambient=on|off`
-overrides the beds for one launch. Short struck sounds are synthesised in code (`audio::synth`);
+volume, `N` turns the ambient beds and the globe's music off and on (the placed loops and
+effects play on), and all of it is remembered as `"sound"` in the player's settings file (`settings`); `--ambient=on|off`
+overrides `N`'s setting for one launch. Short struck sounds are synthesised in code (`audio::synth`);
 recorded sounds are Ogg Vorbis files in `assets/sounds/`, loaded when needed and listed with
 source and licence in `data/sounds/manifest.json`, which a test holds to the files and the
 credits. Benches, headless tools and capture tours never open the audio device
@@ -907,7 +913,7 @@ Sounds in the region are placed: anything may send `audio::SoundAt` (a `Voice`, 
 `audio::SoundLoop` for a continuous source. `audio::place` hears them from the region camera,
 quieter with distance (`mix::distance_db`, out to each voice's reach) and panned to their side;
 it keeps only the six loudest loops and spaces repeats of one cue, so a herd that notices the
-fly together doesn't sound as one chord. Nothing plays on the globe. Animals call when their
+fly together doesn't sound as one chord. Animals call when their
 attention response starts a display (`wildlife::voices` maps each model to its voice; extinct
 animals borrow a living relative's call, slowed for size), llamas spit, clawing bears rake
 bark, and each penguin colony's spot carries a din loop. Cue files load once the first region
@@ -926,7 +932,16 @@ lake's gloop, a fumarole's hiss), restless volcanoes belch on a rhythm of their 
 fountains boom as they burst. Code with only `Commands` sends a one-shot with
 `audio::play_at`, which drops it where the sound messages aren't registered.
 
-Under everything, `audio::beds` plays long ambient loops mixed from what is around the fly. A
+Over the globe `audio::music` plays an original score, "Deep Time". It is kept as notes, a MIDI
+file written by `tools/music/compose.py` and compiled in, and `timefly_score` performs it as it
+plays, on an effect that sits on the music's track and writes the sound on Kira's audio thread.
+Its orchestra is 93 short recordings of single notes (2.2 MB, about 29 MB in memory), cut by
+`tools/music/build_instruments.py` from CC0 libraries and fetched four at a time once the globe
+is up, and only if the music would be heard. It fades out as a descent meets the cloud and takes
+up again, clear of it, from the start of the section it had reached. To hear a change to the score without
+the game: `cargo run --release -p timefly_score --example render out.wav`.
+
+Under everything in the region, `audio::beds` plays long ambient loops mixed from what is around the fly. A
 few times a second `beds::survey` reads the region's coarse inner field within 2.5 km (nearest
 shore, river and lake shore, the shares of sea, ice, built land and each biome) and the nearest
 rapids boulder; `beds::levels`, pure rules, turns that, the height above ground, the speed and

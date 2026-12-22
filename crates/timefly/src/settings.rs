@@ -65,7 +65,7 @@ pub struct SoundLevel {
     /// 0 (silent) to 10 (full).
     pub volume: u8,
     pub muted: bool,
-    /// Whether the ambient beds play (`N` in play); the other sounds play either way.
+    /// Whether the ambient beds and the globe's music play (`N` in play); the other sounds play either way.
     pub ambient: bool,
 }
 

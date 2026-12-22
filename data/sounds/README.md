@@ -59,3 +59,13 @@ places borrow a neighbour's.
 Voices must carry the whole loop. The first Bangkok cut opened on seconds of market noise with no
 voice (owner 2026-12-21), so check the classifier's speech score window by window, not only its
 mean.
+
+## The orchestra
+
+`score/` holds the instruments of the globe's music, single notes from Versilian Studios' two CC0
+libraries (VSCO 2 Community Edition and VCSL). `tools/music/build_instruments.py` cuts them from
+clones of those repositories, measures each note's tuning and loudness, finds where a held note
+can go round, and writes the files, their entries in `manifest.json` and the table the game plays
+from (`crates/timefly_score/data/instruments.json`), so change the script rather than the files.
+The music itself is `crates/timefly_score/data/deep_time.mid`, written by
+`tools/music/compose.py`.

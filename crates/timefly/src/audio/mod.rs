@@ -1,11 +1,11 @@
 //! Sound (design spec §13, sound plan 2026-12-13): the game's sounds play through Kira
-//! (`bevy_kira_audio`) on two channels, effects and ambience, at the player's volume.
+//! (`bevy_kira_audio`) on three channels, effects, ambience and music, at the player's volume.
 //!
 //! - **Settings.** `M` mutes and unmutes, `=` and `-` step the volume (ten steps, 70% to start),
-//!   and `N` (for noise) turns the ambient beds off and on while every other sound plays on.
-//!   They are remembered between launches as `"sound"` in the player's settings file
-//!   (`crate::settings`); `--ambient=on|off` overrides the beds' setting for one launch. The
-//!   HUD (`ui::sound_level`) shows the change for a moment.
+//!   and `N` (for noise) turns the ambient beds and the globe's music off and on while every
+//!   other sound plays on. They are remembered between launches as `"sound"` in the player's
+//!   settings file (`crate::settings`); `--ambient=on|off` overrides `N`'s setting for one
+//!   launch. The HUD (`ui::sound_level`) shows the change for a moment.
 //! - **Sounds made in code** ([`synth`]) need no files: the fly's bumps (`FlyBumped`, the soft
 //!   tock of wood, the click of rock, the knock of a wall), louder the harder it hits, panned
 //!   toward the side it struck.
@@ -16,6 +16,8 @@
 //! - **Ambient beds** ([`beds`]): wind, water, the land's life and towns, mixed from what is
 //!   around the fly; silent while the player has them off. They fade in over a few seconds
 //!   when the first one starts (`open_ambience`).
+//! - **Music** ([`music`]): an original score over the globe, kept as notes (a MIDI file) and
+//!   performed as it plays; on and off with the ambient beds.
 //! - **The game's own moments** ([`gestures`], made in code): a gust and a dragonfly darting
 //!   off at launch, a rush of air on a dive or a climb, a tick as the time slider passes a
 //!   stop, a shutter for a bug shot.
@@ -28,6 +30,7 @@ pub mod cues;
 pub mod gestures;
 pub mod manifest;
 pub mod mix;
+pub mod music;
 pub mod place;
 pub mod retry;
 pub mod streets;
@@ -64,7 +67,8 @@ pub fn plays_sound(args: &crate::args::LaunchArgs, bench: bool) -> bool {
 /// Sound in the game. Add it only when the launch [`plays_sound`].
 #[derive(Default)]
 pub struct SoundPlugin {
-    /// `--ambient=on|off`: the ambient beds this launch, over the settings file's choice.
+    /// `--ambient=on|off`: the ambient beds and the music this launch, over the settings file's
+    /// choice.
     pub ambient: Option<bool>,
 }
 
@@ -84,12 +88,18 @@ impl Plugin for SoundPlugin {
         };
         let (effects, effects_volume) = bus();
         let (ambience, ambience_volume) = bus();
+        // The performer makes the music on its track; no sound is played there.
+        let mut music = AudioTrack::new();
+        let stand = music.add_effect(music::Performer::new());
+        let music_volume = music.add_effect(VolumeControlBuilder::new(Decibels(mix::SILENCE_DB)));
         app.add_plugins(bevy_kira_audio::AudioPlugin)
             .add_audio_channel_with_track::<Effects>(effects)
             .add_audio_channel_with_track::<Ambience>(ambience)
+            .add_audio_channel_with_track::<music::Music>(music)
             .insert_resource(Buses {
                 effects: effects_volume,
                 ambience: ambience_volume,
+                music: music_volume,
                 ambience_open: false,
             })
             .insert_resource(AmbientFlag(self.ambient))
@@ -102,6 +112,7 @@ impl Plugin for SoundPlugin {
             .init_resource::<beds::BedMix>()
             .init_resource::<beds::Playing>()
             .init_resource::<retry::SoundRetries>()
+            .insert_resource(music::Orchestra::new(stand))
             .add_systems(
                 Startup,
                 (load_settings, make_bank, gestures::make_bank).chain(),
@@ -122,6 +133,13 @@ impl Plugin for SoundPlugin {
                     beds::load_wanted,
                     beds::run_beds,
                     open_ambience,
+                    (
+                        music::conduct,
+                        music::load,
+                        music::take_in,
+                        music::take_places,
+                    )
+                        .chain(),
                     gestures::launch,
                     gestures::navigation,
                     gestures::slider_ticks,
@@ -133,7 +151,7 @@ impl Plugin for SoundPlugin {
 }
 
 /// The sound settings start from the player's settings file (`crate::settings`), or the
-/// defaults without one; `--ambient` decides the beds for this launch.
+/// defaults without one; `--ambient` decides the beds and the music for this launch.
 fn load_settings(
     settings: Option<Res<crate::settings::Settings>>,
     flag: Res<AmbientFlag>,
@@ -189,7 +207,7 @@ fn make_bank(mut sources: ResMut<Assets<AudioSource>>, mut commands: Commands) {
 }
 
 /// The sound keys: `M`, `=` and `-` (or the keypad's `+` and `-`) for the level, `N` for the
-/// ambient beds.
+/// ambient beds and the music.
 const KEYS: [(KeyCode, SoundKey); 6] = [
     (KeyCode::KeyM, SoundKey::ToggleMute),
     (KeyCode::Equal, SoundKey::Louder),
@@ -248,6 +266,7 @@ pub const AMBIENCE_FADE_IN_S: f32 = 6.0;
 struct Buses {
     effects: VolumeControlHandle,
     ambience: VolumeControlHandle,
+    music: VolumeControlHandle,
     ambience_open: bool,
 }
 
@@ -255,6 +274,7 @@ fn apply_volume(settings: Res<SoundSettings>, mut buses: ResMut<Buses>) {
     let db = settings.gain_db();
     let tween = AudioTween::linear(Duration::from_millis(60));
     buses.effects.set_volume(Decibels(db), tween);
+    buses.music.set_volume(Decibels(db), tween);
     if buses.ambience_open {
         buses.ambience.set_volume(Decibels(db), tween);
     }
