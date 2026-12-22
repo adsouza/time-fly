@@ -479,6 +479,39 @@ fn map_fallbacks_cover_local_and_historical_scripts() {
     }
 }
 
+/// The place names the readout and the globe draw: settlements at any date, cities and Chinese
+/// provinces (`tools/fonts/subset_map_names.py` collects the same tables).
+#[test]
+fn the_map_faces_draw_every_place_name() {
+    let faces: Vec<_> = std::iter::once(FontRole::Ui.bytes())
+        .chain(MAP_FACES.iter().map(|(_, bytes)| *bytes))
+        .map(|bytes| Face::parse(bytes, 0).unwrap())
+        .collect();
+    let mut names: BTreeSet<&str> = BTreeSet::new();
+    for site in timefly_core::settlement::documented::shipped_sites() {
+        names.insert(&site.name);
+        names.extend(site.names.iter().map(|(.., name)| name.as_str()));
+    }
+    names.extend(
+        timefly_core::settlement::recorded::shipped_cities()
+            .iter()
+            .map(|city| city.name.as_str()),
+    );
+    names.extend(timefly_core::culture::province_names());
+    assert!(names.len() > 10_000, "{} names", names.len());
+    let missing: Vec<_> = names
+        .iter()
+        .filter_map(|name| {
+            let lacking: String = name
+                .chars()
+                .filter(|&ch| !faces.iter().any(|f| f.glyph_index(ch).is_some()))
+                .collect();
+            (!lacking.is_empty()).then_some((name, lacking))
+        })
+        .collect();
+    assert!(missing.is_empty(), "{} names: {missing:?}", missing.len());
+}
+
 /// The files that spawn `Text`: a new one must add its strings to [`drawn`].
 #[test]
 fn the_files_that_spawn_text_are_all_in_the_coverage_list() {

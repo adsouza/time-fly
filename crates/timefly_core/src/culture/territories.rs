@@ -183,6 +183,14 @@ static PROVINCES: LazyLock<BTreeMap<String, Province>> = LazyLock::new(|| {
     .expect("modern mainland provinces")
 });
 
+/// Every name a province can be labelled with, in each map language.
+pub fn province_names() -> impl Iterator<Item = &'static str> {
+    PROVINCES
+        .values()
+        .flat_map(|p| p.names.values())
+        .map(String::as_str)
+}
+
 // Only supplement modern PRC records. Taiwan, Tibet and Kashmir are
 // resolved earlier by their own dated jurisdiction selectors.
 pub(super) fn province(lon: f64, lat: f64, year: YearCe, lang: &str) -> Option<&'static str> {
