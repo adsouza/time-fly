@@ -117,7 +117,17 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Cosquer's hands stand on the chamber's right wall and its black animals on the left. The sources put the hands on the east side. The other places are the builder's.
 * Australian rock art is left out: much of it belongs to living traditions.
 
-### University of Waterloo (rank 1178)
+### Sistine Chapel (rank 1178)
+
+* No stop of the time slider lies between 1450 and 1526, so the blue vault of 1483 is not seen at any. The 1526 stop shows the ceiling with the altar wall as it was before the Last Judgment.
+* The Vatican gives the hall's length, width and height inside. The floor's height over the ground, the basement, the guard rooms and the roof are estimates.
+* The vault is one curved surface between the published heights: a cove off each wall with a web over each window. The real pendentives and ribs are drawn only by the painting.
+* The Assumption, the Nativity and the Finding of Moses were lost under the Last Judgment. Plain blue fields stand for them.
+* The painted hangings, the pavement and the marble screen follow photographs in outline only. The singers' gallery and the popes' figures are left out.
+* The photograph of the Last Judgment was taken over the altar, so the altar's crucifix and candles show at its foot.
+* The ceiling's photograph stops short of the end walls, so the painting is drawn out over the vault's last metre there.
+
+### University of Waterloo (rank 1179)
 
 * Years from the university's own pages: Engineering 1 (now Douglas Wright) 1958, Engineering 2 and 3 1961–1962, Modern Languages 1962, the science buildings and the library 1965 (its last three floors 1970), the Campus Centre, Mathematics & Computer and South Campus Hall 1968, Needles and Matthews Halls 1972, Davis Centre 1988, Engineering 5 2010, Mathematics 3, Engineering 6 and Environment 3 2011, Quantum-Nano Centre 2012, Science Teaching Complex 2015, the health sciences expansion 2016, Engineering 7 2018, the vehicle laboratory 2019, and the join between the Student Life Centre and the gymnasium 2021.
 * Years that are the builder's estimates: Physics 1960, Biology 2 1968, the service buildings 1966, the Energy Research Centre 1983, Federation Hall 1985, East Campus Hall and the other offices across the railway 1990, the Tatham Centre, Hallman Institute and the information technology centre 2003, and the later buildings of St Jerome's and United College. Small unnamed buildings date from 1968, or from the newest building they join.

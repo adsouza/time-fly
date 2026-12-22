@@ -853,7 +853,7 @@ Cosquer is one chamber in a limestone headland of its own, built with the same t
 its first two stages. From 2500 BCE the sea covers its floor and has washed the foot of its walls
 bare.
 
-The figures are redrawn by hand as coloured shapes. No photograph or tracing is in the game.
+The figures are redrawn by hand as coloured shapes. No photograph or tracing of rock art is in the game.
 Art stays at every stop after it was made: colours start strong and weather toward the rock.
 
 An entry in the category `rock art`, whatever its age, is marked with a small blue square in
@@ -862,7 +862,19 @@ gone at 900 m, where the figures are drawn.
 
 Stages may start as early as 26 ka, the oldest age that keeps modern coordinates.
 
-## University of Waterloo (rank 1178)
+**The Sistine Chapel (rank 1178)** stands north of St. Peter's Basilica from 1483
+([`world/sistine.rs`](../../crates/timefly_landmarks/src/world/sistine.rs)). The fly enters by the
+east door, 10 m up, over a terrace that stands for the palace rooms there. Its stages follow the
+paintings: the walls under a blue vault with gold stars (1483), Michelangelo's ceiling (1512), his
+Last Judgment (1541), and the entrance wall's two repainted scenes (1574).
+
+Its frescoes are photographs, the one exception to the rule that no image file ships for a
+building. They lie in `crates/timefly/assets/landmarks/paintings/`, and the game asks for them only
+when it draws the chapel up close. [`paintings.json`](paintings.json) lists where each came from,
+its licence and what was done to it. A test holds the files, that list, the models and the credits
+to each other.
+
+## University of Waterloo (rank 1179)
 
 The campus is five adjoining sites on one grid, 26.6° off north like its first buildings: the core
 inside the Ring Road, the engineering buildings across the railway, the lake shore, the church

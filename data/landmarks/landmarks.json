@@ -99627,8 +99627,87 @@
       ]
     },
     {
-      "id": "university-of-waterloo",
+      "id": "rome-sistine-chapel",
       "rank": 1178,
+      "group": "vatican",
+      "name": "Sistine Chapel",
+      "category": "religious",
+      "anchor": [41.902934, 12.454404],
+      "yaw_deg": 89.2,
+      "footprint": {
+        "rect": [62, 24]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1483,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-sistine-chapel",
+            "phase": "walls"
+          },
+          "caption": "consecrated 1483, its vault blue with gold stars",
+          "top_m": 39.6,
+          "sources": [
+            "https://www.vatican.va/various/cappelle/index_sistina_en.htm (40.23 m long, 13.40 m wide and 20.70 m high inside)",
+            "https://en.wikipedia.org/wiki/Sistine_Chapel (built 1473–1481 for Sixtus IV by Giovannino de' Dolci after Baccio Pontelli; first Mass 9 August 1483, consecrated 15 August 1483; six tall arched windows a side; the marble transenna; the wall frescoes of 1481–1482 by Perugino, Botticelli, Ghirlandaio and Rosselli; Piermatteo d'Amelia's blue vault with gold stars)",
+            "OpenStreetMap contributors (ODbL), way 215289671: the outline, 45.9 by 21.1 m, and its bearing of 89.2 degrees",
+            "Builder's estimates: the floor 10 m over the ground and the basement's batter, the guard rooms and roof to 39.6 m, the walls' thickness, the windows' and the vault's curves between the published heights, the low sacristy at the west end, the terrace that stands for the palace rooms at the entrance, the painted hangings and the pavement's pattern"
+          ]
+        },
+        {
+          "from": 1512,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rome-sistine-chapel",
+            "phase": "ceiling"
+          },
+          "caption": "Michelangelo's ceiling, painted 1508–1512",
+          "top_m": 39.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sistine_Chapel_ceiling (painted 1508–1512, shown on 1 November 1512)"
+          ]
+        },
+        {
+          "from": 1541,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rome-sistine-chapel",
+            "phase": "judgment"
+          },
+          "caption": "Michelangelo's Last Judgment, painted 1536–1541",
+          "top_m": 39.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Last_Judgment_(Michelangelo) (painted 1536–1541 over Perugino's altarpiece and two frescoes; the altar wall's two windows were filled in; 13.7 by 12 m)"
+          ]
+        },
+        {
+          "from": 1574,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "rome-sistine-chapel",
+            "phase": "entrance"
+          },
+          "caption": "Michelangelo's ceiling and Last Judgment",
+          "top_m": 39.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sistine_Chapel (the entrance wall's two last scenes fell in 1522 and were painted again by Hendrick van den Broeck in 1572 and Matteo da Lecce in 1574)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "university-of-waterloo",
+      "rank": 1179,
       "group": "university-of-waterloo",
       "name": "University of Waterloo",
       "category": "university",
@@ -99735,7 +99814,7 @@
     },
     {
       "id": "waterloo-east-campus",
-      "rank": 1178,
+      "rank": 1179,
       "group": "university-of-waterloo",
       "name": "University of Waterloo · East campus",
       "category": "university",
@@ -99800,7 +99879,7 @@
     },
     {
       "id": "waterloo-lakeside",
-      "rank": 1178,
+      "rank": 1179,
       "group": "university-of-waterloo",
       "name": "University of Waterloo · Lakeside",
       "category": "university",
@@ -99864,7 +99943,7 @@
     },
     {
       "id": "waterloo-church-colleges",
-      "rank": 1178,
+      "rank": 1179,
       "group": "university-of-waterloo",
       "name": "University of Waterloo · Church colleges",
       "category": "university",
@@ -99944,7 +100023,7 @@
     },
     {
       "id": "waterloo-student-village",
-      "rank": 1178,
+      "rank": 1179,
       "group": "university-of-waterloo",
       "name": "University of Waterloo · Student Village 1",
       "category": "university",

@@ -15,6 +15,7 @@ use crate::geometry::Builder;
 
 use super::beckon::WayIn;
 use super::doors::{Door, Lamp};
+use super::paintings::Painting;
 
 /// A level of detail (plan D5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -126,6 +127,8 @@ pub struct Model {
     pub lamps: Vec<Lamp>,
     /// Its entrances from outside ([`super::beckon`]).
     pub ways_in: Vec<WayIn>,
+    /// The pictures on its walls ([`super::paintings`]), drawn apart from the parts.
+    pub paintings: Vec<Painting>,
     /// Default finish applied to subsequent [`Model::part`] calls.
     finish: Finish,
 }
@@ -181,6 +184,7 @@ impl Model {
         self.doors.extend(other.doors);
         self.lamps.extend(other.lamps);
         self.ways_in.extend(other.ways_in);
+        self.paintings.extend(other.paintings);
     }
 
     /// Take in `other`'s parts and colliders turned by `yaw` (radians, from `+x` toward `+z`)
@@ -223,6 +227,8 @@ impl Model {
                 inward: Vec2::from_angle(yaw).rotate(w.inward),
                 ..w
             }));
+        self.paintings
+            .extend(other.paintings.into_iter().map(|p| p.placed(place)));
         self.lamps.extend(other.lamps.into_iter().map(|l| Lamp {
             at: place(l.at),
             room: place_box(l.room),

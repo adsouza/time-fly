@@ -45,6 +45,7 @@ mod parks;
 mod registan;
 mod reichstag;
 mod rock_art;
+mod sistine;
 mod st_pancras;
 mod stations;
 mod suzhou;
@@ -280,6 +281,7 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| medieval::build(s, id))
         .or_else(|| vessel::build(s, id))
         .or_else(|| rock_art::build(s, id))
+        .or_else(|| sistine::build(s, id))
         .or_else(|| waterloo::build(s, id))
         .or_else(|| city::build(s, id))
 }
