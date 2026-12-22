@@ -1,5 +1,7 @@
 use timefly_core::landmarks::params::sites::SiteYear;
 
+use timefly_core::deep_time::CalendarYear;
+
 use super::*;
 use crate::domes::{Site, surveyed_parts};
 use crate::interiors::probe::{blocked, hits, volume};
@@ -95,11 +97,11 @@ fn the_organ_screen_stands_until_the_organ_is_split() {
 fn the_replaced_parts_all_stand_with_the_dome() {
     let site = Site::named("st-pauls").unwrap();
     for i in REPLACED {
-        assert!(site.parts[i].stands(CalendarYear(FROM)), "part {i}");
+        assert!(site.parts[i].stands(CalendarYear(1708)), "part {i}");
     }
     // No surveyed part the hollow body keeps reaches into the nave, the crossing or the choir.
     for (i, part) in site.parts.iter().enumerate() {
-        if replaces(i) || !part.stands(CalendarYear(FROM)) {
+        if replaces(i) || !part.stands(CalendarYear(1708)) {
             continue;
         }
         let inside = part.outline().iter().any(|q| {

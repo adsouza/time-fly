@@ -1,11 +1,12 @@
 //! Large open excavations, radio reflectors and civic structures, in metres on the site's axes.
 use std::f32::consts::{PI, TAU};
-use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::params::modern::{Etoile, OpenPit, PitRock, Reflector};
-use timefly_core::landmarks::params::sites::{MallFeature, ReclaimedShores, SiteYear};
+use timefly_core::landmarks::params::phases::{Capitol, MallFeature, WashingtonMonument};
+use timefly_core::landmarks::params::sites::{ReclaimedShores, SiteYear};
 
 use crate::prelude::*;
 
+use super::domes::{self, Feature, Site};
 use super::models::{Lod, Model};
 use super::parts::{battered, face, lathe, prism, prism_colliders, slab, solid, wire};
 use timefly_core::region::ground_feature::pit_level;
@@ -319,16 +320,15 @@ pub fn open_pit(p: &OpenPit, lod: Lod) -> Option<Model> {
 
 pub fn mall(p: &MallFeature, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
-    let year = p.year;
-    match p.feature.as_str() {
-        "capitol" => capitol(&mut m, year, lod),
-        "obelisk" => obelisk(&mut m, year),
-        "lincoln" => super::lincoln::memorial(&mut m, lod),
-        "pool" => {
+    match *p {
+        MallFeature::Capitol { phase } => capitol(&mut m, phase, lod),
+        MallFeature::Obelisk { phase } => obelisk(&mut m, phase),
+        MallFeature::Lincoln {} => super::lincoln::memorial(&mut m, lod),
+        MallFeature::Pool {} => {
             cuboid(&mut m, TRIM, 0., 0., -1., 0.7, 623., 54.);
             cuboid(&mut m, [84, 134, 159], 0., 0., 0.7, 1.1, 618., 50.);
         }
-        "lawn" => {
+        MallFeature::Lawn {} => {
             cuboid(&mut m, [171, 161, 137], 0., 0., -1., 0.56, 1300., 108.);
             for i in -2..=2 {
                 cuboid(
@@ -343,17 +343,15 @@ pub fn mall(p: &MallFeature, lod: Lod) -> Option<Model> {
                 );
             }
         }
-        _ => return None,
     }
     Some(m)
 }
 
-/// The Capitol in `year`: its wings as built, and from 1826 the centre and its dome (the cast
-/// iron dome from 1863).
-fn capitol(m: &mut Model, year: CalendarYear, lod: Lod) {
-    let wings = if year < 1826 {
+/// The Capitol at `phase`: its wings as built, and from the first dome on the centre.
+fn capitol(m: &mut Model, phase: Capitol, lod: Lod) {
+    let wings = if phase < Capitol::FirstDome {
         vec![42.]
-    } else if year < 1857 {
+    } else if phase < Capitol::HouseWing {
         vec![-42., 42.]
     } else {
         vec![-87., -43., 43., 87.]
@@ -369,13 +367,13 @@ fn capitol(m: &mut Model, year: CalendarYear, lod: Lod) {
             }
         }
     }
-    if year >= 1826 {
-        capitol_centre(m, year, lod);
+    if phase >= Capitol::FirstDome {
+        capitol_centre(m, phase, lod);
     }
 }
 
-/// The Capitol's centre: its porticoes and its dome, the first or (from 1863) the iron one.
-fn capitol_centre(m: &mut Model, year: CalendarYear, lod: Lod) {
+/// The Capitol's centre: its porticoes and its dome, the first or the cast-iron one.
+fn capitol_centre(m: &mut Model, phase: Capitol, lod: Lod) {
     cuboid(m, MARBLE, 0., 0., -1., 23., 48., 73.);
     for z in [-39., 39.] {
         for i in 0..8 {
@@ -390,7 +388,7 @@ fn capitol_centre(m: &mut Model, year: CalendarYear, lod: Lod) {
         }
         cuboid(m, TRIM, 0., z, 20.5, 23.5, 44., 11.);
     }
-    let h = if year >= 1863 { 88. } else { 48. };
+    let h = if phase >= Capitol::IronDome { 88. } else { 48. };
     let n = resolution(lod, 48, 32, 16);
     let profile = [
         (17., 22.),
@@ -412,7 +410,7 @@ fn capitol_centre(m: &mut Model, year: CalendarYear, lod: Lod) {
         Vec3::new(0., (h + 22.) * 0.5, 0.),
         Vec3::new(18., h - 22., 18.),
     );
-    if year >= 1863 && lod != Lod::Far {
+    if phase >= Capitol::IronDome && lod != Lod::Far {
         for j in 0..36 {
             let c = ring_point(16.1, 0., TAU * j as f32 / 36.);
             lathe(m.part(TRIM), c.xz(), &[(0.65, 35.), (0.58, 49.)], 6, 0.);
@@ -420,18 +418,29 @@ fn capitol_centre(m: &mut Model, year: CalendarYear, lod: Lod) {
     }
 }
 
-/// The Washington Monument in `year`: the stump left in 1854, or the finished shaft and its
-/// pyramidion (1884).
-fn obelisk(m: &mut Model, year: CalendarYear) {
-    let h = if year < 1884 { 46. } else { 152. };
+/// The Washington Monument at `phase`: the stump the work stopped at, or the finished shaft and
+/// its pyramidion.
+fn obelisk(m: &mut Model, phase: WashingtonMonument) {
+    let h = if phase < WashingtonMonument::Finished {
+        46.
+    } else {
+        152.
+    };
     battered(
         m,
         MARBLE,
         Vec2::ZERO,
         (-1., Vec2::splat(16.8)),
-        (h, Vec2::splat(if year < 1884 { 15.3 } else { 10.5 })),
+        (
+            h,
+            Vec2::splat(if phase < WashingtonMonument::Finished {
+                15.3
+            } else {
+                10.5
+            }),
+        ),
     );
-    if year >= 1884 {
+    if phase >= WashingtonMonument::Finished {
         battered(
             m,
             TRIM,
@@ -629,11 +638,13 @@ pub fn shores(p: &ReclaimedShores, _lod: Lod) -> Option<Model> {
 
 /// Westminster's four clock faces and steep iron roof cap the surveyed riverside wings.
 pub fn westminster(p: &SiteYear, lod: Lod) -> Option<Model> {
-    let mut m = super::domes::surveyed_parts(p, lod)?;
-    if p.year >= 1859 {
+    let site = Site::named(&p.site)?;
+    let era = site.at(p.year);
+    let mut m = domes::surveyed(&p.site, era, lod)?;
+    if era.has(Feature::ClockTower) {
         clock_tower(&mut m, lod);
     }
-    if p.year >= 1860 {
+    if era.has(Feature::VictoriaTower) {
         victoria_tower(&mut m, lod);
     }
     Some(m)
@@ -734,6 +745,7 @@ fn clock_tower(m: &mut Model, lod: Lod) {
 mod tests {
     use super::*;
     use crate::models::build;
+    use timefly_core::deep_time::CalendarYear;
     use timefly_core::landmarks::table::shipped;
 
     /// The Victoria Tower stands from the ground to its turrets, and only from 1860.

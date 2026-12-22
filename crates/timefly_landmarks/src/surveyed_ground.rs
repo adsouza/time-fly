@@ -2,6 +2,7 @@
 use bevy_math::DVec2;
 use std::{cell::RefCell, sync::LazyLock};
 use timefly_core::landmarks::params::Params;
+use timefly_core::landmarks::params::phases::ChannelWorks;
 use timefly_core::landmarks::{self, Placed, surveyed_mound::surface};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
@@ -74,7 +75,7 @@ thread_local! {
 }
 fn has_surveyed_ground(stage: &landmarks::Stage) -> bool {
     matches!(stage.params, Params::SurveyedMound(_))
-        || (matches!(stage.params, Params::ChannelTerminal(_)) && stage.from >= 1991)
+        || matches!(&stage.params, Params::ChannelTerminal(p) if p.phase >= ChannelWorks::Platforms)
 }
 
 pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<f64> {

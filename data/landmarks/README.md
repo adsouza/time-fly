@@ -52,6 +52,13 @@ the forest has taken the site.
 (`[x, z]` points, split round its courtyards), its roof height and its material, from
 OpenStreetMap (ODbL, via Overture).
 
+A date is written once. A stage's `from` dates it, and where a model changes from stage to stage
+its params name a `phase` (`"phase": "garrisoned"`), never the year again. A landscape stage lists
+the obelisks, halls and stupas standing on its outlines in `raised`. `hagia-sophia.json`,
+`st-pauls.json` and `westminster.json` date what isn't a surveyed part in `features`, by the
+calendar year each one appears and, where it was lost, the year it goes. Every such date inside
+the slider's range needs a stage from the same year, or the game shows it late.
+
 The surveyed outlines in `sites/landscapes.json` are a separate database under ODbL 1.0.
 Each site's layers give the first phase shown, minimum detail, floor and top in metres,
 material colour and whether the outline is solid. The web build fetches this table at startup.

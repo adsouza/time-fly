@@ -1,8 +1,7 @@
-//! Wren's St Paul's Cathedral hollow up close (issue 821), from the stage its dome stands
-//! (1708): the great west door and the two transept porches open into a nave, choir and
+//! Wren's St Paul's Cathedral hollow up close (issue 821), from the stage its dome stands on: the great west door and the two transept porches open into a nave, choir and
 //! transepts under barrel vaults, their aisles under flat ceilings, and the crossing's eight
 //! piers carry the Whispering Gallery, the windowed drum and Thornhill's inner dome. The choir
-//! keeps its stalls and, until the organ was split in 1860, the organ screen across its
+//! keeps its stalls and, until the organ was split, the organ screen across its
 //! entrance; the Victorian mosaics gild its vault, and the post-war baldacchino stands over
 //! the high altar.
 //!
@@ -13,17 +12,13 @@
 
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_8, PI, TAU};
 
-use timefly_core::deep_time::CalendarYear;
-
-use super::domes::{self, Finish, LEAD, Part, Roof};
+use super::domes::{self, Era, Feature, Finish, LEAD, Part, Roof};
 use super::doors;
 use super::interiors::{self as kit, FLOOR_Y, FOOTING_M, Shell};
 use super::models::{Lod, Model};
 use super::parts::{block, hollow_dome, shell_collide, shell_seg};
 use crate::prelude::*;
 
-/// The first stage drawn hollow: the dome and lantern complete.
-const FROM: i32 = 1708;
 /// The surveyed parts the hollow body replaces (by their place in `st-pauls.json`).
 const REPLACED: [usize; 16] = [
     0, 12, 25, 36, 40, 44, 45, 46, 48, 50, 63, 73, 94, 95, 103, 104,
@@ -78,12 +73,6 @@ const PORCH_R: f32 = 5.1;
 const PORCH_ROOF_M: f32 = 15.0;
 /// The apse's walls round the high altar.
 const APSE_OUT: f32 = 8.2;
-/// Richmond's mosaics in the choir from 1891; the organ split to the choir's sides in 1860;
-/// the baldacchino from 1958; Thornhill's grisailles in the dome from 1719.
-const MOSAICS_FROM: i32 = 1891;
-const ORGAN_SPLIT: i32 = 1860;
-const BALDACCHINO_FROM: i32 = 1958;
-const THORNHILL_FROM: i32 = 1719;
 
 /// The inside's Portland stone, as the smoke left it and as it was cleaned.
 const STONE_NEW: [u8; 3] = [230, 224, 208];
@@ -102,21 +91,16 @@ const BALDACCHINO_OAK: [u8; 3] = [72, 46, 30];
 /// Wren's clear glass (used only with [`Model::glass_part`]).
 const GLASS: [u8; 3] = [168, 190, 200];
 
-/// Whether St Paul's stands hollow at `year` and `lod`.
-pub(super) fn hollow(year: CalendarYear, lod: Lod) -> bool {
-    lod != Lod::Far && year >= FROM
-}
-
 /// Whether the hollow body replaces the surveyed part at `index`.
 pub(super) fn replaces(index: usize) -> bool {
     REPLACED.contains(&index)
 }
 
-/// The hollow body at `year`, its outside in the walls' `walls` colour.
-pub(super) fn build(m: &mut Model, year: CalendarYear, walls: [u8; 3], lod: Lod) {
-    let inner = if year >= 1964 {
+/// The hollow body in `era`, its outside in the walls' `walls` colour.
+pub(super) fn build(m: &mut Model, era: Era, walls: [u8; 3], lod: Lod) {
+    let inner = if era.has(Feature::CleanedStone) {
         STONE_CLEAN
-    } else if year >= 1800 {
+    } else if era.has(Feature::SootyStone) {
         STONE_SOOT
     } else {
         STONE_NEW
@@ -124,14 +108,14 @@ pub(super) fn build(m: &mut Model, year: CalendarYear, walls: [u8; 3], lod: Lod)
     floors(m);
     outer_walls(m, walls, inner);
     arcades(m, inner);
-    vaults(m, year, inner);
+    vaults(m, era, inner);
     ceilings(m, inner);
-    crossing(m, year, inner, walls);
-    apse(m, year, inner, walls);
+    crossing(m, era, inner, walls);
+    apse(m, era, inner, walls);
     roofs(m, walls);
     porches(m, inner, walls);
     windows(m, lod);
-    fittings(m, year, lod);
+    fittings(m, era, lod);
     lamps(m);
 }
 
@@ -350,13 +334,13 @@ fn arcades(m: &mut Model, inner: [u8; 3]) {
     }
 }
 
-fn vaults(m: &mut Model, year: CalendarYear, inner: [u8; 3]) {
+fn vaults(m: &mut Model, era: Era, inner: [u8; 3]) {
     let shell = |face: [u8; 3]| Shell {
         outer: inner,
         inner: face,
         edge: inner,
     };
-    let choir = if year >= MOSAICS_FROM {
+    let choir = if era.has(Feature::QuireMosaics) {
         MOSAIC_GOLD
     } else {
         VAULT_WHITE
@@ -456,7 +440,7 @@ fn ceilings(m: &mut Model, inner: [u8; 3]) {
     }
 }
 
-fn crossing(m: &mut Model, year: CalendarYear, inner: [u8; 3], walls: [u8; 3]) {
+fn crossing(m: &mut Model, era: Era, inner: [u8; 3], walls: [u8; 3]) {
     let c = Vec2::new(CROSS_X, AXIS_Z);
     let stone = Shell {
         outer: inner,
@@ -546,7 +530,7 @@ fn crossing(m: &mut Model, year: CalendarYear, inner: [u8; 3], walls: [u8; 3]) {
         &[],
     );
     // Thornhill's inner dome, under the outer dome the surveyed parts draw.
-    let painted = if year >= THORNHILL_FROM {
+    let painted = if era.has(Feature::ThornhillPaintings) {
         THORNHILL
     } else {
         PLAIN_DOME
@@ -578,7 +562,7 @@ fn half_disc(c: Vec2, r: f32, from: f32) -> Vec<Vec2> {
         .collect()
 }
 
-fn apse(m: &mut Model, year: CalendarYear, inner: [u8; 3], walls: [u8; 3]) {
+fn apse(m: &mut Model, era: Era, inner: [u8; 3], walls: [u8; 3]) {
     let c = Vec2::new(EAST[0], AXIS_Z);
     for k in 0..9 {
         let a = -FRAC_PI_2 + PI * k as f32 / 9.0;
@@ -601,7 +585,7 @@ fn apse(m: &mut Model, year: CalendarYear, inner: [u8; 3], walls: [u8; 3]) {
         );
         shell_collide(m, c, [a, b], lo, hi);
     }
-    let gold = if year >= MOSAICS_FROM {
+    let gold = if era.has(Feature::QuireMosaics) {
         MOSAIC_GOLD
     } else {
         VAULT_WHITE
@@ -767,7 +751,7 @@ fn windows(m: &mut Model, lod: Lod) {
     }
 }
 
-fn fittings(m: &mut Model, year: CalendarYear, lod: Lod) {
+fn fittings(m: &mut Model, era: Era, lod: Lod) {
     let y0 = FLOOR_Y;
     let z = |off: f32| about_z(off);
     // The choir stalls, Grinling Gibbons's oak, along both sides of the choir.
@@ -780,7 +764,7 @@ fn fittings(m: &mut Model, year: CalendarYear, lod: Lod) {
             Vec3::new(34.0, 3.0, a.max(b)),
         );
     }
-    if year < ORGAN_SPLIT {
+    if era.has(Feature::OrganScreen) {
         // The organ screen across the choir's entrance, its door, and the organ on top.
         let door = [z(-1.6), z(1.6), 5.5];
         let across = [z(-NAVE_HALF), z(NAVE_HALF)];
@@ -802,14 +786,14 @@ fn fittings(m: &mut Model, year: CalendarYear, lod: Lod) {
             );
         }
     }
-    // The high altar, and over it from 1958 the baldacchino on its twisted oak columns.
+    // The high altar, and over it, once built, the baldacchino on its twisted oak columns.
     kit::solid_box(
         m,
         ALTAR,
         Vec3::new(50.0, y0, z(-2.0)),
         Vec3::new(51.2, 1.6, z(2.0)),
     );
-    if year >= BALDACCHINO_FROM {
+    if era.has(Feature::Baldacchino) {
         let sides = if lod == Lod::Full { 10 } else { 6 };
         for (dx, dz) in [(-2.6, -2.6), (-2.6, 2.6), (2.6, -2.6), (2.6, 2.6)] {
             let at = Vec2::new(50.6 + dx, z(dz));

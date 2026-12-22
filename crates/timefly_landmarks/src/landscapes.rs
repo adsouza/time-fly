@@ -118,7 +118,7 @@ pub(super) fn landscape(st: &Landscape, seat: &Seat, lod: Lod) -> Option<Model> 
         c.centre.y += shift(c.centre.x, c.centre.z);
     }
     m.colliders = colliders;
-    super::monuments::details(&mut m, name, year, lod, shift);
+    super::monuments::details(&mut m, name, &st.raised, lod, shift);
     Some(m)
 }
 

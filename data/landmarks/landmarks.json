@@ -30,7 +30,7 @@
           "model": "cultural_site",
           "params": {
             "site": "pearl",
-            "year": 1991
+            "phase": "footings"
           },
           "caption": "foundation works in Pudong",
           "sources": [
@@ -45,7 +45,7 @@
           "model": "cultural_site",
           "params": {
             "site": "pearl",
-            "year": 1994
+            "phase": "tower"
           },
           "caption": "three concrete shafts and the pink observation spheres",
           "sources": [
@@ -348,7 +348,7 @@
           "model": "cultural_site",
           "params": {
             "site": "chambord",
-            "year": 1519
+            "phase": "keep-begun"
           },
           "caption": "the square keep under construction",
           "sources": [
@@ -362,7 +362,7 @@
           "model": "cultural_site",
           "params": {
             "site": "chambord",
-            "year": 1539
+            "phase": "keep"
           },
           "caption": "keep, corner towers and central lantern",
           "sources": [
@@ -376,7 +376,7 @@
           "model": "cultural_site",
           "params": {
             "site": "chambord",
-            "year": 1685
+            "phase": "wings"
           },
           "caption": "flanking wings and enclosed courtyard",
           "sources": [
@@ -1174,7 +1174,7 @@
           "model": "cultural_site",
           "params": {
             "site": "arch",
-            "year": 1963
+            "phase": "legs"
           },
           "caption": "stainless-steel legs rising beside the Mississippi",
           "sources": [
@@ -1188,7 +1188,7 @@
           "model": "cultural_site",
           "params": {
             "site": "arch",
-            "year": 1965
+            "phase": "complete"
           },
           "caption": "completed stainless-steel catenary",
           "sources": [
@@ -1229,8 +1229,7 @@
           "state": "built",
           "model": "cultural_site",
           "params": {
-            "site": "spring-buddha",
-            "year": 2008
+            "site": "spring-buddha"
           },
           "caption": "bronze Vairocana and the lotus throne",
           "sources": [
@@ -1269,8 +1268,7 @@
           "state": "built",
           "model": "cultural_site",
           "params": {
-            "site": "needle",
-            "year": 1962
+            "site": "needle"
           },
           "caption": "observation saucer above the Seattle fairgrounds",
           "sources": [
@@ -1329,7 +1327,7 @@
           "model": "cultural_site",
           "params": {
             "site": "burj",
-            "year": 1996
+            "phase": "island"
           },
           "caption": "reclaimed hotel island",
           "sources": [
@@ -1344,7 +1342,7 @@
           "model": "cultural_site",
           "params": {
             "site": "burj",
-            "year": 1999
+            "phase": "hotel"
           },
           "caption": "sail hotel and bridge from Jumeirah Beach",
           "sources": [
@@ -1360,7 +1358,7 @@
           "model": "cultural_site",
           "params": {
             "site": "burj",
-            "year": 2016
+            "phase": "terrace"
           },
           "caption": "seaward leisure terrace added",
           "sources": [
@@ -1628,7 +1626,7 @@
           "model": "channel_terminal",
           "params": {
             "site": "folkestone",
-            "year": 1988,
+            "phase": "earthworks",
             "ground_step_m": 60
           },
           "caption": "earthworks for the shuttle terminal",
@@ -1645,7 +1643,7 @@
           "model": "channel_terminal",
           "params": {
             "site": "folkestone",
-            "year": 1991,
+            "phase": "platforms",
             "ground_step_m": 60
           },
           "caption": "loading platforms and approach works under construction",
@@ -1662,7 +1660,7 @@
           "model": "channel_terminal",
           "params": {
             "site": "folkestone",
-            "year": 1994,
+            "phase": "open",
             "ground_step_m": 60
           },
           "caption": "surface rail approaches, vehicle platforms and running-tunnel portals",
@@ -2097,7 +2095,7 @@
           "model": "channel_terminal",
           "params": {
             "site": "coquelles",
-            "year": 1988,
+            "phase": "earthworks",
             "ground_step_m": 60
           },
           "caption": "earthworks for the shuttle terminal",
@@ -2114,7 +2112,7 @@
           "model": "channel_terminal",
           "params": {
             "site": "coquelles",
-            "year": 1991,
+            "phase": "platforms",
             "ground_step_m": 60
           },
           "caption": "loading platforms and approach works under construction",
@@ -2131,7 +2129,7 @@
           "model": "channel_terminal",
           "params": {
             "site": "coquelles",
-            "year": 1994,
+            "phase": "open",
             "ground_step_m": 60
           },
           "caption": "surface rail approaches, vehicle platforms and running-tunnel portals",
@@ -2217,7 +2215,7 @@
           "model": "european_monument",
           "params": {
             "site": "naples",
-            "year": 1154
+            "phase": "norman"
           },
           "caption": "Norman keep on the tuff islet of Megaride",
           "sources": [
@@ -2232,7 +2230,7 @@
           "model": "european_monument",
           "params": {
             "site": "naples",
-            "year": 1279
+            "phase": "angevin"
           },
           "caption": "Angevin castle with high towers",
           "sources": [
@@ -2247,7 +2245,7 @@
           "model": "european_monument",
           "params": {
             "site": "naples",
-            "year": 1450
+            "phase": "aragonese"
           },
           "caption": "Aragonese ramparts and lowered towers",
           "sources": [
@@ -2262,7 +2260,7 @@
           "model": "european_monument",
           "params": {
             "site": "naples",
-            "year": 1503
+            "phase": "bastioned"
           },
           "caption": "bastioned sea castle with artillery terraces",
           "sources": [
@@ -2277,7 +2275,7 @@
           "model": "european_monument",
           "params": {
             "site": "naples",
-            "year": 1900
+            "phase": "harbour-arm"
           },
           "caption": "sea castle above Borgo Marinari and the Santa Lucia harbour arm",
           "sources": [
@@ -2347,7 +2345,7 @@
           "model": "european_monument",
           "params": {
             "site": "prague",
-            "year": 880,
+            "phase": "stronghold",
             "ground_step_m": 20
           },
           "caption": "earthen stronghold and Church of the Virgin Mary",
@@ -2363,7 +2361,7 @@
           "model": "european_monument",
           "params": {
             "site": "prague",
-            "year": 925,
+            "phase": "rotunda",
             "ground_step_m": 20
           },
           "caption": "St. Vitus rotunda and St. George’s",
@@ -2379,7 +2377,7 @@
           "model": "european_monument",
           "params": {
             "site": "prague",
-            "year": 1060,
+            "phase": "romanesque",
             "ground_step_m": 20
           },
           "caption": "Romanesque basilica with two steeples",
@@ -2395,7 +2393,7 @@
           "model": "european_monument",
           "params": {
             "site": "prague",
-            "year": 1344,
+            "phase": "gothic-begun",
             "ground_step_m": 20
           },
           "caption": "Gothic choir under construction",
@@ -2411,7 +2409,7 @@
           "model": "european_monument",
           "params": {
             "site": "prague",
-            "year": 1419,
+            "phase": "gothic-choir",
             "ground_step_m": 20
           },
           "caption": "medieval choir and unfinished south tower",
@@ -2427,7 +2425,7 @@
           "model": "european_monument",
           "params": {
             "site": "prague",
-            "year": 1502,
+            "phase": "vladislav-hall",
             "ground_step_m": 20
           },
           "caption": "Vladislav Hall above the ramparts",
@@ -2443,7 +2441,7 @@
           "model": "european_monument",
           "params": {
             "site": "prague",
-            "year": 1775,
+            "phase": "theresian",
             "ground_step_m": 20
           },
           "caption": "Theresian courtyards and the south tower",
@@ -2459,7 +2457,7 @@
           "model": "european_monument",
           "params": {
             "site": "prague",
-            "year": 1929,
+            "phase": "completed",
             "ground_step_m": 20
           },
           "caption": "cathedral completed with its twin west towers",
@@ -2505,7 +2503,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1734
+            "phase": "customs-gate"
           },
           "caption": "the western customs gate",
           "sources": [
@@ -2520,7 +2518,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1788
+            "phase": "under-construction"
           },
           "caption": "new Doric gate under construction",
           "sources": [
@@ -2535,7 +2533,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1791
+            "phase": "bare"
           },
           "caption": "five passages through the Doric gate",
           "sources": [
@@ -2550,7 +2548,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1793
+            "phase": "quadriga"
           },
           "caption": "Schadow’s Quadriga crowns the gate",
           "sources": [
@@ -2565,7 +2563,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1806
+            "phase": "quadriga-in-paris"
           },
           "caption": "the Quadriga removed to Paris",
           "sources": [
@@ -2580,7 +2578,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1814
+            "phase": "quadriga-returned"
           },
           "caption": "the Quadriga returned to Berlin",
           "sources": [
@@ -2595,7 +2593,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1945
+            "phase": "war-damaged"
           },
           "caption": "gate and Quadriga damaged in the war",
           "sources": [
@@ -2610,7 +2608,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1958
+            "phase": "rebuilt"
           },
           "caption": "reconstructed gate with replacement Quadriga",
           "sources": [
@@ -2625,7 +2623,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1961
+            "phase": "behind-the-wall"
           },
           "caption": "gate isolated behind the Berlin Wall",
           "sources": [
@@ -2640,7 +2638,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1989
+            "phase": "crossing-reopened"
           },
           "caption": "border crossing reopened at the gate",
           "sources": [
@@ -2655,7 +2653,7 @@
           "model": "european_monument",
           "params": {
             "site": "berlin",
-            "year": 1990
+            "phase": "wall-dismantled"
           },
           "caption": "wall dismantled and the roadway reopened",
           "sources": [
@@ -37311,6 +37309,20 @@
           ]
         },
         {
+          "from": 1719,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1719
+          },
+          "caption": "Thornhill’s paintings finished in the dome, 1719",
+          "sources": [
+            "https://www.stpauls.co.uk/our-timeline (Sir James Thornhill's dome murals completed between 1716 and 1719)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the cathedral's 3D parts"
+          ]
+        },
+        {
           "from": 1800,
           "state": "altered",
           "model": "surveyed_parts",
@@ -37322,6 +37334,50 @@
           "sources": [
             "https://en.wikipedia.org/wiki/St_Paul%27s_Cathedral (Wren's cathedral begun June 1675, completed 1710; the dome and lantern to 111 m)",
             "Builder's estimates: Old St Paul's laid out on Wren's axis with its crossing under the dome, its vaults 28 m and aisles 16 m; which of Wren's parts stand from 1675 or 1708; the stone's colours"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1860
+          },
+          "caption": "the organ screen taken down, 1860",
+          "sources": [
+            "https://archive.spectator.co.uk/article/29th-september-1860/21/the-improvements-and-restorations-going-on-in-st-p (The Spectator, 29 September 1860: the organ and screen to be removed to open the choir to the nave, the organ to stand at the side of the choir)",
+            "https://stpauls.co.uk/organs (the organ's case halved and set on either side of the quire in the 1870s; the model shows both halves from 1860)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the cathedral's 3D parts"
+          ]
+        },
+        {
+          "from": 1891,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1891
+          },
+          "caption": "Richmond’s mosaics gild the quire, 1891–1904",
+          "sources": [
+            "https://www.stpauls.co.uk/our-timeline (William Blake Richmond's quire mosaics begun in 1891 and completed in 1904)",
+            "Builder's estimate: the vault is shown gilded from the year the work began",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the cathedral's 3D parts"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1958
+          },
+          "caption": "the new high altar under its baldacchino, 1958",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Paul%27s_Cathedral (the high altar destroyed by a bomb in October 1940; the present high altar and baldacchino by Godfrey Allen and Stephen Dykes Bower, completed in 1958)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the cathedral's 3D parts"
           ]
         },
         {
@@ -49111,7 +49167,10 @@
           "model": "surveyed_landscape",
           "params": {
             "site": "karnak",
-            "phase": -1500
+            "phase": -1500,
+            "raised": [
+              "thutmose-obelisk"
+            ]
           },
           "caption": "Thutmose I pylons and obelisk",
           "top_m": 21.8,
@@ -49126,7 +49185,11 @@
           "model": "surveyed_landscape",
           "params": {
             "site": "karnak",
-            "phase": -1450
+            "phase": -1450,
+            "raised": [
+              "thutmose-obelisk",
+              "hatshepsut-obelisk"
+            ]
           },
           "caption": "Akhmenu and the Sacred Lake",
           "top_m": 29.5,
@@ -49141,7 +49204,13 @@
           "model": "surveyed_landscape",
           "params": {
             "site": "karnak",
-            "phase": -1270
+            "phase": -1270,
+            "raised": [
+              "thutmose-obelisk",
+              "hatshepsut-obelisk",
+              "hypostyle-hall",
+              "clerestory"
+            ]
           },
           "caption": "Great Hypostyle Hall · Ramesside period",
           "top_m": 29.5,
@@ -49156,7 +49225,13 @@
           "model": "surveyed_landscape",
           "params": {
             "site": "karnak",
-            "phase": -1160
+            "phase": -1160,
+            "raised": [
+              "thutmose-obelisk",
+              "hatshepsut-obelisk",
+              "hypostyle-hall",
+              "clerestory"
+            ]
           },
           "caption": "temples of Khonsu and Ramesses III",
           "top_m": 29.5,
@@ -49172,7 +49247,13 @@
           "model": "surveyed_landscape",
           "params": {
             "site": "karnak",
-            "phase": -360
+            "phase": -360,
+            "raised": [
+              "thutmose-obelisk",
+              "hatshepsut-obelisk",
+              "hypostyle-hall",
+              "clerestory"
+            ]
           },
           "caption": "unfinished first pylon",
           "top_m": 32,
@@ -49187,7 +49268,12 @@
           "model": "surveyed_landscape",
           "params": {
             "site": "karnak",
-            "phase": 400
+            "phase": 400,
+            "raised": [
+              "thutmose-obelisk",
+              "hatshepsut-obelisk",
+              "hypostyle-hall"
+            ]
           },
           "caption": "open Hypostyle Hall and standing obelisks",
           "top_m": 32,
@@ -49244,7 +49330,11 @@
           "model": "surveyed_landscape",
           "params": {
             "site": "borobudur",
-            "phase": 1000
+            "phase": 1000,
+            "raised": [
+              "broken-stupas",
+              "overgrowth"
+            ]
           },
           "caption": "overgrown galleries",
           "top_m": 39,
@@ -49259,7 +49349,10 @@
           "model": "surveyed_landscape",
           "params": {
             "site": "borobudur",
-            "phase": 1814
+            "phase": 1814,
+            "raised": [
+              "broken-stupas"
+            ]
           },
           "caption": "clearance begins · 1814",
           "top_m": 39,
@@ -50879,7 +50972,7 @@
           "model": "national_mall",
           "params": {
             "feature": "capitol",
-            "year": 1800
+            "phase": "north-wing"
           },
           "caption": "the north wing houses Congress",
           "sources": [
@@ -50893,7 +50986,7 @@
           "model": "national_mall",
           "params": {
             "feature": "capitol",
-            "year": 1826
+            "phase": "first-dome"
           },
           "caption": "two wings and the first central dome",
           "sources": [
@@ -50907,7 +51000,7 @@
           "model": "national_mall",
           "params": {
             "feature": "capitol",
-            "year": 1857
+            "phase": "house-wing"
           },
           "caption": "the new House wing opens",
           "sources": [
@@ -50921,7 +51014,7 @@
           "model": "national_mall",
           "params": {
             "feature": "capitol",
-            "year": 1863
+            "phase": "iron-dome"
           },
           "caption": "the cast-iron dome crowns the Capitol",
           "sources": [
@@ -50960,8 +51053,7 @@
           "state": "built",
           "model": "national_mall",
           "params": {
-            "feature": "lawn",
-            "year": 1936
+            "feature": "lawn"
           },
           "caption": "elm-lined lawn along the McMillan axis",
           "sources": [
@@ -51001,7 +51093,7 @@
           "model": "national_mall",
           "params": {
             "feature": "obelisk",
-            "year": 1854
+            "phase": "stump"
           },
           "caption": "the unfinished obelisk stands 46 m high",
           "sources": [
@@ -51014,7 +51106,7 @@
           "model": "national_mall",
           "params": {
             "feature": "obelisk",
-            "year": 1884
+            "phase": "finished"
           },
           "caption": "marble pyramidion completes the obelisk",
           "sources": [
@@ -51053,8 +51145,7 @@
           "state": "built",
           "model": "national_mall",
           "params": {
-            "feature": "lincoln",
-            "year": 1922
+            "feature": "lincoln"
           },
           "caption": "thirty-six columns surround the memorial chamber",
           "sources": [
@@ -51093,8 +51184,7 @@
           "state": "built",
           "model": "national_mall",
           "params": {
-            "feature": "pool",
-            "year": 1923
+            "feature": "pool"
           },
           "caption": "the reflecting pool links the monuments",
           "sources": [
@@ -51750,6 +51840,35 @@
             "https://www.openstreetmap.org/relation/1567699 (part outlines, heights and roof forms, © OpenStreetMap contributors, ODbL 1.0). The Hall represents the surviving medieval palace; the modern palace is grouped by wing and tower opening dates."
           ],
           "from": 1099
+        },
+        {
+          "state": "altered",
+          "model": "westminster",
+          "params": {
+            "site": "westminster",
+            "year": 1297
+          },
+          "caption": "St Stephen’s Chapel rising beside Westminster Hall",
+          "sources": [
+            "https://www.parliament.uk/about/living-heritage/building/palace/ststephenschapel/key-dates/keydates1097-14th-/ (St Stephen's Chapel begun by Edward I in 1292–97, finished in 1348 and painted by 1363). The model shows the finished chapel from 1297.",
+            "https://www.openstreetmap.org/relation/1567699 (part outlines, heights and roof forms, © OpenStreetMap contributors, ODbL 1.0). The medieval buildings' outlines are schematic."
+          ],
+          "from": 1297
+        },
+        {
+          "state": "altered",
+          "model": "westminster",
+          "params": {
+            "site": "westminster",
+            "year": 1400
+          },
+          "caption": "royal halls and St Stephen’s Chapel beside Westminster Hall",
+          "sources": [
+            "https://www.parliament.uk/about/living-heritage/building/palace/ststephenschapel/key-dates/keydates1097-14th-/ (Westminster Hall rebuilt in its present form in 1393–99).",
+            "https://en.wikipedia.org/wiki/White_Chamber (the lesser hall south of Westminster Hall, built about 1167, remodelled by Henry III and gutted by the fire of 1834). About 1400 stands in for the palace's southern halls.",
+            "https://www.openstreetmap.org/relation/1567699 (part outlines, heights and roof forms, © OpenStreetMap contributors, ODbL 1.0). The medieval buildings' outlines are schematic."
+          ],
+          "from": 1400
         },
         {
           "state": "ruined",
@@ -53301,7 +53420,7 @@
           "state": "built",
           "model": "roman_milecastle",
           "params": {
-            "year": 128
+            "phase": "garrisoned"
           },
           "caption": "Castle Nick milecastle on the Roman frontier",
           "sources": [
@@ -53314,7 +53433,7 @@
           "state": "altered",
           "model": "roman_milecastle",
           "params": {
-            "year": 300
+            "phase": "late-roman"
           },
           "caption": "late Roman buildings within the milecastle",
           "sources": [
@@ -53327,7 +53446,7 @@
           "state": "altered",
           "model": "roman_milecastle",
           "params": {
-            "year": 410
+            "phase": "abandoned"
           },
           "caption": "milecastle after Roman withdrawal",
           "sources": [
@@ -53340,7 +53459,7 @@
           "state": "ruined",
           "model": "roman_milecastle",
           "params": {
-            "year": 1066
+            "phase": "ruined"
           },
           "caption": "surviving milecastle foundations",
           "sources": [
@@ -53353,7 +53472,7 @@
           "state": "ruined",
           "model": "roman_milecastle",
           "params": {
-            "year": 1987
+            "phase": "excavated"
           },
           "caption": "excavated foundations at Castle Nick",
           "sources": [

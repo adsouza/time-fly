@@ -4,7 +4,7 @@ use super::models::{Lod, Model};
 use super::parts::{face, slab};
 use crate::prelude::*;
 use timefly_core::landmarks::lines::CASTLE_NICK;
-use timefly_core::landmarks::params::sites::Year;
+use timefly_core::landmarks::params::phases::{Milecastle, RomanMilecastle};
 
 const STONE: [[u8; 3]; 6] = [
     [105, 102, 88],
@@ -148,8 +148,8 @@ fn roof(m: &mut Model, centre: Vec2, length: f32, width: f32, eaves: f32, angle:
     m.extend_turned(gable, centre, angle);
 }
 
-pub(super) fn build(st: &Year, lod: Lod) -> Option<Model> {
-    let year = st.year;
+pub(super) fn build(st: &RomanMilecastle, lod: Lod) -> Option<Model> {
+    let phase = st.phase;
     let p: Vec<_> = CASTLE_NICK
         .outline
         .iter()
@@ -157,15 +157,15 @@ pub(super) fn build(st: &Year, lod: Lod) -> Option<Model> {
         .map(Vec2::from_array)
         .collect();
     let mut m = Model::default();
-    let occupied = year < 410;
-    let modern = year >= 1987;
+    let occupied = phase < Milecastle::Abandoned;
+    let modern = phase >= Milecastle::Excavated;
     let north = p[8];
     let east = (p[7] - p[9]).normalize();
     let south = Vec2::new(-east.y, east.x);
     let south_gate = p[2];
     let height = if occupied {
         4.4
-    } else if year < 1066 {
+    } else if phase < Milecastle::Ruined {
         2.75
     } else {
         1.30
@@ -214,7 +214,7 @@ pub(super) fn build(st: &Year, lod: Lod) -> Option<Model> {
             );
         }
     }
-    if year >= 300 {
+    if phase >= Milecastle::LateRoman {
         // The north gate was narrowed during the later occupation (HER N6561).
         run(
             &mut m,
@@ -246,7 +246,7 @@ pub(super) fn build(st: &Year, lod: Lod) -> Option<Model> {
     // Early barracks along the side walls gave way to smaller late Roman
     // buildings. Low partitions reappear in the excavated, consolidated site.
     let floor = |x: f32, z: f32| north + east * x + south * z;
-    let huts: &[(f32, f32, f32, f32)] = if year < 300 {
+    let huts: &[(f32, f32, f32, f32)] = if phase < Milecastle::LateRoman {
         &[(-5.4, 11., 3.8, 12.), (5.5, 10.7, 3.6, 10.6)]
     } else {
         &[
@@ -258,7 +258,7 @@ pub(super) fn build(st: &Year, lod: Lod) -> Option<Model> {
     for (k, &(x, z, w, l)) in huts.iter().enumerate() {
         let h = if occupied {
             2.65
-        } else if year < 1066 {
+        } else if phase < Milecastle::Ruined {
             1.35
         } else if modern {
             0.54
@@ -306,22 +306,22 @@ mod tests {
     #[test]
     fn castle_nick_preserves_the_surveyed_north_gateway_through_time() {
         let gate = Vec2::from_array(CASTLE_NICK.outline[8]);
-        for (year, roofed) in [
-            (128, true),
-            (300, true),
-            (410, false),
-            (1066, false),
-            (1987, false),
+        for (phase, roofed) in [
+            ("garrisoned", true),
+            ("late-roman", true),
+            ("abandoned", false),
+            ("ruined", false),
+            ("excavated", false),
         ] {
-            let p = serde_json::json!({"year":year});
+            let p = serde_json::json!({"phase":phase});
             let m = build(&serde_json::from_value(p).unwrap(), Lod::Full).unwrap();
             let hits = |y| {
                 m.colliders.iter().any(|c| {
                     ((Vec3::new(gate.x, y, gate.y) - c.centre).abs() - c.half).max_element() <= 0.
                 })
             };
-            assert!(!hits(1.3), "blocked passage in {year}");
-            assert_eq!(hits(5.4), roofed, "gatehouse in {year}");
+            assert!(!hits(1.3), "blocked passage when {phase}");
+            assert_eq!(hits(5.4), roofed, "gatehouse when {phase}");
         }
     }
 }

@@ -444,7 +444,12 @@ fn extent(ring: &[Vec2]) -> (Vec2, Vec2) {
 
 pub(super) fn castle(year: CalendarYear, lod: Lod) -> Model {
     let mut m = Model::default();
-    if year < 1869 {
+    let mut begun = OUTLINES
+        .castle
+        .iter()
+        .filter(|part| part.start <= year)
+        .peekable();
+    if begun.peek().is_none() {
         // Two fragmentary predecessor sites occupied the western and eastern
         // ends of the ridge. No reconstructed medieval roofs are implied.
         for (x, z, h) in [
@@ -472,7 +477,7 @@ pub(super) fn castle(year: CalendarYear, lod: Lod) -> Model {
         }
         return m;
     }
-    for part in OUTLINES.castle.iter().filter(|part| part.start <= year) {
+    for part in begun {
         let ring: Vec<_> = part.ring.iter().copied().map(Vec2::from_array).collect();
         let (p, size) = extent(&ring);
         let wall = if part.kind == "gate" {

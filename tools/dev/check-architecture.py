@@ -306,6 +306,15 @@ RAW_DATES = re.compile(
     r"|\bmade_ce\s*:\s*i32\b"
 )
 
+# A landmark's dates are its stages' and its site files' (`data/landmarks`), once. The models ask
+# for a stage's phase (`params::phases`) or a site's dated `Feature`, and hold no year of their own.
+LANDMARK_DATES = re.compile(
+    r"\b(?:year|from|until|phase|y)\s*(?:[<>]=?|[!=]=)\s*-?\d{3,4}\b(?!\.)"
+    r"|\(-?\d{3,4}\.\.=?-?\d{3,4}\)\s*\.contains\(&"
+    r"|\bCalendarYear\(\s*-?\d+"
+    r"|\bconst\s+\w+\s*:\s*(?:i32|CalendarYear)\s*=\s*-?\d{3,4}\b"
+)
+
 # A shell system gathers from the ECS, hands the data to a decide fn that unit tests reach
 # without an App, and applies what it returns (review 3 §2.2). A system whose own body has more
 # than FAT_SYSTEM_BRANCHES branches (`if`, `match` arms, loops, `&&`, `||`, `?`) has grown a
@@ -831,6 +840,9 @@ def violations(
                     if RAW_AGES.fullmatch(raw.group()):
                         continue
                     yield f"{relative}: `{raw.group()}` should be a CalendarYear (YearsBp::year)"
+            if crate in landmark_roots and not path.stem.endswith("_tests"):
+                for raw in LANDMARK_DATES.finditer(source):
+                    yield f"{relative}: `{raw.group()}` dates a landmark in code; name a phase or a Feature in data/landmarks"
             if crate == app_root and not path.stem.endswith("_tests"):
                 for name, branches in system_branches(source):
                     key = f"{relative.as_posix()}::{name}"
@@ -1117,6 +1129,11 @@ def check_negative_examples():
             "fn add(meshes: &mut Assets<Mesh>) {} "
             "#[cfg(test)] mod tests { fn t(q: Query<&A>) {} }"
         )
+        (lm / "src/dated.rs").write_text(
+            "const TOPPED: i32 = 1970; fn keep(m: &mut Model, year: CalendarYear, y: f32) { "
+            "if year >= 1685 && y < 360.0 { wings(m); } if (1806..1814).contains(&year) { bare(m); } "
+            "if year < CalendarYear(1134) { early(m); } }"
+        )
         (lm / "src/ages.rs").write_text("fn shown(age: f64, survey_year: Option<f32>) -> f64 { age }")
         (app / "src/args.rs").write_text("use crate::diagnostics::probe;")
         (app / "src/diagnostics").mkdir()
@@ -1268,6 +1285,10 @@ def check_negative_examples():
             "landmarks.rs: `made_ce: i32` should be a YearCe or CalendarYear",
             "mat.rs must use the application writer for Assets<TerrainMaterial>",
             "SHELL_SUPPORT cycle through args, diagnostics",
+            *(
+                f"dated.rs: `{raw}` dates a landmark in code; name a phase or a Feature in data/landmarks"
+                for raw in ("const TOPPED: i32 = 1970", "year >= 1685", "(1806..1814).contains(&", "CalendarYear(1134")
+            ),
             "ages.rs: `age: f64` should be a YearsBp (or YearsBp::date)",
             "ages.rs: `survey_year: Option<f32` should be a YearCe or CalendarYear",
             "timefly_wildlife/herd.rs uses the ECS (Query<); spawn in the shell's wildlife",

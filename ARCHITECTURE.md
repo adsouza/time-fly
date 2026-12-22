@@ -486,7 +486,10 @@ tables and answers that depend only on the place and the age.
   which landmarks reach a region, in what stage and where their footprints lie; captions read
   "Name · stage". Each stage's model params are parsed at table load into a typed
   `landmarks::params::Params` (one struct per model, years as `CalendarYear`); a stage that
-  doesn't parse fails the load instead of drawing nothing.
+  doesn't parse fails the load instead of drawing nothing. The table and the site files hold every
+  date: a model asks for its stage's phase (`landmarks::params::phases`) or whether a dated
+  `Feature` of its site is there, and the checker refuses a year compared in
+  `timefly_landmarks`.
 - **The works index** (`timefly_core::works`): every built footprint in a region (airport strips,
   landmarks, wall courses, canals) in one bucketed index, so plants, boulders, crops, houses and
   rock ask one place whether a point is taken. `works::grade` is the one pass that bakes works

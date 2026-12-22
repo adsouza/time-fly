@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use timefly_core::landmarks::table::shipped;
 
 use super::*;
@@ -552,4 +554,65 @@ fn looking_up_inside_hagia_sophia_never_shows_the_sky() {
             );
         }
     }
+}
+
+/// A site's stages follow its dates: at every stop the stage standing there draws the parts, the
+/// walls and the features the site's file has at the stop's own year. A date between two stages
+/// would show late, or never, as Westminster's royal halls and St Paul's painted dome once did.
+#[test]
+fn every_stop_draws_what_the_site_file_has_that_year() {
+    use timefly_core::deep_time::StopCatalog;
+    use timefly_core::landmarks::params::Params;
+    use timefly_core::landmarks::{standing_at, table};
+
+    let mut checked = BTreeMap::new();
+    for entry in &table::shipped().entries {
+        for stop in StopCatalog::shipped().stops() {
+            let Some(stage) = standing_at(entry, stop.age) else {
+                continue;
+            };
+            let (Params::SurveyedParts(p) | Params::Westminster(p)) = &stage.params else {
+                continue;
+            };
+            let site = Site::named(&p.site).expect("a surveyed site");
+            let look = |year| {
+                let era = site.at(year);
+                let parts: Vec<_> = era.parts().map(|(i, _)| i).collect();
+                let there: Vec<_> = site.features.keys().filter(|f| era.has(**f)).collect();
+                (parts, there, era.walls())
+            };
+            let year = stop.age.year();
+            assert!(
+                look(p.year) == look(year),
+                "{} at {year:?}: its stage of {:?} draws another year",
+                entry.id,
+                stage.from
+            );
+            *checked.entry(p.site.clone()).or_insert(0) += 1;
+        }
+    }
+    let named: BTreeSet<_> = SITES.iter().map(|(name, _)| (*name).to_owned()).collect();
+    assert_eq!(checked.into_keys().collect::<BTreeSet<_>>(), named);
+}
+
+/// Every feature the code can ask for is dated in exactly one site's file.
+#[test]
+fn every_feature_is_dated() {
+    let mut dated: Vec<_> = SITES
+        .iter()
+        .flat_map(|(name, _)| {
+            Site::named(name)
+                .expect("a surveyed site")
+                .features
+                .into_keys()
+        })
+        .collect();
+    dated.sort();
+    let all: Vec<_> = (0..dated.len()).collect();
+    assert_eq!(dated.iter().map(|f| *f as usize).collect::<Vec<_>>(), all);
+    assert_eq!(
+        dated.last(),
+        Some(&Feature::VictoriaTower),
+        "the last feature"
+    );
 }

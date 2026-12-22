@@ -110,6 +110,8 @@ BUILDINGS = {
     "Student Village": (1965, "brown", 2),
     **{f"{q} {n}": (1965, "brown", 4) for q in ("North", "East", "South", "West") for n in range(1, 7)},
 }
+# The year a building's last floors were done, where they followed its opening.
+TOPPED = {"Dana Porter Library": 1970}
 RESIDENCES = ("St. Jerome's University Residence", "United College G", "Student Village",
               "North ", "East 1", "East 2", "East 3", "East 4", "East 5", "East 6", "South 1",
               "South 2", "South 3", "South 4", "South 5", "South 6", "West ")
@@ -359,7 +361,8 @@ def bake(cache):
                 if not b[1] and (p := plant(b[0].intersection(frame))):
                     row["plant"] = [*at(p[0], p[1]), p[2], p[3]]
                 rows.append(row)
-            out["buildings"].append({"name": name or "", "from": year, "facade": facade,
+            topped = {"topped": TOPPED[name]} if name in TOPPED else {}
+            out["buildings"].append({"name": name or "", "from": year, **topped, "facade": facade,
                                      "storey": storey, "blocks": rows})
         out["buildings"].sort(key=lambda b: (b["from"], b["name"], b["blocks"][0]["at"][0]))
         for p in solid(water.intersection(frame)):

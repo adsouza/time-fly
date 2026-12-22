@@ -1,4 +1,5 @@
 //! Landmarks drawn from a surveyed site file, chosen by `site` and dated by a year or phase.
+use super::phases::Raised;
 use crate::deep_time::CalendarYear;
 use serde::Deserialize;
 
@@ -120,24 +121,13 @@ pub struct SitePhase {
     pub phase: String,
 }
 
-/// A surveyed site as it stood in a year (`cultural_site`, `historic_precinct`,
-/// `surveyed_parts`, `surveyed_mound`, `westminster`).
+/// A surveyed site as it stood in a year (`historic_precinct`, `surveyed_parts`,
+/// `surveyed_mound`, `westminster`).
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct SiteYear {
     pub site: String,
     pub year: CalendarYear,
-}
-
-/// A surveyed site as it stood in a year, seated on the drawn ground sampled every
-/// `ground_step_m` (`channel_terminal`, `european_monument`).
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
-pub struct GroundedSiteYear {
-    pub site: String,
-    pub year: CalendarYear,
-    #[serde(default)]
-    pub ground_step_m: Option<f32>,
 }
 
 /// A surveyed site at a named phase, seated on the drawn ground sampled every
@@ -158,6 +148,9 @@ pub struct Landscape {
     pub site: String,
     /// The year whose layers are drawn.
     pub phase: CalendarYear,
+    /// What the model raises above the surveyed outlines.
+    #[serde(default)]
+    pub raised: Vec<Raised>,
     #[serde(default)]
     pub ground_step_m: Option<f32>,
 }
@@ -251,7 +244,7 @@ pub struct NubianCemetery {
     pub tombs_m: Option<Vec<[f32; 4]>>,
 }
 
-/// A landmark drawn as it stood in a year (`roman_milecastle`, `neuschwanstein`).
+/// A landmark drawn as it stood in a year (`neuschwanstein`).
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Year {
@@ -334,14 +327,6 @@ pub enum StatueState {
     None,
     Rising,
     Built,
-}
-
-/// A feature of the National Mall as it stood in a year (`national_mall`).
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
-pub struct MallFeature {
-    pub feature: String,
-    pub year: CalendarYear,
 }
 
 /// Land reclaimed from the sea in surveyed outlines (`reclaimed_shores`).

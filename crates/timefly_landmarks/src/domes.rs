@@ -16,6 +16,10 @@
 //! radius, and a gable `roof_m` over a four-cornered outline, its ridge along the longer sides,
 //! always in lead. `finish` names the walls' stuff: `walls` (its colour by date in
 //! `walls`, the plaster as each restoration left it), `lead`, `stone`, `brick` or `gilt`.
+//! `features` dates what the code draws itself, such as a belfry or an organ screen: the code
+//! asks whether a [`Feature`] is there ([`Site::at`]) and holds no dates of its own.
+
+use std::collections::BTreeMap;
 
 use crate::prelude::*;
 use serde::Deserialize;
@@ -78,6 +82,72 @@ pub(super) enum Finish {
     Gilt,
 }
 
+/// What the code draws on a site beside its surveyed parts, for the years the site's file gives.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "kebab-case")]
+pub(super) enum Feature {
+    // Hagia Sophia's churches before the basilica.
+    FirstChurch,
+    FirstChurchRuins,
+    SecondChurch,
+    /// Justinian's building site.
+    BasilicaWorks,
+    Basilica,
+    // The basilica's dome, and the times it fell.
+    /// The first, shallower dome.
+    LowDome,
+    EastDomeFallen,
+    WestDomeFallen,
+    // Its uses.
+    Church,
+    /// The mosque before it was a museum: crimson carpets and plastered mosaics.
+    OttomanMosque,
+    Museum,
+    // What was added to it.
+    FossatiStripes,
+    LatinBelfry,
+    GreatButtresses,
+    WoodenMinaret,
+    SoutheastMinaret,
+    NortheastMinaret,
+    Madrasa,
+    /// Sinan's buttresses and his two western minarets.
+    SinanWorks,
+    PrincesTomb,
+    BaptisteryTomb,
+    AblutionFountain,
+    ClockHouse,
+    Medallions,
+    PropylaeumRuins,
+    // St Paul's.
+    /// Wren's cathedral with its dome up, hollow up close.
+    WrenInterior,
+    ThornhillPaintings,
+    OrganScreen,
+    QuireMosaics,
+    Baldacchino,
+    SootyStone,
+    CleanedStone,
+    // The Palace of Westminster.
+    ClockTower,
+    VictoriaTower,
+}
+
+/// From a year on, until another.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Span {
+    #[serde(default)]
+    pub(super) from: Option<i32>,
+    #[serde(default)]
+    pub(super) until: Option<i32>,
+}
+
+/// Whether `year` lies from `from` until before `until`.
+fn holds(from: Option<i32>, until: Option<i32>, year: CalendarYear) -> bool {
+    from.is_none_or(|f| f <= year) && until.is_none_or(|u| year < u)
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Part {
@@ -108,9 +178,45 @@ pub(super) struct Walls {
 pub(super) struct Site {
     pub(super) walls: Vec<Walls>,
     pub(super) parts: Vec<Part>,
+    #[serde(default)]
+    pub(super) features: BTreeMap<Feature, Vec<Span>>,
+}
+
+/// A site in one year.
+#[derive(Clone, Copy)]
+pub(super) struct Era<'a> {
+    site: &'a Site,
+    year: CalendarYear,
+}
+
+impl<'a> Era<'a> {
+    /// Whether `feature` is there.
+    pub(super) fn has(self, feature: Feature) -> bool {
+        self.site
+            .features
+            .get(&feature)
+            .is_some_and(|spans| spans.iter().any(|s| holds(s.from, s.until, self.year)))
+    }
+
+    /// The walls' colour.
+    pub(super) fn walls(self) -> [u8; 3] {
+        let walls = &self.site.walls;
+        let now = walls.iter().rev().find(|w| w.from <= self.year);
+        now.unwrap_or(&walls[0]).rgb
+    }
+
+    /// The parts that stand, with their places in the site's file.
+    pub(super) fn parts(self) -> impl Iterator<Item = (usize, &'a Part)> {
+        let parts = self.site.parts.iter().enumerate();
+        parts.filter(move |(_, p)| p.stands(self.year))
+    }
 }
 
 impl Site {
+    pub(super) fn at(&self, year: CalendarYear) -> Era<'_> {
+        Era { site: self, year }
+    }
+
     pub(super) fn named(name: &str) -> Option<Self> {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
         let s: Site = serde_json::from_str(text).ok()?;
@@ -130,7 +236,7 @@ impl Site {
 
 impl Part {
     pub(super) fn stands(&self, year: CalendarYear) -> bool {
-        self.from.is_none_or(|f| f <= year) && self.until.is_none_or(|u| year < u)
+        holds(self.from, self.until, year)
     }
 
     pub(super) fn outline(&self) -> Vec<Vec2> {
@@ -233,30 +339,23 @@ fn gable(m: &mut Model, q: &[Vec2], eaves: f32, top: f32, colour: [u8; 3]) {
 
 /// Params: `site`, `year` (the stage's own: which parts stand and the walls' colour).
 pub fn surveyed_parts(st: &SiteYear, lod: Lod) -> Option<Model> {
-    if st.site == "hagia-sophia" {
-        return super::hagia_sophia::build(st.year, lod);
-    }
     let site = Site::named(&st.site)?;
-    let year = st.year;
-    let walls = site
-        .walls
-        .iter()
-        .rev()
-        .find(|w| w.from <= year)
-        .unwrap_or(&site.walls[0])
-        .rgb;
+    surveyed(&st.site, site.at(st.year), lod)
+}
+
+/// The surveyed site `name` in `era`.
+pub(super) fn surveyed(name: &str, era: Era, lod: Lod) -> Option<Model> {
+    if name == "hagia-sophia" {
+        return super::hagia_sophia::build(era, lod);
+    }
+    let walls = era.walls();
     let mut m = Model::default();
     // Up close Wren's cathedral is hollow: its own shells replace the parts that fill it.
-    let hollow = st.site == "st-pauls" && super::st_pauls::hollow(year, lod);
+    let hollow = lod != Lod::Far && era.has(Feature::WrenInterior);
     if hollow {
-        super::st_pauls::build(&mut m, year, walls, lod);
+        super::st_pauls::build(&mut m, era, walls, lod);
     }
-    for (i, p) in site
-        .parts
-        .iter()
-        .enumerate()
-        .filter(|(_, p)| p.stands(year))
-    {
+    for (i, p) in era.parts() {
         if hollow && super::st_pauls::replaces(i) {
             continue;
         }
