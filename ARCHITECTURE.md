@@ -951,6 +951,14 @@ piece's few files (0.1 to 0.5 MB) arrive while the fly still descends, and waits
 about a second in silence. Only one cloud's piece is kept in memory. The performer has a chair for
 the globe's piece and one for the cloud's, so one dies away as the other starts.
 
+The web page's loading screen has music too, once a click or a tap lets it: the globe's waltz played
+by the clouds' animals, then the first people, then the orchestra, whose part goes round until the
+game is ready. The performer is still in the wasm the page is fetching, so this one is a recording,
+`packaging/web/loading-music.mp3` (0.7 MB, fetched only when asked for), which
+`tools/music/compose_loading.py` writes with its MIDI file. `packaging/web/loading-music.js` plays
+it through Web Audio, which carries on while the engine's start blocks the page, at the player's own
+volume and switch. `audio::music::relieve_the_page` ends it as the globe's music starts.
+
 To hear a change to a score without the game: `cargo run --release -p timefly_score --example
 render out.wav [score.mid]`; a piece for the clouds is played twice, to hear its seam.
 
