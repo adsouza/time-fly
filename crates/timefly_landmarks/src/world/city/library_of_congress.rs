@@ -486,8 +486,9 @@ fn reading_room(m: &mut Model, lod: Lod) {
     for j in 0..cells[1] {
         for i in 0..cells[0] {
             let at = |a: f32, b: f32| {
+                // The octagon's corners fall between two coffers.
                 let p = coffers(
-                    (i as f32 + a) / cells[0] as f32,
+                    (i as f32 + a + 0.5) / cells[0] as f32,
                     (j as f32 + b) / cells[1] as f32,
                 );
                 p + (middle - p).normalize() * 0.1

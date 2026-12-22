@@ -348,6 +348,26 @@ mod tests {
             assert!(through(4.3, 2.5).is_none());
             assert!(through(4.2, a.crown(door) - 0.2).is_some());
             assert!(through(6.0, a.crown(door) + 0.3).is_some());
+            // Every panel of the wall's two sides shows: 12 by 9 m less the opening, twice.
+            let side: f32 = m
+                .triangles()
+                .filter(|t| {
+                    t.iter()
+                        .all(|p| (at(p.x, 0.0, p.z).z.abs() - 0.5).abs() < 1e-4)
+                })
+                .map(|[p, q, r]| {
+                    let n = 0.5 * (q - p).cross(r - p);
+                    let across = at(p.x, 0.0, p.z).z;
+                    at(n.x, 0.0, n.z).z * across.signum()
+                })
+                .sum();
+            let curve = arch_section(2.0, a.point, a.segs);
+            let arch: f32 = curve
+                .windows(2)
+                .map(|w| (w[1].x - w[0].x) * 0.5 * (w[0].y + w[1].y))
+                .sum();
+            let open = 4.0 * 3.0 + arch;
+            assert!((side - 2.0 * (108.0 - open)).abs() < 0.05, "{side}");
         }
     }
 }

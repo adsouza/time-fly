@@ -190,7 +190,7 @@ fn madrasa(s: &mut Site, school: School, front: Vec2, angle: f32) {
         );
         wing.block(
             CYAN,
-            [x + sign * (w + 7.) * 0.5, z - 2., w - 7., 9.25],
+            [x + sign * (w + 7.) * 0.5, z - 2., w - 6.75, 9.25],
             11.5,
             12.25,
         );

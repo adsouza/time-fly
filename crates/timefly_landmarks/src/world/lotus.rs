@@ -169,7 +169,8 @@ fn wedge(lod: Lod) -> Model {
         [-inner, inner],
         [ARCADE, ARCADE + 1.],
         [FLOOR, SPRING],
-        &[[-inner + 1.5, inner - 1.5, FLOOR + 2.6]],
+        // Their crowns stay under the galleries' roof.
+        &[[-inner + 1.5, inner - 1.5, FLOOR + 1.6]],
     );
     // The gallery's ceiling.
     let [a, b] = [ARCADE + 0.2, OUTER];
