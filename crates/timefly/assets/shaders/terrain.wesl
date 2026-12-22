@@ -2802,8 +2802,10 @@ fn paint(
             smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z), paved);
         var substrate = mix(garden_ground, mix(TRACK, METRO_STREET, look.plants.w), paved);
         // Only a laid garden district: a surveyed skyline's far blocks (Manhattan from across
-        // the river) keep their paved substrate in a garden-suburb region.
-        let lots = select(0.0, district.paved * (1.0 - paved), detached);
+        // the river) keep their paved substrate in a garden-suburb region. Its close-set cells
+        // too: one big roof passes the share by itself, and stood on a jagged dark patch in the
+        // lawn (Waterloo's church colleges, 2026-12-22).
+        let lots = select(0.0, district.paved, detached);
         if lots > 0.0 {
             urban = mix(urban, town_weight(xz, lu.z), lots);
             substrate = mix(substrate, garden_ground, lots);

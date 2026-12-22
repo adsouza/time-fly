@@ -155,6 +155,21 @@ const BASE_MESHES: [&str; 24] = [
 /// A solid measured wing with windows on every storey. The source footprint defines its yard.
 pub const LOW_RISE_MESH: u16 = (BASE_MESHES.len() + Design::ALL.len()) as u16;
 
+/// The tallest (m) a house with a porch is drawn: two storeys and its attic. Its mesh stretches
+/// to a building's height, porch and all, so a five-storey terrace stood on four thin posts
+/// (Kitchener, 2026-12-22).
+const PORCH_MAX_M: f32 = 9.0;
+
+/// The mesh a building of `height_m` draws with where its kit gives it `mesh`: a house too tall
+/// for its porch is a plain block of windowed storeys.
+pub fn at_height(mesh: u16, height_m: f32) -> u16 {
+    if height_m > PORCH_MAX_M && MESHES[usize::from(mesh)] == "porch_house" {
+        LOW_RISE_MESH
+    } else {
+        mesh
+    }
+}
+
 const SMALL_COURT: u16 = LOW_RISE_MESH + 1;
 const LIME_TERRACE: u16 = LOW_RISE_MESH + 2;
 const SMALL_SHARE: f32 = 0.29;
@@ -2240,6 +2255,16 @@ mod tests {
     /// footprint's edge.
     /// The porch house's door wall stands back under the roof behind a deck and posts that
     /// reach up into the eaves, all inside its plot.
+    #[test]
+    fn only_a_low_house_keeps_its_porch() {
+        let porch = mesh_index("porch_house").unwrap() as u16;
+        let flats = mesh_index("flats").unwrap() as u16;
+        // The tallest suburban house is 8.4 m; Kitchener's terraces stood 15 m on their posts.
+        assert_eq!(at_height(porch, 8.4), porch);
+        assert_eq!(at_height(porch, 15.0), LOW_RISE_MESH);
+        assert_eq!(at_height(flats, 15.0), flats);
+    }
+
     #[test]
     fn the_porch_house_has_a_deck_and_posts_under_its_eaves() {
         let mesh = &form_meshes()[mesh_index("porch_house").unwrap()];
