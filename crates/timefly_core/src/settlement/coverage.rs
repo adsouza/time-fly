@@ -375,8 +375,8 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 /// tile, and from 1858 its brick, in place of the Indus family ([`super::south_asia`]); the modern family for a market town or town in modern blocks from 1500 CE (the present-day family for one in [`Style::Metro`]); else the
 /// coverage row of the smallest region holding the centre of the site's
 /// [`STYLE_CELL_DEG`](super::styles::STYLE_CELL_DEG) cell (or, off a simplified shore, its
-/// coarser cell's: `styles::style_regions`) that has one for its band; camps where no region
-/// does.
+/// coarser cell's, or the nearest settled region's: `styles::style_regions`) that has one for
+/// its band; camps where no region does.
 pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
     if tier == Tier::Camp {
         let row = row_family(geo, age);
@@ -2513,28 +2513,6 @@ mod tests {
             .collect()
     }
 
-    /// Islands and ports too small for the simplified outline of their larger region, which drops
-    /// them, and Kandahar, south of Central Asia's: their sites built from no region's row
-    /// before their caption regions were drawn either.
-    const UNPARENTED: &[&str] = &[
-        "tonga",
-        "malta",
-        "kandahar",
-        "macau",
-        "banda-islands",
-        "sulu",
-        "maldives",
-        "mauritius",
-        "curacao",
-        "rapa-nui",
-        "gibraltar",
-        "menorca",
-        "tranquebar",
-        "riau",
-        "reunion",
-        "danish-west-indies",
-    ];
-
     /// A caption region has no rows of its own, and every one lies in a region that has them:
     /// a site in the Thirteen Colonies, Mutapa or Java builds as its larger region's do.
     #[test]
@@ -2546,15 +2524,13 @@ mod tests {
                 COVERAGE.iter().all(|row| row.region != *id),
                 "{id} has a row"
             );
-            if UNPARENTED.contains(id) {
-                continue;
-            }
             let region = r
                 .id(id)
                 .unwrap_or_else(|| panic!("{id} is not a shipped region"));
             let samples = region_samples(r, region);
             let parent = samples.interior.iter().any(|&(lat, lon)| {
-                r.containing(latlon_to_geo(lat, lon))
+                let (_, holding) = style_regions(r, style_cell(latlon_to_geo(lat, lon)));
+                holding
                     .iter()
                     .any(|&q| COVERAGE.iter().any(|row| row.region == r.get(q).id))
             });

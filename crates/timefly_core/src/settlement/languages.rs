@@ -112,6 +112,7 @@ pub fn of_country(country: &str) -> Option<LanguageGroup> {
         | "Hungary"
         | "Latvia"
         | "Lithuania"
+        | "North Macedonia"
         | "Poland"
         | "Russian Federation"
         | "Serbia"

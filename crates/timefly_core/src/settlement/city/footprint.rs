@@ -563,7 +563,10 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
             .collect()
     } else {
         let centre = render_to_geo(RenderDir(region.center));
-        cities_near(cities, centre, reach, age, 1.0)
+        let mut near = cities_near(cities, centre, reach, age, 1.0);
+        // Neighbours that have grown together share no ground: the larger city keeps it.
+        near.sort_by(|(a, m), (b, n)| n.total_cmp(m).then_with(|| a.name.cmp(&b.name)));
+        let grown = near
             .into_iter()
             .filter(|(city, people)| eligible_record(city, *people, age))
             .filter(|(city, _)| !atlas.iter().any(|s| s.matches(city)))
@@ -572,8 +575,8 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
                     .dir_to_local(geo_to_render(c.centre))
                     .is_some_and(|(x, z)| x.abs().max(z.abs()) < inner_half + OUTSIDE_REACH_M)
             })
-            .map(|(city, people)| footprint_of(grid, city, people, age))
-            .collect()
+            .map(|(city, people)| footprint_of(grid, city, people, age));
+        in_turn(Vec::new(), grown)
     };
     let year = age.date();
     let mut mapped = Vec::new();
@@ -605,19 +608,9 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     }
     mapped.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
     if modern.is_some() {
-        for (_, _, fp) in mapped {
-            if let Some(fp) = uncovered(&existing, fp) {
-                existing.push(fp);
-            }
-        }
-        existing
+        in_turn(existing, mapped.into_iter().map(|(_, _, fp)| fp))
     } else {
-        let mut result = Vec::new();
-        for (_, _, fp) in mapped {
-            if let Some(fp) = uncovered(&result, fp) {
-                result.push(fp);
-            }
-        }
+        let mut result = in_turn(Vec::new(), mapped.into_iter().map(|(_, _, fp)| fp));
         // Dated local surveys take priority. Replace the matching grown city
         // and clip neighbouring towns against the mapped metro as well.
         for survey in atlas {
@@ -646,6 +639,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         if result.is_empty() {
             return existing;
         }
+        // The grown cities share no ground with each other already.
         let baseline: Vec<_> = existing
             .into_iter()
             .filter_map(|fp| uncovered(&result, fp))
@@ -867,6 +861,19 @@ pub fn garden_suburb_region(grid: &RegionGrid) -> bool {
         .map_or(0.0, |people| (people / hectares).min(MODERN_MAX_PER_HA));
     let per_ha = real.max(density_per_ha(style));
     super::fabric::garden_suburbs(style, year, per_ha as f32)
+}
+
+/// `placed`, then each of `next` on the ground those before it leave ([`uncovered`]).
+fn in_turn(
+    mut placed: Vec<CityFootprint>,
+    next: impl IntoIterator<Item = CityFootprint>,
+) -> Vec<CityFootprint> {
+    for fp in next {
+        if let Some(fp) = uncovered(&placed, fp) {
+            placed.push(fp);
+        }
+    }
+    placed
 }
 
 /// Suppress a second layer of streets and houses in cells already claimed by a survey.
@@ -2021,6 +2028,43 @@ mod tests {
             apron: field(65, APRON_SIZE_M),
             boulders: vec![],
         }
+    }
+
+    /// Manila, Quezon City and Caloocan in 1950 (review, 2026-12-22): each grown alone runs
+    /// into its neighbours, and together they share no cell.
+    #[test]
+    fn cities_grown_together_share_no_ground() {
+        let age = YearsBp::of_year(1950);
+        let grid = dry_region(14.61, 121.0, age);
+        let shared = |fps: &[CityFootprint]| {
+            let mut cells = 0;
+            for (n, fp) in fps.iter().enumerate() {
+                for (k, _) in fp.cells.iter().enumerate().filter(|(_, v)| **v > 0) {
+                    let side = fp.side();
+                    let (x, z) = cell_centre(fp.cell_m, fp.half, k as u32 % side, k as u32 / side);
+                    let dir = fp.frame.local_to_dir(x, z);
+                    cells += usize::from(fps[..n].iter().any(|o| {
+                        o.frame
+                            .dir_to_local(dir)
+                            .is_some_and(|(x, z)| o.covers_local(x, z, 0.))
+                    }));
+                }
+            }
+            cells
+        };
+        let cities = crate::settlement::recorded::shipped_cities();
+        let laid = footprints(&grid, cities);
+        assert!(laid.len() >= 3, "{}", laid.len());
+        let alone: Vec<_> = laid
+            .iter()
+            .filter_map(|fp| cities.iter().find(|c| c.name == fp.name))
+            .map(|c| footprint_of(&grid, c, c.people_at(age).unwrap(), age))
+            .collect();
+        assert!(shared(&alone) > 100, "{}", shared(&alone));
+        assert_eq!(shared(&laid), 0);
+        // The largest keeps all its ground.
+        let built = |fp: &CityFootprint| fp.cells.iter().filter(|&&v| v > 0).count();
+        assert_eq!(built(&laid[0]), built(&alone[0]));
     }
 
     #[test]
