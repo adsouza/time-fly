@@ -41,6 +41,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("washingtondc-library-of-congress", 1),
     // The Hall of Supreme Harmony.
     ("forbidden-city", 2),
+    ("brasilia-cathedral", 2),
 ];
 
 fn entry(id: &str) -> &'static Entry {

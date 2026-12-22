@@ -1,7 +1,7 @@
 //! Round, tapered and open elements rising from the surveyed plans of Karnak, Borobudur
 //! and Brasília. Dimensions are in the same east–south frame as the outlines.
 use super::models::{Lod, Model};
-use super::parts::{block, face, lathe, prism};
+use super::parts::{face, lathe, prism};
 use crate::prelude::*;
 use std::sync::LazyLock;
 use timefly_core::deep_time::CalendarYear;
@@ -26,7 +26,7 @@ pub(super) fn details(
     match site {
         "karnak" => karnak(m, year, lod),
         "borobudur" => borobudur(m, year, lod),
-        "brasilia" => capital(m, year, lod, shift),
+        "brasilia" => capital(m, lod, shift),
         _ => {}
     }
 }
@@ -208,7 +208,7 @@ fn borobudur(m: &mut Model, year: CalendarYear, lod: Lod) {
     }
 }
 
-fn capital(m: &mut Model, year: CalendarYear, lod: Lod, shift: impl Fn(f32, f32) -> f32) {
+fn capital(m: &mut Model, lod: Lod, shift: impl Fn(f32, f32) -> f32) {
     let n = if lod == Lod::Full { 40 } else { 20 };
     let mut congress = |c: Vec2, profile: &[(f32, f32)]| {
         let floor = shift(c.x, c.y);
@@ -231,51 +231,4 @@ fn capital(m: &mut Model, year: CalendarYear, lod: Lod, shift: impl Fn(f32, f32)
         Vec2::new(2413., 707.),
         &[(5., 9.), (11., 10.), (17., 13.), (20., 17.)],
     );
-    if year < 1970 {
-        return;
-    }
-    let c = Vec2::new(1215., 517.);
-    let y = shift(c.x, c.y);
-    let glass = m.part([120, 160, 172]);
-    lathe(
-        glass,
-        c,
-        &[
-            (29., y + 0.6),
-            (22., y + 6.),
-            (15., y + 17.),
-            (13., y + 25.),
-            (16., y + 32.),
-        ],
-        n,
-        0.,
-    );
-    let b = m.part(MARBLE);
-    for i in 0..16 {
-        let a = i as f32 * std::f32::consts::TAU / 16.;
-        let n = Vec3::new(a.cos(), 0., a.sin());
-        let at = |r, h| Vec3::new(c.x, y + h, c.y) + n * r;
-        for (r, h, rr, hh) in [
-            (29., 0., 21., 8.),
-            (21., 8., 15.5, 18.),
-            (15.5, 18., 14.5, 25.),
-            (14.5, 25., 17., 32.),
-            (17., 32., 23., 40.),
-        ] {
-            let p = at(r, h);
-            let q = at(rr, hh);
-            let d = q - p;
-            b.cuboid(
-                (p + q) / 2.,
-                Vec3::new(1.6, d.length() + 0.15, 1.6),
-                Quat::from_rotation_arc(Vec3::Y, d.normalize()),
-            );
-        }
-    }
-    block(
-        b,
-        Vec3::new(c.x - 0.3, y + 32., c.y - 0.3),
-        Vec3::new(c.x + 0.3, y + 45., c.y + 0.3),
-    );
-    m.collide(Vec3::new(c.x, y + 14., c.y), Vec3::new(30., 28., 30.));
 }
