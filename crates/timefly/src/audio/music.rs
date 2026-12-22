@@ -1,22 +1,26 @@
 //! The game's music, original scores that it keeps as notes, MIDI files, and performs as they are
-//! heard (`timefly_score`): "Deep Time" over the globe, and a short piece for each part of the
-//! world in the clouds ([`super::cloud_music`] picks it and times it; owner, 2026-12-22).
+//! heard (`timefly_score`): "Deep Time" over the globe, a piece for each stretch of the last hundred
+//! thousand years there once the time slider moves ([`super::age_music`] picks it), and a short
+//! piece for each part of the world in the clouds ([`super::cloud_music`] picks it and times it;
+//! owner, 2026-12-22).
 //!
 //! - **When it plays.** Only while the player has the ambient sound on (`N`, `--ambient`): one
 //!   switch for both. The globe's piece plays while the fly is over the globe; it fades out as a
 //!   descent meets the cloud and comes back, from the start of the section it had reached, once a
-//!   climb is clear of it.
+//!   climb is clear of it. When the slider turns to another stretch of years, the piece before
+//!   plays on until the next one's recordings are there, then makes way for it.
 //! - **The instruments** are short recordings of single notes in `assets/sounds/score/`, fetched
 //!   a few at a time, and only if the music would be heard. The globe's are asked for once the
-//!   globe is up, so that they compete with neither its own files nor a dive's. A cloud's piece
-//!   needs a few hundred kilobytes, which are asked for as soon as it is known where the fly is
-//!   going; only one such piece's recordings are kept at a time. A launch with the ambient sound
+//!   globe is up, so that they compete with neither its own files nor a dive's, and only for the
+//!   piece that is to play. A cloud's piece needs a few hundred kilobytes, which are asked for as
+//!   soon as it is known where the fly is going. The recordings of "Deep Time" are kept; of the
+//!   others, only those of one cloud's piece and one age's. A launch with the ambient sound
 //!   off, or with no audio device, never fetches any.
 //! - **On the web** the loading screen has music of its own, a recording that the page plays
 //!   (`packaging/web/loading-music.js`); [`relieve_the_page`] ends it as this music starts.
 //! - **Who plays.** A [`Performer`] sits on the music's track as an effect and writes the sound on
-//!   Kira's audio thread. It has two chairs, one for the globe's piece and one for the cloud's, so
-//!   that one can fade while the other starts. The game hands it [`Player`]s and names the piece
+//!   Kira's audio thread. It has a chair for "Deep Time", one for the cloud's piece and two that
+//!   the ages' take in turn, so that one can fade while another starts. The game hands it [`Player`]s and names the piece
 //!   to be heard through the [`Stand`]; the volume is the track's, as the other channels' is.
 use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -29,17 +33,19 @@ use timefly_core::geo::{RenderDir, render_to_geo};
 use timefly_core::settlement::world_parts::{WorldPart, world_part};
 use timefly_flow::navigate::NavPhase;
 use timefly_score::bank::{self, Bank, Recording};
-use timefly_score::clouds;
-use timefly_score::player::Player;
+use timefly_score::player::{FADE_OUT_S, MAKE_WAY_S, Player};
 use timefly_score::score::{DEEP_TIME, Score};
 use timefly_score::synth::BLOCK;
+use timefly_score::{ages, clouds};
 
+use super::age_music::Watch;
 use super::cloud_music::{self, Interlude};
 use super::mix::SoundSettings;
 use super::retry::SoundRetries;
 use crate::application::view::GlobeRenderStatus;
 use crate::region::navigate::Navigation;
 use crate::region::{ActiveRegion, RegionState};
+use crate::time::GlobeTime;
 
 /// The music's channel.
 #[derive(Resource)]
@@ -48,22 +54,41 @@ pub struct Music;
 /// How many instrument files load at a time.
 const LOADING_AT_ONCE: usize = 4;
 
-/// Which piece a player plays: 0 is none, 1 the globe's, and the clouds' follow.
+/// Which piece a player plays: 0 is none, 1 "Deep Time", and the clouds' and the ages' follow.
 type PieceId = u32;
 const SILENCE: PieceId = 0;
 const GLOBE: PieceId = 1;
+const FIRST_AGE: PieceId = 1000;
 
 fn cloud_piece(part: WorldPart) -> PieceId {
     GLOBE + 1 + part as PieceId
 }
 
-/// A player and the piece it plays.
+/// The age's piece called `name` in [`timefly_score::ages`].
+fn age_piece(name: &str) -> PieceId {
+    let place = ages::names().position(|n| n == name);
+    FIRST_AGE + place.expect("every age has a piece (tested)") as PieceId
+}
+
+/// Whether `piece` is one that plays over the globe.
+fn for_the_globe(piece: PieceId) -> bool {
+    piece == GLOBE || piece >= FIRST_AGE
+}
+
+/// The performer's chairs: "Deep Time"'s, the cloud's piece's, and two for the ages'.
+const CHAIRS: usize = 4;
+const GLOBE_CHAIR: usize = 0;
+const CLOUD_CHAIR: usize = 1;
+const AGE_CHAIRS: [usize; 2] = [2, 3];
+
+/// A player, the piece it plays and the sample rate it was made for.
 struct Seated {
     piece: PieceId,
+    rate: u32,
     player: Box<Player>,
 }
 
-/// One of the performer's two chairs, as the game reaches it.
+/// One of the performer's chairs, as the game reaches it.
 #[derive(Default)]
 struct Chair {
     /// A player on its way to the performer.
@@ -79,14 +104,13 @@ pub(super) struct Stand {
     wanted: AtomicU32,
     /// The audio device's sample rate, or 0 without a device.
     rate: AtomicU32,
-    /// The globe's chair and the cloud's.
-    chairs: [Chair; 2],
+    chairs: [Chair; CHAIRS],
 }
 
 impl Stand {
-    /// Sends `next` to its chair, in place of one still waiting for it.
-    fn seat(&self, next: Seated) {
-        let chair = &self.chairs[usize::from(next.piece != GLOBE)];
+    /// Sends `next` to `chair`, in place of one still waiting for it.
+    fn seat(&self, chair: usize, next: Seated) {
+        let chair = &self.chairs[chair];
         let passed_over = chair.coming.lock().ok().map(|mut c| c.replace(next));
         // Freed out of the lock, which the audio thread also takes.
         drop(passed_over);
@@ -104,7 +128,7 @@ impl Stand {
 /// Plays the music into its track.
 pub(super) struct Performer {
     stand: Arc<Stand>,
-    seats: [Option<Seated>; 2],
+    seats: [Option<Seated>; CHAIRS],
 }
 
 impl AudioEffect for Performer {
@@ -120,7 +144,7 @@ impl Performer {
     pub(super) fn new() -> Performer {
         Performer {
             stand: Arc::default(),
-            seats: [None, None],
+            seats: std::array::from_fn(|_| None),
         }
     }
 
@@ -136,6 +160,13 @@ impl Performer {
                 continue;
             };
             if let Some(last) = seat {
+                if (last.piece, last.rate) == (next.piece, next.rate) {
+                    // Turned back to: the one who sits there takes it up again.
+                    if gone.is_none() {
+                        *gone = coming.take();
+                    }
+                    continue;
+                }
                 if last.piece == next.piece {
                     // The audio device changed its rate: the piece goes on from the section it
                     // had reached.
@@ -154,8 +185,10 @@ impl Performer {
     /// Adds the next stretch of music to `out`.
     fn play(&mut self, out: &mut [Frame]) {
         let wanted = self.stand.wanted.load(Ordering::Relaxed);
-        for Seated { piece, player } in self.seats.iter_mut().flatten() {
+        for Seated { piece, player, .. } in self.seats.iter_mut().flatten() {
             let on = *piece == wanted;
+            let makes_way = for_the_globe(*piece) && for_the_globe(wanted);
+            player.die_away_over(if makes_way { MAKE_WAY_S } else { FADE_OUT_S });
             if !on && player.stopped() {
                 continue;
             }
@@ -193,6 +226,7 @@ impl Effect for Performer {
 /// A piece the game means to play, and the recordings it takes.
 struct Piece {
     id: PieceId,
+    chair: usize,
     score: Arc<Score>,
     files: BTreeSet<String>,
     /// The sample rate the player on its chair was made for; 0 before there is one.
@@ -200,14 +234,20 @@ struct Piece {
 }
 
 impl Piece {
-    fn new(id: PieceId, midi: &[u8]) -> Piece {
+    fn new(id: PieceId, chair: usize, midi: &[u8]) -> Piece {
         let score = Score::parse(midi).expect("the scores are checked by timefly_score's tests");
         Piece {
             id,
+            chair,
             files: bank::files(&score),
             score: Arc::new(score),
             seated_at: 0,
         }
+    }
+
+    /// Whether its player has been sent to its chair.
+    fn seated(&self) -> bool {
+        self.seated_at != 0
     }
 }
 
@@ -220,6 +260,15 @@ pub(super) struct Orchestra {
     /// The place and age `cloud` was picked for.
     ahead: Option<(RenderDir, YearsBp)>,
     interlude: Interlude,
+    watch: Watch,
+    /// The last age's piece that was ready, and one whose recordings are still coming.
+    age: Option<Piece>,
+    next_age: Option<Piece>,
+    /// Whether the fly is in clear air over the globe with the ambient sound on.
+    open_air: bool,
+    /// The piece meant for the globe now, and the one heard until it is ready.
+    meant: PieceId,
+    heard: PieceId,
     loading: Vec<(String, Handle<AudioSource>)>,
     /// The recordings that have come; `None` for a file that can't be had.
     sounds: HashMap<String, Option<Arc<Recording>>>,
@@ -229,10 +278,16 @@ impl Orchestra {
     pub(super) fn new(stand: Arc<Stand>) -> Orchestra {
         Orchestra {
             stand,
-            globe: Piece::new(GLOBE, DEEP_TIME),
+            globe: Piece::new(GLOBE, GLOBE_CHAIR, DEEP_TIME),
             cloud: None,
             ahead: None,
             interlude: Interlude::default(),
+            watch: Watch::default(),
+            age: None,
+            next_age: None,
+            open_air: false,
+            meant: GLOBE,
+            heard: SILENCE,
             loading: Vec::new(),
             sounds: HashMap::new(),
         }
@@ -260,20 +315,60 @@ impl Orchestra {
             return;
         }
         let midi = clouds::midi(cloud_music::piece(part)).expect("every part has a piece (tested)");
-        let piece = Piece::new(id, midi);
-        let kept = |file: &String| self.globe.files.contains(file) || piece.files.contains(file);
-        self.sounds.retain(|file, _| kept(file));
-        self.loading.retain(|(file, _)| kept(file));
-        self.cloud = Some(piece);
+        self.cloud = Some(Piece::new(id, CLOUD_CHAIR, midi));
+        self.let_go();
     }
 
-    /// The next file to ask for: the cloud's before the globe's, which is played for longer.
-    fn next_file(&self, cloud: bool, globe: bool) -> Option<String> {
-        let cloud = self.cloud.iter().filter(|_| cloud);
-        let globe = globe.then_some(&self.globe);
-        cloud
+    /// Lets go of the recordings that no piece here plays.
+    fn let_go(&mut self) {
+        let pieces = [&self.cloud, &self.age, &self.next_age];
+        let kept = |file: &String| {
+            let mut playing = pieces.into_iter().flatten().chain([&self.globe]);
+            playing.any(|piece| piece.files.contains(file))
+        };
+        self.sounds.retain(|file, _| kept(file));
+        self.loading.retain(|(file, _)| kept(file));
+    }
+
+    /// Means the age's piece called `name` for the globe, or "Deep Time" for `None`, and says
+    /// which to play there: the one before until this one is ready.
+    fn turn_to_age(&mut self, name: Option<&'static str>) -> PieceId {
+        let meant = name.map_or(GLOBE, age_piece);
+        self.meant = meant;
+        let is_meant = |piece: &Option<Piece>| piece.as_ref().is_some_and(|p| p.id == meant);
+        if is_meant(&self.next_age) {
+            if self.next_age.as_ref().is_some_and(Piece::seated) {
+                self.age = self.next_age.take();
+                self.let_go();
+            }
+        } else if self.next_age.take().is_some() {
+            self.let_go();
+        }
+        if !is_meant(&self.age) && self.next_age.is_none() {
+            self.next_age = name.and_then(ages::midi).map(|midi| {
+                let taken = self.age.as_ref().map(|piece| piece.chair);
+                let chair = AGE_CHAIRS.into_iter().find(|&chair| taken != Some(chair));
+                Piece::new(meant, chair.unwrap_or(AGE_CHAIRS[0]), midi)
+            });
+        }
+        if is_meant(&self.age) || (meant == GLOBE && self.globe.seated()) {
+            self.heard = meant;
+        } else if !self.open_air {
+            // Back over the globe it does not start with the years before.
+            self.heard = SILENCE;
+        }
+        self.heard
+    }
+
+    /// The next file to ask for: the cloud's before the globe's (if `globe`), which is played for
+    /// longer.
+    fn next_file(&self, globe: bool) -> Option<String> {
+        let deep_time = (self.meant == GLOBE).then_some(&self.globe);
+        let globe = self.next_age.iter().chain(deep_time).filter(|_| globe);
+        self.cloud
+            .iter()
             .chain(globe)
-            .filter(|piece| piece.seated_at == 0)
+            .filter(|piece| !piece.seated())
             .flat_map(|piece| &piece.files)
             .find(|file| {
                 !self.sounds.contains_key(*file) && !self.loading.iter().any(|(f, _)| f == *file)
@@ -295,6 +390,7 @@ pub(super) fn conduct(
     state: Option<Res<State<RegionState>>>,
     nav: Option<Res<Navigation>>,
     region: Option<Res<ActiveRegion>>,
+    shown: Option<Res<GlobeTime>>,
     time: Res<Time<Real>>,
     mut orchestra: ResMut<Orchestra>,
 ) {
@@ -308,15 +404,20 @@ pub(super) fn conduct(
     {
         orchestra.turn_to(ahead);
     }
-    let ready = orchestra.cloud.as_ref().filter(|p| p.seated_at != 0);
+    let now_s = time.elapsed_secs_f64();
+    orchestra.open_air = settings.ambient && over_the_globe(*state.get(), &nav);
+    let shown = shown.map_or(YearsBp(0.0), |time| time.years());
+    let age = orchestra.watch.piece(shown, now_s);
+    let over_globe = orchestra.turn_to_age(age);
+    let ready = orchestra.cloud.as_ref().filter(|p| p.seated());
     let in_cloud = orchestra.interlude.plays(
         nav.reconstruct_since,
-        time.elapsed_secs_f64(),
+        now_s,
         settings.ambient && ready.is_some(),
     );
     let wanted = match ready {
         _ if !settings.ambient => SILENCE,
-        _ if over_the_globe(*state.get(), &nav) => GLOBE,
+        _ if orchestra.open_air => over_globe,
         Some(piece) if in_cloud => piece.id,
         _ => SILENCE,
     };
@@ -334,9 +435,9 @@ pub(super) fn load(
         return;
     }
     let up = globe.is_some_and(|g| matches!(*g, GlobeRenderStatus::Interactive { .. }));
-    let over_globe = up && orchestra.stand.wanted.load(Ordering::Relaxed) == GLOBE;
+    let globe = up && orchestra.open_air;
     while orchestra.loading.len() < LOADING_AT_ONCE
-        && let Some(file) = orchestra.next_file(true, over_globe)
+        && let Some(file) = orchestra.next_file(globe)
     {
         let handle = server.load(format!("sounds/score/{file}"));
         orchestra.loading.push((file, handle));
@@ -380,19 +481,27 @@ pub(super) fn take_places(mut orchestra: ResMut<Orchestra>) {
         stand,
         globe,
         cloud,
+        age,
+        next_age,
         sounds,
         ..
     } = &mut *orchestra;
-    for piece in std::iter::once(globe).chain(cloud) {
+    for piece in std::iter::once(globe)
+        .chain(cloud)
+        .chain(age)
+        .chain(next_age)
+    {
         if rate == piece.seated_at || !piece.files.iter().all(|f| sounds.contains_key(f)) {
             continue;
         }
         piece.seated_at = rate;
         let bank = Bank::load(|file| sounds.get(file).cloned().flatten());
-        stand.seat(Seated {
+        let seated = Seated {
             piece: piece.id,
+            rate,
             player: Box::new(Player::new(piece.score.clone(), bank, rate)),
-        });
+        };
+        stand.seat(piece.chair, seated);
     }
 }
 
@@ -400,8 +509,7 @@ pub(super) fn take_places(mut orchestra: ResMut<Orchestra>) {
 /// player wants none, or the fly has left the open air over the globe.
 fn done_waiting(orchestra: &Orchestra, settings: &SoundSettings, globe_up: bool) -> bool {
     let to_play = settings.ambient && settings.audible();
-    let over_globe = orchestra.stand.wanted.load(Ordering::Relaxed) == GLOBE;
-    !to_play || (globe_up && (!over_globe || orchestra.globe.seated_at != 0))
+    !to_play || (globe_up && (!orchestra.open_air || orchestra.heard != SILENCE))
 }
 
 /// Ends the web page's loading music, once, when the game has no more need of it.
@@ -461,6 +569,7 @@ mod tests {
     fn every_file() -> BTreeSet<String> {
         clouds::names()
             .filter_map(clouds::midi)
+            .chain(ages::names().filter_map(ages::midi))
             .chain([DEEP_TIME])
             .flat_map(|midi| bank::files(&Score::parse(midi).unwrap()))
             .collect()
@@ -515,9 +624,9 @@ mod tests {
         (app, performer)
     }
 
-    /// Runs the game until the globe's player has been sent.
+    /// Runs the game until the globe's player has been sent and told to play.
     fn until_seated(app: &mut App) {
-        until(app, |orchestra| orchestra.globe.seated_at != 0);
+        until(app, |orchestra| orchestra.heard == GLOBE);
     }
 
     fn until(app: &mut App, seated: impl Fn(&Orchestra) -> bool) {
@@ -730,5 +839,99 @@ mod tests {
         app.update();
         loudest(&mut performer, 4);
         assert_eq!(sounding(&performer), [true, false]);
+    }
+
+    /// Moves the time slider to `year`.
+    fn slide_to(app: &mut App, year: i32) {
+        app.insert_resource(GlobeTime::at(YearsBp::of_year(year)));
+    }
+
+    fn heard_is(name: &'static str) -> impl Fn(&Orchestra) -> bool {
+        move |orchestra| orchestra.heard == age_piece(name)
+    }
+
+    /// The pieces now making a sound.
+    fn sounding(performer: &Performer) -> Vec<PieceId> {
+        let seats = performer.seats.iter().flatten();
+        let playing = seats.filter(|seat| !seat.player.stopped());
+        playing.map(|seat| seat.piece).collect()
+    }
+
+    #[test]
+    fn the_slider_turns_to_the_music_of_its_years() {
+        let (mut app, mut performer) = over_the_globe_app(SoundSettings::default(), None);
+        until_seated(&mut app);
+        app.update();
+        loudest(&mut performer, 4);
+        assert_eq!(sounding(&performer), [GLOBE]);
+        slide_to(&mut app, 1925);
+        app.update();
+        let wanted = performer.stand.wanted.load(Ordering::Relaxed);
+        assert_eq!(
+            wanted, GLOBE,
+            "it plays on while the next one's recordings come"
+        );
+        until(&mut app, heard_is("hot_jazz"));
+        assert!(loudest(&mut performer, 2) > 0.0);
+        let jazz = age_piece("hot_jazz");
+        assert_eq!(sounding(&performer), [jazz], "it has made way");
+
+        // The next age's sits on the other chair and starts while the one before dies away.
+        slide_to(&mut app, 1957);
+        until(&mut app, heard_is("rock_and_roll"));
+        loudest(&mut performer, 1);
+        let rock = age_piece("rock_and_roll");
+        assert_eq!(sounding(&performer), [jazz, rock]);
+        let orchestra = app.world().resource::<Orchestra>();
+        let files = &orchestra.age.as_ref().unwrap().files;
+        let kept = files.union(&orchestra.globe.files).count();
+        assert_eq!(orchestra.sounds.len(), kept, "1925's recordings are let go");
+
+        // Turned back to, the band that still sits there takes it up again.
+        slide_to(&mut app, 1925);
+        until(&mut app, heard_is("hot_jazz"));
+        let at_s = performer.seats[AGE_CHAIRS[0]]
+            .as_ref()
+            .unwrap()
+            .player
+            .at_s();
+        assert!(at_s > 1.0);
+        assert!(loudest(&mut performer, 2) > 0.0);
+        assert_eq!(sounding(&performer), [jazz]);
+        // And "Deep Time" is there at once for the ages before people.
+        app.insert_resource(GlobeTime::at(YearsBp(66.0e6)));
+        until(&mut app, |orchestra| orchestra.heard == GLOBE);
+        loudest(&mut performer, 2);
+        assert_eq!(sounding(&performer), [GLOBE]);
+    }
+
+    /// A flight resumed in the past fetches that age's music and not "Deep Time"; after a dive to
+    /// another age, the globe starts with the new one.
+    #[test]
+    fn only_the_piece_for_the_year_shown_is_fetched_and_heard() {
+        let (mut app, mut performer) = over_the_globe_app(SoundSettings::default(), None);
+        slide_to(&mut app, 1857);
+        until(&mut app, heard_is("drawing_room"));
+        assert!(loudest(&mut performer, 4) > 0.0);
+        let orchestra = app.world().resource::<Orchestra>();
+        assert!(!orchestra.globe.seated());
+        assert_eq!(
+            orchestra.sounds.len(),
+            orchestra.age.as_ref().unwrap().files.len()
+        );
+        assert!(done_waiting(orchestra, &SoundSettings::default(), true));
+
+        app.world_mut().resource_mut::<Navigation>().density = 1.0;
+        slide_to(&mut app, 1991);
+        let since = std::time::Instant::now();
+        while since.elapsed().as_secs_f64() < 0.8 {
+            app.update();
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        app.world_mut().resource_mut::<Navigation>().density = 0.0;
+        app.update();
+        let wanted = performer.stand.wanted.load(Ordering::Relaxed);
+        assert_eq!(wanted, SILENCE, "not 1857's again");
+        until(&mut app, heard_is("house"));
     }
 }

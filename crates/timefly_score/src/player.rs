@@ -8,6 +8,8 @@ use crate::synth::{BLOCK, Synth};
 /// How long the music takes to come up and to die away when it is started or stopped (s).
 pub const FADE_IN_S: f32 = 1.5;
 pub const FADE_OUT_S: f32 = 3.0;
+/// How long it takes to make way for another piece that is about to start (s).
+pub const MAKE_WAY_S: f32 = 1.2;
 /// The same for a piece that goes round without a rest: it is short, so it starts at once.
 pub const START_S: f32 = 0.2;
 /// The last chord's ring (s), and the quiet before the piece starts over (s).
@@ -23,6 +25,8 @@ pub struct Player {
     next: usize,
     /// Its loudness: 0 when stopped, 1 once faded in.
     fade: f32,
+    /// How long it takes to die away (s).
+    fade_out_s: f32,
 }
 
 impl Player {
@@ -33,6 +37,7 @@ impl Player {
             at_s: 0.0,
             next: 0,
             fade: 0.0,
+            fade_out_s: FADE_OUT_S,
         };
         player.seek(0.0);
         player
@@ -51,6 +56,11 @@ impl Player {
     /// Whether it makes no sound and stays where it is.
     pub fn stopped(&self) -> bool {
         self.fade == 0.0
+    }
+
+    /// How long it takes to die away from now on (s): [`FADE_OUT_S`] or [`MAKE_WAY_S`].
+    pub fn die_away_over(&mut self, seconds: f32) {
+        self.fade_out_s = seconds;
     }
 
     /// Goes to `at_s` in silence, with every instrument and controller as the piece has them there.
@@ -102,7 +112,7 @@ impl Player {
             };
             (from + dt / fade_in_s).min(1.0)
         } else {
-            (from - dt / FADE_OUT_S).max(0.0)
+            (from - dt / self.fade_out_s).max(0.0)
         };
         if from < 1.0 || self.fade < 1.0 {
             let n = block.len() as f32;
@@ -206,6 +216,17 @@ mod tests {
         assert_eq!(p.at_s(), 5.0);
         // The flute is still the flute.
         assert!(loudest(&mut p, 2.0, true) > 0.0);
+    }
+
+    #[test]
+    fn it_makes_way_for_another_piece_sooner() {
+        let mut p = player();
+        loudest(&mut p, 7.0, true);
+        p.die_away_over(MAKE_WAY_S);
+        loudest(&mut p, f64::from(MAKE_WAY_S) - 0.2, false);
+        assert!(!p.stopped());
+        loudest(&mut p, 0.3, false);
+        assert!(p.stopped());
     }
 
     #[test]

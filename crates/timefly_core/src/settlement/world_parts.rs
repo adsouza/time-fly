@@ -20,7 +20,7 @@ use super::recorded::shipped_cities;
 /// The first year in which each part of the world has its own music.
 const OWN_MUSIC_FROM: f64 = -3000.0;
 /// How long ago the first people's music begins (years).
-const FIRST_PEOPLE_YEARS: f64 = 100_000.0;
+pub const FIRST_PEOPLE_YEARS: f64 = 100_000.0;
 
 /// A part of the world with a music of its own, or an age that has one everywhere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

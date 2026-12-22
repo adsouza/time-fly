@@ -100,7 +100,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
-| `crates/timefly_score/` | The game's music (`data/deep_time.mid`, `data/clouds/`) and the sampler that plays it; no Bevy. |
+| `crates/timefly_score/` | The game's music (`data/deep_time.mid`, `data/ages/`, `data/clouds/`) and the sampler that plays it; no Bevy. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
@@ -940,6 +940,14 @@ Its orchestra is 93 short recordings of single notes (2.2 MB, about 29 MB in mem
 is up, and only if the music would be heard. It fades out as a descent meets the cloud and takes
 up again, clear of it, from the start of the section it had reached.
 
+"Deep Time" has the present, where the game opens, and the ages before people. For the years
+between, a piece of their own takes over as the time slider turns to them: `audio::age_music` has the table of years and
+waits until the slider has rested in a stretch for 0.7 s. There are 22
+(`tools/music/compose_ages.py`), about half a minute each, round and round: seven for the time from
+the first people to 1800, fifteen since. A piece's files (0.2 to 1 MB) are fetched when it is
+turned to; the one before plays on until they are there, then makes way within about a second. The
+electric and electronic instruments among them are made up (`tools/music/machines.py`).
+
 In the clouds a short piece plays, about 15 s round and round, while the fly waits for a region:
 at the end of a descent, in a hop, in a time jump. There are 31 (`tools/music/compose_clouds.py`),
 one for each part of the world back to 3000 BCE (the Americas have others while their own
@@ -948,8 +956,9 @@ peoples hold them), one for people everywhere before that, back to
 voices (`tools/music/beasts.py`). `timefly_core::settlement::world_parts` says which a place and
 age belong to, and `audio::cloud_music` looks ahead to the region that comes next, so that the
 piece's few files (0.1 to 0.5 MB) arrive while the fly still descends, and waits out clouds of
-about a second in silence. Only one cloud's piece is kept in memory. The performer has a chair for
-the globe's piece and one for the cloud's, so one dies away as the other starts.
+about a second in silence. Only one cloud's piece is kept in memory, and one age's. The performer has
+a chair for "Deep Time", one for the cloud's piece and two that the ages' take in turn, so one dies
+away as another starts.
 
 The web page's loading screen has music too, once a click or a tap lets it: the globe's waltz played
 by the clouds' animals, then the first people, then the orchestra, whose part goes round until the
@@ -960,7 +969,7 @@ it through Web Audio, which carries on while the engine's start blocks the page,
 volume and switch. `audio::music::relieve_the_page` ends it as the globe's music starts.
 
 To hear a change to a score without the game: `cargo run --release -p timefly_score --example
-render out.wav [score.mid]`; a piece for the clouds is played twice, to hear its seam.
+render out.wav [score.mid]`; a piece that goes round is played twice, to hear its seam.
 
 Under everything in the region, `audio::beds` plays long ambient loops mixed from what is around the fly. A
 few times a second `beds::survey` reads the region's coarse inner field within 2.5 km (nearest
