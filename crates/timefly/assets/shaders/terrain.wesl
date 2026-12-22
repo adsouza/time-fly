@@ -82,7 +82,7 @@ struct Job {
 }
 struct Jobs {
     // x: the levels a pixel reads finer than its size; y: a pixel's side at a metre; z: the
-    // camera's height above the ground (m).
+    // camera's height above the ground (m); w: that times the stretch (`Pace::reach`).
     lens: vec4<f32>,
     list: array<Job>,
 }
@@ -3002,13 +3002,13 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
 
     let render_xz = xz - origin_local(params);
     // A tile outlives the place it is drawn from, so what fades with the distance goes by the one
-    // that flat ground has this footprint at, from the camera's height.
+    // that flat ground is read at this footprint from, by the camera's height (`ground.wesl`'s
+    // `pixel_ground`).
     let h = jobs.lens.z;
     let reach = footprint / jobs.lens.y;
-    let away2 = 2.0 * reach * reach / (1.0 + sqrt(1.0 + 4.0 * reach * reach / (h * h)));
-    let away = sqrt(away2);
+    let away = min(reach, sqrt(reach * jobs.lens.w));
     var eye = params;
-    eye.camera.x = render_xz.x + sqrt(max(away2 - h * h, 0.0));
+    eye.camera.x = render_xz.x + sqrt(max(away * away - h * h, 0.0));
     eye.camera.z = render_xz.y;
     let curve = (render_xz - params.camera.xz) / params.lattice.z;
     let normal = terrain_normal(inner_height, apron_height, params, xz);

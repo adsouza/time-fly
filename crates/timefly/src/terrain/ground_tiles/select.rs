@@ -1,5 +1,6 @@
 //! Which tiles of ground a camera needs, and at which level ([`select`]).
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use bevy::math::{DVec2, DVec3};
@@ -13,15 +14,16 @@ pub(super) const COARSEST: i32 = 12;
 /// A page's side in texels, and the part of it that is its tile's own (the rest is a border the
 /// filter reads). A multiple of 4, so a tile of any level is whole cells.
 pub(super) const PAGE: u32 = 256;
-pub(super) const OWN: i32 = 252;
-pub(super) const BORDER: i32 = 2;
+pub(super) const OWN: i32 = 248;
+pub(super) const BORDER: i32 = 4;
 /// How many levels coarser the ground out of view is kept, so a turn finds it.
 const UNSEEN: f64 = 2.0;
 /// How much more than its texel's own size a pixel must cover to take it: half a level finer,
 /// which keeps the edges that a filter between two levels softens.
 pub(super) const BIAS: f64 = -0.5;
-/// The bias past which [`select`] stops looking for one that fits.
-const MOST_BIAS: f64 = 6.0;
+/// How many times longer than a texel a pixel's stretch of ground may be, seen aslant: the filter
+/// reads along it, so the ground stays sharp across it. Less where that takes too many tiles.
+pub(super) const MOST_STRETCH: f64 = 4.0;
 
 /// A square of ground: `OWN` texels a side at `level`, `at` tiles from the root's corner.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -101,9 +103,28 @@ pub(super) fn sample(tile: Tile, height: &impl Fn(f64, f64) -> f64) -> Vec<Sampl
     out
 }
 
-/// The level (a fraction, without the bias) the nearest pixel on `tile` needs, `UNSEEN` more
-/// where the camera doesn't see it, and whether it does; `None` where it is under the horizon.
-fn needed(eye: &Eye, tile: Tile, samples: &[Sample]) -> Option<(f64, bool)> {
+/// How a camera sees a tile.
+#[derive(Copy, Clone, Debug)]
+struct Look {
+    /// The nearest pixel's side of ground across the slant (m), and how many times that its other
+    /// side is.
+    across: f64,
+    along: f64,
+    seen: bool,
+}
+
+impl Look {
+    /// The level (a fraction) its nearest pixel needs, `UNSEEN` more where the camera doesn't see
+    /// it.
+    fn need(&self, detail: Detail) -> f64 {
+        let texel = self.across * (self.along / detail.stretch).max(self.along.min(1.0));
+        let unseen = if self.seen { 0.0 } else { UNSEEN };
+        (texel / quad_m()).log2() + unseen + detail.bias
+    }
+}
+
+/// How `eye` sees `tile`; `None` where it is under the horizon.
+fn look(eye: &Eye, tile: Tile, samples: &[Sample]) -> Option<Look> {
     let (mut lo, mut hi) = (DVec3::INFINITY, DVec3::NEG_INFINITY);
     let mut facing = 0.0_f64;
     for (p, normal) in samples {
@@ -126,17 +147,15 @@ fn needed(eye: &Eye, tile: Tile, samples: &[Sample]) -> Option<(f64, bool)> {
     // Large tiles' samples miss slopes; the small ones under them see those.
     let slack = if tile.level >= 5 { 0.12 } else { 0.03 };
     let facing = (facing + slack).clamp(0.02, 1.0);
-    let corners: Vec<DVec3> = (0..8)
-        .map(|i| {
-            let pick = |bit: i32, a: f64, b: f64| if i >> bit & 1 == 0 { a } else { b };
-            let p = DVec3::new(
-                pick(0, lo.x, hi.x),
-                pick(1, lo.y, hi.y),
-                pick(2, lo.z, hi.z),
-            ) - eye.at;
-            DVec3::new(p.dot(eye.right), p.dot(eye.up), p.dot(eye.forward))
-        })
-        .collect();
+    let corners: [DVec3; 8] = std::array::from_fn(|i| {
+        let pick = |bit: usize, a: f64, b: f64| if i >> bit & 1 == 0 { a } else { b };
+        let p = DVec3::new(
+            pick(0, lo.x, hi.x),
+            pick(1, lo.y, hi.y),
+            pick(2, lo.z, hi.z),
+        ) - eye.at;
+        DVec3::new(p.dot(eye.right), p.dot(eye.up), p.dot(eye.forward))
+    });
     let tan = eye.tan * 1.05;
     let seen = [
         |p: &DVec3, _: DVec2| p.z > 0.0,
@@ -154,12 +173,14 @@ fn needed(eye: &Eye, tile: Tile, samples: &[Sample]) -> Option<(f64, bool)> {
         .map(|p| p.z)
         .fold(f64::INFINITY, f64::min)
         .clamp(corner * distance, distance);
-    // Across the view a pixel covers `depth * pixel`; along it, that over the ground's tilt as
-    // the image plane sees it.
+    // One way a pixel covers `depth * pixel`; the other way, that over the ground's tilt as the
+    // image plane sees it.
     let along = depth / (distance * facing);
-    let footprint = depth * eye.pixel * (1.0 + along * along).sqrt();
-    let level = (footprint / quad_m()).log2();
-    Some((if seen { level } else { level + UNSEEN }, seen))
+    Some(Look {
+        across: depth * eye.pixel,
+        along,
+        seen,
+    })
 }
 
 /// The tiles a camera wants, no more than the pages.
@@ -169,43 +190,90 @@ pub(super) struct Wanted {
     pub tiles: Vec<Tile>,
     /// How many of them, the first, are in view.
     pub seen: usize,
-    /// The level bias they were chosen at.
-    pub bias: f64,
+    /// The [`Detail::step`] they were chosen at.
+    pub step: i32,
 }
 
-/// The tiles wanted for `eye` at [`BIAS`], or at more where that takes over `most` tiles.
-/// `samples` gives a tile's places ([`sample`]).
-pub(super) fn select(
-    eye: &Eye,
-    most: usize,
-    samples: &mut impl FnMut(Tile) -> Arc<Vec<Sample>>,
-) -> Wanted {
-    let mut bias = BIAS;
-    loop {
-        if let Some(wanted) = select_at(eye, bias, most, samples) {
-            return wanted;
-        }
-        bias += 0.25;
+impl Wanted {
+    pub fn detail(&self) -> Detail {
+        Detail::step(self.step)
     }
 }
 
-/// [`select`] at one bias; `None` where that takes over `most` tiles and a coarser one is left.
-fn select_at(
+/// How fine the texels are that a view's pixels read.
+#[derive(Copy, Clone, Debug)]
+pub(super) struct Detail {
+    /// The levels coarser than their size.
+    pub bias: f64,
+    /// Up to [`MOST_STRETCH`].
+    pub stretch: f64,
+}
+
+impl Detail {
+    /// The last of [`Detail::step`]s: a bias of 6.
+    const LAST: i32 = 34;
+
+    /// Each takes fewer tiles than the one before: first the stretch gives way, from
+    /// [`MOST_STRETCH`] to 1, and then the texels' size, from [`BIAS`].
+    fn step(i: i32) -> Detail {
+        let quarter = |i: i32| f64::from(i) / 4.0;
+        Detail {
+            bias: BIAS + quarter((i - 8).max(0)),
+            stretch: MOST_STRETCH * (-quarter(i.min(8))).exp2(),
+        }
+    }
+}
+
+/// The tiles wanted for `eye` at the finest [`Detail`] that takes no more than `most`. `last` is the
+/// step of the frame before, which is seldom far off; `samples` gives a tile's places ([`sample`]).
+pub(super) fn select(
     eye: &Eye,
-    bias: f64,
     most: usize,
+    last: i32,
     samples: &mut impl FnMut(Tile) -> Arc<Vec<Sample>>,
+) -> Wanted {
+    // The steps look at the same tiles.
+    let mut looks = HashMap::new();
+    let mut at = |step| {
+        select_at(step, most, &mut |tile| {
+            *looks
+                .entry(tile)
+                .or_insert_with(|| look(eye, tile, &samples(tile)))
+        })
+    };
+    let mut step = last;
+    let mut wanted = loop {
+        match at(step) {
+            Some(wanted) => break wanted,
+            None => step += 1,
+        }
+    };
+    while wanted.step > 0
+        && wanted.step <= last
+        && let Some(finer) = at(wanted.step - 1)
+    {
+        wanted = finer;
+    }
+    wanted
+}
+
+/// [`select`] at one step; `None` where that takes over `most` tiles and there is a next one.
+fn select_at(
+    step: i32,
+    most: usize,
+    look: &mut impl FnMut(Tile) -> Option<Look>,
 ) -> Option<Wanted> {
+    let detail = Detail::step(step);
     let (mut tiles, mut unseen) = (Vec::new(), Vec::new());
     let mut level = roots();
     while !level.is_empty() && tiles.len() + unseen.len() <= most {
         let mut found: Vec<(f64, bool, Tile)> = level
             .drain(..)
             .filter_map(|tile| {
-                let (need, seen) = needed(eye, tile, &samples(tile))?;
-                let need = need + bias;
+                let look = look(tile)?;
+                let need = look.need(detail);
                 (tile.level == COARSEST || need < f64::from(tile.level + 1))
-                    .then_some((need, seen, tile))
+                    .then_some((need, look.seen, tile))
             })
             .collect();
         found.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -218,11 +286,11 @@ fn select_at(
     }
     let seen = tiles.len().min(most);
     tiles.append(&mut unseen);
-    if tiles.len() > most && bias <= MOST_BIAS {
+    if tiles.len() > most && step < Detail::LAST {
         return None;
     }
     tiles.truncate(most);
-    Some(Wanted { tiles, seen, bias })
+    Some(Wanted { tiles, seen, step })
 }
 
 /// The coarsest tiles, which hold the region.
@@ -257,7 +325,7 @@ pub(super) mod tests {
     }
 
     pub fn choose_flat(eye: &Eye, most: usize) -> Wanted {
-        select(eye, most, &mut |t| Arc::new(sample(t, &|_, _| 0.0)))
+        select(eye, most, 0, &mut |t| Arc::new(sample(t, &|_, _| 0.0)))
     }
 
     /// The tile of `level` at local `p`.
@@ -272,9 +340,16 @@ pub(super) mod tests {
         for height in [2.0, 60.0, 300.0, 400.0, 3_000.0, 20_000.0] {
             for pitch in [0.0, 15.0, 45.0, 85.0] {
                 let eye = eye(height, pitch);
-                let Wanted { tiles, seen, bias } = choose_flat(&eye, 256);
+                let wanted = choose_flat(&eye, 512);
+                let detail = wanted.detail();
+                let Wanted { tiles, seen, step } = wanted;
+                // Wherever the search starts, it ends there.
+                for last in [0, step, step + 5] {
+                    let mut flat = |t| Arc::new(sample(t, &|_, _| 0.0));
+                    assert_eq!(select(&eye, 512, last, &mut flat).step, step);
+                }
                 println!(
-                    "{height} m, {pitch} deg: {} tiles, {seen} in view, bias {bias}",
+                    "{height} m, {pitch} deg: {} tiles, {seen} in view, {detail:?}",
                     tiles.len()
                 );
                 let held: std::collections::HashSet<Tile> = tiles.iter().copied().collect();
@@ -300,9 +375,14 @@ pub(super) mod tests {
                         if p.distance(eye.at.xz()) > 30_000.0 {
                             continue;
                         }
-                        // The shader's footprint: `length(fwidth(cells))`.
-                        let fwidth = (x - p).abs() + (y - p).abs();
-                        let level = ((fwidth.length() / quad_m()).log2() + bias)
+                        // `ground.wesl`'s `pixel_ground`.
+                        let (dx, dy) = (x - p, y - p);
+                        let sum = dx.length_squared() + dy.length_squared();
+                        let area = dx.perp_dot(dy).abs();
+                        let long =
+                            ((sum + (sum * sum - 4.0 * area * area).max(0.0).sqrt()) / 2.0).sqrt();
+                        let texel = (area / long).max(long / detail.stretch);
+                        let level = ((texel / quad_m()).log2() + detail.bias)
                             .clamp(f64::from(FINEST), f64::from(COARSEST))
                             .floor() as i32;
                         for k in level..=COARSEST {
@@ -316,7 +396,15 @@ pub(super) mod tests {
 
     #[test]
     fn too_many_tiles_raise_the_bias() {
-        let Wanted { tiles, bias, .. } = choose_flat(&eye(400.0, 20.0), 64);
-        assert!(tiles.len() <= 64 && bias > -0.5, "{} {bias}", tiles.len());
+        let eye = eye(400.0, 20.0);
+        let wanted = choose_flat(&eye, 64);
+        assert!(wanted.tiles.len() <= 64, "{}", wanted.tiles.len());
+        let detail = wanted.detail();
+        assert!(detail.bias > BIAS && detail.stretch == 1.0, "{detail:?}");
+        // The finest that fits: the step before takes too many.
+        let finer = select_at(wanted.step - 1, 64, &mut |t| {
+            look(&eye, t, &sample(t, &|_, _| 0.0))
+        });
+        assert_eq!(finer, None);
     }
 }

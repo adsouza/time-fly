@@ -25,6 +25,8 @@ const FINE: u16 = 4;
 /// How far the camera climbs or sinks (a power of two) before a tile is drawn again: some of the
 /// paint fades with the distance from the camera.
 const HEIGHT_STEP: f64 = 0.2;
+/// The same for how far off a pixel reads a tile's texels ([`Pace::reach`]).
+const REACH_STEP: f64 = 0.7;
 
 /// One tile to draw (`terrain.wesl`'s `Job`).
 #[repr(C)]
@@ -56,8 +58,9 @@ struct Page {
     born: u64,
     drawn: u64,
     wanted: u64,
-    /// The camera's height above the ground it was drawn for (m).
+    /// The [`Pace`]'s height and reach that it was drawn for.
     height: f64,
+    reach: f64,
     stale: bool,
     /// The samples a texel it was drawn with.
     samples: u16,
@@ -68,10 +71,11 @@ struct Page {
 pub(super) struct Pace {
     /// The camera's height above the ground (m).
     pub height: f64,
+    /// That times the [`Detail`](super::select::Detail)'s stretch, which tells how far off the
+    /// ground is that a tile's texels are read for.
+    pub reach: f64,
     /// The most tiles a frame, usually.
     pub budget: usize,
-    /// Whether the ground in view moves by itself (the dunes), so it is drawn again at rest.
-    pub creeps: bool,
 }
 
 /// What each page holds.
@@ -111,10 +115,11 @@ impl Pages {
         self.pages[*self.of.get(tile)?].as_ref()
     }
 
-    /// The next frame's tiles to draw for the `wanted` ones (no more than the pages).
-    pub fn plan(&mut self, wanted: &Wanted, pace: Pace) -> Vec<Job> {
+    /// The next frame's tiles to draw for the `wanted` ones (no more than the pages). `creeping`
+    /// are those in view whose ground moves by itself (the dunes), so it is drawn again at rest.
+    pub fn plan(&mut self, wanted: &Wanted, creeping: &[Tile], pace: Pace) -> Vec<Job> {
         self.frame += 1;
-        let (due, wrong) = self.due(wanted, pace.height);
+        let (due, wrong) = self.due(wanted, &pace);
         let missing = wanted.tiles.iter().filter(|t| !self.of.contains_key(*t));
         let missing: Vec<Tile> = missing.copied().collect();
         let more = (missing.len() + wrong) / (3 * pace.budget);
@@ -123,7 +128,7 @@ impl Pages {
         let new = budget - wrong.min(budget / 2);
         let mut jobs = Vec::new();
         for tile in missing.into_iter().take(new) {
-            let Some(page) = self.claim(tile, pace.height) else {
+            let Some(page) = self.claim(tile, &pace) else {
                 break;
             };
             jobs.push(Job::new(tile, page, 1));
@@ -135,21 +140,20 @@ impl Pages {
             }
             // Changed ground is wanted soon; ground at another height keeps its smooth edges.
             let samples = self.pages[i].map_or(1, |p| if p.stale { 1 } else { p.samples });
-            jobs.extend(self.redraw(i, pace.height, samples));
+            jobs.extend(self.redraw(i, &pace, samples));
             spent += usize::from(samples);
         }
         // What is left smooths a tile in view.
-        let in_view = &wanted.tiles[..wanted.seen];
         if spent + usize::from(FINE) <= pace.budget
-            && let Some(i) = self.rough(in_view)
+            && let Some(i) = self.rough(&wanted.tiles[..wanted.seen])
         {
-            jobs.extend(self.redraw(i, pace.height, FINE));
+            jobs.extend(self.redraw(i, &pace, FINE));
         }
         if jobs.is_empty()
-            && pace.creeps
-            && let Some(i) = self.oldest(in_view)
+            && self.frame.is_multiple_of(FINE.into())
+            && let Some(i) = self.oldest(creeping)
         {
-            jobs.extend(self.redraw(i, pace.height, FINE));
+            jobs.extend(self.redraw(i, &pace, FINE));
         }
         jobs
     }
@@ -157,7 +161,7 @@ impl Pages {
     /// Notes which pages are wanted. The ones due again: those in view first, out of date before
     /// drawn for another height, then the ones drawn longest ago; and how many of them are both in
     /// view and out of date.
-    fn due(&mut self, wanted: &Wanted, height: f64) -> (Vec<usize>, usize) {
+    fn due(&mut self, wanted: &Wanted, pace: &Pace) -> (Vec<usize>, usize) {
         let mut due: Vec<(bool, bool, u64, usize)> = Vec::new();
         for (rank, tile) in wanted.tiles.iter().enumerate() {
             let Some(&i) = self.of.get(tile) else {
@@ -167,7 +171,10 @@ impl Pages {
                 continue;
             };
             page.wanted = self.frame;
-            if page.stale || (page.height / height).log2().abs() > HEIGHT_STEP {
+            if page.stale
+                || (page.height / pace.height).log2().abs() > HEIGHT_STEP
+                || (page.reach / pace.reach).log2().abs() > REACH_STEP
+            {
                 due.push((rank >= wanted.seen, !page.stale, page.drawn, i));
             }
         }
@@ -178,7 +185,7 @@ impl Pages {
 
     /// Gives `tile` a free page, else the one wanted longest ago; `None` where this frame wants
     /// them all.
-    fn claim(&mut self, tile: Tile, height: f64) -> Option<usize> {
+    fn claim(&mut self, tile: Tile, pace: &Pace) -> Option<usize> {
         let last_wanted = |page: &Option<Page>| page.map_or(0, |p| p.wanted);
         let (i, page) = self
             .pages
@@ -196,7 +203,8 @@ impl Pages {
             born: self.frame,
             drawn: self.frame,
             wanted: self.frame,
-            height,
+            height: pace.height,
+            reach: pace.reach,
             stale: false,
             samples: 1,
         });
@@ -204,11 +212,12 @@ impl Pages {
         Some(i)
     }
 
-    fn redraw(&mut self, i: usize, height: f64, samples: u16) -> Option<Job> {
+    fn redraw(&mut self, i: usize, pace: &Pace, samples: u16) -> Option<Job> {
         let page = self.pages[i].as_mut()?;
         page.drawn = self.frame;
         page.stale = false;
-        page.height = height;
+        page.height = pace.height;
+        page.reach = pace.reach;
         page.samples = samples;
         Some(Job::new(page.tile, i, samples))
     }
@@ -268,15 +277,15 @@ mod tests {
     fn pace(height: f64) -> Pace {
         Pace {
             height,
+            reach: height,
             budget: 6,
-            creeps: false,
         }
     }
 
     fn filled(wanted: &Wanted) -> Pages {
         let mut pages = Pages::new(512);
         while !wanted.tiles.iter().all(|t| pages.of.contains_key(t)) {
-            pages.plan(wanted, pace(400.0));
+            pages.plan(wanted, &[], pace(400.0));
         }
         pages
     }
@@ -289,36 +298,42 @@ mod tests {
         assert!(!pages.shows(&wanted));
         let mut frames = 0;
         while !wanted.tiles.iter().all(|t| pages.of.contains_key(t)) {
-            let jobs = pages.plan(&wanted, pace(400.0));
+            let jobs = pages.plan(&wanted, &[], pace(400.0));
             assert!((1..=24).contains(&jobs.len()));
             frames += 1;
         }
         assert!((count / 24..count / 6).contains(&frames), "{frames}");
         assert!(pages.shows(&wanted));
         // Then those in view are smoothed, one a frame.
-        for _ in 0..wanted.seen {
-            let jobs = pages.plan(&wanted, pace(400.0));
-            assert_eq!(jobs.iter().map(|j| j.samples).collect::<Vec<_>>(), [FINE]);
-        }
-        // At rest nothing is drawn, but a tile a frame in turn where the dunes creep.
-        assert!(pages.plan(&wanted, pace(400.0)).is_empty());
-        let creeps = Pace {
-            creeps: true,
-            ..pace(400.0)
+        let rough = |pages: &Pages| {
+            let seen = wanted.tiles[..wanted.seen].iter();
+            seen.filter(|tile| pages.page(tile).unwrap().samples == 1)
+                .count()
         };
-        let mut turn: Vec<u32> = (0..wanted.seen)
-            .flat_map(|_| pages.plan(&wanted, creeps))
-            .map(|job| u32::from(job.page))
-            .collect();
-        turn.sort_unstable();
-        turn.dedup();
-        assert_eq!(turn.len(), wanted.seen);
+        for left in (0..rough(&pages)).rev() {
+            let jobs = pages.plan(&wanted, &[], pace(400.0));
+            assert_eq!(jobs.iter().map(|j| j.samples).collect::<Vec<_>>(), [FINE]);
+            assert_eq!(rough(&pages), left);
+        }
+        // At rest nothing is drawn, but a tile every few frames in turn where the dunes creep.
+        for _ in 0..8 {
+            assert!(pages.plan(&wanted, &[], pace(400.0)).is_empty());
+        }
+        let creeping = &wanted.tiles[3..9];
+        let mut turn = Vec::new();
+        for _ in 0..creeping.len() * usize::from(FINE) {
+            for job in pages.plan(&wanted, creeping, pace(400.0)) {
+                turn.push(pages.pages[usize::from(job.page)].unwrap().tile);
+            }
+        }
+        turn.sort_unstable_by_key(|tile| creeping.iter().position(|t| t == tile));
+        assert_eq!(turn, creeping);
         // A change draws each once more.
         pages.spoil(EVERYWHERE);
         assert!(!pages.shows(&wanted));
         let mut drawn = 0;
         while pages.pages.iter().flatten().any(|p| p.stale) {
-            let jobs = pages.plan(&wanted, pace(400.0));
+            let jobs = pages.plan(&wanted, &[], pace(400.0));
             assert!(jobs.len() <= 24);
             drawn += jobs.iter().filter(|j| j.samples == 1).count();
         }
@@ -333,7 +348,7 @@ mod tests {
         far.at += DVec3::new(40_000.0, 0.0, 9_000.0);
         let wanted = choose_flat(&far, 512);
         for _ in 0..80 {
-            pages.plan(&wanted, pace(400.0));
+            pages.plan(&wanted, &[], pace(400.0));
         }
         let table = pages.table();
         for tile in &wanted.tiles {
@@ -369,8 +384,8 @@ mod tests {
             assert_eq!(stale.contains(&under), wanted.tiles.contains(&under));
         }
         // A climb makes every tile due once, and those in view stay smooth.
-        while !pages.plan(&wanted, pace(400.0)).is_empty() {}
-        let climb = std::iter::repeat_with(|| pages.plan(&wanted, pace(480.0)));
+        while !pages.plan(&wanted, &[], pace(400.0)).is_empty() {}
+        let climb = std::iter::repeat_with(|| pages.plan(&wanted, &[], pace(480.0)));
         let jobs: Vec<Job> = climb
             .take_while(|jobs| !jobs.is_empty())
             .flatten()
@@ -388,7 +403,7 @@ mod tests {
         let mut pages = filled(&Wanted {
             tiles: old.to_vec(),
             seen: old.len(),
-            bias: 0.0,
+            step: 0,
         });
         pages.spoil(EVERYWHERE);
         // Half the pages are out of date and as many tiles are missing: they share the budget, and
@@ -396,9 +411,9 @@ mod tests {
         let wanted = Wanted {
             tiles: all.clone(),
             seen,
-            bias: 0.0,
+            step: 0,
         };
-        let jobs = pages.plan(&wanted, pace(400.0));
+        let jobs = pages.plan(&wanted, &[], pace(400.0));
         assert_eq!(jobs.len(), 24);
         let redrawn: Vec<usize> = (0..old.len())
             .filter(|&i| !pages.page(&old[i]).unwrap().stale)

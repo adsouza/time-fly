@@ -55,7 +55,8 @@ import bevy_pbr::render::pbr_types::{pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_
 @group(constants::MATERIAL_BIND_GROUP) @binding(118) var saved_kinds: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(119) var saved_sampler: sampler;
 struct SavedTable {
-    // x: the levels a pixel reads finer than its size.
+    // The view's `Detail` (select.rs): x: the levels coarser than its size a pixel reads; y: how many
+    // times longer than a texel its stretch of ground may be, seen aslant.
     lens: vec4<f32>,
     // SLOTS squared to a level: x: the page plus 1, and from bit 16 how far it has faded in (of
     // 255); y: the tile's column and row over SLOTS, 16 bits each.
@@ -70,8 +71,8 @@ const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 const FINEST: i32 = -2;
 const COARSEST: i32 = 12;
 const PAGE: i32 = 256;
-const PAGE_OWN: i32 = 252;
-const PAGE_BORDER: i32 = 2;
+const PAGE_OWN: i32 = 248;
+const PAGE_BORDER: i32 = 4;
 const PAGES_A_SIDE: i32 = 2;
 const SLOTS: i32 = 32;
 // terrain.wesl's.
@@ -328,10 +329,30 @@ struct SavedPlace {
     level: i32,
     layer: i32,
     uv: vec2<f32>,
+    // `uv`'s change to the next pixel right and down.
+    dx: vec2<f32>,
+    dy: vec2<f32>,
+}
+
+// The ground a pixel covers, by its cells' change to the next pixel right and down.
+struct PixelGround {
+    dx: vec2<f32>,
+    dy: vec2<f32>,
+    // Its longest side, and the texel it is read at (cells).
+    long: f32,
+    texel: f32,
+}
+
+// Its short side, or its long one over the view's stretch: the filter reads along the long one.
+fn pixel_ground(dx: vec2<f32>, dy: vec2<f32>) -> PixelGround {
+    let sum = dot(dx, dx) + dot(dy, dy);
+    let area = abs(dx.x * dy.y - dx.y * dy.x);
+    let long = max(sqrt(0.5 * (sum + sqrt(max(sum * sum - 4.0 * area * area, 0.0)))), 1e-6);
+    return PixelGround(dx, dy, long, max(area / long, long / saved_table.lens.y));
 }
 
 // The finest level from `k` up that holds a place.
-fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>) -> SavedPlace {
+fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGround) -> SavedPlace {
     var out: SavedPlace;
     for (var k = first; k <= COARSEST; k += 1) {
         let span = (PAGE_OWN / 4) << u32(k - FINEST);
@@ -346,7 +367,13 @@ fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>) -> SavedPlace {
             out.layer = page / (PAGES_A_SIDE * PAGES_A_SIDE);
             let corner = vec2<i32>(page, page / PAGES_A_SIDE) % PAGES_A_SIDE * PAGE + PAGE_BORDER;
             let texel = (vec2<f32>(cell - tile * span) + offset) * exp2(-f32(k));
-            out.uv = (texel + vec2<f32>(corner)) / f32(PAGES_A_SIDE * PAGE);
+            let side = f32(PAGES_A_SIDE * PAGE);
+            out.uv = (texel + vec2<f32>(corner)) / side;
+            // The filter stays on the page: half its reach, and half a texel, within the border.
+            let reach = f32(2 * PAGE_BORDER - 1);
+            let shrink = min(exp2(-f32(k)), reach / pixel.long) / side;
+            out.dx = pixel.dx * shrink;
+            out.dy = pixel.dy * shrink;
             return out;
         }
     }
@@ -355,19 +382,19 @@ fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>) -> SavedPlace {
 
 fn saved_read(at: SavedPlace, near: bool) -> Saved {
     var out: Saved;
-    out.albedo = textureSampleLevel(saved_albedo, saved_sampler, at.uv, at.layer, 0.0);
-    out.shape = textureSampleLevel(saved_shape, saved_sampler, at.uv, at.layer, 0.0);
-    if near { out.kinds = textureSampleLevel(saved_kinds, saved_sampler, at.uv, at.layer, 0.0); }
+    out.albedo = textureSampleGrad(saved_albedo, saved_sampler, at.uv, at.layer, at.dx, at.dy);
+    out.shape = textureSampleGrad(saved_shape, saved_sampler, at.uv, at.layer, at.dx, at.dy);
+    if near { out.kinds = textureSampleGrad(saved_kinds, saved_sampler, at.uv, at.layer, at.dx, at.dy); }
     return out;
 }
 
-fn saved_at(cell: vec2<i32>, offset: vec2<f32>, footprint: f32, quad: f32, near: bool) -> Saved {
+fn saved_at(cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGround, near: bool) -> Saved {
     let wanted = clamp(
-        log2(max(footprint / quad, 1e-3)) + saved_table.lens.x,
+        log2(max(pixel.texel, 1e-3)) + saved_table.lens.x,
         f32(FINEST), f32(COARSEST),
     );
     let k = i32(floor(wanted));
-    let fine = saved_place(k, cell, offset);
+    let fine = saved_place(k, cell, offset, pixel);
     if fine.fade <= 0.0 {
         // Nothing yet: the cloud hides a region until its ground is there.
         return Saved(
@@ -377,7 +404,7 @@ fn saved_at(cell: vec2<i32>, offset: vec2<f32>, footprint: f32, quad: f32, near:
     var out = saved_read(fine, near);
     let finer = min(select(1.0, 1.0 - (wanted - f32(k)), fine.level == k), fine.fade);
     if finer < 1.0 {
-        let coarse = saved_place(fine.level + 1, cell, offset);
+        let coarse = saved_place(fine.level + 1, cell, offset, pixel);
         if coarse.fade > 0.0 {
             let under = saved_read(coarse, near);
             out.albedo = mix(under.albedo, out.albedo, finer);
@@ -396,6 +423,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // Take derivatives before the per-pixel branch so all lanes in a quad participate.
     let quad = params.lattice.x;
     let footprint = length(fwidth(in.cells)) * quad;
+    let pixel = pixel_ground(dpdx(in.cells), dpdy(in.cells));
     let grid_width = fwidth(in.grid);
     @if(DISTANCE_FOG)
     if !wireframe && use_fog_only(fog_world) {
@@ -418,7 +446,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     let cell = vec2<i32>(origin_cells(params)) + in.anchor + vec2<i32>(cell_floor);
     let offset = in.cells - cell_floor;
     let near = footprint < NATURAL_RANGE_M.y && !wireframe;
-    let saved = saved_at(cell, offset, footprint, quad, near);
+    let saved = saved_at(cell, offset, pixel, near);
     let cover = (saved.albedo.a * 255.0 - 128.0) / 127.0;
     let snow = max(cover, 0.0);
     var albedo = saved.albedo.rgb;

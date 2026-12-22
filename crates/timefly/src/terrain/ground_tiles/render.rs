@@ -18,7 +18,7 @@ use bevy::render::{
 };
 
 use super::pages::{BARE_BUDGET, BUDGET, Job, Pace, Pages};
-use super::select::{PAGE, Wanted};
+use super::select::{Detail, PAGE, Tile, Wanted};
 use super::{GroundTiles, PAGES_A_SIDE, Painted, SAVED_FORMATS, SAVED_TABLE, SavedImages};
 use crate::terrain::TerrainScene;
 use crate::terrain::material::{GroundPaint, TERRAIN_SHADER};
@@ -48,7 +48,7 @@ struct Tiles {
     wanted: Wanted,
     /// A pixel's side at a metre, and the camera's height above the ground (m).
     lens: [f64; 2],
-    creeps: bool,
+    creeping: Vec<Tile>,
     pages: Pages,
 }
 
@@ -93,7 +93,7 @@ fn extract(
         images: ground.images.clone(),
         wanted: ground.wanted.clone(),
         lens: ground.lens,
-        creeps: ground.creeps,
+        creeping: ground.creeping.clone(),
         pages,
     });
 }
@@ -199,12 +199,15 @@ fn plan(
     let heights = tiles.paint.inner_height.id();
     let shown = drawing.painted.is(heights);
     let [pixel, height] = tiles.lens;
+    let Detail { bias, stretch } = tiles.wanted.detail();
+    let reach = height * stretch;
     drawing.jobs = tiles.pages.plan(
         &tiles.wanted,
+        &tiles.creeping,
         Pace {
             height,
+            reach,
             budget: if shown { BUDGET } else { BARE_BUDGET },
-            creeps: tiles.creeps,
         },
     );
     if tiles.pages.shows(&tiles.wanted) {
@@ -214,10 +217,11 @@ fn plan(
         wanted = tiles.wanted.tiles.len(),
         seen = tiles.wanted.seen,
         jobs = drawing.jobs.len(),
-        bias = tiles.wanted.bias,
+        bias,
+        stretch,
         "ground tiles"
     );
-    let mut bytes = bytemuck::cast_slice(&[tiles.wanted.bias as f32, 0.0, 0.0, 0.0]).to_vec();
+    let mut bytes = bytemuck::cast_slice(&[bias as f32, stretch as f32, 0.0, 0.0]).to_vec();
     bytes.extend_from_slice(bytemuck::cast_slice(&tiles.pages.table()));
     if bytes != drawing.table {
         queue.write_buffer(&table.buffer, 0, &bytes);
@@ -226,7 +230,12 @@ fn plan(
     if drawing.jobs.is_empty() {
         return;
     }
-    let lens = [super::select::BIAS as f32, pixel as f32, height as f32, 0.0];
+    let lens = [
+        super::select::BIAS as f32,
+        pixel as f32,
+        height as f32,
+        reach as f32,
+    ];
     let mut contents: Vec<u8> = bytemuck::cast_slice(&lens).to_vec();
     contents.extend_from_slice(bytemuck::cast_slice(&drawing.jobs));
     let jobs = device.create_buffer_with_data(&BufferInitDescriptor {

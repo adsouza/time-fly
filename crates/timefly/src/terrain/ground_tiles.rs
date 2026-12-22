@@ -35,7 +35,7 @@ use bevy::render::render_resource::{
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::region::biome::{BiomeClass, sand_sea_weight};
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::terrain::blended_height_m;
+use timefly_core::terrain::{blended_height_m, taps};
 
 pub use changes::GroundChanges;
 use select::{Eye, Sample, Tile, Wanted, sample, select};
@@ -155,6 +155,10 @@ fn page_image(side: u32, layers: u32, format: TextureFormat) -> Image {
     image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
         mag_filter: ImageFilterMode::Linear,
         min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
+        // Twice `select::MOST_STRETCH`: the finer of the two levels a pixel reads has up to half the
+        // texels' size it asks for.
+        anisotropy_clamp: 8,
         ..default()
     });
     image
@@ -182,8 +186,8 @@ pub struct GroundTiles {
     wanted: Wanted,
     /// A pixel's side at a metre, and the camera's height above the ground (m).
     lens: [f64; 2],
-    /// Whether the region has dunes, which creep.
-    creeps: bool,
+    /// Those in view that have dunes, which creep.
+    creeping: Vec<Tile>,
     /// Where the ground changed since the last frame.
     changed: Vec<Rect>,
     painted: Painted,
@@ -226,10 +230,18 @@ pub(super) fn add_ground_tiles(app: &mut App) {
 #[derive(Default)]
 struct Known {
     grid: Weak<RegionGrid>,
-    samples: HashMap<Tile, Arc<Vec<Sample>>>,
+    samples: HashMap<Tile, Places>,
+    /// The last frame's [`Wanted::step`].
+    step: i32,
     /// The paint, without what tells its own changes, and the noise's reduction.
     paint: GroundPaint,
     reduction: f32,
+}
+
+/// What [`choose`] knows of a tile's ground.
+struct Places {
+    samples: Arc<Vec<Sample>>,
+    dunes: bool,
 }
 
 /// The most tiles' samples kept.
@@ -263,7 +275,6 @@ fn choose(
     if !known.grid.ptr_eq(&Arc::downgrade(&scene.grid)) {
         known.grid = Arc::downgrade(&scene.grid);
         known.samples.clear();
-        ground.creeps = has_dunes(&scene.grid) && scene.paint.look.wind.w > 0.5;
         ground.waited = 0;
     }
     if known.samples.len() > MOST_SAMPLES {
@@ -308,12 +319,24 @@ fn choose(
     };
     let grid = &scene.grid;
     let height = |x: f64, z: f64| f64::from(blended_height_m(grid, x, z));
-    ground.wanted = select(&eye, pages as usize, &mut |tile| {
-        let samples = known.samples.entry(tile);
-        samples
-            .or_insert_with(|| Arc::new(sample(tile, &height)))
-            .clone()
+    let known = &mut *known;
+    ground.wanted = select(&eye, pages as usize, known.step, &mut |tile| {
+        let places = known.samples.entry(tile).or_insert_with(|| {
+            let samples = sample(tile, &height);
+            Places {
+                dunes: samples.iter().any(|(p, _)| is_sand_sea(grid, p.x, p.z)),
+                samples: Arc::new(samples),
+            }
+        });
+        places.samples.clone()
     });
+    known.step = ground.wanted.step;
+    let in_view = ground.wanted.tiles[..ground.wanted.seen].iter();
+    ground.creeping.clear();
+    if scene.paint.look.wind.w > 0.5 {
+        let creeping = in_view.filter(|tile| known.samples.get(tile).is_some_and(|s| s.dunes));
+        ground.creeping.extend(creeping);
+    }
     ground.lens = [eye.pixel, (eye.at.y - height(eye.at.x, eye.at.z)).max(1.0)];
     ground.waited = if ground.waits(&scene) {
         ground.waited + 1
@@ -322,11 +345,12 @@ fn choose(
     };
 }
 
-/// Whether any of `grid`'s ground can be a sand sea.
-fn has_dunes(grid: &RegionGrid) -> bool {
+/// Whether the ground of `grid` at local `(x, z)` can be a sand sea.
+fn is_sand_sea(grid: &RegionGrid, x: f64, z: f64) -> bool {
     [&grid.inner, &grid.apron].iter().any(|field| {
-        let mut codes = field.surface().iter();
-        codes.any(|code| BiomeClass::from_u8(code[0]).is_some_and(|b| sand_sea_weight(b) > 0.0))
+        taps(field, x, z).0.iter().any(|&i| {
+            BiomeClass::from_u8(field.surface()[i][0]).is_some_and(|b| sand_sea_weight(b) > 0.0)
+        })
     })
 }
 
