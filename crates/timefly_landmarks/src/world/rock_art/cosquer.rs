@@ -18,8 +18,6 @@ const LINING: Lining = Lining {
     roof: [[166, 142, 112], [184, 160, 130], [202, 180, 150]],
     floor: [[146, 122, 96], [158, 134, 107], [170, 146, 118]],
 };
-/// The water in the chamber: the sea outside, still and dim.
-const WATER: [Colour; 3] = [[34, 84, 92], [38, 94, 102], [44, 104, 110]];
 const DARK: Colour = [44, 40, 36];
 
 const BLACK: Colour = [44, 38, 36];
@@ -202,7 +200,8 @@ fn sill(s: &mut Site) {
     }
 }
 
-/// The sea standing in the passage and the chamber, solid to the fly as the floor is.
+/// The sea standing in the passage and the chamber, solid to the fly as the floor is. The game's
+/// own sea is drawn there; a sheet of the model's at the same height showed through it in patches.
 fn water(s: &mut Site) {
     let runs = [
         [FACE_Z - 0.2, 19.0],
@@ -212,28 +211,6 @@ fn water(s: &mut Site) {
     ];
     for [near, far] in runs {
         let half = |z: f32| rock::along(CAVE.half, z) + 0.05;
-        if s.full() {
-            let steps = ((near - far) / 1.6).ceil() as usize;
-            let z = |i: usize| near + (far - near) * i as f32 / steps as f32;
-            for i in 0..steps {
-                for k in 0..5 {
-                    let at = |i: usize, k: usize| {
-                        let stray = if k.is_multiple_of(5) {
-                            0.0
-                        } else {
-                            0.7 * noise(Vec2::new(z(i) / 1.3, 9.0 * k as f32), 251)
-                        };
-                        let share = 2.0 * (k as f32 + stray) / 5.0 - 1.0;
-                        Vec3::new(share * half(z(i)), SEA_M, z(i))
-                    };
-                    let quad = [at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)];
-                    let mid = (quad[0] + quad[2]) / 2.0;
-                    let ripple = noise(Vec2::new(mid.x / 3.0, mid.z / 2.2), 253);
-                    let tone = usize::from(ripple > -0.3) + usize::from(ripple > 0.4);
-                    face(s.m.part(WATER[tone]), &quad, Vec3::Y);
-                }
-            }
-        }
         let wide = 2.0 * half(near).min(half(far));
         let deep = SEA_M - 0.05;
         s.m.collide(
