@@ -333,9 +333,14 @@ fn collect(
         .map(|site| {
             use crate::landmarks::{Seat, arches, bridges, seat};
             use timefly_core::landmarks::params::Params;
-            let mut span = RailCrossing { site, road: None };
+            let (base_m, approach_end_m) = seat(&scene.grid, &scene.settings, &site);
+            let mut span = RailCrossing {
+                site,
+                base_m: base_m as f32,
+                road: None,
+            };
             let on_bridge = || Seat {
-                approach_end_m: seat(&scene.grid, &scene.settings, &span.site).1,
+                approach_end_m,
                 ground: None,
             };
             span.road = match &span.site.stage.params {

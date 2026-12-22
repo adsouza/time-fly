@@ -4,12 +4,12 @@ use crate::models;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::landmarks::{standing_at, table::shipped};
 
-fn at(id: &str, year: i32) -> Model {
+pub(super) fn at(id: &str, year: i32) -> Model {
     let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
     let stage = standing_at(e, YearsBp::of_year(year)).unwrap();
     models::build(&stage.params, &Seat::default(), Lod::Full).unwrap()
 }
-fn occupied(m: &Model, x: f32, y: f32, z: f32) -> bool {
+pub(super) fn occupied(m: &Model, x: f32, y: f32, z: f32) -> bool {
     m.colliders
         .iter()
         .any(|b| (Vec3::new(x, y, z) - b.centre).abs().cmple(b.half).all())
@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1024);
+    assert_eq!(tested.len(), 1027);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1250,7 +1250,7 @@ fn delhi_landmarks_and_crossings_evolve_across_eras() {
 
     // Yamuna crossings: Old Yamuna Iron Bridge (1866), Signature Bridge (2018).
     assert!(absent("crossing-old-yamuna", 1865));
-    assert!(top("crossing-old-yamuna", 1866) > 20.0);
+    assert!((top("crossing-old-yamuna", 1866) - 15.05).abs() < 0.1);
     assert!(absent("crossing-signature-bridge", 2017));
     assert!((top("crossing-signature-bridge", 2018) - 154.0).abs() < 2.0);
 }

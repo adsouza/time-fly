@@ -773,6 +773,7 @@ fn the_terrain_paints_every_sites_clearing() {
         &clearings.rects,
         &clearings.outlines,
         clearings.wandering,
+        clearings.lawns,
         clearings.verges,
         &clearings.paved,
         clearings.rings,

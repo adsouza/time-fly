@@ -21995,17 +21995,37 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-waterloo": {
+      "first_pack": 3843,
+      "packs": 4,
+      "buildings": 52394,
+      "heights": {
+        "reported": 43742,
+        "floors": 1612,
+        "ghsl_2018": 7578,
+        "default": 48,
+        "part_floors": 151,
+        "part_height": 18,
+        "podium": 6
+      },
+      "street_fits": {
+        "large": 392,
+        "conflicts": 181,
+        "fitted": 157,
+        "wings": 782
+      }
     }
   },
-  "buildings": 51663009,
-  "records": 52595487,
-  "bytes": 447154713,
+  "buildings": 51715403,
+  "records": 52648642,
+  "bytes": 447619804,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 302236,
-    "conflicts": 111987,
-    "fitted": 84889,
-    "wings": 396919
+    "large": 302628,
+    "conflicts": 112168,
+    "fitted": 85046,
+    "wings": 397701
   }
 }

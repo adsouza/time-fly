@@ -472,6 +472,8 @@ const CLEARING_REMOVED_FULL: f32 = 0.5;
 // a round town's outer houses.
 const OUTLINE_SECTORS: u32 = 12u;
 const OUTLINE_CODE: u32 = 6u;
+// A landmark's clearing that is mown lawn (a campus): cells.w 1 in all but its ground.
+const LAWN_CODE: u32 = 7u;
 // A landmark's clearing (a pad or precinct, marked by cells.w) whose shorter half-side passes
 // CLEARING_WIDE_M (m) swings its edge inward by up to CLEARING_SWING_SHARE of the excess, at most
 // CLEARING_SWING_M (m; terrain/clearings.rs widens its buckets by as much), over
@@ -1129,6 +1131,8 @@ struct SettlementLand {
     // A landmark's clearing (cells.w 1: a pad, a precinct, the open ground round a ground mark):
     // no field track crosses it.
     open: f32,
+    // Such a clearing that is mown lawn (cells.w LAWN_CODE).
+    lawn: f32,
     // References in this bucket, populated only within a parcel diagonal of an open landmark.
     parcel_refs: vec2<u32>,
     // References in this bucket, populated only within a parcel diagonal (and the grazing
@@ -1249,8 +1253,11 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
             } else {
                 let fade = clearing_fade(dist + wobble + swing);
                 land.cover.x = max(land.cover.x, fade);
-                if rect.cells.w == 1u {
+                if rect.cells.w == 1u || rect.cells.w == LAWN_CODE {
                     land.open = max(land.open, fade);
+                    if rect.cells.w == LAWN_CODE {
+                        land.lawn = max(land.lawn, fade);
+                    }
                     if dist <= MAX_PARCEL_DIAGONAL_M {
                         land.parcel_refs = vec2<u32>(start, count);
                     }
@@ -1640,12 +1647,20 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
     return vec4<f32>(mix(colour, ground, streets), weight);
 }
 
+// A park's lawn, mown paler in patches.
+fn park_lawn(xz: vec2<f32>) -> vec3<f32> {
+    let mown = smoothstep(-0.4, 0.6, brush(xz, 11.0, 0x1a3au));
+    return mix(PARK_LAWN, PARK_LAWN_PALE, 0.5 * mown);
+}
+
 // A city district's street ground at xz (city fabric, near band): the main streets' surface
 // within half their width of the district's edge, the lanes' elsewhere (`fabric::Surface::code`),
 // each with its stones where the pixel is small enough to see them.
 fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     let main_m = f32((code >> 8u) & 0xffu);
-    let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m);
+    // A ball field's surround is the turf it is played on.
+    let ball = (code & BALL_FIELD) != 0u && ((code >> 4u) & 0xfu) == 12u;
+    let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m && !ball);
     var colour = SURFACE_EARTH;
     var stone_m = 0.0;
     switch surface {
@@ -1666,9 +1681,8 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
             colour = mix(SURFACE_GREENWAY, SURFACE_PLANTING, mix(PLANTING_SHARE, bed, seen));
         }
         case 8u: {
-            // A park's lawn, mown paler in patches, a path along its edge.
-            let mown = smoothstep(-0.4, 0.6, brush(xz, 11.0, 0x1a3au));
-            colour = mix(PARK_LAWN, PARK_LAWN_PALE, 0.5 * mown);
+            // A park's lawn, a path along its edge.
+            colour = park_lawn(xz);
             let path = 1.0 - smoothstep(PARK_PATH_M - 0.5 * footprint, PARK_PATH_M + 0.5 * footprint, inside_m);
             colour = mix(colour, PARK_PATH, path);
         }
@@ -1681,14 +1695,15 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
             colour = mix(colour, LOT_KERB, kerb * min(1.0, LOT_KERB_M / max(footprint, 1e-3)));
         }
         case 12u: {
+            // A ball field lies on its park's lawn, with no edge of its own.
+            if ball {
+                colour = ball_field(park_lawn(xz), uv - 0.5 * main_m, (code & BALL_FULL_SIZE) != 0u, footprint);
+                break;
+            }
             // A playing field: turf mown in rounds, its white line in from its surround.
             let into = inside_m - 0.5 * main_m;
             let round = smoothstep(0.35, 0.65, abs(fract(into / PITCH_MOWN_M) - 0.5) * 2.0);
             colour = mix(PITCH_TURF, PITCH_TURF_PALE, mix(0.5, round, octave_weight(footprint, PITCH_MOWN_M)));
-            if (code & BALL_FIELD) != 0u {
-                colour = ball_field(colour, uv - 0.5 * main_m, (code & BALL_FULL_SIZE) != 0u, footprint);
-                break;
-            }
             let off = abs(into - PITCH_LINE_IN_M);
             let line = 1.0 - smoothstep(0.5 * PITCH_LINE_M, 0.5 * PITCH_LINE_M + footprint, off);
             colour = mix(colour, PITCH_LINE, line * min(1.0, PITCH_LINE_M / max(footprint, 1e-3)));
@@ -1847,7 +1862,7 @@ fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32
     for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
         let i = terrain.patches[refs + k / 4u].cells[k % 4u];
         let rect = terrain.patches[refs + CLEARING_REF_SLOTS + i];
-        if rect.cells.w != 1u { continue; }
+        if rect.cells.w != 1u && rect.cells.w != LAWN_CODE { continue; }
         let along = vec2<f32>(bitcast<f32>(rect.cells.x), -bitcast<f32>(rect.cells.y));
         let across = vec2<f32>(-along.y, along.x);
         let d = centre - rect.morph.xy;
@@ -2736,6 +2751,13 @@ fn paint(
         let tone = dot(c, LUMA) / max(dot(surf.ground, LUMA), 0.02);
         let green = mix(c, PASTURE * tone, 0.7);
         c = mix(c, green, grassy * removed * FIELD_STRENGTH * (1.0 - beach));
+        // A campus's grounds are mown whatever they took: in a town, whose built share grows
+        // neither wood nor field, the paint above left them bare soil (Waterloo, 2026-12-22).
+        // They are the lawn of the garden suburb round them, so no edge shows between the two.
+        if district.lawn > 0.0 {
+            let lawn = garden_lots(xz, footprint, 1.0 - surf.sand, surf.ground);
+            c = mix(c, lawn, smoothstep(0.0, 0.5, district.lawn) * (1.0 - beach));
+        }
     }
     c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * (field_weight + field_cleared));
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own

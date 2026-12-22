@@ -4,8 +4,11 @@
 //! Abkhazia, Imereti, Kokand and present-day Mongolia), names the survey gives too
 //! late or too widely (the State of Vietnam under the French, Hyderabad after
 //! its annexation, Netherlands New Guinea, Aceh before the Dutch, Bahrain's
-//! sheikhs, Kokand's Pishpek, Israel in Lebanon), claims it draws where they
-//! never ruled (the Ming south of the Himalaya, the Qing on the Kazakh and
+//! sheikhs, Kokand's Pishpek, Israel in Lebanon, the Mạc in Hanoi, Poland in the
+//! Hetmanate's Kyiv), claims it draws where they
+//! never ruled (the Ming south of the Himalaya, the Qing on Taiwan before 1683, the
+//! Madras Presidency over the Tamil country before Britain took it, the Portuguese in
+//! Ternate and Banda, the Qing on the Kazakh and
 //! Kyrgyz steppe after Russia took it, the Ottomans in Bahrain), and the
 //! peoples' own names under Russian and Soviet rule in the Caucasus and
 //! Central Asia. Dates and sources in data/culture/political/README.md.
@@ -141,6 +144,63 @@ const BLANKS: &[Blank] = &[
         YearCe(1127.),
         YearCe(1234.),
     ),
+    // The Dutch at Zeelandia (Tainan), until Koxinga took the fort.
+    (
+        "Dutch Formosa · Dutch occupation",
+        &[SOUTHWEST_TAIWAN],
+        YearCe(1624.),
+        date(1662, 2, 1),
+    ),
+    // The Deccan sultanates the survey ends early or leaves out, until the
+    // Mughals took them; Bijapur held the Tungabhadra after Vijayanagara.
+    (
+        "Ahmadnagar Sultanate",
+        &[AHMADNAGAR],
+        YearCe(1490.),
+        date(1636, 5, 6),
+    ),
+    (
+        "Sultanate of Bijapur",
+        &[BIJAPUR],
+        YearCe(1490.),
+        date(1686, 9, 12),
+    ),
+    (
+        "Sultanate of Bijapur",
+        &[TUNGABHADRA],
+        YearCe(1646.),
+        date(1686, 9, 12),
+    ),
+    // The Nayaks of Madurai, Thanjavur after them, and Cochin until it
+    // joined Travancore.
+    (
+        "Thanjavur Nayak Kingdom",
+        &[THANJAVUR],
+        YearCe(1532.),
+        YearCe(1673.),
+    ),
+    (
+        "Madurai Nayak Kingdom",
+        &[MADURAI],
+        YearCe(1529.),
+        YearCe(1736.),
+    ),
+    (
+        "Kingdom of Cochin",
+        &[COCHIN],
+        YearCe(1200.),
+        date(1949, 7, 1),
+    ),
+    // Ternate's sultans from the Portuguese expulsion until the Dutch
+    // treaty; the Bandanese until the Dutch conquest.
+    (
+        "Sultanate of Ternate",
+        &[TERNATE],
+        YearCe(1575.),
+        YearCe(1607.),
+    ),
+    // The Yaruba imams of Oman, from the Portuguese loss of Muscat.
+    ("Imamate of Oman", &[OMAN], date(1650, 1, 23), YearCe(1749.)),
 ];
 
 /// A survey name that holds too long or reaches too far: the name, what it
@@ -158,6 +218,11 @@ const BAHRAIN: [f64; 4] = [50.3, 25.5, 50.9, 26.4];
 const CHUY: [f64; 4] = [73., 42.2, 76.5, 43.3];
 /// Beijing municipality (Beiping under Japanese occupation, 1937–1945).
 const BEIJING_BOX: [f64; 4] = [115.4, 39.4, 117.5, 41.1];
+
+/// Tongking, clear of the Mạc's last hold at Cao Bằng.
+const TONGKING: [f64; 4] = [103., 18.5, 108.2, 22.3];
+/// The Hetmanate: Kyiv, Poltava and Chernihiv.
+const HETMANATE: [f64; 4] = [29.3, 48.8, 34.6, 52.3];
 
 /// India annexed Hyderabad on 18 September 1948 and became a republic on
 /// 26 January 1950; the survey keeps the princely state through 1950. The
@@ -233,6 +298,24 @@ const RENAMED: &[Renamed] = &[
         date(1937, 7, 29),
         date(1945, 8, 15),
     ),
+    // The Trịnh lords took Hanoi from the Mạc in January 1593; the Mạc kept
+    // only Cao Bằng, until 1677.
+    (
+        "Dai Viet (Mạc dynasty)",
+        "Dai Viet (Trịnh lords)",
+        TONGKING,
+        YearCe(1593.),
+        YearCe(1677.),
+    ),
+    // The Cossack state from the Treaty of Zboriv until the Truce of
+    // Andrusovo divided it.
+    (
+        "Poland-Lithuania",
+        "Cossack Hetmanate",
+        HETMANATE,
+        date(1649, 8, 18),
+        date(1667, 1, 30),
+    ),
 ];
 
 /// The survey draws Israel over all of Lebanon from the 1982 invasion until
@@ -274,7 +357,56 @@ const DROPPED: &[Dropped] = &[
     ),
     ("Qing", CHUY, YearCe(1862.), YearCe::INFINITY),
     ("Ottoman Empire", BAHRAIN, YearCe(1500.), YearCe(1602.)),
+    // The Qing took Taiwan from the Zheng in 1683.
+    ("Qing", TAIWAN, YearCe(1644.), date(1683, 10, 8)),
+    // The Madras Presidency held only Madras and its forts until the third
+    // and fourth Mysore wars and the Nizam's cessions (1792–1800).
+    (
+        "Madras Presidency",
+        [74., 7.9, 80.05, 12.85],
+        YearCe(1639.),
+        date(1792, 3, 18),
+    ),
+    (
+        "Madras Presidency",
+        [74., 12.85, 80.05, 16.],
+        YearCe(1639.),
+        YearCe(1800.),
+    ),
+    // Mysore reached the Tungabhadra only under Haidar Ali.
+    (
+        "Mysore Kingdom",
+        [74., 13.6, 78.5, 16.],
+        YearCe(1399.),
+        YearCe(1761.),
+    ),
+    // Cochin's rajas under neither Vijayanagara nor Arcot.
+    (
+        "Vijayanagara Empire",
+        COCHIN_BOX,
+        YearCe(1336.),
+        YearCe(1646.),
+    ),
+    (
+        "Carnatic Sultanate",
+        COCHIN_BOX,
+        YearCe(1690.),
+        YearCe(1801.),
+    ),
+    // The Portuguese never held Banda, and Ternate threw them out in 1575.
+    (
+        "Portuguese East Indies",
+        MOLUCCAS,
+        YearCe(1575.),
+        YearCe(1621.),
+    ),
+    ("Portuguese Empire", MOLUCCAS, YearCe(1575.), YearCe(1621.)),
 ];
+
+/// Taiwan; the Moluccas from Halmahera to Banda; Cochin.
+const TAIWAN: [f64; 4] = [119.9, 21.8, 122.1, 25.4];
+const MOLUCCAS: [f64; 4] = [126.8, -5., 130.3, 2.7];
+const COCHIN_BOX: [f64; 4] = [76.05, 9.6, 76.8, 10.75];
 
 pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
     let labels: Vec<String> = labels
@@ -302,6 +434,24 @@ fn dropped(label: &str, (lon, lat, year): (f64, f64, YearCe)) -> bool {
     DROPPED.iter().any(|(name, area, from, until)| {
         *name == label && *from <= year && year < *until && within(*area, lon, lat)
     })
+}
+
+/// The survey dates some records in their names: "Cochinchina (1558-1653)". The line is the
+/// state's name alone.
+pub(super) fn without_years(label: String) -> String {
+    let years = |s: &str| {
+        s.strip_suffix(')').is_some_and(|s| {
+            s.split_once('-').is_some_and(|(from, to)| {
+                [from, to]
+                    .iter()
+                    .all(|y| y.len() == 4 && y.bytes().all(|b| b.is_ascii_digit()))
+            })
+        })
+    };
+    match label.rsplit_once(" (") {
+        Some((name, rest)) if years(rest) => name.to_owned(),
+        _ => label,
+    }
 }
 
 fn renamed(label: String, (lon, lat, year): (f64, f64, YearCe)) -> String {
@@ -526,6 +676,95 @@ mod tests {
             "",
             "Aden was British"
         );
+    }
+
+    #[test]
+    fn the_1600_and_1655_stops_name_the_state_of_the_day() {
+        for (labels, lon, lat, year, want) in [
+            (
+                &["Qing"][..],
+                120.21,
+                23.0,
+                1655.,
+                "Dutch Formosa · Dutch occupation",
+            ),
+            (&["Qing"], 121.56, 25.04, 1655., ""),
+            (&["Qing"], 121.56, 25.04, 1776., "Qing"),
+            (
+                &["Madras Presidency"],
+                78.12,
+                9.92,
+                1655.,
+                "Madurai Nayak Kingdom",
+            ),
+            (
+                &["Madras Presidency", "Mysore Kingdom"],
+                76.46,
+                15.335,
+                1655.,
+                "Sultanate of Bijapur",
+            ),
+            (
+                &["Madras Presidency"],
+                80.27,
+                13.08,
+                1655.,
+                "Madras Presidency",
+            ),
+            (&[], 75.71, 16.83, 1655., "Sultanate of Bijapur"),
+            (&[], 74.74, 19.09, 1600., "Ahmadnagar Sultanate"),
+            (
+                &["Vijayanagara Empire"],
+                76.24,
+                9.97,
+                1600.,
+                "Kingdom of Cochin",
+            ),
+            (
+                &["Portuguese East Indies", "Portuguese Empire"],
+                127.38,
+                0.79,
+                1600.,
+                "Sultanate of Ternate",
+            ),
+            (&["Portuguese East Indies"], 129.9, -4.52, 1600., ""),
+            (
+                &["Dai Viet (Mạc dynasty)"],
+                105.85,
+                21.03,
+                1655.,
+                "Dai Viet (Trịnh lords)",
+            ),
+            (
+                &["Poland-Lithuania"],
+                30.52,
+                50.45,
+                1655.,
+                "Cossack Hetmanate",
+            ),
+            (
+                &["Poland-Lithuania"],
+                30.52,
+                50.45,
+                1600.,
+                "Poland-Lithuania",
+            ),
+            (&[], 58.59, 23.61, 1655., "Imamate of Oman"),
+        ] {
+            assert_eq!(
+                line(labels, lon, lat, YearCe(year)),
+                want,
+                "{labels:?} at {lon}, {lat} in {year}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_name_loses_the_survey_years_and_nothing_else() {
+        let bare = |s: &str| without_years(s.to_owned());
+        assert_eq!(bare("Cochinchina (1558-1653)"), "Cochinchina");
+        assert_eq!(bare("Dai Viet (Trịnh lords)"), "Dai Viet (Trịnh lords)");
+        assert_eq!(bare("Province (1558-)"), "Province (1558-)");
     }
 
     #[test]

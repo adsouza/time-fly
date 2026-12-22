@@ -11,6 +11,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("st-peters-basilica", 4),
     ("dome-of-the-rock", 3),
     ("sagrada-familia", 4),
+    ("brasilia-cathedral", 2),
     ("guggenheim-new-york", 4),
     ("notre-dame-paris", 6),
     ("st-pauls-cathedral", 3),
@@ -30,8 +31,9 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("lalibela-maryam", 2),
     ("lalibela-amanuel", 2),
     ("rome-sistine-chapel", 4),
-    // Open along its north end: a train shed has no doors.
+    // Open always: a train shed and a temple with columns in its entrance.
     ("st-pancras", 2),
+    ("lincoln-memorial", 1),
     ("temple-of-heaven", 3),
     ("great-mosque-djenne", 1),
     ("shah-isfahan", 1),
@@ -41,7 +43,6 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("washingtondc-library-of-congress", 1),
     // The Hall of Supreme Harmony.
     ("forbidden-city", 2),
-    ("brasilia-cathedral", 2),
 ];
 
 fn entry(id: &str) -> &'static Entry {
@@ -69,7 +70,8 @@ fn every_building_with_an_interior_has_doors_and_lamps() {
         let models = lit(id);
         assert_eq!(models.len(), stages, "{id}");
         for m in &models {
-            assert_eq!(m.doors.is_empty(), id == "st-pancras", "{id}");
+            let open = ["st-pancras", "lincoln-memorial"].contains(&id);
+            assert_eq!(m.doors.is_empty(), open, "{id}");
             assert!(m.lamps.len() <= MAX_LAMPS, "{id}: {}", m.lamps.len());
             for l in &m.lamps {
                 assert_eq!(distance_to_rooms(&[*l], l.at), 0.0, "{id}: {l:?}");

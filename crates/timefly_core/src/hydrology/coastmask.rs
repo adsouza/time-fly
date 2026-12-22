@@ -1738,7 +1738,9 @@ mod harbour_tests {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
-            ("Ginza", 35.6717, 139.7650, 1700.0),
+            ("Ginza", 35.6717, 139.7650, 1620.0),
+            ("Tsukuda-jima", 35.6685, 139.7850, 1644.0),
+            ("Tsukiji", 35.6655, 139.7725, 1658.0),
             ("Tsukishima", 35.6635, 139.7825, 1920.0),
             ("Ariake", 35.6340, 139.7900, 1970.0),
             ("Kasai Rinkai", 35.6440, 139.8600, 1970.0),
@@ -1753,9 +1755,11 @@ mod harbour_tests {
             );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
+        // Edo's Hibiya inlet reached the castle at the 1600 stop and was streets by 1655's.
         assert!(
-            !water(35.6717, 139.7650, CalendarYear(1776)),
-            "Ginza in 1776"
+            water(35.6717, 139.7650, CalendarYear(1600))
+                && !water(35.6717, 139.7650, CalendarYear(1655)),
+            "Ginza in 1600 and 1655"
         );
         for (place, lat, lon) in [
             ("the Imperial Palace", 35.6852, 139.7528),
@@ -1765,6 +1769,31 @@ mod harbour_tests {
         ] {
             assert!(!water(lat, lon, CalendarYear(1526)), "{place} in 1526");
         }
+    }
+
+    /// The shores the 1655 stop shows: Fort Amsterdam and the houses round it stand dry on
+    /// Manhattan's tip, and the sea reaches Batavia's castle, whose ground today's shore has
+    /// left behind.
+    #[test]
+    fn dutch_forts_of_1655_stand_on_their_shores() {
+        let water = |lat: f64, lon: f64, year: i32| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), CalendarYear(year))
+        };
+        for (place, lat, lon) in [
+            ("Fort Amsterdam", 40.7040, -74.0137),
+            ("its south-west bastion", 40.7036, -74.0147),
+            ("the strand", 40.7029, -74.0135),
+            ("the weigh house", 40.7027, -74.0130),
+        ] {
+            assert!(!water(lat, lon, 1655), "{place}");
+        }
+        assert!(water(40.7030, -74.0170, 1655), "the Hudson off the fort");
+        assert!(water(40.7015, -74.0135, 1655), "the bay off the strand");
+        assert!(!water(-6.1290, 106.8120, 1655), "Batavia's castle");
+        for year in [1600, 1655] {
+            assert!(water(-6.1200, 106.8120, year), "Batavia's roads in {year}");
+        }
+        assert!(!water(-6.1200, 106.8120, 1776), "the later shore");
     }
 
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand

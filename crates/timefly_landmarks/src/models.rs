@@ -258,6 +258,18 @@ impl Model {
         }));
     }
 
+    /// Lift every part and collider by `y`. Its doors and lamps stay: hang them afterwards.
+    pub(super) fn raise(&mut self, y: f32) {
+        for (b, ..) in &mut self.parts {
+            let mut t = Builder::default();
+            t.append_shifted(b, Vec3::Y * y);
+            *b = t;
+        }
+        for c in &mut self.colliders {
+            c.centre.y += y;
+        }
+    }
+
     /// Batch flat, matching materials before converting a compound's parts into GPU meshes.
     pub(super) fn batch_flat_parts(&mut self) {
         let mut combined = Vec::<(Builder, Look, bool)>::new();
@@ -951,7 +963,7 @@ mod tests {
         // footprint's two ends (`Seat::approach_end_m`): every model still builds with them.
         let mut refused = Vec::new();
         for e in &shipped().entries {
-            if e.ground.kind != timefly_core::landmarks::GroundKind::Fixed {
+            if e.ground.kind == timefly_core::landmarks::GroundKind::Pad {
                 continue;
             }
             for s in e.stages.iter() {
