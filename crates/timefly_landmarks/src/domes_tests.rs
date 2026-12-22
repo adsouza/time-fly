@@ -530,3 +530,48 @@ fn st_pauls_stone_darkens_with_the_smoke_and_is_cleaned() {
     assert!(lum(walls(1800)) < lum(walls(1708)));
     assert!(lum(walls(1964)) > lum(walls(1800)));
 }
+
+/// Whether a ray meets a face turned towards it: the others aren't drawn.
+fn meets_a_face(tris: &[[Vec3; 3]], from: Vec3, way: Vec3) -> bool {
+    tris.iter().any(|[a, b, c]| {
+        let (e, f) = (*b - *a, *c - *a);
+        let p = way.cross(f);
+        let det = e.dot(p);
+        if det <= 1e-9 {
+            return false;
+        }
+        let t = from - *a;
+        let q = t.cross(e);
+        let (u, v) = (t.dot(p) / det, way.dot(q) / det);
+        u >= 0.0 && v >= 0.0 && u + v <= 1.0 && f.dot(q) > 0.0
+    })
+}
+
+#[test]
+fn looking_up_inside_hagia_sophia_never_shows_the_sky() {
+    for year in [537, 1200, 1600, 2025] {
+        let tris: Vec<[Vec3; 3]> = hagia_at(year, Lod::Full).triangles().collect();
+        // Under the dome, both semi-domes, an exedra and both aisles.
+        for (x, z) in [
+            (0.3, 0.2),
+            (-9.0, 6.0),
+            (-24.0, 0.5),
+            (24.0, -0.5),
+            (27.0, 13.5),
+            (2.0, 26.0),
+            (-20.0, -26.0),
+        ] {
+            const RAYS: usize = 700;
+            for k in 0..RAYS {
+                // Evenly over the sky from 24° up.
+                let up = 0.4 + 0.6 * (k as f32 + 0.5) / RAYS as f32;
+                let level = Vec2::from_angle(k as f32 * 2.399_96) * (1.0 - up * up).sqrt();
+                let way = Vec3::new(level.x, up, level.y);
+                assert!(
+                    meets_a_face(&tris, local_to_model(x, 5.0, z), way),
+                    "{year}: open sky from ({x}, {z}) towards {way}"
+                );
+            }
+        }
+    }
+}
