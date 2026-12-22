@@ -12,10 +12,11 @@
 //! - **Cemeteries** (`data/buildings/modern/cemeteries.bin`, `packaging/bake_metro_cemeteries.py`,
 //!   the same layout): up to eight rectangles per mapped cemetery, painted as lawn in rows of
 //!   headstones. Unlike the paved grounds they clear no trees: Green-Wood is wooded.
-//! - **Plazas** (`packaging/bake_metro_plazas.py`, kind 6 in `grounds.bin`): the car parks of
-//!   city cores, where the surveyed buildings round them hold a floor area ratio of at least 2,
-//!   paved as plazas instead (Tony, 2026-12-18: no infrastructure for private cars in new work,
-//!   and plazas over parking lots in city cores; the suburbs keep theirs).
+//! - **Plazas** (`tools/bakers/bake_metro_plazas.py`, kind 6 in `grounds.bin`): the car parks of
+//!   city centres, paved as plazas instead (Tony, 2026-12-18: no infrastructure for private cars
+//!   in new work, and plazas over parking lots in city cores; 2026-12-22: small centres such as
+//!   Kitchener's too; the suburbs keep theirs). A centre is where the surveyed buildings round
+//!   the lot hold a floor area ratio of at least 2, or of 0.4 by a city's or town's own point.
 //! - **Ball fields** (`tools/bakers/bake_metro_ballfields.py`, kinds 7–10 in `grounds.bin`): the
 //!   pitches mapped as baseball or softball, with the corner home plate stands in, painted with
 //!   their diamond and mound (Tony, 2026-12-22: "Can the baseball fields actually have the diamond
@@ -46,7 +47,7 @@ pub enum Kind {
     /// A cemetery (`landuse=cemetery`, `amenity=grave_yard`; `cemeteries.bin`), painted with
     /// rows of headstones and left to its trees (Tony, 2026-12-18).
     Cemetery = 4,
-    /// A city core's car park drawn as a plaza (`packaging/bake_metro_plazas.py`: Tony,
+    /// A city centre's car park drawn as a plaza (`tools/bakers/bake_metro_plazas.py`: Tony,
     /// 2026-12-18, "I'd prefer not to depict infrastructure dedicated to private automobiles"
     /// and "use plazas over parking lots in city cores"; the suburbs' keep their asphalt):
     /// stone paving with a few planting beds, the shell's trees, benches and fountain on it.
@@ -329,24 +330,32 @@ mod tests {
         }
     }
 
-    /// Downtown Houston's surface car parks are plazas (`bake_metro_plazas.py`: 96 against 37
-    /// car parks left within a kilometre of Main Street), and plazas are a city core's: a tenth
-    /// or less of all the car parks.
+    /// The car parks of a city's centre are plazas (`bake_metro_plazas.py`), a small one's too
+    /// (Tony, 2026-12-22: Kitchener's lots showed as grass with lanes across it); a suburban
+    /// mall's keep their asphalt, as do most car parks.
     #[test]
-    fn a_city_cores_car_parks_are_plazas() {
+    fn a_city_centres_car_parks_are_plazas() {
         let rows = shipped();
-        let downtown = region_grounds(rows, &frame_at(29.758, -95.366), 1_000.0);
-        let count = |s: Surface| downtown.iter().filter(|g| g.surface == s).count();
-        assert!(
-            count(Surface::Plaza) > 50 && count(Surface::Plaza) > count(Surface::Asphalt),
-            "{} plazas, {} car parks",
-            count(Surface::Plaza),
-            count(Surface::Asphalt)
-        );
+        for (name, lat, lon, reach, centre) in [
+            ("Houston", 29.758, -95.366, 1_000.0, true),
+            ("Kitchener", 43.4513, -80.4928, 700.0, true),
+            ("Waterloo", 43.4653, -80.5223, 700.0, true),
+            ("Conestoga Mall", 43.498, -80.526, 1_000.0, false),
+        ] {
+            let near = region_grounds(rows, &frame_at(lat, lon), reach);
+            let count = |s: Surface| near.iter().filter(|g| g.surface == s).count();
+            let (plazas, car_parks) = (count(Surface::Plaza), count(Surface::Asphalt));
+            assert!(plazas + car_parks > 50, "{name}: {plazas} and {car_parks}");
+            if centre {
+                assert!(plazas > 9 * car_parks, "{name}: {plazas} and {car_parks}");
+            } else {
+                assert_eq!(plazas, 0, "{name}");
+            }
+        }
         let plazas = rows.iter().filter(|r| r.kind == Kind::Plaza).count();
         let car_parks = rows.iter().filter(|r| r.kind == Kind::CarPark).count();
         assert!(
-            plazas > 5_000 && plazas * 10 < car_parks + plazas,
+            plazas > 50_000 && plazas * 2 < car_parks,
             "{plazas} of {car_parks}"
         );
     }

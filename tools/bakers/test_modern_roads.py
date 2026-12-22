@@ -278,6 +278,25 @@ def test_shipped_freeway_layers_match_audit_and_four_level_interchange():
     )
 
 
+def test_parking_aisles_leave_a_frame_and_profiles_follow_their_rows():
+    from strip_parking_aisles import strip_frame
+
+    road = [2026, 2027, 6, 1, 1, 0, 0, [[0, 0], [100, 0]]]
+    rows = [[key, *road] for key in (12, 22, 32, 42)]
+    # Rows 1 and 3 are bridges with a level's lift; the last also has end cuts.
+    extra = bytes([1 | 128, 1, 32, 40, 3 | 128, 1 | 64, 5, 251, 32, 50])
+    raw = codec.with_profiles(codec.encode(rows), extra)
+    assert strip_frame(raw, {52}) == (raw, 0)
+    stripped, dropped = strip_frame(raw, {12, 32})
+    body, left = codec.split_profiles(stripped)
+    assert dropped == 2
+    assert codec.decode(body) == [rows[1], rows[3]]
+    assert codec.profiles(body, left) == {0: (1, bytes([32, 40])), 1: (65, bytes([32, 50]))}
+    # A profiled row stays, and a frame of nothing but aisles goes.
+    assert strip_frame(raw, {12, 22, 32, 42})[1] == 2
+    assert strip_frame(codec.encode(rows[:2]), {12, 22}) == (None, 2)
+
+
 def test_freeway_mitres_match_split_ways_and_leave_forks_square():
     from metro_flyovers import end_cuts
 

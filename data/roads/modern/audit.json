@@ -1,5 +1,5 @@
 {
-  "frames": 225410,
+  "frames": 224622,
   "freeway_rows_by_layer": {
     "0": 483434,
     "1": 78996,
@@ -28,6 +28,7 @@
     "track": 319928,
     "trunk": 193234
   },
+  "parking_aisle_records_left_out": 1182674,
   "source": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14",
   "tiles": 39011
 }
