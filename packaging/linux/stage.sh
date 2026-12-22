@@ -7,6 +7,7 @@
 #   lib/time-fly/assets/data/climate/...     baked past climate: manifest and its 35 grids
 #   lib/time-fly/assets/tables/...           external world tables for offline startup
 #   lib/time-fly/assets/landuse/...          HYDE land use: manifest and its 27 steps
+#   lib/time-fly/assets/sounds/...           recorded sounds and the music's instruments
 #   bin/time-fly                             wrapper: exec <dir>/time-fly "$@"
 #   share/applications/io.github.adsouza.TimeFly.desktop
 #   share/icons/hicolor/scalable/apps/io.github.adsouza.TimeFly.svg
@@ -146,6 +147,9 @@ install -m 0644 "$assets/landmarks/canals.tfc2" "$lib/assets/landmarks/"
 # The photographs of the Sistine Chapel's frescoes (`landmarks/paintings.rs`).
 mkdir -p "$lib/assets/landmarks/paintings"
 cp "$assets"/landmarks/paintings/*.jpg "$lib/assets/landmarks/paintings/"
+# The recorded sounds and the instruments of the music (`audio/`): every file in the ledger.
+n_sounds=$(python3 "$root/packaging/stage_sounds.py" "$root/data/sounds/manifest.json" \
+  "$assets/sounds" "$lib/assets/sounds")
 
 cat >"$out/bin/time-fly" <<'WRAPPER'
 #!/bin/sh
@@ -221,4 +225,4 @@ Licences and data citations: copyright (this directory).
 README
 chmod 0644 "$doc/README"
 
-echo "stage.sh: staged $(basename "$binary") with $n_frames frames, $n_tiles tiles, $n_climate climate grids and $n_landuse land-use steps into $out"
+echo "stage.sh: staged $(basename "$binary") with $n_frames frames, $n_tiles tiles, $n_climate climate grids, $n_landuse land-use steps and $n_sounds sounds into $out"

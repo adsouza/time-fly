@@ -6,7 +6,8 @@
 #   STAGED/share/*          -> /usr/share/
 #
 # Depends comes from dpkg-shlibdeps on the binary, plus libvulkan1 (wgpu loads Vulkan at run
-# time). Recommends lists the libraries winit loads at run time.
+# time). Recommends lists the libraries winit loads at run time, and the ALSA plugins that take the
+# sound to PulseAudio or PipeWire.
 #
 # Usage: build-deb.sh STAGED_DIR VERSION OUT_DIR      (needs dpkg-deb and dpkg-shlibdeps)
 set -euo pipefail
@@ -57,7 +58,7 @@ Architecture: amd64
 Maintainer: Antonio D'souza <275832+adsouza@users.noreply.github.com>
 Installed-Size: $installed_kb
 Depends: $shlibs, libvulkan1
-Recommends: libwayland-client0 | libx11-6, libxkbcommon0, libxcursor1, libxrandr2, libxi6, mesa-vulkan-drivers | vulkan-icd
+Recommends: libwayland-client0 | libx11-6, libxkbcommon0, libxcursor1, libxrandr2, libxi6, libasound2-plugins | pipewire-alsa, mesa-vulkan-drivers | vulkan-icd
 Section: games
 Priority: optional
 Homepage: https://github.com/adsouza/time-fly

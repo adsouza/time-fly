@@ -13,6 +13,8 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
+  # Sound: ALSA reaches the desktop's PulseAudio or PipeWire through this socket.
+  - --socket=pulseaudio
   # "Show log" in the crash notice reveals the log through the file manager.
   - --talk-name=org.freedesktop.FileManager1
 modules:
@@ -30,4 +32,5 @@ modules:
       - test -f lib/time-fly/assets/data/globe/manifest.json
       - test -f lib/time-fly/assets/data/tiles/manifest.json
       - test -f lib/time-fly/assets/data/climate/manifest.json
+      - test -d lib/time-fly/assets/sounds
       - cp -R lib bin share /app/

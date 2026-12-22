@@ -104,6 +104,8 @@ credits. Compare with the Mac screenshots in [the globe archive](https://github.
 - [ ] 540 Ma: the slider's oldest end shows the Cambrian continents ([`globe-540ma.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1/globe-540ma.png)).
 - [ ] Full-range scrubbing both ways runs without stalls, gaps or flicker.
 - [ ] Fly over a pole. The heading and view carry through smoothly. Descend through the cloud into a region.
+- [ ] Sound: music plays over the globe, wind and wildlife in a region (`M` mutes everything, `N`
+      the music and surroundings).
 - [ ] The age label tracks the slider and the stepped ages.
 - [ ] `Esc` opens the credits with every data citation; `Esc` again closes them.
 
