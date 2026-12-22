@@ -1174,6 +1174,9 @@ mod tests {
         VENTS.iter().find(|v| v.site.gvp == Some(id)).unwrap()
     }
 
+    /// Ages of the stops added after `volcano_the_51_sites_are_unchanged` pinned its hashes.
+    const LATER_STOPS: [f64; 7] = [76., 169., 371., 426., 576., 676., 826.];
+
     #[test]
     fn volcano_the_51_sites_are_unchanged() {
         let stops = crate::deep_time::StopCatalog::shipped();
@@ -1182,9 +1185,9 @@ mod tests {
         );
         let mut hash = 0xcbf29ce484222325u64;
         for v in &fixture {
-            // The reference hashes predate the 1857, 1950, 1200, 1350 and 1450 stops (ages 169,
-            // 76, 826, 676 and 576): their probes are checked only by the exact comparison below.
-            // A site's own state ages are always hashed.
+            // The reference hashes predate the 1200, 1350, 1450, 1600, 1655, 1857 and 1950
+            // stops (LATER_STOPS): their probes are checked only by the exact comparison below. A
+            // site's own state ages are always hashed.
             let ages = v
                 .site
                 .states
@@ -1196,7 +1199,7 @@ mod tests {
                         .iter()
                         .map(|s| s.age.0)
                         .filter(|&age| age < 26000.)
-                        .map(|age| (age, ![169., 76., 826., 676., 576.].contains(&age))),
+                        .map(|age| (age, !LATER_STOPS.contains(&age))),
                 );
             for (age, hashed) in ages {
                 let step = v.site.radius_m / 20.;
