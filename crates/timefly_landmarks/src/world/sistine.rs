@@ -57,15 +57,15 @@ pub(super) const SCREEN_X: f32 = 5.0;
 const ROOF: Colour = [166, 104, 74];
 const WALL: Colour = [186, 154, 116];
 const DRESSED: Colour = [206, 190, 160];
-const INTONACO: Colour = [205, 190, 160];
-const MARBLE: Colour = [222, 216, 202];
-const PAVING: Colour = [196, 184, 162];
-const PORPHYRY: Colour = [122, 58, 52];
-const SERPENTINE: Colour = [70, 96, 76];
-const GOLD: Colour = [212, 172, 84];
-const SILVER: Colour = [176, 172, 160];
-const PAINTED: Colour = [168, 150, 122];
-const NICHE: Colour = [124, 112, 98];
+const INTONACO: Colour = [172, 154, 122];
+const MARBLE: Colour = [186, 178, 160];
+const PAVING: Colour = [150, 136, 112];
+const PORPHYRY: Colour = [104, 54, 48];
+const SERPENTINE: Colour = [62, 82, 68];
+const GOLD: Colour = [170, 130, 62];
+const SILVER: Colour = [140, 134, 120];
+const PAINTED: Colour = [146, 128, 100];
+const NICHE: Colour = [104, 92, 78];
 const AZURE: Colour = [38, 70, 128];
 /// Window glass, apart from the matte [`GLASS`] so the two keep separate meshes.
 const PANE: Colour = [150, 164, 160];
@@ -341,6 +341,10 @@ fn vault_plan(u: f32, v: f32) -> Vec2 {
 /// The vault's facets along and across it up close.
 const VAULT_CELLS: [usize; 2] = [168, 40];
 
+/// How far (m) the vault's plaster lies over its shape, so that the picture, on the same facets,
+/// never meets it, not even where the vault folds.
+const PLASTER_BACK_M: f32 = 0.12;
+
 /// The vault: a plaster shell under the guard rooms' floor, with boxes that follow it.
 fn vault(s: &mut Site, painted: Painted) {
     let colour = if painted == Painted::Walls {
@@ -352,7 +356,7 @@ fn vault(s: &mut Site, painted: Painted) {
     let (nx, nz) = (s.steps(nx, nx / 4, 1), s.steps(nz, nz / 4, 1));
     let at = |i: usize, k: usize| {
         let p = vault_plan(i as f32 / nx as f32, k as f32 / nz as f32);
-        point(p, FLOOR_M + vault_m(p))
+        point(p, FLOOR_M + vault_m(p) + PLASTER_BACK_M)
     };
     let part = s.m.smooth_part(colour);
     let corners: Vec<Vec3> = (0..=nz)
@@ -578,6 +582,10 @@ fn ends_paint(s: &mut Site, painted: Painted) {
         for half in [-1., 1.] {
             let z = |a: f32, b: f32| [(half * a).min(half * b), (half * a).max(half * b)];
             put(GOLD, z(2.4, 6.2), [0.7, HANGINGS_M - 0.25], 0.02);
+            for middle in [1., 5.7] {
+                put(NICHE, z(middle - 0.5, middle + 0.5), [10.9, 13.6], 0.02);
+                put(PAINTED, z(middle - 0.6, middle + 0.6), [10.65, 10.9], 0.05);
+            }
             if side < 0. {
                 put(AZURE, z(0.5, 6.2), [HANGINGS_M + 0.4, SCENES_M - 0.4], 0.02);
             }
@@ -650,7 +658,11 @@ fn ceiling(s: &mut Site) {
     s.m.hang(Painting::sheet(PICTURE, VAULT_CELLS, |u, v| {
         let p = vault_plan(u, v);
         let on = Vec3::new(p.x, vault_m(p), p.y);
-        painted_at(on, down_at(p))
+        Corner {
+            at: on + Vec3::Y * FLOOR_M,
+            out: down_at(p),
+            uv: ceiling_uv(on),
+        }
     }));
     for side in [-1., 1.] {
         for i in 0..BAYS {
@@ -661,7 +673,12 @@ fn ceiling(s: &mut Site) {
                 let foot = (HEADS_M - WINDOW_HALF_M + window).max(LUNETTE_FOOT_M);
                 let top = vault_m(Vec2::new(x, HALF_Z));
                 let on = Vec3::new(x, foot + (top - foot) * v, side * HALF_Z);
-                painted_at(on, Vec3::NEG_Z * side)
+                let out = Vec3::NEG_Z * side;
+                Corner {
+                    at: on + Vec3::Y * FLOOR_M + out * PROUD_M,
+                    out,
+                    uv: ceiling_uv(on),
+                }
             }));
         }
     }
@@ -669,16 +686,6 @@ fn ceiling(s: &mut Site) {
 
 /// The foot of the painted lunettes over the floor, above the popes' niches.
 const LUNETTE_FOOT_M: f32 = 13.65;
-
-/// A point `on` the vault or a lunette (its height over the floor), facing `out`, with its place
-/// on the ceiling's photograph.
-fn painted_at(on: Vec3, out: Vec3) -> Corner {
-    Corner {
-        at: on + Vec3::Y * FLOOR_M + out * PROUD_M,
-        out,
-        uv: ceiling_uv(on),
-    }
-}
 
 /// Where the ceiling's photograph shows the point `on` (its height over the floor).
 ///

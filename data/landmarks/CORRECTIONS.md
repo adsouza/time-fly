@@ -124,3 +124,5 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The vault is one curved surface between the published heights: a cove off each wall with a web over each window. The real pendentives and ribs are drawn only by the painting.
 * The Assumption, the Nativity and the Finding of Moses were lost under the Last Judgment. Plain blue fields stand for them.
 * The painted hangings, the pavement and the marble screen follow photographs in outline only. The singers' gallery and the popes' figures are left out.
+* The photograph of the Last Judgment was taken over the altar, so the altar's crucifix and candles show at its foot.
+* The ceiling's photograph stops short of the end walls, so the painting is drawn out over the vault's last metre there.

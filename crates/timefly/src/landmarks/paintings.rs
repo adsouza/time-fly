@@ -93,10 +93,14 @@ pub(super) fn unveil(
     }
 }
 
+/// A picture's share (sRGB, of 255) of the light on it: the photographs were lit already, and at
+/// full strength the lamps bleach their skies and skin.
+const TONE: u8 = 215;
+
 /// The material of `picture` in a building lit by `lamps`: the plaster's, coloured by the picture,
 /// which also colours its share of the shade floor.
 pub fn material(picture: Handle<Image>, lamps: &[Lamp]) -> LampMaterial {
-    let mut m = lamps::material([255; 3], lamps);
+    let mut m = lamps::material([TONE; 3], lamps);
     m.base.base_color_texture = Some(picture.clone());
     m.base.emissive_texture = Some(picture);
     m

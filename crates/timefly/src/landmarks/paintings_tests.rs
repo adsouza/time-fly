@@ -144,7 +144,7 @@ fn a_painting_shows_once_its_picture_is_there() {
 fn a_painting_takes_the_lamps_light_and_the_shade_floor_by_its_picture() {
     let picture = Handle::<Image>::default();
     let m = material(picture.clone(), &[]);
-    assert_eq!(m.base.base_color, Color::srgb_u8(255, 255, 255));
+    assert_eq!(m.base.base_color, Color::srgb_u8(TONE, TONE, TONE));
     assert_eq!(m.base.base_color_texture, Some(picture.clone()));
     assert_eq!(m.base.emissive_texture, Some(picture));
     assert_ne!(m.base.emissive, LinearRgba::BLACK);
