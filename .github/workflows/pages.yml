@@ -28,6 +28,7 @@ on:
       - 'crates/timefly/assets/landuse/**'
       - 'crates/timefly/assets/railways/**'
       - 'crates/timefly/assets/sounds/**'
+      - 'crates/timefly/assets/landmarks/**'
       - 'data/modern/**'
       - 'data/historical/**'
       - 'data/roads/historical/**'

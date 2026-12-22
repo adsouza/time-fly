@@ -277,6 +277,24 @@ mod tests {
         );
     }
 
+    #[test]
+    fn under_a_roof_there_is_no_ring() {
+        use crate::application::view::NearObstacles;
+        use timefly_core::flight::obstacles::Obstacle;
+        let mut app = app(60.0, (0.0, 0.0), (0.0, 0.0));
+        assert!(!run(&mut app).0.is_empty());
+        let fly = app.world().resource::<FlyState>().pos_m;
+        let slab = |over_m: f64| Obstacle::OrientedBox {
+            centre_m: fly + DVec3::Y * over_m,
+            half_m: Vec3::new(20.0, 0.5, 7.0),
+            yaw: 0.0,
+        };
+        app.insert_resource(NearObstacles(vec![slab(-20.0)]));
+        assert!(!run(&mut app).0.is_empty(), "over a roof");
+        app.insert_resource(NearObstacles(vec![slab(-5.0), slab(15.0)]));
+        assert!(run(&mut app).0.is_empty(), "in a hall");
+    }
+
     /// Runs `frames` frames with the region camera active and returns how far below the view's
     /// centre (degrees, in the view's vertical plane) the ring's centre and the fly are seen,
     /// and how far below the horizontal the view looks.
