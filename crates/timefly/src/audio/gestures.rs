@@ -1,7 +1,7 @@
 //! The game's own moments (sound plan, PR 6), with sounds made in code ([`synth::Gesture`]):
 //! a gust and a dragonfly darting off as the game starts, a falling rush of air on a dive, a
 //! rising one on a climb, a soft tick as the time slider passes a stop, and a shutter for a bug
-//! shot. Light and short, as D4 asked; no music.
+//! shot. Light and short, as D4 asked.
 use std::collections::HashMap;
 
 use bevy::prelude::*;

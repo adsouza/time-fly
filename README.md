@@ -27,7 +27,7 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 - `Backspace` climbs out of a region back to the globe.
 - `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
 - `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up.
-- `N` (for noise) turns the ambient sound of wind, water, wildlife and towns off or on; the other sounds keep playing.
+- `N` (for noise) turns the ambient sound of wind, water, wildlife and towns, and the music over the globe, off or on; the other sounds keep playing.
 - `Esc` shows or hides the dataset credits.
 - On the desktop, `F12` or the camera button in the top-right corner saves a screenshot with a record of where you are, for bug reports.
 - In the browser, the link button in the same corner downloads a screenshot and copies a link to exactly what you are looking at. Anyone who opens the link starts at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong.

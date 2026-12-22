@@ -49,6 +49,10 @@ SETTLEMENT_MEMOS = {
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN = ROOT / "timefly_texgen"
 TEXGEN_DEPS = ()
+# The globe's music and the sampler that plays it: notes and recordings in, sound out. The shell's
+# `audio::music` loads the recordings and runs it on the audio thread.
+SCORE = ROOT / "timefly_score"
+SCORE_DEPS = ("midly", "serde", "serde_json")
 # Region generation: the one place that puts the core's contexts together into a region's grid.
 # Pure, like the core (no state but its memos, no logs); it reads the core and nothing reads it
 # but the shell and the worker.
@@ -653,6 +657,7 @@ def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
     geom_root=GEOM, railways_root=RAILWAYS, texgen_root=TEXGEN,
+    score_root=SCORE,
 ):
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
@@ -675,6 +680,7 @@ def violations(
     for crate, allowed in (
         ("timefly_geom", GEOM_DEPS), ("timefly_railways", RAILWAYS_DEPS),
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
+        ("timefly_score", SCORE_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
         ("timefly_worker", {"timefly_core", "timefly_worldgen", "wasm-bindgen", "js-sys"}),
     ):
@@ -707,7 +713,7 @@ def violations(
         } - {"lib", "main"}
         for module in sorted(shell_modules - SHELL_LAYERS):
             yield f"shell module {module} needs a layer entry (STATE_LAYER/ADAPTERS/PRESENTATION/SHELL_SUPPORT)"
-    pure_roots = [root for root in (core_root, flow_root, worldgen_root, texgen_root)
+    pure_roots = [root for root in (core_root, flow_root, worldgen_root, texgen_root, score_root)
                   if root and (root / "src").exists()]
     shell_imports = {}
     seams_used = set()
