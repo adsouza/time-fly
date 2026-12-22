@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
+# dependencies = ["numpy", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "zstandard"]
 # ///
 """Bake the world's mangrove forests (`data/vegetation/mangroves.bin`).
 
@@ -34,7 +34,6 @@ north, each west to east. Cell (i, j) of the tile at (south, west) is centred at
 import json
 import os
 import pickle
-import re
 import struct
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -46,10 +45,10 @@ import shapely
 _BAKE = str(Path(__file__).resolve().parents[2] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
+from timefly_bake import overture
 from timefly_bake.log import configure, traced
 
 MAGIC = b"TFM1"
-HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 RELEASE = "2026-11-18.0"
 # The cell (arcseconds), the rasterising samples per cell side, and the cover's steps.
 CELL_ARCSEC = 15
@@ -67,23 +66,12 @@ def _fs():
 
 
 @traced
-def files(release):
-    """The land-cover theme's parquet files."""
-    import requests
-
-    listing = requests.get(
-        f"{HOST}/?list-type=2&prefix=release/{release}/theme=base/type=land_cover/", timeout=60
-    ).text
-    return re.findall(r"<Key>([^<]*)</Key>", listing)
-
-
-@traced
 def scan_file(key):
     """The row groups of one file that hold a mangrove polygon: `[group, count]` pairs."""
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
 
-    f = pq.ParquetFile(_fs().open(f"{HOST}/{key}", block_size=1 << 20))
+    f = pq.ParquetFile(_fs().open(f"{overture.HOST}/{key}", block_size=1 << 20))
     md = f.metadata
     names = [md.row_group(0).column(i).path_in_schema for i in range(md.num_columns)]
     south, north = names.index("bbox.ymin"), names.index("bbox.ymax")
@@ -107,7 +95,7 @@ def fetch_group(key, group, path):
 
     if os.path.exists(path):
         return path
-    f = pq.ParquetFile(_fs().open(f"{HOST}/{key}", block_size=8 << 20))
+    f = pq.ParquetFile(_fs().open(f"{overture.HOST}/{key}", block_size=8 << 20))
     t = f.read_row_group(group, columns=["subtype", "geometry"])
     t = t.filter(pc.equal(t.column("subtype"), "mangrove"))
     rows = t.column("geometry").to_pylist()
@@ -126,7 +114,7 @@ def mangrove_polygons(cache, release=RELEASE, workers=8):
         with open(scan_path) as f:
             scan = json.load(f)
     else:
-        keys = files(release)
+        keys = overture.keys(release, "base", "land_cover")
         with ThreadPoolExecutor(workers) as ex:
             scan = dict(zip(keys, ex.map(scan_file, keys)))
         with open(scan_path, "w") as f:

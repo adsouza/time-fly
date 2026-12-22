@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pyarrow","fsspec","aiohttp","requests","shapely==2.2.0","zstandard==0.25.0"]
+# dependencies = ["pyarrow","fsspec","aiohttp","shapely==2.2.0","zstandard==0.25.0"]
 # ///
 """Mapped car parks, sports pitches and schoolyards for the present-day metro surveys
 (`data/buildings/modern/grounds.bin`).
@@ -34,22 +34,20 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 from pathlib import Path
-import re
 import struct
 import threading
 import time
 
-import requests
 import shapely
 import zstandard
 from shapely import affinity
 
+from timefly_bake import overture
 from timefly_bake.log import traced
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "docs/testing/metros"
 TABLES = ROOT / "data/buildings/modern"
-HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 RELEASE = "2026-11-18.0"
 MARGIN_M = 2500
 METRES = math.pi * 6371000 / 180
@@ -93,17 +91,7 @@ def windows():
 
 @traced
 def keys(kind):
-    out, token = [], None
-    while True:
-        params = {"list-type": "2", "prefix": f"release/{RELEASE}/theme=base/type={kind}/"}
-        if token:
-            params["continuation-token"] = token
-        text = requests.get(f"{HOST}/", params=params, timeout=60).text
-        out += re.findall(r"<Key>([^<]*)</Key>", text)
-        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
-        if not m:
-            return sorted(k for k in out if k.endswith(".parquet"))
-        token = m.group(1)
+    return overture.keys(RELEASE, "base", kind)
 
 
 class Source:
@@ -123,7 +111,7 @@ class Source:
         import pyarrow.parquet as pq
 
         theme_type, key = typed
-        md = pq.ParquetFile(self.fs.open(f"{HOST}/{key}", block_size=1 << 20)).metadata
+        md = pq.ParquetFile(self.fs.open(f"{overture.HOST}/{key}", block_size=1 << 20)).metadata
         names = [md.row_group(0).column(i).path_in_schema for i in range(md.num_columns)]
         ix = {k: names.index(f"bbox.{k}") for k in ("xmin", "xmax", "ymin", "ymax")}
         groups = []
@@ -146,7 +134,7 @@ class Source:
             hit = [g for g, x0, y0, x1, y1 in groups if x0 < e and x1 > w and y0 < n and y1 > s]
             if not hit:
                 continue
-            f = pq.ParquetFile(self.fs.open(f"{HOST}/{key}", block_size=4 << 20))
+            f = pq.ParquetFile(self.fs.open(f"{overture.HOST}/{key}", block_size=4 << 20))
             for g in hit:
                 t = f.read_row_group(g, columns=["class", "bbox"])
                 b = t.column("bbox")

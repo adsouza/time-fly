@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
+# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "zstandard"]
 # ///
 """Bake fine shores for harbours and straits (`data/hydrology/harbours.bin`).
 
@@ -48,7 +48,6 @@ zstd holding columns x rows i8, rows south to north, each west to east: the sign
 
 import json
 import math
-import re
 import struct
 import sys
 from pathlib import Path
@@ -60,6 +59,7 @@ from scipy import ndimage
 _BAKE = str(Path(__file__).resolve().parents[2] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
+from timefly_bake import overture  # noqa: E402
 from timefly_bake.log import configure, traced  # noqa: E402
 
 STEP_M = 8.0
@@ -79,7 +79,6 @@ MARGIN_CELLS = 60
 # Raster cells per grid cell: the shore is traced this much finer than the grid stores it.
 SUPER = 4
 EARTH_RADIUS_M = 6_371_000.0
-HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 
 LAND_CLASSES = {"land", "island", "islet"}
 # Water areas that may join the sea. Lakes, reservoirs, ponds and pools never do.
@@ -100,12 +99,7 @@ WATER = {
 
 @traced
 def files(release, kind):
-    import requests
-
-    listing = requests.get(
-        f"{HOST}/?list-type=2&prefix=release/{release}/theme=base/type={kind}/", timeout=60
-    ).text
-    return [f"{HOST}/{k}" for k in re.findall(r"<Key>([^<]*)</Key>", listing)]
+    return [f"{overture.HOST}/{k}" for k in overture.keys(release, "base", kind)]
 
 
 @traced
@@ -196,6 +190,8 @@ def features_for(box_id, release, w, s, e, n, cache):
     if path and os.path.exists(path):
         return pickle.load(open(path, "rb"))
     got = fetch(release, "land", w, s, e, n), fetch(release, "water", w, s, e, n)
+    if not any(got):
+        raise ValueError(f"{box_id}: Overture {release} has neither land nor water in the box")
     if path:
         os.makedirs(cache, exist_ok=True)
         pickle.dump(got, open(path, "wb"))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests"]
+# dependencies = ["shapely>=2", "pyarrow", "fsspec", "aiohttp"]
 # ///
 """Refresh the suez survey source for the assembled canal catalogue.
 
@@ -25,7 +25,6 @@ The layout is `bake_canals.py`'s.
 """
 
 import math
-import re
 import sys
 from pathlib import Path
 
@@ -33,10 +32,10 @@ _BAKE = str(Path(__file__).resolve().parents[2] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 from timefly_bake import canal_sources
+from timefly_bake import overture
 from timefly_bake.log import configure, traced
 
 RELEASE = "2026-11-18.0"
-HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 # [west, south, east, north]: Port Said to Suez.
 BOX = (32.20, 29.90, 32.65, 31.35)
 CANAL = "\u0642\u0646\u0627\u0629 \u0627\u0644\u0633\u0648\u064a\u0633"  # Suez Canal
@@ -70,17 +69,13 @@ def lines():
     """`(name, [lat, lon] points)` of each named Overture canal line in BOX."""
     import fsspec
     import pyarrow.parquet as pq
-    import requests
     import shapely
 
-    listing = requests.get(
-        f"{HOST}/?list-type=2&prefix=release/{RELEASE}/theme=base/type=water/", timeout=60
-    ).text
     w, s, e, n = BOX
     fs = fsspec.filesystem("https", client_kwargs={"trust_env": True})
     out = []
-    for key in re.findall(r"<Key>([^<]*)</Key>", listing):
-        f = pq.ParquetFile(fs.open(f"{HOST}/{key}", block_size=4 << 20))
+    for key in overture.keys(RELEASE, "base", "water"):
+        f = pq.ParquetFile(fs.open(f"{overture.HOST}/{key}", block_size=4 << 20))
         md = f.metadata
         names = [md.row_group(0).column(i).path_in_schema for i in range(md.num_columns)]
         ix = {k: names.index(f"bbox.{k}") for k in ("xmin", "xmax", "ymin", "ymax")}
