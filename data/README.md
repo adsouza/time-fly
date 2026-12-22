@@ -1678,7 +1678,7 @@ cloud's network policy refuses the host; nothing but a 12.7 MB `.npz` is written
 and the manifest. Like HYDE, neither file is in the repository; applying the floor twice changes
 nothing.
 
-### Bridge steps (1800 and 1850 CE)
+### Bridge steps (1700, 1800 and 1850 CE)
 
 The 1800 and 1850 CE steps were added for the 1857 stop (owner, 2026-12-13), baked in the cloud from
 HYDE 3.3's `1800AD` and `1850AD` zips and `general_files.zip`. KK09 stops at 1850 and HYDE's 1900 is
@@ -1697,6 +1697,13 @@ owner's Mac from HYDE 3.3's `1200AD`, `1300AD` and `1400AD` zips and `general_fi
 floored with KK09 like their neighbours. Before them the 1200, 1350 and 1450 stops read blends of
 1100 and 1500, so the Black Death's 1350 and the recovery after read the same farmland as the
 High Middle Ages.
+
+### The 1700 CE step
+
+The 1700 CE step was added for the 1655 stop (owner, 2026-12-22), baked on the owner's Mac from HYDE
+3.3's `1700AD` zips and `general_files.zip`. Before it 1655 read a blend of 1600 and 1800, and 1776
+leaned on the same pair. It is floored with KK09 and then held between 1600 and 1900 like the 1800
+and 1850 steps.
 
 ## Ridged steps into today's courses
 

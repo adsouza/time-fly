@@ -54,8 +54,8 @@ grid, stay as HYDE has them. ``tools/bake/scripts/extract_kk09.py`` reads the ye
 KK09's 1.1 GB file by HTTP range requests and writes the small ``.npz`` this step reads; neither
 file is in the repository.
 
-**The bridge steps (1800 and 1850 CE).** KK09 ends in 1850 and HYDE's 1900 is not floored, so
-after flooring them the same command holds the two steps' cropland and grazing, cell by cell,
+**The bridge steps (1700, 1800 and 1850 CE).** KK09 ends in 1850 and HYDE's 1900 is not floored,
+so after flooring them the same command holds the three steps' cropland and grazing, cell by cell,
 between the floored 1600 step and HYDE's 1900 (:func:`bridge_steps`): clearing neither dips after
 1600 nor overshoots 1900. Density and built-up stay as HYDE has them.
 """
@@ -528,7 +528,7 @@ KK09_SOURCE = (
 )
 #: The floored steps between the last pre-industrial step and HYDE's unfloored 1900 that are then
 #: held between those two (:func:`bridge_steps`), and the two steps that bound them.
-BRIDGE_STEPS = ("1800AD", "1850AD")
+BRIDGE_STEPS = ("1700AD", "1800AD", "1850AD")
 BRIDGE_BOUNDS = ("1600AD", "1900AD")
 #: The channels a bridge step holds between its bounds: cropland and grazing.
 BRIDGE_CHANNELS = (1, 2)

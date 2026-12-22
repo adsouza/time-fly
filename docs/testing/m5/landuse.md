@@ -21,7 +21,7 @@ on the owner's machine from the zips as downloaded and committed in
 
 The plan's budgets: 24 MB in all and 1.0 MB per file. Each step is a 1440 × 720 grid of four
 `u8` channels (4.1 MB raw) compressed with zstd. The 27 steps total **5,530,945 bytes (5.5 MB)**
-(the 1800 and 1850 CE steps, added for the 1857 stop on 2026-12-13, bring 29 steps to 6,272,786; the 1200, 1300 and 1400 CE steps, added for the medieval stops on 2026-12-21, bring 32 to 7,617,866);
+(the 1800 and 1850 CE steps, added for the 1857 stop on 2026-12-13, bring 29 steps to 6,272,786; the 1200, 1300 and 1400 CE steps, added for the medieval stops on 2026-12-21, bring 32 to 7,617,866; the 1700 CE step, added for the 1655 stop on 2026-12-22, brings 33 to 7,944,173);
 the largest is **521,495 bytes** (2023 CE), the smallest
 41,693 (10,000 BCE). Both are within budget. The early steps
 are small because most of their land is still zero.
@@ -55,6 +55,7 @@ are small because most of their land is still zero.
 | 1400AD | 626 | 305,326 |
 | 1500AD | 526 | 290,654 |
 | 1600AD | 426 | 290,193 |
+| 1700AD | 326 | 326,307 |
 | 1800AD | 226 | 353,978 |
 | 1850AD | 176 | 387,863 |
 | 1900AD | 126 | 440,955 |
