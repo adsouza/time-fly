@@ -258,6 +258,16 @@ impl Model {
         }));
     }
 
+    /// Take in `other`'s parts through `place`, which may tip or stretch them. Its colliders stay
+    /// behind: a tipped shaft's boxes are the caller's to step along its lean.
+    pub(super) fn extend_tipped(&mut self, other: Model, place: impl Fn(Vec3) -> Vec3) {
+        for (b, look, smooth) in other.parts {
+            let mut t = Builder::default();
+            t.append_with(&b, &place);
+            self.parts.push((t, look, smooth));
+        }
+    }
+
     /// Lift every part and collider by `y`. Its doors and lamps stay: hang them afterwards.
     pub(super) fn raise(&mut self, y: f32) {
         for (b, ..) in &mut self.parts {

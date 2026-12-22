@@ -52,6 +52,7 @@ MODEL_FILES = (
     "rock-art-3.json",
     "rock-art-4.json",
     "waterloo.json",
+    "pisa.json",
 )
 
 
