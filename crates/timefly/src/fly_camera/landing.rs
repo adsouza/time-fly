@@ -8,17 +8,21 @@
 //! descends, an assumed 1× descent with the cruise kept while level or hovering, none while it
 //! climbs), and [`landing_spot`] follows that ray to the drawn surface ([`flight_surface_m`]).
 //! Nothing while the player is not flying the region (`NavPhase::is_flying`), when the ray
-//! leaves the inner field (a hop would take the fly to the neighbour first), or low down
-//! ([`mark_alpha`]: fading below the treetops, gone once under [`SHOWN_SHARE`] of full).
+//! leaves the inner field (a hop would take the fly to the neighbour first), low down
+//! ([`mark_alpha`]: fading below the treetops, gone once under [`SHOWN_SHARE`] of full), or under
+//! a roof ([`under_a_roof`]): the ground may lie far below a hall's floor, and making room for a
+//! spot there would push the eye out through the walls or into the floor.
 
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::flight::hop::EDGE_M;
 use timefly_core::flight::landing::{MARK_MAX_ALPHA, descent_direction, landing_spot, mark_alpha};
+use timefly_core::flight::obstacles::under_a_roof;
 use timefly_core::flight::speed::fly_speed;
 use timefly_core::terrain::LodSettings;
 
 use super::{FlyInput, FlyState, flight_surface_m, fly_wish};
+use crate::application::view::NearObstacles;
 use crate::flight_input::FlightIntent;
 use crate::region::ActiveRegion;
 use crate::region::navigate::Navigation;
@@ -42,11 +46,15 @@ pub(super) fn find_landing_spot(
     region: Option<Res<ActiveRegion>>,
     fly: Res<FlyState>,
     intent: Option<Res<FlightIntent>>,
+    near: Option<Res<NearObstacles>>,
     mut landing: ResMut<LandingSpot>,
 ) {
     let next = (|| {
         let phase = nav.as_ref().map(|n| n.phase);
         if phase.is_some_and(|p| !p.is_flying()) {
+            return None;
+        }
+        if near.is_some_and(|n| under_a_roof(fly.pos_m, &n.0)) {
             return None;
         }
         let grid = &region.as_ref()?.grid;

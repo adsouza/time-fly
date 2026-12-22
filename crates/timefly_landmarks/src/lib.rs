@@ -75,6 +75,7 @@ mod notre_dame;
 pub mod nubian;
 mod ornament;
 pub mod pagan;
+pub mod paintings;
 pub mod park;
 pub mod parts;
 mod prayer_hall;

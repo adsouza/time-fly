@@ -207,3 +207,4 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1175 | Manda Guéli, 16.89, 21.76965 | Climb to the ledge 15 m up the cliff. Cattle at 2260 BCE, galloping camels over them from 640 CE. |
 | 1176 | Uan Muhuggiag, 24.8424, 10.5072 | Fly into the shelter. A boat at 5440 BCE, herds from 3410 BCE, a file of women from 1090 BCE. |
 | 1177 | Cosquer, 43.2024, 5.4492 | At 21,000 years ago, fly in under the arch: black horses and auks on the left wall, hands and seals on the right. At Present, fly in over the water, and see the horses' legs washed away. |
+| 1178 | Sistine Chapel, 41.902934, 12.454404 | Come in by the east door, 10 m up, as it swings open. At 1526 two windows light the altar wall. From 1776 the Last Judgment covers it. Look up: the Creation of Adam is near the middle, Adam to the south. |

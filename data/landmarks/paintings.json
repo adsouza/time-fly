@@ -1,0 +1,132 @@
+{
+  "paintings": [
+    {
+      "picture": "sistine-ceiling",
+      "title": "The ceiling of the Sistine Chapel, 1508-1512",
+      "author": "Michelangelo",
+      "source": "https://commons.wikimedia.org/wiki/File:Sistine_ceiling.jpg",
+      "licence": "public-domain",
+      "edits": "resized"
+    },
+    {
+      "picture": "sistine-judgment",
+      "title": "The Last Judgment, 1536-1541, with the altar's crucifix and candles before it",
+      "author": "Michelangelo",
+      "source": "https://commons.wikimedia.org/wiki/File:Last_Judgement_(Michelangelo).jpg",
+      "licence": "public-domain",
+      "edits": "resized"
+    },
+    {
+      "picture": "sistine-moses-1",
+      "title": "Moses Leaving for Egypt, 1482",
+      "author": "Pietro Perugino",
+      "source": "https://commons.wikimedia.org/wiki/File:Pietro_Perugino_cat13d.jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, resized"
+    },
+    {
+      "picture": "sistine-moses-2",
+      "title": "The Trials of Moses, 1481-1482",
+      "author": "Sandro Botticelli",
+      "source": "https://commons.wikimedia.org/wiki/File:Eventos_de_la_vida_de_Mois%C3%A9s_(Sandro_Botticelli).jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, resized"
+    },
+    {
+      "picture": "sistine-moses-3",
+      "title": "The Crossing of the Red Sea, 1481-1482",
+      "author": "Attributed to Biagio d'Antonio, Domenico Ghirlandaio or Cosimo Rosselli",
+      "source": "https://commons.wikimedia.org/wiki/File:Cosimo_Rosselli_Attraversamento_del_Mar_Rosso.jpg",
+      "licence": "public-domain",
+      "edits": "painted frame trimmed, brightened, resized"
+    },
+    {
+      "picture": "sistine-moses-4",
+      "title": "The Descent from Mount Sinai, 1481-1482",
+      "author": "Cosimo Rosselli",
+      "source": "https://commons.wikimedia.org/wiki/File:Cosimo_Rosselli_le_Tavole_della_Legge.jpg",
+      "licence": "public-domain",
+      "edits": "painted frame trimmed, brightened, resized"
+    },
+    {
+      "picture": "sistine-moses-5",
+      "title": "The Punishment of Korah, 1481-1482",
+      "author": "Sandro Botticelli",
+      "source": "https://commons.wikimedia.org/wiki/File:Botticcelli,_Sandro_-_The_Punishment_of_Korah_and_the_Stoning_of_Moses_and_Aaron_-_1481-82.jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, resized"
+    },
+    {
+      "picture": "sistine-moses-6",
+      "title": "The Testament and Death of Moses, 1482",
+      "author": "Luca Signorelli and Bartolomeo della Gatta",
+      "source": "https://commons.wikimedia.org/wiki/File:Signorelli,_Luca_-_Moses%27s_Testament_and_Death_-_1481-82.jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, resized"
+    },
+    {
+      "picture": "sistine-christ-1",
+      "title": "The Baptism of Christ, 1482",
+      "author": "Pietro Perugino",
+      "source": "https://commons.wikimedia.org/wiki/File:Pietro_Perugino_-_Baptism_of_Christ_-_Sistine_Chapel_-_cat13a.jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, resized"
+    },
+    {
+      "picture": "sistine-christ-2",
+      "title": "The Temptations of Christ, 1480-1482",
+      "author": "Sandro Botticelli",
+      "source": "https://commons.wikimedia.org/wiki/File:05_Tentaciones_de_Cristo_(Botticelli).jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, resized"
+    },
+    {
+      "picture": "sistine-christ-3",
+      "title": "The Calling of the Apostles, 1481-1482",
+      "author": "Domenico Ghirlandaio",
+      "source": "https://commons.wikimedia.org/wiki/File:Domenico_Ghirlandaio_-_Llamada_a_los_primeros_ap%C3%B3stoles_(Capilla_Sixtina,_Roma,_1481-82).jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, brightened, resized"
+    },
+    {
+      "picture": "sistine-christ-4",
+      "title": "The Sermon on the Mount, 1481-1482",
+      "author": "Cosimo Rosselli and Piero di Cosimo",
+      "source": "https://commons.wikimedia.org/wiki/File:Cosimo_Rosselli_Sermone_della_Montagna.jpg",
+      "licence": "public-domain",
+      "edits": "painted frame trimmed, brightened, resized"
+    },
+    {
+      "picture": "sistine-christ-5",
+      "title": "The Delivery of the Keys, 1481-1482",
+      "author": "Pietro Perugino",
+      "source": "https://commons.wikimedia.org/wiki/File:Entrega_de_las_llaves_a_San_Pedro_(Perugino).jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, resized"
+    },
+    {
+      "picture": "sistine-christ-6",
+      "title": "The Last Supper, 1481-1482",
+      "author": "Cosimo Rosselli",
+      "source": "https://commons.wikimedia.org/wiki/File:Cosimo_Rosselli_Ultima_cena.jpg",
+      "licence": "public-domain",
+      "edits": "painted frame trimmed, brightened, resized"
+    },
+    {
+      "picture": "sistine-resurrection",
+      "title": "The Resurrection of Christ, about 1572",
+      "author": "Hendrick van den Broeck",
+      "source": "https://commons.wikimedia.org/wiki/File:Hendrick_van_den_Broeck_-_Resurrecci%C3%B3n_de_Cristo_(Capilla_Sixtina,_Roma,_1572-85).jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, print dots softened, resized"
+    },
+    {
+      "picture": "sistine-body-of-moses",
+      "title": "The Dispute over the Body of Moses, about 1574",
+      "author": "Matteo da Lecce",
+      "source": "https://commons.wikimedia.org/wiki/File:Matteo_da_Lecce_-_Disputa_junto_al_cuerpo_de_Mois%C3%A9s_(Capilla_Sixtina,_Roma,_1572-85).jpg",
+      "licence": "public-domain",
+      "edits": "edges trimmed, print dots softened, resized"
+    }
+  ]
+}
