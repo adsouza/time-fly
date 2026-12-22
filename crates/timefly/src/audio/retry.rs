@@ -35,19 +35,31 @@ struct Retry {
 #[derive(Resource, Default)]
 pub(super) struct SoundRetries(HashMap<UntypedAssetId, Retry>);
 
+impl SoundRetries {
+    /// Whether this file won't be asked for again.
+    pub(super) fn given_up(&self, handle: &Handle<AudioSource>) -> bool {
+        self.0
+            .get(&handle.id().untyped())
+            .is_some_and(|retry| retry.given_up)
+    }
+}
+
 /// Asks again for the bank's sound files that failed for a passing reason, once their wait is
 /// over.
 pub(super) fn retry_failed(
     server: Res<AssetServer>,
     cues: Res<super::place::CueBank>,
     beds: Res<super::beds::BedBank>,
+    orchestra: Res<super::music::Orchestra>,
     time: Res<Time<Real>>,
     mut retries: ResMut<SoundRetries>,
 ) {
     let now = time.elapsed_secs_f64();
     retry_loads(
         &server,
-        cues.handles().chain(beds.handles()),
+        cues.handles()
+            .chain(beds.handles())
+            .chain(orchestra.handles()),
         now,
         &mut retries,
     );

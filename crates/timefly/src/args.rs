@@ -152,7 +152,7 @@ pub struct LaunchArgs {
     /// classic throttle keys. A bad or missing value goes to `unknown`.
     pub controls: Option<ControlScheme>,
     /// `--ambient=on|off` (web: `?ambient=off`): whether the ambient sound beds (wind, water,
-    /// the land's life, towns) play this launch; absent, the player's settings choose
+    /// the land's life, towns) and the globe's music play this launch; absent, the player's settings choose
     /// (`"sound": {"ambient": …}`), else on. Not saved: `N` in play changes the remembered
     /// setting. A bad or missing value goes to `unknown`.
     pub ambient: Option<bool>,
