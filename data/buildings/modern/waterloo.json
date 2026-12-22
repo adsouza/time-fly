@@ -1,0 +1,13 @@
+[
+  {
+    "id": "waterloo",
+    "center": [
+      43.467,
+      -80.53
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "university-of-waterloo"
+    ]
+  }
+]

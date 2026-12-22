@@ -64,6 +64,7 @@ mod towers;
 mod ur;
 mod uruk;
 mod vessel;
+mod waterloo;
 mod xian;
 mod yazd;
 mod zhengzhou;
@@ -289,6 +290,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| vessel::build(s, id))
         .or_else(|| rock_art::build(s, id))
         .or_else(|| sistine::build(s, id))
+        .or_else(|| waterloo::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

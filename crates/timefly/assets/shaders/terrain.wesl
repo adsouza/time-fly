@@ -472,6 +472,8 @@ const CLEARING_REMOVED_FULL: f32 = 0.5;
 // a round town's outer houses.
 const OUTLINE_SECTORS: u32 = 12u;
 const OUTLINE_CODE: u32 = 6u;
+// A landmark's clearing that is mown lawn (a campus): cells.w 1 in all but its ground.
+const LAWN_CODE: u32 = 7u;
 // A landmark's clearing (a pad or precinct, marked by cells.w) whose shorter half-side passes
 // CLEARING_WIDE_M (m) swings its edge inward by up to CLEARING_SWING_SHARE of the excess, at most
 // CLEARING_SWING_M (m; terrain/clearings.rs widens its buckets by as much), over
@@ -1129,6 +1131,8 @@ struct SettlementLand {
     // A landmark's clearing (cells.w 1: a pad, a precinct, the open ground round a ground mark):
     // no field track crosses it.
     open: f32,
+    // Such a clearing that is mown lawn (cells.w LAWN_CODE).
+    lawn: f32,
     // References in this bucket, populated only within a parcel diagonal of an open landmark.
     parcel_refs: vec2<u32>,
     // References in this bucket, populated only within a parcel diagonal (and the grazing
@@ -1249,8 +1253,11 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
             } else {
                 let fade = clearing_fade(dist + wobble + swing);
                 land.cover.x = max(land.cover.x, fade);
-                if rect.cells.w == 1u {
+                if rect.cells.w == 1u || rect.cells.w == LAWN_CODE {
                     land.open = max(land.open, fade);
+                    if rect.cells.w == LAWN_CODE {
+                        land.lawn = max(land.lawn, fade);
+                    }
                     if dist <= MAX_PARCEL_DIAGONAL_M {
                         land.parcel_refs = vec2<u32>(start, count);
                     }
@@ -1855,7 +1862,7 @@ fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32
     for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
         let i = terrain.patches[refs + k / 4u].cells[k % 4u];
         let rect = terrain.patches[refs + CLEARING_REF_SLOTS + i];
-        if rect.cells.w != 1u { continue; }
+        if rect.cells.w != 1u && rect.cells.w != LAWN_CODE { continue; }
         let along = vec2<f32>(bitcast<f32>(rect.cells.x), -bitcast<f32>(rect.cells.y));
         let across = vec2<f32>(-along.y, along.x);
         let d = centre - rect.morph.xy;
@@ -2744,6 +2751,13 @@ fn paint(
         let tone = dot(c, LUMA) / max(dot(surf.ground, LUMA), 0.02);
         let green = mix(c, PASTURE * tone, 0.7);
         c = mix(c, green, grassy * removed * FIELD_STRENGTH * (1.0 - beach));
+        // A campus's grounds are mown whatever they took: in a town, whose built share grows
+        // neither wood nor field, the paint above left them bare soil (Waterloo, 2026-12-22).
+        // They are the lawn of the garden suburb round them, so no edge shows between the two.
+        if district.lawn > 0.0 {
+            let lawn = garden_lots(xz, footprint, 1.0 - surf.sand, surf.ground);
+            c = mix(c, lawn, smoothstep(0.0, 0.5, district.lawn) * (1.0 - beach));
+        }
     }
     c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * (field_weight + field_cleared));
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own

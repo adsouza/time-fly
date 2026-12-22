@@ -100286,6 +100286,373 @@
           ]
         }
       ]
+    },
+    {
+      "id": "university-of-waterloo",
+      "rank": 1179,
+      "group": "university-of-waterloo",
+      "name": "University of Waterloo",
+      "category": "university",
+      "anchor": [43.47121, -80.542468],
+      "yaw_deg": 63.4,
+      "footprint": {
+        "rect": [548, 908]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "height_m": 343,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "university-of-waterloo",
+            "phase": "1958"
+          },
+          "caption": "The first engineering building stands among the farm fields",
+          "sources": [
+            "https://uwaterloo.ca/engineering/about/our-history/timelines/",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "university-of-waterloo",
+            "phase": "1965"
+          },
+          "caption": "The seven-storey arts library rises over the new Ring Road",
+          "sources": [
+            "https://uwaterloo.ca/water-under-the-bridge/1965",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "university-of-waterloo",
+            "phase": "1972"
+          },
+          "caption": "The library has ten floors, and concrete Mathematics faces the Campus Centre",
+          "sources": [
+            "https://uwaterloo.ca/water-under-the-bridge/1968",
+            "https://uwaterloo.ca/math/news/historical-additions-look-back-construction-waterloo-math",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "university-of-waterloo",
+            "phase": "1988"
+          },
+          "caption": "The Davis Centre's glass vault joins the brick and concrete halls",
+          "sources": [
+            "https://uwaterloo.ca/math/news/historical-additions-look-back-construction-waterloo-math",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "university-of-waterloo",
+            "phase": "2012"
+          },
+          "caption": "A steel honeycomb wraps the Quantum-Nano Centre",
+          "sources": [
+            "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-01-07-uw-campus-plan_-final.pdf",
+            "https://uwaterloo.ca/math/news/historical-additions-look-back-construction-waterloo-math",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "university-of-waterloo"
+          },
+          "caption": "Dana Porter Library's white cube stands over the arts quad",
+          "sources": [
+            "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-01-07-uw-campus-plan_-final.pdf",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waterloo-east-campus",
+      "rank": 1179,
+      "group": "university-of-waterloo",
+      "name": "University of Waterloo · East campus",
+      "category": "university",
+      "anchor": [43.473546, -80.538983],
+      "yaw_deg": 63.4,
+      "footprint": {
+        "rect": [188, 204]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "height_m": 343,
+        "lawn": true
+      },
+      "part_of": "university-of-waterloo",
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-east-campus",
+            "phase": "1990"
+          },
+          "caption": "Studios in a former factory across the railway",
+          "sources": [
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-east-campus",
+            "phase": "2011"
+          },
+          "caption": "Engineering 6 stands across the railway",
+          "sources": [
+            "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-01-07-uw-campus-plan_-final.pdf",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-east-campus"
+          },
+          "caption": "Printed glass triangles cover Engineering 7",
+          "sources": [
+            "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-01-07-uw-campus-plan_-final.pdf",
+            "https://perkinswill.com/project/engineering-5-and-7/",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waterloo-lakeside",
+      "rank": 1179,
+      "group": "university-of-waterloo",
+      "name": "University of Waterloo · Lakeside",
+      "category": "university",
+      "anchor": [43.4718, -80.547373],
+      "yaw_deg": 63.4,
+      "footprint": {
+        "rect": [102, 436]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "height_m": 343,
+        "lawn": true
+      },
+      "part_of": "university-of-waterloo",
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-lakeside",
+            "phase": "1968"
+          },
+          "caption": "Health Services stands beside the lake",
+          "sources": [
+            "https://uwaterloo.ca/water-under-the-bridge/1968",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-lakeside",
+            "phase": "1985"
+          },
+          "caption": "Federation Hall opens outside the Ring Road",
+          "sources": [
+            "https://www.uwaterloo.ca/aboutuw/history/",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-lakeside"
+          },
+          "caption": "The creek runs from the lake along the Ring Road",
+          "sources": [
+            "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-01-07-uw-campus-plan_-final.pdf",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waterloo-church-colleges",
+      "rank": 1179,
+      "group": "university-of-waterloo",
+      "name": "University of Waterloo · Church colleges",
+      "category": "university",
+      "anchor": [43.467933, -80.545776],
+      "yaw_deg": 63.4,
+      "footprint": {
+        "rect": [256, 448]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "height_m": 343,
+        "lawn": true
+      },
+      "part_of": "university-of-waterloo",
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1962,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-church-colleges",
+            "phase": "1962"
+          },
+          "caption": "St Jerome's and Renison open across the creek",
+          "sources": [
+            "https://uwaterloo.ca/water-under-the-bridge/1962",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-church-colleges",
+            "phase": "1964"
+          },
+          "caption": "Four church colleges line the creek's far bank",
+          "sources": [
+            "https://uwaterloo.ca/grebel/about-grebel/history",
+            "https://uwaterloo.ca/water-under-the-bridge/1964",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-church-colleges",
+            "phase": "1990"
+          },
+          "caption": "Graduate flats join the four church colleges",
+          "sources": [
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-church-colleges"
+          },
+          "caption": "New residences stand among the church colleges",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Jerome%27s_University",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waterloo-student-village",
+      "rank": 1179,
+      "group": "university-of-waterloo",
+      "name": "University of Waterloo · Student Village 1",
+      "category": "university",
+      "anchor": [43.47167, -80.549804],
+      "yaw_deg": 63.4,
+      "footprint": {
+        "rect": [262, 206]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "height_m": 343,
+        "lawn": true
+      },
+      "part_of": "university-of-waterloo",
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-student-village",
+            "phase": "1965"
+          },
+          "caption": "Brick houses surround the village's dining hall",
+          "sources": [
+            "https://uwaterloo.ca/water-under-the-bridge/1965",
+            "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-01-07-uw-campus-plan_-final.pdf",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "waterloo-student-village"
+          },
+          "caption": "Brick houses surround the village's dining hall",
+          "sources": [
+            "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-01-07-uw-campus-plan_-final.pdf",
+            "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        }
+      ]
     }
   ]
 }
