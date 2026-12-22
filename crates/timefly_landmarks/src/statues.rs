@@ -1,17 +1,20 @@
 //! Colossal statues on their pedestals (landmark plan D5 "Figures", Task 13): the Statue of
-//! Liberty (`liberty`), a code-made stand-in at the published sizes, on its granite pedestal,
+//! Liberty (`liberty`), carved to the published sizes ([`figure`]), on Hunt's granite [`pedestal`],
 //! the concrete foundation and Fort Wood's eleven-pointed star, on Liberty Island's lawn and
 //! sea wall.
 //!
 //! Model space as [`super::models`]: `+x` the way the figure faces (the entry's yaw), `+z` to
 //! her right, `+y` up from the water (the entry's fixed ground height).
 
+mod figure;
+mod pedestal;
+
 use crate::prelude::*;
 use timefly_core::landmarks::params::monuments::{Copper, Flame, Liberty};
 
 use super::models::{Lod, Model};
 use super::parts::{block, prism};
-use crate::geometry::{Builder, taper};
+use crate::geometry::Builder;
 
 /// The island's lawn, its sea wall and the fort's granite.
 const LAWN: [u8; 3] = [92, 118, 64];
@@ -19,8 +22,6 @@ const SEA_WALL: [u8; 3] = [128, 124, 116];
 const FORT: [u8; 3] = [150, 142, 128];
 /// The fort's paved top and the foundation's concrete.
 const PAVING: [u8; 3] = [178, 172, 160];
-/// The pedestal's Stony Creek granite, pinkish grey.
-const GRANITE: [u8; 3] = [184, 166, 152];
 /// The copper as new (1886), and the verdigris that covered it by 1906.
 const COPPER: [u8; 3] = [176, 104, 58];
 const VERDIGRIS: [u8; 3] = [108, 166, 146];
@@ -29,47 +30,6 @@ const GILT: [u8; 3] = [220, 176, 76];
 
 /// How far (m) the sea wall reaches below the water.
 const WALL_FOOT_M: f32 = 6.0;
-
-/// A point of the figure, in metres from the top of the pedestal: forward, up, to her right.
-fn at(x: f32, y: f32, z: f32) -> Vec3 {
-    Vec3::new(x, y, z)
-}
-
-/// A closed loft through horizontal elliptical sections `(height, centre (x, z), half sizes
-/// (x, z))`, `around` points each, rippled by `folds` (count, depth in m) for a robe's pleats.
-fn loft(b: &mut Builder, sections: &[(f32, Vec2, Vec2)], around: usize, folds: (u32, f32)) {
-    let ring = |&(y, c, r): &(f32, Vec2, Vec2)| -> Vec<Vec3> {
-        (0..around)
-            .map(|k| {
-                let a = std::f32::consts::TAU * k as f32 / around as f32;
-                let pleat = 1.0 + folds.1 * (folds.0 as f32 * a).cos() / r.max_element();
-                Vec3::new(c.x + r.x * a.cos() * pleat, y, c.y + r.y * a.sin() * pleat)
-            })
-            .collect()
-    };
-    let rings: Vec<Vec<Vec3>> = sections.iter().map(ring).collect();
-    for w in rings.windows(2) {
-        for k in 0..around {
-            let j = (k + 1) % around;
-            b.add(
-                &[w[0][k], w[0][j], w[1][j], w[1][k]],
-                &[[0, 2, 1], [0, 3, 2]],
-            );
-        }
-    }
-    // Close the top and the bottom.
-    for (r, up) in [(&rings[rings.len() - 1], true), (&rings[0], false)] {
-        let c = r.iter().copied().sum::<Vec3>() / around as f32;
-        for k in 0..around {
-            let j = (k + 1) % around;
-            if up {
-                b.add(&[c, r[j], r[k]], &[[0, 1, 2]]);
-            } else {
-                b.add(&[c, r[k], r[j]], &[[0, 1, 2]]);
-            }
-        }
-    }
-}
 
 fn outline(points: &[[f32; 2]]) -> Option<Vec<Vec2>> {
     (points.len() >= 3).then(|| points.iter().copied().map(Vec2::from).collect())
@@ -113,22 +73,9 @@ pub fn liberty(params: &Liberty, lod: Lod) -> Option<Model> {
     // The foundation, a stepped frustum from the fort's top to the pedestal.
     let b = m.part(PAVING);
     frustum(b, fort_top - 0.2, pedestal_base, f0 / 2.0, f1 / 2.0);
-    // The pedestal: plinth, shaft, cornice, parapet.
-    let b = m.part(GRANITE);
     let top = pedestal_base + ph;
-    let plinth = pedestal_base + 0.18 * ph;
-    let shaft_top = pedestal_base + 0.82 * ph;
-    frustum(b, pedestal_base, plinth, p0 / 2.0, p0 / 2.0 * 0.94);
-    frustum(b, plinth, shaft_top, p0 / 2.0 * 0.86, p1 / 2.0 * 1.04);
-    frustum(
-        b,
-        shaft_top,
-        shaft_top + 0.06 * ph,
-        p1 / 2.0 * 1.2,
-        p1 / 2.0 * 1.2,
-    );
-    frustum(b, shaft_top + 0.06 * ph, top, p1 / 2.0, p1 / 2.0);
-    figure(&mut m, top, height, copper, flame, lod);
+    pedestal::build(&mut m, pedestal_base, [p0, p1, ph], lod);
+    figure::build(&mut m, top, height, copper, flame, lod);
     // Colliders: the fort's core, the foundation, the pedestal and the figure in a few boxes.
     let fort_r = fort
         .iter()
@@ -186,92 +133,6 @@ fn frustum(b: &mut Builder, y0: f32, y1: f32, s0: f32, s1: f32) {
         );
     }
     block(b, Vec3::new(-s1, y1 - 0.01, -s1), Vec3::new(s1, y1, s1));
-}
-
-/// The robed figure, `height` from her feet on the pedestal at `base` to the torch's tip,
-/// scaled from the published 46 m: the robe, head and crown, the raised right arm and torch,
-/// and the tablet in her left hand.
-fn figure(m: &mut Model, base: f32, height: f32, copper: [u8; 3], flame: [u8; 3], lod: Lod) {
-    let s = height / 46.0;
-    let (around, folds) = match lod {
-        Lod::Full => (28, (11, 0.35)),
-        Lod::Mid => (16, (11, 0.25)),
-        Lod::Far => (8, (0, 0.0)),
-    };
-    let sec = |y: f32, cx: f32, cz: f32, rx: f32, rz: f32| {
-        (base + y * s, Vec2::new(cx, cz) * s, Vec2::new(rx, rz) * s)
-    };
-    let b = m.smooth_part(copper);
-    // The robe from the hem to the shoulders, heel to head 34 m.
-    loft(
-        b,
-        &[
-            sec(0.0, 0.4, 0.0, 5.6, 5.9),
-            sec(3.0, 0.3, 0.0, 5.0, 5.4),
-            sec(8.0, 0.2, 0.0, 4.5, 5.1),
-            sec(12.0, 0.0, 0.0, 4.1, 5.0),
-            sec(16.0, -0.1, 0.0, 3.9, 5.1),
-            sec(21.0, -0.1, 0.0, 3.6, 5.0),
-            sec(24.5, -0.2, 0.0, 3.0, 5.2),
-            sec(26.3, -0.2, 0.0, 2.0, 3.6),
-            sec(27.4, -0.1, 0.0, 1.2, 1.3),
-        ],
-        around,
-        folds,
-    );
-    // The head, chin to cranium 5.26 m and 3.05 m ear to ear.
-    let head = Vec3::new(0.2, base + 31.1 * s, 0.0);
-    loft(
-        b,
-        &[
-            sec(27.2, 0.1, 0.0, 1.0, 0.95),
-            sec(28.6, 0.35, 0.0, 1.6, 1.2),
-            sec(30.4, 0.3, 0.0, 1.95, 1.5),
-            sec(32.3, 0.15, 0.0, 1.9, 1.5),
-            sec(33.4, 0.0, 0.0, 1.4, 1.1),
-            sec(33.9, 0.0, 0.0, 0.5, 0.45),
-        ],
-        around.min(16),
-        (0, 0.0),
-    );
-    // The crown's band and its seven rays, fanned over the brow and the sides.
-    let b = m.part(copper);
-    let band = base + 32.2 * s;
-    for k in 0..7 {
-        let a = std::f32::consts::PI * (-0.75 + 1.5 * k as f32 / 6.0);
-        let dir = Vec3::new(a.cos(), 0.85, a.sin()).normalize();
-        let root = Vec3::new(head.x + 1.7 * s * a.cos(), band, 1.4 * s * a.sin());
-        taper(b, root, root + dir * 3.6 * s, 0.4 * s, 0.04 * s);
-    }
-    // The right arm, 12.8 m from the shoulder, raised high, the torch in her hand.
-    let shoulder = at(0.0, base + 25.2 * s, 4.3 * s);
-    let hand = at(1.0 * s, base + 37.2 * s, 6.0 * s);
-    taper(b, shoulder, hand, 1.5 * s, 0.9 * s);
-    let grip = hand + Vec3::Y * 2.6 * s;
-    taper(b, hand, grip, 0.7 * s, 0.6 * s);
-    // The torch's cup, then its flame.
-    taper(b, grip, grip + Vec3::Y * 1.6 * s, 0.7 * s, 1.9 * s);
-    let flame_b = m.part(flame);
-    let cup_top = grip + Vec3::Y * 1.6 * s;
-    taper(
-        flame_b,
-        cup_top,
-        at(cup_top.x, base + height, cup_top.z),
-        1.4 * s,
-        0.05 * s,
-    );
-    // The left arm down to the elbow and up to the tablet, 7.19 by 4.14 m, held at her side.
-    let b = m.part(copper);
-    let left = at(0.0, base + 24.4 * s, -4.4 * s);
-    let elbow = at(1.4 * s, base + 18.8 * s, -5.4 * s);
-    let wrist = at(2.6 * s, base + 20.6 * s, -4.6 * s);
-    taper(b, left, elbow, 1.3 * s, 1.0 * s);
-    taper(b, elbow, wrist, 1.0 * s, 0.8 * s);
-    b.cuboid(
-        at(1.8 * s, base + 21.4 * s, -5.3 * s),
-        Vec3::new(4.14 * s, 7.19 * s, 0.61 * s),
-        Quat::from_rotation_y(0.2) * Quat::from_rotation_z(0.18),
-    );
 }
 
 #[cfg(test)]

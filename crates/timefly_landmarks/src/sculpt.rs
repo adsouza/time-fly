@@ -1,0 +1,173 @@
+//! Figures carved from a solid: a shape is a function giving each point's distance to the surface
+//! (below 0 inside), built by melting simple solids into one another, and [`surface`] skins it with
+//! triangles. Cones and lofts make a figure read as a chess piece; this gives it a face, a grip and
+//! drapery. For statues on their own (the Statue of Liberty), carved once and kept.
+
+use crate::prelude::*;
+
+/// A carved surface: its points, and triangles facing out.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Carving {
+    pub points: Vec<Vec3>,
+    pub triangles: Vec<[usize; 3]>,
+}
+
+/// A ball stretched to `radii` about `centre`.
+pub fn egg(p: Vec3, centre: Vec3, radii: Vec3) -> f32 {
+    let q = p - centre;
+    let k = (q / radii).length();
+    if k < 1e-3 {
+        return -radii.min_element();
+    }
+    // Exact at the surface, and near enough to a distance off it.
+    k * (k - 1.0) / (q / (radii * radii)).length()
+}
+
+/// A limb from `a` to `b`, `ra` thick (its radius) at one end and `rb` at the other.
+pub fn limb(p: Vec3, a: Vec3, b: Vec3, [ra, rb]: [f32; 2]) -> f32 {
+    let along = b - a;
+    let t = ((p - a).dot(along) / along.length_squared()).clamp(0.0, 1.0);
+    (p - a - along * t).length() - (ra + (rb - ra) * t)
+}
+
+/// Two solids melted together over `soft` metres.
+pub fn melt(a: f32, b: f32, soft: f32) -> f32 {
+    let h = (soft - (a - b).abs()).max(0.0) / soft;
+    a.min(b) - h * h * soft * 0.25
+}
+
+/// Solid `a` with `b` cut out of it, the edge rounded over `soft` metres.
+pub fn carve(a: f32, b: f32, soft: f32) -> f32 {
+    -melt(-a, b, soft)
+}
+
+/// `p` moved on to `shape`'s surface, by no more than half a cell.
+fn settle(shape: impl Fn(Vec3) -> f32, mut p: Vec3, cell: f32) -> Vec3 {
+    let (from, h) = (p, 0.05 * cell);
+    for _ in 0..3 {
+        let slope = |axis: Vec3| (shape(p + axis * h) - shape(p - axis * h)) / (2.0 * h);
+        let up = Vec3::new(slope(Vec3::X), slope(Vec3::Y), slope(Vec3::Z));
+        p -= up * shape(p) / up.length_squared().max(0.25);
+        p = from + (p - from).clamp_length_max(0.5 * cell);
+    }
+    p
+}
+
+/// The skin of the solid `shape` within the box from `lo` to `hi`, in cells `cell` metres wide:
+/// one point in each cell the surface crosses, where its crossings average (surface nets), drawn
+/// on to the surface so that a crease keeps its edge.
+pub fn surface(shape: impl Fn(Vec3) -> f32, lo: Vec3, hi: Vec3, cell: f32) -> Carving {
+    let n = ((hi - lo) / cell).ceil().as_uvec3() + UVec3::ONE;
+    let [nx, ny, nz] = n.to_array().map(|v| v as usize);
+    let corner = |x: usize, y: usize, z: usize| lo + Vec3::new(x as f32, y as f32, z as f32) * cell;
+    let index = |x: usize, y: usize, z: usize| (y * nz + z) * nx + x;
+    let mut field = Vec::with_capacity(nx * ny * nz);
+    for y in 0..ny {
+        for z in 0..nz {
+            for x in 0..nx {
+                field.push(shape(corner(x, y, z)));
+            }
+        }
+    }
+    let mut out = Carving::default();
+    let mut point_of = vec![usize::MAX; field.len()];
+    for y in 0..ny - 1 {
+        for z in 0..nz - 1 {
+            for x in 0..nx - 1 {
+                let at = |c: usize| (x + (c & 1), y + (c >> 1 & 1), z + (c >> 2));
+                let value = |c: usize| {
+                    let (x, y, z) = at(c);
+                    field[index(x, y, z)]
+                };
+                let (mut sum, mut crossings) = (Vec3::ZERO, 0);
+                for c in 0..8usize {
+                    for axis in [1usize, 2, 4] {
+                        if c & axis != 0 || (value(c) < 0.0) == (value(c | axis) < 0.0) {
+                            continue;
+                        }
+                        let (p, q) = (at(c), at(c | axis));
+                        let (a, b) = (value(c), value(c | axis));
+                        sum += corner(p.0, p.1, p.2).lerp(corner(q.0, q.1, q.2), a / (a - b));
+                        crossings += 1;
+                    }
+                }
+                if crossings > 0 {
+                    point_of[index(x, y, z)] = out.points.len();
+                    out.points
+                        .push(settle(&shape, sum / crossings as f32, cell));
+                }
+            }
+        }
+    }
+    // Each lattice edge the surface crosses has four cells round it: a quad.
+    for y in 1..ny - 1 {
+        for z in 1..nz - 1 {
+            for x in 1..nx - 1 {
+                let here = index(x, y, z);
+                let inside = field[here] < 0.0;
+                for (next, round) in [
+                    (here + 1, [(0, 1, 1), (0, 0, 1), (0, 0, 0), (0, 1, 0)]),
+                    (here + nx * nz, [(1, 0, 1), (1, 0, 0), (0, 0, 0), (0, 0, 1)]),
+                    (here + nx, [(1, 1, 0), (0, 1, 0), (0, 0, 0), (1, 0, 0)]),
+                ] {
+                    if inside == (field[next] < 0.0) {
+                        continue;
+                    }
+                    let [a, b, c, d] =
+                        round.map(|(dx, dy, dz)| point_of[index(x - dx, y - dy, z - dz)]);
+                    if !inside {
+                        out.triangles.extend([[a, c, b], [a, d, c]]);
+                    } else {
+                        out.triangles.extend([[a, b, c], [a, c, d]]);
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_carved_ball_is_round_closed_and_faces_out() {
+        let centre = Vec3::new(1.0, 2.0, -1.0);
+        let ball = surface(
+            |p| egg(p, centre, Vec3::splat(3.0)),
+            centre - 4.0,
+            centre + 4.0,
+            0.5,
+        );
+        let mut volume = 0.0;
+        let mut edges = std::collections::HashMap::new();
+        for t in &ball.triangles {
+            let [a, b, c] = t.map(|i| ball.points[i] - centre);
+            assert!((a.length() - 3.0).abs() < 0.01);
+            volume += a.dot(b.cross(c)) / 6.0;
+            for (i, j) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+                *edges.entry((i, j)).or_insert(0) += 1;
+            }
+        }
+        assert!((volume / 113.1 - 1.0).abs() < 0.05, "{volume}");
+        assert!(
+            edges
+                .iter()
+                .all(|(&(i, j), n)| *n == 1 && edges.contains_key(&(j, i)))
+        );
+    }
+
+    #[test]
+    fn solids_melt_and_carve() {
+        let p = Vec3::X;
+        let a = egg(p, Vec3::ZERO, Vec3::splat(0.9));
+        assert!((a - 0.1).abs() < 1e-3);
+        assert!(
+            melt(a, a, 1.0) < 0.0,
+            "melted, the two swell over the point"
+        );
+        assert!(carve(-0.1, -0.5, 0.1) > 0.0, "cut away");
+        assert_eq!(limb(Vec3::Y * 2.0, Vec3::ZERO, Vec3::Y, [0.5, 0.25]), 0.75);
+    }
+}

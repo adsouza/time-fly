@@ -74,6 +74,7 @@ pub mod precincts;
 mod pudong_waterfront;
 pub mod redeemer;
 pub mod river_temples;
+pub mod sculpt;
 pub mod semuc;
 pub mod shells;
 pub mod sinhala;
