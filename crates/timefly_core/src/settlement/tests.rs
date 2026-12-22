@@ -6626,6 +6626,57 @@ fn no_recorded_city_falls_back_to_the_harappan_grid() {
     assert!(wrong.is_empty(), "{}: {wrong:#?}", wrong.len());
 }
 
+/// The empires' borders and the chronology agree on who held each recorded city at each stop:
+/// where a city's own culture names an empire that has borders, the borders give no other.
+#[test]
+fn no_city_reads_two_empires_at_once() {
+    // Babur ruled Kabul as a Timurid until he took Delhi, in the year of the 1526 stop.
+    const SAME: &[(&str, &str)] = &[("Mughals", "Timurid")];
+    let empires = [
+        "Ottoman",
+        "Seljuk",
+        "Mughal",
+        "Safavid",
+        "Timurid",
+        "Mamluk",
+        "Delhi Sultanate",
+        "Abbasid",
+        "Fatimid",
+        "Byzantine",
+    ];
+    let (chron, regions) = (Chronology::shipped(), Regions::shipped());
+    let mut wrong = Vec::new();
+    let mut seen = 0;
+    for stop in crate::deep_time::StopCatalog::shipped().stops() {
+        let year = 2026. - stop.age.0;
+        if !(600. ..1900.).contains(&year) {
+            continue;
+        }
+        for c in super::recorded::shipped_cities() {
+            if c.people_at(stop.age).is_none_or(|p| p < 10_000.0) {
+                continue;
+            }
+            let year = crate::deep_time::YearCe(year);
+            let Some((holder, _)) = crate::culture::empires::holder(c.lon_deg, c.lat_deg, year)
+            else {
+                continue;
+            };
+            let first = crate::culture::culture_at(chron, regions, c.centre, stop.age)
+                .first()
+                .map(|a| chron.get(a.civilization).name.as_str());
+            let Some(first) = first else { continue };
+            seen += 1;
+            if empires.iter().any(|&e| first.contains(e) && e != holder)
+                && !SAME.contains(&(first, holder))
+            {
+                wrong.push(format!("{} {}: {first}, {holder}", c.name, year.0));
+            }
+        }
+    }
+    assert!(seen > 300, "{seen}");
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Towns the chronology names no plan for, and ones past every region's outline.
 #[test]
 fn the_dated_defaults_and_the_nearest_region_place_towns() {
