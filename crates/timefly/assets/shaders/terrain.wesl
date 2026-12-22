@@ -1,12 +1,9 @@
-// The region terrain's main pass (M2 design §6.3, §6.4): CDLOD patches displaced in the vertex
-// stage, painted in the fragment stage and lit through Bevy's StandardMaterial PBR path (lights,
-// shadows, fog, tonemapping).
+// The region ground's paint (M2 design §6.4): what the ground looks like before the light, drawn
+// into square tiles of texels (terrain/ground_tiles.rs) that ground.wesl reads for each pixel of
+// the drawn ground. A texel is painted as a pixel of its size at its place would be, so the
+// paint's cost goes by the new ground in view and not by the pixels.
 //
-// Every patch entity shares one grid mesh, whose positions are (i, 0, j) / quads, and one
-// material. The entity's MeshTag indexes the patch buffer. The vertex math lives in
-// terrain_cdlod.wesl, which terrain_prepass.wesl also calls, so shadows match.
-//
-// The fragment (painterly naturalism, spec §9):
+// The paint (painterly naturalism, spec §9):
 // - colour: the palette (binding 105) of the four surrounding surface-code texels, blended in
 //   colour space; canopy over ground in brushy patches; rock on slopes; snow from the ice byte
 //   and the snowline; green-grey microbial mats on Barren-era shores; in deserts, sand seas of
@@ -15,27 +12,20 @@
 //   dune warp, the stony plain and the band warp are keyed to the planet-fixed position; the
 //   dune crests use planet-fixed longitude and latitude phases in each wind belt. The brush is noise.wesl
 //   at 400 m, 60 m and 9 m world scales, each faded out as it shrinks below a couple of pixels.
-// - light: Bevy PBR, then a soft three-band ramp on the diffuse illumination and a hue shift of
-//   shadowed light toward the sky's cool, era-tinted zenith (TerrainLook, binding 106).
 // - river banks in dry land (M4 Task 3): ground and canopy tinted toward the era's
 //   TemperateBroadleaf canopy green by 0.8 x the ecology field's riparian byte (bindings 107 and
 //   108), read bilinearly at the pixel's own position (not through the class warp, so the band
 //   stays on its river); the strata and rock bands fade out by the same byte, and the desert
 //   overlays are gone where it reaches RIPARIAN_DESERT_GONE.
-// - close up (M4 Task 5): the vertex stage adds the detail relief (terrain_cdlod.wesl), and the
-//   fragment tilts its shading normal by the relief's own analytic gradient at the pixel, read at
-//   the pixel's whole finest cells and fraction (rebuilt from the vertex's cells, never from its
-//   position in metres). The paint keeps reading the terrain's own height (the drawn height less
-//   the relief), so the relief never moves a beach, a desert's edge or the snowline. Within a
+// - close up (M4 Task 5): the shading normal tilts by the detail relief's own analytic gradient
+//   (terrain_cdlod.wesl), read at the texel's whole finest cells and fraction, never from its
+//   position in metres. The paint reads the terrain's own height, without the relief, so the
+//   relief never moves a beach, a desert's edge or the snowline. Within a
 //   couple of metres per pixel, `close_range` adds litter and soil under canopy, grain on sand
 //   and speckle on rock (mean-preserving, `timefly_core::terrain::detail::close_range_tint`),
 //   and darkens the canopy floor in forest.
-// - generated detail (M5 Task 12a): within NATURAL_RANGE_M of footprint, the natural surfaces'
-//   textures (natural.wesl, bindings 110 and 111) multiply the paint and tilt the shading normal:
-//   `paint` weighs soil, grass, moss, sand, gravel and rock as it layers its colours, and the two
-//   heaviest are sampled, laid on the finest-cell lattice (so they stay put as the render origin
-//   moves) or, for rock, projected along three axes. Their factor's mean is 1, so the palette
-//   keeps the colour; snow covers them.
+// - generated detail (M5 Task 12a): `paint` weighs soil, grass, moss, sand, gravel and rock as it
+//   layers its colours; ground.wesl lays the heaviest two's textures over the paint close up.
 // - land use (M5 Task 9): the fields' land-use bytes (binding 112, both fields side by side)
 //   lay out parcels: a parcel is cropland, pasture or left as it was by its hash against the
 //   cropland and pasture shares, so the shares set how much of the ground is farmed. Farmed
@@ -47,66 +37,16 @@
 //   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
-    TAP_RIBBON_NONE_M, SURVEY_SHORE_TAG, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
-    across_span_m, cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
-    grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
-    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, surveyed_streets, terrain_normal, to_local, vertex_ecology, volcanic_features,
+    TAP_RIBBON_NONE_M, TerrainBuffer, TerrainLook, TerrainParams, across_span_m, blended_height,
+    cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, lit_height,
+    origin_local, strata_datum, strata_rock, strata_terrace, strata_wander, strata_wander_gradient,
+    strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares,
+    surveyed_streets, terrain_normal, to_local, vertex_ecology, volcanic_features,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
 import package::snowline::{snowline_m, snowline_raise_from_byte};
-import package::natural::{
-    NaturalDetail, natural_fade, natural_lod, natural_mix, natural_planar, natural_triplanar,
-};
-import bevy_pbr::render::mesh_functions::{get_tag, get_world_from_local};
 import bevy_pbr::render::mesh_view_bindings::globals;
-import bevy_pbr::render::view_transformations::position_world_to_clip;
-import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
-import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
-import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
-@if(DISTANCE_FOG)
-import bevy_pbr::render::mesh_view_bindings::{fog, view};
-@if(DISTANCE_FOG)
-import bevy_pbr::render::mesh_view_types::FOG_MODE_EXPONENTIAL_SQUARED;
-@if(DISTANCE_FOG)
-import bevy_pbr::render::pbr_types::{pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT};
-
-struct TerrainLook {
-    // rgb: the hue shadowed light shifts toward (luminance 1); a: strength.
-    shadow: vec4<f32>,
-    // x: full-sun illumination; y: ramp amount; z: brush strength; w: centre latitude (deg).
-    light: vec4<f32>,
-    // x: relief exaggeration for shading; y: the era's sea-level anomaly (m), for the snowline;
-    // z: the ramp floor for snow; w: the hue factor for shaded snow.
-    relief: vec4<f32>,
-    // xyz: the region centre's unit direction (era frame); w: Earth's radius (m).
-    frame_center: vec4<f32>,
-    // xyz: unit tangent toward north at the centre (local -z).
-    frame_north: vec4<f32>,
-    // xyz: unit tangent toward east at the centre (local +x).
-    frame_east: vec4<f32>,
-    // xyz: the prevailing wind's 3D axis W (tangent at the centre).
-    // w: 1 when the dunes are drawn, 0 under --no-dunes (desert_at skips the dune work).
-    wind: vec4<f32>,
-    // x: main dune spacing (m); y: small dune spacing (m); z: main period (s); w: small period (s).
-    dunes: vec4<f32>,
-    // x: the sand-sea mask's noise scale (m); y: mean rock band thickness (m); z: the band warp's
-    // amplitude (m); w: the slope (rise over run) from which dry bare
-    // ground shows bands (BAND_FULL_SLOPE below is where they reach full weight).
-    patterns: vec4<f32>,
-    // xyz: the unit direction toward the region's sun (REGION_SUN_DIRECTION), for
-    // bound_dune_tilt; w: 1 where the region's city has garden suburbs (`garden_suburb_region`).
-    sun: vec4<f32>,
-    // x: how far from the camera the canopy floor darkens (m: the shrubs' range); y: the band
-    // it fades out over (m: their crossfade band). z: the era has forests. w: the city
-    // roofscape takes the present-day palette (METRO_ROOF_GRAVEL).
-    plants: vec4<f32>,
-    dune_waves: array<vec4<f32>, 12>,
-    // Where the tunnels of up to two mines come out of the hill, and the ground is left out, two
-    // to each: xyz, its floor at the mouth and where the hill has closed over it (local m); w,
-    // half its width and its height (m). Zeros where there are fewer.
-    mouths: array<vec4<f32>, 4>,
-}
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var inner_height: texture_2d<f32>;
@@ -122,9 +62,6 @@ struct CoarsePaintNoise {
     cells: array<u32>,
 }
 
-// The natural surfaces' generated textures (M5 Task 12a, `textures.rs`).
-@group(constants::MATERIAL_BIND_GROUP) @binding(110) var natural_textures: texture_2d_array<f32>;
-@group(constants::MATERIAL_BIND_GROUP) @binding(111) var natural_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(109)
 var<storage, read> coarse_paint_noise: CoarsePaintNoise;
 // Both fields' land use (M5 Task 9, `landuse_image`): the inner field from column 0, the
@@ -132,8 +69,23 @@ var<storage, read> coarse_paint_noise: CoarsePaintNoise;
 @group(constants::MATERIAL_BIND_GROUP) @binding(112) var landuse: texture_2d<f32>;
 // The inner field's water (`inner_water_image`, the water's own binding 101), for the wet bank;
 // a 1×1 stand-in while a replace swaps the water (`wet_bank_at` then paints none).
-@group(constants::MATERIAL_BIND_GROUP) @binding(114) var<storage, read> rail_cuts: array<vec4<f32>>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;
+
+// The tiles to paint (`ground_tiles.rs`).
+struct Job {
+    // The page's first texel, from the root's corner in the level's texels.
+    origin: vec2<i32>,
+    // A texel is 2^level finest cells.
+    level: i32,
+    page: u32,
+}
+struct Jobs {
+    // x: the levels a pixel reads finer than its size; y: a pixel's side at a metre; z: the
+    // camera's height above the ground (m).
+    lens: vec4<f32>,
+    list: array<Job>,
+}
+@group(0) @binding(90) var<storage, read> jobs: Jobs;
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 // Linear colours.
@@ -513,23 +465,6 @@ const FIELD_SEA_CLEARANCE_M = vec2<f32>(0.75, 1.50);
 const FIELD_SEA_PROBE_M: f32 = 70.0;
 const FIELD_SEA_CHECK_M: f32 = 15.0;
 
-// The natural surfaces' detail layers in the shared array (`Natural::detail_layer` in
-// textures.rs), in `Paint.natural`'s order: weights 0 to 5 are layers 0, 2, ... 10.
-const NATURAL_SOIL: u32 = 0u;
-const NATURAL_SAND: u32 = 2u;
-const NATURAL_ROCK_FACE: u32 = 4u;
-const NATURAL_GRAVEL: u32 = 6u;
-const NATURAL_GRASS: u32 = 8u;
-const NATURAL_MOSS: u32 = 10u;
-// The ground's textures repeat every this many finest cells (16 × 0.286 m = 4.6 m), the rock's
-// every NATURAL_ROCK_CELLS (9.2 m), each a power of two so the lattice wraps whole tiles.
-const NATURAL_GROUND_CELLS: u32 = 16u;
-const NATURAL_ROCK_CELLS: u32 = 32u;
-// The detail is whole below the first pixel footprint (m) and gone above the second: past it
-// the far terrain keeps the palette only (the plan's fallback, and its cost bound).
-const NATURAL_RANGE_M = vec2<f32>(0.25, 0.6);
-// How strongly the detail's normal tilts the shading (1: as generated).
-const NATURAL_NORMAL_STRENGTH: f32 = 0.5;
 // Wet bank (water-fit Task 5): a channel's dish is at least 2 texels wide, wider than a small
 // river, and the water is drawn only within the river's own width, so the ground beside the
 // water is painted wet: darker by WET_BANK_DARKEN and as glossy as WET_BANK_ROUGHNESS, fully
@@ -555,70 +490,6 @@ const WET_BANK_STANDING = vec2<f32>(0.3, 0.6);
 const CANAL_BANK_REACH_M = vec2<f32>(2.0, 12.0);
 const WET_BANK_DARKEN: f32 = 0.45;
 const WET_BANK_ROUGHNESS: f32 = 0.35;
-
-struct Vertex {
-    @builtin(instance_index) instance_index: u32,
-    @location(0) position: vec3<f32>,
-}
-
-struct TerrainVertexOutput {
-    @builtin(position) position: vec4<f32>,
-    @location(0) world_position: vec4<f32>,
-    // The unmorphed patch grid index, interpolated: integer lines are the triangle edges.
-    @location(1) grid: vec2<f32>,
-    @location(2) @interpolate(flat) lod: u32,
-    @location(3) morph: f32,
-    @location(4) @interpolate(flat) instance_index: u32,
-    // The position in finest cells from the render origin's cell (`CdlodVertex.cells`).
-    @location(5) cells: vec2<f32>,
-    // The ecology's roughness and water fade, and the detail relief in the drawn height.
-    @location(6) ecology: vec2<f32>,
-    @location(7) relief: f32,
-    // Where `cells` counts from (`CdlodVertex.anchor`).
-    @location(8) @interpolate(flat) anchor: vec2<i32>,
-    // `CdlodVertex.river_drop`: added back to the paint's height.
-    @location(9) river_drop: f32,
-}
-
-@vertex
-fn vertex(in: Vertex) -> TerrainVertexOutput {
-    let params = terrain.params;
-    let tag = get_tag(in.instance_index);
-    if tag == SURVEY_SHORE_TAG {
-        // Keep the surveyed outline and height, but evaluate the same ground
-        // paint on both sides of the join. Cells are relative to the render
-        // origin, just as for a patch with zero anchor and no morph or relief.
-        var bank: TerrainVertexOutput;
-        bank.world_position = get_world_from_local(in.instance_index) * vec4<f32>(in.position, 1.0);
-        bank.position = position_world_to_clip(bank.world_position.xyz);
-        bank.instance_index = in.instance_index;
-        bank.cells = bank.world_position.xz / params.lattice.x;
-        bank.grid = bank.cells;
-        let cell_floor = floor(bank.cells);
-        let offset = bank.cells - cell_floor;
-        let cell = vec2<u32>(vec2<i32>(origin_cells(params)) + vec2<i32>(cell_floor));
-        bank.ecology = vertex_ecology(inner_ecology, apron_ecology, params, cell, -offset);
-        return bank;
-    }
-    let inst = terrain.patches[tag];
-    let grid_index = grid_index_of(in.position, params);
-    let v = cdlod_vertex(
-        grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology, true,
-    );
-    var out: TerrainVertexOutput;
-    out.world_position = vec4<f32>(v.world, 1.0);
-    out.position = position_world_to_clip(v.world);
-    out.grid = vec2<f32>(grid_index);
-    out.lod = inst.cells.z;
-    out.morph = v.k;
-    out.instance_index = in.instance_index;
-    out.cells = v.cells;
-    out.anchor = v.anchor;
-    out.ecology = v.ecology;
-    out.river_drop = v.river_drop;
-    out.relief = v.relief;
-    return out;
-}
 
 // The palette colours and flags of one surface-code texel.
 struct Surface {
@@ -2949,106 +2820,6 @@ fn paint(
     return p;
 }
 
-// The natural surfaces' textures at a pixel (M5 Task 12a): the two heaviest of `paint`'s
-// weights, sampled and mixed by their shares, over the shading normal `n`. `cell` and `offset`
-// are the pixel's finest cells and fraction, `quad` the finest quad (m), `height` the surface's
-// height (m) for the rock's side projections, `footprint` the pixel's size (m).
-fn natural_detail(
-    weights_a: vec3<f32>,
-    weights_b: vec3<f32>,
-    cell: vec2<u32>,
-    offset: vec2<f32>,
-    quad: f32,
-    height: f32,
-    footprint: f32,
-    n: vec3<f32>,
-) -> NaturalDetail {
-    let w = array<f32, 6>(
-        weights_a.x, weights_a.y, weights_a.z, weights_b.x, weights_b.y, weights_b.z,
-    );
-    var first = 0u;
-    for (var i = 1u; i < 6u; i++) {
-        if w[i] > w[first] {
-            first = i;
-        }
-    }
-    var second = select(0u, 1u, first == 0u);
-    for (var i = 0u; i < 6u; i++) {
-        if i != first && w[i] > w[second] {
-            second = i;
-        }
-    }
-    let a = natural_surface(first, cell, offset, quad, height, footprint, n);
-    let share = w[second] / max(w[first] + w[second], 1e-6);
-    if share <= 0.02 {
-        return a;
-    }
-    let b = natural_surface(second, cell, offset, quad, height, footprint, n);
-    return natural_mix(a, b, share);
-}
-
-// Natural surface `i` (`Paint.natural`'s order) at a pixel: rock projected along three axes on
-// a lattice-wrapped position, the rest laid flat on the lattice.
-fn natural_surface(
-    i: u32,
-    cell: vec2<u32>,
-    offset: vec2<f32>,
-    quad: f32,
-    height: f32,
-    footprint: f32,
-    n: vec3<f32>,
-) -> NaturalDetail {
-    let layer = 2u * i;
-    if layer == NATURAL_ROCK_FACE {
-        let tile = f32(NATURAL_ROCK_CELLS);
-        let xz = (vec2<f32>(cell & vec2<u32>(NATURAL_ROCK_CELLS - 1u)) + offset) * quad;
-        let tile_m = tile * quad;
-        let p = vec3<f32>(xz.x, height, xz.y);
-        return natural_triplanar(
-            natural_textures, natural_sampler, layer, p, n, tile_m,
-            natural_lod(footprint, tile_m),
-        );
-    }
-    let tile = f32(NATURAL_GROUND_CELLS);
-    let uv = (vec2<f32>(cell & vec2<u32>(NATURAL_GROUND_CELLS - 1u)) + offset) / tile;
-    return natural_planar(
-        natural_textures, natural_sampler, layer, uv, natural_lod(footprint, tile * quad), n,
-    );
-}
-
-// The ramp: illumination l (1 = a surface facing the sun; level ground in the region's sun is
-// about 0.55 with the ambient) pulled toward three soft bands: shade, half-light and full light.
-// Level ground sits inside the middle band, so slopes turned to or from the sun step out of it.
-//
-// `floor_level` is the shade band's level (0.27 for everything but snow) and `lift` the height
-// of the first step; the half-light band stays at 0.58 and full light at 1.0 (floor + lift = 0.58),
-// so only the shade is lifted.
-fn ramp(l: f32, floor_level: f32, lift: f32) -> f32 {
-    let banded = floor_level + lift * smoothstep(0.22, 0.38, l) + 0.42 * smoothstep(0.70, 0.86, l);
-    let bands = banded + max(l - 1.0, 0.0);
-    return mix(l, bands, look.light.y);
-}
-
-// Repaints PBR light: the ramp on the illumination, then a hue shift of shadowed light.
-// Snow (0..1) lifts the ramp's shade floor to look.relief.z (the half-light and full-light bands stay put) and takes
-// look.relief.w of the shadow hue.
-fn paint_light(lit: vec3<f32>, albedo: vec3<f32>, snow: f32) -> vec3<f32> {
-    let l = dot(lit, LUMA) / max(dot(albedo, LUMA), 1e-4) / max(look.light.x, 1e-6);
-    let lift = mix(0.31, 0.58 - look.relief.z, snow);
-    let min_shade = mix(0.20, look.relief.z, snow);
-    let ramp_level = max(ramp(l, mix(0.27, look.relief.z, snow), lift), min_shade);
-    // In deep shade `lit` is nearly all blue sky ambient, and scaling it up to the ramp's floor
-    // would amplify that blue (vivid blotches on shaded cliffs). Below l = 0.15 the colour comes
-    // from the albedo in full-sun light instead, at the same luminance; at and above 0.15 it is
-    // the scaled `lit` exactly.
-    let scaled = lit * (ramp_level / max(l, 1e-4));
-    let in_sun_colour = albedo * (look.light.x * ramp_level);
-    var c = mix(in_sun_colour, scaled, smoothstep(0.05, 0.15, l));
-    let shade = 1.0 - smoothstep(0.12, 0.6, l);
-    c = c * mix(vec3<f32>(1.0), look.shadow.rgb, shade * look.shadow.a * mix(1.0, look.relief.w, snow));
-    return c;
-}
-
 // The dunes' tilt, bounded so that with the terrain's shading tilt `base` it never turns a face
 // more than DUNE_AWAY_LIMIT of the way to the sun's terminator. Unnormalised, N.L is
 // sun.y + dot(tilt, sun.xz), so the terminator is dot(tilt, sun.xz) = -sun.y. Only the dune
@@ -3068,68 +2839,6 @@ fn bound_dune_tilt(base: vec2<f32>, dune: vec2<f32>) -> vec2<f32> {
     let along = dot(dune, across);
     let allowed = max(along, min(0.0, lowest - dot(base, across)));
     return dune + across * ((allowed - along) / len2);
-}
-
-// Distance to the nearest triangle edge in pixels: grid lines and the (i, j)-(i+1, j+1) diagonal.
-// `grid_width` is `fwidth(grid)`, taken by the caller before any per-pixel branch.
-fn edge_pixels(grid: vec2<f32>, grid_width: vec2<f32>) -> f32 {
-    let f = fract(grid);
-    let w = max(grid_width, vec2<f32>(1e-6));
-    let along = min(f, vec2<f32>(1.0) - f) / w;
-    let diagonal = abs(f.x - f.y) / max(length(w), 1e-6);
-    return min(min(along.x, along.y), diagonal);
-}
-
-// A colour per LOD for the wireframe view.
-fn lod_tint(lod: u32) -> vec3<f32> {
-    let h = f32(lod) * 0.13;
-    return vec3<f32>(0.5) + 0.4 * cos(6.2831853 * (vec3<f32>(h) + vec3<f32>(0.0, 0.33, 0.67)));
-}
-
-@if(DISTANCE_FOG)
-fn use_fog_only(fog_world: vec3<f32>) -> bool {
-    // Exponential-squared fog leaves at most exp(-8) of the terrain lighting (0.034%).
-    // Use the same remapped position and density as Bevy, including at high altitudes.
-    let scaled_ray = (fog_world - view.world_position.xyz) * fog.be.x;
-    return fog.mode == FOG_MODE_EXPONENTIAL_SQUARED && fog.base_color.a >= 1.0
-        && dot(scaled_ray, scaled_ray) >= 8.0;
-}
-
-// Match railways/mountain.rs. Preserve the hillside above a lined bore.
-fn in_rail_cut(xz: vec2<f32>, height: f32) -> bool {
-    let header = rail_cuts[0];
-    if header.z == 0.0 { return false; }
-    let p = xz - header.xy;
-    let cell = floor(p / header.w) + vec2<f32>(header.z * 0.5);
-    if any(cell < vec2<f32>(0.0)) || any(cell >= vec2<f32>(header.z)) { return false; }
-    let bin = rail_cuts[1u + u32(cell.y * header.z + cell.x)];
-    for (var i = 0u; i < u32(bin.y); i += 1u) {
-        let k = u32(bin.x) + 2u*i;
-        let a = rail_cuts[k];
-        let b = rail_cuts[k+1u];
-        let axis = b.xz - a.xz;
-        let t = dot(p-a.xz, axis) / max(dot(axis, axis), 0.0001);
-        if t < 0.0 || t > 1.0 { continue; }
-        let point = mix(a.xyz, b.xyz, t);
-        let d = p-point.xz;
-        if dot(d,d) < a.w*a.w && height < point.y+b.w { return true; }
-    }
-    return false;
-}
-
-// Whether the ground at `xz` lies across a mine's mouth (timefly_landmarks::mouth).
-fn in_mouth(xz: vec2<f32>, height: f32) -> bool {
-    for (var i = 0u; i < 4u; i += 2u) {
-        let a = look.mouths[i];
-        if a.w == 0.0 { return false; }
-        let b = look.mouths[i + 1u];
-        let axis = b.xz - a.xz;
-        let t = dot(xz - a.xz, axis) / dot(axis, axis);
-        if t < 0.0 || t > 1.0 { continue; }
-        let foot = mix(a.xyz, b.xyz, t);
-        if distance(xz, foot.xz) < a.w && height < foot.y + b.w { return true; }
-    }
-    return false;
 }
 
 // See GeyserClearings::append. Interpolate cover weights, never class numbers.
@@ -3206,77 +2915,96 @@ fn geothermal_ground(xz: vec2<f32>, footprint: f32, base: vec3<f32>) -> vec4<f32
     return vec4<f32>(base, 0.0);
 }
 
-@fragment
-fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
-    let params = terrain.params;
-    let wireframe = params.shading.x > 0.0;
-    let fog_world = fog_position(params, in.world_position.xyz);
-    // Take derivatives before the per-pixel branch so all lanes in a quad participate.
-    let quad = params.lattice.x;
-    let footprint = length(fwidth(in.cells)) * quad;
-    let grid_width = fwidth(in.grid);
-    // The pixel's steps over the ground, for spans across a stream (`stream_line_at`).
-    let pixel_dx = dpdx(in.world_position.xz);
-    let pixel_dy = dpdy(in.world_position.xz);
-    @if(DISTANCE_FOG)
-    if !wireframe && use_fog_only(fog_world) {
-        // Reuse the main pass's fog (including sun scattering and its shadows) and tonemapping.
-        // The opaque terrain still writes its real depth and covers the same pixels.
-        var fog_input = pbr_input_new();
-        fog_input.material.flags = STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT;
-        fog_input.world_position = vec4<f32>(fog_world, 1.0);
-        fog_input.frag_coord = in.position;
-        var out: FragmentOutput;
-        out.color = main_pass_post_lighting_processing(
-            fog_input, vec4<f32>(fog.base_color.rgb, 1.0),
-        );
-        return out;
-    }
+// A page's side in texels, a power of two (`ground_tiles.rs`); ground.wesl mirrors these.
+const PAGE: i32 = 256;
+// The roughness of dry ground, and how far below it the glossiest goes.
+const GROUND_ROUGHNESS: f32 = 0.95;
+const GROUND_GLOSS_RANGE: f32 = 0.6;
 
-    // The fragment is drawn in render space; the fields and the paint are read at its
-    // region-local position, so they stay put when the render origin moves.
-    let render_xz = in.world_position.xz;
-    let xz = to_local(params, render_xz);
-    // The terrain's own gradient (the normal's, less the curvature's d/R) and its slope.
-    let d = render_xz - params.camera.xz;
-    let curve = d / params.lattice.z;
-    // Flat surveyed shore faces use the curvature-tilted upward normal rather than the
-    // underlying bathymetry slope beneath the harbour edge.
-    let normal = select(
-        terrain_normal(inner_height, apron_height, params, xz),
-        normalize(vec3<f32>(curve.x, 1.0, curve.y)),
-        get_tag(in.instance_index) == SURVEY_SHORE_TAG,
-    );
+struct PageVertex {
+    @builtin(position) position: vec4<f32>,
+    @location(0) @interpolate(flat) job: u32,
+}
+
+// One triangle over the pass's viewport, a page.
+@vertex
+fn vertex(@builtin(vertex_index) v: u32, @builtin(instance_index) job: u32) -> PageVertex {
+    let corner = vec2<f32>(f32((v << 1u) & 2u), f32(v & 2u));
+    return PageVertex(vec4<f32>(corner * 2.0 - 1.0, 0.0, 1.0), job);
+}
+
+struct Texel {
+    // rgb: the albedo; a: over a half the snow, under it the gloss (`GROUND_GLOSS_RANGE`).
+    @location(0) albedo: vec4<f32>,
+    // xy: the shading normal's x and z, without the curvature; z: grass's share; w: 1 where no
+    // natural surface's texture is laid over the paint.
+    @location(1) shape: vec4<f32>,
+    // The shares of soil, sand, rock and gravel; moss has the rest.
+    @location(2) kinds: vec4<f32>,
+}
+
+// The quad the relief is weighted by at `d` metres (`cdlod_morph`, `LodSettings::region`).
+fn relief_quad(d: f32, quad: f32) -> f32 {
+    let base = 68.0 * quad;
+    let lod = max(ceil(log2(max(d, 1.0) / base)), 0.0);
+    let outer = base * exp2(lod);
+    let start = select(0.85, 0.7, lod == 0.0) * outer;
+    let end = select(0.99, 0.98, lod == 0.0) * outer;
+    return quad * exp2(lod) * (1.0 + clamp((d - start) / (end - start), 0.0, 1.0));
+}
+
+// One texel of a page: the ground's look before the light, at the texel's own place and size.
+@fragment
+fn fragment(in: PageVertex) -> Texel {
+    let params = terrain.params;
+    let quad = params.lattice.x;
+    let job = jobs.list[in.job];
+    let k = job.level;
+    let texel = job.origin + (vec2<i32>(floor(in.position.xy)) & vec2<i32>(PAGE - 1));
+    var whole: vec2<i32>;
+    var offset = vec2<f32>(0.0);
+    if k > 0 {
+        whole = texel * (1i << u32(k)) + (1i << u32(k - 1));
+    } else {
+        let s = u32(-k);
+        whole = texel >> vec2<u32>(s);
+        offset = (vec2<f32>(texel & vec2<i32>((1i << s) - 1)) + 0.5) / f32(1i << s);
+    }
+    let cell = vec2<u32>(max(whole, vec2<i32>(0)));
+    let centre = i32(round(-params.lattice.y / quad));
+    let xz = (vec2<f32>(whole - centre) + offset) * quad;
+    let footprint = quad * exp2(f32(k) - jobs.lens.x);
+    let step = 0.7071 * footprint;
+
+    let render_xz = xz - origin_local(params);
+    // A tile outlives the place it is drawn from, so what fades with the distance goes by the one
+    // that flat ground has this footprint at, from the camera's height.
+    let h = jobs.lens.z;
+    let reach = footprint / jobs.lens.y;
+    let away2 = 2.0 * reach * reach / (1.0 + sqrt(1.0 + 4.0 * reach * reach / (h * h)));
+    let away = sqrt(away2);
+    var eye = params;
+    eye.camera.x = render_xz.x + sqrt(max(away2 - h * h, 0.0));
+    eye.camera.z = render_xz.y;
+    let curve = (render_xz - params.camera.xz) / params.lattice.z;
+    let normal = terrain_normal(inner_height, apron_height, params, xz);
     let gradient = normal.xz / max(normal.y, 1e-3) - curve;
     let slope = length(gradient);
-
-    // The pixel on the finest-cell lattice: whole cells from the root's corner and a fraction,
-    // from its cells off the camera's anchor (exact at the vertices, interpolated between).
-    let cell_floor = floor(in.cells);
-    let cell = vec2<u32>(vec2<i32>(origin_cells(params)) + in.anchor + vec2<i32>(cell_floor));
-    let offset = in.cells - cell_floor;
-    // The relief's gradient (rise over run) at this pixel, its octaves weighted at the pixel's
-    // quad as its vertices weighted them and faded by the pixel's footprint.
-    let lod_quad = quad * f32(1u << in.lod) * (1.0 + in.morph);
+    let height = blended_height(inner_height, apron_height, params, xz);
+    let lod_quad = relief_quad(away, quad);
+    let ecology = vertex_ecology(inner_ecology, apron_ecology, params, cell, -offset);
     var relief_gradient = detail_relief_gradient(
-        cell, offset, in.ecology.x, in.ecology.y, lod_quad, quad, footprint,
+        cell, offset, ecology.x, ecology.y, lod_quad, quad, footprint,
     ) / quad;
-
-    // The paint first (it also says how much snow lies here), then the shading normal: the
-    // gradient exaggerated, the curvature tilt kept. The drop moves the surface below the blended
-    // height; colour by the terrain's own height, without the relief and without the river
-    // floors' lowering (a coarse trench beside a river is still the ground around it).
-    let height =
-        in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief + in.river_drop;
     // The rock layers in a canyon's zone (`strata_offset`): their gradient joins the relief's, so
-    // each cliff and ledge is lit by its own slope, band-limited by the pixel's footprint (the
+    // each cliff and ledge is lit by its own slope, band-limited by the texel's footprint (the
     // light shows the cliffs farther out than the vertices draw them); the paint reads the slope
     // with the cliffs in it and the layer's rock colour at the rock's own depth.
     let zone = strata_zone(xz);
     var layer_rock = vec4<f32>(0.0);
     var paint_slope = slope;
     if zone.weight > 0.0 {
-        let w = strata_weight(zone.weight, slope, in.ecology.y);
+        let w = strata_weight(zone.weight, slope, ecology.y);
         let depth = strata_datum(zone, xz) - height;
         var rock_depth = depth;
         if w > 0.0 {
@@ -3292,64 +3020,27 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
         layer_rock = strata_rock(zone, rock_depth) * zone.weight;
     }
     let painted = paint(
-        params, xz, height, paint_slope, footprint, cell, offset,
-        detail_coarse_weight(lod_quad, quad), length(in.world_position.xyz - params.camera.xyz),
-        layer_rock,
+        eye, xz, height, paint_slope, footprint, cell, offset,
+        detail_coarse_weight(lod_quad, quad), away, layer_rock,
     );
-    // The dunes' tilt joins the shading tilt, so the PBR sun and the ramp light each dune face by
-    // its own slope (which face is lit depends on where the sun stands against the wind). It is
-    // bounded so a slip face turned from the sun stays in soft shade. The relief tilts it by its
-    // own gradient, unexaggerated (the tilt is minus the rise over run).
-    let base_shading = gradient * look.relief.x + curve - relief_gradient;
+    // The gradient exaggerated; ground.wesl adds the curvature's tilt. The dunes' tilt joins it, so
+    // the PBR sun and the ramp light each dune face by its own slope (which face is lit depends on
+    // where the sun stands against the wind). It is bounded so a slip face turned from the sun
+    // stays in soft shade. The relief tilts it by its own gradient, unexaggerated (the tilt is
+    // minus the rise over run).
+    let base_shading = gradient * look.relief.x - relief_gradient;
     let shading = base_shading + bound_dune_tilt(base_shading, painted.dune_gradient);
-    var shading_normal = normalize(vec3<f32>(shading.x, 1.0, shading.y));
-    // The natural surfaces' detail, near the camera only, under the snow.
-    let natural_strength = (1.0 - smoothstep(NATURAL_RANGE_M.x, NATURAL_RANGE_M.y, footprint))
-        * (1.0 - painted.snow);
-    var detail_factor = vec3<f32>(1.0);
-    var detail_roughness = -1.0;
-    if natural_strength > 0.0 && !wireframe {
-        let detail = natural_fade(
-            natural_detail(
-                painted.natural_a, painted.natural_b, cell, offset, quad, height, footprint,
-                shading_normal,
-            ),
-            natural_strength, shading_normal, 0.95,
-        );
-        detail_factor = detail.factor;
-        shading_normal = normalize(mix(shading_normal, detail.normal, NATURAL_NORMAL_STRENGTH));
-        detail_roughness = detail.roughness;
-    }
-    // Smooth mineral crust keeps the terrain slope without the surrounding gravel normals.
-    let geothermal = geothermal_ground(xz, footprint, painted.albedo * detail_factor);
-    shading_normal = normalize(mix(shading_normal, normalize(vec3<f32>(shading.x, 1.0, shading.y)), 0.9 * geothermal.a));
-    var mesh: VertexOutput;
-    mesh.position = in.position;
-    mesh.world_position = in.world_position;
-    mesh.world_normal = shading_normal;
-    @if(VERTEX_UVS_A)
-    mesh.uv = in.grid / params.lattice.w;
-    @if(VERTEX_UVS_B)
-    mesh.uv_b = in.grid / params.lattice.w;
-    @if(VERTEX_TANGENTS)
-    mesh.world_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
-    @if(VERTEX_COLORS)
-    mesh.color = vec4<f32>(1.0);
-    @if(VERTEX_OUTPUT_INSTANCE_INDEX)
-    mesh.instance_index = in.instance_index;
-    @if(VISIBILITY_RANGE_DITHER)
-    mesh.visibility_range_dither = 0;
+    let shading_normal = normalize(vec3<f32>(shading.x, 1.0, shading.y));
 
-    var pbr_input = pbr_input_from_standard_material(mesh, is_front);
+    // Mineral crust (`bare`) has no loose ground's texture over it.
+    let geothermal = geothermal_ground(xz, footprint, painted.albedo);
+    let bare = 0.9 * geothermal.a;
     var albedo = geothermal.rgb;
-    if detail_roughness >= 0.0 {
-        pbr_input.material.perceptual_roughness = detail_roughness;
-    }
+    var roughness = GROUND_ROUGHNESS;
     let tint = volcanic_tint(params, xz, painted.snow);
     if tint.a > 0.0 {
         let code = volcanic_at(params, xz);
         let ice = (code & 7u) == 7u;
-        let coverage = tint.a;
         var deposit_colour = tint.rgb;
         if (code & 128u) != 0u && !ice {
             // Break up ash and scoria at outcrop and gravel scales.
@@ -3358,35 +3049,23 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
                 + 0.45 * stand_noise(xz, 4.5, footprint, 1025u);
             deposit_colour *= clamp(1.0 + 0.38 * mottling, 0.68, 1.35);
         }
-        albedo = albedo * (1.0 - coverage) + deposit_colour * detail_factor;
-        pbr_input.material.perceptual_roughness = mix(
-            pbr_input.material.perceptual_roughness, select(0.94, 0.48, ice), coverage,
-        );
+        albedo = albedo * (1.0 - tint.a) + deposit_colour;
+        roughness = mix(roughness, select(0.94, 0.48, ice), tint.a);
     }
     let wet_bank = wet_bank_at(params, xz)
         * (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);
     albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;
-    let stream = stream_line_at(params, xz, pixel_dx, pixel_dy, footprint);
+    let stream = stream_line_at(
+        params, xz, vec2<f32>(step, 0.0), vec2<f32>(0.0, step), footprint,
+    );
     albedo *= 1.0 - STREAM_LINE_DARKEN * stream * (1.0 - painted.snow);
-    pbr_input.material.perceptual_roughness =
-        mix(pbr_input.material.perceptual_roughness, WET_BANK_ROUGHNESS, wet_bank);
-    if wireframe {
-        albedo = mix(albedo, lod_tint(in.lod), 0.55);
-    }
-    pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
+    roughness = mix(roughness, WET_BANK_ROUGHNESS, wet_bank);
 
-    var out: FragmentOutput;
-    let lit = apply_pbr_lighting(pbr_input);
-    out.color = vec4<f32>(paint_light(lit.rgb, pbr_input.material.base_color.rgb, painted.snow), lit.a);
-    pbr_input.world_position = vec4<f32>(fog_world, 1.0);
-    out.color = main_pass_post_lighting_processing(pbr_input, out.color);
-    if wireframe {
-        let line = 1.0 - smoothstep(0.5, 1.5, edge_pixels(in.grid, grid_width));
-        out.color = vec4<f32>(mix(out.color.rgb, vec3<f32>(0.02, 0.02, 0.03), line * 0.85), out.color.a);
-    }
-    // A discard anywhere in the shader costs hidden-surface removal on Apple's GPUs, so only the
-    // patches a hole touches have one (terrain/holes.rs).
-    @if(!SOLID_GROUND)
-    if in_rail_cut(xz, in.world_position.y) || in_mouth(xz, in.world_position.y) { discard; }
+    // Ground that is wet or icy has no snow on it, so the two share a channel, a half each.
+    let gloss = (GROUND_ROUGHNESS - roughness) / GROUND_GLOSS_RANGE;
+    var out: Texel;
+    out.albedo = vec4<f32>(albedo, (128.0 + 127.0 * clamp(painted.snow - gloss, -1.0, 1.0)) / 255.0);
+    out.shape = vec4<f32>(shading_normal.xz * 0.5 + 0.5, painted.natural_b.y, bare);
+    out.kinds = vec4<f32>(painted.natural_a, painted.natural_b.x);
     return out;
 }

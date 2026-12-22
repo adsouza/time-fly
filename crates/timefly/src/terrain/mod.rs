@@ -33,6 +33,7 @@ mod coarse_paint;
 mod creeks;
 mod estuaries;
 pub mod events;
+pub mod ground_tiles;
 pub mod holes;
 pub mod landing_mark;
 pub mod marks;
@@ -73,12 +74,13 @@ pub use events::{
     RegionViewSwitched, TerrainPatchOverflow, TerrainQualityChanged, TerrainSceneChanged,
     TerrainWireframeToggled,
 };
+use ground_tiles::SavedImages;
 use holes::HoleArea;
 use material::{
-    MOUTHS, PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension,
-    TerrainLook, TerrainMaterial, TerrainParams, add_terrain_shaders, ecology_image, height_image,
-    palette_image, patch_instance, surface_image, terrain_buffer_bytes, terrain_look, water_image,
-    write_patch_slots,
+    GroundPaint, MOUTHS, PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainLook,
+    TerrainMaterial, TerrainParams, add_terrain_shaders, ecology_image, height_image,
+    palette_image, patch_instance, surface_image, terrain_buffer_bytes, terrain_look,
+    terrain_material, water_image, write_patch_slots,
 };
 pub use noise_quality::{NoiseQuality, NoiseTally, WEB_NOISE_SIMPLIFY_BELOW_FPS};
 pub use overlays::{TerrainMappedFeatures, TerrainRailCuts};
@@ -218,8 +220,8 @@ pub struct TerrainScene {
     pub volcanic_features: Handle<ShaderBuffer>,
     /// Cached empty rail-cutting buffer reused whenever railways clear their cuts.
     pub(crate) no_rail_cuts: Handle<ShaderBuffer>,
-    /// The mines' mouths the material leaves the ground out of ([`TerrainLook::mouths`]).
-    mouths: [Vec4; 2 * MOUTHS],
+    /// What the ground's paint reads. `material` follows it ([`bind_ground`]).
+    pub paint: GroundPaint,
     /// The header without the per-frame camera and debug values.
     pub params: TerrainParams,
     /// `[lowest, highest]` height in either field (m), for the patch bounds.
@@ -626,6 +628,7 @@ impl Plugin for TerrainCdlodPlugin {
             .insert(COARSE_PAINT_NOISE.id(), cache)
             .expect("the coarse paint cache has a fixed asset ID");
         app.add_plugins(MaterialPlugin::<TerrainMaterial>::default());
+        ground_tiles::add_ground_tiles(app);
         add_terrain_systems(app);
         debug!(
             max_patches = MAX_TERRAIN_PATCHES,
@@ -665,7 +668,7 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
         .add_systems(
             PostUpdate,
             (
-                overlays::apply_material_overlays.after(crate::render_origin::RenderOriginSystems),
+                bind_ground.after(crate::render_origin::RenderOriginSystems),
                 update_patches
                     .in_set(TerrainPatchSystems)
                     .before(VisibilitySystems::VisibilityPropagate),
@@ -829,6 +832,7 @@ fn free_rivers(grid: &mut Arc<RegionGrid>) -> brisk::BriskRivers {
 fn publish_drawn_region(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
+    ground: Option<Res<ground_tiles::GroundTiles>>,
     drawn: Option<ResMut<DrawnRegion>>,
 ) {
     let Some(scene) = scene else {
@@ -837,17 +841,19 @@ fn publish_drawn_region(
         }
         return;
     };
+    // The cloud also hides a region whose ground isn't drawn yet.
+    let holds_cloud = scene.holds_cloud() || ground.is_some_and(|ground| ground.waits(&scene));
     let next = || DrawnRegion {
         grid: scene.grid.clone(),
         camera: scene.camera,
         settings: scene.settings,
-        holds_cloud: scene.holds_cloud(),
+        holds_cloud,
     };
     if let Some(mut drawn) = drawn {
         if !Arc::ptr_eq(&drawn.grid, &scene.grid)
             || drawn.camera != scene.camera
             || drawn.settings != scene.settings
-            || drawn.holds_cloud != scene.holds_cloud()
+            || drawn.holds_cloud != holds_cloud
         {
             *drawn = next();
         }
@@ -880,7 +886,6 @@ fn sync_terrain_scene(
             scene,
             &mut images,
             &mut buffers,
-            &mut materials,
             rail_cuts.as_deref(),
             features.as_deref(),
             options,
@@ -917,7 +922,6 @@ fn sync_terrain_scene(
                 &mut scene,
                 &mut region.bypass_change_detection().grid,
                 &mut images,
-                &mut materials,
             );
         }
         (SceneAction::Teardown, _, Some(scene)) => {
@@ -951,15 +955,15 @@ fn build_scene(
     let buffer = buffers.add(patch_buffer(&params, &[]));
     let volcanic_features = volcanic_buffer(grid, buffers);
     let no_rail_cuts = buffers.add(material::no_rail_cuts());
-    let look = look_for(grid, options);
-    let material = materials.add(terrain_material(
+    let paint = ground_paint(
         &fields,
         &palette,
         &buffer,
         no_rail_cuts.clone(),
         volcanic_features.clone(),
-        look,
-    ));
+        look_for(grid, options),
+    );
+    let material = materials.add(terrain_material(&paint, &SavedImages::default()));
     let (camera, sun) = spawn_region_view(commands, grid);
     let height_range_m = height_range_m(grid);
     commands.write_message(TerrainSceneChanged::Built {
@@ -973,7 +977,6 @@ fn build_scene(
         buffer,
         mesh: meshes.add(grid_mesh(PATCH_QUADS)),
         solid_mesh: meshes.add(holes::solid_mesh(PATCH_QUADS)),
-        mouths: look.mouths,
         inner_height: fields.inner_height,
         apron_height: fields.apron_height,
         inner_surface: fields.inner_surface,
@@ -988,6 +991,7 @@ fn build_scene(
         palette,
         volcanic_features,
         no_rail_cuts,
+        paint,
         params,
         height_range_m,
         pool: Vec::new(),
@@ -1024,40 +1028,65 @@ pub(crate) fn volcanic_buffer(
     ))
 }
 
-/// The terrain's material over a region's textures (shared with the pipeline warm-up, so its
+/// The ground's paint over a region's textures (shared with the pipeline warm-up, so its
 /// pipeline keys match).
-pub(crate) fn terrain_material(
+pub(crate) fn ground_paint(
     fields: &FieldImages,
     palette: &Handle<Image>,
     buffer: &Handle<ShaderBuffer>,
     rail_cuts: Handle<ShaderBuffer>,
     volcanic_features: Handle<ShaderBuffer>,
     look: TerrainLook,
-) -> TerrainMaterial {
-    TerrainMaterial {
-        base: StandardMaterial {
-            base_color: Color::WHITE,
-            perceptual_roughness: 0.95,
-            reflectance: 0.2,
-            ..default()
-        },
-        extension: TerrainExtension {
-            patches: buffer.clone(),
-            rail_cuts,
-            volcanic_features,
-            inner_height: fields.inner_height.clone(),
-            apron_height: fields.apron_height.clone(),
-            inner_surface: fields.inner_surface.clone(),
-            apron_surface: fields.apron_surface.clone(),
-            palette: palette.clone(),
-            look,
-            inner_ecology: fields.inner_ecology.clone(),
-            apron_ecology: fields.apron_ecology.clone(),
-            coarse_paint_noise: COARSE_PAINT_NOISE,
-            natural: crate::textures::NATURAL_TEXTURES,
-            landuse: fields.landuse.clone(),
-            inner_water: fields.inner_water.clone(),
-        },
+) -> GroundPaint {
+    GroundPaint {
+        patches: buffer.clone(),
+        rail_cuts,
+        volcanic_features,
+        inner_height: fields.inner_height.clone(),
+        apron_height: fields.apron_height.clone(),
+        inner_surface: fields.inner_surface.clone(),
+        apron_surface: fields.apron_surface.clone(),
+        palette: palette.clone(),
+        look,
+        inner_ecology: fields.inner_ecology.clone(),
+        apron_ecology: fields.apron_ecology.clone(),
+        coarse_paint_noise: COARSE_PAINT_NOISE,
+        landuse: fields.landuse.clone(),
+        inner_water: fields.inner_water.clone(),
+    }
+}
+
+/// The scene's paint and pages, as its material last took them.
+type Bound = (Handle<TerrainMaterial>, GroundPaint, SavedImages);
+
+/// Puts the overlays on the scene's paint, and keeps its material on that and the pages. A frame
+/// that changes neither never touches `Assets<TerrainMaterial>`.
+fn bind_ground(
+    scene: Option<ResMut<TerrainScene>>,
+    ground: Option<Res<ground_tiles::GroundTiles>>,
+    rail_cuts: Option<Res<TerrainRailCuts>>,
+    features: Option<Res<TerrainMappedFeatures>>,
+    mut materials: ResMut<Assets<TerrainMaterial>>,
+    mut bound: Local<Option<Bound>>,
+) {
+    let Some(mut scene) = scene else {
+        *bound = None;
+        return;
+    };
+    // A staged replace applies them with the new grid's fields.
+    if !scene.fields_pending() {
+        overlays::apply_to_paint(&mut scene, rail_cuts.as_deref(), features.as_deref());
+    }
+    let saved = ground
+        .map(|ground| ground.images.clone())
+        .unwrap_or_default();
+    let held = |b: &Bound| b.0 == scene.material && b.1 == scene.paint && b.2 == saved;
+    if bound.as_ref().is_some_and(held) {
+        return;
+    }
+    if let Some(mut material) = materials.get_mut(&scene.material) {
+        *material = terrain_material(&scene.paint, &saved);
+        *bound = Some((scene.material.clone(), scene.paint.clone(), saved));
     }
 }
 
@@ -1071,17 +1100,10 @@ pub(crate) fn terrain_material(
 /// ecology,
 /// with the patches' header, the bounds and the look. The terrain draws the old heights until
 /// then; the same material and pool throughout. The terrain's wet bank reads the inner water, so
-/// its material binds the stand-in ([`material::no_water_image`]: no wet bank) from the swap
+/// its paint binds the stand-in ([`material::no_water_image`]: no wet bank) from the swap
 /// frame until the heights, and the new water with them.
-fn begin_replace(
-    scene: &mut TerrainScene,
-    grid: &mut Arc<RegionGrid>,
-    images: &mut Assets<Image>,
-    materials: &mut Assets<TerrainMaterial>,
-) {
-    if let Some(mut m) = materials.get_mut(&scene.material) {
-        m.extension.inner_water = scene.no_water.clone();
-    }
+fn begin_replace(scene: &mut TerrainScene, grid: &mut Arc<RegionGrid>, images: &mut Assets<Image>) {
+    scene.paint.inner_water = scene.no_water.clone();
     release(images, &mut scene.inner_water);
     release(images, &mut scene.apron_water);
     let water = Box::new(water_images(grid));
@@ -1099,7 +1121,6 @@ fn advance_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
     buffers: &mut Assets<ShaderBuffer>,
-    materials: &mut Assets<TerrainMaterial>,
     rail_cuts: Option<&TerrainRailCuts>,
     features: Option<&TerrainMappedFeatures>,
     options: TerrainOptions,
@@ -1116,7 +1137,7 @@ fn advance_replace(
         }
         Staged::Drain => scene.staged = Staged::Heights,
         Staged::Heights => {
-            finish_replace(scene, images, materials, rail_cuts, features, options);
+            finish_replace(scene, images, rail_cuts, features, options);
             return true;
         }
     }
@@ -1136,7 +1157,6 @@ fn release(images: &mut Assets<Image>, handle: &mut Handle<Image>) {
 fn finish_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
-    materials: &mut Assets<TerrainMaterial>,
     rail_cuts: Option<&TerrainRailCuts>,
     features: Option<&TerrainMappedFeatures>,
     options: TerrainOptions,
@@ -1162,19 +1182,19 @@ fn finish_replace(
         apron_ecology,
         landuse,
     ] = upload_heights(&grid, images);
-    if let Some(mut m) = materials.get_mut(&scene.material) {
-        m.extension.inner_height = inner_height.clone();
-        m.extension.apron_height = apron_height.clone();
-        m.extension.inner_surface = inner_surface.clone();
-        m.extension.apron_surface = apron_surface.clone();
-        m.extension.inner_ecology = inner_ecology.clone();
-        m.extension.apron_ecology = apron_ecology.clone();
-        m.extension.landuse = landuse.clone();
-        m.extension.inner_water = scene.inner_water.clone();
-        m.extension.look = look_for(&grid, options);
-        scene.mouths = m.extension.look.mouths;
-        overlays::apply_to_material(scene, &mut m, rail_cuts, features);
-    }
+    scene.paint = GroundPaint {
+        inner_height: inner_height.clone(),
+        apron_height: apron_height.clone(),
+        inner_surface: inner_surface.clone(),
+        apron_surface: apron_surface.clone(),
+        inner_ecology: inner_ecology.clone(),
+        apron_ecology: apron_ecology.clone(),
+        landuse: landuse.clone(),
+        inner_water: scene.inner_water.clone(),
+        look: look_for(&grid, options),
+        ..scene.paint.clone()
+    };
+    overlays::apply_to_paint(scene, rail_cuts, features);
     scene.inner_height = inner_height;
     scene.apron_height = apron_height;
     scene.inner_surface = inner_surface;
@@ -1209,6 +1229,7 @@ fn update_patches(
     noise_quality: Res<NoiseQuality>,
     clearings: Option<Res<TerrainClearings>>,
     rail_cuts: Option<Res<TerrainRailCuts>>,
+    mut changes: Option<ResMut<ground_tiles::GroundChanges>>,
 ) {
     let fly = fly.spot();
     let Some(mut scene) = scene else {
@@ -1242,7 +1263,10 @@ fn update_patches(
     let clearings_changed = cached.clearings != Some(clearings_version);
     let mark_focus = marks::window_focus(inputs.camera_m.x, inputs.camera_m.z);
     let marks_changed = cached.marks != Some((scene.grid.spec, mark_focus));
-    let holes = (rail_cuts.as_ref().map_or(0, |r| r.version()), scene.mouths);
+    let holes = (
+        rail_cuts.as_ref().map_or(0, |r| r.version()),
+        scene.paint.look.mouths,
+    );
     let holes_changed = cached.holes != Some(holes);
     if !geometry_changed
         && !header_changed
@@ -1267,7 +1291,7 @@ fn update_patches(
             .as_ref()
             .map_or(&[][..], |r| r.areas_for(&scene.grid));
         cached.holes = Some(holes);
-        cached.find_holes(areas, &scene.mouths)
+        cached.find_holes(areas, &scene.paint.look.mouths)
     };
     let plan = &cached.plan;
     report_overflow(&mut commands, plan.dropped, &mut scene.overflow_reported);
@@ -1289,6 +1313,9 @@ fn update_patches(
         if clearings_changed {
             let written = clearing_section(clearings.as_deref());
             section.copy_from_slice(bytemuck::cast_slice(&written));
+            if let Some(changes) = &mut changes {
+                changes.clearings(written);
+            }
             cached.clearings = Some(clearings_version);
         }
         if marks_changed {
@@ -1297,6 +1324,9 @@ fn update_patches(
             let written = marks::mark_slots_at(list, DVec2::from(mark_focus));
             mark_section.copy_from_slice(bytemuck::cast_slice(&written));
             cached.marks = Some((spec, mark_focus));
+            if let Some(changes) = &mut changes {
+                changes.marks(written);
+            }
         }
     }
     let change = PoolChange {

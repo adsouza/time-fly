@@ -83,10 +83,13 @@ use crate::scene::GlobeRenderStatus;
 use crate::scene::ScatterRange;
 use crate::scene::region_look;
 use crate::sky::{SkyMaterial, distance_fog, sky_params};
-use crate::terrain::material::{TerrainMaterial, TerrainParams, palette_image, patch_instances};
+use crate::terrain::ground_tiles::SavedImages;
+use crate::terrain::material::{
+    TerrainMaterial, TerrainParams, palette_image, patch_instances, terrain_material,
+};
 use crate::terrain::view::{REGION_SKY, region_camera_parts, region_sun, region_sun_parts};
 use crate::terrain::{
-    TerrainOptions, grid_mesh, look_for, patch_buffer, terrain_material, upload_fields,
+    TerrainOptions, grid_mesh, ground_paint, look_for, patch_buffer, upload_fields,
 };
 use crate::water::{WaterMaterial, water_look, water_material};
 use tracing::instrument;
@@ -333,7 +336,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     let solid_mesh = meshes.add(crate::terrain::holes::solid_mesh(1));
     let layer = RenderLayers::layer(WARMUP_LAYER);
     let volcanic_features = crate::terrain::volcanic_buffer(&grid, buffers);
-    let terrain = terrain_m.add(terrain_material(
+    let paint = ground_paint(
         &fields,
         &palette,
         &buffer,
@@ -341,7 +344,9 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         volcanic_features.clone(),
         // A uniform value doesn't change a pipeline, so the default options warm every one.
         look_for(&grid, TerrainOptions::default()),
-    ));
+    );
+    let saved = SavedImages::new(0, images);
+    let terrain = terrain_m.add(terrain_material(&paint, &saved));
     // The sea binds the stand-in's water textures (`Field::dry`: no water, no river), as the
     // region's water binds its own.
     let water = water_m.add(water_material(
@@ -648,15 +653,15 @@ mod tests {
         assert_eq!(entities.len(), 14);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
-        // Eleven textures (six height, surface and ecology fields, the land use, the two water
-        // fields the sea binds, the palette, the 1 x 1 target), seven meshes (the quad, the terrain's quad
+        // Fourteen textures (six height, surface and ecology fields, the land use, the two water
+        // fields the sea binds, the palette, the ground's three saved ones, the 1 x 1 target), seven meshes (the quad, the terrain's quad
         // without holes, the dragonfly, a boulder, a fine field boulder, a foam collar and a plant card), three buffers
         // (patches, railway cuts and volcanic features), one of
         // each material, the transition cloud's included (M3 Task 5), the dragonfly's body and
         // wing materials (final review), the boulders', the field boulders' and the collars'
         // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
         // 7), over the same palette.
-        assert_eq!(asset_counts(&app), [11, 7, 3, 1, 1, 1, 1, 2, 3, 2]);
+        assert_eq!(asset_counts(&app), [14, 7, 3, 1, 1, 1, 1, 2, 3, 2]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.

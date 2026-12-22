@@ -180,8 +180,8 @@ mod tests {
     fn the_shaders_name_the_layers() {
         for (file, source, surfaces) in [
             (
-                "terrain.wesl",
-                include_str!("../assets/shaders/terrain.wesl"),
+                "ground.wesl",
+                include_str!("../assets/shaders/ground.wesl"),
                 &[
                     Natural::Soil,
                     Natural::Sand,

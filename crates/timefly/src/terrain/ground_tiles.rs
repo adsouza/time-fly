@@ -1,0 +1,344 @@
+//! The ground's paint, saved in textures.
+//!
+//! What the ground looks like before the light (`terrain.wesl`) takes far more work for a pixel
+//! than all the rest of it, and hardly changes. So it is drawn once into square tiles of texels,
+//! and the drawn ground (`ground.wesl`) reads those. The light, the shadows, the fog and the
+//! close-up natural detail stay live.
+//!
+//! - **What is saved.** A tile's texels are `2^k` finest cells wide (its "level" `k`). It fills one
+//!   page of three array textures ([`SavedImages`]). A pixel reads the level whose texel is about
+//!   its own size.
+//! - **Which** ([`select`]). The tiles the camera sees at the level its pixels there need, and all
+//!   their parents. Ground out of view is wanted two levels coarser, so a turn finds it.
+//! - **When** ([`pages`]). A few tiles are drawn a frame, those in view and coarse ones first;
+//!   until a tile is there its parent shows, and it fades in. Tiles over ground that changed
+//!   ([`GroundChanges`]) keep their old picture until their turn. A new region has nothing to show
+//!   at first: the cloud waits for it ([`GroundTiles::waits`]).
+//! - **How** ([`render`]). A pass draws a tile from the scene's [`GroundPaint`].
+
+mod changes;
+mod pages;
+mod render;
+mod select;
+
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, PoisonError, Weak};
+
+use bevy::asset::{RenderAssetUsages, uuid_handle};
+use bevy::image::{ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
+use bevy::math::DVec2;
+use bevy::prelude::*;
+use bevy::render::render_resource::{
+    BufferUsages, Extent3d, TextureDimension, TextureFormat, TextureUsages, TextureViewDescriptor,
+    TextureViewDimension,
+};
+use bevy::render::storage::ShaderBuffer;
+use timefly_core::region::biome::{BiomeClass, sand_sea_weight};
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::terrain::blended_height_m;
+
+pub use changes::GroundChanges;
+use select::{Eye, Sample, Tile, Wanted, sample, select};
+
+use super::material::GroundPaint;
+use super::noise_quality::NoiseQuality;
+use super::{TerrainPatchSystems, TerrainScene, bind_ground};
+use crate::render_origin::RenderOrigin;
+
+/// The table that finds a tile's page (`ground.wesl`'s `SavedTable`).
+pub(super) const SAVED_TABLE: Handle<ShaderBuffer> =
+    uuid_handle!("5b0c1c6e-1df1-4b2e-8e0a-0d5c5f1a7002");
+
+/// The pages' formats, 12 bytes a texel: `terrain.wesl`'s `Texel` says what each holds.
+const SAVED_FORMATS: [TextureFormat; 3] = [
+    TextureFormat::Rgba8UnormSrgb,
+    TextureFormat::Rgb10a2Unorm,
+    TextureFormat::Rgba8Unorm,
+];
+/// The pages lie this many by this many on a layer: WebGPU promises only 256 layers.
+const PAGES_A_SIDE: u32 = 2;
+/// Pages are added this many at once.
+const PAGE_STEP: u32 = 64;
+/// The fewest and most pages: 100 MB and 400 MB.
+const FEWEST_PAGES: u32 = 128;
+const MOST_PAGES: u32 = 512;
+/// The pages for each million pixels of the view, over the fewest: a view of 2560 x 1440 gets the
+/// most.
+const PAGES_A_MEGAPIXEL: f64 = 105.0;
+/// The most frames the cloud waits for a new region's ground.
+const LONGEST_WAIT: u32 = 120;
+
+/// The pages for a view of `size` pixels.
+fn pages_for(size: UVec2) -> u32 {
+    let pixels = f64::from(size.x) * f64::from(size.y) / 1e6;
+    let pages = f64::from(FEWEST_PAGES) + pixels * PAGES_A_MEGAPIXEL;
+    (pages as u32)
+        .next_multiple_of(PAGE_STEP)
+        .clamp(FEWEST_PAGES, MOST_PAGES)
+}
+
+/// The textures that hold the ground's paint. Without a view yet, no pages.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SavedImages {
+    pub albedo: Handle<Image>,
+    pub shape: Handle<Image>,
+    pub kinds: Handle<Image>,
+    pages: u32,
+}
+
+impl SavedImages {
+    /// Textures of `pages` pages, a multiple of a layer's.
+    pub fn new(pages: u32, images: &mut Assets<Image>) -> SavedImages {
+        let side = PAGES_A_SIDE * select::PAGE;
+        let layers = (pages / PAGES_A_SIDE.pow(2)).max(1);
+        let [albedo, shape, kinds] =
+            SAVED_FORMATS.map(|format| images.add(page_image(side, layers, format)));
+        SavedImages {
+            albedo,
+            shape,
+            kinds,
+            pages,
+        }
+    }
+
+    fn handles(&self) -> [&Handle<Image>; 3] {
+        [&self.albedo, &self.shape, &self.kinds]
+    }
+}
+
+fn page_image(side: u32, layers: u32, format: TextureFormat) -> Image {
+    let mut image = Image::new_uninit(
+        Extent3d {
+            width: side,
+            height: side,
+            depth_or_array_layers: layers,
+        },
+        TextureDimension::D2,
+        format,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.texture_descriptor.usage =
+        TextureUsages::TEXTURE_BINDING | TextureUsages::RENDER_ATTACHMENT;
+    image.texture_view_descriptor = Some(TextureViewDescriptor {
+        dimension: Some(TextureViewDimension::D2Array),
+        ..default()
+    });
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        ..default()
+    });
+    image
+}
+
+/// The heights whose ground in view has all been drawn, told by the render world.
+#[derive(Clone, Debug, Default)]
+struct Painted(Arc<Mutex<Option<AssetId<Image>>>>);
+
+impl Painted {
+    fn is(&self, heights: AssetId<Image>) -> bool {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) == Some(heights)
+    }
+
+    fn set(&self, heights: AssetId<Image>) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(heights);
+    }
+}
+
+/// The tiles this frame's camera wants.
+#[derive(Resource, Default)]
+pub struct GroundTiles {
+    /// The pages, while there is a scene.
+    pub(super) images: SavedImages,
+    wanted: Wanted,
+    /// A pixel's side at a metre, and the camera's height above the ground (m).
+    lens: [f64; 2],
+    /// Whether the region has dunes, which creep.
+    creeps: bool,
+    /// Where the ground changed since the last frame.
+    changed: Vec<Rect>,
+    painted: Painted,
+    /// The frames the current region's ground has been wanted for and not all been there.
+    waited: u32,
+}
+
+impl GroundTiles {
+    /// Whether `scene`'s ground isn't drawn yet, so the cloud should hide it.
+    pub fn waits(&self, scene: &TerrainScene) -> bool {
+        self.waited < LONGEST_WAIT && !self.painted.is(scene.paint.inner_height.id())
+    }
+}
+
+/// Saves the ground's paint, and lends the drawn ground the table of its tiles.
+pub(super) fn add_ground_tiles(app: &mut App) {
+    let mut table = ShaderBuffer::new(
+        vec![[0u32; 2]; 2 + pages::TABLE_SLOTS],
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    table.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
+    table.label = "ground tile table".into();
+    app.world_mut()
+        .resource_mut::<Assets<ShaderBuffer>>()
+        .insert(SAVED_TABLE.id(), table)
+        .expect("the ground's tile table has a fixed asset ID");
+    let tiles = GroundTiles::default();
+    render::add_drawing(app, tiles.painted.clone());
+    app.insert_resource(tiles)
+        .init_resource::<GroundChanges>()
+        .add_systems(
+            PostUpdate,
+            choose.after(TerrainPatchSystems).before(bind_ground),
+        );
+}
+
+/// What [`choose`] remembers between frames.
+#[derive(Default)]
+struct Known {
+    grid: Weak<RegionGrid>,
+    samples: HashMap<Tile, Arc<Vec<Sample>>>,
+    /// The paint, without what tells its own changes, and the noise's reduction.
+    paint: GroundPaint,
+    reduction: f32,
+}
+
+/// The most tiles' samples kept.
+const MOST_SAMPLES: usize = 8_192;
+
+/// Chooses the tiles for the region camera, and makes the pages to hold them.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+fn choose(
+    scene: Option<Res<TerrainScene>>,
+    origin: Res<RenderOrigin>,
+    noise: Res<NoiseQuality>,
+    cameras: Query<(&Camera, &Transform, &Projection)>,
+    mut images: ResMut<Assets<Image>>,
+    mut changes: ResMut<GroundChanges>,
+    mut ground: ResMut<GroundTiles>,
+    mut known: Local<Known>,
+) {
+    let ground = &mut *ground;
+    ground.wanted = Wanted::default();
+    ground.changed.clear();
+    let Some(scene) = scene else {
+        ground.images = SavedImages::default();
+        changes.areas.clear();
+        *known = Known::default();
+        return;
+    };
+    // While the fields are swapped the old ground stays as it was drawn.
+    if scene.fields_pending() {
+        return;
+    }
+    if !known.grid.ptr_eq(&Arc::downgrade(&scene.grid)) {
+        known.grid = Arc::downgrade(&scene.grid);
+        known.samples.clear();
+        ground.creeps = has_dunes(&scene.grid) && scene.paint.look.wind.w > 0.5;
+        ground.waited = 0;
+    }
+    if known.samples.len() > MOST_SAMPLES {
+        known.samples.clear();
+    }
+    // The mapped roofs tell their own changes, and the rail cuttings aren't painted.
+    let paint = GroundPaint {
+        rail_cuts: default(),
+        volcanic_features: default(),
+        ..scene.paint.clone()
+    };
+    if known.paint != paint || known.reduction != noise.reduction() {
+        known.paint = paint;
+        known.reduction = noise.reduction();
+        changes.everywhere();
+    }
+    ground.changed.append(&mut changes.areas);
+
+    let Ok((camera, transform, Projection::Perspective(lens))) = cameras.get(scene.camera) else {
+        return;
+    };
+    let Some(size) = camera
+        .physical_viewport_size()
+        .filter(|size| camera.is_active && size.min_element() > 0)
+    else {
+        return;
+    };
+    // They only ever grow: the quality ladder changes the view's size in flight.
+    let pages = pages_for(size).max(ground.images.pages);
+    if pages != ground.images.pages {
+        ground.images = SavedImages::new(pages, &mut images);
+    }
+    let size = size.as_dvec2();
+    let tan = (f64::from(lens.fov) / 2.0).tan();
+    let eye = Eye {
+        at: origin.to_local(transform.translation),
+        right: transform.right().as_dvec3(),
+        up: transform.up().as_dvec3(),
+        forward: transform.forward().as_dvec3(),
+        tan: DVec2::new(tan * size.x / size.y, tan),
+        pixel: 2.0 * tan / size.y,
+    };
+    let grid = &scene.grid;
+    let height = |x: f64, z: f64| f64::from(blended_height_m(grid, x, z));
+    ground.wanted = select(&eye, pages as usize, &mut |tile| {
+        let samples = known.samples.entry(tile);
+        samples
+            .or_insert_with(|| Arc::new(sample(tile, &height)))
+            .clone()
+    });
+    ground.lens = [eye.pixel, (eye.at.y - height(eye.at.x, eye.at.z)).max(1.0)];
+    ground.waited = if ground.waits(&scene) {
+        ground.waited + 1
+    } else {
+        ground.waited
+    };
+}
+
+/// Whether any of `grid`'s ground can be a sand sea.
+fn has_dunes(grid: &RegionGrid) -> bool {
+    [&grid.inner, &grid.apron].iter().any(|field| {
+        let mut codes = field.surface().iter();
+        codes.any(|code| BiomeClass::from_u8(code[0]).is_some_and(|b| sand_sea_weight(b) > 0.0))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_larger_view_gets_more_pages_within_the_limits() {
+        assert_eq!(pages_for(UVec2::new(640, 360)), 192);
+        assert_eq!(pages_for(UVec2::new(1280, 720)), 256);
+        assert_eq!(pages_for(UVec2::new(1920, 1080)), 384);
+        assert_eq!(pages_for(UVec2::new(2560, 1440)), MOST_PAGES);
+        assert_eq!(pages_for(UVec2::new(5120, 2880)), MOST_PAGES);
+        // WebGPU promises 256 layers of 2048 texels a side.
+        assert!(MOST_PAGES / PAGES_A_SIDE.pow(2) <= 256 && PAGES_A_SIDE * select::PAGE <= 2048);
+        assert_eq!(PAGE_STEP % PAGES_A_SIDE.pow(2), 0);
+    }
+
+    #[test]
+    fn the_shaders_mirror_the_layout() {
+        let ground = include_str!("../../assets/shaders/ground.wesl");
+        for line in [
+            format!("const FINEST: i32 = {};", select::FINEST),
+            format!("const COARSEST: i32 = {};", select::COARSEST),
+            format!("const PAGE: i32 = {};", select::PAGE),
+            format!("const PAGE_OWN: i32 = {};", select::OWN),
+            format!("const PAGE_BORDER: i32 = {};", select::BORDER),
+            format!("const PAGES_A_SIDE: i32 = {PAGES_A_SIDE};"),
+            format!("const SLOTS: i32 = {};", pages::SLOTS),
+            format!("slots: array<vec2<u32>, {}>,", pages::TABLE_SLOTS),
+        ] {
+            assert!(ground.contains(&line), "ground.wesl lacks {line}");
+        }
+        let paint = include_str!("../../assets/shaders/terrain.wesl");
+        assert!(paint.contains(&format!("const PAGE: i32 = {};", select::PAGE)));
+        for name in ["GROUND_ROUGHNESS", "GROUND_GLOSS_RANGE"] {
+            let line = |src: &'static str| {
+                let mut lines = src.lines();
+                lines.find(|l| l.starts_with(&format!("const {name}: f32 = ")))
+            };
+            assert!(line(ground).is_some());
+            assert_eq!(line(ground), line(paint));
+        }
+    }
+}

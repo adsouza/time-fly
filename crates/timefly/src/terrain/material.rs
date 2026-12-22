@@ -3,36 +3,42 @@
 //! Every patch entity shares one grid mesh and one [`TerrainMaterial`]: an
 //! `ExtendedMaterial<StandardMaterial, TerrainExtension>`, so the terrain goes through Bevy's
 //! PBR lighting, shadows and fog. The extension swaps in the CDLOD vertex shaders
-//! (`terrain.wesl` for the main pass, `terrain_prepass.wesl` for the depth, normal and shadow
-//! passes; both call `terrain_cdlod.wesl`, so every pass displaces identically) and binds:
+//! (`ground.wesl` for the main pass, `terrain_prepass.wesl` for the depth, normal and shadow
+//! passes; both call `terrain_cdlod.wesl`, so every pass displaces identically).
+//!
+//! The drawn ground reads its paint from tiles ([`super::ground_tiles`]). `terrain.wesl` draws
+//! those, a texel at a time, from [`GroundPaint`]. The two bind (drawn: D, paint: P):
 //!
 //! | binding | resource |
 //! |---|---|
-//! | 100 | read-only storage buffer: [`TerrainParams`] then [`PatchInstance`]s, indexed by `MeshTag` |
-//! | 101, 102 | inner and apron heights, `R32Float`, read with `textureLoad`; mips 1 and up hold river floors ([`height_image`]) |
-//! | 103, 104 | inner and apron surface codes, `Rgba8Unorm` ([`surface_image`]), `textureLoad` |
-//! | 105 | the palette, `Rgba8UnormSrgb` ([`palette_texels`]: ground, canopy, rock per era and biome) |
-//! | 106 | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
-//! | 107, 108 | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent and mangroves, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
-//! | 109 | read-only storage buffer with shared lattice gradients for the coarse paint octaves |
-//! | 110, 111 | the natural surfaces' generated textures, an `Rgba8Unorm` array, and their trilinear, repeating sampler ([`crate::textures::natural_texture_array`], M5 Task 12a) |
-//! | 112 | the fields' land use, `Rgba8Unorm` (`Field::landuse`: cropland, pasture, built, clearing; 255 unknown), inner and apron side by side, then their volcanic bytes and their forest bytes (`Field::forest`), fragment only, `textureLoad` ([`landuse_image`], M5 Task 9) |
-//! | 114 | spatial index of exposed rail cuttings and tunnel mouths, fragment only |
-//! | 113 | the inner field's water ([`inner_water_image`], `Rgba32Uint`, the water's own texture), fragment only, `textureLoad`: the wet bank beside a river follows the river's ribbon; [`no_water_image`] while a replace swaps the water |
+//! | 100 (D P) | read-only storage buffer: [`TerrainParams`] then [`PatchInstance`]s, indexed by `MeshTag` |
+//! | 101, 102 (D P) | inner and apron heights, `R32Float`, read with `textureLoad`; mips 1 and up hold river floors ([`height_image`]) |
+//! | 103, 104 (P) | inner and apron surface codes, `Rgba8Unorm` ([`surface_image`]), `textureLoad` |
+//! | 105 (P) | the palette, `Rgba8UnormSrgb` ([`palette_texels`]: ground, canopy, rock per era and biome) |
+//! | 106 (D P) | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
+//! | 107, 108 (D P) | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent and mangroves, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
+//! | 109 (P) | read-only storage buffer with shared lattice gradients for the coarse paint octaves |
+//! | 110, 111 (D) | the natural surfaces' generated textures, an `Rgba8Unorm` array, and their trilinear, repeating sampler ([`crate::textures::natural_texture_array`], M5 Task 12a) |
+//! | 112 (P) | the fields' land use, `Rgba8Unorm` (`Field::landuse`: cropland, pasture, built, clearing; 255 unknown), inner and apron side by side, then their volcanic bytes and their forest bytes (`Field::forest`), fragment only, `textureLoad` ([`landuse_image`], M5 Task 9) |
+//! | 114 (D) | spatial index of exposed rail cuttings and tunnel mouths, fragment only |
+//! | 113 (P) | the inner field's water ([`inner_water_image`], `Rgba32Uint`, the water's own texture), fragment only, `textureLoad`: the wet bank beside a river follows the river's ribbon; [`no_water_image`] while a replace swaps the water |
+//! | 115 (D P) | the region's ground features ([`feature_rows`]) and the mapped roofs |
+//! | 116-119 (D) | the tiles' pages: albedo and snow, normal and grass, the other natural shares, and their sampler |
+//! | 120 (D) | the table that finds a tile's page |
 //!
 //! The water textures ([`water_image`], `Rgba32Uint`) are uploaded beside these for the water's
-//! material; the terrain binds only the inner one, for the wet bank.
+//! material; the paint binds only the inner one, for the wet bank.
 //!
-//! None of the textures has a sampler: `R32Float` is not filterable in baseline WebGPU, and the
+//! None of the fields' textures has a sampler: `R32Float` is not filterable in baseline WebGPU, and the
 //! codes and palette are looked up texel by texel.
 //!
-//! The fragment (M2 design §6.4) blends the palette colours of the four surrounding surface
+//! The paint (M2 design §6.4) blends the palette colours of the four surrounding surface
 //! texels in colour space, breaks them up with `noise.wesl` at 400 m, 60 m and 9 m, adds rock on
 //! slopes, snow from the ice byte and the snowline, Barren-era microbial mats at the shore, and
 //! green river banks in dry land (the ecology field's riparian byte, M4 Task 3), and close up
 //! (M4 Task 5) litter, grain and speckle with a darker canopy floor in forest, its shading
-//! normal tilted by the vertex stage's detail relief (read from the ecology's roughness and water
-//! fade), then lights through Bevy PBR and repaints the light: a soft three-band ramp and a cool,
+//! normal tilted by the detail relief (read from the ecology's roughness and water
+//! fade). The drawn ground lights through Bevy PBR and repaints the light: a soft three-band ramp and a cool,
 //! era-tinted hue shift in shadow (snow keeps more light and less of the hue, so shaded snow
 //! stays pale blue).
 //!
@@ -66,12 +72,15 @@ use timefly_core::terrain::river_floor::river_floor_levels;
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
 
+use super::ground_tiles::{SAVED_TABLE, SavedImages};
 use super::view::ViewRanges;
 
 use crate::scene::REGION_SUN_DIRECTION;
 use crate::scene::add_noise_shader;
 
-/// `terrain.wesl`: the main-pass vertex and fragment shaders.
+/// `ground.wesl`: the main-pass vertex and fragment shaders.
+pub const GROUND_SHADER: Handle<Shader> = uuid_handle!("5b0c1c6e-1df1-4b2e-8e0a-0d5c5f1a7001");
+/// `terrain.wesl`: the ground's paint, drawn into tiles ([`super::ground_tiles`]).
 pub const TERRAIN_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e11");
 /// `terrain_prepass.wesl`: the prepass and shadow vertex shader.
 pub const TERRAIN_PREPASS_SHADER: Handle<Shader> =
@@ -162,7 +171,7 @@ pub fn bound_dune_tilt(base: Vec2, dune: Vec2, to_sun: Vec3) -> Vec2 {
 /// The most mines in one region whose mouths the ground is left out of: Coober Pedy has two.
 pub const MOUTHS: usize = 2;
 
-/// The painterly look's uniform (`TerrainLook` in `terrain.wesl`).
+/// The painterly look's uniform (`TerrainLook` in `terrain_cdlod.wesl`).
 #[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
 pub struct TerrainLook {
     /// `rgb`: the hue shadowed light shifts toward, scaled to luminance 1 (the sky's zenith, so
@@ -1286,33 +1295,31 @@ pub fn forest_canopy(canopy: Vec3, conifer: Vec3, broadleaf: Vec3, own: f32, kin
     canopy.lerp(tinted, FOREST_KIND_TINT * kind.z)
 }
 
-/// The CDLOD extension of the terrain's `StandardMaterial` (bindings in the module docs).
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
-pub struct TerrainExtension {
-    #[storage(100, read_only)]
+/// What the ground's paint reads (bindings in the module docs): the tiles of
+/// [`super::ground_tiles`] are drawn with it. The scene's holds the current region's, and its
+/// material takes what the drawn ground shares ([`terrain_material`]).
+#[derive(AsBindGroup, Debug, Clone, Default, PartialEq)]
+pub struct GroundPaint {
+    #[storage(100, read_only, visibility(fragment))]
     pub patches: Handle<ShaderBuffer>,
-    #[texture(101, sample_type = "float", filterable = false)]
+    #[texture(101, sample_type = "float", filterable = false, visibility(fragment))]
     pub inner_height: Handle<Image>,
-    #[texture(102, sample_type = "float", filterable = false)]
+    #[texture(102, sample_type = "float", filterable = false, visibility(fragment))]
     pub apron_height: Handle<Image>,
-    #[texture(103, sample_type = "float", filterable = false)]
+    #[texture(103, sample_type = "float", filterable = false, visibility(fragment))]
     pub inner_surface: Handle<Image>,
-    #[texture(104, sample_type = "float", filterable = false)]
+    #[texture(104, sample_type = "float", filterable = false, visibility(fragment))]
     pub apron_surface: Handle<Image>,
-    #[texture(105, sample_type = "float", filterable = false)]
+    #[texture(105, sample_type = "float", filterable = false, visibility(fragment))]
     pub palette: Handle<Image>,
-    #[uniform(106)]
+    #[uniform(106, visibility(fragment))]
     pub look: TerrainLook,
-    #[texture(107, sample_type = "float", filterable = false)]
+    #[texture(107, sample_type = "float", filterable = false, visibility(fragment))]
     pub inner_ecology: Handle<Image>,
-    #[texture(108, sample_type = "float", filterable = false)]
+    #[texture(108, sample_type = "float", filterable = false, visibility(fragment))]
     pub apron_ecology: Handle<Image>,
     #[storage(109, read_only, visibility(fragment))]
     pub coarse_paint_noise: Handle<ShaderBuffer>,
-    /// The natural surfaces' generated textures ([`crate::textures::NATURAL_TEXTURES`]).
-    #[texture(110, dimension = "2d_array")]
-    #[sampler(111)]
-    pub natural: Handle<Image>,
     /// Both fields' land use ([`landuse_image`]).
     #[texture(112, sample_type = "float", filterable = false, visibility(fragment))]
     pub landuse: Handle<Image>,
@@ -1320,19 +1327,57 @@ pub struct TerrainExtension {
     /// while a replace swaps the water.
     #[texture(113, sample_type = "u_int", visibility(fragment))]
     pub inner_water: Handle<Image>,
+    #[storage(115, read_only, visibility(fragment))]
+    pub volcanic_features: Handle<ShaderBuffer>,
+    /// The exposed rail cuttings. The paint doesn't read them: the drawn ground does.
+    pub rail_cuts: Handle<ShaderBuffer>,
+}
+
+/// The CDLOD extension of the terrain's `StandardMaterial` (bindings in the module docs).
+///
+/// WebGPU promises 16 textures a shader stage, and Bevy's own take 10 of the fragment's: what only
+/// the vertices read is not bound there.
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+pub struct TerrainExtension {
+    #[storage(100, read_only)]
+    pub patches: Handle<ShaderBuffer>,
+    #[texture(101, sample_type = "float", filterable = false, visibility(vertex))]
+    pub inner_height: Handle<Image>,
+    #[texture(102, sample_type = "float", filterable = false, visibility(vertex))]
+    pub apron_height: Handle<Image>,
+    #[uniform(106)]
+    pub look: TerrainLook,
+    #[texture(107, sample_type = "float", filterable = false, visibility(vertex))]
+    pub inner_ecology: Handle<Image>,
+    #[texture(108, sample_type = "float", filterable = false, visibility(vertex))]
+    pub apron_ecology: Handle<Image>,
+    /// The natural surfaces' generated textures ([`crate::textures::NATURAL_TEXTURES`]).
+    #[texture(110, dimension = "2d_array", visibility(fragment))]
+    #[sampler(111, visibility(fragment))]
+    pub natural: Handle<Image>,
     #[storage(114, read_only, visibility(fragment))]
     pub rail_cuts: Handle<ShaderBuffer>,
     #[storage(115, read_only)]
     pub volcanic_features: Handle<ShaderBuffer>,
+    /// The ground's saved paint and the table of its tiles ([`super::ground_tiles`]).
+    #[texture(116, dimension = "2d_array", visibility(fragment))]
+    #[sampler(119, visibility(fragment))]
+    pub saved_albedo: Handle<Image>,
+    #[texture(117, dimension = "2d_array", visibility(fragment))]
+    pub saved_shape: Handle<Image>,
+    #[texture(118, dimension = "2d_array", visibility(fragment))]
+    pub saved_kinds: Handle<Image>,
+    #[storage(120, read_only, visibility(fragment))]
+    pub saved_table: Handle<ShaderBuffer>,
 }
 
 impl MaterialExtension for TerrainExtension {
     fn vertex_shader() -> ShaderRef {
-        TERRAIN_SHADER.into()
+        GROUND_SHADER.into()
     }
 
     fn fragment_shader() -> ShaderRef {
-        TERRAIN_SHADER.into()
+        GROUND_SHADER.into()
     }
 
     fn prepass_vertex_shader() -> ShaderRef {
@@ -1362,6 +1407,33 @@ impl MaterialExtension for TerrainExtension {
             fragment.shader_defs.push("SOLID_GROUND".into());
         }
         Ok(())
+    }
+}
+
+/// The drawn ground's material: what it shares with `paint`, and the tiles `saved` in.
+pub fn terrain_material(paint: &GroundPaint, saved: &SavedImages) -> TerrainMaterial {
+    TerrainMaterial {
+        base: StandardMaterial {
+            base_color: Color::WHITE,
+            perceptual_roughness: 0.95,
+            reflectance: 0.2,
+            ..default()
+        },
+        extension: TerrainExtension {
+            patches: paint.patches.clone(),
+            inner_height: paint.inner_height.clone(),
+            apron_height: paint.apron_height.clone(),
+            look: paint.look,
+            inner_ecology: paint.inner_ecology.clone(),
+            apron_ecology: paint.apron_ecology.clone(),
+            natural: crate::textures::NATURAL_TEXTURES,
+            rail_cuts: paint.rail_cuts.clone(),
+            volcanic_features: paint.volcanic_features.clone(),
+            saved_albedo: saved.albedo.clone(),
+            saved_shape: saved.shape.clone(),
+            saved_kinds: saved.kinds.clone(),
+            saved_table: SAVED_TABLE,
+        },
     }
 }
 
@@ -1402,6 +1474,10 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
         include_str!("../../assets/shaders/terrain.wesl"),
         "embedded://timefly/terrain.wesl",
     );
+    let ground = Shader::from_wesl(
+        include_str!("../../assets/shaders/ground.wesl"),
+        "embedded://timefly/ground.wesl",
+    );
     let prepass = Shader::from_wesl(
         include_str!("../../assets/shaders/terrain_prepass.wesl"),
         "embedded://timefly/terrain_prepass.wesl",
@@ -1412,6 +1488,7 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     let _ = shaders.insert(STREAM_SHADER.id(), stream);
     let _ = shaders.insert(TERRAIN_CDLOD_SHADER.id(), cdlod);
     let _ = shaders.insert(TERRAIN_SHADER.id(), terrain);
+    let _ = shaders.insert(GROUND_SHADER.id(), ground);
     let _ = shaders.insert(TERRAIN_PREPASS_SHADER.id(), prepass);
 }
 
@@ -1482,7 +1559,7 @@ mod tests {
         assert_eq!(look.dunes, Vec4::new(1000.0, 200.0, 3600.0, 600.0));
         assert_eq!(look.patterns.x, 40_000.0);
         // The WESL mirror declares the same fields in the same order.
-        let names: Vec<String> = wesl_struct_fields(TERRAIN_WESL, "TerrainLook")
+        let names: Vec<String> = wesl_struct_fields(TERRAIN_CDLOD_WESL, "TerrainLook")
             .into_iter()
             .map(|(n, _)| n)
             .collect();
@@ -1589,6 +1666,7 @@ mod tests {
 
     const CDLOD_WESL: &str = include_str!("../../assets/shaders/terrain_cdlod.wesl");
     const TERRAIN_WESL: &str = include_str!("../../assets/shaders/terrain.wesl");
+    const TERRAIN_CDLOD_WESL: &str = include_str!("../../assets/shaders/terrain_cdlod.wesl");
 
     /// The detail relief's and the close-range colour's constants in the shaders are the core's
     /// (M4 Task 5): `terrain_cdlod.wesl` mirrors `detail_relief_m`, `terrain.wesl` mirrors

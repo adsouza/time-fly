@@ -56,6 +56,43 @@ struct TerrainParams {
     shading: vec4<f32>,
 }
 
+struct TerrainLook {
+    // rgb: the hue shadowed light shifts toward (luminance 1); a: strength.
+    shadow: vec4<f32>,
+    // x: full-sun illumination; y: ramp amount; z: brush strength; w: centre latitude (deg).
+    light: vec4<f32>,
+    // x: relief exaggeration for shading; y: the era's sea-level anomaly (m), for the snowline;
+    // z: the ramp floor for snow; w: the hue factor for shaded snow.
+    relief: vec4<f32>,
+    // xyz: the region centre's unit direction (era frame); w: Earth's radius (m).
+    frame_center: vec4<f32>,
+    // xyz: unit tangent toward north at the centre (local -z).
+    frame_north: vec4<f32>,
+    // xyz: unit tangent toward east at the centre (local +x).
+    frame_east: vec4<f32>,
+    // xyz: the prevailing wind's 3D axis W (tangent at the centre).
+    // w: 1 when the dunes are drawn, 0 under --no-dunes (desert_at skips the dune work).
+    wind: vec4<f32>,
+    // x: main dune spacing (m); y: small dune spacing (m); z: main period (s); w: small period (s).
+    dunes: vec4<f32>,
+    // x: the sand-sea mask's noise scale (m); y: mean rock band thickness (m); z: the band warp's
+    // amplitude (m); w: the slope (rise over run) from which dry bare
+    // ground shows bands (BAND_FULL_SLOPE below is where they reach full weight).
+    patterns: vec4<f32>,
+    // xyz: the unit direction toward the region's sun (REGION_SUN_DIRECTION), for
+    // bound_dune_tilt; w: 1 where the region's city has garden suburbs (`garden_suburb_region`).
+    sun: vec4<f32>,
+    // x: how far from the camera the canopy floor darkens (m: the shrubs' range); y: the band
+    // it fades out over (m: their crossfade band). z: the era has forests. w: the city
+    // roofscape takes the present-day palette (METRO_ROOF_GRAVEL).
+    plants: vec4<f32>,
+    dune_waves: array<vec4<f32>, 12>,
+    // Where the tunnels of up to two mines come out of the hill, and the ground is left out, two
+    // to each: xyz, its floor at the mouth and where the hill has closed over it (local m); w,
+    // half its width and its height (m). Zeros where there are fewer.
+    mouths: array<vec4<f32>, 4>,
+}
+
 @group(constants::MATERIAL_BIND_GROUP) @binding(115) var<storage, read> volcanic_features: array<vec4<f32>>;
 
 // The active settlement tiles append sparse roof pages to the terrain feature buffer.
