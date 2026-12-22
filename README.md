@@ -24,7 +24,7 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 - `[` and `]` step to the next older or younger snapshot in time.
 - A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
 - `B` shows or hides historical political borders on the globe. Borders start hidden.
-- `Backspace` climbs out of a region back to the globe.
+- `Backspace` climbs out of a region back to the globe. On the way to a saved or shared place, or to your own location, `Backspace` or `Esc` calls the flight off.
 - `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
 - `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up.
 - `N` (for noise) turns the ambient sound of wind, water, wildlife and towns, and the music over the globe, in the clouds and on the web page's loading screen, off or on; the other sounds keep playing.

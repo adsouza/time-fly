@@ -43,11 +43,12 @@ const BUTTON_TEXT_COLOR: Color = Color::srgb(0.92, 0.92, 0.92);
 #[derive(Component)]
 pub struct CopyableMessage;
 
-/// Whether this frame's `Esc` press went to a focused [`CopyableMessage`] (it is how the focus
-/// is dropped), set in `PreUpdate` before the focus dispatch clears it. The credits' `Esc`
-/// skips such a press.
+/// Whether this frame's `Esc` press went to something else than the credits, whose `Esc` skips
+/// it: to a focused [`CopyableMessage`] (it is how the focus is dropped; set in `PreUpdate`
+/// before the focus dispatch clears it), or to a flight to a place, which it calls off
+/// (`super::cancel_flight`).
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
-pub struct EscapeTakenByText(pub bool);
+pub struct EscapeTaken(pub bool);
 
 /// A Copy button ([`copy_button`]): the message it copies and its label's state.
 #[derive(Component)]
@@ -138,7 +139,7 @@ impl Plugin for CopyableUiPlugin {
         }
         #[cfg(test)]
         app.init_resource::<TestClipboard>();
-        app.init_resource::<EscapeTakenByText>().add_systems(
+        app.init_resource::<EscapeTaken>().add_systems(
             PreUpdate,
             record_escape_taken
                 .after(InputSystems)
@@ -186,10 +187,10 @@ impl MessageFocus<'_, '_> {
     }
 }
 
-fn record_escape_taken(
+pub(super) fn record_escape_taken(
     keys: Option<Res<ButtonInput<KeyCode>>>,
     focus: MessageFocus,
-    mut taken: ResMut<EscapeTakenByText>,
+    mut taken: ResMut<EscapeTaken>,
 ) {
     let next =
         keys.is_some_and(|k| k.just_pressed(KeyCode::Escape)) && focus.shown_message_has_focus();

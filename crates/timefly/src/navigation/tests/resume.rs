@@ -338,3 +338,41 @@ fn a_flight_to_a_place_that_will_not_load_is_left_over_it() {
     );
     assert_eq!(app.world().resource::<GlobeFlightState>().0, to);
 }
+
+/// The player calls the flight off part of the way down: it stops there, above the cloud, and
+/// its region never comes in.
+#[test]
+fn a_flight_called_off_stops_where_it_has_got_to() {
+    let mut app = resume_app(100);
+    run(&mut app, 30);
+    let id = app.world().resource::<ShotRestore>().pending.id;
+    assert!(id.is_some());
+    let before = app.world().resource::<GlobeFlightState>().0;
+    let saved = saved_pose().globe.altitude_km;
+    assert!(app.world().resource::<ShotRestore>().can_cancel());
+    app.world_mut().resource_mut::<ShotRestore>().cancel();
+    app.update();
+    let world = app.world();
+    assert!(world.resource::<ShotRestore>().cancelled());
+    assert!(!world.resource::<ShotRestore>().restoring());
+    assert!(!world.resource::<ShotRestore>().can_cancel());
+    assert!(world.get_resource::<ResumeDescent>().is_none());
+    let sent: Vec<_> = world
+        .resource::<Messages<crate::region::RegionCancelRequested>>()
+        .iter_current_update_messages()
+        .map(|c| Some(c.0))
+        .collect();
+    assert_eq!(sent, [id]);
+    let stopped = world.resource::<GlobeFlightState>().0;
+    assert!(
+        stopped.dir.angle_between(before.dir) < 0.05,
+        "{stopped:?} {saved}"
+    );
+    assert!((stopped.altitude_km - before.altitude_km).abs() < 0.1 * before.altitude_km);
+    assert!(stopped.altitude_km >= timefly_core::flight::altitudes::CLOUD_TOP_KM);
+    // It stays there, in the player's hands.
+    app.world_mut().resource_mut::<ResumeJob>().after = u32::MAX;
+    run(&mut app, 30);
+    assert_eq!(app.world().resource::<GlobeFlightState>().0, stopped);
+    assert_eq!(app.world().resource::<Navigation>().phase, NavPhase::Globe);
+}

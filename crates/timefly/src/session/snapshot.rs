@@ -635,6 +635,8 @@ pub struct ShotRestore {
     requested_at: Option<std::time::Duration>,
     pub pending: PendingRestore,
     terrain_changed: bool,
+    /// The player asked to stop ([`Self::cancel`]).
+    cancel: bool,
 }
 
 impl ShotRestore {
@@ -650,6 +652,7 @@ impl ShotRestore {
             requested_at: None,
             pending: PendingRestore::default(),
             terrain_changed: false,
+            cancel: false,
         }
     }
 
@@ -693,6 +696,29 @@ impl ShotRestore {
             self.stage,
             RestoreStage::WaitGlobe | RestoreStage::Requested
         )
+    }
+
+    /// Whether the player can still call the flight off: it is on its way over the globe and its
+    /// region is not in yet. (A `--from-shot` repro has no such flight.)
+    pub fn can_cancel(&self) -> bool {
+        self.kind != RestoreKind::Repro
+            && self.stage == RestoreStage::Requested
+            && !self.pending.shown
+    }
+
+    /// Calls the flight off: it stops over the globe where it has got to.
+    pub fn cancel(&mut self) {
+        self.cancel = true;
+    }
+
+    #[cfg(test)]
+    pub fn cancel_asked(&self) -> bool {
+        self.cancel
+    }
+
+    /// Whether the player called the flight off.
+    pub fn cancelled(&self) -> bool {
+        self.stage == RestoreStage::Cancelled
     }
 
     /// The prefix of the restore's log lines.
@@ -763,6 +789,7 @@ struct RestoreFrame {
     state: Option<RegionState>,
     phase: Option<NavPhase>,
     failed: bool,
+    cancelled: bool,
     waited_s: f64,
 }
 
@@ -795,6 +822,7 @@ fn restore_plan(frame: RestoreFrame) -> RestorePlan {
         flying: frame.state.is_none_or(|s| s == RegionState::InRegion)
             && frame.phase.is_none_or(|p| p == NavPhase::Flying),
         failed: frame.failed,
+        cancelled: frame.cancelled,
         waited_s: frame.waited_s,
     };
     let action = restore_step(frame.stage, observation);
@@ -897,6 +925,7 @@ fn restore_shot(
         state: state.map(|s| *s.get()),
         phase: nav.map(|n| n.phase),
         failed,
+        cancelled: restore.cancel && restore.can_cancel(),
         waited_s,
     });
     if restore.stage == RestoreStage::Requested
@@ -985,6 +1014,18 @@ fn restore_shot(
                     .altitude_km
                     .max(timefly_core::flight::altitudes::CLOUD_TOP_KM);
             }
+        }
+        RestoreAction::Cancel => {
+            commands.remove_resource::<ResumeDescent>();
+            if let Some(id) = restore.pending.id.take() {
+                commands.write_message(crate::region::RegionCancelRequested(id));
+            }
+            // At the flight floor the globe's fly would dive at once.
+            let globe = worlds.placer.globe_mut();
+            globe.altitude_km = globe
+                .altitude_km
+                .max(timefly_core::flight::altitudes::CLOUD_TOP_KM);
+            info!(file = pose.file, waited_s, "{label}: called off");
         }
         RestoreAction::PlaceRegion => {
             commands.remove_resource::<ResumeDescent>();
@@ -1128,6 +1169,7 @@ mod restore_tests {
             state: Some(RegionState::InRegion),
             phase: Some(NavPhase::Flying),
             failed: false,
+            cancelled: false,
             waited_s: 1.,
         };
         let request = restore_plan(RestoreFrame {
