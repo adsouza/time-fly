@@ -12,7 +12,6 @@ const YELLOW_WASH: Colour = [218, 192, 122];
 const WHITE_STONE: Colour = [228, 224, 214];
 const GRANITE: Colour = [138, 136, 132];
 const GRANITE_DARK: Colour = [82, 82, 84];
-const STEEL: Colour = [104, 102, 98];
 const TIMBER: Colour = [96, 62, 42];
 const VERMILION: Colour = [176, 48, 38];
 const WATER: Colour = [44, 104, 122];
@@ -201,22 +200,6 @@ fn temple_of_literature(s: &mut Site) {
     }
 }
 
-/// Rank 961: One Pillar Pagoda (Chùa Một Cột) — lotus shrine over square pond.
-fn one_pillar_pagoda(s: &mut Site) {
-    let ruined = s.phase == Some("ruined");
-    s.block(WATER, [0.0, 0.0, 34.0, 34.0], 0.0, 0.6);
-    s.block(
-        WHITE_STONE,
-        [0.0, 0.0, 2.6, 2.6],
-        0.6,
-        if ruined { 2.5 } else { 5.0 },
-    );
-    if !ruined {
-        s.block(TIMBER, [0.0, 0.0, 7.6, 7.6], 5.0, 8.0);
-        s.taper(TILE_TERRACOTTA, [0.0, 0.0, 9.6, 9.6], 8.0, 10.5, [2.0, 2.0]);
-    }
-}
-
 /// Rank 962: Trấn Quốc Pagoda — West Lake islet and 11-tier terracotta stupa (1615).
 fn tran_quoc_pagoda(s: &mut Site) {
     s.block(WATER, [0.0, 0.0, 80.0, 48.0], 0.0, 0.6);
@@ -285,44 +268,6 @@ fn hoan_kiem_turtle_tower(s: &mut Site) {
     }
 }
 
-/// Rank 964: St. Joseph's Cathedral (1886) replacing the Lý Báo Thiên Pagoda (1057–1883).
-fn st_josephs_cathedral(s: &mut Site) {
-    if s.phase == Some("pagoda") {
-        s.block(GRANITE, [0.0, 0.0, 40.0, 40.0], 0.0, 0.6);
-        for tier in 0..10 {
-            let t = tier as f32;
-            let w = 11.0 - t * 0.72;
-            let y0 = 0.6 + t * 2.5;
-            s.block(BRICK_OLD, [0.0, 0.0, w, w], y0, y0 + 2.5);
-        }
-        s.roundel(YELLOW_WASH, [0.0, 0.0], &[(1.6, 25.6), (0.3, 28.0)]);
-        return;
-    }
-    // Twin-tower Neo-Gothic granite cathedral (31.5 m).
-    s.block(GRANITE, [0.0, 0.0, 66.0, 38.0], 0.0, 0.6);
-    s.block(GRANITE, [-4.0, 0.0, 48.0, 22.0], 0.6, 17.5);
-    s.taper(SLATE, [-4.0, 0.0, 49.0, 23.0], 17.5, 22.0, [48.0, 1.2]);
-    for z in [-8.4_f32, 8.4] {
-        s.block(GRANITE, [22.0, z, 8.0, 8.0], 0.6, 29.0);
-        s.taper(SLATE, [22.0, z, 8.4, 8.4], 29.0, 31.5, [0.6, 0.6]);
-    }
-}
-
-/// Rank 965: Long Biên Bridge (1902) — historic French steel cantilever crossing over the Red River.
-fn long_bien_bridge(s: &mut Site) {
-    let damaged = s.phase == Some("damaged");
-    s.block(STEEL, [0.0, 0.0, 632.0, 10.5], 8.2, 9.6);
-    for i in 0..9 {
-        let x = -280.0 + i as f32 * 70.0;
-        s.block(GRANITE, [x, 0.0, 6.0, 14.0], 0.0, 8.8);
-        if !(damaged && i == 4) {
-            for z in [-4.4_f32, 4.4] {
-                s.taper(STEEL, [x, z, 52.0, 0.9], 9.6, 22.0, [14.0, 0.9]);
-            }
-        }
-    }
-}
-
 /// Rank 966: Hanoi Opera House (1911) — French Quarter Beaux-Arts landmark.
 fn hanoi_opera_house(s: &mut Site) {
     s.block(GRANITE, [0.0, 0.0, 88.0, 60.0], 0.0, 0.8);
@@ -361,11 +306,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "co-loa-citadel" => co_loa_citadel(s),
         "thang-long-imperial-citadel" => thang_long_imperial_citadel(s),
         "temple-of-literature-hanoi" => temple_of_literature(s),
-        "one-pillar-pagoda" => one_pillar_pagoda(s),
         "tran-quoc-pagoda" => tran_quoc_pagoda(s),
         "hoan-kiem-turtle-tower" => hoan_kiem_turtle_tower(s),
-        "st-josephs-cathedral-hanoi" => st_josephs_cathedral(s),
-        "long-bien-bridge" => long_bien_bridge(s),
         "hanoi-opera-house" => hanoi_opera_house(s),
         "ho-chi-minh-mausoleum" => ho_chi_minh_mausoleum(s),
         _ => return None,

@@ -639,6 +639,10 @@ where the coarse coast mask placed waterfront buildings in the sea. The Yangon
 box uses a seed in the tidal river to reach the downtown docks. All three
 retain mapped channel widths and approximate earlier shores outside dated edits.
 
+Lisbon's box reaches down the Tagus to Belém, whose tower the coarse mask left several hundred
+metres out in the river, and a box at Zanzibar puts the House of Wonders back on Stone Town's sea
+front.
+
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
 The Guggenheim headland joins the island to the south. For earlier stops the made-land
 outline runs across the base of that point. Its date and the old shore are approximate.
@@ -993,8 +997,9 @@ Dock joining Garden Island to Potts Point (1945), drawn by hand; Istanbul's Yeni
 (2015), drawn by hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
 the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
 filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
-Tokyo Bay's fill in four pieces, one per gap between
-stops: Edo's (1700: the Hibiya inlet, Ginza, Tsukiji, Fukagawa), the Meiji and Taisho fill (1920:
+Tokyo Bay's fill, grouped by the gaps between
+stops: Edo's first (1620: the Hibiya inlet, Ginza's shore, Shiodome), Tsukuda-jima (1644), Tsukiji
+(1658) and Fukagawa (1700) after the great fire of 1657, the Meiji and Taisho fill (1920:
 Tsukishima, Shibaura, the Keihin works), the Showa fill from Kawasaki to Sodegaura (1970), and
 Haneda's offshore runways with the Central Breakwater's outer landfill (2000), each the
 neighbourhoods filled in its years (every level of the divisions theme, grown out over the water
@@ -1385,12 +1390,15 @@ its own Yekaterinburg row. The 1900 “Beruit” observation joins the Beirut po
 Natural Earth 5.1.2's populated places and countries.
 The bake replaces London's pre-Roman outlier with the occupations and population estimates in
 [early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
-exclusive end year. The 1,789 records contain 10,410 population figures. The game draws districts
+exclusive end year. The 1,829 records contain 10,683 population figures. The game draws districts
 for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
 Documented occupations can also draw at smaller sizes, including declining Roman London, the Qutb Shahi
 capital at Golconda and the founding settlement of Byzantion.
 
 [`histories.json`](culture/cities/histories.json) gives the evidence for each dated correction.
+Thirty-nine of them serve the 1600 and 1655 stops: towns founded after 1600 start at their founding
+(Boston, New Amsterdam, Calcutta, Nagoya), lost ones end (Vijayanagar, Hormuz), and sacked or
+flooded ones fall and recover (Magdeburg, Kaifeng, Chengdu).
 With `grow_from_start` the usual town-size floor is reached at the sourced start of the phase,
 and the model grows to its first population observation over that interval. Other records
 retain the usual 100-year lead-in. An optional `historical_at` centres pre-1950 districts on
@@ -1678,7 +1686,7 @@ cloud's network policy refuses the host; nothing but a 12.7 MB `.npz` is written
 and the manifest. Like HYDE, neither file is in the repository; applying the floor twice changes
 nothing.
 
-### Bridge steps (1800 and 1850 CE)
+### Bridge steps (1700, 1800 and 1850 CE)
 
 The 1800 and 1850 CE steps were added for the 1857 stop (owner, 2026-12-13), baked in the cloud from
 HYDE 3.3's `1800AD` and `1850AD` zips and `general_files.zip`. KK09 stops at 1850 and HYDE's 1900 is
@@ -1697,6 +1705,13 @@ owner's Mac from HYDE 3.3's `1200AD`, `1300AD` and `1400AD` zips and `general_fi
 floored with KK09 like their neighbours. Before them the 1200, 1350 and 1450 stops read blends of
 1100 and 1500, so the Black Death's 1350 and the recovery after read the same farmland as the
 High Middle Ages.
+
+### The 1700 CE step
+
+The 1700 CE step was added for the 1655 stop (owner, 2026-12-22), baked on the owner's Mac from HYDE
+3.3's `1700AD` zips and `general_files.zip`. Before it 1655 read a blend of 1600 and 1800, and 1776
+leaned on the same pair. It is floored with KK09 and then held between 1600 and 1900 like the 1800
+and 1850 steps.
 
 ## Ridged steps into today's courses
 

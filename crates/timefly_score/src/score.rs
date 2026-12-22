@@ -4,6 +4,12 @@ use midly::{MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
 /// The globe's piece.
 pub const DEEP_TIME: &[u8] = include_bytes!("../data/deep_time.mid");
 
+/// The name of the marker where a piece goes round.
+pub const AGAIN: &[u8] = b"Again";
+
+/// How far a bend can go either way unless a file says otherwise, which ours don't (cents).
+const BEND_CENTS: f32 = 200.0;
+
 /// MIDI's sixteen channels.
 pub const CHANNELS: usize = 16;
 
@@ -23,6 +29,8 @@ pub enum Action {
     Off {
         key: u8,
     },
+    /// How far the channel's notes are bent (cents).
+    Bend(i16),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -40,6 +48,9 @@ pub struct Score {
     pub sections: Vec<f64>,
     /// When the last note ends (s).
     pub length_s: f64,
+    /// Where it goes straight back to its start (s), if it goes round without a rest: a MIDI
+    /// marker named [`AGAIN`].
+    pub again_s: Option<f64>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -64,6 +75,7 @@ impl std::error::Error for ScoreError {}
 enum Raw {
     Tempo(u32),
     Section,
+    Again,
     Play(u8, Action),
 }
 
@@ -72,9 +84,9 @@ impl Raw {
     /// notes starting, so a repeated note ends before it starts again.
     fn order(&self) -> u8 {
         match self {
-            Self::Tempo(_) | Self::Section => 0,
+            Self::Tempo(_) | Self::Section | Self::Again => 0,
             Self::Play(_, Action::Program(_)) => 1,
-            Self::Play(_, Action::Control { .. }) => 2,
+            Self::Play(_, Action::Control { .. } | Action::Bend(_)) => 2,
             Self::Play(_, Action::Off { .. }) => 3,
             Self::Play(_, Action::On { .. }) => 4,
         }
@@ -96,6 +108,7 @@ impl Score {
                 tick += u64::from(event.delta.as_int());
                 let item = match event.kind {
                     TrackEventKind::Meta(MetaMessage::Tempo(t)) => Raw::Tempo(t.as_int()),
+                    TrackEventKind::Meta(MetaMessage::Marker(AGAIN)) => Raw::Again,
                     TrackEventKind::Meta(MetaMessage::Marker(_)) => Raw::Section,
                     TrackEventKind::Midi { channel, message } => {
                         let Some(action) = action(message) else {
@@ -118,6 +131,7 @@ impl Score {
             match item {
                 Raw::Tempo(us_a_beat) => s_a_tick = f64::from(us_a_beat) * 1e-6 / ticks_a_beat,
                 Raw::Section => score.sections.push(at_s),
+                Raw::Again => score.again_s = Some(at_s),
                 Raw::Play(channel, action) => {
                     if matches!(action, Action::On { .. } | Action::Off { .. }) {
                         score.length_s = at_s;
@@ -158,6 +172,9 @@ fn action(message: MidiMessage) -> Option<Action> {
             number: controller.as_int(),
             value: value.as_int(),
         }),
+        MidiMessage::PitchBend { bend } => {
+            Some(Action::Bend((bend.as_f32() * BEND_CENTS).round() as i16))
+        }
         MidiMessage::ProgramChange { program } => Some(Action::Program(program.as_int())),
         _ => None,
     }
@@ -178,6 +195,8 @@ mod tests {
             &[0, 0x90, 60, 90],
             &[0, 0x80, 60, 0],
             &[10, 0x90, 60, 0],
+            &[0, 0xE0, 0, 0],
+            &[0, 0xFF, 6, 5, b'A', b'g', b'a', b'i', b'n'],
             &[0, 0xFF, 0x2F, 0],
         ]
         .concat();
@@ -212,9 +231,11 @@ mod tests {
                         velocity: 90
                     }
                 ),
+                (1.5, Action::Bend(-200)),
                 (1.5, Action::Off { key: 60 }),
             ]
         );
+        assert_eq!(score.again_s, Some(1.5));
         assert_eq!(score.length_s, 1.5);
         assert_eq!(score.sections, vec![0.5]);
         assert_eq!(score.section_at(0.4), 0.0);

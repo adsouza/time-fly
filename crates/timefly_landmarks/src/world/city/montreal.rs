@@ -13,11 +13,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.tower(PALE, [-17., 34., 11., 11.], 0., 60.);
             s.gate(SAND, [0., 39., 22., 5.], 0., 25.);
         }
-        "biodome-de-montreal" => {
-            s.oval(PALE, [0., 0., 144., 97.], 0., 12.);
-            s.vault(WHITE, [0., 0., 147., 96.], 12., 33.);
-            s.sail(WHITE, [6., -8., 103., 91.], 12., 45.);
-        }
         "biosphere" => {
             s.globe(GLASS, [0., 0., 76., 76.], 1., 62.);
             s.masonry(PALE, [0., 0., 31., 25.], 0., 18.);

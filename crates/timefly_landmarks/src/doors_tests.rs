@@ -4,7 +4,7 @@ use crate::{Seat, moving};
 use timefly_core::landmarks::table::{Entry, shipped};
 
 /// The buildings whose interiors are modelled, with how many of their stages have a hall.
-pub const ENTERABLE: [(&str, usize); 19] = [
+pub const ENTERABLE: [(&str, usize); 33] = [
     ("grand-central", 1),
     ("hagia-sophia", 20),
     ("sultan-ahmed-mosque", 1),
@@ -22,9 +22,24 @@ pub const ENTERABLE: [(&str, usize); 19] = [
     ("pantheon-rome", 2),
     ("nara-daibutsu", 3),
     ("kamakura-daibutsu", 1),
+    ("abu-simbel", 1),
+    // Its door lies under the sand from 550 BCE until 1910.
+    ("abu-simbel-original", 4),
+    ("lalibela-giyorgis", 1),
+    ("lalibela-medhane", 2),
+    ("lalibela-maryam", 2),
+    ("lalibela-amanuel", 2),
     ("rome-sistine-chapel", 4),
-    // Open along its north end: a train shed has no doors.
+    // Open always: a train shed and a temple with columns in its entrance.
     ("st-pancras", 2),
+    ("lincoln-memorial", 1),
+    ("temple-of-heaven", 3),
+    ("great-mosque-djenne", 1),
+    ("shah-isfahan", 1),
+    ("registan", 2),
+    ("hassan-ii", 1),
+    ("lotus-temple", 1),
+    ("washingtondc-library-of-congress", 1),
 ];
 
 fn entry(id: &str) -> &'static Entry {
@@ -52,7 +67,8 @@ fn every_building_with_an_interior_has_doors_and_lamps() {
         let models = lit(id);
         assert_eq!(models.len(), stages, "{id}");
         for m in &models {
-            assert_eq!(m.doors.is_empty(), id == "st-pancras", "{id}");
+            let open = ["st-pancras", "lincoln-memorial"].contains(&id);
+            assert_eq!(m.doors.is_empty(), open, "{id}");
             assert!(m.lamps.len() <= MAX_LAMPS, "{id}: {}", m.lamps.len());
             for l in &m.lamps {
                 assert_eq!(distance_to_rooms(&[*l], l.at), 0.0, "{id}: {l:?}");

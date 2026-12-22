@@ -8,6 +8,8 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::params::sites::SiteYear;
 
+mod burj;
+
 type Colour = [u8; 3];
 const STONE: Colour = [208, 192, 160];
 const SLATE: Colour = [77, 88, 102];
@@ -30,7 +32,7 @@ pub(super) fn build(p: &SiteYear, lod: Lod) -> Option<Model> {
         "arch" => gateway_arch(&mut m, year, n),
         "spring-buddha" => buddha(&mut m, n),
         "needle" => needle(&mut m, n),
-        "burj" => burj(&mut m, year, n),
+        "burj" => burj(&mut m, year, lod),
         _ => return None,
     }
     m.batch_flat_parts();
@@ -449,7 +451,7 @@ static ISLAND: std::sync::LazyLock<HotelIsland> = std::sync::LazyLock::new(|| {
     ))
     .expect("mapped hotel island")
 });
-fn burj(m: &mut Model, year: CalendarYear, n: usize) {
+fn burj(m: &mut Model, year: CalendarYear, lod: Lod) {
     let coast = if year >= 2016 {
         &ISLAND.terrace
     } else {
@@ -476,79 +478,8 @@ fn burj(m: &mut Model, year: CalendarYear, n: usize) {
             Vec3::new(d.x.abs() + 9., 1.8, d.y.abs() + 9.),
         );
     }
-    // Floor sections run from the mast at the back to the bowed fabric joining both wings.
-    let levels = [
-        (3.2, 38.9, -36.2),
-        (66., 32., -44.),
-        (132., 30., -38.),
-        (190., 25., -22.),
-        (235., 18., -2.),
-        (269., 9., 19.),
-    ];
-    let ring = |(y, w, front): (f32, f32, f32)| {
-        [
-            Vec3::new(57., y, 0.),
-            Vec3::new(front, y, -w),
-            Vec3::new(front - 9., y, 0.),
-            Vec3::new(front, y, w),
-        ]
-    };
-    // OSM way 12700546 puts the NW apex at (-39.9 E, +53.9 N) m. The
-    // opposite facade corners fix the sail axis independently of the island.
-    let turn = Quat::from_rotation_y(142.35_f32.to_radians());
-    let at = |p: Vec3| Vec3::new(5.23, 0., -19.08) + turn * p;
-    for w in levels.windows(2) {
-        let a = ring(w[0]).map(at);
-        let b = ring(w[1]).map(at);
-        let mid = (a.iter().sum::<Vec3>() + b.iter().sum::<Vec3>()) / 8.;
-        for j in 0..4 {
-            let k = (j + 1) % 4;
-            face(
-                m.part(if j == 1 || j == 2 { WHITE } else { GLASS }),
-                &[a[j], a[k], b[k], b[j]],
-                (a[j] + a[k] + b[j] + b[k]) * 0.25 - mid,
-            );
-        }
-        let section = std::array::from_fn::<_, 4, _>(|j| a[j].lerp(b[j], 0.5).xz());
-        super::landscapes::solid_spans(&section, w[0].0, w[1].0, &mut m.colliders);
-        if n > 8 {
-            for j in [1, 3] {
-                beam(m, WHITE, a[0], b[j], 1.45, 1.45);
-            }
-        }
-    }
-    beam(
-        m,
-        WHITE,
-        at(Vec3::new(57., 3., 0.)),
-        at(Vec3::new(57., 300., 0.)),
-        3.2,
-        1.9,
-    );
-    beam(
-        m,
-        WHITE,
-        at(Vec3::new(57., 300., 0.)),
-        at(Vec3::new(57., 321., 0.)),
-        1.9,
-        0.35,
-    );
-    let h = Vec2::new(35.4, 1.5); // OSM helipad way 202638340.
-    course(
-        m,
-        [106, 143, 125],
-        h,
-        &[(10.8, 210.), (12., 211.), (12., 212.)],
-        n,
-    );
-    beam(
-        m,
-        WHITE,
-        Vec3::new(10., 189., 2.),
-        Vec3::new(h.x, 210., h.y),
-        2.2,
-        1.5,
-    );
+    burj::grounds(m, &ring, year >= 2016, lod);
+    burj::hotel(m, lod);
 }
 
 #[cfg(test)]

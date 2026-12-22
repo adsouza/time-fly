@@ -18,7 +18,7 @@ railway and tram connections that supplement the regional maps at individual cro
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
-| `ground` | How the footprint's ground is shaped: `pad` (graded flat), with a feather `shoulder_m` and an optional surveyed `height_m` |
+| `ground` | How the footprint's ground is shaped: `pad` (graded flat), with a feather `shoulder_m` and an optional surveyed `height_m`; `fixed` (left as drawn, the model standing at `height_m`); or `river` (left as drawn, a bridge standing on the river's drawn level under its deck) |
 | `tier` | Close-up detail (ruling L1): 1 for ranks 1–41, 2 otherwise |
 | `kind` | `surveyed` (traced from a survey or plan) or `schematic` (from published sizes) |
 | `part_of` | Optional: the entry whose scene this structure belongs to (Giza's queens' pyramids to Khufu's and Menkaure's). Drawn and reserved as its own entry, but not captioned on its own |
@@ -386,6 +386,26 @@ Compare 1850 CE with today. The [historic locations](https://doi.org/10.1080/030
 are approximate. The models do not reconstruct the old lake basin or any
 submerged remnants. Present-day paths and buildings for both locations
 share a single [survey window](../buildings/modern/natural.json).
+
+## Osaka Castle and Edo Castle
+
+Two castles (ranks 1179–1180, [`world/japan/`](../../crates/timefly_landmarks/src/world/japan/mod.rs))
+share one kit of keeps, turrets, gates, walls, moats and bridges. Each is drawn from a dated plan
+(`sites/osaka-castle.json`, `sites/edo-castle.json`), whose `phases` say until which year each
+part stands:
+
+- **Osaka** from 1585: Hideyoshi's black and gold keep, the burned site of 1615, the shogunate's
+  rebuilding with its white keep of 1626, the castle without a keep from 1665, the barracks years
+  from 1868, and the concrete keep of 1931.
+- **Edo** from 1607: the three great keeps of 1607, 1623 and 1638, the castle without one after
+  the fire of 1657, and from 1868 the Imperial Palace, with today's palace of 1968.
+- **Plans**: the moats, stone walls, bridges and surviving buildings are
+  [OpenStreetMap contributors'](https://www.openstreetmap.org/copyright) (ODbL 1.0) by way of
+  Overture Maps. The lost halls and mansions are schematic, laid out within the surviving wards;
+  so is Hideyoshi's castle, whose walls lie buried under the shogunate's.
+- **Osaka's lost outermost moat** (`canal_sources/osaka.json`, compiled into `canals.tfc2`): the
+  Higashi-Yokobori, still water today, the Nekoma stream, filled by 1957, and the dry Karahori to
+  the south, filled after the winter siege of 1614–1615.
 
 ## Historic Suzhou
 

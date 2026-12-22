@@ -55,7 +55,7 @@ The main components are listed below.
 9. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
-10. **`timefly_score`** (Rust) holds the globe's music, a MIDI file, and the sampler that performs
+10. **`timefly_score`** (Rust) holds the game's music, MIDI files, and the sampler that performs
    it: the score's events, the orchestra's table, voices, the hall and the player that fades,
    rests and starts over. It has no Bevy and does not allocate while playing; the shell's
    `audio::music` loads the instruments' recordings and runs it on the audio thread.
@@ -83,7 +83,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_railways (railway geometry, tiles, routing, stock)
                                          timefly_wildlife (animal models and survey)
                                          timefly_settlement (building kits, tile layout) + timefly_texgen
-                                         timefly_score (the globe's music)
+                                         timefly_score (the game's music)
 ```
 
 ## Repository layout
@@ -100,7 +100,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
-| `crates/timefly_score/` | The globe's music (`data/deep_time.mid`) and the sampler that plays it; no Bevy. |
+| `crates/timefly_score/` | The game's music (`data/deep_time.mid`, `data/clouds/`) and the sampler that plays it; no Bevy. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
@@ -406,9 +406,9 @@ happened at the place below (see [People](#people-culture-land-use-settlements-a
 
 `timefly_core::deep_time` owns the game age (`YearsBp`, years before 2026 CE), the log-scaled slider
 mapping, the 24 standard snapshots, the stop catalog (`StopCatalog`: the snapshots plus 27 cultural
-stops between 1 ka and 12 ka, M5 D4, plus 1200, 1350, 1450, 1776, 1857, 1950 and 1991 CE) and the
-age labels. The recent sequence is 1026, 1200, 1350, 1450, 1526, 1776, 1857, 1929, 1950, 1991 and
-Present (1857 added 2026-12-13, 1950 on 2026-12-17, 1200, 1350 and 1450 on 2026-12-20). The slider shows a calendar year below the age through the most recent millennium. Changes to the stop list require
+stops between 1 ka and 12 ka, M5 D4, plus 1200, 1350, 1450, 1600, 1655, 1776, 1857, 1950 and 1991 CE) and the
+age labels. The recent sequence is 1026, 1200, 1350, 1450, 1526, 1600, 1655, 1776, 1857, 1929, 1950, 1991 and
+Present (1857 added 2026-12-13, 1950 on 2026-12-17, 1200, 1350 and 1450 on 2026-12-20, 1600 and 1655 on 2026-12-22). The slider shows a calendar year below the age through the most recent millennium. Changes to the stop list require
 explicit owner approval.
 
 The shell's `time` module holds the
@@ -896,7 +896,7 @@ shows a "didn't close normally" notice on the next launch after a crash. Nothing
 `audio` plays the game's sounds through Kira (`bevy_kira_audio`; Bevy's own audio feature
 stays off) on three channels, effects, ambience and music, each on a track whose volume control is the
 player's volume, so a sound keeps its own level beneath it. `M` mutes, `-` and `=` step the
-volume, `N` turns the ambient beds and the globe's music off and on (the placed loops and
+volume, `N` turns the ambient beds and the music off and on (the placed loops and
 effects play on), and all of it is remembered as `"sound"` in the player's settings file (`settings`); `--ambient=on|off`
 overrides `N`'s setting for one launch. Short struck sounds are synthesised in code (`audio::synth`);
 recorded sounds are Ogg Vorbis files in `assets/sounds/`, loaded when needed and listed with
@@ -938,8 +938,21 @@ plays, on an effect that sits on the music's track and writes the sound on Kira'
 Its orchestra is 93 short recordings of single notes (2.2 MB, about 29 MB in memory), cut by
 `tools/music/build_instruments.py` from CC0 libraries and fetched four at a time once the globe
 is up, and only if the music would be heard. It fades out as a descent meets the cloud and takes
-up again, clear of it, from the start of the section it had reached. To hear a change to the score without
-the game: `cargo run --release -p timefly_score --example render out.wav`.
+up again, clear of it, from the start of the section it had reached.
+
+In the clouds a short piece plays, about 15 s round and round, while the fly waits for a region:
+at the end of a descent, in a hop, in a time jump. There are 31 (`tools/music/compose_clouds.py`),
+one for each part of the world back to 3000 BCE (the Americas have others while their own
+peoples hold them), one for people everywhere before that, back to
+100,000 years ago, and one for the ages before people, whose instruments are made-up animals'
+voices (`tools/music/beasts.py`). `timefly_core::settlement::world_parts` says which a place and
+age belong to, and `audio::cloud_music` looks ahead to the region that comes next, so that the
+piece's few files (0.1 to 0.5 MB) arrive while the fly still descends, and waits out clouds of
+about a second in silence. Only one cloud's piece is kept in memory. The performer has a chair for
+the globe's piece and one for the cloud's, so one dies away as the other starts.
+
+To hear a change to a score without the game: `cargo run --release -p timefly_score --example
+render out.wav [score.mid]`; a piece for the clouds is played twice, to hear its seam.
 
 Under everything in the region, `audio::beds` plays long ambient loops mixed from what is around the fly. A
 few times a second `beds::survey` reads the region's coarse inner field within 2.5 km (nearest

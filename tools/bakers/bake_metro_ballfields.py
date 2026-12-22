@@ -17,7 +17,7 @@ on which the game paints the infield, the bases and the mound
 
 A ball field is mapped as the fan between its foul lines, so the corner of its minimum rotated
 rectangle that the outfield fence cuts off lies opposite home plate. Where the fence cuts none
-off (a field mapped as a square, or as its infield alone), home is the corner whose batter looks
+off (a field mapped as a square), home is the corner whose batter looks
 nearest east-north-east, as the rules of baseball recommend. The rectangle shrinks toward home
 plate, not its centre, until most of it lies inside the field, so the foul lines stay put.
 
@@ -52,6 +52,10 @@ SPORTS = re.compile(r"(^|;)\s*(baseball|softball)\s*(;|$)")
 # The least side (m) that holds a youth infield: 60 feet between bases, home plate's backstop
 # and the dirt behind second base (`fabric::BallField`).
 MIN_SIDE_M = 32.0
+# A field mapped as its infield's dirt alone (Central Park's Great Lawn) is at least this wide (m);
+# its rectangle grows away from home plate to hold the grass just behind the bases.
+INFIELD_SIDE_M = 18.0
+INFIELD_GROWN_M = 36.0
 # The least share of the rectangle's diagonal the fence cuts off home's opposite corner, over
 # what is cut off home itself, for the shape to say where home is.
 CUT = 0.06
@@ -147,8 +151,10 @@ def field(polygon):
         scale -= 0.05
     sides = sorted(((math.dist(home, c) * scale, c) for c in (first, third)), reverse=True)
     (long_m, along), (short_m, across) = sides
-    if short_m < MIN_SIDE_M:
+    if short_m < INFIELD_SIDE_M or (short_m < MIN_SIDE_M and long_m > 1.5 * short_m):
         return None
+    if short_m < MIN_SIDE_M:
+        long_m = short_m = INFIELD_GROWN_M
     # The rectangle keeps at home plate where the cap on its halves cuts it.
     hl, hs = (min(s / 2, grounds.MAX_HALF_M[PITCH]) for s in (long_m, short_m))
     step = lambda to, half: [half * (b - a) / math.dist(home, to) for a, b in zip(home, to)]  # noqa: E731
@@ -167,6 +173,22 @@ def field(polygon):
         BALL_FIELD + far_end + 2 * right,
     )
     return row, told
+
+
+@traced
+def unnested(polygons, fields):
+    """The `fields` of `polygons` without the outline drawn round several fields, and without the
+    infield mapped again inside its own field. An outline often leaves its infields out, so the
+    hull says what it holds."""
+    tree = shapely.STRtree([p.centroid for p in polygons])
+    inside = [
+        [int(j) for j in tree.query(p.convex_hull, predicate="contains") if j != i and polygons[j].area < 0.5 * p.area]
+        for i, p in enumerate(polygons)
+    ]
+    dropped = {i for i, held in enumerate(inside) if len(held) > 1}
+    dropped |= {held[0] for held in inside if len(held) == 1}
+    kept = [i for i in range(len(polygons)) if i not in dropped]
+    return [fields[i] for i in kept]
 
 
 @traced
@@ -189,6 +211,7 @@ def main():
                 polygons.append(part)
                 fields.append(got[0])
                 guessed += not got[1]
+    fields = unnested(polygons, fields)
     # A pitch's rectangle was fitted inside its field: its centre says which it was. A table
     # already holding ball fields loses them first, so a second run changes nothing.
     rows = [r for r in plazas.decode(args.table.read_bytes()) if r[5] < BALL_FIELD]
@@ -201,7 +224,7 @@ def main():
     data = plazas.encode(kept + fields)
     args.table.write_bytes(data)
     print(
-        f"{len(fields)} ball fields ({guessed} with home plate by the rules' bearing) for "
+        f"{len(fields)} ball fields ({guessed} outlines with home plate by the rules' bearing) for "
         f"{len(rows) - len(kept)} pitches; {len(data):,} bytes"
     )
 

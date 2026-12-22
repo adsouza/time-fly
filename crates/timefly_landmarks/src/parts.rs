@@ -5,9 +5,12 @@ use crate::prelude::*;
 
 use crate::geometry::Builder;
 
-/// A convex polygon facing `out`, whichever way its points run.
+/// A convex polygon facing `out`, whichever way its points run and though some of them coincide.
 pub(super) fn face(b: &mut Builder, pts: &[Vec3], out: Vec3) {
-    let n = (pts[1] - pts[0]).cross(pts[2] - pts[0]);
+    let n: Vec3 = pts[1..]
+        .windows(2)
+        .map(|p| (p[0] - pts[0]).cross(p[1] - pts[0]))
+        .sum();
     let mut p = pts.to_vec();
     if n.dot(out) < 0.0 {
         p.reverse();

@@ -1574,6 +1574,68 @@ fn medieval_stops_name_the_polity_of_the_day() {
     }
 }
 
+/// The 1600 and 1655 CE stops name the polity that held each city then (2026-12-22).
+#[test]
+fn early_modern_stops_name_the_polity_of_the_day() {
+    let first = |at: (f64, f64), year: f64| {
+        Fly::new(at, ce(year), true)
+            .texts_over(40.0)
+            .into_iter()
+            .next()
+            .unwrap_or_default()
+    };
+    for (at, year, want) in [
+        ((55.75, 37.62), 1600., "Tsardom of Russia · Rus"),
+        ((50.45, 30.52), 1655., "Cossack Hetmanate · Ukraine"),
+        ((47.50, 19.04), 1655., "Ottomans · Central Hungary"),
+        ((50.85, 4.35), 1655., "Spanish Netherlands"),
+        ((34.03, -5.00), 1600., "Saadis · Morocco"),
+        ((34.35, 62.20), 1600., "Safavids · Herat"),
+        ((31.61, 65.71), 1600., "Mughals · Kandahar"),
+        ((31.61, 65.71), 1655., "Safavids · Kandahar"),
+        ((39.47, 75.99), 1655., "Yarkent Khanate · Altishahr"),
+        ((34.69, 135.53), 1600., "Azuchi–Momoyama · Japan"),
+        ((23.00, 120.21), 1600., "Siraya · Taiwan"),
+        ((23.00, 120.21), 1655., "Dutch Formosa · Taiwan"),
+        ((2.19, 102.25), 1600., "Portuguese Malacca · Malacca"),
+        ((2.19, 102.25), 1655., "Dutch Malacca · Malacca"),
+        ((-6.13, 106.81), 1655., "Dutch Batavia · Batavia"),
+        ((-5.14, 119.41), 1655., "Gowa · South Sulawesi"),
+        ((16.83, 75.71), 1655., "Bijapur sultanate · Bijapur"),
+        ((15.335, 76.46), 1526., "Vijayanagara · South India"),
+        ((15.335, 76.46), 1655., "Bijapur sultanate · Tungabhadra"),
+        ((15.50, 73.91), 1600., "Portuguese Goa · Goa"),
+        ((6.93, 79.85), 1655., "Portuguese Ceylon · Sri Lanka"),
+        ((6.93, 79.85), 1776., "Dutch Ceylon · Sri Lanka"),
+        ((16.77, -3.01), 1600., "Pashalik of Timbuktu"),
+        ((-34.60, -58.38), 1655., "Spanish Río de la Plata"),
+        ((4.60, -74.08), 1600., "New Kingdom of Granada"),
+        ((12.11, -68.93), 1655., "Dutch Curaçao · Curaçao"),
+        ((13.48, 144.75), 1600., "Chamorro · Mariana Islands"),
+        ((31.55, -91.40), 1655., "Natchez · Lower Mississippi"),
+    ] {
+        let line = first(at, year);
+        assert!(line.starts_with(want), "{at:?} at {year}: {line}");
+    }
+}
+
+/// A dynasty that began over a wide region is not announced on ground a narrower region gives to
+/// another: the Qing at Yarkent's Kashgar, the Mughals at Portuguese Goa.
+#[test]
+fn a_wide_regions_new_dynasty_is_silent_where_a_narrower_one_holds() {
+    for (at, year, absent) in [
+        ((39.47, 75.99), 1655., "Qing"),
+        ((15.50, 73.91), 1526., "Mughals"),
+        ((20.59, 92.99), 1526., "Taungoo"),
+    ] {
+        let lines = Fly::new(at, ce(year), true).texts_over(40.0);
+        assert!(
+            !lines.is_empty() && lines.iter().all(|t| !t.contains(absent)),
+            "{lines:?}"
+        );
+    }
+}
+
 /// A local arrival stands for the smaller regions drawn inside the one it replaces: Beijing's
 /// Jin line is not followed by North China's, nor Hanoi's dynasties by Vietnam's Dai Viet.
 #[test]

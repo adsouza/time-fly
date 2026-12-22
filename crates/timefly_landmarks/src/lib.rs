@@ -10,6 +10,7 @@
 //! (`approach_end_m`), so its approaches run down to the streets.
 
 pub mod abbey;
+mod abu_simbel;
 pub mod ancient_monuments;
 pub mod arches;
 pub mod baroque;
@@ -23,6 +24,7 @@ pub mod bridges;
 pub mod buddha;
 pub mod cantilevers;
 mod carthage;
+mod carved;
 pub mod carvings;
 pub mod castles;
 pub mod causeways;
@@ -31,6 +33,7 @@ mod city_towers;
 pub mod colosseum;
 mod cultural_sites;
 pub mod dams;
+mod djenne;
 mod dome_of_the_rock;
 pub mod domes;
 pub mod doors;
@@ -52,8 +55,10 @@ pub mod inca;
 mod interiors;
 pub mod khmer;
 pub mod kofun;
+mod lalibela;
 pub mod landscapes;
 pub mod lattice;
+mod lincoln;
 pub mod locks;
 pub mod london_eye;
 mod lujiazui;
@@ -69,12 +74,16 @@ pub mod mughal;
 mod mughal_tomb;
 mod notre_dame;
 pub mod nubian;
+mod ornament;
 pub mod pagan;
 pub mod paintings;
 pub mod park;
 pub mod parts;
+mod prayer_hall;
 pub mod precincts;
+mod presidents;
 mod pudong_waterfront;
+mod ramesses;
 pub mod redeemer;
 pub mod river_temples;
 pub mod sculpt;
@@ -106,7 +115,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::terrain::{LodSettings, drawn_ground_m};
+use timefly_core::terrain::{LodSettings, blended_surface_m, drawn_ground_m};
 
 use models::{Lod, Model};
 pub use surveyed_ground::{EMBED_M, seat_m};
@@ -124,7 +133,19 @@ const END_INSET_M: f64 = 2.0;
 /// on water.
 const END_FLOOR_M: f64 = 0.5;
 
-/// Where `p` stands: its base height (m) and, on fixed ground, the drawn ground's height above
+/// The river's drawn level (m) under a bridge on [`GroundKind::River`]: the lowest surface,
+/// water or ground, along the deck.
+fn river_level_m(grid: &RegionGrid, p: &Placed) -> f64 {
+    const SAMPLES: i32 = 32;
+    (-SAMPLES..=SAMPLES)
+        .map(|i| {
+            let q = p.point(p.half.x * f64::from(i) / f64::from(SAMPLES), 0.);
+            f64::from(blended_surface_m(grid, q.x, q.y))
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
+/// Where `p` stands: its base height (m) and, on fixed ground or over a river, the drawn ground's height above
 /// that base at its footprint's two ends.
 pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Option<[f32; 2]>) {
     let (kind, height_m) = p.ground();
@@ -145,7 +166,7 @@ pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Opti
             }
             (seat_m(grid, settings, p), None)
         }
-        GroundKind::Fixed => {
+        GroundKind::Fixed | GroundKind::River => {
             let reach = p.half.x - END_INSET_M;
             // Sample the actual road ends, including the northern hook in Maputo.
             // The catalogue datum and the fitted channel share one vertical reference.
@@ -160,7 +181,11 @@ pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Opti
                 let q = p.point(along, across);
                 f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0))
             });
-            let base = height_m.unwrap_or(0.0);
+            let base = if kind == GroundKind::River {
+                river_level_m(grid, p)
+            } else {
+                height_m.unwrap_or(0.0)
+            };
             let ends = banks.map(|ground| ((ground - base - EMBED_M).max(END_FLOOR_M)) as f32);
             (base, Some(ends))
         }

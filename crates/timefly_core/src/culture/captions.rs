@@ -583,7 +583,11 @@ fn regional_arrival(
                 .iter()
                 .any(|&(dy, dx)| crate::hydrology::coastmask::land_at(lat + dy, lon + dx))
     });
+    // The Siraya coast round Tainan, then the Dutch at Zeelandia, have entries of their own; the
+    // island-wide line speaks for the rest of Taiwan.
+    let siraya_coast = (1500.0..1662.0).contains(&year.0) && in_region("southwest-taiwan");
     territory
+        .filter(|_| !siraya_coast)
         .and_then(|area| area.arrival(lon, lat, year))
         .or(regional)
         .or_else(|| {
@@ -675,6 +679,26 @@ impl Queue<'_> {
         }
     }
 
+    /// The civilization that holds this ground now: the smallest region's.
+    fn arriving(&self) -> Option<EntryId> {
+        culture_at(self.chron, self.regions, self.geo, self.age)
+            .into_iter()
+            .find(|a| self.relevant(a.civilization))
+            .map(|a| a.civilization)
+    }
+
+    /// A civilization that began over a wider region than the arriving one's: it did not reach
+    /// the ground the narrower region marks out (the Qing in 1644 did not hold Yarkent's
+    /// Kashgar, nor the Mughals Goa in 1526).
+    fn overshadowed(&self, id: EntryId, arrival: Option<EntryId>) -> bool {
+        let area = |id: EntryId| {
+            let region = self.regions.id(&self.chron.get(id).polygon);
+            region.map(|r| self.regions.area_km2(r))
+        };
+        self.chron.get(id).kind == EntryKind::Civilization
+            && arrival.is_some_and(|here| area(id) > area(here))
+    }
+
     /// A stop's captions in a region: eruptions, arrivals, the arriving civilization, what began
     /// since the next older stop (oldest first) and the Thirteen Colonies.
     fn stop_captions(
@@ -706,10 +730,7 @@ impl Queue<'_> {
                 text: text.into(),
             });
         }
-        let arrival = culture_at(chron, self.regions, self.geo, age)
-            .into_iter()
-            .find(|a| self.relevant(a.civilization))
-            .map(|a| a.civilization);
+        let arrival = self.arriving();
         if let Some(civ) = arrival {
             out.push(self.caption(civ, Wording::Arrival));
         }
@@ -722,6 +743,7 @@ impl Queue<'_> {
                     && e.game_age.0 < self.next_older.0
                     && e.game_age.0 >= age.0
                     && !self.came_and_went(id)
+                    && !self.overshadowed(id, arrival)
             })
             .collect();
         // Oldest first; the chronology is sorted oldest first, so ties keep its order.
@@ -763,11 +785,13 @@ impl Queue<'_> {
         let current = |id: EntryId| {
             chron.get(id).kind != EntryKind::Civilization || span_of(chron, id).covers(age)
         };
+        let arrival = self.arriving();
         let mut rest: Vec<(bool, EntryId)> = here
             .iter()
             .copied()
             .filter(|id| out.iter().all(|c| c.entry() != Some(*id)))
             .filter(|&id| current(id) && !self.came_and_went(id))
+            .filter(|&id| !self.overshadowed(id, arrival))
             .filter_map(|id| {
                 let e = chron.get(id);
                 let windowed = e.game_age.0 >= age.0

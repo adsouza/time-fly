@@ -53,13 +53,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.drum(GLASS, [0., 0., 23., 23.], 110., 158.);
             s.needle(METAL, [0., 0., 7., 10.], 158., 189.);
         }
-        "buckingham-palace" => {
-            s.masonry(PALE, [42., 0., 24., 99.], 0., 22.);
-            s.masonry(PALE, [-42., 0., 24., 99.], 0., 22.);
-            s.masonry(PALE, [0., 43., 108., 22.], 0., 25.);
-            s.masonry(SAND, [0., -43., 102., 22.], 0., 21.);
-            s.portico(WHITE, [0., 56., 28., 6.], 0., 26.);
-        }
         "eventim-apollo" => {
             s.masonry(BRICK, [0., 0., 49., 54.], 0., 22.);
             s.drum(SAND, [0., 25., 32., 16.], 0., 16.);
@@ -190,14 +183,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.masonry(SAND, [0., 0., 44., 68.], 0., 22.);
             s.portico(WHITE, [0., 37., 35., 9.], 0., 17.);
             s.pitched(PALE, [0., -12., 37., 39.], 30.);
-        }
-        "tower-of-london" => {
-            s.masonry(PALE, [0., 0., 37., 31.], 0., 27.);
-            s.belfry(PALE, [16., 14., 6., 6.], 0., 36.);
-            s.belfry(PALE, [-16., 14., 6., 6.], 0., 36.);
-            s.belfry(PALE, [16., -14., 6., 6.], 0., 36.);
-            s.belfry(PALE, [-16., -14., 6., 6.], 0., 36.);
-            s.curtainwall();
         }
         "trafalgar-square" => {
             s.block(STONE, [0., 0., 86., 51.], 0., 0.8);

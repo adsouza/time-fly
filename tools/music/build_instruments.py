@@ -1,5 +1,6 @@
-"""Cuts the score's instruments from two public-domain (CC0) sample libraries by Versilian Studios:
-VSCO 2 Community Edition and the Versilian Community Sample Library.
+"""Cuts the scores' instruments from two public-domain (CC0) sample libraries by Versilian Studios:
+VSCO 2 Community Edition and the Versilian Community Sample Library. The beasts that play before
+there are people are made up here (`beasts.py`).
 
     git clone https://github.com/sgossner/VSCO-2-CE vsco
     git clone https://github.com/sgossner/VCSL vcsl
@@ -19,6 +20,7 @@ sounds' ledger. What it does to a recording:
 - struck and plucked ones: keeps the ring until it is lost in the noise, or `keep` seconds;
 - measures the pitch (the recordings are up to 15 cents off) and evens the loudness between notes.
 """
+import concurrent.futures
 import json
 import os
 import subprocess
@@ -28,15 +30,26 @@ import numpy as np
 import soundfile as sf
 from scipy import signal
 
+import beasts
+
 SR = 44100
 SOURCES = {"vsco": "https://github.com/sgossner/VSCO-2-CE/blob/master/",
-           "vcsl": "https://github.com/sgossner/VCSL/blob/master/"}
+           "vcsl": "https://github.com/sgossner/VCSL/blob/master/",
+           "beasts": "https://github.com/adsouza/time-fly/blob/main/tools/music/beasts.py"}
 STR = "Strings/"
 CELLO = "Cello Section/spic/spic_"
 VIOLA = "Viola Section/spic/Violas_spic_"
 PIANO = "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_%s_vl2_rr1.wav"
 HARP = "Chordophones/Composite Chordophones/Concert Harp/KSHarp_%s1.wav"
 VIBES = "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_%s_v2_rr1_Main.wav"
+FLUTES = "Aerophones/Edge-blown Aerophones/"
+STRUCK = "Idiophones/Struck Idiophones/"
+DRUMS = "Membranophones/Struck Membranophones/"
+MBIRA = ("Idiophones/Plucked Idiophones/Mbira dzaVadzimu Nyamaropa, Zimbabwe, Low B/"
+         "MBira4_pluck_Main_%s.wav")
+STRUMSTICK = "Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str%s.wav"
+PSALTERY = "Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_%s.wav"
+VCSL, VSCO = "vcsl:", "vsco:"  # before a label, the library it is from
 
 # name: (library, path pattern, held?, seconds kept, [(name in the path, MIDI key)...]). The
 # libraries name octaves differently, so each note's key is written out.
@@ -78,11 +91,103 @@ INSTRUMENTS = {
         ("1", 41), ("2", 47), ("3", 49), ("4", 52), ("5", 54)]),
     "cymbal": ("vsco", "VSCO 1 Percussion/varMetal/Cymbals/susp/susp_hit_softmall_%s.wav", False,
                9.0, [("roll2_cresc", 60)]),
+    # --- the parts of the world's own (compose_clouds.py) ---
+    "recorder": ("vcsl", FLUTES + "Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_%s_rr1_Main.wav",
+                 True, 3.6, [("C3", 60), ("E3", 64), ("G3", 67), ("B3", 71), ("D4", 74),
+                             ("F#4", 78), ("A4", 81)]),
+    "bass_recorder": ("vcsl", FLUTES + "Baroque Bass Recorder/SusVib/BassRecorder_SusVib_%s_rr1_Main.wav",
+                      True, 3.4, [("F2", 53), ("A2", 57), ("C3", 60), ("E3", 64), ("G3", 67),
+                                  ("B3", 71)]),
+    "ocarina": ("vcsl", FLUTES + "Ocarina, Typical/Sustains/SusVib/StdOcarina_SusVib_%s.wav", True,
+                3.8, [("A3", 69), ("C4", 72), ("D#4", 75), ("F#4", 78), ("A4", 81), ("C5", 84)]),
+    "harmonica": ("vcsl", "Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Vib/"
+                  "Hohner-Special20_Vib_%s.wav", True, 4.0, [
+                      ("C3", 60), ("E3", 64), ("G3", 67), ("C4", 72), ("E4", 76), ("G4", 79)]),
+    "didgeridoo": ("vcsl", "Aerophones/Lip Aerophones/Didgeridoo/%s", True, 6.0, [
+        ("Didgeridoo1_Sus2_Main.wav", 37)]),
+    "fiddle": ("vsco", STR + "Solo Violin/Arco Vib/LLVln_ArcoVib_%s_f.wav", True, 4.5, [
+        ("G3", 55), ("C4", 60), ("E4", 64), ("G4", 67), ("C5", 72), ("E5", 76), ("G5", 79),
+        ("C6", 84)]),
+    "strumstick": ("vcsl", STRUMSTICK, False, 2.6, [
+        ("1_Main_D2_vl2_rr1", 50), ("2_Main_A2_vl2_rr1", 57), ("2_Main_C#3_vl2_rr1", 61),
+        ("3_Main_E3_vl2_rr1", 64), ("3_Main_G3_vl2_rr1", 67), ("3_Main_A3_vl2_rr1", 69),
+        ("3_Main_C#4_vl2_rr1", 73), ("3_Main_E4_vl2_rr1", 76), ("3_Main_G4_vl2_rr2", 79)]),
+    "zither": ("vcsl", "Chordophones/Zithers/Dan Tranh/Normal/%s_f_1.wav", False, 3.2, [
+        ("B1", 47), ("D#2", 51), ("F#2", 54), ("B2", 59), ("D#3", 63), ("F#3", 66), ("B3", 71),
+        ("D#4", 75), ("F#4", 78), ("B4", 83)]),
+    "psaltery": ("vcsl", PSALTERY, False, 2.6, [
+        ("A#3_Main_Pluck_rr1", 70), ("D4_Main_Pluck_rr1", 74), ("F#4_Main_Pluck_rr1", 78),
+        ("A#4_Main_Pluck_rr1", 82), ("D5_Main_Pluck_rr1", 86)]),
+    "balafon": ("vcsl", STRUCK + "Balafon/Traditional Mallet/EthnicXylo_tradM_%s_vl3_rr1_Mid.wav",
+                False, 1.2, [("C#3", 61), ("F3", 65), ("C4", 72), ("F4", 77), ("C5", 84)]),
+    "mbira": ("vcsl", MBIRA, False, 2.6, [
+        ("B2_13_50_100_rr3", 59), ("E3_9_50_100_rr4", 64), ("F#3_11_50_100_rr2", 66),
+        ("G#3_7_50_100_rr2", 68), ("B3_3_50_100_rr2", 71), ("C#4_17_50_100_rr1", 73),
+        ("E4_19_50_100_rr2", 76), ("F#4_20_50_100_rr3", 78)]),
+    "marimba": ("vcsl", STRUCK + "Marimba/Marimba_hit_Outrigger_%s_med_01.wav", False, 1.6, [
+        ("C2", 48), ("G2", 55), ("F3", 65), ("C4", 72), ("G4", 79), ("B4", 83)]),
+    "metallophone": ("vcsl", STRUCK + "Vibraphone/Hard Mallets/Vibes_hard_%s_v3_rr1_Main.wav",
+                     False, 3.0, [("A2", 57), ("C3", 60), ("E3", 64), ("G3", 67), ("B3", 71),
+                                  ("D4", 74), ("F4", 77), ("A4", 81), ("C5", 84)]),
+    "bowed_metal": ("vcsl", STRUCK + "Vibraphone/Bowed/Vibes_bowed_%s_rr1_Main.wav", True, 5.0, [
+        ("A2", 57), ("E3", 64), ("G3", 67), ("D4", 74), ("A4", 81)]),
+    "glasses": ("vcsl", "Idiophones/Friction Idiophones/Wine Glasses/Sustains/%s_Main.wav", True, 5.0, [
+        ("Slow/glass1_D#4_Slow_1", 75), ("Fast/glass2_F#4_Fast_1", 78),
+        ("Fast/glass3_A#4_Fast_1", 82), ("Fast/glass4_D5_Fast_1", 86)]),
+    "plucked_bass": ("vsco", STR + "Solo Contrabass/Pizz/BKCtbss_Pizz_%s_rr1.wav", False, 1.8, [
+        ("E0_v3", 28), ("A#0_v3", 34), ("E1_v3", 40), ("A1_v1", 45), ("E2_v1", 52)]),
+    # Each key is its own drum: compose_clouds.py names them.
+    "percussion": (None, "%s", False, 1.6, [
+        (VSCO + "VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_f_1.wav", 35),
+        (VCSL + DRUMS + "Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav", 36),
+        (VCSL + DRUMS + "Frame Drum/HDrumL_HitMuted_v3_rr1_Sum.wav", 37),
+        (VCSL + DRUMS + "Frame Drum/HDrumS_Hit_v3_rr1_Sum.wav", 38),
+        (VCSL + DRUMS + "Frame Drum/HDrumS_HitMuted_v3_rr1_Sum.wav", 39),
+        (VCSL + STRUCK + "Slit Drum/LogDrumLo_MedM_v3_rr1_Sum.wav", 40),
+        (VCSL + STRUCK + "Slit Drum/LogDrumHi_MedM_v3_rr1_Sum.wav", 41),
+        (VSCO + "VSCO 1 Percussion/varWood/log_drum/slitdrum0_ff_1.wav", 42),
+        (VSCO + "VSCO 1 Percussion/varWood/log_drum/slitdrum1_ff_1.wav", 43),
+        (VSCO + "VSCO 1 Percussion/varWood/log_drum/slitdrum2_ff_1.wav", 44),
+        (VSCO + "VSCO 1 Percussion/varWood/log_drum/slitdrum3_ff_1.wav", 45),
+        (VCSL + DRUMS + "Darbuka/Darbuka_1_hit_vl2_rr1.wav", 46),
+        (VCSL + DRUMS + "Darbuka/Darbuka_2_hit_vl2_rr1.wav", 47),
+        (VCSL + DRUMS + "Darbuka/Darbuka_3_hit_vl2_rr1.wav", 48),
+        (VCSL + DRUMS + "Darbuka/Darbuka_4_hit_vl2_rr1.wav", 49),
+        (VCSL + DRUMS + "Darbuka/Darbuka_5_hit_vl2_rr1.wav", 50),
+        (VCSL + STRUCK + "Tambourine 1/Tamb1_Hit_v2_rr1_Mid.wav", 51),
+        (VCSL + STRUCK + "Tambourine 1/Tamb1_Shake_rr1_Mid.wav", 52),
+        (VCSL + STRUCK + "Claves/Claves1_Hit_v3_rr1_Mid.wav", 53),
+        (VCSL + STRUCK + "Woodblock/wood_click_f_rr1.wav", 54),
+        (VCSL + STRUCK + "Shaker, Large/LShaker_Shake1D_rr2_Mid.wav", 55),
+        (VCSL + STRUCK + "Shaker, Large/LShaker_Shake1U_rr1_Mid.wav", 56),
+        (VCSL + STRUCK + "Shaker, Small/Mid_ShakerHighFaster_Down_rr1.wav", 57),
+        (VCSL + STRUCK + "Shaker, Small/Mid_ShakerHighFaster_Up_rr1.wav", 58),
+        (VCSL + DRUMS + "Conga/Conga_HitN_v3_rr1_Sum.wav", 59),
+        (VCSL + DRUMS + "Conga/Quinto_HitN_v3_rr1_Sum.wav", 60),
+        (VCSL + DRUMS + "Conga/Tumba_HitN_v4_rr1_Sum.wav", 61),
+        (VCSL + DRUMS + "Bongos/BongoH_Hit1_v3_rr1_Mid.wav", 62),
+        (VCSL + DRUMS + "Bongos/BongoL_Hit1_v3_rr1_Mid.wav", 63),
+        (VCSL + STRUCK + "Agogo Bells/Agogo_Low_v2_rr1_Mid.wav", 64),
+        (VCSL + STRUCK + "Agogo Bells/Agogo_High_v2_rr1_Mid.wav", 65)]),
+    # An octave apart, so each can be tuned a few keys up or down.
+    "gongs": ("vcsl", "%s.wav", False, 8.0, [
+        (STRUCK + "Gong 1/gong_mf", 36), (STRUCK + "Gong 1/gong_2_mp", 48),
+        (STRUCK + "Hand Bells, Nepalese/HB_1", 60), (STRUCK + "Finger Cymbals/Fing_Cymb", 72),
+        ("Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_1_Mid", 84)]),
+    # What lived before people (beasts.py).
+    "beast_horn": ("beasts", "horn %s", True, 4.2, [("", k) for k in (41, 46, 51, 56, 61)]),
+    "beast_roar": ("beasts", "roar %s", False, 3.4, [("", k) for k in (31, 38, 45, 52)]),
+    "beast_boom": ("beasts", "boom %s", False, 2.4, [("", k) for k in (26, 33, 40)]),
+    "beast_chirp": ("beasts", "chirp %s", False, 0.5, [("", k) for k in (69, 76, 83)]),
 }
-UNPITCHED = {"cymbal"}
+UNPITCHED = {"cymbal", "percussion", "gongs", "beast_horn", "beast_roar", "beast_boom",
+             "beast_chirp"}
+# Struck things as different as a gong and a clave are matched by their first moment, not their ring.
+BY_STROKE = {"percussion", "gongs", "beast_chirp"}
 ROLLS = {"cymbal"}  # it grows, so its loudness is that of its height
 # Instruments with little above 10 kHz are kept at half the sample rate, for half the memory.
-HALF_RATE = {"violas", "cellos", "bass", "clarinet", "horn", "timpani"}
+HALF_RATE = {"violas", "cellos", "bass", "clarinet", "horn", "timpani", "bass_recorder",
+             "didgeridoo", "plucked_bass", "beast_horn", "beast_roar", "beast_boom"}
 
 
 def rms_curve(x, window):
@@ -159,11 +264,15 @@ def loop(x, seconds):
 
 
 def cut(library, path, held, seconds, key, name):
-    x, rate = sf.read(os.path.join(library, path), always_2d=True)
-    assert rate == SR, path
-    x = mono(x)
-    x = signal.sosfiltfilt(signal.butter(2, 25, "high", fs=SR, output="sos"), x)
-    x = quieten_noise(x)
+    if library == "beasts":
+        x = beasts.VOICES[path.split()[0]](key, SR)
+    else:
+        x, rate = sf.read(os.path.join(library, path), always_2d=True)
+        x = mono(x)
+        if rate != SR:
+            x = signal.resample_poly(x, SR, rate)
+        x = signal.sosfiltfilt(signal.butter(2, 25, "high", fs=SR, output="sos"), x)
+        x = quieten_noise(x)
     level = rms_curve(x, 0.01)
     if held:
         # Bowed sections take up to half a second to speak; start them close to full voice, so a
@@ -181,7 +290,7 @@ def cut(library, path, held, seconds, key, name):
         row["loop"] = [first, end]
         how = f"held part evened and looped ({first / SR:.2f}-{end / SR:.2f} s)"
         steady = x[first:end]
-        print(f"  loop {(end - first) / SR:.2f} s, likeness {likeness:.2f}", end="")
+        print(f"{name} {key}: loop {(end - first) / SR:.2f} s, likeness {likeness:.2f}")
     else:
         level = rms_curve(x, 0.1)
         ring = np.nonzero(level > level.max() * 0.004)[0][-1]
@@ -206,51 +315,68 @@ def cut(library, path, held, seconds, key, name):
     loudest = int(np.argmax(rms_curve(x, 0.3))) if name in ROLLS else int(0.25 * SR)
     loud = steady if held else x[max(0, loudest - int(0.25 * SR)):loudest + int(0.25 * SR)]
     if name in ROLLS:
-        print(f"  loudest at {loudest / SR:.2f} s", end="")
+        print(f"{name} {key}: loudest at {loudest / SR:.2f} s")
     loudness = np.sqrt((loud ** 2).mean())
     peak = np.abs(x).max()
     # The file is as loud as fits; the row's gain brings every note to the same loudness.
     scale = 0.7 / peak
-    row["gain"] = round(float(0.1 / (loudness * scale)), 4)
+    if name in BY_STROKE:
+        stroke = rms_curve(x, 0.08).max() * scale
+        row["gain"] = round(float(np.clip(0.3 / stroke, 0.7, 3.0)), 4)
+    else:
+        row["gain"] = round(float(0.1 / (loudness * scale)), 4)
     return x * scale, row, off, how
+
+
+def make(job):
+    """Cuts one recording and writes its file. Gives its table row, its entry in the ledger, and
+    its size (bytes), samples and length (s)."""
+    name, library, path, held, seconds, key, source, assets = job
+    x, row, off, how = cut(library, path, held, seconds, key, name)
+    file, rate = f"{name}_{key}.ogg", SR
+    out = os.path.join(assets, file)
+    if name in HALF_RATE:
+        x, rate = signal.resample_poly(x, 1, 2), SR // 2
+        row["loop"] = [n // 2 for n in row["loop"]] if held else None
+        row = {k: v for k, v in row.items() if v is not None}
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(rate), "-ac",
+                    "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "1", "-fflags", "+bitexact",
+                    "-flags:a", "+bitexact", out],
+                   input=x.astype(np.float32).tobytes(), check=True)
+    print(f"{name} {key}  {len(x) / rate:.2f} s, {off:+.0f} cents, gain {row['gain']}")
+    entry = {"file": f"score/{file}", "title": os.path.basename(path),
+             "author": "Versilian Studios"}
+    if source == "beasts":
+        entry["title"] = f"An imagined animal's {path.strip()} at key {key} (made for Time Fly)"
+        entry["author"] = "Time Fly"
+        entry["source"] = SOURCES["beasts"]
+        cleaned = "synthesised"
+    else:
+        entry["source"] = (SOURCES[source] + path).replace(" ", "%20").replace("#", "%23")
+        cleaned = "noise reduced"
+    entry["licence"] = "CC0-1.0"
+    entry["edits"] = f"tools/music/build_instruments.py: mono {rate / 1000:g} kHz, {cleaned}, {how}"
+    return {"file": file, **row}, entry, os.path.getsize(out), len(x), len(x) / rate
 
 
 def main():
     vsco, vcsl, assets, table_path, ledger_path = sys.argv[1:]
-    folders = {"vsco": vsco, "vcsl": vcsl}
+    folders = {"vsco": vsco, "vcsl": vcsl, "beasts": "beasts"}
     os.makedirs(assets, exist_ok=True)
-    table, entries, size, memory, length = {}, [], 0, 0, 0.0
+    jobs = []
     for name, (library, pattern, held, seconds, zones) in INSTRUMENTS.items():
-        rows = []
         for label, key in zones:
-            path = pattern % label
-            print(f"{name} {key}", end="")
-            x, row, off, how = cut(folders[library], path, held, seconds, key, name)
-            file = f"{name}_{key}.ogg"
-            out = os.path.join(assets, file)
-            rate = SR
-            if name in HALF_RATE:
-                x, rate = signal.resample_poly(x, 1, 2), SR // 2
-                row["loop"] = [n // 2 for n in row["loop"]] if held else None
-                row = {k: v for k, v in row.items() if v is not None}
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(rate), "-ac",
-                            "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "1", "-fflags", "+bitexact",
-                            "-flags:a", "+bitexact", out],
-                           input=x.astype(np.float32).tobytes(), check=True)
-            print(f"  {len(x) / rate:.2f} s, {off:+.0f} cents, gain {row['gain']}")
-            size += os.path.getsize(out)
-            length += len(x) / rate
-            memory += 2 * len(x)
-            rows.append({"file": file, **row})
-            entries.append({
-                "file": f"score/{file}",
-                "title": os.path.basename(path),
-                "author": "Versilian Studios",
-                "source": (SOURCES[library] + path).replace(" ", "%20").replace("#", "%23"),
-                "licence": "CC0-1.0",
-                "edits": f"tools/music/build_instruments.py: mono {rate / 1000:g} kHz, noise reduced, {how}",
-            })
-        table[name] = rows
+            source, path = library, pattern % label
+            if source is None:
+                source, path = path.split(":", 1)
+            jobs.append((name, folders[source], path, held, seconds, key, source, assets))
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        made = list(pool.map(make, jobs))
+    table = {name: [] for name in INSTRUMENTS}
+    for job, (row, *_) in zip(jobs, made):
+        table[job[0]].append(row)
+    entries = [entry for _, entry, *_ in made]
+    size, samples, length = (sum(m[i] for m in made) for i in (2, 3, 4))
     with open(table_path, "w") as f:
         lines = [f'  "{n}": [\n' + ",\n".join("    " + json.dumps(r) for r in rows) + "\n  ]"
                  for n, rows in table.items()]
@@ -262,7 +388,8 @@ def main():
     with open(ledger_path, "w") as f:
         json.dump(ledger, f, indent=2, ensure_ascii=False)
         f.write("\n")
-    print(f"{len(entries)} files, {length:.0f} s, {size / 1e6:.2f} MB, {memory / 1e6:.1f} MB in memory")
+    print(f"{len(entries)} files, {length:.0f} s, {size / 1e6:.2f} MB, {2 * samples / 1e6:.1f} MB in memory")
 
 
-main()
+if __name__ == "__main__":
+    main()

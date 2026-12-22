@@ -499,12 +499,13 @@ def test_a_bridge_step_is_held_between_its_neighbours_cell_by_cell():
 
 
 def test_kk09_floors_then_holds_the_bridge_steps(tmp_path):
-    labels = ["1600AD", "1800AD", "1850AD", "1900AD"]
+    labels = ["1600AD", "1700AD", "1800AD", "1850AD", "1900AD"]
     root = _landuse_dir(tmp_path / "landuse", labels)
-    manifest = landuse.apply_kk09(root, _kk09([1600, 1800, 1850]), "land_use_high")
-    assert manifest["clearing_floor"]["steps"] == ["1600AD", "1800AD", "1850AD"]
+    kk09 = _kk09([1600, 1700, 1800, 1850])
+    manifest = landuse.apply_kk09(root, kk09, "land_use_high")
+    assert manifest["clearing_floor"]["steps"] == ["1600AD", "1700AD", "1800AD", "1850AD"]
     assert manifest["bridge"] == {
-        "steps": ["1800AD", "1850AD"],
+        "steps": ["1700AD", "1800AD", "1850AD"],
         "between": ["1600AD", "1900AD"],
         "channels": ["cropland", "grazing"],
     }
@@ -514,14 +515,14 @@ def test_kk09_floors_then_holds_the_bridge_steps(tmp_path):
     assert grids["1800AD"][151, 721].tolist() == [40, 127, 127, 0]
     lo = np.minimum(grids["1600AD"], grids["1900AD"])
     hi = np.maximum(grids["1600AD"], grids["1900AD"])
-    for label in ("1800AD", "1850AD"):
+    for label in ("1700AD", "1800AD", "1850AD"):
         g = grids[label][..., 1:3]
         assert ((g >= lo[..., 1:3]) & (g <= hi[..., 1:3])).all(), label
-    for entry in manifest["steps"][:3]:
+    for entry in manifest["steps"][:4]:
         blob = (root / entry["file"]).read_bytes()
         assert entry["sha256"] == hashlib.sha256(blob).hexdigest()
     # Applying it again changes nothing: a held step is not floored twice.
-    assert landuse.apply_kk09(root, _kk09([1600, 1800, 1850]), "land_use_high") == manifest
+    assert landuse.apply_kk09(root, kk09, "land_use_high") == manifest
     assert landuse.bridge_steps(root) == manifest
 
 

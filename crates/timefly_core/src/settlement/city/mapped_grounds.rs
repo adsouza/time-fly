@@ -311,7 +311,7 @@ mod tests {
         let rows = shipped();
         let park = region_grounds(rows, &frame_at(40.7815, -73.9665), 1_500.0);
         let fields: Vec<_> = park.iter().filter(|g| g.home.is_some()).collect();
-        assert!(fields.len() >= 6, "{}", fields.len());
+        assert!(fields.len() >= 20, "{}", fields.len());
         for g in fields {
             assert_eq!(g.surface, Surface::Pitch);
             assert_ne!(g.code() & BALL_FIELD, 0);

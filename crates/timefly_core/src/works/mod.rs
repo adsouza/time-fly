@@ -342,6 +342,25 @@ impl Works {
     /// cleared spots, one of its spots): a building larger than a landmark can straddle it with
     /// no corner on it (a city block over the Empire State Building's lot).
     pub fn overlaps_landmark(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        self.overlaps_landmark_where(centre, axis, half, |_| true)
+    }
+
+    /// Whether a playing field (as [`Works::overlaps_landmark`] takes it) lies in a park whose
+    /// lawn the terrain paints (Central Park), clear of the other landmarks: it is marked out on
+    /// that lawn.
+    pub fn on_park_lawn(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        let park = |l: &Placed| matches!(l.stage.params, landmarks::params::Params::Park(_));
+        self.overlaps_landmark_where(centre, axis, half, park)
+            && !self.overlaps_landmark_where(centre, axis, half, |l| !park(l))
+    }
+
+    fn overlaps_landmark_where(
+        &self,
+        centre: DVec2,
+        axis: DVec2,
+        half: DVec2,
+        counts: impl Fn(&Placed) -> bool,
+    ) -> bool {
         let r = half.length();
         let (i0, j0) = bucket(centre - r);
         let (i1, j1) = bucket(centre + r);
@@ -357,13 +376,14 @@ impl Works {
         ids.dedup();
         ids.iter().any(|&k| match &self.works[k as usize] {
             Work::Landmark(l) => {
-                rects_overlap(
-                    (centre, axis, half),
-                    (l.centre, l.axis, l.half + DVec2::splat(LANDMARK_MARGIN_M)),
-                ) && l
-                    .keep_off(LANDMARK_MARGIN_M)
-                    .into_iter()
-                    .any(|sq| rects_overlap((centre, axis, half), sq))
+                counts(l)
+                    && rects_overlap(
+                        (centre, axis, half),
+                        (l.centre, l.axis, l.half + DVec2::splat(LANDMARK_MARGIN_M)),
+                    )
+                    && l.keep_off(LANDMARK_MARGIN_M)
+                        .into_iter()
+                        .any(|sq| rects_overlap((centre, axis, half), sq))
             }
             Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) => false,
         })
@@ -721,6 +741,24 @@ mod tests {
         let clear = esb.half.x + LANDMARK_MARGIN_M + r.length() + 0.5;
         assert!(!works.overlaps_landmark(esb.point(clear, 0.0), turned, r));
         assert!(works.overlaps_landmark(esb.point(clear - 3.0, 0.0), turned, r));
+    }
+
+    /// A ball field on the Great Lawn is marked out on Central Park's own lawn; one half under
+    /// the Empire State Building is not, nor is one in open country.
+    #[test]
+    fn a_ball_field_on_the_great_lawn_is_on_a_parks_lawn() {
+        let half = DVec2::splat(18.0);
+        let on_lawn = |id: &str, along: f64| {
+            let works = Works::for_region(&spec(2026, 40.7655, -73.9757));
+            let l = works
+                .landmarks()
+                .find(|l| l.entry.id == id)
+                .expect("a landmark of New York");
+            works.on_park_lawn(l.point(along, 40.0), l.axis, half)
+        };
+        assert!(on_lawn("central-park", -140.0));
+        assert!(!on_lawn("empire-state-building", 0.0));
+        assert!(!on_lawn("central-park", 9_000.0));
     }
 
     #[test]

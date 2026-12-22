@@ -2,7 +2,7 @@
 //! (`bevy_kira_audio`) on three channels, effects, ambience and music, at the player's volume.
 //!
 //! - **Settings.** `M` mutes and unmutes, `=` and `-` step the volume (ten steps, 70% to start),
-//!   and `N` (for noise) turns the ambient beds and the globe's music off and on while every
+//!   and `N` (for noise) turns the ambient beds and the music off and on while every
 //!   other sound plays on. They are remembered between launches as `"sound"` in the player's
 //!   settings file (`crate::settings`); `--ambient=on|off` overrides `N`'s setting for one
 //!   launch. The HUD (`ui::sound_level`) shows the change for a moment.
@@ -16,8 +16,9 @@
 //! - **Ambient beds** ([`beds`]): wind, water, the land's life and towns, mixed from what is
 //!   around the fly; silent while the player has them off. They fade in over a few seconds
 //!   when the first one starts (`open_ambience`).
-//! - **Music** ([`music`]): an original score over the globe, kept as notes (a MIDI file) and
-//!   performed as it plays; on and off with the ambient beds.
+//! - **Music** ([`music`]): an original score over the globe, and a short piece for each part of
+//!   the world in the clouds, kept as notes (MIDI files) and performed as they play; on and off
+//!   with the ambient beds.
 //! - **The game's own moments** ([`gestures`], made in code): a gust and a dragonfly darting
 //!   off at launch, a rush of air on a dive or a climb, a tick as the time slider passes a
 //!   stop, a shutter for a bug shot.
@@ -26,6 +27,7 @@
 //! - **Web.** Browsers start audio only after a click or a key press; `web_startup.js` resumes
 //!   the audio context at the first one.
 pub mod beds;
+mod cloud_music;
 pub mod cues;
 pub mod gestures;
 pub mod manifest;

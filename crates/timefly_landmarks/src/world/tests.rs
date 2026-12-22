@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1024);
+    assert_eq!(tested.len(), 1026);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -135,9 +135,9 @@ fn hanoi_landmarks_evolve_across_their_historical_stages() {
         0.0
     ));
     // One Pillar Pagoda destroyed in 1954 and rebuilt in 1955.
-    assert!(occupied(&at("one-pillar-pagoda", 1526), 0.0, 8.0, 0.0));
-    assert!(!occupied(&at("one-pillar-pagoda", 1954), 0.0, 8.0, 0.0));
-    assert!(occupied(&at("one-pillar-pagoda", 1955), 0.0, 8.0, 0.0));
+    assert!(occupied(&at("one-pillar-pagoda", 1526), 0.0, 7.0, 0.0));
+    assert!(!occupied(&at("one-pillar-pagoda", 1954), 0.0, 7.0, 0.0));
+    assert!(occupied(&at("one-pillar-pagoda", 1955), 0.0, 7.0, 0.0));
     // Hoàn Kiếm: Turtle Tower added in 1886.
     assert!(!occupied(
         &at("hoan-kiem-turtle-tower", 1870),
@@ -160,9 +160,9 @@ fn hanoi_landmarks_evolve_across_their_historical_stages() {
     ));
     assert!(occupied(
         &at("st-josephs-cathedral-hanoi", 1929),
-        22.0,
+        29.6,
         28.0,
-        8.4
+        7.5
     ));
     // Ho Chi Minh Mausoleum rises on Ba Đình Square in 1975.
     assert!(!occupied(
@@ -456,7 +456,7 @@ fn registan_fills_three_sides_and_leaves_the_portals_open() {
         assert!(occupied(&m, -41., 26., 25.));
         assert_eq!(occupied(&m, 41., 26., 25.), year >= 1636);
         assert_eq!(occupied(&m, 0., 20., -13.), year >= 1660);
-        assert_eq!(occupied(&m, -32., 26., -39.), year >= 1972);
+        assert_eq!(occupied(&m, -34.4, 26., -56.), year >= 1972);
         for x in [-41., 0., 41.] {
             assert!(!occupied(&m, x, 7., 25.));
         }
@@ -1250,7 +1250,7 @@ fn delhi_landmarks_and_crossings_evolve_across_eras() {
 
     // Yamuna crossings: Old Yamuna Iron Bridge (1866), Signature Bridge (2018).
     assert!(absent("crossing-old-yamuna", 1865));
-    assert!(top("crossing-old-yamuna", 1866) > 20.0);
+    assert!((top("crossing-old-yamuna", 1866) - 15.05).abs() < 0.1);
     assert!(absent("crossing-signature-bridge", 2017));
     assert!((top("crossing-signature-bridge", 2018) - 154.0).abs() < 2.0);
 }
@@ -1451,7 +1451,7 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         ("hwangnyongsa", 1238, [-18., 50., 0.], false),
         ("ghadames-roofs", 1500, [10., 7., 7.], true),
         ("djenne-market", 1861, [0., 7., 8.], true),
-        ("beit-al-ajaib", 2020, [0., 23., 13.], false),
+        ("beit-al-ajaib", 2020, [8.6, 28., 21.], false),
         ("harar-jugol", 1900, [0., 8., -16.], true),
         ("sao-sebastiao", 1583, [0., 8., 32.], true),
         ("pont-faidherbe", 1897, [0., 4., 0.], true),
@@ -1475,4 +1475,17 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
         );
         assert_eq!(occupied(&at(id, year), x, y, z), added, "{id} in {year}");
     }
+}
+
+#[test]
+fn famous_buildings_keep_what_people_know_them_by() {
+    // Filarete's tower over the Sforza gate is missing between 1521 and 1905.
+    for (year, stands) in [(1510, true), (1700, false), (1991, true)] {
+        let m = at("milan-sforza-castle", year);
+        assert_eq!(occupied(&m, 1.7, 42., 80.6), stands, "{year}");
+    }
+    // The fly passes under the One Pillar Pagoda's shrine.
+    assert!(!occupied(&at("one-pillar-pagoda", 2026), 2., 1.6, 0.));
+    // The fallen front of the House of Wonders took its clock tower with it.
+    assert!(occupied(&at("beit-al-ajaib", 2000), 8.6, 28., 21.));
 }

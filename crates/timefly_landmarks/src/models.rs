@@ -6,6 +6,8 @@
 //! Colours are per part, generated, with no image files (O16); each colour and finish draws as
 //! its own mesh and material ([`Model::looks`]).
 
+use std::collections::HashMap;
+
 use super::Seat;
 use crate::prelude::*;
 use timefly_core::landmarks::params::Params;
@@ -177,6 +179,26 @@ impl Model {
         &mut self.parts.last_mut().expect("just pushed").0
     }
 
+    /// Give each colour one finish, the one most of its triangles were drawn in, so that it
+    /// stays one mesh.
+    pub(super) fn one_finish_a_colour(&mut self) {
+        let mut drawn: HashMap<Look, usize> = HashMap::new();
+        for (b, look, _) in &self.parts {
+            *drawn.entry(*look).or_default() += b.mesh().count_vertices();
+        }
+        let mut chosen: HashMap<[u8; 3], (usize, Finish)> = HashMap::new();
+        for (_, look, _) in &self.parts {
+            let n = drawn[look];
+            let best = chosen.entry(look.colour).or_insert((n, look.finish));
+            if n > best.0 {
+                *best = (n, look.finish);
+            }
+        }
+        for (_, look, _) in &mut self.parts {
+            look.finish = chosen[&look.colour].1;
+        }
+    }
+
     /// Take in `other`'s parts and colliders, its doors and its lamps.
     pub fn extend(&mut self, other: Model) {
         self.parts.extend(other.parts);
@@ -234,6 +256,18 @@ impl Model {
             room: place_box(l.room),
             ..l
         }));
+    }
+
+    /// Lift every part and collider by `y`. Its doors and lamps stay: hang them afterwards.
+    pub(super) fn raise(&mut self, y: f32) {
+        for (b, ..) in &mut self.parts {
+            let mut t = Builder::default();
+            t.append_shifted(b, Vec3::Y * y);
+            *b = t;
+        }
+        for c in &mut self.colliders {
+            c.centre.y += y;
+        }
     }
 
     /// Batch flat, matching materials before converting a compound's parts into GPU meshes.
@@ -929,7 +963,7 @@ mod tests {
         // footprint's two ends (`Seat::approach_end_m`): every model still builds with them.
         let mut refused = Vec::new();
         for e in &shipped().entries {
-            if e.ground.kind != timefly_core::landmarks::GroundKind::Fixed {
+            if e.ground.kind == timefly_core::landmarks::GroundKind::Pad {
                 continue;
             }
             for s in e.stages.iter() {

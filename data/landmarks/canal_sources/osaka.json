@@ -1,0 +1,103 @@
+{
+"canal": {
+  "id": "osaka-outer-moat",
+  "name": "Outermost moat of Osaka Castle",
+  "reaches": [
+    {
+      "id": "osaka-higashi-yokobori",
+      "name": "Higashi-Yokobori Canal",
+      "width_m": 30.0,
+      "depth_m": 3.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1594,
+          "state": "water",
+          "caption": "the west side of Osaka Castle's outermost moat",
+          "sources": [
+            "https://ja.wikipedia.org/wiki/大坂城 (the sogamae, the outermost line round the castle town of about 2 km square, begun in 1594: the Yodo to the north, the Higashi-Yokobori canal to the west, a dry moat, the Karahori, to the south and the Nekoma to the east; filled in after the winter siege)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0: the canal's centre line today"
+          ]
+        },
+        {
+          "from": 1615,
+          "state": "water",
+          "caption": "kept as a canal when the rest of the moat was filled",
+          "sources": [
+            "https://ja.wikipedia.org/wiki/大坂城 (the sogamae, the outermost line round the castle town of about 2 km square, begun in 1594: the Yodo to the north, the Higashi-Yokobori canal to the west, a dry moat, the Karahori, to the south and the Nekoma to the east; filled in after the winter siege)",
+            "https://en.wikipedia.org/wiki/Siege_of_Osaka (the castle's outer moat filled under the winter truce of 1614-15)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0: the canal's centre line today"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "osaka-karahori",
+      "name": "Karahori",
+      "width_m": 30.0,
+      "depth_m": 4.0,
+      "stages": [
+        {
+          "from": 1594,
+          "state": "dry",
+          "caption": "the dry moat across Osaka Castle's south side",
+          "sources": [
+            "https://ja.wikipedia.org/wiki/大坂城 (the sogamae, the outermost line round the castle town of about 2 km square, begun in 1594: the Yodo to the north, the Higashi-Yokobori canal to the west, a dry moat, the Karahori, to the south and the Nekoma to the east; filled in after the winter siege)",
+            "Builder's estimates (to cite): the moat's width and depth; its course, along Karahori-dori, the shopping street that keeps its name"
+          ]
+        },
+        {
+          "from": 1615,
+          "state": "gone",
+          "caption": "filled in after the winter siege",
+          "sources": [
+            "https://ja.wikipedia.org/wiki/大坂城 (the sogamae, the outermost line round the castle town of about 2 km square, begun in 1594: the Yodo to the north, the Higashi-Yokobori canal to the west, a dry moat, the Karahori, to the south and the Nekoma to the east; filled in after the winter siege)",
+            "https://en.wikipedia.org/wiki/Siege_of_Osaka (the castle's outer moat filled under the winter truce of 1614-15)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "osaka-nekoma",
+      "name": "Nekoma River",
+      "width_m": 24.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1594,
+          "state": "water",
+          "caption": "the east side of Osaka Castle's outermost moat",
+          "sources": [
+            "https://ja.wikipedia.org/wiki/大坂城 (the sogamae, the outermost line round the castle town of about 2 km square, begun in 1594: the Yodo to the north, the Higashi-Yokobori canal to the west, a dry moat, the Karahori, to the south and the Nekoma to the east; filled in after the winter siege)",
+            "Builder's estimates (to cite): the stream's width and depth, and its course, a schematic along the low ground east of the castle"
+          ]
+        },
+        {
+          "from": 1615,
+          "state": "water",
+          "width_m": 10.0,
+          "caption": "a stream again once the moat was filled",
+          "sources": [
+            "https://ja.wikipedia.org/wiki/大坂城 (the sogamae, the outermost line round the castle town of about 2 km square, begun in 1594: the Yodo to the north, the Higashi-Yokobori canal to the west, a dry moat, the Karahori, to the south and the Nekoma to the east; filled in after the winter siege)",
+            "https://en.wikipedia.org/wiki/Siege_of_Osaka (the castle's outer moat filled under the winter truce of 1614-15)",
+            "Builder's estimates (to cite): the stream's width and depth, and its course, a schematic along the low ground east of the castle"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "gone",
+          "caption": "covered over",
+          "sources": [
+            "Builder's estimate (to cite): the stream buried by the 1950s"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["osaka-higashi-yokobori",[[34690850,135510400],[34690350,135509760],[34689020,135509730],[34688440,135509780],[34683230,135509870],[34682770,135510020],[34682040,135510670],[34680910,135510820],[34676820,135510930],[34674830,135510920],[34671460,135510730],[34669470,135510560],[34668980,135510440]]],
+["osaka-karahori",[[34673600,135511300],[34673700,135515000],[34673300,135520000],[34672900,135525000],[34673500,135530000],[34674100,135533000]]],
+["osaka-nekoma",[[34669000,135533800],[34674100,135533300],[34680000,135533700],[34686000,135534200],[34689800,135534000]]]
+]}

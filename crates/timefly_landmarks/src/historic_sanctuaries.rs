@@ -331,15 +331,19 @@ fn djenne(m: &mut Model, phase: &str, lod: Lod) {
         _ => 10.,
     };
     block(m, [155, 109, 77], Vec2::ZERO, 0., 2.6, Vec2::new(69., 67.));
-    taper(
-        m,
-        ADOBE,
-        Vec2::new(10., 0.),
-        2.6,
-        top + 2.6,
-        Vec2::new(30., 55.),
-        Vec2::new(28., 53.),
-    );
+    if phase == "banco" && lod != Lod::Far {
+        m.extend(super::djenne::prayer_hall(lod));
+    } else {
+        taper(
+            m,
+            ADOBE,
+            Vec2::new(10., 0.),
+            2.6,
+            top + 2.6,
+            Vec2::new(30., 55.),
+            Vec2::new(28., 53.),
+        );
+    }
     for side in [-1., 1.] {
         segment(
             m,
