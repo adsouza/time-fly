@@ -2513,19 +2513,34 @@ mod tests {
             .collect()
     }
 
+    /// Islands and ports too small for the simplified outline of their larger region, which drops
+    /// them, and Kandahar, south of Central Asia's: their sites built from no region's row
+    /// before their caption regions were drawn either.
+    const UNPARENTED: &[&str] = &[
+        "tonga",
+        "malta",
+        "kandahar",
+        "macau",
+        "banda-islands",
+        "sulu",
+        "maldives",
+        "mauritius",
+        "curacao",
+        "rapa-nui",
+    ];
+
     /// A caption region has no rows of its own, and every one lies in a region that has them:
     /// a site in the Thirteen Colonies, Mutapa or Java builds as its larger region's do.
     #[test]
     fn caption_regions_keep_their_parents_rows() {
         let r = Regions::shipped();
+        let mut orphans = Vec::new();
         for id in super::super::styles::CAPTION_REGIONS {
             assert!(
                 COVERAGE.iter().all(|row| row.region != *id),
                 "{id} has a row"
             );
-            // Tonga's islands are too small for Oceania's simplified outline, which drops
-            // them: its sites built from no region's row before its box was drawn either.
-            if *id == "tonga" {
+            if UNPARENTED.contains(id) {
                 continue;
             }
             let region = r
@@ -2537,8 +2552,14 @@ mod tests {
                     .iter()
                     .any(|&q| COVERAGE.iter().any(|row| row.region == r.get(q).id))
             });
-            assert!(parent, "{id} lies in no region with coverage rows");
+            if !parent {
+                orphans.push(*id);
+            }
         }
+        assert!(
+            orphans.is_empty(),
+            "{orphans:?} lie in no region with coverage rows"
+        );
     }
 
     #[test]

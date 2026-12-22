@@ -409,12 +409,12 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 507);
+    assert_eq!(c.entries().len(), 654);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 192);
+    assert_eq!(r.all().len(), 300);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),
@@ -572,7 +572,7 @@ fn regions_list_smallest_first() {
         .iter()
         .map(|&r| regions().get(r).id.as_str())
         .collect();
-    assert_eq!(ids, ["aegean", "balkans", "frangistan"]);
+    assert_eq!(ids, ["crete", "aegean", "balkans", "frangistan"]);
 }
 
 #[test]
@@ -673,9 +673,9 @@ fn harbour_cities_caption_their_culture_across_the_coastal_slack() {
     for (lat, lon, year, culture) in [
         (41.01, 28.98, 1526.0, "Ottomans"),
         (45.44, 12.33, 1526.0, "Italian city-states"),
-        (13.08, 80.27, 1776.0, "Mughals"),
+        (13.08, 80.27, 1776.0, "Carnatic sultanate"),
         (-36.85, 174.76, 1776.0, "Māori"),
-        (18.94, 72.83, 1776.0, "Marathas"),
+        (18.94, 72.83, 1776.0, "British Bombay"),
         (22.28, 114.16, 1776.0, "Qing"),
         (55.68, 12.57, 1526.0, "Denmark–Norway"),
         (40.71, -74.0, 1776.0, "Thirteen Colonies"),
