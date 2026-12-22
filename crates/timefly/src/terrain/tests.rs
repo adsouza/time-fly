@@ -1386,6 +1386,80 @@ fn the_water_draws_on_every_terrain_patch() {
     assert_eq!(check(&mut app).1, 0);
 }
 
+/// Beside a lively river the moving grid and the splashes hang under the drawn water's entity,
+/// drawn by its material, which knows their size from the frame they appear. Away from it the
+/// material forgets them first, so the patches have the river back before the grid goes: no frame
+/// has a hole. A swap that despawns the water takes them too.
+#[test]
+fn the_moving_water_comes_and_goes_without_a_hole() {
+    use crate::water::stream::{STAGE, StreamPart};
+    use crate::water::{RegionWater, WaterMaterial, add_water_systems};
+    use timefly_core::region::grid::encode_river;
+    let river = |mps: f32| {
+        let mut grid = wet_grid(0.0);
+        for f in [&mut grid.inner, &mut grid.apron] {
+            let level: Vec<f32> = f.elevation_m().iter().map(|h| h + 1.0).collect();
+            f.water_level_m_mut().copy_from_slice(&level);
+            f.river_mut().fill(encode_river(6.0, mps, 0.0, 0.0));
+        }
+        grid
+    };
+    let mut app = pool_app();
+    app.init_asset::<WaterMaterial>();
+    add_water_systems(&mut app);
+    enter_owned(&mut app, river(1.6));
+    for _ in 0..3 {
+        app.update();
+    }
+    // How many parts there are and what size the water's look says they are.
+    let stage = |app: &mut App| {
+        let world = app.world_mut();
+        let drawn = world.resource::<RegionWater>().drawn.as_ref().unwrap();
+        let (entity, material) = (drawn.entity, drawn.material.clone());
+        let parts = world
+            .query_filtered::<(&ChildOf, &MeshMaterial3d<WaterMaterial>), With<StreamPart>>()
+            .iter(world)
+            .inspect(|(parent, m)| assert_eq!((parent.parent(), &m.0), (entity, &material)))
+            .count();
+        let look = &world.resource::<Assets<WaterMaterial>>();
+        let wind = look.get(&material).unwrap().extension.look.wind;
+        (parts, Vec2::new(wind.z, wind.w))
+    };
+    let ground = |app: &App| {
+        let grid = &app.world().resource::<TerrainScene>().grid;
+        timefly_core::terrain::blended_water(grid, 0.0, 0.0).level_m
+    };
+    let level = ground(&app);
+    set_camera(&mut app, Vec3::new(0.0, level + 500.0, 0.0));
+    for _ in 0..8 {
+        app.update();
+    }
+    assert_eq!(stage(&mut app), (0, Vec2::ZERO), "drawn from high up");
+    // Down beside the river, both at once.
+    set_camera(&mut app, Vec3::new(0.0, level + 2.0, 0.0));
+    app.update();
+    assert_eq!(stage(&mut app), (2, STAGE.half_m()));
+    app.update();
+    assert_eq!(stage(&mut app), (2, STAGE.half_m()));
+    // Up again: the look first, then the parts.
+    set_camera(&mut app, Vec3::new(0.0, level + 500.0, 0.0));
+    app.update();
+    assert_eq!(stage(&mut app), (2, Vec2::ZERO));
+    for _ in 0..8 {
+        app.update();
+    }
+    assert_eq!(stage(&mut app), (0, Vec2::ZERO));
+    // A slow river keeps its glassy look, and the old water's parts went with it.
+    set_camera(&mut app, Vec3::new(0.0, level + 2.0, 0.0));
+    app.update();
+    assert_eq!(stage(&mut app).0, 2);
+    enter_owned(&mut app, river(0.3));
+    for _ in 0..3 {
+        app.update();
+    }
+    assert_eq!(stage(&mut app), (0, Vec2::ZERO));
+}
+
 /// A snapshot change uploads the new grid's water and drops the old textures.
 #[test]
 fn a_replaced_region_rebinds_the_water_textures() {

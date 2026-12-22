@@ -37,6 +37,9 @@
 //! irregular crests over dark water; most of its white is the rocks' foam collars
 //! (`crate::boulders`).
 //!
+//! Running water up close ([`stream`], `stream.wesl`): near the camera a brisk stream's surface
+//! moves with a chop the flow carries, breaks white on its crests and banks, and throws drops.
+//!
 //! Waves (art pass §5.4, `waves.wesl`):
 //! - **Swell:** three directional components around the region's wind ([`water_waves`]). Below
 //!   [`SWELL_FADE_AGL_M`] the vertex stage displaces the surface by them, each kept only where
@@ -61,6 +64,8 @@
 //! beneath it. On a region swap's first frame the scene holds no water: the water's entity (with
 //! its patches) and material are dropped (so the render world frees the old water's bind group
 //! with its textures) and rebuilt the frame after, over the new water textures.
+
+pub mod stream;
 
 use std::sync::Arc;
 
@@ -486,7 +491,9 @@ pub struct WaterLook {
     /// `x`: [`SWASH_PERIOD_S`]; `y`: [`SWASH_PHASE_SCALE_M`]; `z`: [`SWASH_DEPTH_M`]; `w`:
     /// [`FOAM_WIDTH_M`]. The reach and the cap are `waves.wesl` constants (ruling R1).
     pub swash: Vec4,
-    /// `xy`: the region-local wind direction (`wind_axis`), the way it blows; `zw`: unused.
+    /// `xy`: the region-local wind direction (`wind_axis`), the way it blows; `zw`: half the
+    /// sides (m) of the moving grid and of the splashes' lattice ([`stream`]), 0 while no lively
+    /// river is near the camera.
     pub wind: Vec4,
     /// `x`: [`BAND_SLOPE`]; `y`: [`BAND_PATCH_M`]; `z`, `w`: [`SWELL_FADE_DEPTH_M`], the depths
     /// over which every wave (displaced or normal-only) comes in from the shore.
@@ -711,7 +718,7 @@ pub(crate) fn add_water_systems(app: &mut App) {
     app.add_systems(Update, sync_water.after(TerrainSceneSystems))
         .add_systems(
             PostUpdate,
-            sync_water_patches
+            (sync_water_patches, stream::sync_stream)
                 .after(TerrainPatchSystems)
                 .before(VisibilitySystems::VisibilityPropagate),
         );
@@ -1448,7 +1455,7 @@ mod tests {
             ") * w25 * (1.0 - flowing);",
             "lake_tilt = (ripple - wave_slope * calm) * (1.0 - flowing);",
             // The flow map runs on the tide.
-            "if flowing > 0.0 {\n        let speed = length(flow);",
+            "if flowing > 0.0 && !drop {\n        let speed = length(flow);",
             "let reach = flow * look.flow.x * (1.0 + look.flow.w * rapid);",
             // The vertex stage neither swells nor swashes a tidal channel.
             "* (1.0 - tide_current(w.tide));",
@@ -1508,7 +1515,7 @@ mod tests {
         // streaks ride the flow map's x0 and x1.
         let fragment = compact(WATER_WESL);
         let block = fragment
-            .split_once("ifflowing>0.0{")
+            .split_once("ifflowing>0.0&&!drop{")
             .unwrap()
             .1
             .split_once("ifrapid>0.0{")
@@ -2016,7 +2023,12 @@ mod tests {
         assert!(has_code(SCATTER_WESL, constant));
         assert!(has_code(
             SCATTER_WESL,
-            "let pull = min(constant + look.pull.y * distance + look.pull.w, 0.5 * distance) * above;"
+            "let pull = min(constant + look.pull.y * distance + extra, 0.5 * distance) * above;"
+        ));
+        // The foam collars never take less than their own pull.
+        assert!(has_code(
+            SCATTER_WESL,
+            "let extra = look.pull.w + COLLAR_NEAR_PULL_M * rides;"
         ));
         // A grass blade or shrub a few centimetres to tens of centimetres in front of the water.
         for (distance, gap) in [(1.0f32, 0.05f32), (3.0, 0.1), (10.0, 0.3), (20.0, 0.5)] {
@@ -2114,7 +2126,8 @@ mod tests {
             .and_then(|v| v.split("@fragment").next())
             .expect("the vertex stage");
         for line in [
-            "let inst = terrain.patches[get_tag(in.instance_index)];",
+            "let tag = get_tag(in.instance_index);",
+            "let inst = terrain.patches[tag];",
             "let grid_index = grid_index_of(in.position, params);",
             "let m = cdlod_morph(grid_index, inst, params);",
             "bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);",

@@ -56,6 +56,8 @@
 //!   alpha-masked, drawn after the opaque pass), and the foam is clipped where the region draws
 //!   no water (the material binds the region's water, [`ScatterWater`]). It takes the water's
 //!   own depth pull plus [`FOAM_COLLAR_PULL_M`], so the water at its level never hides it.
+//!   Its mesh also holds the spray ([`SPRAY_DROPS`]) the water throws off a breaking rock's
+//!   upstream face near the camera (2026-12-22).
 
 pub(crate) mod ice;
 
@@ -459,21 +461,47 @@ pub fn field_fade(
     seat * (1.0 - smooth(field.y * (1.0 - field.z), field.y, along))
 }
 
+/// The drops of spray a collar's mesh holds, [`SPRAY_BURST`] to a burst.
+pub const SPRAY_DROPS: u32 = 32;
+/// The drops that burst off the rock together. A `scatter.wesl` constant.
+pub const SPRAY_BURST: u32 = 8;
+/// Drop `k`'s quad lies this far (radii) times `k + 1` over the collar's: how the shader tells
+/// them apart. A `scatter.wesl` constant.
+pub const SPRAY_STEP: f32 = 0.1;
+/// Drops fly no higher than this many radii over their rock's waterline, so the mesh's bounds
+/// (its highest drop's quad) hold them for the culling. A `scatter.wesl` constant.
+pub const SPRAY_TOP_RADII: f32 = 3.0;
+
+/// The foam collar's mesh: its quad ([`foam_collar_quad`]), then [`SPRAY_DROPS`] small quads
+/// (`x, z ∈ ±1`) stacked over it, a drop of spray each. The shader throws those off the rock near
+/// the camera and folds them away elsewhere (`spray_vertex` in `scatter.wesl`); one draw takes
+/// both.
+pub fn foam_collar_mesh() -> Mesh {
+    let mut corners = foam_collar_quad().to_vec();
+    let mut faces = vec![[0, 2, 1], [0, 3, 2]];
+    for drop in 0..SPRAY_DROPS {
+        let (base, y) = (corners.len() as u32, SPRAY_STEP * (drop + 1) as f32);
+        corners
+            .extend([[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]].map(|[x, z]| Vec3::new(x, y, z)));
+        faces.extend([[base, base + 2, base + 1], [base, base + 3, base + 2]]);
+    }
+    // The normals straight up, exactly (normalising the triangles' cross product can leave
+    // them an ulp short).
+    let normals = vec![[0.0f32, 1.0, 0.0]; 3 * faces.len()];
+    flat_mesh(&corners, &faces).with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+}
+
 /// The foam collar's quad: `x ∈ ±FOAM_COLLAR_EXTENT[0]` across, `z` from
 /// `−FOAM_COLLAR_EXTENT[1]` (upstream) to `FOAM_COLLAR_EXTENT[2]` (downstream), at `y = 0`,
-/// facing up; positions and normals only, as the boulders' meshes.
-pub fn foam_collar_mesh() -> Mesh {
+/// its corners counter-clockwise seen from above.
+fn foam_collar_quad() -> [Vec3; 4] {
     let [w, up, down] = FOAM_COLLAR_EXTENT;
-    let corners = [
+    [
         Vec3::new(-w, 0.0, -up),
         Vec3::new(w, 0.0, -up),
         Vec3::new(w, 0.0, down),
         Vec3::new(-w, 0.0, down),
-    ];
-    // Counter-clockwise seen from above; the normal straight up, exactly (normalising the
-    // triangles' cross product can leave it an ulp short).
-    flat_mesh(&corners, &[[0, 2, 1], [0, 3, 2]])
-        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, vec![[0.0f32, 1.0, 0.0]; 6])
+    ]
 }
 
 /// `smoothstep(e0, e1, x)` as WGSL computes it.
@@ -1755,7 +1783,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
 }";
 
     #[test]
-    fn the_foam_collar_mesh_is_one_upward_quad() {
+    fn the_foam_collar_mesh_is_one_upward_quad_and_its_spray() {
         let mesh = foam_collar_mesh();
         assert_eq!(mesh.primitive_topology(), PrimitiveTopology::TriangleList);
         let ids: Vec<_> = mesh.attributes().map(|(a, _)| a.id).collect();
@@ -1770,13 +1798,33 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
             .attribute(Mesh::ATTRIBUTE_NORMAL)
             .and_then(|a| a.as_float3())
             .unwrap();
-        assert_eq!(p.len(), 6, "two triangles");
+        assert_eq!(
+            p.len(),
+            6 + 6 * SPRAY_DROPS as usize,
+            "a quad, and one a drop"
+        );
         for t in p.chunks(3) {
             let [a, b, c] = [t[0], t[1], t[2]].map(Vec3::from_array);
             assert!((b - a).cross(c - a).y > 0.0, "counter-clockwise from above");
         }
         assert!(n.iter().all(|&n| n == [0.0, 1.0, 0.0]));
-        let (lo, hi) = p.iter().fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &q| {
+        // The shader reads a drop's number from its height, and only from it.
+        for (i, q) in p[6..].iter().enumerate() {
+            assert_eq!((q[1] / SPRAY_STEP).round() as usize, i / 6 + 1);
+            assert_eq!([q[0].abs(), q[2].abs()], [1.0, 1.0]);
+        }
+        let highest = p.iter().map(|q| q[1]).fold(0.0, f32::max);
+        assert!(highest > SPRAY_TOP_RADII, "the bounds hold the spray");
+        assert_eq!(SPRAY_DROPS % SPRAY_BURST, 0);
+        let scatter = include_str!("../assets/shaders/scatter.wesl");
+        for (name, value) in [
+            ("SPRAY_STEP", SPRAY_STEP),
+            ("SPRAY_TOP_RADII", SPRAY_TOP_RADII),
+        ] {
+            assert_eq!(crate::art::wesl_const_f32(scatter, name), value, "{name}");
+        }
+        assert!(scatter.contains(&format!("const SPRAY_BURST: u32 = {SPRAY_BURST}u;")));
+        let (lo, hi) = p[..6].iter().fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &q| {
             (lo.min(Vec3::from(q)), hi.max(Vec3::from(q)))
         });
         let [w, up, down] = FOAM_COLLAR_EXTENT;

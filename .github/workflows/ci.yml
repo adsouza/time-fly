@@ -272,8 +272,9 @@ jobs:
             settlements::wesl_mapped_roofs_match_rust settlements::wesl_city_roofs_match_rust \
             water::wesl_water_matches_rust \
             white_water::wesl_white_water_matches_rust white_water::wesl_shallows_match_rust \
+            white_water::wesl_streams_match_rust \
             | tee "$RUNNER_TEMP/region-result"
-          grep -Fq 'test result: ok. 9 passed; 0 failed;' "$RUNNER_TEMP/region-result"
+          grep -Fq 'test result: ok. 10 passed; 0 failed;' "$RUNNER_TEMP/region-result"
           cargo test --locked --profile ci-test --workspace --test globe_fixture -- \
             --ignored --exact --test-threads=1 shader_matches_the_cpu_reference_on_the_two_plate_fixture \
             | tee "$RUNNER_TEMP/globe-result"
