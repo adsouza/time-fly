@@ -2527,6 +2527,12 @@ mod tests {
         "mauritius",
         "curacao",
         "rapa-nui",
+        "gibraltar",
+        "menorca",
+        "tranquebar",
+        "riau",
+        "reunion",
+        "danish-west-indies",
     ];
 
     /// A caption region has no rows of its own, and every one lies in a region that has them:

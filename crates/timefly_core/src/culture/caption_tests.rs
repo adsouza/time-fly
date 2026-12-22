@@ -1619,6 +1619,51 @@ fn early_modern_stops_name_the_polity_of_the_day() {
     }
 }
 
+/// The 1728 CE stop names the polity that held each city then (2026-12-22).
+#[test]
+fn the_1728_stop_names_the_polity_of_the_day() {
+    let first = |at: (f64, f64), year: f64| {
+        Fly::new(at, ce(year), true)
+            .texts_over(40.0)
+            .into_iter()
+            .next()
+            .unwrap_or_default()
+    };
+    for (at, year, want) in [
+        ((32.65, 51.68), 1655., "Safavids · "),
+        ((32.65, 51.68), 1728., "Hotaks · Persia"),
+        ((36.30, 59.61), 1728., "Safavids · Persia"),
+        ((38.08, 46.29), 1728., "Ottomans · South Caucasus"),
+        ((34.80, 48.51), 1728., "Ottomans · Persia"),
+        ((40.40, 49.87), 1728., "Russian Empire · Caspian coast"),
+        ((31.61, 65.71), 1728., "Hotaks · Kandahar"),
+        ((34.35, 62.20), 1728., "Abdalis · Herat"),
+        ((39.47, 75.99), 1728., "Dzungars · Altishahr"),
+        ((44.82, 20.46), 1655., "Ottomans · Balkans"),
+        ((44.82, 20.46), 1728., "Habsburg Serbia · Serbia"),
+        ((44.82, 20.46), 1776., "Ottomans · Balkans"),
+        ((44.32, 23.80), 1728., "Habsburg Oltenia · Oltenia"),
+        ((44.32, 23.80), 1776., "Principality of Wallachia"),
+        ((54.71, 20.51), 1655., "Duchy of Prussia · East Prussia"),
+        ((54.71, 20.51), 1728., "Kingdom of Prussia · East Prussia"),
+        ((17.38, 78.48), 1728., "Asaf Jahis · Golconda"),
+        ((17.68, 74.00), 1655., "Bijapur sultanate · Bijapur"),
+        ((17.68, 74.00), 1728., "Marathas · Maharashtra"),
+        ((26.85, 80.95), 1728., "Awadh"),
+        ((24.18, 88.27), 1728., "Nawabs of Bengal · Bengal"),
+        ((28.65, 77.23), 1728., "Mughals · South Asia"),
+        ((-4.06, 39.68), 1655., "Portuguese Mombasa · Mombasa"),
+        ((-4.06, 39.68), 1728., "Portuguese Mombasa · Mombasa"),
+        ((10.63, -11.83), 1728., "Futa Jallon"),
+        ((-34.47, -57.84), 1728., "Portuguese Colônia · Colônia"),
+        ((10.65, -61.52), 1728., "Spanish Trinidad · Trinidad"),
+        ((18.34, -64.93), 1728., "Danish West Indies"),
+    ] {
+        let line = first(at, year);
+        assert!(line.starts_with(want), "{at:?} at {year}: {line}");
+    }
+}
+
 /// A dynasty that began over a wide region is not announced on ground a narrower region gives to
 /// another: the Qing at Yarkent's Kashgar, the Mughals at Portuguese Goa.
 #[test]

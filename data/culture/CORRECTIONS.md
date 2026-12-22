@@ -1268,3 +1268,127 @@ The 1600 and 1655 CE stops (PR #895) left holes and wrong names in the captions 
 | `oceania-chamorro-ce1000` | 1668 CE | Chamorro: the end given in the cited page (https://en.wikipedia.org/wiki/Chamorro_people). |
 | `oceania-spanish-marianas-ce1668` | 1898 CE | Spanish Marianas: the end given in the cited page (https://en.wikipedia.org/wiki/Spanish_East_Indies). |
 | `oceania-rapa-nui-ce1200` | 1888 CE | Rapa Nui: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Easter_Island). |
+
+## The 1728 CE stop (2026-12-22)
+
+The 1728 CE stop left holes and wrong names in the captions of its own: Isfahan, Shiraz and Kerman read the Safavids six years after the Hotaks took them, Tabriz and Hamadan the Safavids under Ottoman governors, Baku and Rasht the Safavids under Russia’s; Belgrade, Timișoara and Craiova read the Ottomans between the treaties of Passarowitz and Belgrade; the Deccan, Awadh and Bengal read the Mughals after their governors made themselves hereditary; and Königsberg, Corsica, Gibraltar, Menorca, Mombasa, Futa Jallon, Trinidad and the Danish islands read nothing or a neighbour. Each gap is filled with the polity or people that held the place at the stop, in a region drawn for it where the column’s region is too wide (`region_outlines.json`; they are caption regions in `settlement::styles`). Where the column already has an entry of the same name open, the new one has its own name and a label. A date is the year the polity took the place.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Habsburg Serbia | Frangistan | 1718 CE | https://en.wikipedia.org/wiki/Kingdom_of_Serbia_(1718%E2%80%931739) Region `belgrade`. |
+| Habsburg Oltenia | Frangistan | 1718 CE | https://en.wikipedia.org/wiki/Banat_of_Craiova Region `oltenia`. |
+| Ottoman Banat | Frangistan | 1552 CE | https://en.wikipedia.org/wiki/Teme%C5%9Fvar_Eyalet Captioned as Ottomans. Region `banat`. |
+| Habsburg Banat | Frangistan | 1716 CE | https://en.wikipedia.org/wiki/Banat_of_Temeswar Region `banat`. |
+| Habsburg Croatia | Frangistan | 1527 CE | https://en.wikipedia.org/wiki/Kingdom_of_Croatia_(Habsburg) Region `croatia`. |
+| Duchy of Prussia | Frangistan | 1525 CE | https://en.wikipedia.org/wiki/Duchy_of_Prussia Region `east-prussia`. |
+| Kingdom of Prussia | Frangistan | 1701 CE | https://en.wikipedia.org/wiki/Kingdom_of_Prussia Region `east-prussia`. |
+| Swedish Pomerania | Frangistan | 1648 CE | https://en.wikipedia.org/wiki/Swedish_Pomerania Region `pomerania`. |
+| Prussian Pomerania | Frangistan | 1720 CE | https://en.wikipedia.org/wiki/Prussian_Pomerania Captioned as Kingdom of Prussia. Region `pomerania`. |
+| Genoese Corsica | Frangistan | 1284 CE | https://en.wikipedia.org/wiki/History_of_Corsica Region `corsica`. |
+| British Gibraltar | Frangistan | 1713 CE | https://en.wikipedia.org/wiki/History_of_Gibraltar Region `gibraltar`. |
+| British Menorca | Frangistan | 1713 CE | https://en.wikipedia.org/wiki/History_of_Menorca Region `menorca`. |
+| Zaporozhian Cossacks | Frangistan | 1552 CE | https://en.wikipedia.org/wiki/Zaporozhian_Sich Region `zaporizhzhia`. |
+| Ottoman Azov | Frangistan | 1475 CE | https://en.wikipedia.org/wiki/Azov Captioned as Ottomans. Region `azov`. |
+| Hotaks | Persia | 1722 CE | https://en.wikipedia.org/wiki/Hotak_dynasty Region `central-persia`. |
+| Ottoman Caucasus | Persia | 1723 CE | https://en.wikipedia.org/wiki/Treaty_of_Constantinople_(1724) Captioned as Ottomans. Region `south-caucasus`. |
+| Ottoman Hamadan | Persia | 1724 CE | https://en.wikipedia.org/wiki/Treaty_of_Constantinople_(1724) Captioned as Ottomans. Region `western-persia`. |
+| Russian Caspian | Persia | 1723 CE | https://en.wikipedia.org/wiki/Russo-Persian_War_(1722%E2%80%931723) Captioned as Russian Empire. Region `caspian-persia`. |
+| Hotaks | Central Asia | 1709 CE | https://en.wikipedia.org/wiki/Hotak_dynasty Region `kandahar`. |
+| Abdalis | Central Asia | 1716 CE | https://en.wikipedia.org/wiki/Sadozai_Sultanate_of_Herat Region `herat`. |
+| Khanate of Kokand | Central Asia | 1709 CE | https://en.wikipedia.org/wiki/Khanate_of_Kokand Region `fergana`. |
+| Dzungar Altishahr | China | 1705 CE | https://en.wikipedia.org/wiki/Dzungar_Khanate Captioned as Dzungars. Region `altishahr`. |
+| Asaf Jahis | India | 1724 CE | https://en.wikipedia.org/wiki/Hyderabad_State Region `golconda`. |
+| Mughal Bijapur | India | 1686 CE | https://en.wikipedia.org/wiki/Siege_of_Bijapur Captioned as Mughals. Region `bijapur`. |
+| Asaf Jahi Bijapur | India | 1724 CE | https://en.wikipedia.org/wiki/Bijapur Captioned as Asaf Jahis. Region `bijapur`. |
+| Maratha Bijapur | India | 1760 CE | https://en.wikipedia.org/wiki/Bijapur Captioned as Marathas. Region `bijapur`. |
+| Mughal Tungabhadra | India | 1686 CE | https://en.wikipedia.org/wiki/Siege_of_Bijapur Captioned as Mughals. Region `tungabhadra`. |
+| Asaf Jahi Tungabhadra | India | 1724 CE | https://en.wikipedia.org/wiki/Hyderabad_State Captioned as Asaf Jahis. Region `tungabhadra`. |
+| Maratha Satara | India | 1674 CE | https://en.wikipedia.org/wiki/Maratha_Empire Captioned as Marathas. Region `satara`. |
+| Awadh | India | 1722 CE | https://en.wikipedia.org/wiki/Oudh_State Region `awadh`. |
+| Nawabs of Bengal | India | 1717 CE | https://en.wikipedia.org/wiki/Nawabs_of_Bengal Region `bengal`. |
+| Keladi Nayaks | India | 1499 CE | https://en.wikipedia.org/wiki/Nayakas_of_Keladi Region `kanara`. |
+| Manipur | India | 1110 CE | https://en.wikipedia.org/wiki/Manipur_Kingdom Region `manipur`. |
+| French Pondicherry | India | 1674 CE | https://en.wikipedia.org/wiki/French_India Region `pondicherry`. |
+| Danish Tranquebar | India | 1620 CE | https://en.wikipedia.org/wiki/Danish_India Region `tranquebar`. |
+| Kingdom of Kutch | India | 1147 CE | https://en.wikipedia.org/wiki/Cutch_State Region `kutch`. |
+| Kingdom of Champasak | Southeast Asia | 1713 CE | https://en.wikipedia.org/wiki/Kingdom_of_Champasak Region `champasak`. |
+| Palembang sultanate | Southeast Asia | 1659 CE | https://en.wikipedia.org/wiki/Palembang_Sultanate Region `palembang`. |
+| Terengganu sultanate | Southeast Asia | 1725 CE | https://en.wikipedia.org/wiki/Terengganu Region `terengganu`. |
+| Johor-Riau | Southeast Asia | 1722 CE | https://en.wikipedia.org/wiki/Johor_Sultanate Captioned as Johor sultanate. Region `riau`. |
+| Portuguese Timor | Southeast Asia | 1702 CE | https://en.wikipedia.org/wiki/Portuguese_Timor Region `east-timor`. |
+| Dutch Timor | Southeast Asia | 1653 CE | https://en.wikipedia.org/wiki/Dutch_Timor Region `kupang`. |
+| Portuguese Mombasa | East Africa | 1593 CE | https://en.wikipedia.org/wiki/Fort_Jesus Region `mombasa`. |
+| Omani Mombasa | East Africa | 1698 CE | https://en.wikipedia.org/wiki/Fort_Jesus Captioned as Yarubids. Region `mombasa`. |
+| Portuguese Mombasa retaken | East Africa | 1728 CE | https://en.wikipedia.org/wiki/Fort_Jesus Captioned as Portuguese Mombasa. Region `mombasa`. |
+| Mazrui | East Africa | 1741 CE | https://en.wikipedia.org/wiki/Fort_Jesus Region `mombasa`. |
+| Isle Bourbon | East Africa | 1665 CE | https://en.wikipedia.org/wiki/History_of_R%C3%A9union Region `reunion`. |
+| Ga | West Africa | 1500 CE | https://en.wikipedia.org/wiki/Ga-Adangbe_people Region `accra`. |
+| Kingdom of Lagos | West Africa | 1600 CE | https://en.wikipedia.org/wiki/Oba_of_Lagos Region `lagos`. |
+| Futa Jallon | Sahel | 1725 CE | https://en.wikipedia.org/wiki/Imamate_of_Futa_Jallon Region `futa-jallon`. |
+| Spanish Trinidad | Amazonia and Caribbean | 1592 CE | https://en.wikipedia.org/wiki/History_of_Trinidad_and_Tobago Region `trinidad`. |
+| British Trinidad | Amazonia and Caribbean | 1797 CE | https://en.wikipedia.org/wiki/History_of_Trinidad_and_Tobago Region `trinidad`. |
+| Danish West Indies | Amazonia and Caribbean | 1672 CE | https://en.wikipedia.org/wiki/Danish_West_Indies Region `danish-west-indies`. |
+| Mato Grosso and Goiás | Amazonia and Caribbean | 1719 CE | https://en.wikipedia.org/wiki/Captaincy_of_Mato_Grosso Captioned as Colonial Brazil. Region `central-brazil`. |
+| Portuguese Colônia | Amazonia and Caribbean | 1680 CE | https://en.wikipedia.org/wiki/Colonia_del_Sacramento Region `colonia`. |
+| Spanish Montevideo | Amazonia and Caribbean | 1726 CE | https://en.wikipedia.org/wiki/Montevideo Captioned as Spanish Río de la Plata. Region `montevideo`. |
+
+End dates. An entry ends when its rule there ended, or where the column’s next era begins:
+
+| Entry | Ends | Why |
+|---|---|---|
+| `frangistan-habsburg-serbia-ce1718` | 1739 CE | Habsburg Serbia: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Serbia_(1718%E2%80%931739)). |
+| `frangistan-habsburg-oltenia-ce1718` | 1739 CE | Habsburg Oltenia: its rule there ended (https://en.wikipedia.org/wiki/Banat_of_Craiova). |
+| `frangistan-ottoman-banat-ce1552` | 1716 CE | Ottoman Banat: its rule there ended (https://en.wikipedia.org/wiki/Teme%C5%9Fvar_Eyalet). |
+| `frangistan-habsburg-banat-ce1716` | 1850 CE | Habsburg Banat: the industrial towns of Europe follow (https://en.wikipedia.org/wiki/Banat_of_Temeswar). |
+| `frangistan-habsburg-croatia-ce1527` | 1850 CE | Habsburg Croatia: the industrial towns of Europe follow (https://en.wikipedia.org/wiki/Kingdom_of_Croatia_(Habsburg)). |
+| `frangistan-duchy-of-prussia-ce1525` | 1701 CE | Duchy of Prussia: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Prussia). |
+| `frangistan-kingdom-of-prussia-ce1701` | 1850 CE | Kingdom of Prussia: the industrial towns of Europe follow (https://en.wikipedia.org/wiki/Kingdom_of_Prussia). |
+| `frangistan-swedish-pomerania-ce1648` | 1720 CE | Swedish Pomerania: its rule there ended (https://en.wikipedia.org/wiki/Swedish_Pomerania). |
+| `frangistan-prussian-pomerania-ce1720` | 1850 CE | Prussian Pomerania: the industrial towns of Europe follow (https://en.wikipedia.org/wiki/Prussian_Pomerania). |
+| `frangistan-genoese-corsica-ce1284` | 1768 CE | Genoese Corsica: its rule there ended (https://en.wikipedia.org/wiki/History_of_Corsica). |
+| `frangistan-british-gibraltar-ce1713` | 1955 CE | British Gibraltar: the modern towns follow (https://en.wikipedia.org/wiki/History_of_Gibraltar). |
+| `frangistan-british-menorca-ce1713` | 1782 CE | British Menorca: its rule there ended (https://en.wikipedia.org/wiki/History_of_Menorca). |
+| `frangistan-zaporozhian-cossacks-ce1552` | 1775 CE | Zaporozhian Cossacks: its rule there ended (https://en.wikipedia.org/wiki/Zaporozhian_Sich). |
+| `frangistan-ottoman-azov-ce1475` | 1736 CE | Ottoman Azov: its rule there ended (https://en.wikipedia.org/wiki/Azov). |
+| `persia-hotaks-ce1722` | 1729 CE | Hotaks: its rule there ended (https://en.wikipedia.org/wiki/Hotak_dynasty). |
+| `persia-ottoman-caucasus-ce1723` | 1735 CE | Ottoman Caucasus: its rule there ended (https://en.wikipedia.org/wiki/Treaty_of_Constantinople_(1724)). |
+| `persia-ottoman-hamadan-ce1724` | 1730 CE | Ottoman Hamadan: its rule there ended (https://en.wikipedia.org/wiki/Treaty_of_Constantinople_(1724)). |
+| `persia-russian-caspian-ce1723` | 1735 CE | Russian Caspian: its rule there ended (https://en.wikipedia.org/wiki/Russo-Persian_War_(1722%E2%80%931723)). |
+| `central-asia-hotaks-ce1709` | 1738 CE | Hotaks: its rule there ended (https://en.wikipedia.org/wiki/Hotak_dynasty). |
+| `central-asia-abdalis-ce1716` | 1732 CE | Abdalis: its rule there ended (https://en.wikipedia.org/wiki/Sadozai_Sultanate_of_Herat). |
+| `central-asia-khanate-of-kokand-ce1709` | 1876 CE | Khanate of Kokand: its rule there ended (https://en.wikipedia.org/wiki/Khanate_of_Kokand). |
+| `china-dzungar-altishahr-ce1705` | 1757 CE | Dzungar Altishahr: its rule there ended (https://en.wikipedia.org/wiki/Dzungar_Khanate). |
+| `india-asaf-jahis-ce1724` | 1858 CE | Asaf Jahis: the British Raj follows (https://en.wikipedia.org/wiki/Hyderabad_State). |
+| `india-mughal-bijapur-ce1686` | 1724 CE | Mughal Bijapur: its rule there ended (https://en.wikipedia.org/wiki/Siege_of_Bijapur). |
+| `india-asaf-jahi-bijapur-ce1724` | 1760 CE | Asaf Jahi Bijapur: its rule there ended (https://en.wikipedia.org/wiki/Bijapur). |
+| `india-maratha-bijapur-ce1760` | 1818 CE | Maratha Bijapur: its rule there ended (https://en.wikipedia.org/wiki/Bijapur). |
+| `india-mughal-tungabhadra-ce1686` | 1724 CE | Mughal Tungabhadra: its rule there ended (https://en.wikipedia.org/wiki/Siege_of_Bijapur). |
+| `india-asaf-jahi-tungabhadra-ce1724` | 1761 CE | Asaf Jahi Tungabhadra: its rule there ended (https://en.wikipedia.org/wiki/Hyderabad_State). |
+| `india-maratha-satara-ce1674` | 1818 CE | Maratha Satara: its rule there ended (https://en.wikipedia.org/wiki/Maratha_Empire). |
+| `india-awadh-ce1722` | 1856 CE | Awadh: its rule there ended (https://en.wikipedia.org/wiki/Oudh_State). |
+| `india-nawabs-of-bengal-ce1717` | 1765 CE | Nawabs of Bengal: its rule there ended (https://en.wikipedia.org/wiki/Nawabs_of_Bengal). |
+| `india-keladi-nayaks-ce1499` | 1763 CE | Keladi Nayaks: its rule there ended (https://en.wikipedia.org/wiki/Nayakas_of_Keladi). |
+| `india-manipur-ce1110` | 1891 CE | Manipur: its rule there ended (https://en.wikipedia.org/wiki/Manipur_Kingdom). |
+| `india-french-pondicherry-ce1674` | 1954 CE | French Pondicherry: the modern towns follow (https://en.wikipedia.org/wiki/French_India). |
+| `india-danish-tranquebar-ce1620` | 1845 CE | Danish Tranquebar: its rule there ended (https://en.wikipedia.org/wiki/Danish_India). |
+| `india-kingdom-of-kutch-ce1147` | 1858 CE | Kingdom of Kutch: the British Raj follows (https://en.wikipedia.org/wiki/Cutch_State). |
+| `southeast-asia-kingdom-of-champasak-ce1713` | 1893 CE | Kingdom of Champasak: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Champasak). |
+| `southeast-asia-palembang-sultanate-ce1659` | 1823 CE | Palembang sultanate: its rule there ended (https://en.wikipedia.org/wiki/Palembang_Sultanate). |
+| `southeast-asia-terengganu-sultanate-ce1725` | 1909 CE | Terengganu sultanate: its rule there ended (https://en.wikipedia.org/wiki/Terengganu). |
+| `southeast-asia-johor-riau-ce1722` | 1824 CE | Johor-Riau: its rule there ended (https://en.wikipedia.org/wiki/Johor_Sultanate). |
+| `southeast-asia-portuguese-timor-ce1702` | 1960 CE | Portuguese Timor: the modern towns follow (https://en.wikipedia.org/wiki/Portuguese_Timor). |
+| `southeast-asia-dutch-timor-ce1653` | 1800 CE | Dutch Timor: its rule there ended (https://en.wikipedia.org/wiki/Dutch_Timor). |
+| `east-africa-portuguese-mombasa-ce1593` | 1698 CE | Portuguese Mombasa: its rule there ended (https://en.wikipedia.org/wiki/Fort_Jesus). |
+| `east-africa-omani-mombasa-ce1698` | 1728 CE | Omani Mombasa: its rule there ended (https://en.wikipedia.org/wiki/Fort_Jesus). |
+| `east-africa-portuguese-mombasa-retaken-ce1728` | 1729 CE | Portuguese Mombasa retaken: its rule there ended (https://en.wikipedia.org/wiki/Fort_Jesus). |
+| `east-africa-mazrui-ce1741` | 1837 CE | Mazrui: its rule there ended (https://en.wikipedia.org/wiki/Fort_Jesus). |
+| `east-africa-isle-bourbon-ce1665` | 1793 CE | Isle Bourbon: its rule there ended (https://en.wikipedia.org/wiki/History_of_R%C3%A9union). |
+| `west-africa-ga-ce1500` | 1874 CE | Ga: its rule there ended (https://en.wikipedia.org/wiki/Ga-Adangbe_people). |
+| `west-africa-kingdom-of-lagos-ce1600` | 1861 CE | Kingdom of Lagos: its rule there ended (https://en.wikipedia.org/wiki/Oba_of_Lagos). |
+| `sahel-futa-jallon-ce1725` | 1896 CE | Futa Jallon: its rule there ended (https://en.wikipedia.org/wiki/Imamate_of_Futa_Jallon). |
+| `amazonia-and-caribbean-spanish-trinidad-ce1592` | 1797 CE | Spanish Trinidad: its rule there ended (https://en.wikipedia.org/wiki/History_of_Trinidad_and_Tobago). |
+| `amazonia-and-caribbean-british-trinidad-ce1797` | 1955 CE | British Trinidad: the modern towns follow (https://en.wikipedia.org/wiki/History_of_Trinidad_and_Tobago). |
+| `amazonia-and-caribbean-danish-west-indies-ce1672` | 1917 CE | Danish West Indies: its rule there ended (https://en.wikipedia.org/wiki/Danish_West_Indies). |
+| `amazonia-and-caribbean-mato-grosso-and-goias-ce1719` | 1822 CE | Mato Grosso and Goiás: its rule there ended (https://en.wikipedia.org/wiki/Captaincy_of_Mato_Grosso). |
+| `amazonia-and-caribbean-portuguese-colonia-ce1680` | 1777 CE | Portuguese Colônia: its rule there ended (https://en.wikipedia.org/wiki/Colonia_del_Sacramento). |
+| `amazonia-and-caribbean-spanish-montevideo-ce1726` | 1814 CE | Spanish Montevideo: its rule there ended (https://en.wikipedia.org/wiki/Montevideo). |

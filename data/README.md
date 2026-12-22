@@ -1402,6 +1402,9 @@ capital at Golconda and the founding settlement of Byzantion.
 Thirty-nine of them serve the 1600 and 1655 stops: towns founded after 1600 start at their founding
 (Boston, New Amsterdam, Calcutta, Nagoya), lost ones end (Vijayanagar, Hormuz), and sacked or
 flooded ones fall and recover (Magdeburg, Kaifeng, Chengdu).
+Nineteen more serve the 1728 stop: towns founded after it start at their founding (Baltimore,
+Pittsburgh, Odessa, Urumqi), and the new towns of the day hold their people of the day (Saint
+Petersburg, New Orleans, Jaipur, whose building began the year before).
 With `grow_from_start` the usual town-size floor is reached at the sourced start of the phase,
 and the model grows to its first population observation over that interval. Other records
 retain the usual 100-year lead-in. An optional `historical_at` centres pre-1950 districts on

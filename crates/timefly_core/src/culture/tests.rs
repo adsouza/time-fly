@@ -409,12 +409,12 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 654);
+    assert_eq!(c.entries().len(), 710);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 300);
+    assert_eq!(r.all().len(), 338);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),

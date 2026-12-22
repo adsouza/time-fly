@@ -8,7 +8,8 @@
 //! Hetmanate's Kyiv), claims it draws where they
 //! never ruled (the Ming south of the Himalaya, the Qing on Taiwan before 1683, the
 //! Madras Presidency over the Tamil country before Britain took it, the Portuguese in
-//! Ternate and Banda, the Qing on the Kazakh and
+//! Ternate and Banda, the Marathas in Delhi before they came, the Mughals in Herat and
+//! Mysore, the Qing on the Kazakh and
 //! Kyrgyz steppe after Russia took it, the Ottomans in Bahrain), and the
 //! peoples' own names under Russian and Soviet rule in the Caucasus and
 //! Central Asia. Dates and sources in data/culture/political/README.md.
@@ -201,6 +202,107 @@ const BLANKS: &[Blank] = &[
     ),
     // The Yaruba imams of Oman, from the Portuguese loss of Muscat.
     ("Imamate of Oman", &[OMAN], date(1650, 1, 23), YearCe(1749.)),
+    // After Isfahan fell in October 1722 the Hotaks ruled central Persia, until Nader beat
+    // Ashraf in 1729. Russia and the Ottomans shared the north and west (Treaty of
+    // Constantinople, 1724); Russia gave the coast back at Resht and Ganja, and the Ottomans
+    // lost theirs in the war of 1730 to 1735.
+    (
+        "Hotak dynasty",
+        &[CENTRAL_PERSIA],
+        date(1722, 10, 23),
+        date(1729, 11, 16),
+    ),
+    (
+        "Russian occupation",
+        &[GILAN],
+        date(1723, 9, 12),
+        date(1732, 2, 1),
+    ),
+    (
+        "Russian occupation",
+        &[BAKU_COAST],
+        date(1723, 9, 12),
+        date(1735, 3, 10),
+    ),
+    (
+        "Kingdom of Kartli · Ottoman occupation",
+        &[KARTLI],
+        YearCe(1723.),
+        YearCe(1735.),
+    ),
+    (
+        "Ottoman occupation",
+        &[WESTERN_PERSIA],
+        YearCe(1724.),
+        YearCe(1730.),
+    ),
+    // The rest of Persia from Ismail I to Nader Shah's coronation, which the survey leaves
+    // blank.
+    (
+        "Safavid Empire",
+        &[super::empires::IRAN],
+        YearCe(1501.),
+        date(1736, 3, 8),
+    ),
+    // The Afghans of Kandahar and Herat after they threw out the Safavids, until Nader took
+    // both.
+    (
+        "Hotak dynasty",
+        &[KANDAHAR],
+        date(1709, 4, 21),
+        date(1738, 3, 24),
+    ),
+    (
+        "Sadozai Sultanate of Herat",
+        &[HERAT],
+        YearCe(1716.),
+        YearCe(1732.),
+    ),
+    // Venad, which Marthanda Varma made Travancore, and the Wodeyars' Mysore.
+    ("Venad", &[TRAVANCORE], YearCe(1102.), YearCe(1729.)),
+    ("Travancore", &[TRAVANCORE], YearCe(1729.), date(1949, 7, 1)),
+    (
+        "Keladi Nayak Kingdom",
+        &[KANARA],
+        YearCe(1499.),
+        YearCe(1763.),
+    ),
+    ("Mysore Kingdom", &[MYSORE], YearCe(1399.), YearCe(1799.)),
+    // The Sich below the Dnieper rapids, until Catherine II razed it.
+    (
+        "Zaporozhian Sich",
+        &[ZAPORIZHZHIA],
+        YearCe(1552.),
+        date(1775, 6, 15),
+    ),
+    // The Hetmanate on the left bank, with Kyiv, after Andrusovo.
+    (
+        "Cossack Hetmanate · Russian overlordship",
+        &[LEFT_BANK],
+        date(1667, 1, 30),
+        date(1764, 11, 10),
+    ),
+    // Russia's own provinces, which the survey names only by their governorates or not at
+    // all: St Petersburg and Ingria, Kharkiv and Voronezh, and the Urals.
+    (
+        "Russian Empire",
+        &[INGRIA, SLOBODA, URALS],
+        date(1721, 11, 2),
+        date(1917, 3, 15),
+    ),
+    // Catherine II ended the Hetmanate and razed the Sich.
+    (
+        "Russian Empire",
+        &[LEFT_BANK],
+        date(1764, 11, 10),
+        date(1917, 3, 15),
+    ),
+    (
+        "Russian Empire",
+        &[ZAPORIZHZHIA],
+        date(1775, 6, 15),
+        date(1917, 3, 15),
+    ),
 ];
 
 /// A survey name that holds too long or reaches too far: the name, what it
@@ -223,6 +325,11 @@ const BEIJING_BOX: [f64; 4] = [115.4, 39.4, 117.5, 41.1];
 const TONGKING: [f64; 4] = [103., 18.5, 108.2, 22.3];
 /// The Hetmanate: Kyiv, Poltava and Chernihiv.
 const HETMANATE: [f64; 4] = [29.3, 48.8, 34.6, 52.3];
+
+/// Belgrade and Serbia north of the Western Morava.
+const HABSBURG_SERBIA: [f64; 4] = [19.4, 43.9, 22.6, 44.86];
+/// Wallachia west of the Olt.
+const OLTENIA: [f64; 4] = [22.3, 43.6, 24.45, 45.4];
 
 /// India annexed Hyderabad on 18 September 1948 and became a republic on
 /// 26 January 1950; the survey keeps the princely state through 1950. The
@@ -316,6 +423,21 @@ const RENAMED: &[Renamed] = &[
         date(1649, 8, 18),
         date(1667, 1, 30),
     ),
+    // Austria held Belgrade and Oltenia between the treaties of Passarowitz and Belgrade.
+    (
+        "Ottoman Empire",
+        "Kingdom of Serbia · Habsburg occupation",
+        HABSBURG_SERBIA,
+        date(1718, 7, 21),
+        date(1739, 9, 18),
+    ),
+    (
+        "Ottoman overlordship",
+        "Habsburg occupation",
+        OLTENIA,
+        date(1718, 7, 21),
+        date(1739, 9, 18),
+    ),
 ];
 
 /// The survey draws Israel over all of Lebanon from the 1982 invasion until
@@ -401,7 +523,74 @@ const DROPPED: &[Dropped] = &[
         YearCe(1621.),
     ),
     ("Portuguese Empire", MOLUCCAS, YearCe(1575.), YearCe(1621.)),
+    // The survey draws the Maratha Confederacy at its widest from its start. The Marathas took
+    // Orissa in 1751, Gujarat with Ahmedabad in 1753 and Delhi in 1757.
+    (
+        "Maratha Confederacy",
+        [81.5, 18.8, 88., 22.6],
+        YearCe(1674.),
+        YearCe(1751.),
+    ),
+    (
+        "Maratha Confederacy",
+        [68., 20.2, 74.4, 24.8],
+        YearCe(1674.),
+        YearCe(1753.),
+    ),
+    (
+        "Maratha Confederacy",
+        [74.4, 25.5, 83., 31.],
+        YearCe(1674.),
+        date(1757, 8, 11),
+    ),
+    // The Sikh misls joined as the Dal Khalsa in 1748; the nawabs of Awadh never held Agra.
+    (
+        "Sikh Confederacy",
+        [69., 28., 78., 35.],
+        YearCe(1716.),
+        YearCe(1748.),
+    ),
+    (
+        "Awadh",
+        [76.5, 26., 78.9, 28.5],
+        YearCe(1722.),
+        YearCe(1801.),
+    ),
+    // Hyder Ali took the Kanara coast for Mysore in 1763.
+    (
+        "Mysore Kingdom",
+        [74.3, 12.7, 75.9, 14.3],
+        YearCe(1399.),
+        YearCe(1763.),
+    ),
+    // The Mughals held neither Goa, Herat after 1510, Kandahar after 1709, nor Mysore and
+    // Kanara; Arcot never held Travancore.
+    ("Mughal Empire", GOA, YearCe(1526.), YearCe(1858.)),
+    ("Mughal Empire", HERAT_BOX, YearCe(1526.), YearCe(1738.)),
+    (
+        "Mughal Empire",
+        KANDAHAR_BOX,
+        date(1709, 4, 21),
+        YearCe(1738.),
+    ),
+    (
+        "Mughal Empire",
+        [74.3, 11.5, 78.3, 14.3],
+        YearCe(1687.),
+        YearCe(1799.),
+    ),
+    (
+        "Carnatic Sultanate",
+        [76.4, 8., 77.3, 9.6],
+        YearCe(1690.),
+        YearCe(1801.),
+    ),
 ];
+
+/// Goa; Herat; Kandahar.
+const GOA: [f64; 4] = [73.6, 14.9, 74.35, 15.8];
+const HERAT_BOX: [f64; 4] = [60.5, 33.5, 64.5, 36.];
+const KANDAHAR_BOX: [f64; 4] = [61., 29.4, 68., 33.3];
 
 /// Taiwan; the Moluccas from Halmahera to Banda; Cochin.
 const TAIWAN: [f64; 4] = [119.9, 21.8, 122.1, 25.4];
@@ -750,6 +939,86 @@ mod tests {
                 "Poland-Lithuania",
             ),
             (&[], 58.59, 23.61, 1655., "Imamate of Oman"),
+        ] {
+            assert_eq!(
+                line(labels, lon, lat, YearCe(year)),
+                want,
+                "{labels:?} at {lon}, {lat} in {year}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_1728_stop_names_the_state_of_the_day() {
+        for (labels, lon, lat, year, want) in [
+            (&[][..], 51.68, 32.65, 1728., "Hotak dynasty"),
+            (&[], 51.68, 32.65, 1655., "Safavid Empire"),
+            (&[], 59.61, 36.30, 1728., "Safavid Empire"),
+            (&["Mughal Empire"], 65.71, 31.61, 1728., "Hotak dynasty"),
+            (
+                &["Mughal Empire"],
+                62.20,
+                34.35,
+                1728.,
+                "Sadozai Sultanate of Herat",
+            ),
+            (&[], 49.87, 40.40, 1728., "Russian occupation"),
+            (&[], 48.51, 34.80, 1728., "Ottoman occupation"),
+            (
+                &[],
+                44.79,
+                41.71,
+                1728.,
+                "Kingdom of Kartli · Ottoman occupation",
+            ),
+            (
+                &["Ottoman Empire"],
+                20.46,
+                44.80,
+                1728.,
+                "Kingdom of Serbia · Habsburg occupation",
+            ),
+            (&["Ottoman Empire"], 20.46, 44.80, 1776., "Ottoman Empire"),
+            (
+                &["Principality of Wallachia", "Ottoman overlordship"],
+                23.80,
+                44.32,
+                1728.,
+                "Principality of Wallachia · Habsburg occupation",
+            ),
+            (
+                &["Maratha Confederacy", "Mughal Empire"],
+                77.23,
+                28.65,
+                1728.,
+                "Mughal Empire",
+            ),
+            (
+                &["Maratha Confederacy", "Mughal Empire"],
+                73.86,
+                18.52,
+                1728.,
+                "Maratha Confederacy · Mughal Empire",
+            ),
+            (&["Mughal Empire"], 76.64, 12.30, 1728., "Mysore Kingdom"),
+            (&["Carnatic Sultanate"], 76.94, 8.52, 1728., "Venad"),
+            (&[], 30.31, 59.94, 1728., "Russian Empire"),
+            (
+                &[],
+                30.52,
+                50.45,
+                1728.,
+                "Cossack Hetmanate · Russian overlordship",
+            ),
+            (&[], 35.14, 47.84, 1728., "Zaporozhian Sich"),
+            (&[], 35.14, 47.84, 1776., "Russian Empire"),
+            (
+                &["Mysore Kingdom"],
+                74.86,
+                12.87,
+                1655.,
+                "Keladi Nayak Kingdom",
+            ),
         ] {
             assert_eq!(
                 line(labels, lon, lat, YearCe(year)),
