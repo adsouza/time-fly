@@ -371,11 +371,7 @@ pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static
             d(1946, 12, 19),
             "Democratic Republic of Vietnam · Hanoi",
         ),
-        (
-            d(1946, 12, 19),
-            d(1954, 10, 10),
-            "First Indochina War · French-held Hanoi",
-        ),
+        (d(1946, 12, 19), d(1954, 10, 10), "French-held Hanoi"),
         (
             d(1954, 10, 10),
             d(1976, 7, 2),

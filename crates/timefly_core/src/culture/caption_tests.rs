@@ -1454,7 +1454,7 @@ fn hanoi_captions_replace_wrong_southeast_asian_empires() {
         (1850.0, Some("Nguyễn dynasty · Việt Nam (Hà Nội)")),
         (1929.0, Some("French Indochina · Tonkin (Hanoi)")),
         (1946.0, Some("Democratic Republic of Vietnam · Hanoi")),
-        (1950.0, Some("First Indochina War · French-held Hanoi")),
+        (1950.0, Some("French-held Hanoi")),
         (1960.0, Some("Democratic Republic of Vietnam · Hanoi")),
         (1991.0, Some("Socialist Republic of Vietnam · Hanoi")),
         (2026.0, Some("Socialist Republic of Vietnam · Hanoi")),
@@ -1470,7 +1470,7 @@ fn hanoi_captions_replace_wrong_southeast_asian_empires() {
         (1026.0, "Lý dynasty · Đại Việt (Thăng Long)"),
         (1526.0, "Later Lê · Đại Việt (Đông Kinh)"),
         (1929.0, "French Indochina · Tonkin (Hanoi)"),
-        (1950.0, "First Indochina War · French-held Hanoi"),
+        (1950.0, "French-held Hanoi"),
         (1991.0, "Socialist Republic of Vietnam · Hanoi"),
         (2026.0, "Socialist Republic of Vietnam · Hanoi"),
     ] {
