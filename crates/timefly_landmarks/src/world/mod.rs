@@ -51,6 +51,7 @@ mod parks;
 mod registan;
 mod reichstag;
 mod rock_art;
+mod salt_cathedral;
 mod shah_mosque;
 mod sistine;
 mod st_pancras;
@@ -67,6 +68,7 @@ mod ur;
 mod uruk;
 mod vessel;
 mod waterloo;
+mod wieliczka;
 mod xian;
 mod yazd;
 mod zhengzhou;
@@ -295,7 +297,18 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| rock_art::build(s, id))
         .or_else(|| sistine::build(s, id))
         .or_else(|| waterloo::build(s, id))
+        .or_else(|| salt_cathedral::build(s, id))
+        .or_else(|| wieliczka::build(s, id))
         .or_else(|| city::build(s, id))
+}
+
+/// The mouth of the mine at `site` in model space, if it is one.
+pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
+    match site {
+        salt_cathedral::ID => Some(salt_cathedral::mouth()),
+        wieliczka::ID => Some(wieliczka::mouth()),
+        _ => None,
+    }
 }
 
 fn point(p: Vec2, y: f32) -> Vec3 {

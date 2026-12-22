@@ -100839,6 +100839,161 @@
       ]
     },
     {
+      "id": "zipaquira-salt-cathedral",
+      "outside_city": true,
+      "rank": 1183,
+      "group": "zipaquira",
+      "name": "Salt Cathedral of Zipaquirá",
+      "category": "religious",
+      "anchor": [5.0188, -74.0098],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 520
+      },
+      "precinct": {
+        "anchor": [5.0188, -74.0098],
+        "rect": [150, 110],
+        "yaw_deg": 270,
+        "ground": "wild",
+        "sources": [
+          "OpenStreetMap contributors (ODbL): the salt park's wooded slope round the Plaza del Minero and the way in; the extent is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zipaquira-salt-cathedral"
+          },
+          "caption": "a church hewn in a salt mine, opened 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Salt_Cathedral_of_Zipaquir%C3%A1 (inaugurated 16 December 1995, about 180 m underground; the three naves of birth, life, and death and resurrection; the first cathedral, 1954 to 1992, lay 60 m higher)",
+            "https://www.revistalatinafocus.com/una-catedral-muy-salada-catedral-de-sal-de-roswell-garavito-pearl (Roswell Garavito Pearl's design: the access tunnel 386 m long and up to 13 m high with fourteen stations; the dome 11 m high and 8 m across; the choir, the stairs and the narthex; naves 10 m wide, up to 16 m high and 80 m long; the cross 16 m high; four columns for the evangelists; the marble medallion of the creation of man)",
+            "OpenStreetMap contributors (ODbL): the Plaza del Minero, the miners' monument and the Catedral de Sal's mark on the slope west of the town",
+            "Builder's estimates: a straight tunnel due west falling 15 m, with the naves 26 m under the mouth and about 60 m of rock over them (the game's hill is lower than the mine's true ridge); chambers every 22 m on alternate sides; the crosses' sizes; the colours of the lights; the portal and its square; the places of the font, the columns, the pool and the three crosses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wieliczka-salt-mine",
+      "outside_city": true,
+      "rank": 1187,
+      "group": "wieliczka",
+      "name": "Wieliczka Salt Mine",
+      "category": "monument",
+      "anchor": [49.98305, 20.0557],
+      "yaw_deg": 239,
+      "footprint": {
+        "rect": [30, 20]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "precinct": {
+        "anchor": [49.98315, 20.05596],
+        "rect": [44, 36],
+        "yaw_deg": 239,
+        "sources": [
+          "OpenStreetMap contributors (ODbL): the paved way that passes the shaft's house on its north-east side; the extent of the open yard is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1640,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wieliczka-salt-mine",
+            "phase": "shaft"
+          },
+          "caption": "a royal salt mine worked since the 13th century",
+          "top_m": 16,
+          "sources": [
+            "https://zabytek.pl/en/obiekty/wieliczka-wieliczka-kopalnia-soli (rock salt found in the later 13th century; the Daniłowicz Shaft dug 1635–1640; nine levels from 57 to 327 m; chambers held up by timber cribs)",
+            "https://visitmalopolska.pl/en/obiekt/-/poi/kopalnia-soli-w-wieliczce (the visitors' way in by the Daniłowicz Shaft, from 64 m down to 135 m)",
+            "OpenStreetMap contributors (ODbL): the shaft's place",
+            "Builder's estimates: the shaft 9 m wide (wider than the real one, so that the view has room), its house and timbers, the size of the chamber by its foot, and the horse whim"
+          ]
+        },
+        {
+          "from": 1698,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wieliczka-salt-mine",
+            "phase": "anthony"
+          },
+          "caption": "St Anthony's Chapel, carved in salt 1690–1710",
+          "top_m": 16,
+          "sources": [
+            "https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-d9366e97-1c4d-4b42-ac20-8f6f0c868056/c/Kaplica_Sw._Antoniego.pdf (on the first level beside the shaft, 63.8 m down; 19.1 m long, 7.6 m wide and 5.8 m high; the room dug in 1687, its carvings made 1690–1710, the chapel founded in 1698)",
+            "Builder's estimates: the places of the altar, the twisted columns and the figures"
+          ]
+        },
+        {
+          "from": 1803,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wieliczka-salt-mine",
+            "phase": "chambers"
+          },
+          "caption": "the Michałowice Chamber dug, 36 m high",
+          "top_m": 16,
+          "sources": [
+            "https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-article-AGHM-0009-0014/c/Przybylo.pdf (the Michałowice Chamber up to 36 m high, 18 m wide and 28 m long, dug out by 1803)",
+            "Builder's estimates: the straight way between the chambers, the cribs' places, and the plain chamber where St Kinga's Chapel was to be"
+          ]
+        },
+        {
+          "from": 1896,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wieliczka-salt-mine",
+            "phase": "kinga"
+          },
+          "caption": "St Kinga's Chapel, begun in 1896, 101 m down",
+          "top_m": 25,
+          "sources": [
+            "https://zabytek.pl/en/obiekty/wieliczka-wieliczka-kopalnia-soli (St Kinga's Chapel founded 1896; 54.5 m long, 15 to 18 m wide and 10 to 12 m high, lit by salt crystal chandeliers; the lake chamber once crossed by ferry)",
+            "https://aleteia.org/2017/09/29/st-kingas-chapel-in-wieliczka-poland-the-worlds-biggest-church-built-underground (101 m underground; the high altar with St Joseph, St Clement and St Kinga; the salt floor and rail; the relief of the Last Supper)",
+            "Builder's estimates: the brick house and the steel headframe over the shaft, the reliefs' and chandeliers' places, and the lake's size"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wieliczka-salt-mine",
+            "phase": "copernicus"
+          },
+          "caption": "St Kinga's Chapel and Copernicus, all in salt",
+          "top_m": 25,
+          "sources": [
+            "https://www.wieliczka-saltmine.com/individual-tourist/about-the-mine/chambers-spaces-hollowed-out-in-salt-rock (the salt statue of Nicolaus Copernicus, unveiled for the 500th anniversary of his birth)",
+            "Builder's estimates: the chamber's size and the statue's height"
+          ]
+        }
+      ]
+    },
+    {
       "id": "naqsh-e-jahan",
       "rank": 1185,
       "group": "naqsh-e-jahan",

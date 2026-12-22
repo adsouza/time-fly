@@ -10,6 +10,7 @@ use timefly_core::terrain::LodSettings;
 
 use crate::application::view::GlobeCamera;
 use crate::application::view::RegionCamera;
+use crate::application::view::Underground;
 use crate::application::view::window_to_view;
 use crate::fly_camera::{EDGE_M, FlyState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed};
 use crate::globe_flight::GlobeFlightState;
@@ -32,6 +33,7 @@ pub(super) struct TargetWorld<'w, 's> {
     globe: Option<Res<'w, GlobeFlightState>>,
     fly: Option<Res<'w, FlyState>>,
     region: Option<Res<'w, ActiveRegion>>,
+    underground: Option<Res<'w, Underground>>,
     /// The region camera draws in render space (M4 Task 1): its rays are taken back to
     /// region-local metres through the origin.
     origin: Option<Res<'w, RenderOrigin>>,
@@ -90,7 +92,9 @@ impl TargetWorld<'_, '_> {
                 let heading = Vec2::from_angle(fly.yaw);
                 let desired = Vec2::new(-offset.y, -offset.x);
                 let turn = f64::from(heading.perp_dot(desired).atan2(heading.dot(desired)));
-                let ground = flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z);
+                let ground = Underground::floor_from(self.underground.as_deref(), p, |x, z| {
+                    flight_surface_m(&region.grid, &LodSettings::region(), x, z)
+                })(p.x, p.z);
                 let speed = fly_speed((p.y - ground) as f32);
                 steer(intent, turn, f64::from(distance), f64::from(speed));
                 true

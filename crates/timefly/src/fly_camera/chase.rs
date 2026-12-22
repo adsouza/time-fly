@@ -333,7 +333,7 @@ pub(crate) fn apply_fly(
     mut chase: ResMut<FlyChase>,
     mut pose: ResMut<FlyPose>,
     mut altitude: ResMut<FlyAltitude>,
-    near: Option<Res<NearObstacles>>,
+    (near, underground): (Option<Res<NearObstacles>>, Option<Res<Underground>>),
     landing: Option<Res<LandingSpot>>,
     mut cameras: Query<(&mut Transform, &Camera, Option<&mut Projection>)>,
 ) {
@@ -352,16 +352,18 @@ pub(crate) fn apply_fly(
     };
     let grid = &scene.grid;
     let settings = scene.settings;
-    let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
+    let ground = Underground::floor_from(underground.as_deref(), fly.pos_m, |x, z| {
+        flight_surface_m(grid, &settings, x, z)
+    });
     let dt = time.delta_secs_f64();
-    let wanted = wanted_landing_rig(&fly, landing.as_deref(), ground);
+    let wanted = wanted_landing_rig(&fly, landing.as_deref(), &ground);
     let ease = 1.0 - (-dt / LANDING_RIG_EASE_S).exp();
     let rig = chase.rig.map_or(wanted, |held| LandingRig {
         elevation_deg: held.elevation_deg + (wanted.elevation_deg - held.elevation_deg) * ease,
         pull: held.pull + (wanted.pull - held.pull) * ease,
     });
     chase.rig = Some(rig);
-    let want = region_chase_pose_rigged(&fly, ground, Some(rig));
+    let want = region_chase_pose_rigged(&fly, &ground, Some(rig));
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
 
     // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders

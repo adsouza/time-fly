@@ -10,6 +10,7 @@ use std::collections::HashMap;
 
 use super::Seat;
 use crate::prelude::*;
+use timefly_core::flight::underground::Room;
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::params::monuments::{Casing, Pyramid, Sphinx, SphinxSand};
 
@@ -77,6 +78,17 @@ pub struct Collider {
     pub half: Vec3,
 }
 
+/// How daylight dies away in a mine: its matte parts take the light of its lamps alone beyond
+/// the mouth.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Dusk {
+    /// A point in the mouth, and the unit vector in through it: along a tunnel, or down a shaft.
+    pub mouth: Vec3,
+    pub inward: Vec3,
+    /// How far in (m) daylight falls to 1/e.
+    pub fade_m: f32,
+}
+
 /// How a part's surface takes the light.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Finish {
@@ -131,6 +143,11 @@ pub struct Model {
     pub ways_in: Vec<WayIn>,
     /// The pictures on its walls ([`super::paintings`]), drawn apart from the parts.
     pub paintings: Vec<Painting>,
+    /// Its rooms under the ground, where the fly is held over their floors and not the hill
+    /// ([`timefly_core::flight::underground`]), in model space.
+    pub rooms: Vec<Room>,
+    /// How daylight dies away in them.
+    pub dusk: Option<Dusk>,
     /// Default finish applied to subsequent [`Model::part`] calls.
     finish: Finish,
 }
@@ -207,6 +224,8 @@ impl Model {
         self.lamps.extend(other.lamps);
         self.ways_in.extend(other.ways_in);
         self.paintings.extend(other.paintings);
+        self.rooms.extend(other.rooms);
+        self.dusk = self.dusk.or(other.dusk);
     }
 
     /// Take in `other`'s parts and colliders turned by `yaw` (radians, from `+x` toward `+z`)
@@ -251,6 +270,15 @@ impl Model {
             }));
         self.paintings
             .extend(other.paintings.into_iter().map(|p| p.placed(place)));
+        self.rooms.extend(other.rooms.into_iter().map(|r| Room {
+            ends: r.ends.map(|e| place(e.as_vec3()).as_dvec3()),
+            ..r
+        }));
+        self.dusk = self.dusk.or(other.dusk.map(|d| Dusk {
+            mouth: place(d.mouth),
+            inward: place(d.inward) - place(Vec3::ZERO),
+            ..d
+        }));
         self.lamps.extend(other.lamps.into_iter().map(|l| Lamp {
             at: place(l.at),
             room: place_box(l.room),
@@ -950,7 +978,10 @@ mod tests {
                     let m = build(&s.params, &Seat::default(), lod)
                         .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.model()));
                     assert!(m.triangles().all(|t| t.iter().all(|p| p.is_finite())));
-                    assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
+                    // A mine's faces look into its halls, not out of a solid.
+                    if m.rooms.is_empty() {
+                        assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
+                    }
                     // A surveyed turf mesh supplies its own triangle-interpolated flight floor.
                     if s.model() != "surveyed_mound" {
                         assert!(!m.colliders.is_empty(), "{} {} {lod:?}", e.id, s.from);

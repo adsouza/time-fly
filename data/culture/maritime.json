@@ -1570,6 +1570,117 @@
       ]
     },
     {
+      "id": "north-atlantic-ship",
+      "type": "european-sailing-ship",
+      "culture": "British and British American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "London to Boston",
+        "points": [
+          [51.6, 2.6],
+          [51.0, 1.5],
+          [50.6, 0.3],
+          [50.45, -1.3],
+          [49.85, -5.2],
+          [48.0, -20.0],
+          [44.5, -48.0],
+          [42.6, -66.0],
+          [42.2, -69.9],
+          [42.35, -70.85]
+        ],
+        "note": "the colonies' ships from the Channel over the Newfoundland Banks to Massachusetts Bay"
+      },
+      "era": ["1630 CE", "1850 CE"],
+      "traffic_per_100km": 0.2,
+      "calls": [
+        "era: from the Winthrop fleet that founded Boston (1630) until the steamers' lane takes over (1850)",
+        "route: one lane over the Banks stands for the northern and the Azores tracks"
+      ],
+      "citations": [
+        "Steele, I. K. (1986). The English Atlantic 1675-1740: An Exploration of Communication and Community. New York: Oxford University Press.",
+        "CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"
+      ]
+    },
+    {
+      "id": "canton-east-indiaman",
+      "type": "european-sailing-ship",
+      "culture": "British",
+      "water": {
+        "kind": "sea_lane",
+        "name": "London round the Cape to Canton",
+        "points": [
+          [51.6, 2.6],
+          [51.0, 1.5],
+          [50.6, 0.3],
+          [50.45, -1.3],
+          [49.85, -5.2],
+          [47.5, -9.0],
+          [30.0, -20.5],
+          [13.5, -23.0],
+          [0.0, -25.0],
+          [-20.0, -28.0],
+          [-35.0, -5.0],
+          [-36.0, 18.5],
+          [-38.0, 40.0],
+          [-39.0, 75.0],
+          [-33.0, 98.0],
+          [-15.0, 105.0],
+          [-6.9, 104.6],
+          [-6.05, 105.65],
+          [-5.6, 106.4],
+          [-2.45, 107.15],
+          [0.0, 105.3],
+          [2.0, 105.3],
+          [8.0, 106.5],
+          [12.0, 110.0],
+          [16.5, 113.8],
+          [21.6, 113.9]
+        ],
+        "note": "the English East India Company's China ships: round the Cape, through the Sunda and Gaspar straits and up the South China Sea to the Pearl River"
+      },
+      "era": ["1699 CE", "1834 CE"],
+      "traffic_per_100km": 0.1,
+      "calls": [
+        "era: from the Macclesfield's voyage to Canton (1699) until the Company's China trade closed (1834)"
+      ],
+      "citations": [
+        "Morse, H. B. (1926-1929). The Chronicles of the East India Company Trading to China, 1635-1834. Oxford: Clarendon Press.",
+        "Macclesfield (1699 ship). https://en.wikipedia.org/wiki/Macclesfield_(1699_ship) (From the Downs in March 1699 by Madeira and Batavia to Whampoa in September.)"
+      ]
+    },
+    {
+      "id": "middle-passage-ship",
+      "type": "european-sailing-ship",
+      "culture": "British, French and Dutch",
+      "water": {
+        "kind": "sea_lane",
+        "name": "The Gold Coast to Barbados and Jamaica",
+        "points": [
+          [5.0, -1.35],
+          [3.5, -2.5],
+          [1.0, -8.0],
+          [1.5, -20.0],
+          [6.0, -38.0],
+          [13.0, -58.5],
+          [13.45, -60.0],
+          [13.6, -61.0],
+          [15.0, -68.0],
+          [17.3, -75.5],
+          [17.75, -76.8]
+        ],
+        "note": "the slave ships' Middle Passage: south from the Gold Coast to the trade winds, then west to the sugar islands"
+      },
+      "era": ["1640 CE", "1807 CE"],
+      "traffic_per_100km": 0.2,
+      "calls": [
+        "era: from sugar's start on Barbados (about 1640) to Britain's abolition of the trade (1807)",
+        "route: one lane from the Gold Coast stands for the whole West African coast"
+      ],
+      "citations": [
+        "SlaveVoyages, Introductory Maps to the Transatlantic Slave Trade. https://legacy.slavevoyages.org/blog/all-intro-maps (Winds and currents set the northern system's routes; eighty percent of the captives were taken to sugar-growing places.)"
+      ]
+    },
+    {
       "id": "carrera-de-indias",
       "type": "european-sailing-ship",
       "culture": "Spanish",

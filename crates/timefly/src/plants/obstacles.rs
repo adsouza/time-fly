@@ -20,7 +20,7 @@ use crate::scatter::ScatterInstance;
 use crate::scene::obstacles::{
     BOULDER_COLLIDER_SHARE, BoxObstacles, MAX_OBSTACLES, MovingObstacles, NearObstacles,
     NearTreeTops, OBSTACLE_REACH_M, OBSTACLE_REBUILD_M, ObstacleSystems, SurveyObstacles, TreeTop,
-    mobile, plant_obstacle, tree_top, with_moving,
+    Underground, mobile, plant_obstacle, tree_top, with_moving,
 };
 use crate::voxel::RockObstacles;
 
@@ -153,6 +153,7 @@ type OtherObstacles<'w> = (
     Option<Res<'w, RockObstacles>>,
     Option<Res<'w, crate::scene::obstacles::LandmarkObstacles>>,
     Option<Res<'w, BoxObstacles>>,
+    Option<Res<'w, Underground>>,
 );
 
 /// Rebuilds [`NearObstacles`] when the fly has moved [`OBSTACLE_REBUILD_M`] or the tiles near it
@@ -162,7 +163,7 @@ fn update_near_obstacles(
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
     roads: Query<(Entity, &SurveyObstacles)>,
-    (mobile, moving, aviation, voxel, landmarks, boxes): OtherObstacles,
+    (mobile, moving, aviation, voxel, landmarks, boxes, underground): OtherObstacles,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
@@ -178,6 +179,15 @@ fn update_near_obstacles(
         return;
     };
     let p = fly.pos_m;
+    if Underground::holds(underground.as_deref(), p) {
+        // The nearest are chosen by their distance along the ground: the wood and the streets on
+        // the hill above would take the place of the mine's own walls.
+        let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
+        near.set_if_neq(NearObstacles(with_moving(&[], built, p)));
+        tops.set_if_neq(NearTreeTops::default());
+        *build = ObstacleBuild::default();
+        return;
+    }
     let rock_set: &[ScatterInstance] = rocks.as_deref().map_or(&[], |r| &r.rocks);
     let voxel_set: &[Obstacle] = voxel.as_deref().map_or(&[], |v| &v.0);
     let print = fingerprint(

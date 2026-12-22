@@ -758,6 +758,8 @@ pub struct TileJob {
     mapped_grounds: Vec<Ground>,
     modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
+    /// How densely the present-day survey builds the ground round the tile.
+    surveyed_roofs: crate::surveyed_city::SurveyedRoofs,
     /// World-space roof tops of accepted modern buildings, used to verify elevated `base > 0`
     /// parts actually have a supporting structure beneath them.
     placed_modern_tops: SurveyGround<f32>,
@@ -812,6 +814,8 @@ struct Placement {
     style: Style,
     platform_top_m: Option<f32>,
     urban: bool,
+    /// A district generated for a recorded city.
+    city: bool,
     carthage: bool,
 }
 
@@ -824,6 +828,7 @@ impl Placement {
             style: site.style,
             platform_top_m: site.platform_top_m,
             carthage: matches!(site.origin, SiteOrigin::Fabric(d) if d.carthage),
+            city: matches!(site.origin, SiteOrigin::Fabric(_)),
             urban: site.tier >= timefly_core::settlement::Tier::MarketTown,
         }
     }
@@ -916,7 +921,8 @@ impl Placement {
                 b.footprint.half[0] < 8.0,
             )
         } else {
-            source.kits.family(self.kit).mesh(b.form, self.climate)
+            let mesh = source.kits.family(self.kit).mesh(b.form, self.climate);
+            crate::meshes::at_height(mesh, b.height_m)
         }
     }
 
@@ -1155,6 +1161,7 @@ impl TileJob {
             mapped_grounds: Vec::new(),
             modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
+            surveyed_roofs: crate::surveyed_city::SurveyedRoofs::default(),
             placed_modern_tops: SurveyGround::default(),
             pending_modern_elevated: Vec::new(),
         }
@@ -1283,6 +1290,7 @@ impl TileJob {
             return Stage::Field { next: 0 };
         };
         let age = source.grid.spec.snapshot;
+        let site = self.as_surveyed(basis, site, age.calendar_year());
         if let Some(d) = crate::suburbs::district(&site)
             && let Some(carry) = SiteCarry::new(basis, &site)
         {
@@ -1311,6 +1319,27 @@ impl TileJob {
         } else {
             Stage::Fit(site, WaterFit::new(&site, laid))
         }
+    }
+
+    /// `site`, laid as densely as the present-day survey builds its ground, where there is one.
+    fn as_surveyed(
+        &self,
+        basis: &timefly_core::region::frame::FrameBasis,
+        site: Site,
+        year: f64,
+    ) -> Site {
+        let Some(centre) = basis.dir_to_local(site.centre) else {
+            return site;
+        };
+        let (lat, lon) =
+            timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(site.centre));
+        crate::surveyed_city::as_surveyed(
+            site,
+            &self.surveyed_roofs,
+            DVec2::from(centre),
+            [lat, lon],
+            year,
+        )
     }
 
     /// Fits a batch of `site`'s buildings to the water; once fitted, adds its landing and farm
@@ -1501,6 +1530,12 @@ impl TileJob {
         band: Band,
     ) -> bool {
         if band == Band::Mapped && self.replacements.overlaps(&b.footprint) {
+            return false;
+        }
+        if placement.city
+            && !matches!(band, Band::Mapped | Band::Detached)
+            && self.surveyed_roofs.near(b.footprint.centre)
+        {
             return false;
         }
         let Some(mut placed) = placement.seat(source, &self.survey, roofs, b, band) else {
@@ -1985,6 +2020,7 @@ impl TileJob {
         let kit = source.kits.kits.for_family("metro");
         let survey = &mut self.survey;
         let placed_ground = &mut self.placed_modern_ground;
+        let surveyed_roofs = &mut self.surveyed_roofs;
         self.inputs
             .step_modern(&basis, self.key, |b, owns, part, base, pad, tank| {
                 let f = &b.footprint;
@@ -1993,6 +2029,7 @@ impl TileJob {
                     // As with OHM, even across tile edges, reserve the measured outline
                     // and support short enclosed gaps. Elevated decks leave ground open.
                     Arc::make_mut(&mut survey.blocks).insert_outline(&corners);
+                    surveyed_roofs.insert(f);
                 }
                 if !owns && (!part || base > 0. || skyline.roofs.is_empty()) {
                     return;
@@ -2049,6 +2086,7 @@ impl TileJob {
                 let (host_kit, host_style) =
                     modern_host_style(source, &basis, kit, b.material, x, z);
                 let placement = Placement {
+                    city: false,
                     kit: host_kit,
                     style: host_style,
                     urban: true,
@@ -2129,6 +2167,7 @@ impl TileJob {
             let [x, z] = f.centre;
             let host_height_m = b.height_m;
             let placement = Placement {
+                city: false,
                 kit,
                 style: Style::Metro,
                 urban: true,

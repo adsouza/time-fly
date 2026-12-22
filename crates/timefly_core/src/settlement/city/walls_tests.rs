@@ -1135,3 +1135,36 @@ fn constantinople_fills_its_sea_walls_out_to_the_tip() {
     assert!(!enclosed(&circuit[..1])[k]);
     assert!(fp.cells[k] > 0);
 }
+
+#[test]
+fn isfahans_wall_leaves_the_shahs_square_open() {
+    for year in [1600, 1655] {
+        let grid = flat_grid(32.6572, 51.6776, year);
+        let square =
+            crate::landmarks::for_region_in(crate::landmarks::table::shipped(), &grid.spec)
+                .into_iter()
+                .find(|p| p.entry.id == "naqsh-e-jahan")
+                .expect("the square stands");
+        let all = walls(&grid);
+        let wall = all.iter().find(|w| w.name == "Esfahan").expect("a wall");
+        let frame = grid.spec.frame().basis();
+        let mut near = 0;
+        for run in &wall.runs {
+            for pair in run.windows(2) {
+                for k in 0..=8 {
+                    let t = f64::from(k) / 8.;
+                    let [lat, lon] = [0, 1].map(|i| pair[0][i] + (pair[1][i] - pair[0][i]) * t);
+                    let dir = geo_to_render(latlon_to_geo(lat, lon));
+                    let (x, z) = frame.dir_to_local(dir).unwrap();
+                    let p = DVec2::new(x, z);
+                    assert!(
+                        !square.contains(p, -PROBE_M),
+                        "{year}: the wall crosses the square"
+                    );
+                    near += usize::from(square.contains(p, 100.));
+                }
+            }
+        }
+        assert!(near > 0, "{year}: the wall still comes up to the square");
+    }
+}

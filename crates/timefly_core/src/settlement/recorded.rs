@@ -707,6 +707,80 @@ mod tests {
     }
 
     #[test]
+    fn the_1728_stop_holds_the_towns_of_the_day() {
+        let at = |name: &str, year: f64| {
+            shipped_cities()
+                .iter()
+                .filter(|c| c.name == name)
+                .find_map(|c| c.people_in(year))
+        };
+        // Founded between the 1728 and 1776 stops, or after both.
+        for (name, founded) in [
+            ("Baltimore", 1729),
+            ("Port Louis", 1735),
+            ("Bahawalpur", 1748),
+            ("Yogyakarta", 1755),
+            ("Pittsburgh", 1758),
+            ("Yining", 1762),
+            ("Urumqi", 1763),
+            ("Real de Catorce", 1772),
+            ("Rampur", 1774),
+            ("Louisville", 1778),
+            ("Amarapura", 1783),
+            ("Cincinnati", 1788),
+            ("Odessa", 1794),
+            ("Sokoto", 1809),
+        ] {
+            for year in [1728, 1776] {
+                assert_eq!(
+                    at(name, f64::from(year)).is_some(),
+                    year >= founded,
+                    "{name} in {year}"
+                );
+            }
+        }
+        // New Orleans is ten years old, Jaipur one; Peter's capital is a city and Nader has not
+        // made Mashhad his.
+        assert!(at("New Orleans", 1655.).is_none());
+        assert!((500.0..893.0).contains(&at("New Orleans", 1728.).unwrap()));
+        assert!(at("Jaipur", 1655.).is_none());
+        let jaipur = at("Jaipur", 1728.).unwrap();
+        assert!((1_000.0..40_000.0).contains(&jaipur), "{jaipur}");
+        assert!(at("Saint Petersburg", 1728.).unwrap() > 40_000.0);
+        assert!(at("Mashhad", 1728.).unwrap() < 100_000.0);
+        assert!(at("Mashhad", 1739.).unwrap() > 250_000.0);
+    }
+
+    #[test]
+    fn colonial_towns_of_a_few_thousand_people_are_drawn_as_towns_in_1728() {
+        use crate::settlement::city::footprint::eligible_record;
+        for (name, near) in [
+            ("Boston", [42.358, -71.060]),
+            ("Philadelphia", [39.9505, -75.1455]),
+            ("New York", [40.7068, -74.0103]),
+            ("Quebec", [46.812, -71.215]),
+            ("New Orleans", [29.9585, -90.0645]),
+            ("Santa Fe", [4.598, -74.076]),
+            ("Buenos Aires", [-34.6083, -58.3713]),
+        ] {
+            let city = shipped_cities()
+                .iter()
+                .find(|c| {
+                    c.name_in(1728.) == name
+                        && c.years.contains(&1728.)
+                        && (c.lat_deg - near[0]).hypot(c.lon_deg - near[1]) < 0.01
+                })
+                .unwrap_or_else(|| panic!("no {name} there in 1728"));
+            let people = city.people_in(1728.).unwrap();
+            assert!((500.0..20_000.0).contains(&people), "{name}: {people}");
+            assert!(
+                eligible_record(city, people, YearsBp::of_year(1728)),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn the_shipped_table_has_london_and_beijing_in_1776() {
         let all = shipped_cities();
         assert!(all.len() > 1_500);

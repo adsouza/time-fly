@@ -206,6 +206,19 @@ fn buildings_without_a_true_building_year_wait_for_1900() {
     }
 }
 
+/// A house 12 m by 8 m centred at `(x, 0)`.
+fn house_at(x: f64) -> Outline {
+    let (min, max) = (DVec2::new(x - 6., -4.), DVec2::new(x + 6., 4.));
+    let flat = vec![min, DVec2::new(max.x, min.y), max, DVec2::new(min.x, max.y)];
+    Outline {
+        rings: vec![flat.clone()],
+        triangles: vec![[0, 1, 2], [0, 2, 3]],
+        flat,
+        min,
+        max,
+    }
+}
+
 #[test]
 fn an_old_house_just_off_a_drawn_shore_is_left_out() {
     // The sea west of x = 0, the ground rising 1 m for every metre east.
@@ -217,17 +230,6 @@ fn an_old_house_just_off_a_drawn_shore_is_left_out() {
             *h = side[i % 3];
         }
     }
-    let house = |x: f64| {
-        let (min, max) = (DVec2::new(x - 6., -4.), DVec2::new(x + 6., 4.));
-        let flat = vec![min, DVec2::new(max.x, min.y), max, DVec2::new(min.x, max.y)];
-        Outline {
-            rings: vec![flat.clone()],
-            triangles: vec![[0, 1, 2], [0, 2, 3]],
-            flat,
-            min,
-            max,
-        }
-    };
     for (x, form, year, left_out, why) in [
         (-60., 0, 1655., true, "a house off the shore"),
         (-200., 0, 1655., true, "a house a texel off the shore"),
@@ -238,11 +240,42 @@ fn an_old_house_just_off_a_drawn_shore_is_left_out() {
         (-60., 0, 1929., false, "a house on a later quay"),
     ] {
         assert_eq!(
-            afloat(&source.grid, form, year, &house(x)),
+            afloat(&source.grid, form, year, &house_at(x)),
             left_out,
             "{why}"
         );
     }
+}
+
+#[test]
+fn an_old_house_in_a_rivers_mouth_is_left_out_and_one_up_the_river_stays() {
+    use timefly_core::region::grid::{Field, encode_river};
+    // The sea and the river west of x = 0, the land east of it, on texels 100 m apart.
+    const N: u32 = 41;
+    let grid = |river: &dyn Fn(f64) -> bool| {
+        let mut source = flat_source_at(LAT, LON, -5.);
+        let grid = Arc::get_mut(&mut source.grid).unwrap();
+        (grid.spec.inner_res, grid.spec.apron_res) = (N, N);
+        let half = f64::from(N - 1) * 50.;
+        let x_of = |i: usize| (i as u32 % N) as f32 * 100. - half as f32;
+        let heights = (0..(N * N) as usize).map(x_of).collect();
+        let mut inner = Field::dry(N, 2. * half, heights, vec![[0; 4]; (N * N) as usize]);
+        inner.water_level_m_mut().fill(0.);
+        let row = |i: usize| f64::from(i as u32 / N) * 100. - half;
+        for (i, r) in inner.river_mut().iter_mut().enumerate() {
+            if river(row(i)) {
+                *r = encode_river(50., 0.3, 0., 0.);
+            }
+        }
+        grid.apron = inner.clone();
+        grid.inner = inner;
+        source
+    };
+    let house = house_at(-60.);
+    let mouth = grid(&|z| z < 100.);
+    assert!(afloat(&mouth.grid, 0, 1655., &house));
+    let upriver = grid(&|_| true);
+    assert!(!afloat(&upriver.grid, 0, 1655., &house));
 }
 
 #[test]

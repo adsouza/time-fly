@@ -336,13 +336,14 @@ const CAPTION_WIDTH_FACTOR: f64 = 4.0;
 const CAPTION_HEIGHT_FACTOR: f64 = 3.0;
 
 /// How far beyond its footprint (m) `entry` captions in `stage` (plan D7): scaled by its width
-/// and, for a tall stage, its height.
+/// and, for a tall stage, its height, and never short of the end of its underground halls.
 pub fn caption_radius_m(entry: &Entry, stage: &Stage) -> f64 {
     let [l, w] = entry.footprint.rect;
     let width = CAPTION_WIDTH_FACTOR * (0.5 * l.min(w) + entry.ground.shoulder_m);
     let height = CAPTION_HEIGHT_FACTOR * stage.top_m.unwrap_or(0.0);
     width
         .max(height)
+        .max(entry.ground.halls_m)
         .clamp(CAPTION_RADIUS_MIN_M, CAPTION_RADIUS_MAX_M)
 }
 

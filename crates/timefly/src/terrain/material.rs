@@ -195,6 +195,10 @@ pub struct TerrainLook {
     pub plants: Vec4,
     /// Longitude and latitude rates and centre phase, two waves per wind belt.
     pub dune_waves: [Vec4; 12],
+    /// Where a mine's tunnel comes out of the hill, and the ground is left out: `xyz`, its floor
+    /// at the mouth and where the hill has closed over it (region-local m); `w`, half its width
+    /// and its height (m). Zeros where the region has none.
+    pub mouth: [Vec4; 2],
 }
 
 impl Default for TerrainLook {
@@ -260,6 +264,7 @@ pub fn terrain_look(
                 turn,
             ))
         }),
+        mouth: [Vec4::ZERO; 2],
         plants: {
             let (range, band) =
                 crate::scene::canopy_floor_range(crate::scene::PlantTier::current());
@@ -1465,7 +1470,8 @@ mod tests {
                 "patterns",
                 "sun",
                 "plants",
-                "dune_waves"
+                "dune_waves",
+                "mouth"
             ]
         );
     }

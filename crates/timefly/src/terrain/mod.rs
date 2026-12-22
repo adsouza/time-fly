@@ -142,7 +142,20 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
         grid.spec.snapshot,
     ));
     look.sun.w = f32::from(timefly_core::settlement::city::footprint::garden_suburb_region(grid));
+    look.mouth = mine_mouth(grid);
     look
+}
+
+/// [`TerrainLook::mouth`] for the region's mine: the first by rank, should it have more.
+fn mine_mouth(grid: &RegionGrid) -> [Vec4; 2] {
+    let settings = LodSettings::region();
+    timefly_core::landmarks::for_region(&grid.spec)
+        .iter()
+        .find_map(|p| timefly_landmarks::mouth(grid, &settings, p))
+        .map_or([Vec4::ZERO; 2], |m| {
+            let [a, b] = m.ends.map(|e| e.as_vec3());
+            [a.extend(m.half_width_m), b.extend(m.height_m)]
+        })
 }
 
 /// Whether a region centred on `centre` at `age` paints its city roofscape in the present-day

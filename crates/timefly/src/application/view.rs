@@ -2,8 +2,10 @@
 //! to show. The active region can change before the drawn region does.
 use std::sync::Arc;
 
+use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::flight::underground::Cavity;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
 
@@ -28,6 +30,28 @@ impl PlantReadiness {
 /// The trunks, boulders, buildings and hulls near the fly, nearest first.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct NearObstacles(pub Vec<Obstacle>);
+
+/// The rooms under the region's ground that the fly may enter: its landmarks' mines, published
+/// with their boxes.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct Underground(pub Cavity);
+
+impl Underground {
+    /// [`Cavity::floor_from`] for a system whose region may have no landmarks.
+    pub fn floor_from<'a>(
+        this: Option<&'a Self>,
+        from: DVec3,
+        surface: impl Fn(f64, f64) -> f64 + 'a,
+    ) -> impl Fn(f64, f64) -> f64 + 'a {
+        static SOLID: Cavity = Cavity(Vec::new());
+        this.map_or(&SOLID, |u| &u.0).floor_from(from, surface)
+    }
+
+    /// Whether the fly at `p` is in one of them.
+    pub fn holds(this: Option<&Self>, p: DVec3) -> bool {
+        this.is_some_and(|u| u.0.contains(p))
+    }
+}
 
 /// The system that rebuilds [`NearObstacles`]: after navigation has placed the fly, before
 /// the fly steps.
