@@ -100661,6 +100661,75 @@
           ]
         }
       ]
+    },
+    {
+      "id": "brasilia-cathedral",
+      "rank": 1184,
+      "group": "brasilia-cathedral",
+      "name": "Brasília Cathedral",
+      "category": "church",
+      "anchor": [
+        -15.798259,
+        -47.875519
+      ],
+      "yaw_deg": 287.7,
+      "footprint": {
+        "rect": [
+          122,
+          106
+        ],
+        "clear_m": [
+          71,
+          91
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.5,
+        "cut_m": 2.6,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1970,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "brasilia-cathedral",
+            "phase": "consecrated"
+          },
+          "caption": "Sixteen concrete ribs hold up a crown of glass",
+          "top_m": 45.25,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Bras%C3%ADlia (sixteen columns of 90 t; foundation stone 1958, structure 1960, dedicated 31 May 1970; the entrance tunnel, the reflecting pool 12 m wide, the four evangelists, the three angels of 2.22, 3.4 and 4.25 m; seats for 4,000)",
+            "https://periodicos.pucminas.br/Arquiteturaeurbanismo/article/download/754/728/2516 (the nave about 3 m under the plaza; the ramp and tunnel of black granite set square to the Esplanada; the altar, the pulpit to its right and the higher choir to its left; the baptistery's white egg to the left of the ramp)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the pool, the paving and the bearings of the sixteen ribs, which the plan follows)",
+            "https://portalrevistas.ucb.br/index.php/cau/article/download/5414/3410/22009 (sixteen triangles of glass 10 m wide and 30 m high; the four bells given by Spain)",
+            "Builder's estimates: the ribs' curve, the bell tower's place, the waves of the stained glass, the furnishings and lamps are simplified"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "brasilia-cathedral",
+            "phase": "stained-glass"
+          },
+          "caption": "Waves of stained glass light the sunken nave",
+          "top_m": 45.25,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Bras%C3%ADlia (Marianne Peretti's glass in blue, white, brown and green, 1990; the bell tower of 20 m and the baptistery)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_Bras%C3%ADlia (sixteen columns of 90 t; foundation stone 1958, structure 1960, dedicated 31 May 1970; the entrance tunnel, the reflecting pool 12 m wide, the four evangelists, the three angels of 2.22, 3.4 and 4.25 m; seats for 4,000)",
+            "https://periodicos.pucminas.br/Arquiteturaeurbanismo/article/download/754/728/2516 (the nave about 3 m under the plaza; the ramp and tunnel of black granite set square to the Esplanada; the altar, the pulpit to its right and the higher choir to its left; the baptistery's white egg to the left of the ramp)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the pool, the paving and the bearings of the sixteen ribs, which the plan follows)",
+            "https://portalrevistas.ucb.br/index.php/cau/article/download/5414/3410/22009 (sixteen triangles of glass 10 m wide and 30 m high; the four bells given by Spain)",
+            "Builder's estimates: the ribs' curve, the bell tower's place, the waves of the stained glass, the furnishings and lamps are simplified"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -23,7 +23,8 @@ impl WayIn {
     }
 
     /// Where the eye hovers for it: out from under whatever stands over the way (a portico, an
-    /// iwan) into the open, at the height of the doors' upper half.
+    /// iwan) into the open, at the height of the doors' upper half; higher over a door sunk below
+    /// the ground before it.
     fn hover(&self, solid: &[Collider]) -> Vec3 {
         let y = (self.y[0] + 0.7 * (self.y[1] - self.y[0])).min(self.y[0] + 12.0);
         let out = |m: f32| {
@@ -37,13 +38,36 @@ impl WayIn {
                 [0.0, 0.5, 1.0].iter().all(|t| open(out(m + t * OUT_M)))
             })
             .unwrap_or(MOST_OUT_M);
-        out(clear + OUT_M)
+        let at = out(clear + OUT_M);
+        at + Vec3::Y * self.sunk(solid, at)
+    }
+
+    /// How deep the way lies under the paving to either side of `at`, before it: none where only
+    /// one side is raised, or where walls and not paving rise there.
+    fn sunk(&self, solid: &[Collider], at: Vec3) -> f32 {
+        let side = self.inward.perp() * BESIDE_M;
+        let depth = |by: Vec2| {
+            let p = at + Vec3::new(by.x, 0.0, by.y);
+            let tops = solid.iter().filter(|c| {
+                let d = p - c.centre;
+                let flat = Vec2::from_angle(c.yaw).rotate(d.xz()).abs();
+                flat.x < c.half.x && flat.y < c.half.z
+            });
+            let top = tops.fold(self.y[0], |t, c| t.max(c.centre.y + c.half.y));
+            top - self.y[0]
+        };
+        let least = depth(side).min(depth(-side));
+        if least < DEEPEST_M { least } else { 0.0 }
     }
 }
 
 /// How far (m) before the building the eye hovers, and the deepest porch it comes out from under.
 const OUT_M: f32 = 4.0;
 const MOST_OUT_M: f32 = 40.0;
+/// How far (m) to either side of the eye the ground is looked at for a sunken way in, and how deep
+/// one may lie.
+const BESIDE_M: f32 = 5.0;
+const DEEPEST_M: f32 = 4.5;
 /// How far (m) over the roof it hovers from afar.
 const OVER_M: f32 = 12.0;
 /// The eye comes down from the roof to the entrance, and its arrow appears, as the fly comes from
@@ -165,6 +189,29 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_eye_rises_over_a_ramp_only() {
+        let hover = |id: &str| {
+            let m = &lit(id)[0];
+            m.ways_in[0].hover(&m.colliders).y
+        };
+        // Over the plaza, not down in the ramp with the door.
+        assert!(hover("brasilia-cathedral") > 5.0);
+        let lifted: Vec<_> = ENTERABLE
+            .iter()
+            .filter(|(id, _)| {
+                lit(id).iter().any(|m| {
+                    let up = |w: &WayIn| w.y[0] + (0.7 * (w.y[1] - w.y[0])).min(12.0);
+                    m.ways_in
+                        .iter()
+                        .any(|w| w.hover(&m.colliders).y > up(w) + 0.5)
+                })
+            })
+            .map(|(id, _)| *id)
+            .collect();
+        assert_eq!(lifted, ["brasilia-cathedral"]);
     }
 
     #[test]
