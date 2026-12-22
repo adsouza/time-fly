@@ -57,6 +57,7 @@ use std::sync::LazyLock;
 /// Prehistoric rock art occupies 1152–1177, and the Sistine Chapel takes 1178.
 /// The University of Waterloo, a later campus on five sites, takes 1179, and Osaka Castle and
 /// Edo Castle take 1180–1181.
+/// Pisa's Campo dei Miracoli takes 1182.
 /// Brasília Cathedral takes 1184.
 /// Isfahan's great square and the Sheikh Lotfollah Mosque on it take 1185–1186.
 pub const MAX_RANK: u32 = 1186;

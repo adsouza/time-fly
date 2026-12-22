@@ -50,6 +50,14 @@ async def check_graphics_progress(browser, url):
         )
         == "none"
     )
+    # The loading music asks for a gesture, then plays (the page runs on without it if it can't).
+    offer = page.locator("#startup-music")
+    await expect(offer).to_be_visible()
+    async with page.expect_response(re.compile(r"/loading-music\.mp3")) as music:
+        await page.mouse.click(5, 5)
+    assert (await music.value).ok
+    await expect(offer).to_be_hidden()
+
     await page.evaluate("timeFlyStartup.stop()")
     await expect(bar).to_have_count(0)
     await page.close()

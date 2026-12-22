@@ -100022,7 +100022,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 20
+        "shoulder_m": 20,
+        "lawn": true
       },
       "tier": 2,
       "kind": "surveyed",
@@ -100160,7 +100161,8 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 25
+        "shoulder_m": 25,
+        "lawn": true
       },
       "tier": 2,
       "kind": "surveyed",
@@ -100728,6 +100730,111 @@
             "https://portalrevistas.ucb.br/index.php/cau/article/download/5414/3410/22009 (sixteen triangles of glass 10 m wide and 30 m high; the four bells given by Spain)",
             "Builder's estimates: the ribs' curve, the bell tower's place, the waves of the stained glass, the furnishings and lamps are simplified"
           ]
+        }
+      ]
+    },
+    {
+      "id": "pisa-campo-dei-miracoli",
+      "rank": 1182,
+      "group": "pisa-campo-dei-miracoli",
+      "name": "Leaning Tower of Pisa",
+      "category": "religious sites",
+      "anchor": [43.723268, 10.395345],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [84, 232]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          43.723142,
+          10.395445
+        ],
+        "rect": [
+          176,
+          290
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "https://whc.unesco.org/en/list/395 (the Piazza del Duomo: the monuments stand on one wide lawn inside the medieval wall; the rectangle is measured from OpenStreetMap's lawn and wall)."
+        ]
+      },
+      "stages": [
+        {
+          "from": 1118,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli", "phase": "cathedral"
+          },
+          "caption": "the cathedral, consecrated in 1118",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pisa_Cathedral (begun 1064, consecrated 1118)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plans of the cathedral, the baptistery and the tower"
+          ],
+          "top_m": 50.0
+        },
+        {
+          "from": 1178,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli", "phase": "rising"
+          },
+          "caption": "the baptistery and the bell tower rising",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pisa_Baptistery (begun 1152)",
+            "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa (begun 1173; it began to sink in 1178)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plans of the cathedral, the baptistery and the tower"
+          ],
+          "top_m": 50.0
+        },
+        {
+          "from": 1372,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli", "phase": "leaning"
+          },
+          "caption": "the bell tower finished, already leaning",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa (bell chamber 1372, 55.86 m)",
+            "https://en.wikipedia.org/wiki/Pisa_Baptistery (finished 1363, 54.86 m)",
+            "The lean drawn from 1372, 1.6 degrees, is an estimate: the tower tipped as it was built, and its upper storeys were made to lean back"
+          ],
+          "top_m": 56.0
+        },
+        {
+          "from": 1838,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli", "phase": "steep"
+          },
+          "caption": "the tower leaning at its steepest",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa (5.5 degrees before the works of 1993 to 2001)"
+          ],
+          "top_m": 56.0
+        },
+        {
+          "from": 2001,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli"
+          },
+          "caption": "the tower eased back to four degrees",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa (3.97 degrees since the works)"
+          ],
+          "top_m": 56.0
         }
       ]
     },

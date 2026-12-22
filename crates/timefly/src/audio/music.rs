@@ -12,6 +12,8 @@
 //!   needs a few hundred kilobytes, which are asked for as soon as it is known where the fly is
 //!   going; only one such piece's recordings are kept at a time. A launch with the ambient sound
 //!   off, or with no audio device, never fetches any.
+//! - **On the web** the loading screen has music of its own, a recording that the page plays
+//!   (`packaging/web/loading-music.js`); [`relieve_the_page`] ends it as this music starts.
 //! - **Who plays.** A [`Performer`] sits on the music's track as an effect and writes the sound on
 //!   Kira's audio thread. It has two chairs, one for the globe's piece and one for the cloud's, so
 //!   that one can fade while the other starts. The game hands it [`Player`]s and names the piece
@@ -394,6 +396,37 @@ pub(super) fn take_places(mut orchestra: ResMut<Orchestra>) {
     }
 }
 
+/// Whether the loading screen's music should stop: the globe's own is about to be heard, or the
+/// player wants none, or the fly has left the open air over the globe.
+fn done_waiting(orchestra: &Orchestra, settings: &SoundSettings, globe_up: bool) -> bool {
+    let to_play = settings.ambient && settings.audible();
+    let over_globe = orchestra.stand.wanted.load(Ordering::Relaxed) == GLOBE;
+    !to_play || (globe_up && (!over_globe || orchestra.globe.seated_at != 0))
+}
+
+/// Ends the web page's loading music, once, when the game has no more need of it.
+pub(super) fn relieve_the_page(
+    orchestra: Res<Orchestra>,
+    settings: Res<SoundSettings>,
+    globe: Option<Res<GlobeRenderStatus>>,
+    mut done: Local<bool>,
+) {
+    let up = globe.is_some_and(|g| matches!(*g, GlobeRenderStatus::Interactive { .. }));
+    if *done || !done_waiting(&orchestra, &settings, up) {
+        return;
+    }
+    *done = true;
+    #[cfg(target_arch = "wasm32")]
+    {
+        #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
+        extern "C" {
+            #[wasm_bindgen::prelude::wasm_bindgen(js_name = endLoadingMusic)]
+            fn end_loading_music();
+        }
+        end_loading_music();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::Path;
@@ -530,6 +563,32 @@ mod tests {
         app.update();
         loudest(&mut performer, 4);
         assert_eq!(loudest(&mut performer, 4), 0.0);
+    }
+
+    #[test]
+    fn the_pages_music_plays_until_the_globes_is_ready_or_unwanted() {
+        let on = SoundSettings::default();
+        let (mut app, _performer) = over_the_globe_app(on, None);
+        let done = |app: &App, settings: SoundSettings, up| {
+            done_waiting(app.world().resource::<Orchestra>(), &settings, up)
+        };
+        app.update();
+        assert!(!done(&app, on, false), "the globe is still loading");
+        assert!(!done(&app, on, true), "the instruments are still coming");
+        let quiet = SoundSettings {
+            ambient: false,
+            ..on
+        };
+        assert!(done(&app, quiet, false));
+        assert!(done(&app, SoundSettings { muted: true, ..on }, false));
+        until_seated(&mut app);
+        assert!(done(&app, on, true));
+        // A flight taken up again dives before the globe's music is ready.
+        let (mut app, _performer) = over_the_globe_app(on, None);
+        app.world_mut().resource_mut::<Navigation>().density = 0.1;
+        app.update();
+        assert!(!done(&app, on, false));
+        assert!(done(&app, on, true));
     }
 
     #[test]

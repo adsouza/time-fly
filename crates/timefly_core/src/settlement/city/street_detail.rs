@@ -66,6 +66,20 @@ impl Style {
     pub fn red_lanes(self) -> bool {
         (self.0 >> 3) & 1 != 0
     }
+
+    /// Whether cycle lanes and tracks are painted green: North America's (the US's green
+    /// coloured pavement, adopted from 2011, Canada's and Mexico City's after it), Australia's
+    /// and New Zealand's. The street packs mark North America by its mast-arm signals;
+    /// [`country_style`] sets [`GREEN_LANES`] for all of them.
+    pub fn green_lanes(self) -> bool {
+        !self.red_lanes() && (self.mounting() == Mounting::MastArms || self.0 & GREEN_LANES != 0)
+    }
+
+    /// This style with `city`'s green lanes ([`country_style`]'s bit): the street packs carry
+    /// no such bit, so a present-day street takes it from the city it runs through.
+    pub fn with_lanes_of(self, city: Style) -> Style {
+        Style(self.0 | city.0 & GREEN_LANES)
+    }
 }
 
 /// What a crossing's paint looks like.
@@ -381,6 +395,18 @@ pub fn crossing_markings(year: f64, style: Style) -> Option<Markings> {
 /// [`Style`]'s bit for a North American country (its crossings keep two lines): above the bits
 /// the street packs use.
 const NORTH_AMERICA: u8 = 1 << 4;
+/// Its cycle lanes and tracks are painted green ([`Style::green_lanes`]).
+const GREEN_LANES: u8 = 1 << 5;
+/// The countries (as `data/culture/cities/cities.json` names them) that paint their cycle lanes
+/// green.
+const GREEN_LANE_COUNTRIES: &[&str] = &[
+    "United States of America",
+    "Canada",
+    "Mexico",
+    "Puerto Rico",
+    "Australia",
+    "New Zealand",
+];
 
 /// The countries (as `data/culture/cities/cities.json` names them) whose traffic keeps left
 /// today.
@@ -473,7 +499,13 @@ pub fn country_style(name: &str, country: &str, year: f64) -> Style {
         "Japan" => 2,
         _ => 0,
     };
-    Style(u8::from(left) | mounting << 1 | if american { NORTH_AMERICA } else { 0 })
+    let green = GREEN_LANE_COUNTRIES.contains(&country);
+    Style(
+        u8::from(left)
+            | mounting << 1
+            | if american { NORTH_AMERICA } else { 0 }
+            | if green { GREEN_LANES } else { 0 },
+    )
 }
 
 /// The sidewalk's width (m) on each side of a generated city's street `gap_m` wide from block

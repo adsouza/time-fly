@@ -10,6 +10,7 @@ mod buckingham;
 mod facade;
 mod hanoi;
 mod long_bien;
+mod pisa;
 mod santa_justa;
 mod sforza;
 mod tower_of_london;
@@ -26,6 +27,7 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "long-bien-bridge" => long_bien::long_bien(s, ends),
         "milan-sforza-castle" => sforza::sforza_castle(s),
         "one-pillar-pagoda" => hanoi::one_pillar(s),
+        "pisa-campo-dei-miracoli" => pisa::campo_dei_miracoli(s),
         "st-josephs-cathedral-hanoi" => hanoi::st_josephs(s),
         "london-buckingham-palace" => buckingham::buckingham_palace(s),
         "london-tower-of-london" => tower_of_london::tower_of_london(s),

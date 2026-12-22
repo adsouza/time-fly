@@ -72,7 +72,7 @@ def windows():
                 dx = dy / math.cos(math.radians(abs(lat) + dy))
                 boxes.append((lon - dx, lat - dy, lon + dx, lat + dy))
             yield f"{metro['id']}-{i}", boxes
-    for filename in ("districts.json", "models.json", "model-edges.json", "travel.json", "natural.json", "neighbourhoods.json", "city-gaps.json", "historic-cities.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json", "waterloo.json"):
+    for filename in ("districts.json", "models.json", "model-edges.json", "travel.json", "natural.json", "neighbourhoods.json", "city-gaps.json", "historic-cities.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json", "waterloo.json", "pisa.json"):
         for district in json.loads((TABLES / filename).read_bytes()):
             lat, lon = district["center"]
             dy = district["half_width_m"] / METRES
@@ -206,7 +206,10 @@ def rect(part):
     long_m, short_m = long_m * scale, short_m * scale
     if short_m < MIN_SIDE_M:
         return None
+    # A bearing a rounding error below zero wraps to pi itself, which is east again.
     bearing %= math.pi
+    if bearing >= math.pi:
+        bearing = 0.0
     lat = lat0 + centre.y / METRES
     lon = lon0 + centre.x / sx
     return lat, lon, min(long_m / 2, MAX_HALF_M), min(short_m / 2, MAX_HALF_M), bearing

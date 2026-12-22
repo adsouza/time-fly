@@ -69,6 +69,8 @@ can go round, and writes the files, their entries in `manifest.json` and the tab
 from (`crates/timefly_score/data/instruments.json`), so change the script rather than the files.
 The music itself is in `crates/timefly_score/data/`: `deep_time.mid`, over the globe, written by
 `tools/music/compose.py`, and `clouds/*.mid`, one short piece for each part of the world, written
-by `tools/music/compose_clouds.py`. The libraries have no sitar, koto, oud, erhu or gamelan, so
+by `tools/music/compose_clouds.py`. `loading.mid` is the web page's loading music, which
+`tools/music/compose_loading.py` writes together with the recording the page plays,
+`packaging/web/loading-music.mp3`. The libraries have no sitar, koto, oud, erhu or gamelan, so
 their nearest relatives play. The `beast_*` files are not recordings: `tools/music/beasts.py` makes
 them.
