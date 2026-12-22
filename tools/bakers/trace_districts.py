@@ -81,11 +81,18 @@ TOKYO = (
     "and Urayasu; outlines are OpenStreetMap's neighbourhoods via Overture Maps "
     f"{made.RELEASE}, grouped by the stops between which each was filled"
 )
-EDO_FILL = [
-    "築地", "佃", "八丁堀", "新富", "銀座", "有楽町", "内幸町", "日比谷公園", "新川", "越中島", "永代",
-    "佐賀", "福住", "門前仲町", "木場", "東陽", "古石場", "牡丹", "冬木", "白河", "平野", "三好", "新橋",
-    ("湊", (139.78, 35.671)), "明石町", ("入船", (139.777, 35.672)), "深川", ("富岡", (139.799, 35.671)),
-    "石島", "千石", "扇橋", "猿江", "住吉", "毛利", "東新橋", "浜松町",
+# Edo's fill by when it was made: the Hibiya inlet and the shore south of it before the 1655 stop,
+# Tsukuda-jima on its flat, then Tsukiji's shore and Fukagawa after the great fire of 1657.
+HIBIYA_FILL = [
+    "八丁堀", "銀座", "有楽町", "内幸町", "日比谷公園", "新川", "新橋", "東新橋", "浜松町",
+]
+TSUKUDA_FILL = ["佃"]
+TSUKIJI_FILL = [
+    "築地", "新富", ("湊", (139.78, 35.671)), "明石町", ("入船", (139.777, 35.672)),
+]
+FUKAGAWA_FILL = [
+    "越中島", "永代", "佐賀", "福住", "門前仲町", "木場", "東陽", "古石場", "牡丹", "冬木", "白河", "平野", "三好",
+    "深川", ("富岡", (139.799, 35.671)), "石島", "千石", "扇橋", "猿江", "住吉", "毛利",
 ]
 MEIJI_FILL = [
     "月島", "勝どき", "芝浦", ("海岸", (139.758, 35.645)), "白石町", "扇町", "浅野町", "大川町", "安善町", "末広町",
@@ -527,9 +534,18 @@ AREAS = [
         "bbox": (139.70, 35.40, 140.15, 35.72),
         "source": TOKYO,
         "pieces": [
-            ("tokyo-edo-fill", "Edo's fill: the Hibiya inlet, Ginza, Tsukiji and Fukagawa", 1700,
-             "Filled from the 1590s through the 17th century; any year between the 1526 and 1776 stops draws the same.",
-             ("names", EDO_FILL, []), []),
+            ("tokyo-hibiya-fill", "Edo's first fill: the Hibiya inlet, Ginza's shore and Shiodome", 1620,
+             "Filled for the castle town from the 1590s, the inlet mostly by the 1620s, and its last piece, Hama-rikyu's garden, in 1654; any year between the 1600 and 1655 stops draws the same. https://en.wikipedia.org/wiki/Hama-riky%C5%AB_Gardens",
+             ("names", HIBIYA_FILL, []), []),
+            ("tokyo-tsukuda-fill", "Tsukuda-jima, the fishermen's island", 1644,
+             "Raised on the flat at the Sumida's mouth by fishermen from Settsu and finished in 1644. https://ja.wikipedia.org/wiki/%E4%BD%83_(%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA)",
+             ("names", TSUKUDA_FILL, []), []),
+            ("tokyo-tsukiji-fill", "Tsukiji's shore, filled after the great fire of 1657", 1658,
+             "Filled from 1657 for the Hongan-ji the Meireki fire burned out of Asakusa. https://ja.wikipedia.org/wiki/%E7%AF%89%E5%9C%B0",
+             ("names", TSUKIJI_FILL, []), []),
+            ("tokyo-fukagawa-fill", "Fukagawa, filled east of the Sumida", 1700,
+             "Mostly filled after the Meireki fire of 1657, by about 1700; any year between the 1655 and 1776 stops draws the same.",
+             ("names", FUKAGAWA_FILL, []), []),
             ("tokyo-meiji-fill", "Tokyo Bay's Meiji and Taisho fill: Tsukishima, Shibaura, the Keihin works", 1920,
              "Filled from 1887 (Tsukishima) to 1928 (Asano's Tsurumi and Kawasaki works); any year between the 1857 and 1929 stops draws the same.",
              ("names", MEIJI_FILL, []), []),

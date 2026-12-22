@@ -657,6 +657,56 @@ mod tests {
     }
 
     #[test]
+    fn the_1600_and_1655_stops_hold_the_towns_of_the_day() {
+        let at = |name: &str, country: &str, year: f64| {
+            shipped_cities()
+                .iter()
+                .filter(|c| c.name == name && c.country == country)
+                .find_map(|c| Some((c.name_in(year).to_owned(), c.people_in(year)?)))
+        };
+        const US: &str = "United States of America";
+        // Founded or ended between the 1526 and 1776 stops.
+        for (name, country, year, stands) in [
+            ("Boston", US, 1600., false),
+            ("Boston", US, 1655., true),
+            ("New York", US, 1600., false),
+            ("Philadelphia", US, 1655., false),
+            ("Calcutta", "India", 1655., false),
+            ("Calcutta", "India", 1776., true),
+            ("Gondar", "Ethiopia", 1600., false),
+            ("Versailles", "France", 1655., false),
+            ("Nagoya", "Japan", 1600., false),
+            ("Nagoya", "Japan", 1655., true),
+            ("Vijayanagar", "India", 1526., true),
+            ("Vijayanagar", "India", 1600., false),
+            ("Zempoala", "Mexico", 1600., false),
+            ("Hormuz", "Iran", 1600., true),
+            ("Hormuz", "Iran", 1655., false),
+            ("Kaifeng", "China", 1600., true),
+            ("Kaifeng", "China", 1655., false),
+            ("Kaifeng", "China", 1776., true),
+        ] {
+            assert_eq!(
+                at(name, country, year).is_some(),
+                stands,
+                "{name} in {year}"
+            );
+        }
+        let (name, people) = at("New York", US, 1655.).expect("New Amsterdam");
+        assert_eq!((name.as_str(), people), ("New Amsterdam", 1_500.0));
+        assert_eq!(at("New York", US, 1776.).unwrap().0, "New York");
+        assert_eq!(at("Jakarta", "Indonesia", 1600.).unwrap().0, "Jayakarta");
+        assert_eq!(at("Jakarta", "Indonesia", 1655.).unwrap().0, "Batavia");
+        // The sieges and sacks of the 1630s to 1660s.
+        assert!(at("Magdeburg", "Germany", 1600.).unwrap().1 > 20_000.0);
+        assert!(at("Magdeburg", "Germany", 1655.).unwrap().1 < 3_000.0);
+        assert!(at("Chengdu", "China", 1655.).unwrap().1 < 3_000.0);
+        assert!(at("Makassar", "Indonesia", 1655.).unwrap().1 > 90_000.0);
+        assert!(at("Makassar", "Indonesia", 1776.).unwrap().1 < 10_000.0);
+        assert!(at("Malacca", "Malaysia", 1655.).unwrap().1 < 4_000.0);
+    }
+
+    #[test]
     fn the_shipped_table_has_london_and_beijing_in_1776() {
         let all = shipped_cities();
         assert!(all.len() > 1_500);

@@ -375,6 +375,7 @@ mod tests {
                 "Byblos",
                 "Hebron",
                 "Kerch",
+                "Kitchener",
                 "Sidon",
                 "Siem Reap",
                 "Yanshi",

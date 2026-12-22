@@ -59,13 +59,21 @@ LOWER_MANHATTAN = (
 # shared source, the streets (name and a [west, south, east, north] filter on their points),
 # the street's bearing (degrees, along it; or the bearing and the bin length in metres, for a
 # street with many carriageways and ramps), the bearing out over the water, and how far (m) the
-# centreline runs on past its ends (so neighbouring pieces overlap).
+# centreline runs on past its ends (so neighbouring pieces overlap). An optional "dry" ring ([lat,
+# lon]) is ground that stood before every fill, cut out of the pieces.
 AREAS = [
     {
         "harbour": "new-york",
         "island": (-74.008, 40.710),
         "bbox": (-74.025, 40.698, -73.965, 40.722),
         "source": LOWER_MANHATTAN,
+        # New Amsterdam's strand on the Castello Plan (1660): the houses along Pearl Street and
+        # Fort Amsterdam (OpenHistoricalMap) stood behind it, seaward of today's street lines.
+        "dry": [
+            (40.7060, -74.0138), (40.7056, -74.0151), (40.7046, -74.0156), (40.7036, -74.0154),
+            (40.7029, -74.0148), (40.7025, -74.0142), (40.7023, -74.0133), (40.7023, -74.0126),
+            (40.7027, -74.0117), (40.7031, -74.0110), (40.7036, -74.0103), (40.7050, -74.0110),
+        ],
         "pieces": [
             ("manhattan-pearl-street", "Lower Manhattan's East River shore, Pearl Street out to Water Street", 1730, "",
              [("Pearl Street", (-74.0135, -90, -74.0002, 40.7097))], 60, 135, 120),
@@ -84,6 +92,26 @@ AREAS = [
              [("Greenwich Street", (-180, -90, 180, 40.7175))], 15, 270, 120),
             ("battery-park-city", "Battery Park City, West Street out", 1976, "",
              [("West Street", (-180, 40.704, -74.0115, 40.718))], (15, 120), 270, 120),
+        ],
+    },
+]
+
+# Pieces drawn by hand, as written: no street marks their old shore.
+BY_HAND = [
+    {
+        "id": "batavia-shore",
+        "name": "The shore north of Batavia's castle",
+        "made_ce": 1750,
+        "source": (
+            "Batavia Castle (1619 to 1809) stood at the Ciliwung's mouth, with a wall and a gate on "
+            "the sea (Wikipedia, Batavia Castle); the river's mud has since carried the shore out "
+            "past it. Drawn by hand from the castle's site, approximate; any year between the 1655 "
+            "and 1776 stops draws the same."
+        ),
+        "ring": [
+            [-6.096, 106.765], [-6.112, 106.783], [-6.1225, 106.798], [-6.1262, 106.806],
+            [-6.1266, 106.8165], [-6.1235, 106.829], [-6.112, 106.852], [-6.097, 106.88],
+            [-6.088, 106.88], [-6.088, 106.765],
         ],
     },
 ]
@@ -260,6 +288,7 @@ def trace(area, harbours_path):
     parts = list(getattr(land, "geoms", [land]))
     island = next(q for q in parts if q.contains(Point(metres(*area["island"]))))
     reach = island.buffer(REACH_M).buffer(-20).buffer(20)
+    dry = Polygon([metres(lon, lat) for lat, lon in area.get("dry", [])])
     names = {name for piece in area["pieces"] for name, _ in piece[4]}
     segs = segments(area["bbox"], names)
     out = []
@@ -277,7 +306,7 @@ def trace(area, harbours_path):
         v = (math.sin(math.radians(out_bearing)) * STRIP_M, math.cos(math.radians(out_bearing)) * STRIP_M)
         c = list(line.coords)
         strip = Polygon(c + [(x + v[0], y + v[1]) for x, y in reversed(c)]).buffer(0)
-        poly = strip.intersection(reach)
+        poly = strip.intersection(reach).difference(dry)
         if poly.geom_type != "Polygon":
             poly = max(poly.geoms, key=lambda q: q.area)
         poly = poly.simplify(6)
@@ -341,7 +370,7 @@ def update(out_path, pieces):
 
 @traced
 def main(harbours_path, out_path):
-    update(out_path, [p for area in AREAS for p in trace(area, harbours_path)])
+    update(out_path, [p for area in AREAS for p in trace(area, harbours_path)] + BY_HAND)
 
 
 if __name__ == "__main__":

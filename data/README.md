@@ -639,6 +639,10 @@ where the coarse coast mask placed waterfront buildings in the sea. The Yangon
 box uses a seed in the tidal river to reach the downtown docks. All three
 retain mapped channel widths and approximate earlier shores outside dated edits.
 
+Lisbon's box reaches down the Tagus to Belém, whose tower the coarse mask left several hundred
+metres out in the river, and a box at Zanzibar puts the House of Wonders back on Stone Town's sea
+front.
+
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
 The Guggenheim headland joins the island to the south. For earlier stops the made-land
 outline runs across the base of that point. Its date and the old shore are approximate.
@@ -881,8 +885,11 @@ its seaward side is today's land from [Harbour shores](#harbour-shores) widened 
 Manhattan's East River shore stood on Pearl and Cherry streets until the waterfront moved out
 to Water Street (1730), Front Street (1780) and South Street (1800); its Hudson shore on
 Greenwich Street until it was filled out to West Street (about 1830), with the Battery (filled
-from 1855, joined to Castle Garden about 1869) and Battery Park City (1976) still river. Run
-from the repository root:
+from 1855, joined to Castle Garden about 1869) and Battery Park City (1976) still river. New
+Amsterdam's strand stays dry before all of them: the fort and the houses on the Castello Plan
+(1660) stood seaward of today's street lines. The shore north of Batavia's castle, which had a
+wall and a gate on the sea, is drawn by hand (approximate) and is water before 1750. Run from the
+repository root:
 
 ```sh
 uv run --script tools/bakers/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
@@ -993,8 +1000,9 @@ Dock joining Garden Island to Potts Point (1945), drawn by hand; Istanbul's Yeni
 (2015), drawn by hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
 the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
 filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
-Tokyo Bay's fill in four pieces, one per gap between
-stops: Edo's (1700: the Hibiya inlet, Ginza, Tsukiji, Fukagawa), the Meiji and Taisho fill (1920:
+Tokyo Bay's fill, grouped by the gaps between
+stops: Edo's first (1620: the Hibiya inlet, Ginza's shore, Shiodome), Tsukuda-jima (1644), Tsukiji
+(1658) and Fukagawa (1700) after the great fire of 1657, the Meiji and Taisho fill (1920:
 Tsukishima, Shibaura, the Keihin works), the Showa fill from Kawasaki to Sodegaura (1970), and
 Haneda's offshore runways with the Central Breakwater's outer landfill (2000), each the
 neighbourhoods filled in its years (every level of the divisions theme, grown out over the water
@@ -1385,12 +1393,15 @@ its own Yekaterinburg row. The 1900 “Beruit” observation joins the Beirut po
 Natural Earth 5.1.2's populated places and countries.
 The bake replaces London's pre-Roman outlier with the occupations and population estimates in
 [early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
-exclusive end year. The 1,789 records contain 10,410 population figures. The game draws districts
+exclusive end year. The 1,829 records contain 10,683 population figures. The game draws districts
 for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
 Documented occupations can also draw at smaller sizes, including declining Roman London, the Qutb Shahi
 capital at Golconda and the founding settlement of Byzantion.
 
 [`histories.json`](culture/cities/histories.json) gives the evidence for each dated correction.
+Thirty-nine of them serve the 1600 and 1655 stops: towns founded after 1600 start at their founding
+(Boston, New Amsterdam, Calcutta, Nagoya), lost ones end (Vijayanagar, Hormuz), and sacked or
+flooded ones fall and recover (Magdeburg, Kaifeng, Chengdu).
 With `grow_from_start` the usual town-size floor is reached at the sourced start of the phase,
 and the model grows to its first population observation over that interval. Other records
 retain the usual 100-year lead-in. An optional `historical_at` centres pre-1950 districts on
@@ -1503,7 +1514,7 @@ about 5 GB of tiles per epoch, four at a time):
 uv run --script tools/bakers/bake_ghsl_people.py data/culture/cities data/culture/cities/ghsl_people.json
 ```
 
-[Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series. Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.
+[Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series, and Kitchener, a city under the anchors' cutoff that surrounds a landmark (the University of Waterloo). Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.
 
 The anchors cover the big cities the population tables miss or that outgrew their historic
 city's 25 km: every urban centre of 500,000 people or more in 2025 in the Joint Research Centre's

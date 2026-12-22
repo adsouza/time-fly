@@ -31,6 +31,7 @@ mod hanoi;
 mod hassan_ii;
 mod hattusa;
 mod historic;
+mod japan;
 mod khorsabad;
 mod knossos;
 mod konark;
@@ -63,6 +64,7 @@ mod towers;
 mod ur;
 mod uruk;
 mod vessel;
+mod waterloo;
 mod xian;
 mod yazd;
 mod zhengzhou;
@@ -248,13 +250,14 @@ pub(super) fn build(
         "ferrari-world" => theme_parks::ferrari_world(&mut s),
         "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
         id if id.starts_with("crossing-") => crossings::build(&mut s, id, ends)?,
-        _ => fallback(&mut s, id)?,
+        _ => fallback(&mut s, id, ends)?,
     }
     Some(s.m)
 }
 
-fn fallback(s: &mut Site, id: &str) -> Option<()> {
-    famous::build(s, id)
+fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
+    famous::build(s, id, ends)
+        .or_else(|| japan::build(s, id))
         .or_else(|| beijing::build(s, id))
         .or_else(|| suzhou::build(s, id))
         .or_else(|| yazd::build(s, id))
@@ -287,6 +290,7 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| vessel::build(s, id))
         .or_else(|| rock_art::build(s, id))
         .or_else(|| sistine::build(s, id))
+        .or_else(|| waterloo::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

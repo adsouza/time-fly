@@ -493,9 +493,33 @@ fn home_name(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
         .map(|&(_, name)| name)
 }
 
+/// Kandahar changed hands with the Mughal–Safavid wars, and the borders, which pass by the city,
+/// leave it Mughal to 1740: Abbas I took it in 1622, its governor gave it to Shah Jahan in 1638,
+/// Abbas II took it back in 1649, and the Hotaks threw the Safavids out in 1709. `None` elsewhere
+/// and in other years; `Some(None)` while no empire held it.
+#[expect(clippy::option_option, reason = "no correction here, or no empire")]
+fn kandahar(lon: f64, lat: f64, year: YearCe) -> Option<Option<(&'static str, f64)>> {
+    const HOLDERS: &[(Option<&str>, f64, f64)] = &[
+        (Some("Safavid"), 1622., 1638.),
+        (Some("Mughal"), 1638., 1649.),
+        (Some("Safavid"), 1649., 1709.),
+        (None, 1709., 1738.),
+    ];
+    if !(65.2..66.3).contains(&lon) || !(31.2..32.1).contains(&lat) {
+        return None;
+    }
+    HOLDERS
+        .iter()
+        .find(|&&(_, from, until)| (from..until).contains(&year.0))
+        .map(|&(who, from, _)| who.map(|who| (who, from)))
+}
+
 /// The empire holding a point outside its homeland, with the start of its
 /// run there. Where two borders overlap the later conqueror holds it.
 fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, f64)> {
+    if let Some(held) = kandahar(lon, lat, year) {
+        return held;
+    }
     let (resolution, empires) = &*EMPIRES;
     empires
         .iter()
@@ -607,6 +631,10 @@ mod tests {
         assert_eq!(who(-78.47, -0.18, YearCe(1500.)), Some("Inca"));
         assert_eq!(who(77.21, 28.61, YearCe(1400.)), Some("Delhi Sultanate"));
         assert_eq!(who(77.21, 28.61, YearCe(1650.)), Some("Mughal"));
+        // Kandahar between the Mughals and the Safavids, then the Hotaks'.
+        assert_eq!(who(65.71, 31.61, YearCe(1600.)), Some("Mughal"));
+        assert_eq!(who(65.71, 31.61, YearCe(1655.)), Some("Safavid"));
+        assert_eq!(who(65.71, 31.61, YearCe(1720.)), None);
         // China proper is the Yuan's and the Qing's own; Tibet, Xinjiang,
         // Mongol lands beyond the Wall and Taiwan are not.
         assert_eq!(who(116.4, 39.9, YearCe(1260.)), Some("Mongol"));

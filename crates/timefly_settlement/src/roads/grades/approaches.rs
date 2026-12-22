@@ -136,6 +136,15 @@ const LANES: &[(&str, &[Lane])] = &[
     ),
     ("crossing-old-london", &pair(140.0, 8.)),
     (
+        "long-bien-bridge",
+        &[
+            ([-929., -4.9], [-1., 0.], 3.6),
+            ([-929., 4.9], [-1., 0.], 3.6),
+            ([929., -4.9], [1., 0.], 3.6),
+            ([929., 4.9], [1., 0.], 3.6),
+        ],
+    ),
+    (
         "mont-saint-michel-causeway",
         &[
             // At the mount the road meets the gate. Only continue inland.

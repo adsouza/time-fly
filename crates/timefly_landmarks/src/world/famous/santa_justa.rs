@@ -186,7 +186,8 @@ fn railing(s: &mut Site, rect: [f32; 4], y: f32) {
     }
 }
 
-/// The 25 m footbridge: a deck between two lattice girders on one tall iron pier.
+/// The 25 m footbridge: a deck between two lattice girders on one tall iron pier,
+/// its far end on the terrace of the ruined Carmo convent.
 fn footbridge(s: &mut Site) {
     let (x0, x1) = (7.4, 32.);
     s.block(
@@ -221,5 +222,7 @@ fn footbridge(s: &mut Site) {
             );
         }
     }
-    s.block(PAVING, [32.6, 0., 1.2, 3.6], BRIDGE - 2.4, BRIDGE);
+    // The Carmo terrace's retaining wall, which takes the bridge's uphill end.
+    s.block(PAVING, [32.4, 0., 2.8, 5.6], 0., BRIDGE - 0.4);
+    s.block(PAVING, [32.4, 0., 3.2, 6.], BRIDGE - 0.4, BRIDGE);
 }
