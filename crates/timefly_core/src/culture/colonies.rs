@@ -91,6 +91,17 @@ const OROMIA_HARAR: &[Rule] = &oromia(date(1887, 1, 6));
 const OROMIA_ARSI: &[Rule] = &oromia(y(1887));
 const OROMIA_SHEWA: &[Rule] = &oromia(y(1881));
 
+/// The Dutch East Indies, from when the Company took each part of them.
+const fn indies(from: YearCe) -> [Rule; 5] {
+    [
+        ("Dutch", from, date(1811, 8, 26)),
+        ("British", date(1811, 8, 26), date(1816, 8, 19)),
+        ("Dutch", date(1816, 8, 19), date(1942, 3, 8)),
+        ("Japanese", date(1942, 3, 8), date(1945, 8, 17)),
+        ("Dutch", date(1945, 8, 17), date(1949, 12, 27)),
+    ]
+}
+
 /// Read in order: a box inside a country comes before the whole country.
 const COLONIES: &[Colony] = &[
     // The British Isles (see `isles`): England's conquests, British from
@@ -1556,6 +1567,45 @@ const COLONIES: &[Colony] = &[
             ("Dutch", y(1898), date(1942, 4, 19)),
             ("Japanese", date(1942, 4, 19), date(1944, 4, 22)),
             ("Dutch", date(1944, 4, 22), date(1962, 10, 1)),
+        ],
+    ),
+    // The Company held Batavia from 1619 and grew from there: the Priangan
+    // from Mataram's cession, south Sulawesi from the Treaty of Bongaya,
+    // the rest of Java from the Treaty of Giyanti; Borneo from Banjar's
+    // cession, and southern Sumatra from the fall of Palembang.
+    (
+        "Indonesia",
+        [106.4, -6.6, 107.2, -5.8],
+        &indies(date(1619, 5, 30)),
+    ),
+    (
+        "Indonesia",
+        [106.3, -7.9, 108.8, -5.8],
+        &indies(date(1677, 10, 20)),
+    ),
+    (
+        "Indonesia",
+        [105., -8.9, 114.4, -5.8],
+        &indies(date(1755, 2, 13)),
+    ),
+    (
+        "Indonesia",
+        [118.7, -6.2, 120.8, -3.],
+        &indies(date(1667, 11, 18)),
+    ),
+    (
+        "Indonesia",
+        [108.4, -4.4, 119.2, 4.5],
+        &indies(date(1787, 8, 13)),
+    ),
+    ("Indonesia", [99.8, -2.5, 100.7, 0.2], &indies(y(1663))),
+    (
+        "Indonesia",
+        [95., -6., 106.3, 2.2],
+        &[
+            ("Dutch", date(1821, 7, 1), date(1942, 2, 14)),
+            ("Japanese", date(1942, 2, 14), date(1945, 8, 17)),
+            ("Dutch", date(1945, 8, 17), date(1949, 12, 27)),
         ],
     ),
     (

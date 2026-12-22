@@ -636,6 +636,9 @@ impl CaptionTile {
             |from| self.colonial_record(lon, lat, from, year),
         );
         super::empires::with_empire(jurisdictions, (lon, lat, year))
+            .into_iter()
+            .map(super::asia::without_years)
+            .collect()
     }
 
     /// The records live here in `year`, and whether the place lies in the editorial Siberian

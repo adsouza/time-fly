@@ -2369,3 +2369,34 @@ pub(super) const GUANZHONG_AREA: &[[f64; 2]] = &[
     [110.35, 35.15],
     [106.80, 35.15],
 ];
+
+/// The Dutch at Zeelandia and the Siraya towns round it: a box.
+pub(super) const SOUTHWEST_TAIWAN: &[[f64; 2]] =
+    &[[119.95, 22.3], [120.7, 22.3], [120.7, 23.8], [119.95, 23.8]];
+
+/// The Nizam Shahis' Ahmadnagar, Junnar and Daulatabad: a box.
+pub(super) const AHMADNAGAR: &[[f64; 2]] =
+    &[[73.4, 18.4], [76.8, 18.4], [76.8, 20.5], [73.4, 20.5]];
+
+/// The Adil Shahis' Bijapur, Belgaum and Raichur: a box, clear of Goa.
+pub(super) const BIJAPUR: &[[f64; 2]] = &[[74.4, 15.5], [77.4, 15.5], [77.4, 18.3], [74.4, 18.3]];
+
+/// Hampi, Bellary and Bankapur: a box.
+pub(super) const TUNGABHADRA: &[[f64; 2]] =
+    &[[75.0, 14.4], [77.4, 14.4], [77.4, 15.5], [75.0, 15.5]];
+
+/// The Kaveri delta: a box.
+pub(super) const THANJAVUR: &[[f64; 2]] =
+    &[[78.95, 10.2], [79.95, 10.2], [79.95, 11.3], [78.95, 11.3]];
+
+/// Madurai, Tiruchirappalli and Tirunelveli: a box.
+pub(super) const MADURAI: &[[f64; 2]] = &[[77.2, 8.1], [78.95, 8.1], [78.95, 11.3], [77.2, 11.3]];
+
+/// Kochi and central Kerala: a box.
+pub(super) const COCHIN: &[[f64; 2]] = &[[76.05, 9.6], [76.8, 9.6], [76.8, 10.75], [76.05, 10.75]];
+
+/// Ternate and northern Halmahera: a box.
+pub(super) const TERNATE: &[[f64; 2]] = &[[127.2, 0.55], [128.2, 0.55], [128.2, 2.3], [127.2, 2.3]];
+
+/// Muscat, Nizwa and Sur: a box.
+pub(super) const OMAN: &[[f64; 2]] = &[[56.0, 20.0], [60.0, 20.0], [60.0, 24.6], [56.0, 24.6]];

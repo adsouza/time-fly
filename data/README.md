@@ -993,8 +993,9 @@ Dock joining Garden Island to Potts Point (1945), drawn by hand; Istanbul's Yeni
 (2015), drawn by hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
 the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
 filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
-Tokyo Bay's fill in four pieces, one per gap between
-stops: Edo's (1700: the Hibiya inlet, Ginza, Tsukiji, Fukagawa), the Meiji and Taisho fill (1920:
+Tokyo Bay's fill, grouped by the gaps between
+stops: Edo's first (1620: the Hibiya inlet, Ginza's shore, Shiodome), Tsukuda-jima (1644), Tsukiji
+(1658) and Fukagawa (1700) after the great fire of 1657, the Meiji and Taisho fill (1920:
 Tsukishima, Shibaura, the Keihin works), the Showa fill from Kawasaki to Sodegaura (1970), and
 Haneda's offshore runways with the Central Breakwater's outer landfill (2000), each the
 neighbourhoods filled in its years (every level of the divisions theme, grown out over the water
@@ -1385,12 +1386,15 @@ its own Yekaterinburg row. The 1900 “Beruit” observation joins the Beirut po
 Natural Earth 5.1.2's populated places and countries.
 The bake replaces London's pre-Roman outlier with the occupations and population estimates in
 [early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
-exclusive end year. The 1,789 records contain 10,410 population figures. The game draws districts
+exclusive end year. The 1,829 records contain 10,683 population figures. The game draws districts
 for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
 Documented occupations can also draw at smaller sizes, including declining Roman London, the Qutb Shahi
 capital at Golconda and the founding settlement of Byzantion.
 
 [`histories.json`](culture/cities/histories.json) gives the evidence for each dated correction.
+Thirty-nine of them serve the 1600 and 1655 stops: towns founded after 1600 start at their founding
+(Boston, New Amsterdam, Calcutta, Nagoya), lost ones end (Vijayanagar, Hormuz), and sacked or
+flooded ones fall and recover (Magdeburg, Kaifeng, Chengdu).
 With `grow_from_start` the usual town-size floor is reached at the sourced start of the phase,
 and the model grows to its first population observation over that interval. Other records
 retain the usual 100-year lead-in. An optional `historical_at` centres pre-1950 districts on
