@@ -219,7 +219,7 @@ fn shell_seg(
         let dir = Vec2::from_angle(b).perp();
         face(
             m.part(edge_c),
-            &[ai0, ai1, ao1, ao0],
+            &[bi0, bi1, bo1, bo0],
             Vec3::new(dir.x, 0.0, dir.y),
         );
     }

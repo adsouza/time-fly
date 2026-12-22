@@ -218,4 +218,33 @@ mod tests {
             "{covered}"
         );
     }
+
+    #[test]
+    fn a_shell_segment_is_closed_at_both_ends() {
+        let mut m = Model::default();
+        let (grey, bearings) = ([90; 3], [0.4_f32, 0.9]);
+        let [foot, head] = [0.0, 5.0].map(|y| (2.0, 3.0, y));
+        crate::parts::shell_seg(
+            &mut m,
+            Vec2::ZERO,
+            bearings,
+            foot,
+            head,
+            grey,
+            grey,
+            grey,
+            true,
+            true,
+            true,
+            true,
+        );
+        for bearing in bearings {
+            let end: f32 = m
+                .triangles()
+                .filter(|t| t.iter().all(|p| (p.z.atan2(p.x) - bearing).abs() < 1e-3))
+                .map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0)
+                .sum();
+            assert!((end - 5.0).abs() < 1e-3, "end at {bearing}: {end} m²");
+        }
+    }
 }

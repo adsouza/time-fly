@@ -84,6 +84,8 @@ pub(super) fn pendentives(m: &mut Model, inner_c: [u8; 3], breached: impl Fn(f32
         let r = sphere(y)
             + (r0 - sphere(y0)) * (1.0 - s).powi(3)
             + (head(t) - sphere(DOME_Y)) * s.powi(3);
+        // Never into the walls.
+        let r = r.min(WALL / t.cos().abs().max(t.sin().abs()));
         Vec3::new(r * t.cos(), y, r * t.sin())
     };
     for quarter in 0..4 {
