@@ -157,6 +157,12 @@ web-sys = { version = "0.3", features = [
     "Node",
     "EventTarget",
     "PageTransitionEvent",
+    # The player's own place (`geolocation`).
+    "Geolocation",
+    "Coordinates",
+    "Position",
+    "PositionError",
+    "PositionOptions",
     # The key strip starts as touch on a coarse pointer (`matchMedia`).
     "MediaQueryList",
     # The data tables load with `fetch` before the game starts (`tables`).

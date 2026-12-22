@@ -113,6 +113,18 @@ fn nearest_stop(age: YearsBp) -> YearsBp {
     StopCatalog::shipped().nearest(age)
 }
 
+/// The oldest stop the player's own place can be flown to at (owner, 2026-12-22: only as far
+/// back as the continents were still in roughly the same place): 5 Ma. The fastest continents
+/// have moved about 350 km since, a few degrees on the globe; at the next stop, 10 Ma, it is
+/// twice that.
+pub const OWN_PLACE_OLDEST: YearsBp = YearsBp(5.0e6);
+
+/// The stop a flight to the player's own place arrives at from `age` (the nearest, as a dive
+/// takes), or `None` when the continents were elsewhere then ([`OWN_PLACE_OLDEST`]).
+pub fn own_place_stop(age: YearsBp) -> Option<YearsBp> {
+    Some(nearest_stop(age)).filter(|stop| stop.0 <= OWN_PLACE_OLDEST.0)
+}
+
 /// The fade across a snapshot change inside a region (design §6.2: about a second).
 pub const SNAPSHOT_FADE_S: f32 = 1.0;
 /// A request the region plugin never starts on (it ignores requests it cannot serve, with a
@@ -1803,5 +1815,23 @@ mod recovery_tests {
         };
         assert!(hold_terrain(change(false)));
         assert!(!hold_terrain(change(true)));
+    }
+}
+
+#[cfg(test)]
+mod own_place_tests {
+    use super::*;
+
+    #[test]
+    fn the_players_place_is_offered_while_the_continents_were_near_today() {
+        let stop = |years: f64| own_place_stop(YearsBp(years)).map(|s| s.0);
+        assert_eq!(stop(0.0), Some(0.0));
+        // Any date in between arrives at the stop a dive would.
+        assert_eq!(stop(20_500.0), Some(21_000.0));
+        assert_eq!(stop(1.0e6), Some(1.0e6));
+        assert_eq!(stop(5.0e6), Some(5.0e6));
+        for years in [1.0e7, 6.6e7, 2.5e8] {
+            assert_eq!(stop(years), None, "{years}");
+        }
     }
 }

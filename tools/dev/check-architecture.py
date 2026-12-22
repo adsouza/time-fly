@@ -253,7 +253,7 @@ WRITERS = {
 # may not import presentation, except for the seams below, each with its reason. The list only shrinks.
 STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "flight_input", "region",
                "render_origin")
-ADAPTERS = ("asset_retry", "data", "downloads", "grid_load", "hydro", "landuse", "resume", "settings",
+ADAPTERS = ("asset_retry", "data", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature",
                 "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "terrain",

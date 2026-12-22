@@ -273,3 +273,68 @@ fn a_resume_whose_region_is_ready_early_finishes_the_descent_quickly() {
     let swap = swap_frame(&seen);
     assert!(swap < 20, "swapped at {swap}");
 }
+
+/// A flight to the player's own place (the owner, 2026-12-22) takes the resume's way down, from
+/// the middle of play: an approach under way is dropped, and the fly comes out over the place at
+/// the height asked for, over ground nobody knew before the region was in.
+#[test]
+fn a_flight_to_the_players_own_place_ends_over_it_at_the_height_asked_for() {
+    const AGL_M: f64 = 3_000.0;
+    let mut app = resume_app(20);
+    let from = *app.world().resource::<GlobeFlightState>();
+    app.insert_resource(ShotRestore::to_own_place(saved_spec(), AGL_M, from.0));
+    app.world_mut().resource_mut::<Navigation>().approach = Some(Approach {
+        centre: RenderDir(DVec3::Y),
+        snapshot: YearsBp(0.0),
+        since_s: 0.0,
+    });
+    let seen = run(&mut app, 200);
+    assert!(app.world().resource::<ShotRestore>().placed());
+    assert!(app.world().get_resource::<ResumeDescent>().is_none());
+    assert_eq!(app.world().resource::<Navigation>().approach, None);
+    let swap = swap_frame(&seen);
+    let captions: Vec<_> = seen[..swap].iter().filter_map(|s| s.4.as_deref()).collect();
+    assert!(!captions.is_empty());
+    assert!(
+        captions.iter().all(|c| *c == OWN_PLACE_CAPTION_TEXT),
+        "{captions:?}"
+    );
+    assert_eq!((seen[swap - 1].2, seen[swap].2), (1.0, 1.0));
+    let to = app.world().resource::<GlobeFlightState>().0;
+    assert!(to.dir.angle_between(saved_spec().center.0) < 1e-6);
+    // From the swap on, over the centre: 500 m of ground and the height asked for.
+    for (_, _, _, fly, ..) in &seen[swap..] {
+        assert!((fly.pos_m.x, fly.pos_m.z) == (0.0, 0.0), "{fly:?}");
+        assert!((fly.pos_m.y - (500.0 + AGL_M)).abs() < 1.0, "{fly:?}");
+    }
+    // No camera is held: the flight is the player's.
+    assert!(
+        app.world()
+            .get_resource::<crate::application::snapshot::HeldCamera>()
+            .is_none()
+    );
+}
+
+/// The land round the place never comes: the fly is left over it, above the cloud.
+#[test]
+fn a_flight_to_a_place_that_will_not_load_is_left_over_it() {
+    let mut app = resume_app(u32::MAX);
+    let to = GlobeFlight {
+        altitude_km: 2_000.0,
+        ..GlobeFlight::start(-33.9, 151.2)
+    };
+    app.insert_resource(ShotRestore::to_own_place(saved_spec(), 200.0, to));
+    run(&mut app, 5);
+    let id = app.world().resource::<ShotRestore>().pending.id.unwrap();
+    app.world_mut().write_message(RegionOutcome {
+        id,
+        purpose: RequestPurpose::Enter,
+        result: crate::region::RegionResult::Rejected(crate::region::RegionJobError::Superseded),
+    });
+    run(&mut app, 1);
+    assert_eq!(
+        app.world().resource::<ShotRestore>().stage,
+        timefly_flow::RestoreStage::GaveUp
+    );
+    assert_eq!(app.world().resource::<GlobeFlightState>().0, to);
+}

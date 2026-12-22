@@ -1,7 +1,11 @@
 //! Flight writes distinguish continuous movement from discontinuous placement.
 use crate::application::flight::{FlyState, GlobeFlightState};
 use bevy::prelude::*;
+use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
 use timefly_core::flight::globe::GlobeFlight;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::terrain::LodSettings;
+
 /// How many times the fly has been **placed**: put somewhere without flying there (see the
 /// module docs for who places it). Each placement is recorded through [`FlyPlacer`] in the
 /// frame it moves the fly, so the step across it is skipped.
@@ -36,6 +40,40 @@ pub struct FlyPlacer<'w> {
     fly: ResMut<'w, FlyState>,
     flight: ResMut<'w, GlobeFlightState>,
     placements: Option<ResMut<'w, FlyPlacements>>,
+}
+
+/// Where the fly comes out in a region it descends to over the globe.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum Arrival {
+    /// Exactly here: a saved flight or a shared view.
+    At(FlyState),
+    /// Over the region's centre, this high above ground not known until the region is in,
+    /// facing north.
+    OverCentre { agl_m: f64 },
+}
+
+impl Arrival {
+    /// The fly's place along the ground (region-local `x`, `z`, m) and its yaw.
+    pub fn ground_pose(&self) -> (f64, f64, f32) {
+        match self {
+            Arrival::At(fly) => (fly.pos_m.x, fly.pos_m.z, fly.yaw),
+            Arrival::OverCentre { .. } => (0.0, 0.0, 0.0),
+        }
+    }
+
+    /// The fly in the region `grid`.
+    pub fn fly(&self, grid: &RegionGrid) -> FlyState {
+        match *self {
+            Arrival::At(fly) => fly,
+            Arrival::OverCentre { agl_m } => {
+                let ground =
+                    crate::fly_camera::flight_surface_m(grid, &LodSettings::region(), 0.0, 0.0);
+                let mut fly = FlyState::start(grid);
+                fly.pos_m.y = (ground + agl_m).min(REGION_CLOUD_BASE_M);
+                fly
+            }
+        }
+    }
 }
 
 impl FlyPlacer<'_> {
