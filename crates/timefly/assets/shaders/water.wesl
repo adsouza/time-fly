@@ -104,7 +104,8 @@ struct WaterLook {
     // the swash moves the water level. The reach and the cap are waves.wesl constants.
     swash: vec4<f32>,
     // xy: the region-local wind direction (the way it blows); z, w: half the sides (m) of the
-    // moving grid and of the splashes' lattice (stream.rs), 0 while no lively river is near.
+    // moving grid and of the splashes' lattice (stream.rs), 0 while no lively river is near, and
+    // under 0 while a low frame rate cuts the running water's close-up detail.
     wind: vec4<f32>,
     // x: each band's largest slope; y: the bands' patch noise scale (m); z, w: floor depths (m)
     // over which every wave comes in from the shore.
@@ -970,13 +971,14 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             }
         }
         // Up close, the chop: the moving grid's own height, whose slope also shades the river
-        // past the grid and carries an octave too fine for it.
+        // past the grid and carries an octave too fine for it. Not while the frame rate is too
+        // low for it (`StreamGuard` in stream.rs).
         let octaves = vec3<f32>(
             octave_weight(footprint, CHOP_SCALE_M.x),
             octave_weight(footprint, CHOP_SCALE_M.y),
             octave_weight(footprint, CHOP_SCALE_M.z),
         );
-        if life > 0.0 && octaves.x > 0.0 {
+        if life > 0.0 && octaves.x > 0.0 && look.wind.z >= 0.0 {
             let lively = life * riffle_at(xz);
             // A rapid's standing waves are above.
             let standing = max(lively - rapid, 0.0) * octaves.x;

@@ -25,6 +25,9 @@
 //! the camera ([`sync_stream`]). The patches leave the river to the grid only while
 //! `WaterLook::wind.z` holds the grid's size, and that is cleared before the grid is hidden, so
 //! there is never a hole.
+//!
+//! Where the game can't keep up, all of it goes ([`StreamGuard`]): under [`GUARD_CUT_FPS`] a
+//! river is the flat sheet it was, until there is room again.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
@@ -34,12 +37,15 @@ use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::prelude::*;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid};
 use timefly_core::region::noise::{gradient_noise2, hash2};
+use timefly_core::render_scale::{FrameLoad, LoadWindow};
 use timefly_core::terrain::blended_water;
 
 use super::{RegionWater, WaterMaterial};
+use crate::diagnostics::gpu_time::GpuFrameTime;
 use crate::render_origin::RenderOrigin;
 use crate::scene::{RegionCamera, TERRAIN_LAYER};
 use crate::terrain::brisk::{BRISK_FLOW_MPS, BriskRivers};
+use crate::terrain::render_scale::RenderScale;
 use crate::terrain::{TerrainScene, TerrainSettings, grid_mesh};
 
 /// Flow speeds (m/s) over which a stream goes from glassy to lively. A `stream.wesl` constant,
@@ -303,6 +309,129 @@ pub fn lively_river_near(grid: &RegionGrid, brisk: &BriskRivers, eye: DVec3) -> 
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct StreamPart;
 
+/// Below this frame rate the running water gives up its close-up detail (Tony, 2026-12-22:
+/// "dynamically disable it if FPS are too low (e.g. below 24)")...
+pub const GUARD_CUT_FPS: f32 = 24.0;
+/// ...once it has held for this long (s)...
+pub const GUARD_CUT_SECS: f32 = 1.5;
+/// ...and takes it back from this rate, a hair under 30 so that a game held to 30 counts...
+pub const GUARD_RESTORE_FPS: f32 = 29.0;
+/// ...after so long (s) there: the first wait, which doubles up to the last each time the
+/// detail has to go again within [`GUARD_SETTLED_SECS`] of its return, so it can't blink.
+pub const GUARD_WAIT_SECS: [f32; 2] = [5.0, 80.0];
+/// Detail that has stayed this long (s) since its return is there to stay.
+pub const GUARD_SETTLED_SECS: f32 = 30.0;
+/// `WaterLook::wind`'s `zw` while the detail is cut: under 0, so `water.wesl` leaves the chop and
+/// the froth out of the river as well.
+const CUT_HALF_M: Vec2 = Vec2::NEG_ONE;
+
+/// Domain event: the frame rate cut the running water's close-up detail, or let it back.
+#[derive(Message, Copy, Clone, Debug, PartialEq)]
+pub struct StreamDetailChanged {
+    pub cut: bool,
+    /// The mean frame rate over the window that decided it.
+    pub fps: f32,
+}
+
+impl StreamDetailChanged {
+    pub(crate) fn log(&self) {
+        info!(
+            event = std::any::type_name::<Self>(),
+            cut = self.cut,
+            fps = self.fps,
+            "running water's close-up detail {} at {:.0} fps",
+            if self.cut { "off" } else { "on" },
+            self.fps,
+        );
+    }
+}
+
+/// Whether the frame rate leaves room for the running water's close-up detail.
+#[derive(Resource, Clone, Debug, PartialEq)]
+pub struct StreamGuard {
+    cut: bool,
+    window: LoadWindow,
+    /// How long (s) the rate has asked for the other state.
+    sustained_s: f32,
+    /// The wait before the detail returns.
+    wait_s: f32,
+    /// Since the detail's last return.
+    since_return_s: f32,
+}
+
+impl Default for StreamGuard {
+    fn default() -> StreamGuard {
+        StreamGuard {
+            cut: false,
+            window: LoadWindow::default(),
+            sustained_s: 0.0,
+            wait_s: GUARD_WAIT_SECS[0],
+            since_return_s: f32::INFINITY,
+        }
+    }
+}
+
+impl StreamGuard {
+    /// Whether the detail is cut.
+    pub fn is_cut(&self) -> bool {
+        self.cut
+    }
+
+    /// One frame of `dt_s` seconds. `shown`: the detail is on the screen, so a slow frame may be
+    /// its doing. A hitch moves one window, never the decision.
+    pub(crate) fn advance(&mut self, dt_s: f32, shown: bool) -> Option<StreamDetailChanged> {
+        self.since_return_s += dt_s;
+        let load = FrameLoad::frame(dt_s * 1000.0);
+        let window = self.window.push(dt_s, Some(load), 1000.0 / GUARD_CUT_FPS)?;
+        let fps = 1000.0 / window.mean_ms.max(1e-3);
+        let (asked, needed_s) = if self.cut {
+            (fps >= GUARD_RESTORE_FPS, self.wait_s)
+        } else {
+            (shown && fps < GUARD_CUT_FPS, GUARD_CUT_SECS)
+        };
+        self.sustained_s = if asked {
+            self.sustained_s + window.secs
+        } else {
+            0.0
+        };
+        if self.sustained_s < needed_s {
+            return None;
+        }
+        self.cut = !self.cut;
+        self.sustained_s = 0.0;
+        if !self.cut {
+            self.since_return_s = 0.0;
+        } else if self.since_return_s < GUARD_SETTLED_SECS {
+            self.wait_s = (2.0 * self.wait_s).min(GUARD_WAIT_SECS[1]);
+        } else {
+            self.wait_s = GUARD_WAIT_SECS[0];
+        }
+        Some(StreamDetailChanged { cut: self.cut, fps })
+    }
+}
+
+/// Runs the [`StreamGuard`] on the frame rate, and starts it over once the region is left. A pinned render
+/// scale (the benches, a bug shot's repro) holds the detail on, so runs compare; so does an app
+/// without the game's frame timer, which steps its clock by hand.
+pub(super) fn guard_stream(
+    real: Option<Res<Time<Real>>>,
+    timer: Option<Res<GpuFrameTime>>,
+    scale: Option<Res<RenderScale>>,
+    scene: Option<Res<TerrainScene>>,
+    parts: Query<(), With<StreamPart>>,
+    mut guard: ResMut<StreamGuard>,
+    mut changes: MessageWriter<StreamDetailChanged>,
+) {
+    let pinned = scale.is_some_and(|s| s.is_pinned());
+    let (Some(real), Some(_), Some(_), false) = (real, timer, scene, pinned) else {
+        guard.set_if_neq(StreamGuard::default());
+        return;
+    };
+    if let Some(change) = guard.advance(real.delta_secs(), !parts.is_empty()) {
+        changes.write(change);
+    }
+}
+
 /// What [`sync_stream`] keeps between frames.
 #[derive(Default)]
 pub(crate) struct StreamState {
@@ -315,14 +444,16 @@ pub(crate) struct StreamState {
 }
 
 /// Shows the moving grid and the splashes while a lively river is near the camera, and tells the
-/// water's look so (`WaterLook::wind`'s `zw`, their half sizes; 0 when off): on in the frame the
-/// parts appear, off [`LINGER_FRAMES`] before they go.
+/// water's look so (`WaterLook::wind`'s `zw`, their half sizes; 0 when off, under 0 while the
+/// [`StreamGuard`] cuts them): on in the frame the parts appear, off [`LINGER_FRAMES`] before
+/// they go.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn sync_stream(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     water: Option<Res<RegionWater>>,
     settings: Res<TerrainSettings>,
+    guard: Res<StreamGuard>,
     origin: Res<RenderOrigin>,
     cameras: Query<&Transform, With<RegionCamera>>,
     parts: Query<(Entity, &ChildOf), With<StreamPart>>,
@@ -346,8 +477,14 @@ pub(super) fn sync_stream(
         state.checked = Some((drawn.entity, eye));
         state.near = lively_river_near(&scene.grid, &scene.brisk, eye);
     }
-    let on = state.near && settings.visible;
-    let half = if on { STAGE.half_m() } else { Vec2::ZERO };
+    let on = state.near && settings.visible && !guard.cut;
+    let half = if guard.cut {
+        CUT_HALF_M
+    } else if on {
+        STAGE.half_m()
+    } else {
+        Vec2::ZERO
+    };
     let told = materials
         .get(&drawn.material)
         .is_some_and(|m| m.extension.look.wind.zw() == half);
@@ -540,6 +677,72 @@ mod tests {
             }
         }
         assert!(splash_rise(6.0, 0.5) > splash_rise(1.0, 0.5));
+    }
+
+    /// Plays `secs` of frames at `fps`, the detail on the screen, and returns what changed.
+    fn play(guard: &mut StreamGuard, fps: f32, secs: f32) -> Vec<StreamDetailChanged> {
+        (0..(fps * secs) as usize)
+            .filter_map(|_| guard.advance(1.0 / fps, true))
+            .collect()
+    }
+
+    #[test]
+    fn a_low_frame_rate_cuts_the_detail_until_there_is_room() {
+        let mut guard = StreamGuard::default();
+        // At or over 24 fps it stays, however long.
+        assert!(play(&mut guard, 24.5, 60.0).is_empty());
+        // A hitch, or a second of slow frames, is no low frame rate.
+        assert_eq!(guard.advance(3.0, true), None);
+        assert!(play(&mut guard, 60.0, 1.0).is_empty());
+        assert!(play(&mut guard, 15.0, 1.0).is_empty());
+        assert!(play(&mut guard, 60.0, 1.0).is_empty());
+        let cut = play(&mut guard, 20.0, 3.0);
+        assert_eq!(cut.len(), 1, "{cut:?}");
+        assert!(cut[0].cut && guard.is_cut());
+        assert!((cut[0].fps - 20.0).abs() < 0.1, "{cut:?}");
+        // A little faster is not room for it, 30 fps is.
+        assert!(play(&mut guard, 27.0, 60.0).is_empty());
+        assert!(play(&mut guard, 30.0, GUARD_WAIT_SECS[0] - 1.0).is_empty());
+        let back = play(&mut guard, 30.0, 2.0);
+        assert_eq!(back.len(), 1, "{back:?}");
+        assert!(!back[0].cut && !guard.is_cut());
+    }
+
+    #[test]
+    fn slow_frames_away_from_the_water_cut_nothing() {
+        let mut guard = StreamGuard::default();
+        for _ in 0..600 {
+            assert_eq!(guard.advance(0.1, false), None);
+        }
+        assert!(!guard.is_cut());
+    }
+
+    #[test]
+    fn detail_the_game_cannot_carry_does_not_blink() {
+        // 33 fps without the detail, 22 with it: each return fails.
+        let mut guard = StreamGuard::default();
+        let (mut t, mut cuts) = (0.0, Vec::new());
+        while t < 600.0 {
+            let dt = if guard.is_cut() {
+                1.0 / 33.0
+            } else {
+                1.0 / 22.0
+            };
+            t += dt;
+            if guard.advance(dt, true).is_some_and(|c| c.cut) {
+                cuts.push(t);
+            }
+        }
+        assert!((6..=12).contains(&cuts.len()), "{cuts:?}");
+        let last = cuts[cuts.len() - 1] - cuts[cuts.len() - 2];
+        assert!(last > GUARD_WAIT_SECS[1], "{cuts:?}");
+        // Once it has stayed, the next cut waits no longer than the first did.
+        while guard.is_cut() {
+            guard.advance(1.0 / 60.0, true);
+        }
+        assert!(play(&mut guard, 60.0, GUARD_SETTLED_SECS + 1.0).is_empty());
+        assert_eq!(play(&mut guard, 20.0, 3.0).len(), 1);
+        assert_eq!(play(&mut guard, 60.0, GUARD_WAIT_SECS[0] + 1.0).len(), 1);
     }
 
     #[test]
