@@ -140,6 +140,7 @@ impl Plugin for SoundPlugin {
                         music::load,
                         music::take_in,
                         music::take_places,
+                        music::relieve_the_page,
                     )
                         .chain(),
                     gestures::launch,

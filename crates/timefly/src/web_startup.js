@@ -115,6 +115,12 @@ export function stopStartup() {
     globalThis.timeFlyStartup?.stop();
 }
 
+// Fades out the loading screen's music (packaging/web/loading-music.js), if it is playing.
+export function endLoadingMusic() {
+    globalThis.timeFlyLoadingMusic?.end();
+    delete globalThis.timeFlyLoadingMusic;
+}
+
 export function failStartup() {
     globalThis.timeFlyStartup?.fail();
 }
