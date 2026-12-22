@@ -3,7 +3,7 @@
 use super::*;
 use crate::application::position::FlyAltitude;
 use crate::creature::FlyPose;
-use crate::fly_camera::{FlyChase, FlyInput, apply_fly, fly_step};
+use crate::fly_camera::{FlyChase, FlyInput, INDOOR_MAX_PITCH_DEG, apply_fly, fly_step};
 use crate::fly_camera::{FlyState, flight_surface_m};
 use crate::render_origin::RenderOrigin;
 use crate::scene::obstacles::NearObstacles;
@@ -107,6 +107,7 @@ impl Visit {
                 min_descent_mps: 0.0,
                 dt_s: DT.as_secs_f32(),
                 confined: true,
+                indoors: self.underground(),
             },
             Underground::floor_from(world.get_resource(), fly.pos_m, |x, z| {
                 flight_surface_m(&self.grid, &settings, x, z)
@@ -190,6 +191,44 @@ fn the_fly_goes_in_by_the_mouth_to_the_great_cross_and_comes_out_again() {
     }
     visit.fly(Vec3::new(-20.0, 6.0, 0.0));
     assert!(!visit.underground());
+}
+
+/// Looking up as far as it goes, in the high halls and the low tunnels alike, the camera stays in
+/// the mine.
+#[test]
+fn looking_up_in_a_mine_the_eye_stays_in_it() {
+    let highest = INDOOR_MAX_PITCH_DEG.to_radians();
+    let ways: [(Site, &[Vec3]); 2] = [
+        (
+            ZIPAQUIRA,
+            &[
+                Vec3::new(200.0, -4.0, 0.0),
+                Vec3::new(400.0, -12.0, 0.0),
+                Vec3::new(438.0, -11.5, 0.0),
+                Vec3::new(500.0, -20.0, 0.0),
+            ],
+        ),
+        (
+            WIELICZKA,
+            &[
+                Vec3::new(160.0, -97.5, 0.0),
+                Vec3::new(174.0, -98.5, 5.6),
+                Vec3::new(196.0, -106.0, 5.6),
+                Vec3::new(209.0, -95.0, 4.5),
+                Vec3::new(221.0, -106.5, 4.5),
+                Vec3::new(276.0, -106.0, 3.0),
+            ],
+        ),
+    ];
+    for (site, way) in ways {
+        let mut visit = Visit::new(site, way[0]);
+        assert!(visit.underground());
+        visit.app.world_mut().resource_mut::<FlyState>().pitch = highest;
+        for &to in way {
+            visit.fly(to);
+        }
+        assert_eq!(visit.app.world().resource::<FlyState>().pitch, highest);
+    }
 }
 
 #[test]

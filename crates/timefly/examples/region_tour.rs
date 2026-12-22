@@ -110,8 +110,9 @@
 //! `--pitch=DEG`, anywhere among the arguments, starts the fly with the view pitch `DEG`
 //! degrees (the game's `FlyState::pitch`, negative looks down) instead of the start pitch
 //! (−20°, the chase looking 15° down), within [`MIN_PITCH_DEG`] (−50°, looking 45° down) and
-//! [`MAX_PITCH_DEG`] (0°, looking 5° up): views as the player has tilted them, such as looking
-//! up while hovering (2026-12-08). `high` mode still sets the steepest pitch for its down shot.
+//! [`INDOOR_MAX_PITCH_DEG`] (70°, looking 75° up; outdoors the player stops at 0°, looking 5°
+//! up): views as the player has tilted them, such as looking up at a vault. `high` mode still sets
+//! the steepest pitch for its down shot.
 //!
 //! `--drift=M`, anywhere among the arguments, moves the fly `M` metres along its heading halfway
 //! between the `high` burst's shots (a teleport, so the pose is exact), for a flip-book of what
@@ -275,7 +276,7 @@ use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
 use timefly::flight_input::{CRUISE_RANGE, FlightInputSystems, FlightIntent, clamp_axes};
 use timefly::fly_camera::flight_surface_m;
 use timefly::fly_camera::{
-    CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MAX_PITCH_DEG,
+    CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, INDOOR_MAX_PITCH_DEG,
     MIN_PITCH_DEG, Obstacle, START_PITCH_DEG,
 };
 use timefly::globe::GlobeScene;
@@ -2521,11 +2522,11 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
     if let Some(i) = argv.iter().position(|a| a.starts_with("--pitch=")) {
         let flag = argv.remove(i);
         match flag["--pitch=".len()..].parse::<f32>() {
-            Ok(v) if (MIN_PITCH_DEG..=MAX_PITCH_DEG).contains(&v) => pitch_deg = Some(v),
+            Ok(v) if (MIN_PITCH_DEG..=INDOOR_MAX_PITCH_DEG).contains(&v) => pitch_deg = Some(v),
             _ => {
                 return Err(format!(
                     "bad {flag:?}: want --pitch=<degrees from {MIN_PITCH_DEG} (looking down) \
-                     to {MAX_PITCH_DEG} (looking up)>"
+                     to {INDOOR_MAX_PITCH_DEG} (looking up)>"
                 ));
             }
         }

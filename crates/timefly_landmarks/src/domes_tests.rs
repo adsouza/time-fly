@@ -530,3 +530,26 @@ fn st_pauls_stone_darkens_with_the_smoke_and_is_cleaned() {
     assert!(lum(walls(1800)) < lum(walls(1708)));
     assert!(lum(walls(1964)) > lum(walls(1800)));
 }
+
+#[test]
+fn looking_up_inside_hagia_sophia_never_shows_the_sky() {
+    for year in [537, 1200, 1600, 2025] {
+        let m = hagia_at(year, Lod::Full);
+        // Under the dome, both semi-domes, an exedra and both aisles.
+        for (x, z) in [
+            (0.3, 0.2),
+            (-9.0, 6.0),
+            (-24.0, 0.5),
+            (24.0, -0.5),
+            (27.0, 13.5),
+            (2.0, 26.0),
+            (-20.0, -26.0),
+        ] {
+            let way = crate::ceilings::open_sky(&m, local_to_model(x, 5.0, z));
+            assert!(
+                way.is_none(),
+                "{year}: open sky from ({x}, {z}) towards {way:?}"
+            );
+        }
+    }
+}

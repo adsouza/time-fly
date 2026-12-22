@@ -8,7 +8,7 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use super::doors;
 use super::models::{Lod, Model};
-use super::parts::{block, face, lathe, prism, shell_collide, shell_seg, triangulate};
+use super::parts::{block, face, lathe, prism, shell_collide, shell_seg, slab, triangulate};
 use crate::prelude::*;
 
 /// Floor clearance above `GROUND_TOP_M` (0.55 m) so pad clearing tests stay happy.
@@ -294,6 +294,55 @@ fn barrel_vault_z(
     }
 }
 
+/// The half-dome over an apse centred on `c`, from the bearing `start` half way round: over
+/// the apse wall's `sides`, carrying on the barrel vault of `segs` sides that ends there.
+fn half_dome(m: &mut Model, c: Vec2, start: f32, [sides, segs]: [usize; 2]) {
+    let at = |bearing: usize, ring: usize| {
+        let (up, out) = (PI * ring as f32 / segs as f32).sin_cos();
+        let level = Vec2::from_angle(start + PI * bearing as f32 / sides as f32) * 13.5 * out;
+        Vec3::new(c.x + level.x, 29.0 + 14.5 * up, c.y + level.y)
+    };
+    let mid = Vec3::new(c.x, 29.0, c.y);
+    for i in 0..sides {
+        for j in 0..segs / 2 {
+            let mut panel = vec![at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+            panel.dedup_by(|a, b| a.distance(*b) < 1e-3);
+            let inward = mid - panel[0];
+            face(m.part(VAULT_CREAM), &panel, inward);
+        }
+    }
+}
+
+/// The walls over the arches where the four arms' vaults, of `segs` sides, meet the crossing,
+/// and the flat ceiling between each and the ring under the drum.
+fn add_crossing_arches(m: &mut Model, segs: usize) {
+    const TOP: f32 = 44.9;
+    for (bearing, mouth) in [
+        (0.0, 29.0_f32),
+        (FRAC_PI_2, 29.0),
+        (PI, 27.0),
+        (-FRAC_PI_2, 29.0),
+    ] {
+        let mut arch = Model::default();
+        for i in 0..segs {
+            let at = |i: usize| {
+                let (sin, cos) = (PI * i as f32 / segs as f32).sin_cos();
+                Vec2::new(-13.5 * cos, 29.0 + 14.5 * sin)
+            };
+            let (a, b) = (at(i), at(i + 1));
+            let over = [a, b, Vec2::new(b.x, TOP), Vec2::new(a.x, TOP)];
+            slab(arch.part(TRAVERTINE), mouth, mouth + 0.5, &over);
+        }
+        box_part(
+            &mut arch,
+            VAULT_CREAM,
+            Vec3::new(23.9, 43.6, -15.1),
+            Vec3::new(mouth + 0.4, TOP, 15.1),
+        );
+        m.extend_placed(arch, CROSSING, bearing);
+    }
+}
+
 fn add_narthex_and_nave(m: &mut Model, lod: Lod) {
     // Inner narthex wall at x = -41.0..-38.5 with open central doorway z in [-3.5, 3.5], y in [0.65, 12.65].
     box_solid(
@@ -314,6 +363,21 @@ fn add_narthex_and_nave(m: &mut Model, lod: Lod) {
         Vec3::new(-41.0, 12.65, -3.5),
         Vec3::new(-38.5, 44.5, 3.5),
     );
+    // The narthex's own ceiling and end walls, back to the facade.
+    box_solid(
+        m,
+        VAULT_CREAM,
+        Vec3::new(-38.6, 20.0, -31.0),
+        Vec3::new(-33.3, 21.0, 31.0),
+    );
+    for s in [-30.75_f32, 30.75] {
+        box_solid(
+            m,
+            TRAVERTINE,
+            Vec3::new(-38.6, FLOOR_Y, s - 0.25),
+            Vec3::new(-33.3, 20.0, s + 0.25),
+        );
+    }
     // Four pairs of giant nave piers flanking the 27 m wide central nave.
     for x in [-52.0_f32, -74.0, -96.0, -118.0] {
         for s in [-1.0_f32, 1.0] {
@@ -409,6 +473,7 @@ fn add_crossing(m: &mut Model, lod: Lod) {
             }
         }
     }
+    add_crossing_arches(m, if lod == Lod::Full { 12 } else { 8 });
     // Hollow pendentive ring framing the circular opening straight up into the drum.
     for i in 0..16 {
         let a = i as f32 * TAU / 16.0;
@@ -456,6 +521,7 @@ fn add_transepts_and_choir(m: &mut Model, has_cathedra: bool, lod: Lod) {
         );
         let apse_c = Vec2::new(CROSSING.x, s * 58.0);
         let start = if s < 0.0 { PI } else { 0.0 };
+        half_dome(m, apse_c, start, [apse_segs, vault_segs]);
         for i in 0..apse_segs {
             let a = start + i as f32 * PI / apse_segs as f32;
             let b = a + PI / apse_segs as f32;
@@ -498,6 +564,7 @@ fn add_transepts_and_choir(m: &mut Model, has_cathedra: bool, lod: Lod) {
     barrel_vault_x(m, -218.0, -190.0, 0.0, 13.5, 29.0, 14.5, vault_segs);
     m.collide(Vec3::new(-204.0, 44.75, 0.0), Vec3::new(28.0, 2.5, 32.0));
     let west_c = Vec2::new(-218.0, 0.0);
+    half_dome(m, west_c, FRAC_PI_2, [apse_segs, vault_segs]);
     for i in 0..apse_segs {
         let a = FRAC_PI_2 + i as f32 * PI / apse_segs as f32;
         let b = a + PI / apse_segs as f32;
@@ -588,7 +655,7 @@ fn add_baldacchino(m: &mut Model, lod: Lod) {
     box_part(
         m,
         GILT_INTERIOR,
-        Vec3::new(CROSSING.x - 5.35, 21.0, -5.35),
+        Vec3::new(CROSSING.x - 5.35, 20.95, -5.35),
         Vec3::new(CROSSING.x + 5.35, 21.7, 5.35),
     );
     for sx in [-1.0_f32, 1.0] {

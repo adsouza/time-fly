@@ -19,7 +19,7 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 - Hold a step key to repeat it. `Space` stops both throttles.
 - `←` / `→` turn the dragonfly, and `↑` / `↓` alone tilt the view. With `Shift` held, `←` / `→` fly sideways instead.
 - The readout above the compass shows how fast the dragonfly is actually moving forward and up or down, in m/s and km/s, with an arrow for the direction, whatever moves it: the throttles, the scroll wheel, a dive or a climb.
-- Drag with the left mouse button to turn the dragonfly and tilt the camera.
+- Drag with the left mouse button to turn the dragonfly and tilt the camera. Inside a building the view tilts much further up, to see its ceiling.
 - Scroll to descend or climb, over the globe and in a region alike.
 - `[` and `]` step to the next older or younger snapshot in time.
 - A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
