@@ -78,7 +78,8 @@ impl Roof {
         })
     }
 
-    /// Where `panel` stands with the roof `open` (0 closed to 1), in the ground's model space.
+    /// Where `panel` stands with the roof `open` (0 closed to 1), in the ground's model space: the
+    /// middle two slide back first, then the south one rides round its track.
     pub fn pose(&self, panel: Panel, open: f32) -> (Vec3, Quat) {
         let slide = |from: f32, stretch| {
             let x = (STACK_FROM - from) * self.half.x * way(open, stretch);
@@ -86,11 +87,11 @@ impl Roof {
         };
         match panel {
             Panel::Fixed => (Vec3::ZERO, Quat::IDENTITY),
-            Panel::North => slide(0.0, [0.0, 0.5]),
-            Panel::Middle => slide(-SEAM, [0.05, 0.7]),
+            Panel::North => slide(0.0, [0.0, 0.42]),
+            Panel::Middle => slide(-SEAM, [0.05, 0.5]),
             Panel::South => (
                 Vec3::ZERO,
-                Quat::from_rotation_y(std::f32::consts::PI * way(open, [0.35, 1.0])),
+                Quat::from_rotation_y(std::f32::consts::PI * way(open, [0.5, 1.0])),
             ),
         }
     }

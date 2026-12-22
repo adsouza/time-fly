@@ -159,13 +159,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.drum(PALE, [0., -33., 114., 51.], 0., 39.);
             s.lawn(GRASS, [0., 0., 43., 49.], 0., 1.);
         }
-        "white-house" => {
-            s.masonry(WHITE, [0., 0., 51., 26.], 0., 18.);
-            s.portico(WHITE, [0., 15., 22., 7.], 0., 18.);
-            s.drum(WHITE, [0., -12., 18., 11.], 0., 16.);
-            s.masonry(WHITE, [40., 0., 29., 12.], 0., 9.);
-            s.masonry(WHITE, [-40., 0., 29., 12.], 0., 9.);
-        }
         "world-war-ii-memorial" => {
             s.pool(WATER, [0., 0., 67., 42.], 0., 1.2);
             s.gate(PALE, [44., 0., 9., 8.], 0., 13.);

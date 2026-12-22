@@ -18708,6 +18708,11 @@
             "seed": 1858,
             "edge_trees_m": 14.0,
             "scatter": 1500,
+            "lawns": [
+              [-1692.0, -170.0, 220.0, 240.0],
+              [29.0, 33.0, 52.0, 52.0],
+              [77.0, -27.0, 52.0, 52.0]
+            ],
             "woods": [
               [-590.0, -94.0, 420.0, 330.0, 600.0],
               [1633.0, -150.0, 520.0, 360.0, 650.0],
@@ -65842,10 +65847,10 @@
       "group": "london-buckingham-palace",
       "name": "Buckingham Palace",
       "category": "palaces, forts & castles",
-      "anchor": [51.50083, -0.14194],
-      "yaw_deg": 317,
+      "anchor": [51.501046, -0.142535],
+      "yaw_deg": 326.5,
       "footprint": {
-        "rect": [110, 121]
+        "rect": [110, 134]
       },
       "ground": {
         "kind": "pad",
@@ -65855,17 +65860,33 @@
       "kind": "schematic",
       "stages": [
         {
-          "from": 1913,
+          "from": 1850,
           "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-buckingham-palace",
+            "phase": "blore"
+          },
+          "caption": "Edward Blore's east front closes the quadrangle",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buckingham_Palace (108 m front, 120 m deep, 24 m high; the east range 1847 to 1849, refaced 1913)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plan"
+          ],
+          "top_m": 36.0
+        },
+        {
+          "from": 1913,
+          "state": "altered",
           "model": "world_site",
           "params": {
             "site": "london-buckingham-palace"
           },
-          "caption": "London, 1913",
+          "caption": "Aston Webb's Portland stone front",
           "sources": [
-            "https://en.wikipedia.org/wiki/Buckingham_Palace"
+            "https://en.wikipedia.org/wiki/Buckingham_Palace (108 m front, 120 m deep, 24 m high; the east range 1847 to 1849, refaced 1913)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plan"
           ],
-          "top_m": 26.0
+          "top_m": 36.0
         }
       ]
     },
@@ -66669,10 +66690,10 @@
       "group": "london-tower-of-london",
       "name": "Tower of London",
       "category": "palaces, forts & castles",
-      "anchor": [51.50806, -0.07611],
+      "anchor": [51.508159, -0.076099],
       "yaw_deg": 94,
       "footprint": {
-        "rect": [145, 125]
+        "rect": [216, 216]
       },
       "ground": {
         "kind": "pad",
@@ -66688,9 +66709,43 @@
           "params": {
             "site": "london-tower-of-london"
           },
-          "caption": "London, 1285",
+          "caption": "Edward I's two rings of walls round the White Tower",
           "sources": [
-            "https://en.wikipedia.org/wiki/Tower_of_London"
+            "https://en.wikipedia.org/wiki/Tower_of_London (the rings of Henry III and Edward I, finished by 1285; the moat drained in 1843)",
+            "https://en.wikipedia.org/wiki/White_Tower_(Tower_of_London) (36 by 32 m, 27 m high)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the outlines of the walls and towers"
+          ],
+          "top_m": 36.0
+        },
+        {
+          "from": 1540,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-tower-of-london",
+            "phase": "tudor"
+          },
+          "caption": "the Queen’s House and the White Tower’s onion caps",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_of_London (the rings of Henry III and Edward I, finished by 1285; the moat drained in 1843)",
+            "https://en.wikipedia.org/wiki/White_Tower_(Tower_of_London) (36 by 32 m, 27 m high)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the outlines of the walls and towers"
+          ],
+          "top_m": 36.0
+        },
+        {
+          "from": 1845,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "london-tower-of-london",
+            "phase": "barracks"
+          },
+          "caption": "the Waterloo Block beside the White Tower",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_of_London (the rings of Henry III and Edward I, finished by 1285; the moat drained in 1843)",
+            "https://en.wikipedia.org/wiki/White_Tower_(Tower_of_London) (36 by 32 m, 27 m high)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the outlines of the walls and towers"
           ],
           "top_m": 36.0
         }
@@ -68284,10 +68339,10 @@
       "group": "washingtondc-white-house",
       "name": "White House",
       "category": "government & civic",
-      "anchor": [38.89778, -77.03639],
+      "anchor": [38.897677, -77.036552],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [111, 38]
+        "rect": [162, 86]
       },
       "ground": {
         "kind": "pad",
@@ -68301,13 +68356,75 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "washingtondc-white-house"
+            "site": "washingtondc-white-house",
+            "phase": "house"
           },
-          "caption": "Washington, D.C., 1800",
+          "caption": "the President's house, without its porticoes",
           "sources": [
-            "https://en.wikipedia.org/wiki/White_House"
+            "https://en.wikipedia.org/wiki/White_House",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the house, its porticoes, chimneys and wings"
           ],
-          "top_m": 18.0
+          "top_m": 23.0
+        },
+        {
+          "from": 1830,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-white-house",
+            "phase": "porticoes"
+          },
+          "caption": "the north and south porticoes added",
+          "sources": [
+            "https://en.wikipedia.org/wiki/White_House",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the house, its porticoes, chimneys and wings"
+          ],
+          "top_m": 23.0
+        },
+        {
+          "from": 1902,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-white-house",
+            "phase": "wings"
+          },
+          "caption": "office wings built east and west",
+          "sources": [
+            "https://en.wikipedia.org/wiki/White_House",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the house, its porticoes, chimneys and wings"
+          ],
+          "top_m": 23.0
+        },
+        {
+          "from": 1948,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-white-house",
+            "phase": "balcony"
+          },
+          "caption": "Truman's balcony on the south portico",
+          "sources": [
+            "https://en.wikipedia.org/wiki/White_House",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the house, its porticoes, chimneys and wings"
+          ],
+          "top_m": 23.0
+        },
+        {
+          "from": 2025,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-white-house",
+            "phase": "rebuilding"
+          },
+          "caption": "the East Wing pulled down for a ballroom",
+          "sources": [
+            "https://en.wikipedia.org/wiki/White_House",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the house, its porticoes, chimneys and wings"
+          ],
+          "top_m": 23.0
         }
       ]
     },
@@ -76038,10 +76155,10 @@
       "group": "lisbon-belem-tower",
       "name": "Belém Tower",
       "category": "palaces, forts & castles",
-      "anchor": [38.69167, -9.21611],
-      "yaw_deg": 106,
+      "anchor": [38.6916, -9.215925],
+      "yaw_deg": 99.3,
       "footprint": {
-        "rect": [25, 29]
+        "rect": [30, 46]
       },
       "ground": {
         "kind": "pad",
@@ -76051,17 +76168,18 @@
       "kind": "schematic",
       "stages": [
         {
-          "from": 1520,
+          "from": 1519,
           "state": "built",
           "model": "world_site",
           "params": {
             "site": "lisbon-belem-tower"
           },
-          "caption": "Lisbon, 1520",
+          "caption": "a gun bastion and keep guarding the Tagus",
           "sources": [
-            "https://en.wikipedia.org/wiki/Bel%C3%A9m_Tower"
+            "https://en.wikipedia.org/wiki/Bel%C3%A9m_Tower (built 1514 to 1519; 30 m high; six-sided bastion)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plan"
           ],
-          "top_m": 33.0
+          "top_m": 31.0
         }
       ]
     },
@@ -76170,10 +76288,10 @@
       "group": "lisbon-elevador-de-santa-justa",
       "name": "Elevador de Santa Justa",
       "category": "stations & transport",
-      "anchor": [38.71222, -9.13944],
-      "yaw_deg": 123,
+      "anchor": [38.712117, -9.139375],
+      "yaw_deg": 253.7,
       "footprint": {
-        "rect": [25, 36]
+        "rect": [68, 12]
       },
       "ground": {
         "kind": "pad",
@@ -76189,11 +76307,12 @@
           "params": {
             "site": "lisbon-elevador-de-santa-justa"
           },
-          "caption": "Lisbon, 1902",
+          "caption": "an iron lift from the Baixa to the Largo do Carmo",
           "sources": [
-            "https://en.wikipedia.org/wiki/Santa_Justa_Lift"
+            "https://en.wikipedia.org/wiki/Santa_Justa_Lift (45 m, seven storeys, two cabins)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plan"
           ],
-          "top_m": 45.0
+          "top_m": 45.6
         }
       ]
     },
@@ -80675,10 +80794,10 @@
       "group": "milan-sforza-castle",
       "name": "Sforza Castle",
       "category": "palaces, forts & castles",
-      "anchor": [45.47, 9.17861],
+      "anchor": [45.470266, 9.179553],
       "yaw_deg": 47,
       "footprint": {
-        "rect": [161, 157]
+        "rect": [214, 206]
       },
       "ground": {
         "kind": "pad",
@@ -80694,11 +80813,42 @@
           "params": {
             "site": "milan-sforza-castle"
           },
-          "caption": "Milan, 1499",
+          "caption": "the Sforza dukes' castle with Filarete's gate tower",
           "sources": [
-            "https://en.wikipedia.org/wiki/Sforza_Castle"
+            "https://en.wikipedia.org/wiki/Sforza_Castle",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plan and the towers’ steps"
           ],
-          "top_m": 69.0
+          "top_m": 71.0
+        },
+        {
+          "from": 1521,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "milan-sforza-castle",
+            "phase": "ruined"
+          },
+          "caption": "Filarete's tower lost to an explosion",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sforza_Castle",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plan and the towers’ steps",
+            "https://en.wikipedia.org/wiki/Sforza_Castle (the tower blew up in 1521)"
+          ],
+          "top_m": 41.0
+        },
+        {
+          "from": 1905,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "milan-sforza-castle"
+          },
+          "caption": "Luca Beltrami's restoration, the tower rebuilt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sforza_Castle",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plan and the towers’ steps"
+          ],
+          "top_m": 71.0
         }
       ]
     },
@@ -90483,16 +90633,10 @@
       "group": "one-pillar-pagoda",
       "name": "One Pillar Pagoda",
       "category": "temple",
-      "anchor": [
-        21.0358,
-        105.8336
-      ],
-      "yaw_deg": 0.0,
+      "anchor": [21.035856, 105.833614],
+      "yaw_deg": 24.2,
       "footprint": {
-        "rect": [
-          38.0,
-          38.0
-        ]
+        "rect": [38.0, 38.0]
       },
       "ground": {
         "kind": "pad",
@@ -90656,16 +90800,10 @@
       "group": "st-josephs-cathedral-hanoi",
       "name": "St. Joseph's Cathedral",
       "category": "church",
-      "anchor": [
-        21.0288,
-        105.8489
-      ],
-      "yaw_deg": 0.0,
+      "anchor": [21.028636, 105.848833],
+      "yaw_deg": 59.5,
       "footprint": {
-        "rect": [
-          76.0,
-          48.0
-        ]
+        "rect": [76.0, 48.0]
       },
       "ground": {
         "kind": "pad",
@@ -95525,16 +95663,10 @@
       "rank": 1117,
       "name": "House of Wonders",
       "category": "Historic buildings",
-      "anchor": [
-        -6.16091,
-        39.18963
-      ],
-      "yaw_deg": 236,
+      "anchor": [-6.160908, 39.189621],
+      "yaw_deg": 241.9,
       "footprint": {
-        "rect": [
-          51,
-          44
-        ]
+        "rect": [58, 52]
       },
       "ground": {
         "kind": "pad",
@@ -95551,7 +95683,7 @@
             "site": "beit-al-ajaib",
             "phase": "palace"
           },
-          "top_m": 18,
+          "top_m": 25.5,
           "caption": "broad iron-supported verandas facing the sea",
           "sources": [
             "https://whc.unesco.org/en/list/173/",
@@ -95566,7 +95698,7 @@
             "site": "beit-al-ajaib",
             "phase": "clock"
           },
-          "top_m": 30,
+          "top_m": 39,
           "caption": "clock tower added after the bombardment",
           "sources": [
             "https://whc.unesco.org/en/list/173/",
@@ -95581,7 +95713,7 @@
             "site": "beit-al-ajaib",
             "phase": "collapse"
           },
-          "top_m": 18,
+          "top_m": 25.5,
           "caption": "loss of the clock tower and front galleries",
           "sources": [
             "https://whc.unesco.org/en/list/173/",
@@ -99623,6 +99755,96 @@
             "https://en.wikipedia.org/wiki/Cosquer_Cave (43°12′10″ N, 5°26′57″ E; hands about 27,000 years old and animals about 19,000; 44 black and 21 red hands; 63 horses, 28 ibex, 9 seals and 3 great auks)",
             "Builder's estimates: the year the sea stood near its present level; the height of the washed band"
           ]
+        }
+      ]
+    },
+    {
+      "id": "pisa-campo-dei-miracoli",
+      "rank": 1178,
+      "group": "pisa-campo-dei-miracoli",
+      "name": "Leaning Tower of Pisa",
+      "category": "religious sites",
+      "anchor": [43.723268, 10.395345],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [84, 232]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1118,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli", "phase": "cathedral"
+          },
+          "caption": "the cathedral, consecrated in 1118",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pisa_Cathedral (begun 1064, consecrated 1118)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plans of the cathedral, the baptistery and the tower"
+          ],
+          "top_m": 50.0
+        },
+        {
+          "from": 1178,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli", "phase": "rising"
+          },
+          "caption": "the baptistery and the bell tower rising",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pisa_Baptistery (begun 1152)",
+            "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa (begun 1173; it began to sink in 1178)",
+            "OpenStreetMap contributors (ODbL), by way of Overture Maps: the plans of the cathedral, the baptistery and the tower"
+          ],
+          "top_m": 50.0
+        },
+        {
+          "from": 1372,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli", "phase": "leaning"
+          },
+          "caption": "the bell tower finished, already leaning",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa (bell chamber 1372, 55.86 m)",
+            "https://en.wikipedia.org/wiki/Pisa_Baptistery (finished 1363, 54.86 m)",
+            "The lean drawn from 1372, 1.6 degrees, is an estimate: the tower tipped as it was built, and its upper storeys were made to lean back"
+          ],
+          "top_m": 56.0
+        },
+        {
+          "from": 1838,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli", "phase": "steep"
+          },
+          "caption": "the tower leaning at its steepest",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa (5.5 degrees before the works of 1993 to 2001)"
+          ],
+          "top_m": 56.0
+        },
+        {
+          "from": 2001,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pisa-campo-dei-miracoli"
+          },
+          "caption": "the tower eased back to four degrees",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa (3.97 degrees since the works)"
+          ],
+          "top_m": 56.0
         }
       ]
     }

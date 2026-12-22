@@ -1900,7 +1900,8 @@ impl TileJob {
     }
 
     /// Paints the region's mapped grounds whose centres lie in this tile, where the middle of
-    /// each is clear of the railways, landmarks and water (a stadium's pitch is its landmark's),
+    /// each is clear of the railways, landmarks and water (a stadium's pitch is its landmark's,
+    /// but a ball field in Central Park is marked out on the park's lawn),
     /// and keeps every generated house and road off those in and near it. The mapped buildings
     /// may stand on them: a multi-storey car park is mapped as both.
     fn seat_mapped_grounds(&mut self, source: &SettlementSource) {
@@ -1941,14 +1942,16 @@ impl TileJob {
                 ..g.rect
             };
             let axis = DVec2::new(core.yaw.cos(), -core.yaw.sin());
-            if source
-                .rails
-                .as_ref()
-                .is_some_and(|rails| rails.overlaps_footprint(core.centre, core.half, core.yaw))
-                || source.works.reserved(x, z)
+            let (at, half) = (DVec2::new(x, z), DVec2::from(core.half));
+            // Of a park's pitches only the ball fields are painted: the plain ones overlap them.
+            let on_lawn = g.home.is_some() && source.works.on_park_lawn(at, axis, half);
+            let taken = !on_lawn
+                && (source.works.reserved(x, z) || source.works.overlaps_landmark(at, axis, half));
+            if taken
                 || source
-                    .works
-                    .overlaps_landmark(DVec2::new(x, z), axis, DVec2::from(core.half))
+                    .rails
+                    .as_ref()
+                    .is_some_and(|rails| rails.overlaps_footprint(core.centre, core.half, core.yaw))
                 || timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
             {
                 continue;

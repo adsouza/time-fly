@@ -22,6 +22,7 @@ mod cordoba;
 mod crossings;
 mod damascus;
 mod delhi;
+mod famous;
 mod florence;
 mod forts;
 mod grand_central;
@@ -248,7 +249,8 @@ pub(super) fn build(
 }
 
 fn fallback(s: &mut Site, id: &str) -> Option<()> {
-    beijing::build(s, id)
+    famous::build(s, id)
+        .or_else(|| beijing::build(s, id))
         .or_else(|| suzhou::build(s, id))
         .or_else(|| yazd::build(s, id))
         .or_else(|| cairo::build(s, id))

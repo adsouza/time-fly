@@ -55,7 +55,8 @@ use std::sync::LazyLock;
 /// Mustansiriya 1145–1147, then Djinguereber, Kilwa's Great Mosque and Mayapán 1148–1150.
 /// The Vessel, a later addition to New York's sites, takes 1151.
 /// Prehistoric rock art occupies 1152–1167.
-pub const MAX_RANK: u32 = 1177;
+/// Pisa's Campo dei Miracoli takes 1178.
+pub const MAX_RANK: u32 = 1178;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

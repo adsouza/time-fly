@@ -58,36 +58,6 @@ pub(super) fn zanzibar_old_fort(s: &mut Site) {
     });
 }
 
-/// House of Wonders (Stone Town).
-pub(super) fn beit_al_ajaib(s: &mut Site) {
-    let damaged = s.phase == Some("collapse");
-    s.with_finish(Finish::Whitewash, |s| {
-        s.block(WHITE, [0., -5., 40., 25.], 0., 17.);
-        if !damaged {
-            s.block(WHITE, [0., 9., 40., 5.], 0., 17.);
-            for i in -4..=4 {
-                for y in [0.5, 6., 11.5] {
-                    s.block([65, 103, 97], [i as f32 * 4.3, 11.5, 1.7, 0.3], y, y + 3.9);
-                }
-            }
-
-            for i in 0..3 {
-                gallery(s, LIME, [0., 14., 46., 5.], i as f32 * 5.5, 5.5, 12);
-            }
-        }
-    });
-    let (z, width) = if damaged { (-5., 26.) } else { (-0.5, 35.) };
-    s.block([135, 130, 120], [0., z, 46., width], 16.5, 18.);
-    if s.phase == Some("clock") {
-        s.with_finish(Finish::Whitewash, |s| {
-            s.block(WHITE, [0., 13., 7., 8.], 0., 27.);
-        });
-        s.block(SHADE, [0., 17., 4., 0.3], 21., 25.);
-        s.block([246, 237, 198], [0., 17.2, 3., 0.2], 21.5, 24.5);
-        hip(s, DARK, [0., 13., 9., 10.], 27., 30.);
-    }
-}
-
 /// Jugol courtyard houses (Harar Jugol).
 pub(super) fn harar_jugol(s: &mut Site) {
     s.with_finish(Finish::Whitewash, |s| {
