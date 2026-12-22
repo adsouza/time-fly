@@ -26754,7 +26754,11 @@
             "https://en.wikipedia.org/wiki/Forbidden_City (built 1406–1420 under the Yongle Emperor; 961 by 753 m, inside a wall 7.9 m high and a moat 52 m wide; the Meridian Gate, the Gate of Supreme Harmony, the Halls of Supreme, Central and Preserving Harmony on their three-tier marble terrace, the Inner Court's three halls, the Imperial Garden; the Palace Museum founded 1925)",
             "https://zh.wikipedia.org/wiki/故宫 and its pages on 太和殿, 午门 and 故宫角楼 (the Hall of Supreme Harmony 26.92 m high, 35.05 m with its terrace; the palace wall 10 m high, used here over the English page's 7.9 m; the Meridian Gate 37.95 m; the corner towers 27.5 m)",
             "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the palace wall, the moat (筒子河), every building inside the wall with OSM heights and roof shapes where tagged (380 of 1,322), the courtyard walls, the Inner Golden Water River, the gardens; the axis on a bearing of 357.6 degrees",
-            "Builder's estimates (to cite): heights of untagged buildings from their width (4.5 m plus 0.42 of the width, at most 16 m), roof pitches and overhangs, the double eaves' heights, the three terraces' plan (130 m wide, set in 4 m a tier), the Inner Court's 2.6 m terrace, the Meridian Gate's platform (13 m), pavilions and wing galleries, the north, east and west gates' towers, the corner towers' plan, the gardens' trees"
+            "Builder's estimates (to cite): heights of untagged buildings from their width (4.5 m plus 0.42 of the width, at most 16 m), roof pitches and overhangs, the double eaves' heights, the three terraces' plan (130 m wide, set in 4 m a tier), the Inner Court's 2.6 m terrace, the Meridian Gate's platform (13 m), pavilions and wing galleries, the north, east and west gates' towers, the corner towers' plan, the gardens' trees",
+            "https://en.wikipedia.org/wiki/Hall_of_Supreme_Harmony (inside: eleven bays by five, six pillars gilded with dragons about the Dragon Throne, a screen, and a coiled dragon in the ceiling over it holding the Xuanyuan mirror)",
+            "https://m.gmw.cn/baijia/2021-08/07/35061112.html (the gilded pillars 12.7 m high and 1.06 m thick, three either side of the throne; the throne up seven steps before a seven-leaved screen)",
+            "https://www.travelchinaguide.com/attraction/beijing/forbidden/supreme.htm (72 pillars in six rows; the throne's platform 2 m high)",
+            "Builder's estimates: the bays' widths, which of them have doors, and the vessels before the throne"
           ]
         },
         {
@@ -26770,7 +26774,11 @@
             "https://en.wikipedia.org/wiki/Forbidden_City (built 1406–1420 under the Yongle Emperor; 961 by 753 m, inside a wall 7.9 m high and a moat 52 m wide; the Meridian Gate, the Gate of Supreme Harmony, the Halls of Supreme, Central and Preserving Harmony on their three-tier marble terrace, the Inner Court's three halls, the Imperial Garden; the Palace Museum founded 1925)",
             "https://zh.wikipedia.org/wiki/故宫 and its pages on 太和殿, 午门 and 故宫角楼 (the Hall of Supreme Harmony 26.92 m high, 35.05 m with its terrace; the palace wall 10 m high, used here over the English page's 7.9 m; the Meridian Gate 37.95 m; the corner towers 27.5 m)",
             "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the palace wall, the moat (筒子河), every building inside the wall with OSM heights and roof shapes where tagged (380 of 1,322), the courtyard walls, the Inner Golden Water River, the gardens; the axis on a bearing of 357.6 degrees",
-            "Builder's estimates (to cite): heights of untagged buildings from their width (4.5 m plus 0.42 of the width, at most 16 m), roof pitches and overhangs, the double eaves' heights, the three terraces' plan (130 m wide, set in 4 m a tier), the Inner Court's 2.6 m terrace, the Meridian Gate's platform (13 m), pavilions and wing galleries, the north, east and west gates' towers, the corner towers' plan, the gardens' trees"
+            "Builder's estimates (to cite): heights of untagged buildings from their width (4.5 m plus 0.42 of the width, at most 16 m), roof pitches and overhangs, the double eaves' heights, the three terraces' plan (130 m wide, set in 4 m a tier), the Inner Court's 2.6 m terrace, the Meridian Gate's platform (13 m), pavilions and wing galleries, the north, east and west gates' towers, the corner towers' plan, the gardens' trees",
+            "https://en.wikipedia.org/wiki/Hall_of_Supreme_Harmony (inside: eleven bays by five, six pillars gilded with dragons about the Dragon Throne, a screen, and a coiled dragon in the ceiling over it holding the Xuanyuan mirror)",
+            "https://m.gmw.cn/baijia/2021-08/07/35061112.html (the gilded pillars 12.7 m high and 1.06 m thick, three either side of the throne; the throne up seven steps before a seven-leaved screen)",
+            "https://www.travelchinaguide.com/attraction/beijing/forbidden/supreme.htm (72 pillars in six rows; the throne's platform 2 m high)",
+            "Builder's estimates: the bays' widths, which of them have doors, and the vessels before the throne"
           ]
         }
       ]
@@ -100652,6 +100660,75 @@
           "sources": [
             "https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-01-07-uw-campus-plan_-final.pdf",
             "https://www.openstreetmap.org/#map=16/43.4715/-80.5430"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brasilia-cathedral",
+      "rank": 1184,
+      "group": "brasilia-cathedral",
+      "name": "Brasília Cathedral",
+      "category": "church",
+      "anchor": [
+        -15.798259,
+        -47.875519
+      ],
+      "yaw_deg": 287.7,
+      "footprint": {
+        "rect": [
+          122,
+          106
+        ],
+        "clear_m": [
+          71,
+          91
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.5,
+        "cut_m": 2.6,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1970,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "brasilia-cathedral",
+            "phase": "consecrated"
+          },
+          "caption": "Sixteen concrete ribs hold up a crown of glass",
+          "top_m": 45.25,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Bras%C3%ADlia (sixteen columns of 90 t; foundation stone 1958, structure 1960, dedicated 31 May 1970; the entrance tunnel, the reflecting pool 12 m wide, the four evangelists, the three angels of 2.22, 3.4 and 4.25 m; seats for 4,000)",
+            "https://periodicos.pucminas.br/Arquiteturaeurbanismo/article/download/754/728/2516 (the nave about 3 m under the plaza; the ramp and tunnel of black granite set square to the Esplanada; the altar, the pulpit to its right and the higher choir to its left; the baptistery's white egg to the left of the ramp)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the pool, the paving and the bearings of the sixteen ribs, which the plan follows)",
+            "https://portalrevistas.ucb.br/index.php/cau/article/download/5414/3410/22009 (sixteen triangles of glass 10 m wide and 30 m high; the four bells given by Spain)",
+            "Builder's estimates: the ribs' curve, the bell tower's place, the waves of the stained glass, the furnishings and lamps are simplified"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "brasilia-cathedral",
+            "phase": "stained-glass"
+          },
+          "caption": "Waves of stained glass light the sunken nave",
+          "top_m": 45.25,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Bras%C3%ADlia (Marianne Peretti's glass in blue, white, brown and green, 1990; the bell tower of 20 m and the baptistery)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_Bras%C3%ADlia (sixteen columns of 90 t; foundation stone 1958, structure 1960, dedicated 31 May 1970; the entrance tunnel, the reflecting pool 12 m wide, the four evangelists, the three angels of 2.22, 3.4 and 4.25 m; seats for 4,000)",
+            "https://periodicos.pucminas.br/Arquiteturaeurbanismo/article/download/754/728/2516 (the nave about 3 m under the plaza; the ramp and tunnel of black granite set square to the Esplanada; the altar, the pulpit to its right and the higher choir to its left; the baptistery's white egg to the left of the ramp)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the pool, the paving and the bearings of the sixteen ribs, which the plan follows)",
+            "https://portalrevistas.ucb.br/index.php/cau/article/download/5414/3410/22009 (sixteen triangles of glass 10 m wide and 30 m high; the four bells given by Spain)",
+            "Builder's estimates: the ribs' curve, the bell tower's place, the waves of the stained glass, the furnishings and lamps are simplified"
           ]
         }
       ]

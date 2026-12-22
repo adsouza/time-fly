@@ -55,10 +55,11 @@ use std::sync::LazyLock;
 /// Mustansiriya 1145–1147, then Djinguereber, Kilwa's Great Mosque and Mayapán 1148–1150.
 /// The Vessel, a later addition to New York's sites, takes 1151.
 /// Prehistoric rock art occupies 1152–1177, and the Sistine Chapel takes 1178.
-/// The University of Waterloo, a later campus on five sites, takes 1179.
-/// Osaka Castle and Edo Castle take 1180–1181.
+/// The University of Waterloo, a later campus on five sites, takes 1179, and Osaka Castle and
+/// Edo Castle take 1180–1181.
 /// Pisa's Campo dei Miracoli takes 1182.
-pub const MAX_RANK: u32 = 1182;
+/// Brasília Cathedral takes 1184.
+pub const MAX_RANK: u32 = 1184;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
