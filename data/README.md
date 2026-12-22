@@ -639,6 +639,10 @@ where the coarse coast mask placed waterfront buildings in the sea. The Yangon
 box uses a seed in the tidal river to reach the downtown docks. All three
 retain mapped channel widths and approximate earlier shores outside dated edits.
 
+Lisbon's box reaches down the Tagus to Belém, whose tower the coarse mask left several hundred
+metres out in the river, and a box at Zanzibar puts the House of Wonders back on Stone Town's sea
+front.
+
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
 The Guggenheim headland joins the island to the south. For earlier stops the made-land
 outline runs across the base of that point. Its date and the old shore are approximate.

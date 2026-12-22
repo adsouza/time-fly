@@ -139,7 +139,7 @@ impl RailCrossing {
         let x = local.dot(site.axis);
         let z = local.dot(site.axis.perp());
         let heading = site.axis.dot(unit);
-        let ground = site.entry.ground.height_m? as f32;
+        let ground = self.base_m;
         let id = site.entry.id.as_str();
         let adjusted = lateral(id, x, z, heading, year == PRESENT_YEAR_CE, tram);
         let rail = if id == "sydney-harbour-bridge" {
@@ -236,7 +236,11 @@ mod tests {
         let b = site.point(603., -273.);
         assert!(carries_tracks(&site));
         let mut field = RailClearance::default();
-        let spans = [RailCrossing { site, road: None }];
+        let spans = [RailCrossing {
+            site,
+            base_m: 0.,
+            road: None,
+        }];
         reserve_track(&mut field, &spans, a, b, CalendarYear(2026), false, true);
         assert!(field.overlaps_footprint(lane, [2., 2.], 0.));
         assert!(!field.overlaps_footprint(old, [2., 2.], 0.));
