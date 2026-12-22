@@ -41,8 +41,8 @@ fn the_great_temple_s_colossi_sit_twenty_metres_tall_before_a_33_metre_facade() 
     let pitch = t.width / 4.0;
     for k in 0..4 {
         let x = t.x - t.width / 2.0 + pitch * (k as f32 + 0.5);
-        let z = (1.0 + TERRACE_M) * f;
-        let standing = hit(Vec3::new(x, 15.0, z - 0.5 * f));
+        let z = 3.0 * f;
+        let standing = hit(Vec3::new(x, 14.0, z));
         assert_eq!(standing, site.broken != Some(k), "colossus {k}");
         assert!(hit(Vec3::new(x, 4.0, z)), "colossus {k}'s throne");
     }

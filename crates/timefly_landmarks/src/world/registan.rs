@@ -1,15 +1,19 @@
 //! Samarkand. The schools face into the square, each with an open internal court.
 use super::*;
 use castles::GOLD;
+use tilya_kori::{GALLERY_Z, OUT};
 
 const LAPIS: Colour = [33, 66, 122];
 const CYAN: Colour = [37, 158, 173];
 const OCHRE: Colour = [193, 152, 98];
 const GLAZE: Colour = [122, 206, 196];
 
+/// The middle of the gilded mosque from the middle of Tilya-Kori's front, over the west range.
+const MOSQUE: [f32; 2] = [-34.4, -40.];
+
 /// Recessed pointed arches painted onto a vertical wall. Keep the relief out
 /// of the collision mesh, especially along the two-storey loggias.
-fn niches(s: &mut Site, start: Vec2, end: Vec2, normal: Vec2, count: usize) {
+pub(super) fn niches(s: &mut Site, start: Vec2, end: Vec2, normal: Vec2, count: usize) {
     let pitch = (end - start) / count as f32;
     let n = if s.full() { 2 } else { 1 };
     for i in 0..count {
@@ -122,8 +126,8 @@ fn minaret(s: &mut Site, p: [f32; 2], top: f32) {
     }
 }
 
+/// A dome on a tall drum, from the roof at 15 m up.
 fn cupola(s: &mut Site, p: [f32; 2], ribbed: bool) {
-    s.block(OCHRE, [p[0], p[1], 16., 16.], 0.8, 15.);
     s.turn(LAPIS, p, &[(7.8, 15.), (7.8, 21.), (8.35, 21.7)]);
     s.turn(
         CYAN,
@@ -168,7 +172,16 @@ fn madrasa(s: &mut Site, school: School, front: Vec2, angle: f32) {
     wing.block(PALE, [x, z - d * 0.5, w * 2., d + 10.], 0., 0.93);
     for sign in [-1., 1.] {
         let edge = x + w * sign;
-        wing.block(OCHRE, [edge - 5. * sign, z - d * 0.5, 10., d], 0.9, 12.);
+        // The gilded mosque fills the middle of Tilya-Kori's west range.
+        let mosque = north && sign < 0.;
+        if mosque && s.near() {
+            for [a, b] in [[-d, MOSQUE[1] - GALLERY_Z], [MOSQUE[1] + GALLERY_Z, 0.]] {
+                let at = [edge + 5., z + 0.5 * (a + b), 10., b - a];
+                wing.block(OCHRE, at, 0.9, 12.);
+            }
+        } else {
+            wing.block(OCHRE, [edge - 5. * sign, z - d * 0.5, 10., d], 0.9, 12.);
+        }
         wing.block(
             OCHRE,
             [x + sign * (w + 7.) * 0.5, z - 2., w - 7., 9.],
@@ -182,10 +195,21 @@ fn madrasa(s: &mut Site, school: School, front: Vec2, angle: f32) {
             12.25,
         );
         // Brick parapets and the low vaulted roofs of the students' cells.
-        wing.block(PALE, [edge - 5. * sign, z - d * 0.5, 10.3, d], 12., 12.4);
+        let spans = if mosque && s.near() {
+            vec![[-d, MOSQUE[1] - OUT], [MOSQUE[1] + OUT, 0.]]
+        } else {
+            vec![[-d, 0.]]
+        };
+        for [a, b] in spans {
+            let at = [edge - 5. * sign, z + 0.5 * (a + b), 10.3, b - a];
+            wing.block(PALE, at, 12., 12.4);
+        }
         if s.near() {
             for i in 0..9 {
                 let along = z - 15. - i as f32 * (d - 28.) / 8.;
+                if mosque && (along - z - MOSQUE[1]).abs() < OUT + 2.5 {
+                    continue;
+                }
                 wing.roundel(
                     [200, 163, 116],
                     [edge - 5. * sign, along],
@@ -204,18 +228,30 @@ fn madrasa(s: &mut Site, school: School, front: Vec2, angle: f32) {
                 Vec2::Y,
                 if north { 7 } else { 4 },
             );
-            niches(
-                &mut wing,
-                row(w - 10., -9.),
-                row(w - 10., -d + 10.),
-                -Vec2::X * sign,
-                11,
-            );
+            let court = if mosque {
+                let [a, b] = [MOSQUE[1] + OUT, MOSQUE[1] - OUT];
+                vec![(-9., a, 4), (b, -d + 10., 2)]
+            } else {
+                vec![(-9., -d + 10., 11)]
+            };
+            for (a, b, n) in court {
+                niches(
+                    &mut wing,
+                    row(w - 10., a),
+                    row(w - 10., b),
+                    -Vec2::X * sign,
+                    n,
+                );
+            }
         }
         minaret(&mut wing, [edge, z + 1.], if north { 16. } else { 33. });
         match school {
             School::UlughBeg => minaret(&mut wing, [edge, z - d + 3.], 25.),
-            School::SherDor => cupola(&mut wing, [x + sign * 20., z - 7.], true),
+            School::SherDor => {
+                let p = [x + sign * 20., z - 7.];
+                wing.block(OCHRE, [p[0], p[1], 16., 16.], 0.8, 15.);
+                cupola(&mut wing, p, true);
+            }
             School::TilyaKori => {}
         }
     }
@@ -235,11 +271,17 @@ fn madrasa(s: &mut Site, school: School, front: Vec2, angle: f32) {
     wing.block(LAPIS, [x, z - d + 10.4, 11., 0.55], 1., 9.);
     wing.taper(LAPIS, [x, z - d + 10.4, 11., 0.55], 9., 14., [0.2, 0.55]);
     if north {
-        let p = [x - 32., z - 23.];
+        let p = [x + MOSQUE[0], z + MOSQUE[1]];
+        if s.near() {
+            let hall = tilya_kori::mosque(s.lod);
+            wing.m.extend_placed(hall, p.into(), 0.);
+        } else {
+            let side = 2. * OUT;
+            wing.block(OCHRE, [p[0], p[1], side, side], 0.8, 15.);
+        }
         if s.phase.is_none() {
             cupola(&mut wing, p, false);
         } else {
-            wing.block(OCHRE, [p[0], p[1], 16., 16.], 0.8, 15.);
             wing.dome_on(STONE, p, 15., 8., 4.);
         }
     }

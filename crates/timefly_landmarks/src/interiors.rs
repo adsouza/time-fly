@@ -396,6 +396,64 @@ pub(super) fn dome_lid(m: &mut Model, c: Vec2, r: [f32; 2], base: f32, rise: f32
     }
 }
 
+/// Boxes behind a round lining `at(u, v)` (`u` once round `c`, `v` up it) in `cells`, `thick`
+/// through, away from the axis where it is steep and over it where it is shallow; or, when
+/// `thick` is below 0, on its near side, for a skin seen from without.
+pub(super) fn guard(
+    m: &mut Model,
+    c: Vec2,
+    cells: [usize; 2],
+    thick: f32,
+    at: &dyn Fn(f32, f32) -> Vec3,
+) {
+    let [n, rows] = cells;
+    let part = |k: usize, of: usize| k as f32 / of as f32;
+    for i in 0..n {
+        for j in 0..rows {
+            let p = |i: usize, j: usize| {
+                let p = at(part(i, n), part(j, rows));
+                (p.xz() - c, p.y)
+            };
+            let ((a, y0), (b, y1)) = (p(i, j), p(i, j + 1));
+            let ((a1, _), (b1, _)) = (p(i + 1, j), p(i + 1, j + 1));
+            let way = (a + a1).normalize_or(Vec2::X);
+            // How far out the flat between two corners lies, low and high.
+            let (r0, r1) = (a.dot(way), b.dot(way));
+            let half_side = 0.5 * (a - a1).length().max((b - b1).length()).max(0.3);
+            let span = |from: f32| [from.min(from + thick), from.max(from + thick)];
+            let (r, y) = if (y1 - y0).abs() > (r0 - r1).abs() {
+                // On past the end that leans out of the box's way, to meet a shallow neighbour.
+                let more = 0.5 * (y1 - y0);
+                let y = if (r1 < r0) == (thick > 0.0) {
+                    [y0, y1 + more]
+                } else {
+                    [y0 - more, y1]
+                };
+                (span(0.5 * (r0 + r1)), [y[0].min(y[1]), y[0].max(y[1])])
+            } else {
+                // Out behind the steep one below it, likewise.
+                let more = if thick > 0.0 {
+                    0.5 * (r0 - r1).abs()
+                } else {
+                    0.0
+                };
+                let r = [r0.min(r1), r0.max(r1) + more];
+                (r, span(0.5 * (y0 + y1)))
+            };
+            let mid = c + way * (0.5 * (r[0] + r[1]));
+            m.colliders.push(Collider {
+                yaw: -way.to_angle(),
+                centre: Vec3::new(mid.x, 0.5 * (y[0] + y[1]), mid.y),
+                half: Vec3::new(
+                    (0.5 * (r[1] - r[0])).max(0.1),
+                    (0.5 * (y[1] - y[0])).max(0.1),
+                    half_side,
+                ),
+            });
+        }
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod probe {
     //! Checks shared by the interiors' tests.
@@ -484,6 +542,35 @@ mod tests {
                 "{point}: {top} vs {crown}"
             );
         }
+    }
+
+    #[test]
+    fn a_guard_closes_a_dome_and_keeps_out_of_it() {
+        let c = Vec2::new(3.0, -2.0);
+        let dome = |scale: f32| {
+            move |u: f32, w: f32| {
+                let phi = std::f32::consts::FRAC_PI_2 * w;
+                let r =
+                    c + Vec2::from_angle(std::f32::consts::TAU * u) * (10.0 * scale * phi.cos());
+                Vec3::new(r.x, 5.0 + 12.0 * scale * phi.sin(), r.y)
+            }
+        };
+        let mut m = Model::default();
+        guard(&mut m, c, [24, 8], 1.5, &dome(1.0));
+        for i in 0..200 {
+            // Straight out from the middle, every way but down.
+            let (turn, up) = (i as f32 * 2.4, (i as f32 / 200.0).asin());
+            let way = Vec3::new(up.cos() * turn.cos(), up.sin(), up.cos() * turn.sin());
+            let from = Vec3::new(c.x, 5.1, c.y);
+            let out = blocked(&m, from, from + way * 14.5).expect("a way out");
+            let q = (out - from) / Vec3::new(10.0, 12.0, 10.0);
+            assert!(q.length() > 0.87, "{way}: {out}");
+        }
+        // As a skin, it stops the fly where it is seen.
+        let mut skin = Model::default();
+        guard(&mut skin, c, [24, 8], -1.0, &dome(1.0));
+        assert!(blocked(&skin, Vec3::new(c.x, 30.0, c.y), Vec3::new(c.x, 16.5, c.y)).is_some());
+        assert!(!hits(&skin.colliders, Vec3::new(c.x + 11.0, 7.0, c.y), 0.1));
     }
 
     #[test]

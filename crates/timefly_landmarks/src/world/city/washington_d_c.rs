@@ -44,13 +44,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.lawn(GRASS, [0., 0., 35., 34.], 0., 1.);
             s.veterans();
         }
-        "library-of-congress" => {
-            s.masonry(SAND, [54., 0., 31., 121.], 0., 25.);
-            s.masonry(SAND, [-54., 0., 31., 121.], 0., 25.);
-            s.masonry(PALE, [0., 40., 125., 37.], 0., 28.);
-            s.rotunda(COPPER, [0., 21., 39., 39.], 26., 53.);
-            s.portico(WHITE, [0., 60., 39., 10.], 0., 27.);
-        }
+        "library-of-congress" => library_of_congress::library(s),
         "martin-luther-king-jr-memorial" => {
             s.lean(PALE, [-7., 0., 8., 6.], 0., 10.);
             s.lean(PALE, [7., 0., 6., 7.], 0., 10.);

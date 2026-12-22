@@ -4,7 +4,7 @@ use crate::{Seat, moving};
 use timefly_core::landmarks::table::{Entry, shipped};
 
 /// The buildings whose interiors are modelled, with how many of their stages have a hall.
-pub const ENTERABLE: [(&str, usize); 18] = [
+pub const ENTERABLE: [(&str, usize); 31] = [
     ("grand-central", 1),
     ("hagia-sophia", 20),
     ("sultan-ahmed-mosque", 1),
@@ -22,8 +22,22 @@ pub const ENTERABLE: [(&str, usize); 18] = [
     ("pantheon-rome", 2),
     ("nara-daibutsu", 3),
     ("kamakura-daibutsu", 1),
+    ("abu-simbel", 1),
+    // Its door lies under the sand from 550 BCE until 1910.
+    ("abu-simbel-original", 4),
+    ("lalibela-giyorgis", 1),
+    ("lalibela-medhane", 2),
+    ("lalibela-maryam", 2),
+    ("lalibela-amanuel", 2),
     // Open along its north end: a train shed has no doors.
     ("st-pancras", 2),
+    ("temple-of-heaven", 3),
+    ("great-mosque-djenne", 1),
+    ("shah-isfahan", 1),
+    ("registan", 2),
+    ("hassan-ii", 1),
+    ("lotus-temple", 1),
+    ("washingtondc-library-of-congress", 1),
 ];
 
 fn entry(id: &str) -> &'static Entry {

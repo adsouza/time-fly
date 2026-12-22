@@ -27,6 +27,7 @@ mod forts;
 mod grand_central;
 mod great_court;
 mod hanoi;
+mod hassan_ii;
 mod hattusa;
 mod historic;
 mod khorsabad;
@@ -34,6 +35,7 @@ mod knossos;
 mod konark;
 mod lima;
 mod linzi;
+mod lotus;
 mod mari;
 mod medieval;
 mod mexico;
@@ -45,6 +47,7 @@ mod parks;
 mod registan;
 mod reichstag;
 mod rock_art;
+mod shah_mosque;
 mod st_pancras;
 mod stations;
 mod suzhou;
@@ -53,6 +56,7 @@ mod temples;
 mod tests;
 mod thebes;
 mod theme_parks;
+mod tilya_kori;
 mod towers;
 mod ur;
 mod uruk;
@@ -154,7 +158,7 @@ pub(super) fn build(
         "mumbai-terminus" => stations::mumbai_terminus(&mut s),
         "liege-guillemins" => stations::liege_guillemins(&mut s),
         "samarra" => mosques::samarra(&mut s),
-        "hassan-ii" => mosques::hassan_ii(&mut s),
+        "hassan-ii" => hassan_ii::hassan_ii(&mut s),
         "kailasa-ellora" => temples::kailasa_ellora(&mut s),
         "wat-arun" => temples::wat_arun(&mut s),
         "high-line" => parks::high_line(&mut s),
@@ -169,7 +173,7 @@ pub(super) fn build(
         "kirstenbosch" => parks::kirstenbosch(&mut s),
         "kanazawa" => stations::kanazawa(&mut s),
         "st-pancras" => stations::st_pancras(&mut s),
-        "shah-isfahan" => mosques::shah_isfahan(&mut s),
+        "shah-isfahan" => shah_mosque::shah_mosque(&mut s),
         "xian-mosque" => mosques::xian_mosque(&mut s),
         "kiyomizu" => temples::kiyomizu(&mut s),
         "qufu" => temples::qufu(&mut s),
@@ -188,7 +192,7 @@ pub(super) fn build(
         "ibn-tulun" => mosques::ibn_tulun(&mut s),
         "touba" => mosques::touba(&mut s),
         "ulun-danu" => temples::ulun_danu(&mut s),
-        "lotus-temple" => temples::lotus_temple(&mut s),
+        "lotus-temple" => lotus::lotus_temple(&mut s),
         "la-villette" => parks::la_villette(&mut s),
         "keukenhof" => parks::keukenhof(&mut s),
         "retiro-mitre" => stations::retiro_mitre(&mut s),
