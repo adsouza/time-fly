@@ -13,7 +13,7 @@ pub struct SoundSettings {
     pub volume: u8,
     pub muted: bool,
     /// Whether the ambient beds (wind, water, the land's life, towns: `super::beds`) and the
-    /// globe's music (`super::music`) play. The other sounds play either way.
+    /// music (`super::music`) play. The other sounds play either way.
     pub ambient: bool,
 }
 

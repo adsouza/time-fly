@@ -33,6 +33,9 @@ struct Channel {
     pedal: bool,
     /// The loudness it plays at now, gliding to what its controllers ask.
     now: f32,
+    /// How far its notes are asked to bend and are bent (cents).
+    bend: f32,
+    bent: f32,
 }
 
 impl Channel {
@@ -44,6 +47,8 @@ impl Channel {
         hall: 40.0 / 127.0,
         pedal: false,
         now: -1.0,
+        bend: 0.0,
+        bent: 0.0,
     };
 
     fn asked(&self) -> f32 {
@@ -192,6 +197,7 @@ impl Synth {
                     _ => {}
                 }
             }
+            Action::Bend(cents) => c.bend = f32::from(cents),
             Action::Off { key } => {
                 let owed = &mut self.owed[index][usize::from(key & 127)];
                 if *owed > 0 {
@@ -306,6 +312,7 @@ impl Synth {
             } else {
                 c.now + GLIDE * (asked - c.now)
             };
+            c.bent += GLIDE * (c.bend - c.bent);
         }
         for v in &mut self.voices {
             if v.stage == Stage::Idle {
@@ -319,11 +326,16 @@ impl Synth {
             let rise = (loud - v.last) / n as f32;
             let keep = one_pole(brightness(v, playing, c.expression), self.rate);
             let seats = if playing.spread > 0.0 { 2 } else { 1 };
+            let bend = if c.bent.abs() < 0.01 {
+                1.0
+            } else {
+                2f64.powf(f64::from(c.bent) / 1200.0)
+            };
             for i in 0..n {
                 let mut x = [0.0f32; 2];
                 for seat in 0..seats {
                     let s = sample(&recording.samples, zone.around, v.at[seat]);
-                    v.at[seat] += v.step[seat];
+                    v.at[seat] += v.step[seat] * bend;
                     x[0] += s * v.seats[seat][0];
                     x[1] += s * v.seats[seat][1];
                 }
@@ -437,6 +449,36 @@ mod tests {
         );
         synth.act(0, Action::On { key, velocity });
         synth
+    }
+
+    /// How many times a second the left side crosses zero upward: the pitch of a steady tone.
+    fn crossings(sound: &[[f32; 2]]) -> f32 {
+        let ups = sound.windows(2).filter(|w| w[0][0] < 0.0 && w[1][0] >= 0.0);
+        ups.count() as f32 * RATE as f32 / sound.len() as f32
+    }
+
+    #[test]
+    fn a_bend_moves_the_pitch_and_lets_go() {
+        let mut synth = Synth::new(tones(), RATE);
+        synth.act(0, Action::Program(73));
+        synth.act(
+            0,
+            Action::On {
+                key: 72,
+                velocity: 100,
+            },
+        );
+        play(&mut synth, 0.3);
+        let straight = crossings(&play(&mut synth, 1.0));
+        synth.act(0, Action::Bend(200));
+        play(&mut synth, 0.3);
+        let bent = crossings(&play(&mut synth, 1.0));
+        synth.act(0, Action::Bend(0));
+        play(&mut synth, 0.3);
+        let back = crossings(&play(&mut synth, 1.0));
+        let tone = 2f32.powf(2.0 / 12.0);
+        assert!((bent / straight - tone).abs() < 0.01, "{straight} {bent}");
+        assert!((back / straight - 1.0).abs() < 0.01, "{straight} {back}");
     }
 
     #[test]

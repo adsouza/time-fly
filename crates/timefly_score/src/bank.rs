@@ -1,7 +1,9 @@
 //! The instruments: which recordings each is made of, and how it is played.
 use serde::Deserialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
+
+use crate::score::{Action, CHANNELS, Score};
 
 /// The recordings, by instrument (written by `tools/music/build_instruments.py`).
 const TABLE: &str = include_str!("../data/instruments.json");
@@ -42,7 +44,7 @@ const fn playing(name: &'static str, programs: &'static [u8]) -> Playing {
     }
 }
 
-pub const ORCHESTRA: [Playing; 14] = [
+pub const ORCHESTRA: [Playing; 36] = [
     Playing {
         dark_hz: 1400.0,
         bright_hz: 9800.0,
@@ -144,6 +146,156 @@ pub const ORCHESTRA: [Playing; 14] = [
         bright_hz: 15600.0,
         ..playing("cymbal", &[119])
     },
+    // --- the parts of the world's own ---
+    Playing {
+        attack_s: 0.03,
+        release_s: 0.18,
+        dark_hz: 2600.0,
+        bright_hz: 9000.0,
+        level: 1.5,
+        ..playing("recorder", &[74])
+    },
+    Playing {
+        attack_s: 0.05,
+        release_s: 0.25,
+        dark_hz: 1600.0,
+        bright_hz: 6500.0,
+        level: 1.6,
+        ..playing("bass_recorder", &[77])
+    },
+    Playing {
+        attack_s: 0.03,
+        release_s: 0.18,
+        dark_hz: 2600.0,
+        bright_hz: 8000.0,
+        level: 1.3,
+        ..playing("ocarina", &[79])
+    },
+    Playing {
+        attack_s: 0.04,
+        release_s: 0.15,
+        dark_hz: 2200.0,
+        bright_hz: 8000.0,
+        level: 1.1,
+        ..playing("harmonica", &[22])
+    },
+    Playing {
+        attack_s: 0.06,
+        release_s: 0.2,
+        dark_hz: 900.0,
+        bright_hz: 6000.0,
+        level: 1.3,
+        ..playing("didgeridoo", &[109])
+    },
+    Playing {
+        attack_s: 0.04,
+        release_s: 0.16,
+        dark_hz: 2200.0,
+        bright_hz: 9000.0,
+        level: 1.1,
+        ..playing("fiddle", &[110])
+    },
+    Playing {
+        release_s: 0.3,
+        dark_hz: 2000.0,
+        bright_hz: 10000.0,
+        ..playing("strumstick", &[105])
+    },
+    Playing {
+        release_s: 0.7,
+        dark_hz: 2200.0,
+        bright_hz: 11000.0,
+        ..playing("zither", &[107])
+    },
+    Playing {
+        release_s: 0.5,
+        dark_hz: 2600.0,
+        bright_hz: 11000.0,
+        ..playing("psaltery", &[15])
+    },
+    Playing {
+        rings: true,
+        dark_hz: 2000.0,
+        bright_hz: 9000.0,
+        ..playing("balafon", &[13])
+    },
+    Playing {
+        release_s: 0.8,
+        dark_hz: 1800.0,
+        bright_hz: 9000.0,
+        ..playing("mbira", &[108])
+    },
+    Playing {
+        rings: true,
+        dark_hz: 1800.0,
+        bright_hz: 8000.0,
+        ..playing("marimba", &[12])
+    },
+    Playing {
+        release_s: 0.4,
+        dark_hz: 2600.0,
+        bright_hz: 12000.0,
+        ..playing("metallophone", &[9])
+    },
+    Playing {
+        attack_s: 0.5,
+        release_s: 1.8,
+        dark_hz: 3000.0,
+        ..playing("bowed_metal", &[92])
+    },
+    Playing {
+        attack_s: 0.4,
+        release_s: 1.4,
+        dark_hz: 4000.0,
+        ..playing("glasses", &[98])
+    },
+    Playing {
+        release_s: 0.25,
+        dark_hz: 700.0,
+        bright_hz: 4000.0,
+        ..playing("plucked_bass", &[32])
+    },
+    Playing {
+        rings: true,
+        dark_hz: 3000.0,
+        bright_hz: 14000.0,
+        ..playing("percussion", &[117])
+    },
+    Playing {
+        release_s: 1.5,
+        rings: true,
+        dark_hz: 2500.0,
+        bright_hz: 12000.0,
+        ..playing("gongs", &[14])
+    },
+    Playing {
+        attack_s: 0.05,
+        release_s: 0.4,
+        dark_hz: 900.0,
+        bright_hz: 5000.0,
+        level: 1.4,
+        ..playing("beast_horn", &[58])
+    },
+    Playing {
+        release_s: 0.6,
+        rings: true,
+        dark_hz: 1200.0,
+        bright_hz: 6000.0,
+        level: 1.2,
+        ..playing("beast_roar", &[126])
+    },
+    Playing {
+        rings: true,
+        dark_hz: 500.0,
+        bright_hz: 2000.0,
+        level: 1.3,
+        ..playing("beast_boom", &[116])
+    },
+    Playing {
+        rings: true,
+        dark_hz: 4000.0,
+        ..playing("beast_chirp", &[123])
+    },
 ];
 
 /// One recording and how to play it.
@@ -182,15 +334,13 @@ impl Recording {
 /// An instrument's zones, each with its sound.
 #[derive(Clone, Debug, Default)]
 pub struct Instrument {
-    pub zones: Vec<(Zone, Recording)>,
+    pub zones: Vec<(Zone, Arc<Recording>)>,
 }
 
 impl Instrument {
     /// The recording nearest to `key`.
     pub fn zone_for(&self, key: u8) -> Option<usize> {
-        let off = |z: &Zone| (z.key - f32::from(key)).abs();
-        (0..self.zones.len())
-            .min_by(|&a, &b| off(&self.zones[a].0).total_cmp(&off(&self.zones[b].0)))
+        nearest(self.zones.iter().map(|(z, _)| z.key), key)
     }
 }
 
@@ -200,9 +350,42 @@ pub struct Bank {
     pub instruments: Vec<Instrument>,
 }
 
-/// The files the orchestra needs, in [`ORCHESTRA`]'s order.
-pub fn files() -> impl Iterator<Item = String> {
-    table().into_iter().flatten().map(|z| z.file)
+/// The files `score` needs: for each of its notes, the recording nearest in pitch.
+pub fn files(score: &Score) -> BTreeSet<String> {
+    let table = table();
+    let mut playing = [None; CHANNELS];
+    let mut files = BTreeSet::new();
+    for event in &score.events {
+        let channel = usize::from(event.channel) % CHANNELS;
+        match event.action {
+            Action::Program(program) => playing[channel] = Bank::of_program(program),
+            Action::On { key, .. } => {
+                if let Some(zone) = playing[channel].and_then(|i: usize| {
+                    nearest(table[i].iter().map(|z| z.key), key).map(|z| &table[i][z])
+                }) {
+                    files.insert(zone.file.clone());
+                }
+            }
+            _ => {}
+        }
+    }
+    files
+}
+
+/// How far (keys) the instrument at `player` in [`ORCHESTRA`] must move its nearest recording to
+/// play `key`.
+pub fn keys_off(player: usize, key: u8) -> Option<f32> {
+    let zones = &table()[player];
+    let i = nearest(zones.iter().map(|z| z.key), key)?;
+    Some((zones[i].key - f32::from(key)).abs())
+}
+
+/// Which of `keys` is nearest to `key`.
+fn nearest(keys: impl Iterator<Item = f32>, key: u8) -> Option<usize> {
+    keys.map(|k| (k - f32::from(key)).abs())
+        .enumerate()
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(i, _)| i)
 }
 
 /// Each instrument's zones, in [`ORCHESTRA`]'s order.
@@ -218,14 +401,14 @@ fn table() -> Vec<Vec<Zone>> {
 impl Bank {
     /// The orchestra from its files' sounds, as `sound` gives them. A file it has no sound for is
     /// left out, and its neighbours play its notes.
-    pub fn load(mut sound: impl FnMut(&str) -> Option<Recording>) -> Arc<Bank> {
+    pub fn load<R: Into<Arc<Recording>>>(mut sound: impl FnMut(&str) -> Option<R>) -> Arc<Bank> {
         let instruments = table()
             .into_iter()
             .map(|zones| Instrument {
                 zones: zones
                     .into_iter()
                     .filter_map(|zone| {
-                        let recording = sound(&zone.file)?;
+                        let recording = sound(&zone.file)?.into();
                         zone.fits(&recording).then_some((zone, recording))
                     })
                     .collect(),
@@ -254,6 +437,7 @@ impl Zone {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::score::Event;
 
     #[test]
     fn every_player_has_recordings_and_every_recording_a_player() {
@@ -268,7 +452,34 @@ mod tests {
                 playing.name
             );
         }
-        assert_eq!(files().count(), rows.values().map(Vec::len).sum::<usize>());
+    }
+
+    #[test]
+    fn a_piece_asks_only_for_the_files_it_plays() {
+        let on = |channel, key| Event {
+            at_s: 0.0,
+            channel,
+            action: Action::On { key, velocity: 90 },
+        };
+        let program = |channel, program| Event {
+            at_s: 0.0,
+            channel,
+            action: Action::Program(program),
+        };
+        let score = Score {
+            events: vec![
+                on(0, 40), // before anyone sits there
+                program(0, 46),
+                program(1, 127), // nobody plays that
+                on(0, 38),
+                on(0, 39),
+                on(0, 76),
+                on(1, 60),
+            ],
+            ..Score::default()
+        };
+        let files: Vec<String> = files(&score).into_iter().collect();
+        assert_eq!(files, ["harp_38.ogg", "harp_76.ogg"]);
     }
 
     #[test]
