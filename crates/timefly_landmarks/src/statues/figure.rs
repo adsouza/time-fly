@@ -70,6 +70,10 @@ fn robe(p: Vec3) -> f32 {
     let knee = limb(p, v(0.8, 16.0, 2.1), v(3.0, 9.0, 2.4), [2.4, 1.9]);
     let shin = limb(p, v(3.0, 9.0, 2.4), v(1.4, 1.5, 2.6), [1.9, 1.9]);
     let shoulders = limb(p, v(-0.2, 24.5, -3.3), v(-0.2, 24.5, 3.3), [1.9, 1.9]);
+    // The mantle lies high on her shoulders, up to the foot of the neck.
+    let side = v(p.x, y, p.z.abs());
+    let slope = limb(side, v(-0.45, 26.5, 0.7), v(-0.3, 25.2, 3.4), [1.35, 1.6]);
+    let shoulders = melt(shoulders, slope, 0.8);
     let bust = egg(p, v(1.7, 22.3, 0.0), v(1.9, 2.1, 3.0));
     let solid = melt(
         melt(body, knee.min(shin), 2.0),
@@ -142,7 +146,7 @@ fn right_arm(p: Vec3) -> f32 {
 
 /// The bare neck, which the robe's carving and the head's share.
 fn neck(p: Vec3) -> f32 {
-    limb(p, v(-0.3, 25.2, 0.0), v(-0.05, 29.6, 0.0), [1.35, 1.02])
+    limb(p, v(-0.35, 25.4, 0.0), v(-0.05, 29.4, 0.0), [1.75, 1.2])
 }
 
 /// The head: a long classical face under hair parted in the middle and drawn back to a knot.

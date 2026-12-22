@@ -6,6 +6,8 @@
 //! Colours are per part, generated, with no image files (O16); each colour and finish draws as
 //! its own mesh and material ([`Model::looks`]).
 
+use std::collections::HashMap;
+
 use super::Seat;
 use crate::prelude::*;
 use timefly_core::landmarks::params::Params;
@@ -175,6 +177,26 @@ impl Model {
         };
         self.parts.push((Builder::default(), look, true));
         &mut self.parts.last_mut().expect("just pushed").0
+    }
+
+    /// Give each colour one finish, the one most of its triangles were drawn in, so that it
+    /// stays one mesh.
+    pub(super) fn one_finish_a_colour(&mut self) {
+        let mut drawn: HashMap<Look, usize> = HashMap::new();
+        for (b, look, _) in &self.parts {
+            *drawn.entry(*look).or_default() += b.mesh().count_vertices();
+        }
+        let mut chosen: HashMap<[u8; 3], (usize, Finish)> = HashMap::new();
+        for (_, look, _) in &self.parts {
+            let n = drawn[look];
+            let best = chosen.entry(look.colour).or_insert((n, look.finish));
+            if n > best.0 {
+                *best = (n, look.finish);
+            }
+        }
+        for (_, look, _) in &mut self.parts {
+            look.finish = chosen[&look.colour].1;
+        }
     }
 
     /// Take in `other`'s parts and colliders, its doors and its lamps.
