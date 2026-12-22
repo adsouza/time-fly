@@ -260,7 +260,7 @@ fn draw(
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
     for (i, job) in (0u32..).zip(&drawing.jobs) {
-        let layer = job.page / PAGES_A_SIDE.pow(2);
+        let layer = u32::from(job.page) / PAGES_A_SIDE.pow(2);
         let views = tiles.images.handles().map(|image| {
             Some(
                 images
@@ -295,8 +295,8 @@ fn draw(
         });
         let span = diagnostics.pass_span(&mut pass, "ground tiles");
         let corner = UVec2::new(
-            job.page % PAGES_A_SIDE,
-            job.page / PAGES_A_SIDE % PAGES_A_SIDE,
+            u32::from(job.page) % PAGES_A_SIDE,
+            u32::from(job.page) / PAGES_A_SIDE % PAGES_A_SIDE,
         );
         let corner = (corner * PAGE).as_vec2();
         pass.set_viewport(corner.x, corner.y, PAGE as f32, PAGE as f32, 0.0, 1.0);

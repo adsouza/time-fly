@@ -77,6 +77,7 @@ struct Job {
     origin: vec2<i32>,
     // A texel is 2^level finest cells.
     level: i32,
+    // The page, and over 16 bits the samples a texel: 1, or 4 to smooth the paint's hard edges.
     page: u32,
 }
 struct Jobs {
@@ -2953,22 +2954,45 @@ fn relief_quad(d: f32, quad: f32) -> f32 {
     return quad * exp2(lod) * (1.0 + clamp((d - start) / (end - start), 0.0, 1.0));
 }
 
-// One texel of a page: the ground's look before the light, at the texel's own place and size.
+// Where a texel's four samples lie in it: a rotated grid, which smooths upright and level edges
+// best.
+const FINE_SAMPLES = array<vec2<f32>, 4>(
+    vec2<f32>(0.375, 0.125), vec2<f32>(0.875, 0.375), vec2<f32>(0.125, 0.625), vec2<f32>(0.625, 0.875),
+);
+
+// One texel of a page.
 @fragment
 fn fragment(in: PageVertex) -> Texel {
+    let job = jobs.list[in.job];
+    let texel = job.origin + (vec2<i32>(floor(in.position.xy)) & vec2<i32>(PAGE - 1));
+    if (job.page >> 16u) == 1u {
+        return ground_at(job.level, texel, vec2<f32>(0.5));
+    }
+    var sum = Texel(vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0));
+    for (var i = 0u; i < 4u; i++) {
+        let one = ground_at(job.level, texel, FINE_SAMPLES[i]);
+        sum.albedo += 0.25 * one.albedo;
+        sum.shape += 0.25 * one.shape;
+        sum.kinds += 0.25 * one.kinds;
+    }
+    return sum;
+}
+
+// The ground's look before the light, `within` (0 to 1) a `texel` of level `k`, at the texel's own
+// size.
+fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     let params = terrain.params;
     let quad = params.lattice.x;
-    let job = jobs.list[in.job];
-    let k = job.level;
-    let texel = job.origin + (vec2<i32>(floor(in.position.xy)) & vec2<i32>(PAGE - 1));
     var whole: vec2<i32>;
-    var offset = vec2<f32>(0.0);
+    var offset: vec2<f32>;
     if k > 0 {
-        whole = texel * (1i << u32(k)) + (1i << u32(k - 1));
+        let cells = within * exp2(f32(k));
+        whole = texel * (1i << u32(k)) + vec2<i32>(floor(cells));
+        offset = fract(cells);
     } else {
         let s = u32(-k);
         whole = texel >> vec2<u32>(s);
-        offset = (vec2<f32>(texel & vec2<i32>((1i << s) - 1)) + 0.5) / f32(1i << s);
+        offset = (vec2<f32>(texel & vec2<i32>((1i << s) - 1)) + within) / f32(1i << s);
     }
     let cell = vec2<u32>(max(whole, vec2<i32>(0)));
     let centre = i32(round(-params.lattice.y / quad));

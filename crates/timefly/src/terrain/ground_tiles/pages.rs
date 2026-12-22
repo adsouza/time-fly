@@ -19,6 +19,9 @@ pub(super) const BUDGET: usize = 6;
 const MOST_BUDGETS: usize = 4;
 /// The tiles drawn a frame while nothing shows yet, behind the cloud.
 pub(super) const BARE_BUDGET: usize = 24;
+/// The samples a texel of a page drawn again to smooth the paint's hard edges (`terrain.wesl`'s
+/// `FINE_SAMPLES`): it counts as so many tiles.
+const FINE: u16 = 4;
 /// How far the camera climbs or sinks (a power of two) before a tile is drawn again: some of the
 /// paint fades with the distance from the camera.
 const HEIGHT_STEP: f64 = 0.2;
@@ -30,15 +33,18 @@ pub(super) struct Job {
     /// The page's first texel, from the root's corner in the level's texels.
     origin: [i32; 2],
     level: i32,
-    pub page: u32,
+    pub page: u16,
+    /// 1 or [`FINE`].
+    samples: u16,
 }
 
 impl Job {
-    fn new(tile: Tile, page: usize) -> Job {
+    fn new(tile: Tile, page: usize, samples: u16) -> Job {
         Job {
             origin: (tile.at * OWN - BORDER).to_array(),
             level: tile.level,
-            page: page as u32,
+            page: page as u16,
+            samples,
         }
     }
 }
@@ -53,6 +59,8 @@ struct Page {
     /// The camera's height above the ground it was drawn for (m).
     height: f64,
     stale: bool,
+    /// The samples a texel it was drawn with.
+    samples: u16,
 }
 
 /// How a frame's tiles are drawn.
@@ -118,16 +126,30 @@ impl Pages {
             let Some(page) = self.claim(tile, pace.height) else {
                 break;
             };
-            jobs.push(Job::new(tile, page));
+            jobs.push(Job::new(tile, page, 1));
         }
-        for i in due.into_iter().take(budget - jobs.len()) {
-            jobs.extend(self.redraw(i, pace.height));
+        let mut spent = jobs.len();
+        for i in due {
+            if spent >= budget {
+                break;
+            }
+            // Changed ground is wanted soon; ground at another height keeps its smooth edges.
+            let samples = self.pages[i].map_or(1, |p| if p.stale { 1 } else { p.samples });
+            jobs.extend(self.redraw(i, pace.height, samples));
+            spent += usize::from(samples);
+        }
+        // What is left smooths a tile in view.
+        let in_view = &wanted.tiles[..wanted.seen];
+        if spent + usize::from(FINE) <= pace.budget
+            && let Some(i) = self.rough(in_view)
+        {
+            jobs.extend(self.redraw(i, pace.height, FINE));
         }
         if jobs.is_empty()
             && pace.creeps
-            && let Some(i) = self.oldest(&wanted.tiles[..wanted.seen])
+            && let Some(i) = self.oldest(in_view)
         {
-            jobs.extend(self.redraw(i, pace.height));
+            jobs.extend(self.redraw(i, pace.height, FINE));
         }
         jobs
     }
@@ -176,17 +198,25 @@ impl Pages {
             wanted: self.frame,
             height,
             stale: false,
+            samples: 1,
         });
         self.of.insert(tile, i);
         Some(i)
     }
 
-    fn redraw(&mut self, i: usize, height: f64) -> Option<Job> {
+    fn redraw(&mut self, i: usize, height: f64, samples: u16) -> Option<Job> {
         let page = self.pages[i].as_mut()?;
         page.drawn = self.frame;
         page.stale = false;
         page.height = height;
-        Some(Job::new(page.tile, i))
+        page.samples = samples;
+        Some(Job::new(page.tile, i, samples))
+    }
+
+    /// The first of `tiles` whose page has one sample a texel.
+    fn rough(&self, tiles: &[Tile]) -> Option<usize> {
+        let mut held = tiles.iter().filter_map(|tile| self.of.get(tile).copied());
+        held.find(|&i| self.pages[i].is_some_and(|page| page.samples < FINE))
     }
 
     fn oldest(&self, tiles: &[Tile]) -> Option<usize> {
@@ -265,6 +295,11 @@ mod tests {
         }
         assert!((count / 24..count / 6).contains(&frames), "{frames}");
         assert!(pages.shows(&wanted));
+        // Then those in view are smoothed, one a frame.
+        for _ in 0..wanted.seen {
+            let jobs = pages.plan(&wanted, pace(400.0));
+            assert_eq!(jobs.iter().map(|j| j.samples).collect::<Vec<_>>(), [FINE]);
+        }
         // At rest nothing is drawn, but a tile a frame in turn where the dunes creep.
         assert!(pages.plan(&wanted, pace(400.0)).is_empty());
         let creeps = Pace {
@@ -273,7 +308,7 @@ mod tests {
         };
         let mut turn: Vec<u32> = (0..wanted.seen)
             .flat_map(|_| pages.plan(&wanted, creeps))
-            .map(|job| job.page)
+            .map(|job| u32::from(job.page))
             .collect();
         turn.sort_unstable();
         turn.dedup();
@@ -283,9 +318,9 @@ mod tests {
         assert!(!pages.shows(&wanted));
         let mut drawn = 0;
         while pages.pages.iter().flatten().any(|p| p.stale) {
-            let jobs = pages.plan(&wanted, pace(400.0)).len();
-            assert!(jobs <= 24);
-            drawn += jobs;
+            let jobs = pages.plan(&wanted, pace(400.0));
+            assert!(jobs.len() <= 24);
+            drawn += jobs.iter().filter(|j| j.samples == 1).count();
         }
         assert_eq!(drawn, count);
     }
@@ -333,11 +368,16 @@ mod tests {
             let under = tile_at(at, level);
             assert_eq!(stale.contains(&under), wanted.tiles.contains(&under));
         }
-        // A climb makes every tile due once.
+        // A climb makes every tile due once, and those in view stay smooth.
         while !pages.plan(&wanted, pace(400.0)).is_empty() {}
-        let climb = std::iter::repeat_with(|| pages.plan(&wanted, pace(480.0)).len());
-        let jobs: usize = climb.take_while(|&n| n > 0).sum();
-        assert_eq!(jobs, wanted.tiles.len());
+        let climb = std::iter::repeat_with(|| pages.plan(&wanted, pace(480.0)));
+        let jobs: Vec<Job> = climb
+            .take_while(|jobs| !jobs.is_empty())
+            .flatten()
+            .collect();
+        assert_eq!(jobs.len(), wanted.tiles.len());
+        let fine = jobs.iter().filter(|job| job.samples == FINE).count();
+        assert_eq!(fine, wanted.seen);
     }
 
     #[test]
