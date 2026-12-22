@@ -437,6 +437,78 @@ fn stationary_patch_pool_updates_only_changed_inputs() {
     assert!(bytes[first_spare..].iter().all(|&byte| byte == 0));
 }
 
+/// Only the shown patches that a railway's cutting or a mine's mouth touches draw with the mesh
+/// whose pipeline may discard; the rest draw solid ground.
+#[test]
+fn only_patches_with_holes_draw_the_holed_mesh() {
+    use bevy::math::DVec2;
+    let grid = grid();
+    let mut app = pool_app();
+    enter(&mut app, &grid);
+    app.update();
+    set_camera(&mut app, Vec3::new(0.0, 100.0, 0.0));
+    app.update();
+    // The slots shown with the holed mesh, checked against the areas.
+    let open = |app: &mut App, areas: &[HoleArea]| -> usize {
+        let world = app.world_mut();
+        let drawn: Vec<(u32, AssetId<Mesh>)> = world
+            .query::<(&TerrainPatch, &Mesh3d)>()
+            .iter(world)
+            .map(|(p, m)| (p.slot, m.0.id()))
+            .collect();
+        let scene = world.resource::<TerrainScene>();
+        let selected = &scene.patch_cache.selected;
+        let mut open = 0;
+        for (slot, mesh) in drawn {
+            let Some(patch) = selected.get(slot as usize) else {
+                continue;
+            };
+            let hole = holes::has_hole(patch, areas);
+            let want = if hole { &scene.mesh } else { &scene.solid_mesh };
+            assert_eq!(mesh, want.id(), "slot {slot}: {patch:?}");
+            open += usize::from(hole);
+        }
+        open
+    };
+    assert_eq!(open(&mut app, &[]), 0);
+
+    // A cutting published while the camera stands still.
+    let cut = [DVec2::new(200.0, 200.0), DVec2::new(328.0, 328.0)];
+    let buffer = app
+        .world_mut()
+        .resource_mut::<Assets<ShaderBuffer>>()
+        .add(material::no_rail_cuts());
+    let drawn_grid = app.world().resource::<TerrainScene>().grid.clone();
+    app.world_mut()
+        .resource_mut::<TerrainRailCuts>()
+        .set(&drawn_grid, buffer, vec![cut]);
+    app.update();
+    let low = open(&mut app, &[cut]);
+    assert!(low > 0);
+
+    // The camera moves, and the slots go to other patches.
+    set_camera(&mut app, Vec3::new(9_000.0, 2_000.0, -4_000.0));
+    app.update();
+    assert!(open(&mut app, &[cut]) > 0);
+
+    // Two mines' mouths as well, then neither.
+    let mouths = [
+        Vec4::new(-60.0, 0.0, 10.0, 3.0),
+        Vec4::new(-40.0, 0.0, 10.0, 5.0),
+        Vec4::new(8_000.0, 0.0, -4_000.0, 3.0),
+        Vec4::new(8_000.0, 0.0, -4_020.0, 5.0),
+    ];
+    app.world_mut().resource_mut::<TerrainScene>().mouths = mouths;
+    app.update();
+    let areas = [vec![cut], holes::mouth_areas(&mouths)].concat();
+    assert_eq!(areas.len(), 3);
+    assert!(open(&mut app, &areas) > 1);
+    app.world_mut().resource_mut::<TerrainRailCuts>().clear();
+    app.world_mut().resource_mut::<TerrainScene>().mouths = default();
+    app.update();
+    assert_eq!(open(&mut app, &[]), 0);
+}
+
 #[test]
 fn patch_pool_reuses_entities() {
     let grid = grid();
@@ -1331,10 +1403,11 @@ fn the_water_draws_on_every_terrain_patch() {
     }
     let check = |app: &mut App| -> (usize, usize) {
         let world = app.world_mut();
-        let terrain: BTreeMap<u32, (Visibility, Aabb, AssetId<Mesh>)> = world
-            .query::<(&TerrainPatch, &Visibility, &Aabb, &Mesh3d)>()
+        let grid_mesh = world.resource::<TerrainScene>().mesh.id();
+        let terrain: BTreeMap<u32, (Visibility, Aabb)> = world
+            .query::<(&TerrainPatch, &Visibility, &Aabb)>()
             .iter(world)
-            .map(|(p, v, a, m)| (p.slot, (*v, *a, m.0.id())))
+            .map(|(p, v, a)| (p.slot, (*v, *a)))
             .collect();
         let drawn = world
             .resource::<RegionWater>()
@@ -1356,9 +1429,13 @@ fn the_water_draws_on_every_terrain_patch() {
             .iter(world)
         {
             let slot = patch.slot;
-            let (tv, ta, tm) = terrain[&slot];
+            let (tv, ta) = terrain[&slot];
             assert_eq!(tag.value, slot);
-            assert_eq!(mesh.0.id(), tm, "slot {slot}: not the terrain's mesh");
+            assert_eq!(
+                mesh.0.id(),
+                grid_mesh,
+                "slot {slot}: not the terrain's mesh"
+            );
             assert_eq!((m.0.id(), child_of.parent()), (material, parent));
             assert_eq!(*v, tv, "slot {slot}");
             let (lo, hi) = (Vec3::from(a.min()), Vec3::from(a.max()));

@@ -3384,6 +3384,9 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
         let line = 1.0 - smoothstep(0.5, 1.5, edge_pixels(in.grid, grid_width));
         out.color = vec4<f32>(mix(out.color.rgb, vec3<f32>(0.02, 0.02, 0.03), line * 0.85), out.color.a);
     }
+    // A discard anywhere in the shader costs hidden-surface removal on Apple's GPUs, so only the
+    // patches a hole touches have one (terrain/holes.rs).
+    @if(!SOLID_GROUND)
     if in_rail_cut(xz, in.world_position.y) || in_mouth(xz, in.world_position.y) { discard; }
     return out;
 }

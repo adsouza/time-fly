@@ -13,6 +13,7 @@ use bevy::render::storage::ShaderBuffer;
 use timefly_core::region::grid::RegionGrid;
 
 use super::TerrainScene;
+use super::holes::HoleArea;
 use super::material::TerrainMaterial;
 
 /// A region-scoped GPU overlay buffer handle.
@@ -50,19 +51,41 @@ impl Slot {
 
 /// Railway cutting buffer overlay, written by `crate::railways`.
 #[derive(Resource, Default, Debug)]
-pub struct TerrainRailCuts(Slot);
+pub struct TerrainRailCuts {
+    slot: Slot,
+    /// Where the buffer's cuttings lie, for the patches that need their holes ([`super::holes`]).
+    areas: Vec<HoleArea>,
+}
 
 impl TerrainRailCuts {
-    pub fn set(&mut self, grid: &Arc<RegionGrid>, buffer: Handle<ShaderBuffer>) {
-        self.0.set(grid, buffer);
+    /// Publishes `grid`'s cuttings: the shader's `buffer`, and the `areas` that hold every one.
+    pub fn set(
+        &mut self,
+        grid: &Arc<RegionGrid>,
+        buffer: Handle<ShaderBuffer>,
+        areas: Vec<HoleArea>,
+    ) {
+        self.slot.set(grid, buffer);
+        self.areas = areas;
     }
 
     pub fn clear(&mut self) {
-        self.0.clear();
+        self.slot.clear();
+        self.areas.clear();
     }
 
     pub(crate) fn for_grid(&self, grid: &Arc<RegionGrid>) -> Option<&Handle<ShaderBuffer>> {
-        self.0.for_grid(grid)
+        self.slot.for_grid(grid)
+    }
+
+    /// The areas holding `grid`'s cuttings.
+    pub(super) fn areas_for(&self, grid: &Arc<RegionGrid>) -> &[HoleArea] {
+        self.for_grid(grid).map_or(&[], |_| &self.areas)
+    }
+
+    /// Changes whenever the cuttings do.
+    pub(super) fn version(&self) -> u64 {
+        self.slot.version
     }
 }
 
@@ -144,7 +167,7 @@ pub(super) fn apply_material_overlays(
         *applied = AppliedOverlays::default();
         return;
     };
-    let rail_v = rail_cuts.as_ref().map_or(0, |r| r.0.version);
+    let rail_v = rail_cuts.as_ref().map_or(0, |r| r.version());
     let feat_v = features.as_ref().map_or(0, |f| f.0.version);
     let weak = Arc::downgrade(&scene.grid);
     if applied.grid.ptr_eq(&weak)
@@ -236,7 +259,10 @@ mod tests {
 
         let mut rail = TerrainRailCuts::default();
         let mut features = TerrainMappedFeatures::default();
-        rail.set(&old_grid, old_cuts);
+        let areas = vec![[bevy::math::DVec2::ZERO, bevy::math::DVec2::ONE]];
+        rail.set(&old_grid, old_cuts, areas.clone());
+        assert_eq!(rail.areas_for(&old_grid), areas);
+        assert!(rail.areas_for(&new_grid).is_empty());
         features.set(&new_grid, new_features.clone());
 
         let mut mat = crate::terrain::material::TerrainMaterial {
@@ -273,7 +299,7 @@ mod tests {
         assert_eq!(mat.extension.volcanic_features, new_features);
 
         // Once rail cuts publish for the new grid, re-applying during finish_replace keeps both.
-        rail.set(&new_grid, new_cuts.clone());
+        rail.set(&new_grid, new_cuts.clone(), areas);
         apply_handles(
             &new_grid,
             &base_cuts,

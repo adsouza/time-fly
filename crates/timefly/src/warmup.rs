@@ -8,7 +8,8 @@
 //! drawn through a camera built like the region camera:
 //!
 //! - **Same keys.** The terrain, sea and sky materials come from the same constructors as the
-//!   real ones; the meshes have the same vertex layout (positions only) and topology; the camera
+//!   real ones; the meshes have the same vertex layout (positions only, and for the terrain also
+//!   the marked layout of a patch without holes, `crate::terrain::holes`) and topology; the camera
 //!   has the region camera's components; the sun casts the same cascaded shadows. A pipeline's
 //!   colour format is its camera's target's, so the camera draws into a 1 × 1 image in the
 //!   format Bevy gives a window's main pass ([`WARMUP_TARGET_FORMAT`]). A 1 × 1 target keeps
@@ -324,6 +325,8 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     let buffer = buffers.add(patch_buffer(&params, &instances));
     // Every mesh of the region has positions only, as triangle lists: one quad stands in.
     let mesh = meshes.add(grid_mesh(1));
+    // The terrain's own patches have a second layout, and pipeline, where the ground has no holes.
+    let solid_mesh = meshes.add(crate::terrain::holes::solid_mesh(1));
     let layer = RenderLayers::layer(WARMUP_LAYER);
     let volcanic_features = crate::terrain::volcanic_buffer(&grid, buffers);
     let terrain = terrain_m.add(terrain_material(
@@ -468,9 +471,17 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         commands
             .spawn((
                 drawn("Warm-up terrain patch"),
+                MeshMaterial3d(terrain.clone()),
+                MeshTag::new(0),
+            ))
+            .id(),
+        commands
+            .spawn((
+                drawn("Warm-up solid terrain patch"),
                 MeshMaterial3d(terrain),
                 MeshTag::new(0),
             ))
+            .insert(Mesh3d(solid_mesh))
             .id(),
         // The sea rides the terrain's patches, reading its patch through the tag as they do.
         commands
@@ -630,18 +641,18 @@ mod tests {
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 13);
+        assert_eq!(entities.len(), 14);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
         // Eleven textures (six height, surface and ecology fields, the land use, the two water
-        // fields the sea binds, the palette, the 1 x 1 target), six meshes (the quad, the dragonfly, a
-        // boulder, a fine field boulder, a foam collar and a plant card), three buffers
+        // fields the sea binds, the palette, the 1 x 1 target), seven meshes (the quad, the terrain's quad
+        // without holes, the dragonfly, a boulder, a fine field boulder, a foam collar and a plant card), three buffers
         // (patches, railway cuts and volcanic features), one of
         // each material, the transition cloud's included (M3 Task 5), the dragonfly's body and
         // wing materials (final review), the boulders', the field boulders' and the collars'
         // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
         // 7), over the same palette.
-        assert_eq!(asset_counts(&app), [11, 6, 3, 1, 1, 1, 1, 2, 3, 2]);
+        assert_eq!(asset_counts(&app), [11, 7, 3, 1, 1, 1, 1, 2, 3, 2]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.

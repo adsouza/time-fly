@@ -33,6 +33,7 @@ mod coarse_paint;
 mod creeks;
 mod estuaries;
 pub mod events;
+pub mod holes;
 pub mod landing_mark;
 pub mod marks;
 pub mod material;
@@ -72,6 +73,7 @@ pub use events::{
     RegionViewSwitched, TerrainPatchOverflow, TerrainQualityChanged, TerrainSceneChanged,
     TerrainWireframeToggled,
 };
+use holes::HoleArea;
 use material::{
     MOUTHS, PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension,
     TerrainLook, TerrainMaterial, TerrainParams, add_terrain_shaders, ecology_image, height_image,
@@ -189,6 +191,8 @@ pub struct TerrainScene {
     pub material: Handle<TerrainMaterial>,
     pub buffer: Handle<ShaderBuffer>,
     pub mesh: Handle<Mesh>,
+    /// `mesh` for the patches no hole touches ([`holes`]).
+    pub solid_mesh: Handle<Mesh>,
     pub inner_height: Handle<Image>,
     pub apron_height: Handle<Image>,
     pub inner_surface: Handle<Image>,
@@ -214,6 +218,8 @@ pub struct TerrainScene {
     pub volcanic_features: Handle<ShaderBuffer>,
     /// Cached empty rail-cutting buffer reused whenever railways clear their cuts.
     pub(crate) no_rail_cuts: Handle<ShaderBuffer>,
+    /// The mines' mouths the material leaves the ground out of ([`TerrainLook::mouths`]).
+    mouths: [Vec4; 2 * MOUTHS],
     /// The header without the per-frame camera and debug values.
     pub params: TerrainParams,
     /// `[lowest, highest]` height in either field (m), for the patch bounds.
@@ -320,6 +326,10 @@ struct PatchCache {
     clearings: Option<u64>,
     /// The region whose ground marks the buffer holds ([`marks`]), and the window's centre.
     marks: Option<(timefly_core::region::grid::RegionSpec, [f64; 2])>,
+    /// The holes `open` was found for: the [`TerrainRailCuts`] version and the mines' mouths.
+    holes: Option<(u64, [Vec4; 2 * MOUTHS])>,
+    /// Whether each selected patch has a hole in it ([`holes`]).
+    open: Vec<bool>,
     /// The region's ground marks and painted canals' water, made once per region.
     mark_list: Option<(
         timefly_core::region::grid::RegionSpec,
@@ -391,6 +401,27 @@ fn clearing_section(clearings: Option<&TerrainClearings>) -> Vec<PatchInstance> 
 }
 
 impl PatchCache {
+    /// Finds again which selected patches have a hole in them, and reports whether any slot's
+    /// answer changed.
+    fn find_holes(&mut self, areas: &[HoleArea], mouths: &[Vec4]) -> bool {
+        let mouths = holes::mouth_areas(mouths);
+        let open: Vec<bool> = self
+            .selected
+            .iter()
+            .map(|p| holes::has_hole(p, areas) || holes::has_hole(p, &mouths))
+            .collect();
+        let changed = open != self.open;
+        if changed {
+            debug!(
+                patches = open.len(),
+                open = open.iter().filter(|&&o| o).count(),
+                "terrain patches with holes"
+            );
+        }
+        self.open = open;
+        changed
+    }
+
     /// Updates the plan in place and reports whether its slots and bounds changed.
     fn replan(&mut self, inputs: PatchInputs, ground_m: f64, current_pool: usize) -> (bool, bool) {
         let PatchInputs {
@@ -920,13 +951,14 @@ fn build_scene(
     let buffer = buffers.add(patch_buffer(&params, &[]));
     let volcanic_features = volcanic_buffer(grid, buffers);
     let no_rail_cuts = buffers.add(material::no_rail_cuts());
+    let look = look_for(grid, options);
     let material = materials.add(terrain_material(
         &fields,
         &palette,
         &buffer,
         no_rail_cuts.clone(),
         volcanic_features.clone(),
-        look_for(grid, options),
+        look,
     ));
     let (camera, sun) = spawn_region_view(commands, grid);
     let height_range_m = height_range_m(grid);
@@ -940,6 +972,8 @@ fn build_scene(
         material,
         buffer,
         mesh: meshes.add(grid_mesh(PATCH_QUADS)),
+        solid_mesh: meshes.add(holes::solid_mesh(PATCH_QUADS)),
+        mouths: look.mouths,
         inner_height: fields.inner_height,
         apron_height: fields.apron_height,
         inner_surface: fields.inner_surface,
@@ -1138,6 +1172,7 @@ fn finish_replace(
         m.extension.landuse = landuse.clone();
         m.extension.inner_water = scene.inner_water.clone();
         m.extension.look = look_for(&grid, options);
+        scene.mouths = m.extension.look.mouths;
         overlays::apply_to_material(scene, &mut m, rail_cuts, features);
     }
     scene.inner_height = inner_height;
@@ -1151,6 +1186,14 @@ fn finish_replace(
     scene.height_range_m = height_range_m(&grid);
 }
 
+/// What [`update_patches`] changes on a pool entity.
+type PoolPatch = (
+    &'static TerrainPatch,
+    &'static mut Visibility,
+    &'static mut Aabb,
+    &'static mut Mesh3d,
+);
+
 /// Gathers the region camera, plans the frame's patches, then writes the buffer and updates the
 /// pool: grows it if needed, shows the used slots with their bounds and hides the rest.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -1162,9 +1205,10 @@ fn update_patches(
     origin: Res<RenderOrigin>,
     cameras: Query<&Transform, With<RegionCamera>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
-    mut patches: Query<(&TerrainPatch, &mut Visibility, &mut Aabb)>,
+    mut patches: Query<PoolPatch>,
     noise_quality: Res<NoiseQuality>,
     clearings: Option<Res<TerrainClearings>>,
+    rail_cuts: Option<Res<TerrainRailCuts>>,
 ) {
     let fly = fly.spot();
     let Some(mut scene) = scene else {
@@ -1198,11 +1242,14 @@ fn update_patches(
     let clearings_changed = cached.clearings != Some(clearings_version);
     let mark_focus = marks::window_focus(inputs.camera_m.x, inputs.camera_m.z);
     let marks_changed = cached.marks != Some((scene.grid.spec, mark_focus));
+    let holes = (rail_cuts.as_ref().map_or(0, |r| r.version()), scene.mouths);
+    let holes_changed = cached.holes != Some(holes);
     if !geometry_changed
         && !header_changed
         && !visibility_changed
         && !clearings_changed
         && !marks_changed
+        && !holes_changed
     {
         return;
     }
@@ -1214,6 +1261,13 @@ fn update_patches(
         cached.replan(inputs, ground_m, scene.pool.len())
     } else {
         (false, false)
+    };
+    let meshes_changed = (slots_changed || holes_changed) && {
+        let areas = rail_cuts
+            .as_ref()
+            .map_or(&[][..], |r| r.areas_for(&scene.grid));
+        cached.holes = Some(holes);
+        cached.find_holes(areas, &scene.mouths)
     };
     let plan = &cached.plan;
     report_overflow(&mut commands, plan.dropped, &mut scene.overflow_reported);
@@ -1245,27 +1299,59 @@ fn update_patches(
             cached.marks = Some((spec, mark_focus));
         }
     }
-    let visibility_changed = visibility_changed || previous_slots != plan.instances.len();
-    if !bounds_changed && !visibility_changed {
+    let change = PoolChange {
+        visibility: visibility_changed || previous_slots != plan.instances.len(),
+        bounds: bounds_changed,
+        meshes: meshes_changed,
+    };
+    if change == PoolChange::default() {
         return;
     }
     cached.visible = Some(settings.visible);
+    update_pool(&mut commands, scene, &mut patches, settings.visible, change);
+}
 
+/// What changed for the pool's entities.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct PoolChange {
+    visibility: bool,
+    bounds: bool,
+    meshes: bool,
+}
+
+/// Puts the plan onto the pool: shows the used slots with their bounds and meshes, hides the
+/// rest, and grows the pool if the plan needs it.
+fn update_pool(
+    commands: &mut Commands,
+    scene: &mut TerrainScene,
+    patches: &mut Query<PoolPatch>,
+    visible: bool,
+    change: PoolChange,
+) {
+    let plan = &scene.patch_cache.plan;
     let shown = |slot: usize| {
-        if settings.visible && slot < plan.instances.len() {
+        if visible && slot < plan.instances.len() {
             Visibility::Inherited
         } else {
             Visibility::Hidden
         }
     };
     let bounds = |slot: usize| plan.bounds.get(slot).copied().unwrap_or_default();
-    for (patch, mut visibility, mut aabb) in &mut patches {
+    let mesh = |slot: usize| match scene.patch_cache.open.get(slot) {
+        Some(false) => &scene.solid_mesh,
+        _ => &scene.mesh,
+    };
+    for (patch, mut visibility, mut aabb, mut drawn) in patches {
         let slot = patch.slot as usize;
-        if visibility_changed {
+        if change.visibility {
             visibility.set_if_neq(shown(slot));
         }
-        if bounds_changed {
+        if change.bounds {
             aabb.set_if_neq(bounds(slot));
+        }
+        // A spare slot keeps the mesh it last drew: nothing draws it.
+        if change.meshes && slot < plan.instances.len() && drawn.0 != *mesh(slot) {
+            drawn.0 = mesh(slot).clone();
         }
     }
     let grown = scene.pool.len()..plan.pool_len;
@@ -1281,7 +1367,7 @@ fn update_patches(
             .spawn((
                 Name::new("Terrain patch"),
                 TerrainPatch { slot: slot as u32 },
-                Mesh3d(scene.mesh.clone()),
+                Mesh3d(mesh(slot).clone()),
                 MeshMaterial3d(scene.material.clone()),
                 MeshTag::new(slot as u32),
                 Transform::IDENTITY,

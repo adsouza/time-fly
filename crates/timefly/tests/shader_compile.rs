@@ -474,6 +474,26 @@ fn the_plant_shader_has_variant_lines() {
     );
 }
 
+/// The terrain is checked with both of its main-pass pipelines: the one that cuts holes, and the
+/// one for ground without any (`SOLID_GROUND`), which must not be able to discard at all: a
+/// discard anywhere in it, in Bevy's code too, would cost what the variant is there to save.
+#[test]
+fn solid_ground_compiles_without_a_discard() {
+    let files = app_shader_files();
+    let mut discards = Vec::new();
+    let (_, failures) = compile_all_collecting(bevy_shaders(), &files, &mut |name, defs, wgsl| {
+        if name == "terrain.wesl" {
+            let solid = defs
+                .iter()
+                .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == "SOLID_GROUND"));
+            discards.push((solid, wgsl.contains("discard")));
+        }
+    });
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    discards.sort_unstable();
+    assert_eq!(discards, [(false, true), (true, false)]);
+}
+
 /// The scatter shader is checked with the field boulders' pipeline too (M4 Task 10): their
 /// pools' ranges are dithered, so one `scatter.wesl` variant compiles `VISIBILITY_RANGE_DITHER`,
 /// beside the rapids' boulders' (opaque) and the collars' (`MAY_DISCARD`), which do not.
