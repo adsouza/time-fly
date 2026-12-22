@@ -11,7 +11,7 @@ const TREAD_M: f32 = 0.45;
 const FIRST_STEP_M: f32 = 0.64;
 
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Temple {
+pub(in crate::world) struct Temple {
     /// The top step, length by width.
     pub floor: [f32; 2],
     /// Columns along a flank and across the front, each counting the corners.
@@ -33,7 +33,7 @@ pub(super) struct Temple {
 
 /// How a whole temple is finished.
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Dress {
+pub(in crate::world) struct Dress {
     /// Each column of the ring's colour.
     pub columns: fn(usize) -> Colour,
     /// Whether the doors stand folded back.
@@ -43,7 +43,7 @@ pub(super) struct Dress {
 }
 
 /// Marble, or stucco like marble, with its doors shut.
-pub(super) const PLAIN: Dress = Dress {
+pub(in crate::world) const PLAIN: Dress = Dress {
     columns: |_| MARBLE,
     open: false,
     gilt: false,
@@ -51,7 +51,7 @@ pub(super) const PLAIN: Dress = Dress {
 
 /// What is left of a temple.
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Ruin<'a> {
+pub(in crate::world) struct Ruin<'a> {
     /// Columns of the ring standing to their capitals.
     pub whole: &'a [usize],
     /// Columns broken off, with the share that is left.
@@ -67,14 +67,14 @@ pub(super) struct Ruin<'a> {
 }
 
 impl Temple {
-    pub(super) fn floor_m(&self) -> f32 {
+    pub(in crate::world) fn floor_m(&self) -> f32 {
         FIRST_STEP_M.max(self.steps.0 as f32 * self.steps.1)
     }
     /// The columns' heads, under the beams.
-    pub(super) fn head_m(&self) -> f32 {
+    pub(in crate::world) fn head_m(&self) -> f32 {
         self.floor_m() + self.height
     }
-    pub(super) fn eaves_m(&self) -> f32 {
+    pub(in crate::world) fn eaves_m(&self) -> f32 {
         self.head_m() + self.entablature
     }
 
@@ -85,7 +85,7 @@ impl Temple {
     }
 
     /// Where the ring's columns stand.
-    pub(super) fn ring(&self) -> Vec<Vec2> {
+    pub(in crate::world) fn ring(&self) -> Vec<Vec2> {
         let [long, wide] = self.columns.map(|n| n - 1);
         let corner = self.corners();
         let mut ring = Vec::new();
@@ -97,7 +97,7 @@ impl Temple {
         ring
     }
 
-    pub(super) fn platform(&self, s: &mut Site, c: Colour) {
+    pub(in crate::world) fn platform(&self, s: &mut Site, c: Colour) {
         let (n, step) = self.steps;
         let [l, w] = self.floor;
         s.with_finish(Finish::Stone, |s| {
@@ -144,7 +144,7 @@ impl Temple {
     }
 
     /// The walls: two flanks, a back and a front with its door, `height` high.
-    fn walls(&self, s: &mut Site, open: bool) {
+    pub(in crate::world) fn walls(&self, s: &mut Site, open: bool) {
         let ([back, front], half, thick) = self.walls;
         let (lo, hi) = (self.floor_m(), self.eaves_m() - 0.14 * self.entablature);
         let door = (0.34 * half * 2., lo + 0.72 * (self.head_m() - lo));
@@ -289,7 +289,7 @@ impl Temple {
     }
 
     /// The temple whole.
-    pub(super) fn whole(&self, s: &mut Site, dress: &Dress) {
+    pub(in crate::world) fn whole(&self, s: &mut Site, dress: &Dress) {
         self.platform(s, ASHLAR);
         let lo = self.floor_m();
         for (i, p) in self.ring().into_iter().enumerate() {
@@ -304,7 +304,7 @@ impl Temple {
         self.roof(s, dress.gilt);
     }
 
-    pub(super) fn ruin(&self, s: &mut Site, left: &Ruin) {
+    pub(in crate::world) fn ruin(&self, s: &mut Site, left: &Ruin) {
         self.platform(s, RUBBLE);
         let ring = self.ring();
         let lo = self.floor_m();
@@ -364,7 +364,7 @@ impl Temple {
 
 impl Site<'_> {
     /// A palmette, or a figure, on the point of a gable or a round roof.
-    pub(super) fn finial(&mut self, c: Colour, p: Vec2, lo: f32, h: f32) {
+    pub(in crate::world) fn finial(&mut self, c: Colour, p: Vec2, lo: f32, h: f32) {
         self.roundel(
             c,
             p.into(),
@@ -380,7 +380,7 @@ impl Site<'_> {
 }
 
 /// Apollo's temple at Bassae: grey limestone, facing north, with a door in its east flank too.
-pub(super) const BASSAE: Temple = Temple {
+pub(in crate::world) const BASSAE: Temple = Temple {
     floor: [38.24, 14.48],
     columns: [15, 6],
     radius: 0.56,
@@ -398,7 +398,7 @@ pub(super) const BASSAE: Temple = Temple {
 const TENT: Colour = [226, 222, 212];
 const TENT_M: [f32; 2] = [49.2, 26.2];
 
-pub(super) fn bassae(s: &mut Site) {
+pub(in crate::world) fn bassae(s: &mut Site) {
     let ruin = Ruin {
         // All but the corner and two flank columns stand.
         whole: &[

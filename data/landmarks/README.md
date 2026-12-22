@@ -1003,3 +1003,10 @@ of Mount Olympus. They share [`world/greek/`](../../crates/timefly_landmarks/src
 A temple rebuilt at another date takes the same table with other values, so later groups can reuse
 the kit. Mount Olympus also has a box in `data/terrain/fine_relief.bin`, as the coarse ground draws
 it as a smooth dome.
+
+**Ancient Anatolia (ranks 1215 to 1235)** is the second group: Ephesus, Pergamon, Troy, Nemrut Dağ,
+Aphrodisias, Sardis, Xanthos and Letoon, Gordion, Arslantepe, Ani, Göreme and Divriği. The models are in
+[`world/anatolia/`](../../crates/timefly_landmarks/src/world/anatolia/mod.rs) and build their temples and
+theatres with the Greek kit. `mod.rs` adds parts later groups can reuse: `mound` and `heap` for solid
+hills of any profile, `relief` for shapes standing out from a wall, `arch` for round and pointed
+openings, and `placed` for anything turned to a bearing.

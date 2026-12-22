@@ -8,7 +8,7 @@ const FIRST_STEP_M: f32 = 0.62;
 const TREAD_M: f32 = 0.4;
 
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Tholos {
+pub(in crate::world) struct Tholos {
     /// The top step's radius.
     pub floor: f32,
     pub steps: (usize, f32),
@@ -25,13 +25,13 @@ pub(super) struct Tholos {
 }
 
 impl Tholos {
-    pub(super) fn floor_m(&self) -> f32 {
+    pub(in crate::world) fn floor_m(&self) -> f32 {
         FIRST_STEP_M.max(self.steps.0 as f32 * self.steps.1)
     }
-    pub(super) fn head_m(&self) -> f32 {
+    pub(in crate::world) fn head_m(&self) -> f32 {
         self.floor_m() + self.column[1]
     }
-    pub(super) fn eaves_m(&self) -> f32 {
+    pub(in crate::world) fn eaves_m(&self) -> f32 {
         self.head_m() + self.entablature
     }
     /// The circle the columns stand on.
@@ -39,7 +39,7 @@ impl Tholos {
         self.floor - 1.15 * self.column[0]
     }
 
-    pub(super) fn platform(&self, s: &mut Site, c: Colour) {
+    pub(in crate::world) fn platform(&self, s: &mut Site, c: Colour) {
         let (n, step) = self.steps;
         s.with_finish(Finish::Stone, |s| {
             let mut lo = 0.;
@@ -148,7 +148,7 @@ impl Tholos {
         });
     }
 
-    pub(super) fn whole(&self, s: &mut Site) {
+    pub(in crate::world) fn whole(&self, s: &mut Site) {
         self.platform(s, ASHLAR);
         for i in 0..self.columns {
             self.stand(s, MARBLE, i, 1.);
@@ -197,7 +197,13 @@ impl Tholos {
 
     /// Ruins: `raised` columns from `first` still carry their beams, `stumps` is the share left of
     /// the others and `wall` how high the room's wall stands.
-    pub(super) fn ruin(&self, s: &mut Site, [first, raised]: [usize; 2], stumps: f32, wall: f32) {
+    pub(in crate::world) fn ruin(
+        &self,
+        s: &mut Site,
+        [first, raised]: [usize; 2],
+        stumps: f32,
+        wall: f32,
+    ) {
         self.platform(s, RUBBLE);
         for i in 0..self.columns {
             let up = (i + self.columns - first) % self.columns < raised;

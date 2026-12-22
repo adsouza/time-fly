@@ -6,11 +6,11 @@ use super::super::super::parts::{shell_collide, shell_seg};
 use super::*;
 
 /// The orchestra's floor, just clear of the ground.
-pub(super) const FLOOR_M: f32 = 0.62;
+pub(in crate::world) const FLOOR_M: f32 = 0.62;
 
 /// A tier of rows with one slope.
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Tier {
+pub(in crate::world) struct Tier {
     pub rows: usize,
     /// How far back and up each row lies from the one before.
     pub row: [f32; 2],
@@ -20,7 +20,7 @@ pub(super) struct Tier {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Theatre<'a> {
+pub(in crate::world) struct Theatre<'a> {
     pub centre_x: f32,
     /// The radius of the lowest row's front.
     pub front: f32,
@@ -32,7 +32,7 @@ pub(super) struct Theatre<'a> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Seats {
+pub(in crate::world) enum Seats {
     Whole,
     /// Rows with gaps and sunken blocks.
     Worn,
@@ -41,7 +41,7 @@ pub(super) enum Seats {
 }
 
 impl Theatre<'_> {
-    pub(super) fn seats(&self, s: &mut Site, look: Seats) {
+    pub(in crate::world) fn seats(&self, s: &mut Site, look: Seats) {
         let c = Vec2::new(self.centre_x, 0.);
         let stone = match look {
             Seats::Whole => ASHLAR,
@@ -250,7 +250,7 @@ impl Theatre<'_> {
     }
 
     /// The round dancing floor, with its stone kerb.
-    pub(super) fn orchestra(&self, s: &mut Site, r: f32, floor: Colour, kerb: Colour) {
+    pub(in crate::world) fn orchestra(&self, s: &mut Site, r: f32, floor: Colour, kerb: Colour) {
         let n = self.front.max(r) + 0.1;
         s.turn(floor, [self.centre_x, 0.], &[(n, 0.), (n, FLOOR_M - 0.02)]);
         let c = Vec2::new(self.centre_x, 0.);

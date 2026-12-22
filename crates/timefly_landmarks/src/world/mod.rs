@@ -9,6 +9,7 @@ use std::f32::consts::{PI, TAU};
 mod finished;
 mod alexandria;
 mod amarna;
+mod anatolia;
 mod angkor;
 mod architecture;
 mod babylon;
@@ -318,6 +319,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| st_elijah::build(s, id))
         .or_else(|| yogini::build(s, id))
         .or_else(|| greek::build(s, id))
+        .or_else(|| anatolia::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

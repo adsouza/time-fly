@@ -4,7 +4,7 @@ use super::super::super::parts::{lathe, lathe_caps, lathe_sides};
 use super::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Order {
+pub(in crate::world) enum Order {
     /// Fluted straight up from the floor, under a plain round capital.
     Doric,
     /// On a moulded foot, under a capital with scrolls.
@@ -14,7 +14,7 @@ pub(super) enum Order {
 }
 
 /// A repeatable number from 0 to 1 for each `seed`.
-pub(super) fn spread(seed: usize) -> f32 {
+pub(in crate::world) fn spread(seed: usize) -> f32 {
     let h = (seed as u32 + 1)
         .wrapping_mul(0x9E37_79B9)
         .rotate_left(15)
@@ -29,7 +29,7 @@ const FLUTES: usize = 20;
 impl Site<'_> {
     /// A column `[radius, height]` standing at `p` on the floor at `lo`. `share` of it is left: 1
     /// has its capital, and less is broken off.
-    pub(super) fn order_column(
+    pub(in crate::world) fn order_column(
         &mut self,
         c: Colour,
         order: Order,
@@ -158,7 +158,15 @@ impl Site<'_> {
     }
 
     /// Drums of a column that fell from `p` toward `way`, still in a row like cut sausage.
-    pub(super) fn fallen(&mut self, c: Colour, p: Vec2, way: Vec2, lo: f32, r: f32, drums: usize) {
+    pub(in crate::world) fn fallen(
+        &mut self,
+        c: Colour,
+        p: Vec2,
+        way: Vec2,
+        lo: f32,
+        r: f32,
+        drums: usize,
+    ) {
         let n = self.steps(14, 9, 5);
         let thick = 1.05 * r;
         for i in 0..drums {
@@ -199,7 +207,13 @@ impl Site<'_> {
     }
 
     /// A broken wall over `[x, z, l, w]`, some `mean` metres high above `lo`.
-    pub(super) fn broken(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, mean: f32) {
+    pub(in crate::world) fn broken(
+        &mut self,
+        c: Colour,
+        [x, z, l, w]: [f32; 4],
+        lo: f32,
+        mean: f32,
+    ) {
         let long = l.max(w);
         let n = self
             .steps(

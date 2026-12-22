@@ -1,0 +1,143 @@
+[
+  {
+    "id": "ephesus",
+    "center": [
+      37.9449,
+      27.3532
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "ephesus-artemis-temple",
+      "ephesus-celsus-library",
+      "ephesus-theatre"
+    ]
+  },
+  {
+    "id": "pergamon",
+    "center": [
+      39.1319,
+      27.1838
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "pergamon-great-altar",
+      "pergamon-trajan-temple",
+      "pergamon-theatre"
+    ]
+  },
+  {
+    "id": "troy",
+    "center": [
+      39.9573,
+      26.2385
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "troy-citadel",
+      "troy-wooden-horse"
+    ]
+  },
+  {
+    "id": "nemrut-dag",
+    "center": [
+      37.98067,
+      38.74086
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "nemrut-dag"
+    ]
+  },
+  {
+    "id": "aphrodisias",
+    "center": [
+      37.711,
+      28.7236
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "aphrodisias-temple",
+      "aphrodisias-stadium"
+    ]
+  },
+  {
+    "id": "sardis",
+    "center": [
+      38.484,
+      28.0357
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "sardis-artemis-temple",
+      "sardis-marble-court"
+    ]
+  },
+  {
+    "id": "xanthos-letoon",
+    "center": [
+      36.344,
+      29.3035
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "xanthos-harpy-tomb",
+      "xanthos-nereid-monument",
+      "letoon-leto-temple"
+    ]
+  },
+  {
+    "id": "gordion",
+    "center": [
+      39.654,
+      31.9982
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "gordion-midas-mound"
+    ]
+  },
+  {
+    "id": "arslantepe",
+    "center": [
+      38.3816,
+      38.3607
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "arslantepe-palace"
+    ]
+  },
+  {
+    "id": "ani",
+    "center": [
+      40.5075,
+      43.5729
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "ani-cathedral"
+    ]
+  },
+  {
+    "id": "goreme",
+    "center": [
+      38.6394,
+      34.8451
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "goreme-rock-churches"
+    ]
+  },
+  {
+    "id": "divrigi",
+    "center": [
+      39.3713,
+      38.1219
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "divrigi-great-mosque"
+    ]
+  }
+]
