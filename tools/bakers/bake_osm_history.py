@@ -88,10 +88,11 @@ def _structure(key, span, tags, geom):
 
 
 def _placeholder(tags):
-    # Some bulk imports use zero, one or a signed age for modern homes.
+    # Some bulk imports use zero, one or a signed age for modern homes, and the
+    # Dutch building register 1005 for a year it doesn't know.
     # Require a padded calendar year for these ambiguous short values.
     raw = tags.get("start_date", "").strip()
-    return raw in ("0000", "0", "1") or (
+    return raw in ("0000", "0", "1", "1005") or (
         raw.startswith("+") and raw[1:].isdigit() and len(raw) < 5
     )
 

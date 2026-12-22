@@ -186,6 +186,27 @@ fn mapped_rows() -> Vec<Row> {
 }
 
 #[test]
+fn buildings_without_a_true_building_year_wait_for_1900() {
+    let dated = |id, start| Row {
+        start,
+        ..row(id, 0., 0.)
+    };
+    let unknown = dated(1, 1005.);
+    let church = dated(281_475_021_376_094, 1630.);
+    let medieval = dated(2, 1006.);
+    for (layer, row, year, left_out) in [
+        (Layer::OsmBuildings, &unknown, 1655., true),
+        (Layer::OsmBuildings, &unknown, 1929., false),
+        (Layer::OsmBuildings, &church, 1655., true),
+        (Layer::OsmBuildings, &church, 1929., false),
+        (Layer::OsmBuildings, &medieval, 1655., false),
+        (Layer::Buildings, &unknown, 1655., false),
+    ] {
+        assert_eq!(misdated(layer, row, year), left_out, "{} in {year}", row.id);
+    }
+}
+
+#[test]
 fn mapped_outlines_points_and_works_are_projected_in_batches() {
     let source = flat_source_at(LAT, LON, 30.);
     let key = key_of(&source);
