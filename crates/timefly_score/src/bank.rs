@@ -273,7 +273,7 @@ mod tests {
 
     #[test]
     fn the_nearest_recording_plays_a_key() {
-        let bank = Bank::load(|_| Some(Recording::new([0.0; 1 << 18].into_iter(), 44_100)));
+        let bank = Bank::load(|_| Some(Recording::new(std::iter::repeat_n(0.0, 1 << 18), 44_100)));
         let harp = &bank.instruments[Bank::of_program(46).unwrap()];
         for key in 38..=79 {
             let zone = &harp.zones[harp.zone_for(key).unwrap()].0;
@@ -286,8 +286,8 @@ mod tests {
     fn a_missing_or_cut_file_is_left_out() {
         let bank = Bank::load(|file| match file {
             "harp_38.ogg" => None,
-            "violins_55.ogg" => Some(Recording::new([0.0; 100].into_iter(), 44_100)),
-            _ => Some(Recording::new([0.0; 1 << 18].into_iter(), 44_100)),
+            "violins_55.ogg" => Some(Recording::new(std::iter::repeat_n(0.0, 100), 44_100)),
+            _ => Some(Recording::new(std::iter::repeat_n(0.0, 1 << 18), 44_100)),
         });
         let count = |program| {
             bank.instruments[Bank::of_program(program).unwrap()]
