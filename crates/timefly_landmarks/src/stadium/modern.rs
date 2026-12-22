@@ -99,11 +99,14 @@ pub(super) fn build(id: &str, plan: Plan, half: Vec2, params: &StadiumParams, lo
     };
     let inner = inner.min(half * 0.76);
     let n = segments(lod);
+    // The field's own turn within the stands, from the length axis: centre field's bearing.
+    let turn = params.field_turn_deg.unwrap_or(0.).to_radians();
     let bays: Vec<_> = (0..n)
         .map(|i| {
             let t = TAU * i as f32 / n as f32;
-            let q = i * 4 / n;
-            let u = (i * 4 % n) as f32 / n as f32;
+            // The stands follow the field round, the outer wall the footprint.
+            let quarter = (i as f32 * 4. / n as f32 - turn * 4. / TAU).rem_euclid(4.);
+            let (q, u) = (quarter as usize % 4, quarter.fract());
             // Box stands meet at a distinct corner. Elliptical bowls flow into one another.
             let blend = if power >= 4.0 {
                 ((u - 0.5) * 5. + 0.5).clamp(0., 1.)
@@ -113,16 +116,20 @@ pub(super) fn build(id: &str, plan: Plan, half: Vec2, params: &StadiumParams, lo
             let a = f32::from(heights[q]);
             let height = a + (f32::from(heights[(q + 1) % 4]) - a) * blend;
             let rim = radial(t, power) * half;
-            let mut front = radial(t, inner_power) * inner;
+            let mut front = radial(t - turn, inner_power) * inner;
             if field == Field::Baseball {
                 // Larger outfield, with the plate tucked into the narrower grandstand end.
-                front.y *= 0.86 + 0.14 * t.cos();
+                front.y *= 0.86 + 0.14 * (t - turn).cos();
             }
-            Bay { front, rim, height }
+            Bay {
+                front: Vec2::from_angle(turn).rotate(front),
+                rim,
+                height,
+            }
         })
         .collect();
     let mut m = Model::default();
-    fields::draw(&mut m, field, inner, &bays, lod);
+    fields::draw(&mut m, field, inner, turn, &bays, lod);
     for i in 0..n {
         let (a, b) = (bays[i], bays[(i + 1) % n]);
         let out = at(a.rim + b.rim, 0.).normalize();
@@ -138,7 +145,7 @@ pub(super) fn build(id: &str, plan: Plan, half: Vec2, params: &StadiumParams, lo
             at(bay.front.lerp(bay.rim * 0.97, u), y)
         };
         let (mut p, mut q) = (section(a, 0), section(b, 0));
-        let apron = if id == "wrigley-field" && a.front.x > 0. {
+        let apron = if id == "wrigley-field" && a.front.dot(Vec2::from_angle(turn)) > 0. {
             [30, 84, 42]
         } else {
             CONCRETE
@@ -191,9 +198,21 @@ pub(super) fn build(id: &str, plan: Plan, half: Vec2, params: &StadiumParams, lo
         }
     }
     if field == Field::Baseball && !matches!(roof, Roof::Dome | Roof::Vault) {
-        fields::outfield(&mut m, id, &bays, lod);
+        fields::outfield(&mut m, id, turn, &bays, lod);
     }
-    roofs::draw(&mut m, id, roof, &bays, half, params.height_m, lod);
+    let field_turn = (field == Field::Baseball).then_some(turn);
+    roofs::draw(
+        &mut m,
+        id,
+        roof,
+        &bays,
+        roofs::Ground {
+            half,
+            top: params.height_m,
+            field_turn,
+        },
+        lod,
+    );
     m.batch_flat_parts();
     m
 }

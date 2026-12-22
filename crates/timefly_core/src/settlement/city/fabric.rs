@@ -1138,6 +1138,7 @@ fn station_apron(b: &Building) -> super::civic::Ground {
         },
         surface: Surface::Concrete,
         verge_m: 1.0,
+        home: None,
     }
 }
 
@@ -1152,6 +1153,7 @@ fn civic_yard(b: &Building, surface: Surface, margin: f64) -> super::civic::Grou
         },
         surface,
         verge_m: 1.5,
+        home: None,
     }
 }
 
@@ -1172,6 +1174,7 @@ pub fn ward_court(b: &Building) -> super::civic::Ground {
         },
         surface: Surface::Lawn,
         verge_m: 0.0,
+        home: None,
     }
 }
 

@@ -4,19 +4,42 @@ use super::modern::{Bay, Roof};
 use super::*;
 use std::f32::consts::{PI, TAU};
 
-pub(super) fn draw(
-    m: &mut Model,
-    id: &str,
-    roof: Roof,
-    bays: &[Bay],
-    half: Vec2,
-    top: Option<f32>,
-    lod: Lod,
-) {
+/// The ground a roof stands on: its half extents, its given height, and which way a ballpark's
+/// field is turned in it.
+pub(super) struct Ground {
+    pub half: Vec2,
+    pub top: Option<f32>,
+    pub field_turn: Option<f32>,
+}
+
+pub(super) fn draw(m: &mut Model, id: &str, roof: Roof, bays: &[Bay], ground: Ground, lod: Lod) {
     use Roof::*;
+    let Ground {
+        half,
+        top,
+        field_turn,
+    } = ground;
     let n = bays.len();
     let h = bays.iter().map(|b| b.height).fold(0., f32::max);
     match roof {
+        // Its panels are drawn apart (`crate::skydome`), on this ring.
+        Dome if id == crate::skydome::VENUE => {
+            for i in 0..n {
+                let foot = |b: &Bay, y: f32| at(b.rim, y);
+                let (a, b) = (&bays[i], &bays[(i + 1) % n]);
+                let eave = crate::skydome::EAVE_M;
+                quad(
+                    m.part(STEEL),
+                    [
+                        foot(a, a.height),
+                        foot(b, b.height),
+                        foot(b, eave),
+                        foot(a, eave),
+                    ],
+                    at(a.rim + b.rim, 0.),
+                );
+            }
+        }
         Dome | Vault | Iris | Tent => {
             let rise = match roof {
                 Vault => 0.20,
@@ -31,7 +54,7 @@ pub(super) fn draw(
         _ => {
             for i in 0..n {
                 let t = TAU * (i as f32 + 0.5) / n as f32;
-                if covered(id, roof, t) {
+                if covered(id, roof, t, field_turn) {
                     canopy(m, id, roof, bays, i, lod);
                 }
             }
@@ -64,21 +87,13 @@ fn pitch(id: &str, roof: Roof, bays: &[Bay], i: usize) -> (Vec3, Vec3) {
 }
 
 /// Whether the stand at angle `t` round the ground has a canopy over it.
-fn covered(id: &str, roof: Roof, t: f32) -> bool {
+///
+/// A ballpark's main stand is the one behind home plate, away from where its field is turned.
+fn covered(id: &str, roof: Roof, t: f32, field_turn: Option<f32>) -> bool {
     use Roof::*;
     match roof {
         Main if id == "munich-olympic-stadium" => t.sin() < 0.,
-        Main if matches!(
-            id,
-            "wrigley-field"
-                | "yankee-stadium"
-                | "yankee-stadium-1923"
-                | "dodger-stadium"
-                | "oracle-park"
-        ) =>
-        {
-            t.cos() < -0.25
-        }
+        Main if field_turn.is_some() => (t - field_turn.unwrap_or(0.)).cos() < -0.25,
         Main => t.sin() < -0.82,
         Sides => t.sin().abs() > 0.69,
         _ => true,
@@ -367,7 +382,7 @@ fn closed(m: &mut Model, id: &str, roof: Roof, bays: &[Bay], top: f32, lod: Lod)
                 Roof::Iris if (i * 8 / n).is_multiple_of(2) => [125, 140, 150],
                 Roof::Tent if j == 0 => VOID,
                 Roof::Vault if j >= rings / 2 => [159, 191, 206],
-                _ if i % 2 == 0 || id == "toronto-skydome" => ROOF,
+                _ if i % 2 == 0 => ROOF,
                 _ => [218, 222, 223],
             };
             if j + 1 == rings {
@@ -381,8 +396,8 @@ fn closed(m: &mut Model, id: &str, roof: Roof, bays: &[Bay], top: f32, lod: Lod)
             if roof == Roof::Iris && i % (n / 8) == 0 || id == "kingdome" && i % 2 == 0 {
                 m.part(STEEL).prism(a, d, 0.68);
             }
-            // The two central sliding panels meet between fixed and rotating end caps.
-            if id == "toronto-skydome" || roof == Roof::Vault {
+            // The sliding panels' seams.
+            if roof == Roof::Vault {
                 panel_seams(m, [a, b, c, d], bays[0].rim.x, top);
             }
         }

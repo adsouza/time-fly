@@ -16,13 +16,17 @@
 //!   city cores, where the surveyed buildings round them hold a floor area ratio of at least 2,
 //!   paved as plazas instead (Tony, 2026-12-18: no infrastructure for private cars in new work,
 //!   and plazas over parking lots in city cores; the suburbs keep theirs).
+//! - **Ball fields** (`tools/bakers/bake_metro_ballfields.py`, kinds 7–10 in `grounds.bin`): the
+//!   pitches mapped as baseball or softball, with the corner home plate stands in, painted with
+//!   their diamond and mound (Tony, 2026-12-22: "Can the baseball fields actually have the diamond
+//!   & mound visible on them?").
 //! - The surveys carry no building use, so a mapped school or supermarket is a plain footprint;
 //!   its car park and playing fields are what show what it is.
 
 use std::io::Read;
 use std::sync::OnceLock;
 
-use super::civic::Ground;
+use super::civic::{Ground, HomePlate};
 use super::fabric::Surface;
 use super::mapped_playgrounds::{in_band, placed};
 use crate::region::frame::FrameBasis;
@@ -47,6 +51,12 @@ pub enum Kind {
     /// and "use plazas over parking lots in city cores"; the suburbs' keep their asphalt):
     /// stone paving with a few planting beds, the shell's trees, benches and fountain on it.
     Plaza = 6,
+    /// A ball field (`sport=baseball`, `softball`), by the corner of its rectangle home plate
+    /// stands in: the near or the far end of its long side, on its left or its right.
+    BallNearLeft = 7,
+    BallFarLeft = 8,
+    BallNearRight = 9,
+    BallFarRight = 10,
 }
 
 impl Kind {
@@ -57,6 +67,10 @@ impl Kind {
             3 => Some(Kind::Schoolyard),
             4 => Some(Kind::Cemetery),
             6 => Some(Kind::Plaza),
+            7 => Some(Kind::BallNearLeft),
+            8 => Some(Kind::BallFarLeft),
+            9 => Some(Kind::BallNearRight),
+            10 => Some(Kind::BallFarRight),
             _ => None,
         }
     }
@@ -65,11 +79,27 @@ impl Kind {
     pub fn surface(self) -> Surface {
         match self {
             Kind::CarPark => Surface::Asphalt,
-            Kind::Pitch => Surface::Pitch,
+            Kind::Pitch
+            | Kind::BallNearLeft
+            | Kind::BallFarLeft
+            | Kind::BallNearRight
+            | Kind::BallFarRight => Surface::Pitch,
             Kind::Schoolyard => Surface::Concrete,
             Kind::Cemetery => Surface::Graves,
             Kind::Plaza => Surface::Plaza,
         }
+    }
+
+    /// The corner a ball field's home plate stands in.
+    pub fn home(self) -> Option<HomePlate> {
+        let (far_end, right) = match self {
+            Kind::BallNearLeft => (false, false),
+            Kind::BallFarLeft => (true, false),
+            Kind::BallNearRight => (false, true),
+            Kind::BallFarRight => (true, true),
+            _ => return None,
+        };
+        Some(HomePlate { far_end, right })
     }
 }
 
@@ -109,6 +139,7 @@ impl MappedGround {
             rect: placed(basis, lat, lon, self.half(), self.bearing())?,
             surface: self.kind.surface(),
             verge_m: 0.0,
+            home: self.kind.home(),
         })
     }
 }
@@ -180,6 +211,7 @@ pub fn region_grounds(rows: &[MappedGround], basis: &FrameBasis, reach_m: f64) -
 
 #[cfg(test)]
 mod tests {
+    use super::super::civic::BALL_FIELD;
     use super::super::fabric::STREET_OVER;
     use super::super::mapped_playgrounds::DEGREE_M;
     use super::*;
@@ -247,7 +279,7 @@ mod tests {
         t[4] = 2;
         assert!(parse(&t).is_err());
         assert!(parse(&table(&[(2.0, 1.0, 1, 1, 1, 1), (1.0, 1.0, 1, 1, 1, 1)])).is_err());
-        assert!(parse(&table(&[(1.0, 1.0, 1, 1, 1, 9)])).is_err());
+        assert!(parse(&table(&[(1.0, 1.0, 1, 1, 1, 11)])).is_err());
     }
 
     /// The shipped table parses and holds car parks and pitches in the metro surveys (London's
@@ -270,6 +302,31 @@ mod tests {
         assert_eq!(std::mem::size_of::<MappedGround>(), 16);
         // Schoolyards are mapped as such far more rarely: a thousand or so in all.
         assert!(rows.iter().filter(|r| r.kind == Kind::Schoolyard).count() > 500);
+    }
+
+    /// The Great Lawn's ball fields in Central Park keep their diamonds, home plate in a corner of
+    /// each, and the table's ball fields are thousands, their home plates in every corner.
+    #[test]
+    fn central_parks_ball_fields_have_home_plates() {
+        let rows = shipped();
+        let park = region_grounds(rows, &frame_at(40.7815, -73.9665), 1_500.0);
+        let fields: Vec<_> = park.iter().filter(|g| g.home.is_some()).collect();
+        assert!(fields.len() >= 6, "{}", fields.len());
+        for g in fields {
+            assert_eq!(g.surface, Surface::Pitch);
+            assert_ne!(g.code() & BALL_FIELD, 0);
+        }
+        for kind in [
+            Kind::BallNearLeft,
+            Kind::BallFarLeft,
+            Kind::BallNearRight,
+            Kind::BallFarRight,
+        ] {
+            assert!(
+                rows.iter().filter(|r| r.kind == kind).count() > 1_000,
+                "{kind:?}"
+            );
+        }
     }
 
     /// Downtown Houston's surface car parks are plazas (`bake_metro_plazas.py`: 96 against 37

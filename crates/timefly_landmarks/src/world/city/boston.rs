@@ -29,7 +29,9 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "fenway-park" => {
             s.ballpark(BRICK, [0., 0., 185., 174.], 0., 21.);
-            s.block(COPPER, [0., -57., 109., 4.], 0., 12.);
+            // The Green Monster, the left field wall.
+            let wall = [[-62., -16.], [-59., -18.], [-22., -57.], [-25., -59.]].map(Vec2::from);
+            s.polygon(COPPER, &wall, 0., 12.);
             s.truss(TILE, [63., -57., 5., 5.], 0., 42.);
             s.truss(TILE, [-63., -57., 5., 5.], 0., 42.);
             s.masonry(BRICK, [0., 71., 87., 28.], 0., 32.);

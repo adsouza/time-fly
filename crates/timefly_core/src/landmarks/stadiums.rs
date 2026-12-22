@@ -83,6 +83,10 @@ pub struct Row {
     pub anchor: [f64; 2],
     /// The footprint's length axis, degrees clockwise from north.
     pub yaw_deg: f64,
+    /// A ballpark's bearing from home plate to centre field, degrees clockwise from north, where
+    /// it is known: the length axis else.
+    #[serde(default)]
+    pub centre_field_deg: Option<f64>,
     /// `[length, width]` (m) of the outer wall.
     pub rect: [f64; 2],
     /// The year it opened (written negative BCE, no year zero).
@@ -140,6 +144,11 @@ pub fn parse(text: &str) -> Result<Vec<Row>, StadiumsError> {
         if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {
             return bad("anchor out of range");
         }
+        if r.centre_field_deg
+            .is_some_and(|b| !(0.0..360.0).contains(&b))
+        {
+            return bad("centre_field_deg must be a bearing");
+        }
         let [l, w] = r.rect;
         if !(l.is_finite() && w.is_finite() && l >= w && w >= 20.0 && l <= 700.0) {
             return bad("rect must be [length, width] with 20 <= width <= length <= 700 m");
@@ -187,6 +196,7 @@ pub fn entry(r: &Row) -> Entry {
         original: false,
         height_m: None,
         outline_power: None,
+        field_turn_deg: r.centre_field_deg.map(|b| (b - r.yaw_deg) as f32),
     };
     let stage = |from: CalendarYear, state: State, label: StadiumState, caption: &str| Stage {
         from,

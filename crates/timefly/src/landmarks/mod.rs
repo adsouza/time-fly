@@ -52,12 +52,13 @@ impl Plugin for LandmarksPlugin {
         glass::register(app);
         surface::register(app);
         app.init_resource::<LandmarkObstacles>()
+            .init_resource::<Openings>()
             .init_asset::<wall_scene::WallAsset>()
             .init_asset_loader::<wall_scene::WallLoader>()
             .add_systems(Startup, wall_scene::load_wall)
             .add_systems(
                 Update,
-                (sync, animate_eye, wall_scene::sync)
+                (sync, animate_eye, animate_moving, wall_scene::sync)
                     .chain()
                     .after(TerrainSceneSystems)
                     .after(crate::scene::ModelLodSystems),
@@ -78,6 +79,8 @@ struct Shown {
     drawn: Option<(Lod, Entity)>,
     /// The colliders of its full model, in model space.
     colliders: Arc<Vec<models::Collider>>,
+    /// What of it opens for the fly.
+    movers: Vec<moving::Mover>,
 }
 
 /// A model's meshes, one per look (colour, sRGB, and finish).
@@ -120,6 +123,22 @@ struct Scene {
     meshes: HashMap<(usize, Lod), ColourMeshes>,
     materials: Materials,
     eye_parts: HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
+    /// The moving parts' meshes, by landmark, mover and tier.
+    moving_parts: HashMap<(usize, usize, Lod), Vec<ColourMeshes>>,
+}
+
+/// How far each landmark's movers ([`moving`]) have opened, 0 closed to 1, by the landmark's place
+/// in the region's list and the mover's in the landmark's.
+#[derive(Resource, Default)]
+struct Openings(HashMap<(usize, usize), f32>);
+
+/// A part of a landmark that opens for the fly, posed each frame by [`animate_moving`].
+#[derive(Component, Copy, Clone)]
+struct MovingPart {
+    mover: moving::Mover,
+    part: usize,
+    /// Its mover's key in [`Openings`].
+    key: (usize, usize),
 }
 
 /// A moving part of the London Eye, posed each frame by [`animate_eye`].
@@ -151,6 +170,14 @@ fn animate_eye(time: Res<Time<Virtual>>, mut moving: Query<(&EyePart, &mut Trans
     let phase = london_eye::phase(time.elapsed_secs_f64());
     for (part, mut transform) in &mut moving {
         let (translation, rotation) = part.0.pose(phase);
+        *transform = Transform::from_translation(translation).with_rotation(rotation);
+    }
+}
+
+fn animate_moving(openings: Res<Openings>, mut parts: Query<(&MovingPart, &mut Transform)>) {
+    for (p, mut transform) in &mut parts {
+        let open = openings.0.get(&p.key).copied().unwrap_or(0.0);
+        let (translation, rotation) = p.mover.pose(p.part, open);
         *transform = Transform::from_translation(translation).with_rotation(rotation);
     }
 }
@@ -279,7 +306,7 @@ fn sync(
     fly: FlyEye,
     (mut meshes, mut materials, mut glass, mut surface): ModelAssets,
     mut state: Local<Scene>,
-    mut obstacles_out: ResMut<LandmarkObstacles>,
+    (mut obstacles_out, mut openings): (ResMut<LandmarkObstacles>, ResMut<Openings>),
     time: Res<Time<Virtual>>,
     lod_scale: Option<Res<ModelLodScale>>,
 ) {
@@ -292,6 +319,8 @@ fn sync(
             commands.entity(e).despawn();
         }
         s.meshes.clear();
+        s.moving_parts.clear();
+        openings.0.clear();
         s.grid = Weak::new();
         if let Some(v) = scene.as_ref() {
             s.grid = Arc::downgrade(&v.grid);
@@ -307,6 +336,7 @@ fn sync(
                     base_m,
                     seat,
                     colliders: Arc::new(full.colliders),
+                    movers: moving::movers(&placed.stage.params),
                     placed,
                     drawn: None,
                 });
@@ -406,6 +436,39 @@ fn sync(
                         );
                     }
                 }
+                for (k, mover) in shown.movers.iter().enumerate() {
+                    let parts = s.moving_parts.entry((i, k, lod)).or_insert_with(|| {
+                        let models = mover.parts(lod).into_iter();
+                        models
+                            .map(|m| {
+                                let looks = m.looks().into_iter();
+                                looks.map(|(c, mesh)| (c, meshes.add(mesh))).collect()
+                            })
+                            .collect()
+                    });
+                    for (part, looks) in parts.iter().enumerate() {
+                        let piece = commands
+                            .spawn((
+                                MovingPart {
+                                    mover: *mover,
+                                    part,
+                                    key: (i, k),
+                                },
+                                Transform::default(),
+                                Visibility::default(),
+                                ChildOf(e),
+                            ))
+                            .id();
+                        spawn_meshes(
+                            &mut commands,
+                            piece,
+                            looks,
+                            false,
+                            &mut s.materials,
+                            (&mut materials, &mut glass, &mut surface),
+                        );
+                    }
+                }
                 shown.drawn = Some((lod, e));
             }
         }
@@ -430,6 +493,12 @@ fn sync(
                 ),
             ));
         }
+        for (k, mover) in shown.movers.iter().enumerate() {
+            let at = p.point(f64::from(mover.trigger.at.x), f64::from(mover.trigger.at.y));
+            let open = openings.0.entry((i, k)).or_default();
+            let away_m = (at - eye).length() as f32;
+            *open = mover.trigger.step(*open, away_m, time.delta_secs());
+        }
         if d < COLLIDER_RANGE_M {
             obstacles_out
                 .0
@@ -437,6 +506,11 @@ fn sync(
             if matches!(p.stage.params, Params::LondonEye(_)) {
                 let pods = london_eye::pod_colliders(london_eye::phase(time.elapsed_secs_f64()));
                 obstacles_out.0.extend(obstacles(p, shown.base_m, &pods));
+            }
+            for (k, mover) in shown.movers.iter().enumerate() {
+                let open = openings.0.get(&(i, k)).copied().unwrap_or(0.0);
+                let boxes = mover.colliders(open);
+                obstacles_out.0.extend(obstacles(p, shown.base_m, &boxes));
             }
         }
     }
@@ -468,6 +542,7 @@ mod tests {
     }
     use crate::fly_camera::FlyState;
     use crate::terrain::tests::scene::{region, scene_app};
+    use bevy::math::DVec2;
 
     /// A headless app in a flat region round `id`'s anchor, with the landmark systems; the
     /// landmark as placed there.
@@ -477,7 +552,8 @@ mod tests {
         app.init_asset::<glass::GlassMaterial>()
             .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
-            .add_systems(Update, (sync, animate_eye).chain());
+            .init_resource::<Openings>()
+            .add_systems(Update, (sync, animate_eye, animate_moving).chain());
         let placed = landmarks::for_region(&grid.spec)
             .into_iter()
             .find(|p| p.entry.id == id)
@@ -533,6 +609,45 @@ mod tests {
             app.update();
         }
         assert!(named(&mut app, "landmark london-eye").is_empty());
+    }
+
+    /// SkyDome's roof stands closed for a far fly, opens for one that comes near, and lets it
+    /// down to the field; then closes behind it.
+    #[test]
+    fn skydomes_roof_opens_for_the_fly() {
+        let (mut app, dome) = app_round("toronto-skydome", 43.6415399, -79.3891486, 80.0);
+        app.init_resource::<FlyState>();
+        let (x, z) = (dome.centre.x, dome.centre.y);
+        let opening = |app: &App| {
+            let openings = &app.world().resource::<Openings>().0;
+            openings.values().copied().sum::<f32>()
+        };
+        fly_to(&mut app, x + 2_000.0, 300.0, z);
+        assert_eq!(opening(&app), 0.0);
+        let boxes_over_the_field = |app: &App| {
+            app.world()
+                .resource::<LandmarkObstacles>()
+                .0
+                .iter()
+                .filter(|o| o.ground_distance_m(DVec2::new(x + 7.0, z + 5.0)) == 0.0)
+                .count()
+        };
+        fly_to(&mut app, x, 300.0, z);
+        assert!(boxes_over_the_field(&app) > 0, "closed, it stops the fly");
+        let tick = std::time::Duration::from_millis(100);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(tick));
+        for _ in 0..100 {
+            app.update();
+        }
+        assert_eq!(opening(&app), 1.0);
+        assert_eq!(boxes_over_the_field(&app), 0, "open, the way down is clear");
+        let turned = app
+            .world_mut()
+            .query::<(&MovingPart, &Transform)>()
+            .iter(app.world())
+            .filter(|(_, t)| **t != Transform::default())
+            .count();
+        assert_eq!(turned, 3, "one panel stands still");
     }
 
     #[test]

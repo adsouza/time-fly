@@ -381,6 +381,27 @@ const PITCH_MOWN_M: f32 = 7.0;
 const PITCH_LINE: vec3<f32> = vec3<f32>(0.75, 0.76, 0.72);
 const PITCH_LINE_IN_M: f32 = 3.0;
 const PITCH_LINE_M: f32 = 0.15;
+// A ball field (`civic::BALL_FIELD` and the bits above it, on a pitch): the infield's clay and the
+// mound's paler clay, and the rules' measures (m): the bases' 90 feet, the pitcher's rubber's 60 feet
+// 6 inches along the diagonal (as its two sides), the clay's 95 feet from the rubber, 13 feet round
+// the plate and each base, the mound's 9, the clay beside the base lines outside and in; a youth
+// field's share of them; and home plate's distance in from its corner of the rect, full size and
+// youth.
+const BALL_FIELD: u32 = 131072u;
+const BALL_FAR_END: u32 = 262144u;
+const BALL_RIGHT: u32 = 524288u;
+const BALL_FULL_SIZE: u32 = 1048576u;
+const BALL_CLAY: vec3<f32> = vec3<f32>(0.45, 0.24, 0.12);
+const BALL_MOUND: vec3<f32> = vec3<f32>(0.62, 0.40, 0.24);
+const BALL_BASE_M: f32 = 27.43;
+const BALL_RUBBER_M: f32 = 13.04;
+const BALL_INFIELD_M: f32 = 28.96;
+const BALL_ROUND_M: f32 = 3.96;
+const BALL_MOUND_M: f32 = 2.74;
+const BALL_FOUL_CLAY_M: f32 = 1.4;
+const BALL_PATH_M: f32 = 0.9;
+const BALL_YOUTH: f32 = 0.667;
+const BALL_HOME_IN_M: vec2<f32> = vec2<f32>(6.0, 3.5);
 const LOT_CONCRETE: vec3<f32> = vec3<f32>(0.44, 0.43, 0.40);
 const PLAY_RUBBER = array<vec3<f32>, 3>(
     vec3<f32>(0.50, 0.16, 0.11),
@@ -1119,7 +1140,7 @@ struct SettlementLand {
     street_code: u32,
     paved_inside_m: f32,
     // The paved rect's own axes at xz (OrientedRect::to_local; m): a cemetery's rows run
-    // along its first.
+    // along its first. A ball field's run in from the corner at home plate.
     paved_uv: vec2<f32>,
     // A ringed temple city's rings (cells.w 4) over xz: 1 inside its square, and its temple
     // (centre x, z) with the city's axes (cos, sin of its turn).
@@ -1217,6 +1238,11 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                     land.street_code = rect.cells.z;
                     land.paved_inside_m = -dist;
                     land.paved_uv = uv;
+                    if (rect.cells.z & BALL_FIELD) != 0u {
+                        // Its paint starts at home plate's corner.
+                        let end = vec2<bool>((rect.cells.z & BALL_FAR_END) != 0u, (rect.cells.z & BALL_RIGHT) != 0u);
+                        land.paved_uv = rect.morph.zw - uv * select(vec2<f32>(-1.0), vec2<f32>(1.0), end);
+                    }
                 }
             } else if rect.cells.w == 2u {
                 land.verge = max(land.verge, clearing_fade(dist + wobble));
@@ -1659,6 +1685,10 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
             let into = inside_m - 0.5 * main_m;
             let round = smoothstep(0.35, 0.65, abs(fract(into / PITCH_MOWN_M) - 0.5) * 2.0);
             colour = mix(PITCH_TURF, PITCH_TURF_PALE, mix(0.5, round, octave_weight(footprint, PITCH_MOWN_M)));
+            if (code & BALL_FIELD) != 0u {
+                colour = ball_field(colour, uv - 0.5 * main_m, (code & BALL_FULL_SIZE) != 0u, footprint);
+                break;
+            }
             let off = abs(into - PITCH_LINE_IN_M);
             let line = 1.0 - smoothstep(0.5 * PITCH_LINE_M, 0.5 * PITCH_LINE_M + footprint, off);
             colour = mix(colour, PITCH_LINE, line * min(1.0, PITCH_LINE_M / max(footprint, 1e-3)));
@@ -1702,6 +1732,42 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
         }
     }
     return colour;
+}
+
+// How much of a pixel `footprint` m across a shape covers whose edge is `d` m off (inside below 0).
+fn edge_cover(d: f32, footprint: f32) -> f32 {
+    return clamp(0.5 - d / max(footprint, 1e-3), 0.0, 1.0);
+}
+
+// A ball field on its `turf` at `corner` (m along the first- and third-base sides in from the
+// corner behind home plate): the infield's clay out to its arc, the grass square inside the base
+// paths, the mound, the chalked foul lines and the bases. The stadiums' is modelled
+// (`timefly_landmarks::stadium::BallField`), to the same measures.
+fn ball_field(turf: vec3<f32>, corner: vec2<f32>, full_size: bool, footprint: f32) -> vec3<f32> {
+    let size = select(BALL_YOUTH, 1.0, full_size);
+    let q = (corner - select(BALL_HOME_IN_M.y, BALL_HOME_IN_M.x, full_size)) / size;
+    let f = footprint / size;
+    let near = min(q.x, q.y);
+    let far = max(q.x, q.y);
+    let rubber = q - BALL_RUBBER_M;
+    let to_rubber = length(rubber);
+    let to_plate = length(q);
+    var clay = edge_cover(max(to_rubber - BALL_INFIELD_M, -BALL_FOUL_CLAY_M - near), f);
+    clay = max(clay, edge_cover(to_plate - BALL_ROUND_M, f));
+    // The nearest of the plate and the bases, by symmetry about the infield's middle.
+    let base = abs(q - 0.5 * BALL_BASE_M) - 0.5 * BALL_BASE_M;
+    let grass = max(max(BALL_PATH_M - near, far - BALL_BASE_M + BALL_PATH_M), BALL_ROUND_M - length(base));
+    clay *= 1.0 - edge_cover(grass, f);
+    var colour = mix(turf, BALL_CLAY * (0.94 + 0.1 * brush(q, 3.0, 0xba11u)), clay);
+    colour = mix(colour, BALL_MOUND, edge_cover(to_rubber - BALL_MOUND_M, f));
+    // Lines thinner than a pixel fade to the share of it they cover.
+    let chalk = 1.0 - smoothstep(0.5 * PITCH_LINE_M, 0.5 * PITCH_LINE_M + f, abs(near));
+    var white = chalk * min(1.0, PITCH_LINE_M / max(f, 1e-3)) * edge_cover(-far, f);
+    let bag = edge_cover(max(abs(base.x), abs(base.y)) - 0.3, f) * min(1.0, 0.6 / max(f, 1e-3));
+    let along = vec2<f32>(rubber.x - rubber.y, rubber.x + rubber.y) * 0.7071;
+    let slab = edge_cover(max(abs(along.x) - 0.31, abs(along.y) - 0.1), f) * min(1.0, 0.2 / max(f, 1e-3));
+    white = max(white, max(bag, slab));
+    return mix(colour, PITCH_LINE, white);
 }
 
 // A cemetery's ground at xz (`Surface::Graves`), `uv` in its mapped rect's axes (m): lawn in
