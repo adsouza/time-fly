@@ -1,10 +1,12 @@
 // The purple eye that beckons the fly into a building it may enter, and the arrow bouncing
 // beneath it, a solid one that points up and forward (landmarks/eyes.rs): two billboards of a
-// steady size on screen, turned to the viewer. The mesh's tag says how strongly each shows.
+// steady size on screen, turned to the viewer. The mesh's tag says how strongly each shows. A mine
+// has a black spade for its eye, and the arrow bounces over it, pointing down.
 
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag};
 import bevy_pbr::render::mesh_view_bindings::{view, globals};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
+import package::spade::draw_spade;
 
 struct EyeLook {
     // x: the eye's half width (logical pixels at 720 lines) from afar, and y: near by; z: the
@@ -28,6 +30,8 @@ struct Billboard {
     @location(0) corner: vec2<f32>,
     @location(1) @interpolate(flat) arrow: f32,
     @location(2) @interpolate(flat) shows: f32,
+    // 1 for a mine's spade and its arrow, 0 for an eye and its own.
+    @location(3) @interpolate(flat) spade: f32,
 }
 
 @vertex
@@ -35,10 +39,11 @@ fn vertex(v: Vertex) -> Billboard {
     let tag = get_tag(v.instance);
     let eye_shows = f32(tag & 255u) / 255.0;
     let arrow_shows = f32((tag >> 8u) & 255u) / 255.0;
+    let spade = f32((tag >> 16u) & 1u);
     let is_arrow = v.corner.z > 0.5;
     let shows = look.pace.z * select(eye_shows, eye_shows * arrow_shows, is_arrow);
     if shows <= 0.002 {
-        return Billboard(vec4<f32>(0.0, 0.0, -1.0, 1.0), v.corner.xy, v.corner.z, 0.0);
+        return Billboard(vec4<f32>(0.0, 0.0, -1.0, 1.0), v.corner.xy, v.corner.z, 0.0, spade);
     }
     var p = get_world_from_local(v.instance)[3].xyz;
     let range_m = distance(p, view.world_position);
@@ -50,17 +55,19 @@ fn vertex(v: Vertex) -> Billboard {
     let viewport = view.viewport.zw;
     let pixel = min(viewport.x, viewport.y) / 720.0;
     let radius = mix(look.size.x, look.size.y, grown) * pixel;
-    // The eye rises as its arrow comes, to leave it room above the ground.
-    let lift = 2.35 * arrow_shows;
+    // The eye rises as its arrow comes, to leave it room above the ground. A spade stands on its
+    // tip, and its arrow comes over it.
+    let lift = mix(2.35 * arrow_shows, 1.0, spade);
     var offset = v.corner.xy * radius + vec2<f32>(0.0, radius * lift);
     if is_arrow {
         // Falling and rebounding, like a ball: quick at the foot, slow at the top, just short
-        // of the eye.
+        // of the eye, or of the spade's grip.
         let bounce = abs(sin(3.14159265 * globals.time * look.pace.x));
-        offset = v.corner.xy * radius * 1.1 + vec2<f32>(0.0, radius * (lift - 2.35 + 0.7 * bounce));
+        let foot = mix(-2.35, 2.2, spade);
+        offset = v.corner.xy * radius * 1.1 + vec2<f32>(0.0, radius * (lift + foot + 0.7 * bounce));
     }
     let at = clip.xy + 2.0 * clip.w * offset / viewport;
-    return Billboard(vec4<f32>(at, clip.zw), v.corner.xy, v.corner.z, shows);
+    return Billboard(vec4<f32>(at, clip.zw), v.corner.xy, v.corner.z, shows, spade);
 }
 
 // A colour of the spectrum, `turn` of the way round it (linear).
@@ -101,11 +108,12 @@ fn arrow(p: vec3<f32>) -> f32 {
 }
 
 // The arrow at `corner` of its billboard, whose pixels are `px` across. rgb: its colour, `hue` in
-// the light and edged dark; a: how much of the pixel it covers.
-fn draw_arrow(corner: vec2<f32>, px: f32, border: f32, hue: vec3<f32>) -> vec4<f32> {
+// the light and edged dark; a: how much of the pixel it covers. `up` is 1 for an arrow that points
+// up and -1 for one that points down.
+fn draw_arrow(corner: vec2<f32>, px: f32, border: f32, hue: vec3<f32>, up: f32) -> vec4<f32> {
     let viewer = vec3<f32>(0.0, 0.0, -SEEN_FROM);
     // The billboard is a little wider than the arrow, for its edge.
-    let ray = normalize(vec3<f32>(corner * 1.15, SEEN_FROM));
+    let ray = normalize(vec3<f32>(corner * vec2<f32>(1.15, 1.15 * up), SEEN_FROM));
     var t = SEEN_FROM - 1.2;
     var near = 10.0;
     var at = viewer + ray * t;
@@ -128,7 +136,7 @@ fn draw_arrow(corner: vec2<f32>, px: f32, border: f32, hue: vec3<f32>) -> vec4<f
         arrow(at + e.yyx) - arrow(at - e.yyx),
     ) + vec3<f32>(0.0, 0.0, -1e-5));
     // Lit from above and behind the viewer, so its face is bright and its sides are dark.
-    let light = 0.22 + 0.78 * clamp(dot(n, vec3<f32>(0.0, 0.6, -0.8)), 0.0, 1.0);
+    let light = 0.22 + 0.78 * clamp(dot(n, vec3<f32>(0.0, 0.6 * up, -0.8)), 0.0, 1.0);
     let fill = 1.0 - smoothstep(0.0, px, near);
     let ink = 1.0 - smoothstep(border - px, border, near);
     return vec4<f32>(mix(vec3<f32>(0.01, 0.01, 0.015), hue * light, fill), ink);
@@ -142,8 +150,13 @@ fn fragment(in: Billboard) -> @location(0) vec4<f32> {
     let border = max(0.12, 1.4 * px);
 
     if in.arrow > 0.5 {
-        let a = draw_arrow(p, px, border, spectrum(globals.time * look.pace.y));
+        let a = draw_arrow(p, px, border, spectrum(globals.time * look.pace.y), 1.0 - 2.0 * in.spade);
         return vec4<f32>(a.rgb, in.shows * a.a);
+    }
+
+    if in.spade > 0.5 {
+        let s = draw_spade(p, px);
+        return vec4<f32>(s.rgb, in.shows * s.a);
     }
 
     // The eye: a white almond edged in dark purple, with a purple iris and its pupil and glint.

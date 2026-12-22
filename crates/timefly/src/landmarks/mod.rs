@@ -43,7 +43,7 @@ use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
 use crate::scene::TERRAIN_LAYER;
-use crate::scene::obstacles::{LandmarkObstacles, Underground};
+use crate::scene::obstacles::{LandmarkObstacles, LandmarkRooms, Underground};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// Colliders are handed to the fly within this distance (m) of a footprint.
@@ -60,6 +60,7 @@ impl Plugin for LandmarksPlugin {
         lamps::register(app);
         eyes::register(app);
         app.init_resource::<LandmarkObstacles>()
+            .init_resource::<LandmarkRooms>()
             .init_resource::<Underground>()
             .init_resource::<Openings>()
             .init_resource::<Lights>()
@@ -162,6 +163,7 @@ impl Shown {
             ),
             shows: eye.shows,
             arrow: eye.arrow,
+            sign: eye.sign,
         })
     }
 }
@@ -412,6 +414,7 @@ fn park_trees_of(
 /// What the landmarks tell the fly, the camera and their own moving parts.
 type Published<'w> = (
     ResMut<'w, LandmarkObstacles>,
+    ResMut<'w, LandmarkRooms>,
     ResMut<'w, Underground>,
     ResMut<'w, Openings>,
     ResMut<'w, Lights>,
@@ -425,7 +428,7 @@ fn sync(
     fly: FlyEye,
     (mut meshes, mut materials, mut glass, mut surface, mut lamplit, pictures): ModelAssets,
     mut state: Local<Scene>,
-    (mut obstacles_out, mut underground, mut openings, mut lights, mut beckons): Published,
+    (mut obstacles_out, mut rooms_out, mut underground, mut openings, mut lights, mut beckons): Published,
     time: Res<Time<Virtual>>,
     lod_scale: Option<Res<ModelLodScale>>,
 ) {
@@ -475,6 +478,9 @@ fn sync(
     }
     if !obstacles_out.0.is_empty() {
         obstacles_out.0.clear();
+    }
+    if !rooms_out.0.is_empty() {
+        rooms_out.0.clear();
     }
     let Some(fly) = fly else { return };
     let eye = fly.pos_m.xz();
@@ -655,6 +661,8 @@ fn sync(
             obstacles_out
                 .0
                 .extend(obstacles(p, shown.base_m, &shown.colliders));
+            let rooms: Vec<_> = shown.lamps.iter().map(|l| l.room).collect();
+            rooms_out.0.extend(obstacles(p, shown.base_m, &rooms));
             if matches!(p.stage.params, Params::LondonEye(_)) {
                 let pods = london_eye::pod_colliders(london_eye::phase(time.elapsed_secs_f64()));
                 obstacles_out.0.extend(obstacles(p, shown.base_m, &pods));
@@ -710,6 +718,7 @@ mod tests {
         app.init_asset::<glass::GlassMaterial>()
             .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
+            .init_resource::<LandmarkRooms>()
             .init_resource::<Underground>()
             .init_asset::<lamps::LampMaterial>()
             .init_resource::<Openings>()
@@ -904,6 +913,12 @@ mod tests {
         assert_eq!(tags(&mut app), [255], "lit for a near fly");
         assert!(!shut(&app), "open for a near fly");
         assert_eq!(eye(&app).unwrap().shows, 0.0, "the eye has done its work");
+        // Its lit rooms tell the fly where it is indoors.
+        let indoors = |app: &App, p: DVec3| {
+            let rooms = app.world().resource::<LandmarkRooms>();
+            rooms.0.iter().any(|room| room.holds(p, 0.0))
+        };
+        assert!(indoors(&app, at(-6.0)) && !indoors(&app, at(30.0)));
         settle(&mut app, far);
         assert_eq!(tags(&mut app), [0], "dark again");
         assert!(shut(&app), "shut again");

@@ -1,6 +1,7 @@
 //! Where a purple eye hovers to beckon the fly into a building it may enter: over the roof from
-//! afar, then before the nearest entrance, with an arrow bouncing beneath it. Both are gone just
-//! before the doors ([`super::doors`]) swing open.
+//! afar, then before the nearest entrance, with an arrow bouncing beneath it. A mine has a black
+//! spade instead, and its arrow bounces over it, pointing down. All are gone just before the
+//! doors ([`super::doors`]) swing open.
 
 use crate::prelude::*;
 
@@ -92,13 +93,24 @@ fn ease([from, to]: [f32; 2], x: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
-/// A building's eye this moment, in its model space.
+/// What beckons.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum Sign {
+    /// A purple eye, for a building.
+    #[default]
+    Eye,
+    /// A black spade, for a mine (owner's request, 2026-12-22).
+    Spade,
+}
+
+/// A building's eye this moment, or a mine's spade, in its model space.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Eye {
     pub at: Vec3,
     /// How strongly the eye shows, 0 to 1, and its arrow.
     pub shows: f32,
     pub arrow: f32,
+    pub sign: Sign,
 }
 
 /// What an enterable building needs to beckon, taken from its full model.
@@ -108,6 +120,7 @@ pub struct Beckoner {
     ways: Vec<(Vec3, Vec3)>,
     over: Vec3,
     lamps: Vec<Lamp>,
+    sign: Sign,
 }
 
 impl Beckoner {
@@ -127,6 +140,12 @@ impl Beckoner {
             ways,
             over: Vec3::Y * (top + OVER_M),
             lamps: full.lamps.clone(),
+            // Only a mine has rooms where daylight dies away.
+            sign: if full.dusk.is_some() {
+                Sign::Spade
+            } else {
+                Sign::Eye
+            },
         })
     }
 
@@ -144,6 +163,7 @@ impl Beckoner {
             at: self.over.lerp(hover, down),
             shows: (1.0 - ease(FADES_M, away_m)) * outside * shut,
             arrow: down,
+            sign: self.sign,
         }
     }
 }
@@ -188,6 +208,23 @@ mod tests {
                     assert_eq!(b.eye(way + out * (doors + 1.0), 0.0).shows, 0.0, "{id}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn a_spade_beckons_into_the_mines_and_an_eye_into_every_building() {
+        let mines: Vec<_> = ENTERABLE
+            .iter()
+            .filter(|(id, _)| {
+                lit(id)
+                    .iter()
+                    .all(|m| Beckoner::of(m).unwrap().eye(Vec3::ZERO, 0.0).sign == Sign::Spade)
+            })
+            .map(|(id, _)| *id)
+            .collect();
+        assert_eq!(mines, ["zipaquira-salt-cathedral", "wieliczka-salt-mine"]);
+        for &(id, _) in ENTERABLE {
+            assert_eq!(crate::is_mine(id), mines.contains(&id), "{id}");
         }
     }
 

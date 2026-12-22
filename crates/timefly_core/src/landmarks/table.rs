@@ -59,6 +59,7 @@ use std::sync::LazyLock;
 /// Edo Castle take 1180–1181.
 /// Pisa's Campo dei Miracoli takes 1182.
 /// Brasília Cathedral takes 1184.
+/// Isfahan's great square and the Sheikh Lotfollah Mosque on it take 1185–1186.
 /// The salt mines, which the fly can enter, take 1183 (Zipaquirá) and 1187 (Wieliczka).
 /// The Sedlec Ossuary takes 1188.
 pub const MAX_RANK: u32 = 1188;

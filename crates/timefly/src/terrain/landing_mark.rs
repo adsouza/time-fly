@@ -278,9 +278,10 @@ mod tests {
     }
 
     #[test]
-    fn under_a_roof_there_is_no_ring() {
-        use crate::application::view::NearObstacles;
+    fn indoors_there_is_no_ring() {
+        use crate::application::view::{LandmarkRooms, NearObstacles, Underground};
         use timefly_core::flight::obstacles::Obstacle;
+        use timefly_core::flight::underground::{Cavity, Room};
         let mut app = app(60.0, (0.0, 0.0), (0.0, 0.0));
         assert!(!run(&mut app).0.is_empty());
         let fly = app.world().resource::<FlyState>().pos_m;
@@ -293,6 +294,26 @@ mod tests {
         assert!(!run(&mut app).0.is_empty(), "over a roof");
         app.insert_resource(NearObstacles(vec![slab(-5.0), slab(15.0)]));
         assert!(run(&mut app).0.is_empty(), "in a hall");
+        // A dome without boxes of its own, over a lit room.
+        app.insert_resource(NearObstacles::default());
+        app.insert_resource(LandmarkRooms(vec![slab(-50.0)]));
+        assert!(!run(&mut app).0.is_empty(), "over the room");
+        app.insert_resource(LandmarkRooms(vec![slab(0.0)]));
+        assert!(run(&mut app).0.is_empty(), "in the room");
+        // A mine's hall, higher than its lamps' rooms, with nothing near overhead.
+        app.insert_resource(LandmarkRooms::default());
+        let hall = |aside_m: f64| {
+            let floor = fly + DVec3::new(aside_m, -50.0, 0.0);
+            Underground(Cavity(vec![Room {
+                ends: [floor - DVec3::X * 40.0, floor + DVec3::X * 40.0],
+                half_width_m: 30.0,
+                height_m: 100.0,
+            }]))
+        };
+        app.insert_resource(hall(500.0));
+        assert!(!run(&mut app).0.is_empty(), "beside the mine");
+        app.insert_resource(hall(0.0));
+        assert!(run(&mut app).0.is_empty(), "in the mine");
     }
 
     /// Runs `frames` frames with the region camera active and returns how far below the view's

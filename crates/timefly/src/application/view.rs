@@ -31,6 +31,11 @@ impl PlantReadiness {
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct NearObstacles(pub Vec<Obstacle>);
 
+/// The lit rooms of the landmarks near the fly, as boxes to just inside their walls: where it is
+/// indoors ([`crate::fly_camera`]), though a dome or a vault over it may have no boxes of its own.
+#[derive(Resource, Default)]
+pub struct LandmarkRooms(pub Vec<Obstacle>);
+
 /// The rooms under the region's ground that the fly may enter: its landmarks' mines, published
 /// with their boxes.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]

@@ -90,6 +90,14 @@ fn looking_up_shows_vault_and_no_sky() {
             assert!(x > -IN || covered(p), "sky over {p}");
         }
     }
+    // Aslant too, as the fly looks up from the porch to the altar.
+    for phase in PHASES {
+        let m = ossuary(phase, Lod::Full);
+        for p in &tour()[1..] {
+            let way = crate::ceilings::open_sky(&m, *p + v(0.03, 0., 0.02));
+            assert!(way.is_none(), "{phase}: sky from {p} towards {way:?}");
+        }
+    }
 }
 
 #[test]

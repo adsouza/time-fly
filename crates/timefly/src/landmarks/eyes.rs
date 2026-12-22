@@ -1,7 +1,8 @@
 //! The purple eyes that beckon the fly into the buildings it may enter, each with its bouncing
 //! arrow (`landmark_eyes.wesl`): one entity a building of the region, where
-//! [`timefly_landmarks::beckon`] puts its eye. They stand in regions only: from the globe a city's
-//! own marker leads the way.
+//! [`timefly_landmarks::beckon`] puts its eye. A mine has a black spade in place of the eye. They
+//! stand in regions only: from the globe a city's own marker leads the way, or a spade among the
+//! landmarks' markers.
 
 use std::collections::HashMap;
 
@@ -12,6 +13,7 @@ use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
+use timefly_landmarks::beckon::Sign;
 
 use crate::cloud::CloudDensity;
 use crate::scatter::ScatterAnchor;
@@ -20,7 +22,10 @@ use crate::scene::FLY_LAYER;
 /// `landmark_eyes.wesl`.
 pub const EYE_SHADER: Handle<Shader> = uuid_handle!("e41f7a92-0c6b-4d35-8b1e-6a2f93d7c058");
 
-/// The eye's half width (logical pixels at 720 lines) from afar and near by.
+/// `spade.wesl`, which the globe's markers draw with too.
+const SPADE_SHADER: Handle<Shader> = uuid_handle!("5b0f3c71-9a2e-4c86-b4d7-1e8a60c3f925");
+
+/// The eye's half width, or the spade's half height (logical pixels at 720 lines) from afar and near by.
 const SIZE_PX: [f32; 2] = [11.0, 20.0];
 /// The distances (m) where it starts to grow, and where it has grown.
 const GROWS_M: [f32; 2] = [6_000.0, 400.0];
@@ -71,6 +76,7 @@ pub struct Beckon {
     /// How strongly the eye and its arrow show, 0 to 1.
     pub shows: f32,
     pub arrow: f32,
+    pub sign: Sign,
 }
 
 /// The region's eyes, by their buildings' places in its list of landmarks.
@@ -109,7 +115,7 @@ fn look(shows: f32) -> EyeLook {
 
 fn tag(b: &Beckon) -> MeshTag {
     let byte = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u32;
-    MeshTag::new(byte(b.shows) | (byte(b.arrow) << 8))
+    MeshTag::new(byte(b.shows) | (byte(b.arrow) << 8) | (u32::from(b.sign == Sign::Spade) << 16))
 }
 
 /// Draws [`Beckons`]: an eye gliding to where each building's is, fading as the clouds close.
@@ -160,11 +166,24 @@ pub fn sync(
     }
 }
 
+/// The spade's shape, for the shaders that import `package::spade`.
+pub fn add_spade_shader(app: &mut App) {
+    let spade = Shader::from_wesl(
+        include_str!("../../assets/shaders/spade.wesl"),
+        "embedded://timefly/spade.wesl",
+    );
+    let _ = app
+        .world_mut()
+        .resource_mut::<Assets<Shader>>()
+        .insert(SPADE_SHADER.id(), spade);
+}
+
 /// The shader and the material's render plugin.
 pub fn register(app: &mut App) {
     if app.is_plugin_added::<MaterialPlugin<EyeMaterial>>() {
         return;
     }
+    add_spade_shader(app);
     let shader = Shader::from_wesl(
         include_str!("../../assets/shaders/landmark_eyes.wesl"),
         "embedded://timefly/landmark_eyes.wesl",
@@ -186,9 +205,12 @@ mod tests {
             at: DVec3::ZERO,
             shows: 1.0,
             arrow: 0.5,
+            sign: Sign::Eye,
         };
         assert_eq!(tag(&b).value, 255 | (128 << 8));
         assert_eq!(tag(&Beckon { shows: 0.0, ..b }).value & 255, 0);
+        let sign = Sign::Spade;
+        assert_eq!(tag(&Beckon { sign, ..b }).value, tag(&b).value | (1 << 16));
     }
 
     #[test]

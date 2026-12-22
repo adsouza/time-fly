@@ -28,6 +28,7 @@ mod carved;
 pub mod carvings;
 pub mod castles;
 pub mod causeways;
+mod ceilings;
 pub mod channel_terminals;
 mod city_towers;
 pub mod colosseum;
@@ -231,6 +232,11 @@ pub struct Mouth {
     pub ends: [DVec3; 2],
     pub half_width_m: f32,
     pub height_m: f32,
+}
+
+/// Whether the site `id` is a mine the fly may enter.
+pub fn is_mine(id: &str) -> bool {
+    world::mouth(id).is_some()
 }
 
 /// The mouth of `p`'s mine in region metres, if it has one.
