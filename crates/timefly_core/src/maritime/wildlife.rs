@@ -745,4 +745,57 @@ mod tests {
             }
         }
     }
+
+    /// A dolphin noses up as it leaves the water, over at the top and down as it falls: its pitch
+    /// is the way it moves. It splashes as it comes down, and dives deeper after the second leap.
+    #[test]
+    fn a_dolphin_leaps_twice_along_its_own_arc() {
+        let e = Encounter {
+            member: 0,
+            animal: Animal::Dolphin,
+            centre: DVec2::ZERO,
+            seed: 589,
+        };
+        let h = 1e-4;
+        let (mut tops, mut splashes, mut deepest) = (Vec::new(), 0, f64::INFINITY);
+        let mut wet = true;
+        for i in 0..10_000 {
+            let t = f64::from(i) / 1000.;
+            let (a, p, b) = (e.pose(t - h), e.pose(t), e.pose(t + h));
+            deepest = deepest.min(p.height);
+            let climb = (b.height - a.height) / (2. * h);
+            let (up, down) = (p.height - a.height, b.height - p.height);
+            if p.height > -2.9 && (up - down).abs() < 1e-6 {
+                let run = p.position.distance(b.position) / h;
+                assert!(
+                    (p.pitch.tan() - climb / run).abs() < 1e-2,
+                    "{t}: {}",
+                    p.pitch
+                );
+            }
+            if p.height > 1.549 && tops.last().is_none_or(|l| t - l > 0.5) {
+                tops.push(t);
+            }
+            if let Some(s) = p.spray {
+                assert!((0. ..=1.).contains(&s) && climb < 0., "{t}: {s}");
+                splashes += usize::from(wet);
+            }
+            wet = p.spray.is_none();
+            // Foam where it cuts the surface, none well above or below.
+            assert!(
+                (p.foam > 0.) == (p.height.abs() < 1.25),
+                "{t}: {}",
+                p.height
+            );
+            assert!(p.height.abs() > 1e-3 || p.foam > 0.99);
+        }
+        assert_eq!((tops.len(), splashes), (2, 2), "{tops:?}");
+        // The leaps lie 2.24 s apart, whichever comes first in the ten seconds.
+        let gap = tops[1] - tops[0];
+        assert!(
+            (gap - 2.24).abs() < 0.1 || (gap - 7.76).abs() < 0.1,
+            "{gap}"
+        );
+        assert_eq!(deepest, -3.);
+    }
 }

@@ -702,3 +702,53 @@ fn grand_central_keeps_the_park_avenue_viaduct_clear() {
     }
     assert!(terminal.axis.perp().dot(-north) > 0.85);
 }
+
+/// Garzweiler's working front runs through its surveyed radii, straight between neighbours in
+/// angle and closing on the first, with the margin outside it.
+#[test]
+fn an_open_pits_clearing_follows_its_working_front() {
+    let e = table::shipped()
+        .entries
+        .iter()
+        .find(|e| {
+            e.stages
+                .iter()
+                .any(|s| matches!(&s.params, Params::OpenPit(p) if p.work_radii.is_some()))
+        })
+        .expect("a pit with a surveyed front");
+    let stage = e
+        .stages
+        .iter()
+        .find(|s| matches!(&s.params, Params::OpenPit(p) if p.work_radii.is_some()))
+        .unwrap();
+    let Params::OpenPit(pit) = &stage.params else {
+        unreachable!()
+    };
+    let rays = pit.work_radii.as_ref().unwrap();
+    let axis = DVec2::from_angle(0.6);
+    let placed = Placed {
+        entry: e,
+        stage,
+        centre: DVec2::new(500.0, -300.0),
+        axis,
+        half: DVec2::from(e.footprint.rect) / 2.,
+        precinct: None,
+    };
+    let [a, b, _] = stage.pit_m().unwrap();
+    let n = rays.len();
+    for k in 0..n {
+        let (this, next) = (f64::from(rays[k]), f64::from(rays[(k + 1) % n]));
+        for part in [0.0, 0.25, 0.5, 0.75] {
+            let front = this + (next - this) * part;
+            let (s, c) = ((k as f64 + part) / n as f64 * std::f64::consts::TAU).sin_cos();
+            for margin in [0.0, 40.0] {
+                let at = |r: f64| {
+                    let local = DVec2::new((a + margin) * r * c, (b + margin) * r * s);
+                    placed.centre + axis * local.x + axis.perp() * local.y
+                };
+                assert!(placed.in_clearing(at(front - 0.01), margin), "{k} {part}");
+                assert!(!placed.in_clearing(at(front + 0.01), margin), "{k} {part}");
+            }
+        }
+    }
+}

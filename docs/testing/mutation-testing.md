@@ -62,25 +62,53 @@ Score is caught (timeouts included) divided by caught plus missed.
 - **The timeout:** a `%`→`+` change in the SHA-256 padding loop never ends, so the test run hangs.
   It counts as detected.
 - **Equivalent mutants:** these are listed with their reasons in `.cargo/mutants.toml`. Each
-  pattern pins one `file:line:column`. After editing one of those lines, re-check its location
-  with `cargo mutants -p timefly_core --list`.
+  pattern pins one file, column, change and function. After editing one of those lines, re-check
+  it with `cargo mutants -p timefly_core --list --no-config`.
 - **A new survivor:** add a property or example test that kills it. Exclude it only when no input
   can tell the mutant apart from the original, and write down why.
 
-The core has since grown to 11,160 mutants (2026-12-02). At about 2 minutes each (a core
-rebuild and the whole suite) that is about two weeks on 4 vCPUs, so the full run now goes
-through the `mutants` workflow (`.github/workflows/mutants.yml`). Start it from the Actions tab
-with **Run workflow**. The `summary` job puts the counts, the score and every missed mutant on
-the run page, and each shard's `mutants.out` is an artifact.
+### The `mutants` workflow
 
-By 2026-12-16 the core had 34,851 mutants, and the first full run (49703028589, 256 shards of
-137) did not fit: on the slower hosted runners a mutant takes about 225 s even two at a time,
-so only 2 of the first 20 shards finished inside the 345-minute job limit, and the run held all
-20 of the account's runners, so PR checks waited. The workflow now splits the core into 512
-shards of about 68 (about 4.5 hours on a slow runner) and runs 10 at a time. GitHub allows 256
-jobs per run, so a full run is two dispatches: `from` 0 `to` 256, then `from` 256 `to` 512,
-each with `shards` 512. About a week in all. A shard that timed out or lost its runner runs
-again alone with `from` N `to` N + 1.
+The core has outgrown one machine: 11,160 mutants on 2026-12-02, about 40,700 on 2026-12-22. The
+`mutants` workflow (`.github/workflows/mutants.yml`) splits them into 512 round-robin shards of
+about 80 and runs 10 at a time. Start it from the Actions tab with **Run workflow**. The
+`summary` job puts the counts, the score and every missed mutant on the run page, and each
+shard's `mutants.out` is an artifact.
+
+- **An overnight sample (the default):** shards 0 to 40, about 3,200 mutants spread evenly over
+  the core. The next run takes `from` 40 `to` 80, and so on.
+- **The whole core:** two dispatches, `from` 0 `to` 256 and then `from` 256 `to` 512, because
+  GitHub allows 256 jobs per run. It takes several days.
+- **One shard again** (its runner was lost, say): `from` N `to` N + 1.
+
+A shard that runs out of time stops itself and reports what it got through.
+
+Earlier runs were too slow to finish. Run 49703028589 (2026-12-16) had 256 shards of 137
+mutants, and only 2 of the first 20 finished inside the 345-minute job limit. Run 50879817163
+(2026-12-22) had 512 shards, but the core had grown by a quarter since they were sized, and it
+was cancelled after 42. Two changes on 2026-12-22 cut the work by about 40%:
+
+- The run uses the `mutants` profile instead of `ci-test`. Both build the core at
+  `opt-level = 1`, but `mutants` also optimizes the dependencies, so the core's tests take about
+  50 s instead of 106 s. A mutant's rebuild takes about 47 s in both (4 cores).
+- `.cargo/mutants.toml` leaves out the signs of outline coordinates and the arithmetic of the
+  memory estimates, 7% of the mutants.
+
+A focused run that filters the tests to one module is faster with the core unoptimized: set
+`CARGO_PROFILE_MUTANTS_OPT_LEVEL=0`, and a rebuild takes about 22 s.
+
+### What run 50879817163 found
+
+The run tried about 2,050 mutants before it was cancelled, and 698 of them survived.
+
+- **One bug.** The crocodile ranges listed the mugger's inland India before the estuarine
+  crocodile's coasts, so Sri Lanka, the Coromandel coast, the Sundarbans and the Andaman Sea had
+  crocodiles in fresh water only.
+- **Test gaps.** 445 of the survivors were in 73 functions worth a test, and 63 new
+  tests now cover those. Replaying the 445 against each module's tests caught 338.
+- **The rest** of those, and the survivors that got no test, are mostly changes that can't show
+  (`<` for `<=` where no input is equal, slack in a search radius), table values, memory
+  estimates, and looks a test would only repeat.
 
 The shell crate (`timefly`, 1,405 mutants) isn't run routinely. Each mutant relinks Bevy, so a full
 run takes hours. Its pure modules (`args`, `diagnostics/session`, `bench` decisions) are the best

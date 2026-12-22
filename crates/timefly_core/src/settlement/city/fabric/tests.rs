@@ -1901,3 +1901,97 @@ fn homestead_cities_are_africas_before_the_colonial_towns() {
     assert!(!lays_compounds(Style::Tell, at(12.0, 8.5), year(1857)));
     assert!(!lays_compounds(Style::Ring, at(-17.5, -149.6), year(1776)));
 }
+
+/// Rows of houses fill a block wall to wall: one deep, two back to back from twice the depth,
+/// and across the ends too where they leave the room.
+#[test]
+fn rows_fill_a_block_wall_to_wall() {
+    let house = [7.0, 12.0];
+    let row = |slots: &[Slot], v: f64| {
+        let mut us: Vec<[f64; 2]> = slots
+            .iter()
+            .filter(|s| s.yaw == 0.0 && (s.centre[1] - v).abs() < 1e-9)
+            .map(|s| [s.centre[0] - s.half[0], s.centre[0] + s.half[0]])
+            .collect();
+        us.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        us
+    };
+    for (size, vs) in [
+        ([60.0, 23.9], vec![0.0]),
+        ([60.0, 24.0], vec![-6.0, 6.0]),
+        ([25.0, 60.0], vec![-24.0, 24.0]),
+    ] {
+        let slots = rows(size, house);
+        let mut seen = 0;
+        for &v in &vs {
+            let us = row(&slots, v);
+            seen += us.len();
+            assert_eq!(us.len(), (size[0] / house[0]) as usize, "{size:?}");
+            assert!((us[0][0] + size[0] / 2.0 - PARTY_GAP_M / 2.0).abs() < 1e-9);
+            assert!((us[us.len() - 1][1] - size[0] / 2.0 + PARTY_GAP_M / 2.0).abs() < 1e-9);
+            for w in us.windows(2) {
+                assert!((w[1][0] - w[0][1] - PARTY_GAP_M).abs() < 1e-9, "{us:?}");
+            }
+        }
+        assert_eq!(seen, slots.len(), "{size:?}");
+    }
+    assert!(rows([60.0, 60.0], house).iter().any(|s| s.yaw != 0.0));
+}
+
+/// Each faith's building has its own size and height, varied by the seed and cut to its block.
+#[test]
+fn places_of_worship_keep_their_faiths_size() {
+    for (design, half, height) in [
+        (Design::Chapel, [10.0, 18.0], [22.0, 28.0]),
+        (Design::Mosque, [18.0, 15.0], [20.0, 28.0]),
+        (Design::Synagogue, [15.0, 14.0], [14.0, 18.0]),
+        (Design::Vimana, [16.0, 14.0], [16.0, 24.0]),
+    ] {
+        let d = District {
+            worship: Some(design),
+            ..full(Style::Modern)
+        };
+        let (mut lo, mut hi, mut whole, mut built) = (f32::MAX, f32::MIN, 0, 0);
+        for seed in 0..40 {
+            let l = layout(d, &site(Style::Modern, d, seed * 97 + 5));
+            let Some(b) = l.buildings.iter().find(|b| b.form == design.form()) else {
+                continue;
+            };
+            built += 1;
+            let got = b.footprint.half;
+            assert!(got[0] >= 7.0 && got[1] >= 7.0, "{design:?}: {got:?}");
+            assert!(
+                got[0] <= half[0] && got[1] <= half[1],
+                "{design:?}: {got:?}"
+            );
+            whole += usize::from(got == half);
+            (lo, hi) = (lo.min(b.height_m), hi.max(b.height_m));
+        }
+        let spread = height[1] - height[0];
+        assert!(built > 20, "{design:?}: {built}");
+        assert!(
+            lo >= height[0] && hi <= height[1],
+            "{design:?}: {lo} to {hi}"
+        );
+        assert!(hi - lo > 0.6 * spread, "{design:?}: {lo} to {hi}");
+        println!("{design:?}: {whole} of {built} at full size");
+    }
+}
+
+/// A brownstone neighbourhood holds its share to two thirds of its radius and thins to nothing
+/// at the edge.
+#[test]
+fn brownstones_thin_toward_a_neighbourhoods_edge() {
+    use crate::settlement::architecture::brownstone_share;
+    // Rittenhouse, 1.1 km in radius, alone in Philadelphia.
+    let north = |of: f64| brownstone_share(39.948 + 1.1 * of / 111.2, -75.174, 1900.0);
+    for (of, want) in [
+        (0.0, 0.35),
+        (0.6, 0.35),
+        (5.0 / 6.0, 0.175),
+        (0.95, 0.0525),
+        (1.01, 0.0),
+    ] {
+        assert!((north(of) - want).abs() < 1e-3, "{of}: {}", north(of));
+    }
+}

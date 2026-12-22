@@ -2585,4 +2585,54 @@ mod tests {
         assert_eq!(b64("TQ==").unwrap(), b"M");
         assert!(b64("T*==").is_none());
     }
+
+    /// A district's clearing covers every building of its plan and no more ground than its
+    /// blocks need, wherever its site stands, and the blocks stand back from the avenues'
+    /// kerbs by the same width on both sides.
+    #[test]
+    fn a_districts_clearing_covers_its_buildings() {
+        for (plan, s) in shipped().iter().enumerate().take(3) {
+            let mut checked = 0;
+            for &ij in s.districts().iter().step_by(7) {
+                let Some([[ua, ub], [va, vb]]) = s.cleared(ij) else {
+                    continue;
+                };
+                let [[u0, u1], [v0, v1]] = s.district_bounds(ij);
+                let centre = s.dir((u0 + u1) / 2.0 + 30.0, (v0 + v1) / 2.0 - 20.0);
+                let plan = plan as u16;
+                let rect = clearing(District::Grid { plan, ij }, centre).expect("cleared");
+                let basis = RegionFrame { center: centre }.basis();
+                let within = |u: f64, v: f64, margin: f64| {
+                    let (x, z) = basis.dir_to_local(s.dir(u, v)).unwrap();
+                    rect.contains(x, z, margin)
+                };
+                for b in s.district_buildings(ij).iter() {
+                    assert!(
+                        b.corners().iter().all(|c| within(c[0], c[1], 0.5)),
+                        "{ij:?}"
+                    );
+                }
+                // Its corners are the cleared box's, a metre in and a metre out.
+                for (u, du) in [(ua, -1.5), (ub, 1.5)] {
+                    for (v, dv) in [(va, -1.5), (vb, 1.5)] {
+                        assert!(within(u - du, v - dv, 0.0), "{} {ij:?}", s.id);
+                        assert!(!within(u + du, v + dv, 0.0), "{} {ij:?}", s.id);
+                    }
+                }
+                checked += 1;
+            }
+            assert!(checked > 0, "{}", s.id);
+        }
+        let s = manhattan();
+        for &ij in s.districts().iter() {
+            for b in s.blocks(ij) {
+                let k = (-60..60)
+                    .find(|&k| s.avenue(k) < b.u[0] && s.avenue(k + 1) > b.u[0])
+                    .expect("between two avenues");
+                assert!((b.u[0] - s.avenue(k) - s.avenue_width(k) / 2.0).abs() < 1e-9);
+                assert!((s.avenue(k + 1) - b.u[1] - s.avenue_width(k + 1) / 2.0).abs() < 1e-9);
+                assert!(b.v[1] - b.v[0] > 20.0, "{:?}", b.v);
+            }
+        }
+    }
 }

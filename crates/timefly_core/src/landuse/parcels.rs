@@ -386,4 +386,53 @@ mod tests {
             assert!((0.0..1.0).contains(&h));
         }
     }
+
+    /// A wood's margin is the strip of a wild parcel along its nearest edge, as deep as the
+    /// ragged line there, and only where the parcel across that edge is farmed.
+    #[test]
+    fn a_woods_margin_follows_its_farmed_neighbours_edge() {
+        use bevy_math::DVec2;
+        let (crop, pasture) = (0.25, 0.15);
+        let (mut margin, mut wood) = (0, 0);
+        for i in 0..300 {
+            for j in 0..300 {
+                let xz = [i as f32 * 7.3 - 900.0, j as f32 * 6.1 - 700.0];
+                let got = in_wood_margin(xz, crop, pasture);
+                assert!(!in_wood_margin(xz, 0.001, 0.001));
+                if farmed(xz, crop, pasture) {
+                    assert!(!got, "{xz:?} is farmed");
+                    continue;
+                }
+                let parcel = parcel_at(xz);
+                let (centre, axis, half) = footprint(xz);
+                let from = DVec2::new(f64::from(xz[0]), f64::from(xz[1])) - centre;
+                let (u, v) = (from.dot(axis), from.dot(axis.perp()));
+                let [x, z] = parcel.cell;
+                let mut sides = [
+                    (half.x + u, [x - 1, z]),
+                    (half.x - u, [x + 1, z]),
+                    (half.y + v, [x, z - 1]),
+                    (half.y - v, [x, z + 1]),
+                ];
+                sides.sort_by(|a, b| a.0.total_cmp(&b.0));
+                let (edge, across) = sides[0];
+                let line = f64::from(
+                    WOOD_EDGE_M * (1.0 + brush(xz, WOOD_EDGE_SCALE_M, SEED_WOOD_EDGE)) + 1.5,
+                );
+                // Within rounding of a corner's diagonal or of the line itself.
+                if sides[1].0 - edge < 0.05 || (edge - line).abs() < 0.05 {
+                    continue;
+                }
+                let beside_a_field = parcel_hash(parcel.block, across) < crop + pasture;
+                assert_eq!(
+                    got,
+                    beside_a_field && edge < line,
+                    "{xz:?}: {edge} of {line}"
+                );
+                margin += usize::from(got);
+                wood += usize::from(!got);
+            }
+        }
+        assert!(margin > 2_000 && wood > 10_000, "{margin} {wood}");
+    }
 }

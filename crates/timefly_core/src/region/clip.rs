@@ -779,4 +779,25 @@ mod tests {
         let want = map.tiles_wanted(0.0, 179.9, 600_000.0, 48);
         assert!(want.contains(&(18, 71)) && want.contains(&(18, 0)));
     }
+
+    /// Zero inside a tile, else the way to its nearest edge or corner, also across the
+    /// antimeridian.
+    #[test]
+    fn a_tiles_distance_is_to_its_nearest_point() {
+        let deg = EARTH_RADIUS_M.to_radians();
+        // Tile (9, 37): 40–45° N, 5–10° E.
+        let key = (9, 37);
+        for (lat, lon) in [(42.5, 7.5), (40.1, 5.1), (44.9, 9.9)] {
+            assert!(tile_distance_m(key, lat, lon) < 1e-3, "{lat} {lon}");
+        }
+        assert!((tile_distance_m(key, 47.0, 7.0) - 2.0 * deg).abs() < 1.0);
+        assert!((tile_distance_m(key, 39.0, 9.0) - deg).abs() < 1.0);
+        for (lon, off) in [(4.0, 1.0f64), (13.0, 3.0)] {
+            let at = tile_distance_m(key, 42.0, lon);
+            let want = off * deg * 42f64.to_radians().cos();
+            assert!((at / want - 1.0).abs() < 1e-3, "{lon}: {at} {want}");
+        }
+        // Tile (18, 0) starts at 180° W: a degree east of 179° E.
+        assert!((tile_distance_m((18, 0), -2.0, 179.0) - deg).abs() < 200.0);
+    }
 }

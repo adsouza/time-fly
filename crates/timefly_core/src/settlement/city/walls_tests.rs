@@ -1168,3 +1168,30 @@ fn isfahans_wall_leaves_the_shahs_square_open() {
         assert!(near > 0, "{year}: the wall still comes up to the square");
     }
 }
+
+/// A ring's centroid is its area's, wherever it stands, whichever way it runs and however its
+/// vertices crowd; a ring with no area gives its vertices' mean.
+#[test]
+fn a_rings_centroid_is_its_areas() {
+    let at = DVec2::new(1_200.0, -700.0);
+    // An L of 300 by 100 m and 100 by 100 m, one side's vertices crowded.
+    let l = [
+        [0.0, 0.0],
+        [100.0, 0.0],
+        [200.0, 0.0],
+        [250.0, 0.0],
+        [300.0, 0.0],
+        [300.0, 100.0],
+        [100.0, 100.0],
+        [100.0, 200.0],
+        [0.0, 200.0],
+        [0.0, 0.0],
+    ]
+    .map(|[x, z]| at + DVec2::new(x, z));
+    let want = at + DVec2::new((150.0 * 3.0 + 50.0) / 4.0, (50.0 * 3.0 + 150.0) / 4.0);
+    assert!(centroid(&l).distance(want) < 1e-6, "{}", centroid(&l));
+    let back: Vec<DVec2> = l.iter().rev().copied().collect();
+    assert!(centroid(&back).distance(want) < 1e-6);
+    let line = [at, at + DVec2::X * 10.0, at];
+    assert!(centroid(&line).distance(at + DVec2::X * 10.0 / 3.0) < 1e-6);
+}

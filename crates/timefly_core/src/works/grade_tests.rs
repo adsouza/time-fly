@@ -798,3 +798,36 @@ fn lalibela_church_floor_is_cut_below_the_original_surface() {
     assert!((cut[0].height(lip.x as f32, lip.y as f32, surface) - surface).abs() < 0.1);
     assert!(pad.half.x + pad.shoulder_m <= 12.91);
 }
+
+/// A pad's mean ground is over its whole footprint, turned with it.
+#[test]
+fn a_pads_mean_ground_covers_its_footprint() {
+    let n = N as usize;
+    let step = SIZE_M / f64::from(N - 1);
+    for turn in [0.0, std::f64::consts::FRAC_PI_2] {
+        // A valley along each axis: 1 m up per 100 m along the pad's length, 2 across it.
+        let axis = DVec2::from_angle(turn);
+        let elevation = (0..n * n)
+            .map(|i| {
+                let x = (i % n) as f64 * step - SIZE_M / 2.0;
+                let z = (i / n) as f64 * step - SIZE_M / 2.0;
+                let p = DVec2::new(x, z);
+                (p.dot(axis).abs() / 100.0 + p.dot(axis.perp()).abs() / 50.0) as f32
+            })
+            .collect();
+        let f = Field::dry(N, SIZE_M, elevation, vec![[0; 4]; n * n]);
+        let pad = Pad {
+            centre: DVec2::ZERO,
+            axis,
+            half: DVec2::new(4_096.0, 1_024.0),
+            shoulder_m: 0.0,
+            height_m: None,
+            cut_m: 0.0,
+            walled: false,
+        };
+        // Five samples a side: |-1|, |-1/2|, 0, 1/2 and 1 average 0.6 of the half size.
+        let want = 0.6 * (40.96 + 20.48);
+        let got = f64::from(pad.mean_ground(&f).unwrap());
+        assert!((got - want).abs() < 0.01, "{got} for {want}");
+    }
+}

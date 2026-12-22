@@ -255,4 +255,31 @@ mod tests {
         let t1929 = Shares::at(true, age(1929));
         assert!(t1929.iron > 0.15 && t1929.concrete == 0.0 && t1929.thatch == 0.0);
     }
+
+    /// The area takes in the islands and Brazil and leaves out Central America, Florida's north,
+    /// the southern cone, the Andes' west and the open Atlantic.
+    #[test]
+    fn the_area_is_the_islands_and_brazil() {
+        for (place, lat, lon) in [
+            ("Havana", 23.13, -82.38),
+            ("Cayman", 19.3, -81.4),
+            ("Kingston", 17.97, -76.79),
+            ("Cartagena", 10.4, -75.5),
+            ("Salvador", -12.97, -38.5),
+            ("Curitiba", -25.4, -49.3),
+        ] {
+            assert!(in_area(lat, lon), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Managua", 12.1, -86.2),
+            ("Granada", 11.9, -85.),
+            ("San José", 9.9, -84.1),
+            ("Orlando", 28.5, -81.4),
+            ("Montevideo", -34.9, -56.2),
+            ("Lisbon", 38.7, -9.1),
+            ("Dakar", 14.7, -17.4),
+        ] {
+            assert!(!in_area(lat, lon), "{place}");
+        }
+    }
 }

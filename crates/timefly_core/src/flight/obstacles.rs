@@ -853,6 +853,43 @@ mod tests {
         }
     }
 
+    /// Out of each kind of obstacle, straight up: clear of it, and with less than 5 cm to
+    /// spare.
+    #[test]
+    fn a_sphere_lifts_clear_of_each_shape_and_no_higher() {
+        const R: f64 = 0.4;
+        let deck = Obstacle::Slab {
+            top: [
+                Vec3::new(-20., 6., 20.),
+                Vec3::new(20., 6., 20.),
+                Vec3::new(0., 6., -20.),
+            ],
+            bottom: SlabBottom::Depth(1.),
+        };
+        let hull = Obstacle::MovingBox {
+            centre_m: DVec3::new(0.0, 103.0, 0.0),
+            half_m: Vec3::new(5.0, 3.0, 0.5),
+            yaw: 0.7,
+            travel_m: Vec3::ZERO,
+            sample_s: 0.1,
+        };
+        for (o, at) in [
+            (trunk(), DVec3::new(0.0, 104.0, 0.0)),
+            (rock(), DVec3::new(5.6, 100.2, 0.3)),
+            (wall(0.7), DVec3::new(0.0, 102.0, 0.0)),
+            // Beside the wall, less than the sphere's radius off its face.
+            (wall(0.0), DVec3::new(1.0, 102.0, 0.7)),
+            (hull, DVec3::new(0.0, 102.0, 0.0)),
+            (deck, DVec3::new(0.0, 5.8, 0.0)),
+        ] {
+            assert!(o.holds(at, R), "{o:?}");
+            let up = at.with_y(clear_height_m(at, R, &[o]));
+            assert!(up.y > at.y && !o.holds(up, R), "{o:?}: {up}");
+            let lower = up - DVec3::Y * 0.05;
+            assert!(o.holds(lower, R), "{o:?}: {up} is higher than it needs");
+        }
+    }
+
     #[test]
     fn a_box_pushes_out_from_its_nearest_point() {
         // Beside the long face: straight out along +z.
@@ -1067,6 +1104,31 @@ mod tests {
                 let at = DVec3::new(inside.x, y, inside.z);
                 assert!(!o.holds(at, 0.1), "{:?} still held at {y}", f.kind);
                 assert!(y <= f.top_m() + 0.2 + 1e-6, "{:?} lifted to {y}", f.kind);
+            }
+        }
+
+        /// Lifted over a rock, the fly is clear of it, and no higher than its own radius over the
+        /// rock's top; where it is clear already it stays.
+        #[test]
+        fn the_fly_lifts_clear_of_a_rock_and_no_higher() {
+            const R: f64 = 0.1;
+            for o in rocks() {
+                let Obstacle::Rock(f) = o else { unreachable!() };
+                let (lo, hi) = f.local_bounds();
+                let mut lifted = 0;
+                for q in crate::voxel::testkit::sample_points(lo, hi, 7) {
+                    let p = f.seat_m + f.dir_to_region(q);
+                    let y = clear_height_m(p, R, &[o]);
+                    if !o.holds(p, R) {
+                        assert_eq!(y, p.y);
+                        continue;
+                    }
+                    let up = DVec3::new(p.x, y, p.z);
+                    assert!(!o.holds(up, R), "{:?} still in at {up}", f.kind);
+                    assert!(y > p.y && y <= f.top_m() + R + 5.0 * CONTACT_SLOP_M);
+                    lifted += 1;
+                }
+                assert!(lifted > 0, "{:?}", f.kind);
             }
         }
     }

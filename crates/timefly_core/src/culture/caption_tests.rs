@@ -1696,3 +1696,34 @@ fn a_local_arrival_also_replaces_the_regions_inside_its_own() {
         "{hanoi:?}"
     );
 }
+
+/// An arrival's line and an earlier start's, by kind: a culture *began*, an invention is dated
+/// *by*, anything else just dated; counted back from the present as *ago*, else *earlier*; and
+/// plain at its own age.
+#[test]
+fn a_captions_line_words_each_kind() {
+    use super::captions::{Wording, caption_line};
+    let since = |e: &Entry, years: f64| YearsBp(e.game_age.0 - years);
+    let line = |e: &Entry, wording, age| caption_line(chron(), regions(), e, wording, age);
+    for (kind, said) in [
+        (EntryKind::Civilization, "began 200 years earlier, "),
+        (EntryKind::Technology, "200 years earlier, by "),
+    ] {
+        let e = chron()
+            .entries()
+            .iter()
+            .find(|e| e.kind == kind && !e.attested_by && e.game_age.0 > 1_000.0)
+            .unwrap();
+        let plain = caption_text(chron(), regions(), e);
+        let ago = line(e, Wording::Ago, since(e, 200.0));
+        assert!(ago.contains(said), "{ago}");
+        assert!(
+            line(e, Wording::Ago, YearsBp(0.0)).contains(" ago, "),
+            "{ago}"
+        );
+        let arrival = line(e, Wording::Arrival, since(e, 200.0));
+        assert!(arrival.contains(" · for 200 years, since "), "{arrival}");
+        assert_eq!(line(e, Wording::Ago, e.game_age), plain);
+        assert_eq!(line(e, Wording::Entry, since(e, 200.0)), plain);
+    }
+}

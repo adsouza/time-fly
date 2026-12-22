@@ -332,4 +332,74 @@ mod tests {
         assert_eq!(b.len(), 2);
         assert!(b.iter().all(|x| (x.at_m.y - 200.0).abs() <= 30.0));
     }
+
+    /// Berths are centred on the shore's point, and take turns to face each way along it.
+    #[test]
+    fn berths_straddle_the_shore_point_and_face_alternate_ways() {
+        let s = shore(&sea, DVec2::ZERO, 100.0).unwrap();
+        for count in 1..=4 {
+            let b = berths(&sea, &s, &BOAT, count);
+            assert_eq!(b.len(), count as usize);
+            let mean = b.iter().map(|b| b.at_m.y - s.at_m.y).sum::<f64>() / f64::from(count);
+            assert!(mean.abs() < 1e-9, "{count}: {mean}");
+            assert!(b.windows(2).all(|w| w[0].heading == -w[1].heading));
+        }
+    }
+
+    /// A hull needs its draft and the clearance under all of it: bow, stern and both sides.
+    #[test]
+    fn a_berth_needs_depth_under_the_whole_hull_and_the_rivers_channel() {
+        let need = BOAT.draft_m + BERTH_CLEARANCE_M;
+        let deep = |depth: f64| move |_: DVec2| (DrawnWater::Standing, depth);
+        assert!(berth_fits(&deep(need + 1e-6), &BOAT, DVec2::ZERO, DVec2::X));
+        assert!(!berth_fits(
+            &deep(need - 1e-6),
+            &BOAT,
+            DVec2::ZERO,
+            DVec2::X
+        ));
+        // Dry just inside each of its ends and sides in turn.
+        let reach = [BOAT.length_m / 2.0, BOAT.beam_m / 2.0 + 1.0];
+        for (dir, r) in [
+            (DVec2::X, reach[0]),
+            (DVec2::NEG_X, reach[0]),
+            (DVec2::Y, reach[1]),
+            (DVec2::NEG_Y, reach[1]),
+        ] {
+            let edge = |at: f64| {
+                move |p: DVec2| {
+                    if p.dot(dir) > at {
+                        (DrawnWater::Dry, 0.0)
+                    } else {
+                        (DrawnWater::Standing, 9.0)
+                    }
+                }
+            };
+            assert!(
+                !berth_fits(&edge(r - 0.01), &BOAT, DVec2::ZERO, DVec2::X),
+                "{dir}"
+            );
+            assert!(
+                berth_fits(&edge(r + 0.01), &BOAT, DVec2::ZERO, DVec2::X),
+                "{dir}"
+            );
+        }
+        // On a river: in the channel, and deep enough there.
+        let river =
+            |ribbon_m: f32, depth: f64| move |_: DVec2| (DrawnWater::River { ribbon_m }, depth);
+        assert!(berth_fits(&river(0.0, 9.0), &BOAT, DVec2::ZERO, DVec2::X));
+        assert!(!berth_fits(&river(-0.1, 9.0), &BOAT, DVec2::ZERO, DVec2::X));
+        assert!(berth_fits(
+            &river(5.0, need + 1e-6),
+            &BOAT,
+            DVec2::ZERO,
+            DVec2::X
+        ));
+        assert!(!berth_fits(
+            &river(5.0, need - 1e-6),
+            &BOAT,
+            DVec2::ZERO,
+            DVec2::X
+        ));
+    }
 }

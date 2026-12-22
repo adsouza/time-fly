@@ -932,3 +932,86 @@ fn birket_habu_holds_water_only_for_amenhotep_iiis_jubilees() {
         assert!(look(id, -1300).is_none(), "{id}");
     }
 }
+
+/// The canal by a point is the nearest standing reach within the radius, whichever way its
+/// course lies from the point.
+#[test]
+fn the_nearest_canal_answers_from_every_side() {
+    let year = YearsBp::of_year(1700);
+    let t = table();
+    let reach = t
+        .reaches()
+        .find(|r| look_at(r, year.year()).is_some_and(|l| !l.caption.is_empty()))
+        .expect("a captioned reach");
+    let (lat, lon) = (33.0, 119.0);
+    let m = 111_195.0;
+    let east = m * f64::to_radians(lat).cos();
+    // A bent course: 4 km east then 3 km north from the corner at (lat, lon).
+    let at = |x: f64, y: f64| [lat + y / m, lon + x / east];
+    let courses = Courses::new(vec![Course {
+        id: reach.id.clone(),
+        points: vec![at(4_000.0, 0.0), at(0.0, 0.0), at(0.0, 3_000.0)],
+    }]);
+    let near = |x: f64, y: f64| super::near(&courses, at(x, y), year, 500.0).map(|(_, _, d)| d);
+    for (x, y, want) in [
+        (2_000.0, 300.0, 300.0),
+        (2_000.0, -300.0, 300.0),
+        (300.0, 1_500.0, 300.0),
+        (-300.0, 1_500.0, 300.0),
+        (100.0, 200.0, 100.0),
+        (4_300.0, 0.0, 300.0),
+        (0.0, 3_400.0, 400.0),
+        (2_000.0, 499.0, 499.0),
+    ] {
+        let got = near(x, y).unwrap_or(f64::INFINITY);
+        assert!((got - want).abs() < 1.0, "({x}, {y}): {got} for {want}");
+    }
+    for (x, y) in [
+        (2_000.0, 501.0),
+        (2_000.0, -600.0),
+        (-501.0, 1_500.0),
+        (4_501.0, 0.0),
+        (0.0, 3_501.0),
+        (600.0, 600.0),
+    ] {
+        assert_eq!(near(x, y), None, "({x}, {y})");
+    }
+    assert_eq!(
+        super::near(&courses, at(2_000.0, 0.0), YearsBp::of_year(-9_000), 500.0).map(|n| n.2),
+        None
+    );
+}
+
+/// A canal's texel holds the distance and direction of its water: the flow along its course
+/// (north is `-z`), and a water fade growing to full 600 m from its bank, never raising one a
+/// nearer water already set.
+#[test]
+fn a_canal_texel_records_its_flow_and_fades_out_from_its_bank() {
+    use crate::region::grid::ECOLOGY_WATER_FADE;
+    let texel = |along: DVec2, offset: f64, fade: u8| {
+        let mut f = Field::dry(2, 100.0, vec![10.0; 4], vec![[0; 4]; 4]);
+        f.ecology_mut()[0][ECOLOGY_WATER_FADE] = fade;
+        let claim = Claim {
+            offset,
+            half: 20.0,
+            level: 9.0,
+            along,
+            raise: false,
+        };
+        write_claim(&mut f, 0, &claim, 0.5, true);
+        (
+            decode_river(f.river()[0]),
+            f.ecology()[0][ECOLOGY_WATER_FADE],
+        )
+    };
+    let (river, fade) = texel(DVec2::new(0.6, 0.8), 0.0, 255);
+    for (got, want) in river.iter().zip([20.0, 0.3, -0.4, 0.0]) {
+        assert!((got - want).abs() < 1e-3, "{river:?}");
+    }
+    assert_eq!(fade, 0);
+    assert_eq!(texel(DVec2::X, 20.0, 255).1, 0);
+    // 300 m from the bank: half way.
+    assert_eq!(texel(DVec2::X, -320.0, 255).1, 127);
+    assert_eq!(texel(DVec2::X, 320.0, 90).1, 90);
+    assert_eq!(texel(DVec2::X, 900.0, 255).1, 255);
+}

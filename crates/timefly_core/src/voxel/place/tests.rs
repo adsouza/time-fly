@@ -509,3 +509,24 @@ fn overlapping_regions_place_the_same_rock() {
     let kinds: BTreeSet<RockKind> = from_a.iter().map(|f| f.kind).collect();
     println!("{shared} of {all} features of {kinds:?} agree; {differ} on an edge");
 }
+
+/// The highest ground round a rock is looked for all the way round, at its reach.
+#[test]
+fn the_highest_ground_is_found_on_every_side() {
+    // A flat hill 5 m high and 160 m across in level ground.
+    let hill = DVec2::new(700.0, -500.0);
+    let g = grid(&Ground::default(), |x, z| {
+        if hill.distance(DVec2::new(x, z)) < 80.0 {
+            25.0
+        } else {
+            20.0
+        }
+    });
+    let field = RockField::new(&g, LodSettings::region());
+    for k in 0..8 {
+        let at = hill - DVec2::from_angle(f64::from(k) * std::f64::consts::FRAC_PI_4) * 300.0;
+        let round = |r_m| highest_ground(&field, at.x, at.y, r_m);
+        assert!((round(300.0) - 25.0).abs() < 1.0, "{k}: {}", round(300.0));
+        assert!((round(60.0) - 20.0).abs() < 1.0, "{k}: {}", round(60.0));
+    }
+}

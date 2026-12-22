@@ -662,4 +662,22 @@ mod tests {
             assert_eq!(car_suburbs(lat, lon), car, "{lat} {lon}");
         }
     }
+
+    /// Each kind's lot is the size the module says: a car-age strip mall wider and deeper than a
+    /// shop row, both growing with the draw, and a deep lot (its field or garden) over a shallow.
+    #[test]
+    fn lots_grow_with_the_car_the_draw_and_the_depth_of_their_block() {
+        let half = |kind, car, deep, unit| half_of(kind, car, deep, unit);
+        assert_eq!(half(Kind::Shops, true, false, 0.0), [34.0, 36.0]);
+        assert_eq!(half(Kind::Shops, true, false, 0.5), [40.0, 36.0]);
+        assert_eq!(half(Kind::Shops, false, false, 0.0), [24.0, 22.0]);
+        assert_eq!(half(Kind::Shops, false, true, 0.5), [29.0, 22.0]);
+        for (kind, deep, shallow) in [
+            (Kind::School, [68.0, 70.0], [40.0, 26.0]),
+            (Kind::Hospital, [50.0, 44.0], [44.0, 28.0]),
+        ] {
+            assert_eq!(half(kind, false, true, 0.3), deep);
+            assert_eq!(half(kind, true, false, 0.3), shallow);
+        }
+    }
 }

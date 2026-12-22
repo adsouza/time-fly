@@ -826,4 +826,42 @@ mod tests {
             }
         }
     }
+
+    /// The arc's distance and the index's answer agree with the nearest of many points sampled
+    /// along the lines, near them and far, on every side of the sphere.
+    #[test]
+    fn the_index_finds_the_nearest_of_many_segments() {
+        let mut lines = Vec::new();
+        for k in 0..40 {
+            let (lat, lon) = (f64::from(k % 8) * 21.0 - 73.0, f64::from(k) * 37.0 - 180.0);
+            let point =
+                |a: f64, b: f64| crate::geo::geo_to_render(latlon_to_geo(lat + a, lon + b)).0;
+            lines.push(vec![point(0.0, 0.0), point(0.4, 0.3), point(0.1, 0.9)]);
+        }
+        let sampled = |p: DVec3| {
+            lines
+                .iter()
+                .flat_map(|l| l.windows(2))
+                .flat_map(|w| (0..=400).map(move |i| w[0].lerp(w[1], f64::from(i) / 400.0)))
+                .map(|q| angle(p, q.normalize()))
+                .fold(f64::INFINITY, f64::min)
+        };
+        for cell in [1e-3, 2e-2] {
+            let index = SegmentIndex::new(&lines, cell);
+            for (k, line) in lines.iter().enumerate() {
+                let near = line[k % 3];
+                for off in [
+                    DVec3::new(3e-4, -2e-4, 1e-4),
+                    DVec3::new(-2e-3, 1e-3, 3e-3),
+                    DVec3::new(4e-3, 6e-3, -5e-3),
+                    DVec3::new(0.02, -0.03, 0.01),
+                    DVec3::new(-0.2, 0.3, -0.1),
+                ] {
+                    let p = (near + off).normalize();
+                    let (got, want) = (index.nearest(p), sampled(p));
+                    assert!((got - want).abs() < 2e-5, "{k} {off}: {got} for {want}");
+                }
+            }
+        }
+    }
 }

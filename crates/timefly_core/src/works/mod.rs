@@ -954,4 +954,56 @@ mod tests {
         let works = Works::for_region(&early).with_canals(&courses, &early);
         assert!(!works.reserved(0.0, 0.0));
     }
+
+    /// A segment meets a turned rectangle wherever the rectangle stands, crossing it or passing
+    /// within `r` of its sides, and misses it beyond.
+    #[test]
+    fn a_segment_meets_a_turned_rectangle_within_its_reach() {
+        let (centre, half) = (DVec2::new(700.0, -400.0), DVec2::new(30.0, 8.0));
+        for turn in [0.0, 0.7, 2.0] {
+            let axis = DVec2::from_angle(turn);
+            let at = |u: f64, v: f64| centre + axis * u + axis.perp() * v;
+            let meets = |a: DVec2, b: DVec2| segment_meets_rect(a, b, (centre, axis, half), 5.0);
+            assert!(meets(at(0.0, -100.0), at(3.0, 100.0)));
+            assert!(meets(at(-100.0, 12.9), at(100.0, 12.9)));
+            assert!(!meets(at(-100.0, 13.1), at(100.0, 13.1)));
+            assert!(meets(at(34.9, -50.0), at(34.9, 50.0)));
+            assert!(!meets(at(35.1, -50.0), at(35.1, 50.0)));
+            assert!(meets(at(1.0, 1.0), at(2.0, 2.0)), "inside it");
+            assert!(!meets(at(-100.0, 0.0), at(-36.0, 0.0)), "short of it");
+            assert!(!meets(at(45.0, 10.0), at(30.0, 20.0)), "past its corner");
+        }
+    }
+
+    /// A canal's work reaches its bank from its middle, tapering with its narrowed ends, and its
+    /// box with it; each kind of wall keeps its own open ground.
+    #[test]
+    fn canals_and_walls_reserve_their_own_width() {
+        let piece = canals::Piece {
+            reach: String::new(),
+            look: canals::Look {
+                state: canals::State::Water,
+                width_m: 60.0,
+                depth_m: 3.0,
+                level_m: None,
+                embanked: false,
+                painted: false,
+                caption: String::new(),
+            },
+            points: vec![DVec2::new(0.0, 50.0), DVec2::new(100.0, 50.0)],
+            half_widths: vec![10.0, 30.0],
+        };
+        assert_eq!(canal_reach_m(&piece), 30.0 + canals::BANK_M);
+        let hits = |x: f64, d: f64| hits_canal(&piece, DVec2::new(x, 50.0 + d), 4.0);
+        for (x, half) in [(0.0, 10.0), (50.0, 20.0), (75.0, 25.0), (100.0, 30.0)] {
+            for side in [-1.0, 1.0] {
+                assert!(hits(x, side * (half + 3.9)), "{x}");
+                assert!(!hits(x, side * (half + 4.1)), "{x}");
+            }
+        }
+        use lines::Build;
+        assert_eq!(wall_reserve_m(Build::Rampart), RAMPART_RESERVE_M);
+        assert_eq!(wall_reserve_m(Build::RomanCurtain), 18.0);
+        assert_ne!(WALL_RESERVE_M, RAMPART_RESERVE_M);
+    }
 }

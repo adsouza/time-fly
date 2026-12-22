@@ -245,4 +245,28 @@ mod tests {
             assert_eq!(wet(900., 0.), open);
         }
     }
+
+    /// A basin's cells are 25 m where its size allows, so a gap in a wall shows at that scale,
+    /// and the mask reaches the whole of its radius and no farther.
+    #[test]
+    fn a_basins_mask_is_fine_and_covers_its_radius() {
+        let mask = Mask::flood([500., -300.], 5000., [500., -300.], |_, _| true);
+        assert_eq!((mask.n, mask.step), (401, 25.));
+        assert!(mask.wet.iter().all(|&w| w));
+        for (x, z, inside) in [
+            (5499., -300., true),
+            (-4499., -300., true),
+            (500., 4699., true),
+            (500., -5299., true),
+            (5520., -300., false),
+            (500., -5320., false),
+        ] {
+            assert_eq!(mask.index(x, z).is_some(), inside, "{x} {z}");
+        }
+        assert_eq!(Mask::flood([0., 0.], 100., [0., 0.], |_, _| true).n, 129);
+        assert_eq!(
+            Mask::flood([0., 0.], 90_000., [0., 0.], |_, _| false).n,
+            769
+        );
+    }
 }

@@ -480,4 +480,40 @@ mod tests {
             assert_eq!(ground, protected);
         }
     }
+
+    /// Santa María's ash runs south-west from its collapse once Santiaguito grew there, Fuego's
+    /// summit is bare and its high slopes open, and Masaya's pit is ash.
+    #[test]
+    fn guatemalas_and_masayas_slopes_by_place_and_height() {
+        use Cover::*;
+        let at = |id, year, x, z, h| cover(id, YearsBp::of_year(year), x, z, h, 1.0);
+        for (year, x, z, want) in [
+            (1921, -2.1, 3.65, Natural),
+            (1922, -2.1, 3.65, Ash),
+            (2026, -2.4, 5.0, Ash),
+            (2026, -2.5, 5.6, Natural),
+            (2026, -1.3, 3.65, Natural),
+            (2026, -3.1, 3.65, Natural),
+            (2026, 2.1, 3.65, Natural),
+        ] {
+            assert_eq!(at("santa-maria", year, x, z, 300.), want, "{year}: {x} {z}");
+        }
+        for (x, h, want) in [
+            (0.0, 300., Ash),
+            (0.5, 3_700., Ash),
+            (1.3, 300., Open),
+            (5.0, 3_500., Open),
+            (5.0, 3_400., Natural),
+        ] {
+            assert_eq!(at("fuego-acatenango", 2010, x, 0., h), want, "{x} {h}");
+        }
+        for (x, z, want) in [
+            (0.04, 0.0, Ash),
+            (1.2, 0.0, Ash),
+            (0.04, 0.6, Ash),
+            (0.04, 9.0, Natural),
+        ] {
+            assert_eq!(at("masaya", 2026, x, z, 300.), want, "{x} {z}");
+        }
+    }
 }

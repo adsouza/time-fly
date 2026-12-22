@@ -1,16 +1,18 @@
-# The core's full mutation run (docs/testing/mutation-testing.md), on demand from the Actions
-# tab. One machine is too slow for it: 11,160 mutants (2026-12-02) at about 2 minutes each (a
-# core rebuild and the whole core test suite) is about two weeks on 4 vCPUs. So `plan` splits
-# the mutants into shards, the `shard` jobs run them in parallel (round-robin, so every shard
-# gets a mix of slow and fast files), and `summary` adds up the outcomes on the run page.
+# The core's mutation run (docs/testing/mutation-testing.md), on demand from the Actions tab. One
+# machine is too slow for it, so `plan` splits the mutants into shards, the `shard` jobs run them
+# in parallel, and `summary` adds up the outcomes on the run page. The split is round-robin, so
+# every shard takes mutants from all over the core, and any range of shards is an even sample.
 #
-# Sizing (2026-12-16, run 49703028589): the core had 34,851 mutants, and on the slower hosted
-# runners one takes about 225 s even two at a time, so a shard must hold at most about 70 to
-# finish inside the 345-minute job limit: 512 shards. GitHub allows 256 jobs per run, so a full
-# run is two dispatches, `from` 0 `to` 256 and then `from` 256 `to` 512. `max-parallel` keeps
-# the run to 10 runners, leaving the rest of the account's 20 to PR checks; a full run takes
-# about a week. A shard that timed out or lost its runner can be run again alone (`from` N,
-# `to` N + 1) with the same `shards`.
+# By default a run takes the first 40 of 512 shards: a sample of about 3,200 mutants, one in
+# thirteen, which is an overnight run. Later runs take the next shards (`from` 40 `to` 80, and so
+# on). `max-parallel` keeps the run to 10 runners, leaving the rest of the account's 20 to PR
+# checks. The whole core is two dispatches, `from` 0 `to` 256 and then `from` 256 `to` 512
+# (GitHub allows 256 jobs per run), and takes several days.
+#
+# Sizing: the core has about 40,700 mutants (2026-12-22), so a shard has about 80. In the
+# `mutants` profile one costs about 100 s on four free cores, against 150 s in `ci-test`, where a
+# slow hosted runner took about 225 s. So a shard should take 3 to 4 hours. One that runs out of
+# time stops itself and still reports what it got through.
 #
 # Each shard uploads its `mutants.out` (caught, missed, timeout and unviable lists and the logs)
 # as an artifact. The summary lists every missed mutant: kill it with a property or example
@@ -21,14 +23,14 @@ on:
   workflow_dispatch:
     inputs:
       shards:
-        description: "Shards in the whole run (512 keeps each under about 70 mutants, 4.5 h)"
+        description: "Shards the whole core is split into (512 gives each about 80 mutants)"
         default: "512"
       from:
         description: "First shard this dispatch runs (0-based)"
         default: "0"
       to:
-        description: "One past the last shard this dispatch runs (at most 256 more than from)"
-        default: "256"
+        description: "One past the last shard this dispatch runs (at most 256 more than from; 40 shards is an overnight sample)"
+        default: "40"
 
 permissions:
   contents: read
@@ -86,13 +88,21 @@ jobs:
 
       # Two jobs, so one mutant builds while another's tests run. cargo-mutants exits non-zero
       # when any mutant is missed; the summary reports that, so the shard itself stays green.
+      # `timeout` interrupts it before the job limit, so the results so far are uploaded. No doc
+      # tests, as in ci.yml's core tests.
       - name: Mutants (shard ${{ matrix.shard }} of ${{ needs.plan.outputs.count }})
         env:
           SHARD: ${{ matrix.shard }}/${{ needs.plan.outputs.count }}
         run: |
           status=0
-          cargo mutants -p timefly_core --profile ci-test -j 2 \
-            --shard "$SHARD" --sharding round-robin -o "$RUNNER_TEMP" || status=$?
+          timeout --signal=INT --kill-after=2m 315m \
+            cargo mutants -p timefly_core --profile mutants -j 2 \
+            --shard "$SHARD" --sharding round-robin -o "$RUNNER_TEMP" \
+            -- --lib --tests || status=$?
+          if [[ $status == 124 || $status == 137 ]]; then
+            echo "::warning::Shard $SHARD ran out of time; its results are partial."
+            exit 0
+          fi
           # 0: all caught; 2: some missed; 3: some timed out. Anything else is a broken run.
           [[ $status == 0 || $status == 2 || $status == 3 ]] || exit "$status"
 

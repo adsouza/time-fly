@@ -270,3 +270,25 @@ fn uffington_has_dated_chalk_and_open_turf_around_the_figure() {
     assert_eq!(open_areas(&s).len(), 1);
     assert_eq!(near(at, YearsBp::of_year(526), 120.).unwrap().0.rank, 107);
 }
+
+/// Painted water keeps its quay's edge ([`QUAY_EDGE_M`]) inside its distance and its bounds,
+/// and tapers between its ends as a stroke does.
+#[test]
+fn painted_water_measures_from_its_quays_edge() {
+    let mark = Mark::Water {
+        a: DVec2::new(-50.0, 20.0),
+        b: DVec2::new(50.0, 20.0),
+        half: [4.0, 12.0],
+    };
+    let across = |x: f64, d: f64| mark.distance(DVec2::new(x, 20.0 + d));
+    // Halfway along, the half-width is 8 m.
+    assert_eq!(across(0.0, 7.9 + QUAY_EDGE_M), 0.0);
+    assert!((across(0.0, 10.0 + QUAY_EDGE_M) - 2.0).abs() < 1e-9);
+    assert!((across(-50.0, -10.0 - QUAY_EDGE_M) - 6.0).abs() < 1e-9);
+    assert!((across(50.0, 14.0 + QUAY_EDGE_M) - 2.0).abs() < 1e-9);
+    assert!((mark.distance(DVec2::new(70.0, 20.0)) - (8.0 - QUAY_EDGE_M)).abs() < 1e-9);
+    let r = 12.0 + QUAY_EDGE_M;
+    let (lo, hi) = mark.bounds();
+    assert!(lo.distance(DVec2::new(-50.0 - r, 20.0 - r)) < 1e-9, "{lo}");
+    assert!(hi.distance(DVec2::new(50.0 + r, 20.0 + r)) < 1e-9, "{hi}");
+}
