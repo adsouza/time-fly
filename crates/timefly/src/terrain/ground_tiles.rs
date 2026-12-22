@@ -26,7 +26,7 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::image::{ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
-use bevy::math::DVec2;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::render::render_resource::{
     BufferUsages, Extent3d, TextureDimension, TextureFormat, TextureUsages, TextureViewDescriptor,
@@ -38,7 +38,7 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{blended_height_m, taps};
 
 pub use changes::GroundChanges;
-use select::{Eye, Sample, Tile, Wanted, sample, select};
+use select::{Eye, Sample, Tile, Wanted, finest_at, first_step, sample, select};
 
 use super::material::GroundPaint;
 use super::noise_quality::NoiseQuality;
@@ -73,6 +73,8 @@ const MOST_PAGES: u32 = 512;
 /// The pages for each million pixels of the view, over the fewest: a view of 2560 x 1440 gets the
 /// most.
 const PAGES_A_MEGAPIXEL: f64 = 105.0;
+/// The ground passes by fast where it crosses the view at more than this (radians a second).
+const FAST_TURN: f64 = 0.25;
 /// The most frames the cloud waits for a new region's ground.
 const LONGEST_WAIT: u32 = 120;
 
@@ -188,6 +190,8 @@ pub struct GroundTiles {
     lens: [f64; 2],
     /// Those in view that have dunes, which creep.
     creeping: Vec<Tile>,
+    /// Whether the ground passes by fast.
+    flies: bool,
     /// Where the ground changed since the last frame.
     changed: Vec<Rect>,
     painted: Painted,
@@ -231,11 +235,25 @@ pub(super) fn add_ground_tiles(app: &mut App) {
 struct Known {
     grid: Weak<RegionGrid>,
     samples: HashMap<Tile, Places>,
+    /// Where the camera was, and how fast it lately flew (m/s).
+    at: DVec3,
+    speed: f64,
     /// The last frame's [`Wanted::step`].
     step: i32,
     /// The paint, without what tells its own changes, and the noise's reduction.
     paint: GroundPaint,
     reduction: f32,
+}
+
+impl Known {
+    /// The camera is at `at`, `secs` after the last frame. Its speed falls off over some frames, so
+    /// a slow one among them doesn't call for finer ground.
+    fn moved(&mut self, at: DVec3, secs: f64) {
+        if secs > 0.0 {
+            self.speed = (at.distance(self.at) / secs).max(self.speed * 0.9);
+        }
+        self.at = at;
+    }
 }
 
 /// What [`choose`] knows of a tile's ground.
@@ -253,6 +271,7 @@ fn choose(
     scene: Option<Res<TerrainScene>>,
     origin: Res<RenderOrigin>,
     noise: Res<NoiseQuality>,
+    time: Res<Time>,
     cameras: Query<(&Camera, &Transform, &Projection)>,
     mut images: ResMut<Assets<Image>>,
     mut changes: ResMut<GroundChanges>,
@@ -309,16 +328,23 @@ fn choose(
     }
     let size = size.as_dvec2();
     let tan = (f64::from(lens.fov) / 2.0).tan();
+    let at = origin.to_local(transform.translation);
+    known.moved(at, time.delta_secs_f64());
+    let grid = &scene.grid;
+    let height = |x: f64, z: f64| f64::from(blended_height_m(grid, x, z));
+    let above = (at.y - height(at.x, at.z)).max(1.0);
+    let turn = known.speed / above;
+    ground.flies = turn > FAST_TURN;
     let eye = Eye {
-        at: origin.to_local(transform.translation),
+        at,
         right: transform.right().as_dvec3(),
         up: transform.up().as_dvec3(),
         forward: transform.forward().as_dvec3(),
         tan: DVec2::new(tan * size.x / size.y, tan),
         pixel: 2.0 * tan / size.y,
+        finest: finest_at(known.speed),
+        first: first_step(turn),
     };
-    let grid = &scene.grid;
-    let height = |x: f64, z: f64| f64::from(blended_height_m(grid, x, z));
     let known = &mut *known;
     ground.wanted = select(&eye, pages as usize, known.step, &mut |tile| {
         let places = known.samples.entry(tile).or_insert_with(|| {
@@ -337,7 +363,7 @@ fn choose(
         let creeping = in_view.filter(|tile| known.samples.get(tile).is_some_and(|s| s.dunes));
         ground.creeping.extend(creeping);
     }
-    ground.lens = [eye.pixel, (eye.at.y - height(eye.at.x, eye.at.z)).max(1.0)];
+    ground.lens = [eye.pixel, above];
     ground.waited = if ground.waits(&scene) {
         ground.waited + 1
     } else {

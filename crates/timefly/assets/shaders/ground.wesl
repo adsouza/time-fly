@@ -60,7 +60,7 @@ struct SavedTable {
     lens: vec4<f32>,
     // SLOTS squared to a level: x: the page plus 1, and from bit 16 how far it has faded in (of
     // 255); y: the tile's column and row over SLOTS, 16 bits each.
-    slots: array<vec2<u32>, 15360>,
+    slots: array<vec2<u32>, 18432>,
 }
 @group(constants::MATERIAL_BIND_GROUP) @binding(120) var<storage, read> saved_table: SavedTable;
 
@@ -68,7 +68,7 @@ const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 
 // A tile of level `k` is PAGE_OWN texels of 2^k finest cells a side, in a page with a border for
 // the filter (`ground_tiles.rs`).
-const FINEST: i32 = -2;
+const FINEST: i32 = -5;
 const COARSEST: i32 = 12;
 const PAGE: i32 = 256;
 const PAGE_OWN: i32 = 248;
@@ -343,20 +343,24 @@ struct PixelGround {
     texel: f32,
 }
 
-// Its short side, or its long one over the view's stretch: the filter reads along the long one.
+// The texel is as large as the short side, and as the long one over the view's stretch: the filter
+// reads along that.
 fn pixel_ground(dx: vec2<f32>, dy: vec2<f32>) -> PixelGround {
     let sum = dot(dx, dx) + dot(dy, dy);
     let area = abs(dx.x * dy.y - dx.y * dy.x);
     let long = max(sqrt(0.5 * (sum + sqrt(max(sum * sum - 4.0 * area * area, 0.0)))), 1e-6);
-    return PixelGround(dx, dy, long, max(area / long, long / saved_table.lens.y));
+    return PixelGround(dx, dy, long, length(vec2<f32>(area / long, long / saved_table.lens.y)));
 }
 
 // The finest level from `k` up that holds a place.
 fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGround) -> SavedPlace {
     var out: SavedPlace;
+    // In whole texels of the finest level and a fraction.
+    let finer = offset * exp2(-f32(FINEST));
+    let place = (cell << vec2<u32>(u32(-FINEST))) + vec2<i32>(floor(finer));
     for (var k = first; k <= COARSEST; k += 1) {
-        let span = (PAGE_OWN / 4) << u32(k - FINEST);
-        let tile = cell / span;
+        let span = PAGE_OWN << u32(k - FINEST);
+        let tile = place / span;
         let slot = tile & vec2<i32>(SLOTS - 1);
         let entry = saved_table.slots[((k - FINEST) * SLOTS + slot.y) * SLOTS + slot.x];
         let high = vec2<u32>(tile / SLOTS);
@@ -366,7 +370,7 @@ fn saved_place(first: i32, cell: vec2<i32>, offset: vec2<f32>, pixel: PixelGroun
             let page = i32(entry.x & 0xffffu) - 1;
             out.layer = page / (PAGES_A_SIDE * PAGES_A_SIDE);
             let corner = vec2<i32>(page, page / PAGES_A_SIDE) % PAGES_A_SIDE * PAGE + PAGE_BORDER;
-            let texel = (vec2<f32>(cell - tile * span) + offset) * exp2(-f32(k));
+            let texel = (vec2<f32>(place - tile * span) + fract(finer)) * exp2(f32(FINEST - k));
             let side = f32(PAGES_A_SIDE * PAGE);
             out.uv = (texel + vec2<f32>(corner)) / side;
             // The filter stays on the page: half its reach, and half a texel, within the border.

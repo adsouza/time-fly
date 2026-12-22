@@ -7,12 +7,17 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::terrain::LodSettings;
 
-/// The finest level (`ground.wesl`'s `FINEST`): a texel is 2^k finest cells (0.286 m).
-pub(super) const FINEST: i32 = -2;
+/// The finest level (`ground.wesl`'s `FINEST`): a texel is 2^k finest cells (0.286 m), so 9 mm.
+pub(super) const FINEST: i32 = -5;
+/// The finest however fast the camera flies ([`finest_at`]).
+const FINEST_FLYING: i32 = -2;
+/// How long the camera takes to cross a tile of the levels finer than that, at least (s): sooner,
+/// it would be gone about when it is drawn.
+const CROSSED: f64 = 0.25;
 /// The coarsest: nine tiles of 295 km a side hold the region.
 pub(super) const COARSEST: i32 = 12;
 /// A page's side in texels, and the part of it that is its tile's own (the rest is a border the
-/// filter reads). A multiple of 4, so a tile of any level is whole cells.
+/// filter reads).
 pub(super) const PAGE: u32 = 256;
 pub(super) const OWN: i32 = 248;
 pub(super) const BORDER: i32 = 4;
@@ -34,14 +39,14 @@ pub(super) struct Tile {
 
 impl Tile {
     /// Its side in finest cells.
-    pub fn span(level: i32) -> i32 {
-        (OWN / 4) << (level - FINEST)
+    pub fn span(level: i32) -> f64 {
+        f64::from(OWN) * f64::from(level).exp2()
     }
 
     /// The ground it shows, its border too (region-local x, z; m).
     pub fn area(&self) -> Rect {
         let settings = LodSettings::region();
-        let side = f64::from(Self::span(self.level)) * settings.finest_quad_m();
+        let side = Self::span(self.level) * settings.finest_quad_m();
         let min = self.at.as_dvec2() * side
             - f64::from(settings.centre_cells()) * settings.finest_quad_m();
         let border = side * f64::from(BORDER) / f64::from(OWN);
@@ -68,6 +73,15 @@ pub(super) struct Eye {
     pub tan: DVec2,
     /// A pixel's side at a metre's depth.
     pub pixel: f64,
+    /// The finest level it takes ([`finest_at`]), and the first [`Detail::step`] ([`first_step`]).
+    pub finest: i32,
+    pub first: i32,
+}
+
+/// The finest level for a camera that flies at `speed` (m/s).
+pub(super) fn finest_at(speed: f64) -> i32 {
+    let crossed = speed * CROSSED / (f64::from(OWN) * quad_m());
+    (crossed.log2().ceil() as i32).clamp(FINEST, FINEST_FLYING)
 }
 
 /// A place on a tile: its point (the height without the curvature) and unit normal.
@@ -83,7 +97,7 @@ pub(super) fn quad_m() -> f64 {
 pub(super) fn sample(tile: Tile, height: &impl Fn(f64, f64) -> f64) -> Vec<Sample> {
     let settings = LodSettings::region();
     let quad = settings.finest_quad_m();
-    let span = f64::from(Tile::span(tile.level));
+    let span = Tile::span(tile.level);
     let side = span * quad;
     let min = (tile.at.as_dvec2() * span - f64::from(settings.centre_cells())) * quad;
     let n = if tile.level >= 3 { 4 } else { 2 };
@@ -103,6 +117,15 @@ pub(super) fn sample(tile: Tile, height: &impl Fn(f64, f64) -> f64) -> Vec<Sampl
     out
 }
 
+/// The first [`Detail::step`] for a camera over whose view the ground passes at `turn` radians a
+/// second (its speed over its height): the eye can't follow what the fast ground gives up, and new
+/// tiles are drawn in time.
+pub(super) fn first_step(turn: f64) -> i32 {
+    let stretch = f64::from(Detail::UNSTRETCHED) * (turn / 0.5).min(1.0);
+    let bias = 2.0 * turn.max(1.0).log2();
+    ((stretch + bias).round() as i32).min(Detail::LAST)
+}
+
 /// How a camera sees a tile.
 #[derive(Copy, Clone, Debug)]
 struct Look {
@@ -117,7 +140,7 @@ impl Look {
     /// The level (a fraction) its nearest pixel needs, `UNSEEN` more where the camera doesn't see
     /// it.
     fn need(&self, detail: Detail) -> f64 {
-        let texel = self.across * (self.along / detail.stretch).max(self.along.min(1.0));
+        let texel = self.across * 1.0_f64.hypot(self.along / detail.stretch);
         let unseen = if self.seen { 0.0 } else { UNSEEN };
         (texel / quad_m()).log2() + unseen + detail.bias
     }
@@ -210,7 +233,9 @@ pub(super) struct Detail {
 }
 
 impl Detail {
-    /// The last of [`Detail::step`]s: a bias of 6.
+    /// The first [`Detail::step`] without a stretch.
+    const UNSTRETCHED: i32 = 8;
+    /// The last: a bias of 6.
     const LAST: i32 = 34;
 
     /// Each takes fewer tiles than the one before: first the stretch gives way, from
@@ -218,8 +243,8 @@ impl Detail {
     fn step(i: i32) -> Detail {
         let quarter = |i: i32| f64::from(i) / 4.0;
         Detail {
-            bias: BIAS + quarter((i - 8).max(0)),
-            stretch: MOST_STRETCH * (-quarter(i.min(8))).exp2(),
+            bias: BIAS + quarter((i - Detail::UNSTRETCHED).max(0)),
+            stretch: MOST_STRETCH * (-quarter(i.min(Detail::UNSTRETCHED))).exp2(),
         }
     }
 }
@@ -235,21 +260,22 @@ pub(super) fn select(
     // The steps look at the same tiles.
     let mut looks = HashMap::new();
     let mut at = |step| {
-        select_at(step, most, &mut |tile| {
+        select_at(step, most, eye.finest, &mut |tile| {
             *looks
                 .entry(tile)
                 .or_insert_with(|| look(eye, tile, &samples(tile)))
         })
     };
-    let mut step = last;
+    let start = last.max(eye.first);
+    let mut step = start;
     let mut wanted = loop {
         match at(step) {
             Some(wanted) => break wanted,
             None => step += 1,
         }
     };
-    while wanted.step > 0
-        && wanted.step <= last
+    while wanted.step > eye.first
+        && wanted.step <= start
         && let Some(finer) = at(wanted.step - 1)
     {
         wanted = finer;
@@ -261,6 +287,7 @@ pub(super) fn select(
 fn select_at(
     step: i32,
     most: usize,
+    finest: i32,
     look: &mut impl FnMut(Tile) -> Option<Look>,
 ) -> Option<Wanted> {
     let detail = Detail::step(step);
@@ -279,7 +306,7 @@ fn select_at(
         found.sort_by(|a, b| a.0.total_cmp(&b.0));
         for (_, seen, tile) in found {
             if seen { &mut tiles } else { &mut unseen }.push(tile);
-            if tile.level > FINEST {
+            if tile.level > finest {
                 level.extend(tile.children());
             }
         }
@@ -296,7 +323,7 @@ fn select_at(
 /// The coarsest tiles, which hold the region.
 fn roots() -> Vec<Tile> {
     let root = LodSettings::region().centre_cells() as i32 * 2;
-    let side = (root + Tile::span(COARSEST) - 1) / Tile::span(COARSEST);
+    let side = (f64::from(root) / Tile::span(COARSEST)).ceil() as i32;
     let at = (0..side * side).map(|i| IVec2::new(i % side, i / side));
     at.map(|at| Tile {
         level: COARSEST,
@@ -321,6 +348,8 @@ pub(super) mod tests {
             forward: DVec3::new(0.0, -sin, -cos),
             tan: DVec2::new(tan * 16.0 / 9.0, tan),
             pixel: 2.0 * tan / 1440.0,
+            finest: FINEST,
+            first: 0,
         }
     }
 
@@ -331,7 +360,7 @@ pub(super) mod tests {
     /// The tile of `level` at local `p`.
     pub fn tile_at(p: DVec2, level: i32) -> Tile {
         let cells = p / quad_m() + f64::from(LodSettings::region().centre_cells());
-        let at = (cells / f64::from(Tile::span(level))).floor().as_ivec2();
+        let at = (cells / Tile::span(level)).floor().as_ivec2();
         Tile { level, at }
     }
 
@@ -381,7 +410,7 @@ pub(super) mod tests {
                         let area = dx.perp_dot(dy).abs();
                         let long =
                             ((sum + (sum * sum - 4.0 * area * area).max(0.0).sqrt()) / 2.0).sqrt();
-                        let texel = (area / long).max(long / detail.stretch);
+                        let texel = (area / long).hypot(long / detail.stretch);
                         let level = ((texel / quad_m()).log2() + detail.bias)
                             .clamp(f64::from(FINEST), f64::from(COARSEST))
                             .floor() as i32;
@@ -395,6 +424,30 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn a_fast_flight_takes_no_ground_it_leaves_at_once() {
+        assert_eq!(finest_at(0.0), FINEST);
+        assert_eq!(finest_at(1.5), FINEST);
+        assert!((FINEST..FINEST_FLYING).contains(&finest_at(20.0)));
+        assert_eq!(finest_at(1_280.0), FINEST_FLYING);
+        let slow = Eye {
+            finest: -3,
+            ..eye(2.0, 15.0)
+        };
+        let finest = choose_flat(&slow, 512).tiles.iter().map(|t| t.level).min();
+        assert_eq!(finest, Some(-3));
+        // Hovering, cruising and at top speed.
+        assert_eq!([0.02, 0.8, 3.2].map(first_step), [0, 8, 11]);
+        let fast = Eye {
+            first: 11,
+            ..eye(300.0, 15.0)
+        };
+        let wanted = choose_flat(&fast, 512);
+        let still = choose_flat(&eye(300.0, 15.0), 512);
+        assert_eq!(wanted.step, 11);
+        assert!(wanted.tiles.len() * 3 < still.tiles.len() * 2);
+    }
+
+    #[test]
     fn too_many_tiles_raise_the_bias() {
         let eye = eye(400.0, 20.0);
         let wanted = choose_flat(&eye, 64);
@@ -402,7 +455,7 @@ pub(super) mod tests {
         let detail = wanted.detail();
         assert!(detail.bias > BIAS && detail.stretch == 1.0, "{detail:?}");
         // The finest that fits: the step before takes too many.
-        let finer = select_at(wanted.step - 1, 64, &mut |t| {
+        let finer = select_at(wanted.step - 1, 64, FINEST, &mut |t| {
             look(&eye, t, &sample(t, &|_, _| 0.0))
         });
         assert_eq!(finer, None);

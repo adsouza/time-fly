@@ -22,6 +22,8 @@ pub(super) const BARE_BUDGET: usize = 24;
 /// The samples a texel of a page drawn again to smooth the paint's hard edges (`terrain.wesl`'s
 /// `FINE_SAMPLES`): it counts as so many tiles.
 const FINE: u16 = 4;
+/// While the ground passes by, a page is smoothed only every so many frames.
+const FLYING_SMOOTHED: u64 = 4;
 /// How far the camera climbs or sinks (a power of two) before a tile is drawn again: some of the
 /// paint fades with the distance from the camera.
 const HEIGHT_STEP: f64 = 0.2;
@@ -74,6 +76,8 @@ pub(super) struct Pace {
     /// That times the [`Detail`](super::select::Detail)'s stretch, which tells how far off the
     /// ground is that a tile's texels are read for.
     pub reach: f64,
+    /// Whether the ground passes by fast.
+    pub flies: bool,
     /// The most tiles a frame, usually.
     pub budget: usize,
 }
@@ -144,7 +148,9 @@ impl Pages {
             spent += usize::from(samples);
         }
         // What is left smooths a tile in view.
+        let every = if pace.flies { FLYING_SMOOTHED } else { 1 };
         if spent + usize::from(FINE) <= pace.budget
+            && self.frame.is_multiple_of(every)
             && let Some(i) = self.rough(&wanted.tiles[..wanted.seen])
         {
             jobs.extend(self.redraw(i, &pace, FINE));
@@ -278,6 +284,7 @@ mod tests {
         Pace {
             height,
             reach: height,
+            flies: false,
             budget: 6,
         }
     }

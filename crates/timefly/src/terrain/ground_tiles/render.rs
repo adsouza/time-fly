@@ -49,6 +49,7 @@ struct Tiles {
     /// A pixel's side at a metre, and the camera's height above the ground (m).
     lens: [f64; 2],
     creeping: Vec<Tile>,
+    flies: bool,
     pages: Pages,
 }
 
@@ -94,6 +95,7 @@ fn extract(
         wanted: ground.wanted.clone(),
         lens: ground.lens,
         creeping: ground.creeping.clone(),
+        flies: ground.flies,
         pages,
     });
 }
@@ -207,6 +209,7 @@ fn plan(
         Pace {
             height,
             reach,
+            flies: tiles.flies,
             budget: if shown { BUDGET } else { BARE_BUDGET },
         },
     );

@@ -3006,7 +3006,8 @@ fn ground_at(k: i32, texel: vec2<i32>, within: vec2<f32>) -> Texel {
     // `pixel_ground`).
     let h = jobs.lens.z;
     let reach = footprint / jobs.lens.y;
-    let away = min(reach, sqrt(reach * jobs.lens.w));
+    let slant = 2.0 * reach / jobs.lens.w;
+    let away = reach * sqrt(2.0 / (1.0 + sqrt(1.0 + slant * slant)));
     var eye = params;
     eye.camera.x = render_xz.x + sqrt(max(away * away - h * h, 0.0));
     eye.camera.z = render_xz.y;
