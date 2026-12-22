@@ -35,6 +35,11 @@ def mapped_geometry(key, year, lat, lon):
     raise AssertionError(f"missing surveyed feature {key} in {year}")
 
 
+# Where the surveyed building's middle stands in a model centred on more than the building, in
+# metres along the model's +x and +z: the Lincoln Memorial's site runs down its steps.
+OFF_CENTRE = {"lincoln-memorial": (0, -25)}
+
+
 # axis_offset is the angle from the model's +x to the survey's long axis. A
 # point alone verifies an origin. No front or back can be inferred from it.
 @pytest.mark.parametrize("site,key,year,max_metres,axis_offset,max_degrees", [
@@ -61,7 +66,10 @@ def test_landmark_matches_identified_survey(site, key, year, max_metres, axis_of
     metres = 111195 / 1e7
     local = affinity.scale(local, metres * math.cos(math.radians(lat)), metres, origin=(0, 0))
     rectangle = local.minimum_rotated_rectangle
-    assert rectangle.centroid.distance(Point(0, 0)) <= max_metres
+    x, z = OFF_CENTRE.get(site, (0, 0))
+    yaw = math.radians(e["yaw_deg"])
+    middle = Point(x * math.sin(yaw) + z * math.cos(yaw), x * math.cos(yaw) - z * math.sin(yaw))
+    assert rectangle.centroid.distance(middle) <= max_metres
     if axis_offset is not None:
         ring = list(rectangle.exterior.coords)
         a, b = max(zip(ring, ring[1:]), key=lambda edge: math.dist(*edge))

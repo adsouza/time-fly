@@ -1,4 +1,4 @@
-//! Hanoi's St Joseph's Cathedral, One Pillar Pagoda and Long Biên Bridge. The cathedral's and
+//! Hanoi's St Joseph's Cathedral and One Pillar Pagoda. The cathedral's and
 //! the shrine's plans are OpenStreetMap's.
 use super::*;
 
@@ -15,8 +15,6 @@ const LEAF: Colour = [92, 142, 82];
 const LOTUS: Colour = [228, 150, 170];
 const BRICK_OLD: Colour = [172, 96, 70];
 const GOLD: Colour = [220, 176, 84];
-const RUST: Colour = [122, 92, 78];
-const ASPHALT: Colour = [92, 92, 92];
 
 /// St Joseph's: local `+x` faces the square, east-north-east.
 pub(super) fn st_josephs(s: &mut Site) {
@@ -307,120 +305,5 @@ fn stair(s: &mut Site, deck: f32) {
     for z in [-0.85, 0.85] {
         let [a, b] = [Vec3::new(-8.6, 1.5, z), Vec3::new(-2.8, deck + 0.9, z)];
         s.rod(BRICK_OLD, a, b, 0.12);
-    }
-}
-
-/// Long Biên Bridge: Daydé and Pillé's steel cantilevers of 1902, peaked over the stone piers,
-/// with the railway through the middle and a road hung on each side. American bombing from 1967
-/// brought spans down; plain girders on new piers stand in for them.
-pub(super) fn long_bien(s: &mut Site) {
-    const SPAN: f32 = 70.;
-    const DECK: f32 = 9.4;
-    let damaged = s.phase == Some("damaged");
-    s.block(RUST, [0., 0., 632., 5.], DECK - 0.7, DECK);
-    for z in [-4.9, 4.9] {
-        s.block(ASPHALT, [0., z, 632., 3.6], DECK - 0.5, DECK - 0.05);
-        if s.near() {
-            s.block(
-                PALE_STONE,
-                [0., z * 1.37, 632., 0.25],
-                DECK - 0.1,
-                DECK + 1.,
-            );
-        }
-    }
-    if s.near() {
-        for z in [-0.75, 0.75] {
-            s.block(WEATHERED, [0., z, 632., 0.12], DECK, DECK + 0.18);
-        }
-        for x in bays(632., s.steps(320, 0, 0)) {
-            s.block(TIMBER, [x, 0., 0.5, 2.6], DECK - 0.02, DECK + 0.06);
-        }
-    }
-    for i in 0..9 {
-        let x = SPAN * (i as f32 - 4.);
-        pier(s, x);
-        if damaged && (3..=5).contains(&i) {
-            for dx in [-23., 23.] {
-                s.block(PALE_STONE, [x + dx, 0., 2.6, 9.], 0., DECK - 2.4);
-            }
-            for z in [-2.8, 2.8] {
-                s.block(RUST, [x, z, SPAN, 0.5], DECK - 2.4, DECK + 1.);
-            }
-        } else {
-            for z in [-2.9, 2.9] {
-                cantilever(s, [x, z], SPAN, DECK);
-            }
-            sway(s, x, DECK);
-        }
-    }
-}
-
-/// A stone pier with rounded cutwaters.
-fn pier(s: &mut Site, x: f32) {
-    s.taper(PALE_STONE, [x, 0., 6.4, 12.], 0., 8.4, [4.4, 10.4]);
-    for z in [-5.6, 5.6] {
-        s.turn(
-            PALE_STONE,
-            [x, z],
-            &[(3.2, 0.), (2.2, 7.4), (2.6, 7.6), (2.6, 8.4)],
-        );
-    }
-}
-
-/// The truss's height over the deck, `t` of the way from a pier to the middle of the span.
-fn chord(t: f32) -> f32 {
-    12.4 - 7.6 * (t * PI * 0.5).sin().powf(0.8)
-}
-
-/// One truss centred on a pier: its curved top chord, posts and crossed ties.
-fn cantilever(s: &mut Site, [x, z]: [f32; 2], span: f32, deck: f32) {
-    let n = s.steps(8, 4, 2);
-    let half = 0.5 * span;
-    for side in [-1., 1.] {
-        let at = |k: usize, top: bool| {
-            let t = k as f32 / n as f32;
-            let y = if top { deck + chord(t) } else { deck - 0.6 };
-            Vec3::new(x + side * half * t, y, z)
-        };
-        for k in 0..n {
-            s.beam(RUST, at(k, true), at(k + 1, true), 0.3);
-            s.rod(RUST, at(k, false), at(k, true), 0.2);
-            if s.near() {
-                let part = s.m.part(RUST);
-                wire(part, at(k, false), at(k + 1, true), 0.16);
-                wire(part, at(k, true), at(k + 1, false), 0.16);
-            }
-        }
-        s.rod(RUST, at(n, false), at(n, true), 0.2);
-        s.m.collide(
-            Vec3::new(x + side * 0.5 * half, deck + 0.6, z),
-            Vec3::new(half, 2.4, 0.5),
-        );
-    }
-}
-
-/// The braces over the track between a pier's two trusses.
-fn sway(s: &mut Site, x: f32, deck: f32) {
-    if !s.near() {
-        return;
-    }
-    for t in [-0.75_f32, -0.5, -0.25, 0., 0.25, 0.5, 0.75] {
-        let y = deck + chord(t.abs());
-        let px = x + 35. * t;
-        let part = s.m.part(RUST);
-        wire(part, Vec3::new(px, y, -2.9), Vec3::new(px, y, 2.9), 0.2);
-        wire(
-            part,
-            Vec3::new(px, y - 1.4, -2.9),
-            Vec3::new(px, y, 0.),
-            0.12,
-        );
-        wire(
-            part,
-            Vec3::new(px, y - 1.4, 2.9),
-            Vec3::new(px, y, 0.),
-            0.12,
-        );
     }
 }

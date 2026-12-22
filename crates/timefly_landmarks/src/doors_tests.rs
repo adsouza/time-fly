@@ -4,7 +4,7 @@ use crate::{Seat, moving};
 use timefly_core::landmarks::table::{Entry, shipped};
 
 /// The buildings whose interiors are modelled, with how many of their stages have a hall.
-pub const ENTERABLE: [(&str, usize); 19] = [
+pub const ENTERABLE: [(&str, usize); 20] = [
     ("grand-central", 1),
     ("hagia-sophia", 20),
     ("sultan-ahmed-mosque", 1),
@@ -23,8 +23,9 @@ pub const ENTERABLE: [(&str, usize); 19] = [
     ("nara-daibutsu", 3),
     ("kamakura-daibutsu", 1),
     ("rome-sistine-chapel", 4),
-    // Open along its north end: a train shed has no doors.
+    // Open always: a train shed and a temple with columns in its entrance.
     ("st-pancras", 2),
+    ("lincoln-memorial", 1),
 ];
 
 fn entry(id: &str) -> &'static Entry {
@@ -52,7 +53,8 @@ fn every_building_with_an_interior_has_doors_and_lamps() {
         let models = lit(id);
         assert_eq!(models.len(), stages, "{id}");
         for m in &models {
-            assert_eq!(m.doors.is_empty(), id == "st-pancras", "{id}");
+            let open = ["st-pancras", "lincoln-memorial"].contains(&id);
+            assert_eq!(m.doors.is_empty(), open, "{id}");
             assert!(m.lamps.len() <= MAX_LAMPS, "{id}: {}", m.lamps.len());
             for l in &m.lamps {
                 assert_eq!(distance_to_rooms(&[*l], l.at), 0.0, "{id}: {l:?}");

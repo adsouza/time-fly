@@ -1640,12 +1640,20 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
     return vec4<f32>(mix(colour, ground, streets), weight);
 }
 
+// A park's lawn, mown paler in patches.
+fn park_lawn(xz: vec2<f32>) -> vec3<f32> {
+    let mown = smoothstep(-0.4, 0.6, brush(xz, 11.0, 0x1a3au));
+    return mix(PARK_LAWN, PARK_LAWN_PALE, 0.5 * mown);
+}
+
 // A city district's street ground at xz (city fabric, near band): the main streets' surface
 // within half their width of the district's edge, the lanes' elsewhere (`fabric::Surface::code`),
 // each with its stones where the pixel is small enough to see them.
 fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     let main_m = f32((code >> 8u) & 0xffu);
-    let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m);
+    // A ball field's surround is the turf it is played on.
+    let ball = (code & BALL_FIELD) != 0u && ((code >> 4u) & 0xfu) == 12u;
+    let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m && !ball);
     var colour = SURFACE_EARTH;
     var stone_m = 0.0;
     switch surface {
@@ -1666,9 +1674,8 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
             colour = mix(SURFACE_GREENWAY, SURFACE_PLANTING, mix(PLANTING_SHARE, bed, seen));
         }
         case 8u: {
-            // A park's lawn, mown paler in patches, a path along its edge.
-            let mown = smoothstep(-0.4, 0.6, brush(xz, 11.0, 0x1a3au));
-            colour = mix(PARK_LAWN, PARK_LAWN_PALE, 0.5 * mown);
+            // A park's lawn, a path along its edge.
+            colour = park_lawn(xz);
             let path = 1.0 - smoothstep(PARK_PATH_M - 0.5 * footprint, PARK_PATH_M + 0.5 * footprint, inside_m);
             colour = mix(colour, PARK_PATH, path);
         }
@@ -1681,14 +1688,15 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
             colour = mix(colour, LOT_KERB, kerb * min(1.0, LOT_KERB_M / max(footprint, 1e-3)));
         }
         case 12u: {
+            // A ball field lies on its park's lawn, with no edge of its own.
+            if ball {
+                colour = ball_field(park_lawn(xz), uv - 0.5 * main_m, (code & BALL_FULL_SIZE) != 0u, footprint);
+                break;
+            }
             // A playing field: turf mown in rounds, its white line in from its surround.
             let into = inside_m - 0.5 * main_m;
             let round = smoothstep(0.35, 0.65, abs(fract(into / PITCH_MOWN_M) - 0.5) * 2.0);
             colour = mix(PITCH_TURF, PITCH_TURF_PALE, mix(0.5, round, octave_weight(footprint, PITCH_MOWN_M)));
-            if (code & BALL_FIELD) != 0u {
-                colour = ball_field(colour, uv - 0.5 * main_m, (code & BALL_FULL_SIZE) != 0u, footprint);
-                break;
-            }
             let off = abs(into - PITCH_LINE_IN_M);
             let line = 1.0 - smoothstep(0.5 * PITCH_LINE_M, 0.5 * PITCH_LINE_M + footprint, off);
             colour = mix(colour, PITCH_LINE, line * min(1.0, PITCH_LINE_M / max(footprint, 1e-3)));
