@@ -43,6 +43,8 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("washingtondc-library-of-congress", 1),
     // The Hall of Supreme Harmony.
     ("forbidden-city", 2),
+    // A chapel under a chapel, its doors in the porch.
+    ("sedlec-ossuary", 4),
     // Mines, open at their mouths.
     ("zipaquira-salt-cathedral", 1),
     ("wieliczka-salt-mine", 5),

@@ -60,7 +60,8 @@ use std::sync::LazyLock;
 /// Pisa's Campo dei Miracoli takes 1182.
 /// Brasília Cathedral takes 1184.
 /// The salt mines, which the fly can enter, take 1183 (Zipaquirá) and 1187 (Wieliczka).
-pub const MAX_RANK: u32 = 1187;
+/// The Sedlec Ossuary takes 1188.
+pub const MAX_RANK: u32 = 1188;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

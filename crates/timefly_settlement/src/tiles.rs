@@ -1980,7 +1980,10 @@ impl TileJob {
             let (at, half) = (DVec2::new(x, z), DVec2::from(core.half));
             // Of a park's pitches only the ball fields are painted: the plain ones overlap them.
             let on_lawn = g.home.is_some() && source.works.on_park_lawn(at, axis, half);
-            let taken = !on_lawn
+            // A church stands in its own churchyard: the graves go round it.
+            let churchyard = g.surface == timefly_core::settlement::city::Surface::Graves
+                && source.works.stands_in(at, axis, g.rect.half.into());
+            let taken = !(on_lawn || churchyard)
                 && (source.works.reserved(x, z) || source.works.overlaps_landmark(at, axis, half));
             if taken
                 || source
@@ -3227,6 +3230,41 @@ mod stream_tests {
             assert!(!field.in_crown_reach(x, z), "{x} {z}");
             assert_eq!(field.planting(x, z), Some(Planting::Cemetery), "{x} {z}");
         }
+    }
+
+    /// The Sedlec Ossuary stands among its graves; a cemetery it is only at the edge of, or a
+    /// car park all round it, is not painted under it.
+    #[test]
+    fn a_churchyard_goes_round_its_church() {
+        let source = crate::test_support::flat_source_at(49.9618, 15.2882, 230.);
+        let church = source
+            .works
+            .landmarks()
+            .find(|l| l.entry.id == "sedlec-ossuary")
+            .expect("the ossuary");
+        let ground = |off: f64, surface| Ground {
+            rect: timefly_core::settlement::layout::OrientedRect {
+                centre: church.point(off, 5.).into(),
+                half: [34., 30.],
+                yaw: (-church.axis.y).atan2(church.axis.x) + 0.2,
+            },
+            surface,
+            verge_m: 0.,
+            home: None,
+        };
+        use timefly_core::settlement::city::Surface::{Asphalt, Graves};
+        let painted = |g: Ground| {
+            let source = crate::test_support::flat_source_at(49.9618, 15.2882, 230.);
+            assert!(source.mapped_grounds.set(vec![g]).is_ok());
+            let [x, z] = g.rect.centre;
+            let [ix, iz] = [x, z].map(|v| (v / SETTLEMENT_TILE_M).floor() as i64);
+            let mut job = TileJob::new(&source, SettlementTileKey { ix, iz });
+            job.seat_mapped_grounds(&source);
+            job.mapped_grounds.len()
+        };
+        assert_eq!(painted(ground(4., Graves)), 1);
+        assert_eq!(painted(ground(25., Graves)), 0);
+        assert_eq!(painted(ground(4., Asphalt)), 0);
     }
 
     /// A mapped car park whose middle lies in the tile on clear ground is painted there; one

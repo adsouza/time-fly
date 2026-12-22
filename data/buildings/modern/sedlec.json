@@ -1,0 +1,13 @@
+[
+  {
+    "id": "sedlec",
+    "center": [
+      49.9618,
+      15.2882
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "sedlec-ossuary"
+    ]
+  }
+]

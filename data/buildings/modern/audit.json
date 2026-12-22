@@ -22052,15 +22052,34 @@
         "fitted": 57,
         "wings": 165
       }
+    },
+    "model-sedlec": {
+      "first_pack": 3851,
+      "packs": 1,
+      "buildings": 10757,
+      "heights": {
+        "reported": 0,
+        "floors": 6519,
+        "ghsl_2018": 4227,
+        "default": 7,
+        "podium": 4,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 47,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51754726,
-  "records": 52688616,
-  "bytes": 447967693,
+  "buildings": 51765483,
+  "records": 52699380,
+  "bytes": 448060619,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 303071,
+    "large": 303118,
     "conflicts": 112302,
     "fitted": 85153,
     "wings": 398128
