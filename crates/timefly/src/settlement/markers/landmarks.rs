@@ -1,5 +1,5 @@
 //! A single set of dated destinations for both sides of the dive.
-use super::{GlobeDots, MarkerDot, view_ranges};
+use super::{GlobeDots, Glyph, MarkerDot, view_ranges};
 use crate::landmarks::models::{FULL_RANGE_M, far_range_m};
 use bevy::{math::DVec2, prelude::*};
 use timefly_core::{
@@ -33,8 +33,9 @@ struct Site {
     anchor: [f64; 2],
     size_m: f64,
     height_m: f64,
-    /// Rock art of any age: a small blue square in place of the star.
-    rock_art: bool,
+    /// A star for most. Rock art of any age has a small blue square, and a mine the fly may enter
+    /// a black spade (owner's request, 2026-12-22).
+    glyph: Glyph,
 }
 
 /// The table's category for rock art, marked with blue squares (owner's request, 2026-12-21).
@@ -50,7 +51,7 @@ impl Site {
     ///
     /// A square instead stays until the figures themselves are drawn.
     fn fade_end_m(&self) -> f32 {
-        if self.rock_art {
+        if self.glyph == Glyph::Accent {
             return FULL_RANGE_M as f32;
         }
         (32. * self.size_m.max(self.height_m)).min(0.5 * far_range_m(self.size_m)) as f32
@@ -73,7 +74,13 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 anchor: e.anchor,
                 size_m: length.max(width),
                 height_m: stage.top_m.unwrap_or(0.),
-                rock_art: e.category == ROCK_ART,
+                glyph: if e.category == ROCK_ART {
+                    Glyph::Accent
+                } else if timefly_landmarks::is_mine(&e.id) {
+                    Glyph::Spade
+                } else {
+                    Glyph::Plain
+                },
             })
         })
         .collect();
@@ -106,7 +113,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
             anchor: mid.to_array(),
             height_m: 0.,
             size_m: extent.x.max(extent.y * mid.x.to_radians().cos()),
-            rock_art: false,
+            glyph: Glyph::Plain,
         });
     }
     // The Panama Canal already has its locks. On the other ranked canals,
@@ -122,7 +129,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 anchor: course.points[course.points.len() / 2],
                 size_m: look.width_m,
                 height_m: 0.,
-                rock_art: false,
+                glyph: Glyph::Plain,
             });
         }
     }
@@ -147,32 +154,40 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
                 anchor,
                 size_m: 100.,
                 height_m: 0.,
-                rock_art: false,
+                glyph: Glyph::Plain,
             });
         }
     }
-    // The few squares come first: a busy neighbour's star must not hide one at altitude.
-    sites.sort_by_key(|s| (!s.rock_art, s.rank));
+    // The few squares and spades come first: a busy neighbour's star must not hide one at altitude.
+    let place = |glyph| match glyph {
+        Glyph::Accent => 0,
+        Glyph::Spade => 1,
+        Glyph::Plain => 2,
+    };
+    sites.sort_by_key(|s| (place(s.glyph), s.rank));
     sites
 }
 
 pub(super) fn globe(age: YearsBp, wall: Option<&lines::Sections>) -> GlobeDots {
     GlobeDots::landmarks(sites(age, wall).iter().map(|site| {
         let point = (site.direction().0 * EARTH_RADIUS_KM).as_vec3();
-        (point, site.rock_art)
+        (point, site.glyph)
     }))
 }
 
+/// The region's stars and squares. A mine has none here: its own spade stands over it at every
+/// height and leads to the way in ([`crate::landmarks::eyes`]).
 pub(super) fn regional(grid: &RegionGrid, wall: Option<&lines::Sections>) -> Vec<MarkerDot> {
     let basis = grid.spec.frame().basis();
     sites(grid.spec.snapshot, wall)
         .iter()
+        .filter(|site| site.glyph != Glyph::Spade)
         .filter_map(|site| {
             let (x, z) = basis.dir_to_local(site.direction())?;
             (x.abs().max(z.abs()) <= REGION_SIZE_M * 0.5).then(|| MarkerDot {
                 centre: Vec3::new(x as f32, blended_surface_m(grid, x, z), z as f32),
                 size: site.fade_end_m(),
-                accent: site.rock_art,
+                glyph: site.glyph,
             })
         })
         .collect()
@@ -232,8 +247,8 @@ mod tests {
         let squares = |age| -> Vec<_> {
             let all = sites(age, None);
             // Squares lead, so no neighbour's star hides one on the globe.
-            let count = all.iter().filter(|s| s.rock_art).count();
-            assert!(all[..count].iter().all(|s| s.rock_art));
+            let count = all.iter().filter(|s| s.glyph == Glyph::Accent).count();
+            assert!(all[..count].iter().all(|s| s.glyph == Glyph::Accent));
             let mut ids: Vec<_> = table::shipped()
                 .entries
                 .iter()
@@ -278,7 +293,31 @@ mod tests {
         };
         let dots = regional(&grid, None);
         assert_eq!(dots.len(), 1);
-        assert!(dots[0].accent && dots[0].size == FULL_RANGE_M as f32);
+        assert!(dots[0].glyph == Glyph::Accent && dots[0].size == FULL_RANGE_M as f32);
+    }
+
+    #[test]
+    fn a_spade_marks_each_mine_on_the_globe_from_the_day_the_fly_may_enter_it() {
+        let spades = |year| {
+            let all = sites(YearsBp::of_year(year), None);
+            let mines = all.iter().filter(|s| s.glyph == Glyph::Spade);
+            mines.map(|s| s.rank).collect::<Vec<_>>()
+        };
+        assert!(spades(1600).is_empty());
+        assert_eq!(spades(1655), [1187]);
+        assert_eq!(spades(1991), [1187]);
+        assert_eq!(spades(2026), [1183, 1187]);
+        // Over the region the mine's own spade stands, and no star beside it.
+        let centre = geo_to_render(latlon_to_geo(49.98305, 20.0557));
+        let field = |size| Field::dry(2, size, vec![250.; 4], vec![[0; 4]; 4]);
+        let grid = RegionGrid {
+            spec: RegionSpec::new(centre, YearsBp(0.), 1),
+            inner: field(REGION_SIZE_M),
+            apron: field(REGION_SIZE_M * 8.),
+            boulders: Vec::new(),
+        };
+        let near = |dot: &&MarkerDot| dot.centre.xz().length() < 100.;
+        assert_eq!(regional(&grid, None).iter().find(near), None);
     }
 
     #[test]
