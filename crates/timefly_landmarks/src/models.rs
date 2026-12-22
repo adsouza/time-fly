@@ -252,16 +252,6 @@ impl Model {
         }));
     }
 
-    /// Take in `other`'s parts through `place`, which may tip or stretch them. Its colliders stay
-    /// behind: a tipped shaft's boxes are the caller's to step along its lean.
-    pub(super) fn extend_tipped(&mut self, other: Model, place: impl Fn(Vec3) -> Vec3) {
-        for (b, look, smooth) in other.parts {
-            let mut t = Builder::default();
-            t.append_with(&b, &place);
-            self.parts.push((t, look, smooth));
-        }
-    }
-
     /// Batch flat, matching materials before converting a compound's parts into GPU meshes.
     pub(super) fn batch_flat_parts(&mut self) {
         let mut combined = Vec::<(Builder, Look, bool)>::new();

@@ -8,7 +8,6 @@ mod belem;
 mod buckingham;
 mod facade;
 mod hanoi;
-mod pisa;
 mod santa_justa;
 mod sforza;
 mod tower_of_london;
@@ -18,7 +17,6 @@ use facade::{Head, Opening, Wall, bays, column};
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
-        "pisa-campo-dei-miracoli" => pisa::campo_dei_miracoli(s),
         "beit-al-ajaib" => beit_al_ajaib::beit_al_ajaib(s),
         "lisbon-belem-tower" => belem::belem_tower(s),
         "lisbon-elevador-de-santa-justa" => santa_justa::santa_justa(s),
