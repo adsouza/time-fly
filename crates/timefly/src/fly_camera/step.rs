@@ -23,12 +23,8 @@ pub fn fly_step_reporting(
     obstacles: &[Obstacle],
 ) -> (FlyState, Option<FlyBumped>) {
     let dt = step_dt(&input);
-    let FlyWish {
-        yaw,
-        pitch,
-        velocity,
-        ..
-    } = fly_wish(&state, &input, &surface_m);
+    let FlyWish { yaw, velocity, .. } = fly_wish(&state, &input, &surface_m);
+    let pitch = view_pitch(&state, &input, velocity != DVec3::ZERO);
     let (moved, bumped) = sweep_fly(state, velocity, dt, input.confined, surface_m, obstacles);
     (
         FlyState {
@@ -256,12 +252,32 @@ fn step_dt(input: &FlyInput) -> f32 {
     }
 }
 
-/// What a step's keys and drag ask for, before any contact: the new heading and view pitch,
-/// the velocity (region-local m/s) and the height above the surface it was reckoned at.
+/// The view pitch (radians) after a step's drag: up to [`MAX_PITCH_DEG`], or to
+/// [`INDOOR_MAX_PITCH_DEG`] indoors ([`FlyInput::indoors`]). A view tilted higher than that as the
+/// fly comes out comes down at [`OUTDOOR_PITCH_DEG_PER_S`], but only while the fly is `moving`: a
+/// view restored indoors keeps its tilt until the building has loaded round it.
+fn view_pitch(state: &FlyState, input: &FlyInput, moving: bool) -> f32 {
+    let highest = MAX_PITCH_DEG.to_radians();
+    let wanted = (state.pitch - input.look_delta.y * LOOK_RADIANS_PER_PX).clamp(
+        MIN_PITCH_DEG.to_radians(),
+        INDOOR_MAX_PITCH_DEG.to_radians(),
+    );
+    if wanted <= highest || input.indoors {
+        return wanted;
+    }
+    let back = if moving {
+        OUTDOOR_PITCH_DEG_PER_S.to_radians() * step_dt(input)
+    } else {
+        0.0
+    };
+    (wanted.min(state.pitch) - back).max(highest)
+}
+
+/// What a step's keys and drag ask for, before any contact: the new heading, the velocity
+/// (region-local m/s) and the height above the surface it was reckoned at.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct FlyWish {
     pub yaw: f32,
-    pub pitch: f32,
     pub velocity: DVec3,
     pub agl: f32,
 }
@@ -275,8 +291,6 @@ pub fn fly_wish(
     let dt = step_dt(input);
     let turn = input.turn.clamp(-1.0, 1.0) * TURN_DEG_PER_S.to_radians() * dt;
     let yaw = state.yaw - input.look_delta.x * LOOK_RADIANS_PER_PX - turn;
-    let pitch = (state.pitch - input.look_delta.y * LOOK_RADIANS_PER_PX)
-        .clamp(MIN_PITCH_DEG.to_radians(), MAX_PITCH_DEG.to_radians());
     let p = state.pos_m;
     // The direction asked for, in world axes: forward along the heading and strafing, both
     // level (the pitch tilts only the chase view, M3 design §5.2); climbing straight up or down.
@@ -305,12 +319,7 @@ pub fn fly_wish(
             .clamp(f64::from(CEILING_MIN_EASE), 1.0);
         velocity.y *= ease;
     }
-    FlyWish {
-        yaw,
-        pitch,
-        velocity,
-        agl,
-    }
+    FlyWish { yaw, velocity, agl }
 }
 
 /// The share of a bounce's starting velocity it still adds, on average, from `t0` to `t1`

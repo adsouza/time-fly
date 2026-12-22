@@ -29,6 +29,11 @@ impl PlantReadiness {
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct NearObstacles(pub Vec<Obstacle>);
 
+/// The lit rooms of the landmarks near the fly, as boxes to just inside their walls: where it is
+/// indoors ([`crate::fly_camera`]), though a dome or a vault over it may have no boxes of its own.
+#[derive(Resource, Default)]
+pub struct LandmarkRooms(pub Vec<Obstacle>);
+
 /// The system that rebuilds [`NearObstacles`]: after navigation has placed the fly, before
 /// the fly steps.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]

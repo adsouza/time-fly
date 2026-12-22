@@ -69,7 +69,8 @@
 //! lower relative to the fly and then pulls further back
 //! ([`timefly_core::flight::landing::landing_rig`], eased over [`LANDING_RIG_EASE_S`]), leaving
 //! the view's pitch alone, so the spot's ring stays in sight above the HUD (owner's requests,
-//! 2026-12-08). The same set writes the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
+//! 2026-12-08). Under a roof the view tilts on up to [`INDOOR_MAX_PITCH_DEG`], the eye swinging
+//! down round the fly to keep it in sight. The same set writes the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
 //! screen share from 30 m up; banked and bobbing) and the overlay's `FlyAltitude`. A scripted
 //! driver (Task 10's bench) writes [`FlyState`] between the two sets.
 //!
@@ -79,6 +80,7 @@
 //! eye, then writes both transforms against it.
 
 mod chase;
+mod indoors;
 mod landing;
 mod path;
 mod step;
@@ -87,9 +89,9 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 pub use chase::{
     CHASE_ARM_EASE_S, CHASE_ARM_RADIUS_M, CHASE_LOOK_MARGIN_DEG, CHASE_LOOK_MAX_DEG,
-    CHASE_LOOK_MIN_DEG, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, LANDING_RIG_EASE_S,
-    chase_look_pitch_deg, critically_damped, pitch_for_look_deg, region_chase_pose,
-    region_chase_pose_rigged, region_near_m,
+    CHASE_LOOK_MIN_DEG, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, INDOOR_LOOK_MIN_DEG,
+    INDOOR_NEAREST_M, LANDING_RIG_EASE_S, chase_look_pitch_deg, critically_damped,
+    pitch_for_look_deg, region_chase_pose, region_chase_pose_rigged, region_near_m,
 };
 pub(crate) use chase::{ChaseGlide, FlyChase, FlyFlourish, FlyTurn, apply_fly};
 pub use landing::LandingSpot;
@@ -146,6 +148,11 @@ pub const TURN_DEG_PER_S: f32 = 60.0;
 pub const MIN_PITCH_DEG: f32 = pitch_for_look_deg(CHASE_LOOK_MAX_DEG);
 /// See [`MIN_PITCH_DEG`].
 pub const MAX_PITCH_DEG: f32 = pitch_for_look_deg(CHASE_LOOK_MIN_DEG);
+/// The highest view pitch under a roof (degrees): 70°, the look [`INDOOR_LOOK_MIN_DEG`].
+pub const INDOOR_MAX_PITCH_DEG: f32 = pitch_for_look_deg(INDOOR_LOOK_MIN_DEG);
+/// How fast a view tilted above [`MAX_PITCH_DEG`] comes back down to it as the fly flies out from
+/// under the roof.
+pub const OUTDOOR_PITCH_DEG_PER_S: f32 = 60.0;
 /// A frame longer than this moves the camera only this far: a hitch never flings it.
 pub const MAX_STEP_S: f32 = 0.5;
 /// The longest horizontal move between two floor checks within a step.
@@ -249,6 +256,8 @@ pub struct FlyInput {
     /// Keep the fly inside the inner field ([`timefly_core::flight::hop::confine`]), before the
     /// substeps, so their floors follow only the path it takes.
     pub confined: bool,
+    /// Whether the fly is in a building, where the view tilts up to [`INDOOR_MAX_PITCH_DEG`].
+    pub indoors: bool,
 }
 
 /// The fly camera's systems: [`FlySystems::Step`] turns input into [`FlyState`] while flying;
@@ -301,7 +310,7 @@ fn step_fly(
     intent: Res<FlightIntent>,
     mut fly: ResMut<FlyState>,
     near: Option<Res<NearObstacles>>,
-    path: path::FlightPath,
+    (path, indoors): (path::FlightPath, indoors::Indoors),
     mut bumps: MessageWriter<FlyBumped>,
     mut throttles: ThrottleControl,
     mut limits: ResMut<ThrottleLimits>,
@@ -336,6 +345,7 @@ fn step_fly(
         min_descent_mps,
         dt_s: intent.dt_s as f32,
         confined: controls.confined,
+        indoors: indoors.at(p),
     };
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
     let candidates = path.obstacles(obstacles, &fly, &input, &ground);

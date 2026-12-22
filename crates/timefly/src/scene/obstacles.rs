@@ -203,4 +203,4 @@ pub fn tree_top(p: &Plant) -> Option<TreeTop> {
 #[derive(Resource, Default)]
 pub struct LandmarkObstacles(pub Vec<Obstacle>);
 
-pub use crate::application::view::{NearObstacles, ObstacleSystems};
+pub use crate::application::view::{LandmarkRooms, NearObstacles, ObstacleSystems};

@@ -278,8 +278,9 @@ mod tests {
     }
 
     #[test]
-    fn under_a_roof_there_is_no_ring() {
+    fn indoors_there_is_no_ring() {
         use crate::application::view::NearObstacles;
+        use crate::scene::obstacles::LandmarkRooms;
         use timefly_core::flight::obstacles::Obstacle;
         let mut app = app(60.0, (0.0, 0.0), (0.0, 0.0));
         assert!(!run(&mut app).0.is_empty());
@@ -293,6 +294,12 @@ mod tests {
         assert!(!run(&mut app).0.is_empty(), "over a roof");
         app.insert_resource(NearObstacles(vec![slab(-5.0), slab(15.0)]));
         assert!(run(&mut app).0.is_empty(), "in a hall");
+        // A dome without boxes of its own, over a lit room.
+        app.insert_resource(NearObstacles::default());
+        app.insert_resource(LandmarkRooms(vec![slab(-50.0)]));
+        assert!(!run(&mut app).0.is_empty(), "over the room");
+        app.insert_resource(LandmarkRooms(vec![slab(0.0)]));
+        assert!(run(&mut app).0.is_empty(), "in the room");
     }
 
     /// Runs `frames` frames with the region camera active and returns how far below the view's
