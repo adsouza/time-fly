@@ -67,11 +67,13 @@ pub fn choose(age: YearsBp, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
         return None;
     }
     if at(&t.americas) {
-        // European wheat joins maize only once colonial farming spread.
-        if at(&t.colonial_wheat) && roll >= 0.65 {
+        // European wheat joins maize, and maize spreads past its old fields, only where and
+        // once settlers farm.
+        let settled = super::frontier::settled(lat, lon, age.date());
+        if settled && at(&t.colonial_wheat) && roll >= 0.65 {
             return Some(Wheat);
         }
-        return (at(&t.native_maize) || at(&t.colonial_maize)).then_some(Corn);
+        return (at(&t.native_maize) || settled && at(&t.colonial_maize)).then_some(Corn);
     }
     if at(&t.no_farming_yet) {
         return None;
@@ -120,6 +122,23 @@ mod tests {
         assert_eq!(choose(YearsBp(1000.), 40., -83., 0.5), Some(Corn));
         // Colonial wheat after 1550 in temperate America.
         assert_eq!(choose(YearsBp(97.), 40., -95., 0.9), Some(Wheat));
+        // The Ohio valley is maize alone until its settlers come (1790), Virginia until 1607,
+        // and California has no fields until 1769.
+        let in_year = |year, lat, lon| all(YearsBp::of_year(year).0, lat, lon);
+        for year in [1600, 1655, 1728, 1776] {
+            assert_eq!(in_year(year, 40., -83.), [Some(Corn); 3], "{year}");
+            assert_eq!(
+                in_year(year, 37.5, -77.3).contains(&Some(Wheat)),
+                year > 1607,
+                "{year}"
+            );
+            assert_eq!(
+                in_year(year, 36.7, -119.8)[0].is_some(),
+                year > 1769,
+                "{year}"
+            );
+        }
+        assert!(in_year(1857, 40., -83.).contains(&Some(Wheat)));
         // Harappan, Yellow River and Jomon fields are not paddies.
         for (age, lat, lon) in [
             (4500., 23.9, 70.2),

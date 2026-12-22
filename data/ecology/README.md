@@ -56,10 +56,12 @@ A spot is in a range when any of its boxes holds it.
   8 km), and the region marks it with black dots that show from altitude.
 - The other lists in `animals.json`, `crops.json` and `plants.json` are plain ranges. The
   code combines them: for example, crops first check `farming`, then `americas` (maize, then colonial
-  wheat), then `no_farming_yet`, `paddy`, `old_world_maize` and `wheat`.
+  wheat; the `colonial_` lists count only where and once settlers farm, by the first area of
+  `data/culture/contact.json` that holds the place), then `no_farming_yet`, `paddy`, `old_world_maize` and `wheat`.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
-  otherwise none, so herds are listed newest first. Each pen keeps one of the herd's
+  otherwise none, so herds are listed newest first. A herd marked `"settlers": true` is kept
+  only once settlers farm the place, by the same contact table. Each pen keeps one of the herd's
   animals, picked by the farm's seed: repeat an animal to make it commoner.
 
 Unknown keys, unknown animal or biome names, and malformed boxes fail the tests
