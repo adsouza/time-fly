@@ -1,6 +1,7 @@
 """Cuts the scores' instruments from two public-domain (CC0) sample libraries by Versilian Studios:
 VSCO 2 Community Edition and the Versilian Community Sample Library. The beasts that play before
-there are people are made up here (`beasts.py`).
+there are people, and the electric instruments of the last hundred years, are made up here
+(`beasts.py`, `machines.py`).
 
     git clone https://github.com/sgossner/VSCO-2-CE vsco
     git clone https://github.com/sgossner/VCSL vcsl
@@ -31,11 +32,16 @@ import soundfile as sf
 from scipy import signal
 
 import beasts
+import machines
 
 SR = 44100
 SOURCES = {"vsco": "https://github.com/sgossner/VSCO-2-CE/blob/master/",
            "vcsl": "https://github.com/sgossner/VCSL/blob/master/",
-           "beasts": "https://github.com/adsouza/time-fly/blob/main/tools/music/beasts.py"}
+           "beasts": "https://github.com/adsouza/time-fly/blob/main/tools/music/beasts.py",
+           "machines": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py"}
+# The libraries made here: their voices, and what the ledger calls one.
+MADE = {"beasts": (beasts.VOICES, "An imagined animal's"),
+        "machines": (machines.VOICES, "An electric or electronic")}
 STR = "Strings/"
 CELLO = "Cello Section/spic/spic_"
 VIOLA = "Viola Section/spic/Violas_spic_"
@@ -49,7 +55,8 @@ MBIRA = ("Idiophones/Plucked Idiophones/Mbira dzaVadzimu Nyamaropa, Zimbabwe, Lo
          "MBira4_pluck_Main_%s.wav")
 STRUMSTICK = "Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str%s.wav"
 PSALTERY = "Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_%s.wav"
-VCSL, VSCO = "vcsl:", "vsco:"  # before a label, the library it is from
+VCSL, VSCO, MACHINE = "vcsl:", "vsco:", "machines:"  # before a label, the library it is from
+SNARES = DRUMS + "Snare Drum, "
 
 # name: (library, path pattern, held?, seconds kept, [(name in the path, MIDI key)...]). The
 # libraries name octaves differently, so each note's key is written out.
@@ -179,15 +186,75 @@ INSTRUMENTS = {
     "beast_roar": ("beasts", "roar %s", False, 3.4, [("", k) for k in (31, 38, 45, 52)]),
     "beast_boom": ("beasts", "boom %s", False, 2.4, [("", k) for k in (26, 33, 40)]),
     "beast_chirp": ("beasts", "chirp %s", False, 0.5, [("", k) for k in (69, 76, 83)]),
+    # --- the ages' own (compose_ages.py) ---
+    "harpsichord": ("vcsl", "Chordophones/Zithers/Harpsichord, French/Sustains/"
+                    "Harpsi2_Normal_%s_rr1_Main.wav", False, 2.6, [
+                        ("D1", 38), ("A#1", 46), ("E2", 52), ("A#2", 58), ("E3", 64), ("A#3", 70),
+                        ("E4", 76), ("A#4", 82)]),
+    "upright_piano": ("vcsl", "Chordophones/Zithers/Upright Piano, Knight/Sustains/"
+                      "Player_vl2_rr1_%s.wav", False, 2.6, [
+                          ("F0", 29), ("C#1", 37), ("G1", 43), ("C#2", 49), ("G2", 55), ("C#3", 61),
+                          ("G3", 67), ("C#4", 73), ("G4", 79), ("C#5", 85), ("A5", 93)]),
+    "oboe": ("vsco", "Woodwinds/Oboe/Vib/Oboe_Vib_%s_v3_Main.wav", True, 3.4, [
+        ("A#2", 58), ("D3", 62), ("F3", 65), ("A#3", 70), ("D4", 74), ("F4", 77), ("A#4", 82)]),
+    "trumpet": ("vsco", "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_%s_v2_rr1.wav", True, 3.2, [
+        ("A2", 57), ("C3", 60), ("D#3", 63), ("G3", 67), ("A#3", 70), ("D4", 74), ("F4", 77),
+        ("A4", 81), ("C5", 84)]),
+    "muted_trumpet": ("vsco", "Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_%s_v3_rr1.wav",
+                      True, 3.2, [("C3", 60), ("D#3", 63), ("G#3", 68), ("A#3", 70), ("D4", 74),
+                                  ("F4", 77), ("A4", 81)]),
+    "trombone": ("vsco", "Brass/Tenor Trombone/vib/tenortbn_vib_%s_v1_1.wav", True, 3.2, [
+        ("F1", 41), ("A#1", 46), ("D#2", 51), ("G#2", 56), ("C3", 60), ("D#3", 63)]),
+    "tuba": ("vsco", "Brass/Tuba/stac/Tuba3_stac_%s_v2_rr1_Sum.wav", False, 0.9, [
+        ("A#0", 34), ("D#1", 39), ("A#1", 46), ("D2", 50)]),
+    "saxophone": ("vcsl", "Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/"
+                  "BrettTenor_Vib_Main_%s.wav", True, 3.2, [
+                      ("C2_var4", 48), ("E2_var2", 52), ("A#2_var4", 58), ("D3_var1", 62),
+                      ("F#3_var2", 66), ("A#3_var3", 70), ("E4_var4", 76), ("G#4_var3", 80)]),
+    "fm_piano": ("vcsl", "Electrophones/TX81Z/FM Piano/FMPiano_%s_vl2.wav", False, 3.0, [
+        ("G#2", 44), ("E3", 52), ("C4", 60), ("G#4", 68), ("E5", 76), ("C6", 84)]),
+    "clavinet": ("vcsl", "Electrophones/TX81Z/Clavisynth/Clavisynth_%s_vl2.wav", False, 1.4, [
+        ("G#0", 44), ("E1", 52), ("C2", 60), ("G#2", 68), ("E3", 76)]),
+    "electric_bass": ("machines", "bass %s", False, 2.0, [("", k) for k in (28, 33, 38, 43, 50)]),
+    "electric_guitar": ("machines", "guitar %s", False, 2.4, [
+        ("", k) for k in (43, 48, 53, 58, 63, 68, 73, 79)]),
+    "electric_organ": ("machines", "organ %s", True, 3.4, [("", k) for k in (48, 54, 60, 66, 72, 78)]),
+    "synth_pad": ("machines", "pad %s", True, 4.6, [("", k) for k in (48, 54, 60, 66, 72, 78)]),
+    "synth_lead": ("machines", "lead %s", True, 3.4, [("", k) for k in (55, 61, 67, 73, 79, 85)]),
+    "synth_bass": ("machines", "synth_bass %s", False, 1.2, [("", k) for k in (28, 33, 38, 44)]),
+    "synth_pluck": ("machines", "synth_pluck %s", False, 1.0, [
+        ("", k) for k in (52, 58, 64, 70, 76, 82)]),
+    "log_drum": ("machines", "log_drum %s", False, 1.2, [("", k) for k in (29, 34, 39, 44)]),
+    # Each key is its own drum: compose_ages.py names them.
+    "drum_kit": (None, "%s", False, 1.8, [
+        (VCSL + DRUMS + "Bass Drum 1/BDrumNew_hit_v5_rr1_Sum.wav", 35),
+        (MACHINE + "kit_kick", 36),
+        (VCSL + SNARES + "Modern 2/Snare3M_Xstick_v2_rr1_Mid.wav", 37),
+        (VCSL + SNARES + "Modern 1/Snare2_HitSN_v7_rr1_Mid.wav", 38),
+        (VCSL + SNARES + "Rope Tension/Low/RopeSnare_low_sn_Main_vl3_rr1.wav", 39),
+        (VCSL + STRUCK + "Claps/Clap_rr1.wav", 40),
+        (VCSL + STRUCK + "Hi-Hat Cymbal/HiHat_HitC_v3_rr1_Mid.wav", 42),
+        (VCSL + STRUCK + "Hi-Hat Cymbal/HiHat_Close_rr1_Mid.wav", 44),
+        (VCSL + DRUMS + "Tom 2/Stick/TomL_HitS_v3_rr1_Mid.wav", 45),
+        (VCSL + STRUCK + "Hi-Hat Cymbal/HiHat_HitO_rr1_Mid.wav", 46),
+        (VCSL + DRUMS + "Tom 1/Stick/TomH_HitS_v3_rr1_Mid.wav", 48),
+        (VCSL + STRUCK + "Clash Cymbals 1/cymbal_crash1_mf1.wav", 49),
+        (VCSL + STRUCK + "Suspended Cymbal 2/susCymb2_hit_stick_mf1.wav", 51),
+        (VCSL + STRUCK + "Cowbells/Cowbell2_Muted_v3_rr1_Mid.wav", 56),
+        (MACHINE + "deep_kick", 60), (MACHINE + "house_kick", 61), (MACHINE + "machine_snare", 62),
+        (MACHINE + "gated_snare", 63), (MACHINE + "machine_clap", 64), (MACHINE + "closed_hat", 65),
+        (MACHINE + "open_hat", 66), (MACHINE + "machine_rim", 67),
+        (VCSL + STRUCK + "Triangles/Triangle1_Hit_v2_rr1_Mid.wav", 81)]),
 }
 UNPITCHED = {"cymbal", "percussion", "gongs", "beast_horn", "beast_roar", "beast_boom",
-             "beast_chirp"}
+             "beast_chirp", "drum_kit", "log_drum"}
 # Struck things as different as a gong and a clave are matched by their first moment, not their ring.
-BY_STROKE = {"percussion", "gongs", "beast_chirp"}
+BY_STROKE = {"percussion", "gongs", "beast_chirp", "drum_kit"}
 ROLLS = {"cymbal"}  # it grows, so its loudness is that of its height
 # Instruments with little above 10 kHz are kept at half the sample rate, for half the memory.
 HALF_RATE = {"violas", "cellos", "bass", "clarinet", "horn", "timpani", "bass_recorder",
-             "didgeridoo", "plucked_bass", "beast_horn", "beast_roar", "beast_boom"}
+             "didgeridoo", "plucked_bass", "beast_horn", "beast_roar", "beast_boom", "trombone",
+             "tuba", "electric_bass", "synth_bass", "log_drum"}
 
 
 def rms_curve(x, window):
@@ -264,8 +331,9 @@ def loop(x, seconds):
 
 
 def cut(library, path, held, seconds, key, name):
-    if library == "beasts":
-        x = beasts.VOICES[path.split()[0]](key, SR)
+    if library in MADE:
+        voices, _ = MADE[library]
+        x = voices[path.split()[0]](key, SR)
     else:
         x, rate = sf.read(os.path.join(library, path), always_2d=True)
         x = mono(x)
@@ -346,10 +414,11 @@ def make(job):
     print(f"{name} {key}  {len(x) / rate:.2f} s, {off:+.0f} cents, gain {row['gain']}")
     entry = {"file": f"score/{file}", "title": os.path.basename(path),
              "author": "Versilian Studios"}
-    if source == "beasts":
-        entry["title"] = f"An imagined animal's {path.strip()} at key {key} (made for Time Fly)"
+    if source in MADE:
+        entry["title"] = (f"{MADE[source][1]} {path.strip().replace('_', ' ')} at key {key} "
+                          "(made for Time Fly)")
         entry["author"] = "Time Fly"
-        entry["source"] = SOURCES["beasts"]
+        entry["source"] = SOURCES[source]
         cleaned = "synthesised"
     else:
         entry["source"] = (SOURCES[source] + path).replace(" ", "%20").replace("#", "%23")
@@ -361,7 +430,7 @@ def make(job):
 
 def main():
     vsco, vcsl, assets, table_path, ledger_path = sys.argv[1:]
-    folders = {"vsco": vsco, "vcsl": vcsl, "beasts": "beasts"}
+    folders = {"vsco": vsco, "vcsl": vcsl, **{library: library for library in MADE}}
     os.makedirs(assets, exist_ok=True)
     jobs = []
     for name, (library, pattern, held, seconds, zones) in INSTRUMENTS.items():

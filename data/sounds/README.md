@@ -68,9 +68,11 @@ clones of those repositories, measures each note's tuning and loudness, finds wh
 can go round, and writes the files, their entries in `manifest.json` and the table the game plays
 from (`crates/timefly_score/data/instruments.json`), so change the script rather than the files.
 The music itself is in `crates/timefly_score/data/`: `deep_time.mid`, over the globe, written by
-`tools/music/compose.py`, and `clouds/*.mid`, one short piece for each part of the world, written
-by `tools/music/compose_clouds.py`. `loading.mid` is the web page's loading music, which
+`tools/music/compose.py`; `ages/*.mid`, a piece for each stretch of the last hundred thousand years,
+also over the globe, by `tools/music/compose_ages.py`; and `clouds/*.mid`, one short piece for each
+part of the world, by `tools/music/compose_clouds.py`. `loading.mid` is the web page's loading music, which
 `tools/music/compose_loading.py` writes together with the recording the page plays,
 `packaging/web/loading-music.mp3`. The libraries have no sitar, koto, oud, erhu or gamelan, so
 their nearest relatives play. The `beast_*` files are not recordings: `tools/music/beasts.py` makes
-them.
+them. So does `tools/music/machines.py` the electric and electronic ones (guitar, bass, organ,
+electric piano, clavinet, synthesisers, the log drum and the drum machine in `drum_kit_*`).

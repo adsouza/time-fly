@@ -44,7 +44,7 @@ const fn playing(name: &'static str, programs: &'static [u8]) -> Playing {
     }
 }
 
-pub const ORCHESTRA: [Playing; 36] = [
+pub const ORCHESTRA: [Playing; 55] = [
     Playing {
         dark_hz: 1400.0,
         bright_hz: 9800.0,
@@ -295,6 +295,141 @@ pub const ORCHESTRA: [Playing; 36] = [
         rings: true,
         dark_hz: 4000.0,
         ..playing("beast_chirp", &[123])
+    },
+    // --- the ages' own ---
+    Playing {
+        release_s: 0.2,
+        dark_hz: 4000.0,
+        bright_hz: 12000.0,
+        level: 0.9,
+        ..playing("harpsichord", &[6])
+    },
+    Playing {
+        release_s: 0.2,
+        dark_hz: 2200.0,
+        bright_hz: 11000.0,
+        ..playing("upright_piano", &[3])
+    },
+    Playing {
+        attack_s: 0.04,
+        release_s: 0.2,
+        dark_hz: 2200.0,
+        bright_hz: 9000.0,
+        level: 1.1,
+        ..playing("oboe", &[68])
+    },
+    Playing {
+        attack_s: 0.02,
+        release_s: 0.14,
+        dark_hz: 2000.0,
+        bright_hz: 11000.0,
+        level: 0.95,
+        ..playing("trumpet", &[56])
+    },
+    Playing {
+        attack_s: 0.02,
+        release_s: 0.14,
+        dark_hz: 3000.0,
+        level: 1.1,
+        ..playing("muted_trumpet", &[59])
+    },
+    Playing {
+        attack_s: 0.025,
+        release_s: 0.16,
+        dark_hz: 1200.0,
+        bright_hz: 7500.0,
+        level: 2.0,
+        ..playing("trombone", &[57])
+    },
+    // (General MIDI has a tuba, 58, but the beasts' horn has its number.)
+    Playing {
+        release_s: 0.12,
+        dark_hz: 900.0,
+        bright_hz: 4500.0,
+        level: 1.1,
+        ..playing("tuba", &[61])
+    },
+    Playing {
+        attack_s: 0.02,
+        release_s: 0.14,
+        dark_hz: 1800.0,
+        bright_hz: 9000.0,
+        level: 1.1,
+        ..playing("saxophone", &[66])
+    },
+    Playing {
+        release_s: 0.3,
+        dark_hz: 2600.0,
+        bright_hz: 11000.0,
+        ..playing("fm_piano", &[5])
+    },
+    Playing {
+        release_s: 0.06,
+        dark_hz: 2600.0,
+        bright_hz: 10000.0,
+        ..playing("clavinet", &[7])
+    },
+    Playing {
+        release_s: 0.08,
+        dark_hz: 900.0,
+        bright_hz: 4200.0,
+        ..playing("electric_bass", &[33])
+    },
+    Playing {
+        release_s: 0.1,
+        dark_hz: 2200.0,
+        bright_hz: 8500.0,
+        ..playing("electric_guitar", &[27])
+    },
+    Playing {
+        attack_s: 0.006,
+        release_s: 0.06,
+        dark_hz: 3000.0,
+        bright_hz: 9000.0,
+        level: 1.0,
+        ..playing("electric_organ", &[16])
+    },
+    Playing {
+        attack_s: 0.12,
+        release_s: 0.5,
+        spread: 0.7,
+        dark_hz: 1500.0,
+        bright_hz: 7000.0,
+        level: 0.8,
+        ..playing("synth_pad", &[89])
+    },
+    Playing {
+        attack_s: 0.006,
+        release_s: 0.12,
+        dark_hz: 2000.0,
+        bright_hz: 9000.0,
+        level: 0.8,
+        ..playing("synth_lead", &[81])
+    },
+    Playing {
+        release_s: 0.06,
+        dark_hz: 900.0,
+        bright_hz: 6000.0,
+        ..playing("synth_bass", &[38])
+    },
+    Playing {
+        release_s: 0.2,
+        dark_hz: 2000.0,
+        bright_hz: 10000.0,
+        ..playing("synth_pluck", &[88])
+    },
+    Playing {
+        release_s: 0.12,
+        dark_hz: 1200.0,
+        bright_hz: 5000.0,
+        level: 1.2,
+        ..playing("log_drum", &[115])
+    },
+    Playing {
+        rings: true,
+        dark_hz: 3500.0,
+        bright_hz: 15000.0,
+        ..playing("drum_kit", &[118])
     },
 ];
 
