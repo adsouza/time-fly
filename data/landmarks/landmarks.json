@@ -100837,6 +100837,54 @@
           "top_m": 56.0
         }
       ]
+    },
+    {
+      "id": "zipaquira-salt-cathedral",
+      "outside_city": true,
+      "rank": 1183,
+      "group": "zipaquira",
+      "name": "Salt Cathedral of Zipaquirá",
+      "category": "religious",
+      "anchor": [5.0188, -74.0098],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 520
+      },
+      "precinct": {
+        "anchor": [5.0188, -74.0098],
+        "rect": [150, 110],
+        "yaw_deg": 270,
+        "ground": "wild",
+        "sources": [
+          "OpenStreetMap contributors (ODbL): the salt park's wooded slope round the Plaza del Minero and the way in; the extent is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zipaquira-salt-cathedral"
+          },
+          "caption": "a church hewn in a salt mine, opened 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Salt_Cathedral_of_Zipaquir%C3%A1 (inaugurated 16 December 1995, about 180 m underground; the three naves of birth, life, and death and resurrection; the first cathedral, 1954 to 1992, lay 60 m higher)",
+            "https://www.revistalatinafocus.com/una-catedral-muy-salada-catedral-de-sal-de-roswell-garavito-pearl (Roswell Garavito Pearl's design: the access tunnel 386 m long and up to 13 m high with fourteen stations; the dome 11 m high and 8 m across; the choir, the stairs and the narthex; naves 10 m wide, up to 16 m high and 80 m long; the cross 16 m high; four columns for the evangelists; the marble medallion of the creation of man)",
+            "OpenStreetMap contributors (ODbL): the Plaza del Minero, the miners' monument and the Catedral de Sal's mark on the slope west of the town",
+            "Builder's estimates: a straight tunnel due west falling 15 m, with the naves 26 m under the mouth and about 60 m of rock over them (the game's hill is lower than the mine's true ridge); chambers every 22 m on alternate sides; the crosses' sizes; the colours of the lights; the portal and its square; the places of the font, the columns, the pool and the three crosses"
+          ]
+        }
+      ]
     }
   ]
 }

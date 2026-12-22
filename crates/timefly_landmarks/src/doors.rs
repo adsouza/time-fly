@@ -172,10 +172,15 @@ pub struct Lamp {
     pub reach_m: f32,
     /// The room it lights, to just inside the walls' faces: nothing outside it is lit.
     pub room: Collider,
+    /// The colour of its light (linear), [`WARM`] in most buildings.
+    pub colour: Vec3,
 }
 
+/// The warm light of a building's lamps (linear).
+pub const WARM: Vec3 = Vec3::new(1.0, 0.80, 0.55);
+
 /// The most lamps a landmark has: the lamp shader's array.
-pub const MAX_LAMPS: usize = 12;
+pub const MAX_LAMPS: usize = 56;
 
 /// When a building's lamps come on: by the fly's distance to its lit rooms
 /// ([`distance_to_rooms`]), before its doors open.
@@ -244,11 +249,17 @@ impl Model {
                 centre: at(-3.0, 0.5 * (y0 + y1)),
                 half: Vec3::new(10.0, 0.5 * (y1 - y0) + 1.0, door.half_m + 5.0),
             },
+            colour: WARM,
         });
     }
 
     /// Hang a lamp at `at` in the room from `lo` to `hi`.
-    pub(super) fn light(&mut self, at: Vec3, reach_m: f32, [lo, hi]: [Vec3; 2]) {
+    pub(super) fn light(&mut self, at: Vec3, reach_m: f32, room: [Vec3; 2]) {
+        self.light_in(WARM, at, reach_m, room);
+    }
+
+    /// [`Model::light`] with a lamp of `colour` (linear).
+    pub(super) fn light_in(&mut self, colour: Vec3, at: Vec3, reach_m: f32, [lo, hi]: [Vec3; 2]) {
         self.lamps.push(Lamp {
             at,
             reach_m,
@@ -257,6 +268,7 @@ impl Model {
                 centre: 0.5 * (lo + hi),
                 half: 0.5 * (hi - lo),
             },
+            colour,
         });
     }
 }

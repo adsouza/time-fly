@@ -134,3 +134,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * OpenStreetMap gives Dana Porter Library two storeys. It has ten.
 * Floors are 4 m high in teaching buildings and 3.1 m in residences. Facades follow each building's kind, not its drawings. The colours are the builder's.
 * All five sites stand on one level, 343 m above the sea, the middle of the game's own ground there (341 m at East Campus to 345 m at Student Village 1). The real ground falls about 8 m from the Ring Road to the creek.
+
+### Salt Cathedral of Zipaquirá (rank 1183)
+
+* The cathedral lies about 180 m under the real ridge. The game's hill is smoother, so the naves have about 60 m of rock over them.
+* The access tunnel has its published length of 386 m, but runs straight and due west. The real one bends.
+* The sources give the sizes of the dome, the naves and the great cross. The slope of the tunnel, the size of its chambers, the places of the columns, the font, the pool and the stairs, and the colours of the lights are estimates.
+* Each station is a chamber with a cross cut in its end wall and three rows of kneelers. The real fourteen all differ.
+* The first cathedral of 1954 to 1992, 60 m higher in the same hill, is left out, and so are the mine's own galleries, its shops and its light shows.

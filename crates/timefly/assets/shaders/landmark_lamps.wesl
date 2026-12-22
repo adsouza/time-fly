@@ -17,36 +17,48 @@ struct Lamp {
     room: vec4<f32>,
     // xyz: its room's half extents (m); w: the cosine of the room's yaw.
     half: vec4<f32>,
+    // rgb: its light on a white surface facing it close by; w: unused.
+    light: vec4<f32>,
 }
 
 // The most lamps a landmark has (`timefly_landmarks::doors::MAX_LAMPS`).
-const MAX_LAMPS: u32 = 12u;
+const MAX_LAMPS: u32 = 56u;
 
 struct LampLook {
-    // rgb: the lamps' light on a white surface facing one close by; w: how many lamps there are.
-    light: vec4<f32>,
     // x: how much of a lamp's light reaches a surface edge on to it (0 to 1); y: how far (m) its
-    // light fades out past its room's edge; z, w: unused.
+    // light fades out past its room's edge; z: the share that reaches every surface deep in a
+    // mine; w: how many lamps there are.
     fall: vec4<f32>,
+    // xy: the unit vector (model x, z) into a mine; z: the mouth's distance along it (m); w: how
+    // fast daylight dies away past it (1/m), 0 for a building in the open.
+    dusk: vec4<f32>,
     lamps: array<Lamp, MAX_LAMPS>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> look: LampLook;
 
-// The share of one lamp's light that a surface at `p` facing `n` (model space) takes.
-fn lamp_share(lamp: Lamp, p: vec3<f32>, n: vec3<f32>) -> f32 {
+// The share of daylight left at `p` (model space).
+fn daylight(p: vec3<f32>) -> f32 {
+    let inside = dot(p.xz, look.dusk.xy) - look.dusk.z;
+    return exp(-max(inside, 0.0) * look.dusk.w);
+}
+
+// The share of one lamp's light that a surface at `p` facing `n` (model space) takes, and at
+// least `stray` of what reaches the place.
+fn lamp_share(lamp: Lamp, p: vec3<f32>, n: vec3<f32>, stray: f32) -> f32 {
     let d = p - lamp.room.xyz;
     let s = lamp.room.w;
     let c = lamp.half.w;
     let turned = vec3<f32>(c * d.x - s * d.z, d.y, s * d.x + c * d.z);
     let off = length(max(abs(turned) - lamp.half.xyz, vec3<f32>(0.0)));
     let inside = 1.0 - smoothstep(0.0, look.fall.y, off);
+    if inside <= 0.0 { return 0.0; }
     let to = lamp.at.xyz - p;
     let dist = length(to);
     let wrap = look.fall.x;
     let facing = clamp((dot(n, to / max(dist, 1e-3)) + wrap) / (1.0 + wrap), 0.0, 1.0);
     let far = dist / lamp.at.w;
-    return inside * facing / (1.0 + far * far);
+    return inside * max(facing, stray) / (1.0 + far * far);
 }
 
 @fragment
@@ -58,7 +70,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     @if(VERTEX_OUTPUT_INSTANCE_INDEX)
     {
         let level = f32(get_tag(in.instance_index)) / 255.0;
-        if level > 0.0 {
+        if level > 0.0 || look.dusk.w > 0.0 {
             // A landmark is turned and moved but never scaled, so its inverse is its transpose.
             let world_from_local = get_world_from_local(in.instance_index);
             let turn = transpose(mat3x3<f32>(
@@ -68,16 +80,24 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
             ));
             let p = turn * (in.world_position.xyz - world_from_local[3].xyz);
             let n = turn * normalize(pbr_input.N);
+            let day = daylight(p);
             var lit = 0.0;
-            let count = min(u32(look.light.w), MAX_LAMPS);
+            var light = vec3<f32>(0.0);
+            let count = min(u32(look.fall.w), MAX_LAMPS);
             for (var i = 0u; i < count; i += 1u) {
-                lit += lamp_share(look.lamps[i], p, n);
+                let share = lamp_share(look.lamps[i], p, n, look.fall.z * (1.0 - day));
+                lit += share;
+                light += share * look.lamps[i].light.rgb;
             }
             // Many lamps together brighten a wall without washing it out.
-            lit = level * lit / (1.0 + 0.35 * lit);
-            let glow = pbr_input.material.base_color.rgb * look.light.rgb * lit;
+            light *= level / (1.0 + 0.35 * lit);
+            let glow = pbr_input.material.base_color.rgb * light;
             let emissive = pbr_input.material.emissive;
-            pbr_input.material.emissive = vec4<f32>(emissive.rgb + glow, emissive.a);
+            pbr_input.material.emissive = vec4<f32>(emissive.rgb * day + glow, emissive.a);
+            // Neither sun nor sky reaches into the rock.
+            let colour = pbr_input.material.base_color;
+            pbr_input.material.base_color = vec4<f32>(colour.rgb * day, colour.a);
+            pbr_input.material.reflectance *= day;
         }
     }
 

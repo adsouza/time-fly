@@ -100,7 +100,7 @@ const TONE: u8 = 215;
 /// The material of `picture` in a building lit by `lamps`: the plaster's, coloured by the picture,
 /// which also colours its share of the shade floor.
 pub fn material(picture: Handle<Image>, lamps: &[Lamp]) -> LampMaterial {
-    let mut m = lamps::material([TONE; 3], lamps);
+    let mut m = lamps::material([TONE; 3], lamps, None);
     m.base.base_color_texture = Some(picture.clone());
     m.base.emissive_texture = Some(picture);
     m

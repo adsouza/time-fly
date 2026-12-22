@@ -18,7 +18,7 @@ railway and tram connections that supplement the regional maps at individual cro
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
-| `ground` | How the footprint's ground is shaped: `pad` (graded flat), with a feather `shoulder_m` and an optional surveyed `height_m`; `fixed` (left as drawn, the model standing at `height_m`); or `river` (left as drawn, a bridge standing on the river's drawn level under its deck) |
+| `ground` | How the footprint's ground is shaped: `pad` (graded flat), with a feather `shoulder_m` and an optional surveyed `height_m`; `fixed` (left as drawn, the model standing at `height_m`); or `river` (left as drawn, a bridge standing on the river's drawn level under its deck). `halls_m` gives how far a mine's halls run underground beyond the footprint, so that it captions over all of them |
 | `tier` | Close-up detail (ruling L1): 1 for ranks 1–41, 2 otherwise |
 | `kind` | `surveyed` (traced from a survey or plan) or `schematic` (from published sizes) |
 | `part_of` | Optional: the entry whose scene this structure belongs to (Giza's queens' pyramids to Khufu's and Menkaure's). Drawn and reserved as its own entry, but not captioned on its own |
@@ -907,3 +907,16 @@ its floors and dresses its walls by kind. Dana Porter Library, the Davis Centre'
 Quantum-Nano Centre's lattice and the gymnasium's space frame have parts of their own. Each building
 stands from the year in the script's table. A stage's `phase` is its year. The last stage has none,
 and leaves the roads and paths to the street survey, which draws them at Present.
+
+**The Salt Cathedral of Zipaquirá (rank 1183)** is the first mine the fly can enter
+([`world/salt_cathedral.rs`](../../crates/timefly_landmarks/src/world/salt_cathedral.rs)), at the
+present stop only. A tunnel 386 m long runs west from its square, past the fourteen stations of the
+cross, to the dome, the choir and three naves under the hill.
+
+A mine is a list of halls ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)): the rock's
+face, the walls the fly bounces off and the rooms it may be in all come from it. `Model::rooms`
+lists those rooms and `Model::dusk` says where daylight ends. While the fly is in a room, that
+room's floor stands in for the ground, for the camera too, and the trees and houses on the hill
+above are left out. The fly gets in only by the mouth, where the terrain shader leaves the ground
+out (`mouth` in `lib.rs`), so a dive onto the hill ends on the hill. The rooms must stay under the
+game's own hill, and a test holds them to it.

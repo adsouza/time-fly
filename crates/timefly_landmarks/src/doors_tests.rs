@@ -43,6 +43,8 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("washingtondc-library-of-congress", 1),
     // The Hall of Supreme Harmony.
     ("forbidden-city", 2),
+    // A mine, open at its mouth.
+    ("zipaquira-salt-cathedral", 1),
 ];
 
 fn entry(id: &str) -> &'static Entry {
@@ -70,7 +72,12 @@ fn every_building_with_an_interior_has_doors_and_lamps() {
         let models = lit(id);
         assert_eq!(models.len(), stages, "{id}");
         for m in &models {
-            let open = ["st-pancras", "lincoln-memorial"].contains(&id);
+            let open = [
+                "st-pancras",
+                "lincoln-memorial",
+                "zipaquira-salt-cathedral",
+            ]
+            .contains(&id);
             assert_eq!(m.doors.is_empty(), open, "{id}");
             assert!(m.lamps.len() <= MAX_LAMPS, "{id}: {}", m.lamps.len());
             for l in &m.lamps {
