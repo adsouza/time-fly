@@ -292,9 +292,12 @@ fn river_chains(hydro: &EraHydrology) -> Vec<Vec<ChainPoint>> {
     let mut chains = Vec::new();
     for i in 0..nodes.len() as u32 {
         // A chain starts at every drawn node that is not the single drawn tributary's
-        // continuation: a source (no drawn upstream) or a confluence (two or more).
+        // continuation: a source (no drawn upstream) or a confluence (two or more). A fork's
+        // side arm starts its own too: it repeats its head's lattice node right after the head,
+        // whose chain goes on down the main arm.
         let ups = upstream_drawn(i);
-        if !drawn(i) || ups == 1 {
+        let side_arm = i > 0 && nodes[i as usize - 1].node == nodes[i as usize].node;
+        if !drawn(i) || (ups == 1 && !side_arm) {
             continue;
         }
         let mut chain = Vec::new();

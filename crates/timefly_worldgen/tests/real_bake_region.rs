@@ -3376,6 +3376,70 @@ fn weishan_lake_holds_water_from_the_canal_on() {
     );
 }
 
+/// The mouths of the Lena's four arms (Natural Earth's ends) and each arm's share of the river
+/// (`data/hydrology/delta_arms.json`), from the west.
+const LENA_ARMS: [(&str, (f64, f64), f64); 4] = [
+    ("Olenekskaya", (72.827, 122.732), 0.068),
+    ("Tumatskaya", (73.233, 126.565), 0.064),
+    ("Trofimovskaya", (73.272, 128.239), 0.615),
+    ("Bykovskaya", (72.430, 127.666), 0.253),
+];
+
+/// The Lena parts into its four arms, each reaching its own mouth with its share of the river,
+/// and no two reaches of the delta cross. Until 2026-12-22 the Olenekskaya ran one node and
+/// turned back into the river, and the Bykovskaya left west of the Trofimovskaya and crossed it.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn the_lenas_arms_part_without_crossing() {
+    use timefly_core::hydrology::Down;
+    let h = past_pass(0.25, true);
+    let nodes = h.rivers.nodes();
+    let at = |i: usize| {
+        let n = nodes[i].node;
+        let dir = h.anchor(n).unwrap_or(h.lattice.dir(n).0).normalize();
+        geo_to_latlon(render_to_geo(RenderDir(dir)))
+    };
+    let delta = |(la, lo): (f64, f64)| (72.0..73.6).contains(&la) && (122.0..129.5).contains(&lo);
+    let reaches: Vec<_> = (0..nodes.len())
+        .filter(|&i| nodes[i].discharge_m3s >= 200.0 && delta(at(i)))
+        .filter_map(|i| match nodes[i].down {
+            Down::River(j) => Some((at(i), at(j as usize), nodes[i].discharge_m3s)),
+            _ => None,
+        })
+        .collect();
+    let whole = (reaches.iter().map(|r| f64::from(r.2))).fold(0.0, f64::max);
+    for (name, mouth, share) in LENA_ARMS {
+        let centre = geo_to_render(latlon_to_geo(mouth.0, mouth.1)).0;
+        let (km, q) = (reaches.iter())
+            .map(|r| {
+                let d = geo_to_render(latlon_to_geo(r.1.0, r.1.1)).0;
+                (d.angle_between(centre) * 6_371.0, f64::from(r.2))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .unwrap();
+        println!("{name}: {km:.1} km from its mouth, {q:.0} of {whole:.0} m3/s");
+        assert!(km < 15.0, "{name} ends {km:.1} km from its mouth");
+        assert!(
+            (q / whole - share).abs() < 0.03,
+            "{name} carries {q:.0} of {whole:.0} m3/s"
+        );
+    }
+    // Which side of the line a-b the point p lies on.
+    let side = |a: (f64, f64), b: (f64, f64), p: (f64, f64)| {
+        (b.1 - a.1) * (p.0 - a.0) - (b.0 - a.0) * (p.1 - a.1)
+    };
+    for (k, &(a, b, _)) in reaches.iter().enumerate() {
+        for &(c, d, _) in &reaches[..k] {
+            if a == c || a == d || b == c || b == d {
+                continue;
+            }
+            let crossed =
+                side(a, b, c) * side(a, b, d) < 0.0 && side(c, d, a) * side(c, d, b) < 0.0;
+            assert!(!crossed, "{a:?}-{b:?} crosses {c:?}-{d:?}");
+        }
+    }
+}
+
 /// The Harappan towns this check measures, with the farthest the drawn water may lie from each
 /// (km): every one stood on a river or a flood channel (`data/hydrology/rivers_past.json`).
 const HARAPPAN_RIVER_TOWNS: [(&str, f64); 5] = [
