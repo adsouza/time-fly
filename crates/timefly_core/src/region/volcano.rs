@@ -2127,3 +2127,98 @@ fn volcano_laki_subtracts_the_survey_once_at_both_stops() {
     assert!((after.height - before.height - 12.).abs() < 0.001);
     assert!(before.deposit.is_none());
 }
+
+/// The mapped dikes and plugs stand on a region's own axes and ground, wherever in the
+/// region their volcano lies, and leave one that no part of them reaches.
+#[test]
+fn dikes_and_plugs_stand_in_the_regions_frame() {
+    let (mut dikes, mut plugs) = (0, 0);
+    let stands = |f: &basin::Landform| matches!(f.kind, basin::Shape::Dike | basin::Shape::Column);
+    for v in VENTS.iter() {
+        for form in &v.site.landforms {
+            if !stands(form) {
+                continue;
+            }
+            let age = YearsBp(form.until_years_ago.unwrap_or(0.0) + 1.0).0;
+            if !form.active(YearsBp(age)) || v.state(YearsBp(age)).is_none() {
+                continue;
+            }
+            let [u, w] = form.center_m;
+            let at = v.frame.local_to_dir(u, w);
+            // The ground: 1,000 m at the form's middle, rising 1 m in 10 east of it there.
+            let ground = |dir: RenderDir| {
+                let (x, _) = v.frame.dir_to_local(dir)?;
+                Some(1_000.0 + (x - u) / 10.0)
+            };
+            let near = |east: f64, south: f64| {
+                let spec =
+                    RegionSpec::new(v.frame.local_to_dir(u - east, w - south), YearsBp(age), 7);
+                let basis = spec.frame().basis();
+                let (x, z) = basis.dir_to_local(at).unwrap();
+                let found = ground_features(spec, ground).into_iter().find(|g| {
+                    matches!(g.shape, GroundShape::Dike { .. } | GroundShape::Plug { .. })
+                        && (f64::from(g.centre[0]) - x).hypot(f64::from(g.centre[1]) - z) < 0.1
+                });
+                (basis, found)
+            };
+            for (east, south) in [(0.0, 0.0), (120_000.0, -90_000.0)] {
+                let (basis, found) = near(east, south);
+                let g = found.expect("in the region");
+                assert!((g.elevation_m - 1_000.0).abs() < 0.1, "{g:?}");
+                match g.shape {
+                    GroundShape::Dike { axis, half_width_m } => {
+                        assert_eq!(f64::from(g.half_span_m), form.extent_m);
+                        assert_eq!(f64::from(half_width_m), form.radius_m);
+                        // A kilometre along its bearing from the middle.
+                        let (s, c) = form.bearing_deg.to_radians().sin_cos();
+                        let far = v.frame.local_to_dir(u + 1_000.0 * s, w - 1_000.0 * c);
+                        let (a, b) = basis.dir_to_local(far).unwrap();
+                        let (a, b) = (a - f64::from(g.centre[0]), b - f64::from(g.centre[1]));
+                        let len = a.hypot(b);
+                        let off =
+                            (f64::from(axis[0]) - a / len).hypot(f64::from(axis[1]) - b / len);
+                        assert!(off < 1e-3, "{axis:?} for {a} {b}");
+                        dikes += 1;
+                    }
+                    GroundShape::Plug { base_m, extent_m } => {
+                        assert_eq!(f64::from(extent_m), form.extent_m);
+                        let want = 1_000.0 + form.extent_m / 10.0;
+                        assert!((f64::from(base_m) - want).abs() < 0.1, "{base_m}");
+                        plugs += 1;
+                    }
+                    _ => unreachable!(),
+                }
+            }
+            let half = crate::region::REGION_SIZE_M / 2.0;
+            assert!(near(half + form.extent_m + 300.0, 0.0).1.is_some());
+            assert!(near(0.0, half + form.extent_m + 1_500.0).1.is_none());
+        }
+    }
+    assert!(dikes >= 2 && plugs >= 2, "{dikes} {plugs}");
+    // A volcano's other landforms (lakes, flows, islands) are not taken for either.
+    for v in VENTS.iter() {
+        let spec = RegionSpec::new(v.frame.local_to_dir(0.0, 0.0), YearsBp(0.0), 7);
+        let basis = spec.frame().basis();
+        let forms = VENTS
+            .iter()
+            .flat_map(|v| v.site.landforms.iter().map(move |f| (v, f)));
+        let mapped: Vec<(f64, f64)> = forms
+            .filter(|(_, f)| stands(f))
+            .filter_map(|(v, f)| {
+                let [u, w] = f.center_m;
+                basis.dir_to_local(v.frame.local_to_dir(u, w))
+            })
+            .collect();
+        for g in ground_features(spec, |_| Some(0.0)) {
+            if !matches!(g.shape, GroundShape::Dike { .. } | GroundShape::Plug { .. }) {
+                continue;
+            }
+            let [x, z] = g.centre.map(f64::from);
+            assert!(
+                mapped.iter().any(|p| (x - p.0).hypot(z - p.1) < 0.1),
+                "{}: {g:?}",
+                v.site.name
+            );
+        }
+    }
+}

@@ -15,6 +15,8 @@ pub const ROOF_MIN_HEIGHT_M: f32 = 17.0;
 pub const ROOF_MAX_HEIGHT_M: f32 = 110.0;
 /// Minimum half-dimension (m) of a roof to carry a tank cleanly inside one corner.
 pub const ROOF_MIN_HALF_M: f64 = 4.5;
+/// How far in (m) from the roof's edges the tank's centre stands.
+const ROOF_TANK_INSET_M: f64 = 3.2;
 
 const STREAM_ROOF_TANK: u32 = 91;
 
@@ -86,8 +88,10 @@ pub fn rooftop_on(host: &Building, lat: f64, lon: f64, year: f64, seed: u32) -> 
     } else {
         -1.0
     };
-    let lx = corner_x * (hx - 3.2).max(0.0).min(hx - side_half - 0.1).max(0.0);
-    let lz = -(hz - 3.2).max(0.0).min(hz - side_half - 0.1).max(0.0);
+    // Clear of the roof's edge: its half side is at most 2.3 m, the roof's at least
+    // [`ROOF_MIN_HALF_M`].
+    let lx = corner_x * (hx - ROOF_TANK_INSET_M);
+    let lz = ROOF_TANK_INSET_M - hz;
     let (s, c) = host.footprint.yaw.sin_cos();
     let centre = [
         host.footprint.centre[0] + lx * c + lz * s,
@@ -206,5 +210,27 @@ mod tests {
         assert!(!municipal_region(40.73, -73.96, 1857.0));
         assert!(!municipal_region(35.68, 139.77, 2026.0));
         assert!(!municipal_region(-13.52, -71.97, 2026.0));
+    }
+
+    /// A tank stands on its roof's back edge (off the street the house fronts), at either end,
+    /// as far in from the edges on the smallest roof as on a wide one.
+    #[test]
+    fn a_roof_tank_stands_in_a_back_corner() {
+        for half in [[14.0, 10.0], [5.0, 4.6]] {
+            let h = host(30.0, half);
+            let mut ends = [0; 2];
+            for seed in 0..200 {
+                let Some(t) = rooftop_on(&h, 40.73, -73.96, 2026.0, seed * 31 + 7) else {
+                    continue;
+                };
+                let [x, z] = h
+                    .footprint
+                    .to_local(t.footprint.centre[0], t.footprint.centre[1]);
+                assert!((x.abs() - (half[0] - 3.2)).abs() < 1e-9, "{x}");
+                assert!((z + half[1] - 3.2).abs() < 1e-9, "{z}");
+                ends[usize::from(x > 0.0)] += 1;
+            }
+            assert!(ends[0] > 10 && ends[1] > 10, "{ends:?}");
+        }
     }
 }

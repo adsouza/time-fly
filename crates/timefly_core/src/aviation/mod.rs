@@ -1007,6 +1007,33 @@ mod tests {
             }
         }
     }
+    /// A site's rows follow each other without a gap or an overlap from one stop to the next one
+    /// it has, whichever stops it has.
+    #[test]
+    fn a_sites_rows_hand_over_the_year_after_the_last() {
+        let mut sites: HashMap<usize, HashMap<i32, (i32, i32)>> = HashMap::new();
+        for (Record(date, ..), w) in catalog().iter().zip(windows()) {
+            let rows = sites.entry(w.site).or_default();
+            rows.insert(*date, (w.from.0, w.until.0));
+        }
+        let mut met = HashMap::new();
+        for rows in sites.values() {
+            for (a, b) in [(1929, 1950), (1929, 1991), (1950, 1991), (1991, 2026)] {
+                if (a, b) == (1929, 1991) && rows.contains_key(&1950) {
+                    continue;
+                }
+                if let (Some(old), Some(new)) = (rows.get(&a), rows.get(&b)) {
+                    assert_eq!(old.1 + 1, new.0, "{a} to {b}: {rows:?}");
+                    *met.entry((a, b)).or_insert(0) += 1;
+                }
+            }
+        }
+        assert_eq!(
+            met.len(),
+            4,
+            "every kind of hand-over is in the table: {met:?}"
+        );
+    }
     #[test]
     fn the_1950_stop_draws_its_own_fields() {
         // Heathrow's star of six runways; the sixth (15L) was out of use by 1961.
@@ -1179,5 +1206,137 @@ mod tests {
         assert!(keys(1991).contains(&"ZLXY"));
         assert!(!keys(2026).contains(&"ZLSN"));
         assert!(keys(2026).contains(&"ZLXY"));
+    }
+
+    /// The bookings and `occupancy` share their arithmetic, so this looks at the aircraft
+    /// themselves, second by second: one at a time on a runway, and one at a time where two
+    /// runways cross.
+    #[test]
+    fn no_two_aircraft_are_drawn_on_one_runway_or_one_crossing() {
+        for (year, lat, lon, key) in [
+            (2026, 37.62, -122.38, "KSFO"),
+            (2026, 42.36, -71.01, "KBOS"),
+            (1929, 51.356, -0.13, "CROYDON"),
+        ] {
+            let a = field(year, lat, lon, key);
+            let day = a.schedule(0);
+            let mut crossed = 0;
+            for hour in [2., 8., 14.] {
+                for s in 0..1800 {
+                    let now = hour * 3600. + f64::from(s);
+                    let low: Vec<(usize, DVec2)> = a
+                        .flights(&[&day], now)
+                        .into_iter()
+                        .filter(|f| f.position.y < a.strips[f.strip].height + 60.)
+                        .map(|f| (f.strip, DVec2::new(f.position.x, f.position.z)))
+                        .collect();
+                    // On the paved strip itself, not on the taxi loop beside it.
+                    let on = |strip: usize, p: DVec2| a.strips[strip].distance(p) < 5.;
+                    for (i, &(s, p)) in low.iter().enumerate() {
+                        for &(t, q) in &low[i + 1..] {
+                            assert!(
+                                s != t || !on(s, p) || !on(t, q),
+                                "{key} {now}: two on runway {s}"
+                            );
+                            let pos = |x| a.runways().iter().position(|&r| r == x).unwrap();
+                            if s != t
+                                && let Relation::Crossing { here, .. } = a.relation(pos(s), pos(t))
+                            {
+                                let at = a.strips[s].point(here, 0.);
+                                let both = p.distance(at) < 100. && q.distance(at) < 100.;
+                                assert!(!both, "{key} {now}: two where {s} and {t} cross");
+                                crossed += usize::from(p.distance(at).min(q.distance(at)) < 100.);
+                            }
+                        }
+                    }
+                }
+            }
+            assert!(crossed > 0 || a.runways().len() == 1, "{key} never crossed");
+        }
+    }
+
+    /// While an aircraft is low over its runway, or low over a crossing, its booking holds it.
+    #[test]
+    fn a_booking_covers_all_the_time_an_aircraft_is_on_the_runway() {
+        for (lat, lon, key) in [(37.62, -122.38, "KSFO"), (42.36, -71.01, "KBOS")] {
+            let a = field(2026, lat, lon, key);
+            let day = a.schedule(0);
+            let (mut landing, mut leaving, mut crossing) = (0, 0, 0);
+            for t in &day.turnarounds[..60] {
+                let s = &a.strips[t.strip];
+                let [arrives, departs] = a.occupancy(t);
+                let r = a.runways().iter().position(|&r| r == t.strip).unwrap();
+                let crossings: Vec<_> = (0..a.runways().len())
+                    .filter(|&q| q != r)
+                    .filter_map(|q| match a.relation(r, q) {
+                        Relation::Crossing { here, .. } => Some((q, s.point(here, 0.))),
+                        _ => None,
+                    })
+                    .collect();
+                let held = |w: Option<(f64, f64)>, now| w.is_some_and(|w| w.0 <= now && now <= w.1);
+                let mut now = t.land - 60.;
+                while now < t.depart + 60. {
+                    now += 0.5;
+                    let Some(pose) = a.pose(t, now) else { continue };
+                    let p = DVec2::new(pose.position.x, pose.position.z);
+                    if pose.position.y > s.height + 60. || s.distance(p) > 5. {
+                        continue;
+                    }
+                    let (lands, leaves) = (held(Some(arrives), now), held(Some(departs), now));
+                    assert!(lands || leaves, "{key} {now}: {t:?}");
+                    landing += usize::from(lands);
+                    leaving += usize::from(leaves);
+                    for &(q, at) in crossings.iter().filter(|c| c.1.distance(p) < 100.) {
+                        assert!(
+                            held(a.crossing_window(t, true, q), now)
+                                || held(a.crossing_window(t, false, q), now),
+                            "{key} {now}: over {at} with {q}, {t:?}"
+                        );
+                        crossing += 1;
+                    }
+                }
+            }
+            assert!(landing > 1000 && leaving > 1000 && crossing > 100, "{key}");
+        }
+    }
+
+    /// A departure starts from where it parked, faces down the runway as it rolls, leaves the
+    /// ground at `depart` and climbs, nose up, with its gear going away.
+    #[test]
+    fn a_departure_rolls_from_its_stand_and_climbs_away() {
+        let a = field(2026, 51.47, -0.46, "EGLL");
+        let day = a.schedule(0);
+        let t = &day.turnarounds[3];
+        let s = &a.strips[t.strip];
+        let along = |p: bevy_math::DVec3| {
+            let x = (DVec2::new(p.x, p.z) - s.a).dot(s.dir);
+            if t.reversed { s.length - x } else { x }
+        };
+        let at = |dt: f64| a.pose(t, t.depart + dt).unwrap();
+        let off = at(0.);
+        assert_eq!(off.position.y, s.height);
+        assert!((off.pitch - 0.12).abs() < 1e-9, "{}", off.pitch);
+        assert_eq!(at(-3.).pitch, 0.);
+        assert!((at(-1.5).pitch - 0.06).abs() < 1e-9);
+        // It gathers speed from rest to its flying speed, without a jump.
+        let speed = |dt: f64| (along(at(dt + 0.05).position) - along(at(dt - 0.05).position)) / 0.1;
+        assert!((speed(-0.1) - speed(0.1)).abs() < 1., "{}", speed(-0.1));
+        assert!(speed(-10.) < speed(-5.) && speed(-5.) < speed(-0.1));
+        let up = at(30.);
+        assert!(up.position.y > s.height + 100. && up.gear < 1.);
+        assert_eq!(up.pitch, 0.12);
+        // Off the stand it swings round on the taxi loop, never crossing to the far side.
+        let stand = a.stand(t.strip, t.reversed);
+        let across =
+            |p: bevy_math::DVec3| (DVec2::new(p.x, p.z) - s.a).dot(s.dir.perp()) * stand.side;
+        let mut now = t.land;
+        while now < t.depart {
+            let p = a.pose(t, now).unwrap().position;
+            assert!(
+                (-1e-6..=2. * stand.radius + 1e-6).contains(&across(p)),
+                "{now}"
+            );
+            now += 1.;
+        }
     }
 }

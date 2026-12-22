@@ -507,4 +507,62 @@ mod tests {
             ["English occupation since 1620"]
         );
     }
+
+    /// A caption that has always held began as far back as the search goes, no further.
+    #[test]
+    fn a_run_without_a_start_ends_at_the_reach() {
+        let mut probes = 0;
+        let start = run_start(2000., &mut |_| {
+            probes += 1;
+            true
+        });
+        assert!((2000. - start - REACH).abs() <= STEP, "{start}");
+        assert!(f64::from(probes) <= REACH / STEP + 2., "{probes}");
+    }
+
+    /// A one-day hole between two survey records does not end a run, a longer one does.
+    #[test]
+    fn a_run_steps_over_a_one_day_hole() {
+        let hole = 2000. - 3. * STEP;
+        let start = |width: f64| {
+            run_start(2000., &mut |y: f64| {
+                y >= 1900. && !(y > hole - width && y <= hole)
+            })
+        };
+        assert!(
+            (start(DAY * 0.9) - 1900.).abs() < 0.01,
+            "{}",
+            start(DAY * 0.9)
+        );
+        assert!((start(DAY * 3.) - hole).abs() < 0.01, "{}", start(DAY * 3.));
+    }
+
+    #[test]
+    fn a_year_reads_as_bce_from_astronomical_zero_back() {
+        assert_eq!(year_text(1.), "1");
+        assert_eq!(year_text(1788.9), "1788");
+        assert_eq!(year_text(0.5), "1 BCE");
+        assert_eq!(year_text(-62.), "63 BCE");
+    }
+
+    /// A start the borders know is used only for the occupier shown, and only if it is past.
+    #[test]
+    fn a_known_start_needs_the_caption_to_agree() {
+        let mut at = |y: f64| line(y);
+        let mut run = |known: f64| {
+            run_of(
+                "Australian",
+                Hold::Occupation,
+                2000.,
+                &mut at,
+                &mut |_, _| Some(known),
+            )
+        };
+        assert_eq!(run(1950.), 1950.);
+        assert!(
+            (run(1850.) - 1901.).abs() < 0.01,
+            "the British held it then"
+        );
+        assert!((run(2010.) - 1901.).abs() < 0.01, "not begun yet");
+    }
 }

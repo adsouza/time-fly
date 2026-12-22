@@ -72,12 +72,14 @@ opt-level = 3
 [profile.web-release.package.bevy_math]
 opt-level = 3
 
-# Focused mutation runs (`docs/testing/mutation-testing.md`): the workspace unoptimized, so
-# each mutant rebuilds the core in about 5 s instead of about 70 s. Only for runs that filter
-# the tests to the mutated module; the full suite is too slow at this level.
+# Mutation runs (`docs/testing/mutation-testing.md`): the `mutants` workflow, which runs the
+# core's whole test suite for each mutant, and focused runs. The core is at `ci-test`'s level and
+# its dependencies a step above, so the suite takes about 50 s against 106 s in `ci-test`; the
+# rebuild takes about 47 s in both (4 cores, 2026-12-22). A focused run that filters the tests to
+# one module does better with CARGO_PROFILE_MUTANTS_OPT_LEVEL=0, which rebuilds in about 22 s.
 [profile.mutants]
 inherits = "dev"
-opt-level = 0
+opt-level = 1
 debug = false
 
 [profile.mutants.package."*"]

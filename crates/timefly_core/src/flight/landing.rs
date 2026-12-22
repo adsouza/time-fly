@@ -490,4 +490,17 @@ mod tests {
             assert!((p.y - surface(p.x, p.z) - 0.5).abs() < 1e-12);
         }
     }
+
+    /// The rig reads only where things lie from the fly, so moving both together changes nothing.
+    #[test]
+    fn the_landing_rig_is_the_same_wherever_the_fly_is() {
+        let (d, e, look) = (1_500.0, 20.0, 15.0);
+        let spot = DVec3::new(0.0, 0.0, -3_000.0);
+        let fly = DVec3::new(0.0, 3_000.0, 0.0);
+        let near = landing_rig(fly, spot, DVec3::NEG_Z, d, e, look);
+        let turned = |p: DVec3| DVec3::new(-p.z, p.y, p.x) + DVec3::new(4_000.0, 500.0, -9_000.0);
+        let far = landing_rig(turned(fly), turned(spot), DVec3::X, d, e, look);
+        assert!((near.elevation_deg - far.elevation_deg).abs() < 1e-9);
+        assert!((near.pull - far.pull).abs() < 1e-6, "{near:?} {far:?}");
+    }
 }

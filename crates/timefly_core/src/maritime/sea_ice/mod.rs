@@ -229,4 +229,103 @@ mod tests {
         assert_eq!(at(rise).0, at(-rise).0);
         assert_eq!(coverage(52., 120., 134_000., -65., rise).1, 0.);
     }
+
+    /// Deep, still sea everywhere in a region at `(lat, lon)` `years` ago.
+    fn sea(lat: f64, lon: f64, years: f64) -> RegionGrid {
+        use crate::deep_time::YearsBp;
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let mut spec = RegionSpec::new(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(years), 7);
+        spec.inner_res = 33;
+        spec.apron_res = 33;
+        let field = |width| {
+            let mut f = Field::dry(33, width, vec![-2_000.; 33 * 33], vec![[0; 4]; 33 * 33]);
+            f.water_level_m_mut().fill(0.);
+            f
+        };
+        RegionGrid {
+            spec,
+            inner: field(REGION_SIZE_M),
+            apron: field(APRON_SIZE_M),
+            boulders: vec![],
+        }
+    }
+
+    /// The floes round a cell fill the pack's share of a square 28 cells each way, one a cell,
+    /// whole inside it, spread over their cells, and the same whoever asks.
+    #[test]
+    fn floes_fill_their_share_of_the_cells() {
+        let g = sea(-66., 40., 0.);
+        let cell = IVec2::new(90, -60);
+        let floes = field(&g, cell, 0.);
+        let cell_of = |f: &Floe| (f.at / STEP).floor().as_ivec2();
+        let (pack, bergs) = coverage(-66., 40., 0., 0., 0.);
+        assert!(pack > 0.5 && bergs > 0.);
+        let share = floes.len() as f64 / (57. * 57.);
+        assert!(
+            (share - pack).abs() < 0.05,
+            "{share} of the cells for {pack}"
+        );
+        let (mut lo, mut hi) = (IVec2::MAX, IVec2::MIN);
+        let mut seen = std::collections::HashSet::new();
+        let (mut least, mut most) = (DVec2::ONE, DVec2::ZERO);
+        let mut middle = DVec2::ZERO;
+        for f in &floes {
+            let c = cell_of(f);
+            assert!(seen.insert(c), "two floes in {c}");
+            (lo, hi) = (lo.min(c), hi.max(c));
+            let within = f.at / STEP - c.as_dvec2();
+            (least, most) = (least.min(within), most.max(within));
+            middle += within / floes.len() as f64;
+            let edge = within.min(DVec2::ONE - within).min_element() * STEP;
+            assert!(
+                f.radius > 10. && f.radius <= edge + 1e-9,
+                "{f:?} leaves its cell"
+            );
+            assert_eq!(historical_cell(&g, c.x, c.y), Some(*f));
+        }
+        assert_eq!((lo, hi), (cell - 28, cell + 28));
+        assert!(least.max_element() < 0.29 && most.min_element() > 0.71);
+        assert!((middle - 0.5).abs().max_element() < 0.03, "{middle}");
+        assert!(field(&sea(20., 40., 0.), cell, 0.).is_empty());
+    }
+
+    /// Bergs stand out of a warm sea where the discharge brings them, with no pack between: the
+    /// north's of its own shapes, the south's tabular.
+    #[test]
+    fn bergs_come_with_the_discharge_and_by_hemisphere() {
+        let count = |lat, years, shapes: std::ops::RangeInclusive<u32>| {
+            let floes: Vec<Floe> = (0..4)
+                .flat_map(|k| field(&sea(lat, -45., years), IVec2::new(60 * k, 0), 0.))
+                .collect();
+            assert!(floes.iter().all(|f| shapes.contains(&f.variant)));
+            floes.len() as f64 / (4. * 57. * 57.)
+        };
+        let at = |lat, years| coverage(lat, -45., years, 0., 0.);
+        for (lat, years, shapes) in [(50., 16_200., 6..=7), (-57., 14_600., 4..=5)] {
+            let (pack, bergs) = at(lat, years);
+            assert!(pack == 0. && bergs > 0.02, "{pack} {bergs}");
+            let share = count(lat, years, shapes.clone());
+            assert!((share - bergs).abs() < 0.015, "{lat}: {share} for {bergs}");
+            assert_eq!(count(lat, 0., shapes), 0.);
+        }
+    }
+
+    /// An older icehouse's floes drift from the same sources whichever cell the camera is over.
+    #[test]
+    fn an_ancient_seas_floes_do_not_depend_on_the_camera() {
+        let g = sea(-75., 40., 300e6);
+        assert!(ancient::climate(g.spec.snapshot.myr()).is_some());
+        let here = field(&g, IVec2::ZERO, 0.);
+        let beside = field(&g, IVec2::new(30, 12), 0.);
+        assert!(!here.is_empty());
+        let shared = |f: &&Floe| {
+            let c = (f.at / STEP).floor().as_ivec2();
+            (2..=28).contains(&c.x) && (-16..=28).contains(&c.y)
+        };
+        let of = |floes: &[Floe]| floes.iter().filter(shared).copied().collect::<Vec<_>>();
+        assert!(!of(&here).is_empty());
+        assert_eq!(of(&here), of(&beside));
+    }
 }

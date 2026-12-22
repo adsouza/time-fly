@@ -4291,7 +4291,7 @@ fn a_stockade_rings_a_few_long_houses_with_a_palisade() {
         let yaws: Vec<f64> = houses.iter().map(|h| h.footprint.yaw).collect();
         let spread = yaws.iter().copied().fold(f64::MIN, f64::max)
             - yaws.iter().copied().fold(f64::MAX, f64::min);
-        assert!(spread > 0.05, "{seed}: all turned alike");
+        assert!(spread > 0.12, "{seed}: all turned alike: {spread}");
         for (i, a) in houses.iter().enumerate() {
             for b in &houses[i + 1..] {
                 assert!(
@@ -6252,4 +6252,341 @@ fn a_spit_has_sea_across_the_land_from_the_near_bank() {
     assert!(sites::sea_on_both_sides(&g, 750., 0.));
     reshape(&mut g, |x, _| (10. - 0.01 * x) as f32);
     assert!(!sites::sea_on_both_sides(&g, 750., 0.));
+}
+
+/// `plain`'s ground at 0 m with a river 24 m wide along the line `x = 0` (or `z = 0`, `turned`),
+/// its water `depth_m` deep there and dry ground beside it.
+fn river_through(turned: bool, depth_m: f32) -> RegionGrid {
+    let mut g = plain();
+    reshape(&mut g, |_, _| 0.0);
+    for f in [&mut g.inner, &mut g.apron] {
+        for row in 0..f.res() {
+            for col in 0..f.res() {
+                let (x, z) = f.local_of(row, col);
+                let i = (row * f.res() + col) as usize;
+                let across = if turned { z } else { x };
+                if across.abs() < 3.0 * TEXEL_M {
+                    let ribbon = (12.0 - across.abs()) as f32;
+                    f.river_mut()[i] =
+                        crate::region::grid::encode_river(ribbon, 0.0, 0.5, across as f32);
+                    f.water_level_m_mut()[i] = depth_m;
+                }
+            }
+        }
+    }
+    g
+}
+
+/// A river washes over the ground inside its banks where it stands over it, and nowhere else,
+/// however high its water beside the bank.
+#[test]
+fn a_river_washes_over_its_channel_only() {
+    let over = |depth_m: f32, x: f64| sites::washes_over(&river_through(false, depth_m), x, 50.0);
+    assert!(over(2.0, 0.0) && over(2.0, 11.5) && over(2.0, -11.5));
+    assert!(!over(2.0, 12.5) && !over(2.0, -12.5) && !over(2.0, 300.0));
+    assert!(over(0.06, 0.0));
+    assert!(!over(0.04, 0.0) && !over(0.0, 0.0) && !over(-1.0, 0.0));
+}
+
+/// A path loses the stretches that cross water, even a river far narrower than the stretch, and
+/// keeps its others in unbroken runs, however little of it a step looks at.
+#[test]
+fn a_path_loses_only_the_stretches_that_cross_water() {
+    let lu = farmed(400.0);
+    let site = Site {
+        centre: centre(),
+        ..a_site(Tier::Village, 5, 1, false)
+    };
+    let paths: [&[[f64; 2]]; 7] = [
+        // Over the river and on, turning on the far side.
+        &[
+            [-300., 0.],
+            [-100., 0.],
+            [90., 0.],
+            [300., 0.],
+            [300., 400.],
+        ],
+        // Straight over.
+        &[[-200., -150.], [210., 130.]],
+        // Over it twice.
+        &[
+            [-400., 40.],
+            [-40., 50.],
+            [60., 90.],
+            [260., 500.],
+            [70., 520.],
+            [-50., 560.],
+        ],
+        // Along the bank.
+        &[[20., -500.], [20., 500.]],
+        // Out of the water.
+        &[[0., 0.], [50., 0.], [90., 30.]],
+        // Into it.
+        &[[-500., -90.], [-90., -90.], [-90., 70.], [5., 70.]],
+        // A single point is no path.
+        &[[200., 200.]],
+    ];
+    let want: [&[&[usize]]; 7] = [
+        &[&[0, 1], &[2, 3, 4]],
+        &[],
+        &[&[0, 1], &[2, 3, 4]],
+        &[&[0, 1]],
+        &[&[1, 2]],
+        &[&[0, 1, 2]],
+        &[],
+    ];
+    for turned in [false, true] {
+        let g = river_through(turned, 2.0);
+        let across = |p: [f64; 2]| if turned { [p[1], p[0]] } else { p };
+        let laid: Vec<Path> = paths
+            .iter()
+            .enumerate()
+            .map(|(k, p)| Path {
+                points: p.iter().map(|&p| across(p)).collect(),
+                width_m: 1.0 + k as f64,
+            })
+            .collect();
+        let kept: Vec<Path> = laid
+            .iter()
+            .zip(want)
+            .flat_map(|(p, runs)| {
+                runs.iter().map(|run| Path {
+                    points: run.iter().map(|&i| p.points[i]).collect(),
+                    width_m: p.width_m,
+                })
+            })
+            .collect();
+        for n in [1, 7, 30, usize::MAX] {
+            let mut fit = WaterFit::new(
+                &site,
+                Layout {
+                    paths: laid.clone(),
+                    ..Layout::default()
+                },
+            );
+            let fitted = (0..10_000)
+                .find_map(|_| fit.step(&inputs(&g, &lu, &[]), n))
+                .expect("it ends")
+                .expect("no house to lose");
+            assert_eq!(fitted.paths, kept, "turned {turned}, {n} a step");
+        }
+    }
+}
+
+/// A street village's plots: each house's front stands the setback off its street, the houses
+/// of a side a frontage apart and those across half a frontage along, its path runs from its
+/// door to the street's middle, and the street runs a frontage past the plots at each end.
+#[test]
+fn a_street_villages_houses_front_its_street() {
+    const FRONTAGE_M: f64 = 14.0;
+    const FRONT_M: f64 = 5.0;
+    let mut streets = 0;
+    for seed in 0..60 {
+        for n in [2u32, 9, 12, 28] {
+            let l = layout(&Site {
+                style: Style::Medieval,
+                farming: false,
+                ..a_site(Tier::Hamlet, seed, n, false)
+            });
+            let street = l.paths.last().unwrap();
+            // A green village has its lane; a street village a spur for each house and its street.
+            if l.paths.len() != n as usize + 1 || l.paths.iter().any(|p| p.points.len() > 2) {
+                continue;
+            }
+            streets += 1;
+            let [a, b] = [street.points[0], street.points[1]];
+            let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+            let along = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+            let uv = |p: [f64; 2]| {
+                [
+                    p[0] * along[0] + p[1] * along[1],
+                    p[1] * along[0] - p[0] * along[1],
+                ]
+            };
+            let per_side = f64::from(n.div_ceil(2));
+            assert!((len - (per_side + 2.0) * FRONTAGE_M).abs() < 1e-6, "{len}");
+            assert!((uv(a)[0] + len / 2.0).abs() < 1e-6 && uv(a)[1].abs() < 1e-6);
+            let mut sides = [Vec::new(), Vec::new()];
+            for (k, house) in l.buildings.iter().enumerate() {
+                let f = house.footprint;
+                let [u, v] = uv(f.centre);
+                assert!((v.abs() - f.half[1] - FRONT_M).abs() < 1e-6, "{f:?}");
+                assert!((3.4..=4.6).contains(&f.half[0]), "{f:?}");
+                assert!(
+                    (11.0 * 0.85 / 2.0..=11.0 * 1.15 / 2.0).contains(&f.half[1]),
+                    "{f:?}"
+                );
+                let turned = (f.yaw.sin() * along[0] + f.yaw.cos() * along[1]).abs();
+                assert!(turned < 1e-6, "{f:?} turned off its street");
+                sides[usize::from(v > 0.0)].push(u);
+                let [door, middle] = [uv(l.paths[k].points[0]), uv(l.paths[k].points[1])];
+                assert!((door[0] - u).abs() < 1e-6 && (middle[0] - u).abs() < 1e-6);
+                assert!((door[1] - v.signum() * FRONT_M).abs() < 1e-6);
+                assert!(middle[1].abs() < 1e-6);
+            }
+            for side in &mut sides {
+                side.sort_by(f64::total_cmp);
+                for w in side.windows(2) {
+                    assert!((w[1] - w[0] - FRONTAGE_M).abs() < 1e-6, "{side:?}");
+                }
+            }
+            let apart = (sides[0][0] - sides[1][0]).abs();
+            assert!((apart - FRONTAGE_M / 2.0).abs() < 1e-6, "{sides:?}");
+            if n.is_multiple_of(2) {
+                let mean = sides.iter().flatten().sum::<f64>() / f64::from(n);
+                assert!(mean.abs() < 1e-6, "{sides:?}");
+            }
+        }
+    }
+    assert!(streets >= 40, "{streets}");
+}
+
+/// Longhouse villages of both kinds are long, low, thatched sheds: the open ones all near the
+/// north-west, the palisaded ones each turned its own way, with a plot empty here and there.
+#[test]
+fn longhouse_villages_build_long_thatched_houses() {
+    let mut yaws = Vec::new();
+    for seed in 0..12 {
+        for (style, n, height, half) in [
+            (Style::Longhouses, 30, 5.0..=7.0, 17.0 * 0.5..=17.0 * 0.85),
+            (Style::Stockade, 12, 5.5..=7.0, 24.0 * 0.45..=24.0 * 0.95),
+        ] {
+            let l = layout(&Site {
+                style,
+                ..a_site(Tier::Village, seed, n, false)
+            });
+            let houses: Vec<_> = l
+                .buildings
+                .iter()
+                .filter(|b| b.form != layout::FORM_PALISADE)
+                .collect();
+            assert_eq!(houses.len(), n as usize, "{style:?}");
+            let mut turns: Vec<f64> = Vec::new();
+            for b in houses {
+                assert_eq!(b.form, FORM_SHELTER, "{style:?}");
+                assert_eq!(b.material, layout::MATERIAL_REED, "{style:?}");
+                assert!(
+                    height.contains(&f64::from(b.height_m)),
+                    "{style:?}: {}",
+                    b.height_m
+                );
+                assert!(half.contains(&b.footprint.half[0]), "{style:?}: {b:?}");
+                turns.push(b.footprint.yaw);
+            }
+            turns.sort_by(f64::total_cmp);
+            let spread = turns[turns.len() - 1] - turns[0];
+            if style == Style::Longhouses {
+                let off = (turns[0] - 0.75 * std::f64::consts::PI).abs();
+                assert!(off <= 0.3 + 1e-9 && spread < 1e-9, "{turns:?}");
+            } else {
+                assert!(spread > 0.05, "{turns:?}");
+            }
+            yaws.push(turns[0]);
+        }
+    }
+    yaws.dedup();
+    assert!(yaws.len() > 12);
+}
+
+/// The gazetteer's bins give every site whose ground may reach `reach` of a point, across the
+/// date line and beside the poles too, without going through the whole table.
+#[test]
+fn the_sites_near_a_point_are_all_found() {
+    let sites = documented::shipped_sites();
+    let angle = |a: GeoDir, b: GeoDir| a.0.dot(b.0).clamp(-1.0, 1.0).acos() * 6_371_000.0;
+    let mut found = 0;
+    for (lat, lon) in [
+        (41.9, 12.5),
+        (31.3, 45.6),
+        (37.0, 0.02),
+        (30.0, 31.0),
+        (52.0, -0.1),
+        (-13.5, -72.0),
+        (66.0, 179.9),
+        (64.0, -179.9),
+        (89.0, 40.0),
+        (-89.5, 0.0),
+    ] {
+        let here = latlon_to_geo(lat, lon);
+        for reach in [0.0, 5_000.0, 160_000.0, 600_000.0] {
+            let near: std::collections::HashSet<usize> =
+                documented::nearby_indices(sites, here, reach).collect();
+            for (k, s) in sites.iter().enumerate() {
+                let d = angle(here, s.centre) - s.radius_m() * std::f64::consts::SQRT_2;
+                if d <= reach {
+                    assert!(near.contains(&k), "{lat} {lon} {reach}: {}", s.name);
+                    found += 1;
+                }
+            }
+            if lat.abs() < 60.0 && reach <= 160_000.0 {
+                assert!(near.len() * 4 < sites.len(), "{lat} {lon}: {}", near.len());
+            }
+        }
+    }
+    assert!(found > 1_000, "{found}");
+}
+
+/// A footprint carried into a region's frame and back into its site's is the same footprint.
+#[test]
+fn a_footprint_carries_to_the_region_and_back() {
+    let basis = plain().spec.frame().basis();
+    let site = Site {
+        centre: basis.local_to_dir(120_000.0, -90_000.0),
+        ..a_site(Tier::Village, 5, 1, false)
+    };
+    let carry = field::SiteCarry::new(&basis, &site).unwrap();
+    assert!(carry.turn.abs() > 1e-3);
+    let b = Building {
+        footprint: OrientedRect {
+            centre: [140.0, -60.0],
+            half: [9.0, 4.0],
+            yaw: 0.8,
+        },
+        height_m: 5.0,
+        form: FORM_HOUSE,
+        material: layout::MATERIAL_REED,
+    };
+    let there = carry.building(&basis, &b).unwrap();
+    let back = carry.local_footprint(&basis, &there.footprint).unwrap();
+    assert!((back.yaw - 0.8).abs() < 1e-9, "{back:?}");
+    assert!((back.centre[0] - 140.0).hypot(back.centre[1] + 60.0) < 1e-3);
+    assert_eq!(back.half, b.footprint.half);
+}
+
+/// A Harappan citadel stands across the open strip west of the lower town and a little north of
+/// its middle, and the whole plan is centred on its site.
+#[test]
+fn a_citadel_stands_north_of_its_towns_middle() {
+    let site = Site {
+        setting: Setting::OPEN,
+        ..a_site(Tier::Town, 11, 3_600, true)
+    };
+    let l = harappan::city(&site, 3_600);
+    let mound = l
+        .buildings
+        .iter()
+        .find(|b| b.form == layout::FORM_MOUND)
+        .unwrap();
+    let mut boxes = [[[f64::MAX; 2], [f64::MIN; 2]]; 2];
+    for b in &l.buildings {
+        let town = b.form != layout::FORM_MOUND && !harappan::stands_on(mound, b);
+        for [x, z] in b.footprint.corners() {
+            // In the plan's axes: the mound's.
+            let (s, c) = mound.footprint.yaw.sin_cos();
+            let p = [x * c - z * s, x * s + z * c];
+            let [lo, hi] = &mut boxes[usize::from(!town)];
+            for k in 0..2 {
+                lo[k] = lo[k].min(p[k]);
+                hi[k] = hi[k].max(p[k]);
+            }
+        }
+    }
+    let [[tlo, thi], [clo, chi]] = boxes;
+    assert!((tlo[0] - chi[0] - 160.0).abs() < 1e-6, "{chi:?} {tlo:?}");
+    let north = (tlo[1] + thi[1]) / 2.0 - (clo[1] + chi[1]) / 2.0;
+    assert!((north - 0.12 * (thi[1] - tlo[1])).abs() < 1e-6, "{north}");
+    for k in 0..2 {
+        let middle = tlo[k].min(clo[k]) + thi[k].max(chi[k]);
+        assert!(middle.abs() < 1e-6, "{middle}");
+    }
 }

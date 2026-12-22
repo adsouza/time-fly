@@ -21,7 +21,7 @@ fn range(age: f64, lat: f64, lon: f64) -> bool {
 
 // Generic Crocodylus. Allow estuaries only in the American and
 // Indo-Pacific coastal ranges. The same bank test excludes open ocean.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 enum Habitat {
     Inland,
     Coastal,
@@ -35,14 +35,8 @@ fn crocodile(age: f64, lat: f64, lon: f64) -> Option<Habitat> {
     let within = |south: f64, north: f64, west: f64, east: f64| {
         (south..=north).contains(&lat) && (west..=east).contains(&lon)
     };
-    if within(-26., 15., -17., 42.)
-        || within(-25., -12., 43., 50.)
-        || within(15., 23.5, 30., 34.)
-        || within(7., 27.5, 68., 89.)
-        || within(10., 20., 96., 106.)
-    {
-        return Some(Habitat::Inland);
-    }
+    // The estuarine crocodile's coasts first: Sri Lanka, the Coromandel coast and the Sundarbans
+    // lie inside the mugger's India below.
     if within(-18., -10., 122., 146.)
         || within(-10., 10., 95., 155.)
         || within(5., 16., 79., 82.)
@@ -50,6 +44,14 @@ fn crocodile(age: f64, lat: f64, lon: f64) -> Option<Habitat> {
         || within(5., 18., 117., 126.)
     {
         return Some(Habitat::Both);
+    }
+    if within(-26., 15., -17., 42.)
+        || within(-25., -12., 43., 50.)
+        || within(15., 23.5, 30., 34.)
+        || within(7., 27.5, 68., 89.)
+        || within(10., 20., 96., 106.)
+    {
+        return Some(Habitat::Inland);
     }
     if age <= 3e6 {
         if within(5., 10., -73., -62.) {
@@ -206,5 +208,75 @@ mod tests {
         assert!(!range(0., 30., 114.));
         assert!(!range(0., 30., 31.));
         assert!(!range(0., 35., -85.));
+    }
+
+    /// Every coast and river the rows name has its crocodiles, and the places just outside them
+    /// (over the sea, up in the hills, on the wrong side of an ocean) have none.
+    #[test]
+    fn wildlife_crocodiles_by_place() {
+        let at = |lat, lon| crocodile(0., lat, lon);
+        for (place, lat, lon) in [
+            ("Okavango", -19., 23.),
+            ("Madagascar", -18., 47.),
+            ("Aswan", 23., 32.8),
+            ("Chambal", 26.5, 78.),
+            ("Tonlé Sap", 12.8, 104.),
+            ("Orinoco llanos", 7.5, -68.),
+        ] {
+            assert_eq!(at(lat, lon), Some(Habitat::Inland), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Kakadu", -12.6, 132.5),
+            ("Borneo", 1., 114.),
+            ("Sri Lanka", 7., 80.),
+            ("Sundarbans", 21.9, 89.),
+            ("Palawan", 10., 118.5),
+        ] {
+            assert_eq!(at(lat, lon), Some(Habitat::Both), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Everglades", 25.2, -80.9),
+            ("Cuba", 22., -79.),
+            ("Tárcoles", 9.8, -84.6),
+            ("Guayaquil", -2.5, -79.9),
+            ("Margarita", 11., -64.),
+        ] {
+            assert_eq!(at(lat, lon), Some(Habitat::Coastal), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Cairo", 30., 31.2),
+            ("Riyadh", 20., 46.),
+            ("Tibet", 31., 85.),
+            ("Yunnan", 25., 102.),
+            ("Taiwan", 23.5, 121.),
+            ("Tenerife", 28.3, -16.5),
+            ("New Orleans", 30., -90.),
+            ("Manaus", -3.1, -60.),
+            ("Lima", -12., -77.),
+            ("Llanos' longitude in the Atlantic", 7.5, -40.),
+            ("Llanos' longitude over Patagonia", -45., -70.),
+            ("Llanos mirrored east", 7.5, 60.),
+            ("North Atlantic", 40., -40.),
+        ] {
+            assert_eq!(at(lat, lon), None, "{place}");
+        }
+    }
+
+    /// The Chinese alligator of the last century keeps to the lower Yangtze; before, to the
+    /// river's plain up to the middle lakes; neither anywhere else at that latitude or longitude.
+    #[test]
+    fn wildlife_chinese_alligators_shrank_to_the_lower_yangtze() {
+        for (lat, lon, today, before) in [
+            (30.9, 118.8, true, true),
+            (30., 114., false, true),
+            (32., 121., false, true),
+            (31., 105., false, false),
+            (31., 125., false, false),
+            (40., 116., false, false),
+            (25., 115., false, false),
+        ] {
+            assert_eq!(range(99., lat, lon), today, "{lat} {lon} today");
+            assert_eq!(range(100., lat, lon), before, "{lat} {lon} before");
+        }
     }
 }

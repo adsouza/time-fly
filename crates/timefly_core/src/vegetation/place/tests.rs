@@ -1254,3 +1254,134 @@ fn dry_beach_sand_keeps_off_swash_mangroves_ice_and_polar_shores() {
     assert!(!dry_beach_sand(&slope, 5.0, 0.0));
     assert!(dry_beach_sand(&slope, 45.0, 0.0));
 }
+
+/// Water counts as near out to [`SHORE_REACH_M`] on every side of it, from the shore itself on,
+/// and the water fade answers for ground far from any without a look at it.
+#[test]
+fn drawn_water_is_near_within_the_shores_reach() {
+    use super::near_drawn_water;
+    // Ground rising 0.05 m a metre out of the water, whose edge (drawn deeper than 5 cm) is the
+    // line 1 m into it.
+    for k in 0..8 {
+        let (s, c) = (f64::from(k) * std::f64::consts::FRAC_PI_4).sin_cos();
+        let mut g = grid_with(
+            dir(7.0, 14.6),
+            YearsBp(0.0),
+            BiomeClass::MonsoonSavanna,
+            Continent::Africa,
+            60,
+            |x, z| (0.05 * (x * c + z * s)) as f32,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            f.water_level_m_mut().fill(0.0);
+            for e in f.ecology_mut() {
+                e[super::ECOLOGY_WATER_FADE] = 0;
+            }
+        }
+        // Up the slope and 3 km along the shore from the middle.
+        let near = |g: &RegionGrid, up: f64| {
+            near_drawn_water(g, up * c - 3_000.0 * s, up * s + 3_000.0 * c)
+        };
+        for up in [-500.0, -10.0, 0.0, 10.0, 18.5] {
+            assert!(near(&g, up), "{k}: {up}");
+        }
+        for up in [19.5, 30.0, 500.0] {
+            assert!(!near(&g, up), "{k}: {up}");
+        }
+    }
+}
+
+/// The water fade answers only where all four texels round the point carry it, the texels are
+/// fine enough, and the apron too where it shows.
+#[test]
+fn a_full_water_fade_answers_without_probing() {
+    use super::near_drawn_water;
+    use crate::region::grid::{Field, RegionSpec};
+    use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+    // A flooded region, 586 m texels, whose fades alone may say otherwise.
+    let grid = |inner_fade: u8, apron_res: u32, apron_fade: u8| {
+        let field = |res: u32, size_m: f64, fade: u8| {
+            let n = (res * res) as usize;
+            let mut f = Field::dry(res, size_m, vec![-5.0; n], vec![[0; 4]; n]);
+            f.water_level_m_mut().fill(0.0);
+            for e in f.ecology_mut() {
+                e[super::ECOLOGY_WATER_FADE] = fade;
+            }
+            f
+        };
+        RegionGrid {
+            spec: RegionSpec::new(dir(7.0, 14.6), YearsBp(0.0), 1),
+            inner: field(513, REGION_SIZE_M, inner_fade),
+            apron: field(apron_res, APRON_SIZE_M, apron_fade),
+            boulders: Vec::new(),
+        }
+    };
+    let edge = REGION_SIZE_M / 2.0 - 100.0;
+    let full = grid(255, 129, 255);
+    assert!(!near_drawn_water(&full, 100.0, 100.0));
+    // The apron's texels are too wide to answer where the apron shows.
+    assert!(near_drawn_water(&full, edge, 0.0));
+    assert!(near_drawn_water(&grid(254, 129, 255), 100.0, 100.0));
+    let mut one = grid(255, 129, 255);
+    let col = 513 / 2;
+    one.inner.ecology_mut()[(col * 513 + col) as usize][super::ECOLOGY_WATER_FADE] = 200;
+    assert!(near_drawn_water(&one, 100.0, 100.0));
+    assert!(!near_drawn_water(&one, 2_000.0, 100.0));
+}
+
+/// Plants keep a margin off a rock's foot from their base; a boulder from its own side.
+#[test]
+fn a_boulder_keeps_its_own_width_off_a_rock() {
+    use super::{ROCK_MARGIN_M, on_rock};
+    let rock = crate::voxel::testkit::every_kind()[0];
+    let plant = |kind: PlantKind, x: f64| Plant {
+        kind,
+        local_m: rock.seat_m + rock.dir_to_region(bevy_math::Vec3::X * x as f32),
+        height_m: 2.0,
+        yaw: 0.0,
+        seed: 1,
+        biome: BiomeClass::Mediterranean,
+        era: vegetation_era(YearsBp(0.0)),
+    };
+    // The end of its foot along its own first axis.
+    let foot = f64::from(rock.local_bounds().1.x);
+    for (kind, margin) in [
+        (PlantKind::Boulder, ROCK_MARGIN_M + 2.0),
+        (PlantKind::BroadleafTree, ROCK_MARGIN_M),
+    ] {
+        let margin = f64::from(margin);
+        assert!(
+            on_rock(&[rock], &plant(kind, foot + margin - 0.05)),
+            "{kind:?}"
+        );
+        assert!(
+            !on_rock(&[rock], &plant(kind, foot + margin + 0.05)),
+            "{kind:?}"
+        );
+        assert!(!on_rock(&[], &plant(kind, 0.0)));
+    }
+}
+
+/// Sand-sea biomes on dry, open ground are the desert's floor; other biomes are not.
+#[test]
+fn only_a_sandy_biome_is_a_desert_floor() {
+    let at = |biome| {
+        let mut g = grid_with(
+            dir(23.0, 10.0),
+            YearsBp(0.0),
+            biome,
+            Continent::Africa,
+            60,
+            |_, _| 300.0,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            for s in f.surface_mut() {
+                s[2] = 0;
+            }
+        }
+        super::desert_floor(&g, 0.0, 0.0)
+    };
+    assert!(at(BiomeClass::HotDesert));
+    assert!(!at(BiomeClass::MonsoonSavanna));
+    assert!(!at(BiomeClass::TemperateBroadleaf));
+}

@@ -893,3 +893,35 @@ pub fn bazaar_rect(b: &super::city::SiteBazaar) -> OrientedRect {
         yaw: (-b.way[1]).atan2(b.way[0]),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settlement::layout::{FORM_HOUSE, MATERIAL_REED};
+
+    /// A layout's bounds are its houses' box and the margin round it, wherever it stands.
+    #[test]
+    fn a_layouts_bounds_hold_its_houses_and_the_margin() {
+        let house = |centre: [f64; 2]| Building {
+            footprint: OrientedRect {
+                centre,
+                half: [5.0, 3.0],
+                yaw: 0.0,
+            },
+            height_m: 4.0,
+            form: FORM_HOUSE,
+            material: MATERIAL_REED,
+        };
+        let layout = Layout {
+            buildings: vec![
+                house([100.0, 40.0]),
+                house([20.0, -30.0]),
+                house([60.0, 90.0]),
+            ],
+            ..Layout::default()
+        };
+        let b = built_bounds(&layout, 7.0).unwrap();
+        assert_eq!((b.centre, b.half, b.yaw), ([60.0, 30.0], [52.0, 70.0], 0.0));
+        assert!(built_bounds(&Layout::default(), 7.0).is_none());
+    }
+}

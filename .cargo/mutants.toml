@@ -1,50 +1,57 @@
 # cargo-mutants configuration. See docs/testing/mutation-testing.md.
 #
 # Equivalent mutants: these source changes cannot alter any output, so no test can catch them.
-# Each pattern pins one file:line:column so nothing else in the function is hidden. If you edit
-# one of these lines, re-check the location (cargo mutants --list | grep <file>).
+# Each pattern pins one file, column, change and function, so little else in the function is
+# hidden. It leaves the line number open (`\d+`), because an edit further up the file moves it: by
+# 2026-12-22 all but three of the numbers once pinned here had moved off their code. If you edit
+# one of these lines, re-check it (cargo mutants -p timefly_core --list --no-config | grep <file>).
 exclude_re = [
+    # Not equivalent, but not worth a runner's time (7% of the core's mutants on 2026-12-22).
+    # The sign of one coordinate in a hand-drawn culture outline: no test can know the map, and
+    # a flipped sign shows on it.
+    'timefly_core/src/culture/\S+: delete -$',
+    # The arithmetic of the memory estimates. Replacing a whole estimate is still tried.
+    'replace [-+*/%]=? with \S+ in (\S+::)?(working_|routed_)?bytes$',
+
     # SHA-256 Ch: (e & f) and (!e & g) never share a set bit, so XOR equals OR.
-    'timefly_core/src/sha256\.rs:44:30: replace \^ with \|',
+    'timefly_core/src/sha256\.rs:\d+:30: replace \^ with \|',
     # SHA-256 Maj: for three bits, XOR of the pairwise ANDs equals their OR.
-    'timefly_core/src/sha256\.rs:51:31: replace \^ with \|',
-    'timefly_core/src/sha256\.rs:51:41: replace \^ with \|',
+    'timefly_core/src/sha256\.rs:\d+:31: replace \^ with \|',
+    'timefly_core/src/sha256\.rs:\d+:41: replace \^ with \|',
     # Cube face sign test: the major component is zero only for the zero vector.
-    'timefly_core/src/cube\.rs:79:14: replace > with >= in face_coords',
-    'timefly_core/src/cube\.rs:85:14: replace > with >= in face_coords',
-    'timefly_core/src/cube\.rs:90:17: replace > with >= in face_coords',
+    'timefly_core/src/cube\.rs:\d+:(14|17): replace > with >= in face_coords',
     # 100 tenths is exactly 10 million either way ("10 million years ago").
-    'timefly_core/src/deep_time\.rs:96:15: replace < with <= in format_years_bp',
+    'timefly_core/src/deep_time\.rs:\d+:15: replace < with <= in format_years_bp',
     # Pole test: differs only at a horizontal length of exactly 1e-12, within 1e-12 of a pole,
     # where longitude is meaningless.
-    'timefly_core/src/geo\.rs:32:23: replace < with <= in geo_to_latlon',
+    'timefly_core/src/geo\.rs:\d+:23: replace < with <= in geo_to_latlon',
     # Skipping zero-weight samples only saves work: blend_endpoints_m drops them anyway.
-    'timefly_core/src/globe\.rs:305:20: replace match guard weights\[e\] != 0\.0 with true',
+    'timefly_core/src/globe\.rs:\d+:20: replace match guard weights\[e\] != 0\.0 with true',
     # The globe drag's camera-distance cap: with today's constants it allows 90° everywhere
     # below the top altitude, and at the top (where it allows exactly the base elevation) the
     # steepest look already leaves no drag up. These changes to the cap's sine only loosen it
     # (or flip it past ±1 into the clamp), so none can show; shrinking the cap (column 25)
     # can, and is caught.
-    'timefly_core/src/flight/chase\.rs:184:(31|35|39|43|48|55|59|71): .* in globe_look_offset_range',
+    'timefly_core/src/flight/chase\.rs:\d+:(31|35|39|43|48|59|71): .* in globe_look_offset_range',
+    'timefly_core/src/flight/chase\.rs:\d+:55: replace \* .* in globe_look_offset_range',
     # The globe pose's 0.06 km distance floor: globe flight is never below 2,000 km, where the
     # chase distance is 1,000 km, so a 60 km floor (`%`) binds no more than 0.06 km does.
-    'timefly_core/src/flight/chase\.rs:207:30: replace / with % in globe_chase_pose',
+    'timefly_core/src/flight/chase\.rs:\d+:30: replace / with % in globe_chase_pose',
     # The final rise adds a zero shortfall either way.
-    'timefly_core/src/flight/chase\.rs:243:14: replace > with >= in lift_above_ground',
+    'timefly_core/src/flight/chase\.rs:\d+:14: replace > with >= in lift_above_ground',
     # A height of exactly 0 maps to 0 either way.
-    'timefly_core/src/flight/chase\.rs:264:26: replace > with >= in chase_distance_m',
-    # Settlements (M5 Task 10). Every tier's blocks are two plots a side, so 2 × 2 = 2 + 2.
-    'timefly_core/src/settlement/layout\.rs:160:50: replace \* with \+ in layout',
+    'timefly_core/src/flight/chase\.rs:\d+:26: replace > with >= in chase_distance_m',
+    # Settlements (M5 Task 10).
     # The water probes' directions are symmetric about the x axis and all of them are read, so
     # mirroring them in z changes nothing.
-    'timefly_core/src/settlement/sites\.rs:91:68: replace \+ with - in ground_at',
+    'timefly_core/src/settlement/sites\.rs:\d+:68: replace \+ with - in ground_at',
     # Exact equality of two distances at a clearance or region edge: no input lands there.
-    'timefly_core/src/settlement/sites\.rs:277:41: replace < with <= in decide_cell',
-    'timefly_core/src/settlement/sites\.rs:432:47: replace < with <= in covered_documented',
+    'timefly_core/src/settlement/sites\.rs:\d+:41: replace < with <= in decide_cell',
+    'timefly_core/src/settlement/sites\.rs:\d+:47: replace < with <= in covered_documented',
     # A guard: the seed's unit value is below 1, so the drawn count never exceeds hi − lo.
-    'timefly_core/src/settlement/sites\.rs:284:93: replace - with \+ in decide_cell',
+    'timefly_core/src/settlement/sites\.rs:\d+:93: replace - with \+ in decide_cell',
     # Widening the documented sites' prefilter only: the tile test and the clearance distance
     # filter what it passes.
-    'timefly_core/src/settlement/sites\.rs:380:52: replace \+ with \* in documented_near',
-    'timefly_core/src/settlement/sites\.rs:382:25: replace && with \|\| in documented_near',
+    'timefly_core/src/settlement/sites\.rs:\d+:52: replace \+ with \* in documented_near',
+    'timefly_core/src/settlement/sites\.rs:\d+:25: replace && with \|\| in documented_near',
 ]

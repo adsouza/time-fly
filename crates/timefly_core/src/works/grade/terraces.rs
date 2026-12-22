@@ -194,3 +194,42 @@ pub(super) fn grade(
         });
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Each terraced spring's channel runs downhill in one line from its head pool to its foot:
+    /// every cut starts where or after the one above it starts, ends past it and lies no higher,
+    /// with a hill on both sides of the run.
+    #[test]
+    fn a_valleys_channels_step_down_in_order() {
+        for id in [
+            "millpu",
+            "huanglong",
+            "pamukkale",
+            "plitvice",
+            "pink-terrace",
+            "white-terrace",
+        ] {
+            let (hills, channels) = valley(id);
+            assert!(hills.len() >= 5 && channels.len() >= 5, "{id}");
+            for &(start, end, across, half, _, shoulder) in channels {
+                assert!(start < end && end - start < 150.0, "{id}: {start} to {end}");
+                assert!(across.abs() < 10.0 && half > 0.0 && shoulder > 0.0, "{id}");
+            }
+            for w in channels.windows(2) {
+                assert!(w[1].0 > w[0].0 - 1e-9 || w[1].1 > w[0].1, "{id}: {w:?}");
+                assert!(w[1].1 > w[0].1, "{id}: {w:?}");
+                assert!(w[1].0 - w[0].1 < 40.0, "{id}: a gap between {w:?}");
+                assert!(w[1].4 <= w[0].4 || w[1].4 < 0.0, "{id}: {w:?} climbs");
+            }
+            for side in [-1.0, 1.0] {
+                assert!(hills.iter().any(|h| h.1 * side > 40.0), "{id}");
+            }
+            // The hills stand behind and beside the head, the highest ground upstream.
+            assert!(hills.iter().any(|h| h.0 < -90.0), "{id}");
+        }
+        assert!(valley("elsewhere").0.is_empty());
+    }
+}

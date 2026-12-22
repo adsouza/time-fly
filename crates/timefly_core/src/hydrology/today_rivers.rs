@@ -3581,4 +3581,53 @@ mod tests {
             }
         }
     }
+
+    /// A course goes where both its points lie within [`SMALL_COURSE_CLEAR_KM`] of a protected
+    /// point, in whichever direction from it.
+    #[test]
+    fn small_courses_keep_their_distance_every_way() {
+        for (lat, lon) in [(0.3, 0.2), (47.0, 8.0), (-33.0, 151.0), (12.0, -120.0)] {
+            let line = [(lat, lon)];
+            for k in 0..24 {
+                let (s, c) = (f64::from(k) * std::f64::consts::TAU / 24.0).sin_cos();
+                let at = |km: f64| {
+                    let north = lat + km * c / 111.195;
+                    (north, lon + km * s / (111.195 * f64::to_radians(lat).cos()))
+                };
+                let course = |km: f64| TodayRiver {
+                    name: String::new(),
+                    scalerank: 8,
+                    points: vec![at(km), at(km + 0.1)],
+                };
+                let kept = |km: f64| !small_course_pieces(&[course(km)], &[&line]).is_empty();
+                assert!(!kept(1.0) && !kept(11.8), "{lat} {lon} {k}");
+                assert!(kept(12.1) && kept(30.0), "{lat} {lon} {k}");
+            }
+        }
+    }
+
+    /// Where courses share a node its bed is the lowest of theirs, with that course's anchor,
+    /// whichever is burnt first.
+    #[test]
+    fn a_shared_node_takes_the_lowest_bed() {
+        let level = |bed: f32, anchor: DVec3| CourseLevel {
+            node: 7,
+            level: 50.0,
+            base: 40.0,
+            own: 60.0,
+            last: false,
+            succ: None,
+            bed,
+            anchor,
+        };
+        for beds in [[30.0, 20.0, 25.0], [20.0, 25.0, 30.0], [25.0, 30.0, 20.0]] {
+            let mut burnt = BurntNodes::default();
+            for bed in beds {
+                let anchor = if bed == 20.0 { DVec3::X } else { DVec3::Y };
+                burnt.add(level(bed, anchor));
+            }
+            assert_eq!(burnt.beds(), [(7, 20.0)], "{beds:?}");
+            assert_eq!(burnt.beds[0].1, DVec3::X, "{beds:?}");
+        }
+    }
 }

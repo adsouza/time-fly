@@ -309,4 +309,27 @@ mod tests {
             0.0
         ));
     }
+
+    /// Playgrounds' ground comes in every tone, about evenly, whatever the seeds' pattern, and
+    /// its paint code carries it.
+    #[test]
+    fn playground_tones_vary() {
+        let mut counts = vec![0; TONES as usize];
+        for seed in 0..600 {
+            let p = Playground {
+                park: OrientedRect {
+                    centre: [0.0, 0.0],
+                    half: [20.0, 20.0],
+                    yaw: 0.0,
+                },
+                lawn_m: 3.0,
+                era: Era::Painted,
+                seed,
+            };
+            counts[p.tone() as usize] += 1;
+            assert_eq!(p.code() >> TONE_SHIFT & 3, p.tone());
+        }
+        let even = 600 / TONES as usize;
+        assert!(counts.iter().all(|&c| c > even / 2), "{counts:?}");
+    }
 }

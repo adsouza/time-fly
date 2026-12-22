@@ -174,4 +174,123 @@ mod tests {
         assert_eq!(plain.loss(42, 0.), 0.);
         assert_eq!(plain.loss(41, 100.), 0.);
     }
+
+    /// A row of three nodes on a flat face, `a` draining to `t` (a river) and `t` to `exit`.
+    fn chain(lattice: &CubeLattice) -> ([u32; 3], Routed) {
+        use crate::hydrology::HydroGraph;
+        use crate::hydrology::route::{NO_BASIN, RECEIVER_NONE};
+        let mid = lattice.n / 2;
+        let [a, t, exit] =
+            [0, 1, 2].map(|k| lattice.node(crate::cube::CubeFace::PosX, mid + k, mid));
+        let count = lattice.len() as usize;
+        let mut receiver = vec![RECEIVER_NONE; count];
+        for (from, to) in [(a, t), (t, exit)] {
+            let k = lattice.neighbours(from).iter().position(|n| *n == Some(to));
+            receiver[from as usize] = k.unwrap() as u8;
+        }
+        let mut z = vec![100.0; count];
+        z[a as usize] = 103.0;
+        z[exit as usize] = 96.0;
+        let routed = Routed {
+            filled_m: z.clone(),
+            elevation_m: z,
+            ocean: vec![false; count],
+            receiver,
+            order: vec![exit, t, a],
+            basins: vec![],
+            basin_of: vec![NO_BASIN; count],
+            held: vec![],
+            submerged: vec![],
+            blocked: vec![],
+        };
+        ([a, t, exit], routed)
+    }
+
+    /// Low, flat, watered land beside a river adds its evaporation to the river, less with its
+    /// height over it, its relief, its distance and the river's slope, and none in a dry climate,
+    /// high above the river, off the sea's own outlet or where the rain outdoes the evaporation.
+    #[test]
+    fn low_land_beside_a_river_adds_its_evaporation() {
+        let lattice = CubeLattice { n: 320 };
+        let table = crate::testkit::shipped_table();
+        let ([a, t, exit], routed) = chain(&lattice);
+        let mut own = vec![0.0; routed.elevation_m.len()];
+        own[a as usize] = 10.0;
+        own[t as usize] = 70.0;
+        let hot = Climate {
+            temp_c: 27.0,
+            precip_mm: 550.0,
+        };
+        let desert = Climate {
+            precip_mm: 100.0,
+            ..hot
+        };
+        // The demand on the river, the land climate `c` at `a` and a desert along the river.
+        let demand = |routed: &Routed, own: &[f32], c: Climate, budget: u32| {
+            let mut plain = Floodplains::default();
+            let climate = |v| if v == a { c } else { desert };
+            let mut used = 0;
+            loop {
+                let (done, n) =
+                    plain.step(&lattice, routed, own, |_| false, climate, &table, budget);
+                used += n;
+                if done {
+                    break;
+                }
+            }
+            assert_eq!(used, 6, "each node once up and once down");
+            assert!(plain.demand.keys().all(|&v| v == t), "{:?}", plain.demand);
+            plain.demand.get(&t).copied()
+        };
+        let d = lattice.distance_m(a, t);
+        assert!(d < 45_000.0, "{d}");
+        let slope = 4.0 / lattice.distance_m(t, exit);
+        let area = lattice.area_m2(a);
+        let deficit_m3s =
+            f64::from(table.channel_water_deficit_mm(hot)) / 1e3 * area / SECONDS_PER_YEAR;
+        assert!(deficit_m3s > 1.0, "{deficit_m3s}");
+        // Half the rain's ramp (400 to 700 mm), three of the twelve metres up.
+        let wet = 0.5 * (1.0 - 3.0 / 12.0) * (1.0 - d / 60_000.0) * (1.0 - slope / 0.001);
+        let want = (deficit_m3s + 10.0) * wet * MAX_INUNDATION_WEIGHT;
+        let got = f64::from(demand(&routed, &own, hot, 100).unwrap());
+        assert!((got - want).abs() < 1e-3 * want, "{got} for {want}");
+        assert_eq!(demand(&routed, &own, hot, 1).map(f64::from), Some(got));
+        // Two of the eight cells round it 15 m higher: half the relief it bears.
+        let mut hilly = routed.clone();
+        let (face, col, row) = lattice.face_col_row(a);
+        for (dc, dr) in [(0, 2), (0, -2)] {
+            let v = lattice.node(face, col, row.checked_add_signed(dr).unwrap() + dc);
+            hilly.elevation_m[v as usize] += 15.0;
+        }
+        let half = f64::from(demand(&hilly, &own, hot, 100).unwrap());
+        assert!((half - got / 2.0).abs() < 1e-3 * got, "{half} of {got}");
+        // A river's own cell pays its losses along the reach first.
+        let paid = |q: f32| {
+            let mut own = own.clone();
+            own[a as usize] = q;
+            let reach = table.reach_loss_m3s(hot, q, d, 3.0, area);
+            let extra = f64::from(demand(&routed, &own, hot, 100).unwrap_or(0.0));
+            (
+                extra,
+                (deficit_m3s + f64::from(q - reach)) * wet * MAX_INUNDATION_WEIGHT,
+            )
+        };
+        let (extra, want) = paid(30.0);
+        assert!((extra - want).abs() < 1e-3 * want, "{extra} for {want}");
+        // Nothing where it is dry, high up, or wetter than it evaporates.
+        assert_eq!(demand(&routed, &own, desert, 100), None);
+        let mut high = routed.clone();
+        high.elevation_m[a as usize] = 112.0;
+        assert_eq!(demand(&high, &own, hot, 100), None);
+        let rainforest = Climate {
+            precip_mm: 9_000.0,
+            ..hot
+        };
+        assert_eq!(demand(&routed, &own, rainforest, 100), None);
+        let mut coast = routed.clone();
+        coast.ocean[t as usize] = true;
+        coast.receiver[t as usize] = crate::hydrology::route::RECEIVER_NONE;
+        coast.order = vec![exit, a, t];
+        assert_eq!(demand(&coast, &own, hot, 100), None);
+    }
 }

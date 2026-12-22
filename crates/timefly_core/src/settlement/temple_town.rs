@@ -467,3 +467,78 @@ pub fn colonnades(length: f64, width: f64) -> (f64, Vec<[f64; 2]>) {
     }
     (step - COLONNADE_GAP_M, out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Whichever side of its ring a house stands on and whichever way it faces, its front stands
+    /// on the street's edge of its plot, its depth fills most of the plot behind, and its path
+    /// runs from its door to the middle of the street before it.
+    #[test]
+    fn a_house_fronts_its_street_on_every_side() {
+        let band = [54.0, 69.0];
+        for (side, out) in [[0.0, -1.0], [1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]]
+            .into_iter()
+            .enumerate()
+        {
+            // Along the side: turned a quarter clockwise (seen from above, z south) from `out`.
+            let along = [-out[1], out[0]];
+            for faces_in in [true, false] {
+                let (house, path) = house(
+                    Plot {
+                        side,
+                        along: 20.0,
+                        band,
+                        faces_in,
+                    },
+                    1.1,
+                    5.0,
+                );
+                let r = |p: [f64; 2]| p[0] * out[0] + p[1] * out[1];
+                let t = |p: [f64; 2]| p[0] * along[0] + p[1] * along[1];
+                let f = house.footprint;
+                let depth = 0.8 * 15.0;
+                let (front, mid, street) = if faces_in {
+                    (54.0, 54.0 + depth / 2.0, 54.0 - 4.5)
+                } else {
+                    (69.0, 69.0 - depth / 2.0, 69.0 + 4.5)
+                };
+                assert!((r(f.centre) - mid).abs() < 1e-9, "{side} {faces_in}: {f:?}");
+                assert!((t(f.centre) - 20.0).abs() < 1e-9, "{side}: {f:?}");
+                let (deep, wide) = if out[0] == 0.0 {
+                    (f.half[1], f.half[0])
+                } else {
+                    (f.half[0], f.half[1])
+                };
+                assert!((deep - depth / 2.0).abs() < 1e-9 && (wide - 7.5 * 0.55).abs() < 1e-9);
+                assert!((r(path.points[0]) - front).abs() < 1e-9, "{path:?}");
+                assert!((r(path.points[1]) - street).abs() < 1e-9, "{path:?}");
+                assert!(path.points.iter().all(|&p| (t(p) - 20.0).abs() < 1e-9));
+            }
+        }
+    }
+
+    /// The plots of a ring stand evenly along each side, the same on both of its halves, clear
+    /// of the axial street in the middle.
+    #[test]
+    fn a_rings_plots_are_even_and_leave_the_axial_street_open() {
+        let plots = side_plots([54.0, 69.0], true);
+        for side in 0..4 {
+            let at: Vec<f64> = plots
+                .iter()
+                .filter(|p| p.side == side)
+                .map(|p| p.along)
+                .collect();
+            assert!(at.len() >= 10 && at.len().is_multiple_of(2), "{at:?}");
+            for (a, b) in at.iter().zip(at.iter().rev()) {
+                assert!((a + b).abs() < 1e-9, "{at:?}");
+            }
+            let pitch = at[1] - at[0];
+            assert!(pitch >= HOUSE_M[0] * 1.1 + HOUSE_GAP_M);
+            assert!((at[0] - pitch / 2.0 + 54.0).abs() < 1e-9, "{at:?}");
+            let middle = at.windows(2).map(|w| w[1] - w[0]).fold(0.0, f64::max);
+            assert!(middle >= AXIAL_STREET_M + HOUSE_M[0], "{at:?}");
+        }
+    }
+}

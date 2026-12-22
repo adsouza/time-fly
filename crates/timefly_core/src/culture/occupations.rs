@@ -378,3 +378,50 @@ impl Area {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Western Sahara's captions by date and place: nothing before Spain's claim of 1884, which
+    /// held on paper south of 26° N, then to the north from 1912, occupation from 1934 (at
+    /// Dakhla from December 1884), and the divisions since 1975.
+    #[test]
+    fn western_sahara_by_date_and_place() {
+        use Area::{SaharaEast, SaharaWest};
+        let (north, south, dakhla) = ((-12.5, 27.0), (-13.5, 22.0), (-15.93, 23.7));
+        for (area, (lon, lat), year, want) in [
+            (SaharaWest, south, 1883.9, None),
+            (SaharaWest, south, 1884.0, Some("Spanish claim")),
+            (SaharaWest, south, 1900.0, Some("Spanish claim")),
+            (SaharaWest, dakhla, 1884.5, Some("Spanish claim")),
+            (SaharaWest, dakhla, 1885.0, Some("Spanish occupation")),
+            (SaharaWest, north, 1850.0, None),
+            (SaharaWest, north, 1900.0, None),
+            (SaharaWest, (-12.5, 26.0), 1900.0, None),
+            (SaharaWest, north, 1912.0, Some("Spanish claim")),
+            (SaharaWest, north, 1933.0, Some("Spanish claim")),
+            (SaharaWest, north, 1934.0, Some("Spanish occupation")),
+            (SaharaWest, south, 1975.5, Some("Spanish occupation")),
+            (
+                SaharaWest,
+                south,
+                1976.0,
+                Some("transitional administration"),
+            ),
+            (SaharaWest, south, 1978.0, Some("Mauritanian occupation")),
+            (SaharaWest, north, 1978.0, Some("Moroccan occupation")),
+            (SaharaWest, south, 1985.0, Some("Moroccan occupation")),
+            (SaharaEast, north, 1985.0, Some("contested control")),
+            (SaharaEast, north, 1991.0, Some("Polisario administration")),
+            (SaharaWest, north, 2026.0, Some("Moroccan occupation")),
+        ] {
+            let got = area.western_sahara(lon, lat, YearCe(year));
+            assert_eq!(
+                got,
+                want.map(|w| format!("Western Sahara · {w}")).as_deref(),
+                "{lat} {lon} in {year}"
+            );
+        }
+    }
+}

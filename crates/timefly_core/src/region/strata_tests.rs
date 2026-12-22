@@ -100,3 +100,43 @@ fn the_datum_is_the_rim_plateau_read_bilinearly() {
         );
     }
 }
+
+/// A zone's rectangle holds its table's whole box, turned to the region's frame, and nothing
+/// kilometres outside it.
+#[test]
+fn a_zone_covers_its_tables_box() {
+    let mut g = grid(36.1, -112.1, 0.0, |_, _| 2_100.0);
+    lay(&mut g);
+    let z = &g.inner.strata()[0];
+    let table = shipped()
+        .iter()
+        .find(|t| t.id == "grand-canyon")
+        .expect("the canyon's table");
+    let [w, s, e, n] = table.bounds;
+    let basis = g.spec.frame().basis();
+    let half = g.inner.size_m / 2.0 - BLEND_APRON_TEXELS * g.apron.spacing_m();
+    let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
+    for i in 0..=100 {
+        let t = f64::from(i) / 100.0;
+        let (lat, lon) = (s + (n - s) * t, w + (e - w) * t);
+        for (lat, lon) in [(lat, w), (lat, e), (s, lon), (n, lon)] {
+            let (x, z) = basis
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            lo = [lo[0].min(x), lo[1].min(z)];
+            hi = [hi[0].max(x), hi[1].max(z)];
+        }
+    }
+    let want = [
+        lo[0].max(-half),
+        lo[1].max(-half),
+        hi[0].min(half),
+        hi[1].min(half),
+    ];
+    for (got, want) in z.rect_m.iter().zip(want) {
+        assert!((f64::from(*got) - want).abs() < 200.0, "{got} for {want}");
+    }
+    let thickest = z.units.iter().map(|u| u.thickness_m).fold(0.0, f32::max);
+    assert!((z.max_offset_m() - (thickest + 4.0 * z.warp_m)).abs() < 1e-3);
+    assert!(z.warp_m > 0.0 && z.max_offset_m() > thickest);
+}
