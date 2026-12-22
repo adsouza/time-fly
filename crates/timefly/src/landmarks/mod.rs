@@ -17,7 +17,9 @@
 
 pub use timefly_landmarks::*;
 
+pub mod eyes;
 pub mod glass;
+pub mod lamps;
 pub mod surface;
 pub mod wall_scene;
 
@@ -33,6 +35,8 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
 use timefly_landmarks::models::{Finish, Lod, Look};
 
+use self::eyes::{Beckon, Beckons};
+use self::lamps::{Lights, Lit, animate_lights};
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
@@ -51,14 +55,25 @@ impl Plugin for LandmarksPlugin {
     fn build(&self, app: &mut App) {
         glass::register(app);
         surface::register(app);
+        lamps::register(app);
+        eyes::register(app);
         app.init_resource::<LandmarkObstacles>()
             .init_resource::<Openings>()
+            .init_resource::<Lights>()
+            .init_resource::<Beckons>()
             .init_asset::<wall_scene::WallAsset>()
             .init_asset_loader::<wall_scene::WallLoader>()
             .add_systems(Startup, wall_scene::load_wall)
             .add_systems(
                 Update,
-                (sync, animate_eye, animate_moving, wall_scene::sync)
+                (
+                    sync,
+                    animate_eye,
+                    animate_moving,
+                    animate_lights,
+                    eyes::sync,
+                    wall_scene::sync,
+                )
                     .chain()
                     .after(TerrainSceneSystems)
                     .after(crate::scene::ModelLodSystems),
@@ -81,6 +96,66 @@ struct Shown {
     colliders: Arc<Vec<models::Collider>>,
     /// What of it opens for the fly.
     movers: Vec<moving::Mover>,
+    /// The lamps that light its rooms, if the fly may enter it.
+    lamps: Vec<doors::Lamp>,
+    /// Where its eye hovers, if it has a way in.
+    beckoner: Option<beckon::Beckoner>,
+}
+
+impl Shown {
+    /// The fly at `pos_m` (region-local) in the landmark's model space.
+    fn fly_in_model(&self, pos_m: DVec3) -> Vec3 {
+        let p = &self.placed;
+        let off = pos_m.xz() - p.centre;
+        DVec3::new(
+            off.dot(p.axis),
+            pos_m.y - self.base_m,
+            off.dot(p.axis.perp()),
+        )
+        .as_vec3()
+    }
+
+    /// Opens and closes what opens of it, lights its lamps and moves its eye, `dt` seconds on for
+    /// a fly at `fly_m` (region-local). `i` is its place in the region's list.
+    fn welcome(
+        &self,
+        i: usize,
+        fly_m: DVec3,
+        dt: f32,
+        (openings, lights, beckons): (&mut Openings, &mut Lights, &mut Beckons),
+    ) {
+        let fly = self.fly_in_model(fly_m);
+        let mut widest = 0.0_f32;
+        for (k, mover) in self.movers.iter().enumerate() {
+            let open = openings.0.entry((i, k)).or_default();
+            *open = mover.trigger.step(*open, mover.trigger.distance_m(fly), dt);
+            widest = widest.max(*open);
+        }
+        if let Some(beckon) = self.beckon(fly, widest) {
+            beckons.0.insert(i, beckon);
+        }
+        if !self.lamps.is_empty() {
+            let level = lights.0.entry(i).or_default();
+            let away_m = doors::distance_to_rooms(&self.lamps, fly);
+            *level = doors::LIGHTS.step(*level, away_m, dt);
+        }
+    }
+
+    /// Its eye for a fly at `fly` (model space), its doors as far `open` as its widest open one.
+    fn beckon(&self, fly: Vec3, open: f32) -> Option<Beckon> {
+        let eye = self.beckoner.as_ref()?.eye(fly, open);
+        let at = self.placed.point(f64::from(eye.at.x), f64::from(eye.at.z));
+        let away_m = f64::from(fly.xz().distance(eye.at.xz()));
+        Some(Beckon {
+            at: DVec3::new(
+                at.x,
+                self.base_m + f64::from(eye.at.y) - curvature_drop_m(away_m),
+                at.y,
+            ),
+            shows: eye.shows,
+            arrow: eye.arrow,
+        })
+    }
 }
 
 /// A model's meshes, one per look (colour, sRGB, and finish).
@@ -89,12 +164,13 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
 
-/// The meshes and the three kinds of material the landmarks draw with.
+/// The meshes and the four kinds of material the landmarks draw with.
 type ModelAssets<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
     ResMut<'w, Assets<glass::GlassMaterial>>,
     ResMut<'w, Assets<surface::SurfaceMaterial>>,
+    ResMut<'w, Assets<lamps::LampMaterial>>,
 );
 
 /// The depth bias of a causeway's materials (Mont-Saint-Michel's, Tenochtitlan's): a road a
@@ -114,6 +190,17 @@ struct Materials {
     afloat: HashMap<[u8; 3], Handle<StandardMaterial>>,
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
     surface: HashMap<Look, Handle<surface::SurfaceMaterial>>,
+    /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list.
+    lit: HashMap<(usize, [u8; 3]), Handle<lamps::LampMaterial>>,
+}
+
+/// How a landmark's meshes draw, beyond their looks.
+#[derive(Copy, Clone, Default)]
+struct Dress<'a> {
+    /// It stands on water ([`AFLOAT_DEPTH_BIAS`]).
+    afloat: bool,
+    /// Its place in the region's list and the lamps that light it.
+    lit: Option<(usize, &'a [doors::Lamp])>,
 }
 
 #[derive(Default)]
@@ -219,12 +306,13 @@ fn spawn_meshes(
     commands: &mut Commands,
     parent: Entity,
     parts: &ColourMeshes,
-    afloat: bool,
+    dress: Dress,
     looks: &mut Materials,
-    (matte, glass, surface): (
+    (matte, glass, surface, lamplit): (
         &mut Assets<StandardMaterial>,
         &mut Assets<glass::GlassMaterial>,
         &mut Assets<surface::SurfaceMaterial>,
+        &mut Assets<lamps::LampMaterial>,
     ),
 ) {
     for (look, mesh) in parts {
@@ -233,9 +321,19 @@ fn spawn_meshes(
             RenderLayers::layer(TERRAIN_LAYER),
             ChildOf(parent),
         ));
+        if let Some((landmark, _)) = dress.lit {
+            child.insert(Lit(landmark));
+        }
         let colour = look.colour;
-        match look.finish {
-            Finish::Matte if afloat => child.insert(MeshMaterial3d(
+        match (look.finish, dress.lit) {
+            (Finish::Matte, Some((landmark, lamps))) => child.insert(MeshMaterial3d(
+                looks
+                    .lit
+                    .entry((landmark, colour))
+                    .or_insert_with(|| lamplit.add(lamps::material(colour, lamps)))
+                    .clone(),
+            )),
+            (Finish::Matte, _) if dress.afloat => child.insert(MeshMaterial3d(
                 looks
                     .afloat
                     .entry(colour)
@@ -247,21 +345,21 @@ fn spawn_meshes(
                     })
                     .clone(),
             )),
-            Finish::Matte => child.insert(MeshMaterial3d(
+            (Finish::Matte, _) => child.insert(MeshMaterial3d(
                 looks
                     .matte
                     .entry(colour)
                     .or_insert_with(|| matte.add(material(colour)))
                     .clone(),
             )),
-            Finish::Glass => child.insert(MeshMaterial3d(
+            (Finish::Glass, _) => child.insert(MeshMaterial3d(
                 looks
                     .glass
                     .entry(colour)
                     .or_insert_with(|| glass.add(glass::material(colour)))
                     .clone(),
             )),
-            finish => child.insert(MeshMaterial3d(
+            (finish, _) => child.insert(MeshMaterial3d(
                 looks
                     .surface
                     .entry(*look)
@@ -304,9 +402,14 @@ fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials, mut glass, mut surface): ModelAssets,
+    (mut meshes, mut materials, mut glass, mut surface, mut lamplit): ModelAssets,
     mut state: Local<Scene>,
-    (mut obstacles_out, mut openings): (ResMut<LandmarkObstacles>, ResMut<Openings>),
+    (mut obstacles_out, mut openings, mut lights, mut beckons): (
+        ResMut<LandmarkObstacles>,
+        ResMut<Openings>,
+        ResMut<Lights>,
+        ResMut<Beckons>,
+    ),
     time: Res<Time<Virtual>>,
     lod_scale: Option<Res<ModelLodScale>>,
 ) {
@@ -321,6 +424,9 @@ fn sync(
         s.meshes.clear();
         s.moving_parts.clear();
         openings.0.clear();
+        s.materials.lit.clear();
+        lights.0.clear();
+        beckons.0.clear();
         s.grid = Weak::new();
         if let Some(v) = scene.as_ref() {
             s.grid = Arc::downgrade(&v.grid);
@@ -335,8 +441,10 @@ fn sync(
                     size_m: 2.0 * placed.half.max_element(),
                     base_m,
                     seat,
+                    movers: moving::movers(&placed.stage.params, &full),
+                    beckoner: beckon::Beckoner::of(&full),
+                    lamps: full.lamps,
                     colliders: Arc::new(full.colliders),
-                    movers: moving::movers(&placed.stage.params),
                     placed,
                     drawn: None,
                 });
@@ -408,9 +516,14 @@ fn sync(
                     &mut commands,
                     e,
                     parts,
-                    afloat(&p.stage.params),
+                    Dress {
+                        afloat: afloat(&p.stage.params),
+                        // Far off it is drawn solid, with nothing to light.
+                        lit: (lod != Lod::Far && !shown.lamps.is_empty())
+                            .then_some((i, &shown.lamps[..])),
+                    },
                     &mut s.materials,
-                    (&mut materials, &mut glass, &mut surface),
+                    (&mut materials, &mut glass, &mut surface, &mut lamplit),
                 );
                 if matches!(p.stage.params, Params::LondonEye(_)) {
                     let moving = s
@@ -430,9 +543,9 @@ fn sync(
                             &mut commands,
                             piece,
                             parts,
-                            false,
+                            Dress::default(),
                             &mut s.materials,
-                            (&mut materials, &mut glass, &mut surface),
+                            (&mut materials, &mut glass, &mut surface, &mut lamplit),
                         );
                     }
                 }
@@ -463,9 +576,9 @@ fn sync(
                             &mut commands,
                             piece,
                             looks,
-                            false,
+                            Dress::default(),
                             &mut s.materials,
-                            (&mut materials, &mut glass, &mut surface),
+                            (&mut materials, &mut glass, &mut surface, &mut lamplit),
                         );
                     }
                 }
@@ -493,12 +606,12 @@ fn sync(
                 ),
             ));
         }
-        for (k, mover) in shown.movers.iter().enumerate() {
-            let at = p.point(f64::from(mover.trigger.at.x), f64::from(mover.trigger.at.y));
-            let open = openings.0.entry((i, k)).or_default();
-            let away_m = (at - eye).length() as f32;
-            *open = mover.trigger.step(*open, away_m, time.delta_secs());
-        }
+        shown.welcome(
+            i,
+            fly.pos_m,
+            time.delta_secs(),
+            (&mut openings, &mut lights, &mut beckons),
+        );
         if d < COLLIDER_RANGE_M {
             obstacles_out
                 .0
@@ -552,8 +665,22 @@ mod tests {
         app.init_asset::<glass::GlassMaterial>()
             .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
+            .init_asset::<lamps::LampMaterial>()
             .init_resource::<Openings>()
-            .add_systems(Update, (sync, animate_eye, animate_moving).chain());
+            .init_resource::<Lights>()
+            .init_resource::<Beckons>()
+            .init_asset::<eyes::EyeMaterial>()
+            .add_systems(
+                Update,
+                (
+                    sync,
+                    animate_eye,
+                    animate_moving,
+                    animate_lights,
+                    eyes::sync,
+                )
+                    .chain(),
+            );
         let placed = landmarks::for_region(&grid.spec)
             .into_iter()
             .find(|p| p.entry.id == id)
@@ -648,6 +775,92 @@ mod tests {
             .filter(|(_, t)| **t != Transform::default())
             .count();
         assert_eq!(turned, 3, "one panel stands still");
+    }
+
+    /// Grand Central stands shut and dark for a far fly; for one before its street doors, the
+    /// lamps come on and the doors stop blocking the way in; both go back once it has left.
+    #[test]
+    fn grand_centrals_doors_open_and_its_lamps_light_for_the_fly() {
+        let (mut app, station) = app_round("grand-central", 40.7528, -73.9772, 15.0);
+        app.init_resource::<FlyState>();
+        let tick = std::time::Duration::from_millis(100);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(tick));
+        let full = model_of(&station, Lod::Full, &Seat::default()).expect("a model");
+        let door = full.doors[1];
+        let base_m = {
+            fly_to(
+                &mut app,
+                station.centre.x + 2_000.0,
+                300.0,
+                station.centre.y,
+            );
+            let drawn = named(&mut app, "landmark grand-central")[0];
+            let anchor = app.world().get::<ScatterAnchor>(drawn).unwrap().local_m;
+            anchor.y + curvature_drop_m(2_000.0)
+        };
+        // Before the door, `out_m` from it, and in the doorway, both at head height.
+        let at = |out_m: f32| {
+            let p = door.at - door.inward * out_m;
+            let g = station.point(f64::from(p.x), f64::from(p.y));
+            DVec3::new(g.x, base_m + 3.0, g.y)
+        };
+        let settle = |app: &mut App, p: DVec3| {
+            for _ in 0..40 {
+                fly_to(app, p.x, p.y, p.z);
+            }
+        };
+        let tags = |app: &mut App| {
+            let drawn = named(app, "landmark grand-central")[0];
+            let mut lit = app.world_mut().query::<(&ChildOf, &bevy::mesh::MeshTag)>();
+            let mut tags: Vec<u32> = lit
+                .iter(app.world())
+                .filter(|(of, _)| of.parent() == drawn)
+                .map(|(_, t)| t.value)
+                .collect();
+            tags.sort_unstable();
+            tags.dedup();
+            tags
+        };
+        // Whether a box stands across the doorway's middle.
+        let shut = |app: &App| {
+            let p = at(0.0);
+            app.world()
+                .resource::<LandmarkObstacles>()
+                .0
+                .iter()
+                .any(|o| {
+                    let timefly_core::flight::obstacles::Obstacle::OrientedBox {
+                        centre_m,
+                        half_m,
+                        yaw,
+                    } = o
+                    else {
+                        return false;
+                    };
+                    let d = (p - *centre_m).as_vec3();
+                    let local = Quat::from_rotation_y(-*yaw) * d;
+                    (local.abs() - half_m).max_element() < 0.05
+                })
+        };
+        let far = at(300.0);
+        settle(&mut app, far);
+        let eye = |app: &App| {
+            let from = |b: &Beckon| (b.at.xz() - station.centre).length();
+            let eyes = app.world().resource::<Beckons>().0.values().copied();
+            eyes.min_by(|a, b| from(a).total_cmp(&from(b)))
+        };
+        let beckons = eye(&app).expect("an eye before the station");
+        assert_eq!((beckons.shows, beckons.arrow), (1.0, 1.0));
+        assert!(!named(&mut app, "beckoning eye").is_empty());
+        assert_eq!(tags(&mut app), [0], "dark from afar");
+        assert!(shut(&app), "shut from afar");
+        settle(&mut app, at(30.0));
+        assert_eq!(tags(&mut app), [255], "lit for a near fly");
+        assert!(!shut(&app), "open for a near fly");
+        assert_eq!(eye(&app).unwrap().shows, 0.0, "the eye has done its work");
+        settle(&mut app, far);
+        assert_eq!(tags(&mut app), [0], "dark again");
+        assert!(shut(&app), "shut again");
     }
 
     #[test]

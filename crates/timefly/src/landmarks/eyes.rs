@@ -1,0 +1,205 @@
+//! The purple eyes that beckon the fly into the buildings it may enter, each with its bouncing
+//! arrow (`landmark_eyes.wesl`): one entity a building of the region, where
+//! [`timefly_landmarks::beckon`] puts its eye. They stand in regions only: from the globe a city's
+//! own marker leads the way.
+
+use std::collections::HashMap;
+
+use bevy::asset::{RenderAssetUsages, uuid_handle};
+use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
+use bevy::math::DVec3;
+use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
+use bevy::prelude::*;
+use bevy::render::render_resource::{AsBindGroup, ShaderType};
+use bevy::shader::ShaderRef;
+
+use crate::cloud::CloudDensity;
+use crate::scatter::ScatterAnchor;
+use crate::scene::FLY_LAYER;
+
+/// `landmark_eyes.wesl`.
+pub const EYE_SHADER: Handle<Shader> = uuid_handle!("e41f7a92-0c6b-4d35-8b1e-6a2f93d7c058");
+
+/// The eye's half width (logical pixels at 720 lines) from afar and near by.
+const SIZE_PX: [f32; 2] = [11.0, 20.0];
+/// The distances (m) where it starts to grow, and where it has grown.
+const GROWS_M: [f32; 2] = [6_000.0, 400.0];
+/// The arrow's bounces a second, and its turns through the spectrum.
+const BOUNCES_HZ: f32 = 1.1;
+const SPECTRUM_HZ: f32 = 0.35;
+/// How fast (a second) an eye glides from one entrance to the next as the fly circles.
+const GLIDE_HZ: f32 = 4.0;
+
+/// `landmark_eyes.wesl`'s `EyeLook`.
+#[derive(Clone, Copy, Debug, Default, ShaderType, PartialEq)]
+struct EyeLook {
+    /// [`SIZE_PX`], [`GROWS_M`].
+    size: Vec4,
+    /// x: [`BOUNCES_HZ`]; y: [`SPECTRUM_HZ`]; z: how strongly the eyes show; w: unused.
+    pace: Vec4,
+}
+
+#[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
+pub struct EyeMaterial {
+    #[uniform(0)]
+    look: EyeLook,
+}
+
+impl Material for EyeMaterial {
+    fn vertex_shader() -> ShaderRef {
+        EYE_SHADER.into()
+    }
+    fn fragment_shader() -> ShaderRef {
+        EYE_SHADER.into()
+    }
+    fn alpha_mode(&self) -> AlphaMode {
+        AlphaMode::Blend
+    }
+    fn enable_prepass() -> bool {
+        false
+    }
+    fn enable_shadows() -> bool {
+        false
+    }
+}
+
+/// An eye to draw this frame.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Beckon {
+    /// Region-local (m), lowered by the Earth's curvature as its building is.
+    pub at: DVec3,
+    /// How strongly the eye and its arrow show, 0 to 1.
+    pub shows: f32,
+    pub arrow: f32,
+}
+
+/// The region's eyes, by their buildings' places in its list of landmarks.
+#[derive(Resource, Default)]
+pub struct Beckons(pub HashMap<usize, Beckon>);
+
+/// The eye of the building at this place in the region's list.
+#[derive(Component)]
+pub struct BeckoningEye(usize);
+
+/// The mesh and material every eye draws with.
+#[derive(Default)]
+pub struct EyeAssets(Option<(Handle<Mesh>, Handle<EyeMaterial>)>);
+
+/// Two billboards, the eye's and the arrow's: `x`, `y` the corner and `z` which.
+fn mesh() -> Mesh {
+    let corners = [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]];
+    let positions: Vec<[f32; 3]> = [0.0, 1.0]
+        .into_iter()
+        .flat_map(|which| corners.map(|[x, y]| [x, y, which]))
+        .collect();
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_indices(Indices::U16(vec![0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]))
+}
+
+fn look(shows: f32) -> EyeLook {
+    EyeLook {
+        size: Vec4::new(SIZE_PX[0], SIZE_PX[1], GROWS_M[0], GROWS_M[1]),
+        pace: Vec4::new(BOUNCES_HZ, SPECTRUM_HZ, shows, 0.0),
+    }
+}
+
+fn tag(b: &Beckon) -> MeshTag {
+    let byte = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u32;
+    MeshTag::new(byte(b.shows) | (byte(b.arrow) << 8))
+}
+
+/// Draws [`Beckons`]: an eye gliding to where each building's is, fading as the clouds close.
+pub fn sync(
+    mut commands: Commands,
+    beckons: Res<Beckons>,
+    cloud: Option<Res<CloudDensity>>,
+    time: Res<Time<Virtual>>,
+    mut assets: Local<EyeAssets>,
+    (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<EyeMaterial>>),
+    mut eyes: Query<(Entity, &BeckoningEye, &mut ScatterAnchor, &mut MeshTag)>,
+) {
+    let (mesh, material) = assets.0.get_or_insert_with(|| {
+        (
+            meshes.add(mesh()),
+            materials.add(EyeMaterial { look: look(1.0) }),
+        )
+    });
+    let want = look(1.0 - cloud.map_or(0.0, |c| c.0));
+    if materials.get(&*material).is_some_and(|m| m.look != want)
+        && let Some(mut m) = materials.get_mut(&*material)
+    {
+        m.look = want;
+    }
+    let mut waiting = beckons.0.clone();
+    for (entity, eye, mut anchor, mut shown) in &mut eyes {
+        let Some(b) = waiting.remove(&eye.0) else {
+            commands.entity(entity).despawn();
+            continue;
+        };
+        let share = 1.0 - (-GLIDE_HZ * time.delta_secs()).exp();
+        anchor.local_m = anchor.local_m.lerp(b.at, f64::from(share));
+        shown.set_if_neq(tag(&b));
+    }
+    for (landmark, b) in waiting {
+        commands.spawn((
+            Name::new("beckoning eye"),
+            BeckoningEye(landmark),
+            ScatterAnchor { local_m: b.at },
+            Transform::default(),
+            Visibility::default(),
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(material.clone()),
+            tag(&b),
+            NoFrustumCulling,
+            RenderLayers::layer(FLY_LAYER),
+        ));
+    }
+}
+
+/// The shader and the material's render plugin.
+pub fn register(app: &mut App) {
+    if app.is_plugin_added::<MaterialPlugin<EyeMaterial>>() {
+        return;
+    }
+    let shader = Shader::from_wesl(
+        include_str!("../../assets/shaders/landmark_eyes.wesl"),
+        "embedded://timefly/landmark_eyes.wesl",
+    );
+    let _ = app
+        .world_mut()
+        .resource_mut::<Assets<Shader>>()
+        .insert(EYE_SHADER.id(), shader);
+    app.add_plugins(MaterialPlugin::<EyeMaterial>::default());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_tag_carries_the_eye_and_its_arrow() {
+        let b = Beckon {
+            at: DVec3::ZERO,
+            shows: 1.0,
+            arrow: 0.5,
+        };
+        assert_eq!(tag(&b).value, 255 | (128 << 8));
+        assert_eq!(tag(&Beckon { shows: 0.0, ..b }).value & 255, 0);
+    }
+
+    #[test]
+    fn the_shader_reads_the_look_it_is_given() {
+        let wesl = include_str!("../../assets/shaders/landmark_eyes.wesl");
+        for field in [
+            "size: vec4<f32>,",
+            "pace: vec4<f32>,",
+            "@binding(0) var<uniform> look: EyeLook;",
+        ] {
+            assert!(wesl.contains(field), "landmark_eyes.wesl lacks `{field}`");
+        }
+    }
+}

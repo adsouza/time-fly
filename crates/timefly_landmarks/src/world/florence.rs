@@ -9,6 +9,7 @@
 
 use std::f32::consts::{FRAC_PI_4, FRAC_PI_8, PI};
 
+use super::super::doors::BRONZE;
 use super::super::interiors::{self as kit, FLOOR_Y, FOOTING_M, Shell};
 use super::super::parts::{block, shell_collide, shell_seg};
 use super::*;
@@ -83,6 +84,26 @@ pub(super) fn build(s: &mut Site) {
     dome(&mut s.m, painted);
     windows(&mut s.m, s.lod);
     fittings(&mut s.m);
+    lamps(&mut s.m);
+}
+
+/// Lamps down the nave, over the choir and up in the dome.
+fn lamps(m: &mut Model) {
+    let nave = [
+        Vec3::new(WEST[1], 0.0, -WALL[0]),
+        Vec3::new(OCTAGON_C.x - OCTAGON[0], ROOF_M, WALL[0]),
+    ];
+    for x in [-48.0, -20.0, 8.0] {
+        m.light(Vec3::new(x, 17.0, 0.0), 17.0, nave);
+    }
+    let c = Vec3::new(OCTAGON_C.x, 0.0, 0.0);
+    let reach = TRIBUNE_AT + TRIBUNE_R[0];
+    let foot = Vec3::new(OCTAGON[1], TRIBUNE_CEILING[0] + 0.2, reach);
+    let choir = [c - foot.with_y(0.0), c + foot.with_x(reach)];
+    m.light(c + Vec3::Y * 18.0, 24.0, choir);
+    let dome = Vec3::new(DOME[0].0, DOME[4].1, DOME[0].0);
+    let dome = [c - dome.with_y(-TRIBUNE_CEILING[0]), c + dome];
+    m.light(c + Vec3::Y * 50.0, 30.0, dome);
 }
 
 /// Where the line `z = z` meets the octagon's outer diagonal face toward the nave.
@@ -111,6 +132,10 @@ fn nave(m: &mut Model) {
         [-FOOTING_M, ROOF_M],
         &doors,
     );
+    m.hang_doors(BRONZE, false, &doors, [WEST[0] + 0.4, 1.0], FLOOR_Y);
+    for door in m.doors.clone() {
+        m.light_doorway(&door);
+    }
     let arcade = [west_in, ARCADE_END_X];
     let open = (arcade[1] - arcade[0] - 5.0 * 4.0) / 4.0;
     let bays: Vec<[f32; 3]> = (0..4)

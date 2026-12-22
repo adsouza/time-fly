@@ -13,6 +13,7 @@ use std::f32::consts::{FRAC_PI_2, PI};
 use crate::prelude::*;
 
 use super::castles::{Colour, PALE};
+use super::doors;
 use super::interiors::{
     FLOOR_Y, FOOTING_M, Shell, arch_rise, column, deck, deco_box, floor, solid_box, vault, wall,
 };
@@ -60,6 +61,29 @@ fn inner_stone(phase: &str) -> Colour {
 pub(super) fn hollow(phase: &str, lod: Lod) -> bool {
     lod != Lod::Far && phase != "choir"
 }
+
+/// Lamps inside each portal, down the nave and the choir, and in the crossing.
+fn lamps(m: &mut Model) {
+    for door in m.doors.clone() {
+        m.light_doorway(&door);
+    }
+    let nave = [
+        Vec3::new(WEST_IN, 0.0, -AISLE_WALL[0]),
+        Vec3::new(APSE_X + 16.5, CLERESTORY_TOP, AISLE_WALL[0]),
+    ];
+    for x in [-46.0, -20.0, 28.0] {
+        m.light(Vec3::new(x, 16.0, 0.0), 18.0, nave);
+    }
+    let crossing = [
+        Vec3::new(TRANSEPT[0], 0.0, 1.8 - TRANSEPT_END),
+        Vec3::new(TRANSEPT[1], CLERESTORY_TOP, TRANSEPT_END - 1.8),
+    ];
+    m.light(Vec3::new(6.0, 17.0, 0.0), 20.0, crossing);
+}
+
+/// The west front's three portals and each transept's one, as openings in their walls.
+const PORTALS: [[f32; 3]; 3] = [[-3.0, 3.0, 8.9], [-15.0, -9.0, 8.4], [9.0, 15.0, 8.4]];
+const TRANSEPT_PORTAL: [[f32; 3]; 1] = [[3.0, 9.0, 9.0]];
 
 /// The hollow body: floors, walls with their portals, arcades, galleries, vaults, the apse
 /// round its ambulatory and the stage's fittings.
@@ -109,8 +133,9 @@ pub(super) fn build(m: &mut Model, phase: &str, lod: Lod) {
         [-20.25, 20.25],
         [-63.5, WEST_IN],
         y,
-        &[[-3.0, 3.0, 8.9], [-15.0, -9.0, 8.4], [9.0, 15.0, 8.4]],
+        &PORTALS,
     );
+    m.hang_doors(doors::OAK, false, &PORTALS, [-62.9, 1.0], FLOOR_Y);
     for s in [-1.0f32, 1.0] {
         wall(
             m,
@@ -210,8 +235,10 @@ pub(super) fn build(m: &mut Model, phase: &str, lod: Lod) {
             [ti0, ti1],
             side(s, TRANSEPT_END - 1.8, TRANSEPT_END),
             [-FOOTING_M, 30.8],
-            &[[3.0, 9.0, 9.0]],
+            &TRANSEPT_PORTAL,
         );
+        let plane = s * (TRANSEPT_END - 0.6);
+        m.hang_doors(doors::OAK, true, &TRANSEPT_PORTAL, [plane, -s], FLOOR_Y);
         let g = m.glass_part(if s > 0.0 { GLASS_RED } else { GLASS_BLUE });
         let zr = s * (TRANSEPT_END - 1.86);
         block(
@@ -287,6 +314,7 @@ pub(super) fn build(m: &mut Model, phase: &str, lod: Lod) {
     apse(m, stone, lod);
     glass(m, lod);
     fittings(m, phase, stone, lod);
+    lamps(m);
 }
 
 /// `[lo, hi]` on one side: `s` 1 for `[a, b]`, -1 for `[-b, -a]`.

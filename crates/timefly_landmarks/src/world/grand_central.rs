@@ -8,6 +8,7 @@
 //! Model space as [`super::stations::grand_central`]: `+z` faces 42nd Street, `x` runs along
 //! the concourse.
 
+use super::super::doors::BRONZE;
 use super::super::interiors::{self as kit, FLOOR_Y, Shell};
 use super::*;
 
@@ -120,6 +121,9 @@ fn hollow(s: &mut Site) {
         [0., 29.],
         &doors,
     );
+    s.m.hang_doors(BRONZE, true, &doors, [FACADE_Z[1] - 0.8, -1.], FLOOR_Y);
+    let middle = s.m.doors[1];
+    s.m.light_doorway(&middle);
     // Vanderbilt Hall, and the wide way through into the concourse.
     let into = [[-8., 8., 10.]];
     kit::wall(
@@ -152,6 +156,7 @@ fn hollow(s: &mut Site) {
     );
     concourse(s);
     ends(s);
+    lamps(s);
     if s.full() {
         for x in [-20., 0., 20.] {
             let p = Vec3::new(x, HALL_TOP_M - 3., (HALL_Z[0] + HALL_Z[1]) * 0.5);
@@ -162,6 +167,25 @@ fn hollow(s: &mut Site) {
                 p + Vec3::new(0.9, 2.6, 0.9),
             );
         }
+    }
+}
+
+/// The chandeliers' light in Vanderbilt Hall and down the concourse.
+fn lamps(s: &mut Site) {
+    let hall = [
+        Vec3::new(-HALL_X, 0., HALL_Z[0]),
+        Vec3::new(HALL_X, HALL_TOP_M, HALL_Z[1]),
+    ];
+    for x in [-16., 16.] {
+        let at = Vec3::new(x, HALL_TOP_M - 5., (HALL_Z[0] + HALL_Z[1]) * 0.5);
+        s.m.light(at, 14., hall);
+    }
+    let concourse = [
+        Vec3::new(-CONCOURSE_X, 0., CONCOURSE_Z[0]),
+        Vec3::new(CONCOURSE_X, SPRING_M + half(), CONCOURSE_Z[1]),
+    ];
+    for x in [-26., 0., 26.] {
+        s.m.light(Vec3::new(x, SPRING_M - 3., axis()), 20., concourse);
     }
 }
 
@@ -231,6 +255,13 @@ fn ends(s: &mut Site) {
             [0., SPRING_M],
             &openings,
         );
+        let plane = [sign * (OUTER_X - 0.6), -sign];
+        s.m.hang_doors(BRONZE, false, &openings, plane, FLOOR_Y);
+        let hung = s.m.doors.len();
+        for i in hung - PASSAGES.len()..hung {
+            let door = s.m.doors[i];
+            s.m.light_doorway(&door);
+        }
         let b = x(BALCONY_X, CONCOURSE_X);
         let deck = [
             Vec2::new(b.start, CONCOURSE_Z[0]),

@@ -12,13 +12,14 @@ use std::f32::consts::{FRAC_PI_2, PI};
 
 use crate::prelude::*;
 
+use super::doors::{BRONZE, Door};
 use super::interiors::{
     FLOOR_Y, FOOTING_M, Shell, arch_rise, column, deck, deco_box, drum, floor, ring_deck,
     solid_box, vault, wall,
 };
 use super::models::{Lod, Model};
 use super::parts::{hollow_dome, shell_collide, shell_seg, wire};
-use timefly_core::landmarks::params::gaudi::{Body, Church, Facade, Kind, Tower};
+use timefly_core::landmarks::params::gaudi::{Apse, Body, Church, Facade, Kind, Tower};
 
 /// The aisles' terraces, the clerestories and the vaults (new Montjuïc and Vilafranca stone).
 const NEW_STONE: [u8; 3] = [212, 202, 182];
@@ -163,6 +164,13 @@ pub(super) fn build(m: &mut Model, c: &Church, lod: Lod) {
             y,
             portal.as_slice(),
         );
+        m.hang_doors(
+            BRONZE,
+            true,
+            portal.as_slice(),
+            [s * (tz1.abs() - 0.6), -s],
+            FLOOR_Y,
+        );
         // The transept's east and west faces beyond the nave and the apse.
         wall(
             m,
@@ -201,8 +209,9 @@ pub(super) fn build(m: &mut Model, c: &Church, lod: Lod) {
         [-nh + WALL_M, nh - WALL_M],
         [nx1 - WALL_M, nx1],
         y,
-        &[[-4.0, 4.0, 16.0], [-15.0, -11.0, 10.0], [11.0, 15.0, 10.0]],
+        &GLORY,
     );
+    m.hang_doors(BRONZE, false, &GLORY, [nx1 - 0.6, -1.0], FLOOR_Y);
 
     // The terraces over the aisles, at the walls' top, round the crossing's octagon.
     let vh = VAULT_HALF_M;
@@ -359,7 +368,44 @@ pub(super) fn build(m: &mut Model, c: &Church, lod: Lod) {
 
     columns(m, c, nave, tr, apothem, terrace[0], lod);
     windows(m, nave, tr, wall_top, lod);
+    lamps(m, a, nave, tr, crossing_top);
 }
+
+/// Lamps inside the portals, down the nave, in the transept's arms, the crossing and the apse.
+fn lamps(m: &mut Model, a: &Apse, nave: &Body, tr: &Body, crossing_top: f32) {
+    // The Glory's side portals share the middle one's light.
+    let lit = |d: &Door| d.inward.y != 0.0 || d.at.y == 0.0;
+    let doors: Vec<Door> = m.doors.iter().copied().filter(lit).collect();
+    for door in doors {
+        m.light_doorway(&door);
+    }
+    let ([_, x1], h) = (nave.x_m, nave.half_m);
+    let (t0, t1) = (tr.centre_m - tr.half_m, tr.centre_m + tr.half_m);
+    let vaults = nave.wall_m + 18.0;
+    let y = 0.7 * nave.wall_m;
+    let room = [Vec3::new(t0, 0.0, -h), Vec3::new(x1, vaults, h)];
+    for t in [0.35, 0.8] {
+        m.light(Vec3::new(t1 + (x1 - t1) * t, y, 0.0), 22.0, room);
+    }
+    let reach = tr.x_m[1].abs();
+    for s in [-1.0f32, 1.0] {
+        let z = side(s, 0.0, reach);
+        let arm = [Vec3::new(t0, 0.0, z[0]), Vec3::new(t1, vaults, z[1])];
+        let at = Vec3::new(tr.centre_m, y, s * 0.6 * reach);
+        m.light(at, 20.0, arm);
+    }
+    let r = nave.half_m;
+    let crossing = [Vec3::new(-r, 0.0, -r), Vec3::new(r, crossing_top, r)];
+    m.light(Vec3::Y * (nave.wall_m + 6.0), 26.0, crossing);
+    let apse = [
+        Vec3::new(a.centre_x_m - a.radius_m, 0.0, -a.radius_m),
+        Vec3::new(t0, vaults, a.radius_m),
+    ];
+    m.light(Vec3::new(a.centre_x_m, y, 0.0), 20.0, apse);
+}
+
+/// The Glory façade's three portals through the nave's end wall.
+const GLORY: [[f32; 3]; 3] = [[-4.0, 4.0, 16.0], [-15.0, -11.0, 10.0], [11.0, 15.0, 10.0]];
 
 /// `[lo, hi]` on one side of the axis: `s` 1 for `[a, b]`, -1 for `[-b, -a]`.
 fn side(s: f32, a: f32, b: f32) -> [f32; 2] {

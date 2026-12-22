@@ -9,6 +9,7 @@
 //! Model space as [`super::mosques::cordoba`]: the hall's aisles run along `z`, the qibla
 //! (south) wall at `z = -87`, the courtyard to the north beyond `z = 35`.
 
+use super::super::doors::OAK;
 use super::super::interiors::{self as kit, Shell};
 use super::mosques::SAND;
 use super::*;
@@ -85,6 +86,36 @@ pub(super) fn build(s: &mut Site) {
     if church {
         cathedral(&mut s.m);
     }
+    lamps(&mut s.m, church);
+}
+
+/// The hall's hanging lamps, and from 1607 the cathedral's.
+fn lamps(m: &mut Model, church: bool) {
+    let (x, [z0, z1]) = (HALL_X - WALL_M, HALL_Z);
+    let hall = [Vec3::new(-x, 0.0, z0), Vec3::new(x, CEILING[0] + 0.1, z1)];
+    for z in [z0 + 20.0, z1 - 14.0] {
+        for x in [-42.0, 0.0, 42.0] {
+            m.light(Vec3::new(x, 8.6, z), 26.0, hall);
+        }
+    }
+    for x in [-48.0, 48.0] {
+        m.light(Vec3::new(x, 8.6, -27.0), 26.0, hall);
+    }
+    if !church {
+        return m.light(Vec3::new(0.0, 8.6, -27.0), 26.0, hall);
+    }
+    let nave = [
+        Vec3::new(-NAVE_X, 0.0, NAVE_Z[0]),
+        Vec3::new(NAVE_X, NAVE_TOP_M, NAVE_Z[1]),
+    ];
+    for z in [-54.0, -2.0] {
+        m.light(Vec3::new(0.0, 15.0, z), 18.0, nave);
+    }
+    let transept = [
+        Vec3::new(-TRANSEPT_X, 0.0, TRANSEPT_Z[0]),
+        Vec3::new(TRANSEPT_X, TRANSEPT_TOP_M, TRANSEPT_Z[1]),
+    ];
+    m.light(Vec3::new(0.0, 16.0, -27.0), 22.0, transept);
 }
 
 fn hall_walls(m: &mut Model) {
@@ -98,6 +129,7 @@ fn hall_walls(m: &mut Model) {
         let x = [s * HALL_X, s * (HALL_X - WALL_M)];
         let x = [x[0].min(x[1]), x[0].max(x[1])];
         kit::wall(m, SAND, false, [z0, z1], x, y, &side);
+        m.hang_doors(OAK, false, &side, [s * (HALL_X - 0.3), -s], FLOOR_M);
     }
     let doors: Vec<[f32; 3]> = NORTH_DOORS
         .iter()
@@ -108,6 +140,7 @@ fn hall_walls(m: &mut Model) {
         .collect();
     let along = [-HALL_X, HALL_X];
     kit::wall(m, SAND, true, along, [z1 - WALL_M, z1], y, &doors);
+    m.hang_doors(OAK, true, &doors, [z1 - 0.3, -1.0], FLOOR_M);
     kit::wall(m, SAND, true, along, [z0, z0 + WALL_M], y, &[]);
 }
 

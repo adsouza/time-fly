@@ -10,6 +10,7 @@
 //! and the front door at `+z`.
 
 use super::super::castles;
+use super::super::doors::{BRONZE, OAK};
 use super::super::interiors::{self as kit, FLOOR_Y, Shell};
 use super::super::parts::hollow_dome;
 use super::*;
@@ -18,10 +19,10 @@ use super::*;
 pub(super) const COURT_X: f32 = 54.5;
 pub(super) const COURT_Z: [f32; 2] = [-44.5, 42.5];
 /// The south range across `z`, its wall top under the cornice, and the front door's half width
-/// and head.
+/// (between the portico's middle columns) and head.
 const SOUTH: [f32; 2] = [42.5, 73.5];
 pub(super) const SOUTH_TOP_M: f32 = 22.6;
-const DOOR_HALF_M: f32 = 4.0;
+const DOOR_HALF_M: f32 = 1.5;
 pub(super) const DOOR_TOP_M: f32 = 10.0;
 /// The Reading Room's wall (apothems), its door's head, its drum's top in 1857 and as raised
 /// to carry the glass roof in 2000, and its dome's rise.
@@ -59,6 +60,14 @@ pub(super) fn south_range(s: &mut Site) {
         [0., SOUTH_TOP_M],
         &door,
     );
+    s.m.hang_doors(BRONZE, true, &door, [SOUTH[1] - 0.6, -1.], FLOOR_Y);
+    let front = s.m.doors[0];
+    s.m.light_doorway(&front);
+    let hall = [
+        Vec3::new(-DOOR_HALF_M, 0., COURT_Z[1] - 2.),
+        Vec3::new(DOOR_HALF_M, DOOR_TOP_M, SOUTH[1]),
+    ];
+    s.m.light(Vec3::new(0., DOOR_TOP_M - 2., SOUTH[0] + 8.), 10., hall);
     s.block(PALE, [0., 58., 176.8, 31.8], SOUTH_TOP_M, 24.);
     kit::floor(
         &mut s.m,
@@ -94,6 +103,16 @@ pub(super) fn reading_room(s: &mut Site, top: f32) {
         [0., top],
         &door,
     );
+    let plane = r_out - 0.4;
+    let half = plane * (PI / 24.).tan();
+    let way = [[-half, half, READING_DOOR_TOP_M]];
+    let ways_in = s.m.ways_in.len();
+    s.m.hang_doors(OAK, true, &way, [plane, -1.], FLOOR_Y);
+    // An inner door: the way in from outside is the front one.
+    s.m.ways_in.truncate(ways_in);
+    let room = Vec3::new(r_in + 0.4, top + DOME_RISE_M, r_in + 0.4);
+    let room = [room.with_y(0.) * Vec3::new(-1., 1., -1.), room];
+    s.m.light(Vec3::Y * 0.75 * top, 22., room);
     let (segs, rings) = (s.steps(32, 20, 12), s.steps(8, 5, 3));
     hollow_dome(
         &mut s.m,
@@ -148,6 +167,11 @@ pub(super) fn stacks(s: &mut Site) {
         let at = [(a + b) * 0.5, (lo + hi) * 0.5, b - a, hi - lo];
         s.block(IRON, at, 0., STACKS_TOP_M);
     }
+    let way = [
+        Vec3::new(-c, 0., READING_ROOM[1]),
+        Vec3::new(c, STACKS_TOP_M, z1),
+    ];
+    s.m.light(Vec3::new(0., STACKS_TOP_M - 3., 32.), 10., way);
 }
 
 /// A point round the court's walls at `u` of the way round (each wall a quarter).
@@ -175,6 +199,13 @@ pub(super) fn roof(s: &mut Site) {
         let y = ROOF_FOOT_M + (DRUM_TOP_M[1] - ROOF_FOOT_M) * v + ROOF_BOW_M * (PI * v).sin();
         Vec3::new(p.x, y, p.y)
     });
+    let court = [
+        Vec3::new(-COURT_X, 0., COURT_Z[0]),
+        Vec3::new(COURT_X, ROOF_FOOT_M, COURT_Z[1]),
+    ];
+    for (x, z) in [(-40., -34.), (40., -34.), (-40., 32.), (40., 32.)] {
+        s.m.light(Vec3::new(x, 15., z), 24., court);
+    }
 }
 
 /// The upper level round the drum and the two stairs curving up to it from beside the

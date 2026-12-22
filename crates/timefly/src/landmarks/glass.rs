@@ -11,7 +11,8 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 
-use crate::scene::REGION_AMBIENT;
+use super::lamps;
+use crate::scene::{REGION_AMBIENT, full_sun_illumination};
 
 /// `glass.wesl`.
 pub const GLASS_SHADER: Handle<Shader> = uuid_handle!("5d0c7b9e-2f41-4a86-b3e7-91c4a0d26f18");
@@ -40,6 +41,10 @@ const MULLION_SHARE: f32 = 0.06;
 /// The glass's sun glint: smoother than the matte parts' 0.92.
 const GLASS_ROUGHNESS: f32 = 0.2;
 
+/// How bright a window is with the lamps behind it lit ([`lamps::Lit`]), as a share of a surface
+/// of its colour in full sun.
+const GLOW: f32 = 0.9;
+
 /// `glass.wesl`'s `GlassLook`.
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
 pub struct GlassLook {
@@ -49,6 +54,8 @@ pub struct GlassLook {
     pub sky: Vec4,
     /// x: [`FLOOR_M`]; y: [`MULLION_M`]; z: [`SPANDREL_SHARE`]; w: [`MULLION_SHARE`].
     pub grid: Vec4,
+    /// rgb: [`GLOW`] of [`lamps::WARM`] light; w: unused.
+    pub glow: Vec4,
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
@@ -84,6 +91,7 @@ pub fn material(colour: [u8; 3]) -> GlassMaterial {
                 tint: tint(colour).extend(GLASS_F0),
                 sky: Vec4::new(REGION_AMBIENT, GROUND_SHARE, FRAME_DARKEN, 0.0),
                 grid: Vec4::new(FLOOR_M, MULLION_M, SPANDREL_SHARE, MULLION_SHARE),
+                glow: (lamps::WARM * GLOW * full_sun_illumination()).extend(0.0),
             },
         },
     }
@@ -131,8 +139,9 @@ mod tests {
     #[test]
     fn the_shader_reads_the_look_it_is_given() {
         let wesl = include_str!("../../assets/shaders/glass.wesl");
-        for field in ["tint: vec4<f32>,", "sky: vec4<f32>,", "grid: vec4<f32>,"] {
-            assert!(wesl.contains(field), "glass.wesl lacks `{field}`");
+        for field in ["tint", "sky", "grid", "glow"] {
+            let field = format!("{field}: vec4<f32>,");
+            assert!(wesl.contains(&field), "glass.wesl lacks `{field}`");
         }
         assert!(wesl.contains("@binding(100) var<uniform> look: GlassLook;"));
     }
