@@ -111,7 +111,8 @@ mod watercourse;
 mod world;
 
 // Shared by the motorway mesh and the railway beneath it.
-pub use timefly_core::landmarks::oresund_road;
+pub use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::oresund_road;
 
 use bevy_math::{DQuat, DVec3};
 use timefly_core::flight::obstacles::Obstacle;
@@ -237,6 +238,12 @@ pub struct Mouth {
 /// Whether the site `id` is a mine the fly may enter.
 pub fn is_mine(id: &str) -> bool {
     world::mouth(id).is_some()
+}
+
+/// Whether a landmark takes the place of the mapped railway edge from `a` to `b` (latitude,
+/// longitude) in `year`: the Channel Tunnel's terminals and bores, and the mines.
+pub fn replaces_track(a: [f64; 2], b: [f64; 2], year: CalendarYear) -> bool {
+    channel_terminals::replaces_track(a, b, year) || world::replaces_track(a, b)
 }
 
 /// The mouth of `p`'s mine in region metres, if it has one.

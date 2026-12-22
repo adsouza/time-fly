@@ -48,6 +48,11 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     // Mines.
     ("zipaquira-salt-cathedral", 1),
     ("wieliczka-salt-mine", 5),
+    ("khewra-salt-mine", 3),
+    ("turda-salt-mine", 2),
+    ("hallstatt-salt-mine", 4),
+    ("old-timers-mine", 2),
+    ("st-elijah-coober-pedy", 1),
 ];
 
 fn entry(id: &str) -> &'static Entry {

@@ -101209,6 +101209,366 @@
           ]
         }
       ]
+    },
+    {
+      "id": "khewra-salt-mine",
+      "outside_city": true,
+      "rank": 1189,
+      "group": "khewra",
+      "name": "Khewra Salt Mine",
+      "category": "monument",
+      "anchor": [32.64708, 73.00599],
+      "yaw_deg": 340,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 345
+      },
+      "precinct": {
+        "anchor": [32.64708, 73.00599],
+        "rect": [120, 90],
+        "yaw_deg": 340,
+        "ground": "wild",
+        "sources": [
+          "OpenStreetMap contributors (ODbL): the visitors' path from the car park at Khewra to the foot of the hill, whose end is taken as the portal; the extent of the bare slope is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1872,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khewra-salt-mine",
+            "phase": "works"
+          },
+          "caption": "a rock salt mine, its level tunnel driven in 1872",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khewra_Salt_Mine (the main tunnel at ground level laid out by H. Warth in 1872; the mine 288 m above the sea and about 730 m into the mountain; half the salt left as pillars; the Assembly Hall 75 m high; the Pul-Saraat bridge of salt with no pillars over a brine pond 25 m deep; narrow rails of 2 feet)",
+            "https://www.showcaves.com/english/other/mines/Khewra.html (opened to the public in 2004; the tunnel 5 m high and 7 m wide; rooms and pillars of equal width; nineteen levels, eleven of them under the ground)",
+            "OpenStreetMap contributors (ODbL): the end of the railway and the visitors' path",
+            "Builder's estimates: the tunnel's fall of 12.6 m, as the game's hill is lower than the true ridge; the six rooms, Chandni Chowk's size, the gallery, the balcony and the stairs round the Assembly Hall; the hall's plan of 40 m by 40 m; the portal and its yard"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khewra-salt-mine",
+            "phase": "mosque"
+          },
+          "caption": "a mosque of salt bricks inside the salt mine",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khewra_Salt_Mine (the Badshahi Mosque built in the tunnels of multi-coloured salt bricks, about fifty years before the article was written: 1970 stands in for its undated building)",
+            "Builder's estimates: the mosque's plan, its size, its three domes and its minarets"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khewra-salt-mine",
+            "phase": "show"
+          },
+          "caption": "chambers, brine ponds and a mosque of coloured salt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khewra_Salt_Mine (the visitors' facilities built from 2003; Sheesh Mahal, where the crystals are light pink; the model of the Minar-e-Pakistan in salt; the electric train)",
+            "https://www.dawn.com/news/1507289/khewra-mines-a-salt-wonder-for-tourists (Chandni Chowk, Sheesh Mahal with its pond, the bridges of salt and the coloured lights)",
+            "Builder's estimates: the places of the crystals and the Minar, the colours of the lights, and the train's five vehicles"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turda-salt-mine",
+      "outside_city": true,
+      "rank": 1190,
+      "group": "turda",
+      "name": "Turda Salt Mine",
+      "category": "monument",
+      "anchor": [46.584101, 23.777219],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 455
+      },
+      "precinct": {
+        "anchor": [46.584101, 23.777219],
+        "rect": [70, 50],
+        "yaw_deg": 81,
+        "ground": "wild",
+        "sources": [
+          "OpenStreetMap contributors (ODbL): the mapped line of the gallery and the old entrance on Strada Salinelor; the extent is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1870,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "turda-salt-mine",
+            "phase": "works"
+          },
+          "caption": "bell-shaped halls of a salt mine, reached by the Franz Josef Gallery",
+          "sources": [
+            "https://www.showcaves.com/english/ro/mines/Turda.html (the Franz Josef Gallery driven from 1853 to 1870, 780 m long and later 917 m, its first 529 m lined with stone; the Terezia, Iosif, Rudolf and Ghizela mines; the winch turned by horses; mining ended in 1932)",
+            "https://en.wikipedia.org/wiki/Salina_Turda (the Terezia mine a cone 90 m high and 87 m across, dug from 1690, its floor 112 m under the ground; the lake over most of its floor and the island of salt)",
+            "https://salinaturda.eu/en/locatie/rudolf-mine/ (the Rudolf mine 42 m deep, 50 m wide and 80 m long; thirteen floors and 172 steps)",
+            "OpenStreetMap contributors (ODbL): the line of the gallery and the old entrance",
+            "Builder's estimates: the gallery's fall of 20.6 m, as the game's ground stays level where the real one climbs; its length of 240 m; the way to the Terezia mine, entered half way up its wall; the Terezia mine 75 m across, as other sources have it; the house over the entrance"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "turda-salt-mine",
+            "phase": "show"
+          },
+          "caption": "a big wheel, courts and a boating lake in the old salt halls",
+          "sources": [
+            "https://salinaturda.eu/en/locatie/rudolf-mine/ (the big wheel 20 m high, the amphitheatre, the sports court, minigolf and bowling, the lift with a view)",
+            "https://en.wikipedia.org/wiki/Salina_Turda (rebuilt and opened again in January 2010; the boats and the island of the Terezia mine)",
+            "Builder's estimates: the places of the wheel, the courts and the lights; the pavilions' shape and number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hallstatt-salt-mine",
+      "outside_city": true,
+      "rank": 1191,
+      "group": "hallstatt",
+      "name": "Hallstatt Salt Mine",
+      "category": "monument",
+      "anchor": [47.56364, 13.63564],
+      "yaw_deg": 290,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 370
+      },
+      "precinct": {
+        "anchor": [47.56364, 13.63564],
+        "rect": [80, 60],
+        "yaw_deg": 290,
+        "ground": "wild",
+        "sources": [
+          "OpenStreetMap contributors (ODbL): the end of the visitors' path in the high valley, taken as the place of the gallery's mouth; the extent of the meadow round it is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hallstatt-salt-mine",
+            "phase": "hearts"
+          },
+          "caption": "an Iron Age salt mine, its halls up to 20 m high",
+          "sources": [
+            "https://www.nhm-wien.ac.at/hallstatt/en/salt_mine/hallstatt_period/mining_facilities (horizontal adits that followed the salt; the best explored hall at least 170 m long, 5 to 27 m wide and up to 20 m high; the stair of round logs)",
+            "https://www.nhm-wien.ac.at/hallstatt/en/salt_mine/hallstatt_period/mining_methods (the hearts cut in the salt, taken out in halves)",
+            "https://www.nhm-wien.ac.at/hallstatt/en/salt_mine/bronze_age (mining taken up again in the 9th century BC, in another part of the mountain, after the Bronze Age mines were lost about 1245 BC)",
+            "Builder's estimates: 850 BCE for the 9th century; the adit's length and its mouth, set where the later gallery opens; the hall's plan; the hearts' places and size, about 2 m, and the heaps and lights"
+          ]
+        },
+        {
+          "from": -350,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "hallstatt-salt-mine",
+            "phase": "gone"
+          },
+          "caption": "the Iron Age mine is lost",
+          "sources": [
+            "https://www.showcaves.com/english/at/mines/Hallstatt.html (the Man in Salt died in an accident in about 350 BC)",
+            "Builder's estimates: about 350 BCE as the end of the Iron Age mine, whose last date is not known"
+          ]
+        },
+        {
+          "from": 1719,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hallstatt-salt-mine",
+            "phase": "works"
+          },
+          "caption": "a salt mine reached by the Christina Gallery, begun in 1719",
+          "sources": [
+            "https://www.showcaves.com/english/at/mines/Hallstatt.html (the Christina Gallery begun in 1719; the mine at 928 m above the sea, with 12 levels and 24 km of galleries; the Hörnerwerk with a salt lake of about 1,200 square metres; the slides)",
+            "https://salzwelten.at/en/service/press/hallstatt (the longest miners' slide, 65 m; the mine train)",
+            "OpenStreetMap contributors (ODbL): the end of the visitors' path",
+            "Builder's estimates: the gallery's length of 130 m; the first slide; the depth of 60 m; the size of the chambers; the portal and its yard"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hallstatt-salt-mine",
+            "phase": "visits"
+          },
+          "caption": "a salt mine open to visitors, with its slides and salt lake",
+          "sources": [
+            "https://www.nhm-wien.ac.at/hallstatt/en/site/1311_until_today (the first official visitors' mine opened in 1926, through the Katharina-Theresia adit)",
+            "Builder's estimates: the lights over the lake, the salt on show and the train's five benches"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hallstatt-salt-mine",
+            "phase": "staircase"
+          },
+          "caption": "a salt mine with slides, a salt lake and a Bronze Age staircase",
+          "sources": [
+            "https://www.nhm-wien.ac.at/en/press/large_display_case_for_europes_oldest_wooden_staircase_from_the_hallstatt_salt_mines (on show in a glass case in the mine from 29 May 2015; over 8 m long)",
+            "https://nhm-wien.ac.at/hallstatt/en/salt_mine/bronze_age/transport_paths (the staircase found in the Christian von Tuschwerk, its treads 1.2 m wide)",
+            "Builder's estimates: the chamber's size and the benches"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-timers-mine",
+      "outside_city": true,
+      "rank": 1192,
+      "group": "coober-pedy",
+      "name": "Old Timers Mine",
+      "category": "monument",
+      "anchor": [-29.008749, 134.759098],
+      "yaw_deg": 260,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 160
+      },
+      "precinct": {
+        "anchor": [-29.008749, 134.759098],
+        "rect": [56, 44],
+        "yaw_deg": 260,
+        "ground": "wild",
+        "sources": [
+          "OpenStreetMap contributors (ODbL): the mine's mark by Crowders Gully Road; the yard is set west of the road, before the rise that Copernicus GLO-30 elevation: shows there; its extent is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1916,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "old-timers-mine",
+            "phase": "works"
+          },
+          "caption": "an opal mine dug by hand from 1916",
+          "sources": [
+            "https://www.showcaves.com/english/au/mines/OldTimers.html (opened in 1916; two levels; the shafts filled in when the miners left)",
+            "Builder's estimates: every size and the plan of the drives, which no source gives, wider and higher than life; the depth of 10 and 19 m; the four shafts; the ways in on the level, where the miners climbed down a shaft"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "old-timers-mine",
+            "phase": "museum"
+          },
+          "caption": "an opal mine of 1916 and a dugout home beside it",
+          "sources": [
+            "https://www.showcaves.com/english/au/mines/OldTimers.html (found again in 1968 when a dugout was enlarged; opened to the public on 7 July 1987)",
+            "https://explore.history.sa.gov.au/?p=409 (dugouts fitted out as they were in the 1920s and 1970s; the blower of the 1960s)",
+            "Builder's estimates: the home's rooms and what stands in them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-elijah-coober-pedy",
+      "outside_city": true,
+      "rank": 1193,
+      "group": "coober-pedy",
+      "name": "Church of St Elijah",
+      "category": "monument",
+      "anchor": [-29.012839, 134.773207],
+      "yaw_deg": 290,
+      "footprint": {
+        "rect": [44, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 120
+      },
+      "precinct": {
+        "anchor": [-29.012839, 134.773207],
+        "rect": [56, 44],
+        "yaw_deg": 290,
+        "ground": "wild",
+        "sources": [
+          "OpenStreetMap contributors (ODbL): the church's mark by Saint Elijah Drive; the yard is set north-west of the road, before the rise that Copernicus GLO-30 elevation: shows there; its extent is schematic"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-elijah-coober-pedy",
+            "phase": "church"
+          },
+          "caption": "an underground church dug by opal miners in 1993",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Serbian_Orthodox_Church,_Coober_Pedy (dug from February to August 1993, consecrated on 2 August; 30 m long, 5.3 m wide and 7 m high; its floor from 3 to 17 m under the ground; the reliefs of saints, the glass iconostasis, the ceiling's stained glass, the gallery with the font, the community hall dug in June 1992)",
+            "Builder's estimates: the way in, 68 m long, as the game's ground is level; the hall's size and place; the panes, the figures and the furniture; the bell"
+          ]
+        }
+      ]
     }
   ]
 }

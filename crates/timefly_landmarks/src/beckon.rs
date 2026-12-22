@@ -222,7 +222,18 @@ mod tests {
             })
             .map(|(id, _)| *id)
             .collect();
-        assert_eq!(mines, ["zipaquira-salt-cathedral", "wieliczka-salt-mine"]);
+        assert_eq!(
+            mines,
+            [
+                "zipaquira-salt-cathedral",
+                "wieliczka-salt-mine",
+                "khewra-salt-mine",
+                "turda-salt-mine",
+                "hallstatt-salt-mine",
+                "old-timers-mine",
+                "st-elijah-coober-pedy"
+            ]
+        );
         for &(id, _) in ENTERABLE {
             assert_eq!(crate::is_mine(id), mines.contains(&id), "{id}");
         }

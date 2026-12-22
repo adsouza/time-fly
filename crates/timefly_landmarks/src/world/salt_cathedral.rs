@@ -14,6 +14,7 @@ use super::super::interiors as kit;
 use super::super::mine::{Hall, Mine, Paint, Roof, Tone, noise};
 use super::super::models::Dusk;
 use super::super::parts::{block, lathe};
+use super::mining::{hang, in_water};
 use super::*;
 
 pub(super) const ID: &str = "zipaquira-salt-cathedral";
@@ -250,12 +251,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     outer_naves(s);
     lamps(s);
     Some(())
-}
-
-/// `colour` as still, dark water shows it.
-fn in_water([r, g, b]: Colour) -> Colour {
-    let dim = |v: u8, share: f32| (f32::from(v) * share) as u8;
-    [dim(r, 0.42), dim(g, 0.58), dim(b, 0.72)]
 }
 
 /// The rock's look at `p`, facing `n`, or its picture's in the pool.
@@ -649,15 +644,7 @@ fn lamps(s: &mut Site) {
         let tint = [BLUE, WHITE, VIOLET, BLUE, ROSE, WHITE, TEAL][i % 7];
         s.m.light_in(tint * CROSS_SHINE, at, 5., room);
     }
-    let mut hall = |h: Hall, tint: Vec3, at: Vec3, reach: f32| {
-        let low = if h.roof == Roof::Mirrored {
-            2. * h.lo.y - h.hi.y
-        } else {
-            h.floor(h.hi.x).min(h.lo.y)
-        };
-        let room = [h.lo.with_y(low) - PAST, h.hi + PAST];
-        s.m.light_in(tint * SHINE, at, reach, room);
-    };
+    let mut hall = |h: Hall, tint: Vec3, at, reach| hang(s, &h, tint * SHINE, at, reach);
     let c = CHOIR_M;
     let f = NAVE_M;
     hall(dome(), BLUE, Vec3::new(408., c + 5.5, 0.), 6.);

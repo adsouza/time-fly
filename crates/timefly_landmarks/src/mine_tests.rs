@@ -19,7 +19,8 @@ pub(crate) fn closed(m: &Model, halls: &[Hall], out: impl Fn(Vec3) -> bool) {
             let t = (t + 0.5) / 3.;
             let mut p = h.lo + (h.hi - h.lo) * t;
             p.y = h.floor(p.x) + 0.5 + (h.height() - 0.7) * t.y;
-            if hits(&m.colliders, p, 0.1) {
+            // A dome or a leaning wall takes in less than the hall's box.
+            if hits(&m.colliders, p, 0.1) || !rooms.contains(p.as_dvec3()) {
                 continue;
             }
             for d in &dirs {

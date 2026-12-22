@@ -39,6 +39,50 @@ const WIELICZKA: Site = Site {
     mouth: [Vec3::ZERO, Vec3::Y],
 };
 
+/// The foot of the Salt Range: it climbs about 6.5 m in every 100 toward bearing 340.
+const KHEWRA: Site = Site {
+    id: "khewra-salt-mine",
+    grid: || {
+        region(32.64708, 73.00599, 2026, |x, z| {
+            (287.0 - 0.065 * (0.342 * x + 0.94 * z)) as f32
+        })
+    },
+    mouth: [Vec3::new(18.0, 0.0, 0.0), Vec3::NEG_X],
+};
+
+/// Turda's ground is all but level from the old entrance on.
+const TURDA: Site = Site {
+    id: "turda-salt-mine",
+    grid: || region(46.584101, 23.777219, 2026, |_, _| 360.0),
+    mouth: [Vec3::new(18.0, 0.0, 0.0), Vec3::NEG_X],
+};
+
+/// The high valley over Hallstatt climbs nearly a fifth of the way toward bearing 290, with the yard cut
+/// level into it, as wide as these cells need.
+const HALLSTATT: Site = Site {
+    id: "hallstatt-salt-mine",
+    grid: || {
+        region(47.56364, 13.63564, 2026, |x, z| {
+            let up = -(0.94 * x + 0.342 * z);
+            let yard = x.hypot(z) < 60.0;
+            (if yard { 925.0 } else { 928.0 + 0.19 * up }) as f32
+        })
+    },
+    mouth: [Vec3::new(18.0, 0.0, 0.0), Vec3::NEG_X],
+};
+
+/// Coober Pedy's ground, level in the game.
+const fn coober(id: &'static str) -> Site {
+    Site {
+        id,
+        grid: || region(-29.0108, 134.7662, 2026, |_, _| 215.0),
+        mouth: [Vec3::new(18.0, 0.0, 0.0), Vec3::NEG_X],
+    }
+}
+
+const OLD_TIMERS: Site = coober("old-timers-mine");
+const ST_ELIJAH: Site = coober("st-elijah-coober-pedy");
+
 struct Visit {
     site: Site,
     app: App,
@@ -133,7 +177,8 @@ impl Visit {
         panic!("stuck at {} on the way to {goal} ({to})", self.at());
     }
 
-    /// The camera stays in the mine, or in the open before its mouth, and near the fly.
+    /// The camera stays in the mine, or in the open before its mouth, and near the fly: it follows
+    /// farther behind high over a hall's floor.
     fn check_eye(&mut self, to: Vec3) {
         let camera = self
             .app
@@ -156,7 +201,7 @@ impl Visit {
             "the eye at {eye}, the fly at {}, to {to}",
             self.at()
         );
-        assert!(eye.distance(self.at()) < 12.0, "{eye} {}", self.at());
+        assert!(eye.distance(self.at()) < 24.0, "{eye} {}", self.at());
     }
 }
 
@@ -249,27 +294,173 @@ fn a_dive_onto_the_hill_never_ends_in_the_mine() {
 /// rest of the mine.
 #[test]
 fn the_hill_opens_at_the_mouth_and_covers_the_halls() {
-    let visit = Visit::new(ZIPAQUIRA, Vec3::new(0.0, 4.0, 0.0));
-    let settings = LodSettings::region();
-    let mouth = timefly_landmarks::mouth(&visit.grid, &settings, &visit.mine).expect("a mouth");
-    let rooms = &visit.app.world().resource::<Underground>().0;
-    for e in mouth.ends {
-        println!("mouth end {e}");
-    }
-    assert!(rooms.contains(mouth.ends[0].lerp(mouth.ends[1], 0.9) + DVec3::Y * 2.0));
-    let mut thinnest = f64::INFINITY;
-    for room in &rooms.0 {
-        for i in 0..=20 {
-            let p = room.ends[0].lerp(room.ends[1], f64::from(i) / 20.0);
-            let hill = flight_surface_m(&visit.grid, &settings, p.x, p.z);
-            let cover = hill - p.y - room.height_m;
-            if p.distance(visit.world(Vec3::new(20.0, 0.0, 0.0))) > 60.0 {
-                thinnest = thinnest.min(cover);
+    for site in [ZIPAQUIRA, KHEWRA, TURDA, HALLSTATT, OLD_TIMERS, ST_ELIJAH] {
+        let visit = Visit::new(site, Vec3::new(0.0, 4.0, 0.0));
+        let settings = LodSettings::region();
+        let mouth = timefly_landmarks::mouth(&visit.grid, &settings, &visit.mine).expect("a mouth");
+        let rooms = &visit.app.world().resource::<Underground>().0;
+        assert!(rooms.contains(mouth.ends[0].lerp(mouth.ends[1], 0.9) + DVec3::Y * 2.0));
+        let mut thinnest = f64::INFINITY;
+        for room in &rooms.0 {
+            for i in 0..=20 {
+                let p = room.ends[0].lerp(room.ends[1], f64::from(i) / 20.0);
+                let hill = flight_surface_m(&visit.grid, &settings, p.x, p.z);
+                let cover = hill - p.y - room.height_m;
+                // Coober Pedy's other site lies over a kilometre off.
+                let from_mouth = p.distance(visit.world(Vec3::new(20.0, 0.0, 0.0)));
+                if (60.0..800.0).contains(&from_mouth) {
+                    thinnest = thinnest.min(cover);
+                }
             }
         }
+        println!(
+            "{}: the thinnest rock past the first 60 m: {thinnest:.1} m",
+            site.id
+        );
+        assert!(thinnest > 1.5, "{}: {thinnest}", site.id);
     }
-    println!("the thinnest rock past the first 60 m: {thinnest:.1} m");
-    assert!(thinnest > 1.5, "{thinnest}");
+}
+
+#[test]
+fn the_fly_goes_in_past_the_mosque_and_over_the_bridge_of_salt() {
+    let mut visit = Visit::new(KHEWRA, Vec3::new(-20.0, 4.0, 0.0));
+    assert!(!visit.underground());
+    let way = [
+        Vec3::new(10.0, 3.0, 0.0),
+        Vec3::new(168.0, -9.5, 0.0),
+        Vec3::new(181.0, -9.5, 0.0),
+        Vec3::new(181.0, -10.0, -36.0),
+        Vec3::new(181.0, -9.5, 22.0),
+        Vec3::new(181.0, -11.0, 38.0),
+        Vec3::new(181.0, -9.5, 0.0),
+        Vec3::new(262.0, -9.5, 0.0),
+        Vec3::new(303.0, -9.5, 0.0),
+        Vec3::new(311.0, -9.0, 0.0),
+        Vec3::new(326.0, -34.0, 0.0),
+        Vec3::new(318.0, -58.0, 2.0),
+    ];
+    for to in way {
+        visit.fly(to);
+    }
+    for to in way.into_iter().rev() {
+        visit.fly(to);
+    }
+    visit.fly(Vec3::new(-20.0, 6.0, 0.0));
+    assert!(!visit.underground());
+}
+
+#[test]
+fn the_fly_goes_in_past_the_big_wheel_to_the_island_in_the_lake() {
+    let mut visit = Visit::new(TURDA, Vec3::new(-20.0, 4.0, 0.0));
+    assert!(!visit.underground());
+    let way = [
+        Vec3::new(10.0, 3.0, 0.0),
+        Vec3::new(162.0, -17.5, 0.0),
+        Vec3::new(224.0, -17.5, 0.0),
+        Vec3::new(224.0, -17.5, 48.0),
+        Vec3::new(224.0, -100.0, 50.0),
+        Vec3::new(224.0, -17.5, 48.0),
+        Vec3::new(224.0, -17.5, 0.0),
+        Vec3::new(260.0, -17.5, 0.0),
+        Vec3::new(269.0, -17.5, 6.0),
+        Vec3::new(279.0, -17.5, 0.0),
+        Vec3::new(300.0, -17.5, 0.0),
+        Vec3::new(336.0, -50.0, 0.0),
+        Vec3::new(372.0, -53.5, 0.0),
+        Vec3::new(400.0, -52.0, 0.0),
+        Vec3::new(434.0, -106.0, 3.0),
+    ];
+    for to in way {
+        visit.fly(to);
+    }
+    for to in way.into_iter().rev() {
+        visit.fly(to);
+    }
+    visit.fly(Vec3::new(-20.0, 6.0, 0.0));
+    assert!(!visit.underground());
+}
+
+#[test]
+fn the_fly_goes_in_beside_the_slides_to_the_oldest_staircase() {
+    let mut visit = Visit::new(HALLSTATT, Vec3::new(-20.0, 4.0, 0.0));
+    assert!(!visit.underground());
+    let way = [
+        Vec3::new(10.0, 3.0, 0.0),
+        Vec3::new(167.0, 2.6, 0.0),
+        Vec3::new(200.0, -19.6, 0.0),
+        Vec3::new(216.0, -19.6, 0.0),
+        Vec3::new(270.0, -57.6, 0.0),
+        Vec3::new(300.0, -57.0, 0.0),
+        Vec3::new(327.0, -57.6, 0.0),
+        Vec3::new(342.0, -57.6, 0.0),
+        Vec3::new(362.0, -56.0, 2.0),
+    ];
+    for to in way {
+        visit.fly(to);
+    }
+    for to in way.into_iter().rev() {
+        visit.fly(to);
+    }
+    visit.fly(Vec3::new(-20.0, 6.0, 0.0));
+    assert!(!visit.underground());
+}
+
+#[test]
+fn the_fly_goes_through_the_opal_mine_and_into_the_home() {
+    let mut visit = Visit::new(OLD_TIMERS, Vec3::new(-20.0, 4.0, 0.0));
+    let way = [
+        Vec3::new(10.0, 3.0, 0.0),
+        Vec3::new(72.0, -7.8, 0.0),
+        Vec3::new(108.0, -7.8, 0.0),
+        Vec3::new(108.0, -7.8, -28.8),
+        Vec3::new(130.0, -16.6, -28.8),
+        Vec3::new(152.0, -16.0, -31.0),
+        Vec3::new(130.0, -16.6, -28.8),
+        Vec3::new(110.0, -7.8, -28.8),
+        Vec3::new(108.0, -7.8, 0.0),
+        Vec3::new(84.0, -7.8, 0.0),
+        Vec3::new(84.0, -7.8, 15.0),
+        Vec3::new(95.0, -7.8, 14.8),
+    ];
+    for to in way {
+        visit.fly(to);
+    }
+    for to in way.into_iter().rev() {
+        visit.fly(to);
+    }
+    visit.fly(Vec3::new(-20.0, 6.0, 0.0));
+    assert!(!visit.underground());
+}
+
+#[test]
+fn the_fly_goes_in_over_the_gallery_to_the_altar() {
+    let mut visit = Visit::new(ST_ELIJAH, Vec3::new(-20.0, 4.0, 0.0));
+    let way = [
+        Vec3::new(10.0, 3.0, 0.0),
+        Vec3::new(90.0, -10.8, 0.0),
+        Vec3::new(100.0, -13.6, 0.0),
+        Vec3::new(112.0, -13.8, 0.0),
+        Vec3::new(100.0, -13.6, 0.0),
+        Vec3::new(100.0, -13.8, 9.0),
+        Vec3::new(100.0, -13.4, 14.0),
+    ];
+    for to in way {
+        visit.fly(to);
+    }
+    for to in way.into_iter().rev() {
+        visit.fly(to);
+    }
+    visit.fly(Vec3::new(-20.0, 6.0, 0.0));
+    assert!(!visit.underground());
+}
+
+/// Coober Pedy's two ways in lie in one region, and the ground is left out of both.
+#[test]
+fn the_ground_opens_at_both_mouths_of_one_region() {
+    let look = crate::terrain::look_for(&(OLD_TIMERS.grid)(), Default::default());
+    assert!(look.mouths.iter().all(|m| m.w > 0.0));
+    let apart = look.mouths[0].distance(look.mouths[2]);
+    assert!((1_300.0..1_600.0).contains(&apart), "{apart}");
 }
 
 #[test]

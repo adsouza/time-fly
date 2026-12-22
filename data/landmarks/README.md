@@ -953,3 +953,19 @@ in is a porch on the churchyard with stairs down from it. The bones follow the s
 (1400), six pyramids (1511), Santini's porch and stucco round them (1710), and four pyramids behind
 grilles with Rint's chandelier, candelabra, garlands and coat of arms (1870). `bones.rs` draws a
 skull, a long bone and a stack of bone ends, and `rint.rs` strings them.
+
+**Five more mines (ranks 1189 to 1193)** share the parts in
+[`world/mining.rs`](../../crates/timefly_landmarks/src/world/mining.rs): the yard cut into the
+slope, the portal, doors, rails, stairs, crystals and lamps.
+
+* The Khewra Salt Mine (`world/khewra.rs`) leads past a mosque of salt bricks and over a bridge of
+  salt to the Assembly Hall, 75 m high.
+* The Turda Salt Mine (`world/turda.rs`) has a hall whose walls lean in and a bell 90 m high
+  (`Roof::Leaning` and `Roof::Bell`), since 2010 with a big wheel and a boating lake.
+* The Hallstatt Salt Mine (`world/hallstatt.rs`) is an Iron Age hall until 350 BCE and, from 1719, a
+  gallery with two slides and a salt lake.
+* The Old Timers Mine (`world/old_timers.rs`) and the Church of St Elijah (`world/st_elijah.rs`) lie
+  1.4 km apart at Coober Pedy. The ground opens at two mouths in one region at most (`MOUTHS` in the
+  terrain's material).
+
+A hall at least 30 m high and wide is carved in cells of 2 m, which keeps the great ones cheap.

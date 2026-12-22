@@ -14,8 +14,8 @@ use super::super::interiors as kit;
 use super::super::mine::{Hall, Mine, Paint, Roof, Tone, noise};
 use super::super::models::Dusk;
 use super::super::parts::{block, lathe};
+use super::mining::{crib, crystal, figure, flight, hang};
 use super::*;
-use crate::geometry::Builder;
 
 pub(super) const ID: &str = "wieliczka-salt-mine";
 
@@ -470,30 +470,6 @@ fn shaft_timbers(s: &mut Site) {
     }
 }
 
-/// A crib: logs stacked crosswise from `foot` to `head`, `half` wide each way.
-fn crib(s: &mut Site, colour: Colour, at: Vec2, half: f32, [foot, head]: [f32; 2]) {
-    let log = (0.16 * half + 0.16).min(0.5);
-    let n = ((head - foot) / log).ceil() as usize;
-    let part = s.m.part(colour);
-    for i in 0..n {
-        let y = foot + log * i as f32;
-        for side in [-1., 1.] {
-            let off = side * (half - 0.5 * log);
-            let (c, l) = if i % 2 == 0 {
-                (Vec2::new(0., off), Vec2::new(half, 0.46 * log))
-            } else {
-                (Vec2::new(off, 0.), Vec2::new(0.46 * log, half))
-            };
-            let c = at + c;
-            block(part, point(c - l, y), point(c + l, y + log));
-        }
-    }
-    s.m.collide(
-        point(at, 0.5 * (foot + head)),
-        Vec3::new(2. * half, head - foot, 2. * half),
-    );
-}
-
 /// The old chamber: its cribs, a horse whim and rounds of salt ready for the shaft.
 fn old_chamber(s: &mut Site) {
     let hall = cribs_chamber();
@@ -540,28 +516,6 @@ fn old_chamber(s: &mut Site) {
     );
 }
 
-/// A robed figure of salt `tall` metres high, its foot at `at`.
-fn figure(s: &mut Site, colour: Colour, at: Vec3, tall: f32) {
-    let y = |t: f32| at.y + t * tall;
-    lathe(
-        s.m.round_part(colour),
-        at.xz(),
-        &[
-            (0.17 * tall, y(0.)),
-            (0.11 * tall, y(0.4)),
-            (0.10 * tall, y(0.58)),
-            (0.135 * tall, y(0.76)),
-            (0.10 * tall, y(0.815)),
-            (0.035 * tall, y(0.835)),
-            (0.062 * tall, y(0.885)),
-            (0.062 * tall, y(0.95)),
-            (0., y(1.)),
-        ],
-        9,
-        0.,
-    );
-}
-
 /// St Anthony's Chapel: its altar at the far end, twisted columns, and saints worn round by the
 /// damp air of the shaft.
 fn anthony_chapel(s: &mut Site) {
@@ -600,20 +554,6 @@ fn anthony_chapel(s: &mut Site) {
                 at + Vec3::new(1.1, 0.24, 0.2),
             );
         }
-    }
-}
-
-/// Timber treads down a sloping way.
-fn flight(s: &mut Site, way: &Hall, n: usize) {
-    let part = s.m.part(DARK_TIMBER);
-    let run = (way.hi.x - way.lo.x) / n as f32;
-    for i in 0..n {
-        let x0 = way.lo.x + run * i as f32;
-        block(
-            part,
-            Vec3::new(x0, way.floor(x0) - 1., way.lo.z - 0.3),
-            Vec3::new(x0 + run, way.floor(x0 + run) + 0.1, way.hi.z + 0.3),
-        );
     }
 }
 
@@ -692,20 +632,6 @@ fn chandelier(s: &mut Site, top: Vec3, drop: f32, r: f32) {
                 wire(part, hub - Vec3::Y * down * r, at, 0.022 * r);
             }
         }
-    }
-}
-
-/// A cut crystal of salt round `at`, `half` its height.
-fn crystal(b: &mut Builder, at: Vec3, half: f32) {
-    let ends = [Vec3::NEG_Y, Vec3::Y].map(|d| at + d * half);
-    let ring = |k: usize| {
-        let d = radial(k, 4) * 0.42 * half;
-        at + Vec3::new(d.x, 0.2 * half, d.y)
-    };
-    for k in 0..4 {
-        let (a, c) = (ring(k), ring(k + 1));
-        b.add(&[ends[0], a, c], &[[0, 1, 2]]);
-        b.add(&[ends[1], c, a], &[[0, 1, 2]]);
     }
 }
 
@@ -869,15 +795,7 @@ fn astronomer(s: &mut Site) {
 
 /// The mine's lamps: warm throughout, brightest at the chandeliers, and green over the brine.
 fn lamps(s: &mut Site, age: Age) {
-    let mut hall = |h: Hall, tint: Vec3, at: Vec3, reach: f32| {
-        let low = if h.roof == Roof::Mirrored {
-            2. * h.lo.y - h.hi.y
-        } else {
-            h.floor(h.hi.x).min(h.lo.y)
-        };
-        let room = [h.lo.with_y(low) - 0.4, h.hi + 0.4];
-        s.m.light_in(tint * SHINE, at, reach, room);
-    };
+    let mut hall = |h: Hall, tint: Vec3, at, reach| hang(s, &h, tint * SHINE, at, reach);
     let lit = |h: &Hall, y: f32| (0.5 * (h.lo + h.hi)).with_y(h.lo.y + y);
     for i in 0..4 {
         let at = Vec3::new(3.6, -8. - 15. * i as f32, 3.6);
