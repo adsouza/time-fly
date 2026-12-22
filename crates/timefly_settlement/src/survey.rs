@@ -264,19 +264,23 @@ fn misdated(layer: Layer, row: &Row, year: f64) -> bool {
 /// bank at Amsterdam run 100 to 250 m off between the terrain's texels.
 const SHORE_SLACK_M: f64 = 250.;
 
-/// Whether a mapped house of a stop before 1900 stands wholly in the sea or a lake just off a
-/// drawn shore: its ground is a strip too fine for the terrain, so it would float. A house far
-/// from any shore stands on an islet of its own, and one in a river on a bridge or a river
-/// island; both stay, but for a house in a river's mouth, with open water beside it: the
-/// Amstel's runs over the quays at the IJ. So do forts, mills, towers and works, which did stand
-/// in the water, and from 1900 on the mapped piers and quays carry their buildings.
+/// Whether a mapped house of a stop before 1900 stands in the sea or a lake just off a drawn shore,
+/// with half its corners or more over the water: its ground is a strip too fine for the terrain, so
+/// it would float. A house far from any shore stands on an islet of its own, and one in a river on
+/// a bridge or a river island; both stay, but for a house in a river's mouth, with open water
+/// beside it: the Amstel's runs over the quays at the IJ. So do forts, mills, towers and works,
+/// which did stand in the water, and from 1900 on the mapped piers and quays carry their buildings.
 fn afloat(grid: &RegionGrid, form: u8, year: f64, outline: &Outline) -> bool {
     let wet = |p: DVec2| drawn_water(grid, p.x, p.y).is_some();
     let river = |p: DVec2| river_taps_near(grid, p.x, p.y);
-    let middle = (outline.min + outline.max) * 0.5;
-    if form != 0 || year >= 1900. || !wet(middle) || !outline.flat.iter().all(|&p| wet(p)) {
+    if form != 0 || year >= 1900. {
         return false;
     }
+    let over = outline.flat.iter().filter(|&&p| wet(p)).count();
+    if over * 2 < outline.flat.len() {
+        return false;
+    }
+    let middle = (outline.min + outline.max) * 0.5;
     let round = || {
         (1..=5).flat_map(|ring| {
             let r = SHORE_SLACK_M * f64::from(ring) / 5.;

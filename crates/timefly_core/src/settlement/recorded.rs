@@ -755,11 +755,11 @@ mod tests {
     fn colonial_towns_of_a_few_thousand_people_are_drawn_as_towns_in_1728() {
         use crate::settlement::city::footprint::eligible_record;
         for (name, near) in [
-            ("Boston", [42.358, -71.060]),
-            ("Philadelphia", [39.9505, -75.1455]),
+            ("Boston", [42.3605, -71.057]),
+            ("Philadelphia", [39.9495, -75.1435]),
             ("New York", [40.7068, -74.0103]),
             ("Quebec", [46.812, -71.215]),
-            ("New Orleans", [29.9585, -90.0645]),
+            ("New Orleans", [29.9572, -90.0628]),
             ("Santa Fe", [4.598, -74.076]),
             ("Buenos Aires", [-34.6083, -58.3713]),
         ] {
