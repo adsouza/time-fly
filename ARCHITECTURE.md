@@ -213,6 +213,8 @@ These come from the design spec (§19 and §20) and are followed throughout:
   `application::position` projects the active flight for consumers including the HUD and
   resume saver. `application::snapshot` owns the sidecar format and restoration. The UI
   owns screenshot capture, downloads, shared links' clipboard and address, buttons and toasts.
+  `application::own_place` starts the flight to the player's own place, which `geolocation`
+  asks the browser for. The place has no `Debug`, so it cannot be logged by accident.
 - Commands describe intent. Navigation requests a leave with `RegionLeaveRequested`.
   The region system queues `RegionLeft` after removing the active region and job.
   A failed generation carries its purpose and typed cause in `RegionGenerationFailed`.
@@ -238,7 +240,7 @@ table is generated from the checker's lists (`--write-context-table`).
 | Layer | Modules |
 |---|---|
 | State and use cases | `application`, `clock`, `flight_input`, `fly_camera`, `globe_flight`, `region`, `render_origin`, `time` |
-| Adapters | `asset_retry`, `data`, `downloads`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
+| Adapters | `asset_retry`, `data`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
 | Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->

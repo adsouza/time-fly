@@ -16,8 +16,8 @@ use crate::bench::region::banner::{BannerKey, banner_lines_for};
 use crate::bench::region::{BENCH_REGIONS, PathKind, Segment};
 use crate::diagnostics::notice::{notice_text, saved_phrase};
 use crate::region::navigate::{
-    CAPTION_TEXT, FALLBACK_NOTICE_TEXT, RESUME_CAPTION_TEXT, SHARED_CAPTION_TEXT, hop_text,
-    reconstruct_text,
+    CAPTION_TEXT, FALLBACK_NOTICE_TEXT, OWN_PLACE_CAPTION_TEXT, RESUME_CAPTION_TEXT,
+    SHARED_CAPTION_TEXT, hop_text, reconstruct_text,
 };
 use crate::scene::GlobeRenderStatus;
 use crate::scene::fonts::*;
@@ -29,6 +29,7 @@ use crate::ui::credits::{CREDITS_TEXT, CREDITS_TITLE};
 use crate::ui::fps::{
     fps_label, model_lod_label, noise_label, polygons_label, render_scale_label, window_size_label,
 };
+use crate::ui::own_place;
 use crate::ui::position::{Place, ShotWorld, THEN_LABEL, write_readout};
 use crate::ui::share_link;
 use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION, slider_labels};
@@ -229,8 +230,16 @@ fn drawn() -> Vec<Drawn> {
         share_link::UPDATED_TEXT,
         share_link::CHANGED_TEXT,
         share_link::FAILED_TEXT,
+        own_place::DENIED_TEXT,
+        own_place::UNAVAILABLE_TEXT,
+        own_place::TIMED_OUT_TEXT,
+        own_place::FAILED_TEXT,
     ] {
         add(Ui, "toast", text.to_string());
+    }
+    for accuracy_m in [12_345.0, f64::NAN] {
+        let fix = timefly_core::flight::locate::Fix::new(0.0, 0.0, accuracy_m).unwrap();
+        add(Ui, "toast", own_place::rough_text(&fix).unwrap());
     }
     for error in [LinkError::Damaged, LinkError::Version(2)] {
         add(Ui, "toast", share_link::unreadable_text(&error));
@@ -304,6 +313,11 @@ fn drawn() -> Vec<Drawn> {
     add(Narrative, "hop line", hop_text());
     add(Narrative, "resume caption", RESUME_CAPTION_TEXT.to_string());
     add(Narrative, "shared caption", SHARED_CAPTION_TEXT.to_string());
+    add(
+        Narrative,
+        "own place caption",
+        OWN_PLACE_CAPTION_TEXT.to_string(),
+    );
 
     // key_strip: every chip's and hint's word, in every variant.
     {

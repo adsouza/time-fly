@@ -184,7 +184,7 @@ pub fn is_map_key(key: &Key) -> bool {
     matches!(key, Key::Character(c) if c.as_str() == MAP_KEY)
 }
 
-fn spawn_minimap(mut commands: Commands, column: Single<Entity, With<HudColumn>>) {
+pub(super) fn spawn_minimap(mut commands: Commands, column: Single<Entity, With<HudColumn>>) {
     let map = commands
         .spawn((
             Name::new("Minimap"),

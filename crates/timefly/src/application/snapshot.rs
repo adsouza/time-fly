@@ -1,6 +1,6 @@
 //! Flight snapshot format, capture from live state, and restoration.
 use super::ReplayTrace;
-use super::placement::{FlyPlacements, FlyPlacer};
+use super::placement::{Arrival, FlyPlacements, FlyPlacer};
 use super::position::{FlyPlace, Place, ShotWorld};
 use crate::application::view::DrawnRegion;
 use crate::application::view::GlobeCameraSync;
@@ -14,7 +14,7 @@ use crate::fly_camera::{FlyChase, FlyState, FlySystems, apply_fly};
 use crate::globe_flight::{
     GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, apply_globe_flight,
 };
-use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, ResumeDescent};
+use crate::region::navigate::{DescentTo, NavPhase, Navigation, NavigationSystems, ResumeDescent};
 use crate::region::{ActiveRegion, RegionRequested, RegionState, RegionSystems, RequestPurpose};
 use crate::render_origin::RenderOrigin;
 use crate::terrain::NoiseQuality;
@@ -558,6 +558,10 @@ pub enum RestoreKind {
     /// camera is held over changed ground too (most updates change what a region is generated
     /// from, and few change the ground in view), unless that ground buries it.
     Link,
+    /// A flight to where the player is (`super::own_place`), begun over the globe during play.
+    /// It descends as a resume does, but there is no saved flight or camera: navigation puts the
+    /// fly over the place as the region appears, and the fly is the player's from then on.
+    OwnPlace,
 }
 
 /// What a saved pose knows of the ground it was saved on.
@@ -587,7 +591,7 @@ pub struct RestorePose {
     pub era: YearsBp,
     pub globe: GlobeFlight,
     pub look_offset_deg: f64,
-    pub region: Option<(RegionSpec, FlyState)>,
+    pub region: Option<(RegionSpec, Arrival)>,
     pub camera: CameraShot,
 }
 
@@ -602,7 +606,7 @@ impl From<ShotPose> for RestorePose {
         let region = saved
             .region
             .filter(|_| saved.world == ShotWorld::Region)
-            .map(|r| (r.spec(), r.fly()));
+            .map(|r| (r.spec(), Arrival::At(r.fly())));
         Self {
             ground: saved.generation.map(SavedGround::Inputs),
             file: saved.file,
@@ -619,7 +623,8 @@ impl From<ShotPose> for RestorePose {
     }
 }
 
-/// A `--from-shot` repro, a resumed flight or a shared view: the pose and its progress.
+/// A `--from-shot` repro, a resumed flight, a shared view or a flight to the player's own place:
+/// the pose and its progress.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct ShotRestore {
     pub pose: RestorePose,
@@ -633,10 +638,14 @@ pub struct ShotRestore {
 
 impl ShotRestore {
     pub fn new(pose: ShotPose) -> ShotRestore {
+        ShotRestore::of(RestoreKind::Repro, pose.into())
+    }
+
+    fn of(kind: RestoreKind, pose: RestorePose) -> ShotRestore {
         ShotRestore {
-            pose: pose.into(),
+            pose,
             stage: RestoreStage::WaitGlobe,
-            kind: RestoreKind::Repro,
+            kind,
             requested_at: None,
             pending: PendingRestore::default(),
             terrain_changed: false,
@@ -659,6 +668,24 @@ impl ShotRestore {
         restore
     }
 
+    /// Flies to the player's own place ([`RestoreKind::OwnPlace`]): over the centre of `region`,
+    /// `agl_m` above its ground. `globe` is where the fly is left if the region never comes.
+    pub(crate) fn to_own_place(region: RegionSpec, agl_m: f64, globe: GlobeFlight) -> ShotRestore {
+        ShotRestore::of(
+            RestoreKind::OwnPlace,
+            RestorePose {
+                ground: None,
+                file: "the player's own place".to_string(),
+                era: region.snapshot,
+                globe,
+                look_offset_deg: 0.0,
+                region: Some((region, Arrival::OverCentre { agl_m })),
+                // Never held.
+                camera: CameraShot::of(&Transform::IDENTITY),
+            },
+        )
+    }
+
     /// Whether the pose is still being restored (so the saved flight is not overwritten yet).
     pub fn restoring(&self) -> bool {
         matches!(
@@ -673,6 +700,7 @@ impl ShotRestore {
             RestoreKind::Repro => "from shot",
             RestoreKind::Resume => "resume",
             RestoreKind::Link => "shared view",
+            RestoreKind::OwnPlace => "own place",
         }
     }
 
@@ -792,6 +820,7 @@ fn restore_plan(frame: RestoreFrame) -> RestorePlan {
                 RestoreKind::Repro => true,
                 RestoreKind::Resume => same_ground,
                 RestoreKind::Link => same_ground || !frame.camera_buried,
+                RestoreKind::OwnPlace => false,
             },
     }
 }
@@ -895,7 +924,7 @@ fn restore_shot(
     match action {
         RestoreAction::Wait => return,
         RestoreAction::RequestRegion => {
-            let (spec, _) = pose
+            let (spec, arrival) = pose
                 .region
                 .expect("region requested only for a region pose");
             let id = requests.write(RegionRequested {
@@ -913,13 +942,8 @@ fn restore_shot(
             if plan.descend {
                 // The view swings round to the saved place and descends to it while the region
                 // loads (`timefly_core::flight::resume`).
-                let (_, fly) = pose.region.expect("a region pose");
-                let (dir, heading) = timefly_flow::navigate::fly_on_globe(
-                    &spec.frame(),
-                    fly.pos_m.x,
-                    fly.pos_m.z,
-                    fly.yaw,
-                );
+                let (x, z, yaw) = arrival.ground_pose();
+                let (dir, heading) = timefly_flow::navigate::fly_on_globe(&spec.frame(), x, z, yaw);
                 let (from, to) = (*worlds.placer.globe(), descent_target(dir.0, heading));
                 commands.insert_resource(ResumeDescent {
                     from,
@@ -928,8 +952,12 @@ fn restore_shot(
                     hold: hold_progress(from, to),
                     loaded_at: None,
                     elapsed_s: 0.0,
-                    fly,
-                    shared: restore.kind == RestoreKind::Link,
+                    arrival,
+                    to_what: match restore.kind {
+                        RestoreKind::Link => DescentTo::SharedView,
+                        RestoreKind::OwnPlace => DescentTo::OwnPlace,
+                        RestoreKind::Repro | RestoreKind::Resume => DescentTo::LastFlight,
+                    },
                 });
             }
             info!(
@@ -967,9 +995,12 @@ fn restore_shot(
         }
         RestoreAction::PlaceRegion => {
             commands.remove_resource::<ResumeDescent>();
-            let (_, fly) = pose.region.expect("entered a saved region");
-            *worlds.placer.place_in_region() = fly;
-            worlds.fly_chase.reset();
+            // Over the player's own place the fly is already theirs, and may have been lifted
+            // clear of what stands there.
+            if let Some((_, Arrival::At(fly))) = pose.region {
+                *worlds.placer.place_in_region() = fly;
+                worlds.fly_chase.reset();
+            }
             // Changed ground can bury a saved camera. Let the chase reset then.
             if plan.hold_region_camera {
                 commands.insert_resource(HeldCamera {

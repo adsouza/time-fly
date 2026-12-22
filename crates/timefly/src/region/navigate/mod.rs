@@ -71,7 +71,7 @@ use super::{
     RegionResult, RegionSnapshotChanged, RegionState, RegionSwapRequested, RegionSwapSystems,
     RegionSystems, RequestId, RequestPurpose,
 };
-use crate::application::placement::{FlyPlacements, FlyPlacer};
+use crate::application::placement::{Arrival, FlyPlacements, FlyPlacer};
 use crate::application::view::{
     CloudDensity, DrawnRegion, NearObstacles, ObstacleSystems, PlantReadiness, TerrainSceneSystems,
     TerrainSettings, add_cloud_density,
@@ -174,9 +174,22 @@ pub const CAPTION_TEXT: &str = "Descending...";
 pub const RESUME_CAPTION_TEXT: &str = "Descending to your previous location\u{2026}";
 /// The caption while a view opened from a shared link descends to its place.
 pub const SHARED_CAPTION_TEXT: &str = "Descending to the shared location\u{2026}";
+/// The caption while the fly descends to where the player is.
+pub const OWN_PLACE_CAPTION_TEXT: &str = "Descending to where you are\u{2026}";
 
-/// A resumed flight, or a shared view, descending over the globe to its saved place while its
-/// region loads
+/// What a [`ResumeDescent`] descends to, for its caption.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum DescentTo {
+    /// Where the player last flew.
+    LastFlight,
+    /// A view from a shared link.
+    SharedView,
+    /// Where the player is in the real world.
+    OwnPlace,
+}
+
+/// A resumed flight, a shared view, or a flight to the player's own place, descending over the
+/// globe to its place while its region loads
 /// (`timefly_core::flight::resume`). The restore (`crate::application::snapshot`) inserts it
 /// when it asks for the region, steps it, and removes it once the fly is placed or the restore
 /// gives up.
@@ -195,19 +208,19 @@ pub struct ResumeDescent {
     pub loaded_at: Option<f64>,
     /// Real seconds since the descent began (the caption waits [`CAPTION_DELAY_S`]).
     pub elapsed_s: f64,
-    /// The region's fly as saved: where the swap puts it.
-    pub fly: FlyState,
-    /// Whether the place came from a shared link, not the player's own last flight.
-    pub shared: bool,
+    /// Where the swap puts the region's fly.
+    pub arrival: Arrival,
+    /// What it descends to.
+    pub to_what: DescentTo,
 }
 
 impl ResumeDescent {
     /// The descent's caption.
     pub fn caption_text(&self) -> &'static str {
-        if self.shared {
-            SHARED_CAPTION_TEXT
-        } else {
-            RESUME_CAPTION_TEXT
+        match self.to_what {
+            DescentTo::LastFlight => RESUME_CAPTION_TEXT,
+            DescentTo::SharedView => SHARED_CAPTION_TEXT,
+            DescentTo::OwnPlace => OWN_PLACE_CAPTION_TEXT,
         }
     }
 
@@ -847,6 +860,10 @@ fn navigate(
         nav.density,
     );
     nav.held_entry = held_entry;
+    if resuming && nav.approach.is_some() {
+        // The descent's own region request superseded the approach's.
+        nav.approach = None;
+    }
     let entered = entered_fallback.is_some();
     let generated = events.1.read().last().copied();
     let changed = events.2.read().count() > 0;
@@ -938,10 +955,10 @@ fn navigate(
     for action in &actions {
         nav.approach = approach_after(nav.approach, action, clock.elapsed_s);
     }
-    let resume_fly = world.resume.as_deref().map(|d| d.fly);
+    let arrival = world.resume.as_deref().map(|d| d.arrival);
     for action in actions {
         apply_action(
-            action, ease, region, pending, resume_fly, &mut time, &mut flies, &mut out,
+            action, ease, region, pending, arrival, &mut time, &mut flies, &mut out,
         );
     }
     if std::mem::discriminant(&phase) != std::mem::discriminant(&before) {
@@ -1127,15 +1144,18 @@ struct Ease {
     ground_m: f32,
 }
 
-/// Places the fly at the region's start, or where a resumed flight was saved (it comes out of
-/// the cloud there).
-fn place_at_start(flies: &mut Flies, region: Option<&ActiveRegion>, resume_fly: Option<FlyState>) {
-    if let Some(fly) = resume_fly {
-        *flies.placer.place_in_region() = fly;
-    } else if let Some(region) = region {
-        *flies.placer.place_in_region() = FlyState::start(&region.grid);
-    } else {
-        flies.placer.place_in_region();
+/// Places the fly at the region's start, or where the descent to it `arrival` ends (it comes out
+/// of the cloud there).
+fn place_at_start(flies: &mut Flies, region: Option<&ActiveRegion>, arrival: Option<Arrival>) {
+    let fly = match (arrival, region) {
+        (Some(Arrival::At(fly)), _) => Some(fly),
+        (Some(arrival), Some(region)) => Some(arrival.fly(&region.grid)),
+        (None, Some(region)) => Some(FlyState::start(&region.grid)),
+        (_, None) => None,
+    };
+    let placed = flies.placer.place_in_region();
+    if let Some(fly) = fly {
+        *placed = fly;
     }
     flies.clearance.pending = true;
     reset_fly_chase(flies);
@@ -1161,8 +1181,8 @@ fn place_on_globe(flies: &mut Flies, dir: RenderDir, heading: DVec3, altitude_km
     }
 }
 
-/// Applies one action. `pending` is the neighbour ready for a hop's swap; `resume_fly`, a
-/// resumed flight's saved place in the region it enters ([`ResumeDescent::fly`]).
+/// Applies one action. `pending` is the neighbour ready for a hop's swap; `arrival`,
+/// where a descent ends in the region it enters ([`ResumeDescent::arrival`]).
 #[instrument(level = "debug", skip_all, fields(?action))]
 #[expect(
     clippy::too_many_arguments,
@@ -1173,7 +1193,7 @@ fn apply_action(
     ease: Ease,
     region: Option<&ActiveRegion>,
     pending: Option<&ActiveRegion>,
-    resume_fly: Option<FlyState>,
+    arrival: Option<Arrival>,
     time: &mut GlobeTimeWriter,
     flies: &mut Flies,
     out: &mut NavWriters,
@@ -1193,7 +1213,7 @@ fn apply_action(
         NavAction::Leave | NavAction::CancelRequest => {
             out.left.write(RegionLeaveRequested);
         }
-        NavAction::PlaceAtStart => place_at_start(flies, region, resume_fly),
+        NavAction::PlaceAtStart => place_at_start(flies, region, arrival),
         NavAction::PlaceAfterChange { agl_m } => {
             if let Some(region) = region {
                 let ground = surface_m(&region.grid, 0.0, 0.0);

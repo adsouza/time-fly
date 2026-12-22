@@ -19,6 +19,7 @@ pub mod key_strip;
 pub mod measured_speed;
 pub mod minimap;
 pub mod notices;
+mod own_place;
 mod polygons;
 pub mod position;
 pub mod share_link;
@@ -108,6 +109,9 @@ impl Plugin for GameUiPlugins {
         ))
         .add_plugins(crosshair::CrosshairPlugin)
         .add_plugins(share_link::ShareLinkPlugin {
+            button: cfg!(target_arch = "wasm32"),
+        })
+        .add_plugins(own_place::OwnPlacePlugin {
             button: cfg!(target_arch = "wasm32"),
         })
         .init_resource::<PointerOverUi>()

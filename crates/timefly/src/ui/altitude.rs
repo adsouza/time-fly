@@ -1,6 +1,6 @@
 //! The fly’s altitude above sea level, sampled twice a second (M3 design §5.3), at the top of
 //! the HUD's column in the top-left corner ([`HudColumn`]); the position readout and the compass
-//! rose (`super::position`) and the bug-shot button (`super::bug_shot`) sit below it.
+//! rose (`super::position`) and the web's location button (`super::own_place`) sit below it.
 //!
 //! Whichever world shows the fly writes [`FlyAltitude`] in its own units: the region in metres
 //! (`crate::fly_camera`), the globe in kilometres of true altitude (`crate::globe_flight`).
