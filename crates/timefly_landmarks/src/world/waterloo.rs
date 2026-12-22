@@ -656,7 +656,6 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 #[cfg(test)]
 mod tests {
     use super::super::tests::{at, occupied};
-    use super::*;
 
     /// A point of the core site by its place on the campus grid.
     fn core([x, z]: [f32; 2]) -> [f32; 2] {
