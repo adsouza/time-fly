@@ -46,7 +46,8 @@ const ZEBRA_GAP_M: f64 = 0.6;
 const LINE_M: f64 = 0.3;
 /// Paint's rise over the carriageway (m), enough to keep it off the road's strip.
 const PAINT_RISE: f32 = 0.04;
-/// A cycle lane's line and symbols rise this much more (m), over its coloured surface.
+/// The rise (m) of paint that can lie over a coloured cycle lane: the lane's line and symbols, and
+/// crossings.
 const MARK_RISE: f32 = PAINT_RISE + 0.02;
 /// How far (m) a cycle lane's bicycle symbols lie apart.
 const SYMBOL_EVERY_M: f64 = 40.0;
@@ -380,10 +381,11 @@ pub fn crossing(
                 let c = at + across * (first + i as f64 * step);
                 let a = axis * (CROSSING_DEPTH_M * 0.5);
                 let w = across * (ZEBRA_BAR_M * 0.5);
-                pieces.push(paint_quad(
+                pieces.push(paint_at(
                     ground,
                     [c - a - w, c + a - w, c + a + w, c - a + w],
                     PAINT,
+                    MARK_RISE,
                 ));
             }
         }
@@ -392,10 +394,11 @@ pub fn crossing(
                 let c = at + axis * (side * CROSSING_DEPTH_M * 0.5);
                 let a = across * half;
                 let w = axis * (LINE_M * 0.5);
-                pieces.push(paint_quad(
+                pieces.push(paint_at(
                     ground,
                     [c - a - w, c + a - w, c + a + w, c - a + w],
                     PAINT,
+                    MARK_RISE,
                 ));
             }
         }
@@ -1382,6 +1385,36 @@ mod tests {
             "Toronto", "Canada", 1929.0,
         );
         assert!(toronto.green_lanes());
+    }
+
+    /// A crossing's paint lies over a coloured cycle lane, not level with it, where the two fight.
+    #[test]
+    fn crossings_lie_over_the_coloured_cycle_lanes() {
+        let lowest = |pieces: &[Piece], of: [u8; 3]| {
+            let heights: Vec<f32> = pieces
+                .iter()
+                .filter_map(|p| match p {
+                    Piece::Paint { corners, colour } if *colour == of => Some(corners[0].y),
+                    _ => None,
+                })
+                .collect();
+            assert!(!heights.is_empty());
+            heights.into_iter().fold(f32::INFINITY, f32::min)
+        };
+        let n = DVec2::new(0.0, 1.0);
+        let seg = (DVec2::ZERO, DVec2::new(60.0, 0.0));
+        let k = kerbs(8.0, Sides(1 << 4 | 1 << 7), true, Style(0b0010));
+        let mut lanes = Vec::new();
+        lay_strip(&mut lanes, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
+        for markings in [Markings::Zebra, Markings::Lines] {
+            let mut bars = Vec::new();
+            let at = DVec2::new(30.0, 0.0);
+            crossing(&mut bars, &Flat, at, DVec2::X, 4.0, markings);
+            assert!(
+                lowest(&bars, PAINT) > lowest(&lanes, GREEN_TRACK) + 0.01,
+                "{markings:?}"
+            );
+        }
     }
 
     #[test]
