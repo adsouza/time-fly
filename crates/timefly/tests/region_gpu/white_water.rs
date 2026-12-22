@@ -351,3 +351,102 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     );
     assert!(!compare(src.replace(&original, &changed)));
 }
+
+const STREAM_ENTRY: &str = r#"
+@group(0) @binding(0) var<storage, read> queries: array<vec4<f32>>;
+@group(0) @binding(1) var<storage, read_write> out: array<vec4<f32>>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let n = id.x;
+    if n >= arrayLength(&out) { return; }
+    let q = queries[n];
+    let o = vec2<f32>(-81234.5, 40321.25);
+    let flow = vec2<f32>(3.0 * q.z, 1.0 - q.z);
+    let t = 3.0 + 7.0 * q.w;
+    if n % 3u == 0u {
+        // The height and its slope.
+        let c = stream_chop(q.xy, o, flow, t, q.z, vec3<f32>(1.0, 1.0, q.w));
+        out[n] = vec4<f32>(c, riffle_at(q.xy + o));
+    } else if n % 3u == 1u {
+        let lace = stream_froth(q.xy, o, flow, t, q.z, vec2<f32>(1.0, q.w)).x;
+        let spatter = splash_spatter(q.xy / 40.0, n % 1024u, 0.2 * q.z);
+        out[n] = vec4<f32>(lace, froth_cover(q.w, 0.5 * q.z), spatter, 0.0);
+    } else {
+        let cell = vec2<i32>(floor(q.xy + o));
+        out[n] = vec4<f32>(stream_life(2.0 * q.z, 100.0 * q.w), splash_unit(cell, 439u),
+            splash_rise(6.0 * q.z, q.w), splash_path(vec3<f32>(q.z, 2.0, 0.0), 0.3 * q.w).y);
+    }
+}
+"#;
+
+/// The streams' chop, froth, riffles, liveliness and splashes as `stream.wesl` writes them agree with
+/// their Rust mirrors, and the slope the chop returns is its height's own.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_streams_match_rust() {
+    use bevy::math::{IVec2, Vec2, Vec3};
+    use timefly::water::stream::{
+        froth_cover, riffle_at, splash_path, splash_rise, splash_spatter, splash_unit, stream_chop,
+        stream_froth, stream_life,
+    };
+    const STREAM: &str = include_str!("../../assets/shaders/stream.wesl");
+    let functions = STREAM.split_once("hash2};").expect("the import").1;
+    let src = format!("{NOISE}\n{functions}\n{STREAM_ENTRY}");
+    let mut rng = SplitMix(0x5B1A54);
+    let queries: Vec<[f32; 4]> = (0..16_384)
+        .map(|_| {
+            [
+                80.0 * rng.unit() - 40.0,
+                80.0 * rng.unit() - 40.0,
+                rng.unit(),
+                rng.unit(),
+            ]
+        })
+        .collect();
+    let o = Vec2::new(-81_234.5, 40_321.25);
+    let mut worst = [0.0f32; 4];
+    for (n, (q, got)) in queries.iter().zip(evaluate(src, &queries)).enumerate() {
+        let p = Vec2::new(q[0], q[1]);
+        let flow = Vec2::new(3.0 * q[2], 1.0 - q[2]);
+        let t = 3.0 + 7.0 * q[3];
+        let chop = |p: Vec2| stream_chop(p, o, flow, t, q[2], [1.0, 1.0, q[3]]);
+        let (want, tolerance) = if n % 3 == 0 {
+            let e = 0.01;
+            let slope = |d: Vec2| (chop(p + d * e) - chop(p - d * e)) / (2.0 * e);
+            (
+                [chop(p), slope(Vec2::X), slope(Vec2::Y), riffle_at(p + o)],
+                [1e-4, 6e-3, 6e-3, 5e-3],
+            )
+        } else if n % 3 == 1 {
+            let lace = stream_froth(p, o, flow, t, q[2], [1.0, q[3]]);
+            let spatter = splash_spatter(p / 40.0, n as u32 % 1024, 0.2 * q[2]);
+            (
+                [lace, froth_cover(q[3], 0.5 * q[2]), spatter, 0.0],
+                [2e-3, 1e-5, 2e-4, 0.0],
+            )
+        } else {
+            let cell: IVec2 = (p + o).floor().as_ivec2();
+            (
+                [
+                    stream_life(2.0 * q[2], 100.0 * q[3]),
+                    splash_unit(cell, 439),
+                    splash_rise(6.0 * q[2], q[3]),
+                    splash_path(Vec3::new(q[2], 2.0, 0.0), 0.3 * q[3]).y,
+                ],
+                [1e-5, 1e-6, 1e-5, 1e-5],
+            )
+        };
+        for k in 0..4 {
+            let d = (got[k] - want[k]).abs();
+            worst[k] = worst[k].max(d);
+            assert!(
+                d <= tolerance[k],
+                "query {n} output {k}: {} vs {}",
+                got[k],
+                want[k]
+            );
+        }
+    }
+    println!("worst differences {worst:?}");
+}

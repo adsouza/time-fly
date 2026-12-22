@@ -43,6 +43,15 @@
 //   dark, fast, streaked water; faded to its mean where unresolved. Most of a rapid's white is
 //   the rocks' own: their collars (scatter.wesl), which this shader cannot see.
 //
+// Running water up close (stream.wesl; water/stream.rs has the why): a brisk river's surface
+// carries a chop downstream (`running_surface`), its crests and banks break white, and it throws
+// drops. Two more meshes draw with this material while such a river is near the camera, told
+// apart by their mesh tags:
+// - The moving grid (SHEET_TAG): a fine grid round the camera that draws the river in place of
+//   the patches where `sheet_share` says so, raised and lowered by the chop.
+// - The splashes (SPLASH_TAG): a quad a drop, thrown from the cells of a lattice round the
+//   camera and placed on its flight by the clock.
+//
 // Waves (art pass §5.4, waves.wesl):
 // - Swell: below 1 km the vertex stage raises and lowers the surface by three directional
 //   components around the region's wind. Each fades where the patch's quad leaves too few
@@ -56,15 +65,19 @@
 
 import package::terrain_cdlod::{
     GORGE_RIBBON_M, TerrainBuffer, TerrainParams, WaterSample, across_span_m, blended_water, cdlod_morph, cell_local,
-    fog_position, gorge_ground, gorge_water, grid_index_of, river_surface, texel_step, to_local,
+    fog_position, gorge_ground, gorge_water, grid_index_of, origin_local, river_surface, texel_step, to_local,
 };
 import package::noise::{gradient_noise2, gradient_noise3, hash3};
 import package::waves::{
     TAU, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, swash_amplitude_m, swash_level_m, swash_reach_factor,
     wave_phase, swell_spacing_weight,
 };
+import package::stream::{
+    CHOP_SCALE_M, HALF_GRAVITY_MPS2, flow_jitter, froth_cover, froth_weights, riffle_at, splash_path, splash_rise,
+    splash_spatter, splash_unit, stream_chop, stream_froth, stream_life,
+};
 import bevy_pbr::render::mesh_functions::get_tag;
-import bevy_pbr::render::mesh_view_bindings::{view, globals};
+import bevy_pbr::render::mesh_view_bindings::{view, globals, lights};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
@@ -90,7 +103,8 @@ struct WaterLook {
     // x: swash period (s); y: the swash phase's noise scale (m); z: the depth (m) below which
     // the swash moves the water level. The reach and the cap are waves.wesl constants.
     swash: vec4<f32>,
-    // xy: the region-local wind direction (the way it blows).
+    // xy: the region-local wind direction (the way it blows); z, w: half the sides (m) of the
+    // moving grid and of the splashes' lattice (stream.rs), 0 while no lively river is near.
     wind: vec4<f32>,
     // x: each band's largest slope; y: the bands' patch noise scale (m); z, w: floor depths (m)
     // over which every wave comes in from the shore.
@@ -123,7 +137,47 @@ struct WaterVertexOutput {
     // The true surface point (before the depth pull).
     @location(0) world_position: vec4<f32>,
     @location(1) @interpolate(flat) instance_index: u32,
+    // xy: a drop's own coordinates, -1 to 1 across it; z: what is drawn (DRAWS_*, and a
+    // spatter's seed over DRAWS_SPATTER).
+    @location(2) splash: vec3<f32>,
 }
+
+// `SHEET_TAG` and `SPLASH_TAG` in stream.rs: the mesh tags of the moving grid and the splashes.
+// A patch's tag is its slot.
+const SHEET_TAG: u32 = 0x80000000u;
+const SPLASH_TAG: u32 = 0x40000000u;
+// What a fragment belongs to (`WaterVertexOutput.splash.z`).
+const DRAWS_PATCH: f32 = 0.0;
+const DRAWS_SHEET: f32 = 1.0;
+const DRAWS_DROP: f32 = 2.0;
+const DRAWS_SPATTER: f32 = 3.0;
+// `SHEET_QUAD_M`, `SPLASH_CELL_M` and `SHEET_FADE_AGL_M` in stream.rs.
+const SHEET_QUAD_M: f32 = 0.5;
+const SPLASH_CELL_M: f32 = 1.5;
+const SHEET_FADE_AGL_M: vec2<f32> = vec2<f32>(30.0, 55.0);
+// The patches stop drawing the river where the moving grid's share passes this; the grid lies
+// flat until then, so the two meet at one level.
+const SHEET_TAKES: f32 = 0.3;
+// The standing waves of a stream are at least this long (m): shorter ones the grid can't carry.
+const STANDING_WAVE_MIN_M: f32 = 2.0;
+// The tallest the moving grid raises a standing wave (m). A full rapid's would stand a metre up
+// and bury its rocks' foam collars, which lie flat at the water's level.
+const STANDING_LIFT_MAX_M: f32 = 0.22;
+// A splash happens in a cell once a period (s, by its hash), if it happens at all.
+const SPLASH_PERIOD_S: vec2<f32> = vec2<f32>(0.9, 1.5);
+// ...where the chop stands at least this high (m) as it leaves: on a crest, as it breaks.
+const SPLASH_CREST_M: f32 = 0.04;
+// A drop's radius (m), at its smallest and what its hash adds; and in pixels, so a near one is
+// never a ball and a far one never flickers out (but is no larger than SPLASH_FAR_M).
+const SPLASH_DROP_M: vec2<f32> = vec2<f32>(0.004, 0.013);
+const SPLASH_PIXELS: vec2<f32> = vec2<f32>(0.7, 4.0);
+const SPLASH_FAR_M: f32 = 0.02;
+// One in this many of a splash's drops is a spatter instead: a quad full of droplets.
+const SPLASH_SPATTER: u32 = 3u;
+// The drops leave the water spread over about this far (m).
+const SPLASH_SPREAD_M: f32 = 0.2;
+// Foam on the banks gathers in still patches about this far (m) along them.
+const LAPPING_M: f32 = 2.5;
 
 // `WATER_NEAR_PULL` in water.rs: within WATER_PULL_M / WATER_NEAR_PULL (50 m) of the eye, the
 // constant part of the depth pull is this share of the view distance.
@@ -298,12 +352,227 @@ fn swash_level_at(
         * swash_reach_factor(depth, probe, amplitude) * (1.0 - river_w);
 }
 
+// The middle (render space) of a stage of half side `half_m` round the camera: pushed ahead
+// along the view, so most of it is in sight.
+fn stage_centre(params: TerrainParams, half_m: f32) -> vec2<f32> {
+    return params.camera.xz - 0.6 * half_m * view.world_from_view[2].xz;
+}
+
+// How much of a river the moving grid draws at a render-space point over water at `level`: 0
+// where the patches draw it, 1 where the grid moves in full. It goes to 0 inside the grid's
+// edge, high over the water, and on still or lifeless water.
+fn sheet_share(params: TerrainParams, render_xz: vec2<f32>, level: f32, river_w: f32, life: f32) -> f32 {
+    let half_m = look.wind.z;
+    if half_m <= 0.0 {
+        return 0.0;
+    }
+    let d = abs(render_xz - stage_centre(params, half_m));
+    let edge = 1.0 - smoothstep(0.5, 0.96, max(d.x, d.y) / half_m);
+    let low = 1.0 - smoothstep(SHEET_FADE_AGL_M.x, SHEET_FADE_AGL_M.y, params.camera.y - level);
+    return river_w * edge * low * smoothstep(0.0, 0.1, life);
+}
+
+// How much of the river look applies to a sample: all of it on a river, none on standing water
+// (`RIVER_SPEED_MPS`).
+fn river_share(w: WaterSample) -> f32 {
+    return select(0.0, smoothstep(RIVER_SPEED_MPS.x, RIVER_SPEED_MPS.y, length(w.flow)), w.ribbon < RIBBON_NONE_M);
+}
+
+// A running river's surface at region-local `xz`, `p` from the render origin: the height (m)
+// over its level, the slope, and how high on a crest the point is (-1 to 1). `lively` is how much
+// of the chop shows there and `octaves` which of its octaves; `standing` weighs the still waves.
+struct Running {
+    height: f32,
+    slope: vec2<f32>,
+    crest: f32,
+}
+
+fn running_surface(
+    p: vec2<f32>,
+    xz: vec2<f32>,
+    flow: vec2<f32>,
+    lively: f32,
+    standing: f32,
+    octaves: vec3<f32>,
+    jitter: f32,
+    t: f32,
+) -> Running {
+    let chop = lively * stream_chop(p, origin_local(terrain.params), flow, t, jitter, octaves);
+    var height = chop.x;
+    var slope = chop.yz;
+    var crest = chop.x / max(0.18 * lively, 1e-3);
+    let speed = length(flow);
+    if standing > 0.0 && speed > 0.0 {
+        let dir = flow / speed;
+        let lambda = max(TAU * speed * speed / GRAVITY_MPS2, STANDING_WAVE_MIN_M);
+        let strength = CREST_WAVE_FLOOR + (1.0 - CREST_WAVE_FLOOR) * crest_patch(xz);
+        let wave = standing_waves(xz, dir, lambda, crest_warp(xz));
+        let lift = min(STANDING_WAVE_SLOPE * lambda / TAU, STANDING_LIFT_MAX_M);
+        height += standing * strength * lift * wave.x;
+        slope += standing * strength * STANDING_WAVE_SLOPE * wave.y * dir;
+        // By `standing` too: it goes to 0 along a line in the water, which the foam must not show.
+        crest += 0.6 * min(standing / max(lively, 1e-3), 1.0) * strength * wave.x;
+    }
+    return Running(height, slope, clamp(crest, -1.0, 1.0));
+}
+
+// How far a river's surface may move at a point: not at the banks, nor through a shallow bed.
+fn running_room(w: WaterSample) -> f32 {
+    let bank = smoothstep(0.0, clamp(0.5 * w.half_width, 0.3, 1.2), w.ribbon);
+    return bank * clamp(w.thickness / 0.6, 0.0, 1.0);
+}
+
+// A vertex of nothing: every corner at one place outside the view.
+fn no_vertex(instance_index: u32) -> WaterVertexOutput {
+    return WaterVertexOutput(
+        vec4<f32>(2.0, 2.0, 0.5, 1.0), vec4<f32>(0.0), instance_index, vec3<f32>(0.0, 0.0, DRAWS_DROP),
+    );
+}
+
+// `surface` (render space) on the screen, its depth pulled toward the camera as the water's.
+fn pulled_clip(surface: vec3<f32>, wet: f32) -> vec4<f32> {
+    let ray = surface - view.world_position;
+    let distance = length(ray);
+    // Near the eye the constant part shrinks with the distance (WATER_NEAR_PULL), so the water
+    // never jumps a plant standing a hand's breadth in front of it.
+    let constant = min(look.pull.x, WATER_NEAR_PULL * distance);
+    let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance);
+    return position_world_to_clip(surface - ray * (pull / max(distance, 1e-3)));
+}
+
+// The moving grid's vertex: on whole steps of the region's grid, so it never slides with the
+// camera, at the river's level and moved by the chop.
+fn sheet_vertex(in: Vertex, params: TerrainParams) -> WaterVertexOutput {
+    let half_m = look.wind.z;
+    if half_m <= 0.0 {
+        return no_vertex(in.instance_index);
+    }
+    let centre = round(to_local(params, stage_centre(params, half_m)) / SHEET_QUAD_M);
+    let quads = round(2.0 * half_m / SHEET_QUAD_M);
+    let local = (centre + round(in.position.xz * quads) - 0.5 * quads) * SHEET_QUAD_M;
+    let xz = local - origin_local(params);
+    let w = water_at(params, local);
+    let river_w = river_share(w);
+    let life = stream_life(length(w.flow), w.half_width);
+    let share = sheet_share(params, xz, w.level, river_w, life);
+    var height = 0.0;
+    let moves = smoothstep(SHEET_TAKES, 1.0, share) * running_room(w);
+    if moves > 0.0 {
+        let lively = life * riffle_at(local);
+        let standing = max(lively, rapid_from_speed(length(w.flow)));
+        height = moves * running_surface(
+            xz, local, w.flow, lively, standing, vec3<f32>(1.0, 1.0, 0.0), flow_jitter(local), globals.time,
+        ).height;
+    }
+    let rel = xz - params.camera.xz;
+    let level = max(w.level, w.level - w.thickness - DRY_SINK_M);
+    let surface = vec3<f32>(xz.x, level + height - dot(rel, rel) / (2.0 * params.lattice.z), xz.y);
+    var out: WaterVertexOutput;
+    out.position = pulled_clip(surface, 1.0);
+    out.world_position = vec4<f32>(surface, 1.0);
+    out.instance_index = in.instance_index;
+    out.splash = vec3<f32>(0.0, 0.0, DRAWS_SHEET);
+    return out;
+}
+
+// A corner of a drop: `in.position` is (cell x, drop × 4 + corner, cell z). Each cell of the
+// region's lattice throws one splash a period from a new spot, if a crest is breaking there and
+// more often the more the water tumbles, and every drop of it flies until it falls back.
+fn splash_vertex(in: Vertex, params: TerrainParams) -> WaterVertexOutput {
+    let half_m = look.wind.w;
+    let nothing = no_vertex(in.instance_index);
+    if half_m <= 0.0 {
+        return nothing;
+    }
+    let centre = stage_centre(params, half_m);
+    let cells = round(2.0 * half_m / SPLASH_CELL_M);
+    let cell = vec2<i32>(floor(to_local(params, centre) / SPLASH_CELL_M) + round(in.position.xz) - 0.5 * cells);
+    let vertex_id = u32(round(in.position.y));
+    let drop_id = vertex_id / 4u;
+    let corner = vec2<f32>(f32(vertex_id & 1u), f32((vertex_id >> 1u) & 1u)) * 2.0 - 1.0;
+    let period = mix(SPLASH_PERIOD_S.x, SPLASH_PERIOD_S.y, splash_unit(cell, 431u));
+    let clock = globals.time / period + splash_unit(cell, 433u);
+    let turn = u32(clock) * 7919u;
+    let age = fract(clock) * period;
+    let local = (vec2<f32>(cell) + vec2<f32>(splash_unit(cell, 439u + turn), splash_unit(cell, 443u + turn)))
+        * SPLASH_CELL_M;
+    let w = water_at(params, local);
+    let speed = length(w.flow);
+    let river_w = river_share(w);
+    if river_w <= 0.0 || w.thickness < 0.05 || w.ribbon < 0.1 {
+        return nothing;
+    }
+    let lively = max(stream_life(speed, w.half_width) * riffle_at(local), rapid_from_speed(speed));
+    if splash_unit(cell, 449u + turn) >= 0.9 * river_w * smoothstep(0.15, 0.75, lively) {
+        return nothing;
+    }
+    let from_xz = local - origin_local(params);
+    let chop = stream_chop(
+        from_xz, origin_local(params), w.flow, globals.time - age, flow_jitter(local), vec3<f32>(1.0, 1.0, 0.0),
+    ).x;
+    if chop < SPLASH_CREST_M {
+        return nothing;
+    }
+    let away = abs(from_xz - centre);
+    let edge = 1.0 - smoothstep(0.7, 1.0, max(away.x, away.y) / half_m);
+    let seed = 457u + turn + 31u * drop_id;
+    let h = vec4<f32>(
+        splash_unit(cell, seed), splash_unit(cell, seed + 1u), splash_unit(cell, seed + 2u), splash_unit(cell, seed + 3u),
+    );
+    let turned = TAU * h.x;
+    // A spatter goes up with the quicker drops.
+    let spatter = drop_id % SPLASH_SPATTER == 0u;
+    let rise = splash_rise(speed, select(h.y, max(h.y, 0.5), spatter));
+    let throw_mps = 0.7 * w.flow + vec2<f32>(cos(turned), sin(turned)) * (0.1 + 0.35 * rise * h.z);
+    let v = vec3<f32>(throw_mps.x, rise, throw_mps.y);
+    let path = splash_path(v, age) + SPLASH_SPREAD_M * vec3<f32>(h.z - 0.5, 0.0, h.w - 0.5);
+    if path.y < -0.02 || edge <= 0.0 {
+        return nothing;
+    }
+    let rel = from_xz + path.xz - params.camera.xz;
+    let at = vec3<f32>(
+        from_xz.x + path.x, w.level + lively * chop + path.y - dot(rel, rel) / (2.0 * params.lattice.z), from_xz.y + path.z,
+    );
+    let pixel = distance(at, view.world_position) * 2.0 / max(view.clip_from_view[1][1] * view.viewport.w, 1e-6);
+    let own = min(SPLASH_DROP_M.x + SPLASH_DROP_M.y * h.w * h.w * h.w, SPLASH_PIXELS.y * pixel);
+    // A spatter spreads as it flies, as far as it flies high.
+    let apex = rise * rise / (4.0 * HALF_GRAVITY_MPS2);
+    let cloud = min(0.03 + (0.35 + 0.35 * h.w) * apex * (0.4 + 1.2 * age * HALF_GRAVITY_MPS2 / rise), 0.35);
+    let size = select(max(own, min(SPLASH_PIXELS.x * pixel, SPLASH_FAR_M)), cloud, spatter);
+    let radius = size * edge;
+    // Drawn out along its flight, as an eye follows it.
+    let falling = v - vec3<f32>(0.0, 2.0 * HALF_GRAVITY_MPS2 * age, 0.0);
+    let right = view.world_from_view[0].xyz;
+    let up = view.world_from_view[1].xyz;
+    let seen = vec2<f32>(dot(falling, right), dot(falling, up));
+    let pace = length(seen);
+    let along = select(vec2<f32>(0.0, 1.0), seen / max(pace, 1e-3), pace > 1e-3);
+    let across = vec2<f32>(along.y, -along.x);
+    let stretch = 1.0 + select(min(0.006 * pace / own, 1.5), 0.4, spatter);
+    let offset = radius * (corner.x * across + corner.y * stretch * along);
+    let surface = at + right * offset.x + up * offset.y;
+    var out: WaterVertexOutput;
+    out.position = pulled_clip(surface, 1.0);
+    out.world_position = vec4<f32>(surface, 1.0);
+    out.instance_index = in.instance_index;
+    let own_seed = (seed ^ u32(cell.x + 37 * cell.y)) & 1023u;
+    out.splash = vec3<f32>(corner, select(DRAWS_DROP, DRAWS_SPATTER + f32(own_seed), spatter));
+    return out;
+}
+
 @vertex
 fn vertex(in: Vertex) -> WaterVertexOutput {
     let params = terrain.params;
+    let tag = get_tag(in.instance_index);
+    if tag == SHEET_TAG {
+        return sheet_vertex(in, params);
+    }
+    if tag == SPLASH_TAG {
+        return splash_vertex(in, params);
+    }
     // The terrain's vertex: its patch, its morph and its place (render space), and its
     // region-local xz from its whole cells, as `vertex_height` reads the heights.
-    let inst = terrain.patches[get_tag(in.instance_index)];
+    let inst = terrain.patches[tag];
     let grid_index = grid_index_of(in.position, params);
     let m = cdlod_morph(grid_index, inst, params);
     let rel = m.xz - params.camera.xz;
@@ -365,17 +634,11 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     // slope instead; along a near-level ray that is tens of metres, so the swash was drawn over
     // the trunks, shrubs and grass in front of it: bug shots of a Lake Erie shore, 2026-12-03.)
     let surface = vec3<f32>(m.xz.x, bounded + swell + swash - drop, m.xz.y);
-    let ray = surface - view.world_position;
-    let distance = length(ray);
-    // Near the eye the constant part shrinks with the distance (WATER_NEAR_PULL), so the water
-    // never jumps a plant standing a hand's breadth in front of it.
-    let constant = min(look.pull.x, WATER_NEAR_PULL * distance);
-    let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance);
-    let pulled = surface - ray * (pull / max(distance, 1e-3));
     var out: WaterVertexOutput;
-    out.position = position_world_to_clip(pulled);
+    out.position = pulled_clip(surface, wet);
     out.world_position = vec4<f32>(surface, 1.0);
     out.instance_index = in.instance_index;
+    out.splash = vec3<f32>(0.0, 0.0, DRAWS_PATCH);
     return out;
 }
 
@@ -543,6 +806,11 @@ fn octave_weight(footprint_m: f32, scale_m: f32) -> f32 {
     return 1.0 - smoothstep(0.25, 0.6, footprint_m / scale_m);
 }
 
+// Interleaved gradient noise at a pixel: a dither in [0, 1).
+fn pixel_dither(xy: vec2<f32>) -> f32 {
+    return fract(52.982919 * fract(dot(xy, vec2<f32>(0.06711056, 0.00583715))));
+}
+
 @fragment
 fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain.params;
@@ -552,6 +820,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let footprint = length(fwidth(render_xz));
     let pixel_dx = dpdx(render_xz);
     let pixel_dy = dpdy(render_xz);
+    let drop_pixel = length(fwidth(in.splash.xy)) * 0.7;
     let w = water_at(params, xz);
     // Only the pixel span across the bank can cover the channel. Its span along
     // the river grows very large when looking downstream toward the horizon.
@@ -568,13 +837,28 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // that spread into a wedge toward the horizon (the Cameroon and Morocco shots,
     // 2026-12-16). The ground draws it instead as an antialiased dark line
     // (`stream_line_at` in terrain.wesl).
-    if depth <= -SWASH_MAX_AMPLITUDE_M || w.ribbon + 0.5 * bank_pixel_m < 0.0
+    // A drop in the air is not the channel's: its own soft disc bounds it.
+    let drop = in.splash.z > 1.5;
+    if drop {
+        let disc = 1.0 - smoothstep(0.3, 1.0, dot(in.splash.xy, in.splash.xy));
+        let seed = u32(max(round(in.splash.z - DRAWS_SPATTER), 0.0));
+        let cover = select(disc, splash_spatter(in.splash.xy, seed, drop_pixel), in.splash.z > 2.5);
+        if cover <= pixel_dither(in.position.xy) {
+            discard;
+        }
+    } else if depth <= -SWASH_MAX_AMPLITUDE_M || w.ribbon + 0.5 * bank_pixel_m < 0.0
         || (river && 2.0 * w.half_width < across_span_m(w.flow, pixel_dx, pixel_dy, footprint)) {
         discard;
     }
     // How much of the river look applies: all of it on a river, none on standing water, ramped
     // across the cell where a river meets a lake (`RIVER_SPEED_MPS`).
-    let river_w = select(0.0, smoothstep(RIVER_SPEED_MPS.x, RIVER_SPEED_MPS.y, length(w.flow)), river);
+    let river_w = river_share(w);
+    // The moving grid draws a lively river near the camera, and the patches the rest.
+    let life = stream_life(length(w.flow), w.half_width) * river_w;
+    let share = sheet_share(params, render_xz, w.level, river_w, life);
+    if (in.splash.z == DRAWS_PATCH && share > SHEET_TAKES) || (in.splash.z == DRAWS_SHEET && share <= 0.0) {
+        discard;
+    }
     // Standing water in a river's tidal mouth flows too: `flowing` of the water runs, by `flow`.
     let tide_w = select(tide_current(w.tide), 0.0, river);
     let flowing = max(river_w, tide_w);
@@ -599,7 +883,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     }
     // The water's thickness over the floor; land wherever the floor is above the water level.
     let water = depth + level;
-    if water <= 0.0 {
+    if water <= 0.0 && !drop {
         discard;
     }
 
@@ -608,7 +892,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // faded where a wave shrinks below a couple of pixels.
     let rel = render_xz - params.camera.xz;
     var lake_tilt = vec2<f32>(0.0);
-    if flowing < 1.0 {
+    if flowing < 1.0 && !drop {
         let w30 = octave_weight(footprint, 30.0);
         let w200 = octave_weight(footprint, 200.0);
         let ripple = vec2<f32>(
@@ -639,10 +923,11 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     var flow_tilt = vec2<f32>(0.0);
     var current = 0.0;
     var white = 0.0;
-    if flowing > 0.0 {
+    var crest = 0.0;
+    if flowing > 0.0 && !drop {
         let speed = length(flow);
         let rapid = rapid_from_speed(speed);
-        let jitter = brush(xz, 400.0, 0.0, 139u);
+        let jitter = flow_jitter(xz);
         current = current_highlights(xz, flow, speed, footprint, t, jitter) * flowing * (1.0 - 0.65 * rapid);
         let weights = flow_phase_weights(t, jitter);
         let p = fract(t / look.flow.x + jitter);
@@ -684,16 +969,47 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
                 white = look.flow.z * (rapid * FOAM_MEAN) * river_w;
             }
         }
+        // Up close, the chop: the moving grid's own height, whose slope also shades the river
+        // past the grid and carries an octave too fine for it.
+        let octaves = vec3<f32>(
+            octave_weight(footprint, CHOP_SCALE_M.x),
+            octave_weight(footprint, CHOP_SCALE_M.y),
+            octave_weight(footprint, CHOP_SCALE_M.z),
+        );
+        if life > 0.0 && octaves.x > 0.0 {
+            let lively = life * riffle_at(xz);
+            // A rapid's standing waves are above.
+            let standing = max(lively - rapid, 0.0) * octaves.x;
+            let run = running_surface(render_xz, xz, w.flow, lively, standing, octaves, jitter, t);
+            flow_tilt -= run.slope * clamp(depth / 0.6, 0.3, 1.0);
+            crest = run.crest * lively * octaves.x;
+            // White on the crests and in patches along the banks...
+            let patches = smoothstep(-0.05, 0.4, brush(xz, LAPPING_M, 0.0, 419u));
+            let lapping = (1.0 - smoothstep(0.05, 0.2 + 0.8 * patches, w.ribbon)) * (0.55 + 0.4 * run.crest);
+            let breaking = lively * smoothstep(0.25, 0.9, run.crest);
+            white = max(white, river_w * octaves.x * max(breaking, life * patches * lapping));
+            // ...all of it lace up close, with finer ripples between.
+            let fine = froth_weights(footprint);
+            if fine.x > 0.0 {
+                let froth = stream_froth(render_xz, origin_local(params), w.flow, t, jitter, fine);
+                white = mix(white, froth_cover(white, froth.x), fine.x);
+                flow_tilt -= life * froth.yz;
+            }
+        }
     }
     let tilt = rel / params.lattice.z + lake_tilt + flow_tilt;
-    let normal = normalize(vec3<f32>(tilt.x, 1.0, tilt.y));
+    var normal = normalize(vec3<f32>(tilt.x, 1.0, tilt.y));
+    if drop {
+        // Light goes right through a drop, so it is as bright from any side.
+        normal = normalize(lights.directional_lights[0].direction_to_light + vec3<f32>(0.0, 0.5, 0.0));
+    }
 
     // Foam: a band where the water is less than FOAM_DEPTH_M thick, kept within FOAM_WIDTH_M of
     // the edge on gentle coasts (`foam_band_depth_m`), broken up by noise, faded to nothing
     // where its texture can't be resolved; and a thin line riding the swash's moving edge, where
     // the water is thinnest (`swash_line_depth_m`: a couple of metres or pixels wide).
     var shore_foam = 0.0;
-    if flowing < 1.0 {
+    if flowing < 1.0 && !drop {
         let band_depth = clamp(look.swash.w * floor_slope_m, FOAM_MIN_DEPTH_M, look.deep.w);
         let line_width = max(SWASH_LINE_WIDTH_M, SWASH_LINE_PIXELS * footprint);
         let line_thickness = max(line_width * floor_slope_m, SWASH_LINE_MIN_DEPTH_M);
@@ -709,7 +1025,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             ) * w25 * (1.0 - flowing);
         }
     }
-    let foam = max(shore_foam, white);
+    let foam = select(max(shore_foam, white), 0.9, drop);
 
     var mesh: VertexOutput;
     mesh.position = in.position;
@@ -740,7 +1056,8 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             break;
         }
     }
-    let own = mix(tidal, river_tint(water, length(w.flow)), river_w);
+    // Light comes through a crest and leaves a trough dark.
+    let own = mix(tidal, river_tint(water, length(w.flow)), river_w) * (1.0 + 0.45 * crest);
     let foam_colour = mix(vec3<f32>(0.85, 0.88, 0.86), WHITE_WATER, river_w);
     let albedo = mix(own, foam_colour, foam);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;

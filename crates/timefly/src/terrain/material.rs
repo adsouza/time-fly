@@ -83,6 +83,9 @@ pub const PLANET_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-
 /// `waves.wesl`: the sea's swell and swash (`crate::water`), imported as `package::waves` by
 /// `water.wesl`.
 pub const WAVES_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e17");
+/// `stream.wesl`: running water up close (`crate::water::stream`), imported as
+/// `package::stream` by the water's shader and the scatter's.
+pub const STREAM_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e53");
 
 /// How strongly shadowed light takes the sky's cool, era-tinted hue (0 = not at all).
 pub const SHADOW_HUE_STRENGTH: f32 = 0.30;
@@ -1352,8 +1355,8 @@ pub fn no_rail_cuts() -> ShaderBuffer {
 /// Adds the embedded terrain shaders to the shader assets, so the terrain renders from any
 /// asset root. `terrain_cdlod.wesl` registers as the WESL module `package::terrain_cdlod`,
 /// `noise.wesl` as `package::noise` (`import package::noise::gradient_noise3;`) and
-/// `snowline.wesl` as `package::snowline`, `planet.wesl` as `package::planet` and `waves.wesl`
-/// as `package::waves`.
+/// `snowline.wesl` as `package::snowline`, `planet.wesl` as `package::planet`, `waves.wesl`
+/// as `package::waves` and `stream.wesl` as `package::stream`.
 pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     add_noise_shader(shaders);
     let planet = Shader::from_wesl(
@@ -1367,6 +1370,10 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     let waves = Shader::from_wesl(
         include_str!("../../assets/shaders/waves.wesl"),
         "embedded://timefly/waves.wesl",
+    );
+    let stream = Shader::from_wesl(
+        include_str!("../../assets/shaders/stream.wesl"),
+        "embedded://timefly/stream.wesl",
     );
     let cdlod = Shader::from_wesl(
         include_str!("../../assets/shaders/terrain_cdlod.wesl"),
@@ -1383,6 +1390,7 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     let _ = shaders.insert(PLANET_SHADER.id(), planet);
     let _ = shaders.insert(SNOWLINE_SHADER.id(), snowline);
     let _ = shaders.insert(WAVES_SHADER.id(), waves);
+    let _ = shaders.insert(STREAM_SHADER.id(), stream);
     let _ = shaders.insert(TERRAIN_CDLOD_SHADER.id(), cdlod);
     let _ = shaders.insert(TERRAIN_SHADER.id(), terrain);
     let _ = shaders.insert(TERRAIN_PREPASS_SHADER.id(), prepass);

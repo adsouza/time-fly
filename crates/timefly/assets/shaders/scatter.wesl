@@ -40,6 +40,11 @@
 // radius shrinks to a few pixels. Its colour is the water's white water (look.colour.rgb), lit
 // as the water's foam is (rough, the water's reflectance), with the boulders' shade floor.
 //
+// Spray: the collar's mesh also holds quads over the flat one, a drop each (`foam_collar_mesh`):
+// within SPRAY_FADE_M of the camera the water bursts on a breaking rock's upstream face and
+// throws them up and round it, each placed on its flight by the clock (`spray_vertex`), as the
+// streams' own splashes are (water.wesl). They fall in the water behind the rock's shoulders.
+//
 // Field boulders (look.texel.z == SCATTER_MODE_FIELD, M4 Task 10): solid and never wet; the tag
 // is `plant_tag`'s (biome << 27 | era << 24 | seed), and the colour the palette's rock texel
 // (biome × 3 + look.texel.x, era). The vertex stage takes the instance's fade at its origin
@@ -53,10 +58,14 @@ import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_no
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
-import bevy_pbr::render::mesh_view_bindings::{view, globals};
+import bevy_pbr::render::mesh_view_bindings::{view, globals, lights};
 import package::noise::gradient_noise3;
 import package::terrain_cdlod::{TerrainBuffer, blended_water, to_local};
 import package::waves::TAU;
+import package::stream::{
+    HALF_GRAVITY_MPS2, flow_jitter, froth_cover, froth_weights, splash_path, splash_rise, splash_spatter, splash_unit,
+    stream_froth,
+};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
@@ -118,6 +127,24 @@ const COLLAR_SPEED_STEP: f32 = 0.05;
 // region camera's MSAA; with fewer, the extra bits are ignored).
 const COLLAR_SAMPLES: u32 = 4u;
 
+// `SPRAY_DROPS`, `SPRAY_BURST` and `SPRAY_STEP` in boulders.rs: a collar's drops, how many burst
+// together, and the height (radii) in the mesh that tells one drop's quad from the next.
+const SPRAY_BURST: u32 = 8u;
+const SPRAY_STEP: f32 = 0.1;
+// Every this many drops of a burst is a puff of mist instead.
+const SPRAY_MIST: u32 = 3u;
+// Spray thins out over these distances (m) from the camera.
+const SPRAY_FADE_M: vec2<f32> = vec2<f32>(140.0, 220.0);
+// Drops fly no higher than this many radii over their rock's waterline: the mesh's bounds.
+const SPRAY_TOP_RADII: f32 = 3.0;
+// The least and the longest time (s) between two bursts.
+const SPRAY_PERIOD_S: vec2<f32> = vec2<f32>(0.8, 1.3);
+// Where the river's own surface moves (`SHEET_FADE_AGL_M` in stream.rs, by distance), a collar
+// rides this much higher and is pulled this much nearer (m), over most of the chop.
+const COLLAR_RIDE_M: vec2<f32> = vec2<f32>(30.0, 55.0);
+const COLLAR_LIFT_M: f32 = 0.1;
+const COLLAR_NEAR_PULL_M: f32 = 0.25;
+
 // The fragment's output: the colour, and the samples it covers (a collar's coverage).
 struct ScatterFragmentOutput {
     @location(0) color: vec4<f32>,
@@ -135,7 +162,8 @@ struct ScatterVertexOutput {
     // The dropped surface point (before the depth pull).
     @location(0) world_position: vec4<f32>,
     @location(1) world_normal: vec3<f32>,
-    // The height within the instance: 0 at its bottom, 1 at its top.
+    // The height within the instance: 0 at its bottom, 1 at its top. 2 on a drop of spray, 3 and
+    // its seed on a puff of mist.
     @location(2) height: f32,
     @location(3) @interpolate(flat) instance_index: u32,
     // The mesh's own xz (a collar's: radii across and downstream).
@@ -198,9 +226,93 @@ fn field_fade(
     return seat * (1.0 - smoothstep(field.y * (1.0 - field.z), field.y, along));
 }
 
+// A corner of a drop of spray on the collar placed by `world_from_local`: `in.position` is the
+// corner (±1, ±1 in x and z) and the drop (y, in SPRAY_STEPs from 1). SPRAY_BURST drops at a time
+// leave the rock's upstream face, spread round it, and fall downstream.
+fn spray_vertex(in: Vertex, world_from_local: mat4x4<f32>, tag: u32) -> ScatterVertexOutput {
+    var out: ScatterVertexOutput;
+    // Nothing, unless the drop is in the air: every corner at one place outside the view.
+    out.position = vec4<f32>(2.0, 2.0, 0.5, 1.0);
+    out.instance_index = in.instance_index;
+    out.height = 2.0;
+    out.local = in.position.xz;
+    out.world_normal = vec3<f32>(0.0, 1.0, 0.0);
+    out.fade = 1.0;
+    @if(VISIBILITY_RANGE_DITHER)
+    out.visibility_range_dither = get_visibility_range_dither_level(in.instance_index, world_from_local[3]);
+    let w = f32(tag >> 24u) / 255.0;
+    let breaks = w > 0.0 && ((tag >> 16u) & 255u) > 0u;
+    let speed = f32((tag >> 8u) & 255u) * COLLAR_SPEED_STEP;
+    let rock = world_from_local[3].xyz;
+    let camera = view.world_position;
+    let near = 1.0 - smoothstep(SPRAY_FADE_M.x, SPRAY_FADE_M.y, distance(rock, camera));
+    if !breaks || near <= 0.0 {
+        return out;
+    }
+    let radius = length(world_from_local[0].xyz);
+    out.scale = radius;
+    let across = world_from_local[0].xyz / radius;
+    let downstream = world_from_local[2].xyz / radius;
+    let drop_id = u32(round(in.position.y / SPRAY_STEP)) - 1u;
+    let burst = vec2<i32>(i32(tag & 0xFFFFFFu), i32(drop_id / SPRAY_BURST));
+    let period = mix(SPRAY_PERIOD_S.x, SPRAY_PERIOD_S.y, splash_unit(burst, 461u));
+    let clock = globals.time / period + splash_unit(burst, 463u);
+    let age = fract(clock) * period;
+    let seed = 467u + u32(clock) * 7919u;
+    let own = seed + 1u + 31u * (drop_id % SPRAY_BURST);
+    let h = vec4<f32>(
+        splash_unit(burst, own), splash_unit(burst, own + 1u), splash_unit(burst, own + 2u), splash_unit(burst, own + 3u),
+    );
+    // The burst's place on the face, and the drops' about it.
+    let turned = 1.6 * (splash_unit(burst, seed) - 0.5) + 0.9 * (h.x - 0.5);
+    let outward = sin(turned) * across - cos(turned) * downstream;
+    let mist = drop_id % SPRAY_MIST == 0u;
+    let top = sqrt(4.0 * HALF_GRAVITY_MPS2 * SPRAY_TOP_RADII * radius);
+    let rise = min(splash_rise(speed, h.y) * (0.8 + 0.3 * min(radius, 3.0)) * select(1.0, 0.7, mist), top);
+    let v = vec3<f32>(0.0, rise, 0.0) + outward * (0.15 + 0.35 * h.z) * rise
+        + downstream * (0.35 + 0.25 * h.w) * speed;
+    let path = splash_path(v, age);
+    if path.y < 0.0 {
+        return out;
+    }
+    let at = rock + outward * (w * radius) + path;
+    let pixel = pixel_footprint(distance(at, camera));
+    // A drop, from about a pixel across to a few; or a puff, which spreads and thins as it flies.
+    let flown = clamp(age * HALF_GRAVITY_MPS2 / rise, 0.0, 1.0);
+    let drop_m = max(min(0.006 + 0.02 * h.w * h.w * h.w, 4.0 * pixel), min(0.7 * pixel, 0.04));
+    let size = select(drop_m, (0.14 + 0.14 * h.w) * clamp(radius, 0.6, 2.5) * (0.6 + 1.2 * flown), mist);
+    let shown = size * near;
+    out.height = select(2.0, 3.0 + f32((own ^ tag) & 1023u), mist);
+    out.fade = select(1.0, 1.0 - flown * flown, mist);
+    // Drawn out along its flight, as an eye follows it.
+    let falling = v - vec3<f32>(0.0, 2.0 * HALF_GRAVITY_MPS2 * age, 0.0);
+    let right = view.world_from_view[0].xyz;
+    let up = view.world_from_view[1].xyz;
+    let seen = vec2<f32>(dot(falling, right), dot(falling, up));
+    let pace = length(seen);
+    let along = select(vec2<f32>(0.0, 1.0), seen / max(pace, 1e-3), pace > 1e-3);
+    // The mesh's quads face up, x by z: turned so, they face the eye.
+    let side = vec2<f32>(-along.y, along.x);
+    let stretch = 1.0 + select(min(0.006 * pace / size, 1.5), 0.3, mist);
+    let offset = shown * (in.position.x * side + in.position.z * stretch * along);
+    var world = at + right * offset.x + up * offset.y;
+    let d = world.xz - camera.xz;
+    world.y -= dot(d, d) / (2.0 * look.pull.z);
+    let ray = world - camera;
+    let far = length(ray);
+    let constant = min(look.pull.x, WATER_NEAR_PULL * far);
+    let pull = min(constant + look.pull.y * far, 0.5 * far);
+    out.position = position_world_to_clip(world - ray * (pull / max(far, 1e-3)));
+    out.world_position = vec4<f32>(world, 1.0);
+    return out;
+}
+
 @vertex
 fn vertex(in: Vertex) -> ScatterVertexOutput {
     let world_from_local = get_world_from_local(in.instance_index);
+    if look.texel.z == SCATTER_MODE_FOAM && in.position.y > 0.5 * SPRAY_STEP {
+        return spray_vertex(in, world_from_local, get_tag(in.instance_index));
+    }
     var world = (world_from_local * vec4<f32>(in.position, 1.0)).xyz;
     let camera = view.world_position;
     let d = world.xz - camera.xz;
@@ -212,12 +324,18 @@ fn vertex(in: Vertex) -> ScatterVertexOutput {
     let height = (in.position.y + 1.0) * 0.5;
     // Above the waterline of a wet instance: the water's pull, so its depth matches the water's.
     // A foam collar, at the water's level, takes it everywhere, plus look.pull.w.
+    let foam = look.texel.z == SCATTER_MODE_FOAM;
+    var rides = 0.0;
+    if foam {
+        rides = 1.0 - smoothstep(COLLAR_RIDE_M.x, COLLAR_RIDE_M.y, distance(world_from_local[3].xyz, camera));
+        world.y += COLLAR_LIFT_M * rides;
+    }
     let ray = world - camera;
     let distance = length(ray);
-    let foam = look.texel.z == SCATTER_MODE_FOAM;
     let above = select(select(0.0, 1.0, wet > 0.0 && height > wet), 1.0, foam);
     let constant = min(look.pull.x, WATER_NEAR_PULL * distance);
-    let pull = min(constant + look.pull.y * distance + look.pull.w, 0.5 * distance) * above;
+    let extra = look.pull.w + COLLAR_NEAR_PULL_M * rides;
+    let pull = min(constant + look.pull.y * distance + extra, 0.5 * distance) * above;
     let pulled = world - ray * (pull / max(distance, 1e-3));
     var out: ScatterVertexOutput;
     out.position = position_world_to_clip(pulled);
@@ -371,7 +489,9 @@ fn pixel_dither(xy: vec2<f32>) -> f32 {
 // colour, lit as the water's foam.
 fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutput {
     // Derivatives first, while every invocation of the quad is still running.
-    let footprint = length(fwidth(in.world_position.xz)) / max(in.scale, 1e-3);
+    let footprint_m = length(fwidth(in.world_position.xz));
+    let footprint = footprint_m / max(in.scale, 1e-3);
+    let drop_pixel = length(fwidth(in.local)) * 0.7;
     let tag = get_tag(in.instance_index);
     let w = f32(tag >> 24u) / 255.0;
     let wake = f32((tag >> 16u) & 255u) / 255.0 * look.colour.w;
@@ -381,18 +501,48 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
     let pulses = collar_pulses(t, seed);
     let shape = collar_shape(in.local, w, wake, pulses.x, pulses.y, pulses.z)
         * (1.0 - smoothstep(0.3, 0.8, footprint));
-    if shape <= 0.12 {
+    let drop = in.height > 1.5;
+    if shape <= 0.12 && !drop {
         discard;
     }
     // Only where the region's own water is drawn (the water shader's discard), read at the
     // fragment's region-local position (it is drawn in render space).
     let local = to_local(terrain.params, in.world_position.xz);
     let water = blended_water(inner_water, apron_water, terrain.params, local);
-    if !(water.thickness > 0.0 && water.ribbon >= 0.0) {
+    if !(water.thickness > 0.0 && water.ribbon >= 0.0) && !drop {
         discard;
     }
     let foam = collar_foam(in.local * in.scale, speed, t, seed);
-    let coverage = collar_coverage(shape * wake_lace(in.local, w, wake, foam), foam);
+    // The collar its shape, soft along the bank, and up close broken into the lace of the river's
+    // own froth, so the two layers' holes fall together; a drop a soft disc; and a puff of mist
+    // one too, full of droplets.
+    var coverage = 0.0;
+    var tone = 1.0;
+    if drop {
+        let mist = in.height > 2.5;
+        let off = length(in.local);
+        coverage = 1.0 - smoothstep(select(0.35, 0.0, mist), 1.0, off);
+        if mist {
+            let seed = u32(round(in.height - 3.0));
+            coverage = in.fade * max(0.4 * coverage, splash_spatter(in.local, seed, drop_pixel));
+        }
+    } else {
+        // Drawn in front of the water, it would lie over the plants that lean in from the bank.
+        let room = clamp(0.5 * water.half_width, 0.05, 1.0);
+        coverage = collar_coverage(shape * wake_lace(in.local, w, wake, foam), foam)
+            * smoothstep(0.15 * room, room, water.ribbon);
+        let near = froth_weights(footprint_m);
+        if near.x > 0.0 {
+            // Thinner and greyer between the streaks.
+            let streak = smoothstep(-0.45, 0.25, foam);
+            let thin = coverage * (0.6 + 0.4 * streak);
+            let lace = stream_froth(
+                in.world_position.xz, local - in.world_position.xz, water.flow, t, flow_jitter(local), near,
+            ).x;
+            coverage = mix(coverage, froth_cover(thin, lace), near.x);
+            tone = mix(1.0, 0.78 + 0.22 * streak, near.x);
+        }
+    }
     // Coverage as samples (alpha-to-coverage by hand, in the alpha-mask phase): `n` of
     // COLLAR_SAMPLES, dithered per pixel.
     let n = u32(floor(coverage * f32(COLLAR_SAMPLES) + pixel_dither(in.position.xy)));
@@ -401,11 +551,16 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
     }
     // A boil, over a rock just under the surface, is dimmer.
     let shade = select(look.light.y, 1.0, w > 0.0 && wake > 0.0);
-    let albedo = look.colour.rgb * shade;
+    let albedo = look.colour.rgb * shade * tone;
     var mesh: VertexOutput;
     mesh.position = in.position;
     mesh.world_position = in.world_position;
-    mesh.world_normal = vec3<f32>(0.0, 1.0, 0.0);
+    // Light goes right through spray, so it is as bright from any side.
+    mesh.world_normal = select(
+        vec3<f32>(0.0, 1.0, 0.0),
+        normalize(lights.directional_lights[0].direction_to_light + vec3<f32>(0.0, 0.5, 0.0)),
+        drop,
+    );
     @if(VERTEX_UVS_A)
     mesh.uv = in.world_position.xz;
     @if(VERTEX_UVS_B)

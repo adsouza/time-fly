@@ -27,6 +27,7 @@
 //!
 //! `F2` toggles the wireframe view ([`TerrainSettings::wireframe`]).
 
+pub mod brisk;
 pub mod clearings;
 mod coarse_paint;
 mod creeks;
@@ -201,6 +202,8 @@ pub struct TerrainScene {
     /// (`Handle::default()`) on a replace's swap frame, before the new water is made.
     pub inner_water: Handle<Image>,
     pub apron_water: Handle<Image>,
+    /// Where the grid's rivers run briskly, read before their flow was freed.
+    pub brisk: brisk::BriskRivers,
     /// The terrain's stand-in for the inner water while a replace swaps it
     /// ([`material::no_water_image`]).
     pub no_water: Handle<Image>,
@@ -772,8 +775,9 @@ fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Imag
 /// After upload, the CPU keeps the packed river footprint needed by the flight floor.
 /// The full river texture can be released while the region
 /// holds the only reference, which it does from the region job until the scene adopts the grid;
-/// otherwise they stay.
-fn free_rivers(grid: &mut Arc<RegionGrid>) {
+/// otherwise they stay. Returns where the inner field's rivers run briskly.
+fn free_rivers(grid: &mut Arc<RegionGrid>) -> brisk::BriskRivers {
+    let brisk = brisk::BriskRivers::of(&grid.inner);
     match Arc::get_mut(grid) {
         Some(g) => {
             let before = g.bytes();
@@ -786,6 +790,7 @@ fn free_rivers(grid: &mut Arc<RegionGrid>) {
         }
         None => debug!("the region grid is shared; its river texels stay"),
     }
+    brisk
 }
 
 /// Publish after deferred scene insertion/removal. Navigation reads the
@@ -910,7 +915,7 @@ fn build_scene(
     let settings = LodSettings::region();
     let params = TerrainParams::new(grid, &settings);
     let fields = upload_fields(grid, images);
-    free_rivers(grid);
+    let brisk = free_rivers(grid);
     let palette = images.add(palette_image());
     let buffer = buffers.add(patch_buffer(&params, &[]));
     let volcanic_features = volcanic_buffer(grid, buffers);
@@ -944,6 +949,7 @@ fn build_scene(
         landuse: fields.landuse,
         inner_water: fields.inner_water,
         apron_water: fields.apron_water,
+        brisk,
         no_water: images.add(material::no_water_image()),
         palette,
         volcanic_features,
@@ -1045,7 +1051,7 @@ fn begin_replace(
     release(images, &mut scene.inner_water);
     release(images, &mut scene.apron_water);
     let water = Box::new(water_images(grid));
-    free_rivers(grid);
+    scene.brisk = free_rivers(grid);
     scene.grid = grid.clone();
     // The same camera point can have a different ground height in the replacement grid.
     scene.patch_cache.inputs = None;
