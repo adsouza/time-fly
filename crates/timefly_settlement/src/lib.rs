@@ -22,6 +22,7 @@ pub mod roads;
 pub mod street_detail;
 pub mod suburbs;
 pub mod survey;
+pub mod surveyed_city;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 pub mod textures;

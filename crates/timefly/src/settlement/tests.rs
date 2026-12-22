@@ -1639,17 +1639,13 @@ fn rotated_stilt_houses_and_aqueducts_leave_the_bays_underneath_open() {
     }
 }
 
-#[test]
-fn survey_draw_renders_shipped_buildings_roads_and_elevated_decks() {
-    use crate::textures::{TEXTURE_PX, layer_bytes, mip_levels};
+/// A flat temperate American region centred on `(lat, lon)` at the Present stop.
+fn flat_present(
+    lat: f64,
+    lon: f64,
+) -> (Arc<RegionGrid>, timefly_settlement::tiles::SettlementSource) {
     use timefly_core::deep_time::YearsBp;
-    use timefly_core::settlement::city::survey::frame_covers;
-    use timefly_settlement::survey::{
-        FRAMES_PER_PACK, Inputs, Layer, Pack, Survey, needed, neighbourhood,
-    };
     use timefly_settlement::tiles::SettlementSource;
-
-    let (lat, lon) = (40.706, -74.004);
     let age = YearsBp(0.0);
     let era = vegetation_era(age) as u8;
     let field = |res: u32, size_m: f64| {
@@ -1676,13 +1672,21 @@ fn survey_draw_renders_shipped_buildings_roads_and_elevated_decks() {
         boulders: Vec::new(),
     });
     let source = SettlementSource::of(grid.clone(), LodSettings::region(), default(), None);
-    let key = SettlementTileKey { ix: 0, iz: 0 };
-    let (nlat, nlon, dy, year) = neighbourhood(&source, key);
-    let assets_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    (grid, source)
+}
 
+/// The shipped survey frames tile `key` of `source` needs.
+fn shipped_inputs(
+    source: &timefly_settlement::tiles::SettlementSource,
+    key: SettlementTileKey,
+) -> timefly_settlement::survey::Inputs {
+    use timefly_core::settlement::city::survey::frame_covers;
+    use timefly_settlement::survey::{FRAMES_PER_PACK, Inputs, Layer, Pack, needed, neighbourhood};
+    let (nlat, nlon, dy, year) = neighbourhood(source, key);
+    let assets_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
     let mut inputs = Inputs::default();
     let mut packs: std::collections::HashMap<(Layer, usize), Pack> = default();
-    for (layer, i) in needed(&source, key) {
+    for (layer, i) in needed(source, key) {
         // CI's `test (lib)` fetches historical and modern surveys, not OSM packs.
         if matches!(layer, Layer::OsmBuildings | Layer::OsmRoads) {
             continue;
@@ -1711,6 +1715,78 @@ fn survey_draw_renders_shipped_buildings_roads_and_elevated_decks() {
             inputs.frames.push((layer, frame.clone()));
         }
     }
+    inputs
+}
+
+/// Kitchener's middle is laid as its survey stands, on lawns with nothing made up between its
+/// real houses; Toronto's stays a paved core (Tony's report, 2026-12-22).
+#[test]
+fn a_loosely_built_city_centre_is_drawn_as_surveyed() {
+    use timefly_core::settlement::SiteOrigin;
+    use timefly_core::settlement::architecture::Design;
+    use timefly_core::settlement::city::fabric::Surface;
+    use timefly_settlement::tiles::{Band, TileJob};
+
+    // What stands on the ground the survey covers: the tile's first 1.6 km each way. The rest of
+    // Kitchener's tile lies past the survey's edge, where the city is still made up.
+    let lay = |lat: f64, lon: f64| {
+        let (_, source) = flat_present(lat, lon);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let basis = source.grid.spec.frame().basis();
+        let mut job = TileJob::new(&source, key);
+        job.inputs = shipped_inputs(&source, key);
+        while !job.step(&source) {}
+        let layout = job.finish();
+        let surveyed = |x: f64, z: f64| x < 1_600.0 && z < 1_600.0;
+        let garden: Vec<bool> = layout
+            .sites
+            .iter()
+            .filter(|(site, _)| {
+                let at = basis.dir_to_local(site.centre);
+                at.is_some_and(|(x, z)| surveyed(x, z))
+            })
+            .filter_map(|(site, _)| match site.origin {
+                SiteOrigin::Fabric(d) => Some(d.lanes == Surface::Garden),
+                _ => None,
+            })
+            .collect();
+        let (mut real, mut made) = (0, 0);
+        for b in &layout.buildings {
+            let [x, z] = b.building.footprint.centre;
+            // A real tower's rooftop tank is no building of its own.
+            if surveyed(x, z) && b.building.form != Design::RoofWaterTower.form() {
+                *(if b.band == Band::Mapped {
+                    &mut real
+                } else {
+                    &mut made
+                }) += 1;
+            }
+        }
+        (garden, real, made)
+    };
+    let (garden, real, made) = lay(43.4610, -80.5030);
+    println!("Kitchener {garden:?} {real} {made}");
+    // All but the district round City Hall, whose blocks are built close.
+    let lawns = garden.iter().filter(|&&g| g).count();
+    assert!(garden.len() == 4 && lawns >= 3, "{garden:?}");
+    assert!(real > 1_000, "{real}");
+    assert_eq!(made, 0);
+    let (garden, real, made) = lay(43.6500, -79.3820);
+    println!("Toronto {garden:?} {real} {made}");
+    assert!(garden.iter().any(|&g| !g), "{garden:?}");
+    assert!(real > 300, "{real}");
+    assert_eq!(made, 0);
+}
+
+#[test]
+fn survey_draw_renders_shipped_buildings_roads_and_elevated_decks() {
+    use crate::textures::{TEXTURE_PX, layer_bytes, mip_levels};
+    use timefly_settlement::survey::Survey;
+
+    let (lat, lon) = (40.706, -74.004);
+    let (grid, source) = flat_present(lat, lon);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut inputs = shipped_inputs(&source, key);
     inputs.roads.collect_landings(&source, key);
 
     let mut survey = Survey::default();
