@@ -940,8 +940,8 @@ Its orchestra is 93 short recordings of single notes (2.2 MB, about 29 MB in mem
 is up, and only if the music would be heard. It fades out as a descent meets the cloud and takes
 up again, clear of it, from the start of the section it had reached.
 
-"Deep Time" opens the game, and has the ages before people. Once the time slider is changed over
-the globe, a piece for the years it shows takes over: `audio::age_music` has the table of years and
+"Deep Time" has the present, where the game opens, and the ages before people. For the years
+between, a piece of their own takes over as the time slider turns to them: `audio::age_music` has the table of years and
 waits until the slider has rested in a stretch for 0.7 s. There are 22
 (`tools/music/compose_ages.py`), about half a minute each, round and round: seven for the time from
 the first people to 1800, fifteen since. A piece's files (0.2 to 1 MB) are fetched when it is

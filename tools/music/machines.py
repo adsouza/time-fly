@@ -54,8 +54,13 @@ def bass(key, sr):
 
 
 def guitar(key, sr):
-    x = string(key, sr, 2.8, 0.13, 0.11, 22, 1.4)
-    return np.tanh(1.8 * x / np.abs(x).max())
+    """Through a valve amplifier: a little overdriven, then a twelve-inch loudspeaker in an open
+    box, which has a warm hump below 250 Hz, a little bite at 2 kHz and not much over 3 kHz.
+    Straight from the pickup it sounds tinny."""
+    x = string(key, sr, 2.8, 0.17, 0.24, 16, 1.6)
+    x = np.tanh(2.6 * x / np.abs(x).max())
+    warm, bite = band(x, sr, 90, 260, 1), band(x, sr, 1500, 2600, 1)
+    return band(x + 0.8 * warm + 0.1 * bite, sr, 70, 3000)
 
 
 def organ(key, sr):

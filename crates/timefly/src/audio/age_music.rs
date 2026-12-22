@@ -3,8 +3,7 @@
 //! changed over the globe). [`super::music`] performs them.
 //!
 //! - **Which.** One for each stretch of years since the first people, 100,000 years ago. Before
-//!   them "Deep Time" plays, as it does at Present until the slider is first moved: it is what the
-//!   game opens with.
+//!   them "Deep Time" plays, as it does at Present, where the game opens (owner, 2026-12-22).
 //! - **When.** Once the slider has rested in a stretch for a moment, so that a drag across the
 //!   ages is not a scramble of them ([`Watch`]).
 use timefly_core::deep_time::{CalendarYear, YearsBp};
@@ -43,10 +42,10 @@ const FROM: [(i32, &str); 21] = [
 
 /// The name of the age's piece in [`timefly_score::ages`]; `None` for "Deep Time".
 fn piece(age: YearsBp) -> Option<&'static str> {
-    if age.0 > FIRST_PEOPLE_YEARS {
+    let year = age.year();
+    if age.0 > FIRST_PEOPLE_YEARS || year >= CalendarYear::PRESENT {
         return None;
     }
-    let year = age.year();
     let begun = |from: i32| CalendarYear::from_chronology(from).is_some_and(|from| from <= year);
     let last = FROM.iter().rfind(|&&(from, _)| begun(from));
     Some(last.map_or(FIRST, |&(_, name)| name))
@@ -55,8 +54,6 @@ fn piece(age: YearsBp) -> Option<&'static str> {
 /// Follows the year shown, and turns to its piece.
 #[derive(Default, Debug)]
 pub(super) struct Watch {
-    /// Whether another age than Present has been shown since the launch.
-    moved: bool,
     /// The piece turned to; `None` before the first look.
     chosen: Option<Option<&'static str>>,
     /// Another stretch's piece, and since when the slider has rested in it (s).
@@ -66,8 +63,7 @@ pub(super) struct Watch {
 impl Watch {
     /// The piece for the age `shown` over the globe at `now_s`; `None` for "Deep Time".
     pub(super) fn piece(&mut self, shown: YearsBp, now_s: f64) -> Option<&'static str> {
-        self.moved |= shown.0 > 0.0;
-        let due = if self.moved { piece(shown) } else { None };
+        let due = piece(shown);
         let chosen = *self.chosen.get_or_insert(due);
         self.turning = match self.turning {
             _ if due == chosen => None,
@@ -119,7 +115,8 @@ mod tests {
             (in_year(1955), Some("rock_and_roll")),
             (YearsBp(26.5), Some("house")),
             (in_year(2019), Some("afrobeats")),
-            (YearsBp(0.0), Some("amapiano")),
+            (in_year(2025), Some("amapiano")),
+            (YearsBp(0.0), None),
         ] {
             assert_eq!(piece(age), name, "{age:?}");
         }
@@ -136,13 +133,15 @@ mod tests {
     }
 
     #[test]
-    fn deep_time_opens_the_game_until_the_slider_moves() {
+    fn deep_time_opens_the_game_and_is_there_at_present_again() {
         let mut watch = Watch::default();
         let now = YearsBp(0.0);
         assert_eq!(watch.piece(now, 0.0), None);
         assert_eq!(watch.piece(now, 60.0), None);
-        assert_eq!(watch.piece(YearsBp(1.0), 61.0), None);
-        assert_eq!(watch.piece(now, 61.8), Some("amapiano"), "back at Present");
+        assert_eq!(watch.piece(in_year(2015), 61.0), None);
+        assert_eq!(watch.piece(in_year(2015), 61.8), Some("afrobeats"));
+        assert_eq!(watch.piece(now, 70.0), Some("afrobeats"));
+        assert_eq!(watch.piece(now, 70.8), None, "back at Present");
         // A flight taken up again in 1929 has its music at once.
         assert_eq!(Watch::default().piece(in_year(1929), 0.0), Some("hot_jazz"));
     }

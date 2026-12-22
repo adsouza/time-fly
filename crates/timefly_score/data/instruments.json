@@ -414,14 +414,14 @@
     {"file": "electric_bass_50.ogg", "key": 50.007, "gain": 0.2657}
   ],
   "electric_guitar": [
-    {"file": "electric_guitar_43.ogg", "key": 43.016, "gain": 0.3895},
-    {"file": "electric_guitar_48.ogg", "key": 48.016, "gain": 0.3901},
-    {"file": "electric_guitar_53.ogg", "key": 53.016, "gain": 0.3894},
-    {"file": "electric_guitar_58.ogg", "key": 58.016, "gain": 0.3859},
-    {"file": "electric_guitar_63.ogg", "key": 63.016, "gain": 0.381},
-    {"file": "electric_guitar_68.ogg", "key": 68.015, "gain": 0.3699},
-    {"file": "electric_guitar_73.ogg", "key": 73.015, "gain": 0.3486},
-    {"file": "electric_guitar_79.ogg", "key": 79.015, "gain": 0.3423}
+    {"file": "electric_guitar_43.ogg", "key": 43.007, "gain": 0.3464},
+    {"file": "electric_guitar_48.ogg", "key": 48.006, "gain": 0.3188},
+    {"file": "electric_guitar_53.ogg", "key": 53.007, "gain": 0.2868},
+    {"file": "electric_guitar_58.ogg", "key": 58.007, "gain": 0.274},
+    {"file": "electric_guitar_63.ogg", "key": 63.007, "gain": 0.2607},
+    {"file": "electric_guitar_68.ogg", "key": 68.006, "gain": 0.2621},
+    {"file": "electric_guitar_73.ogg", "key": 73.006, "gain": 0.2739},
+    {"file": "electric_guitar_79.ogg", "key": 79.006, "gain": 0.2792}
   ],
   "electric_organ": [
     {"file": "electric_organ_48.ogg", "loop": [57330, 130822], "key": 48.0, "gain": 0.3862},

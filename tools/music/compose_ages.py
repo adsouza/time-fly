@@ -582,7 +582,7 @@ def rock_and_roll():
     a tenor saxophone that honks, and a snare drum on two and four."""
     p = Piece("rock_and_roll", "Chrome and Neon", 522, 12, 24, louder=-0.5)
     guitar, lead = p.part("guitar", 92, 40), p.part("guitar", 100, 76)
-    piano, sax = p.part("upright piano", 86, 90), p.part("saxophone", 96, 54)
+    piano, sax = p.part("upright piano", 92, 90), p.part("saxophone", 96, 54)
     bass, kit = p.part("plucked bass", 114), p.part("kit", 100)
     roots = "A A A A D D A A E D A E".split() * 2
     low = {"A": "A2", "D": "D3", "E": "E3"}
@@ -598,19 +598,24 @@ def rock_and_roll():
             p.play(bass, bar * 12 + beat * 3, 2.7, below + s, 92)
             if beat == 3:
                 p.play(bass, bar * 12 + 11, 0.8, below + s, 60)
-    chords = {"A": "C#5 E5 A5", "D": "D5 F#5 A5", "E": "D5 E5 G#5"}
+    chords = {"A": "A3 C#4 E4 A4", "D": "A3 D4 F#4 A4", "E": "G#3 D4 E4 B4"}
     chop(p, piano, [chords[r] for r in roots], "xoo", 74, length=0.8)
+    for bar, r in enumerate(roots):
+        # The piano's left hand, in octaves with the bass.
+        for beat in (0, 2):
+            for up in (0, 12):
+                p.play(piano, bar * 12 + beat * 3, 2.6, key(low[r]) - 12 + up, 78)
     p.tune(lead, 0, """A4:2 C5 C#5:2 E5 F#5:2 E5 C#5:2 A4 | -:6 A5:2 G5 E5:3 | A4:2 C5 C#5:2 E5 G5:2 F#5 E5:2 C#5
-        | -:3 A5+E5:3 A5+E5:2 A5+E5 -:3 | D5:2 F5 F#5:2 A5 B5:2 A5 F#5:2 D5 | -:6 C6:2 B5 A5:3
-        | A4:2 C5 C#5:2 E5 F#5:2 E5 C#5:2 A4 | -:3 ~E5:3 ~E5:2 C5 A4:3 | ~E5:2 E5 G#5:2 B5 D6:2 B5 G#5:2 E5
-        | ~D5:2 F#5 A5:2 C6 B5:2 A5 F#5:2 D5 | A5:2 G5 E5:2 D5 C5:2 C#5 A4:3 | E4:3 G4:2 G#4 B4:3 D5:3""",
+        | -:3 A4+E5:3 A4+E5:2 A4+E5 -:3 | D4:2 F4 F#4:2 A4 B4:2 A4 F#4:2 D4 | -:6 C5:2 B4 A4:3
+        | A4:2 C5 C#5:2 E5 F#5:2 E5 C#5:2 A4 | -:3 ~E5:3 ~E5:2 C5 A4:3 | ~E4:2 E4 G#4:2 B4 D5:2 B4 G#4:2 E4
+        | ~D4:2 F#4 A4:2 C5 B4:2 A4 F#4:2 D4 | A5:2 G5 E5:2 D5 C5:2 C#5 A4:3 | E4:3 G4:2 G#4 B4:3 D5:3""",
            88, legato=0.9)
     p.tune(sax, 12, """~A4:5 ~A4:4 G4:3 | ~A4:5 E4 C#5:2 B4 A4:3 | ~A4:5 ~A4:4 C5:3 | ~C#5:2 A4 G4:2 E4 A4:6
         | ~D5:5 ~D5:4 C5:3 | ~D5:5 A4 F#4:2 A4 D5:3 | ~A4:5 ~A4:4 G4:3 | E4:2 G4 A4:2 C5 ~C#5:6
         | ~E5:3 D5:2 B4 G#4:3 E4:3 | ~D5:3 C5:2 A4 F#4:3 D4:3 | A4:2 C5 C#5:2 A4 G4:2 E4 A4:3
-        | ~B4:3 G#4:3 E4:3 -:3""", 92, legato=0.95)
-    p.tune(lead, 12, " | ".join(["-:9 E5+A5:2 E5+A5 | -:12"] * 2 + ["-:9 F#5+A5:2 F#5+A5 | -:12"]
-                                + ["-:9 E5+A5:2 E5+A5 | -:12"] * 3), 74, legato=0.8)
+        | ~B4:3 G#4:3 E4:3 -:3""", 92, up=-12, legato=0.95)
+    p.tune(lead, 12, " | ".join(["-:9 A4+E5:2 A4+E5 | -:12"] * 2 + ["-:9 A4+F#5:2 A4+F#5 | -:12"]
+                                + ["-:9 A4+E5:2 A4+E5 | -:12"] * 3), 74, legato=0.8)
     p.drum(kit, KICK, "X.....x.x... X....xx.....", 84)
     p.drum(kit, SNARE, "...X.....X..", 82)
     p.drum(kit, RIDE, "x.xx.xx.xx.x", 40, at=12)
@@ -843,8 +848,8 @@ def afrobeats():
 
 @piece
 def amapiano():
-    """2020 to today: a log drum that slides about below everything, shakers without end, soft jazz
-    chords, a flute thinking aloud."""
+    """2020 to last year (the present has "Deep Time"): a log drum that slides about below
+    everything, shakers without end, soft jazz chords, a flute thinking aloud."""
     p = Piece("amapiano", "Sunday, Late", 452, 16, 16, louder=0.5)
     log, keys, pad = p.part("log drum", 112), p.part("fm piano", 96, 74), p.part("pad", 72)
     pluck, flute, bass = p.part("synth pluck", 76, 34), p.part("flute", 92, 48, 88), p.part("synth bass", 74)
