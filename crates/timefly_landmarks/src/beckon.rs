@@ -144,7 +144,7 @@ mod tests {
 
     #[test]
     fn every_enterable_building_beckons_from_the_open_before_an_entrance() {
-        for (id, _) in ENTERABLE {
+        for &(id, _) in ENTERABLE {
             for m in lit(id) {
                 let b = Beckoner::of(&m).unwrap_or_else(|| panic!("{id} has no way in"));
                 for &(way, hover) in &b.ways {
