@@ -66,6 +66,14 @@ impl Style {
     pub fn red_lanes(self) -> bool {
         (self.0 >> 3) & 1 != 0
     }
+
+    /// Whether cycle lanes and tracks are painted green: North America's (the US's green
+    /// coloured pavement, adopted from 2011, Canada's and Mexico City's after it). The street
+    /// packs mark North America by its mast-arm signals; [`country_style`] by
+    /// [`NORTH_AMERICA`].
+    pub fn green_lanes(self) -> bool {
+        !self.red_lanes() && (self.mounting() == Mounting::MastArms || self.0 & NORTH_AMERICA != 0)
+    }
 }
 
 /// What a crossing's paint looks like.
