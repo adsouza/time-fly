@@ -63,18 +63,40 @@ impl Kind {
 pub const SHARES: [f64; 8] = [0.13, 0.15, 0.14, 0.11, 0.02, 0.05, 0.03, 0.04];
 /// The share of generated hospitals with a helicopter pad in their garden.
 pub const HELIPAD_SHARE: f64 = 0.4;
+/// The share of generated schools' fields marked for baseball, where it is played.
+const BALL_FIELD_SHARE: f64 = 0.5;
 /// The most lots a district lays.
 pub const MAX_LOTS: usize = 2;
 /// The seed stream a district draws its lots from (one per kind, then their sizes).
 const STREAM: u32 = 60;
 
+/// The corner of a ball field's rect that home plate stands in: at the far end of its long axis
+/// (local `+x`) or the near, and to the right of it (local `+z`) or the left.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct HomePlate {
+    pub far_end: bool,
+    pub right: bool,
+}
+
+/// The paint code's bits (above [`STREET_OVER`], where a playground has its tone) that draw a
+/// [`Surface::Pitch`] as a ball field: the infield's clay, bases and mound; home plate at the far
+/// end; home plate on the right; and a full-size infield, not a youth one.
+pub const BALL_FIELD: u32 = 1 << 17;
+pub const BALL_FAR_END: u32 = 1 << 18;
+pub const BALL_RIGHT: u32 = 1 << 19;
+pub const BALL_FULL_SIZE: u32 = 1 << 20;
+/// The least shorter side (m) of a field with the full 90 feet between its bases; a smaller one
+/// has the 60 feet of youth baseball and softball.
+pub const FULL_SIZE_FIELD_M: f64 = 70.0;
+
 /// A lot's painted ground: its rect, the surface inside it, and a band of lawn (m) along its
-/// edge, a verge or the field's surround.
+/// edge, a verge or the field's surround. A [`Surface::Pitch`] with a home plate is a ball field.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Ground {
     pub rect: OrientedRect,
     pub surface: Surface,
     pub verge_m: f64,
+    pub home: Option<HomePlate>,
 }
 
 impl Ground {
@@ -82,7 +104,18 @@ impl Ground {
     /// edge (the paint lays it within half the main street's width), the surface within, laid
     /// over the district ([`STREET_OVER`]).
     pub fn code(&self) -> u32 {
-        Surface::code(Surface::Lawn, self.surface, 2.0 * self.verge_m) | STREET_OVER
+        let ball = self.home.map_or(0, |home| {
+            let short_m = 2.0 * (self.rect.half[0].min(self.rect.half[1]) - self.verge_m);
+            BALL_FIELD
+                | if home.far_end { BALL_FAR_END } else { 0 }
+                | if home.right { BALL_RIGHT } else { 0 }
+                | if short_m >= FULL_SIZE_FIELD_M {
+                    BALL_FULL_SIZE
+                } else {
+                    0
+                }
+        });
+        Surface::code(Surface::Lawn, self.surface, 2.0 * self.verge_m) | STREET_OVER | ball
     }
 
     /// The same ground carried to another frame: its centre at `centre`, turned by `turn` more.
@@ -114,6 +147,14 @@ pub fn car_suburbs(lat: f64, lon: f64) -> bool {
     let north_america = (14.0..72.0).contains(&lat) && (-170.0..-50.0).contains(&lon);
     let australasia = (-48.0..-10.0).contains(&lat) && (110.0..180.0).contains(&lon);
     north_america || australasia
+}
+
+/// Whether schools at `(lat, lon)` (degrees) play baseball or softball: North America and the
+/// Caribbean, Japan and Korea.
+fn plays_baseball(lat: f64, lon: f64) -> bool {
+    let north_america = (8.0..72.0).contains(&lat) && (-170.0..-52.0).contains(&lon);
+    let japan_korea = (30.0..46.0).contains(&lat) && (126.0..146.0).contains(&lon);
+    north_america || japan_korea
 }
 
 /// The kinds a district with `seed` lays, in order, at most [`MAX_LOTS`]; skips
@@ -216,6 +257,7 @@ pub fn lay(
                 rect: at(0.0, 9.5, [half[0], half[1] - 9.5]),
                 surface: Surface::Asphalt,
                 verge_m: 2.5,
+                home: None,
             });
         }
         Kind::Shops => {
@@ -230,6 +272,7 @@ pub fn lay(
                 rect: at(0.0, -7.0, [half[0], half[1] - 7.0]),
                 surface: Surface::Asphalt,
                 verge_m: 1.0,
+                home: None,
             });
         }
         Kind::School => {
@@ -250,12 +293,18 @@ pub fn lay(
                 rect: at(yard[0], half[1] - 24.0, [yard[1], 22.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
+                home: None,
             });
             if deep {
+                let ball = plays_baseball(lat, lon) && unit(4) < BALL_FIELD_SHARE;
                 grounds.push(Ground {
                     rect: at(0.0, -half[1] + 46.0, [half[0], 46.0]),
                     surface: Surface::Pitch,
                     verge_m: 5.0,
+                    home: ball.then(|| HomePlate {
+                        far_end: unit(5) < 0.5,
+                        right: unit(6) < 0.5,
+                    }),
                 });
             }
         }
@@ -282,12 +331,14 @@ pub fn lay(
                 rect: at(0.0, 19.5, [16.0, 4.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
+                home: None,
             });
             if design != Design::Chapel {
                 grounds.push(Ground {
                     rect: at(0.0, -21.0, [22.0, 2.5]),
                     surface: Surface::Lawn,
                     verge_m: 1.0,
+                    home: None,
                 });
             }
         }
@@ -303,6 +354,7 @@ pub fn lay(
                 rect: at(0.0, 12.0, [19.0, 7.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
+                home: None,
             });
         }
         Kind::PoliceStation => {
@@ -317,6 +369,7 @@ pub fn lay(
                 rect: at(0.0, 11.5, [17.0, 5.5]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
+                home: None,
             });
         }
         Kind::WaterTower => {
@@ -331,6 +384,7 @@ pub fn lay(
                 rect: at(0.0, 0.0, [12.0, 12.0]),
                 surface: Surface::Lawn,
                 verge_m: 1.0,
+                home: None,
             });
         }
         Kind::Fuel => {
@@ -345,6 +399,7 @@ pub fn lay(
                 rect: at(0.0, 0.0, half),
                 surface: Surface::Concrete,
                 verge_m: 1.5,
+                home: None,
             });
         }
         Kind::Hospital => {
@@ -355,6 +410,7 @@ pub fn lay(
                 rect: at(0.0, front, [24.0, 6.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.5,
+                home: None,
             });
             let depth = if deep { 23.0 } else { 20.0 };
             let centre = front - 8.0 - depth;
@@ -372,6 +428,7 @@ pub fn lay(
                     rect: at(0.0, garden_at, [half[0] - 2.0, garden_half]),
                     surface: Surface::Lawn,
                     verge_m: 2.0,
+                    home: None,
                 });
                 if unit(3) < HELIPAD_SHARE {
                     buildings.push(building(
@@ -434,6 +491,46 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Half of the schools' fields where baseball is played are ball fields, the code naming home
+    /// plate's corner and the infield's size; elsewhere none is.
+    #[test]
+    fn some_school_fields_are_ball_fields_where_baseball_is_played() {
+        let fields = |lat, lon| -> Vec<Ground> {
+            (0..200)
+                .flat_map(|seed| {
+                    lay(
+                        Kind::School,
+                        true,
+                        true,
+                        Faith::Church,
+                        lat,
+                        lon,
+                        [0.0; 2],
+                        0.0,
+                        seed,
+                    )
+                    .grounds
+                })
+                .filter(|g| g.home.is_some())
+                .collect()
+        };
+        let ohio = fields(40.0, -83.0);
+        assert!((60..140).contains(&ohio.len()), "{}", ohio.len());
+        for g in &ohio {
+            let (home, code) = (g.home.unwrap(), g.code());
+            assert_eq!(g.surface, Surface::Pitch);
+            assert_ne!(code & BALL_FIELD, 0);
+            assert_eq!(code & BALL_FAR_END != 0, home.far_end);
+            assert_eq!(code & BALL_RIGHT != 0, home.right);
+            assert_ne!(
+                code & BALL_FULL_SIZE,
+                0,
+                "82 m of field takes 90-foot bases"
+            );
+        }
+        assert!(fields(48.0, 8.0).is_empty());
     }
 
     /// A school's field, a strip mall's car park and a hospital's forecourt and garden don't

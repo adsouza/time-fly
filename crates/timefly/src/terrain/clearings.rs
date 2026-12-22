@@ -724,6 +724,7 @@ mod tests {
     /// buckets' edge allowance holds.
     #[test]
     fn the_shader_reads_the_same_section() {
+        use timefly_core::settlement::city::civic;
         assert!(
             include_str!("../../assets/shaders/terrain.wesl").contains(&format!(
                 "rect.morph.z - {:.1}",
@@ -741,6 +742,10 @@ mod tests {
                 "STREET_OVER",
                 timefly_core::settlement::city::fabric::STREET_OVER as usize,
             ),
+            ("BALL_FIELD", civic::BALL_FIELD as usize),
+            ("BALL_FAR_END", civic::BALL_FAR_END as usize),
+            ("BALL_RIGHT", civic::BALL_RIGHT as usize),
+            ("BALL_FULL_SIZE", civic::BALL_FULL_SIZE as usize),
             ("OUTLINE_SECTORS", OUTLINE_SECTORS),
             ("OUTLINE_CODE", OUTLINE_CODE as usize),
             (
@@ -1175,6 +1180,7 @@ mod tests {
             rect: rect(100.0, 0.0, 30.0, 20.0, 0.0),
             surface: Surface::Asphalt,
             verge_m: 0.0,
+            home: None,
         };
         let district = rect(1_000.0, 0.0, 200.0, 200.0, 0.0);
         let codes = [

@@ -3169,6 +3169,7 @@ mod stream_tests {
             },
             surface: timefly_core::settlement::city::Surface::Graves,
             verge_m: 0.,
+            home: None,
         };
         assert!(source.mapped_grounds.set(vec![graves]).is_ok());
         let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
@@ -3201,6 +3202,7 @@ mod stream_tests {
             },
             surface: timefly_core::settlement::city::Surface::Asphalt,
             verge_m: 0.,
+            home: None,
         };
         let (inside, near, far) = (
             ground(1_000., 1_000.),
@@ -3230,6 +3232,7 @@ mod stream_tests {
             },
             surface: timefly_core::settlement::city::Surface::Plaza,
             verge_m: 0.,
+            home: None,
         };
         assert!(source.mapped_grounds.set(vec![plaza]).is_ok());
         let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
@@ -3263,11 +3266,13 @@ mod stream_tests {
             rect: rect(1_000.),
             surface: timefly_core::settlement::city::Surface::Graves,
             verge_m: 0.,
+            home: None,
         };
         let car_park = Ground {
             rect: rect(2_000.),
             surface: timefly_core::settlement::city::Surface::Asphalt,
             verge_m: 0.,
+            home: None,
         };
         assert!(source.mapped_grounds.set(vec![graves, car_park]).is_ok());
         let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });

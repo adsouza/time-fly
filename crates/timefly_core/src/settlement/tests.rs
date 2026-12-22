@@ -4530,6 +4530,7 @@ fn a_mapped_cemetery_keeps_most_of_its_trees() {
         },
         surface: Surface::Graves,
         verge_m: 0.0,
+        home: None,
     };
     let field = SettlementField::default().with_grounds([&cemetery]);
     assert_eq!(field.planting(0.0, 0.0), Some(Planting::Cemetery));
