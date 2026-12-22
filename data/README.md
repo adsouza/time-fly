@@ -885,8 +885,11 @@ its seaward side is today's land from [Harbour shores](#harbour-shores) widened 
 Manhattan's East River shore stood on Pearl and Cherry streets until the waterfront moved out
 to Water Street (1730), Front Street (1780) and South Street (1800); its Hudson shore on
 Greenwich Street until it was filled out to West Street (about 1830), with the Battery (filled
-from 1855, joined to Castle Garden about 1869) and Battery Park City (1976) still river. Run
-from the repository root:
+from 1855, joined to Castle Garden about 1869) and Battery Park City (1976) still river. New
+Amsterdam's strand stays dry before all of them: the fort and the houses on the Castello Plan
+(1660) stood seaward of today's street lines. The shore north of Batavia's castle, which had a
+wall and a gate on the sea, is drawn by hand (approximate) and is water before 1750. Run from the
+repository root:
 
 ```sh
 uv run --script tools/bakers/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json

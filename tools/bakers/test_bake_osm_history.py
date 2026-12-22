@@ -27,9 +27,9 @@ def test_occupancy_uses_only_feature_dates_and_stops_before_present():
 
 
 def test_placeholder_years_do_not_put_modern_homes_in_antiquity():
-    for value in ["0", "0000", "1", "+50"]:
+    for value in ["0", "0000", "1", "1005", "+50"]:
         assert _placeholder({"start_date": value})
-    for value in ["0001", "0050", "1 BC", "C1", "1930"]:
+    for value in ["0001", "0050", "1 BC", "C1", "1006", "1930"]:
         assert not _placeholder({"start_date": value})
 
 

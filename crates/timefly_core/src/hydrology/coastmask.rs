@@ -1771,6 +1771,31 @@ mod harbour_tests {
         }
     }
 
+    /// The shores the 1655 stop shows: Fort Amsterdam and the houses round it stand dry on
+    /// Manhattan's tip, and the sea reaches Batavia's castle, whose ground today's shore has
+    /// left behind.
+    #[test]
+    fn dutch_forts_of_1655_stand_on_their_shores() {
+        let water = |lat: f64, lon: f64, year: i32| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), CalendarYear(year))
+        };
+        for (place, lat, lon) in [
+            ("Fort Amsterdam", 40.7040, -74.0137),
+            ("its south-west bastion", 40.7036, -74.0147),
+            ("the strand", 40.7029, -74.0135),
+            ("the weigh house", 40.7027, -74.0130),
+        ] {
+            assert!(!water(lat, lon, 1655), "{place}");
+        }
+        assert!(water(40.7030, -74.0170, 1655), "the Hudson off the fort");
+        assert!(water(40.7015, -74.0135, 1655), "the bay off the strand");
+        assert!(!water(-6.1290, 106.8120, 1655), "Batavia's castle");
+        for year in [1600, 1655] {
+            assert!(water(-6.1200, 106.8120, year), "Batavia's roads in {year}");
+        }
+        assert!(!water(-6.1200, 106.8120, 1776), "the later shore");
+    }
+
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
     /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
     /// Bridge, the Golden Horn and the Bosporus (landmarks, 2026-12-09).

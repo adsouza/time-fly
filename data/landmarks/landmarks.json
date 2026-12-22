@@ -57221,9 +57221,23 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "fasil-ghebbi"
+            "site": "fasil-ghebbi",
+            "phase": "fasilides"
           },
           "caption": "Gondar becomes the royal capital",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fasil_Ghebbi",
+            "https://whc.unesco.org/en/list/19/"
+          ]
+        },
+        {
+          "from": 1730,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fasil-ghebbi"
+          },
+          "caption": "Later emperors add their own palaces",
           "sources": [
             "https://en.wikipedia.org/wiki/Fasil_Ghebbi",
             "https://whc.unesco.org/en/list/19/"

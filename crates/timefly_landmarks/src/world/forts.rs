@@ -601,6 +601,8 @@ pub(super) fn fasil_ghebbi(s: &mut Site) {
     ]
     .map(Vec2::from);
     circuit(s, STONE, &ring, 0., 6., 2.);
+    // Fasilides's castle stood alone until his successors built beside it.
+    let castles = if s.phase == Some("fasilides") { 1 } else { 6 };
     for (i, [x, z, l, w, h]) in [
         [-66., 14., 46., 35., 24.],
         [8., -39., 48., 26., 15.],
@@ -610,6 +612,7 @@ pub(super) fn fasil_ghebbi(s: &mut Site) {
         [103., -27., 18., 25., 9.],
     ]
     .into_iter()
+    .take(castles)
     .enumerate()
     {
         s.block([163, 121, 83], [x, z, l, w], 0., h);

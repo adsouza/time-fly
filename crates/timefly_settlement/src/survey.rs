@@ -245,6 +245,19 @@ fn active(start: f64, end: f64, year: f64) -> bool {
     start <= year && year < end
 }
 
+/// Whether an OpenStreetMap building's start date is not the year it was built, so that a stop
+/// before 1900 leaves it out. The Dutch building register writes 1005 where it knows no year,
+/// which put 1,600 of Amsterdam's houses and warehouses, many of them on docks filled after
+/// 1857, in the Middle Ages. Boston's First Church carries its congregation's year (1630) on the
+/// building of 1868 in the Back Bay, which was water until then.
+fn misdated(layer: Layer, row: &Row, year: f64) -> bool {
+    const REGISTER_UNKNOWN_CE: f64 = 1005.;
+    const FIRST_CHURCH_BOSTON: u64 = 281_475_021_376_094;
+    layer == Layer::OsmBuildings
+        && year < 1900.
+        && (row.start == REGISTER_UNKNOWN_CE || row.id == FIRST_CHURCH_BOSTON)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Layer {
     Buildings,
@@ -685,7 +698,7 @@ impl Inputs {
         let end = (self.next + 64).min(rows.len());
         for row in rows[self.next..end]
             .iter()
-            .filter(|r| active(r.start, r.end, batch.year))
+            .filter(|r| active(r.start, r.end, batch.year) && !misdated(batch.layer, r, batch.year))
         {
             self.project_row(batch, row, survey, placed);
         }
