@@ -88,7 +88,7 @@ use crate::terrain::{
     LodSettings, WaterSample, blend_weight, blended_height_m, blended_surface_m, blended_water,
     drawn_ground_m, river_taps_near, taps,
 };
-use crate::vegetation::continent::{Continent, conifers_native};
+use crate::vegetation::continent::{Continent, conifers_native, flora};
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
 use crate::vegetation::kinds::plant_variant;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
@@ -646,6 +646,11 @@ impl<'a> Stand<'a> {
         let biome = habitat_biome(grid, x, z, cell.dir, era, biome);
         let continent =
             Continent::of_ecology(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
+        let continent = if era == VegetationEra::Modern {
+            flora(continent, cell.dir)
+        } else {
+            continent
+        };
         (d.biome, d.continent) = (biome, continent);
         // A share of the cells as the stand the texel's mangrove cover makes (the texel picked
         // as the categories are, so the share blends between texels as they do) is mangrove
@@ -1280,25 +1285,6 @@ pub fn desert_floor(grid: &RegionGrid, x: f64, z: f64) -> bool {
             },
             |c| c.shares()[LANDUSE_CLEARING],
         ) < 0.2
-}
-
-/// Low coastal ground with a shallow water table and little relief.
-/// The shore flag distinguishes coastal wetlands from freshwater marshes.
-pub fn tidal_margin(grid: &RegionGrid, x: f64, z: f64) -> bool {
-    let h = blended_height_m(grid, x, z);
-    if !(-0.5..=0.3).contains(&h)
-        || blended_byte(grid, x, z, |f, i| f.surface()[i][3] & SURFACE_SHORE) < 0.1
-        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.01
-    {
-        return false;
-    }
-    let water = blended_water(grid, x, z);
-    if water.level_m.abs() > 0.25 || water.flow[0].hypot(water.flow[1]) > 0.8 {
-        return false;
-    }
-    let dx = blended_height_m(grid, x + 5., z) - blended_height_m(grid, x - 5., z);
-    let dz = blended_height_m(grid, x, z + 5.) - blended_height_m(grid, x, z - 5.);
-    dx.hypot(dz) < 0.32
 }
 
 /// Low, gently sloping sea sand for close-up beach scatter. Require a majority

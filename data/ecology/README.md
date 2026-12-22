@@ -87,7 +87,7 @@ The game does not reproduce seasonal migration or every island population.
   with a rounded [extinction date](https://teara.govt.nz/sites/default/files/d-13664-enz.pdf).
 - The white head and tail follow the [North American bald eagle range](https://www.nps.gov/places/000/bald-eagle.htm)
   and [late Pleistocene fossils](https://www.floridamuseum.ufl.edu/florida-vertebrate-fossils/species/haliaeetus-leucocephalus/).
-  The wider northern range uses the 10,000-year postglacial stop.
+  The wider northern range starts about 12,000 years ago, after the ice.
 - The [African scops owl](https://www.owlpages.com/owls/species.php?s=550) uses
   acacias and other trees on the savanna and wooded steppe of sub-Saharan Africa.
   As with parrots, the game projects its modern range back 21,000 years.
@@ -102,6 +102,19 @@ The game does not reproduce seasonal migration or every island population.
   terror birds in `cenozoic`. Chickens follow the dated regional farm herds in
   `livestock.json`. These windows describe the game's coverage. They do not
   date species origins.
+
+## The end of the Ice Age
+
+The slider stops at 10,000, 11,085, 11,995 and 21,000 years. North America's mammoths,
+mastodons, ground sloths and sabre-toothed cats have
+[last dates of about 13,800 to 11,400 years ago](https://pmc.ncbi.nlm.nih.gov/articles/PMC2791611)
+and are gone from 12,800 on. South America's large mammals
+[fell away from 12,900 years ago to a low at 11,600](https://pmc.ncbi.nlm.nih.gov/articles/PMC8041891),
+their end here. The last mainland mammoths held on in northern Siberia and the giant deer round
+the Urals [into the Holocene](https://doi.org/10.1038/nature02890). Africa's
+[giant buffalo](https://en.wikipedia.org/wiki/Syncerus_antiquus) died out about 12,000 or as late
+as 4,000 years ago; the game keeps it to 10,000. Bison, moose and northern bald eagles start at
+12,000 years and Iceland's birds at 11,500, when its ice drew back.
 
 ## Tree mammals
 

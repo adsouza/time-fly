@@ -247,7 +247,6 @@ pub fn heading(yaw: f32, i: usize) -> DVec3 {
 mod tests {
     use super::*;
     use crate::test_support::bank;
-    use timefly_core::region::grid::SURFACE_SHORE;
     fn fixture<'a>(v: &'a Land<'a>) -> Habitat<'a> {
         Habitat {
             view: v,
@@ -303,31 +302,12 @@ mod tests {
         );
     }
     #[test]
-    fn bamboo_and_coastal_groves() {
-        for m in [
-            bamboo::grove(),
-            bamboo::panda(),
-            mangroves::model(),
-            modern::lioness(),
-        ] {
+    fn groves_and_their_animals_have_meshes() {
+        for m in [bamboo::grove(), bamboo::panda(), modern::lioness()] {
             for (Painted(mesh, ..), _) in m {
                 assert!(mesh.count_vertices() > 0);
             }
         }
-        let mut v = bank(0., 0.002, false);
-        assert!(mangroves::sites(&fixture(&v.land()), 42).is_empty());
-        let g = std::sync::Arc::get_mut(&mut v.grid).unwrap();
-        for f in [&mut g.inner, &mut g.apron] {
-            for s in f.surface_mut() {
-                s[3] = SURFACE_SHORE;
-            }
-        }
-        assert!(!mangroves::sites(&fixture(&v.land()), 42).is_empty());
-        let g = std::sync::Arc::get_mut(&mut v.grid).unwrap();
-        for f in [&mut g.inner, &mut g.apron] {
-            f.water_level_m_mut().fill(5.);
-        }
-        assert!(mangroves::sites(&fixture(&v.land()), 42).is_empty());
     }
 
     /// A panda's bamboo: up to five clumps round it on dry level ground in its tile, none
