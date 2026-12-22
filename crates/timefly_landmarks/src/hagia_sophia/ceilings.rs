@@ -5,9 +5,10 @@
 
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 
-use super::{FLOOR_Y, LEAD, box_part, box_solid};
+use super::{FLOOR_Y, LEAD, box_solid};
+use crate::ceilings::{arc, pierced_ceiling};
 use crate::models::Model;
-use crate::parts::{face, prism, prism_colliders_in_rows, slab};
+use crate::parts::{face, prism, slab};
 use crate::prelude::*;
 
 /// Where the main dome springs, and its inner radius and sides there at full detail.
@@ -28,8 +29,8 @@ const SEMI_RISE: f32 = 14.95;
 const EXEDRA: Vec2 = Vec2::new(27.2, 13.0);
 const EXEDRA_R: f32 = 5.6;
 const EXEDRA_Y: f32 = 29.0;
-/// The flat vaults: their underside, crown and lead.
-const VAULT_Y: [f32; 3] = [22.4, 24.2, 24.4];
+/// The flat vaults' underside and lead.
+const VAULT_Y: [f32; 2] = [22.4, 24.4];
 /// The galleries' roofs begin here either side of the nave.
 const GALLERY_Z: f32 = 18.1;
 
@@ -147,14 +148,6 @@ pub(super) fn great_arches(m: &mut Model, wall_c: [u8; 3]) {
     }
 }
 
-/// A flat vault over an outline, leaded above.
-fn vault(m: &mut Model, inner_c: [u8; 3], outline: &[Vec2]) {
-    let [under, crown, lead] = VAULT_Y;
-    prism(m.part(inner_c), outline, under, crown, true);
-    prism(m.part(LEAD), outline, crown, lead, false);
-    prism_colliders_in_rows(m, outline, under, lead, 2);
-}
-
 /// The four exedrae: each one's centre, and the bearing it bulges towards, straight away from
 /// the middle of the semi-dome it opens into.
 pub(super) fn exedrae() -> [(Vec2, f32); 4] {
@@ -167,53 +160,18 @@ pub(super) fn exedrae() -> [(Vec2, f32); 4] {
 
 /// The flat vaults round the semi-domes, out to the galleries, narthex and apse.
 pub(super) fn corner_vaults(m: &mut Model, inner_c: [u8; 3]) {
-    const STRIP_M: f32 = 0.8;
-    for (centre, bearing) in exedrae() {
-        // Worked out for the corner where both axes run up, then turned to each of the four.
-        let sign = Vec2::new(centre.x.signum(), centre.y.signum());
-        let out = Vec2::from_angle(bearing) * sign;
-        let (rim, end) = if sign.x < 0.0 {
-            (-SEMI_X[0], 36.3)
-        } else {
-            (SEMI_X[1], 34.5)
-        };
+    let exedrae = exedrae().map(|(c, out)| arc(c, EXEDRA_R, out - FRAC_PI_2, PI, 16));
+    for (end, x, out) in [(0, [-36.3, SEMI_X[0]], PI), (1, [SEMI_X[1], 34.5], 0.0)] {
         // Within the semi-dome's shell.
-        let shell = |x: f32| ((SEMI_R + 0.5).powi(2) - (x - rim).powi(2)).max(0.0).sqrt();
-        // The span an exedra takes up, `d` along from its centre.
-        let first = -EXEDRA_R * out.y;
-        let exedra = |x: f32| {
-            let d = (x - EXEDRA.x).clamp(first, EXEDRA_R);
-            let half = (EXEDRA_R * EXEDRA_R - d * d).max(0.0).sqrt();
-            [(-half).max(-d * out.x / out.y), half].map(|z| (EXEDRA.y + z).min(GALLERY_Z))
-        };
-        let cuts = [rim, EXEDRA.x + first, EXEDRA.x + EXEDRA_R, end];
-        for (part, span) in cuts.windows(2).enumerate() {
-            let n = ((span[1] - span[0]) / STRIP_M).ceil() as usize;
-            let x_at = |i: usize| span[0] + (span[1] - span[0]) * i as f32 / n as f32;
-            for i in 0..n {
-                let x = [x_at(i), x_at(i + 1)];
-                let mut lay = |lo: [f32; 2], hi: [f32; 2]| {
-                    let hi = [hi[0].max(lo[0]), hi[1].max(lo[1])];
-                    if hi[0] - lo[0] + hi[1] - lo[1] < 0.05 {
-                        return;
-                    }
-                    let mut outline: Vec<Vec2> =
-                        [(x[0], lo[0]), (x[1], lo[1]), (x[1], hi[1]), (x[0], hi[0])]
-                            .map(|(x, z)| Vec2::new(x, z) * sign)
-                            .into();
-                    outline.dedup_by(|a, b| a.distance(*b) < 0.01);
-                    vault(m, inner_c, &outline);
-                };
-                let near = x.map(shell);
-                if part == 1 {
-                    let [a, b] = x.map(exedra);
-                    lay(near, [a[0], b[0]]);
-                    lay([a[1], b[1]], [GALLERY_Z; 2]);
-                } else {
-                    lay(near, [GALLERY_Z; 2]);
-                }
-            }
-        }
+        let rim = Vec2::new(SEMI_X[end], 0.0);
+        let semi_dome = arc(rim, SEMI_R + 0.6, out - FRAC_PI_2, PI, 24);
+        let holes = [
+            semi_dome,
+            exedrae[end * 2].clone(),
+            exedrae[end * 2 + 1].clone(),
+        ];
+        let corners = [Vec2::new(x[0], -GALLERY_Z), Vec2::new(x[1], GALLERY_Z)];
+        pierced_ceiling(m, [inner_c, LEAD], corners, VAULT_Y, &holes);
     }
 }
 
@@ -257,18 +215,8 @@ pub(super) fn apse_arch(m: &mut Model, wall_c: [u8; 3], inner_c: [u8; 3]) {
             Vec3::new(X[1], 24.0, z0.max(z1)),
         );
     }
-    box_solid(
-        m,
-        inner_c,
-        Vec3::new(34.3, VAULT_Y[0], -HALF),
-        Vec3::new(X[1], VAULT_Y[1], HALF),
-    );
-    box_part(
-        m,
-        LEAD,
-        Vec3::new(34.3, VAULT_Y[1], -HALF),
-        Vec3::new(X[1], VAULT_Y[2], HALF),
-    );
+    let corners = [Vec2::new(34.3, -HALF), Vec2::new(X[1], HALF)];
+    pierced_ceiling(m, [inner_c, LEAD], corners, VAULT_Y, &[]);
     let mut poly = vec![Vec2::new(-6.6, VAULT_Y[1]), Vec2::new(6.6, VAULT_Y[1])];
     poly.extend((0..=8).map(|i| {
         let t = PI * i as f32 / 8.0;

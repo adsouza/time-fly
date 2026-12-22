@@ -1132,14 +1132,14 @@ fn add_drum_and_main_dome(
             // Glazed window bay between piers
             let r_win = 16.75;
             let wt = (pier_b + b) * 0.5;
-            let pos = Vec3::new(r_win * wt.cos(), 42.3, r_win * wt.sin());
+            let pos = Vec2::from_angle(wt) * r_win;
             let mut bld = Model::default();
             bld.glass_part(WINDOW_GLASS).cuboid(
-                Vec3::ZERO,
+                Vec3::Y * 42.35,
                 Vec3::new(0.28, 3.0, 1.1),
                 Quat::IDENTITY,
             );
-            m.extend_placed(bld, Vec2::new(pos.x, pos.z), wt);
+            m.extend_placed(bld, pos, wt);
             // Window sill and lintel
             shell_seg(
                 m,
@@ -1358,7 +1358,7 @@ fn add_semidomes_and_apse(
             let p = Vec2::new(36.9 + 7.25 * wt.cos(), 7.25 * wt.sin());
             let mut bld = Model::default();
             bld.glass_part(WINDOW_GLASS).cuboid(
-                Vec3::ZERO,
+                Vec3::Y * 15.0,
                 Vec3::new(0.22, 6.2, 2.0),
                 Quat::IDENTITY,
             );
