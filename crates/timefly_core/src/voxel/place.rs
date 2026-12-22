@@ -292,9 +292,14 @@ impl<'f> Site<'f> {
         let settled = field
             .settlements
             .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z));
+        // Nor on the open or wild ground kept round a landmark (white Cosquer among brown stacks).
+        let kept = field
+            .settlements
+            .and_then(|s| s.works())
+            .is_some_and(|w| w.in_precinct(x, z));
         let grid = field.grid;
         let ground = blended_height_m(grid, x, z);
-        if settled || ground > ROCK_MAX_HEIGHT_M {
+        if settled || kept || ground > ROCK_MAX_HEIGHT_M {
             return None;
         }
         if blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > ROCK_MAX_ICE {

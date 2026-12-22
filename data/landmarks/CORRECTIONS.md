@@ -84,7 +84,7 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 - **New monuments and crossings (ranks 1002–1018):** Qutb Minar complex (400/1193/1220/1311/1369), Tughlaqabad Fort & Ghiyasuddin Tughlaq Tomb (1321/1325), Hauz Khas (1300/1354), Firoz Shah Kotla (1354), Purana Qila (1533/1541), Lodhi Gardens (1444/1494), Humayun's Tomb (1570), Jantar Mantar (1724), Safdarjung's Tomb (1754), Gurudwara Bangla Sahib (1783/1947), Rashtrapati Bhavan (1929), Parliament House (1927/2023), India Gate (1931/1936), Connaught Place (1933), Swaminarayan Akshardham (2005), Old Yamuna Iron Bridge (1866), and Signature Bridge (2018), plus Arun Jaitley (1883) and Jawaharlal Nehru (1982) stadiums.
 - **Demography, styles, walls, Yamuna, aviation & transit:** Fixed Delhi's 1375 (`1,250,000 → 250,000`) and 1596 (`8,000 → 80,000`) population typos, added Indraprastha lead-in (`-500..350 CE`), re-geocoded mis-placed `"Gurgaon"` (`"Gargaon"`) to Garhgaon, Assam (`26.929, 94.742`); added Lutyens' New Delhi (`Modern`, 1911–1960) to `PLACE_STYLES`, Sultanate Indo-Islamic civic rule from 1193, and time-varying worship mix for Delhi; added Lal Kot, Tughlaqabad, Purana Qila, and Shahjahanabad traced walls; spliced the real Overture Maps Yamuna reach east of the Red Fort; fixed VIDP 1991 runways (`09/27` + `10/28`), added Safdarjung `VIDD` (1929+) and Hindon `VIDX` (1965+); added `delhi-towers` skyline survey and Old Delhi electric tramways (1908–1963).
 
-### Prehistoric rock art (ranks 1152–1176)
+### Prehistoric rock art (ranks 1152–1177)
 
 * Dates within a published span are single years chosen inside it. Sefar's rests on style alone.
 * The second stage of each engraved site marks when its lines have darkened. No source dates this: it is a modelling boundary.
@@ -105,9 +105,12 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Zoo Rock stands at the mapped point of the Bhimbetka reserve. No position is published for the shelter itself.
 * Boqueirão da Pedra Furada stands at the foot of the mapped cliff, 240 m west of the published point, which lies on the valley floor.
 * Gobustan's stones stand 90 m north-east of the entrance to the upper terrace. Figures cut on several boulders share one.
-* Tamgaly stands at group IV. The sun-headed gods and the ten dancers form the great panel, and the beasts beside them come from the other groups.
+* Tamgaly stands at group IV. The sun-headed gods and the ten dancers form the great panel, and the beasts beside them come from the other groups. The game's climate grows forest there and at Tsagaan Salaa. A round meadow keeps the steppe open for 200 m.
 * Tsagaan Salaa stands at the published centre of a complex 15 km long. UNESCO's page gives its oldest figures 11,000–6,000 years BP in one place and BC in another. The first stage, 6000 BCE, fits both.
-* Manda Guéli has no published position. It stands in the cliff 1.7 km south-west of the guelta d'Archeï, which the sources put within a few kilometres.
+* Manda Guéli has no published position. It stands in the cliff 1.7 km south-west of the guelta d'Archeï, which the sources put within a few kilometres. The four towers beside it are the builder's, to stand for the cliffs around.
 * Uan Muhuggiag's published positions disagree by several kilometres. It stands on the left bank of the Wadi Teshuinat, as described.
 * Most figures of ranks 1168–1176 are drawn larger than they are, so that the fly can read them.
+* Cosquer's entrance lies 37 m under today's sea, and a flooded passage over 100 m long climbs from it. The model sets the chamber in a headland of its own with a mouth at today's sea level, open at every stage, so that the fly can go in. The published position lies on the game's shoreline, so the headland stands 45 m south of it, in the water. The sources give two chambers, about 50 m across and 15 m by 48 m. The model has one, 14 m wide and 26 m long, and leaves out the great shaft.
+* Cosquer's sea came in slowly. The model draws the chamber dry until 2500 BCE and half flooded after, with the paint gone just over the water. No source gives that year.
+* Cosquer's hands stand on the chamber's right wall and its black animals on the left. The sources put the hands on the east side. The other places are the builder's.
 * Australian rock art is left out: much of it belongs to living traditions.

@@ -462,7 +462,8 @@ pub struct Pad {
 impl Pad {
     /// The pad of a landmark whose ground is a pad.
     pub fn of(l: &Placed) -> Option<Pad> {
-        (l.entry.ground.kind == GroundKind::Pad).then_some(Pad {
+        let (kind, height_m) = l.ground();
+        (kind == GroundKind::Pad).then_some(Pad {
             centre: l.centre,
             axis: l.axis,
             // An excavation's cleared floor may stop inside the model's rock rim.
@@ -473,7 +474,7 @@ impl Pad {
                 l.half
             },
             shoulder_m: l.entry.ground.shoulder_m,
-            height_m: l.entry.ground.height_m,
+            height_m,
             cut_m: l.entry.ground.cut_m,
             walled: l.entry.ground.walled,
         })

@@ -121,7 +121,8 @@ const END_FLOOR_M: f64 = 0.5;
 /// Where `p` stands: its base height (m) and, on fixed ground, the drawn ground's height above
 /// that base at its footprint's two ends.
 pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Option<[f32; 2]>) {
-    match p.entry.ground.kind {
+    let (kind, height_m) = p.ground();
+    match kind {
         GroundKind::Pad => {
             // The lowest corner of a sloping valley can be well below its
             // pools. Use the datum that the terrain was built around.
@@ -153,7 +154,7 @@ pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Opti
                 let q = p.point(along, across);
                 f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0))
             });
-            let base = p.entry.ground.height_m.unwrap_or(0.0);
+            let base = height_m.unwrap_or(0.0);
             let ends = banks.map(|ground| ((ground - base - EMBED_M).max(END_FLOOR_M)) as f32);
             (base, Some(ends))
         }

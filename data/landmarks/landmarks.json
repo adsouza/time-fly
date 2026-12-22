@@ -98430,7 +98430,34 @@
       "anchor": [22.25867, 107.01229],
       "yaw_deg": 180,
       "footprint": {
-        "rect": [250, 104]
+        "rect": [250, 104],
+        "spots_m": [
+          [
+            0,
+            0,
+            54
+          ],
+          [
+            -52,
+            0,
+            52
+          ],
+          [
+            52,
+            0,
+            52
+          ],
+          [
+            -98,
+            0,
+            27
+          ],
+          [
+            98,
+            0,
+            27
+          ]
+        ]
       },
       "ground": {
         "kind": "pad",
@@ -98438,7 +98465,7 @@
       },
       "precinct": {
         "anchor": [22.25867, 107.011843],
-        "rect": [200, 50],
+        "rect": [170, 44],
         "yaw_deg": 180,
         "sources": [
           "Builder's estimate: open ground at the cliff's foot"
@@ -98504,7 +98531,34 @@
       "anchor": [5.53772, -67.54699],
       "yaw_deg": 180,
       "footprint": {
-        "rect": [380, 322]
+        "rect": [380, 322],
+        "spots_m": [
+          [
+            0,
+            0,
+            158
+          ],
+          [
+            -72,
+            0,
+            128
+          ],
+          [
+            72,
+            0,
+            128
+          ],
+          [
+            -126,
+            0,
+            84
+          ],
+          [
+            126,
+            0,
+            84
+          ]
+        ]
       },
       "ground": {
         "kind": "pad",
@@ -98512,7 +98566,7 @@
       },
       "precinct": {
         "anchor": [5.53772, -67.548544],
-        "rect": [190, 40],
+        "rect": [170, 36],
         "yaw_deg": 180,
         "sources": [
           "Builder's estimate: open ground at the foot of the snake's slab"
@@ -99208,7 +99262,7 @@
         "sources": [
           "Builder's estimate: the canyon's own steppe round the rocks"
         ],
-        "ground": "wild"
+        "ground": "meadow"
       },
       "tier": 2,
       "kind": "schematic",
@@ -99282,7 +99336,7 @@
         "sources": [
           "Builder's estimate: the slope's own grass round the outcrop"
         ],
-        "ground": "wild"
+        "ground": "meadow"
       },
       "tier": 2,
       "kind": "schematic",
@@ -99342,7 +99396,7 @@
       "anchor": [16.89, 21.76965],
       "yaw_deg": 0,
       "footprint": {
-        "rect": [82, 60]
+        "rect": [200, 72]
       },
       "ground": {
         "kind": "pad",
@@ -99491,6 +99545,83 @@
           "sources": [
             "https://asartdata.uniroma1.it/node/1035 (Uan Muhuggiag: a long shelter on the left bank of the Wadi Teshuinat; the boat of the Round Heads, a herd of red and white cattle, about 30 women under loads in a scene 5 m long, white figures of two triangles; people there about 8,900–3,000 years ago)",
             "Builder's estimate: how far the paint has faded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosquer",
+      "outside_city": true,
+      "rank": 1177,
+      "group": "cosquer",
+      "name": "Cosquer Cave",
+      "category": "rock art",
+      "anchor": [43.2024, 5.4492],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [92, 126]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 14,
+        "height_m": -2.3,
+        "inland_until": -2500
+      },
+      "precinct": {
+        "anchor": [43.2024, 5.4492],
+        "rect": [400, 400],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the cape's own bare limestone and scrub"
+        ],
+        "ground": "wild"
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -20500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cosquer",
+            "phase": "painted"
+          },
+          "caption": "a cave of black horses, seals and great auks",
+          "sources": [
+            "https://www.culture.gouv.fr/Regions/Drac-Provence-Alpes-Cote-d-Azur/Politique-et-actions-culturelles/Archeologie/La-grotte-Cosquer/La-grotte-Cosquer-30-annees-de-recherches (the first chamber about 50 m across, the sea over more than half its floor; the second 15 m by 48 m; the entrance 37 m under the sea, drowned about 10,000 years ago; the panel of the horses, the dome of the three great auks, black stencilled hands)",
+            "https://en.wikipedia.org/wiki/Cosquer_Cave (43°12′10″ N, 5°26′57″ E; hands about 27,000 years old and animals about 19,000; 44 black and 21 red hands; 63 horses, 28 ibex, 9 seals and 3 great auks)",
+            "https://bradshawfoundation.com/cosquer/ (the hands on the east side; the panel of the black horses; seals and the “killed man” with a seal's head)",
+            "Builder's estimates: the year within the second phase; one chamber 14 m wide in a headland of its own, entered on the level; the figures' places along straight walls"
+          ]
+        },
+        {
+          "from": -8000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cosquer",
+            "phase": "sealed"
+          },
+          "caption": "the way in drowned as the sea rises",
+          "sources": [
+            "https://www.culture.gouv.fr/Regions/Drac-Provence-Alpes-Cote-d-Azur/Politique-et-actions-culturelles/Archeologie/La-grotte-Cosquer/La-grotte-Cosquer-30-annees-de-recherches (the first chamber about 50 m across, the sea over more than half its floor; the second 15 m by 48 m; the entrance 37 m under the sea, drowned about 10,000 years ago; the panel of the horses, the dome of the three great auks, black stencilled hands)",
+            "Builder's estimate: the model stays open, so the paintings can still be reached"
+          ]
+        },
+        {
+          "from": -2500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cosquer",
+            "phase": "flooded"
+          },
+          "caption": "horses and hands above the water of a half-drowned cave",
+          "sources": [
+            "https://www.culture.gouv.fr/Regions/Drac-Provence-Alpes-Cote-d-Azur/Politique-et-actions-culturelles/Archeologie/La-grotte-Cosquer/La-grotte-Cosquer-30-annees-de-recherches (the first chamber about 50 m across, the sea over more than half its floor; the second 15 m by 48 m; the entrance 37 m under the sea, drowned about 10,000 years ago; the panel of the horses, the dome of the three great auks, black stencilled hands)",
+            "https://en.wikipedia.org/wiki/Cosquer_Cave (43°12′10″ N, 5°26′57″ E; hands about 27,000 years old and animals about 19,000; 44 black and 21 red hands; 63 horses, 28 ibex, 9 seals and 3 great auks)",
+            "Builder's estimates: the year the sea stood near its present level; the height of the washed band"
           ]
         }
       ]

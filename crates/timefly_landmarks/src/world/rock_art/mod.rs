@@ -1,5 +1,5 @@
-//! Prehistoric rock art (ranks 1152–1176): painted shelters and carved rocks in the open, and
-//! a painted cave to fly into ([`cave`]).
+//! Prehistoric rock art (ranks 1152–1177): painted shelters and carved rocks in the open, and
+//! two painted caves to fly into ([`cave`]).
 //!
 //! Each site is a mass of modelled rock ([`rock`]) with flat walls that carry its best-known
 //! figures ([`figures`]), redrawn as coloured shapes and drawn at full detail only. Colours
@@ -16,6 +16,7 @@ mod bhimbetka;
 mod camonica;
 mod capivara;
 mod cave;
+mod cosquer;
 mod dabous;
 mod engraved;
 mod ennedi;
@@ -41,6 +42,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "boqueirao-da-pedra-furada" => capivara::pedra_furada(s),
         "cerro-azul-lindosa" => lindosa::cerro_azul(s),
         "cerro-pintado" => pintado::dome(s),
+        "cosquer" => cosquer::cosquer(s),
         "cueva-de-las-manos" => pinturas::cueva_de_las_manos(s),
         "cueva-pintada" => baja::cueva_pintada(s),
         "dabous-giraffes" => dabous::giraffes(s),

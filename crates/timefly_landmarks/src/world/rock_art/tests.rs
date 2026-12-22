@@ -31,6 +31,7 @@ const SITES: &[(&str, &[&str])] = &[
     ("manda-gueli", &["begun", "fresh", "worn"]),
     ("uan-muhuggiag", &["begun", "herds", "fresh", "worn"]),
     ("lascaux", &["painted", "choked", "shown", "closed"]),
+    ("cosquer", &["painted", "sealed", "flooded"]),
 ];
 
 fn site(id: &str, phase: &str, lod: Lod) -> Model {
@@ -53,6 +54,7 @@ fn every_outline_fills_completely() {
         beasts::ALL,
         camonica::ALL,
         capivara::ALL,
+        cosquer::ALL,
         engraved::ALL,
         ennedi::ALL,
         game_pass::ALL,
@@ -67,7 +69,7 @@ fn every_outline_fills_completely() {
         twyfel::ALL,
     ]
     .concat();
-    assert_eq!(figures.len(), 74);
+    assert_eq!(figures.len(), 78);
     for (f, figure) in figures.iter().enumerate() {
         for outline in figure.fills {
             let points: Vec<Vec2> = outline.iter().map(|p| Vec2::from(*p)).collect();
@@ -200,15 +202,49 @@ fn lascaux_opens_to_the_fly_from_its_mouth_to_the_gallery_s_end() {
     }
 }
 
-/// Every collider of the cave lies inside the hill that covers it.
+/// The fly goes in at Cosquer's mouth and down the chamber at every stage, over the water once
+/// the sea is in it, between solid walls and under a solid roof.
 #[test]
-fn nothing_solid_sticks_out_of_lascaux_s_hill() {
-    let model = site("lascaux", "painted", Lod::Full);
-    let top = |z: f32| rock_top(&model, z);
-    for b in &model.colliders {
-        let z = b.centre.z.clamp(-29.0, 26.0);
-        let over = b.centre.y + b.half.y - top(z);
-        assert!(over < 1.3, "{:?} stands {over} m over the hill", b.centre);
+fn cosquer_opens_to_the_fly_from_its_mouth_to_the_chamber_s_end() {
+    use crate::interiors::probe;
+    for (phase, floor) in [("painted", 0.65), ("sealed", 0.65), ("flooded", 2.25)] {
+        let model = site("cosquer", phase, Lod::Full);
+        let way = [
+            [0.0, 3.4, 38.0],
+            [0.0, 3.4, 26.0],
+            [0.0, 4.0, 13.0],
+            [0.0, 4.0, -12.0],
+        ]
+        .map(Vec3::from);
+        for leg in way.windows(2) {
+            assert_eq!(probe::blocked(&model, leg[0], leg[1]), None, "{phase}");
+        }
+        let hall = Vec3::new(0.0, 4.0, 2.0);
+        for side in [-1.0, 1.0] {
+            let near = Vec3::new(6.3 * side, 4.0, 2.0);
+            assert_eq!(probe::blocked(&model, hall, near), None, "{phase}");
+            let into = Vec3::new(7.4 * side, 4.0, 2.0);
+            assert!(probe::blocked(&model, hall, into).is_some(), "{phase}");
+        }
+        for out in [[0.0, 14.0, 2.0], [0.0, 4.0, -36.0], [0.0, floor - 0.2, 2.0]] {
+            let hit = probe::blocked(&model, hall, Vec3::from(out));
+            assert!(hit.is_some(), "{phase}: through the rock to {out:?}");
+        }
+        let low = Vec3::new(0.0, floor + 0.3, 2.0);
+        assert_eq!(probe::blocked(&model, hall, low), None, "{phase}");
+    }
+}
+
+/// Every collider of a cave lies inside the hill that covers it.
+#[test]
+fn nothing_solid_sticks_out_of_the_caves_hills() {
+    for (id, back, front) in [("lascaux", -29.0, 26.0), ("cosquer", -29.0, 30.0)] {
+        let model = site(id, "painted", Lod::Full);
+        for b in &model.colliders {
+            let z = b.centre.z.clamp(back, front);
+            let over = b.centre.y + b.half.y - rock_top(&model, z);
+            assert!(over < 1.3, "{id}: {:?} stands {over} m over it", b.centre);
+        }
     }
 }
 

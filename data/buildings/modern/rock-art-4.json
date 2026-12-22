@@ -1,0 +1,13 @@
+[
+  {
+    "id": "cosquer",
+    "center": [
+      43.2028,
+      5.4492
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cosquer"
+    ]
+  }
+]

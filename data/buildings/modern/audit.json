@@ -21978,11 +21978,28 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-cosquer": {
+      "first_pack": 3842,
+      "packs": 1,
+      "buildings": 206,
+      "heights": {
+        "reported": 55,
+        "floors": 0,
+        "ghsl_2018": 148,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51662803,
-  "records": 52595281,
-  "bytes": 447152737,
+  "buildings": 51663009,
+  "records": 52595487,
+  "bytes": 447154713,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,

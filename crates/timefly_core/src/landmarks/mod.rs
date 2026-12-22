@@ -99,6 +99,22 @@ impl Area {
         let d = p - self.centre;
         d.dot(self.axis).abs() <= self.half.x && d.dot(self.axis.perp()).abs() <= self.half.y
     }
+
+    /// Whether region-local `p` lies in the circle a square holds.
+    pub fn rounds(&self, p: DVec2) -> bool {
+        p.distance(self.centre) <= self.half.x
+    }
+
+    /// Rectangles that together make the twelve-sided figure in that circle, for the paint,
+    /// which knows only rectangles: each spans two opposite sides.
+    pub fn spokes(&self) -> [Area; 6] {
+        let (sin, cos) = (std::f64::consts::FRAC_PI_6 / 2.0).sin_cos();
+        std::array::from_fn(|k| Area {
+            axis: DVec2::from_angle(std::f64::consts::FRAC_PI_6 * k as f64).rotate(self.axis),
+            half: self.half.x * DVec2::new(cos, sin),
+            ..*self
+        })
+    }
 }
 
 impl Placed {
@@ -109,6 +125,42 @@ impl Placed {
             .precinct
             .as_ref()
             .is_some_and(|p| p.ground == table::PrecinctGround::Wild)
+    }
+
+    /// The ground the landmark takes in this stage and its height (m) above the sea, where the
+    /// entry gives it ([`table::Ground::inland_until`]).
+    pub fn ground(&self) -> (table::GroundKind, Option<f64>) {
+        let g = &self.entry.ground;
+        match g.inland_until {
+            Some(year) if self.stage.from < year => (table::GroundKind::Pad, None),
+            _ => (g.kind, g.height_m),
+        }
+    }
+
+    /// The precinct's open ground, as rectangles: none where it is wild or there is no precinct.
+    pub fn open_ground(&self) -> Vec<Area> {
+        use table::PrecinctGround as G;
+        let (Some(area), Some(p)) = (self.precinct, &self.entry.precinct) else {
+            return Vec::new();
+        };
+        match p.ground {
+            G::Open => vec![area],
+            G::Meadow => area.spokes().to_vec(),
+            G::Wild => Vec::new(),
+        }
+    }
+
+    /// Whether region-local `p` lies on the precinct's open ground, where no tree stands.
+    pub fn treeless(&self, p: DVec2) -> bool {
+        use table::PrecinctGround as G;
+        let (Some(area), Some(precinct)) = (self.precinct, &self.entry.precinct) else {
+            return false;
+        };
+        match precinct.ground {
+            G::Open => area.contains(p),
+            G::Meadow => area.rounds(p),
+            G::Wild => false,
+        }
     }
 
     /// North at the anchor, as a unit direction in the region frame: the length axis turned
