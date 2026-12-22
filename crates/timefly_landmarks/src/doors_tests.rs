@@ -4,7 +4,7 @@ use crate::{Seat, moving};
 use timefly_core::landmarks::table::{Entry, shipped};
 
 /// The buildings whose interiors are modelled, with how many of their stages have a hall.
-pub const ENTERABLE: [(&str, usize); 32] = [
+pub const ENTERABLE: [(&str, usize); 33] = [
     ("grand-central", 1),
     ("hagia-sophia", 20),
     ("sultan-ahmed-mosque", 1),
@@ -39,6 +39,8 @@ pub const ENTERABLE: [(&str, usize); 32] = [
     ("hassan-ii", 1),
     ("lotus-temple", 1),
     ("washingtondc-library-of-congress", 1),
+    // The Hall of Supreme Harmony.
+    ("forbidden-city", 2),
 ];
 
 fn entry(id: &str) -> &'static Entry {
