@@ -16,8 +16,10 @@ Each area becomes up to `MAX_PIECES` rectangles. The first is its minimum rotate
 shrunk about its centre until at least `INSIDE` of it lies inside the area; each next one is
 the same fit to the largest piece of the area the rectangles so far leave, while that piece holds
 at least `PIECE_SHARE` of the area. So an L-shaped car park is two rectangles, not one box over
-the lawn beside it. Pieces under their kind's least area or narrower than `MIN_SIDE_M` are left
-out, and halves are capped at their kind's largest.
+the lawn beside it. A piece whose box's middle lies outside it (a ring round a building, a U) is
+cut into quarters, and those are fitted. Pieces under their kind's least area or narrower than
+`MIN_SIDE_M` are left out, and halves are capped at their kind's largest. An area the source maps
+twice gives its rectangles once.
 
 Layout (little-endian): `b"TGR1"`, `u32` count, then the zstd-compressed rows sorted by latitude,
 15 bytes each: `i32` latitude and `i32` longitude (1e-7 degree) of the rectangle's centre,
@@ -30,6 +32,7 @@ The map data is © OpenStreetMap contributors (ODbL 1.0), via Overture Maps.
 """
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
@@ -62,6 +65,8 @@ MIN_SIDE_M = 5.0
 INSIDE = 0.9
 MAX_PIECES = 3
 PIECE_SHARE = 0.2
+# The most times one area is cut into quarters for its rectangles to fit.
+MAX_CUTS = 2
 MAGIC = b"TGR1"
 ROW = struct.Struct("<iiHHHB")
 
@@ -176,6 +181,27 @@ def cached(cache, name, boxes, source):
 
 
 @traced
+def inside_scale(box, area):
+    """How far to shrink `box` about its centre, down to half, for `INSIDE` of it to lie inside
+    `area`; None where that is not enough (its middle is a hole or a bay of the area)."""
+    for step in range(11):
+        scale = 1.0 - 0.05 * step
+        r = affinity.scale(box, scale, scale, origin=box.centroid)
+        if r.intersection(area).area >= INSIDE * r.area:
+            return scale
+    return None
+
+
+@traced
+def quarter_cuts(piece):
+    """Two strips a metre wide through the middle of `piece`'s box along x and z: taken from it,
+    they leave its quarters."""
+    x0, y0, x1, y1 = piece.bounds
+    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+    return shapely.union(shapely.box(x - 0.5, y0, x + 0.5, y1), shapely.box(x0, y - 0.5, x1, y + 0.5))
+
+
+@traced
 def fit(local, kind):
     """The rectangle of one area in local metres: `(box, x, y, half_long, half_short, bearing)`
     with its bearing counter-clockwise from east, or None."""
@@ -191,13 +217,9 @@ def fit(local, kind):
     else:
         bearing, long_m, short_m = math.atan2(y2 - y1, x2 - x1), b, a
     centre = box.centroid
-    # Shrink until most of it lies inside the area.
-    scale, r = 1.0, box
-    while scale > 0.5:
-        r = affinity.scale(box, scale, scale, origin=centre)
-        if r.intersection(local).area >= INSIDE * r.area:
-            break
-        scale -= 0.05
+    scale = inside_scale(box, local)
+    if scale is None:
+        return None
     long_m, short_m = long_m * scale, short_m * scale
     if short_m < MIN_SIDE_M or long_m * short_m < MIN_AREA_M2[kind]:
         return None
@@ -218,8 +240,8 @@ def rects(part, kind):
     whole = local.area
     if whole < MIN_AREA_M2[kind]:
         return []
-    out, left = [], local
-    for _ in range(MAX_PIECES):
+    out, left, cuts = [], local, 0
+    while len(out) < MAX_PIECES:
         pieces = [p for p in shapely.get_parts(left) if p.geom_type == "Polygon"]
         if not pieces:
             break
@@ -228,7 +250,11 @@ def rects(part, kind):
             break
         got = fit(piece, kind)
         if got is None:
-            break
+            if cuts == MAX_CUTS or piece.area < MIN_AREA_M2[kind]:
+                break
+            left = shapely.make_valid(left.difference(quarter_cuts(piece)))
+            cuts += 1
+            continue
         r, x, y, hl, hs, bearing = got
         out.append((lat0 + y / METRES, lon0 + x / sx, hl, hs, bearing, kind))
         left = shapely.make_valid(left.difference(r.buffer(1.0)))
@@ -236,19 +262,27 @@ def rects(part, kind):
 
 
 @traced
-def encode(rows):
-    rows = sorted(rows)
-    body = b"".join(
-        ROW.pack(
-            round(lat * 1e7),
-            round(lon * 1e7),
-            round(hl * 100),
-            round(hs * 100),
-            round(bearing / math.pi * 65536) % 65536,
-            kind,
+def packed(rows):
+    """`rows` packed and sorted, each once: the source maps some areas twice."""
+    return list(
+        dict.fromkeys(
+            ROW.pack(
+                round(lat * 1e7),
+                round(lon * 1e7),
+                round(hl * 100),
+                round(hs * 100),
+                round(bearing / math.pi * 65536) % 65536,
+                kind,
+            )
+            for lat, lon, hl, hs, bearing, kind in sorted(rows)
         )
-        for lat, lon, hl, hs, bearing, kind in rows
     )
+
+
+@traced
+def encode(rows):
+    rows = packed(rows)
+    body = b"".join(rows)
     return MAGIC + struct.pack("<I", len(rows)) + zstandard.ZstdCompressor(level=19).compress(body)
 
 
@@ -269,7 +303,7 @@ def main():
                 print(f"{k + 1}/{len(every)} windows, {len(found)} grounds", flush=True)
     boxes = [shapely.box(*b) for _, bs in every for b in bs]
     inside = shapely.STRtree(boxes)
-    rows, kinds = [], {}
+    rows = []
     for gid in sorted(found):
         kind, wkb = found[gid]
         geometry = shapely.from_wkb(bytes.fromhex(wkb))
@@ -278,13 +312,11 @@ def main():
                 continue
             if not len(inside.query(part.centroid, predicate="within")):
                 continue
-            got = rects(part, kind)
-            rows += got
-            for r in got:
-                kinds[r[5]] = kinds.get(r[5], 0) + 1
+            rows += rects(part, kind)
     data = encode(rows)
+    kinds = Counter(ROW.unpack(r)[5] for r in packed(rows))
     args.out.write_bytes(data)
-    print(f"{len(found)} areas, {len(rows)} rectangles {dict(sorted(kinds.items()))}, {len(data):,} bytes")
+    print(f"{len(found)} areas, {kinds.total()} rectangles {dict(sorted(kinds.items()))}, {len(data):,} bytes")
 
 
 if __name__ == "__main__":

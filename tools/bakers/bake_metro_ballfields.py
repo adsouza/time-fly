@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pyarrow","fsspec","aiohttp","shapely==2.2.0","zstandard==0.25.0"]
+# dependencies = ["numba","numpy","scipy","pyarrow","fsspec","aiohttp","requests","shapely==2.2.0","zstandard==0.25.0"]
 # ///
 """Ball fields among the mapped pitches (`data/buildings/modern/grounds.bin`, kinds 7 to 10).
 

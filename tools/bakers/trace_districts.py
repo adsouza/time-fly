@@ -24,7 +24,9 @@ taxiways (the Overture infrastructure theme), AIRFIELD_M out.
 
 Rewrites only the pieces it traces, keeping every other piece of `made_land.json` as it is.
 
-    uv run --script tools/bakers/trace_districts.py data/hydrology/harbours.bin data/hydrology/made_land.json
+    uv run --script tools/bakers/trace_districts.py data/hydrology/harbours.bin data/hydrology/made_land.json [HARBOUR ...]
+
+With harbours named (`boston tokyo`), only theirs.
 """
 
 import math
@@ -226,7 +228,8 @@ SINGAPORE = (
 # the roads cut off that hold today's water, or ("seaward", [road names], box, (lon, lat)) for the
 # part holding that point where the sea beyond is all filled, or ("cut", outline, [(line, (lon,
 # lat)), ...]) for the side of each line holding its point, a line being [road names] or
-# [(lon, lat), ...] drawn by hand, where a fill was made in stages), and the streets on old land
+# [(lon, lat), ...] drawn by hand, where a fill was made in stages), or ("rest", outline,
+# [outline, ...]) for the first but the others, its earlier stages, and the streets on old land
 # through it.
 # Rikers Island's shore in 1891 (USGS Harlem 1:62,500, NAD27, read as WGS84: within about 20 m
 # here), (lon, lat), clockwise from its northern tip, its marsh included.
@@ -255,6 +258,14 @@ YERBA_BUENA = ("seaward", ["Montgomery Street"], (-122.4045, 37.7895, -122.3880,
 # a gap at the Embarcadero Center), straightened.
 FRONT_STREET = [(-122.40026, 37.80062), (-122.39830, 37.79173), (-122.39208, 37.78677)]
 
+# Boston's first airfield, opened in 1923 on 189 acres of the Jeffries Point flats: a rectangle of
+# that size round the field's recorded place, out from the old shore.
+BOSTON_AIRFIELD = ("polygon", [(-71.0300, 42.3603), (-71.0150, 42.3603), (-71.0150, 42.3658), (-71.0300, 42.3658)])
+# Haneda's move out into the bay: its first stage carried the new A runway (16R/34L), opened in
+# July 1988, so the line runs beside that runway, 450 m on its seaward side.
+HANEDA_OFFSHORE = ("names", ["羽田空港三丁目"], [])
+HANEDA_1988 = ("cut", HANEDA_OFFSHORE, [([(139.75680, 35.58537), (139.80655, 35.51526)], (139.77737, 35.54829))])
+
 AREAS = [
     {
         "harbour": "boston",
@@ -277,9 +288,12 @@ AREAS = [
             ("boston-seaport", "The South Boston Flats, now the Seaport", 1915,
              "Any year between the 1857 and 1929 stops draws the same.",
              ("district", "Seaport"), []),
+            ("boston-airfield", "Boston's first airfield, now part of Logan Airport", 1923,
+             "Opened in 1923 on 189 acres of the Jeffries Point flats; drawn as a rectangle of that size.",
+             BOSTON_AIRFIELD, []),
             ("logan-airport", "Logan Airport", 1970,
-             "The first airfield of 1923 was a sliver of today's; any year between the 1929 and 1991 stops draws the same.",
-             ("airport",), []),
+             "Any year between the 1950 and 1991 stops draws the same.",
+             ("rest", ("airport",), [BOSTON_AIRFIELD]), []),
         ],
     },
     {
@@ -552,9 +566,12 @@ AREAS = [
             ("tokyo-showa-fill", "Tokyo Bay's Showa fill, Kawasaki to Sodegaura", 1970,
              "Filled from 1931 (Harumi) to the 1980s; any year between the 1929 and 1991 stops draws the same. Ichikawa, Funabashi and Narashino's fill, Chiba's port and Sodegaura's works, which the map's areas leave out, are drawn by hand seaward of their old shore, and the Central Breakwater's inner landfill round its outer one.",
              ("names", SHOWA_FILL, [FUNABASHI_FILL, CHIBA_PORT_FILL, SODEGAURA_FILL, CENTRAL_BREAKWATER]), []),
-            ("tokyo-heisei-fill", "Haneda's offshore runways and the Central Breakwater's outer landfill", 2000,
-             "Built from 1984 into the 2010s; any year between the 1991 and present stops draws the same.",
-             ("names", ["羽田空港三丁目", "令和島"], []), []),
+            ("tokyo-haneda-fill", "Haneda's first offshore runway", 1988,
+             "The first stage of the airport's move into the bay, begun in 1984; its A runway (16R/34L) opened in July 1988.",
+             HANEDA_1988, []),
+            ("tokyo-heisei-fill", "Haneda's later offshore runways and the Central Breakwater's outer landfill", 2000,
+             "Built from the late 1980s into the 2010s; any year between the 1991 and present stops draws the same.",
+             ("rest", ("names", ["羽田空港三丁目", "令和島"], []), [HANEDA_1988]), []),
         ],
     },
 ]
@@ -567,6 +584,8 @@ def _outline_streets(outline):
     if outline[0] == "cut":
         names = {n for line, _ in outline[2] if isinstance(line[0], str) for n in line}
         return names | _outline_streets(outline[1])
+    if outline[0] == "rest":
+        return set().union(*(_outline_streets(o) for o in [outline[1], *outline[2]]))
     return set()
 
 
@@ -576,7 +595,16 @@ def _uses_divisions(outline):
         return True
     if outline[0] == "cut":
         return _uses_divisions(outline[1])
+    if outline[0] == "rest":
+        return any(_uses_divisions(o) for o in [outline[1], *outline[2]])
     return False
+
+
+def _uses_airport(outline):
+    """Whether `outline` (see AREAS) needs the Overture runways and taxiways."""
+    if outline[0] in ("cut", "rest"):
+        return _uses_airport(outline[1])
+    return outline[0] == "airport"
 
 
 def _holeless(shape):
@@ -642,7 +670,7 @@ def trace(area, harbours_path):
     streets |= {s for piece in area["pieces"] for s in _outline_streets(piece[4])}
     roads = made.cached(f"{key}-roads-{len(streets)}", lambda: made.segments(bbox, streets)) if streets else []
     airfield = None
-    if any(piece[4][0] == "airport" for piece in area["pieces"]):
+    if any(_uses_airport(piece[4]) for piece in area["pieces"]):
         lines = [
             local(shapely.from_wkb(row["geometry"]))
             for row in made.cached(f"{key}-infrastructure", lambda: made.overture("base", "infrastructure", ["subtype", "class", "geometry"], bbox))
@@ -709,6 +737,8 @@ def trace(area, harbours_path):
                 assert len(big) > 1 and big[1] > 0.05 * shape.area, f"{outline}: {line} does not cut it"
                 side = min(sides, key=lambda q: q.distance(Point(metres(*at))))
                 shape = shape.intersection(side.buffer(2 * CUT_M))
+        elif outline[0] == "rest":
+            shape = shape_of(outline[1]).difference(unary_union([shape_of(o) for o in outline[2]]))
         else:
             shape = (airport(*outline[1]) if len(outline) > 1 else airfield).intersection(reach)
         return shape
@@ -741,10 +771,10 @@ def trace(area, harbours_path):
 
 
 @traced
-def main(harbours_path, out_path):
-    made.update(out_path, [p for area in AREAS for p in trace(area, harbours_path)])
+def main(harbours_path, out_path, only=()):
+    made.update(out_path, [p for area in AREAS if not only or area["harbour"] in only for p in trace(area, harbours_path)])
 
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:3], only=sys.argv[3:])

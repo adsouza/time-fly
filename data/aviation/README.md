@@ -103,6 +103,8 @@ the same airports.csv and these inputs.
   closed and relocated sites and cannot confirm continuous service or the
   historical runway layout. Use one strip and 90 or 10 daily movements by
   size for these estimates. Other hand-entered rates are illustrative.
+  Haneda's row in fields.json holds today's 16R/34L, opened in 1988, not the
+  parallel runway of 1997, whose land was still sea.
 * **Present.** In addition to Eurostat, use [Heathrow’s 2025 count](https://www.heathrow.com/company/local-community/noise/data/operational-data)
   and [2025 top ten movement totals](https://github.com/fchstats/world-busiest-airports-dataset/blob/main/data/aircraft_movements_2025.csv).
   The latter include more than scheduled traffic. Remaining rates are

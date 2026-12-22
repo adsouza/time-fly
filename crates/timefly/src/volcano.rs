@@ -59,6 +59,11 @@ struct Spray {
     range_m: f64,
     period_s: f32,
     elapsed_s: f32,
+    /// Whether the fly was in range on the last update, and whether it had just come in.
+    near: bool,
+    arrived: bool,
+    /// The mesh while the cycle has something to draw: nothing during a quiet interval, nor in
+    /// a burst's first moments.
     drawing: Option<(Entity, Handle<Mesh>)>,
 }
 
@@ -69,16 +74,21 @@ impl Spray {
             range_m,
             period_s,
             elapsed_s: 0.,
+            near: false,
+            arrived: false,
             drawing: None,
         }
     }
 
     /// Whether the cycle passed `mark_s` (seconds into it) on the last update, while the fly
-    /// was in range: `before_s` is the cycle time before that update.
+    /// was in range: `before_s` is the cycle time before that update. A cycle starts as the fly
+    /// arrives, so a mark at its very start passes then.
     fn passed(&self, before_s: f32, mark_s: f32) -> bool {
         let (after, mark) = (self.elapsed_s, mark_s.rem_euclid(self.period_s));
-        self.drawing.is_some()
-            && if after >= before_s {
+        self.near
+            && if self.arrived {
+                mark <= after
+            } else if after >= before_s {
                 before_s < mark && mark <= after
             } else {
                 mark > before_s || mark <= after
@@ -105,9 +115,11 @@ impl Spray {
             .filter(|d| d.length_squared() < self.range_m * self.range_m)
         else {
             self.elapsed_s = 0.;
+            (self.near, self.arrived) = (false, false);
             self.remove(commands);
             return;
         };
+        self.arrived = !std::mem::replace(&mut self.near, true);
         let fade = (4. * (1. - offset.length() / self.range_m)).min(1.) as f32;
         self.elapsed_s = (self.elapsed_s + dt) % self.period_s;
         let Some(mesh) = build(self.elapsed_s, fade) else {
@@ -761,6 +773,55 @@ mod tests {
             app.update();
         }
         assert_eq!(anchored(&mut app), 0);
+    }
+
+    /// Every burst of a fountain booms once, the first as the fly arrives included, at any
+    /// frame rate: until 2026-12-22 a boom needed fragments already in the air on the very
+    /// frame the burst began, so fast screens heard none.
+    #[test]
+    fn each_burst_booms_at_any_frame_rate() {
+        use crate::audio::{Cue, SoundAt};
+        use crate::fly_camera::FlyState;
+        use crate::terrain::tests::scene::{region, scene_app};
+        use bevy::time::TimeUpdateStrategy;
+        let stromboli = region(38.789, 15.213, 2026, |_, _| 900.);
+        let vents = activity(stromboli.spec);
+        let crater = vents.iter().find(|v| v.id == "stromboli").unwrap();
+        let near = DVec3::new(crater.x, 1300., crater.z);
+        // A boom's distinctive pitch tells it from the plume's own belches.
+        let booms = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Messages<SoundAt>>()
+                .drain()
+                .filter(|s| s.voice.cue == Cue::VolcanoBlast && s.at_m.y < 1050.)
+                .count()
+        };
+        let counts = [10, 30, 144].map(|fps| {
+            let mut app = scene_app(&stromboli);
+            app.init_resource::<FlyState>()
+                .init_resource::<Messages<SoundAt>>()
+                .insert_resource(TimeUpdateStrategy::ManualDuration(
+                    std::time::Duration::from_secs_f64(1. / f64::from(fps)),
+                ))
+                .add_systems(Update, sync);
+            app.update();
+            app.world_mut().resource_mut::<FlyState>().pos_m = near;
+            let first: usize = (0..2)
+                .map(|_| {
+                    app.update();
+                    booms(&mut app)
+                })
+                .sum();
+            assert_eq!(first, 1, "{fps} fps: the burst on arrival");
+            (0..60 * fps)
+                .map(|_| {
+                    app.update();
+                    booms(&mut app)
+                })
+                .sum::<usize>()
+        });
+        assert!(counts[0] >= 1, "{counts:?}");
+        assert!(counts.iter().all(|&n| n == counts[0]), "{counts:?}");
     }
 
     #[test]

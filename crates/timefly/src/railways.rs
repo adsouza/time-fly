@@ -30,11 +30,11 @@ use timefly_core::region::grid::RegionGrid;
 pub(crate) use timefly_core::works::RailClearance;
 pub(crate) use timefly_railways::carries_tracks;
 use timefly_railways::{
-    Build, BuildConfig, HEADER, RADIUS, RailCrossing, Tile as RawTile, cells_for, historical,
+    Build, BuildConfig, HEADER, RADIUS, RailCrossing, Tile as RawTile, historical, nearby,
     streetcars, track_atlas,
 };
 #[cfg(test)]
-use timefly_railways::{Cell, RESERVE_RADIUS, ZSTD_MAGIC, active, crossing_track, nearby, urban};
+use timefly_railways::{Cell, RESERVE_RADIUS, ZSTD_MAGIC, active, crossing_track, urban};
 
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
@@ -325,7 +325,9 @@ fn collect(
         scene.grid.spec.frame().local_to_dir(eye.x, eye.y),
     ));
     let year = scene.grid.spec.snapshot.year();
-    let cells = cells_for(lat, lon, year, BUILDING_RADIUS);
+    // As far as any settlement tile reaches, at every stop: a tile keeps the houses it was
+    // placed with, so a line it wasn't told of would run through them.
+    let cells = nearby(lat, lon, BUILDING_RADIUS);
     st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
     let mut build = Build::default();
     let cfg = config();
@@ -360,7 +362,7 @@ fn collect(
         .collect();
     build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
         .into_iter()
-        .filter(|r| r.distance(eye) < timefly_railways::RESERVE_RADIUS + 500.)
+        .filter(|r| r.distance(eye) < BUILDING_RADIUS + 500.)
         .collect();
     st.trams.retain(&cells);
     cable::collect(
@@ -597,14 +599,29 @@ mod tests {
         assert!(rebuild_due(false, at, DVec2::ZERO, 4, 3));
     }
 
+    /// A settlement tile streams in while its near edge is within the building range, and keeps
+    /// the houses it is placed with. So the tracks known then cover its far corner, wherever the
+    /// eye stands in its cell: until 2026-12-22 the dated stops' reached only 9 km.
     #[test]
-    fn the_present_reaches_out_to_its_modern_building_tiles() {
-        use timefly_core::deep_time::PRESENT_YEAR_CE;
-        // Present-day buildings cache whole tiles out to 12 km, so their reservations reach
-        // further than a dated stop's canopy ring.
-        let present = cells_for(51.5, -0.12, CalendarYear(PRESENT_YEAR_CE), BUILDING_RADIUS).len();
-        let dated = cells_for(51.5, -0.12, CalendarYear(1929), BUILDING_RADIUS).len();
-        assert!(present > dated && dated > 0, "{present} {dated}");
+    fn the_tracks_reach_past_the_far_corner_of_every_settlement_tile() {
+        let reach =
+            f64::from(crate::scene::BUILDING_BLOCK_RANGE_M) + crate::scene::SETTLEMENT_TILE_M;
+        assert!(BUILDING_RADIUS >= reach);
+        for (lat, lon) in [(51.5, -0.12), (55.75, 37.6), (40.7, -74.0), (0.03, 0.07)] {
+            let cells = nearby(lat, lon, BUILDING_RADIUS);
+            let km = |dlat: f64, dlon: f64| 111.195 * dlat.hypot(dlon * lat.to_radians().cos());
+            // Every place within the reach lies in a listed cell (0.1° squares).
+            for k in 0..360 {
+                let (sin, cos) = f64::from(k).to_radians().sin_cos();
+                let d = reach / 111_195.0;
+                let (y, x) = (lat + d * sin, lon + d * cos / lat.to_radians().cos());
+                let near = cells.iter().map(|c| km(c.lat - y, c.lon - x));
+                assert!(
+                    near.fold(f64::MAX, f64::min) < 7.9,
+                    "{lat}, {lon} toward {k}°"
+                );
+            }
+        }
     }
 
     #[test]

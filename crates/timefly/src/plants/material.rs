@@ -19,8 +19,8 @@
 //!   the foam collars do. Foliage within [`FOLIAGE_FADE_M`] of the camera dithers out
 //!   ([`foliage_fade`]), so the fly never flies into a screen of leaves; and foliage near the
 //!   line from the camera toward the fly dithers out too ([`view_capsule_fade`], ruling R7-1),
-//!   so the chase never looks at the fly through leaves. The fly's place rides in the look
-//!   ([`PlantLook::view`]), written every frame ([`update_plant_view`]).
+//!   so the chase never looks at the fly through leaves. Every plant material reads the fly's
+//!   place from one buffer ([`PLANT_VIEW_BUFFER`]), written as it moves ([`update_plant_view`]).
 //! - **The depth prepass** (M4 Task 13c): the region camera runs Bevy's depth prepass, and the
 //!   plants are the only thing drawn in it. Both surfaces write the depth of exactly the samples
 //!   they draw ([`plant_samples`]); then the terrain and the rest behind the canopy fail the main
@@ -45,6 +45,7 @@ use bevy::render::render_resource::{
     AsBindGroup, CompareFunction, FragmentState, RenderPipelineDescriptor, ShaderType,
     SpecializedMeshPipelineError,
 };
+use bevy::render::storage::{ShaderBuffer, ShaderBufferData};
 use bevy::shader::ShaderDefVal;
 use bevy::shader::ShaderRef;
 
@@ -53,6 +54,12 @@ use crate::scene::full_sun_illumination;
 
 /// `plants.wesl`: the plants' vertex and fragment shaders.
 pub const PLANT_SHADER: Handle<Shader> = uuid_handle!("f83b5589-c4cb-44c8-94bf-744313ee1ef2");
+
+/// The view capsule every plant material reads (`plant_view` in `plants.wesl`): one
+/// [`plant_view_look`]. The fly's place changes every frame, and a changed material has all its
+/// entities specialised and queued again, so it lives in this buffer beside the look.
+pub const PLANT_VIEW_BUFFER: Handle<ShaderBuffer> =
+    uuid_handle!("5d0a3f0e-6c1b-4d0b-9f57-2b7c4e8a9b16");
 
 /// The plants' vertex attributes and their shader locations (`plants.wesl`'s `Vertex`). A
 /// plant mesh has exactly these: any other attribute would change its pipeline key.
@@ -354,9 +361,6 @@ pub struct PlantLook {
     /// over which albedo and normal blend toward the flat canopy colour, `z` the blend at the
     /// far end (0 for none); `w` is the outer range of batched canopy crowns, zero for individuals.
     pub far: Vec4,
-    /// The view capsule (ruling R7-1, [`view_capsule_fade`]), written every frame: `xyz` the
-    /// fly's place (render space), `w` [`VIEW_CAPSULE_SHORT_M`], or −1 with no fly to see.
-    pub view: Vec4,
 }
 
 /// The plants' look: the same in every region (each instance's tag carries its biome and era).
@@ -377,7 +381,6 @@ pub fn plant_look() -> PlantLook {
         ),
         thin: crate::plants::thinning::thin_look(0.0, crate::scene::NO_CAP_M),
         far: Vec4::new(0.0, 1.0, 0.0, 0.0),
-        view: Vec4::new(0.0, 0.0, 0.0, -1.0),
     }
 }
 
@@ -398,6 +401,9 @@ pub struct PlantExtension {
     #[texture(102, dimension = "2d_array")]
     #[sampler(103)]
     pub natural: Handle<Image>,
+    /// The view capsule ([`PLANT_VIEW_BUFFER`]).
+    #[storage(104, read_only, visibility(fragment))]
+    pub view: Handle<ShaderBuffer>,
     /// Its surface (not bound: the material's key, [`specialize_plant_pipeline`]).
     pub surface: PlantSurface,
 }
@@ -515,6 +521,7 @@ pub fn plant_material(palette: &Handle<Image>, surface: PlantSurface) -> PlantMa
             palette: palette.clone(),
             look: plant_look(),
             natural: crate::textures::NATURAL_TEXTURES,
+            view: PLANT_VIEW_BUFFER,
             surface,
         },
     }
@@ -564,6 +571,8 @@ impl Plugin for PlantMaterialPlugin {
         let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
         let _ = shaders.insert(VIEW_CAPSULE_SHADER.id(), capsule);
         let _ = shaders.insert(PLANT_SHADER.id(), shader);
+        let mut buffers = app.world_mut().resource_mut::<Assets<ShaderBuffer>>();
+        let _ = buffers.insert(PLANT_VIEW_BUFFER.id(), plant_view_buffer());
         crate::textures::add_natural_textures(app);
         app.add_plugins(MaterialPlugin::<PlantMaterial>::default());
         add_plant_material_systems(app);
@@ -579,7 +588,16 @@ pub fn add_plant_material_systems(app: &mut App) {
     );
 }
 
-/// The look's view capsule for `fly` (render space; `None` with no fly to see).
+/// [`PLANT_VIEW_BUFFER`] with no fly to see.
+pub fn plant_view_buffer() -> ShaderBuffer {
+    ShaderBuffer::new(
+        plant_view_look(None).to_array().to_vec(),
+        bevy::asset::RenderAssetUsages::default(),
+    )
+}
+
+/// The view capsule (ruling R7-1, [`view_capsule_fade`]) for `fly` (render space; `None` with
+/// no fly to see): `xyz` its place, `w` [`VIEW_CAPSULE_SHORT_M`], or −1 with no fly.
 pub fn plant_view_look(fly: Option<Vec3>) -> Vec4 {
     match fly {
         Some(f) => f.extend(VIEW_CAPSULE_SHORT_M),
@@ -587,28 +605,29 @@ pub fn plant_view_look(fly: Option<Vec3>) -> Vec4 {
     }
 }
 
-/// Writes the fly's drawn place into the foliage materials' looks (ruling R7-1), once it has
-/// moved: the region's fly while the region camera draws, none otherwise.
+/// Writes the fly's drawn place into [`PLANT_VIEW_BUFFER`] (ruling R7-1), once it has moved:
+/// the region's fly while the region camera draws, none otherwise.
 fn update_plant_view(
     pose: Option<Res<crate::creature::FlyPose>>,
-    assets: Option<Res<crate::plants::tiles::PlantAssets>>,
     scene: Option<Res<crate::terrain::TerrainScene>>,
     cameras: Query<&Camera>,
-    mut materials: ResMut<Assets<PlantMaterial>>,
+    buffers: Option<ResMut<Assets<ShaderBuffer>>>,
 ) {
-    let Some(assets) = assets else { return };
+    let Some(mut buffers) = buffers else { return };
     let shown = scene
         .and_then(|s| cameras.get(s.camera).ok().map(|c| c.is_active))
         .unwrap_or(false);
     let view = plant_view_look(pose.filter(|_| shown).map(|p| p.translation));
-    for class in crate::plants::tiles::PLANT_MATERIAL_CLASSES {
-        let handle = assets.material(class, PlantSurface::Foliage);
-        let stale = materials
-            .get(handle)
-            .is_some_and(|m| m.extension.look.view != view);
-        if stale && let Some(mut m) = materials.get_mut(handle) {
-            m.extension.look.view = view;
-        }
+    let view = view.to_array();
+    let bytes: &[u8] = bytemuck::cast_slice(&view);
+    let stale = buffers.get(&PLANT_VIEW_BUFFER).is_some_and(
+        |b| matches!(&b.data, ShaderBufferData::Initialized { data, .. } if data[..] != *bytes),
+    );
+    if stale
+        && let Some(mut buffer) = buffers.get_mut(&PLANT_VIEW_BUFFER)
+        && let ShaderBufferData::Initialized { data, .. } = &mut buffer.data
+    {
+        data.copy_from_slice(bytes);
     }
 }
 
@@ -842,7 +861,7 @@ mod tests {
             .into_iter()
             .map(|(n, _)| n)
             .collect();
-        assert_eq!(names, ["sway", "fade", "light", "thin", "far", "view"]);
+        assert_eq!(names, ["sway", "fade", "light", "thin", "far"]);
         for part in PlantPart::ALL {
             let name = format!("{part:?}").to_uppercase();
             let line = format!("const PART_{name}: u32 = {}u;", part as u8);

@@ -12,7 +12,8 @@ The game stands a playground in each at the Present stop
 
 Each area becomes one rectangle: its minimum rotated rectangle, shrunk about its centre until
 at least `INSIDE` of it lies inside the area, so an L-shaped or ragged outline doesn't push the
-equipment onto a path or a lawn next door. Areas under `MIN_AREA_M2` or narrower than
+equipment onto a path or a lawn next door. An area whose box's middle lies outside it (a ring
+round a building, a U) takes the largest rectangle one of its quarters holds. Areas under `MIN_AREA_M2` or narrower than
 `MIN_SIDE_M` are left out, and the halves are capped at `MAX_HALF_M`.
 
 Layout (little-endian): `b"TPG1"`, `u32` count, then the zstd-compressed rows sorted by latitude,
@@ -31,6 +32,7 @@ import json
 import math
 from pathlib import Path
 import struct
+import sys
 import threading
 import time
 
@@ -42,6 +44,9 @@ from timefly_bake import overture
 from timefly_bake.log import traced
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/bakers"))
+import bake_metro_grounds as grounds  # noqa: E402
+
 FIXTURES = ROOT / "docs/testing/metros"
 TABLES = ROOT / "data/buildings/modern"
 RELEASE = "2026-11-18.0"
@@ -162,19 +167,23 @@ def cached(cache, name, boxes, source):
 
 
 @traced
-def rect(part):
-    """The playground rectangle of one polygon (lon/lat): `(lat, lon, half_long, half_short,
-    bearing)` in degrees, metres and radians counter-clockwise from east, or None."""
-    lon0, lat0 = part.centroid.x, part.centroid.y
-    sx = METRES * math.cos(math.radians(lat0))
-    local = affinity.scale(affinity.translate(part, -lon0, -lat0), sx, METRES, origin=(0, 0))
-    local = shapely.make_valid(local)
+def fit(local, cuts=1):
+    """The playground rectangle of one area in local metres: `(x, y, half_long, half_short,
+    bearing)` with its bearing counter-clockwise from east, or None. An area its box doesn't fit
+    is cut into quarters `cuts` times."""
     if local.area < MIN_AREA_M2:
         return None
     box = shapely.minimum_rotated_rectangle(local)
-    corners = list(box.exterior.coords)[:4]
+    corners = list(box.exterior.coords)[:4] if box.geom_type == "Polygon" else []
     if len(corners) < 4:
         return None
+    scale = grounds.inside_scale(box, local)
+    if scale is None:
+        if not cuts:
+            return None
+        quarters = shapely.get_parts(shapely.make_valid(local.difference(grounds.quarter_cuts(local))))
+        fits = [fit(q, cuts - 1) for q in quarters if q.geom_type == "Polygon"]
+        return max((f for f in fits if f is not None), key=lambda f: f[2] * f[3], default=None)
     (x0, y0), (x1, y1), (x2, y2) = corners[:3]
     a = math.hypot(x1 - x0, y1 - y0)
     b = math.hypot(x2 - x1, y2 - y1)
@@ -182,14 +191,6 @@ def rect(part):
         bearing, long_m, short_m = math.atan2(y1 - y0, x1 - x0), a, b
     else:
         bearing, long_m, short_m = math.atan2(y2 - y1, x2 - x1), b, a
-    centre = box.centroid
-    # Shrink until most of it lies inside the area.
-    scale = 1.0
-    while scale > 0.5:
-        r = affinity.scale(box, scale, scale, origin=centre)
-        if r.intersection(local).area >= INSIDE * r.area:
-            break
-        scale -= 0.05
     long_m, short_m = long_m * scale, short_m * scale
     if short_m < MIN_SIDE_M:
         return None
@@ -197,9 +198,22 @@ def rect(part):
     bearing %= math.pi
     if bearing >= math.pi:
         bearing = 0.0
-    lat = lat0 + centre.y / METRES
-    lon = lon0 + centre.x / sx
-    return lat, lon, min(long_m / 2, MAX_HALF_M), min(short_m / 2, MAX_HALF_M), bearing
+    centre = box.centroid
+    return centre.x, centre.y, min(long_m / 2, MAX_HALF_M), min(short_m / 2, MAX_HALF_M), bearing
+
+
+@traced
+def rect(part):
+    """The playground rectangle of one polygon (lon/lat): `(lat, lon, half_long, half_short,
+    bearing)` in degrees, metres and radians counter-clockwise from east, or None."""
+    lon0, lat0 = part.centroid.x, part.centroid.y
+    sx = METRES * math.cos(math.radians(lat0))
+    local = affinity.scale(affinity.translate(part, -lon0, -lat0), sx, METRES, origin=(0, 0))
+    got = fit(shapely.make_valid(local))
+    if got is None:
+        return None
+    x, y, half_long, half_short, bearing = got
+    return lat0 + y / METRES, lon0 + x / sx, half_long, half_short, bearing
 
 
 @traced

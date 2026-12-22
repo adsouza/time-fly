@@ -1,7 +1,7 @@
 //! Rock-hewn churches, fortified halls and their courts. All dimensions are metres.
 //! Each court, keep, tower or curtain has its own ground seat on sloping sites.
 use super::models::{Lod, Model};
-use super::parts::{battered, face, lathe_caps, lathe_sides, solid};
+use super::parts::{battered, face, lathe_caps, lathe_sides, round_colliders, solid};
 use crate::prelude::*;
 use std::f32::consts::TAU;
 use timefly_core::landmarks::params::sites::FortifiedHall;
@@ -56,20 +56,7 @@ pub(super) fn round(m: &mut Model, c: Colour, p: Vec2, profile: &[(f32, f32)], n
         }
     }
     lathe_caps(m.part(c), p, profile, n, 0.);
-    for band in profile.windows(2) {
-        let [(a, lo), (b, hi)] = [band[0], band[1]];
-        if hi > lo {
-            let r = (a + b) * 0.5;
-            for strip in 0..5 {
-                let offset = (strip as f32 - 2.) * 0.4 * r;
-                let half = (r * r - offset * offset).max(0.).sqrt();
-                m.collide(
-                    Vec3::new(p.x + offset, (hi + lo) * 0.5, p.y),
-                    Vec3::new(0.4 * r, hi - lo, 2. * half),
-                );
-            }
-        }
-    }
+    round_colliders(m, p, profile);
 }
 pub(super) fn segment(m: &mut Model, c: Colour, a: Vec2, b: Vec2, lo: f32, hi: f32, width: f32) {
     let delta = b - a;

@@ -982,8 +982,9 @@ mod tests {
                     if m.rooms.is_empty() {
                         assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
                     }
-                    // A surveyed turf mesh supplies its own triangle-interpolated flight floor.
-                    if s.model() != "surveyed_mound" {
+                    // A surveyed turf mesh supplies its own triangle-interpolated flight floor, and
+                    // a park's trees stand on trunks the shell plants.
+                    if !matches!(s.model(), "surveyed_mound" | "park") {
                         assert!(!m.colliders.is_empty(), "{} {} {lod:?}", e.id, s.from);
                     }
                     let meshes = m.meshes();

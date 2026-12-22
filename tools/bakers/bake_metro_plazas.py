@@ -87,8 +87,8 @@ def decode(data):
 
 @traced
 def encode(rows):
-    """`rows` as a `TGR1` table, sorted as `bake_metro_grounds.encode` sorts them."""
-    rows = sorted(rows)
+    """`rows` as a `TGR1` table, sorted and each once as in `bake_metro_grounds.encode`."""
+    rows = sorted(set(rows))
     body = b"".join(grounds.ROW.pack(*r) for r in rows)
     return grounds.MAGIC + struct.pack("<I", len(rows)) + zstandard.ZstdCompressor(level=19).compress(body)
 
@@ -237,7 +237,8 @@ def lots(cache):
     mostly in a larger one."""
     found = {}
     for path in sorted(cache.glob("*.json")):
-        if path.name != "places.json":
+        # The places and the ball field bake's own files share the directory.
+        if path.name != "places.json" and not path.name.startswith("ball-"):
             found.update({k: wkb for k, (kind, wkb) in json.loads(path.read_text()).items() if kind == CAR_PARK})
     shapes = shapely.from_wkb([bytes.fromhex(found[k]) for k in sorted(found)])
     parts = shapely.get_parts(shapes)
