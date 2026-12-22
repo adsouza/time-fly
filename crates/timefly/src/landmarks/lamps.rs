@@ -15,7 +15,9 @@ use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
+pub use timefly_landmarks::doors::WARM;
 use timefly_landmarks::doors::{Lamp, MAX_LAMPS};
+use timefly_landmarks::models::Dusk;
 
 use crate::scene::full_sun_illumination;
 
@@ -25,8 +27,6 @@ pub const LAMP_SHADER: Handle<Shader> = uuid_handle!("b7c1e2a4-58d3-4f0e-9a61-2e
 /// A matte surface of a building with lamps.
 pub type LampMaterial = ExtendedMaterial<StandardMaterial, LampExtension>;
 
-/// The lamps' warm light (linear).
-pub const WARM: Vec3 = Vec3::new(1.0, 0.80, 0.55);
 /// How bright a surface close to a lamp is, as a share of one in full sun: enough to read through
 /// a doorway from the sunlit ground before it.
 const STRENGTH: f32 = 1.1;
@@ -34,6 +34,11 @@ const STRENGTH: f32 = 1.1;
 const WRAP: f32 = 0.25;
 /// How far (m) a lamp's light fades out past its room's edge.
 const EDGE_M: f32 = 0.4;
+/// The same in a mine, whose halls run into each other with metres of rock beside them.
+const MINE_EDGE_M: f32 = 3.0;
+/// Of the light that lamps shed, the share that reaches even the surfaces turned from them deep
+/// in a mine, where there is no other.
+const STRAY: f32 = 0.1;
 
 /// `landmark_lamps.wesl`'s `Lamp`.
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
@@ -44,16 +49,29 @@ pub struct LampUniform {
     pub room: Vec4,
     /// xyz: its room's half extents (m); w: the cosine of the room's yaw.
     pub half: Vec4,
+    /// rgb: its light on a white surface facing it close by; w: unused.
+    pub light: Vec4,
 }
 
 /// `landmark_lamps.wesl`'s `LampLook`.
-#[derive(Clone, Copy, Debug, Default, ShaderType, Reflect, PartialEq)]
+#[derive(Clone, Copy, Debug, ShaderType, Reflect, PartialEq)]
 pub struct LampLook {
-    /// rgb: the lamps' light on a white surface facing one close by; w: how many lamps there are.
-    pub light: Vec4,
-    /// x: [`WRAP`]; y: [`EDGE_M`]; z, w: unused.
+    /// x: [`WRAP`]; y: [`EDGE_M`] or [`MINE_EDGE_M`]; z: [`STRAY`]; w: how many lamps there are.
     pub fall: Vec4,
+    /// xyz: the way into a mine, as long as daylight dies away fast along it (1/m), 0 for a
+    /// building in the open; w: the mouth's place along it.
+    pub dusk: Vec4,
     pub lamps: [LampUniform; MAX_LAMPS],
+}
+
+impl Default for LampLook {
+    fn default() -> Self {
+        Self {
+            fall: Vec4::ZERO,
+            dusk: Vec4::ZERO,
+            lamps: [LampUniform::default(); MAX_LAMPS],
+        }
+    }
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
@@ -68,12 +86,16 @@ impl MaterialExtension for LampExtension {
     }
 }
 
-/// The matte material of `colour` (sRGB) in a building lit by `lamps`.
-pub fn material(colour: [u8; 3], lamps: &[Lamp]) -> LampMaterial {
+/// The matte material of `colour` (sRGB) in a building lit by `lamps`, in the ground if it has a
+/// `dusk`.
+pub fn material(colour: [u8; 3], lamps: &[Lamp], dusk: Option<Dusk>) -> LampMaterial {
+    let edge_m = if dusk.is_some() { MINE_EDGE_M } else { EDGE_M };
     let mut look = LampLook {
-        light: (WARM * STRENGTH * full_sun_illumination())
-            .extend(lamps.len().min(MAX_LAMPS) as f32),
-        fall: Vec4::new(WRAP, EDGE_M, 0.0, 0.0),
+        fall: Vec4::new(WRAP, edge_m, STRAY, lamps.len().min(MAX_LAMPS) as f32),
+        dusk: dusk.map_or(Vec4::ZERO, |d| {
+            let inward = d.inward / d.fade_m;
+            inward.extend(d.mouth.dot(inward))
+        }),
         ..default()
     };
     for (uniform, lamp) in look.lamps.iter_mut().zip(lamps) {
@@ -82,6 +104,7 @@ pub fn material(colour: [u8; 3], lamps: &[Lamp]) -> LampMaterial {
             at: lamp.at.extend(lamp.reach_m),
             room: lamp.room.centre.extend(sin),
             half: lamp.room.half.extend(cos),
+            light: (lamp.colour * STRENGTH * full_sun_illumination()).extend(0.0),
         };
     }
     LampMaterial {
@@ -138,17 +161,28 @@ mod tests {
                 centre: Vec3::new(4.0, 5.0, 6.0),
                 half: Vec3::new(7.0, 8.0, 9.0),
             },
+            colour: Vec3::new(0.2, 0.4, 1.0),
         };
-        let m = material([200, 180, 150], &[lamp, lamp]);
+        let m = material([200, 180, 150], &[lamp, lamp], None);
         let matte = super::super::material([200, 180, 150]);
         assert_eq!(m.base.base_color, matte.base_color);
         assert_eq!(m.base.emissive, matte.emissive);
         let look = m.extension.look;
-        assert_eq!(look.light.w, 2.0);
+        assert_eq!(look.fall.w, 2.0);
+        assert_eq!(look.dusk, Vec4::ZERO, "in the open");
+        assert!((look.lamps[1].light.x / look.lamps[1].light.z - 0.2).abs() < 1e-5);
         assert_eq!(look.lamps[1].at, Vec4::new(1.0, 2.0, 3.0, 9.0));
         assert_eq!(look.lamps[1].room.w, 0.5_f32.sin());
         assert_eq!(look.lamps[1].half.w, 0.5_f32.cos());
         assert_eq!(look.lamps[2], LampUniform::default());
+        let dusk = Dusk {
+            mouth: Vec3::new(18.0, 1.0, 5.0),
+            inward: Vec3::X,
+            fade_m: 10.0,
+        };
+        let deep = material([200, 180, 150], &[lamp], Some(dusk));
+        let into = Vec4::new(0.1, 0.0, 0.0, 1.8);
+        assert!(deep.extension.look.dusk.abs_diff_eq(into, 1e-6));
     }
 
     #[test]
@@ -160,6 +194,7 @@ mod tests {
             "half: vec4<f32>,",
             "light: vec4<f32>,",
             "fall: vec4<f32>,",
+            "dusk: vec4<f32>,",
             "lamps: array<Lamp, MAX_LAMPS>,",
             "@binding(100) var<uniform> look: LampLook;",
         ] {

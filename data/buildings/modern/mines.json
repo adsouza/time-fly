@@ -1,0 +1,13 @@
+[
+  {
+    "id": "zipaquira",
+    "center": [
+      5.0188,
+      -74.0098
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "zipaquira-salt-cathedral"
+    ]
+  }
+]
