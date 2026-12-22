@@ -14,6 +14,7 @@
 //! (their sum) is known. Population stays as HYDE has it. Before the start year nothing changes.
 
 use crate::deep_time::YearCe;
+use crate::table_read::{Fault, ReadError};
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -68,24 +69,24 @@ impl Clearing {
 }
 
 /// Parses a clearings file, checking each clearing's box, years and shares.
-pub fn parse(json: &str) -> Result<Vec<Clearing>, String> {
-    let file: File = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse(json: &str) -> Result<Vec<Clearing>, ReadError> {
+    let file: File = serde_json::from_str(json)?;
     for c in &file.clearings {
         let [w, s, e, n] = c.bbox;
         if !(w < e && s < n && (-180.0..=180.0).contains(&w) && (-180.0..=180.0).contains(&e))
             || !((-90.0..=90.0).contains(&s) && (-90.0..=90.0).contains(&n))
         {
-            return Err(format!("{}: bad box", c.id));
+            return Err(Fault::rule("bad box").at(&c.id));
         }
         if c.years[0] >= c.years[1] {
-            return Err(format!("{}: years must rise", c.id));
+            return Err(Fault::Order("the years").at(&c.id));
         }
         let shares = [c.pasture, c.cropland];
         if shares.iter().any(|s| !(0.0..=1.0).contains(s)) || c.pasture + c.cropland > 1.0 {
-            return Err(format!("{}: shares out of range", c.id));
+            return Err(Fault::rule("shares out of range").at(&c.id));
         }
         if c.sources.is_empty() {
-            return Err(format!("{}: no sources", c.id));
+            return Err(Fault::Missing("sources").at(&c.id));
         }
     }
     Ok(file.clearings)

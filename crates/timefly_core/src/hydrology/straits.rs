@@ -20,6 +20,7 @@ use serde_json::Value;
 
 use super::CubeLattice;
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use crate::table_read::{Fault, ReadError, list, number, rows, text};
 
 /// The shipped table's JSON.
 pub const STRAITS_JSON: &str = include_str!("../../../../data/hydrology/straits.json");
@@ -39,75 +40,62 @@ pub struct Strait {
 /// Parses `{ "straits": [{ "name", "kind"?, "points", "sill_m"?, "source", "note"? }] }`. `kind`
 /// is `"strait"` (the default: `points` are `[lat, lon]` and `sill_m` is required) or `"gorge"`
 /// (`points` are `[lat, lon, level_m]`, no `sill_m`).
-pub fn parse_straits(json: &str) -> Result<Vec<Strait>, String> {
-    let v: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-    let list = v["straits"].as_array().ok_or("no \"straits\" array")?;
-    list.iter()
-        .enumerate()
-        .map(|(k, s)| {
-            let name = s["name"]
-                .as_str()
-                .ok_or(format!("strait {k}: no \"name\""))?
-                .to_owned();
-            let gorge = match s["kind"].as_str() {
-                None | Some("strait") => false,
-                Some("gorge") => true,
-                Some(other) => return Err(format!("strait {k}: unknown kind {other:?}")),
-            };
-            let mut levels = Vec::new();
-            let points = s["points"]
-                .as_array()
-                .ok_or(format!("strait {k}: no \"points\""))?
-                .iter()
-                .map(|p| {
-                    let (lat, lon) = (p[0].as_f64(), p[1].as_f64());
-                    let len = p.as_array().map_or(0, Vec::len);
-                    if len != if gorge { 3 } else { 2 } {
-                        return Err(format!(
-                            "strait {k}: point {p} needs {}",
-                            if gorge {
-                                "[lat, lon, level_m]"
-                            } else {
-                                "[lat, lon]"
-                            }
-                        ));
-                    }
-                    if gorge {
-                        let level = p[2]
-                            .as_f64()
-                            .filter(|x| x.is_finite())
-                            .ok_or(format!("strait {k}: bad level in {p}"))?;
-                        levels.push(level as f32);
-                    }
-                    match (lat, lon) {
-                        (Some(lat), Some(lon))
-                            if (-90.0..=90.0).contains(&lat) && (-180.0..=180.0).contains(&lon) =>
-                        {
-                            Ok((lat, lon))
-                        }
-                        _ => Err(format!("strait {k}: bad point {p}")),
-                    }
-                })
-                .collect::<Result<Vec<_>, _>>()?;
-            let sill_m = if gorge {
-                levels.iter().copied().fold(f32::INFINITY, f32::min)
-            } else {
-                s["sill_m"]
-                    .as_f64()
-                    .filter(|x| x.is_finite())
-                    .ok_or(format!("strait {k}: no finite \"sill_m\""))? as f32
-            };
-            if points.len() < 2 || s["source"].as_str().is_none_or(str::is_empty) {
-                return Err(format!("strait {k}: needs two points and a source"));
+pub fn parse_straits(json: &str) -> Result<Vec<Strait>, ReadError> {
+    let v: Value = serde_json::from_str(json)?;
+    rows("strait", list(&v, "straits")?, strait)
+}
+
+/// One entry of the table.
+fn strait(s: &Value) -> Result<Strait, Fault> {
+    let name = text(s, "name")?.to_owned();
+    let gorge = match s["kind"].as_str() {
+        None | Some("strait") => false,
+        Some("gorge") => true,
+        Some(other) => {
+            return Err(Fault::Unknown {
+                field: "kind",
+                name: other.to_owned(),
+            });
+        }
+    };
+    let mut points = Vec::new();
+    let mut levels = Vec::new();
+    for p in list(s, "points")? {
+        let shape = if gorge {
+            "[lat, lon, level_m]"
+        } else {
+            "[lat, lon]"
+        };
+        let numbers: Option<Vec<f64>> = p
+            .as_array()
+            .and_then(|a| a.iter().map(Value::as_f64).collect());
+        let (lat, lon) = match numbers.as_deref() {
+            Some(&[lat, lon]) if !gorge => (lat, lon),
+            Some(&[lat, lon, level]) if gorge => {
+                levels.push(level as f32);
+                (lat, lon)
             }
-            Ok(Strait {
-                name,
-                points,
-                sill_m,
-                levels,
-            })
-        })
-        .collect()
+            _ => return Err(Fault::rule(format!("point {p} needs {shape}"))),
+        };
+        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+            return Err(Fault::Place(p.to_string()));
+        }
+        points.push((lat, lon));
+    }
+    let sill_m = if gorge {
+        levels.iter().copied().fold(f32::INFINITY, f32::min)
+    } else {
+        number(s, "sill_m")? as f32
+    };
+    if points.len() < 2 || s["source"].as_str().is_none_or(str::is_empty) {
+        return Err(Fault::rule("needs two points and a source"));
+    }
+    Ok(Strait {
+        name,
+        points,
+        sill_m,
+        levels,
+    })
 }
 
 /// The shipped table, parsed once. Its tests guarantee it parses.

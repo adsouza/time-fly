@@ -52,6 +52,7 @@ TEXGEN_DEPS = ()
 # The game's music and the sampler that plays it: notes and recordings in, sound out. The shell's
 # `audio::music` loads the recordings and runs it on the audio thread.
 SCORE = ROOT / "timefly_score"
+WORKER = ROOT / "timefly_worker"
 SCORE_DEPS = ("midly", "serde", "serde_json")
 # Region generation: the one place that puts the core's contexts together into a region's grid.
 # Pure, like the core (no state but its memos, no logs); it reads the core and nothing reads it
@@ -81,26 +82,26 @@ CONTEXTS = {
     "work": set(),
     "packed": {"sha256"},
     "render_scale": set(),
+    "table_read": set(),
     "surface": set(),
     "geodynamics": {"geo", "cube"},
     "formats": {"geodynamics"},
     "globe": {"cube", "formats", "geo", "geodynamics", "surface"},
-    "region": SHARED | {"cube", "formats", "geodynamics", "globe", "packed", "surface"},
+    "region": SHARED | {"cube", "formats", "geodynamics", "globe", "packed", "surface", "table_read"},
     "aviation": SHARED | {"packed", "region"},
-    "landmarks": SHARED | {"packed", "region"},
-    "works": SHARED | {"aviation", "landmarks", "region"},
+    "landmarks": SHARED | {"packed", "region", "table_read"},
+    "works": SHARED | {"aviation", "landmarks", "region", "table_read"},
     "culture": SHARED | {"globe", "hydrology", "landmarks", "packed", "region"},
     "flight": {"geo", "globe", "region", "voxel"},
-    "hydrology": SHARED | {"cube", "formats", "packed", "region", "surface"},
+    "hydrology": SHARED | {"cube", "formats", "packed", "region", "surface", "table_read"},
     "terrain": {"geo", "hydrology", "region"},
     "transport": SHARED | {"region", "sha256"},
     "spatial": {"cube", "geo", "region", "terrain"},
-    "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region"},
-    "fauna": SHARED | {"ranges", "region", "terrain", "vegetation"},
+    "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
+    "fauna": SHARED | {"ranges", "region", "table_read", "terrain", "vegetation"},
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
-    "ranges": {"deep_time"},
-    "settlement": SHARED | {"culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial",
-                            "terrain", "work", "works"},
+    "ranges": {"deep_time", "table_read"},
+    "settlement": SHARED | {"culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
     "vegetation": SHARED | {"cube", "hydrology", "landuse", "packed", "ranges", "region", "settlement", "spatial", "terrain",
                             "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
@@ -115,6 +116,7 @@ OWNS = {
     "sha256": "naming a bake revision",
     "work": "cooperative checkpoints for budgeted computation",
     "packed": "the large data tables: verified and published together before play",
+    "table_read": "reading a shipped table: its fields, its packed rows and why it was refused",
     "render_scale": "the region view's dynamic render scale controller",
     "surface": "the timeline of frames, the bridge, sea level, frame selection",
     "geodynamics": "plates, rotations, footprints, crust positions, the resolver",
@@ -316,6 +318,12 @@ LANDMARK_DATES = re.compile(
     r"|\bCalendarYear\(\s*-?\d+"
     r"|\bconst\s+\w+\s*:\s*(?:i32|CalendarYear)\s*=\s*-?\d{3,4}\b"
 )
+
+# An error keeps its type up to the place that shows, logs or sends it, so a caller can tell the
+# cases apart. No `Result<_, String>` and no error that only wraps a string in the pure crates,
+# the web worker, or the shell's state and adapters. The core's table readers share
+# `table_read::ReadError`.
+TEXT_ERRORS = re.compile(r"\bstruct\s+\w*Error\s*\(\s*(?:pub\s+)?String\s*\)")
 
 # A shell system gathers from the ECS, hands the data to a decide fn that unit tests reach
 # without an App, and applies what it returns (review 3 §2.2). A system whose own body has more
@@ -659,6 +667,30 @@ def normalized(source):
     return re.sub(r"(?<!:)\b\w+\b", resolve, source + "\n" + "\n".join(paths))
 
 
+def text_errors(source):
+    """The `Result` types whose error is a `String`, and the error structs that only wrap one."""
+    for start in re.finditer(r"\bResult<", source):
+        depth, last = 1, start.end()
+        for at in range(start.end(), len(source)):
+            c = source[at]
+            if c in "<([":
+                depth += 1
+            elif c == ">" and source[at - 1] == "-":
+                continue
+            elif c in ">)]":
+                depth -= 1
+                if depth == 0:
+                    if source[last:at].strip() == "String":
+                        yield source[start.start():at + 1]
+                    break
+            elif c == "," and depth == 1 and source[at + 1:at + 2] != ">":
+                last = at + 1
+            elif c in ";{}":
+                break
+    for found in TEXT_ERRORS.finditer(source):
+        yield found.group()
+
+
 def writes(source, state):
     # A generic state (`NextState<RegionState>`) may be spaced or path-qualified inside.
     name = re.escape(state).replace("<", r"\s*<\s*(?:\w+::)*").replace(">", r"\s*>")
@@ -672,7 +704,7 @@ def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
     geom_root=GEOM, railways_root=RAILWAYS, texgen_root=TEXGEN,
-    score_root=SCORE,
+    score_root=SCORE, worker_root=WORKER,
 ):
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
@@ -846,6 +878,9 @@ def violations(
                     if RAW_AGES.fullmatch(raw.group()):
                         continue
                     yield f"{relative}: `{raw.group()}` should be a CalendarYear (YearsBp::year)"
+            if not path.stem.endswith("_tests") and (crate != app_root or module in STATE_LAYER + ADAPTERS):
+                for found in text_errors(source):
+                    yield f"{relative}: `{found}` is an error as text; give it a type"
             if crate in landmark_roots and not path.stem.endswith("_tests"):
                 for raw in LANDMARK_DATES.finditer(source):
                     yield f"{relative}: `{raw.group()}` dates a landmark in code; name a phase or a Feature in data/landmarks"
@@ -889,6 +924,12 @@ def violations(
                         continue
                     if writes(source, state):
                         yield f"{relative} must use the application writer for {state}"
+    # The web worker sends its errors to the page as text, and only there.
+    if worker_root and (worker_root / "src").exists():
+        for path in sorted((worker_root / "src").rglob("*.rs")):
+            relative = path.relative_to(worker_root / "src")
+            for found in text_errors(normalized(production(path))):
+                yield f"timefly_worker/{relative}: `{found}` is an error as text; give it a type"
     cycles = {
         (a, b)
         for a in PRESENTATION
@@ -1072,7 +1113,8 @@ def check_negative_examples():
         wl = Path(temp) / "wildlife"
         st = Path(temp) / "settlement"
         wg = Path(temp) / "worldgen"
-        for root in (core, app, lm, wl, st, wg):
+        wk = Path(temp) / "worker"
+        for root in (core, app, lm, wl, st, wg, wk):
             (root / "src").mkdir(parents=True)
         (core / "src/hydrology.rs").write_text("use crate::settlement::Tier;")
         (core / "src/flight.rs").write_text("use crate::settlement::sites::SiteOrigin;")
@@ -1147,6 +1189,13 @@ def check_negative_examples():
             "if year >= 1685 && y < 360.0 { wings(m); } if (1806..1814).contains(&year) { bare(m); } "
             "if year < CalendarYear(1134) { early(m); } }"
         )
+        (wl / "src/table.rs").write_text(
+            "pub struct TableError(pub String); "
+            "fn parse(t: &str) -> Result<Vec<(u8, String)>, String> { x } "
+            "fn names() -> Result<HashMap<u8, String>, Fault> { x } "
+            "#[cfg(test)] mod tests { fn t() -> Result<(), String> { x } }"
+        )
+        (wk / "src/lib.rs").write_text("fn setup() -> Result<(), String> { x }")
         (lm / "src/ages.rs").write_text("fn shown(age: f64, survey_year: Option<f32>) -> f64 { age }")
         (app / "src/args.rs").write_text("use crate::diagnostics::probe;")
         (app / "src/diagnostics").mkdir()
@@ -1241,6 +1290,9 @@ def check_negative_examples():
                 f"flight_input/keys.rs imports {target}, which is above it in the state layer; move what they share into application"
                 for target in ("fly_camera", "navigation")
             ),
+            "table.rs: `struct TableError(pub String)` is an error as text; give it a type",
+            "table.rs: `Result<Vec<(u8, String)>, String>` is an error as text; give it a type",
+            "timefly_worker/lib.rs: `Result<(), String>` is an error as text; give it a type",
             "culture.rs cannot import settlement",
             "culture.rs cannot import vegetation",
             "spatial.rs cannot import vegetation",
@@ -1315,7 +1367,7 @@ def check_negative_examples():
         }
         actual = set(violations(
             core, app, flow_root=None, check_shell_modules=False, landmarks_root=lm, wildlife_root=wl,
-            settlement_root=st, worldgen_root=wg,
+            settlement_root=st, worldgen_root=wg, worker_root=wk,
         ))
         if actual != expected:
             sys.exit(f"Architecture check fixture mismatch: {actual ^ expected}")

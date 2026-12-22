@@ -64,6 +64,7 @@ use crate::settlement::layout::{
 use crate::settlement::sites::seed_unit_at;
 use crate::settlement::{Kits, Setting, Site, SiteOrigin, Style, Tier};
 use crate::spatial::TileRect;
+use crate::table_read::{Fault, ReadError};
 
 /// A lot this tall (m) or taller is a tower.
 pub const TOWER_M: f32 = 45.0;
@@ -862,10 +863,6 @@ impl PlanBuilding {
     }
 }
 
-/// Why a skyline table was refused.
-#[derive(Clone, Debug, PartialEq)]
-pub struct SkylineError(pub String);
-
 fn b64(text: &str) -> Option<Vec<u8>> {
     let val = |c: u8| match c {
         b'A'..=b'Z' => Some(c - b'A'),
@@ -893,7 +890,7 @@ fn b64(text: &str) -> Option<Vec<u8>> {
 }
 
 /// Parses a plan (an entry of `skylines.json`) and its baked heights.
-pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skyline, SkylineError> {
+pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skyline, ReadError> {
     let id = plan["id"].as_str().unwrap_or("?").to_string();
     let mut s = parsed(plan, baked, &id)?;
     s.districts = match &s.mapped {
@@ -912,11 +909,11 @@ pub fn era_from_json(
     plan: &serde_json::Value,
     era: &serde_json::Value,
     baked: &str,
-) -> Result<Skyline, SkylineError> {
+) -> Result<Skyline, ReadError> {
     let id = plan["id"].as_str().unwrap_or("?");
     let year = era["year"].as_i64().unwrap_or(0);
     let era_id = format!("{id}-{year}");
-    let bad = |what: &str| SkylineError(format!("{era_id}: {what}"));
+    let bad = |what: &str| Fault::rule(what.to_owned()).at(&era_id);
     let year_of = |key: &str| {
         era[key]
             .as_i64()
@@ -948,8 +945,8 @@ fn green_from_json(
     streets: &[f64],
     street_widths: &[f64],
     chamfer_m: f64,
-) -> Result<Vec<Green>, SkylineError> {
-    let bad = |what: &str| SkylineError(format!("green: {what}"));
+) -> Result<Vec<Green>, ReadError> {
+    let bad = |what: &str| Fault::rule(what.to_owned()).at("green");
     let Some(items) = list.as_array() else {
         return Ok(Vec::new());
     };
@@ -966,7 +963,7 @@ fn green_from_json(
                 ))
             })
     };
-    let span = |v: &serde_json::Value, what: &str| -> Result<[f64; 2], SkylineError> {
+    let span = |v: &serde_json::Value, what: &str| -> Result<[f64; 2], ReadError> {
         match v
             .as_array()
             .map(|a| a.iter().map(|x| x.as_f64()).collect::<Vec<_>>())
@@ -1013,7 +1010,7 @@ fn green_from_json(
 
 /// Plan `plan` with the heights baked under `baked_id`, its seeds from the plan's own id and
 /// no districts yet.
-fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyline, SkylineError> {
+fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyline, ReadError> {
     let id = plan["id"].as_str().unwrap_or("?").to_string();
     let r = Reader { id: &id };
     let baked = r.baked(baked, baked_id)?;
@@ -1116,16 +1113,16 @@ struct Reader<'a> {
 }
 
 impl Reader<'_> {
-    fn bad(&self, what: &str) -> SkylineError {
-        SkylineError(format!("{}: {what}", self.id))
+    fn bad(&self, what: &str) -> ReadError {
+        Fault::rule(what.to_owned()).at(self.id)
     }
 
-    fn num(&self, v: &serde_json::Value, what: &str) -> Result<f64, SkylineError> {
+    fn num(&self, v: &serde_json::Value, what: &str) -> Result<f64, ReadError> {
         v.as_f64().ok_or_else(|| self.bad(what))
     }
 
     /// The baked heights file, which must be this plan's.
-    fn baked(&self, baked: &str, baked_id: &str) -> Result<serde_json::Value, SkylineError> {
+    fn baked(&self, baked: &str, baked_id: &str) -> Result<serde_json::Value, ReadError> {
         let baked: serde_json::Value =
             serde_json::from_str(baked).map_err(|e| self.bad(&format!("heights: {e}")))?;
         if baked["id"].as_str() != Some(baked_id) {
@@ -1135,17 +1132,17 @@ impl Reader<'_> {
     }
 
     /// The cross streets' skew from square (radians), none where the plan gives none.
-    fn skew(&self, plan: &serde_json::Value) -> Result<f64, SkylineError> {
+    fn skew(&self, plan: &serde_json::Value) -> Result<f64, ReadError> {
         plan.get("skew_deg")
             .map_or(Ok(0.0), |k| Ok(self.num(k, "skew")?.to_radians()))
     }
 
-    fn pair(&self, v: &serde_json::Value, what: &str) -> Result<[f64; 2], SkylineError> {
+    fn pair(&self, v: &serde_json::Value, what: &str) -> Result<[f64; 2], ReadError> {
         Ok([self.num(&v[0], what)?, self.num(&v[1], what)?])
     }
 
     /// The numbers listed under `key`, none when it is missing.
-    fn list(&self, plan: &serde_json::Value, key: &str) -> Result<Vec<f64>, SkylineError> {
+    fn list(&self, plan: &serde_json::Value, key: &str) -> Result<Vec<f64>, ReadError> {
         plan.get(key)
             .map(|a| {
                 a.as_array()
@@ -1166,7 +1163,7 @@ impl Reader<'_> {
         point: &str,
         min: usize,
         few: &str,
-    ) -> Result<Vec<[f64; 2]>, SkylineError> {
+    ) -> Result<Vec<[f64; 2]>, ReadError> {
         let points = v
             .as_array()
             .ok_or_else(|| self.bad(what))?
@@ -1180,10 +1177,7 @@ impl Reader<'_> {
     }
 
     /// The baked heights' grid: columns, rows and cells.
-    fn cells(
-        &self,
-        baked: &serde_json::Value,
-    ) -> Result<(usize, usize, Vec<[u8; 4]>), SkylineError> {
+    fn cells(&self, baked: &serde_json::Value) -> Result<(usize, usize, Vec<[u8; 4]>), ReadError> {
         let columns = baked["columns"]
             .as_u64()
             .ok_or_else(|| self.bad("columns"))? as usize;
@@ -1199,7 +1193,7 @@ impl Reader<'_> {
     }
 
     /// The listed streets (south to north) and their widths.
-    fn streets(&self, plan: &serde_json::Value) -> Result<(Vec<f64>, Vec<f64>), SkylineError> {
+    fn streets(&self, plan: &serde_json::Value) -> Result<(Vec<f64>, Vec<f64>), ReadError> {
         let streets_v_m = self.list(plan, "streets_v_m")?;
         if streets_v_m.windows(2).any(|w| w[0] >= w[1]) {
             return Err(self.bad("streets not in order south to north"));
@@ -1216,7 +1210,7 @@ impl Reader<'_> {
         &self,
         plan: &serde_json::Value,
         avenue_widths_m: &[f64],
-    ) -> Result<Vec<f64>, SkylineError> {
+    ) -> Result<Vec<f64>, ReadError> {
         let avenues_u_m: Vec<f64> = plan["avenues_u_m"]
             .as_array()
             .ok_or_else(|| self.bad("avenues"))?
@@ -1232,7 +1226,7 @@ impl Reader<'_> {
         Ok(avenues_u_m)
     }
 
-    fn perimeter(&self, p: &serde_json::Value) -> Result<Perimeter, SkylineError> {
+    fn perimeter(&self, p: &serde_json::Value) -> Result<Perimeter, ReadError> {
         Ok(Perimeter {
             chamfer_m: self.num(&p["chamfer_m"], "chamfer")?,
             depth_m: self.num(&p["depth_m"], "depth")?,
@@ -1245,7 +1239,7 @@ impl Reader<'_> {
         })
     }
 
-    fn cuts(&self, plan: &serde_json::Value) -> Result<Vec<Cut>, SkylineError> {
+    fn cuts(&self, plan: &serde_json::Value) -> Result<Vec<Cut>, ReadError> {
         let Some(cuts) = plan["cuts"].as_array() else {
             return Ok(Vec::new());
         };
@@ -1267,7 +1261,7 @@ impl Reader<'_> {
             .collect()
     }
 
-    fn open(&self, plan: &serde_json::Value) -> Result<Vec<[[f64; 2]; 2]>, SkylineError> {
+    fn open(&self, plan: &serde_json::Value) -> Result<Vec<[[f64; 2]; 2]>, ReadError> {
         let Some(open) = plan["open"].as_array() else {
             return Ok(Vec::new());
         };
@@ -1286,7 +1280,7 @@ impl Reader<'_> {
         &self,
         plan: &serde_json::Value,
         from: YearsBp,
-    ) -> Result<Vec<YearsBp>, SkylineError> {
+    ) -> Result<Vec<YearsBp>, ReadError> {
         let Some(open) = plan["open"].as_array() else {
             return Ok(Vec::new());
         };
@@ -1301,7 +1295,7 @@ impl Reader<'_> {
             .collect()
     }
 
-    fn widths(&self, plan: &serde_json::Value) -> Result<PlanWidths, SkylineError> {
+    fn widths(&self, plan: &serde_json::Value) -> Result<PlanWidths, ReadError> {
         Ok(PlanWidths {
             avenue_width_m: self.num(&plan["avenue_width_m"], "avenue width")?,
             avenue_pitch_out_m: self.num(&plan["avenue_pitch_out_m"], "avenue pitch")?,
@@ -1315,7 +1309,7 @@ impl Reader<'_> {
         &self,
         plan: &serde_json::Value,
         streets_listed: bool,
-    ) -> Result<i32, SkylineError> {
+    ) -> Result<i32, ReadError> {
         match plan.get("street_at_origin") {
             None if streets_listed => Ok(0),
             None => Err(self.bad("origin street")),
@@ -1323,7 +1317,7 @@ impl Reader<'_> {
         }
     }
 
-    fn clip(&self, plan: &serde_json::Value) -> Result<Vec<[f64; 2]>, SkylineError> {
+    fn clip(&self, plan: &serde_json::Value) -> Result<Vec<[f64; 2]>, ReadError> {
         match plan.get("clip_m") {
             None => Ok(Vec::new()),
             Some(c) => self.points(

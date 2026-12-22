@@ -16,6 +16,7 @@
 //!   230 MB of its whole grids. A region unpacks only the cities that reach it.
 
 use crate::deep_time::YearCe;
+use crate::table_read::{Fault, ReadError};
 use crate::work::Checkpoint;
 use ruzstd::decoding::{BlockDecodingStrategy, FrameDecoder};
 use std::{io::Read, sync::OnceLock};
@@ -164,43 +165,40 @@ fn take_varint(bytes: &mut &[u8]) -> usize {
     }
 }
 
-/// Why a baked epoch could not be read.
-#[derive(Debug, PartialEq)]
-pub struct GhslError(pub String);
-
 /// Parses a baked epoch (the layout in `packaging/bake_ghsl_cities.py`).
-pub fn parse(bytes: &[u8]) -> Result<Epoch, GhslError> {
+pub fn parse(bytes: &[u8]) -> Result<Epoch, ReadError> {
     futures_lite::future::block_on(parse_sliced(bytes, &mut ()))
 }
 
 /// Decodes one zstd block at a time. Completed city grids go straight into the epoch;
 /// only an unfinished record and the decoder's history window carry over between blocks.
-async fn parse_sliced(bytes: &[u8], checkpoint: &mut impl Checkpoint) -> Result<Epoch, GhslError> {
-    let bad = |what: &str| GhslError(what.to_owned());
+async fn parse_sliced(bytes: &[u8], checkpoint: &mut impl Checkpoint) -> Result<Epoch, ReadError> {
     if bytes.len() < 14 || &bytes[..4] != b"TFG1" {
-        return Err(bad("not a TFG1 file"));
+        return Err(Fault::Header("TFG1").into());
     }
     let year = u16::from_le_bytes(bytes[4..6].try_into().unwrap());
     let count = u32::from_le_bytes(bytes[6..10].try_into().unwrap()) as usize;
     let len = u32::from_le_bytes(bytes[10..14].try_into().unwrap()) as usize;
-    let mut packed = bytes[14..].get(..len).ok_or_else(|| bad("short"))?;
+    let mut packed = bytes[14..]
+        .get(..len)
+        .ok_or(Fault::Truncated { at: bytes.len() })?;
     let mut decoder = FrameDecoder::new();
     decoder
         .init(&mut packed)
-        .map_err(|e| GhslError(e.to_string()))?;
+        .map_err(|e| Fault::inflate(e.to_string()))?;
     let mut cities = Vec::new();
     let mut pending = Vec::new();
     while !decoder.is_finished() || decoder.can_collect() > 0 {
         if decoder.can_collect() == 0 {
             decoder
                 .decode_blocks(&mut packed, BlockDecodingStrategy::UptoBlocks(1))
-                .map_err(|e| GhslError(e.to_string()))?;
+                .map_err(|e| Fault::inflate(e.to_string()))?;
         }
         // The last block releases the entire zstd history window. Drain it in slices too.
         std::io::Read::by_ref(&mut decoder)
             .take(128 * 1024)
             .read_to_end(&mut pending)
-            .map_err(|e| GhslError(e.to_string()))?;
+            .map_err(Fault::Inflate)?;
         let mut at = 0;
         while cities.len() < count {
             let Some((city, size)) = city_record(&pending[at..])? else {
@@ -211,18 +209,22 @@ async fn parse_sliced(bytes: &[u8], checkpoint: &mut impl Checkpoint) -> Result<
         }
         pending.drain(..at);
         if cities.len() == count && !pending.is_empty() {
-            return Err(bad("trailing bytes"));
+            return Err(Fault::rule("bytes after the last city").into());
         }
         checkpoint.checkpoint().await;
     }
     if cities.len() != count {
-        return Err(bad("truncated"));
+        return Err(Fault::Mismatch(format!(
+            "{} cities, the header promises {count}",
+            cities.len()
+        ))
+        .into());
     }
     Ok(Epoch { year, cities })
 }
 
 /// A name length, its UTF-8 bytes, two coordinates, cell size and half-width, then the grid.
-fn city_record(bytes: &[u8]) -> Result<Option<(PackedCity, usize)>, GhslError> {
+fn city_record(bytes: &[u8]) -> Result<Option<(PackedCity, usize)>, Fault> {
     let Some(&name_len) = bytes.first() else {
         return Ok(None);
     };
@@ -239,11 +241,11 @@ fn city_record(bytes: &[u8]) -> Result<Option<(PackedCity, usize)>, GhslError> {
     let size = side
         .checked_mul(side)
         .and_then(|n| n.checked_add(start))
-        .ok_or_else(|| GhslError("grid size overflow".into()))?;
+        .ok_or(Fault::rule("grid size overflow"))?;
     let Some(cells) = bytes.get(start..size) else {
         return Ok(None);
     };
-    let name = std::str::from_utf8(&bytes[1..name_end]).map_err(|_| GhslError("name".into()))?;
+    let name = std::str::from_utf8(&bytes[1..name_end]).map_err(|_| Fault::Missing("name"))?;
     Ok(Some((
         PackedCity::from_cells(name.to_owned(), [lat, lon], cell_m, u32::from(half), cells),
         size,

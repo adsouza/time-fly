@@ -1,8 +1,9 @@
 //! Modern mapped building pieces. The bake fits decimetre rectangles inside the source
 //! polygons in the grid's (u,v) frame. A parcel with a courtyard can contribute several
 //! pieces sharing its height. Each piece belongs to exactly one district.
-use super::{PlanBuilding, Skyline, SkylineError, TOWER_M, b64};
+use super::{PlanBuilding, Skyline, TOWER_M, b64};
 use crate::deep_time::CalendarYear;
+use crate::table_read::{Fault, ReadError};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug)]
@@ -13,8 +14,8 @@ pub(super) struct Mapped {
 }
 
 impl Mapped {
-    pub fn parse(data: &serde_json::Value, plan: &Skyline) -> Result<Self, SkylineError> {
-        let bad = || SkylineError(format!("{}: invalid mapped footprints", plan.id));
+    pub fn parse(data: &serde_json::Value, plan: &Skyline) -> Result<Self, ReadError> {
+        let bad = || Fault::rule("invalid mapped footprints").at(&plan.id);
         let year = data["year"]
             .as_i64()
             .and_then(|y| i32::try_from(y).ok())

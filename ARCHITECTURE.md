@@ -233,6 +233,11 @@ These come from the design spec (§19 and §20) and are followed throughout:
   tab storage when locks are unavailable. Resume uses local storage across launches.
   Storage, snapshot, manifest and globe failures keep typed causes until callers decide
   how to recover or display them.
+- An error stays typed until something shows, logs or sends it. The core's table readers share
+  `table_read::ReadError`: a `Fault` and the row it is in. The web worker sends its errors to
+  the page as text, which the page keeps as `WorkerError::Reported`, beside the ways the link
+  itself can fail. The checker refuses `Result<_, String>` in the pure crates, the worker and
+  the shell's state and adapters.
 
 ### Layers in the game crate
 

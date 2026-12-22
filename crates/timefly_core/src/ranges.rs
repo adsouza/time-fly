@@ -3,6 +3,7 @@
 //! Dates are either years before present (`since`, `until`) or calendar years
 //! (`since_ce`, `until_ce`), and every limit is inclusive.
 use crate::deep_time::YearsBp;
+use crate::table_read::{Fault, ReadError};
 use serde::Deserialize;
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -54,24 +55,26 @@ impl Area {
     }
 
     /// Describes the first malformed edge or date, for the table tests.
-    pub fn check(&self) -> Result<(), String> {
+    pub fn check(&self) -> Result<(), Fault> {
         let [s, n] = self.lat;
         let [w, e] = self.lon;
         if !(-90. ..=90.).contains(&s) || !(-90. ..=90.).contains(&n) || s > n {
-            return Err(format!("latitude {s}..{n}"));
+            return Err(Fault::rule(format!("latitude {s}..{n}")));
         }
         if !(-180. ..=180.).contains(&w) || !(-180. ..=180.).contains(&e) || w > e {
-            return Err(format!("longitude {w}..{e}"));
+            return Err(Fault::rule(format!("longitude {w}..{e}")));
         }
         if let (Some(a), Some(b)) = (self.since, self.until)
             && a < b
         {
-            return Err(format!("since {a} is more recent than until {b}"));
+            return Err(Fault::rule(format!(
+                "since {a} is more recent than until {b}"
+            )));
         }
         if let (Some(a), Some(b)) = (self.since_ce, self.until_ce)
             && a > b
         {
-            return Err(format!("since_ce {a} is after until_ce {b}"));
+            return Err(Fault::rule(format!("since_ce {a} is after until_ce {b}")));
         }
         self.except.iter().try_for_each(Area::check)
     }
@@ -83,11 +86,11 @@ pub fn any(areas: &[Area], age: YearsBp, lat: f64, lon: f64) -> bool {
 }
 
 /// Checks every box in `areas`, naming the table in the error.
-pub fn check_all(name: &str, areas: &[Area]) -> Result<(), String> {
+pub fn check_all(name: &str, areas: &[Area]) -> Result<(), ReadError> {
     areas
         .iter()
         .enumerate()
-        .try_for_each(|(i, a)| a.check().map_err(|e| format!("{name}[{i}]: {e}")))
+        .try_for_each(|(i, a)| a.check().map_err(|f| f.at(format_args!("{name}[{i}]"))))
 }
 
 #[cfg(test)]
@@ -133,6 +136,9 @@ mod tests {
             area(r#"{"lat":[0,1],"lon":[0,1]}"#),
             area(r#"{"lat":[1,0],"lon":[0,1]}"#),
         ];
-        assert_eq!(check_all("t", &bad).unwrap_err(), "t[1]: latitude 1..0");
+        assert_eq!(
+            check_all("t", &bad).unwrap_err().to_string(),
+            "t[1]: latitude 1..0"
+        );
     }
 }

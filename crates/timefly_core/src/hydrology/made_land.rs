@@ -39,6 +39,7 @@ use std::sync::OnceLock;
 use serde::Deserialize;
 
 use crate::deep_time::CalendarYear;
+use crate::table_read::{Fault, ReadError};
 
 /// The shipped made land's JSON.
 pub fn made_land_json() -> &'static str {
@@ -109,23 +110,20 @@ impl Piece {
         inside.then_some(nearest)
     }
 
-    fn check(&mut self) -> Result<(), String> {
+    fn check(&mut self) -> Result<(), Fault> {
         if self.ring.len() < 3
             || self.holes.iter().any(|h| h.len() < 3)
             || self.source.trim().is_empty()
             || self.name.trim().is_empty()
         {
-            return Err(format!(
-                "{}: needs three points, a name and a source",
-                self.id
-            ));
+            return Err(Fault::rule("needs three points, a name and a source"));
         }
         if let Some(p) = std::iter::once(&self.ring)
             .chain(&self.holes)
             .flatten()
             .find(|[lat, lon]| !(-90.0..=90.0).contains(lat) || !(-180.0..=180.0).contains(lon))
         {
-            return Err(format!("{}: {p:?} is no [lat, lon]", self.id));
+            return Err(Fault::Place(format!("{p:?}")));
         }
         let lats = self.ring.iter().map(|p| p[0]);
         let lons = self.ring.iter().map(|p| p[1]);
@@ -140,21 +138,21 @@ impl Piece {
 }
 
 /// Parses `{ "comment", "pieces": [{ "id", "name", "made_ce", "source", "ring" }] }`.
-pub fn parse(json: &str) -> Result<Vec<Piece>, String> {
-    let t: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse(json: &str) -> Result<Vec<Piece>, ReadError> {
+    let t: Table = serde_json::from_str(json)?;
     checked(t.pieces)
 }
 
 /// Pieces read from another table (a lake's shore box, [`super::lakemap`]), checked as
 /// [`parse`] checks them.
-pub fn checked(mut pieces: Vec<Piece>) -> Result<Vec<Piece>, String> {
+pub fn checked(mut pieces: Vec<Piece>) -> Result<Vec<Piece>, ReadError> {
     for p in &mut pieces {
-        p.check()?;
+        p.check().map_err(|f| f.at(&p.id))?;
     }
     let mut ids: Vec<&str> = pieces.iter().map(|p| p.id.as_str()).collect();
     ids.sort_unstable();
     if let Some(w) = ids.windows(2).find(|w| w[0] == w[1]) {
-        return Err(format!("{}: listed twice", w[0]));
+        return Err(Fault::Duplicate.at(w[0]));
     }
     Ok(pieces)
 }
@@ -250,7 +248,7 @@ mod tests {
         assert!(parse(r#"{"comment": "", "pieces": [{"id": "a", "name": "A", "made_ce": 1, "source": "", "ring": [[0,0],[0,1],[1,1]]}]}"#).is_err());
         assert!(parse(r#"{"comment": "", "pieces": [{"id": "a", "name": "A", "made_ce": 1, "source": "s", "ring": [[0,0],[0,1]]}]}"#).is_err());
         let twice = SQUARE.replace(r#""id": "b""#, r#""id": "a""#);
-        assert!(parse(&twice).unwrap_err().contains("twice"));
+        assert!(parse(&twice).unwrap_err().to_string().contains("twice"));
     }
 
     #[test]

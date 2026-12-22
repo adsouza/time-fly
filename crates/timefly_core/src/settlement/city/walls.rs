@@ -49,6 +49,7 @@ use crate::landmarks::lines::{Build, Era, Section, Sections};
 use crate::region::grid::RegionGrid;
 use crate::settlement::Style;
 use crate::settlement::recorded::{RecordedCity, shipped_cities};
+use crate::table_read::{Fault, ReadError, list, rows, text};
 use bevy_math::DVec2;
 
 /// A wall encloses the city as it stood this many years before the region's age.
@@ -309,41 +310,38 @@ fn chronology(v: &serde_json::Value) -> Option<CalendarYear> {
 }
 
 /// Parses `walls.json` (module docs).
-pub fn traced_from_json(text: &str) -> Result<Vec<TracedWall>, String> {
-    let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
-    let walls = v["walls"].as_array().ok_or("no walls")?;
-    walls
-        .iter()
-        .map(|w| {
-            let id = w["id"].as_str().ok_or("an id")?.to_owned();
-            let bad = |what: &str| format!("{id}: {what}");
-            let pair = |v: &serde_json::Value| -> Option<[f64; 2]> {
-                Some([v.get(0)?.as_f64()?, v.get(1)?.as_f64()?])
-            };
-            let half = match &w["half_km"] {
-                serde_json::Value::Number(n) => n.as_f64().map(|h| [h, h]),
-                other => pair(other),
-            }
-            .ok_or_else(|| bad("half_km"))?;
-            Ok(TracedWall {
-                city: w["city"].as_str().map(str::to_owned),
-                at: pair(&w["at"]).ok_or_else(|| bad("at"))?,
-                half_m: [half[0] * 1000.0, half[1] * 1000.0],
-                built: chronology(&w["built"]).ok_or_else(|| bad("built"))?,
-                until: match &w["until"] {
-                    serde_json::Value::Null => None,
-                    until => Some(chronology(until).ok_or_else(|| bad("until"))?),
-                },
-                build: match w["build"].as_str() {
-                    Some("masonry") => Build::Masonry,
-                    Some("earth") => Build::Earth,
-                    Some("rampart") => Build::Rampart,
-                    _ => return Err(bad("build")),
-                },
-                id,
-            })
-        })
-        .collect()
+pub fn traced_from_json(text: &str) -> Result<Vec<TracedWall>, ReadError> {
+    let v: serde_json::Value = serde_json::from_str(text)?;
+    rows("wall", list(&v, "walls")?, traced_wall)
+}
+
+/// One wall of `walls.json`.
+fn traced_wall(w: &serde_json::Value) -> Result<TracedWall, Fault> {
+    let pair = |v: &serde_json::Value| -> Option<[f64; 2]> {
+        Some([v.get(0)?.as_f64()?, v.get(1)?.as_f64()?])
+    };
+    let half = match &w["half_km"] {
+        serde_json::Value::Number(n) => n.as_f64().map(|h| [h, h]),
+        other => pair(other),
+    }
+    .ok_or(Fault::Missing("half_km"))?;
+    Ok(TracedWall {
+        id: text(w, "id")?.to_owned(),
+        city: w["city"].as_str().map(str::to_owned),
+        at: pair(&w["at"]).ok_or(Fault::Missing("at"))?,
+        half_m: [half[0] * 1000.0, half[1] * 1000.0],
+        built: chronology(&w["built"]).ok_or(Fault::Missing("built"))?,
+        until: match &w["until"] {
+            serde_json::Value::Null => None,
+            until => Some(chronology(until).ok_or(Fault::Missing("until"))?),
+        },
+        build: match w["build"].as_str() {
+            Some("masonry") => Build::Masonry,
+            Some("earth") => Build::Earth,
+            Some("rampart") => Build::Rampart,
+            _ => return Err(Fault::Missing("build")),
+        },
+    })
 }
 
 /// The traced walls and their sections, each section with the index of its wall.

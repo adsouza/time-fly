@@ -27,6 +27,7 @@
 use crate::deep_time::YearCe;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::frame::FrameBasis;
+use crate::table_read::Fault;
 
 /// A street pack frame's payload (after its Zstandard inflate) starts with this.
 pub const FRAME_MAGIC: &[u8; 3] = b"MS1";
@@ -162,21 +163,24 @@ pub struct FrameDetail {
 /// word; a furniture row is i32 latitude and longitude (ten-millionths of a degree), a kind code
 /// and its detail byte, and a [`Style`] byte. Furniture of a kind this build does not know (or a
 /// crossing without markings) is left out.
-pub fn decode_frame(raw: &[u8]) -> Result<FrameDetail, String> {
-    let bad = |why: &str| format!("street detail frame: {why}");
+pub fn decode_frame(raw: &[u8]) -> Result<FrameDetail, Fault> {
     let body = raw
         .strip_prefix(FRAME_MAGIC)
-        .ok_or_else(|| bad("wrong magic"))?;
+        .ok_or(Fault::Header("street detail"))?;
     let count = |k: usize| {
         body.get(k..k + 4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()) as usize)
     };
     let (Some(sides), Some(furniture)) = (count(0), count(4)) else {
-        return Err(bad("truncated counts"));
+        return Err(Fault::Truncated { at: raw.len() });
     };
     let rows = &body[8..];
-    if rows.len() != sides * SIDES_BYTES + furniture * FURNITURE_BYTES {
-        return Err(bad("row counts disagree with the body"));
+    let expected = sides * SIDES_BYTES + furniture * FURNITURE_BYTES;
+    if rows.len() != expected {
+        return Err(Fault::Length {
+            found: rows.len(),
+            expected,
+        });
     }
     let (side_rows, furniture_rows) = rows.split_at(sides * SIDES_BYTES);
     let i32_at = |r: &[u8], k: usize| i32::from_le_bytes(r[k..k + 4].try_into().unwrap());

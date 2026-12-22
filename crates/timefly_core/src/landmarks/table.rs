@@ -4,6 +4,7 @@
 
 use crate::deep_time::CalendarYear;
 use crate::landmarks::params::Params;
+use crate::table_read::ReadError;
 use serde::Deserialize;
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -226,9 +227,9 @@ struct RawStage {
 }
 
 impl TryFrom<RawStage> for Stage {
-    type Error = String;
+    type Error = ReadError;
 
-    fn try_from(raw: RawStage) -> Result<Stage, String> {
+    fn try_from(raw: RawStage) -> Result<Stage, ReadError> {
         Ok(Stage {
             from: raw.from,
             state: raw.state,

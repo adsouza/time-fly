@@ -11,6 +11,7 @@ use std::sync::OnceLock;
 use serde::Deserialize;
 
 use crate::deep_time::CalendarYear;
+use crate::table_read::{Fault, ReadError};
 
 /// Compiled-in historical lake polygons.
 pub const HISTORICAL_LAKES_JSON: &str =
@@ -126,30 +127,29 @@ impl HistoricalLake {
         })
     }
 
-    fn check(&mut self) -> Result<(), String> {
+    fn check(&mut self) -> Result<(), Fault> {
         if self.ring.len() < 3
             || self.holes.iter().any(|h| h.len() < 3)
             || self.id.trim().is_empty()
             || self.name.trim().is_empty()
             || self.source.trim().is_empty()
         {
-            return Err(format!(
-                "{}: needs id, name, source and rings with at least three points",
-                self.id
+            return Err(Fault::rule(
+                "needs id, name, source and rings with at least three points",
             ));
         }
         if !self.level_m.is_finite() {
-            return Err(format!("{}: non-finite level_m", self.id));
+            return Err(Fault::Missing("level_m"));
         }
         if self.from_ce.is_some_and(|f| f >= self.until_ce) {
-            return Err(format!("{}: from_ce must be before until_ce", self.id));
+            return Err(Fault::rule("from_ce must be before until_ce"));
         }
         if let Some(p) = std::iter::once(&self.ring)
             .chain(&self.holes)
             .flatten()
             .find(|[lat, lon]| !(-90.0..=90.0).contains(lat) || !(-180.0..=180.0).contains(lon))
         {
-            return Err(format!("{}: {p:?} is no [lat, lon]", self.id));
+            return Err(Fault::Place(format!("{p:?}")));
         }
         let lats = self.ring.iter().map(|p| p[0]);
         let lons = self.ring.iter().map(|p| p[1]);
@@ -166,15 +166,15 @@ impl HistoricalLake {
 }
 
 /// Parses and validates a historical lakes JSON table.
-pub fn parse(json: &str) -> Result<Vec<HistoricalLake>, String> {
-    let mut table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse(json: &str) -> Result<Vec<HistoricalLake>, ReadError> {
+    let mut table: Table = serde_json::from_str(json)?;
     for lake in &mut table.lakes {
-        lake.check()?;
+        lake.check().map_err(|f| f.at(&lake.id))?;
     }
     let mut ids: Vec<&str> = table.lakes.iter().map(|l| l.id.as_str()).collect();
     ids.sort_unstable();
     if let Some(w) = ids.windows(2).find(|w| w[0] == w[1]) {
-        return Err(format!("{}: listed twice", w[0]));
+        return Err(Fault::Duplicate.at(w[0]));
     }
     Ok(table.lakes)
 }

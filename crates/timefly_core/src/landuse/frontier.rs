@@ -20,6 +20,7 @@
 //! clears it, and across an edge it fades over twice that width.
 
 use crate::deep_time::YearCe;
+use crate::table_read::ReadError;
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -62,8 +63,8 @@ impl Frontier {
 }
 
 /// The frontiers in `json` (the contact table's form), in table order.
-pub fn parse(json: &str) -> Result<Vec<Frontier>, String> {
-    let file: File = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse(json: &str) -> Result<Vec<Frontier>, ReadError> {
+    let file: File = serde_json::from_str(json)?;
     Ok(file
         .areas
         .into_iter()

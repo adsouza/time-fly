@@ -10,15 +10,15 @@
 //!   ([`lawn_m`]); the equipment fills it ([`Era::Painted`]: every mapped playground stands
 //!   today).
 
-use std::io::Read;
 use std::sync::OnceLock;
 
 use super::playgrounds::{Era, Playground};
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::FrameBasis;
 use crate::settlement::layout::OrientedRect;
+use crate::table_read::{Fault, ReadError, packed_rows};
 
-const MAGIC: &[u8; 4] = b"TPG1";
+const MAGIC: &str = "TPG1";
 const ROW_BYTES: usize = 14;
 /// Metres in a degree of latitude.
 pub(super) const DEGREE_M: f64 = std::f64::consts::PI * 6_371_000.0 / 180.0;
@@ -123,25 +123,11 @@ pub fn lawn_m(half: [f64; 2]) -> f64 {
 }
 
 /// The playgrounds in a `TPG1` table (module docs), sorted by latitude.
-pub fn parse(bytes: &[u8]) -> Result<Vec<MappedPlayground>, String> {
-    let bad = |why: &str| format!("mapped playgrounds: {why}");
-    if bytes.len() < 8 || &bytes[..4] != MAGIC {
-        return Err(bad("not a TPG1 table"));
-    }
-    let count = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as usize;
-    let mut raw = Vec::with_capacity(count * ROW_BYTES);
-    ruzstd::decoding::StreamingDecoder::new(&bytes[8..])
-        .map_err(|e| bad(&e.to_string()))?
-        .read_to_end(&mut raw)
-        .map_err(|e| bad(&e.to_string()))?;
-    if raw.len() != count * ROW_BYTES {
-        return Err(bad("row count disagrees with the body"));
-    }
+pub fn parse(bytes: &[u8]) -> Result<Vec<MappedPlayground>, ReadError> {
+    let raw = packed_rows::<ROW_BYTES>(bytes, MAGIC)?;
     let i32_at = |r: &[u8], k: usize| i32::from_le_bytes(r[k..k + 4].try_into().unwrap());
     let u16_at = |r: &[u8], k: usize| u16::from_le_bytes(r[k..k + 2].try_into().unwrap());
     let rows: Vec<_> = raw
-        .as_chunks::<ROW_BYTES>()
-        .0
         .iter()
         .map(|r| MappedPlayground {
             lat: f64::from(i32_at(r, 0)) * 1e-7,
@@ -154,7 +140,7 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<MappedPlayground>, String> {
         })
         .collect();
     if !rows.is_sorted_by(|a, b| a.lat <= b.lat) {
-        return Err(bad("rows not sorted by latitude"));
+        return Err(Fault::Order("the rows (latitude)").into());
     }
     Ok(rows)
 }
@@ -205,7 +191,7 @@ mod tests {
             body.extend(b.to_le_bytes());
             body.extend(bearing.to_le_bytes());
         }
-        let mut out = MAGIC.to_vec();
+        let mut out = MAGIC.as_bytes().to_vec();
         out.extend((rows.len() as u32).to_le_bytes());
         out.extend(ruzstd::encoding::compress_to_vec(
             body.as_slice(),

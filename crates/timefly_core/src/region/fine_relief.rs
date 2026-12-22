@@ -25,6 +25,7 @@
 //!   floors that seat the pass's rivers lie on the canyon's bed.
 
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use crate::table_read::{Fault, ReadError, inflated};
 use bevy_math::DVec3;
 use std::sync::{LazyLock, OnceLock};
 
@@ -108,15 +109,13 @@ impl ReliefBox {
 }
 
 /// `n` i16 samples from a zstd frame.
-fn decode(frame: &[u8], n: usize) -> Result<Vec<i16>, String> {
-    use std::io::Read;
-    let mut raw = Vec::new();
-    ruzstd::decoding::StreamingDecoder::new(frame)
-        .map_err(|e| format!("zstd: {e}"))?
-        .read_to_end(&mut raw)
-        .map_err(|e| format!("zstd: {e}"))?;
+fn decode(frame: &[u8], n: usize) -> Result<Vec<i16>, Fault> {
+    let raw = inflated(frame)?;
     if raw.len() != n * 2 {
-        return Err("the samples don't fill the lattice".into());
+        return Err(Fault::Length {
+            found: raw.len(),
+            expected: n * 2,
+        });
     }
     Ok(raw
         .as_chunks::<2>()
@@ -137,42 +136,38 @@ pub struct FineRelief {
     pub boxes: Vec<ReliefBox>,
 }
 
-/// Why the file was refused.
-#[derive(Debug, PartialEq)]
-pub struct ReliefError(pub String);
-
 struct Reader<'a> {
     bytes: &'a [u8],
     at: usize,
 }
 
 impl<'a> Reader<'a> {
-    fn take(&mut self, n: usize) -> Result<&'a [u8], ReliefError> {
+    fn take(&mut self, n: usize) -> Result<&'a [u8], Fault> {
         let end = self.at.checked_add(n).filter(|&e| e <= self.bytes.len());
-        let end = end.ok_or_else(|| ReliefError("the file ends early".into()))?;
+        let end = end.ok_or(Fault::Truncated { at: self.at })?;
         let out = &self.bytes[self.at..end];
         self.at = end;
         Ok(out)
     }
-    fn u8(&mut self) -> Result<u8, ReliefError> {
+    fn u8(&mut self) -> Result<u8, Fault> {
         Ok(self.take(1)?[0])
     }
-    fn u16(&mut self) -> Result<u16, ReliefError> {
+    fn u16(&mut self) -> Result<u16, Fault> {
         Ok(u16::from_le_bytes(
             self.take(2)?.try_into().expect("2 bytes"),
         ))
     }
-    fn u32(&mut self) -> Result<u32, ReliefError> {
+    fn u32(&mut self) -> Result<u32, Fault> {
         Ok(u32::from_le_bytes(
             self.take(4)?.try_into().expect("4 bytes"),
         ))
     }
-    fn i32(&mut self) -> Result<i32, ReliefError> {
+    fn i32(&mut self) -> Result<i32, Fault> {
         Ok(i32::from_le_bytes(
             self.take(4)?.try_into().expect("4 bytes"),
         ))
     }
-    fn f32(&mut self) -> Result<f32, ReliefError> {
+    fn f32(&mut self) -> Result<f32, Fault> {
         Ok(f32::from_le_bytes(
             self.take(4)?.try_into().expect("4 bytes"),
         ))
@@ -181,40 +176,44 @@ impl<'a> Reader<'a> {
 
 impl FineRelief {
     /// Parses and decodes every box, refusing a box whose samples don't decode.
-    pub fn parse(bytes: &[u8]) -> Result<FineRelief, ReliefError> {
+    pub fn parse(bytes: &[u8]) -> Result<FineRelief, ReadError> {
         let relief = Self::parse_lazy(bytes)?;
         for b in &relief.boxes {
             let resid = decode(&b.frame, b.rows * b.cols)
-                .map_err(|e| ReliefError(format!("box {}: {e}", b.id)))?;
+                .map_err(|f| f.at(format_args!("box {}", b.id)))?;
             b.decoded.set(resid).expect("not decoded yet");
         }
         Ok(relief)
     }
 
     /// Parses the boxes' headers, leaving each box's samples to be decoded on first read.
-    pub fn parse_lazy(bytes: &[u8]) -> Result<FineRelief, ReliefError> {
+    pub fn parse_lazy(bytes: &[u8]) -> Result<FineRelief, ReadError> {
         let mut r = Reader { bytes, at: 0 };
         if r.take(8)? != MAGIC {
-            return Err(ReliefError("not a fine relief file (bad magic)".into()));
+            return Err(Fault::Header("fine relief").into());
         }
         let version = r.u32()?;
         if version != 1 {
-            return Err(ReliefError(format!("unknown version {version}")));
+            return Err(Fault::Version {
+                found: version,
+                expected: 1,
+            }
+            .into());
         }
         let count = r.u32()?;
         let mut boxes = Vec::new();
         for _ in 0..count {
             let n = r.u8()? as usize;
             let id = String::from_utf8(r.take(n)?.to_vec())
-                .map_err(|_| ReliefError("an id is not UTF-8".into()))?;
-            let bad = |what: &str| ReliefError(format!("box {id}: {what}"));
+                .map_err(|_| Fault::rule("an id is not UTF-8"))?;
+            let bad = |fault: Fault| fault.at(format_args!("box {id}"));
             let (south_as, west_as) = (r.i32()?, r.i32()?);
             let (step_as, rows, cols) = (r.u16()?, r.u16()? as usize, r.u16()? as usize);
             let feather_m = f64::from(r.f32()?);
             let len = r.u32()? as usize;
             let frame = r.take(len)?;
             if step_as == 0 || rows < 2 || cols < 2 || feather_m.is_nan() || feather_m < 0.0 {
-                return Err(bad("bad lattice"));
+                return Err(bad(Fault::rule("bad lattice")));
             }
             let as_deg = |x: f64| x / 3600.0;
             let mut b = ReliefBox {
@@ -235,7 +234,7 @@ impl FineRelief {
                 || !(-180.0..=180.0).contains(&b.west)
                 || !(-180.0..=180.0).contains(&b.east())
             {
-                return Err(bad("off the globe"));
+                return Err(bad(Fault::Place("the box".into())));
             }
             let dir = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon)).0;
             b.centre = dir(0.5 * (b.south + b.north()), 0.5 * (b.west + b.east()));
@@ -252,7 +251,11 @@ impl FineRelief {
             boxes.push(b);
         }
         if r.at != bytes.len() {
-            return Err(ReliefError("bytes after the last box".into()));
+            return Err(Fault::Length {
+                found: bytes.len(),
+                expected: r.at,
+            }
+            .into());
         }
         Ok(FineRelief { boxes })
     }

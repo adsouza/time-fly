@@ -19,6 +19,8 @@ pub mod sites;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
+use crate::table_read::{Fault, ReadError};
+
 /// A model that takes no parameters: its generator draws one fixed landmark.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -304,11 +306,12 @@ impl Params {
 
     /// Parses `params` as the parameters of `model`; the error names the model and what is
     /// wrong with them.
-    pub fn parse(model: &str, params: Map<String, Value>) -> Result<Params, String> {
+    pub fn parse(model: &str, params: Map<String, Value>) -> Result<Params, ReadError> {
         let mut tagged = Map::new();
         tagged.insert("model".into(), Value::String(model.into()));
         tagged.insert("params".into(), Value::Object(params));
-        serde_json::from_value(Value::Object(tagged)).map_err(|e| format!("model {model}: {e}"))
+        serde_json::from_value(Value::Object(tagged))
+            .map_err(|e| Fault::Json(e).at(format_args!("model {model}")))
     }
 
     /// The lattice (m) on which the shell samples the drawn ground under the landmark, where

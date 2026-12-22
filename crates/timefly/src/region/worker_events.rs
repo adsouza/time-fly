@@ -4,15 +4,17 @@
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 
+use super::worker::WorkerError;
+
 /// Lifecycle, memory, pass, and fallback events emitted by `region::worker`.
 #[derive(Message, Clone, Debug)]
 pub enum RegionWorkerEvent {
     Broke {
-        error: String,
+        error: WorkerError,
     },
     Ready,
     SetupFailed {
-        error: String,
+        error: WorkerError,
     },
     Memory {
         mib: u64,
@@ -29,7 +31,7 @@ pub enum RegionWorkerEvent {
     },
     PassFailed {
         age: YearsBp,
-        error: String,
+        error: WorkerError,
     },
     PassStartedForPage {
         age: YearsBp,
@@ -43,7 +45,7 @@ pub enum RegionWorkerEvent {
         mobile: bool,
     },
     CouldNotStart {
-        error: String,
+        error: WorkerError,
     },
     Starting {
         table_bytes: usize,
@@ -55,7 +57,7 @@ pub enum RegionWorkerEvent {
         prep_ms: f64,
     },
     RegionFallback {
-        error: String,
+        error: WorkerError,
     },
 }
 
@@ -182,11 +184,11 @@ mod tests {
         let subscriber = Registry::default().with(capture.clone());
         let events = [
             RegionWorkerEvent::Broke {
-                error: "boom".into(),
+                error: WorkerError::Reported("boom".into()),
             },
             RegionWorkerEvent::Ready,
             RegionWorkerEvent::SetupFailed {
-                error: "bad setup".into(),
+                error: WorkerError::Reported("bad setup".into()),
             },
             RegionWorkerEvent::Memory {
                 mib: 64,
@@ -203,7 +205,7 @@ mod tests {
             },
             RegionWorkerEvent::PassFailed {
                 age: YearsBp(1000.0),
-                error: "no grid".into(),
+                error: WorkerError::Reported("no grid".into()),
             },
             RegionWorkerEvent::PassStartedForPage {
                 age: YearsBp(1000.0),
@@ -215,7 +217,7 @@ mod tests {
                 mobile: true,
             },
             RegionWorkerEvent::CouldNotStart {
-                error: "unsupported".into(),
+                error: WorkerError::Reported("unsupported".into()),
             },
             RegionWorkerEvent::Starting {
                 table_bytes: 1024,
@@ -227,7 +229,7 @@ mod tests {
                 prep_ms: 10.1,
             },
             RegionWorkerEvent::RegionFallback {
-                error: "missing".into(),
+                error: WorkerError::Reported("missing".into()),
             },
         ];
         tracing::subscriber::with_default(subscriber, || {

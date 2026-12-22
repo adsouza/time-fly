@@ -6,6 +6,8 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
+use crate::table_read::{Fault, ReadError, list, number, rows, text};
+
 /// The shipped table's JSON.
 pub const LAKE_LEVELS_JSON: &str = include_str!("../../../../data/hydrology/lake_levels.json");
 
@@ -29,47 +31,31 @@ pub struct LakeLevel {
 /// Parses a lake level table: `{ "lakes": [{ "name", "lat", "lon", "level_m", "source",
 /// "note", "overview_m"?, "endorheic"?, "endorheic_source"? }] }`; `endorheic: true` needs an
 /// `endorheic_source`.
-pub fn parse_lake_levels(json: &str) -> Result<Vec<LakeLevel>, String> {
-    let v: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-    let lakes = v["lakes"].as_array().ok_or("no \"lakes\" array")?;
-    lakes
-        .iter()
-        .enumerate()
-        .map(|(k, l)| {
-            let text = |key: &str| {
-                l[key]
-                    .as_str()
-                    .map(str::to_owned)
-                    .ok_or(format!("lake {k}: no \"{key}\""))
-            };
-            let number = |key: &str| {
-                l[key]
-                    .as_f64()
-                    .filter(|x| x.is_finite())
-                    .ok_or(format!("lake {k}: no finite \"{key}\""))
-            };
-            let (lat, lon) = (number("lat")?, number("lon")?);
-            if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
-                return Err(format!("lake {k}: lat {lat}, lon {lon} out of range"));
-            }
-            let endorheic = l["endorheic"].as_bool().unwrap_or(false);
-            if endorheic && text("endorheic_source").is_err() {
-                return Err(format!(
-                    "lake {k}: endorheic without an \"endorheic_source\""
-                ));
-            }
-            Ok(LakeLevel {
-                name: text("name")?,
-                lat,
-                lon,
-                level_m: number("level_m")? as f32,
-                overview_m: l["overview_m"].as_f64().map(|x| x as f32),
-                source: text("source")?,
-                note: text("note")?,
-                endorheic,
-            })
-        })
-        .collect()
+pub fn parse_lake_levels(json: &str) -> Result<Vec<LakeLevel>, ReadError> {
+    let v: Value = serde_json::from_str(json)?;
+    rows("lake", list(&v, "lakes")?, lake_level)
+}
+
+/// One lake of the table.
+fn lake_level(l: &Value) -> Result<LakeLevel, Fault> {
+    let (lat, lon) = (number(l, "lat")?, number(l, "lon")?);
+    if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+        return Err(Fault::Place(format!("lat {lat}, lon {lon}")));
+    }
+    let endorheic = l["endorheic"].as_bool().unwrap_or(false);
+    if endorheic {
+        text(l, "endorheic_source")?;
+    }
+    Ok(LakeLevel {
+        name: text(l, "name")?.to_owned(),
+        lat,
+        lon,
+        level_m: number(l, "level_m")? as f32,
+        overview_m: l["overview_m"].as_f64().map(|x| x as f32),
+        source: text(l, "source")?.to_owned(),
+        note: text(l, "note")?.to_owned(),
+        endorheic,
+    })
 }
 
 /// The shipped table, parsed once. Its tests guarantee it parses.
@@ -137,7 +123,12 @@ mod tests {
         assert!(parse_lake_levels("{}").is_err());
         let missing =
             r#"{"lakes": [{"name": "x", "lat": 1.0, "lon": 2.0, "source": "", "note": ""}]}"#;
-        assert!(parse_lake_levels(missing).unwrap_err().contains("level_m"));
+        assert!(
+            parse_lake_levels(missing)
+                .unwrap_err()
+                .to_string()
+                .contains("level_m")
+        );
         let far = r#"{"lakes": [{"name": "x", "lat": 91.0, "lon": 2.0, "level_m": 1.0, "source": "", "note": ""}]}"#;
         assert!(parse_lake_levels(far).is_err());
         let ok = r#"{"lakes": [{"name": "x", "lat": 1.0, "lon": 2.0, "level_m": 1.5, "source": "s", "note": ""}]}"#;
@@ -147,6 +138,7 @@ mod tests {
         assert!(
             parse_lake_levels(uncited)
                 .unwrap_err()
+                .to_string()
                 .contains("endorheic_source")
         );
     }

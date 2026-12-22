@@ -25,6 +25,7 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::hydrology::EraHydrology;
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
+use timefly_core::region::grid_codec::GridDecodeError;
 use timefly_worldgen::pass::HydroInputs;
 use timefly_worldgen::remote::{
     ClimateKeys, FromWorker, GenerateRequest, GridKey, LandUseKeys, PassRequest, ToWorker,
@@ -156,11 +157,36 @@ impl GridKeys {
     }
 }
 
+/// Why the worker did not make an era or a region, so that the page makes it.
+#[derive(Clone, Debug, PartialEq, thiserror::Error)]
+pub enum WorkerError {
+    #[error("no worker")]
+    NoWorker,
+    /// The browser could not start it, run it or post to it, in the browser's words.
+    #[error("{0}")]
+    Browser(String),
+    /// Its own error, which crosses from its thread as text.
+    #[error("{0}")]
+    Reported(String),
+    #[error("unreadable reply: {0}")]
+    Unreadable(#[source] GridDecodeError),
+    /// A reply of this kind that is not what was asked for.
+    #[error("{0} reply did not match its request")]
+    Mismatched(&'static str),
+    #[error("the worker sent no era back")]
+    NoEra,
+    #[error("the worker was not asked for this pass")]
+    NotAsked,
+    /// It took too long over this stage.
+    #[error("worker {0} timed out")]
+    TimedOut(&'static str),
+}
+
 /// One message from the worker, or word that it broke.
 #[derive(Debug)]
 pub enum Incoming {
     Message(Vec<u8>),
-    Broken(String),
+    Broken(WorkerError),
 }
 
 /// How messages reach the worker and come back: the browser's `Worker` on the web, the engine
@@ -183,18 +209,18 @@ pub struct Made {
 enum Health {
     Starting,
     Ready,
-    Broken(String),
+    Broken(WorkerError),
 }
 
 /// An era the worker ran for the game and its compute there (ms), or why it could not.
-pub type EraBack = Result<(Arc<EraHydrology>, f64), String>;
+pub type EraBack = Result<(Arc<EraHydrology>, f64), WorkerError>;
 
 /// What a pass's reply gives whoever awaits it: the era with the worker's time, or why not.
-fn era_outcome(era: Option<Arc<EraHydrology>>, error: Option<String>, ms: f64) -> EraBack {
+fn era_outcome(era: Option<Arc<EraHydrology>>, error: Option<WorkerError>, ms: f64) -> EraBack {
     match (era, error) {
         (Some(era), None) => Ok((era, ms)),
         (_, Some(e)) => Err(e),
-        (None, None) => Err("the worker sent no era back".to_owned()),
+        (None, None) => Err(WorkerError::NoEra),
     }
 }
 
@@ -227,7 +253,7 @@ pub struct Link {
     waiting_since: Option<f64>,
     next_id: u32,
     pass: Option<PassRequest>,
-    finished: HashMap<u32, Result<Made, String>>,
+    finished: HashMap<u32, Result<Made, WorkerError>>,
     made: u32,
     fell_back: u32,
     /// The worker's wasm memory as it last reported it, in bytes.
@@ -261,14 +287,14 @@ impl Link {
         }
     }
 
-    fn broken(&self) -> Option<&str> {
+    fn broken(&self) -> Option<&WorkerError> {
         match &self.health {
             Health::Broken(why) => Some(why),
             _ => None,
         }
     }
 
-    fn retire(&mut self, why: String) {
+    fn retire(&mut self, why: WorkerError) {
         self.port.stop();
         self.health = Health::Broken(why);
         self.keys = GridKeys::default();
@@ -309,7 +335,7 @@ impl Link {
             }
             let taken = match FromWorker::from_bytes(&bytes) {
                 Ok(reply) => self.take_reply(reply),
-                Err(e) => Err(format!("unreadable reply: {e}")),
+                Err(e) => Err(WorkerError::Unreadable(e)),
             };
             if let Err(why) = taken {
                 self.retire(why);
@@ -319,7 +345,7 @@ impl Link {
     }
 
     /// Takes one reply in; an `Err` names why the link must retire.
-    fn take_reply(&mut self, reply: FromWorker) -> Result<(), String> {
+    fn take_reply(&mut self, reply: FromWorker) -> Result<(), WorkerError> {
         match reply {
             FromWorker::Ready => {
                 self.events.push(super::RegionWorkerEvent::Ready);
@@ -330,6 +356,7 @@ impl Link {
                 Ok(())
             }
             FromWorker::SetupFailed(why) => {
+                let why = WorkerError::Reported(why);
                 self.events
                     .push(super::RegionWorkerEvent::SetupFailed { error: why.clone() });
                 Err(why)
@@ -340,12 +367,12 @@ impl Link {
                 error,
                 ms,
                 era,
-            } => self.pass_done(id, age, error, ms, era),
+            } => self.pass_done(id, age, error.map(WorkerError::Reported), ms, era),
             FromWorker::Done { id, run, ms } => self.region_done(id, *run, ms),
             FromWorker::Failed { id, error } => {
                 if self.in_flight.contains_key(&id) {
                     self.waiting_since = None;
-                    self.finished.insert(id, Err(error));
+                    self.finished.insert(id, Err(WorkerError::Reported(error)));
                 }
                 Ok(())
             }
@@ -374,15 +401,15 @@ impl Link {
         &mut self,
         id: u32,
         age: YearsBp,
-        error: Option<String>,
+        error: Option<WorkerError>,
         ms: f64,
         era: Option<Arc<EraHydrology>>,
-    ) -> Result<(), String> {
+    ) -> Result<(), WorkerError> {
         let Some(expected) = self.passes.remove(&id) else {
             return Ok(());
         };
         if !expected.matches(age, era.as_deref(), error.is_some()) {
-            return Err("hydrology reply did not match its request".into());
+            return Err(WorkerError::Mismatched("hydrology"));
         }
         if error.is_some() && self.pass.as_ref().is_some_and(|p| p.id == id) {
             self.pass = None;
@@ -408,13 +435,13 @@ impl Link {
     }
 
     /// A region's reply, checked against its request.
-    fn region_done(&mut self, id: u32, run: RegionRun, ms: f64) -> Result<(), String> {
+    fn region_done(&mut self, id: u32, run: RegionRun, ms: f64) -> Result<(), WorkerError> {
         // A result may already have been posted when its owner cancelled.
         let Some(expected) = self.in_flight.get(&id) else {
             return Ok(());
         };
         if expected.spec != run.grid.spec {
-            return Err("region reply did not match its request".into());
+            return Err(WorkerError::Mismatched("region"));
         }
         self.waiting_since = None;
         self.finished.insert(id, Ok(Made { run, worker_ms: ms }));
@@ -472,11 +499,11 @@ impl Link {
         match self.awaiting.get(&id) {
             Some(Some(_)) => self.awaiting.remove(&id).flatten(),
             Some(None) => {
-                let why = self.broken()?.to_owned();
+                let why = self.broken()?.clone();
                 self.forget_era(id);
                 Some(Err(why))
             }
-            None => Some(Err("the worker was not asked for this pass".to_owned())),
+            None => Some(Err(WorkerError::NotAsked)),
         }
     }
 
@@ -634,7 +661,7 @@ impl Link {
     }
 
     /// Region `id`'s outcome, once it is in: an error when the worker could not make it.
-    pub fn poll(&mut self, id: u32) -> Option<Result<Made, String>> {
+    pub fn poll(&mut self, id: u32) -> Option<Result<Made, WorkerError>> {
         self.pump();
         if let Some(done) = self.finished.remove(&id) {
             self.in_flight.remove(&id);
@@ -644,7 +671,7 @@ impl Link {
             }
             return Some(done);
         }
-        let why = self.broken()?.to_owned();
+        let why = self.broken()?.clone();
         self.in_flight.remove(&id);
         self.fell_back += 1;
         Some(Err(why))
@@ -689,7 +716,7 @@ impl Link {
             let stage = if starting { "setup" } else { "generation" };
             self.events
                 .push(super::RegionWorkerEvent::TimedOut { stage });
-            self.retire(format!("worker {stage} timed out"));
+            self.retire(WorkerError::TimedOut(stage));
         }
     }
 
@@ -757,7 +784,7 @@ pub fn start_pass(p: &HydroInputs) -> Option<u32> {
 pub fn take_era(id: u32) -> Option<EraBack> {
     LINK.with_borrow_mut(|l| match l.as_mut() {
         Some(l) => l.take_era(id),
-        None => Some(Err("no worker".to_owned())),
+        None => Some(Err(WorkerError::NoWorker)),
     })
 }
 
@@ -814,7 +841,7 @@ mod web {
     use wasm_bindgen::JsCast;
     use wasm_bindgen::closure::Closure;
 
-    use super::{Incoming, Port};
+    use super::{Incoming, Port, WorkerError};
 
     /// The worker script, beside the page.
     pub const WORKER_URL: &str = "region-worker.js";
@@ -827,7 +854,7 @@ mod web {
     }
 
     impl WebPort {
-        pub fn start() -> Result<WebPort, String> {
+        pub fn start() -> Result<WebPort, WorkerError> {
             let options = web_sys::WorkerOptions::new();
             options.set_type(web_sys::WorkerType::Module);
             // The page's build tag (`?v=<commit>`, index.html), so the worker loads this
@@ -837,32 +864,33 @@ mod web {
                 .and_then(|t| t.as_string())
                 .unwrap_or_default();
             let worker = web_sys::Worker::new_with_options(&format!("{WORKER_URL}{tag}"), &options)
-                .map_err(|e| format!("{e:?}"))?;
+                .map_err(|e| WorkerError::Browser(format!("{e:?}")))?;
             let inbox: Rc<RefCell<Vec<Incoming>>> = Rc::default();
             let messages = inbox.clone();
             let on_message = Closure::<dyn FnMut(_)>::new(move |event: web_sys::MessageEvent| {
                 let data = event.data();
                 let incoming = match data.dyn_ref::<js_sys::ArrayBuffer>() {
                     Some(buffer) => Incoming::Message(js_sys::Uint8Array::new(buffer).to_vec()),
-                    None => Incoming::Broken(
+                    None => Incoming::Broken(WorkerError::Browser(
                         js_sys::Reflect::get(&data, &"error".into())
                             .ok()
                             .and_then(|e| e.as_string())
                             .unwrap_or_else(|| "the worker sent something unexpected".into()),
-                    ),
+                    )),
                 };
                 messages.borrow_mut().push(incoming);
             });
             let errors = inbox.clone();
             let on_error = Closure::<dyn FnMut(_)>::new(move |event: web_sys::ErrorEvent| {
                 let message = event.message();
+                let why = if message.is_empty() {
+                    "the worker failed to start".into()
+                } else {
+                    message
+                };
                 errors
                     .borrow_mut()
-                    .push(Incoming::Broken(if message.is_empty() {
-                        "the worker failed to start".into()
-                    } else {
-                        message
-                    }));
+                    .push(Incoming::Broken(WorkerError::Browser(why)));
             });
             worker.set_onmessage(Some(on_message.as_ref().unchecked_ref()));
             worker.set_onerror(Some(on_error.as_ref().unchecked_ref()));
@@ -889,7 +917,9 @@ mod web {
             if let Err(e) = self.worker.post_message_with_transfer(&buffer, &transfer) {
                 self.inbox
                     .borrow_mut()
-                    .push(Incoming::Broken(format!("could not post: {e:?}")));
+                    .push(Incoming::Broken(WorkerError::Browser(format!(
+                        "could not post: {e:?}"
+                    ))));
             }
         }
 
@@ -942,9 +972,7 @@ pub(crate) fn start_worker(
         Ok(port) => port,
         Err(e) => {
             set_why_not("the worker could not start");
-            events.write(super::RegionWorkerEvent::CouldNotStart {
-                error: e.to_string(),
-            });
+            events.write(super::RegionWorkerEvent::CouldNotStart { error: e });
             return;
         }
     };
@@ -1011,7 +1039,7 @@ impl WorkerRun {
     pub fn poll(&mut self) -> WorkerPoll {
         let Some(outcome) = LINK.with_borrow_mut(|l| match l.as_mut() {
             Some(l) => l.poll(self.id),
-            None => Some(Err("the link is gone".to_owned())),
+            None => Some(Err(WorkerError::NoWorker)),
         }) else {
             return WorkerPoll::Pending;
         };
@@ -1399,7 +1427,7 @@ mod tests {
         impl Port for Dead {
             fn post(&mut self, _: Vec<u8>) {}
             fn take(&mut self) -> Vec<Incoming> {
-                vec![Incoming::Broken("gone".into())]
+                vec![Incoming::Broken(WorkerError::Browser("gone".into()))]
             }
         }
         let pass = crate::hydro::job::tests::tiny_inputs(
@@ -1418,7 +1446,7 @@ mod tests {
             fn take(&mut self) -> Vec<Incoming> {
                 self.0 += 1;
                 if self.0 > 1 {
-                    vec![Incoming::Broken("gone".into())]
+                    vec![Incoming::Broken(WorkerError::Browser("gone".into()))]
                 } else {
                     Vec::new()
                 }
@@ -1428,7 +1456,7 @@ mod tests {
         let id = link.start_pass(&pass).unwrap();
         assert_eq!(
             link.take_era(id).map(|r| r.map(|_| ())),
-            Some(Err("gone".to_owned()))
+            Some(Err(WorkerError::Browser("gone".into())))
         );
     }
 
@@ -1482,11 +1510,17 @@ mod tests {
         link.pump();
         assert!(link.health == Health::Ready && link.broken().is_none());
         link.pump();
-        assert_eq!(link.broken(), Some("no tables"));
+        assert_eq!(
+            link.broken(),
+            Some(&WorkerError::Reported("no tables".into()))
+        );
         assert_eq!(link.memory, 64 << 20, "nothing read after it retired");
         // A retired link reads nothing more.
         link.pump();
-        assert_eq!(link.broken(), Some("no tables"));
+        assert_eq!(
+            link.broken(),
+            Some(&WorkerError::Reported("no tables".into()))
+        );
     }
 
     #[test]
@@ -1498,8 +1532,7 @@ mod tests {
             Vec::new(),
         );
         link.pump();
-        let why = link.broken().expect("retired");
-        assert!(why.starts_with("unreadable reply: "), "{why}");
+        assert!(matches!(link.broken(), Some(WorkerError::Unreadable(_))));
     }
 
     /// A reply to a pass no one sent, or a region no one awaits, is ignored.
@@ -1513,12 +1546,12 @@ mod tests {
     #[test]
     fn a_pass_reply_without_its_era_is_an_error() {
         assert_eq!(
-            era_outcome(None, Some("no frames".into()), 3.0).map(|_| ()),
-            Err("no frames".to_owned())
+            era_outcome(None, Some(WorkerError::Reported("no frames".into())), 3.0).map(|_| ()),
+            Err(WorkerError::Reported("no frames".into()))
         );
         assert_eq!(
             era_outcome(None, None, 3.0).map(|_| ()),
-            Err("the worker sent no era back".to_owned())
+            Err(WorkerError::NoEra)
         );
     }
 
@@ -1737,7 +1770,9 @@ mod tests {
         impl Port for Dead {
             fn post(&mut self, _: Vec<u8>) {}
             fn take(&mut self) -> Vec<Incoming> {
-                vec![Incoming::Broken("RuntimeError: unreachable".into())]
+                vec![Incoming::Broken(WorkerError::Browser(
+                    "RuntimeError: unreachable".into(),
+                ))]
             }
         }
         install(Link::new(Box::new(Dead), Vec::new()));

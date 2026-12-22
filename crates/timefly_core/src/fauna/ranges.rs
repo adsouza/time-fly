@@ -2,6 +2,7 @@
 //! how often and where on a tile an animal turns up; the table says where on
 //! Earth and when it lived.
 use super::{cenozoic::Species, modern::Animal};
+use crate::table_read::{Fault, ReadError};
 use crate::{
     deep_time::YearsBp,
     ranges::{self, Area},
@@ -118,17 +119,21 @@ pub struct Tables {
     pub dodo: Vec<Area>,
 }
 
-pub fn load(json: &str) -> Result<Tables, String> {
-    let mut t: Tables = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn load(json: &str) -> Result<Tables, ReadError> {
+    let mut t: Tables = serde_json::from_str(json)?;
     let regions = std::mem::take(&mut t.regions);
     let resolve = |name: &str, areas: &mut Vec<Area>, wanted: &mut Vec<String>| {
         for region in wanted.drain(..) {
-            let shared = regions
-                .get(&region)
-                .ok_or_else(|| format!("{name}: no region {region:?}"))?;
+            let shared = regions.get(&region).ok_or_else(|| {
+                Fault::Unknown {
+                    field: "region",
+                    name: region.clone(),
+                }
+                .at(name)
+            })?;
             areas.extend(shared.iter().cloned());
         }
-        Ok::<_, String>(())
+        Ok::<_, ReadError>(())
     };
     for (i, r) in t.perched.iter_mut().enumerate() {
         resolve(&format!("perched[{i}]"), &mut r.areas, &mut r.regions)?;
@@ -143,7 +148,7 @@ pub fn load(json: &str) -> Result<Tables, String> {
                     .iter()
                     .any(|a| matches!(a, Animal::Ostrich | Animal::Emu | Animal::Peacock))
             {
-                return Err(format!("modern[{i}]: missing bird start date"));
+                return Err(Fault::Missing("since").at(format_args!("modern[{i}]")));
             }
             area.since.get_or_insert(super::RECENT_MAX_YEARS);
         }
@@ -378,7 +383,13 @@ mod tests {
     fn unknown_regions_and_keys_are_refused() {
         let table = include_str!("../../../../data/ecology/animals.json");
         let typo = table.replacen("\"african_savanna\"]", "\"african_savana\"]", 1);
-        assert!(load(&typo).err().unwrap().contains("african_savana"));
+        assert!(
+            load(&typo)
+                .err()
+                .unwrap()
+                .to_string()
+                .contains("african_savana")
+        );
         let key = table.replacen("\"biomes\"", "\"biome\"", 1);
         assert!(load(&key).is_err());
     }

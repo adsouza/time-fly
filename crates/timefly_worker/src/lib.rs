@@ -14,15 +14,15 @@ use std::sync::Arc;
 use std::task::{Context, Poll, Waker};
 
 use timefly_core::deep_time::YearsBp;
-use timefly_core::formats::{read_tfplates, read_tfrot};
-use timefly_core::geodynamics::CrustModel;
+use timefly_core::formats::{FormatError, read_tfplates, read_tfrot};
+use timefly_core::geodynamics::{CrustModel, CrustModelError};
 use timefly_core::hydrology::EraHydrology;
-use timefly_core::packed::TableBatch;
-use timefly_core::surface::Timeline;
+use timefly_core::packed::{InstallError, TableBatch};
+use timefly_core::surface::{Timeline, TimelineError};
 use timefly_core::work::Checkpoint;
-use timefly_worldgen::pass::run_pass;
+use timefly_worldgen::pass::{PassError, run_pass};
 use timefly_worldgen::remote::{FromWorker, GenerateRequest, Inputs, PassRequest, Setup, ToWorker};
-use timefly_worldgen::run::run_region;
+use timefly_worldgen::run::{GenError, RegionRun, run_region};
 
 #[cfg(target_arch = "wasm32")]
 mod web;
@@ -74,8 +74,8 @@ enum Task {
 
 enum Outcome {
     /// The era, whether the game wants it back, and the pass's result.
-    Pass(u32, YearsBp, bool, Result<Arc<EraHydrology>, String>),
-    Region(u32, Result<Box<timefly_worldgen::run::RegionRun>, String>),
+    Pass(u32, YearsBp, bool, Result<Arc<EraHydrology>, PassError>),
+    Region(u32, Result<Box<RegionRun>, GenError>),
 }
 
 struct Running {
@@ -101,25 +101,61 @@ pub struct Engine {
     finished: u64,
 }
 
-fn setup(s: Setup, sent: Option<TableBatch>) -> Result<(Arc<Timeline>, Arc<CrustModel>), String> {
+/// Why the worker could not set up. The game reads it as text ([`FromWorker::SetupFailed`]).
+#[derive(Debug)]
+enum SetupError {
+    Tables(InstallError),
+    Plates(FormatError),
+    Rotations(FormatError),
+    Crust(CrustModelError),
+    Timeline(TimelineError),
+}
+
+impl std::fmt::Display for SetupError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            SetupError::Tables(e) => write!(f, "{e}"),
+            SetupError::Plates(e) => write!(f, "plates: {e}"),
+            SetupError::Rotations(e) => write!(f, "rotations: {e}"),
+            SetupError::Crust(e) => write!(f, "{e}"),
+            SetupError::Timeline(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl std::error::Error for SetupError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(match self {
+            SetupError::Tables(e) => e,
+            SetupError::Plates(e) | SetupError::Rotations(e) => e,
+            SetupError::Crust(e) => e,
+            SetupError::Timeline(e) => e,
+        })
+    }
+}
+
+fn setup(
+    s: Setup,
+    sent: Option<TableBatch>,
+) -> Result<(Arc<Timeline>, Arc<CrustModel>), SetupError> {
     // A setup without tables, sent alone or in its own message (the game's tests, whose core
     // reads them from the repository), installs none.
     if sent.is_some() || !s.tables.is_empty() {
         let mut batch = sent.unwrap_or_default();
         for (path, bytes) in s.tables {
-            batch.insert(&path, bytes).map_err(|e| e.to_string())?;
+            batch.insert(&path, bytes).map_err(SetupError::Tables)?;
         }
-        batch.publish().map_err(|e| e.to_string())?;
+        batch.publish().map_err(SetupError::Tables)?;
         // Tables the passes and regions keep for the whole game, read now, before any pass:
         // read during the first pass or region they landed among its scratch, and the gaps
         // they left grew the worker's memory (which never shrinks) by about 15 MB.
         timefly_core::hydrology::coastmask::inflate_boxes();
         timefly_core::settlement::shipped_sites();
     }
-    let footprints = read_tfplates(&s.footprints).map_err(|e| format!("plates: {e}"))?;
-    let rotations = read_tfrot(&s.rotations).map_err(|e| format!("rotations: {e}"))?;
-    let crust = CrustModel::new(rotations, footprints).map_err(|e| format!("{e:?}"))?;
-    let timeline = Timeline::new(s.frames, s.sea_level).map_err(|e| format!("{e:?}"))?;
+    let footprints = read_tfplates(&s.footprints).map_err(SetupError::Plates)?;
+    let rotations = read_tfrot(&s.rotations).map_err(SetupError::Rotations)?;
+    let crust = CrustModel::new(rotations, footprints).map_err(SetupError::Crust)?;
+    let timeline = Timeline::new(s.frames, s.sea_level).map_err(SetupError::Timeline)?;
     Ok((Arc::new(timeline), Arc::new(crust)))
 }
 
@@ -165,7 +201,7 @@ impl Engine {
                         self.inputs.globe = Some(globe);
                         FromWorker::Ready
                     }
-                    Err(e) => FromWorker::SetupFailed(e),
+                    Err(e) => FromWorker::SetupFailed(e.to_string()),
                 };
                 return vec![reply.to_bytes()];
             }
@@ -216,7 +252,7 @@ impl Engine {
                     region: false,
                     future: Box::pin(async move {
                         let result = run_pass(Arc::new(inputs), &mut Yield).await;
-                        let result = result.map(Arc::new).map_err(|e| e.to_string());
+                        let result = result.map(Arc::new);
                         Outcome::Pass(id, age, send_back, result)
                     }),
                     ms: 0.0,
@@ -243,7 +279,7 @@ impl Engine {
                     region: true,
                     future: Box::pin(async move {
                         let result = run_region(inputs, step, &mut Yield, now_ms).await;
-                        Outcome::Region(id, result.map(Box::new).map_err(|e| e.to_string()))
+                        Outcome::Region(id, result.map(Box::new))
                     }),
                     ms: 0.0,
                 })
@@ -286,7 +322,7 @@ impl Engine {
                             self.era = Some((id, hydro.clone()));
                             (None, send_back.then_some(hydro))
                         }
-                        Err(e) => (Some(e), None),
+                        Err(e) => (Some(e.to_string()), None),
                     };
                     replies.push(
                         FromWorker::PassDone {
@@ -306,7 +342,10 @@ impl Engine {
                             run,
                             ms: running.ms,
                         },
-                        Err(error) => FromWorker::Failed { id, error },
+                        Err(e) => FromWorker::Failed {
+                            id,
+                            error: e.to_string(),
+                        },
                     }
                     .to_bytes(),
                 ),
