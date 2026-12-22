@@ -42,20 +42,45 @@ The bake selects the largest polygon of each parent footprint with an area of at
 
 The default approximation uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
 
-The bake produces 779,909 part volumes plus inferred podiums. Buildings without usable parts use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
+The bake produces 781,229 part volumes plus inferred podiums. Buildings without usable parts use the parent height, floor count, Google's map, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
 
 | Height source | Volumes |
 | --- | ---: |
-| Reported parent height | 11,131,199 |
-| Parent floor count | 2,474,902 |
-| 2018 GHS-BUILT-H cell mean | 35,901,677 |
-| 12 m fallback | 97,358 |
-| Reported part height | 327,078 |
-| Part floor count | 452,831 |
-| Inferred podium | 42,080 |
-| **Total** | **50,427,125** |
+| Reported parent height | 11,208,760 |
+| Parent floor count | 2,503,224 |
+| Google's 2023 map over the footprint | 23,113,090 |
+| 2018 GHS-BUILT-H cell mean | 15,021,595 |
+| 12 m fallback | 55,639 |
+| Reported part height | 327,897 |
+| Part floor count | 453,332 |
+| Inferred podium | 42,266 |
+| **Total** | **52,725,803** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
+
+### Google's heights
+
+Google's [Open Buildings 2.5D Temporal map](https://sites.research.google/gr/open-buildings/temporal) ([Sirko et al. 2023](https://arxiv.org/abs/2310.11622), CC BY 4.0 or ODbL 1.0) gives a height and a building presence for 2023 across Africa, southern Asia and Latin America. It reaches 410 of the windows. [The reader](../../../tools/bakers/open_buildings.py) takes its 2 m overview over each footprint, weighting each pixel's height by its presence, because mapped outlines can stand a few metres off the imagery.
+
+We checked it on 604,521 buildings with a recorded height or floor count, in 100 of the windows on 2026-12-22. Taking at most 3,000 buildings from each window, the typical (median) miss falls from 5.5 m with the raster to 2.3 m with these rules. It falls in 78 of the 80 windows with at least 100 such buildings.
+
+| Recorded height | Buildings | Recorded | Raster | Google's map |
+| --- | ---: | ---: | ---: | ---: |
+| Up to 5 m | 38,802 | 3.6 m | 9.3 m | 4.8 m |
+| 5–12 m | 56,638 | 7.2 m | 12.2 m | 7.1 m |
+| 12–20 m | 21,504 | 14.4 m | 14.6 m | 11.3 m |
+| 20–40 m | 13,741 | 28.0 m | 17.1 m | 21.5 m |
+| Over 40 m | 7,814 | 57.6 m | 20.2 m | 51.1 m |
+
+The heights are medians. Mid-rise blocks of 12–20 m are the one band where the raster did better.
+
+Three rules handle what the map cannot tell:
+
+- An estimate is at least one storey (3.6 m). Under 2 m, the map saw no building. A footprint below 250 m² is then one storey, as nearly all such buildings with a recorded height are. A larger one is usually newer than the map and falls back to the raster.
+- An estimate is at most four times the footprint's narrow side, or three times where that side is under 8 m. The map blurs towers over their low neighbours, which would otherwise stand as needles.
+- The map stops at 100 m. Taller towers need a recorded height.
+
+The rest of the world has no such map, and its unrecorded buildings keep the raster's neighbourhood mean.
 
 ## Large footprints beside streets
 
@@ -100,6 +125,6 @@ After that 32-byte header, a Zstandard stream holds up to 512 spatially sorted r
 
 The surveys carry no building use, and most small footprints have no mapped height, so a cemetery's mausoleums took their neighbourhood's GHS-BUILT-H mean and drew as blocks of flats. Each cemetery of at least 600 m² becomes up to eight rectangles, fitted as the grounds are, each half up to 650 m. A piece that no rectangle fits, such as the ring a large cemetery's first rectangle leaves, is cut in four and its quarters fitted instead. The game paints them at the 1929, 1950, 1991 and Present stops as lawn in rows of headstones (the maps carry no founding year; at the past stops only the ground and its trees, not the tombs), and keeps 60% of their land's trees whatever the land's clearing. A building row whose centre lies in a cemetery is a tomb up to 300 m² and a park building above that, such as a chapel or a gatehouse. In a park of at least 2 ha, a footprint up to 2,000 m² is a park building. A "park" whose buildings cover more than 4% of it is a built-up quarter mapped as one, and its buildings keep their look. Tombs draw as temple-front mausoleums of pale stone, 2.5–6 m tall. Park buildings draw as plain pavilions under a hipped roof, 4–9 m tall. A building in a hospital's grounds keeps its shape and height in a pale render; where a mapped helipad lies inside a hospital building's footprint, a pad stands on its roof. A row in both a cemetery and a hospital's grounds is a tomb, and one in both a hospital's grounds and a park is a hospital building. Each row is found by its centre exactly as its pack holds it, so a re-baked pack needs a re-baked table. [The bake script](../../../tools/bakers/bake_metro_cemeteries.py) documents both layouts.
 
-Parking lots in city centres are plazas instead of asphalt (about 66,000 rectangles of kind 6 in [grounds.bin](grounds.bin)). Tony ruled on 2026-12-18 that the game should not depict infrastructure dedicated to private cars, keeping what the suburbs have but using plazas over parking lots in city cores. On 2026-12-22 the rule was widened to small centres such as Kitchener's. A lot is in a city centre when the surveyed buildings within 250 m of its centre hold a floor area ratio of at least 2 (their volume over 3.2 m a storey, divided by the circle's area), or of at least 0.4 within 1 km of the point OpenStreetMap gives a city or 500 m of a town's. Measured places: downtown Houston 12.1, the Galleria 4.4, Midtown Manhattan 17.4, the City of London 10.0, central Paris 3.2, Shinjuku 3.1, downtown Kitchener 2.3, uptown Waterloo 0.8, a mall north of Waterloo 0.5, and the unsurveyed suburbs 0. Lots in centres go down to 500 m², fitted with up to four rectangles, as grass shows where one is missing. The game paves a plaza with stone slabs in a warm grey and a few planting beds, stands trees in planters with benches beside them, and puts a fountain in the middle of a large one. [The plaza script](../../../tools/bakers/bake_metro_plazas.py) rewrites the table after the grounds bake.
+Parking lots in city centres are plazas instead of asphalt (about 64,000 rectangles of kind 6 in [grounds.bin](grounds.bin)). Tony ruled on 2026-12-18 that the game should not depict infrastructure dedicated to private cars, keeping what the suburbs have but using plazas over parking lots in city cores. On 2026-12-22 the rule was widened to small centres such as Kitchener's. A lot is in a city centre when the surveyed buildings within 250 m of its centre hold a floor area ratio of at least 2 (their volume over 3.2 m a storey, divided by the circle's area), or of at least 0.4 within 1 km of the point OpenStreetMap gives a city or 500 m of a town's. Measured places: downtown Houston 12.1, the Galleria 4.4, Midtown Manhattan 17.4, the City of London 10.0, central Paris 3.2, Shinjuku 3.1, downtown Kitchener 2.3, uptown Waterloo 0.8, a mall north of Waterloo 0.5, and the unsurveyed suburbs 0. Lots in centres go down to 500 m², fitted with up to four rectangles, as grass shows where one is missing. The game paves a plaza with stone slabs in a warm grey and a few planting beds, stands trees in planters with benches beside them, and puts a fountain in the middle of a large one. [The plaza script](../../../tools/bakers/bake_metro_plazas.py) rewrites the table after the grounds bake.
 
 9,089 of the pitches in [grounds.bin](grounds.bin) are ball fields (kinds 7–10): those OpenStreetMap tags as baseball or softball. The kind names the corner of the rectangle home plate stands in, read from the field's shape: the outfield fence cuts off the corner opposite home. For the 728 mapped as a square or as the infield alone, home is the corner whose batter looks nearest east-north-east, as the rules of baseball recommend. The game paints the infield's clay, the grass square inside the base paths, the foul lines, the bases and the mound, to the rules' measures: 90 feet between bases on a field at least 70 m across, 60 feet on a smaller one. [The ball field script](../../../tools/bakers/bake_metro_ballfields.py) rewrites the table after the grounds bake.

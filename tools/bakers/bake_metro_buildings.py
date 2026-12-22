@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy","shapely==2.2.0","pyarrow","fsspec","aiohttp","requests","rasterio","zstandard==0.25.0"]
+# dependencies = ["numpy","shapely==2.2.0","pyarrow","fsspec","aiohttp","requests","rasterio","s2sphere==0.2.5","zstandard==0.25.0"]
 # ///
 """Streamable present-day building surveys for the metro flight fixture."""
 
@@ -21,6 +21,7 @@ import zstandard
 from shapely.affinity import rotate
 
 import metro_wings
+import open_buildings
 from bake_skylines import DEFAULT_HEIGHT_M, FLOORS_M, RELEASE
 from timefly_bake.log import traced
 
@@ -28,6 +29,19 @@ from timefly_bake.log import traced
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "docs/testing/metros"
 MARGIN_M = 2500
+# The least height (m) at which Google's map counts as having seen a building. It misses many small
+# houses, and those with a recorded height are nearly all of one storey. A larger footprint (m²)
+# that it misses is usually a newer building, whose height it cannot tell.
+SEEN_M = 2.0
+SMALL_M2 = 250.0
+# The map blurs a tower over its low neighbours, which would stand as needles: an estimate is at
+# most this many times the footprint's narrow side, and fewer for one narrower than `NARROW_M`.
+# Recorded heights have no such limit.
+SLENDER = 4.0
+NARROW_M = 8.0
+NARROW_SLENDER = 3.0
+# The skyline survey's smallest footprint (m²).
+LEAST_M2 = 36.0
 PART = 0x8000
 METRES = math.pi * 6371000 / 180
 
@@ -130,7 +144,43 @@ def inputs(cache, window):
     cached(folder / "buildings.zst", lambda: _footprints(bbox))
     cached(folder / "heights.zst", lambda: _height_grid(bbox))
     cached(folder / "parts.zst", lambda: _footprints(bbox, "building_part"))
+    # Read last: it needs the footprints.
+    cached(
+        folder / f"open-buildings-{open_buildings.YEAR}.zst",
+        lambda: estimates(cache, bbox, read(folder / "buildings.zst")),
+    )
     return folder
+
+
+@traced
+def estimates(cache, bbox, raw):
+    """Heights from Google's map for the footprints with none recorded, by Overture ID."""
+    rows = {
+        row["id"]: row
+        for row in raw
+        if not any(0 < h <= 900 for h in (row["height"] or 0, (row["num_floors"] or 0) * FLOORS_M))
+    }
+    if not rows:
+        return {}
+    keys = np.array(list(rows))
+    shapes = _outlines(rows.values())
+    origin = np.array([(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2])
+    scale = METRES * np.array([math.cos(math.radians(origin[1])), 1.0])
+    drawn = (shapely.get_type_id(shapes) == 3) & (shapely.area(shapes) * scale.prod() >= LEAST_M2)
+    if not drawn.any():
+        return {}
+    keys, shapes = keys[drawn], shapes[drawn]
+    plain, height, _ = open_buildings.survey(cache, bbox, shapes)
+    lat = shapely.get_y(shapely.centroid(shapes))
+    area = shapely.area(shapes) * METRES**2 * np.cos(np.radians(lat))
+    narrow = _rectangles(shapes, np.zeros(len(shapes)), origin, scale)["b"] * 0.2
+    # `plain` is NaN off the map. `height` is also NaN where the map gives no chance of a building.
+    known = np.isfinite(plain) & ((height >= SEEN_M) | (area < SMALL_M2))
+    tallest = np.where(narrow < NARROW_M, NARROW_SLENDER, SLENDER) * narrow
+    height = np.fmax(np.minimum(height, tallest), FLOORS_M)
+    return {
+        str(k): round(float(h), 1) for k, h in zip(keys[known], height[known])
+    }
 
 
 # Named models in the CN Tower group have their own dated reservations.
@@ -154,6 +204,18 @@ RECORD = np.dtype(
     ]
 )
 YEAR = int(RELEASE[:4])
+# A building's height comes from the first of these to have one.
+SOURCES = ("reported", "floors", f"open_buildings_{open_buildings.YEAR}", "ghsl_2018", "default")
+
+
+def _outlines(rows):
+    """Each row's largest polygon."""
+    shapes = np.array(shapely.from_wkb([bytes.fromhex(row["geometry"]) for row in rows]))
+    invalid = ~shapely.is_valid(shapes)
+    shapes[invalid] = shapely.make_valid(shapes[invalid])
+    for i in np.flatnonzero(shapely.get_type_id(shapes) == 6):
+        shapes[i] = max(shapes[i].geoms, key=lambda g: g.area)
+    return shapes
 
 
 @traced
@@ -167,13 +229,14 @@ def heights(rows, lon, lat, grid):
     ]
     reported = np.array([row["height"] for row in rows], dtype=float)
     floors = np.array([row["num_floors"] for row in rows], dtype=float) * FLOORS_M
+    # Google's map measures the building itself, and the raster only its neighbourhood.
+    mapped = np.array([row.get("estimate") or 0 for row in rows], dtype=float)
     # Reject impossible heights, including elevations accidentally tagged as heights.
-    masks = [(h > 0) & (h <= 900) for h in (reported, floors, block)]
-    selected = np.select(masks, [reported, floors, block], default=DEFAULT_HEIGHT_M)
-    counts = np.bincount(np.select(masks, [0, 1, 2], default=3), minlength=4)
-    return selected, dict(
-        zip(("reported", "floors", "ghsl_2018", "default"), counts.tolist())
-    )
+    sources = [reported, floors, mapped, block]
+    masks = [(h > 0) & (h <= 900) for h in sources]
+    selected = np.select(masks, sources, default=DEFAULT_HEIGHT_M)
+    counts = np.bincount(np.select(masks, range(4), default=4), minlength=5)
+    return selected, dict(zip(SOURCES, counts.tolist()))
 
 
 @traced
@@ -181,11 +244,7 @@ def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None, bare=Fal
     # One owner per parent GERS ID. Only overlapping earlier windows can own
     # the same centroid. Keep the first in fixture order regardless of fetch order.
     rows = {row["id"]: row for row in raw if row["id"] not in NAMED}
-    shapes = shapely.from_wkb([bytes.fromhex(row["geometry"]) for row in rows.values()])
-    invalid = ~shapely.is_valid(shapes)
-    shapes[invalid] = shapely.make_valid(shapes[invalid])
-    for i in np.flatnonzero(shapely.get_type_id(shapes) == 6):
-        shapes[i] = max(shapes[i].geoms, key=lambda g: g.area)
+    shapes = _outlines(rows.values())
     centre = shapely.centroid(shapes)
     lon, lat = shapely.get_x(centre), shapely.get_y(centre)
     keep = np.zeros(len(lon), dtype=bool)
@@ -197,7 +256,7 @@ def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None, bare=Fal
     origin = np.mean(np.array(boxes).reshape(-1, 2), axis=0)
     scale = METRES * np.array([math.cos(math.radians(origin[1])), 1.0])
     keep &= (shapely.get_type_id(shapes) == 3) & (
-        shapely.area(shapes) * scale.prod() >= 36
+        shapely.area(shapes) * scale.prod() >= LEAST_M2
     )
     if bare:
         # A reviewed desert site: the survey is still there, with nothing in it.
@@ -541,8 +600,12 @@ def _prepare(window, prior, cache, street_audit=None):
     _, centre, boxes = window
     folder = inputs(cache, window)
     parts = read(folder / "parts.zst")
+    buildings = read(folder / "buildings.zst")
+    mapped = read(folder / f"open-buildings-{open_buildings.YEAR}.zst")
+    for row in buildings:
+        row["estimate"] = mapped.get(row["id"])
     return proxies(
-        read(folder / "buildings.zst"),
+        buildings,
         read(folder / "heights.zst"),
         boxes,
         prior,
@@ -574,6 +637,7 @@ def run(cache, jobs, discard_inputs=False):
     audit = dict(
         overture=RELEASE,
         height_grid="GHS-BUILT-H ANBH 2018 R2023A",
+        open_buildings=f"Open Buildings 2.5D Temporal V1, {open_buildings.YEAR}",
         margin_m=MARGIN_M,
         district_margins_m=sorted(
             {c["half_width_m"] for _, c, _ in windows() if "half_width_m" in c}

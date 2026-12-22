@@ -99,7 +99,7 @@ def main():
             counts = survey["sources"][key]
             coverage.append({
                 "component": key, "feature": centre["feature"], "buildings": len(survey["buildings"]),
-                **{source: counts.get(source, 0) for source in ("reported", "floors", "ghsl_2018", "default")},
+                **{source: counts.get(source, 0) for source in ("reported", "floors", "open_buildings_2023", "ghsl_2018", "default")},
             })
             sheet.paste(district_map(survey["buildings"]), (x + 309, y + 23))
         slug = "-".join(region.lower().replace(",", "").split())
@@ -107,7 +107,7 @@ def main():
 
     with (args.output / "height-sources.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=[
-            "component", "feature", "buildings", "reported", "floors", "ghsl_2018", "default",
+            "component", "feature", "buildings", "reported", "floors", "open_buildings_2023", "ghsl_2018", "default",
         ], lineterminator="\n")
         writer.writeheader()
         writer.writerows(coverage)

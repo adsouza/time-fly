@@ -10,6 +10,7 @@ from shapely.affinity import rotate, translate
 import zstandard
 
 import metro_wings
+import open_buildings
 import modern_road_codec
 
 from bake_metro_buildings import (
@@ -22,6 +23,7 @@ from bake_metro_buildings import (
     ROOT,
     bounds,
     bundles,
+    estimates,
     heights,
     proxies,
     windows,
@@ -34,11 +36,59 @@ def test_height_precedence():
         dict(height=None, num_floors=5),
         dict(height=9999, num_floors=None),
         dict(height=0, num_floors=0),
+        dict(height=None, num_floors=None, estimate=7.5),
+        dict(height=None, num_floors=2, estimate=30),
     ]
-    raster = dict(transform=[1, 0, 0, 0, -1, 1], cells=[[10, 20, 30, 0]])
-    h, counts = heights(records, np.arange(4), np.ones(4), raster)
-    assert h.tolist() == [45, 18, 30, 12]
-    assert counts == dict(reported=1, floors=1, ghsl_2018=1, default=1)
+    raster = dict(transform=[1, 0, 0, 0, -1, 1], cells=[[10, 20, 30, 0, 40, 50]])
+    h, counts = heights(records, np.arange(6), np.ones(6), raster)
+    assert h.tolist() == [45, 18, 30, 12, 7.5, 7.2]
+    assert counts == dict(
+        reported=1, floors=2, open_buildings_2023=1, ghsl_2018=1, default=1
+    )
+
+
+def test_google_heights_fill_in_only_what_nobody_recorded(tmp_path, monkeypatch):
+    def row(key, half, **known):
+        box = shapely.box(-half / METRES, -half / METRES, half / METRES, half / METRES)
+        return dict(dict(id=key, geometry=box.wkb_hex, height=None, num_floors=None), **known)
+
+    raw = [
+        row("recorded", 5, height=9),
+        row("floors", 5, num_floors=2),
+        row("tower", 5),
+        row("low", 5),
+        row("missed house", 5),
+        row("blank house", 5),
+        row("missed block", 20),
+        row("off the map", 5),
+        row("beside a tower", 5),
+        row("narrow beside a tower", 3.5),
+        row("shed", 2.9),
+    ]
+    nan = np.nan
+    bbox = (-0.05, -0.05, 0.05, 0.05)
+    asked = []
+
+    def survey(cache, bbox, shapes):
+        asked.append(len(shapes))
+        return (
+            np.array([30, 2, 0.5, 0, 0.5, nan, 60, 60]),
+            np.array([31.26, 2.4, 0.9, nan, 0.9, nan, 80, 80]),
+            None,
+        )
+
+    monkeypatch.setattr(open_buildings, "survey", survey)
+    assert estimates(tmp_path, bbox, raw) == {
+        "tower": 31.3,
+        "low": 3.6,
+        "missed house": 3.6,
+        "blank house": 3.6,
+        "beside a tower": 40,
+        "narrow beside a tower": 21,
+    }
+    # Nor does it ask about a footprint too small to draw.
+    assert asked == [8]
+    assert estimates(tmp_path, bbox, raw[:2]) == {}
 
 
 def test_centres_bearings_overlap_and_named_sites():
