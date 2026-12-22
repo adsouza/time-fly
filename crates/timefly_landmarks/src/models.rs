@@ -82,9 +82,9 @@ pub struct Collider {
 /// the mouth.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Dusk {
-    /// The middle of the mouth in the ground plane, and the unit vector in through it.
-    pub mouth: Vec2,
-    pub inward: Vec2,
+    /// A point in the mouth, and the unit vector in through it: along a tunnel, or down a shaft.
+    pub mouth: Vec3,
+    pub inward: Vec3,
     /// How far in (m) daylight falls to 1/e.
     pub fade_m: f32,
 }
@@ -275,8 +275,8 @@ impl Model {
             ..r
         }));
         self.dusk = self.dusk.or(other.dusk.map(|d| Dusk {
-            mouth: flat(d.mouth),
-            inward: Vec2::from_angle(yaw).rotate(d.inward),
+            mouth: place(d.mouth),
+            inward: place(d.inward) - place(Vec3::ZERO),
             ..d
         }));
         self.lamps.extend(other.lamps.into_iter().map(|l| Lamp {

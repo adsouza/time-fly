@@ -31,7 +31,7 @@ fn architecture_stages_fit_their_sites() {
             }
             assert_eq!(stage.params.site(), Some(e.id.as_str()));
             // Half a kilometre of hewn rock takes more than any building.
-            let mut previous = if mine { 80_000 } else { 65_000 };
+            let mut previous = if mine { 120_000 } else { 65_000 };
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
                 let model = models::build(&stage.params, &Seat::default(), lod).unwrap();
                 let mut count = 0;
@@ -39,8 +39,8 @@ fn architecture_stages_fit_their_sites() {
                 for triangle in model.triangles() {
                     count += 1;
                     for p in triangle {
-                        // A mine runs on from its square, under the hill.
-                        if mine && p.x > l / 2. {
+                        // A mine runs on from its mouth, under the ground.
+                        if mine && (p.x > l / 2. || p.y < -5.) {
                             continue;
                         }
                         assert!(
@@ -75,7 +75,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1028);
+    assert_eq!(tested.len(), 1029);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {

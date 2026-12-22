@@ -142,3 +142,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The sources give the sizes of the dome, the naves and the great cross. The slope of the tunnel, the size of its chambers, the places of the columns, the font, the pool and the stairs, and the colours of the lights are estimates.
 * Each station is a chamber with a cross cut in its end wall and three rows of kneelers. The real fourteen all differ.
 * The first cathedral of 1954 to 1992, 60 m higher in the same hill, is left out, and so are the mine's own galleries, its shops and its light shows.
+
+### Wieliczka Salt Mine (rank 1187)
+
+* The mine has been worked since the 13th century. The game shows it from 1640, when the Daniłowicz Shaft, the visitors' way in, was finished. The older shafts and their houses are left out.
+* The chambers have their published sizes and depths, but lie along one straight way. The real mine winds through 245 km of galleries on nine levels.
+* The shaft is 9 m wide, about twice the real one, so that the view has room behind the fly.
+* The Michałowice Chamber was dug from about 1717 to 1803, and the game shows it from 1803. St Kinga's Chapel shows finished from 1896, though its carving went on for decades.
+* The timber cribs, the reliefs, the figures, the lake and the house over the shaft follow descriptions in outline. Their places and most of their sizes are estimates.

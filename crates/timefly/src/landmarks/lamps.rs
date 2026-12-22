@@ -58,8 +58,8 @@ pub struct LampUniform {
 pub struct LampLook {
     /// x: [`WRAP`]; y: [`EDGE_M`] or [`MINE_EDGE_M`]; z: [`STRAY`]; w: how many lamps there are.
     pub fall: Vec4,
-    /// xy: the unit vector (model x, z) into a mine; z: the mouth's distance along it (m); w: how
-    /// fast daylight dies away past it (1/m), 0 for a building in the open.
+    /// xyz: the way into a mine, as long as daylight dies away fast along it (1/m), 0 for a
+    /// building in the open; w: the mouth's place along it.
     pub dusk: Vec4,
     pub lamps: [LampUniform; MAX_LAMPS],
 }
@@ -93,9 +93,8 @@ pub fn material(colour: [u8; 3], lamps: &[Lamp], dusk: Option<Dusk>) -> LampMate
     let mut look = LampLook {
         fall: Vec4::new(WRAP, edge_m, STRAY, lamps.len().min(MAX_LAMPS) as f32),
         dusk: dusk.map_or(Vec4::ZERO, |d| {
-            d.inward
-                .extend(d.mouth.dot(d.inward))
-                .extend(d.fade_m.recip())
+            let inward = d.inward / d.fade_m;
+            inward.extend(d.mouth.dot(inward))
         }),
         ..default()
     };
@@ -177,12 +176,13 @@ mod tests {
         assert_eq!(look.lamps[1].half.w, 0.5_f32.cos());
         assert_eq!(look.lamps[2], LampUniform::default());
         let dusk = Dusk {
-            mouth: Vec2::new(18.0, 5.0),
-            inward: Vec2::X,
+            mouth: Vec3::new(18.0, 1.0, 5.0),
+            inward: Vec3::X,
             fade_m: 10.0,
         };
         let deep = material([200, 180, 150], &[lamp], Some(dusk));
-        assert_eq!(deep.extension.look.dusk, Vec4::new(1.0, 0.0, 18.0, 0.1));
+        let into = Vec4::new(0.1, 0.0, 0.0, 1.8);
+        assert!(deep.extension.look.dusk.abs_diff_eq(into, 1e-6));
     }
 
     #[test]

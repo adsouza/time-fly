@@ -1,5 +1,6 @@
 use super::*;
 use crate::interiors::probe::{blocked, hits};
+use crate::mine::probe::{closed, lamps_hang, whole};
 use timefly_core::flight::underground::Cavity;
 
 fn cathedral(lod: Lod) -> Model {
@@ -51,61 +52,13 @@ fn the_fly_goes_down_the_tunnel_to_the_cross_and_back_by_the_stairs() {
     }
 }
 
-/// Every way out of a hall but the mouth is closed: from points all over the halls, along each
-/// axis and both diagonals, the fly meets a wall no farther than the hewn rock.
 #[test]
 fn the_rock_closes_round_every_hall() {
-    let m = cathedral(Lod::Full);
-    let halls = mine().halls;
-    let rooms = Cavity(m.rooms.clone());
-    let mut dirs = vec![Vec3::Y];
-    for k in 0..16 {
-        let a = std::f32::consts::TAU * (k as f32 + 0.03) / 16.;
-        dirs.push(Vec3::new(a.cos(), 0., a.sin()));
-        dirs.push(Vec3::new(a.cos(), 0.7, a.sin()).normalize());
-    }
-    for h in &halls {
-        for (i, j, k) in lattice(3) {
-            let t = (Vec3::new(i, j, k) + 0.5) / 3.;
-            let mut p = h.lo + (h.hi - h.lo) * t;
-            p.y = h.floor(p.x) + 0.5 + (h.hi.y - h.lo.y - 0.7) * t.y;
-            if hits(&m.colliders, p, 0.1) {
-                continue;
-            }
-            for d in &dirs {
-                let mut q = p;
-                while !hits(&m.colliders, q, 0.1) {
-                    let inside = rooms.contains(q.as_dvec3());
-                    assert!(inside, "out of the mine at {q}, going {d} from {p}");
-                    if q.x < START_X {
-                        break;
-                    }
-                    // The rooms hold the fly over their floors, which have no boxes.
-                    let next = (q + *d * 0.1).as_dvec3();
-                    let floor = rooms.floor_from(q.as_dvec3(), |_, _| 1e3)(next.x, next.z);
-                    q = next.with_y(next.y.max(floor + 0.5)).as_vec3();
-                }
-            }
-        }
-    }
+    closed(&cathedral(Lod::Full), &mine().halls, |p| p.x < START_X);
 }
 
-fn lattice(n: usize) -> impl Iterator<Item = (f32, f32, f32)> {
-    (0..n * n * n).map(move |i| ((i % n) as f32, (i / n % n) as f32, (i / n / n) as f32))
-}
-
-/// Looking about from anywhere in the mine, one sees rock: every ray from the halls meets a drawn
-/// face, seen from its front, but for those that leave by the mouth.
 #[test]
 fn the_carved_rock_has_no_holes() {
-    let m = cathedral(Lod::Full);
-    let faces: Vec<[Vec3; 3]> = m.triangles().collect();
-    println!(
-        "{} triangles, {} boxes, {} lamps",
-        faces.len(),
-        m.colliders.len(),
-        m.lamps.len()
-    );
     let mut from = vec![
         Vec3::new(60., 0.5, 0.),
         Vec3::new(408., CHOIR_M + 3., 0.),
@@ -118,58 +71,12 @@ fn the_carved_rock_has_no_holes() {
         Vec3::new(521., NAVE_M + 3., -AISLE_M),
     ];
     from.extend(stations().map(|s| Vec3::new(s.x + 0.7, s.floor + 2.5, s.side * 6.)));
-    for eye in from {
-        for i in 0..300 {
-            // Points spread evenly over a sphere.
-            let y = 1. - 2. * (i as f32 + 0.5) / 300.;
-            let a = 2.399_963 * i as f32;
-            let r = (1. - y * y).sqrt();
-            let d = Vec3::new(r * a.cos(), y, r * a.sin());
-            let hit = faces
-                .iter()
-                .filter_map(|t| ray(eye, d, t))
-                .min_by(|a, b| a.0.total_cmp(&b.0));
-            let Some((far, front)) = hit else {
-                panic!("nothing seen from {eye} toward {d}");
-            };
-            let at = eye + d * far;
-            assert!(front, "the back of a face at {at} from {eye}");
-        }
-    }
-}
-
-/// How far along the ray it meets the triangle, and whether it meets its front.
-fn ray(o: Vec3, d: Vec3, [a, b, c]: &[Vec3; 3]) -> Option<(f32, bool)> {
-    let (u, v) = (b - a, c - a);
-    let n = u.cross(v);
-    let det = -d.dot(n);
-    if det.abs() < 1e-9 {
-        return None;
-    }
-    let ao = o - a;
-    let t = ao.dot(n) / det;
-    let q = ao.cross(d);
-    let (s, w) = (v.dot(q) / det, -u.dot(q) / det);
-    (t > 1e-4 && s >= -1e-5 && w >= -1e-5 && s + w <= 1. + 1e-5).then_some((t, det > 0.))
+    whole(&cathedral(Lod::Full), &from);
 }
 
 #[test]
-fn every_lamp_hangs_in_the_open_and_lights_the_wall_behind_its_cross() {
-    let m = cathedral(Lod::Full);
-    assert!(
-        m.lamps.len() <= crate::doors::MAX_LAMPS,
-        "{}",
-        m.lamps.len()
-    );
-    let halls = mine().halls;
-    for l in &m.lamps {
-        let p = l.at;
-        let within = |h: &Hall| {
-            let up = (p.y - h.floor(p.x)).abs();
-            p.x > h.lo.x && p.x < h.hi.x && p.z > h.lo.z && p.z < h.hi.z && up < h.hi.y - h.lo.y
-        };
-        assert!(halls.iter().any(within), "{p}");
-    }
+fn every_lamp_hangs_in_the_open() {
+    lamps_hang(&cathedral(Lod::Full), &mine().halls);
 }
 
 #[test]

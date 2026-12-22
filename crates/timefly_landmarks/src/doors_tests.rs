@@ -44,7 +44,9 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     // The Hall of Supreme Harmony.
     ("forbidden-city", 2),
     // A mine, open at its mouth.
+    // Mines, open at their mouths.
     ("zipaquira-salt-cathedral", 1),
+    ("wieliczka-salt-mine", 5),
 ];
 
 fn entry(id: &str) -> &'static Entry {
@@ -76,6 +78,7 @@ fn every_building_with_an_interior_has_doors_and_lamps() {
                 "st-pancras",
                 "lincoln-memorial",
                 "zipaquira-salt-cathedral",
+                "wieliczka-salt-mine",
             ]
             .contains(&id);
             assert_eq!(m.doors.is_empty(), open, "{id}");

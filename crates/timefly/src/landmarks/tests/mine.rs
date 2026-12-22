@@ -1,5 +1,5 @@
-//! The fly in a mine: the salt cathedral under the hill it lies in, flown with the steps and the
-//! chase camera of the game.
+//! The fly in a mine: the salt cathedral under the hill it lies in, and Wieliczka down its shaft,
+//! flown with the steps and the chase camera of the game.
 use super::*;
 use crate::application::position::FlyAltitude;
 use crate::creature::FlyPose;
@@ -11,7 +11,6 @@ use crate::terrain::tests::scene::region;
 use std::sync::Arc;
 use timefly_core::terrain::LodSettings;
 
-const ID: &str = "zipaquira-salt-cathedral";
 const DT: std::time::Duration = std::time::Duration::from_millis(100);
 
 /// The hill as the game's own bake has it: it climbs a tenth of the way west.
@@ -19,7 +18,29 @@ fn hill() -> Arc<RegionGrid> {
     region(5.0188, -74.0098, 2026, |x, _| (2_694.0 - 0.1 * x) as f32)
 }
 
+/// A mine under its own ground.
+#[derive(Clone, Copy)]
+struct Site {
+    id: &'static str,
+    grid: fn() -> Arc<RegionGrid>,
+    /// A point in its mouth and the way out, in model space.
+    mouth: [Vec3; 2],
+}
+
+const ZIPAQUIRA: Site = Site {
+    id: "zipaquira-salt-cathedral",
+    grid: hill,
+    mouth: [Vec3::new(18.0, 0.0, 0.0), Vec3::NEG_X],
+};
+
+const WIELICZKA: Site = Site {
+    id: "wieliczka-salt-mine",
+    grid: || region(49.98305, 20.0557, 2026, |_, _| 250.0),
+    mouth: [Vec3::ZERO, Vec3::Y],
+};
+
 struct Visit {
+    site: Site,
     app: App,
     grid: Arc<RegionGrid>,
     mine: Placed,
@@ -28,9 +49,9 @@ struct Visit {
 
 impl Visit {
     /// The region with the fly at the model's point `at`.
-    fn new(at: Vec3) -> Self {
-        let grid = hill();
-        let (mut app, mine) = app_in(&grid, ID);
+    fn new(site: Site, at: Vec3) -> Self {
+        let grid = (site.grid)();
+        let (mut app, mine) = app_in(&grid, site.id);
         let base_m = seat(&grid, &LodSettings::region(), &mine).0;
         app.init_resource::<NearObstacles>()
             .init_resource::<RenderOrigin>()
@@ -41,6 +62,7 @@ impl Visit {
             .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(DT))
             .add_systems(Update, (publish, apply_fly).chain().after(sync));
         let mut visit = Self {
+            site,
             app,
             grid,
             mine,
@@ -70,13 +92,15 @@ impl Visit {
         let mut fly = *self.app.world().resource::<FlyState>();
         let d = to - fly.pos_m;
         fly.yaw = (-d.x).atan2(-d.z) as f32;
+        // A shaft is flown straight down.
+        let ahead = (d.xz().length() / 3.0).min(1.0) as f32;
         let steep = (d.y / d.xz().length().max(0.5)).clamp(-1.0, 1.0) as f32;
         let world = self.app.world();
         let settings = LodSettings::region();
         let next = fly_step(
             fly,
             FlyInput {
-                move_local: Vec3::new(0.0, steep, -1.0),
+                move_local: Vec3::new(0.0, steep, -ahead),
                 scroll_climb: 0.0,
                 look_delta: Vec2::ZERO,
                 turn: 0.0,
@@ -123,8 +147,9 @@ impl Visit {
             .translation;
         let eye = self.app.world().resource::<RenderOrigin>().to_local(drawn);
         let rooms = &self.app.world().resource::<Underground>().0;
-        let mouth = self.world(Vec3::new(18.0, 0.0, 0.0));
-        let outside = (eye - mouth).dot((self.world(Vec3::ZERO) - mouth).normalize()) > 0.0;
+        let [mouth, out] = self.site.mouth;
+        let away = self.world(mouth + out) - self.world(mouth);
+        let outside = (eye - self.world(mouth)).dot(away) > 0.0;
         assert!(
             outside || rooms.contains(eye),
             "the eye at {eye}, the fly at {}, to {to}",
@@ -141,7 +166,7 @@ fn publish(boxes: Res<LandmarkObstacles>, mut near: ResMut<NearObstacles>) {
 
 #[test]
 fn the_fly_goes_in_by_the_mouth_to_the_great_cross_and_comes_out_again() {
-    let mut visit = Visit::new(Vec3::new(-20.0, 4.0, 0.0));
+    let mut visit = Visit::new(ZIPAQUIRA, Vec3::new(-20.0, 4.0, 0.0));
     assert!(!visit.underground());
     let way = [
         Vec3::new(10.0, 3.0, 0.0),
@@ -170,7 +195,7 @@ fn the_fly_goes_in_by_the_mouth_to_the_great_cross_and_comes_out_again() {
 #[test]
 fn a_dive_onto_the_hill_never_ends_in_the_mine() {
     let over = Vec3::new(470.0, 120.0, 0.0);
-    let mut visit = Visit::new(over);
+    let mut visit = Visit::new(ZIPAQUIRA, over);
     let below = visit.world(over.with_y(-20.0));
     for _ in 0..600 {
         visit.step(below);
@@ -185,7 +210,7 @@ fn a_dive_onto_the_hill_never_ends_in_the_mine() {
 /// rest of the mine.
 #[test]
 fn the_hill_opens_at_the_mouth_and_covers_the_halls() {
-    let visit = Visit::new(Vec3::new(0.0, 4.0, 0.0));
+    let visit = Visit::new(ZIPAQUIRA, Vec3::new(0.0, 4.0, 0.0));
     let settings = LodSettings::region();
     let mouth = timefly_landmarks::mouth(&visit.grid, &settings, &visit.mine).expect("a mouth");
     let rooms = &visit.app.world().resource::<Underground>().0;
@@ -206,4 +231,48 @@ fn the_hill_opens_at_the_mouth_and_covers_the_halls() {
     }
     println!("the thinnest rock past the first 60 m: {thinnest:.1} m");
     assert!(thinnest > 1.5, "{thinnest}");
+}
+
+#[test]
+fn the_fly_goes_down_the_shaft_to_the_lake_and_comes_up_again() {
+    let mut visit = Visit::new(WIELICZKA, Vec3::new(-24.0, 4.0, 0.0));
+    assert!(!visit.underground());
+    let way = [
+        Vec3::new(-6.0, 3.2, 0.0),
+        Vec3::new(0.0, 3.2, 0.0),
+        Vec3::new(0.0, -60.0, 0.0),
+        Vec3::new(0.0, -61.5, 9.0),
+        Vec3::new(0.0, -61.5, 20.0),
+        Vec3::new(0.0, -61.5, 2.0),
+        Vec3::new(14.0, -61.5, 0.0),
+        Vec3::new(60.0, -61.5, 0.0),
+        Vec3::new(120.0, -92.0, 0.0),
+        Vec3::new(160.0, -97.5, 0.0),
+        Vec3::new(174.0, -98.5, 5.6),
+        Vec3::new(196.0, -106.0, 5.6),
+        Vec3::new(209.0, -95.0, 4.5),
+        Vec3::new(221.0, -106.5, 4.5),
+        Vec3::new(276.0, -106.0, 3.0),
+    ];
+    for to in way {
+        visit.fly(to);
+    }
+    for to in way.into_iter().rev() {
+        visit.fly(to);
+    }
+    visit.fly(Vec3::new(-24.0, 6.0, 0.0));
+    assert!(!visit.underground());
+}
+
+#[test]
+fn a_dive_onto_the_shafts_house_ends_on_its_roof_or_beside_it() {
+    for (x, z) in [(0.0, 0.0), (150.0, 0.0), (14.0, 3.0)] {
+        let mut visit = Visit::new(WIELICZKA, Vec3::new(x, 150.0, z));
+        let below = visit.world(Vec3::new(x, -60.0, z));
+        for _ in 0..600 {
+            visit.step(below);
+            assert!(!visit.underground(), "{}", visit.at());
+        }
+        assert!(visit.at().y >= visit.base_m, "{}", visit.at());
+    }
 }

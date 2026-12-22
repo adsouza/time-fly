@@ -58,9 +58,9 @@ use std::sync::LazyLock;
 /// The University of Waterloo, a later campus on five sites, takes 1179, and Osaka Castle and
 /// Edo Castle take 1180–1181.
 /// Pisa's Campo dei Miracoli takes 1182.
-/// The salt mines, which the fly can enter, begin at 1183 with Zipaquirá's cathedral.
 /// Brasília Cathedral takes 1184.
-pub const MAX_RANK: u32 = 1184;
+/// The salt mines, which the fly can enter, take 1183 (Zipaquirá) and 1187 (Wieliczka).
+pub const MAX_RANK: u32 = 1187;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

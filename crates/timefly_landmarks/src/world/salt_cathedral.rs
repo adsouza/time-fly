@@ -12,7 +12,7 @@
 use super::super::beckon::WayIn;
 use super::super::doors::WARM;
 use super::super::interiors as kit;
-use super::super::mine::{Hall, Mine, Roof, noise};
+use super::super::mine::{Hall, Mine, Paint, Roof, Tone, noise};
 use super::super::models::Dusk;
 use super::super::parts::{block, lathe};
 use super::*;
@@ -194,7 +194,11 @@ fn mine() -> Mine {
         fall: -(FLOOR_M - ground) / (START_X - 2.0),
         ..Hall::level([2.0, START_X], [-HALF_M, HALF_M], ground, HEIGHT_M)
     };
-    Mine { halls, porch }
+    Mine {
+        halls,
+        porch,
+        sky: f32::INFINITY,
+    }
 }
 
 /// Where the tunnel comes out of the hill.
@@ -227,12 +231,18 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         y: [FLOOR_M, FLOOR_M + HEIGHT_M],
     });
     s.m.dusk = Some(Dusk {
-        mouth: Vec2::new(START_X, 0.0),
-        inward: Vec2::X,
+        mouth: Vec3::X * START_X,
+        inward: Vec3::X,
         fade_m: 9.0,
     });
     let mine = mine();
-    mine.carve(&mut s.m, START_X + 1.0, tone);
+    let paint = Paint {
+        tone,
+        bed,
+        ends: [-0.22, 0.30, 0.62],
+        water: Some(NAVE_M),
+    };
+    mine.carve(&mut s.m, START_X + 1.0, &paint);
     mine.collide(&mut s.m);
     lining(s);
     for station in stations() {
@@ -252,18 +262,25 @@ fn in_water([r, g, b]: Colour) -> Colour {
     [dim(r, 0.42), dim(g, 0.58), dim(b, 0.72)]
 }
 
-/// The rock's colour at `p`, facing `n`, or its picture's in the pool.
-fn tone(p: Vec3, n: Vec3) -> Colour {
-    let water = pool();
+/// The rock's look at `p`, facing `n`, or its picture's in the pool.
+fn tone(p: Vec3, n: Vec3) -> Tone {
     let depth = NAVE_M - p.y;
-    if depth > 0.05 && p.x > water.lo.x && p.z < water.hi.z + 1.0 {
-        return in_water(rock(p.with_y(NAVE_M + depth), n));
+    if depth > 0.01 && in_pool(p) {
+        return match rock(p.with_y(NAVE_M + depth), n) {
+            Tone::Plain(colour) => Tone::Plain(in_water(colour)),
+            Tone::Beds(colours) => Tone::Beds(colours.map(in_water)),
+        };
     }
     rock(p, n)
 }
 
+fn in_pool(p: Vec3) -> bool {
+    let water = pool();
+    p.x > water.lo.x && p.z < water.hi.z + 1.0
+}
+
 /// Grey salt in beds, with white veins; the floors are trodden smooth.
-fn rock(p: Vec3, n: Vec3) -> Colour {
+fn rock(p: Vec3, n: Vec3) -> Tone {
     // The crosses are cut to clean pale salt, which takes the light behind them.
     let in_cross = if p.x < END_X {
         p.z.abs() > Station::WALL_M + 0.15
@@ -271,18 +288,21 @@ fn rock(p: Vec3, n: Vec3) -> Colour {
         p.x > NAVE_X[1] + 0.15 && p.z.abs() < NAVE_HALF_M + 1.0
     };
     if in_cross {
-        return PALE;
+        Tone::Plain(PALE)
+    } else if n.y > 0.8 {
+        Tone::Plain(PAVED)
+    } else {
+        Tone::Beds(SALT)
     }
-    if n.y > 0.8 {
-        return PAVED;
+}
+
+/// Which bed of the salt `p` lies in.
+fn bed(mut p: Vec3) -> f32 {
+    if in_pool(p) {
+        p.y = NAVE_M + (p.y - NAVE_M).abs();
     }
     let bend = 1.6 * noise(p * Vec3::new(0.05, 0.1, 0.05));
-    match noise(Vec3::new(p.x * 0.04, p.y * 0.5 + bend, p.z * 0.04)) {
-        v if v < -0.22 => SALT[0],
-        v if v < 0.30 => SALT[1],
-        v if v < 0.62 => SALT[2],
-        _ => SALT[3],
-    }
+    noise(Vec3::new(p.x * 0.04, p.y * 0.5 + bend, p.z * 0.04))
 }
 
 /// The square before the mine, dug into the foot of the hill, and the portal.

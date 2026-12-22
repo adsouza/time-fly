@@ -920,3 +920,10 @@ room's floor stands in for the ground, for the camera too, and the trees and hou
 above are left out. The fly gets in only by the mouth, where the terrain shader leaves the ground
 out (`mouth` in `lib.rs`), so a dive onto the hill ends on the hill. The rooms must stay under the
 game's own hill, and a test holds them to it.
+
+**The Wieliczka Salt Mine (rank 1187)** is entered down a shaft
+([`world/wieliczka.rs`](../../crates/timefly_landmarks/src/world/wieliczka.rs)). A shaft is a hall
+whose head stands in the mine's porch, the house over it, and `Mine::sky` says where the rock stops
+being carved. The mine grows with its dates: the shaft and an old chamber (1640), St Anthony's
+Chapel (1698), the way down to the Michałowice Chamber (1803), St Kinga's Chapel and the lake (1896)
+and Copernicus in salt (1973).

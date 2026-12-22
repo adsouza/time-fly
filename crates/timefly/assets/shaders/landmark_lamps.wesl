@@ -29,8 +29,8 @@ struct LampLook {
     // light fades out past its room's edge; z: the share that reaches every surface deep in a
     // mine; w: how many lamps there are.
     fall: vec4<f32>,
-    // xy: the unit vector (model x, z) into a mine; z: the mouth's distance along it (m); w: how
-    // fast daylight dies away past it (1/m), 0 for a building in the open.
+    // xyz: the way into a mine, as long as daylight dies away fast along it (1/m), 0 for a
+    // building in the open; w: the mouth's place along it.
     dusk: vec4<f32>,
     lamps: array<Lamp, MAX_LAMPS>,
 }
@@ -39,8 +39,7 @@ struct LampLook {
 
 // The share of daylight left at `p` (model space).
 fn daylight(p: vec3<f32>) -> f32 {
-    let inside = dot(p.xz, look.dusk.xy) - look.dusk.z;
-    return exp(-max(inside, 0.0) * look.dusk.w);
+    return exp(-max(dot(p, look.dusk.xyz) - look.dusk.w, 0.0));
 }
 
 // The share of one lamp's light that a surface at `p` facing `n` (model space) takes, and at
@@ -70,7 +69,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     @if(VERTEX_OUTPUT_INSTANCE_INDEX)
     {
         let level = f32(get_tag(in.instance_index)) / 255.0;
-        if level > 0.0 || look.dusk.w > 0.0 {
+        if level > 0.0 || any(look.dusk.xyz != vec3<f32>(0.0)) {
             // A landmark is turned and moved but never scaled, so its inverse is its transpose.
             let world_from_local = get_world_from_local(in.instance_index);
             let turn = transpose(mat3x3<f32>(
