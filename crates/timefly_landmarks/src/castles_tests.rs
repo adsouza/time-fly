@@ -17,7 +17,8 @@ fn hit(m: &Model, p: Vec3) -> bool {
 fn courts_cross_arms_and_tower_heights_follow_their_sites() {
     for lod in [Lod::Full, Lod::Mid, Lod::Far] {
         let g = model("lalibela-giyorgis", 2026, lod);
-        assert!(hit(&g, Vec3::new(0., 8., 5.)));
+        // The arm's side wall, and the corner outside the cross.
+        assert!(hit(&g, Vec3::new(2.1, 8., 5.)));
         assert!(!hit(&g, Vec3::new(5., 8., 5.)));
         assert!(!hit(
             &model("alhambra-charles-v", 2026, lod),
@@ -27,8 +28,10 @@ fn courts_cross_arms_and_tower_heights_follow_their_sites() {
             &model("alhambra-myrtles", 2026, lod),
             Vec3::new(0., 3., 0.)
         ));
-        assert!(!hit(&model("temple-of-heaven", 1889, lod), Vec3::Y * 20.));
-        assert!(hit(&model("temple-of-heaven", 1896, lod), Vec3::Y * 20.));
+        // Its second tier's wall, on a pillar.
+        let tier = Vec3::new(9.3, 19., 0.);
+        assert!(!hit(&model("temple-of-heaven", 1889, lod), tier));
+        assert!(hit(&model("temple-of-heaven", 1896, lod), tier));
         assert!(!hit(&model("himeji", 1526, lod), Vec3::Y * 38.));
         assert!(hit(&model("himeji", 1776, lod), Vec3::Y * 38.));
     }

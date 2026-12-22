@@ -261,45 +261,6 @@ pub(super) fn ulun_danu(s: &mut Site) {
     }
     s.block(ROCK, [-26., -4., 25., 2.], 1.4, 1.8);
 }
-pub(super) fn lotus_temple(s: &mut Site) {
-    s.turn(GRASS, [0., 0.], &[(94., 0.), (94., 0.8)]);
-    s.turn(PALE, [0., 0.], &[(44., 0.8), (44., 2.)]);
-    for j in 0..9 {
-        let a = radial(j, 9);
-        let b = a.perp();
-        s.polygon(
-            WATER,
-            &[
-                a * 46. - b * 12.,
-                a * 74. - b * 20.,
-                a * 86.,
-                a * 74. + b * 20.,
-                a * 46. + b * 12.,
-            ],
-            0.8,
-            1.2,
-        );
-        // Nine entrance petals turn outwards. Two steeper rings close around a skylight.
-        for (r, end, h, shift) in [
-            (31., 44., 10., 0.),
-            (30., 25., 25., 0.35),
-            (23., 4., 35., 0.),
-        ] {
-            let n = s.steps(12, 8, 4);
-            let d = Vec2::from_angle(shift).rotate(a);
-            s.shell(WHITE, n, n, |u, v| {
-                let t = 2. * v - 1.;
-                let spread = (1. - u * u).sqrt();
-                let radius = r + (end - r) * u + 5. * (PI * u).sin() - 4. * t * t * spread;
-                point(
-                    d * radius + d.perp() * t * r * 0.37 * spread,
-                    2. + h * (u + 0.17 * (PI * u).sin()) - 6. * t.abs() * spread * u,
-                )
-            });
-        }
-    }
-    s.dome_on(GLASS, [0., 0.], 34., 6., 2.);
-}
 fn pylon(s: &mut Site, z: f32, h: f32) {
     for x in [-12., 12.] {
         s.taper([201, 157, 99], [x, z, 19., 9.], 0., h, [16., 6.]);

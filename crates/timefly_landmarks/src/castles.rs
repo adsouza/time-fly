@@ -126,7 +126,8 @@ fn windows(m: &mut Model, p: Vec2, size: Vec2, y: f32, height: f32, count: usize
         }
     }
 }
-fn rock_church(m: &mut Model, lod: Lod, size: Vec2, h: f32, cross: bool, shelter: bool) {
+fn rock_church(m: &mut Model, lod: Lod, st: &FortifiedHall, cross: bool, shelter: bool) {
+    let (size, h) = (Vec2::new(st.length_m, st.width_m), st.height_m);
     let rock = [141, 91, 67];
     let p = Vec2::ZERO;
     if cross {
@@ -192,13 +193,22 @@ fn rock_church(m: &mut Model, lod: Lod, size: Vec2, h: f32, cross: bool, shelter
     } else {
         vec![size]
     };
+    // Near enough, a church the fly may enter is hollow.
+    let within = st.inside.as_deref().filter(|_| lod != Lod::Far);
+    let hollow = within.and_then(|style| super::lalibela::hollow(style, size, h, lod));
+    let solid = hollow.is_none();
+    if let Some(church) = hollow {
+        m.extend(church);
+    }
     for (i, arm) in arms.iter().enumerate() {
         // Slightly different slab heights keep the crossing free of coincident roof faces.
         let y = h + 0.015 * i as f32;
         taper(m, rock, p, 0., 1.3, *arm + Vec2::splat(1.4), *arm);
-        block(m, rock, p, 1.3, y, *arm);
+        if solid {
+            block(m, rock, p, 1.3, y, *arm);
+        }
         block(m, [160, 106, 75], p, y, y + 0.36, *arm + Vec2::splat(0.35));
-        if lod != Lod::Far {
+        if solid && lod != Lod::Far {
             windows(m, p, *arm, 2.6, 2.0, if cross { 3 } else { 7 });
             windows(m, p, *arm, h * 0.73, 1.4, if cross { 3 } else { 7 });
         }
@@ -459,6 +469,11 @@ fn heaven(m: &mut Model, lod: Lod, kind: &str, phase: &str) {
         );
         return;
     }
+    if !vault && lod != Lod::Far {
+        let tiles = [0, 1, 2].map(|i| tiles(phase, i));
+        m.extend(super::prayer_hall::hall(tiles, lod));
+        return;
+    }
     let tiers = if vault { 1 } else { 3 };
     let mut y = if vault { 1.8 } else { 5.4 };
     for i in 0..tiers {
@@ -493,6 +508,14 @@ fn balustrade(m: &mut Model, radius: f32, y: f32) {
 
 /// Tier `i` of `tiers` of the round hall from `y`: its red wall and columns, painted eaves
 /// (and the lattice panels round the lowest) and its conical roof. Returns the roof's top.
+/// The glaze of the hall's roof `i` from the lowest up.
+fn tiles(phase: &str, i: usize) -> Colour {
+    if phase == "tricolour" {
+        [[60, 118, 81], GOLD, BLUE][i]
+    } else {
+        BLUE
+    }
+}
 fn hall_tier(
     m: &mut Model,
     lod: Lod,
@@ -546,21 +569,19 @@ fn hall_tier(
     } else {
         5.
     };
-    let colour = if phase == "tricolour" {
-        [[60, 118, 81], GOLD, BLUE][i]
-    } else {
-        BLUE
-    };
     round(
         m,
-        colour,
+        tiles(phase, i),
         p,
         &[
             (rad + 2.4, y + wall),
             (rad + 1., y + wall + 0.7),
-            (rad * 0.68, y + wall + roof * 0.47),
             (
-                if i + 1 == tiers { 0.35 } else { rad * 0.55 },
+                if vault { rad * 0.68 } else { rad - 0.8 },
+                y + wall + roof * 0.47,
+            ),
+            (
+                if i + 1 == tiers { 0.35 } else { rad - 2.6 },
                 y + wall + roof,
             ),
         ],
@@ -858,9 +879,7 @@ pub fn build(st: &FortifiedHall, lod: Lod) -> Option<Model> {
     let h = st.height_m;
     let mut m = Model::default();
     match kind {
-        "church" | "cross" => {
-            rock_church(&mut m, lod, size, h, kind == "cross", phase == "sheltered")
-        }
+        "church" | "cross" => rock_church(&mut m, lod, st, kind == "cross", phase == "sheltered"),
         "curtain" | "tower" | "cathedral" | "basil" | "belfry" => {
             russian(&mut m, lod, kind, size, h, phase)
         }

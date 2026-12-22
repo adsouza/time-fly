@@ -51,47 +51,7 @@ pub(super) fn samarra(s: &mut Site) {
         path(u, 1.) - Vec3::Y * (v * 6.).min(43. * u)
     });
 }
-pub(super) fn hassan_ii(s: &mut Site) {
-    s.block(PALE, [0., 0., 216., 156.], -2., 2.);
-    s.block([212, 192, 152], [0., -18., 192., 102.], 2., 30.);
-    for x in [-69., 0., 69.] {
-        let w = if x == 0. { 86. } else { 52. };
-        let h = if x == 0. { 51. } else { 42. };
-        s.taper(JADE, [x, -18., w, 103.], 30., h, [2., 78.]);
-        s.block(GOLD, [x, -18., 1., 78.], h, h + 0.7);
-    }
-    for i in -6..=6 {
-        let x = i as f32 * 14.;
-        s.block(DARK, [x, 33., 9., 1.], 2., 18.);
-        s.taper(DARK, [x, 33., 9., 1.], 18., 24., [1., 1.]);
-        s.block(WHITE, [x, 34., 12., 2.], 25., 27.);
-    }
-    s.block(WHITE, [81., 49., 26., 26.], 0., 155.);
-    for sign in [-1., 1.] {
-        s.block(JADE, [81., 49. + 13. * sign, 15., 0.6], 37., 138.);
-        s.block(JADE, [81. + 13. * sign, 49., 0.6, 15.], 37., 138.);
-        for i in 0..9 {
-            let y = 39. + 11. * i as f32;
-            for d in [-7., 7.] {
-                s.rod(
-                    PALE,
-                    Vec3::new(81. + d, y, 49. + 13.2 * sign),
-                    Vec3::new(81. - d, y + 11., 49. + 13.2 * sign),
-                    0.68,
-                );
-            }
-        }
-    }
-    s.block(JADE, [81., 49., 28., 28.], 150., 155.);
-    s.block(PALE, [81., 49., 15., 15.], 155., 188.);
-    s.taper(JADE, [81., 49., 17., 17.], 188., 196., [2., 2.]);
-    s.roundel(
-        GOLD,
-        [81., 49.],
-        &[(1., 196.), (3., 199.), (1., 203.), (0., 210.)],
-    );
-}
-fn minaret(s: &mut Site, c: Colour, [x, z]: [f32; 2], h: f32, r: f32) {
+pub(super) fn minaret(s: &mut Site, c: Colour, [x, z]: [f32; 2], h: f32, r: f32) {
     s.roundel(
         c,
         [x, z],
@@ -166,35 +126,11 @@ pub(super) fn faisal(s: &mut Site) {
         s.rod(GOLD, ridge, point(a, 28.), 0.46);
     }
 }
-fn iwan(s: &mut Site, x: f32, z: f32, y: f32) {
+pub(super) fn iwan(s: &mut Site, x: f32, z: f32, y: f32) {
     s.block(BLUE, [x, z, 24., 8.], 0., y);
     s.block(PALE, [x, z + 4., 21., 0.8], 1., y - 1.);
     s.block(DARK, [x, z + 4.4, 16., 0.6], 1., y * 0.61);
     s.taper(DARK, [x, z + 4.4, 16., 0.6], y * 0.61, y * 0.92, [0.4, 0.6]);
-}
-pub(super) fn shah_isfahan(s: &mut Site) {
-    s.block(PALE, [0., -14., 105., 119.], 0., 1.);
-    for side in [-1., 1.] {
-        s.block(SAND, [side * 44., -11., 18., 109.], 1., 12.);
-        s.block(BLUE, [side * 44., -11., 19., 110.], 12., 13.);
-        minaret(s, BLUE, [side * 16., -26.], 48., 3.);
-    }
-    s.block(SAND, [0., -49., 63., 44.], 0., 22.);
-    bulb(s, BLUE, [0., -49.], 22., 18.);
-    iwan(s, 0., -25., 29.);
-    s.block(WATER, [0., 9., 24., 35.], 1., 1.45);
-    // The square and the qibla court meet at a dogleg.
-    let mut gate = Site {
-        m: Model::default(),
-        lod: s.lod,
-        phase: None,
-    };
-    iwan(&mut gate, 0., 49., 26.);
-    for x in [-14., 14.] {
-        minaret(&mut gate, BLUE, [x, 49.], 41., 2.4);
-    }
-    s.block(SAND, [0., 40., 72., 10.], 0., 11.);
-    s.m.extend_turned(gate.m, Vec2::new(0., 49.), -0.75);
 }
 pub(super) fn xian_mosque(s: &mut Site) {
     s.block(STONE, [0., 0., 47., 224.], 0., 0.8);

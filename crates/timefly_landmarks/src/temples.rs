@@ -13,9 +13,13 @@
 use crate::prelude::*;
 use timefly_core::landmarks::params::monuments::{Facing, RockTemple};
 
+use super::abu_simbel::{self, DOOR_M, FLOOR_M, ROCK};
+use super::beckon::WayIn;
+use super::interiors::wall;
 use super::models::{Lod, Model};
 use super::parts::{block, face};
-use crate::geometry::{Builder, taper};
+use super::ramesses::Statue;
+use crate::geometry::Builder;
 
 /// Nubian sandstone, the hill and the carving.
 const SANDSTONE: [u8; 3] = [176, 128, 88];
@@ -111,6 +115,12 @@ impl Site {
         valid.then_some(site)
     }
 
+    /// Whether the fly may go into the Great Temple: near enough to draw its rooms, and with no
+    /// sand over its door.
+    fn open(&self, lod: Lod) -> bool {
+        lod != Lod::Far && self.sand == 0.0
+    }
+
     /// The hill's height at `x` along the cliff and `back` metres behind its foot: highest at
     /// the cliff's edge, falling away behind and at both ends.
     fn hill_at(&self, x: f32, back: f32) -> f32 {
@@ -156,11 +166,31 @@ pub fn rock_temple(params: &RockTemple, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
     hill(&mut m, &site, lod, &to);
     great_temple(&mut m, &site, lod, &to);
+    if site.open(lod) {
+        rooms(&mut m, &site, lod);
+    }
     small_temple(&mut m, &site, lod, &to);
     if site.sand > 0.0 {
         sand(&mut m, &site, &to);
     }
     Some(m)
+}
+
+/// The Great Temple's rooms, and where the eye beckons to them: before the terrace, clear of the
+/// colossi either side of the door.
+fn rooms(m: &mut Model, site: &Site, lod: Lod) {
+    let mut within = abu_simbel::rooms_within(lod);
+    within.ways_in = vec![WayIn {
+        at: Vec2::new(0.0, TERRACE_M + COLOSSUS_D),
+        inward: Vec2::NEG_Y,
+        y: [FLOOR_M, FLOOR_M + DOOR_M[1]],
+    }];
+    let turn = if site.facing > 0.0 {
+        0.0
+    } else {
+        std::f32::consts::PI
+    };
+    m.extend_placed(within, Vec2::new(site.great.x, 0.0), turn);
 }
 
 /// A box from `lo` to `hi` in site space.
@@ -207,7 +237,10 @@ fn hill(m: &mut Model, site: &Site, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
         if p.y <= 0.0 && q.y <= 0.0 {
             continue;
         }
-        let quad = [p.with_y(0.0), q.with_y(0.0), q, p];
+        // Behind the façade it starts over the rooms, so that it never bars their door.
+        let within = site.open(lod) && (0.5 * (p.x + q.x) - site.great.x).abs() < ROCK[1].x;
+        let foot = if within { ROCK[1].y } else { 0.0 };
+        let quad = [p.with_y(foot), q.with_y(foot), q, p];
         face(b, &quad.map(to), to(Vec3::Z) - to(Vec3::ZERO));
     }
     // Colliders: steps of the hill's mass, 30 m along, its height at the edge, half its depth.
@@ -218,13 +251,27 @@ fn hill(m: &mut Model, site: &Site, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
         let mid = (x0 + x1) / 2.0;
         let h = site.hill_at(mid, depth * 0.25);
         let z = site.front(mid);
-        if h > 1.0 {
-            collide(
-                m,
-                Vec3::new(x0, 0.0, z - depth * 0.5),
-                Vec3::new(x1, h, z),
-                to,
-            );
+        if h <= 1.0 {
+            continue;
+        }
+        let mut put = |x0: f32, x1: f32, y: f32| {
+            if x1 > x0 {
+                collide(
+                    m,
+                    Vec3::new(x0, y, z - depth * 0.5),
+                    Vec3::new(x1, h, z),
+                    to,
+                );
+            }
+        };
+        let [r0, r1] = ROCK.map(|c| site.great.x + c.x);
+        if site.open(lod) && x0 < r1 && x1 > r0 {
+            // Round the rock the rooms are cut in, and over it.
+            put(x0, r0, 0.0);
+            put(x0.max(r0), x1.min(r1), ROCK[1].y);
+            put(r1, x1, 0.0);
+        } else {
+            put(x0, x1, 0.0);
         }
     }
 }
@@ -237,17 +284,18 @@ fn great_temple(m: &mut Model, site: &Site, lod: Lod, to: &dyn Fn(Vec3) -> Vec3)
     // The façade, battered like a pylon, cut back into the hill. It keeps the hill's tone so
     // the paler colossi read against it: their fronts share its normal, so under flat shading
     // only a difference in colour sets them apart.
-    site_block(
-        m.part(SANDSTONE),
-        Vec3::new(x0, 0.0, -2.0),
-        Vec3::new(x1, t.height, 1.0),
-        to,
-    );
-    collide(
+    let [door_w, door_h] = DOOR_M;
+    let doorway = [t.x - door_w / 2.0, t.x + door_w / 2.0, FLOOR_M + door_h];
+    let doorways = [doorway];
+    let (z0, z1) = (-2.0 * site.facing, site.facing);
+    wall(
         m,
-        Vec3::new(x0, 0.0, -2.0),
-        Vec3::new(x1, t.height, 1.0),
-        to,
+        SANDSTONE,
+        true,
+        [x0, x1],
+        [z0.min(z1), z0.max(z1)],
+        [0.0, t.height],
+        if site.open(lod) { &doorways } else { &[] },
     );
     // The terrace the colossi sit on.
     let deep = TERRACE_M + COLOSSUS_D;
@@ -257,109 +305,76 @@ fn great_temple(m: &mut Model, site: &Site, lod: Lod, to: &dyn Fn(Vec3) -> Vec3)
         Vec3::new(x1 + 2.0, 1.2, deep),
         to,
     );
-    // The doorway between the inner pair.
-    let door = Vec2::new(4.0, 0.4 * site.colossus_h);
-    site_block(
-        m.part(SHADOW),
-        Vec3::new(t.x - door.x / 2.0, 1.2, 1.0),
-        Vec3::new(t.x + door.x / 2.0, 1.2 + door.y, 1.05),
-        to,
-    );
+    // The doorway between the inner pair: the terrace runs in under it, or, from afar and while
+    // the sand lies over it, only its shadow.
+    let (y, z, colour) = if site.open(lod) {
+        ([0.0, FLOOR_M], [-2.0, 1.0], CARVED)
+    } else {
+        ([FLOOR_M, doorway[2]], [1.0, 1.05], SHADOW)
+    };
+    let sill = [
+        Vec3::new(doorway[0], y[0], z[0]),
+        Vec3::new(doorway[1], y[1], z[1]),
+    ];
+    site_block(m.part(colour), sill[0], sill[1], to);
+    if site.open(lod) {
+        collide(m, sill[0], sill[1], to);
+    }
     let h = site.colossus_h;
-    let pitch = t.width / 4.0;
-    for k in 0..4 {
-        let cx = x0 + pitch * (k as f32 + 0.5);
-        let z0 = 1.0 + TERRACE_M - COLOSSUS_D * 0.4;
-        colossus(m, cx, z0, h, site.broken == Some(k), lod, to);
+    // The inner pair stand clear of the doorway, the outer pair half a throne beyond them.
+    for (k, out) in [-14.6, -6.1, 6.1, 14.6].into_iter().enumerate() {
+        let cx = t.x + out * t.width / 38.0;
+        colossus(m, cx, h, site.broken == Some(k), lod, to);
     }
 }
 
-/// A seated colossus centred across at `cx`, its throne's back at `z0`, `h` tall: the throne
-/// and legs, the torso, the head in its nemes, the double crown. A broken one keeps its throne
-/// and legs, its head and torso lying at its feet.
-fn colossus(
-    m: &mut Model,
-    cx: f32,
-    z0: f32,
-    h: f32,
-    broken: bool,
-    lod: Lod,
-    to: &dyn Fn(Vec3) -> Vec3,
-) {
+/// A seated colossus centred across at `cx`, its back to the façade, `h` tall, in blocks from
+/// afar. A broken one keeps its throne and legs, its head and shoulders lying at its feet.
+fn colossus(m: &mut Model, cx: f32, h: f32, broken: bool, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
     let s = h / 20.0;
     let w = COLOSSUS_W * s;
-    let base = 1.2;
-    let b = m.part(CARVED);
-    // Throne and lap.
-    site_block(
-        b,
-        Vec3::new(cx - w / 2.0, base, z0),
-        Vec3::new(cx + w / 2.0, base + 8.5 * s, z0 + 5.0 * s),
-        to,
-    );
-    // Shins and feet, out in front.
-    site_block(
-        b,
-        Vec3::new(cx - w * 0.4, base, z0 + 5.0 * s),
-        Vec3::new(cx + w * 0.4, base + 7.0 * s, z0 + COLOSSUS_D * s),
-        to,
-    );
-    collide(
-        m,
-        Vec3::new(cx - w / 2.0, base, z0),
-        Vec3::new(cx + w / 2.0, base + 8.5 * s, z0 + COLOSSUS_D * s),
-        to,
-    );
-    let torso = (
-        Vec3::new(cx - w * 0.38, base + 8.5 * s, z0),
-        Vec3::new(cx + w * 0.38, base + 14.5 * s, z0 + 3.4 * s),
-    );
-    let head = (
-        Vec3::new(cx - w * 0.3, base + 14.5 * s, z0 + 0.2 * s),
-        Vec3::new(cx + w * 0.3, base + 17.5 * s, z0 + 3.4 * s),
-    );
+    let (base, z0) = (FLOOR_M, 1.0);
+    let boxes = [
+        // Throne and lap; the torso; the head and its crown.
+        ([0.5, 0.0, 0.0], [8.5, COLOSSUS_D]),
+        ([0.38, 8.5, 0.0], [14.5, 3.4]),
+        ([0.3, 14.5, 0.2], [18.8, 3.4]),
+    ];
+    for ([half, y0, back], [y1, front]) in &boxes[..if broken { 1 } else { 3 }] {
+        let lo = Vec3::new(cx - w * half, base + y0 * s, z0 + back * s);
+        let hi = Vec3::new(cx + w * half, base + y1 * s, z0 + front * s);
+        collide(m, lo, hi, to);
+        if lod == Lod::Far {
+            site_block(m.part(CARVED), lo, hi, to);
+        }
+    }
+    // Fallen forward and to one side, before its neighbour.
+    let lies = Vec3::new(-0.8, 0.0, 0.6);
+    let head = Vec3::new(cx - 0.5, base, z0 + COLOSSUS_D * s + 1.5);
     if broken {
-        // Fallen forward to lie before the feet.
-        let z = z0 + COLOSSUS_D * s + 1.0;
-        let b = m.part(CARVED);
-        site_block(
-            b,
-            Vec3::new(cx - w * 0.4, base, z),
-            Vec3::new(cx + w * 0.4, base + 3.4 * s, z + 6.0 * s),
-            to,
-        );
-        site_block(
-            b,
-            Vec3::new(cx - w * 0.3, base, z + 6.5 * s),
-            Vec3::new(cx + w * 0.3, base + 3.2 * s, z + 9.5 * s),
-            to,
-        );
+        let mid = head + lies * 4.0 * s;
+        let half = Vec3::new(4.0, 0.0, 3.0) * s;
+        let (lo, hi) = (mid - half, mid + half + Vec3::Y * 3.4 * s);
+        collide(m, lo, hi, to);
+        if lod == Lod::Far {
+            site_block(m.part(CARVED), lo, hi, to);
+        }
+    }
+    if lod == Lod::Far {
         return;
     }
-    let b = m.part(CARVED);
-    site_block(b, torso.0, torso.1, to);
-    site_block(b, head.0, head.1, to);
-    if lod != Lod::Far {
-        // The nemes' lappets falling to the chest, and the double crown.
-        for side in [-1.0, 1.0] {
-            let x = cx + side * w * 0.34;
-            site_block(
-                b,
-                Vec3::new(x - 0.5 * s, base + 11.5 * s, z0 + 1.0 * s),
-                Vec3::new(x + 0.5 * s, base + 15.0 * s, z0 + 3.6 * s),
-                to,
-            );
-        }
-        let crown = to(Vec3::new(cx, base + 17.5 * s, z0 + 1.8 * s));
-        let tip = to(Vec3::new(cx, base + h - 1.2, z0 + 1.8 * s));
-        taper(m.part(CARVED), crown, tip, 1.6 * s, 0.9 * s);
+    let way = |v: Vec3| to(v) - to(Vec3::ZERO);
+    let scale = 0.95 * s;
+    let up = [Vec3::Y, way(Vec3::Z)];
+    let foot = to(Vec3::new(cx, base, z0));
+    if broken {
+        Statue::Broken.place(m, CARVED, foot, up, scale, lod);
+        // Its carving starts at the breast, 11 m up the whole figure.
+        let at = to(head - lies * 11.0 * scale - Vec3::Y * 0.4 * s);
+        Statue::Fallen.place(m, CARVED, at, [way(lies), Vec3::Y], scale, lod);
+    } else {
+        Statue::Enthroned.place(m, CARVED, foot, up, scale, lod);
     }
-    collide(
-        m,
-        torso.0,
-        Vec3::new(head.1.x, base + h - 1.2, head.1.z),
-        to,
-    );
 }
 
 /// The Small Temple: its façade and the six standing figures, three each side of the door.
