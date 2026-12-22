@@ -139,7 +139,9 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "queen-victoria-memorial" => {
             s.oval(WHITE, [0., 0., 28., 28.], 0., 3.);
-            s.setback(WHITE, [0., 0., 12., 12.], 3., 19.);
+            s.taper(WHITE, [0., 0., 12., 12.], 3., 8., [10., 10.]);
+            s.taper(WHITE, [0., 0., 7., 7.], 8., 18., [4.6, 4.6]);
+            s.block(WHITE, [0., 0., 6.4, 6.4], 18., 19.);
             s.statue(GOLD, [0., 0., 5., 5.], 19., 25.);
             s.statue(DARK, [11., 0., 4., 4.], 3., 8.);
             s.statue(DARK, [-11., 0., 4., 4.], 3., 8.);
@@ -182,9 +184,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.tent();
         }
         "the-shard" => {
-            s.shard(GLASS, [0., 0., 69., 55.], 0., 310.);
-            s.shard(METAL, [10., 5., 43., 39.], 0., 287.);
-            s.shard(GLASS, [-10., -2., 45., 52.], 0., 295.);
+            s.splinters([69., 55.], 310.);
         }
         "theatre-royal-drury-lane" => {
             s.masonry(SAND, [0., 0., 44., 68.], 0., 22.);

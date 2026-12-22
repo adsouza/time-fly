@@ -256,12 +256,12 @@ fn citadel_of_damascus(s: &mut Site) {
     if s.phase != Some("seljuq") {
         // Twelve projecting Ayyubid square bastions around the perimeter.
         for x in [-94., -32., 32., 94.] {
-            for z in [-64., 64.] {
+            for z in [-64.4, 64.4] {
                 block_t(s, LIME_CREAM, [x, z, 18., 18.], 2.2, wall_h + 3.2);
             }
         }
         for z in [-20., 20.] {
-            for x in [-98., 98.] {
+            for x in [-98.4, 98.4] {
                 block_t(s, LIME_CREAM, [x, z, 18., 18.], 2.2, wall_h + 3.2);
             }
         }

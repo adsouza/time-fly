@@ -63,9 +63,9 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "grundtvigs-church" => {
             s.nave(SAND, [0., 0., 34., 76.], 28.);
-            s.masonry(PALE, [0., 32., 13., 13.], 0., 49.);
-            s.masonry(SAND, [10., 32., 8., 13.], 0., 41.);
-            s.masonry(SAND, [-10., 32., 8., 13.], 0., 41.);
+            s.tower(PALE, [0., 32., 13., 13.], 0., 49.);
+            s.tower(SAND, [10., 32., 8., 13.], 0., 41.);
+            s.tower(SAND, [-10., 32., 8., 13.], 0., 41.);
             s.shard(SAND, [10., 32., 9., 14.], 41., 47.);
             s.shard(SAND, [-10., 32., 9., 14.], 41., 47.);
         }

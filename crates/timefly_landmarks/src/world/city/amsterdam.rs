@@ -29,6 +29,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "het-concertgebouw" => {
             s.pitched(BRICK, [0., 0., 54., 72.], 24.);
             s.portico(PALE, [0., 38., 29., 9.], 0., 21.);
+            s.tower(BRICK, [22., 31., 9., 9.], 0., 21.);
+            s.tower(BRICK, [-22., 31., 9., 9.], 0., 21.);
             s.rotunda(METAL, [22., 31., 9., 9.], 21., 29.);
             s.rotunda(METAL, [-22., 31., 9., 9.], 21., 29.);
             s.statue(GOLD, [0., 32., 4., 4.], 22., 29.);
@@ -42,7 +44,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "nationaal-monument-op-de-dam" => {
             s.oval(PALE, [0., 0., 22., 22.], 0., 1.1);
-            s.drum(WHITE, [0., 0., 4., 4.], 0., 22.);
+            s.turn(WHITE, [0., 0.], &[(2., 1.), (1.4, 21.), (0.6, 22.)]);
             s.statue(WHITE, [4., 0., 3., 3.], 0., 7.);
             s.statue(WHITE, [-4., 0., 3., 3.], 0., 7.);
         }
@@ -72,8 +74,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "royal-theatre-tuschinski" => {
             s.masonry(BRICK, [0., 0., 26., 48.], 0., 21.);
-            s.belfry(TILE, [10., 20., 6., 6.], 0., 31.);
-            s.belfry(TILE, [-10., 20., 6., 6.], 0., 31.);
+            s.belfry(TILE, [10.4, 20., 6., 6.], 0., 31.);
+            s.belfry(TILE, [-10.4, 20., 6., 6.], 0., 31.);
             s.gate(GOLD, [0., 24., 11., 4.], 0., 16.);
             s.block(GOLD, [0., 26., 19., 5.], 5., 6.);
         }

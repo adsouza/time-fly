@@ -18,7 +18,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.ring(BRICK, Vec2::new(0., 0.), [33.5, 50.5], 0., 17.);
             s.rotunda(BLUE, [22., 39., 13., 13.], 15., 26.);
             s.rotunda(BLUE, [-22., 39., 13., 13.], 15., 26.);
-            s.gate(SAND, [0., 46., 22., 13.], 0., 17.);
+            s.gate(SAND, [0., 46., 22., 13.], 0., 17.6);
             s.oval(SAND, [0., 0., 69., 69.], 0., 1.);
         }
         "national-art-museum-of-catalonia" => {

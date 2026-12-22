@@ -180,6 +180,12 @@ pub(super) fn prism_colliders_in_rows(
 /// pairs climbing from its foot: each band faces out along the profile's own normal; a foot or
 /// head of non-zero radius is capped flat.
 pub(super) fn lathe(b: &mut Builder, c: Vec2, profile: &[(f32, f32)], n: usize, phase: f32) {
+    lathe_sides(b, c, profile, n, phase);
+    lathe_caps(b, c, profile, n, phase);
+}
+
+/// [`lathe`]'s bands without its caps.
+pub(super) fn lathe_sides(b: &mut Builder, c: Vec2, profile: &[(f32, f32)], n: usize, phase: f32) {
     let at = |k: usize, r: f32, y: f32| {
         let t = phase + std::f32::consts::TAU * k as f32 / n as f32;
         Vec3::new(c.x + r * t.cos(), y, c.y + r * t.sin())
@@ -206,6 +212,14 @@ pub(super) fn lathe(b: &mut Builder, c: Vec2, profile: &[(f32, f32)], n: usize, 
             }
         }
     }
+}
+
+/// [`lathe`]'s flat foot and head, where they have a radius.
+pub(super) fn lathe_caps(b: &mut Builder, c: Vec2, profile: &[(f32, f32)], n: usize, phase: f32) {
+    let at = |k: usize, r: f32, y: f32| {
+        let t = phase + std::f32::consts::TAU * k as f32 / n as f32;
+        Vec3::new(c.x + r * t.cos(), y, c.y + r * t.sin())
+    };
     for (&(r, y), down) in [(profile.first(), true), (profile.last(), false)]
         .into_iter()
         .filter_map(|(p, d)| p.map(|p| (p, d)))

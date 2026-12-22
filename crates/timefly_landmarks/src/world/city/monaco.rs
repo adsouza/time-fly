@@ -15,6 +15,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "hotel-de-paris" => {
             s.pitched(SAND, [0., 0., 65., 47.], 27.);
+            s.tower(SAND, [24., 16., 13., 13.], 0., 22.);
+            s.tower(SAND, [-24., 16., 13., 13.], 0., 22.);
             s.rotunda(METAL, [24., 16., 13., 13.], 22., 36.);
             s.rotunda(METAL, [-24., 16., 13., 13.], 22., 36.);
             s.drum(PALE, [0., 19., 23., 21.], 0., 24.);
@@ -26,8 +28,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "monte-carlo-casino" => {
             s.pitched(SAND, [0., 0., 86., 41.], 25.);
-            s.belfry(PALE, [17., 15., 11., 11.], 0., 36.);
-            s.belfry(PALE, [-17., 15., 11., 11.], 0., 36.);
+            s.belfry(PALE, [17., 15.4, 11., 11.], 0., 36.);
+            s.belfry(PALE, [-17., 15.4, 11., 11.], 0., 36.);
             s.rotunda(COPPER, [0., -4., 21., 21.], 21., 37.);
             s.portico(PALE, [0., 22., 26., 7.], 0., 20.);
         }

@@ -90,7 +90,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             } else {
                 s.masonry(body, [0., 0., 137., 96.], 0., 28.);
             }
-            for (x, z) in [(54., 37.), (-54., 37.), (54., -37.), (-54., -37.)] {
+            for (x, z) in [(57.4, 37.4), (-57.4, 37.4), (57.4, -37.4), (-57.4, -37.4)] {
                 s.masonry(STONE, [x, z, 23., 22.], 0., 36.);
             }
             match s.phase {

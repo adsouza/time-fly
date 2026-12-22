@@ -12,8 +12,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "carmo-convent" => {
             s.masonry(STONE, [9., 0., 3., 46.], 0., 14.);
             s.masonry(STONE, [-9., 0., 3., 46.], 0., 14.);
-            s.gate(SAND, [0., 24., 21., 6.], 0., 21.);
-            s.gate(SAND, [0., -21., 21., 4.], 0., 19.);
+            s.gate(SAND, [0., 24., 21.6, 6.], 0., 21.);
+            s.gate(SAND, [0., -21.4, 21.6, 4.], 0., 19.);
             s.gate(PALE, [0., 11., 18., 2.], 0., 16.);
             s.gate(PALE, [0., -6., 18., 2.], 0., 16.);
         }
@@ -25,8 +25,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "cathedral-of-lisbon" => {
             s.nave(SAND, [0., 0., 39., 78.], 28.);
-            s.masonry(STONE, [13., 31., 11., 11.], 0., 37.);
-            s.masonry(STONE, [-13., 31., 11., 11.], 0., 37.);
+            s.tower(STONE, [13., 31., 11., 11.], 0., 37.);
+            s.tower(STONE, [-13., 31., 11., 11.], 0., 37.);
             s.gate(SAND, [0., 39., 12., 6.], 0., 19.);
         }
         "elevador-de-santa-justa" => {

@@ -6,8 +6,33 @@ use super::{campuses::SAND, castles::GOLD, parks::grove, stations::clock};
 const COPPER: Colour = [78, 137, 119];
 const BLUE: Colour = [36, 83, 145];
 const ROSE: Colour = [206, 135, 119];
+/// Curtain walls' glass, a shade off [`GLASS`]'s painted panes: a model draws one mesh a colour.
+const GLAZING: Colour = [62, 110, 130];
+const ROOFING: Colour = [139, 137, 130];
 
 impl Site<'_> {
+    // Glass walls mirror the sky, and the glass draws its own floors and mullions.
+    fn skin(&mut self, c: Colour, f: impl FnOnce(&mut Self, Colour)) {
+        if c == GLASS {
+            self.with_finish(Finish::Glass, |s| f(s, GLAZING));
+        } else {
+            f(self, c);
+        }
+    }
+    // The roofing inside a flat roof's parapet.
+    fn roofing(&mut self, [x, z, w, d]: [f32; 4], y: f32) {
+        let half = Vec2::new(w, d) * 0.5 - 0.8;
+        if self.near() && half.min_element() > 1.5 {
+            let corner = |u: f32, v: f32| Vec3::new(x + u * half.x, y + 0.06, z + v * half.y);
+            let deck = [
+                corner(-1., -1.),
+                corner(1., -1.),
+                corner(1., 1.),
+                corner(-1., 1.),
+            ];
+            face(self.m.part(ROOFING), &deck, Vec3::Y);
+        }
+    }
     // Inset windows are faces, not thousands of extra collision volumes.
     fn facade(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32, glass: bool) {
         if !self.near() {
@@ -32,7 +57,12 @@ impl Site<'_> {
                     let dx = axis * (span / bays as f32) * if glass { 0.5 } else { 0.25 };
                     for i in 0..rows {
                         let y = a + dy * (i as f32 + 0.21);
-                        let h = y + dy * if glass { 0.09 } else { 0.54 };
+                        let h = y + dy
+                            * match (glass, c == GLAZING) {
+                                (true, false) => 0.09,
+                                (true, true) => 0.5,
+                                _ => 0.54,
+                            };
                         face(
                             part,
                             &[
@@ -58,22 +88,18 @@ impl Site<'_> {
             b - h,
             b,
         );
+        self.roofing([x, z, w + 0.8, d + 0.8], b);
         self.facade(DARK, p, a, b - h, false);
     }
     fn curtain(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
         let [x, z, w, d] = p;
-        self.block(c, p, a, b);
-        self.facade(
-            if c == WHITE || c == METAL {
-                GLASS
-            } else {
-                METAL
-            },
-            p,
-            a,
-            b,
-            true,
-        );
+        self.skin(c, |s, c| s.block(c, p, a, b));
+        self.roofing(p, b);
+        if c == WHITE || c == METAL {
+            self.skin(GLASS, |s, c| s.facade(c, p, a, b, true));
+        } else if c != GLASS {
+            self.facade(METAL, p, a, b, true);
+        }
         if self.full() {
             for i in [-1., 1.] {
                 for j in [-1., 1.] {
@@ -96,36 +122,25 @@ impl Site<'_> {
             h,
         );
     }
-    fn portico(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
-        let y = a + (b - a) * 0.13;
-        let h = a + (b - a) * 0.76;
-        self.stairs([x, z, w, d], a, y.max(0.7));
-        let n = (w / (b - a) * 3.).round().clamp(3., 22.) as usize;
-        let r = w * 0.37 / n as f32;
-        for side in [-0.27, 0.27] {
-            self.colonnade(c, [x, z + side * d, w - r * 2.], y, h, n, r);
-        }
-        self.block(c, [x, z, w, d], h, h + (b - h) * 0.33);
-        self.taper(c, [x, z, w, d], h + (b - h) * 0.33, b, [0.2, d]);
-    }
     fn nave(&mut self, c: Colour, [x, z, w, d]: [f32; 4], b: f32) {
         self.pitched(c, [x, z, w * 0.42, d], b);
         self.pitched(c, [x, z - d * 0.19, w, d * 0.23], b * 0.91);
         for side in [-1., 1.] {
             self.pitched(c, [x + side * w * 0.3, z, w * 0.22, d * 0.88], b * 0.62);
         }
-    }
-    fn belfry(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
-        let [x, z, w, d] = p;
-        let y = a + (b - a) * 0.76;
-        self.masonry(c, p, a, y);
-        self.taper(TILE, [x, z, w * 1.04, d * 1.04], y, b, [0.28, 0.28]);
-        self.pinnacles(c, [x, z], w * 0.87, y, (b - y) * 0.34);
+        self.west_front([x, z + d * 0.5, w * 0.42], b);
     }
     fn dial(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
         let [x, z, w, d] = p;
         let y = b - (b - a) * 0.14;
-        self.masonry(c, p, a, y);
+        // The clock takes the top stage to itself.
+        let face = (y - w * 1.06).max(a);
+        if face - a > w * 0.5 {
+            self.tower(c, p, a, face);
+            self.block(c, p, face, y);
+        } else {
+            self.block(c, p, a, y);
+        }
         self.taper(COPPER, [x, z, w, d], y, b, [0.32 * w, 0.32 * d]);
         clock(self, x, z + d * 0.5 + 0.16, y - w * 0.53, w * 0.37);
     }
@@ -134,54 +149,63 @@ impl Site<'_> {
         let outline: Vec<_> = (0..n)
             .map(|i| Vec2::new(x, z) + radial(i, n) * Vec2::new(w, d) * 0.5)
             .collect();
-        self.polygon(c, &outline, a, b);
+        self.skin(c, |s, c| prism(s.m.round_part(c), &outline, a, b, true));
+        prism_colliders(&mut self.m, &outline, a, b);
     }
     fn drum(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
         let [x, z, w, d] = p;
         self.oval(c, p, a, b);
+        if c == GLASS {
+            return;
+        }
         let rows = ((b - a) / 4.)
             .round()
             .clamp(1., self.steps(22, 8, 1) as f32) as usize;
         let dy = (b - a) / rows as f32;
+        if c != WHITE && c != METAL && c != DARK && c != TILE {
+            // An arena shows its concourse's glass and blank walls above it; a monument's
+            // shaft shows nothing.
+            let (wide, slim) = (w.max(d) > 90., b - a > w.min(d) * 4.5 && w.max(d) < 20.);
+            if self.near() && !slim {
+                let (dy, rows) = if wide { (dy.max(9.), 1) } else { (dy, rows) };
+                self.drum_windows(p, a, dy, rows);
+            }
+            return;
+        }
         for i in 0..rows {
             let y = a + dy * (i as f32 + 0.7);
             self.oval(
-                if c == GLASS || c == DARK {
-                    METAL
-                } else {
-                    GLASS
-                },
+                if c == DARK { METAL } else { GLASS },
                 [x, z, w + 0.48, d + 0.48],
                 y,
                 y + dy * 0.16,
             );
         }
     }
-    fn rotunda(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
-        let y = a + (b - a) * 0.42;
-        self.drum(PALE, [x, z, w * 0.94, d * 0.94], a, y);
-        self.vault(c, [x, z, w, d], y, b);
-    }
     fn vault(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
         let n = self.steps(36, 20, 12);
-        self.shell(c, n, n / 4, |u, v| {
-            let r = Vec2::from_angle(u * TAU);
-            let t = v * PI / 2.;
-            Vec3::new(
-                x + r.x * w * 0.5 * t.cos(),
-                a + (b - a) * t.sin(),
-                z + r.y * d * 0.5 * t.cos(),
-            )
+        self.skin(c, |s, c| {
+            s.shell(c, n, n / 4, |u, v| {
+                let r = Vec2::from_angle(u * TAU);
+                let t = v * PI / 2.;
+                Vec3::new(
+                    x + r.x * w * 0.5 * t.cos(),
+                    a + (b - a) * t.sin(),
+                    z + r.y * d * 0.5 * t.cos(),
+                )
+            })
         });
     }
     fn barrel(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
         let n = self.steps(24, 12, 6);
-        self.shell(c, n, 1, |u, v| {
-            Vec3::new(
-                x + w * 0.5 * (u * PI).cos(),
-                a + (b - a) * (u * PI).sin(),
-                z + (v - 0.5) * d,
-            )
+        self.skin(c, |s, c| {
+            s.shell(c, n, 1, |u, v| {
+                Vec3::new(
+                    x + w * 0.5 * (u * PI).cos(),
+                    a + (b - a) * (u * PI).sin(),
+                    z + (v - 0.5) * d,
+                )
+            })
         });
         if self.near() {
             for j in 0..=6 {
@@ -200,25 +224,29 @@ impl Site<'_> {
         }
     }
     fn sail(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
-        self.shell(c, self.steps(16, 8, 4), 4, |u, v| {
-            let t = (u - 0.5) * PI;
-            Vec3::new(
-                x + w * 0.5 * t.sin() * (0.6 + 0.4 * v),
-                a + (b - a) * (0.04 + 0.96 * v) * (0.37 + 0.63 * t.cos()),
-                z + d * (v - 0.5 - 0.28 * t.cos()),
-            )
+        self.skin(c, |s, c| {
+            s.shell(c, s.steps(16, 8, 4), 4, |u, v| {
+                let t = (u - 0.5) * PI;
+                Vec3::new(
+                    x + w * 0.5 * t.sin() * (0.6 + 0.4 * v),
+                    a + (b - a) * (0.04 + 0.96 * v) * (0.37 + 0.63 * t.cos()),
+                    z + d * (v - 0.5 - 0.28 * t.cos()),
+                )
+            })
         });
     }
     fn lean(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
-        self.loft(
-            c,
-            Vec3::new(x - w * 0.2, a, z),
-            Vec3::new(x + w * 0.2, b, z),
-            Vec2::new(w * 0.72, d),
-        );
+        self.skin(c, |s, c| {
+            s.loft(
+                c,
+                Vec3::new(x - w * 0.2, a, z),
+                Vec3::new(x + w * 0.2, b, z),
+                Vec2::new(w * 0.72, d),
+            )
+        });
     }
     fn shard(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
-        self.taper(c, p, a, b, [0.22, 0.22]);
+        self.skin(c, |s, c| s.taper(c, p, a, b, [0.22, 0.22]));
     }
     fn setback(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
         let [x, z, w, d] = p;
@@ -259,6 +287,7 @@ mod barcelona;
 mod berlin;
 mod boston;
 mod chicago;
+mod classical;
 mod copenhagen;
 mod dallas;
 mod detroit;

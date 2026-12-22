@@ -9,8 +9,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "basilique-notre-dame-de-montreal" => {
             s.nave(STONE, [0., 0., 46., 79.], 34.);
-            s.masonry(PALE, [17., 34., 11., 11.], 0., 60.);
-            s.masonry(PALE, [-17., 34., 11., 11.], 0., 60.);
+            s.tower(PALE, [17., 34., 11., 11.], 0., 60.);
+            s.tower(PALE, [-17., 34., 11., 11.], 0., 60.);
             s.gate(SAND, [0., 39., 22., 5.], 0., 25.);
         }
         "biodome-de-montreal" => {
@@ -41,13 +41,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "congregation-shaar-hashomayim" => {
             s.pitched(SAND, [0., 0., 39., 56.], 22.);
             s.portico(PALE, [0., 27., 25., 9.], 0., 23.);
-            s.masonry(PALE, [15., 24., 7., 8.], 0., 29.);
-            s.masonry(PALE, [-15., 24., 7., 8.], 0., 29.);
+            s.tower(PALE, [15., 24.4, 7., 8.], 0., 29.);
+            s.tower(PALE, [-15., 24.4, 7., 8.], 0., 29.);
         }
         "gibeau-orange-julep" => {
             s.oval(ROSE, [0., 0., 22., 22.], 0., 5.);
             s.globe(GOLD, [0., 0., 21., 21.], 1., 18.);
-            s.block(RED, [0., 11., 17., 2.], 4., 5.);
+            s.block(RED, [0., 11., 17., 2.], 4., 5.3);
         }
         "grande-roue-de-montreal" => {
             s.wheel(WHITE, [0., 0., 57., 22.], 0., 60.);

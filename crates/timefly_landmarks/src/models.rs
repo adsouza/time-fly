@@ -154,6 +154,17 @@ impl Model {
         &mut self.parts.last_mut().expect("just pushed").0
     }
 
+    /// A part of the current finish shaded round across its facets (a dome, a drum, a vault),
+    /// keeping creases sharper than 70°.
+    pub(super) fn round_part(&mut self, colour: [u8; 3]) -> &mut Builder {
+        let look = Look {
+            colour,
+            finish: self.finish,
+        };
+        self.parts.push((Builder::default(), look, true));
+        &mut self.parts.last_mut().expect("just pushed").0
+    }
+
     /// Take in `other`'s parts and colliders.
     pub fn extend(&mut self, other: Model) {
         self.parts.extend(other.parts);

@@ -12,6 +12,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "apple-champs-elysees" => {
             s.pitched(PALE, [0., 0., 29., 38.], 24.);
             s.curtain(GLASS, [0., 18., 21., 6.], 0., 7.);
+            s.tower(PALE, [10., 15., 7., 7.], 0., 22.);
+            s.tower(PALE, [-10., 15., 7., 7.], 0., 22.);
             s.rotunda(METAL, [10., 15., 7., 7.], 22., 28.);
             s.rotunda(METAL, [-10., 15., 7., 7.], 22., 28.);
         }
@@ -35,8 +37,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "eglise-saint-sulpice" => {
             s.nave(PALE, [0., 0., 57., 111.], 41.);
             s.masonry(SAND, [0., 48., 56., 14.], 0., 35.);
-            s.belfry(PALE, [-21., 49., 12., 12.], 0., 73.);
-            s.belfry(STONE, [21., 49., 12., 12.], 0., 68.);
+            s.belfry(PALE, [-21., 49.4, 12., 12.], 0., 73.);
+            s.belfry(STONE, [21., 49.4, 12., 12.], 0., 68.);
             s.portico(PALE, [0., 56., 31., 8.], 0., 31.);
         }
         "flame-of-liberty-memorial" => {
@@ -126,8 +128,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "musee-dorsay" => {
             s.masonry(SAND, [0., 0., 153., 68.], 0., 24.);
             s.barrel(GLASS, [0., 0., 36., 131.], 23., 37.);
-            s.dial(PALE, [56., 27., 14., 14.], 0., 33.);
-            s.dial(PALE, [-56., 27., 14., 14.], 0., 33.);
+            s.dial(PALE, [56., 27.4, 14., 14.], 0., 33.);
+            s.dial(PALE, [-56., 27.4, 14., 14.], 0., 33.);
         }
         "palais-de-chaillot" => {
             s.masonry(SAND, [89., 0., 97., 49.], 0., 28.);
@@ -266,8 +268,9 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.portico(WHITE, [0., 42., 23., 9.], 0., 21.);
         }
         "sainte-chapelle" => {
-            s.pitched(SAND, [0., 0., 17., 36.], 34.);
-            s.belfry(TILE, [0., 1., 4., 4.], 30., 75.);
+            s.pitched(SAND, [0., 0., 16.2, 36.], 34.);
+            s.block(TILE, [0., 1., 3., 3.], 30., 40.);
+            s.taper(TILE, [0., 1., 3.6, 3.6], 40., 75., [0.1, 0.1]);
             s.belfry(PALE, [7., 15., 3., 3.], 0., 37.);
             s.belfry(PALE, [-7., 15., 3., 3.], 0., 37.);
         }
@@ -279,7 +282,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "stade-jean-bouin" => {
             s.field(METAL, [0., 0., 134., 162.], 0., 22.);
             s.ring(METAL, Vec2::new(0., 0.), [51., 73.], 22., 28.);
-            s.block(WHITE, [0., 67., 93., 25.], 21., 28.);
+            s.block(WHITE, [0., 67., 93., 25.], 21., 28.5);
         }
         "stade-yves-du-manoir" => {
             s.field(STONE, [0., 0., 136., 201.], 0., 14.);

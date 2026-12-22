@@ -128,7 +128,7 @@ pub(super) fn spruce_tree_house(s: &mut Site) {
         for i in -5..=5 {
             let x = i as f32 * 8.;
             let setback = x * x * 0.005;
-            s.block([149, 94, 64], [x, -18. + setback, 8., 8.], 0., 20.);
+            s.block([149, 94, 64], [x, -18. + setback, 8., 8.], 0., 19.8);
             s.taper(
                 [184, 127, 84],
                 [x, -9. + setback, 8., 19.],

@@ -116,7 +116,7 @@ pub(super) fn moscow_university(s: &mut Site) {
         for dir in [-1., 1.] {
             s.block(ivory, [sign * 145., dir * 65., 37., 120.], 0., 48.);
             s.block(ivory, [sign * 187., dir * 121., 115., 26.], 0., 38.);
-            s.block(SAND, [sign * 221., dir * 121., 26., 26.], 0., 55.);
+            s.block(SAND, [sign * 221., dir * 121., 27., 26.8], 0., 55.);
             s.taper(RED, [sign * 221., dir * 121., 28., 28.], 55., 67., [4., 4.]);
         }
         let x = sign * 128.;
@@ -191,7 +191,7 @@ pub(super) fn caracas_aula(s: &mut Site) {
         }
     }
     for z in [-43., -9., 25.] {
-        s.block(PALE, [39., z, 55., 32.], 6., 7.);
+        s.block(PALE, [39., z, 55., 32.], 5.9, 6.9);
         for x in [16., 38., 62.] {
             s.block(STONE, [x, z, 1., 1.], 0., 6.);
         }
