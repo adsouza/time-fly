@@ -15,7 +15,9 @@ export const GOES_ROUND_S = [33.9756, 67.576];
 // Softer than the game's own music, which it makes way for.
 const SOFTLY = 0.6;
 const FADE_IN_S = 0.5;
-const FADE_OUT_S = 3;
+// As soon as the globe's piece makes way for another (`MAKE_WAY_S` in timefly_score's player.rs):
+// the game's music starts as this ends.
+const FADE_OUT_S = 1.2;
 // How long after the loading screen it plays on if the game never ends it.
 const AFTER_LOADING_MS = 20_000;
 const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];

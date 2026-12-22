@@ -956,7 +956,9 @@ peoples hold them), one for people everywhere before that, back to
 voices (`tools/music/beasts.py`). `timefly_core::settlement::world_parts` says which a place and
 age belong to, and `audio::cloud_music` looks ahead to the region that comes next, so that the
 piece's few files (0.1 to 0.5 MB) arrive while the fly still descends, and waits out clouds of
-about a second in silence. Only one cloud's piece is kept in memory, and one age's. The performer has
+about a second in silence. A flight taken up again, or one to a shared view or the player's own
+place (`ResumeDescent`), has the piece of the place it goes to from the first second of its descent
+over the globe, since that is all one wait for the region. Only one cloud's piece is kept in memory, and one age's. The performer has
 a chair for "Deep Time", one for the cloud's piece and two that the ages' take in turn, so one dies
 away as another starts.
 

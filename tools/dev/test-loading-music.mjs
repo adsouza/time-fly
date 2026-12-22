@@ -104,8 +104,8 @@ test("waits for a gesture, plays, and makes way for the game", async () => {
     music.end();
     music.end();
     page.timers[0].run();
-    assert.equal(source.stopsAt, 8);
-    assert.deepEqual(context.gain.ramps.at(-1), [0, 8]);
+    assert.equal(source.stopsAt, 6.2);
+    assert.deepEqual(context.gain.ramps.at(-1), [0, 6.2]);
     source.onended();
     assert.equal(context.state, "closed");
     assert.equal(page.listeners.size, 0);
@@ -139,7 +139,7 @@ test("N stops it while it plays", async () => {
     await page.gesture("keydown", " ");
     const [source] = page.contexts[0].sources;
     await page.gesture("keydown", "N");
-    assert.equal(source.stopsAt, 8);
+    assert.equal(source.stopsAt, 6.2);
 });
 
 test("does without a recording that won't come, and stays out of the way when unwanted", async () => {

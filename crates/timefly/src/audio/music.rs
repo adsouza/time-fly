@@ -8,7 +8,9 @@
 //!   switch for both. The globe's piece plays while the fly is over the globe; it fades out as a
 //!   descent meets the cloud and comes back, from the start of the section it had reached, once a
 //!   climb is clear of it. When the slider turns to another stretch of years, the piece before
-//!   plays on until the next one's recordings are there, then makes way for it.
+//!   plays on until the next one's recordings are there, then makes way for it. A flight taken up
+//!   again, or one to a shared view or the player's own place ([`ResumeDescent`]), has the piece
+//!   of the place it goes to all the way down (owner, 2026-12-22: it was silent).
 //! - **The instruments** are short recordings of single notes in `assets/sounds/score/`, fetched
 //!   a few at a time, and only if the music would be heard. The globe's are asked for once the
 //!   globe is up, so that they compete with neither its own files nor a dive's, and only for the
@@ -26,6 +28,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy_kira_audio::prelude::{AudioEffect, AudioSource, Effect, Frame, Info};
 use timefly_core::deep_time::YearsBp;
@@ -43,7 +46,7 @@ use super::cloud_music::{self, Interlude};
 use super::mix::SoundSettings;
 use super::retry::SoundRetries;
 use crate::application::view::GlobeRenderStatus;
-use crate::region::navigate::Navigation;
+use crate::region::navigate::{Navigation, ResumeDescent};
 use crate::region::{ActiveRegion, RegionState};
 use crate::time::GlobeTime;
 
@@ -187,7 +190,7 @@ impl Performer {
         let wanted = self.stand.wanted.load(Ordering::Relaxed);
         for Seated { piece, player, .. } in self.seats.iter_mut().flatten() {
             let on = *piece == wanted;
-            let makes_way = for_the_globe(*piece) && for_the_globe(wanted);
+            let makes_way = for_the_globe(*piece) && wanted != SILENCE;
             player.die_away_over(if makes_way { MAKE_WAY_S } else { FADE_OUT_S });
             if !on && player.stopped() {
                 continue;
@@ -266,6 +269,8 @@ pub(super) struct Orchestra {
     next_age: Option<Piece>,
     /// Whether the fly is in clear air over the globe with the ambient sound on.
     open_air: bool,
+    /// Whether the fly descends to a saved place whose piece is not playing yet.
+    piece_due: bool,
     /// The piece meant for the globe now, and the one heard until it is ready.
     meant: PieceId,
     heard: PieceId,
@@ -286,6 +291,7 @@ impl Orchestra {
             age: None,
             next_age: None,
             open_air: false,
+            piece_due: false,
             meant: GLOBE,
             heard: SILENCE,
             loading: Vec::new(),
@@ -383,38 +389,61 @@ fn over_the_globe(state: RegionState, nav: &Navigation) -> bool {
     state == RegionState::Globe && nav.phase == NavPhase::Globe && nav.density <= 0.0
 }
 
+/// Where the fly is and is going.
+#[derive(SystemParam)]
+pub(super) struct Journey<'w> {
+    state: Option<Res<'w, State<RegionState>>>,
+    nav: Option<Res<'w, Navigation>>,
+    region: Option<Res<'w, ActiveRegion>>,
+    descent: Option<Res<'w, ResumeDescent>>,
+    shown: Option<Res<'w, GlobeTime>>,
+}
+
 /// Picks the piece for where the fly is and is going, and turns it on and off, by the ambient
 /// sound's switch.
 pub(super) fn conduct(
     settings: Res<SoundSettings>,
-    state: Option<Res<State<RegionState>>>,
-    nav: Option<Res<Navigation>>,
-    region: Option<Res<ActiveRegion>>,
-    shown: Option<Res<GlobeTime>>,
+    journey: Journey,
     time: Res<Time<Real>>,
     mut orchestra: ResMut<Orchestra>,
 ) {
-    let Some((state, nav)) = state.zip(nav) else {
+    let Journey {
+        state: Some(state),
+        nav: Some(nav),
+        region,
+        descent,
+        shown,
+    } = journey
+    else {
         return;
     };
     let orchestra = &mut *orchestra;
+    let now_s = time.elapsed_secs_f64();
+    let shown = shown.map_or(YearsBp(0.0), |time| time.years());
+    // The descent to a saved place is one wait for its region, begun over the globe, which
+    // already shows that region's age.
+    let saved = descent
+        .as_ref()
+        .map(|d| (RenderDir(d.to.dir), shown, now_s - d.elapsed_s));
+    let ahead = saved
+        .map(|(place, age, _)| (place, age))
+        .or_else(|| cloud_music::ahead(&nav, region.as_ref().map(|r| &r.grid.spec)));
     // What plays, plays on to its end.
     if orchestra.interlude.idle()
-        && let Some(ahead) = cloud_music::ahead(&nav, region.as_ref().map(|r| &r.grid.spec))
+        && let Some(ahead) = ahead
     {
         orchestra.turn_to(ahead);
     }
-    let now_s = time.elapsed_secs_f64();
-    orchestra.open_air = settings.ambient && over_the_globe(*state.get(), &nav);
-    let shown = shown.map_or(YearsBp(0.0), |time| time.years());
+    orchestra.open_air = settings.ambient && saved.is_none() && over_the_globe(*state.get(), &nav);
     let age = orchestra.watch.piece(shown, now_s);
     let over_globe = orchestra.turn_to_age(age);
     let ready = orchestra.cloud.as_ref().filter(|p| p.seated());
     let in_cloud = orchestra.interlude.plays(
-        nav.reconstruct_since,
+        saved.map_or(nav.reconstruct_since, |(_, _, since_s)| Some(since_s)),
         now_s,
         settings.ambient && ready.is_some(),
     );
+    orchestra.piece_due = saved.is_some() && !in_cloud;
     let wanted = match ready {
         _ if !settings.ambient => SILENCE,
         _ if orchestra.open_air => over_globe,
@@ -505,11 +534,14 @@ pub(super) fn take_places(mut orchestra: ResMut<Orchestra>) {
     }
 }
 
-/// Whether the loading screen's music should stop: the globe's own is about to be heard, or the
-/// player wants none, or the fly has left the open air over the globe.
+/// Whether the loading screen's music should stop: the game's own is about to be heard, or the
+/// player wants none, or the fly has left the open air over the globe. On the way down to a saved
+/// place it plays on until that place's piece starts.
 fn done_waiting(orchestra: &Orchestra, settings: &SoundSettings, globe_up: bool) -> bool {
     let to_play = settings.ambient && settings.audible();
-    !to_play || (globe_up && (!orchestra.open_air || orchestra.heard != SILENCE))
+    let waiting =
+        orchestra.piece_due || (orchestra.open_air && orchestra.heard == SILENCE) || !globe_up;
+    !to_play || !waiting
 }
 
 /// Ends the web page's loading music, once, when the game has no more need of it.
@@ -692,7 +724,7 @@ mod tests {
         assert!(done(&app, SoundSettings { muted: true, ..on }, false));
         until_seated(&mut app);
         assert!(done(&app, on, true));
-        // A flight taken up again dives before the globe's music is ready.
+        // A dive before the globe's music is ready.
         let (mut app, _performer) = over_the_globe_app(on, None);
         app.world_mut().resource_mut::<Navigation>().density = 0.1;
         app.update();
@@ -816,6 +848,64 @@ mod tests {
         assert_eq!(loudest(&mut performer, 4), 0.0);
     }
 
+    /// A flight taken up again: its region is asked for while the fly is still over the globe, and
+    /// it goes down to the saved place with that place's music.
+    #[test]
+    fn a_descent_to_a_saved_place_has_that_places_music_all_the_way() {
+        use crate::application::placement::Arrival;
+        use crate::region::navigate::DescentTo;
+        use timefly_core::flight::resume::descent_target;
+
+        let on = SoundSettings::default();
+        let (mut app, mut performer) = over_the_globe_app(on, None);
+        let kyoto = at(35.0, 135.8);
+        let to = descent_target(kyoto.0, kyoto.0.any_orthonormal_vector());
+        let descent = |elapsed_s| ResumeDescent {
+            from: to,
+            to,
+            progress: 0.0,
+            hold: 0.5,
+            loaded_at: None,
+            elapsed_s,
+            arrival: Arrival::At(default()),
+            to_what: DescentTo::LastFlight,
+        };
+        app.insert_resource(State::new(RegionState::Generating))
+            .insert_resource(GlobeTime::at(YearsBp(0.0)))
+            .insert_resource(descent(0.0));
+        app.update();
+        let page_done = |app: &App| done_waiting(app.world().resource::<Orchestra>(), &on, true);
+        assert!(!page_done(&app), "the page's music plays on until then");
+        until(&mut app, cloud_is(WorldPart::JapanKorea));
+        app.insert_resource(descent(2.0));
+        app.update();
+        assert!(page_done(&app));
+        assert!(loudest(&mut performer, 3) > 0.0);
+        assert_eq!(sounding(&performer), [cloud_piece(WorldPart::JapanKorea)]);
+        let orchestra = app.world().resource::<Orchestra>();
+        let files = &orchestra.cloud.as_ref().unwrap().files;
+        assert_eq!(orchestra.sounds.len(), files.len(), "only that piece's");
+
+        // The region is in, and the fly in it: the piece ends as any cloud's does.
+        app.world_mut().remove_resource::<ResumeDescent>();
+        app.insert_resource(State::new(RegionState::InRegion))
+            .insert_resource(Navigation {
+                phase: NavPhase::Flying,
+                ..default()
+            });
+        let ended = |app: &App| app.world().resource::<Orchestra>().interlude.idle();
+        app.update();
+        assert!(!ended(&app), "not a blip");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        while !ended(&app) {
+            assert!(std::time::Instant::now() < deadline);
+            app.update();
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        loudest(&mut performer, 4);
+        assert!(sounding(&performer).is_empty());
+    }
+
     /// The globe's piece dies away under the cloud's, and the cloud's under the globe's.
     #[test]
     fn the_two_pieces_pass_into_each_other() {
@@ -832,8 +922,8 @@ mod tests {
         app.update();
         loudest(&mut performer, 1);
         assert_eq!(sounding(&performer), [true, true]);
-        loudest(&mut performer, 3);
-        assert_eq!(sounding(&performer), [false, true]);
+        loudest(&mut performer, 1);
+        assert_eq!(sounding(&performer), [false, true], "it has made way");
         // Called off: the globe again, though the cloud's piece has only just begun.
         app.insert_resource(Navigation::default());
         app.update();
