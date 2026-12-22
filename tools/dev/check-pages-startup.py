@@ -30,7 +30,21 @@ async def check_graphics_progress(browser, url):
             body="export default () => new Promise(() => {})",
         ),
     )
-    await page.goto(url)
+    # Chrome takes every probe of this check for a click by the player, after which a page may play
+    # without asking. So probe nothing until the loading music has met a page nobody has touched.
+    await page.add_init_script("""
+        const Context = window.AudioContext;
+        window.AudioContext = class extends Context {
+            constructor(...options) {
+                super(...options);
+                console.log("audio context made");
+            }
+        };
+    """)
+    async with page.expect_console_message(
+        lambda message: message.text == "audio context made"
+    ):
+        await page.goto(url)
     bar = page.get_by_role("progressbar")
     await page.evaluate("timeFlyStartup.globeStatus('Loading files', 3, 8)")
     assert await bar.evaluate("bar => bar.position") == 3 / 8
