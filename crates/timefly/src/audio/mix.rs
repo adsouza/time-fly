@@ -12,8 +12,8 @@ pub struct SoundSettings {
     /// 0 to [`VOLUME_STEPS`].
     pub volume: u8,
     pub muted: bool,
-    /// Whether the ambient beds (wind, water, the land's life, towns: `super::beds`) play. The
-    /// other sounds play either way.
+    /// Whether the ambient beds (wind, water, the land's life, towns: `super::beds`) and the
+    /// globe's music (`super::music`) play. The other sounds play either way.
     pub ambient: bool,
 }
 
@@ -36,7 +36,7 @@ pub enum SoundKey {
     Louder,
     /// `-`: one step quieter.
     Quieter,
-    /// `N` (for noise): the ambient beds off, or on again.
+    /// `N` (for noise): the ambient beds and the music off, or on again.
     ToggleAmbient,
 }
 
@@ -72,6 +72,11 @@ impl SoundSettings {
             return SILENCE_DB;
         }
         amplitude_db((f32::from(self.volume) / f32::from(VOLUME_STEPS)).powi(2))
+    }
+
+    /// Whether anything at all is heard at this level.
+    pub fn audible(self) -> bool {
+        self.volume > 0 && !self.muted
     }
 
     /// What the HUD shows for a moment after a key: "Sound 70%" or "Sound off".
@@ -250,6 +255,7 @@ mod tests {
         };
         assert_eq!(muted.gain_db(), SILENCE_DB);
         assert_eq!(muted.label(), "Sound off");
+        assert!(at(1).audible() && !at(0).audible() && !muted.audible());
         assert_eq!(at(7).label(), "Sound 70%");
     }
 
