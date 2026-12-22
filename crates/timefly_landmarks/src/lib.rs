@@ -62,6 +62,7 @@ pub mod models;
 mod modern_sites;
 pub mod modern_spans;
 mod monuments;
+pub mod moving;
 pub mod mughal;
 mod mughal_tomb;
 mod notre_dame;
@@ -76,6 +77,7 @@ pub mod river_temples;
 pub mod semuc;
 pub mod shells;
 pub mod sinhala;
+pub mod skydome;
 mod st_pauls;
 pub mod stadium;
 pub mod statues;
@@ -183,11 +185,17 @@ pub fn obstacles(p: &Placed, base_m: f64, colliders: &[models::Collider]) -> Vec
 }
 
 /// The model of `p` at `lod`, seated on `seat`: the London Eye's standing frame only (its
-/// moving parts are drawn apart, [`london_eye::rim`]), else the stage's generator.
+/// moving parts are drawn apart, [`london_eye::rim`]) and SkyDome without its moving roof
+/// ([`skydome`]), else the stage's generator.
 pub fn model_of(p: &Placed, lod: Lod, seat: &Seat) -> Option<Model> {
     // Moving meshes are installed separately so the supports stay attached to the bank.
     if matches!(p.stage.params, Params::LondonEye(_)) {
         return Some(london_eye::frame(lod));
+    }
+    if let Params::Stadium(s) = &p.stage.params
+        && skydome::Roof::of(s).is_some()
+    {
+        return stadium::open_ground(s, lod);
     }
     models::build(&p.stage.params, seat, lod)
 }

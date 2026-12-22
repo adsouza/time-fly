@@ -55104,7 +55104,7 @@
         43.6415399,
         -79.3891486
       ],
-      "yaw_deg": 163.28,
+      "yaw_deg": 343.28,
       "footprint": {
         "rect": [
           224,
@@ -55130,7 +55130,7 @@
             "height_m": 86,
             "outline_power": 2.67
           },
-          "caption": "retractable roof closed",
+          "caption": "retractable roof, opened 1989",
           "sources": [
             "https://www.mlb.com/bluejays/ballpark/information/history (SkyDome opened June 3, 1989 with a retractable roof, renamed Rogers Centre in 2005).",
             "https://www.openstreetmap.org/way/7969701 (OpenStreetMap contributors, ODbL, version 31 via Overture Maps buildings 2026-11-18.0, 85d3f0d4-b629-41ae-b0b4-dee28937732c, oriented envelope centre, bearing and dimensions, outline fitted to 41,528 square metres, 86 m height)."
@@ -70238,7 +70238,7 @@
       "name": "Truist Park",
       "category": "sports & racing",
       "anchor": [33.89, -84.468],
-      "yaw_deg": 120,
+      "yaw_deg": 235,
       "footprint": {
         "rect": [202, 195]
       },
@@ -73687,7 +73687,7 @@
       "name": "Fenway Park",
       "category": "sports & racing",
       "anchor": [42.34639, -71.09778],
-      "yaw_deg": 76,
+      "yaw_deg": 140,
       "footprint": {
         "rect": [186, 175]
       },

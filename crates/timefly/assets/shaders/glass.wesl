@@ -63,7 +63,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let w_across = fwidth(across);
     let w_up = fwidth(p.y);
     let spandrel = line_cover(p.y, w_up, look.grid.x, look.grid.z);
-    let mullion = line_cover(across, w_across, look.grid.y, look.grid.w);
+    // A smooth-shaded round tower has no one horizontal axis: its mullions would run in curves.
+    let flat_face = 1.0 - step(1e-4, length(fwidth(n)));
+    let mullion = line_cover(across, w_across, look.grid.y, look.grid.w) * flat_face;
     let frame = max(spandrel, mullion) * step(0.2, across_len);
     let shade = 1.0 - look.sky.z * frame;
 

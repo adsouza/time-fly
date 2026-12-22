@@ -214,6 +214,10 @@ pub struct Stadium {
     /// The superellipse power that fits a dome's outline to the mapped area.
     #[serde(default)]
     pub outline_power: Option<f32>,
+    /// How far (degrees, clockwise from above) a ballpark's centre field lies round from the
+    /// length axis.
+    #[serde(default)]
+    pub field_turn_deg: Option<f32>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]

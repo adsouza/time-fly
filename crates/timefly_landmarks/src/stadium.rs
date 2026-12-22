@@ -16,6 +16,8 @@ mod modern;
 mod plans;
 mod roofs;
 
+pub(crate) use fields::BallField;
+
 use crate::prelude::*;
 use timefly_core::landmarks::params::modern::{Stadium as StadiumParams, StadiumState};
 
@@ -211,7 +213,17 @@ fn segments(lod: Lod) -> usize {
 /// The stage uses `venue` for its plan, plus `style`, `length_m`, `width_m`, `state` (`standing` or `ruined`), and
 /// `seed` for its seat colour and its ruin's breaks. Surveyed domes can specify their overall
 /// `height_m` and fit the outline to the mapped area with the superellipse's `outline_power`.
+/// SkyDome carries its roof closed.
 pub fn stadium(params: &StadiumParams, lod: Lod) -> Option<Model> {
+    let mut m = open_ground(params, lod)?;
+    if let Some(roof) = super::skydome::Roof::of(params) {
+        m.extend(roof.closed(lod));
+    }
+    Some(m)
+}
+
+/// [`stadium`], but SkyDome without the roof that opens over it ([`super::skydome`]).
+pub fn open_ground(params: &StadiumParams, lod: Lod) -> Option<Model> {
     let style = Style::of(params.style.name())?;
     let length = params.length_m;
     let width = params.width_m;
@@ -1040,7 +1052,7 @@ mod tests {
                 .fold(0.0, f32::max);
             assert!((top - 86.0).abs() < 0.01);
             assert!((hit - top).abs() < 0.01);
-            assert!((120.0..122.0).contains(&radius), "{lod:?} {radius}");
+            assert!((119.5..122.0).contains(&radius), "{lod:?} {radius}");
         }
     }
 

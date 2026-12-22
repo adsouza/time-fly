@@ -150,6 +150,14 @@ impl Site<'_> {
             .map(|i| Vec2::new(x, z) + radial(i, n) * Vec2::new(w, d) * 0.5)
             .collect();
         self.skin(c, |s, c| prism(s.m.round_part(c), &outline, a, b, true));
+        if c == GLASS && b - a > 3. {
+            // The deck over a glass tower's floors, not more of its glass.
+            let deck: Vec<_> = outline
+                .iter()
+                .map(|p| Vec2::new(x, z).lerp(*p, 0.98))
+                .collect();
+            prism(self.m.part(TILE), &deck, b - 0.3, b + 0.25, false);
+        }
         prism_colliders(&mut self.m, &outline, a, b);
     }
     fn drum(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
