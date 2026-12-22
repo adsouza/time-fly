@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1027);
+    assert_eq!(tested.len(), 1028);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1479,6 +1479,16 @@ fn historic_quarters_change_shape_at_the_catalogue_boundaries() {
 
 #[test]
 fn famous_buildings_keep_what_people_know_them_by() {
+    // Pisa's tower, its foot at x = -29.1, leans south (-x), and was drawn 0.5 degrees back
+    // upright by 2001.
+    let lean = |year: i32| {
+        let m = at("pisa-campo-dei-miracoli", year);
+        let top = m.triangles().flatten();
+        let top: Vec<_> = top.filter(|p| p.y > 54. && p.z > 90.).collect();
+        -29.1 - top.iter().map(|p| p.x).sum::<f32>() / top.len() as f32
+    };
+    assert!(lean(1950) > lean(2026) + 0.2);
+    assert!((3. ..5.).contains(&lean(2026)), "{}", lean(2026));
     // Filarete's tower over the Sforza gate is missing between 1521 and 1905.
     for (year, stands) in [(1510, true), (1700, false), (1991, true)] {
         let m = at("milan-sforza-castle", year);

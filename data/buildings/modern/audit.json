@@ -22015,17 +22015,37 @@
         "fitted": 157,
         "wings": 782
       }
+    },
+    "model-pisa-campo-dei-miracoli": {
+      "first_pack": 3847,
+      "packs": 2,
+      "buildings": 21409,
+      "heights": {
+        "reported": 3046,
+        "floors": 2362,
+        "ghsl_2018": 16070,
+        "default": 77,
+        "part_floors": 82,
+        "podium": 45,
+        "part_height": 270
+      },
+      "street_fits": {
+        "large": 184,
+        "conflicts": 66,
+        "fitted": 50,
+        "wings": 262
+      }
     }
   },
-  "buildings": 51715403,
-  "records": 52648642,
-  "bytes": 447619804,
+  "buildings": 51736812,
+  "records": 52670594,
+  "bytes": 447815107,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 302628,
-    "conflicts": 112168,
-    "fitted": 85046,
-    "wings": 397701
+    "large": 302812,
+    "conflicts": 112234,
+    "fitted": 85096,
+    "wings": 397963
   }
 }
