@@ -196,6 +196,10 @@ def _bake_group(directory, coords, output, pins):
                     "platform",
                 ) or props.get("indoor"):
                     continue
+                # The lanes between a parking lot's rows (Tony, 2026-12-22: "dispense with
+                # those in the game"); `strip_parking_aisles.py` took them out of older packs.
+                if props.get("service") == "parking_aisle":
+                    continue
                 kind = (
                     props.get("subclass", kind) if kind in ("path", "minor") else kind
                 )

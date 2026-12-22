@@ -18,6 +18,10 @@ uv run packaging/bake_metro_roads.py /tmp/timefly-metro-road-tiles
 
 The 6,857 TRD1 packs contain 218,830 independently compressed frames. The 24,570,604 clipped lines split into 27,292,375 short records for streaming. A frame without freeway profiles has a Zstandard payload beginning with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.
 
+### Parking aisles
+
+The packs leave out the lanes between the rows of a parking lot (`service=parking_aisle`): on 2026-12-22 Tony ruled that the game should "dispense with those", so as not to give too much weight to private car infrastructure. Alleys, driveways and other service roads stay. `bake_metro_roads.py` skips the aisles. [The aisle script](../../../tools/bakers/strip_parking_aisles.py) took them out of the packs baked before, without a new bake: about 1.18 million of 28 million short records, 16 MB in all. The [audit](audit.json) records that number, and its line counts by class are the bake's, aisles included. Lots in city centres are drawn as [plazas](../../buildings/modern/README.md).
+
 ### Ordinary bridges
 
 The renderer estimates a 6.4 m lift for mapped road bridges without a freeway profile and 4.2 m for paths. These are heights above the local ground or water surface, before the road surface offset and deck thickness. The same estimates apply to dated roads. Approaches lose 8 cm of lift per metre along connected roads. A tile includes nearby vertices outside its boundary so an approach can continue across tiles and survey records. Fords stay at surface level and tunnels stay hidden.
