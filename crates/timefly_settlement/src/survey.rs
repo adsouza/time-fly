@@ -11,13 +11,15 @@ use serde::Deserialize;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::Tier;
 use timefly_core::settlement::city::survey::{
     MAPPED_CELL_M, MAPPED_SUPPORT_M, MappedBlocks, SurveyGround, nearby_frames, nearby_road_frames,
 };
 use timefly_core::settlement::coverage::family_at;
+use timefly_core::settlement::sites::drawn_water;
 use timefly_core::settlement::styles::style_at;
-use timefly_core::terrain::{blended_water, drawn_ground_m};
+use timefly_core::terrain::{blended_water, drawn_ground_m, river_taps_near};
 
 use crate::industry::PIER_SHORE;
 use crate::meshes::SurveyWalls;
@@ -256,6 +258,32 @@ fn misdated(layer: Layer, row: &Row, year: f64) -> bool {
     layer == Layer::OsmBuildings
         && year < 1900.
         && (row.start == REGISTER_UNKNOWN_CE || row.id == FIRST_CHURCH_BOSTON)
+}
+
+/// How far a drawn shore can stand from the mapped one (m): New Amsterdam's coves and the IJ's
+/// bank at Amsterdam run 100 to 250 m off between the terrain's texels.
+const SHORE_SLACK_M: f64 = 250.;
+
+/// Whether a mapped house of a stop before 1900 stands wholly in the sea or a lake just off a
+/// drawn shore: its ground is a strip too fine for the terrain, so it would float. A house far
+/// from any shore stands on an islet of its own, and one in a river on a bridge or a river
+/// island; both stay. So do forts, mills, towers and works, which did stand in the water, and
+/// from 1900 on the mapped piers and quays carry their buildings.
+fn afloat(grid: &RegionGrid, form: u8, year: f64, outline: &Outline) -> bool {
+    let wet = |p: DVec2| drawn_water(grid, p.x, p.y).is_some();
+    let middle = (outline.min + outline.max) * 0.5;
+    form == 0
+        && year < 1900.
+        && !river_taps_near(grid, middle.x, middle.y)
+        && wet(middle)
+        && outline.flat.iter().all(|&p| wet(p))
+        && (1..=5).any(|ring| {
+            let r = SHORE_SLACK_M * f64::from(ring) / 5.;
+            (0..16).any(|k| {
+                let turn = std::f64::consts::TAU * f64::from(k) / 16.;
+                !wet(middle + DVec2::from_angle(turn) * r)
+            })
+        })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -755,7 +783,7 @@ impl Inputs {
         // Surveyed land behind a pier can be narrower than a terrain texel.
         // Its low surface excludes boats but leaves dry buildings in place.
         // Only full building outlines covered by measured decks are in
-        // this layer. Other buildings still pass the ordinary water test.
+        // this layer. Old houses still pass the water test below ([`afloat`]).
         if batch.layer == Layer::ModernPiers && row.form != PIER_SHORE {
             self.place_pier(batch, row, site, outline, survey);
             return;
@@ -785,7 +813,9 @@ impl Inputs {
             );
             return;
         }
-        if outline.on_landmark(batch.source) {
+        if outline.on_landmark(batch.source)
+            || afloat(&batch.source.grid, form, batch.year, &outline)
+        {
             return;
         }
         if row.min_height < 6.0

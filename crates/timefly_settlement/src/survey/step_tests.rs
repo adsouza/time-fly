@@ -207,6 +207,45 @@ fn buildings_without_a_true_building_year_wait_for_1900() {
 }
 
 #[test]
+fn an_old_house_just_off_a_drawn_shore_is_left_out() {
+    // The sea west of x = 0, the ground rising 1 m for every metre east.
+    let mut source = flat_source_at(LAT, LON, -5.);
+    let grid = Arc::get_mut(&mut source.grid).unwrap();
+    for field in [&mut grid.inner, &mut grid.apron] {
+        let side = [-30_000., 0., 30_000.];
+        for (i, h) in field.elevation_m_mut().iter_mut().enumerate() {
+            *h = side[i % 3];
+        }
+    }
+    let house = |x: f64| {
+        let (min, max) = (DVec2::new(x - 6., -4.), DVec2::new(x + 6., 4.));
+        let flat = vec![min, DVec2::new(max.x, min.y), max, DVec2::new(min.x, max.y)];
+        Outline {
+            rings: vec![flat.clone()],
+            triangles: vec![[0, 1, 2], [0, 2, 3]],
+            flat,
+            min,
+            max,
+        }
+    };
+    for (x, form, year, left_out, why) in [
+        (-60., 0, 1655., true, "a house off the shore"),
+        (-200., 0, 1655., true, "a house a texel off the shore"),
+        (-900., 0, 1655., false, "a house on an islet"),
+        (0., 0, 1655., false, "a house at the water's edge"),
+        (60., 0, 1655., false, "a house ashore"),
+        (-60., 6, 1655., false, "a fort off the shore"),
+        (-60., 0, 1929., false, "a house on a later quay"),
+    ] {
+        assert_eq!(
+            afloat(&source.grid, form, year, &house(x)),
+            left_out,
+            "{why}"
+        );
+    }
+}
+
+#[test]
 fn mapped_outlines_points_and_works_are_projected_in_batches() {
     let source = flat_source_at(LAT, LON, 30.);
     let key = key_of(&source);

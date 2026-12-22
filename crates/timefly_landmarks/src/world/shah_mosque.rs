@@ -143,7 +143,7 @@ fn court(s: &mut Site) {
 }
 
 /// An empty site like `s`, for a part to be turned into place.
-fn beside<'a>(s: &Site<'a>) -> Site<'a> {
+pub(super) fn beside<'a>(s: &Site<'a>) -> Site<'a> {
     Site {
         m: Model::default(),
         lod: s.lod,
