@@ -158,7 +158,8 @@ fn roof(m: &mut Model, i: usize, tiles: Colour, n: usize) {
 /// the bands of painted beams under it.
 fn ceiling(m: &mut Model, i: usize, lod: Lod) {
     let r = TIERS[i][0] - WALL_M + 0.05;
-    let within = TIERS.get(i + 1).map_or(CAISSON_M, |t| t[0] - WALL_M);
+    // Ending within the next tier's wall, not on its face.
+    let within = TIERS.get(i + 1).map_or(CAISSON_M, |t| t[0] - WALL_M + 0.08);
     let y = CEILING_M[i];
     let cells = [BAYS, if lod == Lod::Full { 3 } else { 1 }];
     let at = |u: f32, w: f32| round(PHASE + TAU * u, r + (within - r) * w, y);

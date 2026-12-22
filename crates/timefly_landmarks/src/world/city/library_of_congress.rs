@@ -8,7 +8,7 @@
 use super::super::super::carved::Arches;
 use super::super::super::interiors::{column, deck, deco_box, guard, polygon, solid_box, wall};
 use super::super::super::ornament::{Faces, Facets, Panel, Quarter, lining};
-use super::super::super::parts::lathe_sides;
+use super::super::super::parts::{lathe, lathe_sides};
 use super::super::castles;
 use super::*;
 
@@ -408,7 +408,8 @@ fn pier(m: &mut Model, lod: Lod) {
         column(m, NUMIDIA, c, r, [FLOOR + 1.3, UPPER - 0.8], n);
         for (y0, y1, wide, c1) in [
             (FLOOR, FLOOR + 1.3, 1.25, TENNESSEE),
-            (UPPER - 0.8, UPPER - 0.1, 1.3, GOLD),
+            // Round the shaft's own swelling head.
+            (UPPER - 0.85, UPPER - 0.1, 1.65, GOLD),
         ] {
             lathe_sides(
                 m.part(c1),
@@ -421,7 +422,7 @@ fn pier(m: &mut Model, lod: Lod) {
     }
     let foot = at(corner - 1., 0.);
     let block = [(1.5, UPPER - 0.1), (1.5, UPPER + 1.4), (0., UPPER + 1.42)];
-    lathe_sides(m.part(MARBLE), foot, &block, 8, HALF);
+    lathe(m.part(MARBLE), foot, &block, 8, HALF);
     let robed = [
         (0.62, 0.),
         (0.5, 0.5),
