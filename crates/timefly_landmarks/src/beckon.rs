@@ -1,5 +1,5 @@
 //! Where a purple eye hovers to beckon the fly into a building it may enter: over the roof from
-//! afar, then before the nearest entrance, with an arrow bouncing over it. Both are gone just
+//! afar, then before the nearest entrance, with an arrow bouncing beneath it. Both are gone just
 //! before the doors ([`super::doors`]) swing open.
 
 use crate::prelude::*;
