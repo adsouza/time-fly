@@ -63,13 +63,7 @@ impl Site<'_> {
     // A steel core inside leaning sheets of glass that never meet: open corners all the
     // way up, and an open spire where the sheets run on past the last floor.
     pub(super) fn splinters(&mut self, [w, d]: [f32; 2], top: f32) {
-        self.taper(
-            METAL,
-            [0., 0., w * 0.88, d * 0.88],
-            0.,
-            top * 0.87,
-            [9., 7.],
-        );
+        self.taper(DARK, [0., 0., w * 0.88, d * 0.88], 0., top * 0.87, [9., 7.]);
         for (i, rise) in [1., 0.955, 0.98, 0.93].into_iter().enumerate() {
             let out = radial(i, 4);
             let along = out.perp();
@@ -79,7 +73,7 @@ impl Site<'_> {
                 let at = |u: f32, lift: f32, inset: f32| {
                     let t = lift / top;
                     let reach = depth * 0.5 * (1. - 0.93 * t) - inset;
-                    let side = half * (0.02 + u * (0.45 - 0.4 * t)) * span;
+                    let side = half * (0.008 + u * (0.462 - 0.4 * t)) * span;
                     point(out * (reach - u * 1.2) + along * side, lift)
                 };
                 let h = top * rise * share;

@@ -7,7 +7,7 @@ const COPPER: Colour = [78, 137, 119];
 const BLUE: Colour = [36, 83, 145];
 const ROSE: Colour = [206, 135, 119];
 /// Curtain walls' glass, a shade off [`GLASS`]'s painted panes: a model draws one mesh a colour.
-const GLAZING: Colour = [62, 110, 130];
+const GLAZING: Colour = [46, 65, 76];
 const ROOFING: Colour = [139, 137, 130];
 
 impl Site<'_> {
