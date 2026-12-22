@@ -133,15 +133,18 @@ fn build(
             MeshMaterial3d(material),
             Transform::default(),
             RenderLayers::layer(TERRAIN_LAYER),
-            VisibilityRange {
-                start_margin: 0.0..0.0,
-                end_margin: FADE_M,
-                use_aabb: false,
-            },
+            drawn_range(),
             ChildOf(parent),
         ));
     }
     parent
+}
+
+/// How far off a playground's parts draw: to a sharp end, as the street detail's do. Bevy's
+/// dithered fade leaves pixels out of the picture but not out of the depth prepass, so a plaza's
+/// far trees showed the sky's clear colour through them (pale blue, over Kitchener's lots).
+fn drawn_range() -> VisibilityRange {
+    VisibilityRange::abrupt(0.0, FADE_M.end)
 }
 
 /// A fountain sprays within this distance (m) of the camera, fading out over the last
@@ -292,6 +295,16 @@ fn spray_mesh(t: f32, fade: f32) -> Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The parts end sharply, before their playground is dropped: no dithered fade, which shows
+    /// the sky through them.
+    #[test]
+    fn a_playgrounds_parts_do_not_fade_by_dither() {
+        let range = drawn_range();
+        assert!(range.is_abrupt());
+        assert_eq!(range.end_margin.end, FADE_M.end);
+        assert!(f64::from(FADE_M.end) <= KEEP_M);
+    }
 
     /// The spray's mesh has a cross of three quads per drop, faded as asked.
     #[test]
