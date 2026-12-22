@@ -8,6 +8,7 @@
 //! west portico at `+z`, the roof at 28 m.
 
 use super::super::castles;
+use super::super::doors::BRONZE;
 use super::super::interiors::{self as kit, FLOOR_Y};
 use super::super::parts::block;
 use super::*;
@@ -19,9 +20,9 @@ pub(super) const ROOF_M: f32 = 28.0;
 /// The plenary chamber's half extents inside, and its glass ceiling's underside.
 pub(super) const CHAMBER: [f32; 2] = [20.0, 18.0];
 pub(super) const CEILING_M: f32 = 27.2;
-/// The two doors' centres across `x` (either side of the portico's middle column).
-pub(super) const DOORS_X: [f32; 2] = [-4.8, 4.8];
-const DOOR_HALF_M: f32 = 2.0;
+/// The two doors' centres across `x`, each in the middle of a bay between the portico's columns.
+pub(super) const DOORS_X: [f32; 2] = [-6.25, 6.25];
+const DOOR_HALF_M: f32 = 1.6;
 const DOOR_TOP_M: f32 = 12.0;
 /// The cupola: radius, crown, and how far up its open crown begins (of a quarter turn).
 pub(super) const DOME_R: f32 = 20.0;
@@ -79,6 +80,14 @@ pub(super) fn body(s: &mut Site, colour: Colour) {
         [0.0, WALL_TOP_M],
         &doors,
     );
+    s.m.hang_doors(BRONZE, true, &doors, [bz - 0.6, -1.0], FLOOR_Y);
+    for door in s.m.doors.clone() {
+        s.m.light_doorway(&door);
+    }
+    let room = [Vec3::new(-cx, 0.0, -cz), Vec3::new(cx, CEILING_M, cz)];
+    for x in [-10.0, 10.0] {
+        s.m.light(Vec3::new(x, 19.0, 0.0), 18.0, room);
+    }
     // The cornice, cut round the chamber's ceiling.
     let (ox, oz) = (bx + 0.4, bz + 0.4);
     for [x0, z0, x1, z1] in [
@@ -140,6 +149,13 @@ fn chamber(s: &mut Site) {
 pub(super) fn dome(s: &mut Site) {
     let n = s.steps(36, 20, 12);
     let rings = s.steps(10, 6, 3);
+    let inside = [
+        Vec3::new(-DOME_R, ROOF_M, -DOME_R),
+        Vec3::new(DOME_R, DOME_TOP_M, DOME_R),
+    ];
+    for x in [-11.0, 11.0] {
+        s.m.light(Vec3::new(x, ROOF_M + 5.0, 0.0), 14.0, inside);
+    }
     s.shell(GLASS, n, rings, |u, v| {
         let r = Vec2::from_angle(u * TAU);
         let t = v * OPEN_FROM * PI / 2.;

@@ -9,6 +9,7 @@
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use super::castles::{Colour, block, segment};
+use super::doors::OAK;
 use super::historic_sanctuaries::sides;
 use super::models::{Lod, Model};
 use super::parts::{hollow_dome, lathe, shell_collide, shell_seg};
@@ -65,6 +66,15 @@ pub(super) fn build(m: &mut Model, phase: &str, lod: Lod) {
     add_main_dome(m, lod);
     add_cascading_half_domes(m, lod);
     add_interior_fittings(m, lod);
+    // The low rings of lamps, and one up in the dome.
+    let (lo, hi) = (Vec3::new(10.5, 0.0, -26.5), Vec3::new(57.5, 23.0, 26.5));
+    for (dx, dz) in [(-15.0, -15.0), (-15.0, 15.0), (15.0, -15.0), (15.0, 15.0)] {
+        m.light(Vec3::new(P.x + dx, 9.0, P.y + dz), 16.0, [lo, hi]);
+    }
+    let dome = Vec3::new(23.0, 0.0, 23.0);
+    let c = Vec3::new(P.x, 0.0, P.y);
+    let room = [c - dome.with_y(-14.0), c + dome.with_y(43.0)];
+    m.light(c + Vec3::Y * 22.0, 20.0, room);
     add_courtyard(m, lod);
     add_minarets(m, true, lod);
 }
@@ -230,6 +240,13 @@ fn add_floor_and_carpet(m: &mut Model) {
 
 fn add_perimeter_walls(m: &mut Model, lod: Lod) {
     let wall_h = 14.0_f32;
+    m.hang_doors(OAK, false, &[[-4.0, 4.0, 8.5]], [9.1, 1.0], FLOOR_Y);
+    for s in [-1.0_f32, 1.0] {
+        m.hang_doors(OAK, true, &[[30.5, 37.5, 7.5]], [s * 27.9, -s], FLOOR_Y);
+    }
+    for door in m.doors.clone() {
+        m.light_doorway(&door);
+    }
     // West courtyard wall (x = 8.5..10.5) with open central portal z in [-4.0, 4.0], y in [0.65, 8.5].
     box_solid(
         m,

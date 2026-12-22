@@ -10,6 +10,7 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 use crate::prelude::*;
 
 use super::castles::Colour;
+use super::doors::{BRONZE, Door};
 use super::interiors::FLOOR_Y;
 use super::models::{Collider, Model};
 use super::parts::{face, prism, prism_colliders, shell_seg};
@@ -66,6 +67,35 @@ pub(super) fn build(m: &mut Model, c: Vec2, shade: Colour, n: usize) {
     prism(m.part(TERRAZZO), &disc, 0.0, FLOOR_Y, false);
     prism_colliders(m, &disc, 0.0, FLOOR_Y);
     ramp(m, c, n);
+    door_and_lamps(m, c, n);
+}
+
+/// The door, on the chord across its opening in the round wall, and the atrium's lamps.
+fn door_and_lamps(m: &mut Model, c: Vec2, n: usize) {
+    let step = TAU / n as f32;
+    // The wall leaves out whole facets: those whose middle lies in the doorway.
+    let side = (0..n)
+        .take_while(|&k| (k as f32 + 0.5) * step < DOOR_HALF)
+        .count() as f32
+        * step;
+    let plane = (WALL[0].0 - 0.5 * WALL_M) * side.cos();
+    let out = Vec2::from_angle(DOOR_AT);
+    let door = Door {
+        at: c + out * plane,
+        inward: -out,
+        half_m: plane * side.tan(),
+        y: [FLOOR_Y, DOOR_TOP_M],
+        colour: BRONZE,
+    };
+    m.hang_door(door);
+    m.light_doorway(&door);
+    let foot = Vec3::new(c.x, 0.0, c.y);
+    let r = outer(WALL[4].1) - WALL_M;
+    let reach = Vec3::new(r, 0.0, r);
+    let room = [foot - reach, foot + reach.with_y(WALL[4].1)];
+    for y in [6.0, 14.0, 22.0] {
+        m.light(foot + Vec3::Y * y, 13.0, room);
+    }
 }
 
 fn wall(m: &mut Model, c: Vec2, shade: Colour, n: usize) {

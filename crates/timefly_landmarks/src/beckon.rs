@@ -1,0 +1,180 @@
+//! Where a purple eye hovers to beckon the fly into a building it may enter: over the roof from
+//! afar, then before the nearest entrance, with an arrow bouncing over it. Both are gone just
+//! before the doors ([`super::doors`]) swing open.
+
+use crate::prelude::*;
+
+use super::doors::{Door, Lamp, distance_to_rooms};
+use super::models::{Collider, Model};
+
+/// An entrance from outside: a doorway, or the open end of a hall that has no doors.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct WayIn {
+    /// Its middle (`x`, `z`), and the unit vector in through it.
+    pub at: Vec2,
+    pub inward: Vec2,
+    /// Its foot and head (m).
+    pub y: [f32; 2],
+}
+
+impl WayIn {
+    fn middle(&self) -> Vec3 {
+        Vec3::new(self.at.x, 0.5 * (self.y[0] + self.y[1]), self.at.y)
+    }
+
+    /// Where the eye hovers for it: out from under whatever stands over the way (a portico, an
+    /// iwan) into the open, at the height of the doors' upper half.
+    fn hover(&self, solid: &[Collider]) -> Vec3 {
+        let y = (self.y[0] + 0.7 * (self.y[1] - self.y[0])).min(self.y[0] + 12.0);
+        let out = |m: f32| {
+            let p = self.at - self.inward * m;
+            Vec3::new(p.x, y, p.y)
+        };
+        let clear = (2..=MOST_OUT_M as usize)
+            .map(|m| m as f32)
+            .find(|&m| {
+                let open = |q: Vec3| !solid.iter().any(|c| covers(c, q));
+                [0.0, 0.5, 1.0].iter().all(|t| open(out(m + t * OUT_M)))
+            })
+            .unwrap_or(MOST_OUT_M);
+        out(clear + OUT_M)
+    }
+}
+
+/// How far (m) before the building the eye hovers, and the deepest porch it comes out from under.
+const OUT_M: f32 = 4.0;
+const MOST_OUT_M: f32 = 40.0;
+/// How far (m) over the roof it hovers from afar.
+const OVER_M: f32 = 12.0;
+/// The eye comes down from the roof to the entrance, and its arrow appears, as the fly comes from
+/// the farther to the nearer of these distances (m).
+const COMES_DOWN_M: [f32; 2] = [2_500.0, 1_500.0];
+/// It fades out as the fly comes from the farther to the nearer of these distances (m) of the
+/// entrance: gone before the doors open at 75 m.
+const FADES_M: [f32; 2] = [105.0, 80.0];
+/// Within this distance (m) of the lit rooms it fades too, so that none hangs over a way out.
+const ROOMS_M: f32 = 25.0;
+
+/// Whether `c` stands at or over `p`.
+fn covers(c: &Collider, p: Vec3) -> bool {
+    let d = p - c.centre;
+    let flat = Vec2::from_angle(c.yaw).rotate(d.xz()).abs();
+    flat.x < c.half.x + 1.0 && flat.y < c.half.z + 1.0 && d.y < c.half.y
+}
+
+/// 0 at `from`, 1 at `to` and beyond.
+fn ease([from, to]: [f32; 2], x: f32) -> f32 {
+    let t = ((x - from) / (to - from)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// A building's eye this moment, in its model space.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Eye {
+    pub at: Vec3,
+    /// How strongly the eye shows, 0 to 1, and its arrow.
+    pub shows: f32,
+    pub arrow: f32,
+}
+
+/// What an enterable building needs to beckon, taken from its full model.
+#[derive(Clone, Debug, Default)]
+pub struct Beckoner {
+    /// Each entrance's middle, and where the eye hovers for it.
+    ways: Vec<(Vec3, Vec3)>,
+    over: Vec3,
+    lamps: Vec<Lamp>,
+}
+
+impl Beckoner {
+    /// `None` for a building with no way in.
+    pub fn of(full: &Model) -> Option<Self> {
+        if full.ways_in.is_empty() {
+            return None;
+        }
+        let ways: Vec<_> = full
+            .ways_in
+            .iter()
+            .map(|w| (w.middle(), w.hover(&full.colliders)))
+            .collect();
+        let tops = full.colliders.iter().map(|c| c.centre.y + c.half.y);
+        let top = tops.fold(0.0, f32::max);
+        Some(Self {
+            ways,
+            over: Vec3::Y * (top + OVER_M),
+            lamps: full.lamps.clone(),
+        })
+    }
+
+    /// The eye for a fly at `fly` (model space), with the building's doors as far `open` as its
+    /// widest open one. A door closing behind the fly keeps it away until it has shut.
+    pub fn eye(&self, fly: Vec3, open: f32) -> Eye {
+        let away = |way: &(Vec3, Vec3)| way.0.distance(fly);
+        let nearest = self.ways.iter().min_by(|a, b| away(a).total_cmp(&away(b)));
+        let &(way, hover) = nearest.expect("a beckoner has a way in");
+        let away_m = way.distance(fly);
+        let down = ease(COMES_DOWN_M, away_m);
+        let shut = if open > 0.0 { 0.0 } else { 1.0 };
+        let outside = ease([0.0, ROOMS_M], distance_to_rooms(&self.lamps, fly));
+        Eye {
+            at: self.over.lerp(hover, down),
+            shows: (1.0 - ease(FADES_M, away_m)) * outside * shut,
+            arrow: down,
+        }
+    }
+}
+
+impl Model {
+    /// Hang `door` where the fly comes in from outside.
+    pub(super) fn hang_door(&mut self, door: Door) {
+        self.ways_in.push(WayIn {
+            at: door.at,
+            inward: door.inward,
+            y: door.y,
+        });
+        self.doors.push(door);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::doors::tests::{ENTERABLE, lit};
+    use crate::interiors::probe::hits;
+
+    #[test]
+    fn every_enterable_building_beckons_from_the_open_before_an_entrance() {
+        for (id, _) in ENTERABLE {
+            for m in lit(id) {
+                let b = Beckoner::of(&m).unwrap_or_else(|| panic!("{id} has no way in"));
+                for &(way, hover) in &b.ways {
+                    assert!(
+                        !hits(&m.colliders, hover, 0.5),
+                        "{id}: {hover} is in a wall"
+                    );
+                    let off = way.distance(hover);
+                    assert!((4.0..=46.0).contains(&off), "{id}: {hover} for {way}");
+                    // The fly on its way in from the front.
+                    let out = ((hover - way) * Vec3::new(1.0, 0.0, 1.0)).normalize();
+                    let far = b.eye(way + out * 5_000.0, 0.0);
+                    assert_eq!((far.at, far.shows, far.arrow), (b.over, 1.0, 0.0), "{id}");
+                    let near = b.eye(way + out * 150.0, 0.0);
+                    assert_eq!((near.shows, near.arrow), (1.0, 1.0), "{id}");
+                    let doors = crate::doors::OPENS_M;
+                    assert_eq!(b.eye(way + out * (doors + 1.0), 0.0).shows, 0.0, "{id}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_eye_stays_away_while_a_door_is_open_or_the_fly_inside() {
+        let b = Beckoner::of(&lit("st-peters-basilica")[0]).unwrap();
+        let fly = Vec3::new(0.0, 60.0, 600.0);
+        assert_eq!(b.eye(fly, 0.0).shows, 1.0);
+        assert_eq!(b.eye(fly, 0.4).shows, 0.0);
+        for lamp in &b.lamps {
+            assert_eq!(b.eye(lamp.at, 0.0).shows, 0.0);
+        }
+    }
+}

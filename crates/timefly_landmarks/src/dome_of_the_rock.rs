@@ -10,6 +10,7 @@
 use std::f32::consts::{FRAC_PI_2, TAU};
 
 use super::castles::{Colour, segment};
+use super::doors::{BRONZE, Door};
 use super::historic_sanctuaries::sides;
 use super::models::{Lod, Model};
 use super::parts::{hollow_dome, lathe, prism, shell_collide, shell_seg};
@@ -70,6 +71,15 @@ pub(super) fn build(m: &mut Model, phase: &str, lod: Lod) {
     add_inner_colonnade(m, lod);
     add_drum_and_dome(m, ext_upper, dome_c, lod);
     add_foundation_stone(m, lod);
+    // Lamps round the rock, and under the dome.
+    let hall = Vec3::new(24.4, 0.0, 24.4);
+    for k in 0..4 {
+        let at = Vec2::from_angle((k as f32 + 0.5) * FRAC_PI_2) * 17.0;
+        let room = [-hall, hall.with_y(15.0)];
+        m.light(Vec3::new(at.x, 7.0, at.y), 14.0, room);
+    }
+    let drum = Vec3::new(11.0, 0.0, 11.0);
+    m.light(Vec3::Y * 15.0, 14.0, [-drum, drum.with_y(34.0)]);
 }
 
 fn box_part(m: &mut Model, colour: Colour, lo: Vec3, hi: Vec3) {
@@ -234,6 +244,18 @@ fn add_octagonal_walls_and_porches(m: &mut Model, ext_upper: Colour, lod: Lod) {
                     true,
                 );
             }
+            let inward = -Vec2::from_angle(mid);
+            // The doorway's jambs run along the building's radii.
+            let plane = r_out * (TAU / 16.0).cos() - 0.3;
+            let door = Door {
+                at: -inward * plane,
+                inward,
+                half_m: plane * 0.10_f32.tan(),
+                y: [FLOOR_Y, 5.85],
+                colour: BRONZE,
+            };
+            m.hang_door(door);
+            m.light_doorway(&door);
             add_porch(m, mid, lod);
         } else {
             shell_seg(

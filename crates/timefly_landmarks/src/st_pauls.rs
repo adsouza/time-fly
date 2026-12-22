@@ -16,6 +16,7 @@ use std::f32::consts::{FRAC_PI_2, FRAC_PI_8, PI, TAU};
 use timefly_core::deep_time::CalendarYear;
 
 use super::domes::{self, Finish, LEAD, Part, Roof};
+use super::doors;
 use super::interiors::{self as kit, FLOOR_Y, FOOTING_M, Shell};
 use super::models::{Lod, Model};
 use super::parts::{block, hollow_dome, shell_collide, shell_seg};
@@ -131,6 +132,44 @@ pub(super) fn build(m: &mut Model, year: CalendarYear, walls: [u8; 3], lod: Lod)
     porches(m, inner, walls);
     windows(m, lod);
     fittings(m, year, lod);
+    lamps(m);
+}
+
+/// Lamps down the nave and the choir, in the transepts, over the crossing and up in the dome.
+fn lamps(m: &mut Model) {
+    for door in [m.doors[0], m.doors[1], m.doors[2]] {
+        m.light_doorway(&door);
+    }
+    let vaulted = SPRING_M + NAVE_HALF;
+    let (z0, z1) = (about_z(-ARM_IN), about_z(ARM_IN));
+    let nave = [
+        Vec3::new(WEST_IN, 0.0, z0),
+        Vec3::new(about_x(-OCTAGON[0]), vaulted, z1),
+    ];
+    for x in [-66.0, -38.0] {
+        m.light(Vec3::new(x, 15.0, AXIS_Z), 17.0, nave);
+    }
+    let choir = [
+        Vec3::new(about_x(OCTAGON[0]), 0.0, z0),
+        Vec3::new(EAST[0] + APSE_OUT, vaulted, z1),
+    ];
+    for x in [22.0, 46.0] {
+        m.light(Vec3::new(x, 15.0, AXIS_Z), 17.0, choir);
+    }
+    let (x0, x1) = (about_x(-ARM_IN), about_x(ARM_IN));
+    for (end, at) in [(NORTH[0], 28.0), (SOUTH[0], -21.0)] {
+        let near = AXIS_Z + OCTAGON[0] * (end - AXIS_Z).signum();
+        let arm = [
+            Vec3::new(x0, 0.0, near.min(end)),
+            Vec3::new(x1, vaulted, near.max(end)),
+        ];
+        m.light(Vec3::new(CROSS_X, 15.0, at), 15.0, arm);
+    }
+    let c = Vec3::new(CROSS_X, 0.0, AXIS_Z);
+    let reach = Vec3::new(UPPER_DRUM[0], 0.0, UPPER_DRUM[0]);
+    let crossing = [c - reach, c + reach.with_y(DOME_SPRING_M + DOME_RISE_M)];
+    m.light(c + Vec3::Y * 20.0, 22.0, crossing);
+    m.light(c + Vec3::Y * 46.0, 22.0, crossing);
 }
 
 /// `z` at `off` across the nave's axis.
@@ -232,17 +271,26 @@ fn outer_walls(m: &mut Model, walls: [u8; 3], inner: [u8; 3]) {
     // The transepts' ends, each with the door behind its porch.
     let door = [about_x(-3.0), about_x(3.0), PORCH_DOOR_M];
     let ends = [about_x(-ARM_OUT), about_x(ARM_OUT)];
-    skinned_wall(m, walls, inner, true, ends, NORTH, y, &[door]);
-    skinned_wall(m, walls, inner, true, ends, SOUTH, y, &[door]);
+    for (end, out) in [(NORTH, 1.0), (SOUTH, -1.0)] {
+        skinned_wall(m, walls, inner, true, ends, end, y, &[door]);
+        m.hang_doors(
+            doors::OAK,
+            true,
+            &[door],
+            [end[1] - 0.5 * out, -out],
+            FLOOR_Y,
+        );
+    }
     // The east wall round the apse's mouth.
     let mouth = [about_z(-NAVE_HALF), about_z(NAVE_HALF), SCREEN_M];
     let east = [about_z(-ARM_OUT), about_z(ARM_OUT)];
     skinned_wall(m, walls, inner, false, east, EAST, y, &[mouth]);
-    // The west front between the towers: the great door and the two lesser ones.
+    // The west front between the towers: the great door and the two lesser ones,
+    // clear of the towers' feet.
     let doors = [
         [about_z(-3.2), about_z(3.2), WEST_DOOR_M],
-        [about_z(-11.2), about_z(-8.8), 7.0],
-        [about_z(8.8), about_z(11.2), 7.0],
+        [about_z(-5.9), about_z(-4.1), 7.0],
+        [about_z(4.1), about_z(5.9), 7.0],
     ];
     skinned_wall(
         m,
@@ -254,6 +302,7 @@ fn outer_walls(m: &mut Model, walls: [u8; 3], inner: [u8; 3]) {
         y,
         &doors,
     );
+    m.hang_doors(doors::OAK, false, &doors, [WEST_OUT + 0.6, 1.0], FLOOR_Y);
     // The chapels beside the west towers and the stair blocks beside the transepts, solid.
     let solid = |m: &mut Model, x: [f32; 2], z: [f32; 2]| {
         kit::solid_box(

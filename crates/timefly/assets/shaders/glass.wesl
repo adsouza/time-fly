@@ -11,6 +11,7 @@
 // glass, fading to their average tone where they shrink under a pixel.
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
+import bevy_pbr::render::mesh_functions::get_tag;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::mesh_view_bindings::{lights, fog};
@@ -27,6 +28,8 @@ struct GlassLook {
     // x: the floors' height (m); y: the mullions' spacing (m); z: the spandrel's share of a
     // floor; w: the mullion's share of a bay.
     grid: vec4<f32>,
+    // rgb: how brightly the glass glows with the lamps behind it lit, on its own colour; w: unused.
+    glow: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> look: GlassLook;
@@ -68,6 +71,16 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let mullion = line_cover(across, w_across, look.grid.y, look.grid.w) * flat_face;
     let frame = max(spandrel, mullion) * step(0.2, across_len);
     let shade = 1.0 - look.sky.z * frame;
+
+    // The windows of a building the fly may enter glow as its lamps come on (landmarks/lamps.rs):
+    // the mesh's tag, 0 (out, as all other glass is) to 255.
+    @if(VERTEX_OUTPUT_INSTANCE_INDEX)
+    {
+        let level = f32(get_tag(in.instance_index)) / 255.0;
+        let glow = pbr_input.material.base_color.rgb * look.glow.rgb * level;
+        let emissive = pbr_input.material.emissive;
+        pbr_input.material.emissive = vec4<f32>(emissive.rgb + glow, emissive.a);
+    }
 
     let lit = apply_pbr_lighting(pbr_input);
 

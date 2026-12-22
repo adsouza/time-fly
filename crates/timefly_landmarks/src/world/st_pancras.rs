@@ -7,6 +7,7 @@
 //! Model space as [`super::stations::st_pancras`]: the shed's axis on `z = 0..` with the
 //! hotel across its south end at `+z`.
 
+use super::super::beckon::WayIn;
 use super::super::interiors::{self as kit, FLOOR_Y};
 use super::super::parts::block;
 use super::*;
@@ -80,6 +81,19 @@ pub(super) fn enclose(s: &mut Site) {
 pub(super) fn fittings(s: &mut Site) {
     if !s.near() {
         return;
+    }
+    // The trains' open end is the way in, over the roof of the platforms beyond it.
+    s.m.ways_in.push(WayIn {
+        at: Vec2::new(0.0, NORTH_Z),
+        inward: Vec2::Y,
+        y: [10.0, 20.0],
+    });
+    let shed = [
+        Vec3::new(-HALF_M - 0.7, 0.0, NORTH_Z),
+        Vec3::new(HALF_M + 0.7, SPRING_M + RISE_M, GABLE_Z[0]),
+    ];
+    for z in [-108.0, -66.0, -24.0, 18.0, 58.0] {
+        s.m.light(Vec3::new(0.0, 19.0, z), 24.0, shed);
     }
     let face_z = GABLE_Z[0] - 0.05;
     clock_north(s, Vec3::new(0.0, 21.0, face_z), 2.8);

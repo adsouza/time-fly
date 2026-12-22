@@ -15,6 +15,7 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use timefly_core::deep_time::CalendarYear;
 
 use super::domes::{self, BRICK, GILT, LEAD, STONE};
+use super::doors::BRONZE;
 use super::models::{Collider, Lod, Model};
 use super::parts::{face, lathe, slab};
 use crate::prelude::*;
@@ -755,6 +756,7 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
     // Era-specific interior fittings (visible when flying inside at Full & Mid).
     if lod != Lod::Far {
         add_interior_fittings(m, y);
+        add_door_and_lamps(m);
     }
 
     // Dated exterior & courtyard additions.
@@ -847,6 +849,21 @@ fn add_perimeter_and_galleries(
             }
         }
     }
+}
+
+/// The west door, and the lamps: in the narthex, low round the nave and up under the dome.
+fn add_door_and_lamps(m: &mut Model) {
+    m.hang_doors(BRONZE, false, &[[-3.5, 3.5, 8.65]], [-51.4, 1.0], FLOOR_Y);
+    let door = m.doors[0];
+    m.light_doorway(&door);
+    let narthex = [Vec3::new(-50.0, 0.0, -34.2), Vec3::new(-38.0, 22.0, 34.2)];
+    m.light(Vec3::new(-41.0, 9.0, 0.0), 12.0, narthex);
+    let nave = [Vec3::new(-38.0, 0.0, -34.2), Vec3::new(45.0, 40.0, 34.2)];
+    for (x, z) in [(-20.0, 0.0), (0.0, -9.0), (0.0, 9.0), (22.0, 0.0)] {
+        m.light(Vec3::new(x, 13.0, z), 20.0, nave);
+    }
+    let dome = [Vec3::new(-17.0, 38.0, -17.0), Vec3::new(17.0, 55.5, 17.0)];
+    m.light(Vec3::Y * 40.0, 24.0, dome);
 }
 
 fn add_narthex(m: &mut Model, wall_c: [u8; 3], stripe_c: Option<[u8; 3]>) {
