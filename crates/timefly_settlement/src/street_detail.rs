@@ -46,6 +46,9 @@ const ZEBRA_GAP_M: f64 = 0.6;
 const LINE_M: f64 = 0.3;
 /// Paint's rise over the carriageway (m), enough to keep it off the road's strip.
 const PAINT_RISE: f32 = 0.04;
+/// The rise (m) of paint that can lie over a coloured cycle lane: the lane's line and symbols, and
+/// crossings.
+const MARK_RISE: f32 = PAINT_RISE + 0.02;
 /// How far (m) a cycle lane's bicycle symbols lie apart.
 const SYMBOL_EVERY_M: f64 = 40.0;
 
@@ -58,6 +61,7 @@ const SIDEWALK: [u8; 3] = [176, 172, 164];
 const KERB: [u8; 3] = [150, 148, 143];
 const TRACK: [u8; 3] = [92, 92, 90];
 const RED_TRACK: [u8; 3] = [146, 74, 62];
+const GREEN_TRACK: [u8; 3] = [64, 146, 84];
 const PAINT: [u8; 3] = [228, 226, 218];
 const POLE: [u8; 3] = [72, 76, 78];
 const MAST_POLE: [u8; 3] = [118, 122, 120];
@@ -137,7 +141,9 @@ pub struct Arm {
 pub struct Kerbs {
     pub sidewalk_m: [f64; 2],
     pub cycle: [Cycle; 2],
-    pub red: bool,
+    /// The colour its cycle lanes and tracks are surfaced in, where they are (red in the
+    /// Netherlands and Belgium, green in North America).
+    pub surface: Option<[u8; 3]>,
 }
 
 /// The kerbs of a street `width` m wide tagged `sides` (by side: is it a city street
@@ -156,7 +162,13 @@ pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
     Kerbs {
         sidewalk_m: [side(true), side(false)],
         cycle: [cycle(true), cycle(false)],
-        red: style.red_lanes(),
+        surface: if style.red_lanes() {
+            Some(RED_TRACK)
+        } else if style.green_lanes() {
+            Some(GREEN_TRACK)
+        } else {
+            None
+        },
     }
 }
 
@@ -217,17 +229,17 @@ pub fn lay_strip(
         let mut out = 0.0;
         match kerbs.cycle[k] {
             Cycle::Lane => {
-                // A line 1.5 m in from the kerb, the lane between it and the kerb; red where
-                // lanes are surfaced red.
+                // A line 1.5 m in from the kerb, the lane between it and the kerb; coloured
+                // where lanes are surfaced (red, green).
                 let inner = [
                     u + nu * (half - CYCLE_LANE_M),
                     v + nv * (half - CYCLE_LANE_M),
                 ];
-                if kerbs.red {
+                if let Some(colour) = kerbs.surface {
                     pieces.push(paint_quad(
                         ground,
                         [inner[0], inner[1], edge[1], edge[0]],
-                        RED_TRACK,
+                        colour,
                     ));
                 }
                 let line = [
@@ -236,7 +248,7 @@ pub fn lay_strip(
                     inner[1] - nv * LINE_M * 0.5,
                     inner[0] - nu * LINE_M * 0.5,
                 ];
-                pieces.push(paint_quad(ground, line, PAINT));
+                pieces.push(paint_at(ground, line, PAINT, MARK_RISE));
                 symbols(
                     pieces,
                     ground,
@@ -264,7 +276,7 @@ pub fn lay_strip(
                     rise: 0.08,
                     outer: [v3(outer[0], top[0]), v3(outer[1], top[1])],
                     back: 0.0,
-                    colour: if kerbs.red { RED_TRACK } else { TRACK },
+                    colour: kerbs.surface.unwrap_or(TRACK),
                 });
                 out = CYCLE_TRACK_M;
             }
@@ -301,8 +313,13 @@ pub fn lay_strip(
 
 /// Paint on the carriageway over `corners`.
 fn paint_quad(ground: &impl Ground, corners: [DVec2; 4], colour: [u8; 3]) -> Piece {
+    paint_at(ground, corners, colour, PAINT_RISE)
+}
+
+/// [`paint_quad`] `rise` m over the carriageway.
+fn paint_at(ground: &impl Ground, corners: [DVec2; 4], colour: [u8; 3], rise: f32) -> Piece {
     Piece::Paint {
-        corners: corners.map(|p| v3(p, ground.road(p) + PAINT_RISE)),
+        corners: corners.map(|p| v3(p, ground.road(p) + rise)),
         colour,
     }
 }
@@ -332,10 +349,11 @@ fn symbols(
             let c = centre + axis * along;
             let a = axis * (len * 0.5);
             let w = n * if along == 0.0 { 0.06 } else { 0.25 };
-            pieces.push(paint_quad(
+            pieces.push(paint_at(
                 ground,
                 [c - a - w, c + a - w, c + a + w, c - a + w],
                 PAINT,
+                MARK_RISE,
             ));
         }
         d += SYMBOL_EVERY_M;
@@ -363,10 +381,11 @@ pub fn crossing(
                 let c = at + across * (first + i as f64 * step);
                 let a = axis * (CROSSING_DEPTH_M * 0.5);
                 let w = across * (ZEBRA_BAR_M * 0.5);
-                pieces.push(paint_quad(
+                pieces.push(paint_at(
                     ground,
                     [c - a - w, c + a - w, c + a + w, c - a + w],
                     PAINT,
+                    MARK_RISE,
                 ));
             }
         }
@@ -375,10 +394,11 @@ pub fn crossing(
                 let c = at + axis * (side * CROSSING_DEPTH_M * 0.5);
                 let a = across * half;
                 let w = axis * (LINE_M * 0.5);
-                pieces.push(paint_quad(
+                pieces.push(paint_at(
                     ground,
                     [c - a - w, c + a - w, c + a + w, c - a + w],
                     PAINT,
+                    MARK_RISE,
                 ));
             }
         }
@@ -1335,6 +1355,74 @@ mod tests {
         );
     }
 
+    /// North America's, Australia's and New Zealand's lanes are painted green, the Netherlands'
+    /// and Belgium's red, the rest
+    /// left the road's colour (Tony, 2026-12-22: "the green bike lane stripes I was expecting").
+    #[test]
+    fn each_country_surfaces_its_cycle_lanes_in_its_own_colour() {
+        // Bits as the street packs carry them: left-hand, mounting (1 mast arms), red lanes.
+        for (bits, surface) in [
+            (0b0010, Some(GREEN_TRACK)),
+            (0b1000, Some(RED_TRACK)),
+            (0b0000, None),
+            (0b0001, None),
+            (0b0100, None),
+        ] {
+            let k = kerbs(8.0, Sides(1 << 4 | 1 << 7), true, Style(bits));
+            assert_eq!(k.cycle, [Cycle::Lane, Cycle::Lane], "{bits:#b}");
+            assert_eq!(k.surface, surface, "{bits:#b}");
+            let mut pieces = Vec::new();
+            let n = DVec2::new(0.0, 1.0);
+            let seg = (DVec2::ZERO, DVec2::new(60.0, 0.0));
+            lay_strip(&mut pieces, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
+            let lanes = pieces
+                .iter()
+                .filter(|p| matches!(p, Piece::Paint { colour, .. } if Some(*colour) == surface))
+                .count();
+            assert_eq!(lanes, if surface.is_some() { 2 } else { 0 }, "{bits:#b}");
+        }
+        // Cities' countries mark theirs: Melbourne's and Toronto's green, London's not; a
+        // street pack's plain style takes Sydney's green.
+        use timefly_core::settlement::city::street_detail::country_style;
+        assert!(country_style("Toronto", "Canada", 2026.0).green_lanes());
+        assert!(country_style("Melbourne", "Australia", 2026.0).green_lanes());
+        assert!(country_style("Auckland", "New Zealand", 2026.0).green_lanes());
+        assert!(!country_style("London", "United Kingdom", 2026.0).green_lanes());
+        let sydney = Style(0b0001).with_lanes_of(country_style("Sydney", "Australia", 2026.0));
+        assert!(sydney.left_hand() && sydney.green_lanes());
+        assert!(!Style(0b1001).with_lanes_of(sydney).green_lanes());
+    }
+
+    /// A crossing's paint lies over a coloured cycle lane, not level with it, where the two fight.
+    #[test]
+    fn crossings_lie_over_the_coloured_cycle_lanes() {
+        let lowest = |pieces: &[Piece], of: [u8; 3]| {
+            let heights: Vec<f32> = pieces
+                .iter()
+                .filter_map(|p| match p {
+                    Piece::Paint { corners, colour } if *colour == of => Some(corners[0].y),
+                    _ => None,
+                })
+                .collect();
+            assert!(!heights.is_empty());
+            heights.into_iter().fold(f32::INFINITY, f32::min)
+        };
+        let n = DVec2::new(0.0, 1.0);
+        let seg = (DVec2::ZERO, DVec2::new(60.0, 0.0));
+        let k = kerbs(8.0, Sides(1 << 4 | 1 << 7), true, Style(0b0010));
+        let mut lanes = Vec::new();
+        lay_strip(&mut lanes, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
+        for markings in [Markings::Zebra, Markings::Lines] {
+            let mut bars = Vec::new();
+            let at = DVec2::new(30.0, 0.0);
+            crossing(&mut bars, &Flat, at, DVec2::X, 4.0, markings);
+            assert!(
+                lowest(&bars, PAINT) > lowest(&lanes, GREEN_TRACK) + 0.01,
+                "{markings:?}"
+            );
+        }
+    }
+
     #[test]
     fn lay_strip_covers_cycle_lanes_tracks_shared_lanes_and_missing_sidewalks() {
         let n = DVec2::new(0.0, 1.0);
@@ -1345,7 +1433,7 @@ mod tests {
         let k = Kerbs {
             sidewalk_m: [0.0, 0.0],
             cycle: [Cycle::Lane, Cycle::SharedLane],
-            red: true,
+            surface: Some(RED_TRACK),
         };
         lay_strip(&mut pieces, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
         assert!(
@@ -1366,7 +1454,7 @@ mod tests {
         let plain_k = Kerbs {
             sidewalk_m: [0.0, 0.0],
             cycle: [Cycle::Lane, Cycle::None],
-            red: false,
+            surface: None,
         };
         lay_strip(&mut plain, &Flat, seg, [n, n], 4.0, &plain_k, (0.0, 60.0));
         assert!(
@@ -1381,12 +1469,16 @@ mod tests {
         );
 
         // Raised cycle tracks (dark and red) with sidewalks stepping up behind them.
-        for (red, track_colour) in [(false, TRACK), (true, RED_TRACK)] {
+        for (surface, track_colour) in [
+            (None, TRACK),
+            (Some(RED_TRACK), RED_TRACK),
+            (Some(GREEN_TRACK), GREEN_TRACK),
+        ] {
             let mut pieces = Vec::new();
             let k = Kerbs {
                 sidewalk_m: [2.0, 0.0],
                 cycle: [Cycle::Track, Cycle::Track],
-                red,
+                surface,
             };
             lay_strip(&mut pieces, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
             let tracks: Vec<_> = pieces
