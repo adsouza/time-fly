@@ -3712,7 +3712,7 @@ fn the_yellow_river_ran_past_xuzhou_to_the_yellow_sea() {
     let b = bake(&globe);
     let climate = baked_region_climate(0.0);
     let mut failed = Vec::new();
-    for year in [1526.0, 1776.0] {
+    for year in [1200.0, 1526.0, 1776.0] {
         let age = bce_age(1.0 - year);
         let h = past_pass(age.0 / 1000.0, true);
         let myr = age.0 / 1e6;
@@ -3808,7 +3808,7 @@ const OLD_BRAHMAPUTRA_PROBES: [(&str, (f64, f64)); 4] = [
 ];
 
 /// The Brahmaputra's old course (asked for 2026-12-15 with the other shifted rivers): at the
-/// 1526 stop (the curated table) and the 1776 stop (the modern hybrid) each of
+/// 1200 and 1526 stops (the curated table) and the 1776 stop (the modern hybrid) each of
 /// [`OLD_BRAHMAPUTRA_TOWNS`] has drawn river water within its reach, and the pass's river by
 /// Mymensingh carries the Brahmaputra (over 2,000 m³/s; about 13,000 with the Meghna's 18,000 at
 /// Bhairab), and the Atrai carries the Tista (over 300 m³/s) in 1776 only. Prints each place's
@@ -3828,7 +3828,7 @@ fn the_brahmaputra_ran_past_mymensingh() {
             .map(|&(n, at)| (n, at, f64::INFINITY)),
     );
     let places: Vec<_> = places.collect();
-    for year in [1526.0, 1776.0] {
+    for year in [1200.0, 1526.0, 1776.0] {
         let age = bce_age(1.0 - year);
         let h = past_pass(age.0 / 1000.0, true);
         let myr = age.0 / 1e6;
@@ -4156,7 +4156,7 @@ fn the_yellow_river_ran_north_past_dezhou() {
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
 
-/// Towns by the Indus's Nasarpur course of 1500-1758 CE, with the reach (km) within which a
+/// Towns by the Indus's Nasarpur course (to 1758 CE), with the reach (km) within which a
 /// region centred on each draws river water while it runs.
 const NASARPUR_COURSE_TOWNS: [(&str, (f64, f64), f64); 2] = [
     ("Nasarpur", (25.52, 68.62), 3.0),
@@ -4168,8 +4168,8 @@ const NASARPUR_COURSE_TOWNS: [(&str, (f64, f64), f64); 2] = [
 const NASARPUR_COURSE_PROBES: [(&str, (f64, f64)); 2] =
     [("Hyderabad", (25.39, 68.37)), ("Thatta", (24.747, 67.924))];
 
-/// The Indus's Nasarpur course (asked for 2026-12-15 with the other shifted rivers): at the 1526
-/// stop each of [`NASARPUR_COURSE_TOWNS`] has drawn river water within its reach, and the pass's
+/// The Indus's Nasarpur course (asked for 2026-12-15 with the other shifted rivers): at the 1200
+/// and 1526 stops each of [`NASARPUR_COURSE_TOWNS`] has drawn river water within its reach, and the pass's
 /// river by Nasarpur carries the Indus (over 300 m³/s); at 1776, after the shift west of
 /// Hyderabad, it does not. Prints each place's distance and the discharge of the pass's nearest
 /// river node.
