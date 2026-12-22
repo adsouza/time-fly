@@ -39,23 +39,31 @@ fn add_doors_and_lamps(m: &mut Model) {
     m.hang_doors(doors::BRONZE, false, &doorway, [-38.9, -1.0], FLOOR_Y);
     let door = m.doors[0];
     m.light_doorway(&door);
-    let portico = [Vec3::new(-38.5, 0.0, -30.0), Vec3::new(-24.0, 13.0, 30.0)];
+    // Short of the facade's face, whose columns and pilasters stand in the daylight.
+    let portico = [Vec3::new(-38.5, 0.0, -30.0), Vec3::new(-26.0, 13.0, 30.0)];
     m.light(Vec3::new(-35.0, 9.0, 0.0), 14.0, portico);
     let nave = [Vec3::new(-141.0, 0.0, -31.0), Vec3::new(-41.0, 44.0, 31.0)];
     for x in [-58.0, -88.0, -118.0] {
         m.light(Vec3::new(x, 22.0, 0.0), 24.0, nave);
     }
     let c = Vec3::new(CROSSING.x, 0.0, CROSSING.y);
-    let arm = Vec3::new(22.0, 0.0, 22.0);
-    m.light(c + Vec3::Y * 30.0, 30.0, [c - arm, c + arm.with_y(47.0)]);
+    // Out past the far sides of the four great piers.
+    let piers = Vec3::new(29.5, 0.0, 29.5);
+    m.light(
+        c + Vec3::Y * 30.0,
+        30.0,
+        [c - piers, c + piers.with_y(47.0)],
+    );
+    // The arms and the choir, each with the apse that ends it.
     for s in [-1.0_f32, 1.0] {
-        let (near, end) = (c + Vec3::Z * s * 20.0, c + Vec3::Z * s * 60.0);
+        let (near, end) = (c + Vec3::Z * s * 20.0, c + Vec3::Z * s * 72.0);
         let half = Vec3::X * 15.0;
         let room = [near.min(end) - half, near.max(end) + half + Vec3::Y * 44.0];
-        m.light(c + Vec3::new(0.0, 22.0, s * 40.0), 22.0, room);
+        m.light(c + Vec3::new(0.0, 22.0, s * 48.0), 22.0, room);
     }
-    let choir = [Vec3::new(-222.0, 0.0, -15.0), Vec3::new(-183.0, 44.0, 15.0)];
-    m.light(Vec3::new(-200.0, 22.0, 0.0), 22.0, choir);
+    let choir = [Vec3::new(-232.0, 0.0, -15.0), Vec3::new(-183.0, 44.0, 15.0)];
+    m.light(Vec3::new(-209.0, 22.0, 0.0), 22.0, choir);
+    let arm = Vec3::new(22.0, 0.0, 22.0);
     let dome = [c - arm.with_y(-46.0), c + arm.with_y(121.0)];
     m.light(c + Vec3::Y * 66.0, 34.0, dome);
 }

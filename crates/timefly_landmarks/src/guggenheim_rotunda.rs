@@ -93,8 +93,9 @@ fn door_and_lamps(m: &mut Model, c: Vec2, n: usize) {
     let r = outer(WALL[4].1) - WALL_M;
     let reach = Vec3::new(r, 0.0, r);
     let room = [foot - reach, foot + reach.with_y(WALL[4].1)];
+    // Of short reach, so that the white ramps keep their shading.
     for y in [6.0, 14.0, 22.0] {
-        m.light(foot + Vec3::Y * y, 13.0, room);
+        m.light(foot + Vec3::Y * y, 7.5, room);
     }
 }
 

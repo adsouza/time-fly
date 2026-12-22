@@ -78,7 +78,8 @@ fn almond(p: vec2<f32>) -> f32 {
 fn arrow(p: vec2<f32>) -> f32 {
     let q = vec2<f32>(abs(p.x), p.y);
     let head = max((q.x - (q.y + 0.95)) * 0.70710678, q.y + 0.1);
-    let shaft = max(q.x - 0.32, max(q.y - 0.9, -q.y - 0.15));
+    // The shaft runs well into the head, so that no edge is drawn where they join.
+    let shaft = max(q.x - 0.32, max(q.y - 0.9, -q.y - 0.5));
     return min(head, shaft);
 }
 
