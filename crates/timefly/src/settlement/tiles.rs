@@ -455,21 +455,28 @@ pub(super) fn paint_clearings(
     // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
     // Their wide edges wander, where a village's stays near its houses. A wild precinct is no
     // clearing: the works grade took its fields out of the land use, and its forest stays.
-    let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
-    let mut rects: Vec<_> = landmarks
-        .flat_map(|l| {
-            let open = l.open_ground();
-            landmark_clearings(l)
-                .into_iter()
-                .chain(open.iter().map(area_clearing).collect::<Vec<_>>())
-        })
-        .chain(
+    // Those that are mown lawn come before the rest, as the paint is told only how many.
+    let landmark_rects = |lawn: bool| {
+        let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
+        landmarks
+            .filter(move |l| l.entry.ground.lawn == lawn)
+            .flat_map(|l| {
+                let open = l.open_ground();
+                landmark_clearings(l)
+                    .into_iter()
+                    .chain(open.iter().map(area_clearing).collect::<Vec<_>>())
+            })
+    };
+    let mut rects: Vec<_> = landmark_rects(true).collect();
+    let lawns = rects.len();
+    rects.extend(
+        landmark_rects(false).chain(
             tiles
                 .source
                 .iter()
                 .flat_map(|s| s.works.open_areas().map(area_clearing)),
-        )
-        .collect();
+        ),
+    );
     let wandering = rects.len();
     // The Great Wall's verge near the camera: the ground its crops and houses keep off
     // (`WALL_RESERVE_M`) carries no field paint either, so no ploughed strip or lane runs on
@@ -537,6 +544,7 @@ pub(super) fn paint_clearings(
         rects,
         outlines,
         wandering,
+        lawns,
         verges,
         paved,
         [ring_count, bazaar_count],

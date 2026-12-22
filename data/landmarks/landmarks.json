@@ -99640,7 +99640,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 12,
-        "height_m": 343
+        "height_m": 343,
+        "lawn": true
       },
       "tier": 2,
       "kind": "surveyed",
@@ -99746,7 +99747,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 12,
-        "height_m": 343
+        "height_m": 343,
+        "lawn": true
       },
       "part_of": "university-of-waterloo",
       "tier": 2,
@@ -99810,7 +99812,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 12,
-        "height_m": 343
+        "height_m": 343,
+        "lawn": true
       },
       "part_of": "university-of-waterloo",
       "tier": 2,
@@ -99873,7 +99876,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 12,
-        "height_m": 343
+        "height_m": 343,
+        "lawn": true
       },
       "part_of": "university-of-waterloo",
       "tier": 2,
@@ -99952,7 +99956,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 12,
-        "height_m": 343
+        "height_m": 343,
+        "lawn": true
       },
       "part_of": "university-of-waterloo",
       "tier": 2,

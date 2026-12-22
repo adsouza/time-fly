@@ -133,6 +133,11 @@ pub struct Ground {
     /// graded after a higher one cuts only the higher one's edge, under its walls.
     #[serde(default)]
     pub walled: bool,
+    /// Whether the cleared ground is mown lawn (a campus), painted as a garden suburb's lots
+    /// are. Otherwise it keeps the land's own ground, grassed only where it took a wood or a
+    /// field away: in a town, whose built share grows neither, that is bare soil.
+    #[serde(default)]
+    pub lawn: bool,
     /// The year from which the landmark stands at the shore, as `kind` and `height_m` say. In a
     /// stage that starts before it the sea was lower and far off (a cave in what is now a sea
     /// cliff): the landmark then stands on a pad at the height of its own ground.

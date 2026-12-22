@@ -15,7 +15,7 @@
 //! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count`, or `sub-table << 16 | 0xffff` for a busy bucket split into [`CLEARING_SUB`]² sub-buckets |
 //! | [`CLEARING_SUB_SLOTS`] | the split buckets' sub-tables, [`CLEARING_SUB`]² entries each, row by row, packed as a bucket's |
 //! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
-//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple, 5 a bazaar street from its gateway to its end), `morph = [centre x, centre z, half x, half z]`; a village's outline round its houses instead: `cells` its [`OUTLINE_SECTORS`](timefly_core::settlement::outline::OUTLINE_SECTORS) radii, a byte each from the first's lowest (the radius over 255 of the farthest), and `cells.w` 6, `morph = [centre x, centre z, farthest radius, same]` |
+//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, [`LAWN_CODE`] such a one that is mown lawn, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple, 5 a bazaar street from its gateway to its end), `morph = [centre x, centre z, half x, half z]`; a village's outline round its houses instead: `cells` its [`OUTLINE_SECTORS`](timefly_core::settlement::outline::OUTLINE_SECTORS) radii, a byte each from the first's lowest (the radius over 255 of the farthest), and `cells.w` 6, `morph = [centre x, centre z, farthest radius, same]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
 //! wider than the settlements' block range ([`crate::scene::BUILDING_BLOCK_RANGE_M`]), so
@@ -91,6 +91,9 @@ pub struct TerrainClearings {
     /// How many of the leading `rects` are landmarks' (pads and precincts), whose wide edges
     /// wander; a village's edge stays near its houses.
     pub wandering: usize,
+    /// How many of the leading `wandering` rects are mown lawn
+    /// ([`timefly_core::landmarks::table::Ground::lawn`]).
+    pub lawns: usize,
     /// How many rects after the wandering ones are a wall's verge: no field or pasture there,
     /// crop parcels there turned to grass (`terrain.wesl`'s `verge`).
     pub verges: usize,
@@ -120,14 +123,15 @@ impl TerrainClearings {
             Vec::new(),
             0,
             0,
+            0,
             Vec::new(),
             [0, 0],
             Vec::new(),
             centre_m,
         );
     }
-    /// As [`Self::set`], with the farms, the first `wandering` rects marked as landmarks', the
-    /// `verges` after them as a wall's verge, the `paved.len()` after those as city
+    /// As [`Self::set`], with the farms, the first `wandering` rects marked as landmarks' (the
+    /// first `lawns` of them mown), the `verges` after them as a wall's verge, the `paved.len()` after those as city
     /// districts' paved ground with their street codes, and the `rings` after those as ringed
     /// temple cities' rings, then bazaar streets (`rings`: how many of each), and the rects'
     /// `outlines` round their houses.
@@ -137,6 +141,7 @@ impl TerrainClearings {
         rects: Vec<OrientedRect>,
         outlines: Vec<Option<Outline>>,
         wandering: usize,
+        lawns: usize,
         verges: usize,
         paved: Vec<u32>,
         rings: [usize; 2],
@@ -146,6 +151,7 @@ impl TerrainClearings {
         if rects == self.rects
             && outlines == self.outlines
             && wandering == self.wandering
+            && lawns == self.lawns
             && verges == self.verges
             && paved == self.paved
             && rings == self.rings
@@ -155,6 +161,7 @@ impl TerrainClearings {
             return;
         }
         self.wandering = wandering;
+        self.lawns = lawns;
         self.verges = verges;
         self.paved = paved;
         self.rings = rings;
@@ -235,6 +242,7 @@ pub fn land_slots_paved(
         clearings,
         &[],
         wandering,
+        0,
         verges,
         paved,
         rings,
@@ -244,12 +252,14 @@ pub fn land_slots_paved(
 }
 
 /// [`land_slots_paved`] with the clearings' `outlines` round their houses (by index; missing
-/// ones have none): a clearing with one is that outline (`cells.w` 6), not its rect.
+/// ones have none): a clearing with one is that outline (`cells.w` 6), not its rect. The first
+/// `lawns` of the wandering ones are mown (`cells.w` [`LAWN_CODE`]).
 #[allow(clippy::too_many_arguments)]
 pub fn land_slots_outlined(
     clearings: &[OrientedRect],
     outlines: &[Option<Outline>],
     wandering: usize,
+    lawns: usize,
     verges: usize,
     paved: &[u32],
     rings: [usize; 2],
@@ -363,6 +373,7 @@ pub fn land_slots_outlined(
         let (s, c) = r.yaw.sin_cos();
         let [lane, strip] = match i.checked_sub(clearings.len()) {
             Some(j) => [farms[j].lane_m as f32, farms[j].strip_m as f32].map(f32::to_bits),
+            None if i < lawns.min(wandering) => [0, LAWN_CODE],
             None if i < wandering => [0, 1],
             None if i < wandering + verges => [0, 2],
             None if i < wandering + verges + paved.len() => [paved[i - wandering - verges], 3],
@@ -493,6 +504,8 @@ fn outline_slot(o: &Outline) -> PatchInstance {
 
 /// A village outline's `cells.w` (the shader's `OUTLINE_CODE`).
 pub const OUTLINE_CODE: u32 = 6;
+/// The `cells.w` of a landmark's clearing that is mown lawn (the shader's `LAWN_CODE`).
+pub const LAWN_CODE: u32 = 7;
 /// The least lanes surface (bits 4–7 of a paved rect's code) of a lot's ground
 /// ([`timefly_core::settlement::city::Surface::Asphalt`] and after; the shader's `lot_ground`).
 const LOT_GROUND_CODE: u32 = timefly_core::settlement::city::Surface::Asphalt as u32;
@@ -538,7 +551,7 @@ pub fn cleared_at(slots: &[PatchInstance], x: f32, z: f32) -> f32 {
             cleared = cleared.max(clearing_fade(dx.hypot(dz) - outline_radius(&rect, dx, dz)));
             continue;
         }
-        if rect.cells[2] != 0 || rect.cells[3] >= 4 {
+        if rect.cells[2] != 0 || (4..=5).contains(&rect.cells[3]) {
             continue;
         }
         let (c, s) = (f32::from_bits(rect.cells[0]), f32::from_bits(rect.cells[1]));
@@ -628,6 +641,23 @@ mod tests {
         );
     }
 
+    /// The leading `lawns` of the landmarks' clearings are marked mown, and wander and clear as
+    /// the others do; a village's never is.
+    #[test]
+    fn a_landmarks_lawn_is_marked_and_still_clears() {
+        let rects = [
+            rect(0.0, 0.0, 200.0, 200.0, 0.0),
+            rect(1_000.0, 0.0, 200.0, 200.0, 0.0),
+            rect(2_500.0, 0.0, 200.0, 200.0, 0.0),
+        ];
+        let slots = land_slots_outlined(&rects, &[], 2, 1, 0, &[], [0, 0], &[], [0.0, 0.0]);
+        let codes: Vec<u32> = (0..3).map(|k| slots[CLEARING_RECT0 + k].cells[3]).collect();
+        assert_eq!(codes, [LAWN_CODE, 1, 0]);
+        assert_eq!(cleared_at(&slots, 0.0, 0.0), 1.0);
+        let plain = land_slots(&rects, 2, &[], [0.0, 0.0]);
+        assert_eq!(slots[0], plain[0], "a lawn reaches as many buckets");
+    }
+
     /// The section reads back as the rects: inside each (turned by its yaw) is cleared, a few
     /// metres outside is not, nor is open ground or anything beyond the window.
     #[test]
@@ -700,6 +730,7 @@ mod tests {
             &[Some(outline)],
             0,
             0,
+            0,
             &[],
             [0, 0],
             &[],
@@ -748,6 +779,7 @@ mod tests {
             ("BALL_FULL_SIZE", civic::BALL_FULL_SIZE as usize),
             ("OUTLINE_SECTORS", OUTLINE_SECTORS),
             ("OUTLINE_CODE", OUTLINE_CODE as usize),
+            ("LAWN_CODE", LAWN_CODE as usize),
             (
                 "MARK_SLOT",
                 super::super::MAX_TERRAIN_PATCHES + CLEARING_SLOTS,
