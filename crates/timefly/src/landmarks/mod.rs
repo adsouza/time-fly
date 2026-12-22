@@ -30,6 +30,7 @@ use std::sync::{Arc, Weak};
 use bevy::camera::visibility::RenderLayers;
 use bevy::math::DVec3;
 use bevy::prelude::*;
+use timefly_core::flight::underground::Cavity;
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed};
 use timefly_core::region::grid::RegionGrid;
@@ -42,7 +43,7 @@ use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
 use crate::scene::TERRAIN_LAYER;
-use crate::scene::obstacles::{LandmarkObstacles, LandmarkRooms};
+use crate::scene::obstacles::{LandmarkObstacles, LandmarkRooms, Underground};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// Colliders are handed to the fly within this distance (m) of a footprint.
@@ -60,6 +61,7 @@ impl Plugin for LandmarksPlugin {
         eyes::register(app);
         app.init_resource::<LandmarkObstacles>()
             .init_resource::<LandmarkRooms>()
+            .init_resource::<Underground>()
             .init_resource::<Openings>()
             .init_resource::<Lights>()
             .init_resource::<Beckons>()
@@ -95,12 +97,16 @@ struct Shown {
     /// ([`seat_of`]).
     seat: Seat,
     drawn: Option<(Lod, Entity)>,
+    /// Its rooms under the ground, in region metres.
+    rooms: Cavity,
     /// The colliders of its full model, in model space.
     colliders: Arc<Vec<models::Collider>>,
     /// What of it opens for the fly.
     movers: Vec<moving::Mover>,
     /// The lamps that light its rooms, if the fly may enter it.
     lamps: Vec<doors::Lamp>,
+    /// How daylight dies away in it, if it is a mine.
+    dusk: Option<models::Dusk>,
     /// Where its eye hovers, if it has a way in.
     beckoner: Option<beckon::Beckoner>,
 }
@@ -157,6 +163,7 @@ impl Shown {
             ),
             shows: eye.shows,
             arrow: eye.arrow,
+            sign: eye.sign,
         })
     }
 }
@@ -166,15 +173,6 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
-
-/// What the landmarks tell the fly and one another each frame.
-type Published<'w> = (
-    ResMut<'w, LandmarkObstacles>,
-    ResMut<'w, LandmarkRooms>,
-    ResMut<'w, Openings>,
-    ResMut<'w, Lights>,
-    ResMut<'w, Beckons>,
-);
 
 /// The meshes and the four kinds of material the landmarks draw with, and the server of their
 /// paintings' pictures.
@@ -214,7 +212,7 @@ struct Dress<'a> {
     /// It stands on water ([`AFLOAT_DEPTH_BIAS`]).
     afloat: bool,
     /// Its place in the region's list and the lamps that light it.
-    lit: Option<(usize, &'a [doors::Lamp])>,
+    lit: Option<(usize, &'a [doors::Lamp], Option<models::Dusk>)>,
 }
 
 #[derive(Default)]
@@ -337,16 +335,16 @@ fn spawn_meshes(
             RenderLayers::layer(TERRAIN_LAYER),
             ChildOf(parent),
         ));
-        if let Some((landmark, _)) = dress.lit {
+        if let Some((landmark, ..)) = dress.lit {
             child.insert(Lit(landmark));
         }
         let colour = look.colour;
         match (look.finish, dress.lit) {
-            (Finish::Matte, Some((landmark, lamps))) => child.insert(MeshMaterial3d(
+            (Finish::Matte, Some((landmark, lamps, dusk))) => child.insert(MeshMaterial3d(
                 looks
                     .lit
                     .entry((landmark, colour))
-                    .or_insert_with(|| lamplit.add(lamps::material(colour, lamps)))
+                    .or_insert_with(|| lamplit.add(lamps::material(colour, lamps, dusk)))
                     .clone(),
             )),
             (Finish::Matte, _) if dress.afloat => child.insert(MeshMaterial3d(
@@ -413,6 +411,16 @@ fn park_trees_of(
     Some(ParkTrees { anchor, instances })
 }
 
+/// What the landmarks tell the fly, the camera and their own moving parts.
+type Published<'w> = (
+    ResMut<'w, LandmarkObstacles>,
+    ResMut<'w, LandmarkRooms>,
+    ResMut<'w, Underground>,
+    ResMut<'w, Openings>,
+    ResMut<'w, Lights>,
+    ResMut<'w, Beckons>,
+);
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn sync(
     mut commands: Commands,
@@ -420,7 +428,7 @@ fn sync(
     fly: FlyEye,
     (mut meshes, mut materials, mut glass, mut surface, mut lamplit, pictures): ModelAssets,
     mut state: Local<Scene>,
-    (mut obstacles_out, mut rooms_out, mut openings, mut lights, mut beckons): Published,
+    (mut obstacles_out, mut rooms_out, mut underground, mut openings, mut lights, mut beckons): Published,
     time: Res<Time<Virtual>>,
     lod_scale: Option<Res<ModelLodScale>>,
 ) {
@@ -440,6 +448,7 @@ fn sync(
         lights.0.clear();
         beckons.0.clear();
         s.grid = Weak::new();
+        underground.0.0.clear();
         if let Some(v) = scene.as_ref() {
             s.grid = Arc::downgrade(&v.grid);
             for placed in landmarks::for_region(&v.grid.spec) {
@@ -449,13 +458,17 @@ fn sync(
                     warn!(id = %placed.entry.id, model = %placed.stage.model(), "no generator for this landmark's model");
                     continue;
                 };
+                let rooms = Cavity(timefly_landmarks::rooms(&placed, base_m, &full.rooms));
+                underground.0.0.extend_from_slice(&rooms.0);
                 s.shown.push(Shown {
                     size_m: 2.0 * placed.half.max_element(),
                     base_m,
                     seat,
+                    rooms,
                     movers: moving::movers(&placed.stage.params, &full),
                     beckoner: beckon::Beckoner::of(&full),
                     lamps: full.lamps,
+                    dusk: full.dusk,
                     colliders: Arc::new(full.colliders),
                     placed,
                     drawn: None,
@@ -473,7 +486,12 @@ fn sync(
     let eye = fly.pos_m.xz();
     for (i, shown) in s.shown.iter_mut().enumerate() {
         let p = &shown.placed;
-        let d = (p.centre - eye).length() - p.half.length();
+        // A mine reaches far from its mouth, which is all its footprint covers.
+        let d = if shown.rooms.contains(fly.pos_m) {
+            0.0
+        } else {
+            (p.centre - eye).length() - p.half.length()
+        };
         let want = models::lod_at_scaled(d.max(0.0), shown.size_m, scale);
         if shown.drawn.map(|x| x.0) != want {
             if let Some((_, e)) = shown.drawn.take() {
@@ -542,8 +560,11 @@ fn sync(
                     Dress {
                         afloat: afloat(&p.stage.params),
                         // Far off it is drawn solid, with nothing to light.
-                        lit: (lod != Lod::Far && !shown.lamps.is_empty())
-                            .then_some((i, &shown.lamps[..])),
+                        lit: (lod != Lod::Far && !shown.lamps.is_empty()).then_some((
+                            i,
+                            &shown.lamps[..],
+                            shown.dusk,
+                        )),
                     },
                     &mut s.materials,
                     (&mut materials, &mut glass, &mut surface, &mut lamplit),
@@ -659,6 +680,8 @@ fn sync(
 mod tests {
     use super::*;
 
+    mod mine;
+
     #[test]
     fn causeways_draw_over_the_waters_depth_pull() {
         // The least share of the distance the bias moves a fragment nearer beats the water's
@@ -686,12 +709,17 @@ mod tests {
     /// A headless app in a flat region round `id`'s anchor, with the landmark systems; the
     /// landmark as placed there.
     fn app_round(id: &str, lat: f64, lon: f64, ground_m: f32) -> (App, Placed) {
-        let grid = region(lat, lon, 2026, move |_, _| ground_m);
-        let mut app = scene_app(&grid);
+        app_in(&region(lat, lon, 2026, move |_, _| ground_m), id)
+    }
+
+    /// [`app_round`] in `grid`.
+    fn app_in(grid: &Arc<RegionGrid>, id: &str) -> (App, Placed) {
+        let mut app = scene_app(grid);
         app.init_asset::<glass::GlassMaterial>()
             .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
             .init_resource::<LandmarkRooms>()
+            .init_resource::<Underground>()
             .init_asset::<lamps::LampMaterial>()
             .init_resource::<Openings>()
             .init_resource::<Lights>()

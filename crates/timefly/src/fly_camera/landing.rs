@@ -22,6 +22,7 @@ use timefly_core::terrain::LodSettings;
 
 use super::indoors::Indoors;
 use super::{FlyInput, FlyState, flight_surface_m, fly_wish};
+use crate::application::view::Underground;
 use crate::flight_input::FlightIntent;
 use crate::region::ActiveRegion;
 use crate::region::navigate::Navigation;
@@ -46,6 +47,7 @@ pub(super) fn find_landing_spot(
     fly: Res<FlyState>,
     intent: Option<Res<FlightIntent>>,
     indoors: Indoors,
+    underground: Option<Res<Underground>>,
     mut landing: ResMut<LandingSpot>,
 ) {
     let next = (|| {
@@ -58,7 +60,9 @@ pub(super) fn find_landing_spot(
         }
         let grid = &region.as_ref()?.grid;
         let settings = LodSettings::region();
-        let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
+        let ground = Underground::floor_from(underground.as_deref(), fly.pos_m, |x, z| {
+            flight_surface_m(grid, &settings, x, z)
+        });
         let controls = phase.map_or(Some(1.0), |p| p.fly_controls().map(|c| c.horizontal))?;
         let m = intent
             .as_ref()
@@ -73,7 +77,7 @@ pub(super) fn find_landing_spot(
             return None;
         }
         let dir = descent_direction(wish.velocity, f64::from(fly_speed(wish.agl)))?;
-        let spot = landing_spot(fly.pos_m, dir, ground, f64::from(EDGE_M))?;
+        let spot = landing_spot(fly.pos_m, dir, &ground, f64::from(EDGE_M))?;
         Some(LandingSpot {
             spot: Some(spot),
             alpha,

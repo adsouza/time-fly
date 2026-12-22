@@ -114,6 +114,7 @@ pub use timefly_core::flight::obstacles::Obstacle;
 use crate::application::position::{Altitude, FlyAltitude};
 use crate::application::view::NearObstacles;
 use crate::application::view::REGION_FOV_DEG;
+use crate::application::view::Underground;
 use crate::application::view::{DrawnRegion, RegionViewSystems, TerrainSceneSystems};
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
@@ -323,8 +324,10 @@ fn step_fly(
     let m = intent.movement.move_local;
     let grid = &region.grid;
     let settings = LodSettings::region();
-    let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
     let p = fly.pos_m;
+    let ground = Underground::floor_from(path.underground.as_deref(), p, |x, z| {
+        flight_surface_m(grid, &settings, x, z)
+    });
     let phase = nav.as_ref().map_or(NavPhase::Flying, |n| n.phase);
     // A hop's return the player descends through keeps its pace (review fix round 1).
     let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
@@ -353,8 +356,8 @@ fn step_fly(
     // Inside the inner field (`input.confined`): past its edge only under a hop's opaque cloud.
     let before = fly.pos_m;
     let (next, bump) = match trace {
-        Some(mut trace) => trace.region(*fly, input, ground, obstacles),
-        None => fly_step_reporting(*fly, input, ground, obstacles),
+        Some(mut trace) => trace.region(*fly, input, &ground, obstacles),
+        None => fly_step_reporting(*fly, input, &ground, obstacles),
     };
     if let Some(bump) = bump {
         // Stop a latched cruise within 30 degrees of directly into the bark or a wall.

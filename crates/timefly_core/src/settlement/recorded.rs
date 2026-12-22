@@ -707,6 +707,51 @@ mod tests {
     }
 
     #[test]
+    fn the_1728_stop_holds_the_towns_of_the_day() {
+        let at = |name: &str, year: f64| {
+            shipped_cities()
+                .iter()
+                .filter(|c| c.name == name)
+                .find_map(|c| c.people_in(year))
+        };
+        // Founded between the 1728 and 1776 stops, or after both.
+        for (name, founded) in [
+            ("Baltimore", 1729),
+            ("Port Louis", 1735),
+            ("Bahawalpur", 1748),
+            ("Yogyakarta", 1755),
+            ("Pittsburgh", 1758),
+            ("Yining", 1762),
+            ("Urumqi", 1763),
+            ("Real de Catorce", 1772),
+            ("Rampur", 1774),
+            ("Louisville", 1778),
+            ("Amarapura", 1783),
+            ("Cincinnati", 1788),
+            ("Odessa", 1794),
+            ("Sokoto", 1809),
+        ] {
+            for year in [1728, 1776] {
+                assert_eq!(
+                    at(name, f64::from(year)).is_some(),
+                    year >= founded,
+                    "{name} in {year}"
+                );
+            }
+        }
+        // New Orleans is ten years old, Jaipur one; Peter's capital is a city and Nader has not
+        // made Mashhad his.
+        assert!(at("New Orleans", 1655.).is_none());
+        assert!((500.0..893.0).contains(&at("New Orleans", 1728.).unwrap()));
+        assert!(at("Jaipur", 1655.).is_none());
+        let jaipur = at("Jaipur", 1728.).unwrap();
+        assert!((1_000.0..40_000.0).contains(&jaipur), "{jaipur}");
+        assert!(at("Saint Petersburg", 1728.).unwrap() > 40_000.0);
+        assert!(at("Mashhad", 1728.).unwrap() < 100_000.0);
+        assert!(at("Mashhad", 1739.).unwrap() > 250_000.0);
+    }
+
+    #[test]
     fn the_shipped_table_has_london_and_beijing_in_1776() {
         let all = shipped_cities();
         assert!(all.len() > 1_500);

@@ -43,6 +43,7 @@ use crate::region::ActiveRegion;
 use crate::scene::DrawnSettlements;
 use crate::scene::PlantView;
 use crate::scene::RegionCamera;
+use crate::scene::obstacles::Underground;
 
 /// A long loop of a place's sound.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -628,11 +629,13 @@ impl Sensing {
     }
 }
 
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn sense(
     view: Option<Res<PlantView>>,
     region: Option<Res<ActiveRegion>>,
     sound: Option<Res<mix::SoundSettings>>,
     settlements: Option<Res<DrawnSettlements>>,
+    underground: Option<Res<Underground>>,
     time: Res<Time<Real>>,
     mut sensing: Local<Sensing>,
     mut mix: ResMut<BedMix>,
@@ -645,6 +648,11 @@ pub(super) fn sense(
     };
     let now = time.elapsed_secs_f64();
     let at = view.camera_local_m;
+    if Underground::holds(underground.as_deref(), at) {
+        // Neither the wind nor the wood is heard through the rock.
+        mix.0.clear();
+        return;
+    }
     if let Some((then, was)) = sensing.last {
         let dt = now - then;
         if dt < SURVEY_EVERY_S {

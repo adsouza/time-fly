@@ -65,6 +65,7 @@ pub mod london_eye;
 mod lujiazui;
 pub mod mesoamerica;
 mod milecastle;
+mod mine;
 pub mod moai;
 pub mod models;
 mod modern_sites;
@@ -98,8 +99,9 @@ pub mod statues;
 mod stone_monuments;
 pub mod stones;
 mod sultanahmet;
+mod supreme_harmony;
 pub mod surveyed_ground;
-mod surveyed_mound;
+pub mod surveyed_mound;
 pub mod temples;
 pub mod terraces;
 pub mod tibetan;
@@ -111,8 +113,9 @@ mod world;
 // Shared by the motorway mesh and the railway beneath it.
 pub use timefly_core::landmarks::oresund_road;
 
-use bevy_math::DVec3;
+use bevy_math::{DQuat, DVec3};
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::flight::underground::Room;
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
@@ -212,6 +215,43 @@ pub fn obstacles(p: &Placed, base_m: f64, colliders: &[models::Collider]) -> Vec
             }
         })
         .collect()
+}
+
+/// Model-space underground rooms in region metres, for a landmark seated at `base_m`.
+pub fn rooms(p: &Placed, base_m: f64, rooms: &[Room]) -> Vec<Room> {
+    let turn = DQuat::from_rotation_y(f64::from(yaw_of(p)));
+    let by = DVec3::new(p.centre.x, base_m, p.centre.y);
+    rooms.iter().map(|r| r.placed(turn, by)).collect()
+}
+
+/// Where a mine's tunnel comes out of the hill: the ground is left out within `half_width_m` of
+/// the line between `ends`, up to `height_m` over it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Mouth {
+    /// Its floor at the mouth, and where the hill has closed over it (m).
+    pub ends: [DVec3; 2],
+    pub half_width_m: f32,
+    pub height_m: f32,
+}
+
+/// Whether the site `id` is a mine the fly may enter.
+pub fn is_mine(id: &str) -> bool {
+    world::mouth(id).is_some()
+}
+
+/// The mouth of `p`'s mine in region metres, if it has one.
+pub fn mouth(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> Option<Mouth> {
+    let Params::WorldSite(site) = &p.stage.params else {
+        return None;
+    };
+    let m = world::mouth(&site.site)?;
+    let (base_m, _) = seat(grid, settings, p);
+    let turn = DQuat::from_rotation_y(f64::from(yaw_of(p)));
+    let by = DVec3::new(p.centre.x, base_m, p.centre.y);
+    Some(Mouth {
+        ends: m.ends.map(|e| turn * e + by),
+        ..m
+    })
 }
 
 /// The model of `p` at `lod`, seated on `seat`: the London Eye's standing frame only (its

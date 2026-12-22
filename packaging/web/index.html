@@ -34,6 +34,13 @@
     #startup-status { white-space: pre-line; }
     #startup > div { width: min(100%, 20rem); }
     #startup p { margin: 0 0 0.5rem; }
+    /* Keeps its place while hidden, so that nothing moves as it comes and goes. */
+    #startup #startup-music { visibility: hidden; margin: 1rem 0 0; text-align: center; color: #87c8f5; }
+    .for-touch { display: none; }
+    @media (pointer: coarse) {
+      .for-touch { display: inline; }
+      .for-mouse { display: none; }
+    }
     .startup-meter { position: relative; overflow: hidden; border-radius: 0.25rem; }
     .startup-meter progress { display: block; width: 100%; height: 0.5rem; accent-color: #87c8f5; }
     .startup-meter:has(progress:indeterminate) { background: #30485a; }
@@ -62,6 +69,7 @@
       <div class="startup-meter">
         <progress aria-labelledby="startup-status"></progress>
       </div>
+      <p id="startup-music">♪ <span class="for-touch">Tap</span><span class="for-mouse">Click</span> for music</p>
     </div>
   </div>
   <script>
@@ -130,7 +138,21 @@
       if (message) status.textContent = message;
     }
 
+    // Beside the engine's files, never ahead of them: the page does without it if it won't come.
+    let music;
+    let overlayGone = false;
+    import(`./loading-music.js${tag}`).then(({ offerMusic }) => {
+      if (overlayGone || failed) return;
+      music = offerMusic({
+        url: new URL(`./loading-music.mp3${tag}`, import.meta.url).href,
+        hint: document.getElementById("startup-music"),
+      });
+      globalThis.timeFlyLoadingMusic = music;
+    }).catch(error => console.warn("No loading music:", error));
+
     function removeOverlay() {
+      overlayGone = true;
+      music?.loaded();
       overlay.remove();
       delete globalThis.timeFlyStartup;
     }
@@ -163,6 +185,7 @@
       },
       fail() {
         failed = true;
+        music?.end();
         advance(undefined, "Time Fly could not start. Reload the page to try again.");
         progress.parentElement?.remove();
       },

@@ -22015,17 +22015,54 @@
         "fitted": 157,
         "wings": 782
       }
+    },
+    "model-pisa-campo-dei-miracoli": {
+      "first_pack": 3847,
+      "packs": 2,
+      "buildings": 21409,
+      "heights": {
+        "reported": 3046,
+        "floors": 2362,
+        "ghsl_2018": 16070,
+        "default": 77,
+        "part_floors": 82,
+        "podium": 45,
+        "part_height": 270
+      },
+      "street_fits": {
+        "large": 184,
+        "conflicts": 66,
+        "fitted": 50,
+        "wings": 262
+      }
+    },
+    "model-zipaquira": {
+      "first_pack": 3849,
+      "packs": 2,
+      "buildings": 17914,
+      "heights": {
+        "reported": 0,
+        "floors": 26,
+        "ghsl_2018": 17562,
+        "default": 434
+      },
+      "street_fits": {
+        "large": 259,
+        "conflicts": 68,
+        "fitted": 57,
+        "wings": 165
+      }
     }
   },
-  "buildings": 51715403,
-  "records": 52648642,
-  "bytes": 447619804,
+  "buildings": 51754726,
+  "records": 52688616,
+  "bytes": 447967693,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 302628,
-    "conflicts": 112168,
-    "fitted": 85046,
-    "wings": 397701
+    "large": 303071,
+    "conflicts": 112302,
+    "fitted": 85153,
+    "wings": 398128
   }
 }

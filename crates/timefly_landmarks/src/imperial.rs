@@ -109,7 +109,7 @@ impl Stuff {
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq, Debug)]
 #[serde(rename_all = "snake_case")]
-enum Roof {
+pub(super) enum Roof {
     Hip,
     HipGable,
     Gable,
@@ -130,6 +130,9 @@ struct Hall {
     lower_m: Option<[f32; 2]>,
     #[serde(default)]
     tiles: Option<String>,
+    /// The Hall of Supreme Harmony, which the fly may enter ([`super::supreme_harmony`]).
+    #[serde(default)]
+    enterable: bool,
 }
 
 impl Site {
@@ -156,7 +159,7 @@ fn outline(p: &[[f32; 2]]) -> Vec<Vec2> {
 
 /// A closed solid between a quad `lo` and the quad `hi` over it (corners in the same order),
 /// each face turned out from the middle; faces that close to nothing are left out.
-fn hexa(b: &mut Builder, lo: [Vec3; 4], hi: [Vec3; 4]) {
+pub(super) fn hexa(b: &mut Builder, lo: [Vec3; 4], hi: [Vec3; 4]) {
     let c = (lo.iter().chain(hi.iter()).copied().sum::<Vec3>()) / 8.0;
     let mut quad = |q: [Vec3; 4]| {
         let n = (q[1] - q[0]).cross(q[2] - q[0]) + (q[2] - q[0]).cross(q[3] - q[0]);
@@ -174,7 +177,7 @@ fn hexa(b: &mut Builder, lo: [Vec3; 4], hi: [Vec3; 4]) {
     }
 }
 
-fn corners([x0, z0, x1, z1]: [f32; 4], y: f32) -> [Vec3; 4] {
+pub(super) fn corners([x0, z0, x1, z1]: [f32; 4], y: f32) -> [Vec3; 4] {
     [
         Vec3::new(x0, y, z0),
         Vec3::new(x1, y, z0),
@@ -183,7 +186,7 @@ fn corners([x0, z0, x1, z1]: [f32; 4], y: f32) -> [Vec3; 4] {
     ]
 }
 
-fn grow([x0, z0, x1, z1]: [f32; 4], d: f32) -> [f32; 4] {
+pub(super) fn grow([x0, z0, x1, z1]: [f32; 4], d: f32) -> [f32; 4] {
     [x0 - d, z0 - d, x1 + d, z1 + d]
 }
 
@@ -194,7 +197,7 @@ fn block(b: &mut Builder, r: [f32; 4], y0: f32, y1: f32) {
 
 /// A roof over `r` (its eaves already grown) from `y` up to `top`: the ridge along the longer
 /// side, short of each end by `inset` of the width (0 for a gable, a point for a pyramid).
-fn roof(b: &mut Builder, r: [f32; 4], y: f32, top: f32, kind: Roof) {
+pub(super) fn roof(b: &mut Builder, r: [f32; 4], y: f32, top: f32, kind: Roof) {
     let [x0, z0, x1, z1] = r;
     let (lx, lz) = (x1 - x0, z1 - z0);
     let (cx, cz) = ((x0 + x1) / 2.0, (z0 + z1) / 2.0);
@@ -328,6 +331,16 @@ pub fn palace_halls(st: &PalaceHalls, lod: Lod) -> Option<Model> {
     };
     for (k, h) in site.halls.iter().enumerate() {
         if h.area() < least {
+            continue;
+        }
+        if h.enterable && lod != Lod::Far {
+            let [x0, z0, x1, z1] = h.rect_m;
+            let front = Vec2::new(x0, 0.5 * (z0 + z1));
+            debug_assert_eq!(
+                [x1 - x0, z1 - z0].map(|d| (d * 10.0).round()),
+                [366.0, 635.0]
+            );
+            m.extend_placed(super::supreme_harmony::hall(lod), front, 0.0);
             continue;
         }
         hall(&mut m, h, st.seed, k);

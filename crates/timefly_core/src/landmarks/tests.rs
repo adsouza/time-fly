@@ -383,6 +383,18 @@ fn caption_radius_scales_with_size() {
 }
 
 #[test]
+fn a_mine_captions_over_its_farthest_hall() {
+    let mine = entry("zipaquira-salt-cathedral");
+    let names = |along: f64| {
+        near(in_frame(mine, along, 0.0), YearsBp(0.0))
+            .iter()
+            .any(|n| n.entry.id == mine.id)
+    };
+    assert!(names(530.0));
+    assert!(!names(600.0));
+}
+
+#[test]
 fn footprint_distance_is_zero_inside_and_grows_off_each_side() {
     for id in ["giza-sphinx", "brooklyn-bridge", "world-trade-center"] {
         let e = entry(id);

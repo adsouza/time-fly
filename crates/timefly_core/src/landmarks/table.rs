@@ -57,7 +57,10 @@ use std::sync::LazyLock;
 /// Prehistoric rock art occupies 1152–1177, and the Sistine Chapel takes 1178.
 /// The University of Waterloo, a later campus on five sites, takes 1179, and Osaka Castle and
 /// Edo Castle take 1180–1181.
-pub const MAX_RANK: u32 = 1181;
+/// Pisa's Campo dei Miracoli takes 1182.
+/// Brasília Cathedral takes 1184.
+/// The salt mines, which the fly can enter, take 1183 (Zipaquirá) and 1187 (Wieliczka).
+pub const MAX_RANK: u32 = 1187;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -148,6 +151,10 @@ pub struct Ground {
     /// cliff): the landmark then stands on a pad at the height of its own ground.
     #[serde(default, with = "crate::deep_time::chronology_year::option")]
     pub inland_until: Option<CalendarYear>,
+    /// How far (m) its underground halls run beyond the footprint (a mine's): the landmark
+    /// captions at least that far out, so it keeps its name all the way down.
+    #[serde(default)]
+    pub halls_m: f64,
 }
 
 /// A footprint centred on the anchor: a rectangle `[length, width]` (m), its length along the

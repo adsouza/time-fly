@@ -89,6 +89,12 @@ const RAPA_NUI: Where = Box([-109.5, -27.3, -109.2, -27.]);
 /// boxes that miss the Falklands, where Spain kept Puerto Soledad.
 const PATAGONIA_WEST: Where = Box([-76., -56., -62., -35.6]);
 const PATAGONIA_EAST: Where = Box([-62., -42., -56., -35.6]);
+/// Colonia del Sacramento, across the river from Buenos Aires.
+const COLONIA: Where = Box([-57.95, -34.55, -57.7, -34.35]);
+/// Cape Breton, the French Île-Royale.
+const CAPE_BRETON: Where = Box([-61.35, 45.5, -59.6, 47.15]);
+/// The Treaty of Utrecht left France Cape Breton, and Louisbourg fell for good in 1758.
+const ILE_ROYALE: (YearCe, YearCe) = (date(1713, 4, 11), date(1758, 7, 26));
 /// The Tangier International Zone.
 const TANGIER: Where = Box([-6., 35.55, -5.6, 35.85]);
 /// The Gran Chaco west of the Paraná.
@@ -347,6 +353,27 @@ const RENAMED: &[Renamed] = &[
         YearCe(1672.),
         date(1917, 3, 31),
     ),
+    (
+        "Acadia",
+        "Île-Royale",
+        CAPE_BRETON,
+        ILE_ROYALE.0,
+        ILE_ROYALE.1,
+    ),
+    (
+        "British occupation",
+        "French occupation",
+        CAPE_BRETON,
+        ILE_ROYALE.0,
+        ILE_ROYALE.1,
+    ),
+    (
+        "Nova Scotia",
+        "New France",
+        CAPE_BRETON,
+        ILE_ROYALE.0,
+        ILE_ROYALE.1,
+    ),
 ];
 
 /// A claim the survey draws where the claimant did not rule: the name,
@@ -354,6 +381,13 @@ const RENAMED: &[Renamed] = &[
 type Dropped = (&'static str, Where, YearCe, YearCe);
 
 const DROPPED: &[Dropped] = &[
+    // Colônia was Portugal's fort in Spanish country (`colonies`).
+    (
+        "Viceroyalty of Peru",
+        COLONIA,
+        YearCe(1681.),
+        date(1777, 6, 3),
+    ),
     // Belgium was one of the Tangier zone's eight powers, not its ruler.
     (
         "Belgian colonial empire",

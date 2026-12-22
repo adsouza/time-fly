@@ -2336,6 +2336,19 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("Spanish", date(1537, 8, 15), date(1811, 5, 15))],
     ),
+    // Colônia do Sacramento, Portugal's fort across the river from Buenos Aires.
+    (
+        "Uruguay",
+        [-57.95, -34.55, -57.7, -34.35],
+        &[
+            ("Portuguese", YearCe(1681.), YearCe(1705.)),
+            ("Spanish", YearCe(1705.), YearCe(1714.)),
+            ("Portuguese", YearCe(1714.), date(1777, 6, 3)),
+            ("Spanish", date(1777, 6, 3), date(1814, 6, 23)),
+            ("Portuguese", date(1817, 1, 20), date(1822, 9, 7)),
+            ("Brazilian", date(1822, 9, 7), date(1828, 8, 27)),
+        ],
+    ),
     (
         "Uruguay",
         ALL,
@@ -2884,6 +2897,51 @@ mod tests {
                     pair[1].0
                 );
             }
+        }
+    }
+
+    /// Two forts across from their own empires at the 1728 stop: Portugal's Colônia in Spanish
+    /// country and France's Louisbourg beside British Nova Scotia.
+    #[test]
+    fn colonia_is_portuguese_and_louisbourg_french_in_1728() {
+        let line = |labels: &[&str], country, place| {
+            let labels = labels.iter().map(|s| s.to_string()).collect();
+            let labels = super::super::atlantic::fill(labels, place);
+            with_power(labels, || Some(country), None, place, |_| false).join(" · ")
+        };
+        let colonia = &["Sacramento Colony", "Viceroyalty of Peru"];
+        let louisbourg = &["Acadia", "Nova Scotia", "British occupation"];
+        for (labels, country, (lon, lat), year, want) in [
+            (
+                &colonia[..],
+                "Uruguay",
+                (-57.84, -34.47),
+                1728.,
+                "Sacramento Colony · Portuguese occupation",
+            ),
+            (
+                &colonia[..1],
+                "Uruguay",
+                (-57.84, -34.47),
+                1791.,
+                "Sacramento Colony · Spanish occupation",
+            ),
+            (
+                louisbourg,
+                "Canada",
+                (-59.99, 45.89),
+                1728.,
+                "Île-Royale · New France · French occupation",
+            ),
+            (
+                &louisbourg[1..],
+                "Canada",
+                (-59.99, 45.89),
+                1776.,
+                "Nova Scotia · British occupation",
+            ),
+        ] {
+            assert_eq!(line(labels, country, (lon, lat, YearCe(year))), want);
         }
     }
 

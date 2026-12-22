@@ -477,15 +477,19 @@ impl Road {
                         bounds: [lo, hi],
                         clearance,
                         street: street.and_then(|sides| {
-                            let urban = *urban.get_or_init(|| {
+                            let (urban, style) = *urban.get_or_init(|| {
                                 let mid = (a + b) * 0.5;
                                 let city = timefly_core::settlement::city::footprint::covering(
                                     &source.city_footprints,
                                     basis.local_to_dir(mid.x, mid.y),
                                     0.,
                                 );
-                                // An older city's streets are kerbed where they are paved.
-                                city.is_some_and(|fp| present || paved_in(fp.style, year))
+                                // An older city's streets are kerbed where they are paved; a
+                                // city's lanes take its country's colour.
+                                (
+                                    city.is_some_and(|fp| present || paved_in(fp.style, year)),
+                                    city.map_or(style, |fp| style.with_lanes_of(fp.street_style)),
+                                )
                             });
                             let kerbs =
                                 crate::street_detail::kerbs(self.width, sides, urban, style);
