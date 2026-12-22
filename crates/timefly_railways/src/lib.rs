@@ -176,11 +176,15 @@ pub fn carries_tracks(p: &timefly_core::landmarks::Placed) -> bool {
             | "crossing-oresund"
             | "crossing-erasmus"
             | "crossing-dom-luis"
+            | "long-bien-bridge"
+            | "crossing-old-yamuna"
     ) && p.stage.state != timefly_core::landmarks::State::Begun
 }
 
 pub struct RailCrossing {
     pub site: timefly_core::landmarks::Placed,
+    /// The height (m) the model stands at.
+    pub base_m: f32,
     pub road: Option<Box<dyn Fn(f32) -> f32 + Send + Sync>>,
 }
 
@@ -205,6 +209,47 @@ pub struct Build {
     pub indices: Vec<u32>,
 }
 
+/// A level span whose tracks run straight along its deck, in metres in the bridge's own frame.
+struct Straight {
+    id: &'static str,
+    half: f64,
+    /// Each direction's track from the middle; none where one track serves both.
+    apart: f64,
+    height: f32,
+    /// How far off its track a surveyed line may lie.
+    tolerance: f64,
+}
+
+const fn straight(
+    id: &'static str,
+    half: f64,
+    apart: f64,
+    height: f32,
+    tolerance: f64,
+) -> Straight {
+    Straight {
+        id,
+        half,
+        apart,
+        height,
+        tolerance,
+    }
+}
+
+const STRAIGHT: [Straight; 7] = [
+    // The model supplies its height, as its approaches are graded.
+    straight("williamsburg-bridge", 1113., 2.2, 0., 8.),
+    straight("forth-bridge", 1250., 2.4, 51., 14.),
+    straight("paris-pont-de-bir-hakeim", 118.5, 2., 16., 12.),
+    straight("crossing-victoria-falls", 101., 0., 128., 6.),
+    // Porto's metro runs on the upper deck.
+    straight("crossing-dom-luis", 197.5, 1.8, 60., 9.),
+    // One track up the middle, over the river and both stone approaches.
+    straight("long-bien-bridge", 929., 0., 12., 25.),
+    // Two tracks over the girders, the road between them.
+    straight("crossing-old-yamuna", 425., 2.2, 14., 25.),
+];
+
 /// The railway tiles store long straight chords. Bring each station onto the
 /// actual curved span before building track triangles and train routes.
 pub fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, f32)> {
@@ -228,18 +273,16 @@ pub fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, 
     if direction.abs() < 0.6 {
         return None;
     }
+    if let Some(span) = STRAIGHT.iter().find(|s| s.id == id) {
+        let offset = span.apart * direction.signum();
+        let on = x.abs() <= span.half && (z - offset).abs() < span.tolerance;
+        return on.then_some((offset, span.height));
+    }
     let (offset, height, tolerance) = match id {
-        // For the three bridges with graded approaches the height is
-        // supplied by the model once we identify a matching track.
-        "williamsburg-bridge" if x.abs() <= 1113. => (2.2 * direction.signum(), 0., 8.),
+        // These two are graded as well.
         "manhattan-bridge" if x.abs() <= 1044.5 => (z.clamp(-12., 12.), 0., 4.),
         "hell-gate-bridge" if x.abs() <= 450. => (z.clamp(-6., 6.), 0., 48.),
-        "forth-bridge" if x.abs() <= 1250. => (2.4 * direction.signum(), 51., 14.),
-        "paris-pont-de-bir-hakeim" if x.abs() <= 118.5 => (2. * direction.signum(), 16., 12.),
         "crossing-landwasser" if x.abs() <= 63. => (89. - (10000. - x * x).sqrt(), 65., 28.),
-        "crossing-victoria-falls" if x.abs() <= 101. => (0., 128., 6.),
-        // Porto's metro runs on the upper deck.
-        "crossing-dom-luis" if x.abs() <= 197.5 => (1.8 * direction.signum(), 60., 9.),
         "crossing-erasmus" if x.abs() < 375. => {
             // The tram survey cuts across the road in plan. Join it back to
             // the mapped tracks on land at each end of the two approach ramps.
@@ -1104,6 +1147,10 @@ mod tests {
 
     #[test]
     fn surveyed_railways_follow_custom_decks() {
+        assert_eq!(
+            crossing_track("long-bien-bridge", 900., 9., -1.),
+            Some((0., 12.))
+        );
         assert_eq!(
             crossing_track("crossing-dom-luis", 0., 3., -1.),
             Some((-1.8, 60.))

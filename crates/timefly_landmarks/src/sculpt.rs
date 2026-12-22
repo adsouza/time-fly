@@ -12,6 +12,28 @@ pub struct Carving {
     pub triangles: Vec<[usize; 3]>,
 }
 
+impl Carving {
+    /// The triangles by how open the air is `reach` metres off each: in a hollow, on a slope, in
+    /// the open. Stone reads in any light when its hollows are a tone darker.
+    pub fn by_openness(&self, shape: impl Fn(Vec3) -> f32, reach: f32) -> [Vec<[Vec3; 3]>; 3] {
+        let mut parts: [Vec<[Vec3; 3]>; 3] = Default::default();
+        for t in &self.triangles {
+            let t = t.map(|i| self.points[i]);
+            let n = (t[1] - t[0]).cross(t[2] - t[0]).normalize_or_zero();
+            let open = shape((t[0] + t[1] + t[2]) / 3.0 + n * reach) / reach;
+            let tone = if open < 0.42 {
+                0
+            } else if open > 0.8 {
+                2
+            } else {
+                1
+            };
+            parts[tone].push(t);
+        }
+        parts
+    }
+}
+
 /// A ball stretched to `radii` about `centre`.
 pub fn egg(p: Vec3, centre: Vec3, radii: Vec3) -> f32 {
     let q = p - centre;

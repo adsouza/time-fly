@@ -13,29 +13,60 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
     Some(())
 }
 
-/// Old Yamuna Iron Bridge (1866): double-deck steel through-truss rail/road bridge.
+/// Half the Old Yamuna Bridge's length: 2,640 ft of ironwork in twelve spans.
+const OLD_HALF: f32 = 402.3;
+/// Its road, through the girders, and its railway, over them (m above the river).
+const OLD_DECKS: [f32; 2] = [8., 14.];
+
+/// Old Yamuna Bridge (1866): twelve spans of lattice girders on masonry piers, the road running
+/// between the girders and two tracks on top of them.
 fn old_yamuna(s: &mut Site) {
-    let half = 410.;
-    let deck_lo = 11.0;
-    let deck_hi = 17.5;
-    // Masonry river piers supporting 12 steel truss spans.
-    let n = 12;
-    for i in 0..=n {
-        let x = -half + 2. * half * i as f32 / n as f32;
-        s.block(STONE, [x, 0., 5.5, 16.0], -2., deck_lo);
+    let [road, rail] = OLD_DECKS;
+    let len = 2. * OLD_HALF;
+    let span = len / 12.;
+    for i in 1..12 {
+        let x = -OLD_HALF + span * i as f32;
+        s.taper(STONE, [x, 0., 6., 17.], -4., road - 1.2, [4.6, 14.]);
     }
-    // Lower road deck and upper railway deck with iron through-truss walls.
-    s.block(DARK, [0., 0., 2. * half, 11.5], deck_lo, deck_lo + 1.4);
-    s.block(IRON, [0., 0., 2. * half, 11.0], deck_hi, deck_hi + 1.2);
     for side in SIDES {
-        let z = side * 5.8;
-        s.block(IRON, [0., z, 2. * half, 0.7], deck_lo + 1.0, deck_hi + 6.5);
+        let x = side * (OLD_HALF + 10.);
+        s.block(STONE, [x, 0., 26., 13.], -4., rail - 0.8);
     }
-    // Cross-portal bracing across the top chord.
-    for i in 0..=n * 2 {
-        let x = -half + 2. * half * i as f32 / (n * 2) as f32;
-        s.block(IRON, [x, 0., 0.8, 12.2], deck_hi + 5.8, deck_hi + 6.6);
+    s.block(DARK, [0., 0., len, 9.4], road - 0.5, road);
+    s.block(IRON, [0., 0., len + 46., 11.6], rail - 0.8, rail);
+    for z in [-5.2, 5.2] {
+        for k in 0..12 {
+            let a = -OLD_HALF + span * k as f32;
+            lattice(s, [a, a + span], z, [road - 1.2, rail - 0.7]);
+        }
+        if s.near() {
+            s.block(
+                IRON,
+                [0., z * 1.1, len + 46., 0.12],
+                rail + 0.9,
+                rail + 1.05,
+            );
+        }
     }
+}
+
+/// One lattice girder: its two booms, its end posts and its crossed bars.
+fn lattice(s: &mut Site, [a, b]: [f32; 2], z: f32, [lo, hi]: [f32; 2]) {
+    let mid = 0.5 * (a + b);
+    for y in [lo, hi] {
+        s.block(IRON, [mid, z, b - a, 0.7], y - 0.3, y + 0.3);
+    }
+    let n = s.steps(12, 6, 3);
+    let at = |k: usize, y: f32| Vec3::new(a + (b - a) * k as f32 / n as f32, y, z);
+    for k in 0..n {
+        s.rod(IRON, at(k, lo), at(k + 1, hi), 0.22);
+        s.rod(IRON, at(k, hi), at(k + 1, lo), 0.22);
+    }
+    for k in [0, n] {
+        s.rod(IRON, at(k, lo), at(k, hi), 0.4);
+    }
+    let size = Vec3::new(b - a, hi - lo, 0.6);
+    s.m.collide(Vec3::new(mid, 0.5 * (lo + hi), z), size);
 }
 
 /// Signature Bridge (2018): 154 m asymmetric inclined steel pylon cable-stayed bridge.

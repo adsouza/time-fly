@@ -13476,9 +13476,9 @@
             "face_m": [38, 12],
             "skirt_m": 95,
             "seed": 35,
-            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "heads_m": [[-22.5, 80.0, 18.0, -6.0, 0.0], [-7.3, 83.0, 18.0, 8.0, 3.0], [8.8, 78.0, 18.0, 8.0, 5.0], [21.1, 75.0, 18.0, -14.0, 1.0]],
             "carved": [0.0, 0.0, 0.0, 0.0],
-            "beard": [3],
+            "likeness": ["washington", "jefferson", "roosevelt", "lincoln"],
             "talus_m": 0,
             "face": "right"
           },
@@ -13488,7 +13488,7 @@
             "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
             "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
-            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+            "Builder's estimates (to cite): how far each head is turned and tipped, judged from its place on the mountain; the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
           ]
         },
         {
@@ -13502,9 +13502,9 @@
             "face_m": [38, 12],
             "skirt_m": 95,
             "seed": 35,
-            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "heads_m": [[-22.5, 80.0, 18.0, -6.0, 0.0], [-7.3, 83.0, 18.0, 8.0, 3.0], [8.8, 78.0, 18.0, 8.0, 5.0], [21.1, 75.0, 18.0, -14.0, 1.0]],
             "carved": [0.25, 0.0, 0.0, 0.0],
-            "beard": [3],
+            "likeness": ["washington", "jefferson", "roosevelt", "lincoln"],
             "talus_m": 3,
             "face": "right"
           },
@@ -13513,7 +13513,7 @@
             "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
             "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
-            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+            "Builder's estimates (to cite): how far each head is turned and tipped, judged from its place on the mountain; the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
           ]
         },
         {
@@ -13527,9 +13527,9 @@
             "face_m": [38, 12],
             "skirt_m": 95,
             "seed": 35,
-            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "heads_m": [[-22.5, 80.0, 18.0, -6.0, 0.0], [-7.3, 83.0, 18.0, 8.0, 3.0], [8.8, 78.0, 18.0, 8.0, 5.0], [21.1, 75.0, 18.0, -14.0, 1.0]],
             "carved": [1.0, 0.0, 0.0, 0.0],
-            "beard": [3],
+            "likeness": ["washington", "jefferson", "roosevelt", "lincoln"],
             "talus_m": 15,
             "face": "right"
           },
@@ -13538,7 +13538,7 @@
             "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
             "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
-            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+            "Builder's estimates (to cite): how far each head is turned and tipped, judged from its place on the mountain; the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
           ]
         },
         {
@@ -13552,9 +13552,9 @@
             "face_m": [38, 12],
             "skirt_m": 95,
             "seed": 35,
-            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "heads_m": [[-22.5, 80.0, 18.0, -6.0, 0.0], [-7.3, 83.0, 18.0, 8.0, 3.0], [8.8, 78.0, 18.0, 8.0, 5.0], [21.1, 75.0, 18.0, -14.0, 1.0]],
             "carved": [1.0, 1.0, 0.3, 0.4],
-            "beard": [3],
+            "likeness": ["washington", "jefferson", "roosevelt", "lincoln"],
             "talus_m": 30,
             "face": "right"
           },
@@ -13563,7 +13563,7 @@
             "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
             "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
-            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+            "Builder's estimates (to cite): how far each head is turned and tipped, judged from its place on the mountain; the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
           ]
         },
         {
@@ -13577,9 +13577,9 @@
             "face_m": [38, 12],
             "skirt_m": 95,
             "seed": 35,
-            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "heads_m": [[-22.5, 80.0, 18.0, -6.0, 0.0], [-7.3, 83.0, 18.0, 8.0, 3.0], [8.8, 78.0, 18.0, 8.0, 5.0], [21.1, 75.0, 18.0, -14.0, 1.0]],
             "carved": [1.0, 1.0, 0.45, 1.0],
-            "beard": [3],
+            "likeness": ["washington", "jefferson", "roosevelt", "lincoln"],
             "talus_m": 36,
             "face": "right"
           },
@@ -13588,7 +13588,7 @@
             "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
             "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
-            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+            "Builder's estimates (to cite): how far each head is turned and tipped, judged from its place on the mountain; the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
           ]
         },
         {
@@ -13602,9 +13602,9 @@
             "face_m": [38, 12],
             "skirt_m": 95,
             "seed": 35,
-            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "heads_m": [[-22.5, 80.0, 18.0, -6.0, 0.0], [-7.3, 83.0, 18.0, 8.0, 3.0], [8.8, 78.0, 18.0, 8.0, 5.0], [21.1, 75.0, 18.0, -14.0, 1.0]],
             "carved": [1.0, 1.0, 1.0, 1.0],
-            "beard": [3],
+            "likeness": ["washington", "jefferson", "roosevelt", "lincoln"],
             "talus_m": 42,
             "face": "right"
           },
@@ -13613,7 +13613,7 @@
             "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
             "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
-            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+            "Builder's estimates (to cite): how far each head is turned and tipped, judged from its place on the mountain; the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
           ]
         },
         {
@@ -13627,9 +13627,9 @@
             "face_m": [38, 12],
             "skirt_m": 95,
             "seed": 35,
-            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "heads_m": [[-22.5, 80.0, 18.0, -6.0, 0.0], [-7.3, 83.0, 18.0, 8.0, 3.0], [8.8, 78.0, 18.0, 8.0, 5.0], [21.1, 75.0, 18.0, -14.0, 1.0]],
             "carved": [1.0, 1.0, 1.0, 1.0],
-            "beard": [3],
+            "likeness": ["washington", "jefferson", "roosevelt", "lincoln"],
             "talus_m": 46,
             "face": "right"
           },
@@ -13638,7 +13638,7 @@
             "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
             "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
-            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+            "Builder's estimates (to cite): how far each head is turned and tipped, judged from its place on the mountain; the mountain as drawn (rounded granite knobs and spires rising out of a broad forested hill 840 m across over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 95 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
           ]
         }
       ]
@@ -51025,13 +51025,13 @@
       "category": "Monuments and civic buildings",
       "anchor": [
         38.88927,
-        -77.05017
+        -77.04988
       ],
       "yaw_deg": 0,
       "footprint": {
         "rect": [
-          62,
-          44
+          82,
+          110
         ]
       },
       "ground": {
@@ -65913,6 +65913,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          51.501542,
+          -0.14133
+        ],
+        "rect": [
+          240,
+          400
+        ],
+        "yaw_deg": 326.5,
+        "sources": [
+          "https://www.openstreetmap.org (the forecourt, the Queen's Gardens and the Victoria Memorial's circus before the east front, and the palace garden's terrace behind it: open ground, drawn as a rectangle round them)."
+        ]
+      },
       "stages": [
         {
           "from": 1850,
@@ -66756,6 +66770,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          51.508033,
+          -0.076113
+        ],
+        "rect": [
+          290,
+          300
+        ],
+        "yaw_deg": 94,
+        "sources": [
+          "https://www.openstreetmap.org (the Tower's moat, its wharf and the open slope of Tower Hill round them)."
+        ]
+      },
       "stages": [
         {
           "from": 1285,
@@ -69053,12 +69081,12 @@
       "id": "montreal-biodome-de-montreal",
       "rank": 482,
       "group": "montreal-biodome-de-montreal",
-      "name": "Biodome de Montreal",
+      "name": "Montreal Biodome",
       "category": "parks & attractions",
-      "anchor": [45.55972, -73.54972],
-      "yaw_deg": 37,
+      "anchor": [45.55964, -73.54966],
+      "yaw_deg": 45.6,
       "footprint": {
-        "rect": [148, 159]
+        "rect": [188, 150]
       },
       "ground": {
         "kind": "pad",
@@ -69066,6 +69094,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          45.55964,
+          -73.54966
+        ],
+        "rect": [
+          290,
+          250
+        ],
+        "yaw_deg": 45.6,
+        "sources": [
+          "https://www.openstreetmap.org (Parc olympique: the paved esplanade round the old velodrome)."
+        ]
+      },
       "stages": [
         {
           "from": 1976,
@@ -69076,9 +69118,10 @@
           },
           "caption": "Montreal, 1976",
           "sources": [
-            "https://en.wikipedia.org/wiki/Montreal_Biodome"
+            "https://en.wikipedia.org/wiki/Montreal_Biodome",
+            "https://informesdelaconstruccion.revistas.csic.es/index.php/informesdelaconstruccion/article/view/2710 (the shell: 172 m long, 32 m high, four abutments, skylights)"
           ],
-          "top_m": 45.0
+          "top_m": 32.8
         }
       ]
     },
@@ -80863,6 +80906,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          45.470266,
+          9.179553
+        ],
+        "rect": [
+          310,
+          430
+        ],
+        "yaw_deg": 47,
+        "sources": [
+          "https://www.openstreetmap.org (Piazza Castello before the gate and the first lawns of Parco Sempione, the former parade ground, behind)."
+        ]
+      },
       "stages": [
         {
           "from": 1499,
@@ -89922,10 +89979,10 @@
       "name": "Old Yamuna Iron Bridge",
       "category": "bridge",
       "anchor": [
-        28.663,
-        77.2512
+        28.66363,
+        77.24871
       ],
-      "yaw_deg": 0.0,
+      "yaw_deg": 64.8,
       "footprint": {
         "rect": [
           860,
@@ -89933,8 +89990,7 @@
         ]
       },
       "ground": {
-        "kind": "fixed",
-        "height_m": 0.0,
+        "kind": "river",
         "shoulder_m": 0
       },
       "tier": 2,
@@ -89947,9 +90003,10 @@
           "params": {
             "site": "crossing-old-yamuna"
           },
-          "caption": "Double-deck iron through-truss rail and road bridge (Loha Pul)",
+          "caption": "Trains over the iron girders, the road between them",
           "sources": [
-            "https://en.wikipedia.org/wiki/Old_Yamuna_Bridge (1866)"
+            "https://en.wikipedia.org/wiki/Old_Yamuna_Bridge (1866; twelve spans of 202.5 ft, 2,640 ft in all, double-decked: the railway above, the road below)",
+            "https://www.openstreetmap.org (the bridge's line, by way of Overture Maps; the decks' heights are the builder's)"
           ]
         }
       ]
@@ -89961,10 +90018,10 @@
       "name": "Signature Bridge",
       "category": "bridge",
       "anchor": [
-        28.7055,
-        77.232
+        28.7054,
+        77.23367
       ],
-      "yaw_deg": 0.0,
+      "yaw_deg": 109,
       "footprint": {
         "rect": [
           720,
@@ -89972,8 +90029,7 @@
         ]
       },
       "ground": {
-        "kind": "fixed",
-        "height_m": 0.0,
+        "kind": "river",
         "shoulder_m": 0
       },
       "tier": 2,
@@ -89988,7 +90044,8 @@
           },
           "caption": "154 m inclined bow-pylon cable-stayed bridge across the Yamuna",
           "sources": [
-            "https://en.wikipedia.org/wiki/Signature_Bridge (2018)"
+            "https://en.wikipedia.org/wiki/Signature_Bridge (2018)",
+            "https://www.openstreetmap.org (the bridge's line, by way of Overture Maps)"
           ],
           "top_m": 154.0
         }
@@ -90869,6 +90926,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          21.028673,
+          105.848899
+        ],
+        "rect": [
+          112,
+          78
+        ],
+        "yaw_deg": 59.5,
+        "sources": [
+          "https://www.openstreetmap.org (the square before the cathedral and the close round it)."
+        ]
+      },
       "stages": [
         {
           "from": 1057,
@@ -90906,19 +90977,19 @@
       "name": "Long Biên Bridge",
       "category": "bridge",
       "anchor": [
-        21.0434,
-        105.8592
+        21.04319,
+        105.85819
       ],
-      "yaw_deg": 31.0,
+      "yaw_deg": 67.2,
       "footprint": {
         "rect": [
-          640.0,
+          1860.0,
           26.0
         ]
       },
       "ground": {
-        "kind": "pad",
-        "shoulder_m": 6.0
+        "kind": "river",
+        "shoulder_m": 0.0
       },
       "tier": 2,
       "kind": "schematic",
@@ -90930,10 +91001,11 @@
           "params": {
             "site": "long-bien-bridge"
           },
-          "top_m": 22.0,
+          "top_m": 24.8,
           "caption": "French steel cantilever bridge across the Red River",
           "sources": [
-            "https://en.wikipedia.org/wiki/Long_Bi%C3%AAn_Bridge (completed 1902)"
+            "https://en.wikipedia.org/wiki/Long_Bi%C3%AAn_Bridge (completed 1902; 1,682 m of steel in nineteen spans)",
+            "https://www.openstreetmap.org (the deck's line and the stopgap piers of the patched spans; the lengths of single spans are estimates fitted to those)"
           ]
         },
         {
@@ -90944,8 +91016,8 @@
             "site": "long-bien-bridge",
             "phase": "damaged"
           },
-          "top_m": 22.0,
-          "caption": "Wartime damaged central truss span",
+          "top_m": 24.8,
+          "caption": "Plain girders patch the spans lost to American bombing",
           "sources": [
             "https://en.wikipedia.org/wiki/Long_Bi%C3%AAn_Bridge (bombed 1967–1972)"
           ]
@@ -95732,6 +95804,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -6.16076,
+          39.189055
+        ],
+        "rect": [
+          205,
+          120
+        ],
+        "yaw_deg": 241.9,
+        "sources": [
+          "https://www.openstreetmap.org (Forodhani Gardens, the open sea front before the House of Wonders and the Old Fort)."
+        ]
+      },
       "stages": [
         {
           "from": 1883,
@@ -99891,6 +99977,298 @@
           "top_m": 39.6,
           "sources": [
             "https://en.wikipedia.org/wiki/Sistine_Chapel (the entrance wall's two last scenes fell in 1522 and were painted again by Hendrick van den Broeck in 1572 and Matteo da Lecce in 1574)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "osaka-castle",
+      "rank": 1180,
+      "group": "osaka-castle",
+      "name": "Osaka Castle",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.686959,
+        135.525665
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1006,
+          942
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1585,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "hideyoshi"
+          },
+          "caption": "Hideyoshi's keep, black and gold",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
+          "from": 1615,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "burned"
+          },
+          "caption": "burned in the summer siege, its outer moats filled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
+          "from": 1626,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "shogun"
+          },
+          "caption": "the shogunate's castle, built over Hideyoshi's",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
+          "from": 1665,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "keepless"
+          },
+          "caption": "the keep lost to lightning in 1665",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "barracks"
+          },
+          "caption": "burned in 1868, then an army ground",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "keep"
+          },
+          "caption": "the keep rebuilt in concrete in 1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
+          "from": 1997,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "today"
+          },
+          "caption": "the keep rebuilt in 1931, restored in 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edo-castle",
+      "rank": 1181,
+      "group": "edo-castle",
+      "name": "Edo Castle",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.683593,
+        139.75353
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1668,
+          1500
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1607,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "keicho"
+          },
+          "caption": "Ieyasu's keep, white under lead tiles",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
+          "from": 1623,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "genna"
+          },
+          "caption": "Hidetada's keep",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
+          "from": 1638,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "kanei"
+          },
+          "caption": "Iemitsu's keep, the tallest ever built in Japan",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
+          "from": 1657,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "keepless"
+          },
+          "caption": "the keep burned in 1657 and was never rebuilt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "city"
+          },
+          "caption": "the emperor's residence from 1868",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
+          "from": 1888,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "meiji"
+          },
+          "caption": "the Meiji palace of 1888",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "burned"
+          },
+          "caption": "the palace burned in the raid of May 1945",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "today"
+          },
+          "caption": "the Imperial Palace, its halls finished in 1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
           ]
         }
       ]

@@ -48,7 +48,7 @@
     {"id": "recife", "name": "Recife", "bbox": [-34.93, -8.11, -34.8, -8.01]},
     {"id": "algiers", "name": "Algiers", "bbox": [3.0, 36.73, 3.14, 36.84]},
     {"id": "salvador-bahia-pituba", "name": "Salvador Bahia Pituba", "bbox": [-38.5, -13.04, -38.42, -12.95]},
-    {"id": "lisbon", "name": "Lisbon", "bbox": [-9.2, 38.67, -9.09, 38.76]},
+    {"id": "lisbon", "name": "Lisbon, down the Tagus to Belém", "bbox": [-9.26, 38.67, -9.09, 38.76]},
     {"id": "san-diego", "name": "San Diego", "bbox": [-117.21, 32.67, -117.11, 32.76]},
     {"id": "izmir", "name": "İzmir", "bbox": [27.05, 38.37, 27.21, 38.48]},
     {"id": "yokohama", "name": "Yokohama harbour", "bbox": [139.58, 35.39, 139.7, 35.52], "widen_channels": false},
@@ -63,6 +63,7 @@
     {"id": "accra", "name": "Accra and Jamestown harbour", "bbox": [-0.26, 5.5, -0.15, 5.59], "widen_channels": false},
     {"id": "yangon", "name": "Yangon River at the downtown docks", "bbox": [96.1, 16.72, 96.22, 16.82], "widen_channels": false, "seeds": [[96.158, 16.765]]},
     {"id": "tunis", "name": "Gulf of Tunis and the Carthage peninsula", "bbox": [10.14, 36.74, 10.43, 36.94], "widen_channels": false},
-    {"id": "nuuk", "name": "Nuuk peninsula, Nuussuaq and Malenebugten", "bbox": [-51.85, 64.12, -51.58, 64.24], "widen_channels": false}
+    {"id": "nuuk", "name": "Nuuk peninsula, Nuussuaq and Malenebugten", "bbox": [-51.85, 64.12, -51.58, 64.24], "widen_channels": false},
+    {"id": "zanzibar", "name": "Zanzibar's Stone Town and its harbour", "bbox": [39.16, -6.21, 39.24, -6.11], "widen_channels": false}
   ]
 }

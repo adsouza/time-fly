@@ -154,12 +154,21 @@ pub struct SummitHeads {
     pub heads_m: Vec<[f32; 5]>,
     /// The share of each head carved.
     pub carved: Vec<f32>,
-    /// The heads with a beard.
-    #[serde(default)]
-    pub beard: Vec<u32>,
+    /// Whose each head is.
+    pub likeness: Vec<President>,
     #[serde(default)]
     pub talus_m: f32,
     pub face: Facing,
+}
+
+/// The presidents of Mount Rushmore.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum President {
+    Washington,
+    Jefferson,
+    Roosevelt,
+    Lincoln,
 }
 
 /// A row of moai on their ahu (Rapa Nui).

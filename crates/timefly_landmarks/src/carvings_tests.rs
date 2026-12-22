@@ -159,7 +159,8 @@ fn rushmore_s_heads_grow_from_rough_masses_to_shaded_faces() {
         nose(&m, w),
         nose(&m27, w)
     );
-    assert!(nose(&m27, &crag.heads[3]) < 0.5);
+    let lincoln = &crag.heads[3];
+    assert!(nose(&m27, lincoln) < nose(&m, lincoln) - 6.0);
     let colours: Vec<[u8; 3]> = m27.meshes().into_iter().map(|(c, _)| c).collect();
     assert!(!colours.contains(&HEAD_LIGHT));
 }
@@ -191,7 +192,7 @@ fn bad_parameters_build_nothing() {
     for (key, value) in [
         ("carved", serde_json::json!([1.0, 1.0, 1.0])),
         ("carved", serde_json::json!([1.0, 1.0, 1.0, 2.0])),
-        ("beard", serde_json::json!([9])),
+        ("likeness", serde_json::json!(["washington"])),
         ("talus_m", serde_json::json!(-1.0)),
         ("heads_m", serde_json::json!([[0.0, 100.0, 18.0, 0.0, 0.0]])),
         (
