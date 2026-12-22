@@ -62,10 +62,13 @@ mean.
 
 ## The orchestra
 
-`score/` holds the instruments of the globe's music, single notes from Versilian Studios' two CC0
+`score/` holds the instruments of the game's music, single notes from Versilian Studios' two CC0
 libraries (VSCO 2 Community Edition and VCSL). `tools/music/build_instruments.py` cuts them from
 clones of those repositories, measures each note's tuning and loudness, finds where a held note
 can go round, and writes the files, their entries in `manifest.json` and the table the game plays
 from (`crates/timefly_score/data/instruments.json`), so change the script rather than the files.
-The music itself is `crates/timefly_score/data/deep_time.mid`, written by
-`tools/music/compose.py`.
+The music itself is in `crates/timefly_score/data/`: `deep_time.mid`, over the globe, written by
+`tools/music/compose.py`, and `clouds/*.mid`, one short piece for each part of the world, written
+by `tools/music/compose_clouds.py`. The libraries have no sitar, koto, oud, erhu or gamelan, so
+their nearest relatives play. The `beast_*` files are not recordings: `tools/music/beasts.py` makes
+them.

@@ -1,33 +1,43 @@
-//! The music over the globe: "Deep Time", an original score (owner, 2026-12-22) that the game
-//! keeps as notes, a MIDI file, and performs as it is heard (`timefly_score`).
+//! The game's music, original scores that it keeps as notes, MIDI files, and performs as they are
+//! heard (`timefly_score`): "Deep Time" over the globe, and a short piece for each part of the
+//! world in the clouds ([`super::cloud_music`] picks it and times it; owner, 2026-12-22).
 //!
-//! - **When it plays.** While the fly is over the globe and the player has the ambient sound on
-//!   (`N`, `--ambient`): one switch for both. It fades out as a descent meets the cloud and
-//!   comes back, from the start of the section it had reached, once a climb is clear of it.
-//! - **Its instruments** are short recordings of single notes in `assets/sounds/score/`. They are
-//!   asked for a few at a time once the globe is up and the music is wanted, so they compete with
-//!   neither the globe's own files nor a dive's; the piece starts when the last has come. A launch
-//!   with the ambient sound off, or with no audio device, never fetches them.
+//! - **When it plays.** Only while the player has the ambient sound on (`N`, `--ambient`): one
+//!   switch for both. The globe's piece plays while the fly is over the globe; it fades out as a
+//!   descent meets the cloud and comes back, from the start of the section it had reached, once a
+//!   climb is clear of it.
+//! - **The instruments** are short recordings of single notes in `assets/sounds/score/`, fetched
+//!   a few at a time, and only if the music would be heard. The globe's are asked for once the
+//!   globe is up, so that they compete with neither its own files nor a dive's. A cloud's piece
+//!   needs a few hundred kilobytes, which are asked for as soon as it is known where the fly is
+//!   going; only one such piece's recordings are kept at a time. A launch with the ambient sound
+//!   off, or with no audio device, never fetches any.
 //! - **Who plays.** A [`Performer`] sits on the music's track as an effect and writes the sound on
-//!   Kira's audio thread. The game hands it a [`Player`] and turns it on and off through the
-//!   [`Stand`]; the player's volume is the track's, as the other channels' is.
-use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+//!   Kira's audio thread. It has two chairs, one for the globe's piece and one for the cloud's, so
+//!   that one can fade while the other starts. The game hands it [`Player`]s and names the piece
+//!   to be heard through the [`Stand`]; the volume is the track's, as the other channels' is.
+use std::collections::{BTreeSet, HashMap};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bevy::prelude::*;
 use bevy_kira_audio::prelude::{AudioEffect, AudioSource, Effect, Frame, Info};
+use timefly_core::deep_time::YearsBp;
+use timefly_core::geo::{RenderDir, render_to_geo};
+use timefly_core::settlement::world_parts::{WorldPart, world_part};
 use timefly_flow::navigate::NavPhase;
 use timefly_score::bank::{self, Bank, Recording};
+use timefly_score::clouds;
 use timefly_score::player::Player;
 use timefly_score::score::{DEEP_TIME, Score};
 use timefly_score::synth::BLOCK;
 
+use super::cloud_music::{self, Interlude};
 use super::mix::SoundSettings;
 use super::retry::SoundRetries;
 use crate::application::view::GlobeRenderStatus;
-use crate::region::RegionState;
 use crate::region::navigate::Navigation;
+use crate::region::{ActiveRegion, RegionState};
 
 /// The music's channel.
 #[derive(Resource)]
@@ -36,21 +46,63 @@ pub struct Music;
 /// How many instrument files load at a time.
 const LOADING_AT_ONCE: usize = 4;
 
+/// Which piece a player plays: 0 is none, 1 the globe's, and the clouds' follow.
+type PieceId = u32;
+const SILENCE: PieceId = 0;
+const GLOBE: PieceId = 1;
+
+fn cloud_piece(part: WorldPart) -> PieceId {
+    GLOBE + 1 + part as PieceId
+}
+
+/// A player and the piece it plays.
+struct Seated {
+    piece: PieceId,
+    player: Box<Player>,
+}
+
+/// One of the performer's two chairs, as the game reaches it.
+#[derive(Default)]
+struct Chair {
+    /// A player on its way to the performer.
+    coming: Mutex<Option<Seated>>,
+    /// The one that left for it, for the game to free: the audio thread must not.
+    gone: Mutex<Option<Seated>>,
+}
+
 /// What the game and the audio thread share.
 #[derive(Default)]
 pub(super) struct Stand {
-    /// Whether the music should be heard.
-    on: AtomicBool,
+    /// The piece that should be heard ([`SILENCE`] for none).
+    wanted: AtomicU32,
     /// The audio device's sample rate, or 0 without a device.
     rate: AtomicU32,
-    /// A player on its way to the performer.
-    coming: Mutex<Option<Box<Player>>>,
+    /// The globe's chair and the cloud's.
+    chairs: [Chair; 2],
+}
+
+impl Stand {
+    /// Sends `next` to its chair, in place of one still waiting for it.
+    fn seat(&self, next: Seated) {
+        let chair = &self.chairs[usize::from(next.piece != GLOBE)];
+        let passed_over = chair.coming.lock().ok().map(|mut c| c.replace(next));
+        // Freed out of the lock, which the audio thread also takes.
+        drop(passed_over);
+    }
+
+    /// Frees the players that have left their chairs.
+    fn clear_up(&self) {
+        for chair in &self.chairs {
+            let gone = chair.gone.lock().ok().map(|mut gone| gone.take());
+            drop(gone);
+        }
+    }
 }
 
 /// Plays the music into its track.
 pub(super) struct Performer {
     stand: Arc<Stand>,
-    player: Option<Box<Player>>,
+    seats: [Option<Seated>; 2],
 }
 
 impl AudioEffect for Performer {
@@ -66,41 +118,53 @@ impl Performer {
     pub(super) fn new() -> Performer {
         Performer {
             stand: Arc::default(),
-            player: None,
+            seats: [None, None],
         }
     }
 
-    /// Takes the player that has come, if any. This never waits for the game's thread.
-    fn take_seat(&mut self) {
-        let Ok(mut coming) = self.stand.coming.try_lock() else {
-            return;
-        };
-        if let Some(mut next) = coming.take() {
-            // A second player comes only when the audio device changed its rate: it goes on from
-            // the section the first had reached.
-            if let Some(last) = &self.player {
-                next.seek(last.section_s());
+    /// Seats the players that have come, each once the one before it on its chair has died away.
+    /// This never waits for the game's thread, and frees nothing.
+    fn take_seats(&mut self) {
+        for (chair, seat) in self.stand.chairs.iter().zip(&mut self.seats) {
+            let (Ok(mut coming), Ok(mut gone)) = (chair.coming.try_lock(), chair.gone.try_lock())
+            else {
+                continue;
+            };
+            let Some(next) = &mut *coming else {
+                continue;
+            };
+            if let Some(last) = seat {
+                if last.piece == next.piece {
+                    // The audio device changed its rate: the piece goes on from the section it
+                    // had reached.
+                    next.player.seek(last.player.section_s());
+                } else if !last.player.stopped() {
+                    continue;
+                }
+                if gone.is_some() {
+                    continue;
+                }
             }
-            self.player = Some(next);
+            *gone = std::mem::replace(seat, coming.take());
         }
     }
 
     /// Adds the next stretch of music to `out`.
     fn play(&mut self, out: &mut [Frame]) {
-        let Some(player) = &mut self.player else {
-            return;
-        };
-        let on = self.stand.on.load(Ordering::Relaxed);
-        if !on && player.stopped() {
-            return;
-        }
-        let mut music = [[0.0; 2]; BLOCK];
-        for frames in out.chunks_mut(BLOCK) {
-            let music = &mut music[..frames.len()];
-            player.fill(music, on);
-            for (frame, &mut [left, right]) in frames.iter_mut().zip(music) {
-                frame.left += left;
-                frame.right += right;
+        let wanted = self.stand.wanted.load(Ordering::Relaxed);
+        for Seated { piece, player } in self.seats.iter_mut().flatten() {
+            let on = *piece == wanted;
+            if !on && player.stopped() {
+                continue;
+            }
+            let mut music = [[0.0; 2]; BLOCK];
+            for frames in out.chunks_mut(BLOCK) {
+                let music = &mut music[..frames.len()];
+                player.fill(music, on);
+                for (frame, &mut [left, right]) in frames.iter_mut().zip(music) {
+                    frame.left += left;
+                    frame.right += right;
+                }
             }
         }
     }
@@ -116,7 +180,7 @@ impl Effect for Performer {
     }
 
     fn on_start_processing(&mut self) {
-        self.take_seat();
+        self.take_seats();
     }
 
     fn process(&mut self, input: &mut [Frame], _dt: f64, _info: &Info) {
@@ -124,31 +188,51 @@ impl Effect for Performer {
     }
 }
 
-/// The orchestra as its files come in.
+/// A piece the game means to play, and the recordings it takes.
+struct Piece {
+    id: PieceId,
+    score: Arc<Score>,
+    files: BTreeSet<String>,
+    /// The sample rate the player on its chair was made for; 0 before there is one.
+    seated_at: u32,
+}
+
+impl Piece {
+    fn new(id: PieceId, midi: &[u8]) -> Piece {
+        let score = Score::parse(midi).expect("the scores are checked by timefly_score's tests");
+        Piece {
+            id,
+            files: bank::files(&score),
+            score: Arc::new(score),
+            seated_at: 0,
+        }
+    }
+}
+
+/// The pieces and their instruments as the files come in.
 #[derive(Resource)]
 pub(super) struct Orchestra {
     stand: Arc<Stand>,
-    /// Files not asked for yet, the next one last.
-    waiting: Vec<String>,
+    globe: Piece,
+    cloud: Option<Piece>,
+    /// The place and age `cloud` was picked for.
+    ahead: Option<(RenderDir, YearsBp)>,
+    interlude: Interlude,
     loading: Vec<(String, Handle<AudioSource>)>,
-    sounds: HashMap<String, Recording>,
-    /// The piece and its instruments, once every file has come.
-    ready: Option<(Arc<Score>, Arc<Bank>)>,
-    /// The sample rate the performer's player was made for.
-    seated_at: u32,
+    /// The recordings that have come; `None` for a file that can't be had.
+    sounds: HashMap<String, Option<Arc<Recording>>>,
 }
 
 impl Orchestra {
     pub(super) fn new(stand: Arc<Stand>) -> Orchestra {
-        let mut waiting: Vec<String> = bank::files().collect();
-        waiting.reverse();
         Orchestra {
             stand,
-            waiting,
+            globe: Piece::new(GLOBE, DEEP_TIME),
+            cloud: None,
+            ahead: None,
+            interlude: Interlude::default(),
             loading: Vec::new(),
             sounds: HashMap::new(),
-            ready: None,
-            seated_at: 0,
         }
     }
 
@@ -161,8 +245,38 @@ impl Orchestra {
         self.stand.rate.load(Ordering::Relaxed)
     }
 
-    fn complete(&self) -> bool {
-        self.waiting.is_empty() && self.loading.is_empty()
+    /// Makes the piece of the part of the world at `ahead` the cloud's, and lets go of the
+    /// recordings that only the one before it played.
+    fn turn_to(&mut self, ahead: (RenderDir, YearsBp)) {
+        if self.ahead == Some(ahead) {
+            return;
+        }
+        self.ahead = Some(ahead);
+        let part = world_part(render_to_geo(ahead.0), ahead.1);
+        let id = cloud_piece(part);
+        if self.cloud.as_ref().is_some_and(|piece| piece.id == id) {
+            return;
+        }
+        let midi = clouds::midi(cloud_music::piece(part)).expect("every part has a piece (tested)");
+        let piece = Piece::new(id, midi);
+        let kept = |file: &String| self.globe.files.contains(file) || piece.files.contains(file);
+        self.sounds.retain(|file, _| kept(file));
+        self.loading.retain(|(file, _)| kept(file));
+        self.cloud = Some(piece);
+    }
+
+    /// The next file to ask for: the cloud's before the globe's, which is played for longer.
+    fn next_file(&self, cloud: bool, globe: bool) -> Option<String> {
+        let cloud = self.cloud.iter().filter(|_| cloud);
+        let globe = globe.then_some(&self.globe);
+        cloud
+            .chain(globe)
+            .filter(|piece| piece.seated_at == 0)
+            .flat_map(|piece| &piece.files)
+            .find(|file| {
+                !self.sounds.contains_key(*file) && !self.loading.iter().any(|(f, _)| f == *file)
+            })
+            .cloned()
     }
 }
 
@@ -172,18 +286,39 @@ fn over_the_globe(state: RegionState, nav: &Navigation) -> bool {
     state == RegionState::Globe && nav.phase == NavPhase::Globe && nav.density <= 0.0
 }
 
-/// Turns the music on over the globe, by the ambient sound's switch, and off elsewhere.
+/// Picks the piece for where the fly is and is going, and turns it on and off, by the ambient
+/// sound's switch.
 pub(super) fn conduct(
     settings: Res<SoundSettings>,
     state: Option<Res<State<RegionState>>>,
     nav: Option<Res<Navigation>>,
-    orchestra: Res<Orchestra>,
+    region: Option<Res<ActiveRegion>>,
+    time: Res<Time<Real>>,
+    mut orchestra: ResMut<Orchestra>,
 ) {
-    let here = state
-        .zip(nav)
-        .is_some_and(|(state, nav)| over_the_globe(*state.get(), &nav));
-    let on = here && settings.ambient;
-    orchestra.stand.on.store(on, Ordering::Relaxed);
+    let Some((state, nav)) = state.zip(nav) else {
+        return;
+    };
+    let orchestra = &mut *orchestra;
+    // What plays, plays on to its end.
+    if orchestra.interlude.idle()
+        && let Some(ahead) = cloud_music::ahead(&nav, region.as_ref().map(|r| &r.grid.spec))
+    {
+        orchestra.turn_to(ahead);
+    }
+    let ready = orchestra.cloud.as_ref().filter(|p| p.seated_at != 0);
+    let in_cloud = orchestra.interlude.plays(
+        nav.reconstruct_since,
+        time.elapsed_secs_f64(),
+        settings.ambient && ready.is_some(),
+    );
+    let wanted = match ready {
+        _ if !settings.ambient => SILENCE,
+        _ if over_the_globe(*state.get(), &nav) => GLOBE,
+        Some(piece) if in_cloud => piece.id,
+        _ => SILENCE,
+    };
+    orchestra.stand.wanted.store(wanted, Ordering::Relaxed);
 }
 
 /// Asks for the instruments' files, a few at a time, while the music is wanted and could be heard.
@@ -193,13 +328,13 @@ pub(super) fn load(
     server: Res<AssetServer>,
     mut orchestra: ResMut<Orchestra>,
 ) {
-    let up = globe.is_some_and(|g| matches!(*g, GlobeRenderStatus::Interactive { .. }));
-    let wanted = orchestra.stand.on.load(Ordering::Relaxed) && settings.audible();
-    if orchestra.waiting.is_empty() || !up || !wanted || orchestra.rate() == 0 {
+    if !settings.ambient || !settings.audible() || orchestra.rate() == 0 {
         return;
     }
+    let up = globe.is_some_and(|g| matches!(*g, GlobeRenderStatus::Interactive { .. }));
+    let over_globe = up && orchestra.stand.wanted.load(Ordering::Relaxed) == GLOBE;
     while orchestra.loading.len() < LOADING_AT_ONCE
-        && let Some(file) = orchestra.waiting.pop()
+        && let Some(file) = orchestra.next_file(true, over_globe)
     {
         let handle = server.load(format!("sounds/score/{file}"));
         orchestra.loading.push((file, handle));
@@ -217,18 +352,14 @@ pub(super) fn take_in(
         return;
     }
     let orchestra = &mut *orchestra;
-    orchestra
-        .loading
-        .retain(|(_, handle)| !retries.given_up(handle));
-    let come = orchestra
+    let done = orchestra
         .loading
         .iter()
-        .position(|(_, handle)| sources.contains(handle));
-    if let Some(i) = come {
+        .position(|(_, handle)| sources.contains(handle) || retries.given_up(handle));
+    if let Some(i) = done {
         let (file, handle) = orchestra.loading.swap_remove(i);
-        if let Some(source) = sources.remove(&handle) {
-            orchestra.sounds.insert(file, recording(&source));
-        }
+        let sound = sources.remove(&handle).map(|s| Arc::new(recording(&s)));
+        orchestra.sounds.insert(file, sound);
     }
 }
 
@@ -238,23 +369,28 @@ fn recording(source: &AudioSource) -> Recording {
     Recording::new(mono, source.sound.sample_rate)
 }
 
-/// Sends the performer a player once the orchestra is complete, and another if the audio device
-/// changes its rate.
+/// Sends the performer a player for each piece whose recordings are all in, and another if the
+/// audio device changes its rate.
 pub(super) fn take_places(mut orchestra: ResMut<Orchestra>) {
+    orchestra.stand.clear_up();
     let rate = orchestra.rate();
-    if rate == orchestra.seated_at || !orchestra.complete() {
-        return;
-    }
-    let orchestra = &mut *orchestra;
-    orchestra.seated_at = rate;
-    let (score, bank) = orchestra.ready.get_or_insert_with(|| {
-        let score = Score::parse(DEEP_TIME).expect("the score is checked by timefly_score's tests");
-        let sounds = &mut orchestra.sounds;
-        (Arc::new(score), Bank::load(|file| sounds.remove(file)))
-    });
-    let player = Box::new(Player::new(score.clone(), bank.clone(), rate));
-    if let Ok(mut coming) = orchestra.stand.coming.lock() {
-        *coming = Some(player);
+    let Orchestra {
+        stand,
+        globe,
+        cloud,
+        sounds,
+        ..
+    } = &mut *orchestra;
+    for piece in std::iter::once(globe).chain(cloud) {
+        if rate == piece.seated_at || !piece.files.iter().all(|f| sounds.contains_key(f)) {
+            continue;
+        }
+        piece.seated_at = rate;
+        let bank = Bank::load(|file| sounds.get(file).cloned().flatten());
+        stand.seat(Seated {
+            piece: piece.id,
+            player: Box::new(Player::new(piece.score.clone(), bank, rate)),
+        });
     }
 }
 
@@ -288,6 +424,15 @@ mod tests {
         assert!(!over_the_globe(globe, &flying));
     }
 
+    /// Every piece's instrument files.
+    fn every_file() -> BTreeSet<String> {
+        clouds::names()
+            .filter_map(clouds::midi)
+            .chain([DEEP_TIME])
+            .flat_map(|midi| bank::files(&Score::parse(midi).unwrap()))
+            .collect()
+    }
+
     /// The game over the globe, with an audio device at [`RATE`] and one short note for every
     /// instrument file, which is quick to decode.
     fn over_the_globe_app(sound: SoundSettings, gone: Option<&str>) -> (App, Performer) {
@@ -295,7 +440,7 @@ mod tests {
             Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/sounds/score/short_strings_79.ogg");
         let note = std::fs::read(note).unwrap();
         let files = Dir::default();
-        for file in bank::files().filter(|f| Some(f.as_str()) != gone) {
+        for file in every_file().iter().filter(|f| Some(f.as_str()) != gone) {
             files.insert_asset(&Path::new("sounds/score").join(file), note.clone());
         }
         let performer = Performer::new();
@@ -337,10 +482,14 @@ mod tests {
         (app, performer)
     }
 
-    /// Runs the game until the player has been sent.
+    /// Runs the game until the globe's player has been sent.
     fn until_seated(app: &mut App) {
+        until(app, |orchestra| orchestra.globe.seated_at != 0);
+    }
+
+    fn until(app: &mut App, seated: impl Fn(&Orchestra) -> bool) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
-        while app.world().resource::<Orchestra>().seated_at == 0 {
+        while !seated(app.world().resource::<Orchestra>()) {
             assert!(std::time::Instant::now() < deadline, "the files never came");
             app.update();
             let loading = app.world().resource::<Orchestra>().loading.len();
@@ -351,7 +500,7 @@ mod tests {
 
     /// The loudest sample of the performer's next `seconds`.
     fn loudest(performer: &mut Performer, seconds: u32) -> f32 {
-        performer.take_seat();
+        performer.take_seats();
         let mut out = vec![Frame::ZERO; (seconds * RATE) as usize];
         performer.play(&mut out);
         out.iter()
@@ -390,7 +539,7 @@ mod tests {
                 app.update();
             }
             let orchestra = app.world().resource::<Orchestra>();
-            orchestra.waiting.len() < bank::files().count()
+            !orchestra.loading.is_empty() || !orchestra.sounds.is_empty()
         };
         let on = SoundSettings::default();
         let quiet = SoundSettings {
@@ -425,11 +574,102 @@ mod tests {
         let (mut app, mut performer) = over_the_globe_app(SoundSettings::default(), None);
         until_seated(&mut app);
         loudest(&mut performer, 10);
-        let section = performer.player.as_ref().unwrap().section_s();
+        let section = performer.seats[0].as_ref().unwrap().player.section_s();
         assert!(section > 0.0);
         performer.stand.rate.store(2 * RATE, Ordering::Relaxed);
         app.update();
-        performer.take_seat();
-        assert_eq!(performer.player.as_ref().unwrap().at_s(), section);
+        performer.take_seats();
+        assert_eq!(performer.seats[0].as_ref().unwrap().player.at_s(), section);
+    }
+
+    fn at(lat: f64, lon: f64) -> RenderDir {
+        timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(lat, lon))
+    }
+
+    /// A dive that waits in the cloud, for ever, for the region at `target`.
+    fn wait_in_the_cloud(app: &mut App, target: RenderDir, snapshot: YearsBp) {
+        app.insert_resource(Navigation {
+            phase: NavPhase::Diving {
+                target,
+                snapshot,
+                since_s: 0.0,
+                started: true,
+            },
+            density: 1.0,
+            reconstruct_since: Some(-10.0),
+            ..default()
+        });
+        app.update();
+    }
+
+    fn cloud_is(part: WorldPart) -> impl Fn(&Orchestra) -> bool {
+        move |orchestra| {
+            let piece = orchestra.cloud.as_ref();
+            piece.is_some_and(|p| p.id == cloud_piece(part) && p.seated_at != 0)
+        }
+    }
+
+    #[test]
+    fn a_cloud_plays_the_piece_of_the_place_ahead_and_keeps_only_its_recordings() {
+        let (mut app, mut performer) = over_the_globe_app(SoundSettings::default(), None);
+        wait_in_the_cloud(&mut app, at(35.0, 135.8), YearsBp(0.0));
+        until(&mut app, cloud_is(WorldPart::JapanKorea));
+        app.update();
+        assert!(loudest(&mut performer, 3) > 0.0);
+        let orchestra = app.world().resource::<Orchestra>();
+        let files = &orchestra.cloud.as_ref().unwrap().files;
+        // The globe's own instruments wait for the globe.
+        assert_eq!(orchestra.sounds.len(), files.len());
+
+        // The same cloud, stuck in deep time: the first piece dies away, then the beasts' plays.
+        app.world_mut().resource_mut::<Orchestra>().interlude = Interlude::default();
+        wait_in_the_cloud(&mut app, at(35.0, 135.8), YearsBp(66.0e6));
+        until(&mut app, cloud_is(WorldPart::Beasts));
+        app.update();
+        performer.take_seats();
+        let seated = |p: &Performer| p.seats[1].as_ref().unwrap().piece;
+        assert_eq!(seated(&performer), cloud_piece(WorldPart::JapanKorea));
+        loudest(&mut performer, 4);
+        performer.take_seats();
+        assert_eq!(seated(&performer), cloud_piece(WorldPart::Beasts));
+        assert!(performer.stand.chairs[1].gone.lock().unwrap().is_some());
+        app.update();
+        assert!(performer.stand.chairs[1].gone.lock().unwrap().is_none());
+        assert!(loudest(&mut performer, 3) > 0.0);
+        let orchestra = app.world().resource::<Orchestra>();
+        let files = &orchestra.cloud.as_ref().unwrap().files;
+        assert_eq!(orchestra.sounds.len(), files.len());
+        assert!(files.iter().all(|f| orchestra.sounds.contains_key(f)));
+
+        // N stops it.
+        app.world_mut().resource_mut::<SoundSettings>().ambient = false;
+        app.update();
+        loudest(&mut performer, 4);
+        assert_eq!(loudest(&mut performer, 4), 0.0);
+    }
+
+    /// The globe's piece dies away under the cloud's, and the cloud's under the globe's.
+    #[test]
+    fn the_two_pieces_pass_into_each_other() {
+        let (mut app, mut performer) = over_the_globe_app(SoundSettings::default(), None);
+        until_seated(&mut app);
+        loudest(&mut performer, 5);
+        let sounding = |p: &Performer| {
+            let stopped = |s: &Option<Seated>| s.as_ref().is_some_and(|s| !s.player.stopped());
+            [stopped(&p.seats[0]), stopped(&p.seats[1])]
+        };
+        assert_eq!(sounding(&performer), [true, false]);
+        wait_in_the_cloud(&mut app, at(-33.9, 151.2), YearsBp(0.0));
+        until(&mut app, cloud_is(WorldPart::Australia));
+        app.update();
+        loudest(&mut performer, 1);
+        assert_eq!(sounding(&performer), [true, true]);
+        loudest(&mut performer, 3);
+        assert_eq!(sounding(&performer), [false, true]);
+        // Called off: the globe again, though the cloud's piece has only just begun.
+        app.insert_resource(Navigation::default());
+        app.update();
+        loudest(&mut performer, 4);
+        assert_eq!(sounding(&performer), [true, false]);
     }
 }

@@ -49,7 +49,7 @@ SETTLEMENT_MEMOS = {
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN = ROOT / "timefly_texgen"
 TEXGEN_DEPS = ()
-# The globe's music and the sampler that plays it: notes and recordings in, sound out. The shell's
+# The game's music and the sampler that plays it: notes and recordings in, sound out. The shell's
 # `audio::music` loads the recordings and runs it on the audio thread.
 SCORE = ROOT / "timefly_score"
 SCORE_DEPS = ("midly", "serde", "serde_json")

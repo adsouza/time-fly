@@ -8,6 +8,8 @@ use crate::synth::{BLOCK, Synth};
 /// How long the music takes to come up and to die away when it is started or stopped (s).
 pub const FADE_IN_S: f32 = 1.5;
 pub const FADE_OUT_S: f32 = 3.0;
+/// The same for a piece that goes round without a rest: it is short, so it starts at once.
+pub const START_S: f32 = 0.2;
 /// The last chord's ring (s), and the quiet before the piece starts over (s).
 pub const RING_S: f64 = 7.0;
 pub const REST_S: f64 = 20.0;
@@ -59,7 +61,7 @@ impl Player {
         while let Some(event) = self.score.events.get(self.next)
             && event.at_s < at_s
         {
-            if matches!(event.action, Action::Program(_) | Action::Control { .. }) {
+            if !matches!(event.action, Action::On { .. } | Action::Off { .. }) {
                 self.synth.act(event.channel, event.action);
             }
             self.next += 1;
@@ -94,7 +96,11 @@ impl Player {
         self.synth.block(block);
         let from = self.fade;
         self.fade = if on {
-            (from + dt / FADE_IN_S).min(1.0)
+            let fade_in_s = match self.score.again_s {
+                Some(_) => START_S,
+                None => FADE_IN_S,
+            };
+            (from + dt / fade_in_s).min(1.0)
         } else {
             (from - dt / FADE_OUT_S).max(0.0)
         };
@@ -107,8 +113,14 @@ impl Player {
             }
         }
         self.at_s = end_s;
-        if self.at_s >= self.score.length_s + RING_S + REST_S {
-            self.seek(0.0);
+        match self.score.again_s {
+            // Round again with the last notes still ringing.
+            Some(again_s) if self.at_s >= again_s => {
+                self.at_s -= again_s;
+                self.next = 0;
+            }
+            None if self.at_s >= self.score.length_s + RING_S + REST_S => self.seek(0.0),
+            _ => {}
         }
     }
 }
@@ -123,6 +135,10 @@ mod tests {
 
     /// A flute note every second for 10 s, in two sections.
     fn player() -> Player {
+        Player::new(Arc::new(score()), bank(), RATE)
+    }
+
+    fn score() -> Score {
         let mut score = Score {
             events: vec![Event {
                 at_s: 0.0,
@@ -131,6 +147,7 @@ mod tests {
             }],
             sections: vec![0.0, 5.0],
             length_s: 10.0,
+            again_s: None,
         };
         for i in 0..10 {
             let note = |at_s, action| Event {
@@ -150,11 +167,14 @@ mod tests {
                 .events
                 .push(note(start + 0.9, Action::Off { key: 76 }));
         }
-        let bank = Bank::load(|_| {
+        score
+    }
+
+    fn bank() -> Arc<Bank> {
+        Bank::load(|_| {
             let wave = |i: usize| if i % 20 < 10 { 0.3 } else { -0.3 };
             Some(Recording::new((0..300_000).map(wave), 44_100))
-        });
-        Player::new(Arc::new(score), bank, RATE)
+        })
     }
 
     /// The loudest sample of the next `seconds`.
@@ -207,6 +227,22 @@ mod tests {
         );
         loudest(&mut p, 1.0, true);
         assert!(p.at_s() < 1.0, "{}", p.at_s());
+    }
+
+    #[test]
+    fn a_piece_that_goes_round_starts_at_once_and_never_rests() {
+        let round = Score {
+            again_s: Some(10.0),
+            ..score()
+        };
+        let mut p = Player::new(Arc::new(round), bank(), RATE);
+        assert!(loudest(&mut p, 0.3, true) > 0.1 * loudest(&mut p, 0.5, true));
+        for _ in 0..25 {
+            assert!(loudest(&mut p, 1.0, true) > 0.0);
+        }
+        assert!((p.at_s() - 5.8).abs() < 0.05, "{}", p.at_s());
+        // Its last notes ring on over the seam: nothing is cut off.
+        assert!(p.synth.sounding() > 0);
     }
 
     #[test]

@@ -84,7 +84,7 @@ def test_fails_on_another_step_count(tmp_path):
     source = fake_bake(tmp_path / "landuse", LABELS)
     out = stage(source, tmp_path / "site" / "landuse")
     assert out.returncode != 0
-    assert "lists 3 steps, expected 32" in out.stderr
+    assert "lists 3 steps, expected 33" in out.stderr
 
 
 def test_fails_on_a_missing_or_altered_step(tmp_path):
@@ -114,13 +114,13 @@ def test_the_committed_bake_stages(tmp_path):
     assert out.returncode == 0, out.stderr
     manifest = json.loads((SHIPPED / "manifest.json").read_text())
     labels = [s["label"] for s in manifest["steps"]]
-    unread = {"1700AD", "2000AD"}
+    unread = {"2000AD"}
     assert labels == [s for s in landuse.STEPS if s not in unread]
 
 
 def test_the_committed_bake_carries_the_kk09_floor():
     """Every step KK09 covers (1000 BCE to 1850 CE) is floored with its upper-bound scenario, and
-    the 1800 and 1850 steps are then held between 1600 and 1900."""
+    the 1700, 1800 and 1850 steps are then held between 1600 and 1900."""
     manifest = json.loads((SHIPPED / "manifest.json").read_text())
     floor = manifest["clearing_floor"]
     assert floor["scenario"] == "land_use_high"
@@ -132,16 +132,16 @@ def test_the_committed_bake_carries_the_kk09_floor():
     ]
     assert floor["steps"] == covered
     assert covered[0] == "1000BC" and covered[-1] == "1850AD"
-    assert manifest["bridge"]["steps"] == ["1800AD", "1850AD"]
+    assert manifest["bridge"]["steps"] == ["1700AD", "1800AD", "1850AD"]
     assert manifest["bridge"]["between"] == ["1600AD", "1900AD"]
 
 
 def test_the_committed_bridge_steps_lie_between_their_neighbours():
-    """The 1800 and 1850 CE steps' cropland and grazing lie between 1600's and 1900's in every
+    """The 1700, 1800 and 1850 CE steps' cropland and grazing lie between 1600's and 1900's in every
     cell where all three are known, so clearing never dips or overshoots on the way to 1900."""
     manifest = json.loads((SHIPPED / "manifest.json").read_text())
     files = {s["label"]: SHIPPED / s["file"] for s in manifest["steps"]}
     older, younger = (formats.read_tfgrid(files[label])[1] for label in ("1600AD", "1900AD"))
-    for label in ("1800AD", "1850AD"):
+    for label in ("1700AD", "1800AD", "1850AD"):
         _, grid = formats.read_tfgrid(files[label])
         assert (landuse.clamp_between(grid, older, younger) == grid).all(), label
