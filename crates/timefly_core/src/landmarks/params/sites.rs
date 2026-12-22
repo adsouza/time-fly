@@ -296,6 +296,9 @@ pub struct FortifiedHall {
     /// A keep's tiers.
     #[serde(default)]
     pub tiers: Option<u32>,
+    /// How a rock-cut church is hollowed, when the fly may go in: its name.
+    #[serde(default)]
+    pub inside: Option<String>,
 }
 
 /// A Buddha carved in a cliff (`cliff_buddha`).

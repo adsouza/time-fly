@@ -6661,7 +6661,7 @@
         13.9051,
         -4.55543
       ],
-      "yaw_deg": 82,
+      "yaw_deg": 91,
       "footprint": {
         "rect": [
           80,
@@ -6686,7 +6686,9 @@
           "caption": "medieval congregational mosque, form conjectural",
           "sources": [
             "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
-            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard).",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Djenn%C3%A9 (the prayer hall, about 26 by 50 m, on nine rows of pillars)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -6700,7 +6702,9 @@
           "caption": "ruined earlier mosque on the market square",
           "sources": [
             "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
-            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard).",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Djenn%C3%A9 (the prayer hall, about 26 by 50 m, on nine rows of pillars)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -6714,7 +6718,9 @@
           "caption": "three eastern towers and projecting timber toron",
           "sources": [
             "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
-            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard).",
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Djenn%C3%A9 (the prayer hall, about 26 by 50 m, on nine rows of pillars)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -11518,7 +11524,9 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
-            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions"
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (inside: the hypostyle hall, 18 m long and 16.7 m wide, on eight Osiris pillars; the second hall on four; the sanctuary's four seated gods)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -11561,7 +11569,9 @@
             "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
             "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
-            "Builder's estimate (to cite): the original site 208 m out from the new one, on the façade's facing bearing"
+            "Builder's estimate (to cite): the original site 208 m out from the new one, on the façade's facing bearing",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (inside: the hypostyle hall, 18 m long and 16.7 m wide, on eight Osiris pillars; the second hall on four; the sanctuary's four seated gods)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -11583,7 +11593,9 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
-            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions"
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (inside: the hypostyle hall, 18 m long and 16.7 m wide, on eight Osiris pillars; the second hall on four; the sanctuary's four seated gods)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -11606,7 +11618,9 @@
             "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
             "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
-            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (inside: the hypostyle hall, 18 m long and 16.7 m wide, on eight Osiris pillars; the second hall on four; the sanctuary's four seated gods)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -11629,7 +11643,9 @@
             "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
             "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
-            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (inside: the hypostyle hall, 18 m long and 16.7 m wide, on eight Osiris pillars; the second hall on four; the sanctuary's four seated gods)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -11652,7 +11668,9 @@
             "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
             "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
-            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (inside: the hypostyle hall, 18 m long and 16.7 m wide, on eight Osiris pillars; the second hall on four; the sanctuary's four seated gods)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -11675,7 +11693,9 @@
             "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
             "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
-            "https://en.wikipedia.org/wiki/Abu_Simbel (Belzoni dug to the doorway in 1817; Alessandro Barsanti cleared the façade in 1909-1910)"
+            "https://en.wikipedia.org/wiki/Abu_Simbel (Belzoni dug to the doorway in 1817; Alessandro Barsanti cleared the façade in 1909-1910)",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (inside: the hypostyle hall, 18 m long and 16.7 m wide, on eight Osiris pillars; the second hall on four; the sanctuary's four seated gods)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -11696,7 +11716,9 @@
           "caption": "moved 1964–1968",
           "sources": [
             "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
-            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)"
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (inside: the hypostyle hall, 18 m long and 16.7 m wide, on eight Osiris pillars; the second hall on four; the sanctuary's four seated gods)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -37536,7 +37558,7 @@
         "anchor": [12.03163, 39.04114],
         "rect": [65, 60],
         "yaw_deg": 85,
-        "sources": ["https://whc.unesco.org/en/list/18/ (exposed rock apron and access trenches around the freestanding Biete Giyorgis; clearing extent schematic)."]
+        "sources": ["https://whc.unesco.org/en/list/18/ (exposed rock apron and access trenches around the freestanding Biete Giyorgis; clearing extent schematic).", "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"]
       },
       "stages": [
         {
@@ -37548,14 +37570,16 @@
             "phase": "carved",
             "length_m": 12.8,
             "width_m": 12.8,
-            "height_m": 12
+            "height_m": 12,
+            "inside": "giyorgis"
           },
           "caption": "carved into the volcanic rock around 1200",
           "sources": [
             "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
             "https://whc.unesco.org/en/activities/160/ (protection of the site).",
             "https://whc.unesco.org/document/169702 (protective shelters).",
-            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -37595,14 +37619,16 @@
             "phase": "carved",
             "length_m": 33,
             "width_m": 23,
-            "height_m": 11
+            "height_m": 11,
+            "inside": "medhane-alem"
           },
           "caption": "carved into the volcanic rock around 1200",
           "sources": [
             "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
             "https://whc.unesco.org/en/activities/160/ (protection of the site).",
             "https://whc.unesco.org/document/169702 (protective shelters).",
-            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -37614,14 +37640,16 @@
             "phase": "sheltered",
             "length_m": 33,
             "width_m": 23,
-            "height_m": 11
+            "height_m": 11,
+            "inside": "medhane-alem"
           },
           "caption": "beneath a protective canopy",
           "sources": [
             "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
             "https://whc.unesco.org/en/activities/160/ (protection of the site).",
             "https://whc.unesco.org/document/169702 (protective shelters).",
-            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ],
@@ -37662,14 +37690,16 @@
             "phase": "carved",
             "length_m": 14,
             "width_m": 9,
-            "height_m": 9
+            "height_m": 9,
+            "inside": "maryam"
           },
           "caption": "carved into the volcanic rock around 1200",
           "sources": [
             "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
             "https://whc.unesco.org/en/activities/160/ (protection of the site).",
             "https://whc.unesco.org/document/169702 (protective shelters).",
-            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -37681,14 +37711,16 @@
             "phase": "sheltered",
             "length_m": 14,
             "width_m": 9,
-            "height_m": 9
+            "height_m": 9,
+            "inside": "maryam"
           },
           "caption": "beneath a protective canopy",
           "sources": [
             "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
             "https://whc.unesco.org/en/activities/160/ (protection of the site).",
             "https://whc.unesco.org/document/169702 (protective shelters).",
-            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ],
@@ -37729,14 +37761,16 @@
             "phase": "carved",
             "length_m": 18,
             "width_m": 12,
-            "height_m": 11
+            "height_m": 11,
+            "inside": "amanuel"
           },
           "caption": "carved into the volcanic rock around 1200",
           "sources": [
             "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
             "https://whc.unesco.org/en/activities/160/ (protection of the site).",
             "https://whc.unesco.org/document/169702 (protective shelters).",
-            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -37748,14 +37782,16 @@
             "phase": "sheltered",
             "length_m": 18,
             "width_m": 12,
-            "height_m": 11
+            "height_m": 11,
+            "inside": "amanuel"
           },
           "caption": "beneath a protective canopy",
           "sources": [
             "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
             "https://whc.unesco.org/en/activities/160/ (protection of the site).",
             "https://whc.unesco.org/document/169702 (protective shelters).",
-            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ],
@@ -40350,7 +40386,7 @@
       },
       "tier": 1,
       "kind": "schematic",
-      "precinct": {"anchor": [39.88212, 116.40666], "rect": [228, 157], "yaw_deg": 358, "sources": ["https://whc.unesco.org/uploads/nominations/881.pdf (Hall of Prayer courtyard, its open approach and flanking halls)."]},
+      "precinct": {"anchor": [39.88212, 116.40666], "rect": [228, 157], "yaw_deg": 358, "sources": ["https://whc.unesco.org/uploads/nominations/881.pdf (Hall of Prayer courtyard, its open approach and flanking halls).", "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"]},
       "stages": [
         {
           "from": 1420,
@@ -40366,7 +40402,8 @@
           "caption": "original Ming rectangular sacrificial hall",
           "sources": [
             "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
-            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -40383,7 +40420,8 @@
           "caption": "three circular roofs in different colours",
           "sources": [
             "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
-            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -40400,7 +40438,8 @@
           "caption": "Qing hall with blue glazed roofs",
           "sources": [
             "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
-            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -40417,7 +40456,8 @@
           "caption": "terraces after the lightning fire",
           "sources": [
             "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
-            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -40434,7 +40474,8 @@
           "caption": "reconstructed timber Hall of Prayer for Good Harvests",
           "sources": [
             "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
-            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture).",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -59056,7 +59097,7 @@
       "name": "Hassan II Mosque",
       "category": "mosque",
       "anchor": [33.6085, -7.6327],
-      "yaw_deg": 126,
+      "yaw_deg": 93.2,
       "footprint": {
         "rect": [220, 160]
       },
@@ -59078,7 +59119,9 @@
           "top_m": 210,
           "sources": [
             "https://en.wikipedia.org/wiki/Hassan_II_Mosque",
-            "https://www.visitmorocco.com/sites/default/files/atoms/files/Casablanca%20ENG_0.pdf#page=6"
+            "https://www.visitmorocco.com/sites/default/files/atoms/files/Casablanca%20ENG_0.pdf#page=6",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the mapped outline that the plan and its bearing follow)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -59668,10 +59711,10 @@
       "group": "shah-isfahan",
       "name": "Shah Mosque",
       "category": "mosque",
-      "anchor": [32.65444, 51.6775],
-      "yaw_deg": 136,
+      "anchor": [32.654953, 51.677794],
+      "yaw_deg": 301.8,
       "footprint": {
-        "rect": [114, 152]
+        "rect": [158, 152]
       },
       "ground": {
         "kind": "pad",
@@ -59689,7 +59732,9 @@
           },
           "caption": "The entrance turns from the square toward the prayer hall",
           "sources": [
-            "https://en.wikipedia.org/wiki/Shah_Mosque_(Isfahan)"
+            "https://en.wikipedia.org/wiki/Shah_Mosque_(Isfahan)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the mapped outline that the plan and its bearing follow)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -60376,7 +60421,7 @@
       "group": "lotus-temple",
       "name": "Lotus Temple",
       "category": "temple",
-      "anchor": [28.553328, 77.258456],
+      "anchor": [28.553361, 77.258617],
       "yaw_deg": 90,
       "footprint": {
         "rect": [198, 198]
@@ -60397,7 +60442,9 @@
           },
           "caption": "Twenty-seven white petals open around a central skylight",
           "sources": [
-            "https://en.wikipedia.org/wiki/Lotus_Temple"
+            "https://en.wikipedia.org/wiki/Lotus_Temple",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the mapped outline that the plan and its bearing follow)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -61575,8 +61622,8 @@
       "group": "registan",
       "name": "Registan",
       "category": "architecture",
-      "anchor": [39.65472, 66.97556],
-      "yaw_deg": 91,
+      "anchor": [39.655044, 66.975643],
+      "yaw_deg": 78.8,
       "footprint": {
         "rect": [262, 182]
       },
@@ -61601,7 +61648,9 @@
             "https://sam.uz/en/places/registon",
             "https://www.archnet.org/sites/3069",
             "https://sam.uz/en/places/tillakori-madrasasi",
-            "https://sam.uz/en/places/sherdor-madrasasi"
+            "https://sam.uz/en/places/sherdor-madrasasi",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the mapped outline that the plan and its bearing follow)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -61618,7 +61667,9 @@
             "https://sam.uz/en/places/registon",
             "https://www.archnet.org/sites/3069",
             "https://sam.uz/en/places/tillakori-madrasasi",
-            "https://sam.uz/en/places/sherdor-madrasasi"
+            "https://sam.uz/en/places/sherdor-madrasasi",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the mapped outline that the plan and its bearing follow)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -61635,7 +61686,9 @@
             "https://sam.uz/en/places/registon",
             "https://www.archnet.org/sites/3069",
             "https://sam.uz/en/places/tillakori-madrasasi",
-            "https://sam.uz/en/places/sherdor-madrasasi"
+            "https://sam.uz/en/places/sherdor-madrasasi",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the mapped outline that the plan and its bearing follow)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         },
         {
@@ -61651,7 +61704,9 @@
             "https://sam.uz/en/places/registon",
             "https://www.archnet.org/sites/3069",
             "https://sam.uz/en/places/tillakori-madrasasi",
-            "https://sam.uz/en/places/sherdor-madrasasi"
+            "https://sam.uz/en/places/sherdor-madrasasi",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the mapped outline that the plan and its bearing follow)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ]
         }
       ]
@@ -67694,7 +67749,10 @@
           },
           "caption": "Washington, D.C., 1897",
           "sources": [
-            "https://en.wikipedia.org/wiki/Library_of_Congress"
+            "https://en.wikipedia.org/wiki/Library_of_Congress",
+            "https://en.wikipedia.org/wiki/Thomas_Jefferson_Building",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; the mapped outline that the plan and its bearing follow)",
+            "Builder's estimates: the interior's patterns, furnishings and lamps are simplified"
           ],
           "top_m": 53.0
         }

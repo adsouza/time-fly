@@ -964,3 +964,307 @@ The 1200, 1350 and 1450 CE stops (PR #843) left large holes and wrong names in t
 | `southeast-asia-sukhothai-ce1238` | 1438 CE | Sukhothai's end, 1438 CE (https://en.wikipedia.org/wiki/Sukhothai_Kingdom). |
 | `southeast-asia-malacca-sultanate-ce1400` | 1511 CE | Malacca sultanate's end, 1511 CE (https://en.wikipedia.org/wiki/Malacca_Sultanate). |
 | `southeast-asia-kingdom-of-cambodia-ce1431` | 1863 CE | Kingdom of Cambodia's end, 1863 CE (https://en.wikipedia.org/wiki/Post-Angkor_period). |
+
+## The 1600 and 1655 CE stops (2026-12-22)
+
+The 1600 and 1655 CE stops (PR #895) left holes and wrong names in the captions of their own: Kyiv, Riga, Ottoman Budapest, Transylvania, the Danubian principalities, Switzerland and the southern Netherlands read nothing or a neighbour; Xinjiang read the Ming and the Qing before 1757; Java, Sumatra, the Moluccas, Taiwan and the Philippine sultanates read nothing; the Deccan, Tamil and Malabar courts read Vijayanagara or the Mughals; and Spanish South America read Peru from Caracas to Buenos Aires. Each gap is filled with the polity or people that held the place at the stops, in a region drawn for it where the column’s region is too wide (`region_outlines.json`; they are caption regions in `settlement::styles`). Where the column already has an entry of the same name open, the new one has its own name and a label (Ottoman Hungary is captioned as Ottomans). Changed regions of existing entries: the Grand Duchy of Moscow keeps to the Muscovite lands (`muscovy`), where it had covered Kyiv and Lviv; the Polish–Lithuanian Commonwealth is drawn over Poland, Lithuania, Belarus and Ukraine (`commonwealth`). A dynasty that began over a wide region is no longer announced where a narrower region holds another culture (`Queue::overshadowed` in `culture::captions`): the Qing at Kashgar in 1655, the Mughals at Goa in 1526. “Present by” dates mark peoples attested then, not founded then. The local captions for North America’s Southeast are in `political/north-america.json`.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Tsardom of Russia | Frangistan | 1547 CE | https://en.wikipedia.org/wiki/Tsardom_of_Russia Region `muscovy`. |
+| Polish Galicia | Frangistan | 1349 CE | https://en.wikipedia.org/wiki/Galicia%E2%80%93Volhynia_Wars Captioned as Kingdom of Poland. Region `galicia`. |
+| Austrian Galicia | Frangistan | 1772 CE | https://en.wikipedia.org/wiki/Kingdom_of_Galicia_and_Lodomeria Region `galicia`. |
+| Lithuanian Ukraine | Frangistan | 1363 CE | https://en.wikipedia.org/wiki/Battle_of_Blue_Waters Captioned as Grand Duchy of Lithuania. Region `dnieper-ukraine`. |
+| Cossack Hetmanate | Frangistan | 1648 CE | https://en.wikipedia.org/wiki/Cossack_Hetmanate Region `hetmanate`. |
+| Russian Hetmanate | Frangistan | 1764 CE | https://en.wikipedia.org/wiki/Little_Russia_Governorate_(1764%E2%80%931781) Captioned as Russian Empire. Region `hetmanate`. |
+| Livonia | Frangistan | 1207 CE | https://en.wikipedia.org/wiki/Terra_Mariana Region `livonia`. |
+| Swedish Estonia | Frangistan | 1561 CE | https://en.wikipedia.org/wiki/Duchy_of_Estonia_(1561%E2%80%931721) Captioned as Kingdom of Sweden. Region `estonia`. |
+| Swedish Livonia | Frangistan | 1629 CE | https://en.wikipedia.org/wiki/Swedish_Livonia Captioned as Kingdom of Sweden. Region `latvia`. |
+| Russian Livonia | Frangistan | 1710 CE | https://en.wikipedia.org/wiki/Governorate_of_Livonia Captioned as Russian Empire. Region `livonia`. |
+| Habsburg Hungary | Frangistan | 1541 CE | https://en.wikipedia.org/wiki/Kingdom_of_Hungary_(1526%E2%80%931867) Region `hungary`. |
+| Ottoman Hungary | Frangistan | 1541 CE | https://en.wikipedia.org/wiki/Ottoman_Hungary Captioned as Ottomans. Region `ottoman-hungary`. |
+| Hungarian Transylvania | Frangistan | 1003 CE | https://en.wikipedia.org/wiki/History_of_Transylvania Captioned as Kingdom of Hungary. Region `transylvania`. |
+| Principality of Transylvania | Frangistan | 1570 CE | https://en.wikipedia.org/wiki/Principality_of_Transylvania_(1570%E2%80%931711) Region `transylvania`. |
+| Principality of Wallachia | Frangistan | 1330 CE | https://en.wikipedia.org/wiki/Wallachia Region `wallachia`. |
+| Principality of Moldavia | Frangistan | 1346 CE | https://en.wikipedia.org/wiki/Moldavia Region `moldavia`. |
+| Swiss Confederacy | Frangistan | 1291 CE | https://en.wikipedia.org/wiki/Old_Swiss_Confederacy Region `switzerland`. |
+| Spanish Netherlands | Frangistan | 1556 CE | https://en.wikipedia.org/wiki/Spanish_Netherlands Region `southern-netherlands`. |
+| Austrian Netherlands | Frangistan | 1714 CE | https://en.wikipedia.org/wiki/Austrian_Netherlands Region `southern-netherlands`. |
+| Knights of Malta | Frangistan | 1530 CE | https://en.wikipedia.org/wiki/History_of_Malta_under_the_Order_of_Saint_John Region `malta`. |
+| Venetian Crete | Frangistan | 1205 CE | https://en.wikipedia.org/wiki/Kingdom_of_Candia Region `crete`. |
+| Kingdom of Cyprus | Frangistan | 1192 CE | https://en.wikipedia.org/wiki/Kingdom_of_Cyprus Region `cyprus`. |
+| Venetian Cyprus | Frangistan | 1489 CE | https://en.wikipedia.org/wiki/Venetian_Cyprus Region `cyprus`. |
+| Ottoman Cyprus | Frangistan | 1571 CE | https://en.wikipedia.org/wiki/Ottoman_Cyprus Captioned as Ottomans. Region `cyprus`. |
+| Ottomans | Persia | 1590 CE | https://en.wikipedia.org/wiki/Treaty_of_Constantinople_(1590) Region `south-caucasus`. |
+| Portuguese Hormuz | Persia | 1515 CE | https://en.wikipedia.org/wiki/Portuguese_conquest_of_Hormuz Region `hormuz`. |
+| Rasulids | Arabia | 1229 CE | https://en.wikipedia.org/wiki/Rasulid_dynasty Region `yemen`. |
+| Ottomans | Arabia | 1538 CE | https://en.wikipedia.org/wiki/Yemen_Eyalet Region `yemen`. |
+| Qasimids | Arabia | 1635 CE | https://en.wikipedia.org/wiki/Yemeni_Zaidi_State Region `yemen`. |
+| Yarubids | Arabia | 1624 CE | https://en.wikipedia.org/wiki/Yaruba_dynasty Region `oman`. |
+| Al Bu Said dynasty | Arabia | 1749 CE | https://en.wikipedia.org/wiki/Al_Bu_Said_dynasty Region `oman`. |
+| Safavids | Central Asia | 1510 CE | https://en.wikipedia.org/wiki/Safavid_Iran Region `herat`. |
+| Mughals | Central Asia | 1526 CE | https://en.wikipedia.org/wiki/Kabul Region `kabul`. |
+| Mughal Kandahar | Central Asia | 1595 CE | https://en.wikipedia.org/wiki/Mughal%E2%80%93Safavid_wars Captioned as Mughals. Region `kandahar`. |
+| Safavid Kandahar | Central Asia | 1649 CE | https://en.wikipedia.org/wiki/Mughal%E2%80%93Safavid_war_(1649%E2%80%931653) Captioned as Safavids. Region `kandahar`. |
+| Durrani empire | Central Asia | 1747 CE | https://en.wikipedia.org/wiki/Durrani_Empire Region `durrani-afghanistan`. |
+| Emirate of Afghanistan | Central Asia | 1823 CE | https://en.wikipedia.org/wiki/Emirate_of_Afghanistan Region `durrani-afghanistan`. |
+| Bukharan Balkh | Central Asia | 1526 CE | https://en.wikipedia.org/wiki/Khanate_of_Bukhara Captioned as Khanate of Bukhara. Region `balkh`. |
+| Khanate of Khiva | Central Asia | 1511 CE | https://en.wikipedia.org/wiki/Khanate_of_Khiva Region `khwarazm`. |
+| Moghulistan | China | 1347 CE | https://en.wikipedia.org/wiki/Moghulistan Region `xinjiang`. |
+| Yarkent Khanate | China | 1514 CE | https://en.wikipedia.org/wiki/Yarkent_Khanate Region `altishahr`. |
+| Dzungars | China | 1634 CE | https://en.wikipedia.org/wiki/Dzungar_Khanate Region `dzungaria`. |
+| Portuguese Macau | China | 1557 CE | https://en.wikipedia.org/wiki/Portuguese_Macau Region `macau`. |
+| Siraya | China | present by 1500 CE | https://en.wikipedia.org/wiki/Siraya_people Region `southwest-taiwan`. |
+| Dutch Formosa | China | 1624 CE | https://en.wikipedia.org/wiki/Dutch_Formosa Region `southwest-taiwan`. |
+| Khalkha Mongols | Steppes | 1635 CE | https://en.wikipedia.org/wiki/Khalkha_Mongols Region `outer-mongolia`. |
+| Azuchi–Momoyama | Japan and Korea | 1573 CE | https://en.wikipedia.org/wiki/Azuchi%E2%80%93Momoyama_period |
+| Champa | Southeast Asia | 192 CE | https://en.wikipedia.org/wiki/Champa Region `champa`. |
+| Panduranga | Southeast Asia | 1471 CE | https://en.wikipedia.org/wiki/Principality_of_Thu%E1%BA%ADn_Th%C3%A0nh Region `panduranga`. |
+| Nguyen lords | Southeast Asia | 1558 CE | https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_lords Region `cochinchina`. |
+| Khmer | Southeast Asia | 1009 CE | https://en.wikipedia.org/wiki/Mekong_Delta Region `mekong-delta`. |
+| Nguyen Mekong | Southeast Asia | 1698 CE | https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_lords Captioned as Nguyen lords. Region `mekong-delta`. |
+| Lan Na | Southeast Asia | 1292 CE | https://en.wikipedia.org/wiki/Lan_Na Region `lan-na`. |
+| Thonburi | Southeast Asia | 1767 CE | https://en.wikipedia.org/wiki/Thonburi_Kingdom Region `thailand`. |
+| Kingdom of Vientiane | Southeast Asia | 1707 CE | https://en.wikipedia.org/wiki/Kingdom_of_Vientiane Region `laos`. |
+| Kingdom of Luang Prabang | Southeast Asia | 1707 CE | https://en.wikipedia.org/wiki/Kingdom_of_Luang_Phrabang Region `luang-prabang`. |
+| Mrauk U | Southeast Asia | 1429 CE | https://en.wikipedia.org/wiki/Mrauk_U_Kingdom Region `arakan`. |
+| Hanthawaddy | Southeast Asia | 1287 CE | https://en.wikipedia.org/wiki/Hanthawaddy_kingdom Region `lower-burma`. |
+| Portuguese Malacca | Southeast Asia | 1511 CE | https://en.wikipedia.org/wiki/Portuguese_Malacca Region `malacca`. |
+| Dutch Malacca | Southeast Asia | 1641 CE | https://en.wikipedia.org/wiki/Dutch_Malacca Region `malacca`. |
+| Johor sultanate | Southeast Asia | 1528 CE | https://en.wikipedia.org/wiki/Johor_Sultanate Region `johor`. |
+| Aceh sultanate | Southeast Asia | 1496 CE | https://en.wikipedia.org/wiki/Aceh_Sultanate Region `aceh`. |
+| Pagaruyung | Southeast Asia | 1347 CE | https://en.wikipedia.org/wiki/Pagaruyung_Kingdom Region `minangkabau-highlands`. |
+| Banten sultanate | Southeast Asia | 1527 CE | https://en.wikipedia.org/wiki/Banten_Sultanate Region `banten`. |
+| Dutch Batavia | Southeast Asia | 1619 CE | https://en.wikipedia.org/wiki/Batavia,_Dutch_East_Indies Region `batavia`. |
+| Mataram sultanate | Southeast Asia | 1587 CE | https://en.wikipedia.org/wiki/Mataram_Sultanate Region `mataram`. |
+| Surakarta and Yogyakarta | Southeast Asia | 1755 CE | https://en.wikipedia.org/wiki/Treaty_of_Giyanti Region `central-java`. |
+| Gowa | Southeast Asia | present by 1300 CE | https://en.wikipedia.org/wiki/Sultanate_of_Gowa Region `south-sulawesi`. |
+| Ternate | Southeast Asia | 1257 CE | https://en.wikipedia.org/wiki/Sultanate_of_Ternate Region `north-moluccas`. |
+| Bandanese | Southeast Asia | present by 1300 CE | https://en.wikipedia.org/wiki/Banda_Islands Region `banda-islands`. |
+| Dutch Banda | Southeast Asia | 1621 CE | https://en.wikipedia.org/wiki/Dutch_conquest_of_the_Banda_Islands Region `banda-islands`. |
+| Kingdom of Bali | Southeast Asia | 914 CE | https://en.wikipedia.org/wiki/Bali_Kingdom Region `bali`. |
+| Banjar sultanate | Southeast Asia | 1526 CE | https://en.wikipedia.org/wiki/Sultanate_of_Banjar Region `south-kalimantan`. |
+| Brunei | Southeast Asia | 1368 CE | https://en.wikipedia.org/wiki/Bruneian_Sultanate_(1368%E2%80%931888) Region `brunei`. |
+| Sulu sultanate | Southeast Asia | 1405 CE | https://en.wikipedia.org/wiki/Sultanate_of_Sulu Region `sulu`. |
+| Maguindanao sultanate | Southeast Asia | 1520 CE | https://en.wikipedia.org/wiki/Sultanate_of_Maguindanao Region `maguindanao`. |
+| Maynila | Southeast Asia | present by 1500 CE | https://en.wikipedia.org/wiki/Maynila_(historical_polity) Region `manila-bay`. |
+| Bijapur sultanate | India | 1490 CE | https://en.wikipedia.org/wiki/Sultanate_of_Bijapur Region `bijapur`. |
+| Bijapur Carnatic | India | 1646 CE | https://en.wikipedia.org/wiki/Sultanate_of_Bijapur Captioned as Bijapur sultanate. Region `tungabhadra`. |
+| Ahmadnagar sultanate | India | 1490 CE | https://en.wikipedia.org/wiki/Ahmadnagar_Sultanate Region `ahmadnagar`. |
+| Golconda sultanate | India | 1518 CE | https://en.wikipedia.org/wiki/Golconda_Sultanate Region `golconda`. |
+| Golconda Carnatic | India | 1646 CE | https://en.wikipedia.org/wiki/Golconda_Sultanate Captioned as Golconda sultanate. Region `chennai-coast`. |
+| Carnatic sultanate | India | 1692 CE | https://en.wikipedia.org/wiki/Carnatic_Sultanate Region `tamil-country`. |
+| Madurai Nayaks | India | 1529 CE | https://en.wikipedia.org/wiki/Madurai_Nayak_dynasty Region `madurai`. |
+| Thanjavur Nayaks | India | 1532 CE | https://en.wikipedia.org/wiki/Thanjavur_Nayak_kingdom Region `thanjavur`. |
+| Thanjavur Marathas | India | 1674 CE | https://en.wikipedia.org/wiki/Thanjavur_Maratha_kingdom Region `thanjavur`. |
+| Kingdom of Cochin | India | present by 1200 CE | https://en.wikipedia.org/wiki/Kingdom_of_Cochin Region `cochin`. |
+| Zamorins of Calicut | India | 1124 CE | https://en.wikipedia.org/wiki/Zamorin Region `calicut`. |
+| Travancore | India | 1729 CE | https://en.wikipedia.org/wiki/Travancore Region `travancore`. |
+| Venad | India | 1102 CE | https://en.wikipedia.org/wiki/Venad Region `travancore`. |
+| Ahom kingdom | India | 1228 CE | https://en.wikipedia.org/wiki/Ahom_kingdom Region `assam`. |
+| Bengal Presidency | India | 1765 CE | https://en.wikipedia.org/wiki/Bengal_Presidency Region `bengal`. |
+| Eastern Gangas | India | 1112 CE | https://en.wikipedia.org/wiki/Eastern_Ganga_dynasty Region `odisha`. |
+| Gajapatis | India | 1434 CE | https://en.wikipedia.org/wiki/Gajapati_Empire Region `odisha`. |
+| Gujarat sultanate | India | 1407 CE | https://en.wikipedia.org/wiki/Gujarat_Sultanate Region `gujarat`. |
+| Malwa sultanate | India | 1401 CE | https://en.wikipedia.org/wiki/Malwa_Sultanate Region `malwa`. |
+| Rajput kingdoms | India | present by 1398 CE | https://en.wikipedia.org/wiki/Rajputana Region `rajputana`. |
+| Kingdom of Nepal | India | 1769 CE | https://en.wikipedia.org/wiki/Kingdom_of_Nepal Region `nepal`. |
+| Portuguese Goa | India | 1510 CE | https://en.wikipedia.org/wiki/Portuguese_India Region `goa`. |
+| Portuguese Bombay | India | 1534 CE | https://en.wikipedia.org/wiki/History_of_Bombay_under_Portuguese_rule_(1534%E2%80%931661) Region `bombay`. |
+| British Bombay | India | 1665 CE | https://en.wikipedia.org/wiki/Bombay_Presidency Region `bombay`. |
+| Portuguese Ceylon | India | 1597 CE | https://en.wikipedia.org/wiki/Portuguese_Ceylon Region `ceylon-lowlands`. |
+| Dutch Ceylon | India | 1658 CE | https://en.wikipedia.org/wiki/Dutch_Ceylon Region `ceylon-coasts`. |
+| Jaffna kingdom | India | 1215 CE | https://en.wikipedia.org/wiki/Jaffna_Kingdom Region `jaffna`. |
+| Portuguese Jaffna | India | 1619 CE | https://en.wikipedia.org/wiki/Portuguese_Ceylon Captioned as Portuguese Ceylon. Region `jaffna`. |
+| Maldives sultanate | India | 1153 CE | https://en.wikipedia.org/wiki/Sultanate_of_the_Maldives Region `maldives`. |
+| Saadis | Maghreb | 1554 CE | https://en.wikipedia.org/wiki/Saadi_Sultanate Region `morocco`. |
+| Pashalik of Timbuktu | Sahel | 1591 CE | https://en.wikipedia.org/wiki/Pashalik_of_Timbuktu Region `middle-niger`. |
+| Aïr sultanate | Sahel | 1405 CE | https://en.wikipedia.org/wiki/Sultanate_of_Agadez Region `air`. |
+| Jolof empire | Sahel | 1350 CE | https://en.wikipedia.org/wiki/Jolof_Empire Region `senegambia`. |
+| Wolof kingdoms | Sahel | 1549 CE | https://en.wikipedia.org/wiki/Wolof_people Region `senegambia`. |
+| Dahomey | West Africa | 1600 CE | https://en.wikipedia.org/wiki/Dahomey Region `dahomey`. |
+| Darfur sultanate | Nilo-Saharan | 1603 CE | https://en.wikipedia.org/wiki/Sultanate_of_Darfur Region `darfur`. |
+| Adal sultanate | East Africa | 1415 CE | https://en.wikipedia.org/wiki/Adal_Sultanate Region `harar`. |
+| Harar | East Africa | 1577 CE | https://en.wikipedia.org/wiki/Harar Region `harar`. |
+| Ndongo | Southern Africa | 1515 CE | https://en.wikipedia.org/wiki/Kingdom_of_Ndongo Region `ndongo`. |
+| Portuguese Angola | Southern Africa | 1576 CE | https://en.wikipedia.org/wiki/Portuguese_Angola Region `luanda`. |
+| Butua | Southern Africa | 1425 CE | https://en.wikipedia.org/wiki/Kingdom_of_Butua Region `butua`. |
+| Rozvi empire | Southern Africa | 1683 CE | https://en.wikipedia.org/wiki/Rozvi_Empire Region `butua`. |
+| Portuguese Mozambique | Southern Africa | 1507 CE | https://en.wikipedia.org/wiki/Portuguese_Mozambique Region `mozambique-island`. |
+| Dutch Mauritius | East Africa | 1638 CE | https://en.wikipedia.org/wiki/Dutch_Mauritius Region `mauritius`. |
+| Isle de France | East Africa | 1715 CE | https://en.wikipedia.org/wiki/Isle_de_France_(Mauritius) Region `mauritius`. |
+| Saint Christopher | Amazonia and Caribbean | 1623 CE | https://en.wikipedia.org/wiki/Saint_Christopher_Island Region `saint-kitts`. |
+| Antigua | Amazonia and Caribbean | 1632 CE | https://en.wikipedia.org/wiki/History_of_Antigua_and_Barbuda Region `antigua`. |
+| French Martinique | Amazonia and Caribbean | 1635 CE | https://en.wikipedia.org/wiki/History_of_Martinique Region `martinique`. |
+| French Guadeloupe | Amazonia and Caribbean | 1635 CE | https://en.wikipedia.org/wiki/History_of_Guadeloupe Region `guadeloupe`. |
+| Caquetio | Amazonia and Caribbean | present by 1500 CE | https://en.wikipedia.org/wiki/Caquetio Region `curacao`. |
+| Dutch Curaçao | Amazonia and Caribbean | 1634 CE | https://en.wikipedia.org/wiki/Cura%C3%A7ao_and_Dependencies Region `curacao`. |
+| New Kingdom of Granada | Andes | 1550 CE | https://en.wikipedia.org/wiki/New_Kingdom_of_Granada Region `new-granada`. |
+| Viceroyalty of New Granada | Andes | 1717 CE | https://en.wikipedia.org/wiki/Viceroyalty_of_New_Granada Region `new-granada`. |
+| Spanish Venezuela | Amazonia and Caribbean | 1567 CE | https://en.wikipedia.org/wiki/Venezuela_Province Region `venezuela`. |
+| Spanish Río de la Plata | Amazonia and Caribbean | 1580 CE | https://en.wikipedia.org/wiki/Governorate_of_the_R%C3%ADo_de_la_Plata Region `rio-de-la-plata`. |
+| Charrúa | Amazonia and Caribbean | present by 1500 CE | https://en.wikipedia.org/wiki/Charr%C3%BAa Region `uruguay`. |
+| Spanish Paraguay | Amazonia and Caribbean | 1537 CE | https://en.wikipedia.org/wiki/History_of_Paraguay Region `paraguay`. |
+| Guaraní | Amazonia and Caribbean | 1537 CE | https://en.wikipedia.org/wiki/Guaran%C3%AD_people Region `guarani-missions`. |
+| Guaraní missions | Amazonia and Caribbean | 1609 CE | https://en.wikipedia.org/wiki/Jesuit_missions_among_the_Guaran%C3%AD Region `guarani-missions`. |
+| Lower Amazon Tupinambá | Amazonia and Caribbean | present by 1500 CE | https://en.wikipedia.org/wiki/Tupinamb%C3%A1_people Captioned as Tupinambá. Region `lower-amazon`. |
+| Portuguese Pará | Amazonia and Caribbean | 1616 CE | https://en.wikipedia.org/wiki/State_of_Gr%C3%A3o-Par%C3%A1_and_Maranh%C3%A3o Region `lower-amazon`. |
+| Manao | Amazonia and Caribbean | present by 1500 CE | https://en.wikipedia.org/wiki/Ajuricaba_(Indigenous) Region `middle-amazon`. |
+| Palmares | Amazonia and Caribbean | 1605 CE | https://en.wikipedia.org/wiki/Palmares_(quilombo) Region `palmares`. |
+| Kali'na | Amazonia and Caribbean | present by 1500 CE | https://en.wikipedia.org/wiki/Kalina_people Region `guianas`. |
+| English Surinam | Amazonia and Caribbean | 1651 CE | https://en.wikipedia.org/wiki/Surinam_(English_colony) Region `suriname`. |
+| Dutch Surinam | Amazonia and Caribbean | 1667 CE | https://en.wikipedia.org/wiki/Surinam_(Dutch_colony) Region `suriname`. |
+| French Guiana | Amazonia and Caribbean | 1667 CE | https://en.wikipedia.org/wiki/History_of_French_Guiana Region `french-guiana`. |
+| Chamorro | Oceania | present by 1000 CE | https://en.wikipedia.org/wiki/Chamorro_people Region `mariana-islands`. |
+| Spanish Marianas | Oceania | 1668 CE | https://en.wikipedia.org/wiki/Spanish_East_Indies Region `mariana-islands`. |
+| Rapa Nui | Oceania | 1200 CE | https://en.wikipedia.org/wiki/History_of_Easter_Island Region `rapa-nui`. |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `frangistan-tsardom-of-russia-ce1547` | 1721 CE | Tsardom of Russia: the end given in the cited page (https://en.wikipedia.org/wiki/Tsardom_of_Russia). |
+| `frangistan-polish-galicia-ce1349` | 1569 CE | Polish Galicia: the end given in the cited page (https://en.wikipedia.org/wiki/Galicia%E2%80%93Volhynia_Wars). |
+| `frangistan-austrian-galicia-ce1772` | 1850 CE | Austrian Galicia: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Galicia_and_Lodomeria). |
+| `frangistan-lithuanian-ukraine-ce1363` | 1569 CE | Lithuanian Ukraine: the end given in the cited page (https://en.wikipedia.org/wiki/Battle_of_Blue_Waters). |
+| `frangistan-cossack-hetmanate-ce1648` | 1764 CE | Cossack Hetmanate: the end given in the cited page (https://en.wikipedia.org/wiki/Cossack_Hetmanate). |
+| `frangistan-russian-hetmanate-ce1764` | 1850 CE | Russian Hetmanate: the end given in the cited page (https://en.wikipedia.org/wiki/Little_Russia_Governorate_(1764%E2%80%931781)). |
+| `frangistan-livonia-ce1207` | 1561 CE | Livonia: the end given in the cited page (https://en.wikipedia.org/wiki/Terra_Mariana). |
+| `frangistan-swedish-estonia-ce1561` | 1710 CE | Swedish Estonia: the end given in the cited page (https://en.wikipedia.org/wiki/Duchy_of_Estonia_(1561%E2%80%931721)). |
+| `frangistan-swedish-livonia-ce1629` | 1710 CE | Swedish Livonia: the end given in the cited page (https://en.wikipedia.org/wiki/Swedish_Livonia). |
+| `frangistan-russian-livonia-ce1710` | 1850 CE | Russian Livonia: the end given in the cited page (https://en.wikipedia.org/wiki/Governorate_of_Livonia). |
+| `frangistan-habsburg-hungary-ce1541` | 1850 CE | Habsburg Hungary: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Hungary_(1526%E2%80%931867)). |
+| `frangistan-ottoman-hungary-ce1541` | 1699 CE | Ottoman Hungary: the end given in the cited page (https://en.wikipedia.org/wiki/Ottoman_Hungary). |
+| `frangistan-hungarian-transylvania-ce1003` | 1541 CE | Hungarian Transylvania: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Transylvania). |
+| `frangistan-principality-of-transylvania-ce1570` | 1850 CE | Principality of Transylvania: the end given in the cited page (https://en.wikipedia.org/wiki/Principality_of_Transylvania_(1570%E2%80%931711)). |
+| `frangistan-principality-of-wallachia-ce1330` | 1850 CE | Principality of Wallachia: the end given in the cited page (https://en.wikipedia.org/wiki/Wallachia). |
+| `frangistan-principality-of-moldavia-ce1346` | 1850 CE | Principality of Moldavia: the end given in the cited page (https://en.wikipedia.org/wiki/Moldavia). |
+| `frangistan-swiss-confederacy-ce1291` | 1798 CE | Swiss Confederacy: the end given in the cited page (https://en.wikipedia.org/wiki/Old_Swiss_Confederacy). |
+| `frangistan-spanish-netherlands-ce1556` | 1714 CE | Spanish Netherlands: the end given in the cited page (https://en.wikipedia.org/wiki/Spanish_Netherlands). |
+| `frangistan-austrian-netherlands-ce1714` | 1794 CE | Austrian Netherlands: the end given in the cited page (https://en.wikipedia.org/wiki/Austrian_Netherlands). |
+| `frangistan-knights-of-malta-ce1530` | 1798 CE | Knights of Malta: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Malta_under_the_Order_of_Saint_John). |
+| `frangistan-venetian-crete-ce1205` | 1669 CE | Venetian Crete: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Candia). |
+| `frangistan-kingdom-of-cyprus-ce1192` | 1489 CE | Kingdom of Cyprus: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Cyprus). |
+| `frangistan-venetian-cyprus-ce1489` | 1571 CE | Venetian Cyprus: the end given in the cited page (https://en.wikipedia.org/wiki/Venetian_Cyprus). |
+| `frangistan-ottoman-cyprus-ce1571` | 1850 CE | Ottoman Cyprus: the end given in the cited page (https://en.wikipedia.org/wiki/Ottoman_Cyprus). |
+| `persia-ottomans-ce1590` | 1603 CE | Ottomans: the end given in the cited page (https://en.wikipedia.org/wiki/Treaty_of_Constantinople_(1590)). |
+| `persia-portuguese-hormuz-ce1515` | 1622 CE | Portuguese Hormuz: the end given in the cited page (https://en.wikipedia.org/wiki/Portuguese_conquest_of_Hormuz). |
+| `arabia-rasulids-ce1229` | 1454 CE | Rasulids: the end given in the cited page (https://en.wikipedia.org/wiki/Rasulid_dynasty). |
+| `arabia-ottomans-ce1538` | 1635 CE | Ottomans: the end given in the cited page (https://en.wikipedia.org/wiki/Yemen_Eyalet). |
+| `arabia-qasimids-ce1635` | 1849 CE | Qasimids: the end given in the cited page (https://en.wikipedia.org/wiki/Yemeni_Zaidi_State). |
+| `arabia-yarubids-ce1624` | 1749 CE | Yarubids: the end given in the cited page (https://en.wikipedia.org/wiki/Yaruba_dynasty). |
+| `arabia-al-bu-said-dynasty-ce1749` | 1965 CE | Al Bu Said dynasty: the end given in the cited page (https://en.wikipedia.org/wiki/Al_Bu_Said_dynasty). |
+| `central-asia-safavids-ce1510` | 1716 CE | Safavids: the end given in the cited page (https://en.wikipedia.org/wiki/Safavid_Iran). |
+| `central-asia-mughals-ce1526` | 1738 CE | Mughals: the end given in the cited page (https://en.wikipedia.org/wiki/Kabul). |
+| `central-asia-mughal-kandahar-ce1595` | 1622 CE | Mughal Kandahar: the end given in the cited page (https://en.wikipedia.org/wiki/Mughal%E2%80%93Safavid_wars). |
+| `central-asia-safavid-kandahar-ce1649` | 1709 CE | Safavid Kandahar: the end given in the cited page (https://en.wikipedia.org/wiki/Mughal%E2%80%93Safavid_war_(1649%E2%80%931653)). |
+| `central-asia-durrani-empire-ce1747` | 1823 CE | Durrani empire: the end given in the cited page (https://en.wikipedia.org/wiki/Durrani_Empire). |
+| `central-asia-emirate-of-afghanistan-ce1823` | 1926 CE | Emirate of Afghanistan: the end given in the cited page (https://en.wikipedia.org/wiki/Emirate_of_Afghanistan). |
+| `central-asia-bukharan-balkh-ce1526` | 1747 CE | Bukharan Balkh: the end given in the cited page (https://en.wikipedia.org/wiki/Khanate_of_Bukhara). |
+| `central-asia-khanate-of-khiva-ce1511` | 1920 CE | Khanate of Khiva: the end given in the cited page (https://en.wikipedia.org/wiki/Khanate_of_Khiva). |
+| `china-moghulistan-ce1347` | 1634 CE | Moghulistan: the end given in the cited page (https://en.wikipedia.org/wiki/Moghulistan). |
+| `china-yarkent-khanate-ce1514` | 1705 CE | Yarkent Khanate: the end given in the cited page (https://en.wikipedia.org/wiki/Yarkent_Khanate). |
+| `china-dzungars-ce1634` | 1757 CE | Dzungars: the end given in the cited page (https://en.wikipedia.org/wiki/Dzungar_Khanate). |
+| `china-portuguese-macau-ce1557` | 1960 CE | Portuguese Macau: the end given in the cited page (https://en.wikipedia.org/wiki/Portuguese_Macau). |
+| `china-siraya-ce1500` | 1624 CE | Siraya: the end given in the cited page (https://en.wikipedia.org/wiki/Siraya_people). |
+| `china-dutch-formosa-ce1624` | 1662 CE | Dutch Formosa: the end given in the cited page (https://en.wikipedia.org/wiki/Dutch_Formosa). |
+| `steppes-khalkha-mongols-ce1635` | 1691 CE | Khalkha Mongols: the end given in the cited page (https://en.wikipedia.org/wiki/Khalkha_Mongols). |
+| `japan-and-korea-azuchi-momoyama-ce1573` | 1603 CE | Azuchi–Momoyama: the end given in the cited page (https://en.wikipedia.org/wiki/Azuchi%E2%80%93Momoyama_period). |
+| `southeast-asia-champa-ce192` | 1471 CE | Champa: the end given in the cited page (https://en.wikipedia.org/wiki/Champa). |
+| `southeast-asia-panduranga-ce1471` | 1832 CE | Panduranga: the end given in the cited page (https://en.wikipedia.org/wiki/Principality_of_Thu%E1%BA%ADn_Th%C3%A0nh). |
+| `southeast-asia-nguyen-lords-ce1558` | 1777 CE | Nguyen lords: the end given in the cited page (https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_lords). |
+| `southeast-asia-khmer-ce1009` | 1698 CE | Khmer: the end given in the cited page (https://en.wikipedia.org/wiki/Mekong_Delta). |
+| `southeast-asia-nguyen-mekong-ce1698` | 1777 CE | Nguyen Mekong: the end given in the cited page (https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_lords). |
+| `southeast-asia-lan-na-ce1292` | 1775 CE | Lan Na: the end given in the cited page (https://en.wikipedia.org/wiki/Lan_Na). |
+| `southeast-asia-thonburi-ce1767` | 1782 CE | Thonburi: the end given in the cited page (https://en.wikipedia.org/wiki/Thonburi_Kingdom). |
+| `southeast-asia-kingdom-of-vientiane-ce1707` | 1828 CE | Kingdom of Vientiane: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Vientiane). |
+| `southeast-asia-kingdom-of-luang-prabang-ce1707` | 1893 CE | Kingdom of Luang Prabang: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Luang_Phrabang). |
+| `southeast-asia-mrauk-u-ce1429` | 1785 CE | Mrauk U: the end given in the cited page (https://en.wikipedia.org/wiki/Mrauk_U_Kingdom). |
+| `southeast-asia-hanthawaddy-ce1287` | 1539 CE | Hanthawaddy: the end given in the cited page (https://en.wikipedia.org/wiki/Hanthawaddy_kingdom). |
+| `southeast-asia-portuguese-malacca-ce1511` | 1641 CE | Portuguese Malacca: the end given in the cited page (https://en.wikipedia.org/wiki/Portuguese_Malacca). |
+| `southeast-asia-dutch-malacca-ce1641` | 1824 CE | Dutch Malacca: the end given in the cited page (https://en.wikipedia.org/wiki/Dutch_Malacca). |
+| `southeast-asia-johor-sultanate-ce1528` | 1824 CE | Johor sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Johor_Sultanate). |
+| `southeast-asia-aceh-sultanate-ce1496` | 1903 CE | Aceh sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Aceh_Sultanate). |
+| `southeast-asia-pagaruyung-ce1347` | 1833 CE | Pagaruyung: the end given in the cited page (https://en.wikipedia.org/wiki/Pagaruyung_Kingdom). |
+| `southeast-asia-banten-sultanate-ce1527` | 1813 CE | Banten sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Banten_Sultanate). |
+| `southeast-asia-dutch-batavia-ce1619` | 1800 CE | Dutch Batavia: the end given in the cited page (https://en.wikipedia.org/wiki/Batavia,_Dutch_East_Indies). |
+| `southeast-asia-mataram-sultanate-ce1587` | 1755 CE | Mataram sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Mataram_Sultanate). |
+| `southeast-asia-surakarta-and-yogyakarta-ce1755` | 1830 CE | Surakarta and Yogyakarta: the end given in the cited page (https://en.wikipedia.org/wiki/Treaty_of_Giyanti). |
+| `southeast-asia-gowa-ce1300` | 1906 CE | Gowa: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Gowa). |
+| `southeast-asia-ternate-ce1257` | 1914 CE | Ternate: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Ternate). |
+| `southeast-asia-bandanese-ce1300` | 1621 CE | Bandanese: the end given in the cited page (https://en.wikipedia.org/wiki/Banda_Islands). |
+| `southeast-asia-dutch-banda-ce1621` | 1800 CE | Dutch Banda: the end given in the cited page (https://en.wikipedia.org/wiki/Dutch_conquest_of_the_Banda_Islands). |
+| `southeast-asia-kingdom-of-bali-ce914` | 1908 CE | Kingdom of Bali: the end given in the cited page (https://en.wikipedia.org/wiki/Bali_Kingdom). |
+| `southeast-asia-banjar-sultanate-ce1526` | 1860 CE | Banjar sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Banjar). |
+| `southeast-asia-brunei-ce1368` | 1888 CE | Brunei: the end given in the cited page (https://en.wikipedia.org/wiki/Bruneian_Sultanate_(1368%E2%80%931888)). |
+| `southeast-asia-sulu-sultanate-ce1405` | 1915 CE | Sulu sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Sulu). |
+| `southeast-asia-maguindanao-sultanate-ce1520` | 1905 CE | Maguindanao sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Maguindanao). |
+| `southeast-asia-maynila-ce1500` | 1571 CE | Maynila: the end given in the cited page (https://en.wikipedia.org/wiki/Maynila_(historical_polity)). |
+| `india-bijapur-sultanate-ce1490` | 1686 CE | Bijapur sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Bijapur). |
+| `india-bijapur-carnatic-ce1646` | 1686 CE | Bijapur Carnatic: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Bijapur). |
+| `india-ahmadnagar-sultanate-ce1490` | 1636 CE | Ahmadnagar sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Ahmadnagar_Sultanate). |
+| `india-golconda-sultanate-ce1518` | 1687 CE | Golconda sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Golconda_Sultanate). |
+| `india-golconda-carnatic-ce1646` | 1687 CE | Golconda Carnatic: the end given in the cited page (https://en.wikipedia.org/wiki/Golconda_Sultanate). |
+| `india-carnatic-sultanate-ce1692` | 1801 CE | Carnatic sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Carnatic_Sultanate). |
+| `india-madurai-nayaks-ce1529` | 1736 CE | Madurai Nayaks: the end given in the cited page (https://en.wikipedia.org/wiki/Madurai_Nayak_dynasty). |
+| `india-thanjavur-nayaks-ce1532` | 1673 CE | Thanjavur Nayaks: the end given in the cited page (https://en.wikipedia.org/wiki/Thanjavur_Nayak_kingdom). |
+| `india-thanjavur-marathas-ce1674` | 1855 CE | Thanjavur Marathas: the end given in the cited page (https://en.wikipedia.org/wiki/Thanjavur_Maratha_kingdom). |
+| `india-kingdom-of-cochin-ce1200` | 1858 CE | Kingdom of Cochin: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Cochin). |
+| `india-zamorins-of-calicut-ce1124` | 1766 CE | Zamorins of Calicut: the end given in the cited page (https://en.wikipedia.org/wiki/Zamorin). |
+| `india-travancore-ce1729` | 1858 CE | Travancore: the end given in the cited page (https://en.wikipedia.org/wiki/Travancore). |
+| `india-venad-ce1102` | 1729 CE | Venad: the end given in the cited page (https://en.wikipedia.org/wiki/Venad). |
+| `india-ahom-kingdom-ce1228` | 1826 CE | Ahom kingdom: the end given in the cited page (https://en.wikipedia.org/wiki/Ahom_kingdom). |
+| `india-bengal-presidency-ce1765` | 1858 CE | Bengal Presidency: the end given in the cited page (https://en.wikipedia.org/wiki/Bengal_Presidency). |
+| `india-eastern-gangas-ce1112` | 1434 CE | Eastern Gangas: the end given in the cited page (https://en.wikipedia.org/wiki/Eastern_Ganga_dynasty). |
+| `india-gajapatis-ce1434` | 1541 CE | Gajapatis: the end given in the cited page (https://en.wikipedia.org/wiki/Gajapati_Empire). |
+| `india-gujarat-sultanate-ce1407` | 1573 CE | Gujarat sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Gujarat_Sultanate). |
+| `india-malwa-sultanate-ce1401` | 1562 CE | Malwa sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Malwa_Sultanate). |
+| `india-rajput-kingdoms-ce1398` | 1818 CE | Rajput kingdoms: the end given in the cited page (https://en.wikipedia.org/wiki/Rajputana). |
+| `india-kingdom-of-nepal-ce1769` | 1960 CE | Kingdom of Nepal: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Nepal). |
+| `india-portuguese-goa-ce1510` | 1960 CE | Portuguese Goa: the end given in the cited page (https://en.wikipedia.org/wiki/Portuguese_India). |
+| `india-portuguese-bombay-ce1534` | 1665 CE | Portuguese Bombay: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Bombay_under_Portuguese_rule_(1534%E2%80%931661)). |
+| `india-british-bombay-ce1665` | 1858 CE | British Bombay: the end given in the cited page (https://en.wikipedia.org/wiki/Bombay_Presidency). |
+| `india-portuguese-ceylon-ce1597` | 1658 CE | Portuguese Ceylon: the end given in the cited page (https://en.wikipedia.org/wiki/Portuguese_Ceylon). |
+| `india-dutch-ceylon-ce1658` | 1796 CE | Dutch Ceylon: the end given in the cited page (https://en.wikipedia.org/wiki/Dutch_Ceylon). |
+| `india-jaffna-kingdom-ce1215` | 1619 CE | Jaffna kingdom: the end given in the cited page (https://en.wikipedia.org/wiki/Jaffna_Kingdom). |
+| `india-portuguese-jaffna-ce1619` | 1658 CE | Portuguese Jaffna: the end given in the cited page (https://en.wikipedia.org/wiki/Portuguese_Ceylon). |
+| `india-maldives-sultanate-ce1153` | 1960 CE | Maldives sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_the_Maldives). |
+| `maghreb-saadis-ce1554` | 1659 CE | Saadis: the end given in the cited page (https://en.wikipedia.org/wiki/Saadi_Sultanate). |
+| `sahel-pashalik-of-timbuktu-ce1591` | 1787 CE | Pashalik of Timbuktu: the end given in the cited page (https://en.wikipedia.org/wiki/Pashalik_of_Timbuktu). |
+| `sahel-air-sultanate-ce1405` | 1906 CE | Aïr sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Agadez). |
+| `sahel-jolof-empire-ce1350` | 1549 CE | Jolof empire: the end given in the cited page (https://en.wikipedia.org/wiki/Jolof_Empire). |
+| `sahel-wolof-kingdoms-ce1549` | 1890 CE | Wolof kingdoms: the end given in the cited page (https://en.wikipedia.org/wiki/Wolof_people). |
+| `west-africa-dahomey-ce1600` | 1894 CE | Dahomey: the end given in the cited page (https://en.wikipedia.org/wiki/Dahomey). |
+| `nilo-saharan-darfur-sultanate-ce1603` | 1874 CE | Darfur sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Sultanate_of_Darfur). |
+| `east-africa-adal-sultanate-ce1415` | 1577 CE | Adal sultanate: the end given in the cited page (https://en.wikipedia.org/wiki/Adal_Sultanate). |
+| `east-africa-harar-ce1577` | 1887 CE | Harar: the end given in the cited page (https://en.wikipedia.org/wiki/Harar). |
+| `southern-africa-ndongo-ce1515` | 1671 CE | Ndongo: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Ndongo). |
+| `southern-africa-portuguese-angola-ce1576` | 1965 CE | Portuguese Angola: the end given in the cited page (https://en.wikipedia.org/wiki/Portuguese_Angola). |
+| `southern-africa-butua-ce1425` | 1683 CE | Butua: the end given in the cited page (https://en.wikipedia.org/wiki/Kingdom_of_Butua). |
+| `southern-africa-rozvi-empire-ce1683` | 1834 CE | Rozvi empire: the end given in the cited page (https://en.wikipedia.org/wiki/Rozvi_Empire). |
+| `southern-africa-portuguese-mozambique-ce1507` | 1965 CE | Portuguese Mozambique: the end given in the cited page (https://en.wikipedia.org/wiki/Portuguese_Mozambique). |
+| `east-africa-dutch-mauritius-ce1638` | 1710 CE | Dutch Mauritius: the end given in the cited page (https://en.wikipedia.org/wiki/Dutch_Mauritius). |
+| `east-africa-isle-de-france-ce1715` | 1810 CE | Isle de France: the end given in the cited page (https://en.wikipedia.org/wiki/Isle_de_France_(Mauritius)). |
+| `amazonia-and-caribbean-saint-christopher-ce1623` | 1955 CE | Saint Christopher: the end given in the cited page (https://en.wikipedia.org/wiki/Saint_Christopher_Island). |
+| `amazonia-and-caribbean-antigua-ce1632` | 1955 CE | Antigua: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Antigua_and_Barbuda). |
+| `amazonia-and-caribbean-french-martinique-ce1635` | 1955 CE | French Martinique: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Martinique). |
+| `amazonia-and-caribbean-french-guadeloupe-ce1635` | 1955 CE | French Guadeloupe: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Guadeloupe). |
+| `amazonia-and-caribbean-caquetio-ce1500` | 1634 CE | Caquetio: the end given in the cited page (https://en.wikipedia.org/wiki/Caquetio). |
+| `amazonia-and-caribbean-dutch-curacao-ce1634` | 1955 CE | Dutch Curaçao: the end given in the cited page (https://en.wikipedia.org/wiki/Cura%C3%A7ao_and_Dependencies). |
+| `andes-new-kingdom-of-granada-ce1550` | 1717 CE | New Kingdom of Granada: the end given in the cited page (https://en.wikipedia.org/wiki/New_Kingdom_of_Granada). |
+| `andes-viceroyalty-of-new-granada-ce1717` | 1819 CE | Viceroyalty of New Granada: the end given in the cited page (https://en.wikipedia.org/wiki/Viceroyalty_of_New_Granada). |
+| `amazonia-and-caribbean-spanish-venezuela-ce1567` | 1810 CE | Spanish Venezuela: the end given in the cited page (https://en.wikipedia.org/wiki/Venezuela_Province). |
+| `amazonia-and-caribbean-spanish-rio-de-la-plata-ce1580` | 1810 CE | Spanish Río de la Plata: the end given in the cited page (https://en.wikipedia.org/wiki/Governorate_of_the_R%C3%ADo_de_la_Plata). |
+| `amazonia-and-caribbean-charrua-ce1500` | 1831 CE | Charrúa: the end given in the cited page (https://en.wikipedia.org/wiki/Charr%C3%BAa). |
+| `amazonia-and-caribbean-spanish-paraguay-ce1537` | 1811 CE | Spanish Paraguay: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Paraguay). |
+| `amazonia-and-caribbean-guarani-ce1537` | 1609 CE | Guaraní: the end given in the cited page (https://en.wikipedia.org/wiki/Guaran%C3%AD_people). |
+| `amazonia-and-caribbean-guarani-missions-ce1609` | 1768 CE | Guaraní missions: the end given in the cited page (https://en.wikipedia.org/wiki/Jesuit_missions_among_the_Guaran%C3%AD). |
+| `amazonia-and-caribbean-lower-amazon-tupinamba-ce1500` | 1616 CE | Lower Amazon Tupinambá: the end given in the cited page (https://en.wikipedia.org/wiki/Tupinamb%C3%A1_people). |
+| `amazonia-and-caribbean-portuguese-para-ce1616` | 1822 CE | Portuguese Pará: the end given in the cited page (https://en.wikipedia.org/wiki/State_of_Gr%C3%A3o-Par%C3%A1_and_Maranh%C3%A3o). |
+| `amazonia-and-caribbean-manao-ce1500` | 1730 CE | Manao: the end given in the cited page (https://en.wikipedia.org/wiki/Ajuricaba_(Indigenous)). |
+| `amazonia-and-caribbean-palmares-ce1605` | 1694 CE | Palmares: the end given in the cited page (https://en.wikipedia.org/wiki/Palmares_(quilombo)). |
+| `amazonia-and-caribbean-kali-na-ce1500` | 1667 CE | Kali'na: the end given in the cited page (https://en.wikipedia.org/wiki/Kalina_people). |
+| `amazonia-and-caribbean-english-surinam-ce1651` | 1667 CE | English Surinam: the end given in the cited page (https://en.wikipedia.org/wiki/Surinam_(English_colony)). |
+| `amazonia-and-caribbean-dutch-surinam-ce1667` | 1955 CE | Dutch Surinam: the end given in the cited page (https://en.wikipedia.org/wiki/Surinam_(Dutch_colony)). |
+| `amazonia-and-caribbean-french-guiana-ce1667` | 1955 CE | French Guiana: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_French_Guiana). |
+| `oceania-chamorro-ce1000` | 1668 CE | Chamorro: the end given in the cited page (https://en.wikipedia.org/wiki/Chamorro_people). |
+| `oceania-spanish-marianas-ce1668` | 1898 CE | Spanish Marianas: the end given in the cited page (https://en.wikipedia.org/wiki/Spanish_East_Indies). |
+| `oceania-rapa-nui-ce1200` | 1888 CE | Rapa Nui: the end given in the cited page (https://en.wikipedia.org/wiki/History_of_Easter_Island). |

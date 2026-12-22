@@ -456,7 +456,7 @@ fn registan_fills_three_sides_and_leaves_the_portals_open() {
         assert!(occupied(&m, -41., 26., 25.));
         assert_eq!(occupied(&m, 41., 26., 25.), year >= 1636);
         assert_eq!(occupied(&m, 0., 20., -13.), year >= 1660);
-        assert_eq!(occupied(&m, -32., 26., -39.), year >= 1972);
+        assert_eq!(occupied(&m, -34.4, 26., -56.), year >= 1972);
         for x in [-41., 0., 41.] {
             assert!(!occupied(&m, x, 7., 25.));
         }
