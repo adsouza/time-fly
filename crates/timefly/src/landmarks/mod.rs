@@ -162,6 +162,7 @@ impl Shown {
             ),
             shows: eye.shows,
             arrow: eye.arrow,
+            sign: eye.sign,
         })
     }
 }

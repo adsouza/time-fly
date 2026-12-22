@@ -880,6 +880,11 @@ An entry in the category `rock art`, whatever its age, is marked with a small bl
 place of the landmark star. The square grows on the way down, then fades from about 3 km and is
 gone at 900 m, where the figures are drawn.
 
+A mine the fly may enter (`world::mouth`) is marked with a black spade in place of the star, on the
+globe and at every height over its region. From 2,500 m the spade comes down from the roof to stand
+before the entrance, and an arrow bounces over it, pointing down. Both are gone at 80 m, just before
+the mine's doors swing open at 75 m.
+
 Stages may start as early as 26 ka, the oldest age that keeps modern coordinates.
 
 **The Sistine Chapel (rank 1178)** stands north of St. Peter's Basilica from 1483

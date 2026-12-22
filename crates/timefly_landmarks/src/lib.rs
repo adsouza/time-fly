@@ -233,6 +233,11 @@ pub struct Mouth {
     pub height_m: f32,
 }
 
+/// Whether the site `id` is a mine the fly may enter.
+pub fn is_mine(id: &str) -> bool {
+    world::mouth(id).is_some()
+}
+
 /// The mouth of `p`'s mine in region metres, if it has one.
 pub fn mouth(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> Option<Mouth> {
     let Params::WorldSite(site) = &p.stage.params else {
