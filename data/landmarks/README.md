@@ -945,3 +945,11 @@ whose head stands in the mine's porch, the house over it, and `Mine::sky` says w
 being carved. The mine grows with its dates: the shaft and an old chamber (1640), St Anthony's
 Chapel (1698), the way down to the Michałowice Chamber (1803), St Kinga's Chapel and the lake (1896)
 and Copernicus in salt (1973).
+
+**The Sedlec Ossuary (rank 1188)** is a chapel under a chapel
+([`world/sedlec`](../../crates/timefly_landmarks/src/world/sedlec/mod.rs)). The ground's `cut_m` and
+`clear_m` dig a pit the size of the lower chapel's inside, whose banks lie within its walls. The way
+in is a porch on the churchyard with stairs down from it. The bones follow the stages: loose heaps
+(1400), six pyramids (1511), Santini's porch and stucco round them (1710), and four pyramids behind
+grilles with Rint's chandelier, candelabra, garlands and coat of arms (1870). `bones.rs` draws a
+skull, a long bone and a stack of bone ends, and `rint.rs` strings them.

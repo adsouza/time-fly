@@ -150,3 +150,12 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The shaft is 9 m wide, about twice the real one, so that the view has room behind the fly.
 * The Michałowice Chamber was dug from about 1717 to 1803, and the game shows it from 1803. St Kinga's Chapel shows finished from 1896, though its carving went on for decades.
 * The timber cribs, the reliefs, the figures, the lake and the house over the shaft follow descriptions in outline. Their places and most of their sizes are estimates.
+
+### Sedlec Ossuary (rank 1188)
+
+* The upper chapel is solid, with dark panes. Only the ossuary under it can be entered.
+* No measured section was found. The outline is the mapped one. Every height, the lower floor's depth, the piers and the vault are read off photographs and the cutaway drawing shown on the site.
+* The church as it stood before Santini is a guess: slate spires, a stepped gable and a plain porch. In 1400 the bones lie in loose heaps.
+* The two lost pyramids stand in the middle bays to the north and south from 1511 until Rint's work of 1870. Their real places are not known.
+* A few hundred skulls and long bones stand for the 10,000 people whose bones Rint used, and each pyramid shows only the ends of its outer bones. The skulls are a tenth larger than life.
+* The towers stand upright. The real ones lean by up to half a metre. The restoration under way since 2014, its scaffolds and its new stairs are left out.

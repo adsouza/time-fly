@@ -354,6 +354,22 @@ impl Works {
             && !self.overlaps_landmark_where(centre, axis, half, |l| !park(l))
     }
 
+    /// Whether a churchyard (as [`Works::overlaps_landmark`] takes it) goes all round every
+    /// landmark on it, as the Sedlec Ossuary stands among its graves.
+    pub fn stands_in(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        let round = |l: &Placed| {
+            [(1., 1.), (1., -1.), (-1., 1.), (-1., -1.)]
+                .iter()
+                .all(|&(a, b)| {
+                    let corner = l.centre + l.axis * a * l.half.x + l.axis.perp() * b * l.half.y;
+                    let p = corner - centre;
+                    p.dot(axis).abs() <= half.x && p.dot(axis.perp()).abs() <= half.y
+                })
+        };
+        self.overlaps_landmark(centre, axis, half)
+            && !self.overlaps_landmark_where(centre, axis, half, |l| !round(l))
+    }
+
     fn overlaps_landmark_where(
         &self,
         centre: DVec2,

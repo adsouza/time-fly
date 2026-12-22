@@ -52,6 +52,7 @@ mod registan;
 mod reichstag;
 mod rock_art;
 mod salt_cathedral;
+mod sedlec;
 mod shah_mosque;
 mod sistine;
 mod st_pancras;
@@ -299,6 +300,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| waterloo::build(s, id))
         .or_else(|| salt_cathedral::build(s, id))
         .or_else(|| wieliczka::build(s, id))
+        .or_else(|| sedlec::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

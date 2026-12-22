@@ -101109,6 +101109,106 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sedlec-ossuary",
+      "outside_city": true,
+      "rank": 1188,
+      "group": "sedlec-ossuary",
+      "name": "Sedlec Ossuary",
+      "category": "religious",
+      "anchor": [49.961801, 15.288248],
+      "yaw_deg": 79.7,
+      "footprint": {
+        "rect": [44, 28],
+        "clear_m": [20.6, 20.6]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.3,
+        "cut_m": 2.7,
+        "walled": true
+      },
+      "precinct": {
+        "anchor": [49.961801, 15.288248],
+        "rect": [76, 56],
+        "yaw_deg": 79.7,
+        "sources": [
+          "OpenStreetMap contributors (ODbL), way 32964439: the walled cemetery round the chapel, about 75 by 55 m; the rectangle is centred on the chapel"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sedlec-ossuary",
+            "phase": "gothic"
+          },
+          "caption": "a cemetery chapel over a charnel house, built about 1400",
+          "top_m": 24.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sedlec_Ossuary (earth from Golgotha strewn on the abbey's cemetery in 1278; the Gothic church built around 1400 with a vaulted upper level and a lower chapel for an ossuary)",
+            "OpenStreetMap contributors (ODbL), way 106557509: the outline, a square of about 24 m with a west porch 7.5 m deep, and its bearing",
+            "Builder's estimates, read off photographs on Wikimedia Commons and the cutaway drawing shown on the site (Kutná Hora-Sedlec, kostnice, plánek.jpg): every height, the depth of the lower floor (2.35 m), the bays, the piers and the vault's curve, the windows and buttresses. The upper chapel is solid",
+            "Builder's estimates for the first state: the towers' slate spires, the stepped west gable and the plain porch, of which no picture is known; the bones lie in loose heaps"
+          ]
+        },
+        {
+          "from": 1511,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sedlec-ossuary",
+            "phase": "pyramids"
+          },
+          "caption": "bones stacked in pyramids, by tradition from 1511",
+          "top_m": 24.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sedlec_Ossuary (after 1511 the task of exhuming skeletons and stacking the bones was, according to legend, given to a half-blind monk of the order)",
+            "https://www.hithit.com/cs/project/8220/ (the ossuary's own appeal: six pyramids at first, of which four are left)",
+            "https://www.kutnohorskelisty.cz/ (a pyramid is eight-sided, of five storeys, about 5 m high)",
+            "Builder's estimate: the two lost pyramids stood in the middle bays to the north and south"
+          ]
+        },
+        {
+          "from": 1710,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sedlec-ossuary",
+            "phase": "santini"
+          },
+          "caption": "rebuilt by Jan Santini Aichel, 1703–1710",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sedlec_Ossuary (between 1703 and 1710 a new entrance was constructed to support the front wall, which was leaning outward, and the upper chapel was rebuilt in the Czech Baroque style by Jan Santini Aichel)",
+            "https://www.santini.cz/ (the porch, the gable and towers, the stucco of the lower chapel)",
+            "Builder's estimates, read off photographs on Wikimedia Commons and the cutaway drawing shown on the site (Kutná Hora-Sedlec, kostnice, plánek.jpg): every height, the depth of the lower floor (2.35 m), the bays, the piers and the vault's curve, the windows and buttresses. The upper chapel is solid"
+          ]
+        },
+        {
+          "from": 1870,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sedlec-ossuary",
+            "phase": "rint"
+          },
+          "caption": "the bones of 40,000 people, arranged by František Rint in 1870",
+          "top_m": 26.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sedlec_Ossuary (František Rint, a woodcarver employed by the Schwarzenbergs, 1870; between 40,000 and 70,000 people; a chandelier with at least one of every bone, garlands of skulls, monstrances beside the altar, the Schwarzenberg arms, his signature in bone on the wall near the entrance)",
+            "https://www.hithit.com/cs/project/8220/ (the chandelier weighs about 150 kg; four pyramids are left)",
+            "https://www.ancient-history-sites.com/sites/sedlec-ossuary/ (the chandelier's eight arms, the four baroque candelabra with 22 skulls each, the goblets beside the stairs)",
+            "Not drawn: the restoration that has gone on since 2014",
+            "Builder's estimates, read off photographs on Wikimedia Commons and the cutaway drawing shown on the site (Kutná Hora-Sedlec, kostnice, plánek.jpg): every height, the depth of the lower floor (2.35 m), the bays, the piers and the vault's curve, the windows and buttresses. The upper chapel is solid"
+          ]
+        }
+      ]
     }
   ]
 }
