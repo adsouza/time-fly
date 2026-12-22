@@ -1,14 +1,6 @@
 use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
     match name {
-        "belem-tower" => {
-            s.masonry(SAND, [0., 0., 22., 27.], 0., 10.);
-            s.masonry(PALE, [0., -6., 15., 14.], 0., 28.);
-            s.rotunda(SAND, [6., -12., 4., 4.], 27., 33.);
-            s.rotunda(SAND, [-6., -12., 4., 4.], 27., 33.);
-            s.rotunda(PALE, [10., 11., 4., 4.], 9., 15.);
-            s.rotunda(PALE, [-10., 11., 4., 4.], 9., 15.);
-        }
         "carmo-convent" => {
             s.masonry(STONE, [9., 0., 3., 46.], 0., 14.);
             s.masonry(STONE, [-9., 0., 3., 46.], 0., 14.);
@@ -28,12 +20,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.tower(STONE, [13., 31., 11., 11.], 0., 37.);
             s.tower(STONE, [-13., 31., 11., 11.], 0., 37.);
             s.gate(SAND, [0., 39., 12., 6.], 0., 19.);
-        }
-        "elevador-de-santa-justa" => {
-            s.masonry(TILE, [3., 0., 3., 7.], 0., 42.);
-            s.masonry(TILE, [-3., 0., 3., 7.], 0., 42.);
-            s.block(TILE, [0., 0., 12., 9.], 42., 45.);
-            s.block(METAL, [0., -15., 24., 5.], 35., 37.);
         }
         "mosteiro-dos-jeronimos" => {
             s.pitched(SAND, [0., 0., 174., 40.], 21.);

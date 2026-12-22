@@ -556,7 +556,9 @@ fn under_rock_art(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
 }
 
 fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: DVec2) -> bool {
-    if matches!(p.stage.params, Params::Dam(_)) {
+    // A dam carries its own road, and the Library of Congress its own stairs over the drive.
+    if matches!(p.stage.params, Params::Dam(_)) || p.entry.id == "washingtondc-library-of-congress"
+    {
         return p.contains(a, 15.) || p.contains(b, 15.) || p.contains((a + b) * 0.5, 15.);
     }
     // The mapped deck follows a tighter coastal bend at the ends.
@@ -795,6 +797,25 @@ mod tests {
         let exit = p.point(0., 38.);
         assert!(landmark_span(&source, exit, p.axis));
         assert!(!landmark_span(&source, exit, p.axis.perp()));
+    }
+
+    #[test]
+    fn no_mapped_deck_climbs_the_library_of_congresss_stairs() {
+        let source = crate::test_support::flat_source_at(38.88868, -77.00465, 20.);
+        let mut landmarks = source.works.landmarks();
+        let library = landmarks
+            .find(|p| p.entry.id == "washingtondc-library-of-congress")
+            .unwrap();
+        let [door, foot, street] = [62., 80., 130.].map(|z| library.point(0., z));
+        let out = library.axis.perp();
+        assert!(replaced_deck(&source, door, foot, out));
+        assert!(replaced_deck(&source, foot, street, out));
+        assert!(!replaced_deck(
+            &source,
+            street,
+            library.point(60., 130.),
+            library.axis
+        ));
     }
 
     #[test]

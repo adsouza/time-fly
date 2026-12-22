@@ -44,13 +44,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.lawn(GRASS, [0., 0., 35., 34.], 0., 1.);
             s.veterans();
         }
-        "library-of-congress" => {
-            s.masonry(SAND, [54., 0., 31., 121.], 0., 25.);
-            s.masonry(SAND, [-54., 0., 31., 121.], 0., 25.);
-            s.masonry(PALE, [0., 40., 125., 37.], 0., 28.);
-            s.rotunda(COPPER, [0., 21., 39., 39.], 26., 53.);
-            s.portico(WHITE, [0., 60., 39., 10.], 0., 27.);
-        }
+        "library-of-congress" => library_of_congress::library(s),
         "martin-luther-king-jr-memorial" => {
             s.lean(PALE, [-7., 0., 8., 6.], 0., 10.);
             s.lean(PALE, [7., 0., 6., 7.], 0., 10.);
@@ -158,13 +152,6 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.drum(WHITE, [-51., 37., 84., 46.], 0., 36.);
             s.drum(PALE, [0., -33., 114., 51.], 0., 39.);
             s.lawn(GRASS, [0., 0., 43., 49.], 0., 1.);
-        }
-        "white-house" => {
-            s.masonry(WHITE, [0., 0., 51., 26.], 0., 18.);
-            s.portico(WHITE, [0., 15., 22., 7.], 0., 18.);
-            s.drum(WHITE, [0., -12., 18., 11.], 0., 16.);
-            s.masonry(WHITE, [40., 0., 29., 12.], 0., 9.);
-            s.masonry(WHITE, [-40., 0., 29., 12.], 0., 9.);
         }
         "world-war-ii-memorial" => {
             s.pool(WATER, [0., 0., 67., 42.], 0., 1.2);

@@ -305,6 +305,7 @@ mod houston;
 mod istanbul;
 mod kansas_city;
 mod las_vegas;
+mod library_of_congress;
 mod lisbon;
 mod london;
 mod los_angeles;
