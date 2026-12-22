@@ -53,7 +53,7 @@ fn melon(s: &mut Site, c: Colour, p: [f32; 2], y: f32, r: f32, h: f32) {
 
 /// A pishtak: an arched portal screen `w` wide, `d` deep and `h` high whose arch opens towards
 /// `front` (+1 or −1 along z). `arch` is false once the arch has fallen.
-fn pishtak(s: &mut Site, [x, z]: [f32; 2], [w, d, h]: [f32; 3], front: f32, arch: bool) {
+pub(super) fn pishtak(s: &mut Site, [x, z]: [f32; 2], [w, d, h]: [f32; 3], front: f32, arch: bool) {
     let pier = w * 0.24;
     let gap = w - 2. * pier;
     for side in [-1., 1.] {

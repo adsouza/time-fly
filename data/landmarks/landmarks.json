@@ -100992,6 +100992,123 @@
           ]
         }
       ]
+    },
+    {
+      "id": "naqsh-e-jahan",
+      "rank": 1185,
+      "group": "naqsh-e-jahan",
+      "name": "Naqsh-e Jahan Square",
+      "category": "streets, squares & districts",
+      "anchor": [
+        32.657846,
+        51.677339
+      ],
+      "yaw_deg": 348.9,
+      "footprint": {
+        "rect": [
+          556,
+          196
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1598,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "naqsh-e-jahan",
+            "phase": "laid-out"
+          },
+          "top_m": 13.0,
+          "caption": "Shah Abbas lays out his great square",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naqsh-e_Jahan_Square (built between 1598 and 1629)",
+            "https://archnet.org/sites/3902 (the palace's gate, enlarged in 1602 and 1619)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, via Overture Maps 2026-11-18.0; the mapped square, the fronts of its ranges, the palace, the gate, the goals' line and the pool)",
+            "Builder's estimates: the heights, the bays of the shops, and the first shops' single storey"
+          ]
+        },
+        {
+          "from": 1619,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naqsh-e-jahan"
+          },
+          "top_m": 36.0,
+          "caption": "open ground for markets, parades and polo within two storeys of shops",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naqsh-e_Jahan_Square (built between 1598 and 1629; the channel and trees Pietro della Valle saw in 1617)",
+            "https://whc.unesco.org/en/list/115 (monumental buildings linked by two-storeyed arcades)",
+            "https://archnet.org/sites/3902 (Ali Qapu, enlarged in 1602 and 1619)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, via Overture Maps 2026-11-18.0; the mapped square, the fronts of its ranges, the palace, the gate, the goals' line and the pool)",
+            "Builder's estimates: the heights, the bays of the shops, and the first shops' single storey"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naqsh-e-jahan",
+            "phase": "garden"
+          },
+          "top_m": 36.0,
+          "caption": "lawns and a long pool fill the old parade ground",
+          "sources": [
+            "https://iranicaonline.org/articles/isfahan-ix (the square restored in the 1930s)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, via Overture Maps 2026-11-18.0; the mapped square, the fronts of its ranges, the palace, the gate, the goals' line and the pool)",
+            "Builder's estimates: the year of the lawns and the pool, which no source here gives, and the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheikh-lotfollah",
+      "rank": 1186,
+      "group": "naqsh-e-jahan",
+      "name": "Sheikh Lotfollah Mosque",
+      "category": "mosque",
+      "anchor": [
+        32.657426,
+        51.67871
+      ],
+      "yaw_deg": 348.9,
+      "footprint": {
+        "rect": [
+          46,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1619,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-lotfollah"
+          },
+          "top_m": 32.0,
+          "caption": "the court's own mosque, without minarets",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Lotfollah_Mosque (built 1603 to 1619)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, via Overture Maps 2026-11-18.0; the outline and the height of 32 m)",
+            "Builder's estimates: the portal's and the drum's heights and the dome's pattern"
+          ]
+        }
+      ]
     }
   ]
 }

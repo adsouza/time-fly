@@ -752,6 +752,35 @@ mod tests {
     }
 
     #[test]
+    fn colonial_towns_of_a_few_thousand_people_are_drawn_as_towns_in_1728() {
+        use crate::settlement::city::footprint::eligible_record;
+        for (name, near) in [
+            ("Boston", [42.358, -71.060]),
+            ("Philadelphia", [39.9505, -75.1455]),
+            ("New York", [40.7068, -74.0103]),
+            ("Quebec", [46.812, -71.215]),
+            ("New Orleans", [29.9585, -90.0645]),
+            ("Santa Fe", [4.598, -74.076]),
+            ("Buenos Aires", [-34.6083, -58.3713]),
+        ] {
+            let city = shipped_cities()
+                .iter()
+                .find(|c| {
+                    c.name_in(1728.) == name
+                        && c.years.contains(&1728.)
+                        && (c.lat_deg - near[0]).hypot(c.lon_deg - near[1]) < 0.01
+                })
+                .unwrap_or_else(|| panic!("no {name} there in 1728"));
+            let people = city.people_in(1728.).unwrap();
+            assert!((500.0..20_000.0).contains(&people), "{name}: {people}");
+            assert!(
+                eligible_record(city, people, YearsBp::of_year(1728)),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn the_shipped_table_has_london_and_beijing_in_1776() {
         let all = shipped_cities();
         assert!(all.len() > 1_500);

@@ -407,6 +407,19 @@ part stands:
   Higashi-Yokobori, still water today, the Nekoma stream, filled by 1957, and the dry Karahori to
   the south, filled after the winter siege of 1614–1615.
 
+## Isfahan's great square
+
+Naqsh-e Jahan Square (rank 1185) and the Sheikh Lotfollah Mosque on its east side (rank 1186) join
+the Shah Mosque at its south end ([`world/isfahan.rs`](../../crates/timefly_landmarks/src/world/isfahan.rs)):
+
+- **Stages**: the ground laid out from 1598 with one storey of shops and the palace's gatehouse;
+  from 1619 two storeys, Ali Qapu's tower and terrace, the bazaar's gate, and the channel and
+  trees Pietro della Valle described; then today's lawns and pool. No source here dates the lawns,
+  so 1936 is an estimate from the square's restoration in the 1930s.
+- **Plan**: the fronts of the ranges, the palace, the gate, the pool and the mosque's outline are
+  [OpenStreetMap contributors'](https://www.openstreetmap.org/copyright) (ODbL 1.0) by way of
+  Overture Maps. Heights and the shops' bays are the builder's.
+
 ## Historic Suzhou
 
 Suzhou's historic city model combines continuous settlement records, sequential city walls, a
