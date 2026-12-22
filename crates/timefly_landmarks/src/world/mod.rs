@@ -11,6 +11,7 @@ mod angkor;
 mod architecture;
 mod babylon;
 mod beijing;
+mod brasilia_cathedral;
 mod cairo;
 mod campuses;
 mod caral;
@@ -290,6 +291,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| medieval::build(s, id))
         .or_else(|| isfahan::build(s, id))
         .or_else(|| vessel::build(s, id))
+        .or_else(|| brasilia_cathedral::build(s, id))
         .or_else(|| rock_art::build(s, id))
         .or_else(|| sistine::build(s, id))
         .or_else(|| waterloo::build(s, id))

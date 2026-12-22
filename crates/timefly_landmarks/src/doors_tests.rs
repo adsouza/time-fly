@@ -11,6 +11,7 @@ pub const ENTERABLE: &[(&str, usize)] = &[
     ("st-peters-basilica", 4),
     ("dome-of-the-rock", 3),
     ("sagrada-familia", 4),
+    ("brasilia-cathedral", 2),
     ("guggenheim-new-york", 4),
     ("notre-dame-paris", 6),
     ("st-pauls-cathedral", 3),
