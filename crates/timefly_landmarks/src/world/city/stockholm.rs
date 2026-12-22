@@ -28,6 +28,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "kungliga-operan" => {
             s.pitched(PALE, [0., 0., 74., 52.], 31.);
             s.portico(SAND, [0., 26., 29., 8.], 0., 26.);
+            s.tower(PALE, [28., 15., 13., 13.], 0., 23.);
+            s.tower(PALE, [-28., 15., 13., 13.], 0., 23.);
             s.rotunda(COPPER, [28., 15., 13., 13.], 23., 38.);
             s.rotunda(COPPER, [-28., 15., 13., 13.], 23., 38.);
         }
@@ -55,7 +57,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "riddarholmen-church" => {
             s.nave(BRICK, [0., 0., 32., 67.], 26.);
-            s.masonry(RED, [0., 29., 9., 9.], 0., 41.);
+            s.tower(RED, [0., 29.4, 9., 9.], 0., 41.);
             s.truss(TILE, [0., 29., 10., 10.], 41., 90.);
             s.rotunda(COPPER, [16., 0., 10., 10.], 12., 25.);
             s.rotunda(COPPER, [-16., 0., 10., 10.], 12., 25.);

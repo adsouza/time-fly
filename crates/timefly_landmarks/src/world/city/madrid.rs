@@ -42,10 +42,10 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.gate(SAND, [-18., 0., 7., 7.], 0., 13.);
         }
         "royal-palace-of-madrid" => {
-            s.masonry(PALE, [55., 0., 31., 136.], 0., 33.);
-            s.masonry(PALE, [-55., 0., 31., 136.], 0., 33.);
-            s.masonry(SAND, [0., 54., 111., 28.], 0., 33.);
-            s.masonry(SAND, [0., -54., 111., 28.], 0., 33.);
+            s.masonry(PALE, [55., 0., 31., 137.], 0., 33.);
+            s.masonry(PALE, [-55., 0., 31., 137.], 0., 33.);
+            s.masonry(SAND, [0., 54., 111., 28.], 0., 32.5);
+            s.masonry(SAND, [0., -54., 111., 28.], 0., 32.5);
             s.masonry(PALE, [58., 58., 24., 25.], 0., 39.);
             s.masonry(PALE, [-58., 58., 24., 25.], 0., 39.);
             s.portico(PALE, [0., 68., 39., 7.], 0., 35.);

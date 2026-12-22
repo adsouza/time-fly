@@ -402,7 +402,7 @@ impl Site<'_> {
     // A gridded, double-sided shell. Local boxes follow each patch so that
     // projecting roofs and the spaces beneath them remain distinct.
     fn shell(&mut self, c: Colour, rows: usize, cols: usize, at: impl Fn(f32, f32) -> Vec3) {
-        let part = self.m.part(c);
+        let part = self.m.round_part(c);
         let mut bounds = Vec::new();
         for i in 0..rows {
             for j in 0..cols {

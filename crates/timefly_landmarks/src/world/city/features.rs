@@ -16,15 +16,87 @@ impl Site<'_> {
         .iter()
         .enumerate()
         {
-            let x = (i as f32 - 4.) * 14.;
+            let x = (i as f32 - 4.) * 13.9;
             let p = |c: u8| {
                 let n = (c - b'0') as f32;
                 Vec3::new(x + (n % 3. - 1.) * 4.9, 14. - (n / 3.).floor() * 6., 0.)
             };
             for pair in glyph.as_bytes().as_chunks::<2>().0 {
-                self.beam(WHITE, p(pair[0]), p(pair[1]), 1.44);
+                self.stroke(p(pair[0]), p(pair[1]));
             }
             self.block(TILE, [x, -1.5, 0.6, 0.5], 0., 12.);
+        }
+    }
+    // A flat sheet-metal stroke in the sign's plane. Each end runs on by half the
+    // stroke's width, so strokes meeting at a corner close it.
+    fn stroke(&mut self, a: Vec3, b: Vec3) {
+        let along = (b - a).normalize() * 1.3;
+        let across = Vec3::new(-along.y, along.x, 0.);
+        let outline = [
+            a - along - across,
+            b + along - across,
+            b + along + across,
+            a - along + across,
+        ];
+        let depth = Vec3::Z * 0.45;
+        let part = self.m.part(WHITE);
+        for side in [-1., 1.] {
+            face(part, &outline.map(|p| p + depth * side), depth * side);
+        }
+        let centre = (a + b) * 0.5;
+        for i in 0..4 {
+            let [p, q] = [outline[i], outline[(i + 1) % 4]];
+            face(
+                part,
+                &[p - depth, q - depth, q + depth, p + depth],
+                (p + q) * 0.5 - centre,
+            );
+        }
+        let steps = ((b - a).length() / 2.6).ceil();
+        for i in 0..steps as usize {
+            self.m.collide(
+                a.lerp(b, (i as f32 + 0.5) / steps),
+                (b - a).abs() / steps + Vec3::new(2.6, 2.6, 0.9),
+            );
+        }
+    }
+    // A steel core inside leaning sheets of glass that never meet: open corners all the
+    // way up, and an open spire where the sheets run on past the last floor.
+    pub(super) fn splinters(&mut self, [w, d]: [f32; 2], top: f32) {
+        self.taper(DARK, [0., 0., w * 0.88, d * 0.88], 0., top * 0.87, [9., 7.]);
+        for (i, rise) in [1., 0.955, 0.98, 0.93].into_iter().enumerate() {
+            let out = radial(i, 4);
+            let along = out.perp();
+            let [span, depth] = if i % 2 == 0 { [d, w] } else { [w, d] };
+            // Each side is two sheets folded slightly apart, one a little taller.
+            for (half, share) in [(-1., 1.), (1., 0.972)] {
+                let at = |u: f32, lift: f32, inset: f32| {
+                    let t = lift / top;
+                    let reach = depth * 0.5 * (1. - 0.93 * t) - inset;
+                    let side = half * (0.008 + u * (0.462 - 0.4 * t)) * span;
+                    point(out * (reach - u * 1.2) + along * side, lift)
+                };
+                let h = top * rise * share;
+                let front = [at(0., 0., 0.), at(1., 0., 0.), at(1., h, 0.), at(0., h, 0.)];
+                let back = [
+                    at(0., 0., 0.6),
+                    at(1., 0., 0.6),
+                    at(1., h, 0.6),
+                    at(0., h, 0.6),
+                ];
+                let normal = point(out, 0.);
+                let part = self.m.glass_part(GLAZING);
+                face(part, &front, normal);
+                face(part, &back, -normal);
+                for (a, b) in [(1, 2), (2, 3), (3, 0)] {
+                    let mid = (front[0] + front[1] + front[2] + front[3]) * 0.25;
+                    face(
+                        part,
+                        &[front[a], front[b], back[b], back[a]],
+                        (front[a] + front[b]) * 0.5 - mid,
+                    );
+                }
+            }
         }
     }
     pub(super) fn lacma(&mut self) {

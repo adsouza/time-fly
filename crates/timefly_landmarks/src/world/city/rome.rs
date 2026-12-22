@@ -16,8 +16,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "borghese-gallery" => {
             s.pitched(SAND, [0., 0., 49., 23.], 19.);
-            s.masonry(WHITE, [18., 2., 14., 19.], 0., 24.);
-            s.masonry(WHITE, [-18., 2., 14., 19.], 0., 24.);
+            s.masonry(WHITE, [18., 2.4, 14., 19.], 0., 24.);
+            s.masonry(WHITE, [-18., 2.4, 14., 19.], 0., 24.);
             s.portico(PALE, [0., 12., 21., 5.], 0., 18.);
         }
         "piazza-del-popolo" => {

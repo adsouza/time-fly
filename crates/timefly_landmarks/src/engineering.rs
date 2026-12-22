@@ -7,7 +7,7 @@ use timefly_core::landmarks::params::sites::{MallFeature, ReclaimedShores, SiteY
 use crate::prelude::*;
 
 use super::models::{Lod, Model};
-use super::parts::{battered, face, lathe, slab, solid, wire};
+use super::parts::{battered, face, lathe, prism, prism_colliders, slab, solid, wire};
 use timefly_core::region::ground_feature::pit_level;
 
 const METAL: [u8; 3] = [184, 194, 199];
@@ -736,29 +736,87 @@ pub fn shores(p: &ReclaimedShores, _lod: Lod) -> Option<Model> {
 /// Westminster's four clock faces and steep iron roof cap the surveyed riverside wings.
 pub fn westminster(p: &SiteYear, lod: Lod) -> Option<Model> {
     let mut m = super::domes::surveyed_parts(p, lod)?;
-    if p.year < 1859 {
-        return Some(m);
+    if p.year >= 1859 {
+        clock_tower(&mut m, lod);
     }
+    if p.year >= 1860 {
+        victoria_tower(&mut m, lod);
+    }
+    Some(m)
+}
+
+/// The square Victoria Tower over the surveyed Sovereign's Entrance: three tall windows a
+/// side in two stages, and an octagonal turret at each corner.
+fn victoria_tower(m: &mut Model, lod: Lod) {
+    let stone = [188, 168, 130];
+    let corners = [
+        [-111.5, -59.9],
+        [-131.5, -62.4],
+        [-134.0, -42.7],
+        [-113.9, -40.2],
+    ];
+    let ring = corners.map(Vec2::from);
+    let centre = ring.iter().sum::<Vec2>() / 4.;
+    prism(m.part(stone), &ring, 14., 84., true);
+    prism_colliders(m, &ring, 14., 84.);
+    for i in 0..4 {
+        let [a, b] = [ring[i], ring[(i + 1) % 4]];
+        let along = (b - a).normalize();
+        let out = (a + b) * 0.5 - centre;
+        let normal = Vec3::new(out.x, 0., out.y).normalize();
+        super::castles::round(
+            m,
+            stone,
+            a,
+            &[(2.3, 0.), (2.3, 88.), (2.7, 89.), (2.3, 90.), (0.2, 98.5)],
+            8,
+        );
+        m.collide(Vec3::new(a.x, 47., a.y), Vec3::new(4.2, 94., 4.2));
+        if lod == Lod::Far {
+            continue;
+        }
+        for (low, high) in [(24., 44.), (50., 78.)] {
+            for k in [-1., 0., 1.] {
+                let foot = a.lerp(b, 0.5) + along * (k * 4.6);
+                let at = |side: f32, y: f32| {
+                    let p = foot + along * side;
+                    Vec3::new(p.x, y, p.y) + normal * 0.08
+                };
+                let window = [
+                    at(-1.3, low),
+                    at(1.3, low),
+                    at(1.3, high - 3.),
+                    at(0., high),
+                    at(-1.3, high - 3.),
+                ];
+                face(m.part(STEEL), &window, normal);
+            }
+        }
+    }
+}
+
+/// The Elizabeth Tower and Big Ben's four dials.
+fn clock_tower(m: &mut Model, lod: Lod) {
     let (x, z) = (141.3, 3.2);
     let stone = [188, 168, 130];
-    cuboid(&mut m, stone, x, z, -1., 61., 12.2, 12.2);
-    cuboid(&mut m, TRIM, x, z, 59., 62., 13.1, 13.1);
+    cuboid(m, stone, x, z, -1., 61., 12.2, 12.2);
+    cuboid(m, TRIM, x, z, 59., 62., 13.1, 13.1);
     battered(
-        &mut m,
+        m,
         STEEL,
         Vec2::new(x, z),
         (62., Vec2::splat(13.)),
         (76., Vec2::splat(8.)),
     );
-    cuboid(&mut m, TRIM, x, z, 76., 81., 8., 8.);
+    cuboid(m, TRIM, x, z, 76., 81., 8., 8.);
     battered(
-        &mut m,
+        m,
         STEEL,
         Vec2::new(x, z),
         (81., Vec2::splat(9.)),
         (94., Vec2::splat(1.)),
     );
-    cuboid(&mut m, [182, 148, 80], x, z, 94., 96., 0.7, 0.7);
+    cuboid(m, [182, 148, 80], x, z, 94., 96., 0.7, 0.7);
     for side in 0..4 {
         let angle = side as f32 * PI / 2.;
         let normal = Vec3::new(angle.cos(), 0., angle.sin());
@@ -776,7 +834,6 @@ pub fn westminster(p: &SiteYear, lod: Lod) -> Option<Model> {
         wire(m.part(STEEL), hand, hand + Vec3::Y * 2.8, 0.17);
         wire(m.part(STEEL), hand, hand + right * 1.6 + Vec3::Y * 0.7, 0.2);
     }
-    Some(m)
 }
 
 #[cfg(test)]
@@ -784,6 +841,26 @@ mod tests {
     use super::*;
     use crate::models::build;
     use timefly_core::landmarks::table::shipped;
+
+    /// The Victoria Tower stands from the ground to its turrets, and only from 1860.
+    #[test]
+    fn westminster_has_its_victoria_tower() {
+        let site = |year| SiteYear {
+            site: "westminster".into(),
+            year: CalendarYear::from_chronology(year).expect("a year"),
+        };
+        let covers = |year, y: f32| {
+            let m = westminster(&site(year), Lod::Mid).expect("westminster");
+            m.colliders.iter().any(|c| {
+                let d = (c.centre - Vec3::new(-122.7, y, -51.3)).abs();
+                d.cmple(c.half).all()
+            })
+        };
+        for y in [20., 50., 80.] {
+            assert!(covers(1860, y), "nothing at {y} m");
+        }
+        assert!(!covers(1852, 50.));
+    }
 
     pub(super) fn check_stages(ranks: &[u32]) {
         for rank in ranks {

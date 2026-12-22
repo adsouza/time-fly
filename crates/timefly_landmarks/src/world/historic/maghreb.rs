@@ -27,7 +27,7 @@ pub(super) fn uqba_mosque(s: &mut Site) {
         }
         for (lo, hi, l) in [(0., 19., 10.7), (19., 24.5, 7.5), (24.5, 29., 5.)] {
             s.taper(SAND, [57., 0., l, l], lo, hi, [l - 0.8, l - 0.8]);
-            s.block(LIME, [57., 0., l, l], hi - 0.55, hi);
+            s.block(LIME, [57., 0., l, l], hi - 0.55, hi + 0.06);
         }
         dome(s, LIME, [57., 0.], 29., 2.5);
     });

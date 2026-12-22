@@ -28,7 +28,7 @@ pub(super) fn cctv_headquarters(s: &mut Site) {
     }
     s.block(GLASS, [12., 47., 110., 48.], 186., 234.);
     s.block(GLASS, [66., 16., 48., 110.], 166., 211.);
-    s.block(METAL, [66., 47., 48., 48.], 211., 234.);
+    s.block(METAL, [66., 47., 48.4, 48.4], 211., 234.1);
     for i in 0..s.steps(10, 5, 2) {
         let count = s.steps(10, 5, 2) as f32;
         for z in [22.8, 71.2] {

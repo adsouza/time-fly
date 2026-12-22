@@ -38,7 +38,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "museum-of-us" => {
             s.pitched(SAND, [0., 0., 62., 28.], 18.);
             s.rotunda(BLUE, [0., 0., 24., 24.], 14., 34.);
-            s.dial(PALE, [24., 9., 10., 10.], 0., 61.);
+            s.dial(PALE, [24., 9.4, 10., 10.], 0., 61.);
             s.gate(SAND, [0., 14., 12., 4.], 0., 21.);
         }
         "old-point-loma-lighthouse" => {

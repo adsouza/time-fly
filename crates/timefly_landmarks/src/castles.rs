@@ -1,7 +1,7 @@
 //! Rock-hewn churches, fortified halls and their courts. All dimensions are metres.
 //! Each court, keep, tower or curtain has its own ground seat on sloping sites.
 use super::models::{Lod, Model};
-use super::parts::{battered, face, lathe, solid};
+use super::parts::{battered, face, lathe_caps, lathe_sides, solid};
 use crate::prelude::*;
 use std::f32::consts::TAU;
 use timefly_core::landmarks::params::sites::FortifiedHall;
@@ -36,8 +36,26 @@ pub(super) fn taper(
     battered(m, c, p, (base, wide), (top, narrow));
 }
 /// Fit collision to each band; one tall bounding box would block approach to a finial.
+/// The sharpest bend (radians) in a turned profile that is still shaded round.
+const SMOOTH_BEND: f32 = 0.7;
 pub(super) fn round(m: &mut Model, c: Colour, p: Vec2, profile: &[(f32, f32)], n: usize) {
-    lathe(m.part(c), p, profile, n, 0.);
+    // Up to eight sides is an octagon (or a far view) and keeps its faces. More make a round
+    // solid: shade each run of its profile round. A bend sharper than a dome's own facets (an eave, a
+    // cornice, a cone on its drum) starts a new run and stays crisp.
+    let climb = |i: usize| {
+        let [(a, lo), (b, hi)] = [profile[i], profile[i + 1]];
+        (hi - lo).atan2(b - a)
+    };
+    let round = n > 8;
+    let mut start = 0;
+    for i in 1..profile.len() {
+        if i + 1 == profile.len() || (climb(i) - climb(i - 1)).abs() > SMOOTH_BEND {
+            let side = if round { m.round_part(c) } else { m.part(c) };
+            lathe_sides(side, p, &profile[start..=i], n, 0.);
+            start = i;
+        }
+    }
+    lathe_caps(m.part(c), p, profile, n, 0.);
     for band in profile.windows(2) {
         let [(a, lo), (b, hi)] = [band[0], band[1]];
         if hi > lo {

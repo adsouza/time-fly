@@ -33,7 +33,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "joes-stone-crab" => {
             s.pitched(SAND, [0., 0., 45., 24.], 9.);
             s.masonry(BRICK, [11., 11., 14., 9.], 0., 10.);
-            s.block(COPPER, [0., 13., 36., 5.], 3., 4.);
+            s.block(COPPER, [0., 13., 36., 5.8], 3., 4.);
         }
         "kaseya-center" => {
             s.arena(WHITE, [0., 0., 144., 176.], 0., 42.);

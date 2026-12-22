@@ -7,7 +7,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "7-world-trade-center" => {
             s.curtain(GLASS, [0., 0., 74., 37.], 0., 226.);
-            s.block(METAL, [0., 0., 74., 39.], 0., 28.);
+            s.block(METAL, [0., 0., 74.8, 39.], 0., 28.);
         }
         "9-11-memorial-museum" => {
             s.lean(GLASS, [0., 0., 24., 39.], 0., 18.);
@@ -39,10 +39,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "ellis-island-national-museum-of-immigration" => {
             s.pitched(BRICK, [0., 0., 89., 39.], 24.);
-            s.rotunda(COPPER, [37., 15., 13., 13.], 18., 38.);
-            s.rotunda(COPPER, [-37., 15., 13., 13.], 18., 38.);
-            s.rotunda(COPPER, [37., -15., 13., 13.], 18., 38.);
-            s.rotunda(COPPER, [-37., -15., 13., 13.], 18., 38.);
+            s.corner_domes([37., 15., 13.], 18., 38.);
             s.gate(PALE, [0., 21., 22., 7.], 0., 23.);
         }
         "flatiron-building" => {
@@ -136,6 +133,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.block(BLUE, [-8., 1., 2., 32.], 12., 69.);
             s.block(RED, [0., 22., 14., 2.], 35., 83.);
             s.block(GOLD, [0., 22., 14., 2.], 12., 33.);
+            s.block(METAL, [0., 0., 0.6, 0.6], 94., 98.);
             s.globe(WHITE, [0., 0., 4., 4.], 97., 101.);
         }
         "united-nations" => {

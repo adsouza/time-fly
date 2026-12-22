@@ -63,34 +63,6 @@ impl Site<'_> {
         self.oval(STONE, [x, z, w, d], a, b - 0.14);
         self.oval(c, [x, z, w * 0.93, d * 0.93], b - 0.14, b);
     }
-    pub(super) fn statue(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
-        let h = b - a;
-        self.taper(STONE, [x, z, w, d], a, a + h * 0.33, [w * 0.7, d * 0.7]);
-        let r = h * 0.074;
-        self.turn(
-            c,
-            [x, z],
-            &[
-                (r * 1.74, a + h * 0.33),
-                (r * 0.96, a + h * 0.65),
-                (r * 1.46, b - r * 2.4),
-                (r * 0.51, b - r * 1.8),
-            ],
-        );
-        self.roundel(
-            c,
-            [x, z],
-            &[(r * 0.6, b - 2. * r), (r, b - r), (r * 0.74, b)],
-        );
-        for i in [-1., 1.] {
-            self.beam(
-                c,
-                Vec3::new(x + i * r, b - 3. * r, z),
-                Vec3::new(x + i * r * 2., b - r * (3.5 + i * 1.9), z + r * 1.35),
-                r * 0.5,
-            );
-        }
-    }
     pub(super) fn column(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
         let h = b - a;
         self.block(STONE, [x, z, w, d], a, a + h * 0.18);

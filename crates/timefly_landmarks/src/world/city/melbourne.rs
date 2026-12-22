@@ -60,6 +60,11 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.curtain(GLASS, [0., 0., 148., 71.], 0., 17.);
             s.lean(METAL, [47., 0., 55., 84.], 0., 28.);
             s.block(WHITE, [0., 0., 191., 79.], 29., 32.);
+            for x in [-90., -45., 0., 45., 90.] {
+                for z in [-37., 37.] {
+                    s.block(METAL, [x, z, 1., 1.], 0., 29.);
+                }
+            }
             s.masonry(RED, [-58., 15., 37., 46.], 0., 22.);
         }
         "melbourne-sports-and-aquatic-centre" => {

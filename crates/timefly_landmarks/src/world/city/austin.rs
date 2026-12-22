@@ -9,8 +9,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "apple-domain-northside" => {
             s.curtain(GLASS, [0., 0., 31., 34.], 0., 8.);
             s.block(METAL, [0., 0., 35., 39.], 8., 9.);
-            s.block(PALE, [16., 0., 2., 35.], 0., 9.);
-            s.block(PALE, [-16., 0., 2., 35.], 0., 9.);
+            s.block(PALE, [16., 0., 2., 35.], 0., 8.5);
+            s.block(PALE, [-16., 0., 2., 35.], 0., 8.5);
         }
         "apple-inc-austin-campus" => {
             s.curtain(GLASS, [47., 0., 54., 82.], 0., 21.);
@@ -69,7 +69,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         }
         "paramount-theatre" => {
             s.masonry(BRICK, [0., 0., 22., 48.], 0., 21.);
-            s.masonry(PALE, [0., 24., 22., 5.], 0., 19.);
+            s.masonry(PALE, [0., 24., 22.6, 5.], 0., 19.);
             s.block(RED, [0., 27., 3., 2.], 5., 22.);
             s.block(GOLD, [0., 27., 21., 6.], 5., 7.);
         }

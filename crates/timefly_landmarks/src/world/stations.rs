@@ -161,7 +161,7 @@ pub(super) fn antwerpen_centraal(s: &mut Site) {
     s.roundel(COPPER, [0., 91.], &[(4., 64.), (3., 70.), (0., 75.)]);
     arcade(s, [0., 115.6, 62.], 2., 21., 7);
     for x in [-35., -14., 14., 35.] {
-        s.block(PALE, [x, 114., 8., 8.], 0., 35.);
+        s.block(PALE, [x * 1.01, 114., 8., 8.], 0., 35.);
         s.roundel(TILE, [x, 114.], &[(5., 35.), (4., 41.), (0., 49.)]);
     }
     s.taper(PALE, [0., 113., 26., 7.], 26., 36., [1., 7.]);
@@ -325,7 +325,7 @@ pub(super) fn luz(s: &mut Site) {
         }
     }
     for z in [-82., 82.] {
-        s.block(BRICK, [-35., z, 29., 21.], 0., 23.);
+        s.block(BRICK, [-35., z * 1.005, 29., 21.], 0., 23.);
         s.taper(TILE, [-35., z, 30., 22.], 23., 34., [8., 7.]);
     }
     s.block(BRICK, [-36., 14., 12., 12.], 0., 47.);

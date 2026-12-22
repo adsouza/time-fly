@@ -90,6 +90,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.block(SAND, [0., 56., 38., 33.], 45., 49.);
             s.block(SAND, [0., 56., 25., 25.], 81., 84.);
             s.gate(SAND, [56., 42., 25., 12.], 0., 32.);
+            s.taper(GOLD, [-54., 59., 9., 9.], 0., 24., [3., 3.]);
             s.globe(BLUE, [-54., 59., 24., 24.], 23., 47.);
         }
         "resorts-world-las-vegas" => {

@@ -44,7 +44,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "modern-manor" => {
             s.masonry(WHITE, [0., 0., 31., 27.], 0., 6.);
             s.curtain(GLASS, [0., 13., 23., 4.], 0., 5.);
-            s.block(ROSE, [0., 15., 33., 4.], 5., 6.);
+            s.block(ROSE, [0., 15., 33., 4.], 5., 6.3);
         }
         "mortgage-matchup-center" => {
             s.arena(TILE, [0., 0., 138., 163.], 0., 36.);

@@ -62934,8 +62934,8 @@
       "group": "losangeles-capitol-records",
       "name": "Capitol Records",
       "category": "offices & campuses",
-      "anchor": [34.103085, -118.326189],
-      "yaw_deg": 89,
+      "anchor": [34.10311, -118.32634],
+      "yaw_deg": 0,
       "footprint": {
         "rect": [51, 36]
       },
@@ -63133,7 +63133,7 @@
       "name": "Griffith Observatory",
       "category": "education, science & libraries",
       "anchor": [34.11833, -118.300333],
-      "yaw_deg": 90,
+      "yaw_deg": 270,
       "footprint": {
         "rect": [88, 48]
       },
@@ -63628,8 +63628,8 @@
       "group": "losangeles-rms-queen-mary",
       "name": "RMS Queen Mary",
       "category": "stations & transport",
-      "anchor": [33.75306, -118.18972],
-      "yaw_deg": 42,
+      "anchor": [33.75289, -118.18979],
+      "yaw_deg": 293,
       "footprint": {
         "rect": [311, 38]
       },
@@ -64159,8 +64159,8 @@
       "group": "newyorkcity-7-world-trade-center",
       "name": "7 World Trade Center",
       "category": "towers & skyscrapers",
-      "anchor": [40.7133, -74.012],
-      "yaw_deg": 103,
+      "anchor": [40.71340, -74.01208],
+      "yaw_deg": 1,
       "footprint": {
         "rect": [76, 40]
       },
@@ -64226,7 +64226,7 @@
       "name": "American Museum of Natural History",
       "category": "museums & galleries",
       "anchor": [40.78083, -73.97444],
-      "yaw_deg": 119,
+      "yaw_deg": 29,
       "footprint": {
         "rect": [140, 96]
       },
@@ -64492,7 +64492,7 @@
       "name": "Lincoln Center",
       "category": "performance & entertainment",
       "anchor": [40.7725, -73.9839],
-      "yaw_deg": 119,
+      "yaw_deg": 29,
       "footprint": {
         "rect": [180, 164]
       },
@@ -64625,7 +64625,7 @@
       "name": "Metropolitan Museum of Art",
       "category": "museums & galleries",
       "anchor": [40.7794, -73.9631],
-      "yaw_deg": 119,
+      "yaw_deg": 29,
       "footprint": {
         "rect": [216, 103]
       },
@@ -64690,8 +64690,8 @@
       "group": "newyorkcity-new-york-public-library",
       "name": "New York Public Library",
       "category": "education, science & libraries",
-      "anchor": [40.75306, -73.98194],
-      "yaw_deg": 119,
+      "anchor": [40.75321, -73.98221],
+      "yaw_deg": 29,
       "footprint": {
         "rect": [111, 104]
       },
@@ -64889,7 +64889,7 @@
       "name": "St. Patrick's Cathedral",
       "category": "religious sites",
       "anchor": [40.75861, -73.97639],
-      "yaw_deg": 299,
+      "yaw_deg": 208,
       "footprint": {
         "rect": [55, 106]
       },
@@ -65153,8 +65153,8 @@
       "group": "sanfrancisco-california-academy-of-sciences",
       "name": "California Academy of Sciences",
       "category": "museums & galleries",
-      "anchor": [37.7701, -122.4664],
-      "yaw_deg": 93,
+      "anchor": [37.76983, -122.46609],
+      "yaw_deg": 51,
       "footprint": {
         "rect": [138, 109]
       },
@@ -65351,8 +65351,8 @@
       "group": "sanfrancisco-san-francisco-city-hall",
       "name": "San Francisco City Hall",
       "category": "government & civic",
-      "anchor": [37.77919, -122.41914],
-      "yaw_deg": 99,
+      "anchor": [37.77927, -122.41926],
+      "yaw_deg": 351,
       "footprint": {
         "rect": [121, 92]
       },
@@ -65384,8 +65384,8 @@
       "group": "sanfrancisco-san-francisco-museum-of-modern-art",
       "name": "San Francisco Museum of Modern Art",
       "category": "museums & galleries",
-      "anchor": [37.785718, -122.401051],
-      "yaw_deg": 119,
+      "anchor": [37.78580, -122.40059],
+      "yaw_deg": 45,
       "footprint": {
         "rect": [70, 107]
       },
@@ -65843,7 +65843,7 @@
       "name": "Buckingham Palace",
       "category": "palaces, forts & castles",
       "anchor": [51.50083, -0.14194],
-      "yaw_deg": 137,
+      "yaw_deg": 317,
       "footprint": {
         "rect": [110, 121]
       },
@@ -66207,8 +66207,8 @@
       "group": "london-o2-academy-brixton",
       "name": "O2 Academy Brixton",
       "category": "performance & entertainment",
-      "anchor": [51.465107, -0.114922],
-      "yaw_deg": 62,
+      "anchor": [51.46560, -0.11493],
+      "yaw_deg": 111,
       "footprint": {
         "rect": [48, 67]
       },
@@ -66240,8 +66240,8 @@
       "group": "london-o2-forum-kentish-town",
       "name": "O2 Forum Kentish Town",
       "category": "performance & entertainment",
-      "anchor": [51.5522, -0.1422],
-      "yaw_deg": 73,
+      "anchor": [51.55214, -0.14220],
+      "yaw_deg": 151,
       "footprint": {
         "rect": [35, 60]
       },
@@ -66405,8 +66405,8 @@
       "group": "london-royal-ballet-and-opera",
       "name": "Royal Ballet and Opera",
       "category": "performance & entertainment",
-      "anchor": [51.5131, -0.1228],
-      "yaw_deg": 57,
+      "anchor": [51.51275, -0.12252],
+      "yaw_deg": 327,
       "footprint": {
         "rect": [109, 88]
       },
@@ -66636,8 +66636,8 @@
       "group": "london-theatre-royal-drury-lane",
       "name": "Theatre Royal Drury Lane",
       "category": "performance & entertainment",
-      "anchor": [51.51306, -0.12028],
-      "yaw_deg": 58,
+      "anchor": [51.51300, -0.12018],
+      "yaw_deg": 120,
       "footprint": {
         "rect": [46, 84]
       },
@@ -66769,7 +66769,7 @@
       "name": "Westminster Abbey",
       "category": "religious sites",
       "anchor": [51.49944, -0.1275],
-      "yaw_deg": 14,
+      "yaw_deg": 185,
       "footprint": {
         "rect": [65, 147]
       },
@@ -66801,8 +66801,8 @@
       "group": "london-westminster-cathedral",
       "name": "Westminster Cathedral",
       "category": "religious sites",
-      "anchor": [51.4961, -0.1397],
-      "yaw_deg": 31,
+      "anchor": [51.49584, -0.13945],
+      "yaw_deg": 237,
       "footprint": {
         "rect": [54, 104]
       },
@@ -67590,8 +67590,8 @@
       "group": "washingtondc-library-of-congress",
       "name": "Library of Congress",
       "category": "education, science & libraries",
-      "anchor": [38.88861, -77.00472],
-      "yaw_deg": 0,
+      "anchor": [38.88868, -77.00465],
+      "yaw_deg": 180,
       "footprint": {
         "rect": [141, 132]
       },
@@ -67987,7 +67987,7 @@
       "name": "Supreme Court of the United States",
       "category": "government & civic",
       "anchor": [38.89056, -77.00444],
-      "yaw_deg": 0,
+      "yaw_deg": 180,
       "footprint": {
         "rect": [93, 176]
       },
@@ -68186,7 +68186,7 @@
       "name": "Washington National Cathedral",
       "category": "religious sites",
       "anchor": [38.93056, -77.07083],
-      "yaw_deg": 9,
+      "yaw_deg": 148,
       "footprint": {
         "rect": [84, 158]
       },
@@ -68749,7 +68749,7 @@
       "name": "Philadelphia Museum of Art",
       "category": "museums & galleries",
       "anchor": [39.966, -75.181],
-      "yaw_deg": 126,
+      "yaw_deg": 44,
       "footprint": {
         "rect": [169, 160]
       },
@@ -68847,8 +68847,8 @@
       "group": "montreal-basilique-notre-dame-de-montreal",
       "name": "Basilique Notre-Dame de Montréal",
       "category": "religious sites",
-      "anchor": [45.50444, -73.55611],
-      "yaw_deg": 42,
+      "anchor": [45.50441, -73.55599],
+      "yaw_deg": 207,
       "footprint": {
         "rect": [48, 84]
       },
@@ -69972,8 +69972,8 @@
       "group": "vancouver-richmond-olympic-oval",
       "name": "Richmond Olympic Oval",
       "category": "sports & racing",
-      "anchor": [49.17472, -123.15139],
-      "yaw_deg": 92,
+      "anchor": [49.17465, -123.15165],
+      "yaw_deg": 170,
       "footprint": {
         "rect": [118, 205]
       },
@@ -70699,8 +70699,8 @@
       "group": "miami-freedom-tower",
       "name": "Freedom Tower",
       "category": "towers & skyscrapers",
-      "anchor": [25.78, -80.18972],
-      "yaw_deg": 177,
+      "anchor": [25.78029, -80.18971],
+      "yaw_deg": 89,
       "footprint": {
         "rect": [54, 34]
       },
@@ -72352,7 +72352,7 @@
       "name": "Parliament of Victoria",
       "category": "government & civic",
       "anchor": [-37.811055, 144.97329],
-      "yaw_deg": 339,
+      "yaw_deg": 159,
       "footprint": {
         "rect": [93, 118]
       },
@@ -72519,7 +72519,7 @@
       "name": "St Patrick's Cathedral",
       "category": "religious sites",
       "anchor": [-37.81, 144.97611],
-      "yaw_deg": 39,
+      "yaw_deg": 137,
       "footprint": {
         "rect": [59, 106]
       },
@@ -72684,7 +72684,7 @@
       "name": "Art Gallery",
       "category": "museums & galleries",
       "anchor": [-33.8686, 151.2172],
-      "yaw_deg": 356,
+      "yaw_deg": 176,
       "footprint": {
         "rect": [94, 60]
       },
@@ -72717,7 +72717,7 @@
       "name": "Parliament House",
       "category": "government & civic",
       "anchor": [-33.8673, 151.213],
-      "yaw_deg": 347,
+      "yaw_deg": 186,
       "footprint": {
         "rect": [79, 31]
       },
@@ -72751,7 +72751,7 @@
       "name": "Queen Victoria Building",
       "category": "hotels, dining & retail",
       "anchor": [-33.871758, 151.206666],
-      "yaw_deg": 8,
+      "yaw_deg": 357,
       "footprint": {
         "rect": [188, 30]
       },
@@ -72883,7 +72883,7 @@
       "name": "Sydney Town Hall",
       "category": "government & civic",
       "anchor": [-33.873235, 151.206323],
-      "yaw_deg": 190,
+      "yaw_deg": 8,
       "footprint": {
         "rect": [81, 58]
       },
@@ -73109,7 +73109,7 @@
       "name": "Konzerthaus",
       "category": "performance & entertainment",
       "anchor": [52.51361, 13.39222],
-      "yaw_deg": 180,
+      "yaw_deg": 354,
       "footprint": {
         "rect": [76, 109]
       },
@@ -73235,7 +73235,7 @@
       "name": "Pergamon Museum",
       "category": "museums & galleries",
       "anchor": [52.521, 13.396],
-      "yaw_deg": 36,
+      "yaw_deg": 140,
       "footprint": {
         "rect": [131, 117]
       },
@@ -73268,7 +73268,7 @@
       "name": "Reichstag Building",
       "category": "government & civic",
       "anchor": [52.51861, 13.37611],
-      "yaw_deg": 359,
+      "yaw_deg": 180,
       "footprint": {
         "rect": [139, 116]
       },
@@ -73422,8 +73422,8 @@
       "group": "hamburg-rathaus",
       "name": "Rathaus",
       "category": "government & civic",
-      "anchor": [53.55028, 9.99222],
-      "yaw_deg": 53,
+      "anchor": [53.55041, 9.99241],
+      "yaw_deg": 318,
       "footprint": {
         "rect": [117, 45]
       },
@@ -73455,8 +73455,8 @@
       "group": "hamburg-st-michaelis-church",
       "name": "St. Michaelis Church",
       "category": "religious sites",
-      "anchor": [53.548333, 9.978889],
-      "yaw_deg": 8,
+      "anchor": [53.54842, 9.97890],
+      "yaw_deg": 200,
       "footprint": {
         "rect": [53, 82]
       },
@@ -73554,8 +73554,8 @@
       "group": "boston-boston-city-hall",
       "name": "Boston City Hall",
       "category": "government & civic",
-      "anchor": [42.36028, -71.05806],
-      "yaw_deg": 74,
+      "anchor": [42.36042, -71.05799],
+      "yaw_deg": 173,
       "footprint": {
         "rect": [95, 78]
       },
@@ -73588,7 +73588,7 @@
       "name": "Boston Public Library",
       "category": "education, science & libraries",
       "anchor": [42.34944, -71.07806],
-      "yaw_deg": 72,
+      "yaw_deg": 340,
       "footprint": {
         "rect": [89, 81]
       },
@@ -73785,8 +73785,8 @@
       "group": "boston-museum-of-fine-arts",
       "name": "Museum of Fine Arts",
       "category": "museums & galleries",
-      "anchor": [42.3394, -71.0942],
-      "yaw_deg": 123,
+      "anchor": [42.33942, -71.09413],
+      "yaw_deg": 63,
       "footprint": {
         "rect": [151, 115]
       },
@@ -73918,7 +73918,7 @@
       "name": "South Station",
       "category": "stations & transport",
       "anchor": [42.35194, -71.05528],
-      "yaw_deg": 133,
+      "yaw_deg": 292,
       "footprint": {
         "rect": [121, 267]
       },
@@ -73984,7 +73984,7 @@
       "name": "Trinity Church Boston",
       "category": "religious sites",
       "anchor": [42.35, -71.07556],
-      "yaw_deg": 75,
+      "yaw_deg": 158,
       "footprint": {
         "rect": [53, 75]
       },
@@ -74215,8 +74215,8 @@
       "group": "paris-centre-georges-pompidou",
       "name": "Centre Georges-Pompidou",
       "category": "museums & galleries",
-      "anchor": [48.860642, 2.352245],
-      "yaw_deg": 100,
+      "anchor": [48.86054, 2.35241],
+      "yaw_deg": 198,
       "footprint": {
         "rect": [166, 73]
       },
@@ -74281,8 +74281,8 @@
       "group": "paris-eglise-saint-sulpice",
       "name": "Église Saint Sulpice",
       "category": "religious sites",
-      "anchor": [48.85111, 2.33472],
-      "yaw_deg": 3,
+      "anchor": [48.85101, 2.33489],
+      "yaw_deg": 172,
       "footprint": {
         "rect": [59, 123]
       },
@@ -74446,8 +74446,8 @@
       "group": "paris-grand-palais",
       "name": "Grand Palais",
       "category": "conventions & exhibitions",
-      "anchor": [48.8661, 2.3125],
-      "yaw_deg": 187,
+      "anchor": [48.86615, 2.31227],
+      "yaw_deg": 7,
       "footprint": {
         "rect": [223, 141]
       },
@@ -74513,7 +74513,7 @@
       "name": "Hôtel de Ville",
       "category": "government & civic",
       "anchor": [48.8564, 2.3525],
-      "yaw_deg": 32,
+      "yaw_deg": 212,
       "footprint": {
         "rect": [149, 50]
       },
@@ -74711,7 +74711,7 @@
       "name": "Musée d'Orsay",
       "category": "museums & galleries",
       "anchor": [48.859972, 2.326527],
-      "yaw_deg": 79,
+      "yaw_deg": 259,
       "footprint": {
         "rect": [155, 133]
       },
@@ -74809,8 +74809,8 @@
       "group": "paris-palais-garnier",
       "name": "Palais Garnier",
       "category": "performance & entertainment",
-      "anchor": [48.87194, 2.33167],
-      "yaw_deg": 133,
+      "anchor": [48.87204, 2.33171],
+      "yaw_deg": 74,
       "footprint": {
         "rect": [93, 110]
       },
@@ -74843,7 +74843,7 @@
       "name": "Panthéon",
       "category": "monuments & public art",
       "anchor": [48.84611, 2.34583],
-      "yaw_deg": 5,
+      "yaw_deg": 198,
       "footprint": {
         "rect": [84, 127]
       },
@@ -75477,8 +75477,8 @@
       "group": "paris-sainte-chapelle",
       "name": "Sainte-Chapelle",
       "category": "religious sites",
-      "anchor": [48.85528, 2.345],
-      "yaw_deg": 5,
+      "anchor": [48.85539, 2.34503],
+      "yaw_deg": 208,
       "footprint": {
         "rect": [19, 38]
       },
@@ -76072,7 +76072,7 @@
       "name": "Carmo Convent",
       "category": "religious sites",
       "anchor": [38.71222, -9.14],
-      "yaw_deg": 17,
+      "yaw_deg": 164,
       "footprint": {
         "rect": [23, 55]
       },
@@ -76138,7 +76138,7 @@
       "name": "Cathedral of Lisbon",
       "category": "religious sites",
       "anchor": [38.70972, -9.13306],
-      "yaw_deg": 7,
+      "yaw_deg": 187,
       "footprint": {
         "rect": [41, 85]
       },
@@ -76303,7 +76303,7 @@
       "name": "Cathedral of Barcelona",
       "category": "religious sites",
       "anchor": [41.38389, 2.17639],
-      "yaw_deg": 127,
+      "yaw_deg": 223,
       "footprint": {
         "rect": [49, 96]
       },
@@ -76567,7 +76567,7 @@
       "name": "Almudena Cathedral",
       "category": "religious sites",
       "anchor": [40.415586, -3.714558],
-      "yaw_deg": 88,
+      "yaw_deg": 268,
       "footprint": {
         "rect": [72, 114]
       },
@@ -76633,7 +76633,7 @@
       "name": "Museo del Prado",
       "category": "museums & galleries",
       "anchor": [40.4139, -3.6922],
-      "yaw_deg": 9,
+      "yaw_deg": 189,
       "footprint": {
         "rect": [182, 74]
       },
@@ -76731,8 +76731,8 @@
       "group": "madrid-puerta-de-alcala",
       "name": "Puerta de Alcalá",
       "category": "monuments & public art",
-      "anchor": [40.42, -3.68889],
-      "yaw_deg": 95,
+      "anchor": [40.41999, -3.68873],
+      "yaw_deg": 170,
       "footprint": {
         "rect": [44, 8]
       },
@@ -76797,8 +76797,8 @@
       "group": "madrid-teatro-real",
       "name": "Teatro Real",
       "category": "performance & entertainment",
-      "anchor": [40.41833, -3.71028],
-      "yaw_deg": 8,
+      "anchor": [40.41822, -3.71058],
+      "yaw_deg": 188,
       "footprint": {
         "rect": [83, 91]
       },
@@ -76995,8 +76995,8 @@
       "group": "amsterdam-het-concertgebouw",
       "name": "Het Concertgebouw",
       "category": "performance & entertainment",
-      "anchor": [52.3563, 4.8791],
-      "yaw_deg": 77,
+      "anchor": [52.35624, 4.87899],
+      "yaw_deg": 329,
       "footprint": {
         "rect": [56, 86]
       },
@@ -77195,7 +77195,7 @@
       "name": "Royal Palace Amsterdam",
       "category": "palaces, forts & castles",
       "anchor": [52.37317, 4.89136],
-      "yaw_deg": 171,
+      "yaw_deg": 351,
       "footprint": {
         "rect": [78, 67]
       },
@@ -77360,8 +77360,8 @@
       "group": "amsterdam-westerkerk",
       "name": "Westerkerk",
       "category": "religious sites",
-      "anchor": [52.37444, 4.88361],
-      "yaw_deg": 11,
+      "anchor": [52.37456, 4.88391],
+      "yaw_deg": 183,
       "footprint": {
         "rect": [35, 63]
       },
@@ -78025,8 +78025,8 @@
       "group": "copenhagen-frederiks-church",
       "name": "Frederik's Church",
       "category": "religious sites",
-      "anchor": [55.685, 12.58944],
-      "yaw_deg": 172,
+      "anchor": [55.68497, 12.58959],
+      "yaw_deg": 25,
       "footprint": {
         "rect": [39, 48]
       },
@@ -78059,7 +78059,7 @@
       "name": "Glyptoteket",
       "category": "museums & galleries",
       "anchor": [55.6725, 12.571944444444],
-      "yaw_deg": 134,
+      "yaw_deg": 314,
       "footprint": {
         "rect": [87, 85]
       },
@@ -78091,8 +78091,8 @@
       "group": "copenhagen-grundtvigs-church",
       "name": "Grundtvig's Church",
       "category": "religious sites",
-      "anchor": [55.716583, 12.53361],
-      "yaw_deg": 14,
+      "anchor": [55.71658, 12.53390],
+      "yaw_deg": 184,
       "footprint": {
         "rect": [36, 79]
       },
@@ -78523,8 +78523,8 @@
       "group": "stockholm-dramaten",
       "name": "Dramaten",
       "category": "performance & entertainment",
-      "anchor": [59.33333, 18.07694],
-      "yaw_deg": 63,
+      "anchor": [59.33327, 18.07700],
+      "yaw_deg": 110,
       "footprint": {
         "rect": [49, 65]
       },
@@ -78655,8 +78655,8 @@
       "group": "stockholm-nationalmuseum",
       "name": "Nationalmuseum",
       "category": "museums & galleries",
-      "anchor": [59.3286, 18.0781],
-      "yaw_deg": 38,
+      "anchor": [59.32848, 18.07820],
+      "yaw_deg": 142,
       "footprint": {
         "rect": [93, 55]
       },
@@ -78755,7 +78755,7 @@
       "name": "Riddarholmen Church",
       "category": "religious sites",
       "anchor": [59.32472, 18.06472],
-      "yaw_deg": 11,
+      "yaw_deg": 167,
       "footprint": {
         "rect": [43, 69]
       },
@@ -78820,8 +78820,8 @@
       "group": "stockholm-stockholm-cathedral",
       "name": "Stockholm Cathedral",
       "category": "religious sites",
-      "anchor": [59.32583, 18.07056],
-      "yaw_deg": 15,
+      "anchor": [59.32576, 18.07039],
+      "yaw_deg": 163,
       "footprint": {
         "rect": [37, 65]
       },
@@ -79018,8 +79018,8 @@
       "group": "monaco-cathedral-of-our-lady-immaculate",
       "name": "Cathedral of Our Lady Immaculate",
       "category": "religious sites",
-      "anchor": [43.730214, 7.422664],
-      "yaw_deg": 56,
+      "anchor": [43.73034, 7.42266],
+      "yaw_deg": 100,
       "footprint": {
         "rect": [35, 79]
       },
@@ -79151,7 +79151,7 @@
       "name": "Monte Carlo Casino",
       "category": "hotels, dining & retail",
       "anchor": [43.73944, 7.42889],
-      "yaw_deg": 67,
+      "yaw_deg": 247,
       "footprint": {
         "rect": [88, 52]
       },
@@ -79982,8 +79982,8 @@
       "group": "singapore-the-fullerton-hotel",
       "name": "The Fullerton Hotel",
       "category": "hotels, dining & retail",
-      "anchor": [1.28611, 103.85306],
-      "yaw_deg": 52,
+      "anchor": [1.28622, 103.85305],
+      "yaw_deg": 15,
       "footprint": {
         "rect": [116, 61]
       },
@@ -80642,8 +80642,8 @@
       "group": "milan-milan-cathedral",
       "name": "Milan Cathedral",
       "category": "religious sites",
-      "anchor": [45.46417, 9.19139],
-      "yaw_deg": 0,
+      "anchor": [45.46419, 9.19161],
+      "yaw_deg": 180,
       "footprint": {
         "rect": [93, 160]
       },
@@ -80676,7 +80676,7 @@
       "name": "Sforza Castle",
       "category": "palaces, forts & castles",
       "anchor": [45.47, 9.17861],
-      "yaw_deg": 131,
+      "yaw_deg": 47,
       "footprint": {
         "rect": [161, 157]
       },
@@ -80709,7 +80709,7 @@
       "name": "Basilica of San Francesco di Paola",
       "category": "religious sites",
       "anchor": [40.835296, 14.247471],
-      "yaw_deg": 195,
+      "yaw_deg": 15,
       "footprint": {
         "rect": [84, 65]
       },
@@ -80742,7 +80742,7 @@
       "name": "Castel Nuovo",
       "category": "palaces, forts & castles",
       "anchor": [40.838408, 14.253307],
-      "yaw_deg": 9,
+      "yaw_deg": 189,
       "footprint": {
         "rect": [91, 77]
       },
@@ -81139,8 +81139,8 @@
       "group": "detroit-basilica-of-ste-anne-de-detroit",
       "name": "Basilica of Ste. Anne de Detroit",
       "category": "religious sites",
-      "anchor": [42.32083, -83.07667],
-      "yaw_deg": 130,
+      "anchor": [42.32054, -83.07659],
+      "yaw_deg": 247,
       "footprint": {
         "rect": [34, 67]
       },
@@ -81205,8 +81205,8 @@
       "group": "detroit-detroit-institute-of-arts",
       "name": "Detroit Institute of Arts",
       "category": "museums & galleries",
-      "anchor": [42.3594, -83.0647],
-      "yaw_deg": 119,
+      "anchor": [42.35941, -83.06449],
+      "yaw_deg": 154,
       "footprint": {
         "rect": [134, 107]
       },
@@ -81238,8 +81238,8 @@
       "group": "detroit-ford-piquette-avenue-plant",
       "name": "Ford Piquette Avenue Plant",
       "category": "museums & galleries",
-      "anchor": [42.3692, -83.0656],
-      "yaw_deg": 117,
+      "anchor": [42.36909, -83.06546],
+      "yaw_deg": 153,
       "footprint": {
         "rect": [125, 22]
       },
@@ -81370,8 +81370,8 @@
       "group": "detroit-michigan-central",
       "name": "Michigan Central",
       "category": "stations & transport",
-      "anchor": [42.3288028, -83.0777306],
-      "yaw_deg": 130,
+      "anchor": [42.32871, -83.07781],
+      "yaw_deg": 310,
       "footprint": {
         "rect": [118, 73]
       },
@@ -82067,8 +82067,8 @@
       "group": "phoenix-arizona-state-capitol",
       "name": "Arizona State Capitol",
       "category": "government & civic",
-      "anchor": [33.44806, -112.09639],
-      "yaw_deg": 181,
+      "anchor": [33.44765, -112.09661],
+      "yaw_deg": 1,
       "footprint": {
         "rect": [59, 39]
       },
@@ -82133,8 +82133,8 @@
       "group": "phoenix-burton-barr-central-library",
       "name": "Burton Barr Central Library",
       "category": "education, science & libraries",
-      "anchor": [33.4625, -112.07333],
-      "yaw_deg": 90,
+      "anchor": [33.46247, -112.07317],
+      "yaw_deg": 0,
       "footprint": {
         "rect": [83, 54]
       },
@@ -82232,8 +82232,8 @@
       "group": "phoenix-luhrs-building",
       "name": "Luhrs Building",
       "category": "offices & campuses",
-      "anchor": [33.4469, -112.0741],
-      "yaw_deg": 90,
+      "anchor": [33.44683, -112.07410],
+      "yaw_deg": 0,
       "footprint": {
         "rect": [39, 23]
       },

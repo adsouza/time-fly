@@ -3,8 +3,8 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
     match name {
         "ebenezer-baptist-church" => {
             s.pitched(BRICK, [0., 0., 18., 37.], 14.);
-            s.masonry(BRICK, [7., 15., 5., 6.], 0., 19.);
-            s.masonry(BRICK, [-7., 15., 5., 6.], 0., 19.);
+            s.tower(BRICK, [7., 15., 5., 6.], 0., 19.);
+            s.tower(BRICK, [-7., 15., 5., 6.], 0., 19.);
             s.gate(WHITE, [0., 18., 8., 3.], 0., 9.);
         }
         "truist-park" => {
