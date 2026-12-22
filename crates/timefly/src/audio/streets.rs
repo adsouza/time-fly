@@ -125,3 +125,49 @@ impl Street {
         Street::Bali,
     ];
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    #[test]
+    fn every_language_group_hears_its_own_street_or_its_nearest_neighbours() {
+        use LanguageGroup::*;
+        let heard = [
+            (AustralianEnglish, Street::Melbourne),
+            (English, Street::Hawaii),
+            (Germanic, Street::Berlin),
+            (Spanish, Street::Apan),
+            (Romance, Street::Tours),
+            (BaltoSlavic, Street::Krakow),
+            (Semitic, Street::Tunis),
+            (Ethiopian, Street::Ethiopia),
+            (NigerCongo, Street::Diafarabe),
+            (Bantu, Street::Zanzibar),
+            (Turkic, Street::Istanbul),
+            (IndoAryan, Street::Mumbai),
+            (Dravidian, Street::Kerala),
+            (Chinese, Street::Liuzhou),
+            (Japanese, Street::Japan),
+            (Korean, Street::Seoul),
+            (Tai, Street::Bangkok),
+            (Austroasiatic, Street::Saigon),
+            (Austronesian, Street::Bali),
+            // No recording of their own.
+            (Chadic, Street::Diafarabe),
+            (NiloSaharan, Street::Diafarabe),
+            (Iranian, Street::Istanbul),
+            (Burmese, Street::Bangkok),
+        ];
+        for (group, street) in heard {
+            assert_eq!(Street::of(group), street, "{group:?}");
+        }
+        let played: BTreeSet<_> = heard.iter().map(|&(group, _)| Street::of(group)).collect();
+        assert_eq!(
+            played,
+            BTreeSet::from(Street::ALL),
+            "a recording no town plays"
+        );
+    }
+}
