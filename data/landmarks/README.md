@@ -861,3 +861,17 @@ place of the landmark star. The square grows on the way down, then fades from ab
 gone at 900 m, where the figures are drawn.
 
 Stages may start as early as 26 ka, the oldest age that keeps modern coordinates.
+
+## University of Waterloo (rank 1178)
+
+The campus is five adjoining sites on one grid, 26.6° off north like its first buildings: the core
+inside the Ring Road, the engineering buildings across the railway, the lake shore, the church
+colleges, and Student Village 1. `sites/waterloo.json` holds the outlines, floors, trees, creek and
+paths, from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL 1.0)
+through Overture Maps. Rebuild it with `tools/bakers/bake_waterloo.py fetch CACHE`, then `bake CACHE`.
+
+[`world/waterloo.rs`](../../crates/timefly_landmarks/src/world/waterloo.rs) raises each building from
+its floors and dresses its walls by kind. Dana Porter Library, the Davis Centre's glass vault, the
+Quantum-Nano Centre's lattice and the gymnasium's space frame have parts of their own. Each building
+stands from the year in the script's table. A stage's `phase` is its year. The last stage has none,
+and leaves the roads and paths to the street survey, which draws them at Present.

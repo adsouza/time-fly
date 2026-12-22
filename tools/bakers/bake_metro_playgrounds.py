@@ -72,7 +72,7 @@ def windows():
                 dx = dy / math.cos(math.radians(abs(lat) + dy))
                 boxes.append((lon - dx, lat - dy, lon + dx, lat + dy))
             yield f"{metro['id']}-{i}", boxes
-    for filename in ("districts.json", "models.json", "model-edges.json", "travel.json", "natural.json", "neighbourhoods.json", "city-gaps.json", "historic-cities.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json"):
+    for filename in ("districts.json", "models.json", "model-edges.json", "travel.json", "natural.json", "neighbourhoods.json", "city-gaps.json", "historic-cities.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json", "waterloo.json"):
         for district in json.loads((TABLES / filename).read_bytes()):
             lat, lon = district["center"]
             dy = district["half_width_m"] / METRES

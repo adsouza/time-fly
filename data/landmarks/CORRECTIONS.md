@@ -116,3 +116,11 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Cosquer's sea came in slowly. The model draws the chamber dry until 2500 BCE and half flooded after, with the paint gone just over the water. No source gives that year.
 * Cosquer's hands stand on the chamber's right wall and its black animals on the left. The sources put the hands on the east side. The other places are the builder's.
 * Australian rock art is left out: much of it belongs to living traditions.
+
+### University of Waterloo (rank 1178)
+
+* Years from the university's own pages: Engineering 1 (now Douglas Wright) 1958, Engineering 2 and 3 1961–1962, Modern Languages 1962, the science buildings and the library 1965 (its last three floors 1970), the Campus Centre, Mathematics & Computer and South Campus Hall 1968, Needles and Matthews Halls 1972, Davis Centre 1988, Engineering 5 2010, Mathematics 3, Engineering 6 and Environment 3 2011, Quantum-Nano Centre 2012, Science Teaching Complex 2015, the health sciences expansion 2016, Engineering 7 2018, the vehicle laboratory 2019, and the join between the Student Life Centre and the gymnasium 2021.
+* Years that are the builder's estimates: Physics 1960, Biology 2 1968, the service buildings 1966, the Energy Research Centre 1983, Federation Hall 1985, East Campus Hall and the other offices across the railway 1990, the Tatham Centre, Hallman Institute and the information technology centre 2003, and the later buildings of St Jerome's and United College. Small unnamed buildings date from 1968, or from the newest building they join.
+* OpenStreetMap gives Dana Porter Library two storeys. It has ten.
+* Floors are 4 m high in teaching buildings and 3.1 m in residences. Facades follow each building's kind, not its drawings. The colours are the builder's.
+* All five sites stand on one level, 337 m above the sea. The real ground falls about 8 m from the Ring Road to the creek.
