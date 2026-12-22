@@ -90,12 +90,22 @@ fn the_grand_canyon_box_deepens_the_canyon_and_raises_its_rims() {
     assert_eq!(at(40.0, -105.0), 0.0);
 }
 
-/// Every shipped box deepens a canyon by hundreds of metres somewhere, and meets the coarse
+/// The Mount Olympus box raises the summit the one-arcminute ground smoothed into a dome and
+/// cuts the deep valley north-west of it (GLO-30: 1,341 m, 2.8 km off).
+#[test]
+fn the_olympus_box_raises_the_summit_and_cuts_its_valleys() {
+    let r = shipped();
+    assert!(r.residual_m(40.0855, 22.3587) > 200.0, "Mytikas");
+    assert!(r.residual_m(40.0817, 22.3500) > 300.0, "Skolio");
+    assert!(r.residual_m(40.1033, 22.3267) < -200.0, "valley");
+}
+
+/// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
 /// ground on its edge: its corners take nothing, so no box shows as a step.
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 14);
+    assert_eq!(r.boxes.len(), 15);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         assert!(deepest < -250, "{}: deepest {deepest} m", b.id);

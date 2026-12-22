@@ -988,3 +988,17 @@ round a court open to the sky, with a goddess in every niche or bay of the inner
 * `ranipur.rs` also has the pavilion of the dancing Shiva and the three small shrines on the rock.
 * `bhedaghat.rs` also has the pillared gallery of 84 bays, and the Gauri-Shankar temple with its
   curved first tower and its stepped later one.
+
+**Greek sanctuaries (ranks 1197 to 1214)** are the first group of World Heritage sites: Delphi,
+Olympia, Epidaurus, Delos, Bassae, Samos, Aigai, Philippi, Choirokoitia and the chapel near the top
+of Mount Olympus. They share [`world/greek/`](../../crates/timefly_landmarks/src/world/greek/mod.rs):
+
+* `order.rs` cuts Doric and Ionic columns, whole, broken or fallen in rows of drums.
+* `temple.rs` builds a temple from its columns, steps, beams, gables and tiles (`Dress`), and its ruin
+  from the columns that still stand (`Ruin`).
+* `round.rs` does the same for a tholos, a round building in a ring of columns.
+* `theatre.rs` steps rows of seats down to an open floor (`Tier`), whole, worn or buried (`Seats`).
+
+A temple rebuilt at another date takes the same table with other values, so later groups can reuse
+the kit. Mount Olympus also has a box in `data/terrain/fine_relief.bin`, as the coarse ground draws
+it as a smooth dome.

@@ -225,3 +225,62 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * No source gives a sure year for the breaking of the goddesses. Tradition names Muhammad of Ghor, and others the Mughals. The game shows them broken from 1564, when the Mughals took the kingdom of Garha.
 * Descriptions say which figures have only their legs left and which places are empty. For the others the game guesses what is broken.
 * The older statues brought here from earlier temples, the inscriptions, the terraces outside the wall and the long stairs up the hill are left out.
+
+### Delphi (ranks 1197 to 1199)
+
+* The first temple shown, from 510 BCE, borrows the plan and heights of the one finished about 330 BCE.
+* How much of the temple fell in 373 BCE and after 390 CE is a guess, as is how high each of the six raised columns stands.
+* The stage of the theatre is low and plain, and the year its seats were cleared is an estimate.
+* The village of Kastri, which stood on the ruins until 1892, is not drawn. The temple is hidden from 700 to 1893.
+
+### Olympia (ranks 1200 to 1202)
+
+* Zeus sits inside his temple. His throne and pose follow the ancient descriptions only in outline.
+* Which of Hera's columns were still timber is a guess. One of oak stood in the 2nd century CE, but its place is not recorded.
+* The years the ruins vanished under silt and came out again are rounded for the whole site.
+* The stadium, the workshop of Phidias and the other buildings are left out.
+
+### Epidaurus (ranks 1203 and 1204)
+
+* The upper rows of the theatre are dated 160 BCE, with the second phase of the stage.
+* The theatre stands on its own bank of earth, as the ground under it is levelled.
+* The tholos has 26 Doric columns outside. Their height, the roof and the door are estimates.
+
+### Delos (ranks 1205 and 1206)
+
+* Nobody knows how many lions there were. The game shows nine. Their sizes and the order of the whole and broken ones are estimates.
+* The temple of the Delians was measured on satellite pictures at about 29 by 13 m. How far it had got when work stopped is a guess.
+* The houses, theatre and harbours of the ancient town are left out.
+
+### Temple of Apollo Epicurius, Bassae (rank 1207)
+
+* The year, 420 BCE, lies in the middle of the published range. Which columns fell is a guess.
+* The tent's outline follows the map. Its height and masts are estimates.
+
+### Heraion of Samos (rank 1208)
+
+* Rhoikos's temple stood about 40 m east of the later one. The game shows both in one place.
+* How far each column of the unfinished temple had got is a guess, as are the heights of both.
+* The one column left standing is about half its first height.
+
+### Aigai (ranks 1209 and 1210)
+
+* The depth of the palace's wings, its windows and its roofs are estimates. The second court on the west is left out.
+* The Great Tumulus is 12.5 m high in the game. The trenches of 1977 are a sketch.
+* The royal tombs under the mound are not shown, and the shelter cannot be entered.
+
+### Philippi (ranks 1211 and 1212)
+
+* The first theatre has ten rows of seats and a low stage, both estimates. The columns of the Roman stage front are made up.
+* Basilica B was measured on satellite pictures at about 56 by 31 m. All its heights, the year its dome fell and the small church inside are estimates.
+* The forum and the other churches are left out.
+
+### Choirokoitia (rank 1213)
+
+* The size of the houses and the wall follow the published figures. Where each house stands, and which way the wall runs, are guesses.
+* The first village ends in 5500 BCE. Sources differ, and the later village on the same hill is left out.
+
+### Chapel of the Prophet Elias, Mount Olympus (rank 1214)
+
+* The founder lived in the 16th century, and the game uses 1550. The chapel's size inside its yard is an estimate.
+* The landmark is the only building shown on the mountain. Its huts and trails are left out.

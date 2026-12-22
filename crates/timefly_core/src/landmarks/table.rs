@@ -66,7 +66,8 @@ use std::sync::LazyLock;
 /// The mines after the first two take 1189 (Khewra), 1190 (Turda), 1191 (Hallstatt), 1192 (the Old
 /// Timers Mine) and 1193 (St Elijah's church, dug by miners).
 /// The yogini temples at Hirapur, Ranipur-Jharial and Bhedaghat take 1194–1196.
-pub const MAX_RANK: u32 = 1196;
+/// The World Heritage groups follow: Greek sanctuaries 1197–1214.
+pub const MAX_RANK: u32 = 1214;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
