@@ -21,6 +21,7 @@ fn input(move_local: Vec3, dt_s: f32) -> FlyInput {
         min_descent_mps: 0.0,
         dt_s,
         confined: false,
+        indoors: false,
     }
 }
 
@@ -106,6 +107,7 @@ proptest! {
                 min_descent_mps: 0.0,
                 dt_s,
                 confined: false,
+                indoors: false,
             };
             state = fly_step(state, step, &ground);
             let p = state.pos_m;
@@ -113,7 +115,7 @@ proptest! {
             prop_assert!(p.y >= floor(&ground, p), "{p} under {}", floor(&ground, p));
             prop_assert!(p.y <= CEILING, "{p} over the ceiling");
             let deg = state.pitch.to_degrees();
-            prop_assert!((MIN_PITCH_DEG - 1e-3..=MAX_PITCH_DEG + 1e-3).contains(&deg));
+            prop_assert!((MIN_PITCH_DEG - 1e-3..=INDOOR_MAX_PITCH_DEG + 1e-3).contains(&deg));
         }
     }
 }
@@ -1015,6 +1017,7 @@ fn obstacle_case(
             min_descent_mps: 0.0,
             dt_s,
             confined: false,
+            indoors: false,
         };
         let before = state;
         let (next, bump) = fly_step_reporting(before, step, &ground, &obstacles);
@@ -1843,6 +1846,89 @@ fn at_the_start_pitch_the_fly_sits_a_little_below_centre() {
 
 fn flat_field(size_m: f64) -> timefly_core::region::grid::Field {
     timefly_core::region::grid::Field::dry(3, size_m, vec![0.0; 9], vec![[0, 0, 0, 0]; 9])
+}
+
+/// A ceiling 15 m over the fly `s` and a floor `under_m` below it.
+fn hall(s: &FlyState, under_m: f64) -> [Obstacle; 2] {
+    [15.5, -under_m - 0.5].map(|over| Obstacle::OrientedBox {
+        centre_m: s.pos_m + DVec3::Y * over,
+        half_m: Vec3::new(40.0, 0.5, 40.0),
+        yaw: 0.0,
+    })
+}
+
+#[test]
+fn indoors_the_view_tilts_far_up_and_comes_back_outside() {
+    let s = FlyState {
+        pos_m: DVec3::Y * 20.0,
+        ..default()
+    };
+    let (hall, outside) = (true, false);
+    let drag = |s: FlyState, y: f32, forward: f32, indoors: bool| {
+        let step = FlyInput {
+            look_delta: Vec2::new(0.0, y),
+            indoors,
+            ..input(Vec3::new(0.0, 0.0, -forward), 0.1)
+        };
+        fly_step(s, step, flat(0.0))
+    };
+    let highest = MAX_PITCH_DEG.to_radians();
+    let up = drag(s, -1.0e6, 0.0, hall);
+    assert_eq!(up.pitch, INDOOR_MAX_PITCH_DEG.to_radians());
+    assert!((chase_look_pitch_deg(up.pitch) - INDOOR_LOOK_MIN_DEG).abs() < 1e-4);
+    // Outside, a hovering fly keeps the tilt (a restored view, its building still loading), and
+    // can only lower it.
+    assert_eq!(drag(up, 0.0, 0.0, outside).pitch, up.pitch);
+    assert_eq!(drag(up, -50.0, 0.0, outside).pitch, up.pitch);
+    assert!(drag(up, 50.0, 0.0, outside).pitch < up.pitch);
+    // Flying, the view comes down steadily to the usual limit and stays there.
+    let mut out = up;
+    for _ in 0..30 {
+        let next = drag(out, 0.0, 1.0, outside);
+        let fall = (out.pitch - next.pitch).to_degrees();
+        assert!((0.0..=0.1 * OUTDOOR_PITCH_DEG_PER_S + 1e-3).contains(&fall));
+        out = next;
+    }
+    assert_eq!(out.pitch, highest);
+    // A view within the usual range is left alone.
+    let level = drag(s, 0.0, 1.0, outside);
+    assert_eq!(level.pitch, s.pitch);
+}
+
+#[test]
+fn looking_up_indoors_keeps_the_fly_in_view_and_the_eye_off_the_floor() {
+    let half_view = f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0;
+    for under_m in [0.12, 0.5, 1.0, 3.0, 10.0] {
+        let mut last = f64::INFINITY;
+        for deg in 0..=INDOOR_MAX_PITCH_DEG as i32 {
+            let s = FlyState {
+                pos_m: DVec3::Y * 20.0,
+                pitch: (deg as f32).to_radians(),
+                ..default()
+            };
+            let hall = hall(&s, under_m);
+            let pose = region_chase_pose_rigged(&s, |_, _| 0.0, None, &hall);
+            let what = format!("{deg}° over a floor {under_m} m down: {pose:?}");
+            // The view looks where its pitch says.
+            let look = pose.target - pose.eye;
+            let up = look.y.atan2(look.xz().length()).to_degrees();
+            assert!((up - f64::from(deg) - 5.0).abs() < 1e-3, "{what}");
+            // The eye stays behind the fly, clear of the floor, and only comes nearer.
+            let eye = pose.eye - s.pos_m;
+            assert!(eye.z > 0.0 && eye.y > -under_m, "{what}");
+            assert!(eye.length() >= INDOOR_NEAREST_M - 1e-9, "{what}");
+            assert!(eye.length() <= last + 1e-9, "{what}, {last} m before");
+            last = eye.length();
+            // By the time it is level with the fly it is close behind.
+            assert!(deg < 20 || eye.length() <= INDOOR_FAR_M + 1e-3, "{what}");
+            // With room beneath it the fly keeps its place at the bottom of the view.
+            let below = up - (-eye.y).atan2(eye.z).to_degrees();
+            if under_m >= 1.0 {
+                let edge = half_view - CHASE_LOOK_MARGIN_DEG;
+                assert!((below - edge).abs() < 1e-3, "{below}° below in {what}");
+            }
+        }
+    }
 }
 
 #[test]

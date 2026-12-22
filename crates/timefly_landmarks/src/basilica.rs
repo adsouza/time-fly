@@ -866,7 +866,7 @@ fn add_dome_ribs_and_buttresses(m: &mut Model, c: Vec2, d: &Dome, lod: Lod) {
             let wp = c + wdir * rad;
             let mut win = Model::default();
             win.glass_part(interior::WINDOW_GLASS).cuboid(
-                Vec3::ZERO,
+                Vec3::Y * ((y0 + y1) / 2.0),
                 Vec3::new(0.18, y1 - y0, 3.6),
                 Quat::IDENTITY,
             );

@@ -623,9 +623,32 @@ pub fn sweep_share(from: DVec3, to: DVec3, radius_m: f64, obstacles: &[Obstacle]
 /// The highest (m over the fly) a roof counts as one: past St. Peter's dome.
 pub const ROOF_REACH_M: f64 = 150.0;
 
-/// Whether something solid stands over `p`: the fly is in a hall, or under a bridge.
+/// How far from straight up (degrees) [`under_a_roof`] also looks, past an open eye in a dome
+/// such as the Pantheon's...
+const ROOF_ASIDE_DEG: f64 = 20.0;
+/// ...in this many directions round the compass...
+const ROOF_ASIDE: u32 = 8;
+/// ...of which this many must be clear for the fly to be in the open: a narrow street between
+/// towers leaves both its ends clear.
+const ROOF_ASIDE_OPEN: usize = 2;
+/// The radius (m) of the sphere [`under_a_roof`] looks along.
+const ROOF_PROBE_M: f64 = 0.02;
+
+/// Whether the fly at `p` is in a hall, or under a bridge: something solid stands over it, or
+/// over nearly all that lies round straight up, so a hole in a roof does not count as outdoors.
 pub fn under_a_roof(p: DVec3, obstacles: &[Obstacle]) -> bool {
-    sweep_share(p, p + DVec3::Y * ROOF_REACH_M, 0.0, obstacles) < 1.0
+    // Not a bare line: a box's sweep ends on its face, where a radius of 0 may round to a miss.
+    let open = |dir: DVec3| sweep_share(p, p + dir * ROOF_REACH_M, ROOF_PROBE_M, obstacles) >= 1.0;
+    if !open(DVec3::Y) {
+        return true;
+    }
+    let (lean, up) = ROOF_ASIDE_DEG.to_radians().sin_cos();
+    let clear = (0..ROOF_ASIDE)
+        .map(|k| f64::from(k) * std::f64::consts::TAU / f64::from(ROOF_ASIDE))
+        .filter(|bearing| open(DVec3::new(bearing.sin() * lean, up, bearing.cos() * lean)))
+        .take(ROOF_ASIDE_OPEN)
+        .count();
+    clear < ROOF_ASIDE_OPEN
 }
 
 /// The lowest height at or above `p.y` at which a sphere of `radius_m` over `p`'s `(x, z)` is
@@ -1046,5 +1069,31 @@ mod tests {
                 assert!(y <= f.top_m() + 0.2 + 1e-6, "{:?} lifted to {y}", f.kind);
             }
         }
+    }
+
+    #[test]
+    fn a_hall_is_roofed_even_under_a_hole_and_a_street_is_not() {
+        let slab = |x: f64, y: f64, z: f64, half: Vec3| Obstacle::OrientedBox {
+            centre_m: DVec3::new(x, y, z),
+            half_m: half,
+            yaw: 0.0,
+        };
+        // A ceiling 40 m up with a 9 m square hole in its middle.
+        let (long, short) = (Vec3::new(20.0, 0.5, 7.75), Vec3::new(7.75, 0.5, 4.5));
+        let holed = [
+            slab(0.0, 40.0, 12.25, long),
+            slab(0.0, 40.0, -12.25, long),
+            slab(12.25, 40.0, 0.0, short),
+            slab(-12.25, 40.0, 0.0, short),
+        ];
+        assert!(under_a_roof(DVec3::new(0.0, 2.0, 15.0), &holed));
+        assert!(under_a_roof(DVec3::new(0.0, 2.0, 0.0), &holed), "the hole");
+        assert!(!under_a_roof(DVec3::new(0.0, 39.0, 0.0), &holed), "in it");
+        assert!(!under_a_roof(DVec3::new(0.0, 45.0, 15.0), &holed), "above");
+        // A 20 m wide street between blocks 100 m tall.
+        let block = Vec3::new(10.0, 50.0, 200.0);
+        let street = [slab(20.0, 50.0, 0.0, block), slab(-20.0, 50.0, 0.0, block)];
+        assert!(!under_a_roof(DVec3::new(0.0, 2.0, 0.0), &street));
+        assert!(!under_a_roof(DVec3::new(0.0, 2.0, 0.0), &[]));
     }
 }

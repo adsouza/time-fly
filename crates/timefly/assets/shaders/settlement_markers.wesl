@@ -1,6 +1,7 @@
 import bevy_pbr::render::mesh_functions::get_world_from_local;
 import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
+import package::spade::draw_spade;
 
 // Scale, opacity, Earth radius, regional fog end. Negative scale selects landmarks.
 // On the globe its magnitude is the desired diameter in physical pixels.
@@ -17,7 +18,8 @@ struct Marker {
     @location(0) corner: vec2<f32>,
     @location(1) opacity: f32,
     // (dot_r, spike_len) in logical pixels. spike_len == 0 for ordinary dots and landmarks.
-    // A landmark's dot_r is negative where it is rock art, drawn as a blue square.
+    // A landmark's dot_r is -1 where it is rock art, drawn as a blue square, and SPADE where it is
+    // a mine, drawn as a black spade.
     @location(2) halo: vec2<f32>,
 }
 
@@ -25,11 +27,17 @@ struct Marker {
 // this many times that again on the way down.
 const SQUARE_FADE: f32 = 3.5;
 const SQUARE_GROWTH: f32 = 25.0;
+const SPADE: f32 = -2.0;
+// A spade's half height (logical pixels at 720 lines) from orbit and by the dive, where it is as
+// high as the one that stands over the region (SIZE_PX in landmarks/eyes.rs).
+const SPADE_PX: vec2<f32> = vec2<f32>(8.5, 11.0);
 
 @vertex
 fn vertex(v: Vertex) -> Marker {
     let corners = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0));
-    let corner = corners[u32(v.glyph.x)];
+    // A spade's corners are numbered from 3.
+    let is_spade = v.glyph.x > 2.5;
+    let corner = corners[u32(v.glyph.x) % 3u];
     var p = (get_world_from_local(v.instance) * vec4<f32>(v.centre, 1.0)).xyz;
     let eye = view.world_position;
     var opacity = style.y;
@@ -67,7 +75,13 @@ fn vertex(v: Vertex) -> Marker {
             halo.x = -1.0;
             radius *= mix(0.22, 0.6, square_growth);
         }
-        if style.w == 0.0 {
+        if is_spade {
+            halo.x = SPADE;
+            let growth = clamp((-style.x - 3.0) * 0.25, 0.0, 1.0);
+            radius = mix(SPADE_PX.x, SPADE_PX.y, growth) * min(viewport.x, viewport.y) / 720.0;
+            // It stands on the site on its tip.
+            centre.y += 2.0 * radius * clip.w / viewport.y;
+        } else if style.w == 0.0 {
             // Reserve a seven-pixel canvas for the growing asterisk. Keep its central
             // sample exactly on a pixel, including on high-DPI displays.
             radius = 3.5;
@@ -162,6 +176,7 @@ fn fragment(in: Marker) -> @location(0) vec4<f32> {
     // art square returns early for some markers and not others, so all of them come before it.
     let r = length(in.corner);
     let r_fw = fwidth(r);
+    let px = max(fwidth(in.corner.x), 1e-4);
     if style.x < 0.0 {
         // Fold into one half of an upright five-point star. Its straight edge
         // runs from the outer tip to the inner vertex at 36 degrees.
@@ -172,6 +187,10 @@ fn fragment(in: Marker) -> @location(0) vec4<f32> {
         let square = max(abs(p.x), abs(p.y));
         let edge_fw = fwidth(edge);
         let square_fw = fwidth(square);
+        if in.halo.x == SPADE {
+            let s = draw_spade(in.corner, px);
+            return vec4<f32>(s.rgb, in.opacity * s.a);
+        }
         if in.halo.x < 0.0 {
             return rock_art_square(in, square, square_fw);
         }

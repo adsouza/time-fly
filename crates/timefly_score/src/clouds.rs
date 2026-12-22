@@ -104,67 +104,15 @@ pub fn midi(name: &str) -> Option<&'static [u8]> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::bank::{self, Bank};
-    use crate::score::{Action, CHANNELS, Score};
+    use crate::check;
 
-    /// A piece's place in the world is heard in seconds, so it is short, starts at once and has
-    /// nothing hanging over where it goes round.
+    /// A piece's place in the world is heard in seconds, so it is short; its files are few enough
+    /// to come while the fly descends.
     #[test]
-    fn every_piece_is_short_and_goes_round_cleanly() {
+    fn every_piece_is_short_and_takes_few_files() {
         for (name, midi) in PIECES {
-            let score = Score::parse(midi).unwrap();
-            let again_s = score.again_s.expect(name);
-            assert!((12.0..20.0).contains(&again_s), "{name}: {again_s} s");
-            assert!(score.length_s <= again_s, "{name}: a note hangs over");
-            let first = score
-                .events
-                .iter()
-                .find(|e| matches!(e.action, Action::On { .. }))
-                .unwrap();
-            assert!(first.at_s < 0.1, "{name} starts at {}", first.at_s);
-            let (mut open, mut bent) = ([[0i32; 128]; CHANNELS], [0i16; CHANNELS]);
-            for e in &score.events {
-                match e.action {
-                    Action::On { key, .. } => open[e.channel as usize][key as usize] += 1,
-                    Action::Off { key } => open[e.channel as usize][key as usize] -= 1,
-                    Action::Bend(cents) => bent[e.channel as usize] = cents,
-                    _ => {}
-                }
-            }
-            assert!(open.iter().flatten().all(|&n| n == 0), "{name}: open notes");
-            for (channel, _) in bent.iter().enumerate().filter(|(_, cents)| **cents != 0) {
-                let mut own = score.events.iter().map(|e| (e.channel as usize, e.action));
-                let bends = own.find(|(c, action)| {
-                    *c == channel && matches!(action, Action::Bend(_) | Action::On { .. })
-                });
-                assert!(
-                    matches!(bends, Some((_, Action::Bend(_)))),
-                    "{name}: channel {channel}'s first note is played bent the second time"
-                );
-            }
-        }
-    }
-
-    /// Every channel has an instrument, and none plays more than an octave from its recordings,
-    /// where it would sound like another. The files a piece needs are few enough to come while the fly descends.
-    #[test]
-    fn every_piece_has_its_players_and_few_files() {
-        for (name, midi) in PIECES {
-            let score = Score::parse(midi).unwrap();
-            let mut playing = [None; CHANNELS];
-            for e in &score.events {
-                match e.action {
-                    Action::Program(p) => playing[e.channel as usize] = Bank::of_program(p),
-                    Action::On { key, .. } => {
-                        let player = playing[e.channel as usize].expect(name);
-                        let off = bank::keys_off(player, key).expect(name);
-                        assert!(off <= 12.0, "{name}: key {key} is {off} from {player}'s");
-                    }
-                    _ => {}
-                }
-            }
-            let files = bank::files(&score).len();
-            assert!((4..=28).contains(&files), "{name}: {files} files");
+            check::goes_round_cleanly(name, midi, 12.0..20.0);
+            check::has_its_players(name, midi, 4..=28);
         }
     }
 }

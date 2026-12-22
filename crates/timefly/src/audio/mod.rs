@@ -16,8 +16,8 @@
 //! - **Ambient beds** ([`beds`]): wind, water, the land's life and towns, mixed from what is
 //!   around the fly; silent while the player has them off. They fade in over a few seconds
 //!   when the first one starts (`open_ambience`).
-//! - **Music** ([`music`]): an original score over the globe, and a short piece for each part of
-//!   the world in the clouds, kept as notes (MIDI files) and performed as they play; on and off
+//! - **Music** ([`music`]): an original score over the globe, pieces for the years the time slider
+//!   turns to there, and a short piece for each part of the world in the clouds, kept as notes (MIDI files) and performed as they play; on and off
 //!   with the ambient beds.
 //! - **The game's own moments** ([`gestures`], made in code): a gust and a dragonfly darting
 //!   off at launch, a rush of air on a dive or a climb, a tick as the time slider passes a
@@ -26,6 +26,7 @@
 //!   ([`plays_sound`]); they don't even open the audio device.
 //! - **Web.** Browsers start audio only after a click or a key press; `web_startup.js` resumes
 //!   the audio context at the first one.
+mod age_music;
 pub mod beds;
 mod cloud_music;
 pub mod cues;

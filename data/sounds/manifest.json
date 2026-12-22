@@ -993,6 +993,46 @@
       "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-2.92 s)"
     },
     {
+      "file": "score/clavinet_44.ogg",
+      "title": "Clavisynth_G#0_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/Clavisynth/Clavisynth_G%230_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.4 s with a fade"
+    },
+    {
+      "file": "score/clavinet_52.ogg",
+      "title": "Clavisynth_E1_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/Clavisynth/Clavisynth_E1_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.4 s with a fade"
+    },
+    {
+      "file": "score/clavinet_60.ogg",
+      "title": "Clavisynth_C2_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/Clavisynth/Clavisynth_C2_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.4 s with a fade"
+    },
+    {
+      "file": "score/clavinet_68.ogg",
+      "title": "Clavisynth_G#2_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/Clavisynth/Clavisynth_G%232_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.4 s with a fade"
+    },
+    {
+      "file": "score/clavinet_76.ogg",
+      "title": "Clavisynth_E3_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/Clavisynth/Clavisynth_E3_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.4 s with a fade"
+    },
+    {
       "file": "score/cymbal_60.ogg",
       "title": "susp_hit_softmall_roll2_cresc.wav",
       "author": "Versilian Studios",
@@ -1007,6 +1047,342 @@
       "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Lip%20Aerophones/Didgeridoo/Didgeridoo1_Sus2_Main.wav",
       "licence": "CC0-1.0",
       "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-4.41 s)"
+    },
+    {
+      "file": "score/drum_kit_35.ogg",
+      "title": "BDrumNew_hit_v5_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v5_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.8 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_36.ogg",
+      "title": "An electric or electronic kit kick at key 36 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 0.4 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_37.ogg",
+      "title": "Snare3M_Xstick_v2_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Membranophones/Struck%20Membranophones/Snare%20Drum,%20Modern%202/Snare3M_Xstick_v2_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.5 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_38.ogg",
+      "title": "Snare2_HitSN_v7_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Membranophones/Struck%20Membranophones/Snare%20Drum,%20Modern%201/Snare2_HitSN_v7_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.6 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_39.ogg",
+      "title": "RopeSnare_low_sn_Main_vl3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Membranophones/Struck%20Membranophones/Snare%20Drum,%20Rope%20Tension/Low/RopeSnare_low_sn_Main_vl3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.8 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_40.ogg",
+      "title": "Clap_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Claps/Clap_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.3 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_42.ogg",
+      "title": "HiHat_HitC_v3_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitC_v3_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.5 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_44.ogg",
+      "title": "HiHat_Close_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_Close_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.5 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_45.ogg",
+      "title": "TomL_HitS_v3_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Membranophones/Struck%20Membranophones/Tom%202/Stick/TomL_HitS_v3_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.0 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_46.ogg",
+      "title": "HiHat_HitO_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitO_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.8 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_48.ogg",
+      "title": "TomH_HitS_v3_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Membranophones/Struck%20Membranophones/Tom%201/Stick/TomH_HitS_v3_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.0 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_49.ogg",
+      "title": "cymbal_crash1_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Clash%20Cymbals%201/cymbal_crash1_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.8 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_51.ogg",
+      "title": "susCymb2_hit_stick_mf1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Suspended%20Cymbal%202/susCymb2_hit_stick_mf1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.8 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_56.ogg",
+      "title": "Cowbell2_Muted_v3_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Cowbells/Cowbell2_Muted_v3_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 0.6 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_60.ogg",
+      "title": "An electric or electronic deep kick at key 60 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 1.2 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_61.ogg",
+      "title": "An electric or electronic house kick at key 61 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 0.5 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_62.ogg",
+      "title": "An electric or electronic machine snare at key 62 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 0.4 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_63.ogg",
+      "title": "An electric or electronic gated snare at key 63 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 0.4 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_64.ogg",
+      "title": "An electric or electronic machine clap at key 64 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 0.4 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_65.ogg",
+      "title": "An electric or electronic closed hat at key 65 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 0.1 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_66.ogg",
+      "title": "An electric or electronic open hat at key 66 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 0.6 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_67.ogg",
+      "title": "An electric or electronic machine rim at key 67 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 0.1 s with a fade"
+    },
+    {
+      "file": "score/drum_kit_81.ogg",
+      "title": "Triangle1_Hit_v2_rr1_Mid.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Triangles/Triangle1_Hit_v2_rr1_Mid.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.8 s with a fade"
+    },
+    {
+      "file": "score/electric_bass_28.ogg",
+      "title": "An electric or electronic bass at key 28 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/electric_bass_33.ogg",
+      "title": "An electric or electronic bass at key 33 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/electric_bass_38.ogg",
+      "title": "An electric or electronic bass at key 38 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/electric_bass_43.ogg",
+      "title": "An electric or electronic bass at key 43 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/electric_bass_50.ogg",
+      "title": "An electric or electronic bass at key 50 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 2.0 s with a fade"
+    },
+    {
+      "file": "score/electric_guitar_43.ogg",
+      "title": "An electric or electronic guitar at key 43 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 2.4 s with a fade"
+    },
+    {
+      "file": "score/electric_guitar_48.ogg",
+      "title": "An electric or electronic guitar at key 48 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 2.4 s with a fade"
+    },
+    {
+      "file": "score/electric_guitar_53.ogg",
+      "title": "An electric or electronic guitar at key 53 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 2.4 s with a fade"
+    },
+    {
+      "file": "score/electric_guitar_58.ogg",
+      "title": "An electric or electronic guitar at key 58 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 2.4 s with a fade"
+    },
+    {
+      "file": "score/electric_guitar_63.ogg",
+      "title": "An electric or electronic guitar at key 63 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 2.4 s with a fade"
+    },
+    {
+      "file": "score/electric_guitar_68.ogg",
+      "title": "An electric or electronic guitar at key 68 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 2.4 s with a fade"
+    },
+    {
+      "file": "score/electric_guitar_73.ogg",
+      "title": "An electric or electronic guitar at key 73 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 2.4 s with a fade"
+    },
+    {
+      "file": "score/electric_guitar_79.ogg",
+      "title": "An electric or electronic guitar at key 79 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 2.4 s with a fade"
+    },
+    {
+      "file": "score/electric_organ_48.ogg",
+      "title": "An electric or electronic organ at key 48 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-2.97 s)"
+    },
+    {
+      "file": "score/electric_organ_54.ogg",
+      "title": "An electric or electronic organ at key 54 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-2.13 s)"
+    },
+    {
+      "file": "score/electric_organ_60.ogg",
+      "title": "An electric or electronic organ at key 60 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-2.30 s)"
+    },
+    {
+      "file": "score/electric_organ_66.ogg",
+      "title": "An electric or electronic organ at key 66 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-1.96 s)"
+    },
+    {
+      "file": "score/electric_organ_72.ogg",
+      "title": "An electric or electronic organ at key 72 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-2.63 s)"
+    },
+    {
+      "file": "score/electric_organ_78.ogg",
+      "title": "An electric or electronic organ at key 78 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-2.80 s)"
     },
     {
       "file": "score/fiddle_55.ogg",
@@ -1103,6 +1479,54 @@
       "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav",
       "licence": "CC0-1.0",
       "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.68 s)"
+    },
+    {
+      "file": "score/fm_piano_44.ogg",
+      "title": "FMPiano_G#2_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/FM%20Piano/FMPiano_G%232_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 3.0 s with a fade"
+    },
+    {
+      "file": "score/fm_piano_52.ogg",
+      "title": "FMPiano_E3_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/FM%20Piano/FMPiano_E3_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 3.0 s with a fade"
+    },
+    {
+      "file": "score/fm_piano_60.ogg",
+      "title": "FMPiano_C4_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C4_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 3.0 s with a fade"
+    },
+    {
+      "file": "score/fm_piano_68.ogg",
+      "title": "FMPiano_G#4_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/FM%20Piano/FMPiano_G%234_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 3.0 s with a fade"
+    },
+    {
+      "file": "score/fm_piano_76.ogg",
+      "title": "FMPiano_E5_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/FM%20Piano/FMPiano_E5_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 3.0 s with a fade"
+    },
+    {
+      "file": "score/fm_piano_84.ogg",
+      "title": "FMPiano_C6_vl2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C6_vl2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 3.0 s with a fade"
     },
     {
       "file": "score/glasses_75.ogg",
@@ -1313,6 +1737,70 @@
       "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 4.5 s with a fade"
     },
     {
+      "file": "score/harpsichord_38.ogg",
+      "title": "Harpsi2_Normal_D1_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Harpsichord,%20French/Sustains/Harpsi2_Normal_D1_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/harpsichord_46.ogg",
+      "title": "Harpsi2_Normal_A#1_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Harpsichord,%20French/Sustains/Harpsi2_Normal_A%231_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/harpsichord_52.ogg",
+      "title": "Harpsi2_Normal_E2_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Harpsichord,%20French/Sustains/Harpsi2_Normal_E2_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/harpsichord_58.ogg",
+      "title": "Harpsi2_Normal_A#2_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Harpsichord,%20French/Sustains/Harpsi2_Normal_A%232_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/harpsichord_64.ogg",
+      "title": "Harpsi2_Normal_E3_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Harpsichord,%20French/Sustains/Harpsi2_Normal_E3_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/harpsichord_70.ogg",
+      "title": "Harpsi2_Normal_A#3_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Harpsichord,%20French/Sustains/Harpsi2_Normal_A%233_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/harpsichord_76.ogg",
+      "title": "Harpsi2_Normal_E4_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Harpsichord,%20French/Sustains/Harpsi2_Normal_E4_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/harpsichord_82.ogg",
+      "title": "Harpsi2_Normal_A#4_rr1_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Harpsichord,%20French/Sustains/Harpsi2_Normal_A%234_rr1_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
       "file": "score/horn_57.ogg",
       "title": "MOHorn_sus_A2_v3_1.wav",
       "author": "Versilian Studios",
@@ -1335,6 +1823,38 @@
       "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/F%20Horn/sus/MOHorn_sus_D4_v1_1.wav",
       "licence": "CC0-1.0",
       "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-3.13 s)"
+    },
+    {
+      "file": "score/log_drum_29.ogg",
+      "title": "An electric or electronic log drum at key 29 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 1.2 s with a fade"
+    },
+    {
+      "file": "score/log_drum_34.ogg",
+      "title": "An electric or electronic log drum at key 34 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 1.2 s with a fade"
+    },
+    {
+      "file": "score/log_drum_39.ogg",
+      "title": "An electric or electronic log drum at key 39 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 1.2 s with a fade"
+    },
+    {
+      "file": "score/log_drum_44.ogg",
+      "title": "An electric or electronic log drum at key 44 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 1.2 s with a fade"
     },
     {
       "file": "score/marimba_48.ogg",
@@ -1519,6 +2039,118 @@
       "source": "https://github.com/sgossner/VCSL/blob/master/Idiophones/Struck%20Idiophones/Vibraphone/Hard%20Mallets/Vibes_hard_C5_v3_rr1_Main.wav",
       "licence": "CC0-1.0",
       "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 3.0 s with a fade"
+    },
+    {
+      "file": "score/muted_trumpet_60.ogg",
+      "title": "Sum_SHTrumpet_harmonM-sus_C3_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_C3_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.69 s)"
+    },
+    {
+      "file": "score/muted_trumpet_63.ogg",
+      "title": "Sum_SHTrumpet_harmonM-sus_D#3_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D%233_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.69 s)"
+    },
+    {
+      "file": "score/muted_trumpet_68.ogg",
+      "title": "Sum_SHTrumpet_harmonM-sus_G#3_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_G%233_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.20 s)"
+    },
+    {
+      "file": "score/muted_trumpet_70.ogg",
+      "title": "Sum_SHTrumpet_harmonM-sus_A#3_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A%233_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.77 s)"
+    },
+    {
+      "file": "score/muted_trumpet_74.ogg",
+      "title": "Sum_SHTrumpet_harmonM-sus_D4_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D4_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.28 s)"
+    },
+    {
+      "file": "score/muted_trumpet_77.ogg",
+      "title": "Sum_SHTrumpet_harmonM-sus_F4_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_F4_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.75 s)"
+    },
+    {
+      "file": "score/muted_trumpet_81.ogg",
+      "title": "Sum_SHTrumpet_harmonM-sus_A4_v3_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A4_v3_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.81 s)"
+    },
+    {
+      "file": "score/oboe_58.ogg",
+      "title": "Oboe_Vib_A#2_v3_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Oboe/Vib/Oboe_Vib_A%232_v3_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.88 s)"
+    },
+    {
+      "file": "score/oboe_62.ogg",
+      "title": "Oboe_Vib_D3_v3_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Oboe/Vib/Oboe_Vib_D3_v3_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.89 s)"
+    },
+    {
+      "file": "score/oboe_65.ogg",
+      "title": "Oboe_Vib_F3_v3_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Oboe/Vib/Oboe_Vib_F3_v3_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.13 s)"
+    },
+    {
+      "file": "score/oboe_70.ogg",
+      "title": "Oboe_Vib_A#3_v3_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Oboe/Vib/Oboe_Vib_A%233_v3_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.12 s)"
+    },
+    {
+      "file": "score/oboe_74.ogg",
+      "title": "Oboe_Vib_D4_v3_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Oboe/Vib/Oboe_Vib_D4_v3_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.07 s)"
+    },
+    {
+      "file": "score/oboe_77.ogg",
+      "title": "Oboe_Vib_F4_v3_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Oboe/Vib/Oboe_Vib_F4_v3_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.05 s)"
+    },
+    {
+      "file": "score/oboe_82.ogg",
+      "title": "Oboe_Vib_A#4_v3_Main.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Oboe/Vib/Oboe_Vib_A%234_v3_Main.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.54 s)"
     },
     {
       "file": "score/ocarina_69.ogg",
@@ -2073,6 +2705,70 @@
       "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.25 s)"
     },
     {
+      "file": "score/saxophone_48.ogg",
+      "title": "BrettTenor_Vib_Main_C2_var4.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Reed%20Aerophones/Tenor%20Saxophone/Vibrato/BrettTenor_Vib_Main_C2_var4.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.68 s)"
+    },
+    {
+      "file": "score/saxophone_52.ogg",
+      "title": "BrettTenor_Vib_Main_E2_var2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Reed%20Aerophones/Tenor%20Saxophone/Vibrato/BrettTenor_Vib_Main_E2_var2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.10 s)"
+    },
+    {
+      "file": "score/saxophone_58.ogg",
+      "title": "BrettTenor_Vib_Main_A#2_var4.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Reed%20Aerophones/Tenor%20Saxophone/Vibrato/BrettTenor_Vib_Main_A%232_var4.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.87 s)"
+    },
+    {
+      "file": "score/saxophone_62.ogg",
+      "title": "BrettTenor_Vib_Main_D3_var1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Reed%20Aerophones/Tenor%20Saxophone/Vibrato/BrettTenor_Vib_Main_D3_var1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.09 s)"
+    },
+    {
+      "file": "score/saxophone_66.ogg",
+      "title": "BrettTenor_Vib_Main_F#3_var2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Reed%20Aerophones/Tenor%20Saxophone/Vibrato/BrettTenor_Vib_Main_F%233_var2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.69 s)"
+    },
+    {
+      "file": "score/saxophone_70.ogg",
+      "title": "BrettTenor_Vib_Main_A#3_var3.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Reed%20Aerophones/Tenor%20Saxophone/Vibrato/BrettTenor_Vib_Main_A%233_var3.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.71 s)"
+    },
+    {
+      "file": "score/saxophone_76.ogg",
+      "title": "BrettTenor_Vib_Main_E4_var4.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Reed%20Aerophones/Tenor%20Saxophone/Vibrato/BrettTenor_Vib_Main_E4_var4.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.04 s)"
+    },
+    {
+      "file": "score/saxophone_80.ogg",
+      "title": "BrettTenor_Vib_Main_G#4_var3.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Aerophones/Reed%20Aerophones/Tenor%20Saxophone/Vibrato/BrettTenor_Vib_Main_G%234_var3.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.51 s)"
+    },
+    {
       "file": "score/short_strings_36.ogg",
       "title": "spic_C1_v2_RR1.wav",
       "author": "Versilian Studios",
@@ -2249,6 +2945,182 @@
       "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 1.5 s with a fade"
     },
     {
+      "file": "score/synth_bass_28.ogg",
+      "title": "An electric or electronic synth bass at key 28 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 1.2 s with a fade"
+    },
+    {
+      "file": "score/synth_bass_33.ogg",
+      "title": "An electric or electronic synth bass at key 33 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 1.2 s with a fade"
+    },
+    {
+      "file": "score/synth_bass_38.ogg",
+      "title": "An electric or electronic synth bass at key 38 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 1.2 s with a fade"
+    },
+    {
+      "file": "score/synth_bass_44.ogg",
+      "title": "An electric or electronic synth bass at key 44 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, synthesised, cut to 1.2 s with a fade"
+    },
+    {
+      "file": "score/synth_lead_55.ogg",
+      "title": "An electric or electronic lead at key 55 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-3.03 s)"
+    },
+    {
+      "file": "score/synth_lead_61.ogg",
+      "title": "An electric or electronic lead at key 61 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-2.45 s)"
+    },
+    {
+      "file": "score/synth_lead_67.ogg",
+      "title": "An electric or electronic lead at key 67 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-3.03 s)"
+    },
+    {
+      "file": "score/synth_lead_73.ogg",
+      "title": "An electric or electronic lead at key 73 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-1.88 s)"
+    },
+    {
+      "file": "score/synth_lead_79.ogg",
+      "title": "An electric or electronic lead at key 79 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-3.03 s)"
+    },
+    {
+      "file": "score/synth_lead_85.ogg",
+      "title": "An electric or electronic lead at key 85 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-1.88 s)"
+    },
+    {
+      "file": "score/synth_pad_48.ogg",
+      "title": "An electric or electronic pad at key 48 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-3.35 s)"
+    },
+    {
+      "file": "score/synth_pad_54.ogg",
+      "title": "An electric or electronic pad at key 54 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-4.25 s)"
+    },
+    {
+      "file": "score/synth_pad_60.ogg",
+      "title": "An electric or electronic pad at key 60 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-3.39 s)"
+    },
+    {
+      "file": "score/synth_pad_66.ogg",
+      "title": "An electric or electronic pad at key 66 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-4.51 s)"
+    },
+    {
+      "file": "score/synth_pad_72.ogg",
+      "title": "An electric or electronic pad at key 72 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-4.60 s)"
+    },
+    {
+      "file": "score/synth_pad_78.ogg",
+      "title": "An electric or electronic pad at key 78 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, held part evened and looped (1.30-3.64 s)"
+    },
+    {
+      "file": "score/synth_pluck_52.ogg",
+      "title": "An electric or electronic synth pluck at key 52 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 1.0 s with a fade"
+    },
+    {
+      "file": "score/synth_pluck_58.ogg",
+      "title": "An electric or electronic synth pluck at key 58 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 1.0 s with a fade"
+    },
+    {
+      "file": "score/synth_pluck_64.ogg",
+      "title": "An electric or electronic synth pluck at key 64 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 1.0 s with a fade"
+    },
+    {
+      "file": "score/synth_pluck_70.ogg",
+      "title": "An electric or electronic synth pluck at key 70 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 1.0 s with a fade"
+    },
+    {
+      "file": "score/synth_pluck_76.ogg",
+      "title": "An electric or electronic synth pluck at key 76 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 1.0 s with a fade"
+    },
+    {
+      "file": "score/synth_pluck_82.ogg",
+      "title": "An electric or electronic synth pluck at key 82 (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/music/machines.py",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, synthesised, cut to 1.0 s with a fade"
+    },
+    {
       "file": "score/timpani_41.ogg",
       "title": "Timpani1_Hit_v3_rr1_Sum.wav",
       "author": "Versilian Studios",
@@ -2327,6 +3199,246 @@
       "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Violin%20Section/Trem/VlnEns_Trem_B4_v2.wav",
       "licence": "CC0-1.0",
       "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.47 s)"
+    },
+    {
+      "file": "score/trombone_41.ogg",
+      "title": "tenortbn_vib_F1_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tenor%20Trombone/vib/tenortbn_vib_F1_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-1.70 s)"
+    },
+    {
+      "file": "score/trombone_46.ogg",
+      "title": "tenortbn_vib_A#1_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tenor%20Trombone/vib/tenortbn_vib_A%231_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-1.69 s)"
+    },
+    {
+      "file": "score/trombone_51.ogg",
+      "title": "tenortbn_vib_D#2_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tenor%20Trombone/vib/tenortbn_vib_D%232_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-2.30 s)"
+    },
+    {
+      "file": "score/trombone_56.ogg",
+      "title": "tenortbn_vib_G#2_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tenor%20Trombone/vib/tenortbn_vib_G%232_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-2.28 s)"
+    },
+    {
+      "file": "score/trombone_60.ogg",
+      "title": "tenortbn_vib_C3_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tenor%20Trombone/vib/tenortbn_vib_C3_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-2.77 s)"
+    },
+    {
+      "file": "score/trombone_63.ogg",
+      "title": "tenortbn_vib_D#3_v1_1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tenor%20Trombone/vib/tenortbn_vib_D%233_v1_1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, held part evened and looped (1.30-2.18 s)"
+    },
+    {
+      "file": "score/trumpet_57.ogg",
+      "title": "Sum_SHTrumpet_susvib_A2_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A2_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.98 s)"
+    },
+    {
+      "file": "score/trumpet_60.ogg",
+      "title": "Sum_SHTrumpet_susvib_C3_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C3_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.02 s)"
+    },
+    {
+      "file": "score/trumpet_63.ogg",
+      "title": "Sum_SHTrumpet_susvib_D#3_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_D%233_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.60 s)"
+    },
+    {
+      "file": "score/trumpet_67.ogg",
+      "title": "Sum_SHTrumpet_susvib_G3_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_G3_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-2.01 s)"
+    },
+    {
+      "file": "score/trumpet_70.ogg",
+      "title": "Sum_SHTrumpet_susvib_A#3_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A%233_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.62 s)"
+    },
+    {
+      "file": "score/trumpet_74.ogg",
+      "title": "Sum_SHTrumpet_susvib_D4_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_D4_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.10 s)"
+    },
+    {
+      "file": "score/trumpet_77.ogg",
+      "title": "Sum_SHTrumpet_susvib_F4_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F4_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-3.02 s)"
+    },
+    {
+      "file": "score/trumpet_81.ogg",
+      "title": "Sum_SHTrumpet_susvib_A4_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A4_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.61 s)"
+    },
+    {
+      "file": "score/trumpet_84.ogg",
+      "title": "Sum_SHTrumpet_susvib_C5_v2_rr1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C5_v2_rr1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, held part evened and looped (1.30-1.71 s)"
+    },
+    {
+      "file": "score/tuba_34.ogg",
+      "title": "Tuba3_stac_A#0_v2_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tuba/stac/Tuba3_stac_A%230_v2_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 0.7 s with a fade"
+    },
+    {
+      "file": "score/tuba_39.ogg",
+      "title": "Tuba3_stac_D#1_v2_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tuba/stac/Tuba3_stac_D%231_v2_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 0.9 s with a fade"
+    },
+    {
+      "file": "score/tuba_46.ogg",
+      "title": "Tuba3_stac_A#1_v2_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tuba/stac/Tuba3_stac_A%231_v2_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 0.7 s with a fade"
+    },
+    {
+      "file": "score/tuba_50.ogg",
+      "title": "Tuba3_stac_D2_v2_rr1_Sum.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VSCO-2-CE/blob/master/Brass/Tuba/stac/Tuba3_stac_D2_v2_rr1_Sum.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 22.05 kHz, noise reduced, cut to 0.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_29.ogg",
+      "title": "Player_vl2_rr1_F0.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_F0.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_37.ogg",
+      "title": "Player_vl2_rr1_C#1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_C%231.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_43.ogg",
+      "title": "Player_vl2_rr1_G1.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_G1.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_49.ogg",
+      "title": "Player_vl2_rr1_C#2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_C%232.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_55.ogg",
+      "title": "Player_vl2_rr1_G2.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_G2.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_61.ogg",
+      "title": "Player_vl2_rr1_C#3.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_C%233.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_67.ogg",
+      "title": "Player_vl2_rr1_G3.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_G3.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_73.ogg",
+      "title": "Player_vl2_rr1_C#4.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_C%234.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_79.ogg",
+      "title": "Player_vl2_rr1_G4.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_G4.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_85.ogg",
+      "title": "Player_vl2_rr1_C#5.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_C%235.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
+    },
+    {
+      "file": "score/upright_piano_93.ogg",
+      "title": "Player_vl2_rr1_A5.wav",
+      "author": "Versilian Studios",
+      "source": "https://github.com/sgossner/VCSL/blob/master/Chordophones/Zithers/Upright%20Piano,%20Knight/Sustains/Player_vl2_rr1_A5.wav",
+      "licence": "CC0-1.0",
+      "edits": "tools/music/build_instruments.py: mono 44.1 kHz, noise reduced, cut to 2.6 s with a fade"
     },
     {
       "file": "score/vibraphone_64.ogg",

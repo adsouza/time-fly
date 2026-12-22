@@ -10,7 +10,6 @@
 //!
 //! The halls have their published sizes and depths. The way between them is straightened: the
 //! mine has 245 km of galleries.
-use super::super::beckon::WayIn;
 use super::super::interiors as kit;
 use super::super::mine::{Hall, Mine, Paint, Roof, Tone, noise};
 use super::super::models::Dusk;
@@ -235,11 +234,9 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     if !s.full() {
         return Some(());
     }
-    s.m.ways_in.push(WayIn {
-        at: Vec2::new(HOUSE_X[0], 0.0),
-        inward: Vec2::X,
-        y: [FLOOR_M, GATE_TOP_M],
-    });
+    let gate = [[-GATE_M, GATE_M, GATE_TOP_M]];
+    let plane = HOUSE_X[0] + 0.5 * WALL_M;
+    s.m.hang_doors(DARK_TIMBER, false, &gate, [plane, 1.0], FLOOR_M);
     s.m.dusk = Some(Dusk {
         mouth: Vec3::ZERO,
         inward: Vec3::NEG_Y,

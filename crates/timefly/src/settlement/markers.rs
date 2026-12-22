@@ -72,6 +72,7 @@ impl Plugin for SettlementMarkersPlugin {
                 ),
             )
             .expect("fixed shader handle");
+        crate::landmarks::eyes::add_spade_shader(app);
         app.add_plugins(MaterialPlugin::<MarkerMaterial>::default())
             .add_systems(Startup, spawn)
             .add_systems(
@@ -146,7 +147,7 @@ fn regional_centres(age: YearsBp, grid: &RegionGrid) -> Vec<MarkerDot> {
             .total_cmp(&b.centre.x)
             .then(a.centre.y.total_cmp(&b.centre.y))
             .then(a.centre.z.total_cmp(&b.centre.z))
-            .then(b.accent.cmp(&a.accent))
+            .then(b.glyph.cmp(&a.glyph))
     });
     points.dedup_by(|a, b| a.centre == b.centre);
     points
@@ -158,9 +159,20 @@ struct MarkerDot {
     /// Settlement diameter on the globe, or the distance at which a regional star or square
     /// disappears.
     size: f32,
+    glyph: Glyph,
+}
+
+/// How a batch draws a mark.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+enum Glyph {
+    /// A settlement's red dot, or a landmark's star.
+    #[default]
+    Plain,
     /// The batch's second look: a high-fidelity historic city's red dot radiates yellow
     /// spikes, and rock art takes a blue square in place of the landmark star.
-    accent: bool,
+    Accent,
+    /// The black spade of a mine the fly may enter (`spade.wesl`).
+    Spade,
 }
 
 impl MarkerDot {
@@ -168,7 +180,7 @@ impl MarkerDot {
         Self {
             centre,
             size: 1.,
-            accent: false,
+            glyph: Glyph::Plain,
         }
     }
 
@@ -176,12 +188,16 @@ impl MarkerDot {
         Self {
             centre,
             size: 4.,
-            accent: false,
+            glyph: Glyph::Plain,
         }
     }
 
-    fn with_accent(mut self, accent: bool) -> Self {
-        self.accent = accent;
+    fn with_accent(self, accent: bool) -> Self {
+        self.with_glyph(if accent { Glyph::Accent } else { Glyph::Plain })
+    }
+
+    fn with_glyph(mut self, glyph: Glyph) -> Self {
+        self.glyph = glyph;
         self
     }
 }
@@ -189,6 +205,7 @@ impl MarkerDot {
 fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
     // Three co-located vertices. UV_0 carries the billboard corner index and signed size
     // (negative marks the accent: a detailed city's yellow-spike halo, or rock art's square).
+    // A spade's corners are numbered from 3.
     let positions: Vec<_> = dots
         .iter()
         .flat_map(|dot| [dot.centre.to_array(); 3])
@@ -196,8 +213,12 @@ fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
     let corners: Vec<_> = dots
         .iter()
         .flat_map(|dot| {
-            let encoded = if dot.accent { -dot.size } else { dot.size };
-            [0., 1., 2.].map(|corner| [corner, encoded])
+            let (first, size) = match dot.glyph {
+                Glyph::Plain => (0., dot.size),
+                Glyph::Accent => (0., -dot.size),
+                Glyph::Spade => (3., dot.size),
+            };
+            [0., 1., 2.].map(|corner| [first + corner, size])
         })
         .collect();
     Mesh::new(
@@ -542,11 +563,15 @@ mod tests {
                 .iter()
                 .find(|p| p.centre.x.hypot(p.centre.z) < 500.)
                 .unwrap_or_else(|| panic!("{name} dot missing in 1526"));
-            assert!(dot.accent, "{name} should be detailed in 1526");
+            assert!(
+                dot.glyph == Glyph::Accent,
+                "{name} should be detailed in 1526"
+            );
         }
         let mesh = marker_mesh(&[
             MarkerDot::single(Vec3::ZERO).with_accent(true),
             MarkerDot::single(Vec3::X),
+            MarkerDot::single(Vec3::Y).with_glyph(Glyph::Spade),
         ]);
         let Some(bevy::mesh::VertexAttributeValues::Float32x2(uvs)) =
             mesh.attribute(Mesh::ATTRIBUTE_UV_0)
@@ -555,5 +580,7 @@ mod tests {
         };
         assert!(uvs[..3].iter().all(|uv| uv[1] == -1.));
         assert!(uvs[3..].iter().all(|uv| uv[1] == 1.));
+        let corners: Vec<_> = uvs.iter().map(|uv| uv[0]).collect();
+        assert_eq!(corners, [0., 1., 2., 0., 1., 2., 3., 4., 5.]);
     }
 }

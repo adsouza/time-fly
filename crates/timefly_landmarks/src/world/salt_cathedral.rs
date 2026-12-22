@@ -9,7 +9,6 @@
 //!
 //! Local `+x` points west, into the hill. The hill has about 60 m of rock over the naves here,
 //! not the 180 m of the true mine, whose tunnels wind down under a higher ridge.
-use super::super::beckon::WayIn;
 use super::super::doors::WARM;
 use super::super::interiors as kit;
 use super::super::mine::{Hall, Mine, Paint, Roof, Tone, noise};
@@ -225,11 +224,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         );
         return Some(());
     }
-    s.m.ways_in.push(WayIn {
-        at: Vec2::new(FRONT_X, 0.0),
-        inward: Vec2::X,
-        y: [FLOOR_M, FLOOR_M + HEIGHT_M],
-    });
+    let gate = [[-HALF_M, HALF_M, FLOOR_M + HEIGHT_M]];
+    s.m.hang_doors(OAK, false, &gate, [FRONT_X + 0.4, 1.0], FLOOR_M);
     s.m.dusk = Some(Dusk {
         mouth: Vec3::X * START_X,
         inward: Vec3::X,

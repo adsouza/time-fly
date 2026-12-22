@@ -1,5 +1,5 @@
 //! Screen-space separation for the globe. Candidates stay at their recorded coordinates.
-use super::MarkerDot;
+use super::{Glyph, MarkerDot};
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{EARTH_RADIUS_KM, geo_to_render};
@@ -48,7 +48,7 @@ enum Representation {
 #[derive(Default)]
 pub(super) struct GlobeDots {
     points: Vec<Vec3>,
-    accents: Vec<bool>,
+    glyphs: Vec<Glyph>,
     priority_count: usize,
     selected: Vec<Representation>,
     view: Option<GlobeView>,
@@ -80,29 +80,32 @@ impl GlobeDots {
         sites.retain(|&(_, _, _, bits, _, _)| seen.insert(bits));
         let cities =
             sites.partition_point(|&(detailed_rank, rank, ..)| detailed_rank.0 || rank.0 > 0);
-        let (points, accents): (Vec<_>, Vec<_>) = sites
+        let (points, glyphs): (Vec<_>, Vec<_>) = sites
             .into_iter()
-            .map(|(_, _, _, _, point, is_detailed)| (point, is_detailed))
+            .map(|(_, _, _, _, point, is_detailed)| {
+                let dot = MarkerDot::single(point).with_accent(is_detailed);
+                (point, dot.glyph)
+            })
             .unzip();
         Self {
             priority_count: cities,
             selected: vec![Representation::Hidden; points.len()],
             points,
-            accents,
+            glyphs,
             view: None,
         }
     }
 
-    /// Landmarks in priority order, which decides when two glyphs coincide, each with whether
-    /// it is rock art.
-    pub(super) fn landmarks(sites: impl Iterator<Item = (Vec3, bool)>) -> Self {
-        let (points, accents): (Vec<_>, Vec<_>) = sites.unzip();
+    /// Landmarks in priority order, which decides when two glyphs coincide, each with its
+    /// glyph.
+    pub(super) fn landmarks(sites: impl Iterator<Item = (Vec3, Glyph)>) -> Self {
+        let (points, glyphs): (Vec<_>, Vec<_>) = sites.unzip();
         let len = points.len();
         Self {
             priority_count: len,
             selected: vec![Representation::Hidden; len],
             points,
-            accents,
+            glyphs,
             view: None,
         }
     }
@@ -154,18 +157,20 @@ impl GlobeDots {
             return None;
         }
         self.selected = next;
-        Some(
-            self.points
-                .iter()
-                .zip(&self.accents)
-                .zip(&self.selected)
-                .filter_map(|((&centre, &accent), &kind)| match kind {
-                    Representation::Hidden => None,
-                    Representation::Single => Some(MarkerDot::single(centre).with_accent(accent)),
-                    Representation::Group => Some(MarkerDot::group(centre).with_accent(accent)),
-                })
-                .collect(),
-        )
+        let mut dots: Vec<_> = self
+            .points
+            .iter()
+            .zip(&self.glyphs)
+            .zip(&self.selected)
+            .filter_map(|((&centre, &glyph), &kind)| match kind {
+                Representation::Hidden => None,
+                Representation::Single => Some(MarkerDot::single(centre).with_glyph(glyph)),
+                Representation::Group => Some(MarkerDot::group(centre).with_glyph(glyph)),
+            })
+            .collect();
+        // The spades, much the largest, are drawn over their neighbours.
+        dots.sort_by_key(|dot| dot.glyph == Glyph::Spade);
+        Some(dots)
     }
 }
 
@@ -235,7 +240,7 @@ mod tests {
         let coastal = Vec3::new(0.4, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![city, neighbour, coastal, -Vec3::Z, Vec3::new(2., 0., 1.)],
-            accents: vec![false; 5],
+            glyphs: vec![Glyph::Plain; 5],
             priority_count: 1,
             selected: vec![Representation::Hidden; 5],
             view: None,
@@ -268,7 +273,7 @@ mod tests {
         let held = Vec3::new(-0.96, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![new, held],
-            accents: vec![false; 2],
+            glyphs: vec![Glyph::Plain; 2],
             priority_count: 0,
             selected: vec![Representation::Hidden; 2],
             view: None,
@@ -294,7 +299,7 @@ mod tests {
         let neighbour = Vec3::new(0.05, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![suzhou, neighbour],
-            accents: vec![true, false],
+            glyphs: vec![Glyph::Accent, Glyph::Plain],
             priority_count: 2,
             selected: vec![Representation::Hidden; 2],
             view: None,
@@ -308,6 +313,21 @@ mod tests {
             Some(vec![
                 MarkerDot::single(suzhou).with_accent(true),
                 MarkerDot::single(neighbour),
+            ])
+        );
+    }
+
+    #[test]
+    fn a_spade_is_drawn_over_the_stars_beside_it() {
+        let mine = Vec3::Z;
+        let star = Vec3::new(0.2, 0., 1.);
+        let sites = [(mine, Glyph::Spade), (star, Glyph::Plain)];
+        let mut dots = GlobeDots::landmarks(sites.into_iter());
+        assert_eq!(
+            dots.select(view(1.)),
+            Some(vec![
+                MarkerDot::single(star),
+                MarkerDot::single(mine).with_glyph(Glyph::Spade),
             ])
         );
     }
