@@ -1328,10 +1328,7 @@ impl TileJob {
         site: Site,
         year: f64,
     ) -> Site {
-        let (Some(carry), Some(centre)) = (
-            SiteCarry::new(basis, &site),
-            basis.dir_to_local(site.centre),
-        ) else {
+        let Some(centre) = basis.dir_to_local(site.centre) else {
             return site;
         };
         let (lat, lon) =
@@ -1340,7 +1337,6 @@ impl TileJob {
             site,
             &self.surveyed_roofs,
             DVec2::from(centre),
-            carry.turn,
             [lat, lon],
             year,
         )

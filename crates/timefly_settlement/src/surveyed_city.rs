@@ -18,13 +18,19 @@ const CELL_M: f64 = 50.0;
 /// knows its own gaps (a yard, a car park, a square). A real hole in it, such as a quarter no map
 /// has drawn yet, is wider, and keeps its filler.
 const SURVEYED_REACH_M: f64 = 150.0;
-/// A laid core whose surveyed roofs cover less of its built ground than this is garden suburb.
-/// Over the nine 1 km squares (a district's side) round a city's middle, 2026-12-22: 0.13 to 0.25
-/// in Kitchener and 0.11 to 0.20 in Waterloo; the middle square of Berlin and Houston has 0.28, of
-/// Paris 0.38, of Toronto 0.46 and of Manhattan 0.54.
-const CORE_ROOF_SHARE: f64 = 0.25;
-/// Under this there is hardly a building to judge by: a hole in the survey, or a rail yard.
-const LEAST_ROOF_SHARE: f64 = 0.02;
+/// How far (m) round a district's middle its city's density is measured: far enough that the
+/// districts of one town's centre agree. Judged each by its own square kilometre, Kitchener's
+/// met in a ruler-straight line between lawn and paving (render, 2026-12-22).
+const TOWN_REACH_M: f64 = 1_500.0;
+/// The coarse squares, in [`CELL_M`] cells a side, that count only if something stands in them: a
+/// harbour or a park beside a packed centre doesn't thin it.
+const SQUARE_CELLS: i32 = 5;
+/// The least share of a coarse square its roofs cover for it to count.
+const SQUARE_BUILT_SHARE: f64 = 0.005;
+/// A laid core whose surveyed roofs cover less of the built ground round it than this is garden
+/// suburb. Round nine points of each centre, 2026-12-22: 0.15 to 0.19 in Kitchener and 0.11 to
+/// 0.17 in Waterloo; at least 0.25 in Berlin, 0.31 in Toronto, 0.38 in Paris, 0.39 in Manhattan.
+const CORE_ROOF_SHARE: f64 = 0.21;
 
 /// The ground area (m²) of the present-day surveyed buildings, by [`CELL_M`] cell of the region.
 #[derive(Debug, Default, Clone)]
@@ -38,35 +44,44 @@ impl SurveyedRoofs {
 
     /// Whether a surveyed building stands within about [`SURVEYED_REACH_M`] of `p`.
     pub fn near(&self, p: [f64; 2]) -> bool {
+        self.within(p, SURVEYED_REACH_M)
+    }
+
+    /// Whether a surveyed building stands within about `reach_m` of `p`, to a cell.
+    fn within(&self, p: [f64; 2], reach_m: f64) -> bool {
         if self.0.is_empty() {
             return false;
         }
         let (x, z) = cell(DVec2::from(p));
-        let n = (SURVEYED_REACH_M / CELL_M).ceil() as i32;
+        let n = (reach_m / CELL_M).ceil() as i32;
         (x - n..=x + n).any(|x| (z - n..=z + n).any(|z| self.0.contains_key(&(x, z))))
     }
 
-    /// The share of district `d`'s built ground its surveyed roofs cover, the district centred
-    /// on `centre` in the region and turned there by `turn` (its own turn and its site's).
-    fn share(&self, d: &District, centre: DVec2, turn: f64) -> f64 {
-        let built_m2 = f64::from(d.mask.count_ones()) * f64::from(d.cell_m).powi(2);
-        if self.0.is_empty() || built_m2 <= 0.0 {
-            return 0.0;
-        }
-        let half = 0.5 * d.side_m();
-        let to_district = DVec2::from_angle(turn);
-        let inside = |c: (i32, i32)| {
-            let p = (DVec2::new(f64::from(c.0), f64::from(c.1)) + 0.5) * CELL_M;
-            to_district.rotate(p - centre).abs().max_element() < half
+    /// The share of the built ground within [`TOWN_REACH_M`] of `centre` its surveyed roofs cover,
+    /// if any of it is built.
+    fn share(&self, centre: DVec2) -> Option<f64> {
+        let side_m = f64::from(SQUARE_CELLS) * CELL_M;
+        let square_m2 = side_m * side_m;
+        let (lo, hi) = (
+            ((centre - TOWN_REACH_M) / side_m).floor().as_ivec2(),
+            ((centre + TOWN_REACH_M) / side_m).floor().as_ivec2(),
+        );
+        let roofs_m2 = |x: i32, z: i32| -> f64 {
+            (x * SQUARE_CELLS..(x + 1) * SQUARE_CELLS)
+                .flat_map(|x| (z * SQUARE_CELLS..(z + 1) * SQUARE_CELLS).map(move |z| (x, z)))
+                .filter_map(|c| self.0.get(&c))
+                .sum()
         };
-        let reach = half * std::f64::consts::SQRT_2;
-        let (lo, hi) = (cell(centre - reach), cell(centre + reach));
-        let roofs: f64 = (lo.0..=hi.0)
-            .flat_map(|x| (lo.1..=hi.1).map(move |z| (x, z)))
-            .filter(|&c| inside(c))
-            .filter_map(|c| self.0.get(&c))
-            .sum();
-        roofs / built_m2
+        let (mut roofs, mut squares) = (0.0, 0.0);
+        for (x, z) in (lo.x..=hi.x).flat_map(|x| (lo.y..=hi.y).map(move |z| (x, z))) {
+            let middle = (DVec2::new(f64::from(x), f64::from(z)) + 0.5) * side_m;
+            let built = roofs_m2(x, z);
+            if middle.distance(centre) <= TOWN_REACH_M && built > SQUARE_BUILT_SHARE * square_m2 {
+                roofs += built;
+                squares += 1.0;
+            }
+        }
+        (squares > 0.0).then(|| roofs / (squares * square_m2))
     }
 }
 
@@ -77,13 +92,12 @@ fn cell(p: DVec2) -> (i32, i32) {
 
 /// `site` as the present-day survey shows it: a compact district of a garden-suburb city whose
 /// surveyed roofs stand well apart is laid as the suburbs round it are, on lawns; any other site
-/// is unchanged. `centre` is its place in the region, `turn` its frame's turn there, `lat` and
-/// `lon` its place on Earth, `year` the calendar year.
+/// is unchanged. `centre` is its place in the region, `lat` and `lon` its place on Earth, `year`
+/// the calendar year.
 pub fn as_surveyed(
     site: Site,
     roofs: &SurveyedRoofs,
     centre: DVec2,
-    turn: f64,
     [lat, lon]: [f64; 2],
     year: f64,
 ) -> Site {
@@ -94,11 +108,10 @@ pub fn as_surveyed(
     if d.lanes == Surface::Garden
         || !plain
         || !garden_suburbs(site.style, year, d.per_ha)
-        || !(LEAST_ROOF_SHARE..CORE_ROOF_SHARE).contains(&roofs.share(
-            &d,
-            centre,
-            f64::from(d.turn) + turn,
-        ))
+        || !roofs.within(centre.to_array(), 0.5 * d.side_m())
+        || !roofs
+            .share(centre)
+            .is_some_and(|share| share < CORE_ROOF_SHARE)
         || brownstone_share(lat, lon, year) > 0.0
     {
         return site;
@@ -169,11 +182,11 @@ mod tests {
         }
     }
 
-    /// Houses of `area_m2` every 25 m over a 1 km square round `centre`.
+    /// Houses of `area_m2` every 25 m over a 4 km square round `centre`.
     fn houses(centre: DVec2, area_m2: f64) -> SurveyedRoofs {
         let mut roofs = SurveyedRoofs::default();
-        for i in -20..20 {
-            for j in -20..20 {
+        for i in -80..80 {
+            for j in -80..80 {
                 let at = centre + (DVec2::new(f64::from(i), f64::from(j)) + 0.5) * 25.0;
                 roofs.insert(&OrientedRect {
                     centre: at.to_array(),
@@ -197,7 +210,7 @@ mod tests {
         let at = DVec2::new(3_000.0, -7_000.0);
         let lay = |share: f64, style, year| {
             let site = site(core_district(), style);
-            as_surveyed(site, &houses(at, share * 625.0), at, 0.2, KITCHENER, year)
+            as_surveyed(site, &houses(at, share * 625.0), at, KITCHENER, year)
         };
         let kitchener = lay(0.17, Style::Metro, NOW);
         assert_eq!(lanes(&kitchener), Surface::Garden);
@@ -207,7 +220,7 @@ mod tests {
         // Toronto's or Paris's roofs, a hole in the survey, an old town and a past year.
         for (share, style, year) in [
             (0.36, Style::Metro, NOW),
-            (0.005, Style::Metro, NOW),
+            (0.001, Style::Metro, NOW),
             (0.17, Style::Medina, NOW),
             (0.17, Style::Metro, 1929.0),
         ] {
@@ -228,7 +241,6 @@ mod tests {
                 site(d, Style::Metro),
                 roofs,
                 at,
-                0.0,
                 KITCHENER,
                 NOW,
             ))
@@ -251,21 +263,21 @@ mod tests {
     }
 
     #[test]
-    fn the_share_counts_only_the_built_ground_of_the_turned_district() {
+    fn a_harbour_beside_a_packed_centre_does_not_thin_it() {
         let at = DVec2::new(-900.0, 400.0);
-        let roofs = houses(at, 0.2 * 625.0);
-        let d = core_district();
-        for turn in [0.0, 0.5, 1.3] {
-            let share = roofs.share(&d, at, turn);
-            assert!((share - 0.2).abs() < 0.02, "{turn}: {share}");
-        }
-        // Half its cells water: the same roofs stand on half the ground.
-        let half = District {
-            mask: (1 << 12) - 1,
-            ..d
-        };
-        assert!((roofs.share(&half, at, 0.0) - 0.2 * 25.0 / 12.0).abs() < 0.04);
-        assert_eq!(roofs.share(&d, at + 5_000.0, 0.0), 0.0);
+        let all = houses(at, 0.3 * 625.0);
+        let share = |roofs: &SurveyedRoofs| roofs.share(at).unwrap();
+        assert!((share(&all) - 0.3).abs() < 0.01, "{}", share(&all));
+        // Water over everything east of the centre.
+        let shore = SurveyedRoofs(
+            all.0
+                .into_iter()
+                .filter(|&((x, _), _)| f64::from(x) * CELL_M < at.x)
+                .collect(),
+        );
+        // The squares the shore cuts are part water; half the circle is.
+        assert!((share(&shore) - 0.3).abs() < 0.04, "{}", share(&shore));
+        assert_eq!(shore.share(at + 9_000.0), None);
     }
 
     #[test]

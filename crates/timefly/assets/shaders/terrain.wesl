@@ -2782,7 +2782,7 @@ fn paint(
         garden_ground = garden_lots(xz, footprint, grassy * (1.0 - surf.sand), surf.ground);
     }
     var district_ground = c;
-    if near > 0.0 && lu.z > TOWN_BUILT.x - 0.12 && ((mapped & MAPPED_PAVED) == 0u || detached) {
+    if near > 0.0 && lu.z > TOWN_BUILT.x - 0.12 && (mapped == 0u || detached) {
         if detached {
             district_ground = garden_ground;
         } else {
@@ -2809,12 +2809,6 @@ fn paint(
         if lots > 0.0 {
             urban = mix(urban, town_weight(xz, lu.z), lots);
             substrate = mix(substrate, garden_ground, lots);
-        } else if near > 0.0 {
-            // A present-day core's loose-set cells lie on the paving the cells round them have
-            // (the town branch below), not on the bare soil under it.
-            let loose = near * (1.0 - paved) * look.plants.w;
-            urban = mix(urban, town_weight(xz, lu.z), loose);
-            substrate = mix(substrate, district_ground, loose);
         }
         c = mix(c, substrate, urban * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach));
         let mask = mapped & 65535u;

@@ -1766,14 +1766,12 @@ fn a_loosely_built_city_centre_is_drawn_as_surveyed() {
     };
     let (garden, real, made) = lay(43.4610, -80.5030);
     println!("Kitchener {garden:?} {real} {made}");
-    // All but the district round City Hall, whose blocks are built close.
-    let lawns = garden.iter().filter(|&&g| g).count();
-    assert!(garden.len() == 4 && lawns >= 3, "{garden:?}");
+    assert!(garden.len() == 4 && garden.iter().all(|&g| g), "{garden:?}");
     assert!(real > 1_000, "{real}");
     assert_eq!(made, 0);
     let (garden, real, made) = lay(43.6500, -79.3820);
     println!("Toronto {garden:?} {real} {made}");
-    assert!(garden.iter().any(|&g| !g), "{garden:?}");
+    assert!(garden.contains(&false), "{garden:?}");
     assert!(real > 300, "{real}");
     assert_eq!(made, 0);
 }
