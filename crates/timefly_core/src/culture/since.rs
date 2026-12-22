@@ -4,6 +4,7 @@
 //! "Australian occupation since 1901 (British since 1788)" or
 //! "Canadian occupation since 1975 (British claim since 1707, Canadian claim
 //! since 1870)". See data/culture/political/README.md.
+use crate::deep_time::YearCe;
 
 const OCCUPATION: &str = " occupation";
 const CLAIM: &str = " claim";
@@ -49,9 +50,9 @@ fn hold(labels: &[String]) -> Option<(&str, Hold)> {
 
 /// The earliest time in (`before`, `after`] at which `holds` is still true,
 /// given that it is false at `before` and true at `after`.
-fn edge(mut before: f64, mut after: f64, holds: &mut impl FnMut(f64) -> bool) -> f64 {
+fn edge(mut before: YearCe, mut after: YearCe, holds: &mut impl FnMut(YearCe) -> bool) -> YearCe {
     while after - before > DAY {
-        let mid = (before + after) / 2.;
+        let mid = YearCe((before.0 + after.0) / 2.);
         if holds(mid) {
             after = mid;
         } else {
@@ -62,7 +63,7 @@ fn edge(mut before: f64, mut after: f64, holds: &mut impl FnMut(f64) -> bool) ->
 }
 
 /// The year a run that holds at `year` began, found by probing back.
-fn run_start(year: f64, holds: &mut impl FnMut(f64) -> bool) -> f64 {
+fn run_start(year: YearCe, holds: &mut impl FnMut(YearCe) -> bool) -> YearCe {
     let mut after = year;
     while year - after < REACH {
         let before = after - STEP;
@@ -80,8 +81,8 @@ fn run_start(year: f64, holds: &mut impl FnMut(f64) -> bool) -> f64 {
 const LINKS: usize = 12;
 
 /// A year as captions write it: "1788", or "63 BCE" for astronomical year −62.
-fn year_text(year: f64) -> String {
-    let year = year.floor();
+fn year_text(year: YearCe) -> String {
+    let year = year.0.floor();
     if year < 1. {
         format!("{} BCE", 1. - year)
     } else {
@@ -95,11 +96,11 @@ fn year_text(year: f64) -> String {
 fn run_of(
     who: &str,
     kind: Hold,
-    year: f64,
-    at: &mut impl FnMut(f64) -> Vec<String>,
-    start: &mut impl FnMut(&str, f64) -> Option<f64>,
-) -> f64 {
-    let mut same = |y: f64| hold(&at(y)) == Some((who, kind));
+    year: YearCe,
+    at: &mut impl FnMut(YearCe) -> Vec<String>,
+    start: &mut impl FnMut(&str, YearCe) -> Option<YearCe>,
+) -> YearCe {
+    let mut same = |y: YearCe| hold(&at(y)) == Some((who, kind));
     match (kind == Hold::Occupation)
         .then(|| start(who, year))
         .flatten()
@@ -114,10 +115,10 @@ fn run_of(
 /// when each run began. A gap shorter than `STEP` does not break it.
 fn runs(
     current: &str,
-    since: f64,
-    at: &mut impl FnMut(f64) -> Vec<String>,
-    start: &mut impl FnMut(&str, f64) -> Option<f64>,
-) -> Vec<(String, Hold, f64)> {
+    since: YearCe,
+    at: &mut impl FnMut(YearCe) -> Vec<String>,
+    start: &mut impl FnMut(&str, YearCe) -> Option<YearCe>,
+) -> Vec<(String, Hold, YearCe)> {
     let mut runs = vec![(current.to_owned(), Hold::Occupation, since)];
     let mut began = since;
     for _ in 0..LINKS {
@@ -137,8 +138,8 @@ fn runs(
 
 /// Each `(who, kind)` of the runs once, at the start of its first run, oldest
 /// first.
-fn holds(runs: Vec<(String, Hold, f64)>) -> Vec<(String, Hold, f64)> {
-    let mut firsts: Vec<(String, Hold, f64)> = Vec::new();
+fn holds(runs: Vec<(String, Hold, YearCe)>) -> Vec<(String, Hold, YearCe)> {
+    let mut firsts: Vec<(String, Hold, YearCe)> = Vec::new();
     for (who, kind, from) in runs.into_iter().rev() {
         if !firsts.iter().any(|(w, k, _)| *w == who && *k == kind) {
             firsts.push((who, kind, from));
@@ -152,9 +153,9 @@ fn holds(runs: Vec<(String, Hold, f64)>) -> Vec<(String, Hold, f64)> {
 /// `start` gives a run's start where the data records it.
 pub(super) fn dated(
     mut labels: Vec<String>,
-    year: f64,
-    mut at: impl FnMut(f64) -> Vec<String>,
-    mut start: impl FnMut(&str, f64) -> Option<f64>,
+    year: YearCe,
+    mut at: impl FnMut(YearCe) -> Vec<String>,
+    mut start: impl FnMut(&str, YearCe) -> Option<YearCe>,
 ) -> Vec<String> {
     let Some(current) = occupier(&labels).map(str::to_owned) else {
         return labels;
@@ -196,7 +197,7 @@ pub(super) fn dated(
 
 /// The earlier occupiers and claims, oldest first, all of them (Tony, 17
 /// December 2026: no cap).
-fn bracket(earlier: &[(String, Hold, f64)]) -> String {
+fn bracket(earlier: &[(String, Hold, YearCe)]) -> String {
     earlier
         .iter()
         .map(|(who, kind, from)| match kind {
@@ -250,7 +251,7 @@ pub(super) fn undated(line: &str) -> String {
 mod tests {
     use super::*;
 
-    fn line(year: f64) -> Vec<String> {
+    fn line(year: YearCe) -> Vec<String> {
         let who = if year >= 1901. {
             "Australian occupation"
         } else if year >= 1788.07 {
@@ -276,25 +277,25 @@ mod tests {
     #[test]
     fn an_occupation_names_its_start_and_the_first_occupiers() {
         assert_eq!(
-            dated(line(2026.5), 2026.5, line, |_, _| None),
+            dated(line(YearCe(2026.5)), YearCe(2026.5), line, |_, _| None),
             [
                 "Sydney",
                 "Australian occupation since 1901 (British since 1788)"
             ]
         );
         assert_eq!(
-            dated(line(1850.), 1850., line, |_, _| None),
+            dated(line(YearCe(1850.)), YearCe(1850.), line, |_, _| None),
             ["Sydney", "British occupation since 1788"]
         );
         assert_eq!(
-            dated(line(1700.), 1700., line, |_, _| None),
+            dated(line(YearCe(1700.)), YearCe(1700.), line, |_, _| None),
             ["Sydney", "Eora Country"]
         );
     }
 
     #[test]
     fn the_same_occupier_again_names_the_first_start_and_the_others_between() {
-        let at = |year: f64| {
+        let at = |year: YearCe| {
             let who = if (1922.99..1991.99).contains(&year) {
                 "Soviet"
             } else if year >= 1632.5 {
@@ -305,14 +306,14 @@ mod tests {
             vec!["Sakha lands".to_owned(), format!("{who} occupation")]
         };
         assert_eq!(
-            dated(at(2026.), 2026., at, |_, _| None),
+            dated(at(YearCe(2026.)), YearCe(2026.), at, |_, _| None),
             [
                 "Sakha lands",
                 "Russian occupation since 1632 (Soviet since 1922)"
             ]
         );
         assert_eq!(
-            dated(at(1950.), 1950., at, |_, _| None),
+            dated(at(YearCe(1950.)), YearCe(1950.), at, |_, _| None),
             [
                 "Sakha lands",
                 "Soviet occupation since 1922 (Russian since 1632)"
@@ -356,7 +357,7 @@ mod tests {
 
     #[test]
     fn a_long_run_names_every_earlier_occupier() {
-        let at = |y: f64| {
+        let at = |y: YearCe| {
             let who = match y {
                 y if y >= 1950. => "E",
                 y if y >= 1900. => "D",
@@ -368,11 +369,11 @@ mod tests {
             vec![format!("{who} occupation")]
         };
         assert_eq!(
-            dated(at(1960.), 1960., at, |_, _| None),
+            dated(at(YearCe(1960.)), YearCe(1960.), at, |_, _| None),
             ["E occupation since 1950 (A since 1750, B since 1800, C since 1850, D since 1900)"]
         );
         assert_eq!(
-            dated(at(1910.), 1910., at, |_, _| None),
+            dated(at(YearCe(1910.)), YearCe(1910.), at, |_, _| None),
             ["D occupation since 1900 (A since 1750, B since 1800, C since 1850)"]
         );
     }
@@ -381,7 +382,7 @@ mod tests {
     fn known_starts_skip_the_probe_and_early_years_read_bce() {
         // Roman rule over Egypt from 30 BCE (astronomical −29), Ptolemaic
         // from 305 BCE (−304); the borders give both starts outright.
-        let egypt = |y: f64| {
+        let egypt = |y: YearCe| {
             let who = if y >= -29. {
                 "Roman occupation"
             } else if y >= -304. {
@@ -393,15 +394,15 @@ mod tests {
         };
         let mut probes = 0;
         let line = dated(
-            egypt(300.),
-            300.,
+            egypt(YearCe(300.)),
+            YearCe(300.),
             |y| {
                 probes += 1;
                 egypt(y)
             },
             |who, _| match who {
-                "Roman" => Some(-29.),
-                "Ptolemaic" => Some(-304.),
+                "Roman" => Some(YearCe(-29.)),
+                "Ptolemaic" => Some(YearCe(-304.)),
                 _ => None,
             },
         );
@@ -415,7 +416,7 @@ mod tests {
 
     #[test]
     fn prior_claims_appear_without_pulling_back_the_occupation_year() {
-        let nunavik = |y: f64| {
+        let nunavik = |y: YearCe| {
             let label = if y >= 1975.86 {
                 "Canadian occupation"
             } else if y >= 1870.5 {
@@ -429,7 +430,7 @@ mod tests {
             };
             vec!["Quebec".to_owned(), label.to_owned()]
         };
-        let line = dated(nunavik(2026.), 2026., nunavik, |_, _| None);
+        let line = dated(nunavik(YearCe(2026.)), YearCe(2026.), nunavik, |_, _| None);
         assert_eq!(
             line,
             [
@@ -450,14 +451,14 @@ mod tests {
         );
         // A current claim line stays undated.
         assert_eq!(
-            dated(nunavik(1950.), 1950., nunavik, |_, _| None),
+            dated(nunavik(YearCe(1950.)), YearCe(1950.), nunavik, |_, _| None),
             ["Quebec", "Canadian claim"]
         );
     }
 
     #[test]
     fn claim_then_occupation_by_the_same_power_keeps_both_when_years_differ() {
-        let at = |y: f64| {
+        let at = |y: YearCe| {
             let label = if y >= 1901. {
                 "Australian occupation"
             } else if y >= 1835. {
@@ -470,14 +471,14 @@ mod tests {
             vec![label.to_owned()]
         };
         assert_eq!(
-            dated(at(1950.), 1950., at, |_, _| None),
+            dated(at(YearCe(1950.)), YearCe(1950.), at, |_, _| None),
             ["Australian occupation since 1901 (British claim since 1788, British since 1835)"]
         );
     }
 
     #[test]
     fn same_year_claim_and_occupation_omits_the_redundant_claim() {
-        let dakhla = |y: f64| {
+        let dakhla = |y: YearCe| {
             let label = if y >= 1884.98 {
                 "Spanish occupation"
             } else if y >= 1884. {
@@ -488,14 +489,14 @@ mod tests {
             vec!["Western Sahara".to_owned(), label.to_owned()]
         };
         assert_eq!(
-            dated(dakhla(1929.), 1929., dakhla, |_, _| None),
+            dated(dakhla(YearCe(1929.)), YearCe(1929.), dakhla, |_, _| None),
             ["Western Sahara", "Spanish occupation since 1884"]
         );
     }
 
     #[test]
     fn virginia_charter_claim_is_ignored() {
-        let at = |y: f64| {
+        let at = |y: YearCe| {
             if y >= 1620. {
                 vec!["English occupation".to_owned()]
             } else {
@@ -503,7 +504,7 @@ mod tests {
             }
         };
         assert_eq!(
-            dated(at(1630.), 1630., at, |_, _| None),
+            dated(at(YearCe(1630.)), YearCe(1630.), at, |_, _| None),
             ["English occupation since 1620"]
         );
     }
@@ -512,11 +513,11 @@ mod tests {
     #[test]
     fn a_run_without_a_start_ends_at_the_reach() {
         let mut probes = 0;
-        let start = run_start(2000., &mut |_| {
+        let start = run_start(YearCe(2000.), &mut |_| {
             probes += 1;
             true
         });
-        assert!((2000. - start - REACH).abs() <= STEP, "{start}");
+        assert!((2000. - start.0 - REACH).abs() <= STEP, "{start}");
         assert!(f64::from(probes) <= REACH / STEP + 2., "{probes}");
     }
 
@@ -525,44 +526,48 @@ mod tests {
     fn a_run_steps_over_a_one_day_hole() {
         let hole = 2000. - 3. * STEP;
         let start = |width: f64| {
-            run_start(2000., &mut |y: f64| {
+            run_start(YearCe(2000.), &mut |y: YearCe| {
                 y >= 1900. && !(y > hole - width && y <= hole)
             })
         };
         assert!(
-            (start(DAY * 0.9) - 1900.).abs() < 0.01,
+            (start(DAY * 0.9).0 - 1900.).abs() < 0.01,
             "{}",
             start(DAY * 0.9)
         );
-        assert!((start(DAY * 3.) - hole).abs() < 0.01, "{}", start(DAY * 3.));
+        assert!(
+            (start(DAY * 3.).0 - hole).abs() < 0.01,
+            "{}",
+            start(DAY * 3.)
+        );
     }
 
     #[test]
     fn a_year_reads_as_bce_from_astronomical_zero_back() {
-        assert_eq!(year_text(1.), "1");
-        assert_eq!(year_text(1788.9), "1788");
-        assert_eq!(year_text(0.5), "1 BCE");
-        assert_eq!(year_text(-62.), "63 BCE");
+        assert_eq!(year_text(YearCe(1.)), "1");
+        assert_eq!(year_text(YearCe(1788.9)), "1788");
+        assert_eq!(year_text(YearCe(0.5)), "1 BCE");
+        assert_eq!(year_text(YearCe(-62.)), "63 BCE");
     }
 
     /// A start the borders know is used only for the occupier shown, and only if it is past.
     #[test]
     fn a_known_start_needs_the_caption_to_agree() {
-        let mut at = |y: f64| line(y);
+        let mut at = |y: YearCe| line(y);
         let mut run = |known: f64| {
             run_of(
                 "Australian",
                 Hold::Occupation,
-                2000.,
+                YearCe(2000.),
                 &mut at,
-                &mut |_, _| Some(known),
+                &mut |_, _| Some(YearCe(known)),
             )
         };
         assert_eq!(run(1950.), 1950.);
         assert!(
-            (run(1850.) - 1901.).abs() < 0.01,
+            (run(1850.).0 - 1901.).abs() < 0.01,
             "the British held it then"
         );
-        assert!((run(2010.) - 1901.).abs() < 0.01, "not begun yet");
+        assert!((run(2010.).0 - 1901.).abs() < 0.01, "not begun yet");
     }
 }

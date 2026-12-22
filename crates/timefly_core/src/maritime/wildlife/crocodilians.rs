@@ -4,7 +4,7 @@ use super::*;
 use crate::maritime::drawn::{DrawnWater, drawn_water_at};
 use crate::terrain::blended_height_m;
 
-fn range(age: f64, lat: f64, lon: f64) -> bool {
+fn range(YearsBp(age): YearsBp, lat: f64, lon: f64) -> bool {
     if age <= 8e6 && (25. ..=35.5).contains(&lat) && (-98. ..=-75.).contains(&lon) {
         // Gulf and Atlantic coastal plains and lower Mississippi valley.
         return lat <= 32.5 || (-92. ..=-89.).contains(&lon) || lon > -82. + (lat - 32.5) * 1.4;
@@ -28,7 +28,7 @@ enum Habitat {
     Both,
 }
 
-fn crocodile(age: f64, lat: f64, lon: f64) -> Option<Habitat> {
+fn crocodile(YearsBp(age): YearsBp, lat: f64, lon: f64) -> Option<Habitat> {
     if age > 5e6 {
         return None;
     }
@@ -149,8 +149,8 @@ pub(super) fn scan(
             continue;
         }
         let (lat, lon) = geo_to_latlon(render_to_geo(cell.dir));
-        let gator = range(age, lat, lon);
-        let croc = crocodile(age, lat, lon);
+        let gator = range(YearsBp(age), lat, lon);
+        let croc = crocodile(YearsBp(age), lat, lon);
         if !gator && croc.is_none() {
             continue;
         }
@@ -190,31 +190,31 @@ mod tests {
     use super::*;
     #[test]
     fn wildlife_crocodile_ranges() {
-        assert!(crocodile(5e6, -15., 25.) == Some(Habitat::Inland));
-        assert!(crocodile(5e6 + 1., -15., 25.).is_none());
-        assert!(crocodile(0., -12., 132.) == Some(Habitat::Both));
-        assert!(crocodile(3e6, 25., -81.) == Some(Habitat::Coastal));
-        assert!(crocodile(3e6 + 1., 25., -81.).is_none());
-        assert!(crocodile(0., 30., 114.).is_none());
-        assert!(crocodile(0., -3., -60.).is_none());
+        assert!(crocodile(YearsBp(5e6), -15., 25.) == Some(Habitat::Inland));
+        assert!(crocodile(YearsBp(5e6 + 1.), -15., 25.).is_none());
+        assert!(crocodile(YearsBp(0.), -12., 132.) == Some(Habitat::Both));
+        assert!(crocodile(YearsBp(3e6), 25., -81.) == Some(Habitat::Coastal));
+        assert!(crocodile(YearsBp(3e6 + 1.), 25., -81.).is_none());
+        assert!(crocodile(YearsBp(0.), 30., 114.).is_none());
+        assert!(crocodile(YearsBp(0.), -3., -60.).is_none());
     }
     #[test]
     fn wildlife_alligator_ranges() {
-        assert!(range(8e6, 29., -82.));
-        assert!(!range(8e6 + 1., 29., -82.));
-        assert!(range(0., 30.9, 118.8));
-        assert!(range(129_000., 30., 114.));
-        assert!(!range(129_001., 30., 114.));
-        assert!(!range(0., 30., 114.));
-        assert!(!range(0., 30., 31.));
-        assert!(!range(0., 35., -85.));
+        assert!(range(YearsBp(8e6), 29., -82.));
+        assert!(!range(YearsBp(8e6 + 1.), 29., -82.));
+        assert!(range(YearsBp(0.), 30.9, 118.8));
+        assert!(range(YearsBp(129_000.), 30., 114.));
+        assert!(!range(YearsBp(129_001.), 30., 114.));
+        assert!(!range(YearsBp(0.), 30., 114.));
+        assert!(!range(YearsBp(0.), 30., 31.));
+        assert!(!range(YearsBp(0.), 35., -85.));
     }
 
     /// Every coast and river the rows name has its crocodiles, and the places just outside them
     /// (over the sea, up in the hills, on the wrong side of an ocean) have none.
     #[test]
     fn wildlife_crocodiles_by_place() {
-        let at = |lat, lon| crocodile(0., lat, lon);
+        let at = |lat, lon| crocodile(YearsBp(0.), lat, lon);
         for (place, lat, lon) in [
             ("Okavango", -19., 23.),
             ("Madagascar", -18., 47.),
@@ -275,8 +275,8 @@ mod tests {
             (40., 116., false, false),
             (25., 115., false, false),
         ] {
-            assert_eq!(range(99., lat, lon), today, "{lat} {lon} today");
-            assert_eq!(range(100., lat, lon), before, "{lat} {lon} before");
+            assert_eq!(range(YearsBp(99.), lat, lon), today, "{lat} {lon} today");
+            assert_eq!(range(YearsBp(100.), lat, lon), before, "{lat} {lon} before");
         }
     }
 }

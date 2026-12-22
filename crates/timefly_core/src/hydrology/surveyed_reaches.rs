@@ -28,6 +28,7 @@ use bevy_math::DVec3;
 use serde::Deserialize;
 
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
+use crate::table_read::{Fault, ReadError};
 
 /// The shipped reaches' JSON.
 pub const SURVEYED_REACHES_JSON: &str =
@@ -84,13 +85,13 @@ impl Reach {
         locate(&self.points, (lat, lon)).2 <= reach_m
     }
 
-    fn check(&self) -> Result<(), String> {
+    fn check(&self) -> Result<(), Fault> {
         let [w, s, e, n] = self.bbox;
         if !(w < e && s < n && (-180.0..=180.0).contains(&w) && (-90.0..=90.0).contains(&s)) {
-            return Err(format!("{}: a bad box", self.id));
+            return Err(Fault::rule("a bad box"));
         }
         if self.points.len() < 2 || self.source.trim().is_empty() {
-            return Err(format!("{}: needs two points and a source", self.id));
+            return Err(Fault::rule("needs two points and a source"));
         }
         // Every point in the box (a little rounding at its edges allowed).
         if let Some(p) = self
@@ -98,7 +99,7 @@ impl Reach {
             .iter()
             .find(|[lat, lon]| !self.contains_with_margin(*lat, *lon, 1e-4))
         {
-            return Err(format!("{}: {p:?} lies outside the box", self.id));
+            return Err(Fault::rule(format!("{p:?} lies outside the box")));
         }
         Ok(())
     }
@@ -110,10 +111,10 @@ impl Reach {
 }
 
 /// Parses `{ "comment", "reaches": [{ "id", "name", "bbox", "source", "points" }] }`.
-pub fn parse(json: &str) -> Result<Vec<Reach>, String> {
-    let t: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse(json: &str) -> Result<Vec<Reach>, ReadError> {
+    let t: Table = serde_json::from_str(json)?;
     for r in &t.reaches {
-        r.check()?;
+        r.check().map_err(|f| f.at(&r.id))?;
     }
     Ok(t.reaches)
 }

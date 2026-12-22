@@ -330,16 +330,16 @@ fn the_layout_is_a_pure_function_of_the_site() {
 #[test]
 fn streets_are_laid_by_style_and_year() {
     use Surface::*;
-    assert_eq!(surfaces(Style::Medieval, 1526.0), (Cobbles, Earth));
-    assert_eq!(surfaces(Style::Medieval, 1776.0), (Setts, Cobbles));
-    assert_eq!(surfaces(Style::Modern, 1929.0), (Macadam, Setts));
-    assert_eq!(surfaces(Style::Wards, 1776.0), (Earth, Earth));
-    assert_eq!(surfaces(Style::Medina, 1776.0), (Earth, Earth));
-    assert_eq!(surfaces(Style::Castrum, 100.0), (Stone, Stone));
-    assert_eq!(surfaces(Style::Plaza, 1500.0), (Plaster, Earth));
-    assert_eq!(surfaces(Style::Colonial, 1700.0), (Earth, Earth));
-    assert_eq!(surfaces(Style::Grid, 1776.0), (Earth, Earth));
-    assert_eq!(surfaces(Style::Lagoon, 1526.0), (Stone, Stone));
+    assert_eq!(surfaces(Style::Medieval, YearCe(1526.0)), (Cobbles, Earth));
+    assert_eq!(surfaces(Style::Medieval, YearCe(1776.0)), (Setts, Cobbles));
+    assert_eq!(surfaces(Style::Modern, YearCe(1929.0)), (Macadam, Setts));
+    assert_eq!(surfaces(Style::Wards, YearCe(1776.0)), (Earth, Earth));
+    assert_eq!(surfaces(Style::Medina, YearCe(1776.0)), (Earth, Earth));
+    assert_eq!(surfaces(Style::Castrum, YearCe(100.0)), (Stone, Stone));
+    assert_eq!(surfaces(Style::Plaza, YearCe(1500.0)), (Plaster, Earth));
+    assert_eq!(surfaces(Style::Colonial, YearCe(1700.0)), (Earth, Earth));
+    assert_eq!(surfaces(Style::Grid, YearCe(1776.0)), (Earth, Earth));
+    assert_eq!(surfaces(Style::Lagoon, YearCe(1526.0)), (Stone, Stone));
     let code = Surface::code(Setts, Cobbles, 11.0);
     assert_eq!((code & 15, code >> 4 & 15, code >> 8), (2, 1, 11));
 }
@@ -846,10 +846,10 @@ fn vijayanagars_bazaar_streets_are_recorded_and_dated() {
             b.temple
         );
     }
-    assert_eq!(city_bazaars("Vijayanagar", 1400.0), 0b0001);
-    assert_eq!(city_bazaars("Vijayanagar", 1526.0), 0b1011);
-    assert_eq!(city_bazaars("Vijayanagar", 1560.0), 0b1111);
-    assert_eq!(city_bazaars("Madurai", 1560.0), 0);
+    assert_eq!(city_bazaars("Vijayanagar", YearCe(1400.0)), 0b0001);
+    assert_eq!(city_bazaars("Vijayanagar", YearCe(1526.0)), 0b1011);
+    assert_eq!(city_bazaars("Vijayanagar", YearCe(1560.0)), 0b1111);
+    assert_eq!(city_bazaars("Madurai", YearCe(1560.0)), 0);
 }
 
 /// Vijayanagar's field holds one rect for each bazaar street, from its gateway to its end and
@@ -916,34 +916,34 @@ fn suburban_plans_are_post_war_and_preserve_dense_centres_and_special_plans() {
         core: 255,
         ..full(Style::Metro)
     };
-    assert!(!dense.suburban(Style::Metro, 2026., 300.));
-    assert!(!dense.suburban(Style::Metro, 2026., 4000.));
+    assert!(!dense.suburban(Style::Metro, YearCe(2026.), 300.));
+    assert!(!dense.suburban(Style::Metro, YearCe(2026.), 4000.));
     let outer = District {
         core: 190,
         ..full(Style::Metro)
     };
-    assert!(!outer.suburban(Style::Metro, 2026., 300.));
-    assert!(outer.suburban(Style::Metro, 2026., 4000.));
-    assert!(full(Style::Grid).suburban(Style::Grid, 2026., 900.));
+    assert!(!outer.suburban(Style::Metro, YearCe(2026.), 300.));
+    assert!(outer.suburban(Style::Metro, YearCe(2026.), 4000.));
+    assert!(full(Style::Grid).suburban(Style::Grid, YearCe(2026.), 900.));
     for style in [Style::Lagoon, Style::TempleTown, Style::Medina] {
-        assert!(!outer.suburban(style, 2026., 4000.));
+        assert!(!outer.suburban(style, YearCe(2026.), 4000.));
     }
     for year in [1900., 1929., 1949., 2027.] {
-        assert!(!outer.suburban(Style::Metro, year, 4000.));
+        assert!(!outer.suburban(Style::Metro, YearCe(year), 4000.));
     }
     // The 1991 stop's car suburbs, as the Present's.
-    assert!(outer.suburban(Style::Metro, 1991., 4000.));
+    assert!(outer.suburban(Style::Metro, YearCe(1991.), 4000.));
     // Karachi's outskirts are as crowded as its centre (GHS-POP: 462 a hectare).
     let karachi = District {
         per_ha: 462.0,
         ..full(Style::Metro)
     };
-    assert!(!karachi.suburban(Style::Metro, 2026., 4000.));
+    assert!(!karachi.suburban(Style::Metro, YearCe(2026.), 4000.));
     let new_york = District {
         per_ha: 103.0,
         ..full(Style::Metro)
     };
-    assert!(new_york.suburban(Style::Metro, 2026., 4000.));
+    assert!(new_york.suburban(Style::Metro, YearCe(2026.), 4000.));
 }
 
 #[test]
@@ -960,17 +960,17 @@ fn brownstones_follow_neighbourhoods_and_construction_eras() {
         (42.653, -73.764),
         (39.948, -75.174),
     ] {
-        assert!(brownstone_share(lat, lon, 2026.) >= 0.3);
-        assert_eq!(brownstone_share(lat, lon, 1830.), 0.);
+        assert!(brownstone_share(lat, lon, YearCe(2026.)) >= 0.3);
+        assert_eq!(brownstone_share(lat, lon, YearCe(1830.)), 0.);
     }
-    assert_eq!(brownstone_share(40.747, -73.947, 1860.), 0.);
+    assert_eq!(brownstone_share(40.747, -73.947, YearCe(1860.)), 0.);
     for (lat, lon) in [
         (40.71, -73.76),
         (41.88, -87.63),
         (42., -73.),
         (51.51, -0.12),
     ] {
-        assert_eq!(brownstone_share(lat, lon, 2026.), 0.);
+        assert_eq!(brownstone_share(lat, lon, YearCe(2026.)), 0.);
     }
 }
 
@@ -1106,7 +1106,7 @@ fn districts_host_playgrounds_by_their_year() {
         districts(&fp)
             .iter()
             .enumerate()
-            .filter_map(|(k, _)| hosts(Style::Modern, year, 31 * k as u32 + 5))
+            .filter_map(|(k, _)| hosts(Style::Modern, YearCe(year), 31 * k as u32 + 5))
             .collect::<Vec<_>>()
     };
     assert!(hosted(1857.0).is_empty());
@@ -1235,21 +1235,33 @@ fn squares_and_hospitals_by_style_year_and_core() {
     let share = |f: &dyn Fn(u32) -> bool| {
         (0..n).filter(|&s| f(s * 7_919 + 3)).count() as f64 / f64::from(n)
     };
-    let got = share(&|s| square(Style::Modern, 1950.0, 230, s));
+    let got = share(&|s| square(Style::Modern, YearCe(1950.0), 230, s));
     assert!((got - SQUARE_SHARE).abs() < 0.03, "{got}");
-    assert_eq!(share(&|s| square(Style::Modern, 1950.0, 100, s)), 0.0);
-    assert_eq!(share(&|s| square(Style::Modern, 1857.0, 230, s)), 0.0);
-    assert_eq!(share(&|s| square(Style::Medieval, 1950.0, 230, s)), 0.0);
-    let got = share(&|s| hospital(Style::Metro, 1991.0, s).is_some());
-    assert!((got - HOSPITAL_SHARE).abs() < 0.015, "{got}");
-    assert_eq!(share(&|s| hospital(Style::Wards, 1950.0, s).is_some()), 0.0);
     assert_eq!(
-        share(&|s| hospital(Style::Modern, 1857.0, s).is_some()),
+        share(&|s| square(Style::Modern, YearCe(1950.0), 100, s)),
+        0.0
+    );
+    assert_eq!(
+        share(&|s| square(Style::Modern, YearCe(1857.0), 230, s)),
+        0.0
+    );
+    assert_eq!(
+        share(&|s| square(Style::Medieval, YearCe(1950.0), 230, s)),
+        0.0
+    );
+    let got = share(&|s| hospital(Style::Metro, YearCe(1991.0), s).is_some());
+    assert!((got - HOSPITAL_SHARE).abs() < 0.015, "{got}");
+    assert_eq!(
+        share(&|s| hospital(Style::Wards, YearCe(1950.0), s).is_some()),
+        0.0
+    );
+    assert_eq!(
+        share(&|s| hospital(Style::Modern, YearCe(1857.0), s).is_some()),
         0.0
     );
     let design = |year| (0..n).find_map(|s| hospital(Style::Grid, year, s));
-    assert_eq!(design(1950.0), Some(Design::WardHospital));
-    assert_eq!(design(1991.0), Some(Design::Hospital));
+    assert_eq!(design(YearCe(1950.0)), Some(Design::WardHospital));
+    assert_eq!(design(YearCe(1991.0)), Some(Design::Hospital));
 }
 
 /// A district with a hospital gives it a whole block on built ground: no house overlaps it,
@@ -1315,36 +1327,42 @@ fn worship_stations_and_water_towers_by_style_year_and_region() {
     let share = |f: &dyn Fn(u32) -> bool| {
         (0..n).filter(|&s| f(s * 7_919 + 3)).count() as f64 / f64::from(n)
     };
-    let w = share(&|s| worship(Style::Modern, 1929.0, 40.73, -73.96, s).is_some());
+    let w = share(&|s| worship(Style::Modern, YearCe(1929.0), 40.73, -73.96, s).is_some());
     assert!((w - WORSHIP_SHARE).abs() < 0.03, "{w}");
     assert_eq!(
-        share(&|s| worship(Style::Modern, 1650.0, 40.73, -73.96, s).is_some()),
+        share(&|s| worship(Style::Modern, YearCe(1650.0), 40.73, -73.96, s).is_some()),
         0.0
     );
     assert_eq!(
-        share(&|s| worship(Style::Medieval, 1929.0, 48.86, 2.35, s).is_some()),
+        share(&|s| worship(Style::Medieval, YearCe(1929.0), 48.86, 2.35, s).is_some()),
         0.0
     );
 
-    let f = share(&|s| station(Style::Modern, 1857.0, s) == Some(Design::FireStation));
-    let p = share(&|s| station(Style::Modern, 1857.0, s) == Some(Design::PoliceStation));
+    let f = share(&|s| station(Style::Modern, YearCe(1857.0), s) == Some(Design::FireStation));
+    let p = share(&|s| station(Style::Modern, YearCe(1857.0), s) == Some(Design::PoliceStation));
     assert!((f - FIRE_STATION_SHARE).abs() < 0.02, "{f}");
     assert!((p - POLICE_STATION_SHARE).abs() < 0.02, "{p}");
-    assert_eq!(share(&|s| station(Style::Modern, 1840.0, s).is_some()), 0.0);
-    assert_eq!(share(&|s| station(Style::Medina, 1950.0, s).is_some()), 0.0);
+    assert_eq!(
+        share(&|s| station(Style::Modern, YearCe(1840.0), s).is_some()),
+        0.0
+    );
+    assert_eq!(
+        share(&|s| station(Style::Medina, YearCe(1950.0), s).is_some()),
+        0.0
+    );
 
-    let wt = share(&|s| district_water_tower(Style::Metro, 1991.0, 100, 40.73, -73.96, s));
+    let wt = share(&|s| district_water_tower(Style::Metro, YearCe(1991.0), 100, 40.73, -73.96, s));
     assert!((wt - MUNICIPAL_WATER_TOWER_SHARE).abs() < 0.015, "{wt}");
     assert_eq!(
-        share(&|s| district_water_tower(Style::Metro, 1991.0, 220, 40.73, -73.96, s)),
+        share(&|s| district_water_tower(Style::Metro, YearCe(1991.0), 220, 40.73, -73.96, s)),
         0.0
     );
     assert_eq!(
-        share(&|s| district_water_tower(Style::Metro, 1857.0, 100, 40.73, -73.96, s)),
+        share(&|s| district_water_tower(Style::Metro, YearCe(1857.0), 100, 40.73, -73.96, s)),
         0.0
     );
     assert_eq!(
-        share(&|s| district_water_tower(Style::Metro, 1991.0, 100, 35.68, 139.77, s)),
+        share(&|s| district_water_tower(Style::Metro, YearCe(1991.0), 100, 35.68, 139.77, s)),
         0.0
     );
 }
@@ -1430,14 +1448,14 @@ fn central_districts_signal_their_corner_from_the_1920s() {
         ..full(Style::Metro)
     };
     let s = site(Style::Metro, d(200), 7);
-    let (at, dirs, half) = corner_signal(d(200), &s, 1929.0).unwrap();
+    let (at, dirs, half) = corner_signal(d(200), &s, YearCe(1929.0)).unwrap();
     let edge = d(200).side_m() / 2.0;
     assert_eq!(at, [-edge, -edge]);
     assert_eq!(dirs[0], [1.0, 0.0]);
     assert!((half - grain(Style::Metro).main_m / 2.0).abs() < 1e-9);
-    assert!(corner_signal(d(200), &s, 1857.0).is_none());
-    assert!(corner_signal(d(120), &s, 1929.0).is_none());
-    assert!(corner_signal(d(120), &s, 1950.0).is_some());
+    assert!(corner_signal(d(200), &s, YearCe(1857.0)).is_none());
+    assert!(corner_signal(d(120), &s, YearCe(1929.0)).is_none());
+    assert!(corner_signal(d(120), &s, YearCe(1950.0)).is_some());
 }
 
 #[test]
@@ -1447,11 +1465,11 @@ fn dense_downtown_cores_stay_paved_beyond_1200m() {
         per_ha: 60.0,
         ..full(Style::Modern)
     };
-    assert!(!make(211).suburban(Style::Modern, 2026.0, 6_880.0));
-    assert!(!make(200).suburban(Style::Modern, 2026.0, 2_000.0));
-    assert!(make(199).suburban(Style::Modern, 2026.0, 2_000.0));
-    assert!(!make(180).suburban(Style::Modern, 2026.0, 800.0));
-    assert!(make(140).suburban(Style::Modern, 2026.0, 400.0));
+    assert!(!make(211).suburban(Style::Modern, YearCe(2026.0), 6_880.0));
+    assert!(!make(200).suburban(Style::Modern, YearCe(2026.0), 2_000.0));
+    assert!(make(199).suburban(Style::Modern, YearCe(2026.0), 2_000.0));
+    assert!(!make(180).suburban(Style::Modern, YearCe(2026.0), 800.0));
+    assert!(make(140).suburban(Style::Modern, YearCe(2026.0), 400.0));
 }
 
 #[test]
@@ -1550,7 +1568,7 @@ fn cairo_unesco_core_mosque_density_and_khedivial_downtown_across_eras() {
     let mut mosques = 0usize;
     let core_1526 = 80usize;
     for seed in 0..core_1526 as u32 {
-        if worship(Style::Medina, 1526.0, 30.0457, 31.2627, seed)
+        if worship(Style::Medina, YearCe(1526.0), 30.0457, 31.2627, seed)
             == Some(crate::settlement::architecture::Design::Mosque)
         {
             mosques += 1;
@@ -1984,7 +2002,7 @@ fn places_of_worship_keep_their_faiths_size() {
 fn brownstones_thin_toward_a_neighbourhoods_edge() {
     use crate::settlement::architecture::brownstone_share;
     // Rittenhouse, 1.1 km in radius, alone in Philadelphia.
-    let north = |of: f64| brownstone_share(39.948 + 1.1 * of / 111.2, -75.174, 1900.0);
+    let north = |of: f64| brownstone_share(39.948 + 1.1 * of / 111.2, -75.174, YearCe(1900.0));
     for (of, want) in [
         (0.0, 0.35),
         (0.6, 0.35),

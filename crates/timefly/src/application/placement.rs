@@ -1,5 +1,5 @@
 //! Flight writes distinguish continuous movement from discontinuous placement.
-use crate::application::flight::{FlyState, GlobeFlightState};
+use crate::application::flight::{FlyState, GlobeFlightState, flight_surface_m};
 use bevy::prelude::*;
 use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
 use timefly_core::flight::globe::GlobeFlight;
@@ -66,8 +66,7 @@ impl Arrival {
         match *self {
             Arrival::At(fly) => fly,
             Arrival::OverCentre { agl_m } => {
-                let ground =
-                    crate::fly_camera::flight_surface_m(grid, &LodSettings::region(), 0.0, 0.0);
+                let ground = flight_surface_m(grid, &LodSettings::region(), 0.0, 0.0);
                 let mut fly = FlyState::start(grid);
                 fly.pos_m.y = (ground + agl_m).min(REGION_CLOUD_BASE_M);
                 fly

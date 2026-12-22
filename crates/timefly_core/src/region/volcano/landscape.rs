@@ -1,6 +1,7 @@
 //! Summit cover, in each edifice's east/south frame. Dimensions are visual
 //! estimates for the 293 m field, not surveyed flow boundaries. See data/volcanoes.
 use super::{Deposit, VENTS, VolcanicSurface, YearsBp};
+use crate::deep_time::YearCe;
 use crate::region::grid::RegionGrid;
 
 // Bit 7 distinguishes exposed slopes from ordinary deposits of the same colour.
@@ -84,7 +85,7 @@ fn cover(id: &str, age: YearsBp, x: f64, z: f64, height: f64, rim: f64) -> Cover
         z,
         r: x.hypot(z) * (1. + 0.085 * edge),
         h: height + 38. * edge,
-        year: age.calendar_year(),
+        year: age.date(),
         age,
         rim,
         edge,
@@ -99,7 +100,7 @@ struct Spot {
     z: f64,
     r: f64,
     h: f64,
-    year: f64,
+    year: YearCe,
     age: YearsBp,
     rim: f64,
     /// The margin noise.

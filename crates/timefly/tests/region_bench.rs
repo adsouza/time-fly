@@ -23,7 +23,7 @@ use timefly::bench::region::{
 use timefly::bench::{bench_exit, record_summary};
 use timefly::data::{GlobeDataPlugin, GlobeLoadState};
 use timefly::hydro::{HydroPlugin, HydroSettings};
-use timefly::region::navigate::RegionNavigationPlugin;
+use timefly::navigation::RegionNavigationPlugin;
 use timefly::region::{GenMode, RegionPlugin, RegionSettings};
 use timefly::scene::GlobeRenderStatus;
 use timefly::terrain::{NoiseQuality, TerrainOptions};
@@ -938,10 +938,10 @@ fn bench_coast_runs_follow_real_coasts() {
 #[ignore = "needs the real bake and tiles"]
 fn plant_tiles_after_a_hops_fast_drop() {
     use bevy::math::{DVec2, DVec3};
+    use timefly::navigation::return_step_m;
     use timefly::plants::tiles::{PlantTiles, web_plant_budget};
     use timefly::plants::{PlantMaterial, PlantSettings, add_headless_plant_systems};
     use timefly::region::launch::launch_request;
-    use timefly::region::navigate::return_step_m;
     use timefly::region::{ActiveRegion, RegionState};
     use timefly::scatter::ScatterMaterial;
     use timefly::scene::PlantTier;

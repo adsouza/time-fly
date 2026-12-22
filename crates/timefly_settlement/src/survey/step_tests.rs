@@ -202,7 +202,12 @@ fn buildings_without_a_true_building_year_wait_for_1900() {
         (Layer::OsmBuildings, &medieval, 1655., false),
         (Layer::Buildings, &unknown, 1655., false),
     ] {
-        assert_eq!(misdated(layer, row, year), left_out, "{} in {year}", row.id);
+        assert_eq!(
+            misdated(layer, row, YearCe(year)),
+            left_out,
+            "{} in {year}",
+            row.id
+        );
     }
 }
 
@@ -241,7 +246,7 @@ fn an_old_house_just_off_a_drawn_shore_is_left_out() {
         (-60., 0, 1929., false, "a house on a later quay"),
     ] {
         assert_eq!(
-            afloat(&source.grid, form, year, &house_at(x)),
+            afloat(&source.grid, form, YearCe(year), &house_at(x)),
             left_out,
             "{why}"
         );
@@ -274,9 +279,9 @@ fn an_old_house_in_a_rivers_mouth_is_left_out_and_one_up_the_river_stays() {
     };
     let house = house_at(-60.);
     let mouth = grid(&|z| z < 100.);
-    assert!(afloat(&mouth.grid, 0, 1655., &house));
+    assert!(afloat(&mouth.grid, 0, YearCe(1655.), &house));
     let upriver = grid(&|_| true);
-    assert!(!afloat(&upriver.grid, 0, 1655., &house));
+    assert!(!afloat(&upriver.grid, 0, YearCe(1655.), &house));
 }
 
 #[test]

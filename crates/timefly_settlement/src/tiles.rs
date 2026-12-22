@@ -28,7 +28,7 @@
 
 use std::collections::HashSet;
 use std::sync::{Arc, RwLock};
-use timefly_core::deep_time::CalendarYear;
+use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::landmarks::params::Params;
 
 use crate::prelude::*;
@@ -249,7 +249,7 @@ impl PlacedBuilding {
                 self.building.footprint,
                 self.building.height_m,
                 &spec.frame().basis(),
-                spec.snapshot.calendar_year(),
+                spec.snapshot.date(),
             )
         {
             self.building.footprint = lot;
@@ -1290,7 +1290,7 @@ impl TileJob {
             return Stage::Field { next: 0 };
         };
         let age = source.grid.spec.snapshot;
-        let site = self.as_surveyed(basis, site, age.calendar_year());
+        let site = self.as_surveyed(basis, site, age.date());
         if let Some(d) = crate::suburbs::district(&site)
             && let Some(carry) = SiteCarry::new(basis, &site)
         {
@@ -1302,7 +1302,7 @@ impl TileJob {
                     &carry,
                     &self.survey,
                     age.year() == CalendarYear::PRESENT,
-                    age.calendar_year(),
+                    age.date(),
                 )
                 .with_modern_coverage(
                     self.modern_coverage.as_deref().unwrap_or(&[]),
@@ -1326,7 +1326,7 @@ impl TileJob {
         &self,
         basis: &timefly_core::region::frame::FrameBasis,
         site: Site,
-        year: f64,
+        year: YearCe,
     ) -> Site {
         let Some(centre) = basis.dir_to_local(site.centre) else {
             return site;
@@ -1681,7 +1681,7 @@ impl TileJob {
         use timefly_core::settlement::city::water_tower;
         use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_STEPPED};
 
-        let year = source.grid.spec.snapshot.calendar_year();
+        let year = source.grid.spec.snapshot.date();
         if year < water_tower::WATER_TOWERS_FROM_CE {
             return;
         }
@@ -1736,7 +1736,7 @@ impl TileJob {
         use timefly_core::settlement::city::badgir;
         use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_STEPPED};
 
-        let year = source.grid.spec.snapshot.calendar_year();
+        let year = source.grid.spec.snapshot.date();
         if year < badgir::BADGIRS_FROM_CE {
             return;
         }
@@ -1797,7 +1797,7 @@ impl TileJob {
         let SiteOrigin::Fabric(d) = site.origin else {
             return;
         };
-        let year = source.grid.spec.snapshot.calendar_year();
+        let year = source.grid.spec.snapshot.date();
         if !detail::sidewalks_in(year) {
             return;
         }

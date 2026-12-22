@@ -13,10 +13,13 @@ pub mod mesoamerica;
 pub mod modern;
 pub mod monuments;
 pub mod mughal;
+pub mod phases;
 pub mod sites;
 
 use serde::Deserialize;
 use serde_json::{Map, Value};
+
+use crate::table_read::{Fault, ReadError};
 
 /// A model that takes no parameters: its generator draws one fixed landmark.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -44,7 +47,7 @@ pub enum Params {
     #[serde(rename = "causeway")]
     Causeway(bridges::Causeway),
     #[serde(rename = "channel_terminal")]
-    ChannelTerminal(sites::GroundedSiteYear),
+    ChannelTerminal(phases::ChannelTerminal),
     #[serde(rename = "chrysler")]
     Chrysler(modern::Chrysler),
     #[serde(rename = "cliff_buddha")]
@@ -56,7 +59,7 @@ pub enum Params {
     #[serde(rename = "colosseum")]
     Colosseum(colosseum::Amphitheatre),
     #[serde(rename = "cultural_site")]
-    CulturalSite(sites::SiteYear),
+    CulturalSite(phases::CulturalSite),
     #[serde(rename = "daibutsu")]
     Daibutsu(modern::Daibutsu),
     #[serde(rename = "dam")]
@@ -66,7 +69,7 @@ pub enum Params {
     #[serde(rename = "etoile")]
     Etoile(modern::Etoile),
     #[serde(rename = "european_monument")]
-    EuropeanMonument(sites::GroundedSiteYear),
+    EuropeanMonument(phases::EuropeanMonument),
     #[serde(rename = "footprint_blocks")]
     FootprintBlocks(sites::FootprintBlocks),
     #[serde(rename = "formal_garden")]
@@ -112,7 +115,7 @@ pub enum Params {
     #[serde(rename = "mughal")]
     Mughal(mughal::Complex),
     #[serde(rename = "national_mall")]
-    NationalMall(sites::MallFeature),
+    NationalMall(phases::MallFeature),
     #[serde(rename = "neuschwanstein")]
     Neuschwanstein(sites::Year),
     #[serde(rename = "nubian_cemetery")]
@@ -150,7 +153,7 @@ pub enum Params {
     #[serde(rename = "rock_temple")]
     RockTemple(monuments::RockTemple),
     #[serde(rename = "roman_milecastle")]
-    RomanMilecastle(sites::Year),
+    RomanMilecastle(phases::RomanMilecastle),
     #[serde(rename = "sagrada_familia")]
     SagradaFamilia(gaudi::Church),
     #[serde(rename = "semuc_champey")]
@@ -303,18 +306,20 @@ impl Params {
 
     /// Parses `params` as the parameters of `model`; the error names the model and what is
     /// wrong with them.
-    pub fn parse(model: &str, params: Map<String, Value>) -> Result<Params, String> {
+    pub fn parse(model: &str, params: Map<String, Value>) -> Result<Params, ReadError> {
         let mut tagged = Map::new();
         tagged.insert("model".into(), Value::String(model.into()));
         tagged.insert("params".into(), Value::Object(params));
-        serde_json::from_value(Value::Object(tagged)).map_err(|e| format!("model {model}: {e}"))
+        serde_json::from_value(Value::Object(tagged))
+            .map_err(|e| Fault::Json(e).at(format_args!("model {model}")))
     }
 
     /// The lattice (m) on which the shell samples the drawn ground under the landmark, where
     /// the stage asks for one.
     pub fn ground_step_m(&self) -> Option<f32> {
         match self {
-            Params::ChannelTerminal(p) | Params::EuropeanMonument(p) => p.ground_step_m,
+            Params::ChannelTerminal(p) => p.ground_step_m,
+            Params::EuropeanMonument(p) => p.ground_step_m(),
             Params::HistoricSanctuary(p) | Params::SultanahmetPrecinct(p) => p.ground_step_m,
             Params::SurveyedLandscape(p) => p.ground_step_m,
             Params::RiverMonument(p) => p.ground_step_m,
@@ -349,9 +354,10 @@ impl Params {
         match self {
             Params::WorldSite(p) => Some(&p.site),
             Params::Carthage(p) | Params::LujiazuiTower(p) => Some(&p.site),
-            Params::ChannelTerminal(p) | Params::EuropeanMonument(p) => Some(&p.site),
-            Params::CulturalSite(p)
-            | Params::HistoricPrecinct(p)
+            Params::ChannelTerminal(p) => Some(&p.site),
+            Params::EuropeanMonument(p) => Some(p.site()),
+            Params::CulturalSite(p) => Some(p.site()),
+            Params::HistoricPrecinct(p)
             | Params::SurveyedMound(p)
             | Params::SurveyedParts(p)
             | Params::Westminster(p) => Some(&p.site),

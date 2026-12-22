@@ -6,6 +6,7 @@
 //! pale paving, though roofs cover a sixth of its ground (Tony's report, 2026-12-22). The
 //! surveyed roofs themselves tell the two apart.
 use std::collections::HashMap;
+use timefly_core::deep_time::YearCe;
 
 use bevy_math::DVec2;
 use timefly_core::settlement::architecture::brownstone_share;
@@ -99,7 +100,7 @@ pub fn as_surveyed(
     roofs: &SurveyedRoofs,
     centre: DVec2,
     [lat, lon]: [f64; 2],
-    year: f64,
+    year: YearCe,
 ) -> Site {
     let SiteOrigin::Fabric(d) = site.origin else {
         return site;
@@ -212,7 +213,7 @@ mod tests {
             let site = site(core_district(), style);
             as_surveyed(site, &houses(at, share * 625.0), at, KITCHENER, year)
         };
-        let kitchener = lay(0.17, Style::Metro, NOW);
+        let kitchener = lay(0.17, Style::Metro, YearCe(NOW));
         assert_eq!(lanes(&kitchener), Surface::Garden);
         assert!(crate::suburbs::district(&kitchener).is_some_and(|d| {
             d.main == Surface::Garden && d.worship.is_none() && !d.water_tower
@@ -225,7 +226,7 @@ mod tests {
             (0.17, Style::Metro, 1929.0),
         ] {
             assert_eq!(
-                lanes(&lay(share, style, year)),
+                lanes(&lay(share, style, YearCe(year))),
                 Surface::Macadam,
                 "{share} {year}"
             );
@@ -242,7 +243,7 @@ mod tests {
                 roofs,
                 at,
                 KITCHENER,
-                NOW,
+                YearCe(NOW),
             ))
         };
         assert_eq!(lay(core_district(), &roofs), Surface::Garden);

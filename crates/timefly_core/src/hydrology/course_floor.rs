@@ -33,6 +33,7 @@ use super::CubeLattice;
 use super::today_rivers::TodayRiver;
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use crate::region::frame::EARTH_RADIUS_M;
+use crate::table_read::{Fault, ReadError};
 
 /// The shipped floors' bytes.
 pub fn course_floors_bytes() -> &'static [u8] {
@@ -62,9 +63,9 @@ pub struct CourseFloors {
 
 impl CourseFloors {
     /// Decodes a file, checking its structure.
-    pub fn parse(bytes: &[u8]) -> Result<CourseFloors, String> {
+    pub fn parse(bytes: &[u8]) -> Result<CourseFloors, ReadError> {
         if bytes.len() < HEADER_BYTES || &bytes[..8] != MAGIC {
-            return Err("not a course-floors file (bad magic or header)".into());
+            return Err(Fault::Header("course-floors").into());
         }
         let u32_at = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().expect("4"));
         let n = u32_at(8);
@@ -76,7 +77,7 @@ impl CourseFloors {
         for k in 0..count {
             let (mut gap, mut shift) = (0u64, 0);
             loop {
-                let &b = bytes.get(at).ok_or("the node gaps run past the file")?;
+                let &b = bytes.get(at).ok_or(Fault::Truncated { at })?;
                 at += 1;
                 gap |= u64::from(b & 0x7f) << shift;
                 shift += 7;
@@ -84,21 +85,21 @@ impl CourseFloors {
                     break;
                 }
                 if shift > 35 {
-                    return Err("a node gap is too long".into());
+                    return Err(Fault::rule("a node gap is too long").into());
                 }
             }
             if k > 0 && gap == 0 {
-                return Err("the floors' nodes are not ascending".into());
+                return Err(Fault::Order("the floors' nodes").into());
             }
             node += gap;
-            nodes.push(u32::try_from(node).map_err(|_| "a node index passes u32")?);
+            nodes.push(u32::try_from(node).map_err(|_| Fault::rule("a node index passes u32"))?);
         }
         if bytes.len() != at + 2 * count {
-            return Err(format!(
-                "{count} floors need {} bytes, the file has {}",
-                at + 2 * count,
-                bytes.len()
-            ));
+            return Err(Fault::Length {
+                found: bytes.len(),
+                expected: at + 2 * count,
+            }
+            .into());
         }
         let floors: Vec<(u32, f32)> = nodes
             .into_iter()
@@ -248,7 +249,7 @@ mod tests {
             shipped_table_hash(),
             "the course table changed: re-bake with `timefly --bake-ridged-steps`"
         );
-        assert_eq!(CourseFloors::parse(&f.to_bytes()).as_ref(), Ok(f));
+        assert_eq!(&CourseFloors::parse(&f.to_bytes()).unwrap(), f);
         assert!(course_floors_bytes().len() <= 320 * 1024);
     }
 
@@ -297,7 +298,7 @@ mod tests {
         assert_eq!(table.floored(v, 300.0), 200.0);
         assert_eq!(table.floored(v, 150.0), 150.0);
         assert_eq!(table.floored(u32::MAX, 300.0), 300.0);
-        assert_eq!(CourseFloors::parse(&table.to_bytes()), Ok(table.clone()));
+        assert_eq!(CourseFloors::parse(&table.to_bytes()).unwrap(), table);
         // Unsorted or truncated files are refused.
         let mut swapped = table.clone();
         swapped.floors.swap(0, 1);

@@ -225,7 +225,7 @@ pub fn project(
         factory_zone: form == 8
             && mapped_area
             && !inactive
-            && source.grid.spec.snapshot.calendar_year() >= FACTORY_FROM_CE,
+            && source.grid.spec.snapshot.date() >= FACTORY_FROM_CE,
     };
     if area.factory_zone {
         area.bound_factory_zone(survey, rings);

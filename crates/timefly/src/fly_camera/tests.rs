@@ -1,7 +1,9 @@
 use proptest::prelude::*;
 
 use super::*;
+use crate::application::flight::CAMERA_START_ALTITUDE_M;
 use timefly_core::flight::obstacles::clear_height_m;
+use timefly_core::region::grid::RegionGrid;
 
 /// [`super::fly_step`] with no obstacles (every M3 test).
 fn fly_step(state: FlyState, input: FlyInput, surface_m: impl Fn(f64, f64) -> f64) -> FlyState {
@@ -2089,10 +2091,11 @@ mod chase {
     use timefly_core::flight::chase::fly_scale;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
-    use timefly_core::region::grid::{Field, RegionSpec};
+    use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
     use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 
     use super::super::*;
+    use crate::application::flight::CAMERA_START_ALTITUDE_M;
     use crate::application::position::{Altitude, FlyAltitude};
     use crate::creature::FlyPose;
     use crate::scene::RegionCamera;
@@ -2228,7 +2231,7 @@ mod chase {
     use crate::flight_input::FlightAxes;
 
     fn hud_app(grid: &Arc<RegionGrid>, fly: FlyState) -> App {
-        use crate::region::navigate::NavPhase;
+        use crate::navigation::NavPhase;
 
         let mut app = app(grid, fly);
         crate::ui::throttle::test_hud::add_hud(&mut app);
@@ -2381,7 +2384,7 @@ mod chase {
         use bevy::input::touch::TouchPhase::{Ended, Moved, Started};
 
         use crate::flight_input::tests::{send, spawn_touch_window};
-        use crate::region::navigate::NavPhase;
+        use crate::navigation::NavPhase;
 
         let grid = grid(|_, _| 0.0);
         let start = FlyState::start(&grid);
@@ -2423,7 +2426,7 @@ mod chase {
         use bevy::input::touch::TouchPhase::{Ended, Started};
 
         use crate::flight_input::tests::{SIZE, prepare_camera, send, spawn_touch_window};
-        use crate::region::navigate::NavPhase;
+        use crate::navigation::NavPhase;
 
         let grid = grid(|_, _| 500.0);
         let start = FlyState::start(&grid);
@@ -2757,7 +2760,7 @@ mod chase {
         let mut throttles = crate::flight_input::Throttles::default();
         throttles.set(cruise, climb);
         app.insert_resource(throttles).insert_resource(Navigation {
-            phase: crate::region::navigate::NavPhase::Flying,
+            phase: crate::navigation::NavPhase::Flying,
             ..default()
         });
     }

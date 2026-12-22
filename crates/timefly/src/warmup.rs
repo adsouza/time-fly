@@ -317,7 +317,11 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     let grid = warmup_grid();
     let settings = LodSettings::region();
     let params = TerrainParams::new(&grid, &settings);
-    let start = DVec3::new(0.0, f64::from(crate::region::CAMERA_START_ALTITUDE_M), 0.0);
+    let start = DVec3::new(
+        0.0,
+        f64::from(crate::application::flight::CAMERA_START_ALTITUDE_M),
+        0.0,
+    );
     let patches = select_patches(start, 0.0, &settings);
     let instances = patch_instances(&patches[..patches.len().min(1)], &settings);
     let fields = upload_fields(&grid, images);

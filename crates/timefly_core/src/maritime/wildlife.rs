@@ -1,5 +1,6 @@
 //! Sparse surface encounters. Candidates are fixed to the globe, independent of
 //! the camera, the region centre and the number of frames since entering flight.
+use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::hydrology::EraHydrology;
 use crate::region::grid::RegionGrid;
@@ -52,7 +53,7 @@ pub struct Pose {
 
 // Conservative art windows for modern-looking silhouettes, not first fossil dates.
 // Latitude and the ice field stand in for ocean temperature.
-fn choose(age: f64, latitude: f64, depth: f64, roll: f64) -> Option<Animal> {
+fn choose(YearsBp(age): YearsBp, latitude: f64, depth: f64, roll: f64) -> Option<Animal> {
     let lat = latitude.abs();
     let mut choices = [Animal::Shark; 4];
     let mut n = 0;
@@ -91,7 +92,7 @@ fn water(grid: &RegionGrid, p: DVec2) -> Option<f64> {
 
 // Approximate lowland reaches (latitude, longitude). These corridors select
 // geography only. The rendered channel decides where the animal can swim.
-fn river_kind(age: f64, lat: f64, lon: f64) -> Option<Animal> {
+fn river_kind(YearsBp(age): YearsBp, lat: f64, lon: f64) -> Option<Animal> {
     if age > 12_000. {
         return None;
     }
@@ -267,7 +268,7 @@ fn leaders(
             depth = depth.min(water(grid, centre + DVec2::new(c, s) * CLEARANCE).unwrap_or(0.));
         }
         let (latitude, _) = geo_to_latlon(render_to_geo(basis.local_to_dir(centre.x, centre.y)));
-        if let Some(animal) = choose(age, latitude, depth, seed_unit(cell.seed, 3)) {
+        if let Some(animal) = choose(grid.spec.snapshot, latitude, depth, seed_unit(cell.seed, 3)) {
             encounters.push(Encounter {
                 member: 0,
                 animal,
@@ -288,7 +289,7 @@ fn leaders(
                 continue;
             }
             let (lat, lon) = geo_to_latlon(render_to_geo(cell.dir));
-            let Some(animal) = river_kind(age, lat, lon) else {
+            let Some(animal) = river_kind(grid.spec.snapshot, lat, lon) else {
                 continue;
             };
             let Some((x, z)) = basis.dir_to_local(cell.dir) else {
@@ -460,17 +461,23 @@ mod tests {
     use super::*;
     #[test]
     fn wildlife_habitat_and_era_limits() {
-        assert_eq!(choose(35e6, 20., 100., 0.), Some(Animal::Basilosaurus));
-        assert_eq!(choose(5e6, 20., 100., 0.), Some(Animal::Megalodon));
-        assert_ne!(choose(3e6, 20., 100., 0.), Some(Animal::Megalodon));
-        assert_ne!(choose(35e6, 20., 12., 0.), Some(Animal::Basilosaurus));
-        assert_eq!(choose(0., 0., 9., 0.), None);
-        assert_eq!(choose(0., -73., 1000., 0.), None);
-        assert_eq!(choose(0., 60., 120., 0.), Some(Animal::Whale));
-        assert_eq!(choose(0., 12., 12., 0.), Some(Animal::Dolphin));
-        assert_eq!(choose(66e6, 20., 300., 0.99), Some(Animal::Shark));
-        assert_eq!(choose(150e6, 0., 500., 0.), None);
-        assert_eq!(choose(0., 60., 60., 0.), None);
+        assert_eq!(
+            choose(YearsBp(35e6), 20., 100., 0.),
+            Some(Animal::Basilosaurus)
+        );
+        assert_eq!(choose(YearsBp(5e6), 20., 100., 0.), Some(Animal::Megalodon));
+        assert_ne!(choose(YearsBp(3e6), 20., 100., 0.), Some(Animal::Megalodon));
+        assert_ne!(
+            choose(YearsBp(35e6), 20., 12., 0.),
+            Some(Animal::Basilosaurus)
+        );
+        assert_eq!(choose(YearsBp(0.), 0., 9., 0.), None);
+        assert_eq!(choose(YearsBp(0.), -73., 1000., 0.), None);
+        assert_eq!(choose(YearsBp(0.), 60., 120., 0.), Some(Animal::Whale));
+        assert_eq!(choose(YearsBp(0.), 12., 12., 0.), Some(Animal::Dolphin));
+        assert_eq!(choose(YearsBp(66e6), 20., 300., 0.99), Some(Animal::Shark));
+        assert_eq!(choose(YearsBp(150e6), 0., 500., 0.), None);
+        assert_eq!(choose(YearsBp(0.), 60., 60., 0.), None);
     }
     #[test]
     fn wildlife_motion_is_bounded_and_repeatable() {
@@ -585,12 +592,15 @@ mod tests {
     #[test]
     fn wildlife_river_ranges_and_banks() {
         use crate::region::grid::encode_river;
-        assert_eq!(river_kind(0., 8.15, -63.55), Some(Animal::Boto));
+        assert_eq!(river_kind(YearsBp(0.), 8.15, -63.55), Some(Animal::Boto));
         for (lat, lon) in [(25.65, 85.15), (24.4, 89.75), (27.7, 68.85)] {
-            assert_eq!(river_kind(0., lat, lon), Some(Animal::SouthAsianDolphin));
+            assert_eq!(
+                river_kind(YearsBp(0.), lat, lon),
+                Some(Animal::SouthAsianDolphin)
+            );
         }
-        assert_eq!(river_kind(0., 30., 31.), None);
-        assert_eq!(river_kind(20_000., -3.2, -60.), None);
+        assert_eq!(river_kind(YearsBp(0.), 30., 31.), None);
+        assert_eq!(river_kind(YearsBp(20_000.), -3.2, -60.), None);
         let mut grid = test_grid(-3.2, -60.);
         let river = |g: &RegionGrid| scan(g, DVec2::ZERO, |_| false);
         grid.inner.water_level_m_mut().fill(35.);
@@ -664,7 +674,6 @@ mod tests {
     }
 
     fn test_grid(lat: f64, lon: f64) -> RegionGrid {
-        use crate::deep_time::YearsBp;
         use crate::geo::{geo_to_render, latlon_to_geo};
         use crate::region::grid::{Field, RegionSpec};
         use crate::region::{APRON_SIZE_M, REGION_SIZE_M};

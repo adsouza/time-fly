@@ -1,5 +1,5 @@
 //! The two Channel Tunnel terminals. Mapped surface lines stop at their tunnel mouths;
-//! loading platforms, ramps and sheds gain their railway fit-out after the 1991 works.
+//! loading platforms, ramps and sheds gain their railway fit-out when the tunnel opens.
 use super::Seat;
 use super::models::{Lod, Model};
 use super::parts::{face, prism};
@@ -8,7 +8,8 @@ use crate::prelude::*;
 use serde::Deserialize;
 use std::sync::LazyLock;
 use timefly_core::deep_time::CalendarYear;
-use timefly_core::landmarks::params::sites::GroundedSiteYear;
+use timefly_core::landmarks::params::Params;
+use timefly_core::landmarks::params::phases::{ChannelTerminal, ChannelWorks};
 
 #[derive(Deserialize)]
 struct Hall {
@@ -56,10 +57,21 @@ fn xyz(p: Vec2, y: f32) -> Vec3 {
     Vec3::new(p.x, y, p.y)
 }
 
+/// When the terminals' works began: their first stage in the landmark table.
+static WORKS_BEGAN: LazyLock<CalendarYear> = LazyLock::new(|| {
+    timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .flat_map(|e| &e.stages)
+        .find(|s| matches!(s.params, Params::ChannelTerminal(_)))
+        .expect("the table has the Channel Tunnel terminals")
+        .from
+});
+
 /// Avoid painting a coarse, generalised rail tile across the surveyed railway fan.
 /// Both direction and distance must match; adjoining non-terminal main lines survive.
 pub fn replaces_track(a: [f64; 2], b: [f64; 2], year: CalendarYear) -> bool {
-    if year < 1988 {
+    if year < *WORKS_BEGAN {
         return false;
     }
     let lat = (a[0] + b[0]) * 0.5;
@@ -185,16 +197,16 @@ fn hillside(m: &mut Model, name: &str, ground: &impl Fn(Vec2) -> f32) {
     }
     m.part([99, 116, 73]).append_shifted(&turf, Vec3::ZERO);
 }
-pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model> {
+pub(super) fn build(p: &ChannelTerminal, seat: &Seat, lod: Lod) -> Option<Model> {
     let name = p.site.as_str();
     let site = terminal(name)?;
-    let year = p.year;
+    let phase = p.phase;
     let ground = |v: Vec2| seat.ground.as_ref().map_or(0., |g| g.at(v.x, v.y)) + 0.55;
     let mut m = Model::default();
     let mut beds = Builder::default();
     let mut rails = Builder::default();
     let mut paving = Builder::default();
-    if year >= 1994 {
+    if phase >= ChannelWorks::Open {
         for &triangle in &site.aprons {
             apron(&mut paving, triangle, &ground);
         }
@@ -203,7 +215,7 @@ pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model
         strip(&mut paving, lane.a, lane.b, lane.width + 4., |v| {
             ground(v) + 0.10
         });
-        if year < 1991 {
+        if phase < ChannelWorks::Platforms {
             // Compacted earthwork under the future loading apron.
             for j in 0..16 {
                 let a = lane.a.lerp(lane.b, j as f32 / 16.);
@@ -229,7 +241,7 @@ pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model
             }
         }
     }
-    if year >= 1991 {
+    if phase >= ChannelWorks::Platforms {
         for station in [0.12, 0.88] {
             let first = site.platforms.first()?;
             let last = site.platforms.last()?;
@@ -258,7 +270,7 @@ pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model
             }
         }
     }
-    if year >= 1994 {
+    if phase >= ChannelWorks::Open {
         for line in &site.tracks {
             for w in line.windows(2) {
                 strip(&mut beds, w[0], w[1], 4.3, |v| ground(v) + 0.28);
@@ -274,7 +286,9 @@ pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model
         }
     }
     for (i, hall) in site.halls.iter().enumerate() {
-        if year < 1994 && !(year >= 1991 && name == "coquelles" && i == 2) {
+        if phase < ChannelWorks::Open
+            && !(phase >= ChannelWorks::Platforms && name == "coquelles" && i == 2)
+        {
             continue;
         }
         let floor = hall
@@ -296,7 +310,7 @@ pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model
             &mut m.colliders,
         );
     }
-    if year >= 1991 {
+    if phase >= ChannelWorks::Platforms {
         hillside(&mut m, name, &ground);
         for portal in &site.portals {
             let d = portal.direction.normalize();
@@ -334,7 +348,7 @@ pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model
             );
         }
     }
-    m.part(if year < 1994 {
+    m.part(if phase < ChannelWorks::Open {
         [167, 143, 103]
     } else {
         [154, 152, 146]
@@ -351,8 +365,8 @@ mod tests {
     #[test]
     fn both_shuttle_yards_gain_surface_tracks_after_construction() {
         for site in ["folkestone", "coquelles"] {
-            let count = |year| {
-                let p = serde_json::json!({"site":site,"year":year});
+            let count = |phase: &str| {
+                let p = serde_json::json!({"site":site,"phase":phase});
                 build(
                     &serde_json::from_value(p).unwrap(),
                     &crate::Seat::default(),
@@ -362,8 +376,8 @@ mod tests {
                 .triangles()
                 .count()
             };
-            assert!(count(1994) > count(1991));
-            assert!(count(1991) > count(1988));
+            assert!(count("open") > count("platforms"));
+            assert!(count("platforms") > count("earthworks"));
             assert_eq!(terminal(site).unwrap().portals.len(), 2);
         }
     }

@@ -45,7 +45,6 @@ mod job_events;
 pub mod launch;
 mod worker_events;
 pub use worker_events::RegionWorkerEvent;
-pub mod navigate;
 pub mod tiles;
 pub mod worker;
 
@@ -65,10 +64,10 @@ pub use crate::grid_load::LOAD_TIMEOUT_S;
 pub(crate) use crate::grid_load::load_timed_out;
 use frames::{CpuGrid, CpuGridLoader, FrameCache};
 pub use job::region_job_progress;
-pub(crate) use job::{RegionJob, TileIndex};
+pub(crate) use job::{RegionJob, TileIndex, swap_region};
 use job::{
     advance_climate, advance_frames, advance_tiles, cancel_preload, leave_region, poll_generation,
-    poll_overview, poll_tile_manifest, start_region_request, swap_region,
+    poll_overview, poll_tile_manifest, start_region_request,
 };
 pub use job_events::{RegionDataFallback, RegionGenerationMetrics, RegionJobProgress, TilesReady};
 use tiles::{TileCache, TileManifest, TileManifestLoader};
@@ -86,8 +85,6 @@ pub const WEB_GEN_LARGE_BUDGET_MS: f64 = 12.0;
 /// ([`RequestPurpose::Neighbour`]): the region on screen is being flown, so the slice is half the
 /// usual one. The large budget still wins under an opaque cloud.
 pub const WEB_FLIGHT_GEN_BUDGET_MS: f64 = 3.0;
-/// The region camera's starting height above the ground at the region centre (design §6.1).
-pub const CAMERA_START_ALTITUDE_M: f32 = 8_000.0;
 /// The detail seed of every region: a region is a function of its centre and snapshot.
 pub const REGION_SEED: u32 = 0x7F1E_0002;
 

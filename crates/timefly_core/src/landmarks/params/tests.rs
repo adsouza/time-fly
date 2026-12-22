@@ -1,7 +1,7 @@
 use super::*;
 use serde_json::json;
 
-fn parse(model: &str, params: Value) -> Result<Params, String> {
+fn parse(model: &str, params: Value) -> Result<Params, ReadError> {
     let Value::Object(map) = params else {
         panic!("params are an object");
     };
@@ -50,7 +50,7 @@ fn an_unknown_model_a_stray_key_or_a_wrong_type_is_a_table_error() {
     assert!(parse("pyramid", pyramid.clone()).is_ok());
     let mut stray = pyramid.clone();
     stray["heigth_m"] = json!(140.0);
-    let err = parse("pyramid", stray).unwrap_err();
+    let err = parse("pyramid", stray).unwrap_err().to_string();
     assert!(err.contains("pyramid") && err.contains("heigth_m"), "{err}");
     let mut wrong = pyramid.clone();
     wrong["casing"] = json!("gilded");

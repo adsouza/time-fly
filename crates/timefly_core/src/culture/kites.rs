@@ -50,7 +50,7 @@ static ATLAS: LazyLock<Atlas> = LazyLock::new(|| {
 
 /// Whether the documented tradition covers this place at the given game age.
 pub fn eligible(lat: f64, lon: f64, age: YearsBp) -> bool {
-    let year = age.calendar_year();
+    let year = age.date();
     ATLAS.get(&(lat.floor() as i32)).is_some_and(|bands| {
         bands.iter().any(|band| {
             year >= f64::from(band.start_ce)
@@ -70,7 +70,7 @@ pub fn eligible(lat: f64, lon: f64, age: YearsBp) -> bool {
 
 /// Fast rejection for a geographic query box before visiting individual points.
 pub fn might_overlap(lat: f64, lon: f64, lat_margin: f64, lon_margin: f64, age: YearsBp) -> bool {
-    let year = age.calendar_year();
+    let year = age.date();
     ATLAS
         .range((lat - lat_margin).floor() as i32..=(lat + lat_margin).floor() as i32)
         .flat_map(|(_, bands)| bands)

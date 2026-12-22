@@ -1,11 +1,15 @@
 //! Optional deterministic checks of the decisions made during a live flight.
 //! Store sampled ground values instead of retaining terrain grids across swaps.
-use crate::fly_camera::{FlyBumped, FlyInput, FlyState, Obstacle, fly_step_reporting};
-use crate::region::navigate::{NavAction, NavInputs, NavPhase, SliderHold, hold_slider, step_nav};
+use super::flight::{FlyBumped, FlyInput, FlyState, fly_step_reporting};
 use std::cell::{Cell, RefCell};
 use timefly_core::{
     deep_time::YearsBp,
     flight::globe::{GlobeFlight, GlobeInput, globe_fly_step},
+    flight::obstacles::Obstacle,
+};
+use timefly_flow::navigate::{
+    NavAction, NavInputs, NavPhase, SliderHold, WaterObservation, hold_slider, hold_terrain,
+    step_nav,
 };
 
 #[derive(Default, bevy::prelude::Resource)]
@@ -14,8 +18,6 @@ pub struct SimulationTrace {
     bytes: usize,
     pub truncated: bool,
 }
-
-use timefly_flow::navigate::{WaterObservation, hold_terrain};
 
 struct TerrainFrame {
     before: NavPhase,

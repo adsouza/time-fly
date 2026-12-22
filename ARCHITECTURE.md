@@ -124,7 +124,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
   reach it. Shell systems follow *gather → decide → apply*: read components and resources, call a
   pure function, write the result. For example, navigation's decision is
   `timefly_flow::navigate::step_nav`, a pure function of one frame's inputs, and
-  `region::navigate` is the shell around it.
+  `navigation` is the shell around it.
   An opaque hop placement requests a throttle reset. The shell applies it to the input
   resources before placing the fly.
   Tile streaming uses the same pattern in stages. Plants and rocks share
@@ -217,9 +217,9 @@ These come from the design spec (§19 and §20) and are followed throughout:
   the code that reads them decides how often it turns up and where it stands.
 - In the game, `application::placement` owns discontinuous moves and their counter.
   `application::position` projects the active flight for consumers including the HUD and
-  resume saver. `application::snapshot` owns the sidecar format and restoration. The UI
+  resume saver. `session::snapshot` owns the sidecar format and restoration. The UI
   owns screenshot capture, downloads, shared links' clipboard and address, buttons and toasts.
-  `application::own_place` starts the flight to the player's own place, which `geolocation`
+  `session::own_place` starts the flight to the player's own place, which `geolocation`
   asks the browser for. The place has no `Debug`, so it cannot be logged by accident.
 - Commands describe intent. Navigation requests a leave with `RegionLeaveRequested`.
   The region system queues `RegionLeft` after removing the active region and job.
@@ -233,19 +233,29 @@ These come from the design spec (§19 and §20) and are followed throughout:
   tab storage when locks are unavailable. Resume uses local storage across launches.
   Storage, snapshot, manifest and globe failures keep typed causes until callers decide
   how to recover or display them.
+- An error stays typed until something shows, logs or sends it. The core's table readers share
+  `table_read::ReadError`: a `Fault` and the row it is in. The web worker sends its errors to
+  the page as text, which the page keeps as `WorkerError::Reported`, beside the ways the link
+  itself can fail. The checker refuses `Result<_, String>` in the pure crates, the worker and
+  the shell's state and adapters.
 
 ### Layers in the game crate
 
 `timefly` has three layers. Presentation may import state and use cases; state and use cases
-may not import presentation. The flight state lives in `application::flight`, beside the
-placements and the HUD's read models; `region` holds navigation and the region job; the flight
-systems are `fly_camera`, `globe_flight` and `flight_input`. Asset loaders are adapters too. The
-table is generated from the checker's lists (`--write-context-table`).
+may not import presentation. Asset loaders are adapters too. The table is generated from the
+checker's lists (`--write-context-table`).
+
+The state layer has an order of its own, bottom to top in the table: a module imports only the
+ones before it, and the checker refuses the rest. `application` holds what the others share: the
+flight state and its pure step (`application::flight`), the navigation state, the frame's system
+sets (`application::schedule`), the placements and the HUD's read models. `region` is the region
+job. `flight_input` turns the devices into intent, `fly_camera` and `globe_flight` fly it,
+`navigation` moves the player between the worlds, and `session` saves and restores the flight.
 
 <!-- layers: generated from tools/dev/check-architecture.py, do not edit by hand -->
 | Layer | Modules |
 |---|---|
-| State and use cases | `application`, `clock`, `flight_input`, `fly_camera`, `globe_flight`, `region`, `render_origin`, `time` |
+| State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
 | Adapters | `asset_retry`, `data`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
 | Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
@@ -279,7 +289,9 @@ every feature's pipeline, is a module of its own (`warmup`) that nothing imports
 A calendar year is a `deep_time::CalendarYear` everywhere outside the UI and the launch flags:
 `YearsBp::year` makes one (the date floored, exact at the slider's stops), and a dated table
 reads one, through `deep_time::chronology_year` where the table writes BCE years as negative
-numbers with no year zero. The checker refuses bare `i32` year fields and parameters, hand
+numbers with no year zero. A date with a fraction of a year, such as a border change or the
+snapshot a region is built for, is a `deep_time::YearCe`, which `YearsBp::date` makes. In every
+crate the checker refuses bare `i32` and `f64` year fields and parameters, bare `f64` ages, hand
 rounding of `calendar_year()`, and sums with `PRESENT_YEAR_CE` outside `deep_time`.
 
 Shared state has one writer each, listed in the checker's `WRITERS`. A second writer goes
@@ -322,7 +334,7 @@ overview use, climate bracket, land-use steps and hydrology age. Ages are in yea
 present. A fallback identifies the reason an optional input was omitted. The provenance
 describes the inputs supplied to generation, without retaining grid handles.
 
-`application::snapshot::wire` owns the saved version and JSON fields. Its decoder reads
+`session::snapshot::wire` owns the saved version and JSON fields. Its decoder reads
 the version first. The v1 reader accepts earlier saves without noise or render scale.
 `RestorePose::from` converts the saved record to live flight, region and camera state.
 Keep migrations at this boundary so restore decisions remain independent of the file layout.
@@ -484,7 +496,10 @@ tables and answers that depend only on the place and the age.
   which landmarks reach a region, in what stage and where their footprints lie; captions read
   "Name · stage". Each stage's model params are parsed at table load into a typed
   `landmarks::params::Params` (one struct per model, years as `CalendarYear`); a stage that
-  doesn't parse fails the load instead of drawing nothing.
+  doesn't parse fails the load instead of drawing nothing. The table and the site files hold every
+  date: a model asks for its stage's phase (`landmarks::params::phases`) or whether a dated
+  `Feature` of its site is there, and the checker refuses a year compared in
+  `timefly_landmarks`.
 - **The works index** (`timefly_core::works`): every built footprint in a region (airport strips,
   landmarks, wall courses, canals) in one bucketed index, so plants, boulders, crops, houses and
   rock ask one place whether a point is taken. `works::grade` is the one pass that bakes works
@@ -568,11 +583,11 @@ argv and the query string into one `LaunchArgs`.
 | `VoxelRockPlugin` | `voxel` | Streams rock tiles near the camera and meshes each feature off the main thread. |
 | `RegionWarmupPlugin` | `warmup` | Compiles the region pipelines while the globe loads, so the first dive doesn't stall. |
 | `GlobeFlightPlugin`, `FlyCameraPlugin` | `globe_flight`, `fly_camera` | The dragonfly's flight and chase camera over the globe and in a region. |
-| `RegionNavigationPlugin` | `region::navigate` | Diving, climbing, hopping and snapshot changes between the two worlds. |
+| `RegionNavigationPlugin` | `navigation` | Diving, climbing, hopping and snapshot changes between the two worlds. |
 | `CreaturePlugin` | `creature` | The dragonfly's mesh and animation. |
 | `CloudPlugin` | `cloud` | The full-screen cloud every transition hides behind. |
 | `GameUiPlugins` | `ui` | Time slider, captions, loading status, crash notice, credits, altitude, position and compass, measured speeds, frame-rate readouts, bug shots. |
-| `ShotRestorePlugin` | `application::snapshot` | Restores captured bug-shot camera/pose state. |
+| `ShotRestorePlugin` | `session::snapshot` | Restores captured bug-shot camera/pose state. |
 | `SoundPlugin` | `audio` | Kira audio beds and cues (enabled in plain play; silent in benches and headless tools). |
 | `WindowMemoryPlugin` | `window_memory` | Remembers and restores native window size/position across launches. |
 
@@ -668,7 +683,7 @@ stays in front.
 
 ### Navigation: zoom and swap
 
-Only one world draws at a time. `region::navigate` moves the player between the globe and a region
+Only one world draws at a time. `navigation` moves the player between the globe and a region
 behind the cloud (`cloud.rs`), and swaps views only on a frame where the cloud is fully opaque:
 
 - **Dive.** Descending over the globe to the dive altitude snaps the time to the nearest stop
@@ -879,7 +894,7 @@ compass readouts, the regional minimap (`?`: the land and water of the 7 × 7 re
 current one, read from the region's apron and turned heading-up), frame-rate and polygon
 counters, and bug shots (`F12` or the desktop's camera button saves a screenshot plus a JSON pose that
 `--from-shot` can restore). On the web a shot downloads its picture and copies a shared link in
-place of the JSON (`ui::share_link`): the same pose packed into the page's `?view=` by `application::snapshot::link`,
+place of the JSON (`ui::share_link`): the same pose packed into the page's `?view=` by `session::snapshot::link`,
 which `--from-shot` also reads. The link holds the region's spec and the fly and camera to the bit,
 and a checksum of the ground's generation inputs, so a build that makes it from others says so; the camera
 is held all the same, unless the new ground is over it.

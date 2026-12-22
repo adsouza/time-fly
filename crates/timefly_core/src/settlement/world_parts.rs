@@ -211,7 +211,7 @@ pub fn world_part(geo: GeoDir, age: YearsBp) -> WorldPart {
     if age.0 > FIRST_PEOPLE_YEARS {
         return WorldPart::Beasts;
     }
-    if age.calendar_year() < OWN_MUSIC_FROM {
+    if age.date() < OWN_MUSIC_FROM {
         return WorldPart::FirstPeople;
     }
     let part = outlying(geo).unwrap_or_else(|| by_nearest_city(geo));

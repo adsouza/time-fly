@@ -30,6 +30,7 @@ use serde::Deserialize;
 use std::sync::LazyLock;
 
 use super::table::{MAX_RELIEF_KNOBS, RELIEF_RADIUS_M, RELIEF_REACH_M};
+use crate::table_read::{Fault, ReadError};
 
 /// Hills are drawn in regions this young (years before present): the ICE-6G eras, whose ground
 /// is today's terrain moved by the ice and the sea. Older eras draw the PaleoDEMs, which carry
@@ -60,21 +61,21 @@ pub struct Table {
     pub hills: Vec<Hill>,
 }
 
-/// Why the table was refused.
-#[derive(Debug, PartialEq)]
-pub struct TableError(pub String);
-
 impl Table {
-    pub fn parse(text: &str) -> Result<Table, TableError> {
-        let t: Table = serde_json::from_str(text).map_err(|e| TableError(e.to_string()))?;
+    pub fn parse(text: &str) -> Result<Table, ReadError> {
+        let t: Table = serde_json::from_str(text)?;
         if t.version != 1 {
-            return Err(TableError(format!("unknown version {}", t.version)));
+            return Err(Fault::Version {
+                found: t.version,
+                expected: 1,
+            }
+            .into());
         }
         let mut ids = std::collections::HashSet::new();
         for h in &t.hills {
-            let bad = |what: &str| Err(TableError(format!("hill {}: {what}", h.id)));
+            let bad = |what: &'static str| Err(Fault::rule(what).at(format_args!("hill {}", h.id)));
             if !ids.insert(h.id.as_str()) {
-                return bad("the id repeats");
+                return Err(Fault::Duplicate.at(format_args!("hill {}", h.id)));
             }
             let [lat, lon] = h.anchor;
             if !((-90.0..=90.0).contains(&lat) && (-180.0..=180.0).contains(&lon)) {

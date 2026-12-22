@@ -33,6 +33,7 @@ use bevy_math::DVec3;
 use super::today_rivers::{TodayRiver, today_river_nodes, today_rivers_json};
 use super::{CubeLattice, HydroGraph};
 use crate::region::frame::EARTH_RADIUS_M;
+use crate::table_read::{Fault, ReadError};
 
 /// The shipped steps' bytes.
 pub fn ridged_steps_bytes() -> &'static [u8] {
@@ -64,20 +65,20 @@ fn u32_at(b: &[u8], at: usize) -> u32 {
 
 impl RidgedSteps {
     /// Decodes a file, checking its structure.
-    pub fn parse(bytes: &[u8]) -> Result<RidgedSteps, String> {
+    pub fn parse(bytes: &[u8]) -> Result<RidgedSteps, ReadError> {
         if bytes.len() < HEADER_BYTES || &bytes[..8] != MAGIC {
-            return Err("not a ridged-steps file (bad magic or header)".into());
+            return Err(Fault::Header("ridged-steps").into());
         }
         let n = u32_at(bytes, 8);
         let ridge_m = f32::from_bits(u32_at(bytes, 12));
         let table_hash = u64::from_le_bytes(bytes[16..24].try_into().expect("eight bytes"));
         let count = u32_at(bytes, 24) as usize;
         if bytes.len() != HEADER_BYTES + 8 * count {
-            return Err(format!(
-                "{count} steps need {} bytes, the file has {}",
-                HEADER_BYTES + 8 * count,
-                bytes.len()
-            ));
+            return Err(Fault::Length {
+                found: bytes.len(),
+                expected: HEADER_BYTES + 8 * count,
+            }
+            .into());
         }
         let steps: Vec<(u32, u32)> = (0..count)
             .map(|k| {
@@ -86,7 +87,7 @@ impl RidgedSteps {
             })
             .collect();
         if !steps.windows(2).all(|w| w[0] < w[1]) {
-            return Err("the steps are not sorted and distinct".into());
+            return Err(Fault::Order("the steps").into());
         }
         Ok(RidgedSteps {
             n,
@@ -242,7 +243,7 @@ mod tests {
         };
         let bytes = s.to_bytes();
         assert_eq!(bytes.len(), 28 + 24);
-        assert_eq!(RidgedSteps::parse(&bytes), Ok(s));
+        assert_eq!(RidgedSteps::parse(&bytes).unwrap(), s);
         assert!(RidgedSteps::parse(&bytes[..bytes.len() - 1]).is_err());
         assert!(RidgedSteps::parse(b"TFRIDGE0").is_err());
         let unsorted = RidgedSteps {

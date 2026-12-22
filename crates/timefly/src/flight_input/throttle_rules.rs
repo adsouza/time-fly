@@ -8,7 +8,7 @@ use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, globe_max_cruise_multip
 use timefly_core::flight::speed::held_climb_multiple;
 
 use super::{CRUISE_RANGE, FlightView, THROTTLE_STEP, Throttles};
-use crate::region::navigate::NavPhase;
+use crate::application::navigation::NavPhase;
 
 /// What the active world's step found at the end of the last frame, for the throttles' limits
 /// ([`apply_limits`]). The region's fly step and the globe's flight step write it after they

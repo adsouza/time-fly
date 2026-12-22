@@ -7,8 +7,9 @@ use crate::geometry::oval;
 use crate::prelude::*;
 use serde::Deserialize;
 use std::sync::LazyLock;
-use timefly_core::deep_time::CalendarYear;
-use timefly_core::landmarks::params::sites::GroundedSiteYear;
+use timefly_core::landmarks::params::phases::{
+    BrandenburgGate, EuropeanMonument, Ovo, PragueCastle,
+};
 
 type Colour = [u8; 3];
 const TUFF: Colour = [165, 142, 105];
@@ -113,13 +114,13 @@ impl Hall {
         );
     }
 }
-fn naples(m: &mut Model, year: CalendarYear, lod: Lod) {
+fn naples(m: &mut Model, phase: Ovo, lod: Lod) {
     let p = &PLANS.naples;
     // The castle standing on the tuff predates the built-up fishing waterfront.
     let rock = &PLANS.natural_rock;
     prism(m.part([147, 129, 95]), rock, -6., 3.2, true);
     super::landscapes::solid_spans(rock, -6., 3.2, &mut m.colliders);
-    if year >= 1900 {
+    if phase >= Ovo::HarbourArm {
         let quay = &PLANS.megaride;
         prism(m.part([165, 153, 130]), quay, -5., 2.1, true);
         super::landscapes::solid_spans(quay, -5., 2.1, &mut m.colliders);
@@ -131,12 +132,12 @@ fn naples(m: &mut Model, year: CalendarYear, lod: Lod) {
             super::landscapes::solid_spans(outline, 2.1, height + 0.35, &mut m.colliders);
         }
     }
-    let historic = if year < 1279 {
+    let historic = if phase < Ovo::Angevin {
         p.iter().copied().filter(|v| v.y < 67.).collect::<Vec<_>>()
     } else {
         p.clone()
     };
-    let base = if year < 1450 { 6.0 } else { 10.2 };
+    let base = if phase < Ovo::Aragonese { 6.0 } else { 10.2 };
     prism(m.part(TUFF), &historic, 3., base, false);
     super::landscapes::solid_spans(&historic, 3., base, &mut m.colliders);
     for (a, b) in historic.iter().zip(historic.iter().cycle().skip(1)) {
@@ -147,9 +148,9 @@ fn naples(m: &mut Model, year: CalendarYear, lod: Lod) {
             *b,
             3.1,
             base - 0.4,
-            if year < 1279 { 3.4 } else { 7. },
+            if phase < Ovo::Angevin { 3.4 } else { 7. },
         );
-        if year >= 1503 && lod != Lod::Far {
+        if phase >= Ovo::Bastioned && lod != Lod::Far {
             let count = (a.distance(*b) / 7.).floor() as usize;
             for i in 0..count {
                 let q = a.lerp(*b, (i as f32 + 0.5) / count as f32);
@@ -157,9 +158,9 @@ fn naples(m: &mut Model, year: CalendarYear, lod: Lod) {
             }
         }
     }
-    let level = if year < 1279 {
+    let level = if phase < Ovo::Angevin {
         20.
-    } else if year < 1450 {
+    } else if phase < Ovo::Aragonese {
         30.
     } else {
         23.5
@@ -171,7 +172,7 @@ fn naples(m: &mut Model, year: CalendarYear, lod: Lod) {
         at(donjon, (base + level) / 2.),
         Vec3::new(17., level - base, 20.),
     );
-    if year >= 1279 {
+    if phase >= Ovo::Angevin {
         span(
             m,
             STONE,
@@ -196,7 +197,7 @@ fn naples(m: &mut Model, year: CalendarYear, lod: Lod) {
             16,
         );
     }
-    if year >= 1503 {
+    if phase >= Ovo::Bastioned {
         let bastion = [
             Vec2::new(64., 92.),
             Vec2::new(86., 100.),
@@ -210,18 +211,22 @@ fn naples(m: &mut Model, year: CalendarYear, lod: Lod) {
     for w in PLANS.causeway.windows(2) {
         span(
             m,
-            if year < 1279 { [134, 110, 76] } else { STONE },
+            if phase < Ovo::Angevin {
+                [134, 110, 76]
+            } else {
+                STONE
+            },
             w[0],
             w[1],
-            if year < 1279 { 3.0 } else { 7.5 },
+            if phase < Ovo::Angevin { 3.0 } else { 7.5 },
             2.1,
             1.5,
         );
     }
 }
-fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> f32) {
+fn prague(m: &mut Model, phase: PragueCastle, n: usize, ground: impl Fn(Vec2) -> f32) {
     let wall = &PLANS.prague;
-    let early = year < 1135;
+    let early = phase < PragueCastle::GothicBegun;
     let line: Vec<_> = wall
         .iter()
         .map(|&p| {
@@ -259,7 +264,7 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
         }
         .build(m, ground((a + b) / 2.), roof);
     };
-    if year < 925 {
+    if phase < PragueCastle::Rotunda {
         church(
             m,
             Vec2::new(-131., 17.),
@@ -282,7 +287,7 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
         7.,
         TILE,
     );
-    if year >= 1060 {
+    if phase >= PragueCastle::Romanesque {
         for offset in [-8., 8.] {
             let p = ge + Vec2::new(10., offset);
             let h = ground(p);
@@ -294,7 +299,7 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
     let across = axis.perp();
     let point = |x: f32, z: f32| axis * x + across * z;
     let floor = ground(Vec2::ZERO);
-    if year < 1060 {
+    if phase < PragueCastle::Romanesque {
         tower(m, STONE, Vec2::ZERO, &[(6.4, floor), (6.4, floor + 7.7)], n);
         tower(
             m,
@@ -303,7 +308,7 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
             &[(7., floor + 7.7), (3., floor + 11.), (0., floor + 12.)],
             n,
         );
-    } else if year < 1344 {
+    } else if phase < PragueCastle::GothicBegun {
         church(m, point(-23., 0.), point(26., 0.), 14., 11., 5., TILE);
         for z in [-7.5, 7.5] {
             let q = point(-19., z);
@@ -311,15 +316,23 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
             tower(m, SLATE, q, &[(4.3, floor + 18.), (0., floor + 23.)], 4);
         }
     } else {
-        let complete = year >= 1929;
+        let complete = phase >= PragueCastle::Completed;
         let west = if complete { -58. } else { -5. };
-        let h = if year < 1419 { 13. } else { 33. };
+        let h = if phase < PragueCastle::GothicChoir {
+            13.
+        } else {
+            33.
+        };
         Hall {
             a: point(west, 0.),
             b: point(42., 0.),
             width: 24.,
             height: h,
-            rise: if year < 1419 { 2. } else { 12. },
+            rise: if phase < PragueCastle::GothicChoir {
+                2.
+            } else {
+                12.
+            },
         }
         .build(m, floor, SLATE);
         tower(
@@ -336,7 +349,7 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
             &[(12.2, floor + h), (0., floor + h + 11.)],
             n,
         );
-        if year >= 1419 {
+        if phase >= PragueCastle::GothicChoir {
             for side in [-1., 1.] {
                 Hall {
                     a: point(west, side * 12.),
@@ -358,14 +371,18 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
                 }
             }
             let q = point(-3., 17.);
-            let tall = if year >= 1775 { 70. } else { 49. };
+            let tall = if phase >= PragueCastle::Theresian {
+                70.
+            } else {
+                49.
+            };
             solid(
                 m,
                 STONE,
                 at(q, floor + tall / 2.),
                 Vec3::new(13.5, tall, 13.5),
             );
-            if year >= 1775 {
+            if phase >= PragueCastle::Theresian {
                 tower(
                     m,
                     COPPER,
@@ -396,18 +413,22 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
             }
         }
     }
-    if year >= 1060 {
+    if phase >= PragueCastle::Romanesque {
         church(
             m,
             Vec2::new(22., 57.),
             Vec2::new(96., 25.),
             16.,
-            if year >= 1502 { 22. } else { 12. },
+            if phase >= PragueCastle::VladislavHall {
+                22.
+            } else {
+                12.
+            },
             8.,
             TILE,
         );
     }
-    if year >= 1775 {
+    if phase >= PragueCastle::Theresian {
         for (a, b) in [
             ((-134., 117.), (-16., 68.)),
             ((-147., 84.), (-55., 48.)),
@@ -423,9 +444,9 @@ fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> 
         }
     }
 }
-fn berlin(m: &mut Model, year: CalendarYear, n: usize) {
+fn berlin(m: &mut Model, phase: BrandenburgGate, n: usize) {
     let sandstone = [207, 190, 160];
-    if year < 1791 {
+    if phase < BrandenburgGate::Bare {
         for z in [-13., 13.] {
             solid(m, sandstone, Vec3::new(0., 2., z), Vec3::new(8., 4., 8.));
             gable(m, Vec2::new(-4., z), Vec2::new(4., z), 8.6, 4., 2.4, TILE);
@@ -433,7 +454,17 @@ fn berlin(m: &mut Model, year: CalendarYear, n: usize) {
                 m,
                 sandstone,
                 Vec2::new(0., z * 0.49),
-                &[(1.2, 0.), (1.2, if year == 1788 { 7. } else { 5. })],
+                &[
+                    (1.2, 0.),
+                    (
+                        1.2,
+                        if phase == BrandenburgGate::UnderConstruction {
+                            7.
+                        } else {
+                            5.
+                        },
+                    ),
+                ],
                 n,
             );
         }
@@ -490,7 +521,7 @@ fn berlin(m: &mut Model, year: CalendarYear, n: usize) {
             [112, 111, 98],
         );
     }
-    if year >= 1793 && !(1806..1814).contains(&year) && !(1945..1958).contains(&year) {
+    if phase.has_quadriga() {
         let patina = [89, 121, 108];
         for z in [-2.4, -0.8, 0.8, 2.4] {
             for x in [-0.6, 1.4] {
@@ -537,8 +568,8 @@ fn berlin(m: &mut Model, year: CalendarYear, n: usize) {
             Vec3::new(0.23, 0.36, 0.72),
         );
     }
-    if (1961..1990).contains(&year) {
-        let pieces = if year == 1989 {
+    if (BrandenburgGate::BehindTheWall..BrandenburgGate::WallDismantled).contains(&phase) {
+        let pieces = if phase == BrandenburgGate::CrossingReopened {
             vec![(-57., -7.), (7., 57.)]
         } else {
             vec![(-57., 57.)]
@@ -556,23 +587,21 @@ fn berlin(m: &mut Model, year: CalendarYear, n: usize) {
         }
     }
 }
-pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model> {
-    let year = p.year;
+pub(super) fn build(p: &EuropeanMonument, seat: &Seat, lod: Lod) -> Option<Model> {
     let n = match lod {
         Lod::Full => 24,
         Lod::Mid => 16,
         Lod::Far => 8,
     };
     let mut m = Model::default();
-    match p.site.as_str() {
-        "naples" => naples(&mut m, year, lod),
-        "berlin" => berlin(&mut m, year, n),
-        "prague" => {
-            prague(&mut m, year, n, |v| {
+    match *p {
+        EuropeanMonument::Naples { phase } => naples(&mut m, phase, lod),
+        EuropeanMonument::Berlin { phase } => berlin(&mut m, phase, n),
+        EuropeanMonument::Prague { phase, .. } => {
+            prague(&mut m, phase, n, |v| {
                 seat.ground.as_ref().map_or(0., |g| g.at(v.x, v.y))
             });
         }
-        _ => return None,
     }
     m.batch_flat_parts();
     Some(m)
@@ -581,8 +610,8 @@ pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn model(site: &str, year: i32) -> Model {
-        let p = serde_json::json!({"site":site,"year":year});
+    fn model(site: &str, phase: &str) -> Model {
+        let p = serde_json::json!({"site":site,"phase":phase});
         build(
             &serde_json::from_value(p).unwrap(),
             &crate::Seat::default(),
@@ -597,38 +626,47 @@ mod tests {
     }
     #[test]
     fn the_harbour_arm_and_borgo_appear_after_the_fishing_village_moves() {
-        let reach = |year| {
+        let reach = |phase| {
             let mut m = Model::default();
-            naples(&mut m, year, Lod::Full);
+            naples(&mut m, phase, Lod::Full);
             m.triangles()
                 .flatten()
                 .map(|p| p.x)
                 .fold(f32::NEG_INFINITY, f32::max)
         };
-        assert!(reach(CalendarYear(1503)) < 150.);
-        assert!(reach(CalendarYear(1900)) > 315.);
+        assert!(reach(Ovo::Bastioned) < 150.);
+        assert!(reach(Ovo::HarbourArm) > 315.);
         assert_eq!(PLANS.borgo.len(), 16);
     }
 
     #[test]
     fn berlin_keeps_five_passages_and_dates_the_wall() {
-        let before = model("berlin", 1776);
-        let complete = model("berlin", 1929);
+        let before = model("berlin", "customs-gate");
+        let complete = model("berlin", "quadriga-returned");
         assert!(before.triangles().flatten().all(|p| p.y < 9.));
         for z in [-12., -6., 0., 6., 12.] {
             assert!(!blocked(&complete, Vec3::new(0., 2., z)));
         }
-        assert!(blocked(&model("berlin", 1961), Vec3::new(-27., 2., 0.)));
-        assert!(!blocked(&model("berlin", 1989), Vec3::new(-27., 2., 0.)));
-        assert!(!blocked(&model("berlin", 1990), Vec3::new(-27., 2., 36.)));
+        assert!(blocked(
+            &model("berlin", "behind-the-wall"),
+            Vec3::new(-27., 2., 0.)
+        ));
+        assert!(!blocked(
+            &model("berlin", "crossing-reopened"),
+            Vec3::new(-27., 2., 0.)
+        ));
+        assert!(!blocked(
+            &model("berlin", "wall-dismantled"),
+            Vec3::new(-27., 2., 36.)
+        ));
     }
     #[test]
     fn pragues_west_towers_only_appear_with_the_completed_cathedral() {
         let axis = Vec2::new(0.925, -0.38);
         for side in [-1., 1.] {
             let p = at(-54. * axis + side * 10. * axis.perp(), 42.);
-            assert!(!blocked(&model("prague", 1775), p));
-            assert!(blocked(&model("prague", 1929), p));
+            assert!(!blocked(&model("prague", "theresian"), p));
+            assert!(blocked(&model("prague", "completed"), p));
         }
     }
 }

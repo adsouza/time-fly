@@ -37,6 +37,7 @@ pub mod hydro_check;
 pub mod idle_views;
 pub mod landmarks;
 pub mod landuse;
+pub mod navigation;
 pub mod plants;
 mod railways;
 pub mod region;
@@ -46,6 +47,7 @@ pub mod resume;
 pub mod ridged_bake;
 pub mod scatter;
 pub mod scene;
+pub mod session;
 pub mod settings;
 pub mod settlement;
 pub mod ships;
@@ -72,7 +74,6 @@ mod work;
 #[cfg(test)]
 mod world_consistency;
 
-use application::snapshot::{ShotPose, ShotRestore, ShotRestorePlugin, link};
 use args::LaunchArgs;
 use bench::ScrubBenchPlugin;
 use bench::globe::{GlobeBenchConfig, GlobeBenchPlugin};
@@ -85,9 +86,10 @@ use fly_camera::FlyCameraPlugin;
 use globe::GlobePlugin;
 use globe_flight::{GlobeFlightPlugin, opening_globe_flight};
 use hydro::HydroPlugin;
+use navigation::RegionNavigationPlugin;
 use region::RegionPlugin;
 use region::launch::LaunchRegion;
-use region::navigate::RegionNavigationPlugin;
+use session::snapshot::{ShotPose, ShotRestore, ShotRestorePlugin, link};
 use terrain::TerrainCdlodPlugin;
 use ui::GameUiPlugins;
 
@@ -235,9 +237,7 @@ fn shot_to_restore(args: &LaunchArgs) -> Option<Result<ShotPose, String>> {
     let path = args.from_shot.as_deref()?;
     #[cfg(not(target_arch = "wasm32"))]
     {
-        Some(
-            application::snapshot::load_shot(std::path::Path::new(path)).map_err(|e| e.to_string()),
-        )
+        Some(session::snapshot::load_shot(std::path::Path::new(path)).map_err(|e| e.to_string()))
     }
     #[cfg(target_arch = "wasm32")]
     {
@@ -282,7 +282,7 @@ pub fn app(
         args.view = None;
     }
     if let Some(Ok(pose)) = &shot {
-        application::snapshot::repro_window(&mut args, pose);
+        session::snapshot::repro_window(&mut args, pose);
     }
     let mut app = App::new();
     let (flight, look) = opening_globe_flight();
@@ -469,7 +469,7 @@ pub fn app(
     // `--noise` pins the terrain's noise simplification in play and every bench; a repro of a
     // bug shot pins the shot's own reduction unless `--noise` was given.
     let noise = match &shot {
-        Some(Ok(pose)) if bench.is_none() => application::snapshot::repro_noise(args.noise, pose),
+        Some(Ok(pose)) if bench.is_none() => session::snapshot::repro_noise(args.noise, pose),
         _ => terrain::NoiseQuality::new(args.noise),
     };
     // The web simplifies the noise below 28 fps, not at its 30 fps budget (owner, 2026-11-30).
@@ -484,7 +484,7 @@ pub fn app(
     // both on the frame budget.
     let render_scale = match &shot {
         Some(Ok(pose)) if bench.is_none() => {
-            application::snapshot::repro_render_scale(args.render_scale, pose)
+            session::snapshot::repro_render_scale(args.render_scale, pose)
         }
         _ => launch_render_scale(&args, bench.as_ref()),
     };

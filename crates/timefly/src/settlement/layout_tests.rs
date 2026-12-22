@@ -17,6 +17,7 @@ use timefly_settlement::tiles::SettlementTileKey;
 #[test]
 fn los_angeles_survey_keeps_ordinary_and_second_level_bridges_flyable() {
     use crate::fly_camera::{FlyState, sweep_fly};
+    use timefly_core::deep_time::YearCe;
     use timefly_core::settlement::city::survey::nearby_modern_road_frames;
 
     // Use the shipped centre lines and MR2 levels. A flat test field
@@ -26,7 +27,7 @@ fn los_angeles_survey_keeps_ordinary_and_second_level_bridges_flyable() {
     let key = SettlementTileKey { ix: 0, iz: 0 };
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-roads");
     let mut found = [false; 2];
-    for id in nearby_modern_road_frames(lat, lon, 0.015, 2026.) {
+    for id in nearby_modern_road_frames(lat, lon, 0.015, YearCe(2026.)) {
         let pack = Pack::parse(&std::fs::read(assets.join(format!("{id}.rds"))).unwrap()).unwrap();
         for frame in &pack.0 {
             for road in frame.road_rows().unwrap() {

@@ -1,5 +1,6 @@
 //! Dated surface waterways from OpenHistoricalMap. Only intersecting frames are inflated.
 //! All consumers use the same region projection and half-open calendar intervals.
+use crate::deep_time::YearCe;
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::landmarks::{canals, marks::Mark};
 use crate::region::{REGION_SIZE_M, grid::RegionSpec};
@@ -68,7 +69,7 @@ pub struct Pool {
 
 const LIMIT: f64 = REGION_SIZE_M / 2.0 + 2000.;
 impl Frame {
-    fn meets(&self, lat: f64, lon: f64, year: f64) -> bool {
+    fn meets(&self, lat: f64, lon: f64, year: YearCe) -> bool {
         let Frame(west, south, east, north, from, until, _, _) = *self;
         if !(from..until).contains(&year) {
             return false;
@@ -126,7 +127,7 @@ fn clip(a: DVec2, b: DVec2) -> Option<(DVec2, DVec2)> {
 impl Waterways {
     fn insert(&mut self, row: Row, spec: &RegionSpec) {
         let Row(id, kind, start, end, width, form, coords, level, boat_denied) = row;
-        if !(start..end).contains(&spec.snapshot.calendar_year()) {
+        if !(start..end).contains(&spec.snapshot.date()) {
             return;
         }
         let basis = spec.frame().basis();
@@ -283,7 +284,7 @@ pub fn for_region(spec: &RegionSpec) -> Waterways {
     let mut water = Waterways::default();
     let (lat, lon) = geo_to_latlon(render_to_geo(spec.center));
     let (index, bytes) = archive();
-    let year = spec.snapshot.calendar_year();
+    let year = spec.snapshot.date();
     let mut json = Vec::new();
     for frame in index.iter().filter(|f| f.meets(lat, lon, year)) {
         let Frame(_, _, _, _, _, _, at, length) = *frame;
@@ -315,10 +316,10 @@ mod tests {
     #[test]
     fn date_line_and_polar_regions_find_frames_on_the_other_meridian() {
         let opposite = Frame(-179.9, 0., -179.8, 1., 1880., 1900., 0, 0);
-        assert!(opposite.meets(0., 179.9, 1880.));
-        assert!(!opposite.meets(0., 179.9, 1900.));
-        assert!(!opposite.meets(0., 120., 1890.));
-        assert!(Frame(89., 89., 91., 89.5, 0., 2000., 0, 0).meets(89.7, -90., 1900.));
+        assert!(opposite.meets(0., 179.9, YearCe(1880.)));
+        assert!(!opposite.meets(0., 179.9, YearCe(1900.)));
+        assert!(!opposite.meets(0., 120., YearCe(1890.)));
+        assert!(Frame(89., 89., 91., 89.5, 0., 2000., 0, 0).meets(89.7, -90., YearCe(1900.)));
     }
 
     #[test]

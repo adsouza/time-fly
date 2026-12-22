@@ -17,6 +17,13 @@ use std::fmt;
 
 use tracing::instrument;
 
+/// The ICE-6G_C frames, the recent globe's geographic frame, end at 26 ka BP (1950), 26,076
+/// years before the game's present. Up to that age a direction is geographic: crust positions
+/// use the present-day plate orientation, with validity still at the age (parent spec §5.2).
+/// Past it they use the era's rotation. (The short bridge above it, to 30 ka, crossfades two
+/// frames that differ by under 2 km of plate motion.)
+pub const GEOGRAPHIC_FRAME_MAX_YEARS: f64 = 26_076.0;
+
 /// Where a frame's image came from, and so how it is sampled.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum FrameSource {

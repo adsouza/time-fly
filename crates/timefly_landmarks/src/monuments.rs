@@ -4,7 +4,7 @@ use super::models::{Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::prelude::*;
 use std::sync::LazyLock;
-use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::phases::Raised;
 
 const SANDSTONE: [u8; 3] = [200, 171, 132];
 const ANDESITE: [u8; 3] = [123, 121, 111];
@@ -19,24 +19,24 @@ static STUPAS: LazyLock<Vec<[f32; 4]>> = LazyLock::new(|| {
 pub(super) fn details(
     m: &mut Model,
     site: &str,
-    year: CalendarYear,
+    raised: &[Raised],
     lod: Lod,
     shift: impl Fn(f32, f32) -> f32,
 ) {
     match site {
-        "karnak" => karnak(m, year, lod),
-        "borobudur" => borobudur(m, year, lod),
+        "karnak" => karnak(m, raised, lod),
+        "borobudur" => borobudur(m, raised, lod),
         "brasilia" => capital(m, lod, shift),
         _ => {}
     }
 }
 
-fn karnak(m: &mut Model, year: CalendarYear, lod: Lod) {
-    for (c, h, first) in [
-        (Vec2::new(19.7, 52.5), 21.8, -1500),
-        (Vec2::new(48.5, 52.4), 29.5, -1457),
+fn karnak(m: &mut Model, raised: &[Raised], lod: Lod) {
+    for (c, h, obelisk) in [
+        (Vec2::new(19.7, 52.5), 21.8, Raised::ThutmoseObelisk),
+        (Vec2::new(48.5, 52.4), 29.5, Raised::HatshepsutObelisk),
     ] {
-        if year < first {
+        if !raised.contains(&obelisk) {
             continue;
         }
         lathe(
@@ -48,7 +48,7 @@ fn karnak(m: &mut Model, year: CalendarYear, lod: Lod) {
         );
         m.collide(Vec3::new(c.x, h / 2., c.y), Vec3::new(2.4, h, 2.4));
     }
-    if year < -1270 {
+    if !raised.contains(&Raised::HypostyleHall) {
         return;
     }
     let along = Vec2::new(0.892, 0.452);
@@ -106,7 +106,7 @@ fn karnak(m: &mut Model, year: CalendarYear, lod: Lod) {
         );
     }
     // The raised clerestory supported the central aisle's roof above the lower side aisles.
-    if year < 400 {
+    if raised.contains(&Raised::Clerestory) {
         let limits = [
             centre - along * 26. - across * 6.,
             centre + along * 26. - across * 6.,
@@ -121,13 +121,13 @@ fn karnak(m: &mut Model, year: CalendarYear, lod: Lod) {
     }
 }
 
-fn borobudur(m: &mut Model, year: CalendarYear, lod: Lod) {
-    let restored = !(1000..1911).contains(&year);
+fn borobudur(m: &mut Model, raised: &[Raised], lod: Lod) {
+    let whole = !raised.contains(&Raised::BrokenStupas);
     let sides = if lod == Lod::Full { 16 } else { 8 };
     let b = m.part(ANDESITE);
     for (i, &[x, z, y, r]) in STUPAS.iter().enumerate() {
         let r = r * 1.55;
-        let h = if restored || i % 4 != 0 { 3.35 } else { 1.5 };
+        let h = if whole || i % 4 != 0 { 3.35 } else { 1.5 };
         lathe(
             b,
             Vec2::new(x, z),
@@ -189,7 +189,7 @@ fn borobudur(m: &mut Model, year: CalendarYear, lod: Lod) {
             }
         }
     }
-    if (1000..1814).contains(&year) {
+    if raised.contains(&Raised::Overgrowth) {
         let b = m.part([79, 101, 58]);
         for (i, &[x, z, y, r]) in STUPAS.iter().enumerate().step_by(3) {
             lathe(

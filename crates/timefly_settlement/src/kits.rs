@@ -10,6 +10,7 @@ use timefly_core::settlement::layout::{
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE,
 };
 use timefly_core::settlement::{Climate, FormId, KitId, Kits, MaterialId};
+use timefly_core::table_read::{Fault, ReadError, list, text as string};
 
 use crate::meshes::{FORMS, form_index, mesh_index};
 use crate::textures::Surface;
@@ -123,36 +124,36 @@ impl KitTable {
     }
 }
 
-fn tint(v: &serde_json::Value, what: &str) -> Result<[f32; 3], String> {
-    let Some(a) = v.as_array().filter(|a| a.len() == 3) else {
-        return Err(format!("{what}: not three numbers"));
+fn tint(m: &serde_json::Value, key: &'static str) -> Result<[f32; 3], Fault> {
+    let [r, g, b] = list(m, key)? else {
+        return Err(Fault::rule(format!("{key}: not three numbers")));
     };
-    let mut out = [0.0; 3];
-    for (o, x) in out.iter_mut().zip(a) {
-        *o = x
-            .as_f64()
+    let part = |x: &serde_json::Value| {
+        x.as_f64()
             .filter(|x| (0.0..=2.0).contains(x))
-            .ok_or_else(|| format!("{what}: a tint out of 0–2"))? as f32;
-    }
-    Ok(out)
+            .map(|x| x as f32)
+            .ok_or_else(|| Fault::rule(format!("{key}: a tint out of 0–2")))
+    };
+    Ok([part(r)?, part(g)?, part(b)?])
 }
 
 /// Parses `kits.json`: every family needs an id, cultures, an era (start before end, BCE),
 /// every layout material with known surfaces, forms and at least one reference; the default
 /// must name a family.
-pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
-    let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
-    let families = v["families"]
-        .as_array()
-        .ok_or("no families")?
+pub fn kits_from_json(text: &str) -> Result<KitTable, ReadError> {
+    let v: serde_json::Value = serde_json::from_str(text)?;
+    let families = list(&v, "families")?
         .iter()
         .map(family_from_json)
         .collect::<Result<Vec<_>, _>>()?;
-    let default = v["default"].as_str().ok_or("no default")?;
+    let default = string(&v, "default")?;
     let index = families
         .iter()
         .position(|f| f.id == default)
-        .ok_or_else(|| format!("the default {default} is no family"))?;
+        .ok_or_else(|| Fault::Unknown {
+            field: "default",
+            name: default.to_owned(),
+        })?;
     let by_culture = families
         .iter()
         .enumerate()
@@ -170,37 +171,36 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
 }
 
 /// One family of `kits.json` (see [`kits_from_json`]).
-fn family_from_json(f: &serde_json::Value) -> Result<KitFamily, String> {
-    let id = f["id"]
-        .as_str()
-        .ok_or("a family without an id")?
-        .to_string();
-    let err = |why: &str| format!("{id}: {why}");
-    let strings = |key: &str| -> Result<Vec<String>, String> {
-        f[key]
-            .as_array()
-            .ok_or_else(|| err(key))?
+fn family_from_json(f: &serde_json::Value) -> Result<KitFamily, ReadError> {
+    let id = string(f, "id")?.to_string();
+    known_family_from_json(&id, f).map_err(|e| e.within(&id))
+}
+
+/// Family `id`'s fields.
+fn known_family_from_json(id: &str, f: &serde_json::Value) -> Result<KitFamily, ReadError> {
+    let strings = |key: &'static str| -> Result<Vec<String>, Fault> {
+        list(f, key)?
             .iter()
-            .map(|c| c.as_str().map(str::to_string).ok_or_else(|| err(key)))
+            .map(|c| c.as_str().map(str::to_string).ok_or(Fault::Missing(key)))
             .collect()
     };
     let cultures = strings("cultures")?;
     let references = strings("references")?;
     if references.is_empty() {
-        return Err(err("no references"));
+        return Err(Fault::Missing("references").into());
     }
-    let era_bce = era_from_json(&f["era_bce"]).map_err(err)?;
-    let materials = materials_from_json(&f["materials"], &err)?;
-    let meshes = meshes_from_json(&f["meshes"], &err)?;
+    let era_bce = era_from_json(&f["era_bce"])?;
+    let materials = materials_from_json(&f["materials"])?;
+    let meshes = meshes_from_json(&f["meshes"]).map_err(|e| e.within("meshes"))?;
     let forms: Vec<String> = f["forms"]
         .as_object()
-        .ok_or_else(|| err("forms"))?
+        .ok_or(Fault::Missing("forms"))?
         .keys()
         .cloned()
         .collect();
     Ok(KitFamily {
-        name: f["name"].as_str().unwrap_or(&id).to_string(),
-        id,
+        id: id.to_string(),
+        name: f["name"].as_str().unwrap_or(id).to_string(),
         cultures,
         era_bce,
         materials,
@@ -211,33 +211,29 @@ fn family_from_json(f: &serde_json::Value) -> Result<KitFamily, String> {
 }
 
 /// A family's era (start, end) in years BCE: two numbers, the start no later than the end.
-fn era_from_json(era: &serde_json::Value) -> Result<(f64, f64), &'static str> {
-    let era = era.as_array().ok_or("era_bce")?;
-    let (Some(start), Some(end)) = (
-        era.first().and_then(|x| x.as_f64()),
-        era.get(1).and_then(|x| x.as_f64()),
-    ) else {
-        return Err("era_bce");
+fn era_from_json(era: &serde_json::Value) -> Result<(f64, f64), Fault> {
+    let (Some(start), Some(end)) = (era[0].as_f64(), era[1].as_f64()) else {
+        return Err(Fault::Missing("era_bce"));
     };
     if start < end {
-        return Err("an era ending before it starts");
+        return Err(Fault::Order("the era's start and end"));
     }
     Ok((start, end))
 }
 
 /// A family's materials: every layout material, and each optional one, named or else a copy of
 /// the first under its id.
-fn materials_from_json(
-    m: &serde_json::Value,
-    err: &impl Fn(&str) -> String,
-) -> Result<Vec<KitMaterial>, String> {
+fn materials_from_json(m: &serde_json::Value) -> Result<Vec<KitMaterial>, ReadError> {
+    let read = |mid, name: &str| {
+        material_from_json(mid, &m[name]).map_err(|f| f.at(format_args!("material {name}")))
+    };
     let mut materials = MATERIAL_NAMES
         .into_iter()
-        .map(|(mid, name)| material_from_json(mid, name, &m[name], err))
+        .map(|(mid, name)| read(mid, name))
         .collect::<Result<Vec<_>, _>>()?;
     for (optional, name) in OPTIONAL_MATERIALS {
         let material = if m[name].is_object() {
-            material_from_json(optional, name, &m[name], err)?
+            read(optional, name)?
         } else {
             KitMaterial {
                 id: optional,
@@ -249,43 +245,35 @@ fn materials_from_json(
     Ok(materials)
 }
 
-/// Material `mid` (`name`): its known wall and roof surfaces, facade (plain when not named)
-/// and tints.
-fn material_from_json(
-    mid: MaterialId,
-    name: &str,
-    m: &serde_json::Value,
-    err: &impl Fn(&str) -> String,
-) -> Result<KitMaterial, String> {
-    if m.is_null() {
-        return Err(err(&format!("no material {name}")));
-    }
-    let surface = |key: &str| {
-        m[key]
-            .as_str()
-            .and_then(Surface::from_name)
-            .ok_or_else(|| err(&format!("{name}: an unknown {key} surface")))
+/// Material `mid`: its known wall and roof surfaces, facade (plain when not named) and tints.
+fn material_from_json(mid: MaterialId, m: &serde_json::Value) -> Result<KitMaterial, Fault> {
+    let surface = |field: &'static str| {
+        let name = string(m, field)?;
+        Surface::from_name(name).ok_or_else(|| Fault::Unknown {
+            field,
+            name: name.to_owned(),
+        })
     };
     let facade = match m["facade"].as_str() {
         None => Facade::Plain,
-        Some(f) => Facade::from_name(f).ok_or_else(|| err(&format!("{name}: facade {f}")))?,
+        Some(f) => Facade::from_name(f).ok_or_else(|| Fault::Unknown {
+            field: "facade",
+            name: f.to_owned(),
+        })?,
     };
     Ok(KitMaterial {
         id: mid,
         facade,
         wall: surface("wall")?,
         roof: surface("roof")?,
-        wall_tint: tint(&m["wall_tint"], &err(name))?,
-        roof_tint: tint(&m["roof_tint"], &err(name))?,
+        wall_tint: tint(m, "wall_tint")?,
+        roof_tint: tint(m, "roof_tint")?,
     })
 }
 
 /// Each form's mesh per climate: its own, unless `meshes` names one (for every climate, or one
 /// each).
-fn meshes_from_json(
-    named: &serde_json::Value,
-    err: &impl Fn(&str) -> String,
-) -> Result<[[u16; 3]; FORMS.len()], String> {
+fn meshes_from_json(named: &serde_json::Value) -> Result<[[u16; 3]; FORMS.len()], ReadError> {
     let mut meshes: [[u16; 3]; FORMS.len()] = std::array::from_fn(|k| [k as u16; 3]);
     let Some(named) = named.as_object() else {
         return Ok(meshes);
@@ -294,25 +282,33 @@ fn meshes_from_json(
         let k = FORMS
             .iter()
             .position(|&id| mesh_index(form) == Some(form_index(id)))
-            .ok_or_else(|| err(&format!("meshes: no form {form}")))?;
-        let pick = |name: Option<&str>| -> Result<u16, String> {
-            name.and_then(mesh_index)
-                .map(|m| m as u16)
-                .ok_or_else(|| err(&format!("meshes: {form}: an unknown mesh")))
-        };
-        meshes[k] = match choice {
-            serde_json::Value::String(name) => [pick(Some(name))?; 3],
-            serde_json::Value::Object(by) => {
-                let mut out = [0; 3];
-                for (o, c) in out.iter_mut().zip(Climate::ALL) {
-                    *o = pick(by.get(c.name()).and_then(|v| v.as_str()))?;
-                }
-                out
-            }
-            _ => return Err(err(&format!("meshes: {form}"))),
-        };
+            .ok_or_else(|| Fault::Unknown {
+                field: "form",
+                name: form.clone(),
+            })?;
+        meshes[k] = form_meshes(choice).map_err(|f| f.at(form))?;
     }
     Ok(meshes)
+}
+
+/// One form's mesh per climate: one name for all, or a name each.
+fn form_meshes(choice: &serde_json::Value) -> Result<[u16; 3], Fault> {
+    let pick = |name: &str| {
+        mesh_index(name)
+            .map(|m| m as u16)
+            .ok_or_else(|| Fault::Unknown {
+                field: "mesh",
+                name: name.to_owned(),
+            })
+    };
+    if let Some(name) = choice.as_str() {
+        return Ok([pick(name)?; 3]);
+    }
+    let mut out = [0; 3];
+    for (o, c) in out.iter_mut().zip(Climate::ALL) {
+        *o = pick(string(choice, c.name())?)?;
+    }
+    Ok(out)
 }
 
 /// The shipped table (`data/culture/kits.json`), parsed once.

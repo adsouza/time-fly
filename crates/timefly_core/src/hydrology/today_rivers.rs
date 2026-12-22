@@ -32,6 +32,7 @@ use super::params::{DEPRESSION_EPS_M, TODAY_RIVER_BURN_M};
 use super::{CubeLattice, HydroGraph, MappedLake, NodeSource};
 use crate::deep_time::{CalendarYear, PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use crate::table_read::{Fault, ReadError, list, rows, text};
 
 /// The shipped table's JSON.
 pub fn today_rivers_json() -> &'static str {
@@ -123,17 +124,17 @@ fn leb128(out: &mut Vec<u8>, mut v: u32) {
     }
 }
 
-fn read_leb128(bytes: &[u8], at: &mut usize) -> Result<u32, String> {
+fn read_leb128(bytes: &[u8], at: &mut usize) -> Result<u32, Fault> {
     let mut v: u64 = 0;
     for shift in (0..35).step_by(7) {
-        let b = *bytes.get(*at).ok_or("small courses: cut short")?;
+        let b = *bytes.get(*at).ok_or(Fault::Truncated { at: *at })?;
         *at += 1;
         v |= u64::from(b & 0x7f) << shift;
         if b & 0x80 == 0 {
-            return u32::try_from(v).map_err(|_| "small courses: number too large".into());
+            return u32::try_from(v).map_err(|_| Fault::rule("number too large"));
         }
     }
-    Err("small courses: number too long".into())
+    Err(Fault::rule("number too long"))
 }
 
 impl SmallCourses {
@@ -151,9 +152,9 @@ impl SmallCourses {
         out
     }
 
-    pub fn parse(bytes: &[u8]) -> Result<Self, String> {
+    pub fn parse(bytes: &[u8]) -> Result<Self, ReadError> {
         if bytes.len() < 20 || &bytes[..8] != SMALL_MAGIC {
-            return Err("small courses: bad header".into());
+            return Err(Fault::Header("small-courses").into());
         }
         let stamp = u64::from_le_bytes(bytes[8..16].try_into().expect("8 bytes"));
         let count = u32::from_le_bytes(bytes[16..20].try_into().expect("4 bytes"));
@@ -163,15 +164,19 @@ impl SmallCourses {
         for _ in 0..count {
             course = course
                 .checked_add(read_leb128(bytes, &mut at)?)
-                .ok_or("small courses: course overflows")?;
+                .ok_or(Fault::rule("course overflows"))?;
             let first = read_leb128(bytes, &mut at)?;
             let end = first
                 .checked_add(read_leb128(bytes, &mut at)? + 1)
-                .ok_or("small courses: point overflows")?;
+                .ok_or(Fault::rule("point overflows"))?;
             stretches.push((course, first, end));
         }
         if at != bytes.len() {
-            return Err("small courses: trailing bytes".into());
+            return Err(Fault::Length {
+                found: bytes.len(),
+                expected: at,
+            }
+            .into());
         }
         Ok(Self { stamp, stretches })
     }
@@ -537,19 +542,14 @@ pub struct TodayRiver {
     pub points: Vec<(f64, f64)>,
 }
 
-/// River `k` of the table from its JSON object.
-fn river_from(k: usize, r: &Value) -> Result<TodayRiver, String> {
-    let name = r["name"]
-        .as_str()
-        .ok_or(format!("river {k}: no \"name\""))?
-        .to_owned();
+/// A river of the table from its JSON object.
+fn river_from(r: &Value) -> Result<TodayRiver, Fault> {
+    let name = text(r, "name")?.to_owned();
     let scalerank = r["scalerank"]
         .as_f64()
         .filter(|r| (0.0..=255.0).contains(r) && r.fract() == 0.0)
-        .ok_or_else(|| format!("river {k}: invalid scalerank"))? as u8;
-    let points = r["points"]
-        .as_array()
-        .ok_or(format!("river {k}: no \"points\""))?
+        .ok_or(Fault::Missing("scalerank"))? as u8;
+    let points = list(r, "points")?
         .iter()
         .map(
             |p| match (p.as_array().map(Vec::len), p[0].as_f64(), p[1].as_f64()) {
@@ -558,12 +558,12 @@ fn river_from(k: usize, r: &Value) -> Result<TodayRiver, String> {
                 {
                     Ok((lat, lon))
                 }
-                _ => Err(format!("river {k}: bad point {p}")),
+                _ => Err(Fault::rule(format!("bad point {p}"))),
             },
         )
         .collect::<Result<Vec<_>, _>>()?;
     if points.len() < 2 {
-        return Err(format!("river {k}: needs two points"));
+        return Err(Fault::rule("needs two points"));
     }
     Ok(TodayRiver {
         name,
@@ -614,7 +614,7 @@ impl<'a> TodayRiverReader<'a> {
 
     /// The position after the `[` of the `"rivers"` array. A JSON string cannot hold an
     /// unescaped `"`, so `"rivers"` followed by `:` is a key.
-    fn find_array(&self) -> Result<usize, String> {
+    fn find_array(&self) -> Result<usize, Fault> {
         let bytes = self.text.as_bytes();
         let mut from = 0;
         while let Some(k) = self.text[from..].find("\"rivers\"") {
@@ -624,16 +624,16 @@ impl<'a> TodayRiverReader<'a> {
                 return if bytes.get(at) == Some(&b'[') {
                     Ok(at + 1)
                 } else {
-                    Err("\"rivers\" is not an array".into())
+                    Err(Fault::Missing("rivers"))
                 };
             }
             from += k + 1;
         }
-        Err("no \"rivers\" array".into())
+        Err(Fault::Missing("rivers"))
     }
 
     /// The next river, or `None` after the last.
-    pub fn next_river(&mut self) -> Result<Option<TodayRiver>, String> {
+    pub fn next_river(&mut self) -> Result<Option<TodayRiver>, ReadError> {
         if self.done {
             return Ok(None);
         }
@@ -649,11 +649,13 @@ impl<'a> TodayRiverReader<'a> {
             }
         };
         let mut values = serde_json::Deserializer::from_str(&self.text[pos..]).into_iter::<Value>();
+        let row = format!("river {}", self.count);
         let value = values
             .next()
-            .ok_or(format!("river {}: the table ends", self.count))?
-            .map_err(|e| format!("river {}: {e}", self.count))?;
-        let mut river = river_from(self.count, &value)?;
+            .ok_or(Fault::Truncated { at: pos })
+            .and_then(|v| v.map_err(Fault::Json))
+            .map_err(|f| f.at(&row))?;
+        let mut river = river_from(&value).map_err(|f| f.at(&row))?;
         // A surveyed reach replaces the mapped course through a landmark city.
         if self.splice {
             super::surveyed_reaches::splice(&mut river.points, super::surveyed_reaches::shipped());
@@ -663,7 +665,7 @@ impl<'a> TodayRiverReader<'a> {
         match self.text.as_bytes().get(at) {
             Some(b',') => self.pos = Some(self.skip_ws(at + 1)),
             Some(b']') => self.done = true,
-            _ => return Err(format!("river {}: no ',' or ']' after it", self.count - 1)),
+            _ => return Err(Fault::rule("no ',' or ']' after it").at(row)),
         }
         Ok(Some(river))
     }
@@ -671,16 +673,18 @@ impl<'a> TodayRiverReader<'a> {
 
 /// Parses `{ "comment", "source", "rivers": [{ "name", "scalerank", "points": [[lat, lon], …]
 /// }] }`, checking the whole document.
-pub fn parse_today_rivers(json: &str) -> Result<Vec<TodayRiver>, String> {
-    let v: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-    let want = v["rivers"].as_array().ok_or("no \"rivers\" array")?.len();
+pub fn parse_today_rivers(json: &str) -> Result<Vec<TodayRiver>, ReadError> {
+    let v: Value = serde_json::from_str(json)?;
+    let want = list(&v, "rivers")?.len();
     let mut reader = TodayRiverReader::new(json);
     let mut out = Vec::with_capacity(want);
     while let Some(river) = reader.next_river()? {
         out.push(river);
     }
     if out.len() != want {
-        return Err(format!("read {} rivers, the table holds {want}", out.len()));
+        return Err(
+            Fault::Mismatch(format!("read {} rivers, the table holds {want}", out.len())).into(),
+        );
     }
     Ok(out)
 }
@@ -816,7 +820,7 @@ impl PastRiver {
     /// bypassed. A detour to its [`mouth`](Self::mouth) rejoins nothing and bypasses every piece
     /// downstream of the one it leaves. Errors where its ends lie on no piece or the pieces do
     /// not chain to the last.
-    pub fn resolve(&self, table: &[TodayRiver]) -> Result<Option<DetourPlan>, String> {
+    pub fn resolve(&self, table: &[TodayRiver]) -> Result<Option<DetourPlan>, ReadError> {
         let pts = &self.river.points;
         let (Some(&first), Some(&last)) = (pts.first(), pts.last()) else {
             return Ok(None);
@@ -825,14 +829,15 @@ impl PastRiver {
             return Ok(None);
         }
         let name = &self.river.name;
+        let broken = |what: String| Fault::Mismatch(what).at(format_args!("detour {name}"));
         let (leaves, from) = detour_end(table, name, first, |k, n| k + 1 < n)
-            .ok_or(format!("detour {name}: no piece holds its first point"))?;
+            .ok_or_else(|| broken("no piece holds its first point".into()))?;
         let key = |r: &TodayRiver| piece_key(r).expect("a course has points");
         let rejoin = if self.mouth {
             None
         } else {
             let to = detour_end(table, name, last, |k, _| k > 0)
-                .ok_or(format!("detour {name}: no piece holds its last point"))?;
+                .ok_or_else(|| broken("no piece holds its last point".into()))?;
             if std::ptr::eq(to.0, leaves) && to.1 > from {
                 return Ok(Some(DetourPlan {
                     leaves: (key(leaves), from),
@@ -875,12 +880,10 @@ impl PastRiver {
                         rejoins: None,
                     }));
                 }
-                (None, Some(_)) => return Err(format!("detour {name}: no piece follows {end:?}")),
+                (None, Some(_)) => return Err(broken(format!("no piece follows {end:?}"))),
             }
         }
-        Err(format!(
-            "detour {name}: the pieces never reach its last point"
-        ))
+        Err(broken("the pieces never reach its last point".into()))
     }
 
     /// `course` as it runs during this detour, fitted to its table by `plan`: the piece it
@@ -934,62 +937,57 @@ fn bce_to_bp(bce: f64) -> YearsBp {
 /// detour whether it runs to its own mouth (`"mouth"`, false when absent) and the names of
 /// today's courses that run dry meanwhile (`"dries"`, none when absent); a whole course may
 /// give the share of its parent's water it took (`"share"`, in (0, 1)).
-pub fn parse_past_rivers(json: &str) -> Result<Vec<PastRiver>, String> {
-    let v: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-    let rivers = v["rivers"].as_array().ok_or("no \"rivers\" array")?;
-    rivers
-        .iter()
-        .enumerate()
-        .map(|(k, r)| {
-            let river = river_from(k, r)?;
-            let years: Option<Vec<Option<f64>>> = r["bce"]
-                .as_array()
-                .map(|a| a.iter().map(Value::as_f64).collect());
-            let span = match years.as_deref() {
-                Some(&[Some(from), Some(to)]) if from > to => (bce_to_bp(from), bce_to_bp(to)),
-                _ => return Err(format!("past river {k}: \"bce\" needs [older, younger]")),
-            };
-            let flag = |key: &str| match &r[key] {
-                Value::Null => Ok(false),
-                Value::Bool(b) => Ok(*b),
-                _ => Err(format!("past river {k}: \"{key}\" is not a bool")),
-            };
-            let (detour, mouth) = (flag("detour")?, flag("mouth")?);
-            let dries = match &r["dries"] {
-                Value::Null => Vec::new(),
-                Value::Array(a) => a
-                    .iter()
-                    .map(|n| n.as_str().map(str::to_owned))
-                    .collect::<Option<Vec<_>>>()
-                    .ok_or(format!("past river {k}: \"dries\" holds a non-name"))?,
-                _ => return Err(format!("past river {k}: \"dries\" is not a list")),
-            };
-            if !detour && (mouth || !dries.is_empty()) {
-                return Err(format!(
-                    "past river {k}: only a detour runs to a mouth or dries other courses"
+pub fn parse_past_rivers(json: &str) -> Result<Vec<PastRiver>, ReadError> {
+    let v: Value = serde_json::from_str(json)?;
+    rows("past river", list(&v, "rivers")?, past_river_from)
+}
+
+/// A past river of the table from its JSON object.
+fn past_river_from(r: &Value) -> Result<PastRiver, Fault> {
+    let river = river_from(r)?;
+    let years: Option<Vec<Option<f64>>> = r["bce"]
+        .as_array()
+        .map(|a| a.iter().map(Value::as_f64).collect());
+    let span = match years.as_deref() {
+        Some(&[Some(from), Some(to)]) if from > to => (bce_to_bp(from), bce_to_bp(to)),
+        _ => return Err(Fault::rule("\"bce\" needs [older, younger]")),
+    };
+    let flag = |key| match &r[key] {
+        Value::Null => Ok(false),
+        Value::Bool(b) => Ok(*b),
+        _ => Err(Fault::Missing(key)),
+    };
+    let (detour, mouth) = (flag("detour")?, flag("mouth")?);
+    let dries = match &r["dries"] {
+        Value::Null => Some(Vec::new()),
+        Value::Array(a) => a.iter().map(|n| n.as_str().map(str::to_owned)).collect(),
+        _ => None,
+    }
+    .ok_or(Fault::Missing("dries"))?;
+    if !detour && (mouth || !dries.is_empty()) {
+        return Err(Fault::rule(
+            "only a detour runs to a mouth or dries other courses",
+        ));
+    }
+    let share = match &r["share"] {
+        Value::Null => None,
+        v => match v.as_f64() {
+            Some(s) if s > 0.0 && s < 1.0 && !detour => Some(s as f32),
+            _ => {
+                return Err(Fault::rule(
+                    "\"share\" needs a whole course and a share in (0, 1)",
                 ));
             }
-            let share = match &r["share"] {
-                Value::Null => None,
-                v => match v.as_f64() {
-                    Some(s) if s > 0.0 && s < 1.0 && !detour => Some(s as f32),
-                    _ => {
-                        return Err(format!(
-                            "past river {k}: \"share\" needs a whole course and a share in (0, 1)"
-                        ));
-                    }
-                },
-            };
-            Ok(PastRiver {
-                river,
-                span,
-                detour,
-                mouth,
-                dries,
-                share,
-            })
-        })
-        .collect()
+        },
+    };
+    Ok(PastRiver {
+        river,
+        span,
+        detour,
+        mouth,
+        dries,
+        share,
+    })
 }
 
 /// The shipped past courses, parsed once. Its tests guarantee it parses.
@@ -2424,7 +2422,7 @@ mod tests {
             k += 1;
         }
         assert_eq!(k, rivers.len());
-        assert_eq!(reader.next_river(), Ok(None));
+        assert_eq!(reader.next_river().unwrap(), None);
     }
 
     /// The shipped past courses parse; each detour fits each table its span reaches, and the
@@ -3501,7 +3499,7 @@ mod tests {
             stamp: 7,
             stretches: vec![(0, 0, 1), (0, 3, 300), (200, 5, 9)],
         };
-        assert_eq!(SmallCourses::parse(&small.to_bytes()), Ok(small.clone()));
+        assert_eq!(SmallCourses::parse(&small.to_bytes()).unwrap(), small);
         let mut bytes = small.to_bytes();
         bytes.push(0);
         assert!(SmallCourses::parse(&bytes).is_err());

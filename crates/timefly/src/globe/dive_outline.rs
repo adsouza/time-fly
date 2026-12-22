@@ -3,7 +3,7 @@
 //! end up (owner's request, 2026-12-04).
 //!
 //! - **What it marks.** A dive requests the region centred on the fly's direction
-//!   (`region::navigate`'s `Request` at the dive altitude), a [`REGION_SIZE_M`] square, north up,
+//!   (`navigation`'s `Request` at the dive altitude), a [`REGION_SIZE_M`] square, north up,
 //!   in the azimuthal frame of [`RegionFrame`]. The outline is that square's edge at sea level,
 //!   [`RegionFrame::square_outline`], so it moves with the fly.
 //! - **When.** While the fly flies over the globe (`NavPhase::Globe`, or emerging over it after
@@ -27,7 +27,7 @@ use timefly_core::region::frame::RegionFrame;
 use crate::cloud::{CloudDensity, CloudSystems};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::globe_flight::GlobeFlightState;
-use crate::region::navigate::{NavPhase, Navigation, World};
+use crate::navigation::{NavPhase, Navigation, World};
 use crate::scene::FLY_LAYER;
 use crate::scene::GlobeCamera;
 

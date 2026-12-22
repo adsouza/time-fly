@@ -44,14 +44,14 @@ impl DocumentedSite {
     pub fn occupied(&self, age: YearsBp) -> bool {
         // OHM node 8372709808 (蓟城/幽州/燕京) places pre-Ming Beijing at Tiananmen,
         // ~4.1 km northeast of Guang'anmen. Superseded by the relocated recorded city series.
-        if self.ohm_id == Some(8_372_709_808) && age.calendar_year() < 1368.0 {
+        if self.ohm_id == Some(8_372_709_808) && age.date() < 1368.0 {
             return false;
         }
         if let Some(intervals) = self
             .pleiades_id
             .and_then(|id| CATALOGUE.get()?.overrides.get(&id))
         {
-            let year = age.calendar_year();
+            let year = age.date();
             if intervals
                 .iter()
                 .any(|&[start, end]| year >= start && year < end)
@@ -367,7 +367,7 @@ fn cliff_village(age: YearsBp) -> Option<GeoDir> {
 
 /// Historical settlement markers with cartographic priority and high-fidelity status at `age`.
 pub fn historical_markers(age: YearsBp) -> Vec<HistoricalMarker> {
-    let year = age.calendar_year();
+    let year = age.date();
     let cal_year = age.year();
     let active: Vec<_> = super::recorded::shipped_cities()
         .iter()
@@ -435,7 +435,7 @@ pub fn historical_centres(age: YearsBp) -> impl Iterator<Item = GeoDir> {
 /// Cartographic priority only: an ordinary site scores zero, a documented city at least
 /// one, and a city with a population record its population at the requested age.
 pub fn historical_marker_sites(age: YearsBp) -> impl Iterator<Item = (GeoDir, u32)> {
-    let year = age.calendar_year();
+    let year = age.date();
     let points = shipped_sites()
         .iter()
         .filter(move |site| site.occupied(age))

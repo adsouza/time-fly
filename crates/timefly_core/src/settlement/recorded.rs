@@ -19,7 +19,7 @@
 //! - Where the record is silent the city is not a recorded city: the lattice draws whatever
 //!   HYDE's density puts there.
 
-use crate::deep_time::{CalendarYear, YearsBp};
+use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, latlon_to_geo};
 
 /// Records at most this many years apart are joined.
@@ -102,7 +102,7 @@ pub struct RecordedCity {
 impl RecordedCity {
     /// The name to display in the given calendar year. The catalog name still identifies
     /// the city for wall lookups, modern outlines and district layout seeds.
-    pub fn name_in(&self, year: f64) -> &str {
+    pub fn name_in(&self, year: YearCe) -> &str {
         self.former_names
             .iter()
             .find(|former| year < former.until)
@@ -111,14 +111,14 @@ impl RecordedCity {
 
     /// How many people lived in it in `year` (astronomical, CE), or `None` where the record is
     /// silent. A city standing empty is `Some(0.0)`.
-    pub fn people_in(&self, year: f64) -> Option<f64> {
+    pub fn people_in(&self, year: YearCe) -> Option<f64> {
         if !self.years.contains(&year) {
             return None;
         }
         let pop = &self.pop;
         let (first, last) = (pop.first()?, pop.last()?);
         if year < first.0 {
-            let t = (first.0 - year) / self.lead_years;
+            let t = (first.0 - year.0) / self.lead_years;
             if t > 1.0 {
                 return None;
             }
@@ -131,7 +131,7 @@ impl RecordedCity {
         }
         if year >= last.0 {
             let living = last.0 >= LIVING_FROM_YEAR;
-            return (living || year - last.0 <= HOLD_YEARS).then_some(last.1);
+            return (living || year.0 - last.0 <= HOLD_YEARS).then_some(last.1);
         }
         let i = pop.partition_point(|&(y, _)| y <= year) - 1;
         let ((y0, p0), (y1, p1)) = (pop[i], pop[i + 1]);
@@ -140,15 +140,15 @@ impl RecordedCity {
         }
         if y1 - y0 > MAX_GAP_YEARS && !self.occupation.as_ref().is_some_and(|o| o.interpolate_gaps)
         {
-            return if year - y0 <= HOLD_YEARS {
+            return if year.0 - y0 <= HOLD_YEARS {
                 Some(p0)
-            } else if y1 - year <= HOLD_YEARS {
+            } else if y1 - year.0 <= HOLD_YEARS {
                 Some(p1)
             } else {
                 None
             };
         }
-        let t = (year - y0) / (y1 - y0);
+        let t = (year.0 - y0) / (y1 - y0);
         if p0 == p1 {
             return Some(p0);
         }
@@ -161,7 +161,7 @@ impl RecordedCity {
 
     /// How many people lived in it at `age`.
     pub fn people_at(&self, age: YearsBp) -> Option<f64> {
-        self.people_in(age.calendar_year())
+        self.people_in(age.date())
     }
 }
 
@@ -441,12 +441,12 @@ mod tests {
         let places = shipped_cities();
         let early = places.iter().find(|c| c.name == "Byzantion").unwrap();
         let capital = places.iter().find(|c| c.name == "Istanbul").unwrap();
-        assert!(early.people_in(-657.0).is_none());
+        assert!(early.people_in(YearCe(-657.0)).is_none());
         for year in -656..330 {
-            assert!(early.people_in(f64::from(year)).is_some(), "{year}");
-            assert!(capital.people_in(f64::from(year)).is_none(), "{year}");
+            assert!(early.people_in(YearCe::year(year)).is_some(), "{year}");
+            assert!(capital.people_in(YearCe::year(year)).is_none(), "{year}");
         }
-        assert!(early.people_in(330.0).is_none());
+        assert!(early.people_in(YearCe(330.0)).is_none());
         for (year, people) in [
             (200, 36_000.0),
             (329, 25_000.0),
@@ -458,11 +458,11 @@ mod tests {
             (1205, 65_000.0),
         ] {
             let city = if year < 330 { early } else { capital };
-            assert_eq!(city.people_in(f64::from(year)), Some(people), "{year}");
+            assert_eq!(city.people_in(YearCe::year(year)), Some(people), "{year}");
         }
-        assert_eq!(capital.name_in(330.0), "Constantinople");
-        assert_eq!(capital.name_in(1929.99), "Constantinople");
-        assert_eq!(capital.name_in(1930.0), "Istanbul");
+        assert_eq!(capital.name_in(YearCe(330.0)), "Constantinople");
+        assert_eq!(capital.name_in(YearCe(1929.99)), "Constantinople");
+        assert_eq!(capital.name_in(YearCe(1930.0)), "Istanbul");
     }
 
     #[test]
@@ -471,14 +471,16 @@ mod tests {
             .iter()
             .find(|city| city.name == "Saint Petersburg")
             .unwrap();
-        assert!(city.people_in(1702.99).is_none());
-        assert!(city.people_in(1703.).is_some());
-        assert_eq!(city.name_in(1776.), "Saint Petersburg");
-        assert_eq!(city.name_in(1915.), "Petrograd");
-        assert_eq!(city.name_in(1929.), "Leningrad");
-        assert_eq!(city.name_in(1991.), "Leningrad");
-        assert_eq!(city.name_in(1991.8), "Saint Petersburg");
-        assert!(city.people_in(1923.99).is_some() && city.people_in(1924.01).is_some());
+        assert!(city.people_in(YearCe(1702.99)).is_none());
+        assert!(city.people_in(YearCe(1703.)).is_some());
+        assert_eq!(city.name_in(YearCe(1776.)), "Saint Petersburg");
+        assert_eq!(city.name_in(YearCe(1915.)), "Petrograd");
+        assert_eq!(city.name_in(YearCe(1929.)), "Leningrad");
+        assert_eq!(city.name_in(YearCe(1991.)), "Leningrad");
+        assert_eq!(city.name_in(YearCe(1991.8)), "Saint Petersburg");
+        assert!(
+            city.people_in(YearCe(1923.99)).is_some() && city.people_in(YearCe(1924.01)).is_some()
+        );
     }
 
     #[test]
@@ -524,7 +526,7 @@ mod tests {
             let mut cities = shipped_cities()
                 .iter()
                 .filter(|c| c.name == "Jerusalem")
-                .filter_map(|c| c.people_in(f64::from(year)));
+                .filter_map(|c| c.people_in(YearCe::year(year)));
             let p = cities.next().unwrap();
             assert!(
                 cities.next().is_none(),
@@ -541,7 +543,7 @@ mod tests {
         let at = |name: &str, year: f64| {
             let mut active = shipped_cities()
                 .iter()
-                .filter(|c| c.name == name && c.people_in(year).is_some());
+                .filter(|c| c.name == name && c.people_in(YearCe(year)).is_some());
             let city = active.next().unwrap();
             assert!(
                 active.next().is_none(),
@@ -551,21 +553,30 @@ mod tests {
         };
         let old = at("Kobe", 1867.99);
         let new = at("Kobe", 1868.0);
-        assert_eq!(old.name_in(1776.0), "Hyōgo-no-tsu");
+        assert_eq!(old.name_in(YearCe(1776.0)), "Hyōgo-no-tsu");
         assert_eq!([old.lat_deg, old.lon_deg], [34.6641, 135.1751]);
-        assert_eq!(new.name_in(1868.0), "Kobe");
+        assert_eq!(new.name_in(YearCe(1868.0)), "Kobe");
         assert_eq!(old.pop, new.pop);
         assert!(
-            (old.people_in(1867.99).unwrap() / new.people_in(1868.0).unwrap() - 1.0).abs() < 0.001
+            (old.people_in(YearCe(1867.99)).unwrap() / new.people_in(YearCe(1868.0)).unwrap()
+                - 1.0)
+                .abs()
+                < 0.001
         );
         let delhi = at("Delhi", 1526.0);
-        assert_eq!(delhi.people_in(1526.0), Some(90_000.0));
+        assert_eq!(delhi.people_in(YearCe(1526.0)), Some(90_000.0));
         assert_eq!([delhi.lat_deg, delhi.lon_deg], [28.636, 77.245]);
         assert_eq!(at("Delhi", 1776.0).lat_deg, 28.6515);
-        assert_eq!(at("Delhi", 1375.0).people_in(1375.0), Some(250_000.0));
-        assert_eq!(at("Delhi", 1596.0).people_in(1596.0), Some(80_000.0));
+        assert_eq!(
+            at("Delhi", 1375.0).people_in(YearCe(1375.0)),
+            Some(250_000.0)
+        );
+        assert_eq!(
+            at("Delhi", 1596.0).people_in(YearCe(1596.0)),
+            Some(80_000.0)
+        );
         let indraprastha = at("Delhi", -250.0);
-        assert_eq!(indraprastha.people_in(-250.0), Some(20_000.0));
+        assert_eq!(indraprastha.people_in(YearCe(-250.0)), Some(20_000.0));
         assert_eq!(
             [indraprastha.lat_deg, indraprastha.lon_deg],
             [28.61, 77.244]
@@ -578,40 +589,40 @@ mod tests {
             )
         );
         let mexico = at("Mexico City", 1520.0);
-        assert_eq!(mexico.name_in(1520.0), "Tenochtitlan");
-        assert_eq!(mexico.name_in(1526.0), "Mexico City");
-        assert_eq!(mexico.people_in(1324.0), None);
+        assert_eq!(mexico.name_in(YearCe(1520.0)), "Tenochtitlan");
+        assert_eq!(mexico.name_in(YearCe(1526.0)), "Mexico City");
+        assert_eq!(mexico.people_in(YearCe(1324.0)), None);
     }
 
     #[test]
     fn neighbouring_records_join_on_a_log_scale() {
         let c = city(&[(1700.0, 100_000.0), (1800.0, 400_000.0)]);
-        assert_eq!(c.people_in(1700.0), Some(100_000.0));
-        let mid = c.people_in(1750.0).unwrap();
+        assert_eq!(c.people_in(YearCe(1700.0)), Some(100_000.0));
+        let mid = c.people_in(YearCe(1750.0)).unwrap();
         assert!((mid - 200_000.0).abs() < 1.0, "{mid}");
-        assert_eq!(c.people_in(1800.0), Some(400_000.0));
+        assert_eq!(c.people_in(YearCe(1800.0)), Some(400_000.0));
     }
 
     #[test]
     fn a_constant_population_at_the_cutoff_stays_exact() {
         let c = city(&[(700.0, 5_000.0), (900.0, 5_000.0)]);
-        assert_eq!(c.people_in(800.0), Some(5_000.0));
+        assert_eq!(c.people_in(YearCe(800.0)), Some(5_000.0));
     }
 
     #[test]
     fn an_empty_city_joins_straight() {
         let c = city(&[(1200.0, 100_000.0), (1300.0, 0.0), (1400.0, 50_000.0)]);
-        assert_eq!(c.people_in(1250.0), Some(50_000.0));
-        assert_eq!(c.people_in(1300.0), Some(0.0));
-        assert_eq!(c.people_in(1350.0), Some(25_000.0));
+        assert_eq!(c.people_in(YearCe(1250.0)), Some(50_000.0));
+        assert_eq!(c.people_in(YearCe(1300.0)), Some(0.0));
+        assert_eq!(c.people_in(YearCe(1350.0)), Some(25_000.0));
     }
 
     #[test]
     fn far_apart_records_each_hold_then_the_record_is_silent() {
         let c = city(&[(-100.0, 30_000.0), (1200.0, 40_000.0)]);
-        assert_eq!(c.people_in(0.0), Some(30_000.0));
-        assert_eq!(c.people_in(600.0), None);
-        assert_eq!(c.people_in(1100.0), Some(40_000.0));
+        assert_eq!(c.people_in(YearCe(0.0)), Some(30_000.0));
+        assert_eq!(c.people_in(YearCe(600.0)), None);
+        assert_eq!(c.people_in(YearCe(1100.0)), Some(40_000.0));
     }
 
     #[test]
@@ -621,18 +632,18 @@ mod tests {
             (-1500.0, 100_000.0),
             (-300.0, 100_000.0),
         ]);
-        let lead = ancient.people_in(-1750.0).unwrap();
+        let lead = ancient.people_in(YearCe(-1750.0)).unwrap();
         assert!(
             (lead - (60_000.0f64 * 2_000.0).sqrt()).abs() < 1.0,
             "{lead}"
         );
-        assert_eq!(ancient.people_in(-1850.0), None);
-        assert_eq!(ancient.people_in(-200.0), Some(100_000.0));
-        assert_eq!(ancient.people_in(0.0), None);
+        assert_eq!(ancient.people_in(YearCe(-1850.0)), None);
+        assert_eq!(ancient.people_in(YearCe(-200.0)), Some(100_000.0));
+        assert_eq!(ancient.people_in(YearCe(0.0)), None);
         let living = city(&[(1900.0, 50_000.0)]);
-        assert_eq!(living.people_in(2026.0), Some(50_000.0));
-        assert_eq!(living.people_in(1776.0), None);
-        assert!(living.people_in(1850.0).unwrap() < 20_000.0);
+        assert_eq!(living.people_in(YearCe(2026.0)), Some(50_000.0));
+        assert_eq!(living.people_in(YearCe(1776.0)), None);
+        assert!(living.people_in(YearCe(1850.0)).unwrap() < 20_000.0);
     }
 
     #[test]
@@ -662,7 +673,12 @@ mod tests {
             shipped_cities()
                 .iter()
                 .filter(|c| c.name == name && c.country == country)
-                .find_map(|c| Some((c.name_in(year).to_owned(), c.people_in(year)?)))
+                .find_map(|c| {
+                    Some((
+                        c.name_in(YearCe(year)).to_owned(),
+                        c.people_in(YearCe(year))?,
+                    ))
+                })
         };
         const US: &str = "United States of America";
         // Founded or ended between the 1526 and 1776 stops.
@@ -712,7 +728,7 @@ mod tests {
             shipped_cities()
                 .iter()
                 .filter(|c| c.name == name)
-                .find_map(|c| c.people_in(year))
+                .find_map(|c| c.people_in(YearCe(year)))
         };
         // Founded between the 1728 and 1776 stops, or after both.
         for (name, founded) in [
@@ -766,12 +782,12 @@ mod tests {
             let city = shipped_cities()
                 .iter()
                 .find(|c| {
-                    c.name_in(1728.) == name
+                    c.name_in(YearCe(1728.)) == name
                         && c.years.contains(&1728.)
                         && (c.lat_deg - near[0]).hypot(c.lon_deg - near[1]) < 0.01
                 })
                 .unwrap_or_else(|| panic!("no {name} there in 1728"));
-            let people = city.people_in(1728.).unwrap();
+            let people = city.people_in(YearCe(1728.)).unwrap();
             assert!((500.0..20_000.0).contains(&people), "{name}: {people}");
             assert!(
                 eligible_record(city, people, YearsBp::of_year(1728)),
@@ -804,7 +820,7 @@ mod tests {
         let active = |year: f64| {
             shipped_cities()
                 .iter()
-                .find(|c| c.name == "Beijing" && c.people_in(year).is_some())
+                .find(|c| c.name == "Beijing" && c.people_in(YearCe(year)).is_some())
                 .unwrap_or_else(|| panic!("no active Beijing in {year}"))
         };
         for (year, expected_name, lat, lon) in [
@@ -818,7 +834,7 @@ mod tests {
             (1991.0, "Beijing", 39.9075, 116.39723),
         ] {
             let c = active(year);
-            assert_eq!(c.name_in(year), expected_name, "{year}");
+            assert_eq!(c.name_in(YearCe(year)), expected_name, "{year}");
             assert!(
                 (c.lat_deg - lat).abs() < 1e-4 && (c.lon_deg - lon).abs() < 1e-4,
                 "{year}: ({}, {})",
@@ -826,8 +842,8 @@ mod tests {
                 c.lon_deg
             );
         }
-        let pre_sack = active(1214.0).people_in(1214.0).unwrap();
-        let post_sack = active(1216.0).people_in(1216.0).unwrap();
+        let pre_sack = active(1214.0).people_in(YearCe(1214.0)).unwrap();
+        let post_sack = active(1216.0).people_in(YearCe(1216.0)).unwrap();
         assert!(
             post_sack < pre_sack / 5.0,
             "1215 sack: {pre_sack} -> {post_sack}"
@@ -876,11 +892,11 @@ mod tests {
                 .iter()
                 .find(|c| c.name == name && (c.lon_deg - lon).abs() < 0.01)
                 .unwrap();
-            assert_eq!(city.people_in(start - 1.0), None);
-            assert!((city.people_in(start).unwrap() - LEAD_FLOOR_PEOPLE).abs() < 1e-6);
-            let halfway = city.people_in((start + first) / 2.0).unwrap();
+            assert_eq!(city.people_in(YearCe(start - 1.0)), None);
+            assert!((city.people_in(YearCe(start)).unwrap() - LEAD_FLOOR_PEOPLE).abs() < 1e-6);
+            let halfway = city.people_in(YearCe((start + first) / 2.0)).unwrap();
             assert!((halfway - (LEAD_FLOOR_PEOPLE * population).sqrt()).abs() < 1e-6);
-            assert_eq!(city.people_in(first), Some(population));
+            assert_eq!(city.people_in(YearCe(first)), Some(population));
         }
         let sindh = shipped_cities()
             .iter()
@@ -893,11 +909,11 @@ mod tests {
     fn american_records_hold_only_at_their_documented_places_and_dates() {
         let find = |name: &str| shipped_cities().iter().find(|c| c.name == name).unwrap();
         for name in ["Caracol", "Tikal", "Teotihuacan", "Tollan", "Tiahuanaco"] {
-            assert_eq!(find(name).people_in(-499.0), None, "{name}");
+            assert_eq!(find(name).people_in(YearCe(-499.0)), None, "{name}");
         }
         let caracol = find("Caracol");
         assert!((caracol.lat_deg - 16.76).abs() < 0.01 && (caracol.lon_deg + 89.12).abs() < 0.01);
-        assert!(caracol.people_in(750.0).unwrap() > 20_000.0);
+        assert!(caracol.people_in(YearCe(750.0)).unwrap() > 20_000.0);
         for (name, year) in [
             ("Cajamarquilla", 1526.),
             ("Teotihuacan", 750.),
@@ -907,9 +923,13 @@ mod tests {
             ("Iximché", 1526.),
             ("Santiago de Almolonga", 1526.),
         ] {
-            assert_eq!(find(name).people_in(year), None, "{name} in {year}");
+            assert_eq!(find(name).people_in(YearCe(year)), None, "{name} in {year}");
         }
-        assert!(find("Santiago de Almolonga").people_in(1527.).is_some());
+        assert!(
+            find("Santiago de Almolonga")
+                .people_in(YearCe(1527.))
+                .is_some()
+        );
         let cahokia = crate::settlement::shipped_sites()
             .iter()
             .find(|s| s.name == "Cahokia")
@@ -923,13 +943,17 @@ mod tests {
             .iter()
             .find(|c| c.name == "Hanoi")
             .expect("Hanoi record");
-        assert_eq!(hanoi.name_in(1026.0), "Thăng Long");
-        assert_eq!(hanoi.name_in(1526.0), "Đông Kinh");
-        assert_eq!(hanoi.name_in(1776.0), "Đông Kinh");
-        assert_eq!(hanoi.name_in(1929.0), "Hà Nội");
-        assert!(hanoi.people_in(1026.0).unwrap() >= 20_000.0);
-        assert!(hanoi.people_in(1285.0).unwrap() < hanoi.people_in(1200.0).unwrap());
-        assert!(hanoi.people_in(1415.0).unwrap() < hanoi.people_in(1350.0).unwrap());
+        assert_eq!(hanoi.name_in(YearCe(1026.0)), "Thăng Long");
+        assert_eq!(hanoi.name_in(YearCe(1526.0)), "Đông Kinh");
+        assert_eq!(hanoi.name_in(YearCe(1776.0)), "Đông Kinh");
+        assert_eq!(hanoi.name_in(YearCe(1929.0)), "Hà Nội");
+        assert!(hanoi.people_in(YearCe(1026.0)).unwrap() >= 20_000.0);
+        assert!(
+            hanoi.people_in(YearCe(1285.0)).unwrap() < hanoi.people_in(YearCe(1200.0)).unwrap()
+        );
+        assert!(
+            hanoi.people_in(YearCe(1415.0)).unwrap() < hanoi.people_in(YearCe(1350.0)).unwrap()
+        );
 
         let sites = crate::settlement::shipped_sites();
         let co_loa = sites.iter().find(|s| s.name == "Cổ Loa").expect("Cổ Loa");
@@ -952,36 +976,36 @@ mod tests {
         let active = |name: &str, year: f64| {
             let mut hits = places
                 .iter()
-                .filter(|c| c.name == name && c.people_in(year).is_some());
+                .filter(|c| c.name == name && c.people_in(YearCe(year)).is_some());
             let city = hits.next().unwrap_or_else(|| panic!("{name} in {year}"));
             assert!(hits.next().is_none(), "overlapping {name} in {year}");
             city
         };
         let han = active("Xian", 100.0);
         assert_eq!([han.lat_deg, han.lon_deg], [34.315, 108.875]);
-        assert_eq!(han.name_in(100.0), "Chang'an");
-        assert_eq!(han.people_in(25.0), Some(60_000.0));
+        assert_eq!(han.name_in(YearCe(100.0)), "Chang'an");
+        assert_eq!(han.people_in(YearCe(25.0)), Some(60_000.0));
         let sui = active("Xian", 582.0);
         assert_eq!([sui.lat_deg, sui.lon_deg], [34.261, 108.9423]);
-        assert_eq!(sui.name_in(600.0), "Daxing");
-        assert_eq!(sui.name_in(700.0), "Chang'an");
-        assert_eq!(sui.people_in(700.0), Some(1_000_000.0));
-        assert_eq!(sui.people_in(905.0), Some(45_000.0));
-        assert_eq!(sui.name_in(1100.0), "Jingzhao");
-        assert_eq!(sui.name_in(1300.0), "Fengyuan");
-        assert_eq!(sui.name_in(1500.0), "Xi'an");
-        assert_eq!(sui.name_in(1940.0), "Xijing");
+        assert_eq!(sui.name_in(YearCe(600.0)), "Daxing");
+        assert_eq!(sui.name_in(YearCe(700.0)), "Chang'an");
+        assert_eq!(sui.people_in(YearCe(700.0)), Some(1_000_000.0));
+        assert_eq!(sui.people_in(YearCe(905.0)), Some(45_000.0));
+        assert_eq!(sui.name_in(YearCe(1100.0)), "Jingzhao");
+        assert_eq!(sui.name_in(YearCe(1300.0)), "Fengyuan");
+        assert_eq!(sui.name_in(YearCe(1500.0)), "Xi'an");
+        assert_eq!(sui.name_in(YearCe(1940.0)), "Xijing");
         assert_eq!(han.pop, sui.pop);
 
         let xianyang = active("Xianyang", -221.0);
-        assert_eq!(xianyang.people_in(-350.0), Some(40_000.0));
-        assert_eq!(xianyang.people_in(-221.0), Some(250_000.0));
-        assert_eq!(xianyang.people_in(-206.0), Some(20_000.0));
+        assert_eq!(xianyang.people_in(YearCe(-350.0)), Some(40_000.0));
+        assert_eq!(xianyang.people_in(YearCe(-221.0)), Some(250_000.0));
+        assert_eq!(xianyang.people_in(YearCe(-206.0)), Some(20_000.0));
         assert!(
             places
                 .iter()
                 .filter(|c| c.name == "Xianyang")
-                .all(|c| c.people_in(-199.0).is_none())
+                .all(|c| c.people_in(YearCe(-199.0)).is_none())
         );
 
         let sites = crate::settlement::shipped_sites();

@@ -43,12 +43,13 @@
 use std::sync::Arc;
 
 use super::footprint::{CityFootprint, footprint_of, region_footprints, region_key, wet_at};
-use crate::deep_time::{CalendarYear, YearsBp};
+use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::geo::{geo_to_latlon, geo_to_render, render_to_geo};
 use crate::landmarks::lines::{Build, Era, Section, Sections};
 use crate::region::grid::RegionGrid;
 use crate::settlement::Style;
 use crate::settlement::recorded::{RecordedCity, shipped_cities};
+use crate::table_read::{Fault, ReadError, list, rows, text};
 use bevy_math::DVec2;
 
 /// A wall encloses the city as it stood this many years before the region's age.
@@ -162,7 +163,7 @@ pub struct CityWall {
 /// ([`region_footprints`]), save those a [`traced`] wall stands for.
 pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
     let age = grid.spec.snapshot;
-    let year = age.calendar_year();
+    let year = age.date();
     region_footprints(grid)
         .iter()
         .filter_map(|fp| {
@@ -196,7 +197,7 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
 }
 
 /// The recorded city `fp` was laid for.
-fn city_of(fp: &CityFootprint, year: f64) -> Option<&'static RecordedCity> {
+fn city_of(fp: &CityFootprint, year: YearCe) -> Option<&'static RecordedCity> {
     let here = fp.frame.center;
     shipped_cities().iter().find(|c| {
         c.years.contains(&year)
@@ -212,13 +213,13 @@ fn wall_of(
     fp: &CityFootprint,
     rule: WallRule,
 ) -> Option<CityWall> {
-    let year = grid.spec.snapshot.calendar_year();
-    let built = (year - WALL_LAG_YEARS).max(rule.from).round();
+    let year = grid.spec.snapshot.date();
+    let built = YearCe((year.0 - WALL_LAG_YEARS).max(rule.from).round());
     let people = city
         .people_in(built)
         .unwrap_or(0.0)
         .clamp(MIN_WALLED_PEOPLE.min(fp.people), fp.people);
-    let then = footprint_of(grid, city, people, YearsBp::of_year(built as i32));
+    let then = footprint_of(grid, city, people, YearsBp::of_year(built.0 as i32));
     let ring = trace(&then, then.style != Style::Wards)?;
     let to_latlon = |p: DVec2| {
         let (lat, lon) = geo_to_latlon(render_to_geo(then.frame.local_to_dir(p.x, p.y)));
@@ -266,7 +267,7 @@ fn wall_of(
     (!runs.is_empty()).then(|| CityWall {
         name: fp.name.clone(),
         build: rule.build,
-        built: CalendarYear(built as i32),
+        built: CalendarYear(built.0 as i32),
         runs,
         inside: to_latlon(centroid(&ring)),
     })
@@ -296,7 +297,7 @@ impl TracedWall {
     }
 
     /// Whether it stands in calendar `year`.
-    pub fn stands(&self, year: f64) -> bool {
+    pub fn stands(&self, year: YearCe) -> bool {
         year >= self.built.as_f64() && self.until.is_none_or(|u| year < u.as_f64())
     }
 }
@@ -309,41 +310,38 @@ fn chronology(v: &serde_json::Value) -> Option<CalendarYear> {
 }
 
 /// Parses `walls.json` (module docs).
-pub fn traced_from_json(text: &str) -> Result<Vec<TracedWall>, String> {
-    let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
-    let walls = v["walls"].as_array().ok_or("no walls")?;
-    walls
-        .iter()
-        .map(|w| {
-            let id = w["id"].as_str().ok_or("an id")?.to_owned();
-            let bad = |what: &str| format!("{id}: {what}");
-            let pair = |v: &serde_json::Value| -> Option<[f64; 2]> {
-                Some([v.get(0)?.as_f64()?, v.get(1)?.as_f64()?])
-            };
-            let half = match &w["half_km"] {
-                serde_json::Value::Number(n) => n.as_f64().map(|h| [h, h]),
-                other => pair(other),
-            }
-            .ok_or_else(|| bad("half_km"))?;
-            Ok(TracedWall {
-                city: w["city"].as_str().map(str::to_owned),
-                at: pair(&w["at"]).ok_or_else(|| bad("at"))?,
-                half_m: [half[0] * 1000.0, half[1] * 1000.0],
-                built: chronology(&w["built"]).ok_or_else(|| bad("built"))?,
-                until: match &w["until"] {
-                    serde_json::Value::Null => None,
-                    until => Some(chronology(until).ok_or_else(|| bad("until"))?),
-                },
-                build: match w["build"].as_str() {
-                    Some("masonry") => Build::Masonry,
-                    Some("earth") => Build::Earth,
-                    Some("rampart") => Build::Rampart,
-                    _ => return Err(bad("build")),
-                },
-                id,
-            })
-        })
-        .collect()
+pub fn traced_from_json(text: &str) -> Result<Vec<TracedWall>, ReadError> {
+    let v: serde_json::Value = serde_json::from_str(text)?;
+    rows("wall", list(&v, "walls")?, traced_wall)
+}
+
+/// One wall of `walls.json`.
+fn traced_wall(w: &serde_json::Value) -> Result<TracedWall, Fault> {
+    let pair = |v: &serde_json::Value| -> Option<[f64; 2]> {
+        Some([v.get(0)?.as_f64()?, v.get(1)?.as_f64()?])
+    };
+    let half = match &w["half_km"] {
+        serde_json::Value::Number(n) => n.as_f64().map(|h| [h, h]),
+        other => pair(other),
+    }
+    .ok_or(Fault::Missing("half_km"))?;
+    Ok(TracedWall {
+        id: text(w, "id")?.to_owned(),
+        city: w["city"].as_str().map(str::to_owned),
+        at: pair(&w["at"]).ok_or(Fault::Missing("at"))?,
+        half_m: [half[0] * 1000.0, half[1] * 1000.0],
+        built: chronology(&w["built"]).ok_or(Fault::Missing("built"))?,
+        until: match &w["until"] {
+            serde_json::Value::Null => None,
+            until => Some(chronology(until).ok_or(Fault::Missing("until"))?),
+        },
+        build: match w["build"].as_str() {
+            Some("masonry") => Build::Masonry,
+            Some("earth") => Build::Earth,
+            Some("rampart") => Build::Rampart,
+            _ => return Err(Fault::Missing("build")),
+        },
+    })
 }
 
 /// The traced walls and their sections, each section with the index of its wall.
@@ -397,7 +395,7 @@ fn traced_matches(city: &RecordedCity) -> impl Iterator<Item = (usize, &'static 
 /// The sections of the traced walls standing in calendar `year` whose box comes within
 /// `reach_m` of `[lat, lon]`.
 pub fn traced_standing(
-    year: f64,
+    year: YearCe,
     at: [f64; 2],
     reach_m: f64,
 ) -> impl Iterator<Item = &'static Section> {
@@ -418,7 +416,7 @@ pub fn traced_standing(
 }
 
 /// The traced wall standing for `city` in calendar `year`, if there is one.
-pub(super) fn traced_standing_for(city: &RecordedCity, year: f64) -> Option<usize> {
+pub(super) fn traced_standing_for(city: &RecordedCity, year: YearCe) -> Option<usize> {
     traced_matches(city)
         .find(|(_, w)| w.stands(year))
         .map(|(i, _)| i)
@@ -430,7 +428,7 @@ pub(super) fn traced_standing_for(city: &RecordedCity, year: f64) -> Option<usiz
 /// its land walls leave open on the shores (1450 renders, 2026-12-21: with the land walls
 /// alone, the enclosure stopped at their box, so the city filled the west and left the
 /// peninsula's tip bare east of a straight line). Empty without a wall of its own.
-pub(super) fn traced_circuit_for(city: &RecordedCity, year: f64) -> Vec<usize> {
+pub(super) fn traced_circuit_for(city: &RecordedCity, year: YearCe) -> Vec<usize> {
     let Some(own) = traced_standing_for(city, year) else {
         return Vec::new();
     };
@@ -448,13 +446,17 @@ pub(super) fn traced_circuit_for(city: &RecordedCity, year: f64) -> Vec<usize> {
 }
 
 /// Whether `city` has a standing traced wall in calendar `year`.
-pub(in crate::settlement) fn has_traced_wall_at(city: &RecordedCity, year: f64) -> bool {
+pub(in crate::settlement) fn has_traced_wall_at(city: &RecordedCity, year: YearCe) -> bool {
     traced_standing_for(city, year).is_some()
 }
 
 /// Whether any standalone traced wall (`city: None`) stands in calendar `year` and encloses
 /// `[lat, lon]`.
-pub(in crate::settlement) fn standalone_traced_wall_holds(lat: f64, lon: f64, year: f64) -> bool {
+pub(in crate::settlement) fn standalone_traced_wall_holds(
+    lat: f64,
+    lon: f64,
+    year: YearCe,
+) -> bool {
     traced()
         .0
         .iter()
@@ -606,7 +608,7 @@ pub fn region_walls(grid: &RegionGrid) -> Arc<Sections> {
     }) {
         return found;
     }
-    let year = grid.spec.snapshot.calendar_year();
+    let year = grid.spec.snapshot.date();
     // Within the region's half-diagonal (300 km side) of its centre.
     let (lat, lon) = geo_to_latlon(render_to_geo(grid.spec.center));
     let mut all = sections_of(&walls(grid)).sections().to_vec();

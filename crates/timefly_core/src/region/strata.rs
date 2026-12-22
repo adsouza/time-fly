@@ -14,6 +14,7 @@ use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::BLEND_APRON_TEXELS;
 use crate::region::fine_relief::FINE_RELIEF_MAX_YEARS;
 use crate::region::grid::{Field, RegionGrid, RegionSpec};
+use crate::table_read::{Fault, ReadError};
 use serde::Deserialize;
 use std::sync::OnceLock;
 
@@ -83,8 +84,8 @@ impl StrataTable {
         self.units.iter().map(|u| u.thickness_m).sum()
     }
 
-    fn check(&self) -> Result<(), String> {
-        let bad = |what: &str| Err(format!("strata zone {}: {what}", self.id));
+    fn check(&self) -> Result<(), Fault> {
+        let bad = |what: &'static str| Err(Fault::rule(what));
         let [w, s, e, n] = self.bounds;
         if !(w < e && s < n && (-180.0..=180.0).contains(&w) && (-180.0..=180.0).contains(&e))
             || !(-90.0..=90.0).contains(&s)
@@ -136,10 +137,11 @@ struct Table {
 }
 
 /// Parses `{ "comment", "zones": [...] }` and checks every zone.
-pub fn parse(json: &str) -> Result<Vec<StrataTable>, String> {
-    let t: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse(json: &str) -> Result<Vec<StrataTable>, ReadError> {
+    let t: Table = serde_json::from_str(json)?;
     for z in &t.zones {
-        z.check()?;
+        z.check()
+            .map_err(|f| f.at(format_args!("strata zone {}", z.id)))?;
     }
     Ok(t.zones)
 }

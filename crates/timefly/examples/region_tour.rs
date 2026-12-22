@@ -268,6 +268,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::{PresentMode, PrimaryWindow};
+use timefly::application::flight::CAMERA_START_ALTITUDE_M;
 use timefly::args::{
     LaunchArgs, NoiseMode, RenderScaleArg, parse_launch_args, parse_region, parse_window_size,
 };
@@ -279,6 +280,7 @@ use timefly::cloud::CloudDensity;
 use timefly::creature::{FlyPose, dragonfly_wings_mesh};
 use timefly::diagnostics;
 use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
+use timefly::flight_input::LEAVE_KEY;
 use timefly::flight_input::{CRUISE_RANGE, FlightInputSystems, FlightIntent, clamp_axes};
 use timefly::fly_camera::flight_surface_m;
 use timefly::fly_camera::{
@@ -288,15 +290,14 @@ use timefly::fly_camera::{
 use timefly::globe::GlobeScene;
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
 use timefly::hydro::HydroSettings;
+use timefly::navigation::World;
+use timefly::navigation::{NavPhase, Navigation, NavigationSystems, same_region};
 use timefly::plants::tiles::web_plant_budget;
 use timefly::plants::{PlantSettings, PlantTiles};
 use timefly::region::GenMode;
 use timefly::region::launch::launch_request;
-use timefly::region::navigate::{LEAVE_KEY, World};
-use timefly::region::navigate::{NavPhase, Navigation, NavigationSystems, same_region};
 use timefly::region::{
-    ActiveRegion, CAMERA_START_ALTITUDE_M, RegionEntered, RegionLeaveRequested, RegionRequested,
-    RegionState,
+    ActiveRegion, RegionEntered, RegionLeaveRequested, RegionRequested, RegionState,
 };
 use timefly::render_origin::RenderOrigin;
 use timefly::scene::PlantTier;

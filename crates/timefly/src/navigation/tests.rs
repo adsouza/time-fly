@@ -24,6 +24,7 @@ use super::*;
 use crate::cloud::CloudDensity;
 use crate::data::BakeRevision;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
+use crate::flight_input::LEAVE_KEY;
 use crate::fly_camera::{CAMERA_CEILING_M, CLIMB_RANGE, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::plants::PlantTiles;
@@ -2138,7 +2139,7 @@ fn nav_app(region_plugin: bool) -> App {
             .init_resource::<crate::region::ShownBiomes>()
             .add_systems(
                 Update,
-                crate::region::job::swap_region.in_set(crate::region::RegionSwapSystems),
+                crate::region::swap_region.in_set(crate::region::RegionSwapSystems),
             );
     }
     app.init_resource::<ButtonInput<KeyCode>>()

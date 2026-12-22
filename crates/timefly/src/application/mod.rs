@@ -1,10 +1,12 @@
-//! Application state and operations shared by flight, persistence and presentation.
+//! Application state and operations shared by flight, navigation, persistence and presentation.
+//! It is the bottom of the state layer: regions, input, the flights, navigation and the session
+//! import it, and it imports none of them.
 pub mod flight;
-pub mod own_place;
+pub mod navigation;
 pub mod placement;
 pub mod position;
+pub mod schedule;
 pub mod simulation;
-pub mod snapshot;
 pub mod view;
 
 /// Optional diagnostic capture. Retain a complete prefix so dropped events cannot

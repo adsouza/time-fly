@@ -24,8 +24,10 @@
 //! crossings on their approaches from [`LINES_FROM_CE`] ([`crossing_markings`]), each in its
 //! country's street style of the time ([`country_style`]).
 
+use crate::deep_time::YearCe;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::frame::FrameBasis;
+use crate::table_read::Fault;
 
 /// A street pack frame's payload (after its Zstandard inflate) starts with this.
 pub const FRAME_MAGIC: &[u8; 3] = b"MS1";
@@ -161,21 +163,24 @@ pub struct FrameDetail {
 /// word; a furniture row is i32 latitude and longitude (ten-millionths of a degree), a kind code
 /// and its detail byte, and a [`Style`] byte. Furniture of a kind this build does not know (or a
 /// crossing without markings) is left out.
-pub fn decode_frame(raw: &[u8]) -> Result<FrameDetail, String> {
-    let bad = |why: &str| format!("street detail frame: {why}");
+pub fn decode_frame(raw: &[u8]) -> Result<FrameDetail, Fault> {
     let body = raw
         .strip_prefix(FRAME_MAGIC)
-        .ok_or_else(|| bad("wrong magic"))?;
+        .ok_or(Fault::Header("street detail"))?;
     let count = |k: usize| {
         body.get(k..k + 4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()) as usize)
     };
     let (Some(sides), Some(furniture)) = (count(0), count(4)) else {
-        return Err(bad("truncated counts"));
+        return Err(Fault::Truncated { at: raw.len() });
     };
     let rows = &body[8..];
-    if rows.len() != sides * SIDES_BYTES + furniture * FURNITURE_BYTES {
-        return Err(bad("row counts disagree with the body"));
+    let expected = sides * SIDES_BYTES + furniture * FURNITURE_BYTES;
+    if rows.len() != expected {
+        return Err(Fault::Length {
+            found: rows.len(),
+            expected,
+        });
     }
     let (side_rows, furniture_rows) = rows.split_at(sides * SIDES_BYTES);
     let i32_at = |r: &[u8], k: usize| i32::from_le_bytes(r[k..k + 4].try_into().unwrap());
@@ -358,19 +363,19 @@ const LATE_SIGNAL_WIDTH_M: f64 = 8.0;
 pub const SIGNALS_SPREAD_CE: f64 = 1945.0;
 
 /// Whether a paved city's streets have kerbed pavements in calendar `year`.
-pub fn sidewalks_in(year: f64) -> bool {
+pub fn sidewalks_in(year: YearCe) -> bool {
     year >= SIDEWALKS_FROM_CE
 }
 
 /// Whether a city's busiest junctions have traffic signals in `year`.
-pub fn signals_in(year: f64) -> bool {
+pub fn signals_in(year: YearCe) -> bool {
     year >= SIGNALS_FROM_CE
 }
 
 /// How wide (m) two streets of a junction must both be for its signals in `year`: only the
 /// main avenues' before [`SIGNALS_SPREAD_CE`], the secondary streets' too after it; none before
 /// [`SIGNALS_FROM_CE`].
-pub fn signal_width_m(year: f64) -> Option<f64> {
+pub fn signal_width_m(year: YearCe) -> Option<f64> {
     if !signals_in(year) {
         None
     } else if year < SIGNALS_SPREAD_CE {
@@ -382,7 +387,7 @@ pub fn signal_width_m(year: f64) -> Option<f64> {
 
 /// The paint of the crossings over a signalled junction's approaches in `year`, in `style`:
 /// none before [`LINES_FROM_CE`], two lines, then zebra bars outside North America.
-pub fn crossing_markings(year: f64, style: Style) -> Option<Markings> {
+pub fn crossing_markings(year: YearCe, style: Style) -> Option<Markings> {
     if year < LINES_FROM_CE {
         None
     } else if year >= ZEBRAS_FROM_CE && style.0 & NORTH_AMERICA == 0 {
@@ -477,7 +482,7 @@ const LEFT_UNTIL: &[(&str, f64)] = &[
 /// calendar `year`: the side its traffic keeps to then, its signals' mounting (overhead in North
 /// America and Japan from [`OVERHEAD_SIGNALS_FROM_CE`], posts before and elsewhere). The street
 /// packs' furniture carries its own present-day style.
-pub fn country_style(name: &str, country: &str, year: f64) -> Style {
+pub fn country_style(name: &str, country: &str, year: YearCe) -> Style {
     let left = match name {
         // Kept left under Britain and Portugal and since; Gibraltar keeps right from 1929.
         "Hong Kong" | "Macao" => true,
@@ -626,36 +631,45 @@ mod tests {
 
     #[test]
     fn each_country_keeps_to_its_side_of_the_time() {
-        let london = country_style("London", "United Kingdom", 1929.0);
+        let london = country_style("London", "United Kingdom", YearCe(1929.0));
         assert!(london.left_hand());
         assert_eq!(london.mounting(), Mounting::Posts);
         let stockholm = |year| country_style("Stockholm", "Sweden", year).left_hand();
-        assert!(stockholm(1950.0) && !stockholm(1991.0));
-        assert!(country_style("Hong Kong", "China", 1991.0).left_hand());
-        assert!(!country_style("Shanghai", "China", 1991.0).left_hand());
-        assert!(country_style("Shanghai", "China", 1929.0).left_hand());
-        assert!(!country_style("Gibraltar", "Britain", 1991.0).left_hand());
+        assert!(stockholm(YearCe(1950.0)) && !stockholm(YearCe(1991.0)));
+        assert!(country_style("Hong Kong", "China", YearCe(1991.0)).left_hand());
+        assert!(!country_style("Shanghai", "China", YearCe(1991.0)).left_hand());
+        assert!(country_style("Shanghai", "China", YearCe(1929.0)).left_hand());
+        assert!(!country_style("Gibraltar", "Britain", YearCe(1991.0)).left_hand());
         let new_york = |year| country_style("New York", "United States of America", year);
-        assert_eq!(new_york(1929.0).mounting(), Mounting::Posts);
-        assert_eq!(new_york(1991.0).mounting(), Mounting::MastArms);
-        assert!(!new_york(1991.0).left_hand());
-        let tokyo = country_style("Tokyo", "Japan", 1991.0);
+        assert_eq!(new_york(YearCe(1929.0)).mounting(), Mounting::Posts);
+        assert_eq!(new_york(YearCe(1991.0)).mounting(), Mounting::MastArms);
+        assert!(!new_york(YearCe(1991.0)).left_hand());
+        let tokyo = country_style("Tokyo", "Japan", YearCe(1991.0));
         assert!(tokyo.left_hand());
         assert_eq!(tokyo.mounting(), Mounting::Horizontal);
     }
 
     #[test]
     fn the_era_sets_pavements_signals_and_their_crossings() {
-        let paris = country_style("Paris", "France", 1991.0);
-        let chicago = country_style("Chicago", "United States of America", 1991.0);
-        assert!(!sidewalks_in(1776.0) && sidewalks_in(1857.0));
-        assert_eq!(signal_width_m(1857.0), None);
-        assert_eq!(signal_width_m(1929.0), Some(EARLY_SIGNAL_WIDTH_M));
-        assert_eq!(signal_width_m(1991.0), Some(LATE_SIGNAL_WIDTH_M));
-        assert_eq!(crossing_markings(1929.0, paris), None);
-        assert_eq!(crossing_markings(1950.0, paris), Some(Markings::Lines));
-        assert_eq!(crossing_markings(1991.0, paris), Some(Markings::Zebra));
-        assert_eq!(crossing_markings(1991.0, chicago), Some(Markings::Lines));
+        let paris = country_style("Paris", "France", YearCe(1991.0));
+        let chicago = country_style("Chicago", "United States of America", YearCe(1991.0));
+        assert!(!sidewalks_in(YearCe(1776.0)) && sidewalks_in(YearCe(1857.0)));
+        assert_eq!(signal_width_m(YearCe(1857.0)), None);
+        assert_eq!(signal_width_m(YearCe(1929.0)), Some(EARLY_SIGNAL_WIDTH_M));
+        assert_eq!(signal_width_m(YearCe(1991.0)), Some(LATE_SIGNAL_WIDTH_M));
+        assert_eq!(crossing_markings(YearCe(1929.0), paris), None);
+        assert_eq!(
+            crossing_markings(YearCe(1950.0), paris),
+            Some(Markings::Lines)
+        );
+        assert_eq!(
+            crossing_markings(YearCe(1991.0), paris),
+            Some(Markings::Zebra)
+        );
+        assert_eq!(
+            crossing_markings(YearCe(1991.0), chicago),
+            Some(Markings::Lines)
+        );
         assert_eq!(gap_sidewalk_m(4.0), None);
         assert_eq!(gap_sidewalk_m(6.0), Some(1.2));
         assert_eq!(gap_sidewalk_m(12.0), Some(2.4));

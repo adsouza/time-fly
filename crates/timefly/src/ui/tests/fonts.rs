@@ -11,16 +11,16 @@ use ttf_parser::Face;
 
 use bevy::prelude::*;
 
-use crate::application::snapshot::link::LinkError;
 use crate::bench::region::banner::{BannerKey, banner_lines_for};
 use crate::bench::region::{BENCH_REGIONS, PathKind, Segment};
 use crate::diagnostics::notice::{notice_text, saved_phrase};
-use crate::region::navigate::{
+use crate::navigation::{
     CAPTION_TEXT, FALLBACK_NOTICE_TEXT, OWN_PLACE_CAPTION_TEXT, RESUME_CAPTION_TEXT,
     SHARED_CAPTION_TEXT, hop_text, reconstruct_text,
 };
 use crate::scene::GlobeRenderStatus;
 use crate::scene::fonts::*;
+use crate::session::snapshot::link::LinkError;
 use crate::ui::altitude::{Altitude, altitude_label};
 use crate::ui::bug_shot::{NOTHING_TO_SHOOT_TEXT, shot_not_saved_text, shot_saved_text};
 use crate::ui::copyable::{COPIED_LABEL, COPY_LABEL};

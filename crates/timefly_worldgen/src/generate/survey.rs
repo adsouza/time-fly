@@ -1,6 +1,7 @@
 //! Select dated OHM frames for the region and project their triangles before flight.
 use std::io::Read;
 use std::sync::LazyLock;
+use timefly_core::deep_time::YearCe;
 
 use bevy_math::vec2;
 use serde::Deserialize;
@@ -78,7 +79,7 @@ fn tree<T>(
 
 pub async fn project(spec: &RegionSpec, size_m: f64, checkpoint: &mut impl Checkpoint) -> Survey {
     let (index, bytes) = &*ARCHIVE;
-    let year = spec.snapshot.calendar_year();
+    let year = spec.snapshot.date();
     let basis = spec.frame().basis();
     let (lat, lon) = geo_to_latlon(render_to_geo(spec.frame().center));
     let limit = size_m as f32 * 0.5 + 2000.;
@@ -131,7 +132,12 @@ pub async fn project(spec: &RegionSpec, size_m: f64, checkpoint: &mut impl Check
     Survey::from_rows(rows)
 }
 
-fn project_parcels(parcels: Vec<Parcel>, basis: &FrameBasis, year: f64, limit: f32) -> Vec<Bounds> {
+fn project_parcels(
+    parcels: Vec<Parcel>,
+    basis: &FrameBasis,
+    year: YearCe,
+    limit: f32,
+) -> Vec<Bounds> {
     let mut triangles = Vec::new();
     for Parcel(rank, kind, a, b, x, y, points, faces, paint) in parcels {
         if !(a..b).contains(&year) {

@@ -24,15 +24,15 @@
 //! - The surveys carry no building use, so a mapped school or supermarket is a plain footprint;
 //!   its car park and playing fields are what show what it is.
 
-use std::io::Read;
 use std::sync::OnceLock;
 
 use super::civic::{Ground, HomePlate};
 use super::fabric::Surface;
 use super::mapped_playgrounds::{in_band, placed};
 use crate::region::frame::FrameBasis;
+use crate::table_read::{Fault, ReadError, packed_rows};
 
-const MAGIC: &[u8; 4] = b"TGR1";
+const MAGIC: &str = "TGR1";
 const ROW_BYTES: usize = 15;
 
 /// What a mapped ground is.
@@ -146,25 +146,11 @@ impl MappedGround {
 }
 
 /// The grounds in a `TGR1` table (module docs), sorted by latitude.
-pub fn parse(bytes: &[u8]) -> Result<Vec<MappedGround>, String> {
-    let bad = |why: &str| format!("mapped grounds: {why}");
-    if bytes.len() < 8 || &bytes[..4] != MAGIC {
-        return Err(bad("not a TGR1 table"));
-    }
-    let count = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as usize;
-    let mut raw = Vec::with_capacity(count * ROW_BYTES);
-    ruzstd::decoding::StreamingDecoder::new(&bytes[8..])
-        .map_err(|e| bad(&e.to_string()))?
-        .read_to_end(&mut raw)
-        .map_err(|e| bad(&e.to_string()))?;
-    if raw.len() != count * ROW_BYTES {
-        return Err(bad("row count disagrees with the body"));
-    }
+pub fn parse(bytes: &[u8]) -> Result<Vec<MappedGround>, ReadError> {
+    let raw = packed_rows::<ROW_BYTES>(bytes, MAGIC)?;
     let i32_at = |r: &[u8], k: usize| i32::from_le_bytes(r[k..k + 4].try_into().unwrap());
     let u16_at = |r: &[u8], k: usize| u16::from_le_bytes(r[k..k + 2].try_into().unwrap());
     let rows = raw
-        .as_chunks::<ROW_BYTES>()
-        .0
         .iter()
         .map(|r| {
             Ok(MappedGround {
@@ -172,12 +158,15 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<MappedGround>, String> {
                 lon_e7: i32_at(r, 4),
                 half_cm: [u16_at(r, 8), u16_at(r, 10)],
                 bearing: u16_at(r, 12),
-                kind: Kind::from_byte(r[14]).ok_or_else(|| bad("unknown kind"))?,
+                kind: Kind::from_byte(r[14]).ok_or(Fault::Unknown {
+                    field: "kind",
+                    name: r[14].to_string(),
+                })?,
             })
         })
-        .collect::<Result<Vec<_>, String>>()?;
+        .collect::<Result<Vec<_>, Fault>>()?;
     if !rows.is_sorted_by(|a, b| a.lat_e7 <= b.lat_e7) {
-        return Err(bad("rows not sorted by latitude"));
+        return Err(Fault::Order("the rows (latitude)").into());
     }
     Ok(rows)
 }
@@ -236,7 +225,7 @@ mod tests {
             body.extend(bearing.to_le_bytes());
             body.push(kind);
         }
-        let mut out = MAGIC.to_vec();
+        let mut out = MAGIC.as_bytes().to_vec();
         out.extend((rows.len() as u32).to_le_bytes());
         out.extend(ruzstd::encoding::compress_to_vec(
             body.as_slice(),

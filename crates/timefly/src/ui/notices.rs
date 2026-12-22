@@ -8,7 +8,7 @@ use bevy::image::{CompressedImageFormats, ImageSampler, ImageType};
 use bevy::prelude::*;
 
 use super::TEXT_COLOR;
-use crate::region::navigate::{
+use crate::navigation::{
     CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, RESUME_CAPTION_TEXT,
     ReconstructionMotion, line_phrases,
 };

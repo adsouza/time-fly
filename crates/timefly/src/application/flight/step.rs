@@ -1,6 +1,44 @@
 //! Flight input integration, collision response and motion within the region.
+//!
+//! The step is a pure function ([`fly_step`]), like M1's orbit camera. Its rules:
+//!
+//! - **Speed scales with height above the surface** ([`fly_speed`]): one [`SPEED_PER_M_AGL`] of
+//!   the height per second, so every height feels as quick to cross, never under
+//!   [`MIN_SPEED_MPS`] (2 m/s since M4: grass height is slow enough to look at).
+//! - **Clearance.** The fly never ends a step below `surface + FLY_CLEARANCE_M` (0.5 m since M4
+//!   Task 11; M3's 150 m is navigation's `NAV_FLOOR_M`), the surface being the drawn one
+//!   ([`flight_surface_m`]): the higher of LOD 0's drawn ground (with its detail relief) and the
+//!   water (the sea at `y = 0`, a lake, a river). A dry basin below sea level is ground like any
+//!   other. A step is split into substeps of at most [`MAX_SUBSTEP_M`], or [`LOW_SUBSTEP_M`]
+//!   below [`LOW_SUBSTEP_AGL_M`] or among obstacles reaching the fly's height, and the floor is
+//!   applied after each, so a long boosted step follows the terrain instead of tunnelling
+//!   through a ridge, and a low one never steps over a thin trunk.
+//! - **Obstacles: bounce, or slide** (M4 design §5.5, §8 A6). After each substep the fly (a
+//!   [`FLY_RADIUS_M`] sphere) is pushed out of every trunk ([`Obstacle::Capsule`], horizontally),
+//!   boulder ([`Obstacle::Sphere`]), building and hull ([`Obstacle::OrientedBox`], M5 Task 11)
+//!   it is in, along the contact normal, and its motion into
+//!   the obstacle is removed for the rest of the step: it slides. Faster than [`BOUNCE_MIN_MPS`]
+//!   into it, and with no bounce in the last [`BOUNCE_COOLDOWN_S`], it also bounces: a velocity
+//!   of [`BOUNCE_RESTITUTION`] times the speed in, along the normal, held in
+//!   [`FlyState::bounce`] and fading to nothing over [`BOUNCE_DECAY_S`] ([`bounce_share`]),
+//!   added to the player's motion, once per push (ruling R11-2: a further bounce off the same
+//!   obstacle waits until the keys stop pushing into it or the fly slides clear of it,
+//!   [`FlyState::pushing`]); each bounce is
+//!   reported ([`fly_step_reporting`]) and the shell
+//!   sends it as [`FlyBumped`]. A substep the push-outs cannot resolve (wedged between two
+//!   obstacles) is undone, so the fly never ends inside one. Contacts never turn the fly. The
+//!   obstacles are the drawn trunks, boulders, buildings and hulls near it, `application::view::NearObstacles`.
+//! - **A soft ceiling** at [`CAMERA_CEILING_M`], the region's cloud base: climbing slows over
+//!   the last [`CEILING_EASE_M`] (to no less than [`CEILING_MIN_EASE`] of its speed) and stops
+//!   at the ceiling.
+//! - **No edge here:** the inner field's edge ([`EDGE_M`]) is crossed by a hop to the
+//!   neighbouring region (M3 Task 9, `crate::navigation`), which replaced M2's soft edge.
+//!   Navigation also decides when the keys fly at all (`NavPhase::fly_controls`): during a
+//!   hop's lift the height is the lift's, and while it holds in the cloud the fly drifts. A
+//!   confined step stops on the edge exactly (in f64, `confine_m`).
 
 use super::*;
+use timefly_core::flight::obstacles::CONTACT_SLOP_M;
 
 /// The next camera state. `surface_m(x, z)` is the drawn surface's height at local metres, the
 /// floor: the region's [`flight_surface_m`] (the drawn ground with its relief, or the water

@@ -6,6 +6,7 @@
 pub mod ancient;
 mod phanda;
 
+use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::maritime::lanes::standing_depth_at;
 use crate::region::frame::FrameBasis;
@@ -46,9 +47,9 @@ pub fn hash(mut n: u32) -> u32 {
 // Stylised probabilities per cell. Broad discharge pulses, not measured densities.
 // Heinrich 1 (Hodell et al., doi:10.1002/2016PA003028) and Antarctic
 // meltwater pulse 1A (Weber et al., doi:10.1038/nature13397).
-/// Pack-ice and berg shares at `lat`, `lon` and `age` (years BP), with the sea-level anomaly
+/// Pack-ice and berg shares at `lat`, `lon` and `age`, with the sea-level anomaly
 /// `sea` (m) and the recent rise `rise` ([`rise_m`]).
-pub fn coverage(lat: f64, lon: f64, age: f64, sea: f64, rise: f64) -> (f64, f64) {
+pub fn coverage(lat: f64, lon: f64, YearsBp(age): YearsBp, sea: f64, rise: f64) -> (f64, f64) {
     if age > LIMIT {
         return (0., 0.);
     }
@@ -85,7 +86,7 @@ pub fn coverage(lat: f64, lon: f64, age: f64, sea: f64, rise: f64) -> (f64, f64)
 /// Rise toward the present over eight millennia, smoothing short fluctuations
 /// in the Spratt & Lisiecki stack. Keep both endpoints inside the record.
 /// `sea(myr)` is the sea-level anomaly (m) at an age in millions of years.
-pub fn rise_m(age: f64, sea: impl Fn(f64) -> f64) -> f64 {
+pub fn rise_m(YearsBp(age): YearsBp, sea: impl Fn(f64) -> f64) -> f64 {
     let older = (age + 4000.).min(LIMIT);
     sea((older - 8000.) / 1e6) - sea(older / 1e6)
 }
@@ -158,13 +159,7 @@ fn cell_ice(
             .or_insert_with(|| c.source(g, tile.as_dvec2() * 16_000.));
         c.coverage(lat, *source)
     } else {
-        coverage(
-            lat,
-            lon,
-            g.spec.snapshot.0,
-            g.spec.sea_level_anomaly_m,
-            rise,
-        )
+        coverage(lat, lon, g.spec.snapshot, g.spec.sea_level_anomaly_m, rise)
     };
     let berg = unit(16) < bergs;
     if !berg && unit(16) >= pack {
@@ -212,7 +207,7 @@ mod tests {
 
     #[test]
     fn polar_ice_discharge_is_regional_and_distinct_from_pack() {
-        let coverage = |lat, lon, age, sea| coverage(lat, lon, age, sea, 0.);
+        let coverage = |lat, lon, age, sea| coverage(lat, lon, YearsBp(age), sea, 0.);
         assert!(coverage(50., -45., 16200., -100.).1 > coverage(50., -45., 0., 0.).1);
         assert_eq!(coverage(50., -45., 16200., -100.).0, 0.);
         assert!(coverage(-65., 40., 14600., -80.).1 > coverage(-65., 40., 0., 0.).1);
@@ -222,12 +217,12 @@ mod tests {
 
     #[test]
     fn polar_ice_older_terminations_follow_rising_seas() {
-        let rise = rise_m(134_000., |myr| -10_000. * (myr - 0.13));
+        let rise = rise_m(YearsBp(134_000.), |myr| -10_000. * (myr - 0.13));
         assert!((rise - 80.).abs() < 1e-8);
-        let at = |r| coverage(52., -40., 134_000., -65., r);
+        let at = |r| coverage(52., -40., YearsBp(134_000.), -65., r);
         assert!(at(rise).1 > at(-rise).1);
         assert_eq!(at(rise).0, at(-rise).0);
-        assert_eq!(coverage(52., 120., 134_000., -65., rise).1, 0.);
+        assert_eq!(coverage(52., 120., YearsBp(134_000.), -65., rise).1, 0.);
     }
 
     /// Deep, still sea everywhere in a region at `(lat, lon)` `years` ago.
@@ -260,7 +255,7 @@ mod tests {
         let cell = IVec2::new(90, -60);
         let floes = field(&g, cell, 0.);
         let cell_of = |f: &Floe| (f.at / STEP).floor().as_ivec2();
-        let (pack, bergs) = coverage(-66., 40., 0., 0., 0.);
+        let (pack, bergs) = coverage(-66., 40., YearsBp(0.), 0., 0.);
         assert!(pack > 0.5 && bergs > 0.);
         let share = floes.len() as f64 / (57. * 57.);
         assert!(
@@ -304,7 +299,7 @@ mod tests {
         };
         let at = |lat, years| coverage(lat, -45., years, 0., 0.);
         for (lat, years, shapes) in [(50., 16_200., 6..=7), (-57., 14_600., 4..=5)] {
-            let (pack, bergs) = at(lat, years);
+            let (pack, bergs) = at(lat, YearsBp(years));
             assert!(pack == 0. && bergs > 0.02, "{pack} {bergs}");
             let share = count(lat, years, shapes.clone());
             assert!((share - bergs).abs() < 0.015, "{lat}: {share} for {bergs}");

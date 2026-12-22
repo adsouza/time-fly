@@ -39,7 +39,7 @@ use super::entries::{Chronology, Entry, EntryId, EntryKind};
 use super::epochs::{epoch_at, epoch_caption};
 use super::regions::Regions;
 use super::{capitalised, caption_text, format_entry_date, place_name};
-use crate::deep_time::{StopCatalog, YearsBp, years_to_slider};
+use crate::deep_time::{StopCatalog, YearCe, YearsBp, years_to_slider};
 use crate::geo::GeoDir;
 
 /// How far younger than its date, in slider position, an entry stays eligible on its own (D5).
@@ -184,8 +184,8 @@ fn same_age(a: YearsBp, b: YearsBp) -> bool {
 }
 
 /// A count of years: exact up to 1,000, then *about* and two significant figures (D2).
-pub fn years_count_text(years: f64) -> String {
-    let n = years.round().max(0.0) as u64;
+pub fn years_count_text(count: f64) -> String {
+    let n = count.round().max(0.0) as u64;
     if n == 1 {
         return "1 year".to_string();
     }
@@ -267,7 +267,7 @@ fn entries_here(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Vec<Entry
 /// Local history within sight of London's early settlements. A continental chronology entry
 /// can cover this reach centuries before it applies there (Rome in 26 CE).
 fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
-    let year = age.calendar_year();
+    let year = age.date();
     if !(-799.0..1066.0).contains(&year) {
         return None;
     }
@@ -313,7 +313,7 @@ fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     })
 }
 
-pub(super) fn beijing_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static str> {
+pub(super) fn beijing_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static str> {
     if !(39.4..=41.1).contains(&lat) || !(115.4..=117.5).contains(&lon) {
         return None;
     }
@@ -322,7 +322,7 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static 
     {
         return Some("Japanese occupation · Beiping");
     }
-    match year {
+    match year.0 {
         220.0..265.0 => Some("Cao Wei · Youzhou"),
         265.0..317.0 => Some("Western Jin · Youzhou"),
         317.0..386.0 => Some("Sixteen Kingdoms · Youzhou"),
@@ -340,7 +340,7 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static 
     }
 }
 
-pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static str> {
+pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static str> {
     if !(20.4..=21.6).contains(&lat) || !(105.2..=106.5).contains(&lon) {
         return None;
     }
@@ -392,7 +392,7 @@ pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static st
         .map(|&(_, _, text)| text)
 }
 
-pub(super) fn xian_arrival(lat: f64, lon: f64, year: f64) -> Option<&'static str> {
+pub(super) fn xian_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static str> {
     if !(34.05..=34.50).contains(&lat) || !(108.60..=109.35).contains(&lon) {
         return None;
     }
@@ -432,7 +432,7 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     if let Some(text) = early_london_caption(geo, age) {
         return Some((text, "frangistan"));
     }
-    let year = age.calendar_year();
+    let year = age.date();
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
     if let Some(text) = beijing_arrival(lat, lon, year) {
         return Some((text, "china"));
@@ -510,7 +510,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         ..
     } = *input;
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
-    let year = age.calendar_year();
+    let year = age.date();
     let mut here = entries_here(chron, regions, geo);
     let in_region = |polygon: &str| here.iter().any(|&id| chron.get(id).polygon == polygon);
     let territory = super::territories::area(lon, lat);

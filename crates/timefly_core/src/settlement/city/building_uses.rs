@@ -18,7 +18,6 @@
 //!   its roof ([`helipad`]). A cemetery's use wins over a hospital's, and a hospital's over a
 //!   park's.
 
-use std::io::Read;
 use std::sync::OnceLock;
 
 use crate::settlement::Building;
@@ -26,8 +25,9 @@ use crate::settlement::architecture::Design;
 use crate::settlement::layout::{
     MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect,
 };
+use crate::table_read::{Fault, ReadError, packed_rows};
 
-const MAGIC: &[u8; 4] = b"TBU1";
+const MAGIC: &str = "TBU1";
 const ROW_BYTES: usize = 9;
 
 /// What a surveyed building in a cemetery or a park is.
@@ -164,34 +164,21 @@ pub const HELIPAD_DECK_M: f32 = 0.6;
 
 /// The uses in a `TBU1` table (module docs), keyed by the building's centre (1e-7 degree,
 /// latitude then longitude), sorted.
-pub fn parse(bytes: &[u8]) -> Result<Vec<([i32; 2], BuildingUse)>, String> {
-    let bad = |why: &str| format!("building uses: {why}");
-    if bytes.len() < 8 || &bytes[..4] != MAGIC {
-        return Err(bad("not a TBU1 table"));
-    }
-    let count = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as usize;
-    let mut raw = Vec::with_capacity(count * ROW_BYTES);
-    ruzstd::decoding::StreamingDecoder::new(&bytes[8..])
-        .map_err(|e| bad(&e.to_string()))?
-        .read_to_end(&mut raw)
-        .map_err(|e| bad(&e.to_string()))?;
-    if raw.len() != count * ROW_BYTES {
-        return Err(bad("row count disagrees with the body"));
-    }
+pub fn parse(bytes: &[u8]) -> Result<Vec<([i32; 2], BuildingUse)>, ReadError> {
+    let raw = packed_rows::<ROW_BYTES>(bytes, MAGIC)?;
     let i32_at = |r: &[u8], k: usize| i32::from_le_bytes(r[k..k + 4].try_into().unwrap());
     let rows = raw
-        .as_chunks::<ROW_BYTES>()
-        .0
         .iter()
         .map(|r| {
-            let kind = BuildingUse::from_byte(r[8]).ok_or_else(|| bad("unknown use"))?;
+            let kind = BuildingUse::from_byte(r[8]).ok_or(Fault::Unknown {
+                field: "use",
+                name: r[8].to_string(),
+            })?;
             Ok(([i32_at(r, 0), i32_at(r, 4)], kind))
         })
-        .collect::<Result<Vec<_>, String>>()?;
+        .collect::<Result<Vec<_>, Fault>>()?;
     if !rows.is_sorted_by(|a, b| a.0 < b.0) {
-        return Err(bad(
-            "rows not sorted by latitude, then longitude, once each",
-        ));
+        return Err(Fault::Order("the rows (latitude, then longitude, once each)").into());
     }
     Ok(rows)
 }
@@ -226,7 +213,7 @@ mod tests {
             body.extend(lon.to_le_bytes());
             body.push(kind);
         }
-        let mut out = MAGIC.to_vec();
+        let mut out = MAGIC.as_bytes().to_vec();
         out.extend((rows.len() as u32).to_le_bytes());
         out.extend(ruzstd::encoding::compress_to_vec(
             body.as_slice(),

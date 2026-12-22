@@ -234,7 +234,7 @@ const AMERICAS_LON: std::ops::RangeInclusive<f64> = -170.0..=-30.0;
 /// 1492, and after it where [`native_area`] still has them building.
 pub fn indigenous_americas(geo: GeoDir, age: YearsBp) -> bool {
     AMERICAS_LON.contains(&geo_to_latlon(geo).1)
-        && (age.calendar_year() < 1492.0 || native_area(geo, age).is_some())
+        && (age.date() < 1492.0 || native_area(geo, age).is_some())
 }
 
 #[cfg(test)]

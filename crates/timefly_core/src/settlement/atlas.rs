@@ -3,6 +3,7 @@
 
 use super::city::BlockSurvey;
 use super::city::ModernCity;
+use crate::deep_time::YearCe;
 use std::sync::LazyLock;
 
 pub(super) struct Survey {
@@ -63,7 +64,7 @@ impl From<Raw> for Survey {
     }
 }
 
-pub(super) fn surveys(year: f64) -> &'static [Survey] {
+pub(super) fn surveys(year: YearCe) -> &'static [Survey] {
     static SURVEYS: LazyLock<Vec<Survey>> = LazyLock::new(|| {
         serde_json::from_str::<Vec<Raw>>(include_str!(
             "../../../../data/culture/cities/atlas_1929.json"

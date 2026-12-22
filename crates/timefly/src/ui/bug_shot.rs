@@ -26,7 +26,7 @@
 //!   glide catches up underneath. A transition in progress (the cloud, a hop) is not restored:
 //!   the repro starts in the world that was on screen.
 
-pub use crate::application::snapshot::*;
+pub use crate::session::snapshot::*;
 use std::path::{Path, PathBuf};
 
 #[cfg(test)]
@@ -59,7 +59,7 @@ use crate::fly_camera::{FlyChase, FlySystems};
 #[cfg(test)]
 use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems, GlobeLook};
 #[cfg(test)]
-use crate::region::navigate::{NavPhase, Navigation};
+use crate::navigation::{NavPhase, Navigation};
 #[cfg(test)]
 use crate::region::{ActiveRegion, RegionRequested, RegionState};
 #[cfg(test)]
@@ -695,7 +695,7 @@ mod tests {
         assert!(matches!(
             load_shot(&path),
             Err(SnapshotError::InvalidPose(
-                crate::application::snapshot::PoseError::Rotation
+                crate::session::snapshot::PoseError::Rotation
             ))
         ));
         let mut versioned = pose.clone();
@@ -1118,7 +1118,8 @@ mod tests {
 
         #[test]
         fn a_legacy_globe_shot_below_the_floor_restores_at_the_floor_and_waits_for_input() {
-            use crate::region::{RegionPlugin, navigate::RegionNavigationPlugin};
+            use crate::navigation::RegionNavigationPlugin;
+            use crate::region::RegionPlugin;
             use bevy::{asset::AssetPlugin, state::app::StatesPlugin};
 
             let (mut app, _) = globe_app(false);

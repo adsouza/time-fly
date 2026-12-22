@@ -1,5 +1,6 @@
 //! Documented roof triangles also describe occupied ground. Holes and separate wings
 //! survive the bake because no triangle spans the empty space between them.
+use crate::deep_time::YearCe;
 use std::collections::HashMap;
 
 use crate::settlement::layout::OrientedRect;
@@ -13,11 +14,11 @@ static INDEX: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
 });
 
 /// Frames that can cover a latitude band of radius `dy` and its enclosing longitude band.
-pub fn nearby_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+pub fn nearby_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
     frames_in(&INDEX, lat, lon, dy, year)
 }
 
-pub fn nearby_industry_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+pub fn nearby_industry_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
     static INDUSTRY: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("industry/ohm/index.json"))
             .expect("OHM industry index")
@@ -26,7 +27,7 @@ pub fn nearby_industry_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usi
 }
 
 /// Overture pier outlines and the buildings supported by mapped deck polygons.
-pub fn nearby_pier_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+pub fn nearby_pier_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
     if !(2026.0..2027.0).contains(&year) {
         return vec![];
     }
@@ -37,7 +38,7 @@ pub fn nearby_pier_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> 
     frames_in(&PIERS, lat, lon, dy, year)
 }
 
-pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
     static ROADS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("roads/historical/index.json"))
             .expect("dated roads index")
@@ -47,7 +48,7 @@ pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> 
 
 /// Dated OSM data fills gaps in the historical surveys. At Present the
 /// contemporary metro surveys have their own coverage and precedence rules.
-pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: f64) -> (Vec<usize>, Vec<usize>) {
+pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> (Vec<usize>, Vec<usize>) {
     if year >= 2026. {
         return (vec![], vec![]);
     }
@@ -67,7 +68,7 @@ pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: f64) -> (Vec<usize>, 
     )
 }
 
-pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
     if !(2026.0..2027.0).contains(&year) {
         return vec![];
     }
@@ -80,7 +81,7 @@ pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<
 
 /// Present-day Overture building bundles. Earlier snapshots need neither the
 /// index nor any frame payloads from this layer.
-pub fn nearby_modern_building_packs(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+pub fn nearby_modern_building_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
     if !(2026.0..2027.0).contains(&year) {
         return vec![];
     }
@@ -116,7 +117,7 @@ impl From<Vec<[f64; 6]>> for FrameIndex {
     }
 }
 
-fn frames_in(index: &FrameIndex, lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+fn frames_in(index: &FrameIndex, lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
     let (lo, hi) = (band(lat - dy), band(lat + dy));
     let mut ids = Vec::new();
     for row in lo..=hi {
@@ -150,16 +151,18 @@ fn latitude_bands_preserve_order_dates_and_wrapped_coverage() {
                         .bounds
                         .iter()
                         .enumerate()
-                        .filter_map(|(i, b)| frame_covers(b, lat, lon, dy, year).then_some(i))
+                        .filter_map(|(i, b)| {
+                            frame_covers(b, lat, lon, dy, YearCe(year)).then_some(i)
+                        })
                         .collect();
-                    assert_eq!(frames_in(&index, lat, lon, dy, year), expected);
+                    assert_eq!(frames_in(&index, lat, lon, dy, YearCe(year)), expected);
                 }
             }
         }
     }
 }
 
-pub fn frame_covers(bounds: &[f64; 6], lat: f64, lon: f64, dy: f64, year: f64) -> bool {
+pub fn frame_covers(bounds: &[f64; 6], lat: f64, lon: f64, dy: f64, year: YearCe) -> bool {
     let dx = if lat.abs() + dy >= 90. {
         180.
     } else {

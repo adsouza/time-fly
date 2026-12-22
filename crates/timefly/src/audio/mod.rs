@@ -107,7 +107,7 @@ impl Plugin for SoundPlugin {
             })
             .insert_resource(AmbientFlag(self.ambient))
             .add_message::<SoundAt>()
-            .add_message::<crate::region::navigate::NavPhaseChanged>()
+            .add_message::<crate::navigation::NavPhaseChanged>()
             .add_message::<crate::time::TimeChanged>()
             .init_resource::<place::CueBank>()
             .init_resource::<place::Loops>()

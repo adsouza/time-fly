@@ -135,9 +135,9 @@ mod tests {
     use super::*;
     use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent, Throttles};
     use crate::fly_camera::{FlyCameraPlugin, FlyState};
+    use crate::navigation::NavPhase;
+    use crate::navigation::Navigation;
     use crate::region::ActiveRegion;
-    use crate::region::navigate::NavPhase;
-    use crate::region::navigate::Navigation;
     use crate::scene::RegionCamera;
     use crate::terrain::add_terrain_systems;
     use crate::terrain::material::TerrainMaterial;

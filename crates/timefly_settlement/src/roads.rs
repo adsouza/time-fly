@@ -1,6 +1,6 @@
 //! Dated road centrelines share the settlement stream and its ground reservations.
 use std::{collections::HashMap, sync::Arc};
-use timefly_core::deep_time::CalendarYear;
+use timefly_core::deep_time::{CalendarYear, YearCe};
 use timefly_core::landmarks::params::Params;
 
 use crate::prelude::*;
@@ -321,7 +321,7 @@ fn duplicates(
 impl Road {
     /// The road's paint in `year`: conjectural, by surface, a path, or a plain road before or
     /// after 1850.
-    fn colour(&self, year: f64) -> [u8; 3] {
+    fn colour(&self, year: YearCe) -> [u8; 3] {
         match (self.surface, self.path, self.conjectural) {
             (_, _, 1) => [153, 136, 105],
             (1, _, _) => [91, 91, 89],
@@ -352,13 +352,7 @@ impl Road {
         if self.path == 0 && self.crossing == 0 {
             Arc::make_mut(&mut survey.streets).insert(self.id, a, b, self.width * 0.5);
         }
-        self.reserve(
-            survey,
-            a,
-            b,
-            side,
-            source.grid.spec.snapshot.calendar_year(),
-        );
+        self.reserve(survey, a, b, side, source.grid.spec.snapshot.date());
         // A hidden generic deck must not also raise the streets at
         // either abutment. Keep its placement reservation above.
         if self.crossing == 1 && replaced_deck(source, a, b, edge.axis) {
@@ -379,7 +373,7 @@ impl Road {
         );
     }
 
-    fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, side: DVec2, year: f64) {
+    fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, side: DVec2, year: YearCe) {
         // A path can lead inside a building or pass under an overhang. Estimated
         // path and bridge widths should still keep generated lots and trees clear.
         let ground = Arc::make_mut(if year >= 2026. && (self.path != 0 || self.crossing == 1) {
@@ -423,9 +417,9 @@ impl Road {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
-        let colour = self.colour(source.grid.spec.snapshot.calendar_year());
+        let colour = self.colour(source.grid.spec.snapshot.date());
         let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
-        let year = source.grid.spec.snapshot.calendar_year();
+        let year = source.grid.spec.snapshot.date();
         // A present-day street on the ground carries its kerbs, its tagged sides by its way; an
         // older stop's city street its era's, untagged
         // ([`timefly_core::settlement::city::street_detail::sidewalks_in`]).
@@ -511,7 +505,7 @@ impl Road {
 
 /// Whether a city of `style`'s main streets are paved with kerbs in calendar `year`
 /// ([`timefly_core::settlement::city::fabric::kerbed`]).
-fn paved_in(style: timefly_core::settlement::Style, year: f64) -> bool {
+fn paved_in(style: timefly_core::settlement::Style, year: YearCe) -> bool {
     use timefly_core::settlement::city::fabric;
     fabric::kerbed(fabric::surfaces(style, year).0, true)
 }
@@ -691,15 +685,15 @@ mod tests {
             points: Vec::new(),
             freeway: None,
         };
-        assert_eq!(road(1, 0, 1).colour(2000.), [153, 136, 105]);
-        assert_eq!(road(1, 0, 0).colour(2000.), [91, 91, 89]);
-        assert_eq!(road(2, 0, 0).colour(2000.), [147, 140, 128]);
-        assert_eq!(road(3, 0, 0).colour(2000.), [156, 147, 129]);
-        assert_eq!(road(0, 1, 0).colour(2000.), [159, 134, 104]);
-        assert_eq!(road(0, 1, 0).colour(2026.), [144, 142, 136]);
-        assert_eq!(road(4, 1, 0).colour(2026.), [159, 134, 104]);
-        assert_eq!(road(0, 0, 0).colour(1800.), [157, 136, 111]);
-        assert_eq!(road(0, 0, 0).colour(1900.), [120, 116, 111]);
+        assert_eq!(road(1, 0, 1).colour(YearCe(2000.)), [153, 136, 105]);
+        assert_eq!(road(1, 0, 0).colour(YearCe(2000.)), [91, 91, 89]);
+        assert_eq!(road(2, 0, 0).colour(YearCe(2000.)), [147, 140, 128]);
+        assert_eq!(road(3, 0, 0).colour(YearCe(2000.)), [156, 147, 129]);
+        assert_eq!(road(0, 1, 0).colour(YearCe(2000.)), [159, 134, 104]);
+        assert_eq!(road(0, 1, 0).colour(YearCe(2026.)), [144, 142, 136]);
+        assert_eq!(road(4, 1, 0).colour(YearCe(2026.)), [159, 134, 104]);
+        assert_eq!(road(0, 0, 0).colour(YearCe(1800.)), [157, 136, 111]);
+        assert_eq!(road(0, 0, 0).colour(YearCe(1900.)), [120, 116, 111]);
     }
 
     #[test]
@@ -962,10 +956,10 @@ mod tests {
             assert!(survey.reservations().any(|ground| ground.near(5., 0., 0.1)));
             survey.ground.near(5., 0., 0.1)
         };
-        assert!(!reserve(1, 0, 2026.));
-        assert!(!reserve(0, 1, 2026.));
-        assert!(reserve(0, 0, 2026.));
-        assert!(reserve(1, 0, 1991.));
+        assert!(!reserve(1, 0, YearCe(2026.)));
+        assert!(!reserve(0, 1, YearCe(2026.)));
+        assert!(reserve(0, 0, YearCe(2026.)));
+        assert!(reserve(1, 0, YearCe(1991.)));
     }
 
     #[test]

@@ -57,12 +57,12 @@ use timefly_core::terrain::{blended_height_m, blended_surface_m};
 
 use bevy::math::{DVec2, DVec3};
 
+use crate::application::flight::CAMERA_START_ALTITUDE_M;
 use crate::flight_input::CRUISE_RANGE;
 use crate::fly_camera::{
     EDGE_M, FlyBumped, FlyState, Obstacle, START_PITCH_DEG, fly_speed, pitch_for_look_deg,
     sweep_fly,
 };
-use crate::region::CAMERA_START_ALTITUDE_M;
 use crate::scene::obstacles::TreeTop;
 
 /// Seconds of each [`Segment`].
@@ -806,7 +806,7 @@ impl BenchPath {
 mod tests {
     use super::*;
     use crate::fly_camera::{CAMERA_CEILING_M, MAX_PITCH_DEG, MIN_PITCH_DEG};
-    use crate::region::navigate::NAV_FLOOR_M;
+    use crate::navigation::NAV_FLOOR_M;
 
     /// Hills over a plane that falls to the east: the coast runs north-south near x = 20 km.
     fn coastal(x: f32, z: f32) -> f32 {

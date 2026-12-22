@@ -5,8 +5,7 @@ use super::parts::{battered, face, lathe, prism, solid};
 use crate::geometry::{oval, taper};
 use crate::prelude::*;
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
-use timefly_core::deep_time::CalendarYear;
-use timefly_core::landmarks::params::sites::SiteYear;
+use timefly_core::landmarks::params::phases::{Arch, Burj, Chambord, CulturalSite, Pearl};
 
 mod burj;
 
@@ -18,22 +17,20 @@ const METAL: Colour = [173, 183, 184];
 const GLASS: Colour = [89, 132, 150];
 const BRONZE: Colour = [173, 123, 57];
 
-pub(super) fn build(p: &SiteYear, lod: Lod) -> Option<Model> {
-    let year = p.year;
+pub(super) fn build(p: &CulturalSite, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
     let n = match lod {
         Lod::Full => 32,
         Lod::Mid => 16,
         Lod::Far => 8,
     };
-    match p.site.as_str() {
-        "pearl" => pearl(&mut m, year, n),
-        "chambord" => chambord(&mut m, year, n),
-        "arch" => gateway_arch(&mut m, year, n),
-        "spring-buddha" => buddha(&mut m, n),
-        "needle" => needle(&mut m, n),
-        "burj" => burj(&mut m, year, lod),
-        _ => return None,
+    match *p {
+        CulturalSite::Pearl { phase } => pearl(&mut m, phase, n),
+        CulturalSite::Chambord { phase } => chambord(&mut m, phase, n),
+        CulturalSite::Arch { phase } => gateway_arch(&mut m, phase, n),
+        CulturalSite::SpringBuddha {} => buddha(&mut m, n),
+        CulturalSite::Needle {} => needle(&mut m, n),
+        CulturalSite::Burj { phase } => burj(&mut m, phase, lod),
     }
     m.batch_flat_parts();
     Some(m)
@@ -78,13 +75,13 @@ fn radial(angle: f32, r: f32, h: f32) -> Vec3 {
     Vec3::new(r * angle.cos(), h, r * angle.sin())
 }
 
-fn pearl(m: &mut Model, year: CalendarYear, n: usize) {
+fn pearl(m: &mut Model, phase: Pearl, n: usize) {
     // Relative to the catalog’s first outer foot (22° true). The three inclined
     // braces alternate with the vertical shafts around the central mast.
     // OSM ways 524195839, 524195845, 524195878 and 520990194–520990196.
     let braces = [0_f32, 115.9, 239.8];
     let shafts = [57.6_f32, 179.7, 300.7];
-    if year < 1994 {
+    if phase < Pearl::Tower {
         // The raised base belongs to the completed tower. At groundbreaking the
         // three exposed pile caps stand on a shallow construction apron.
         course(m, [151, 137, 116], Vec2::ZERO, &[(43., 0.), (41., 0.85)], n);
@@ -147,8 +144,8 @@ fn pearl(m: &mut Model, year: CalendarYear, n: usize) {
     );
 }
 
-fn chambord(m: &mut Model, year: CalendarYear, n: usize) {
-    let high = year >= 1539;
+fn chambord(m: &mut Model, phase: Chambord, n: usize) {
+    let high = phase >= Chambord::Keep;
     let h = if high { 24. } else { 6. };
     solid(m, STONE, Vec3::new(0., h / 2., 0.), Vec3::new(53., h, 53.));
     for x in [-24., 24.] {
@@ -205,7 +202,7 @@ fn chambord(m: &mut Model, year: CalendarYear, n: usize) {
         n,
     );
     course(m, SLATE, Vec2::ZERO, &[(3., 48.), (1.4, 51.), (0., 56.)], n);
-    if year >= 1685 {
+    if phase >= Chambord::Wings {
         for x in [-71., 71.] {
             solid(m, STONE, Vec3::new(x, 7., 26.), Vec3::new(13., 14., 88.));
             solid(
@@ -229,7 +226,7 @@ fn chambord(m: &mut Model, year: CalendarYear, n: usize) {
     }
 }
 
-fn gateway_arch(m: &mut Model, year: CalendarYear, n: usize) {
+fn gateway_arch(m: &mut Model, phase: Arch, n: usize) {
     // The NPS weighted catenary through the section centroids, in metres.
     // Scale the base and crown by the perpendicular half-width of each triangular section.
     let k = 3.0022_f32;
@@ -251,7 +248,7 @@ fn gateway_arch(m: &mut Model, year: CalendarYear, n: usize) {
     let steps = n * 2;
     for i in 0..steps {
         let t = 2. * i as f32 / steps as f32 - 1.;
-        if year < 1965 && t.abs() < 0.82 {
+        if phase < Arch::Complete && t.abs() < 0.82 {
             continue;
         }
         let (a, b) = (ring(t), ring(t + 2. / steps as f32));
@@ -451,8 +448,8 @@ static ISLAND: std::sync::LazyLock<HotelIsland> = std::sync::LazyLock::new(|| {
     ))
     .expect("mapped hotel island")
 });
-fn burj(m: &mut Model, year: CalendarYear, lod: Lod) {
-    let coast = if year >= 2016 {
+fn burj(m: &mut Model, phase: Burj, lod: Lod) {
+    let coast = if phase >= Burj::Terrace {
         &ISLAND.terrace
     } else {
         &ISLAND.shore
@@ -460,7 +457,7 @@ fn burj(m: &mut Model, year: CalendarYear, lod: Lod) {
     let ring: Vec<_> = coast.iter().map(|&p| Vec2::from(p)).collect();
     prism(m.part([153, 143, 119]), &ring, -6., 3.2, false);
     super::landscapes::solid_spans(&ring, -6., 3.2, &mut m.colliders);
-    if year < 1999 {
+    if phase < Burj::Hotel {
         return;
     }
     for w in ISLAND.bridge.windows(2) {
@@ -478,7 +475,7 @@ fn burj(m: &mut Model, year: CalendarYear, lod: Lod) {
             Vec3::new(d.x.abs() + 9., 1.8, d.y.abs() + 9.),
         );
     }
-    burj::grounds(m, &ring, year >= 2016, lod);
+    burj::grounds(m, &ring, phase >= Burj::Terrace, lod);
     burj::hotel(m, lod);
 }
 
@@ -486,8 +483,8 @@ fn burj(m: &mut Model, year: CalendarYear, lod: Lod) {
 mod tests {
     use super::*;
     use timefly_core::landmarks::table;
-    fn model(site: &str, year: i32, lod: Lod) -> Model {
-        let p = serde_json::json!({"site":site,"year":year});
+    fn model(site: &str, phase: &str, lod: Lod) -> Model {
+        let p = serde_json::json!({"site":site,"phase":phase});
         build(&serde_json::from_value(p).unwrap(), lod).unwrap()
     }
     fn top(m: &Model) -> f32 {
@@ -498,9 +495,9 @@ mod tests {
     }
     #[test]
     fn pearl_starts_at_its_footings_and_the_arch_keeps_its_passage() {
-        assert!(top(&model("pearl", 1991, Lod::Mid)) < 7.);
-        assert!((top(&model("pearl", 1994, Lod::Far)) - 468.).abs() < 0.1);
-        let arch = model("arch", 1965, Lod::Mid);
+        assert!(top(&model("pearl", "footings", Lod::Mid)) < 7.);
+        assert!((top(&model("pearl", "tower", Lod::Far)) - 468.).abs() < 0.1);
+        let arch = model("arch", "complete", Lod::Mid);
         assert!((top(&arch) - 192.).abs() < 1.);
         let fly = Vec3::new(0., 50., 0.);
         assert!(
@@ -511,8 +508,8 @@ mod tests {
     }
     #[test]
     fn pearl_braces_and_shafts_follow_separate_surveyed_bearings() {
-        let works = model("pearl", 1991, Lod::Mid);
-        let tower = model("pearl", 1994, Lod::Mid);
+        let works = model("pearl", "footings", Lod::Mid);
+        let tower = model("pearl", "tower", Lod::Mid);
         let site = table::shipped()
             .entries
             .iter()
@@ -551,7 +548,7 @@ mod tests {
     }
     #[test]
     fn burj_sail_and_helipad_register_separately_on_the_island() {
-        let hotel = model("burj", 2016, Lod::Mid);
+        let hotel = model("burj", "terrace", Lod::Mid);
         let mast = Vec2::new(-39.9, -53.9);
         let tip = hotel
             .triangles()

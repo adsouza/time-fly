@@ -9,7 +9,7 @@ use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use super::*;
 use crate::fly_camera::{FlyInput, FlyState, MAX_SPEED_MPS, SPEED_PER_M_AGL, fly_speed, fly_step};
 use crate::globe_flight::globe_input;
-use crate::region::navigate::{HopEdge, World};
+use crate::navigation::{HopEdge, World};
 
 fn dir(lat: f64, lon: f64) -> DVec3 {
     geo_to_render(latlon_to_geo(lat, lon)).0.normalize()

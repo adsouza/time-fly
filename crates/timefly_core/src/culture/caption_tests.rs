@@ -3,7 +3,7 @@
 use proptest::prelude::*;
 
 use super::*;
-use crate::deep_time::{CalendarYear, StopCatalog, YearsBp};
+use crate::deep_time::{CalendarYear, StopCatalog, YearCe, YearsBp};
 use crate::geo::{GeoDir, latlon_to_geo};
 
 fn chron() -> &'static Chronology {
@@ -976,7 +976,7 @@ fn beijing_local_arrival_covers_non_stop_dynasties() {
         (1940., Some("Japanese occupation · Beiping")),
     ] {
         assert_eq!(
-            captions::beijing_arrival(39.9, 116.4, year),
+            captions::beijing_arrival(39.9, 116.4, YearCe(year)),
             expected,
             "{year}"
         );
@@ -1460,7 +1460,7 @@ fn hanoi_captions_replace_wrong_southeast_asian_empires() {
         (2026.0, Some("Socialist Republic of Vietnam · Hanoi")),
     ] {
         assert_eq!(
-            captions::hanoi_arrival(21.03, 105.85, year),
+            captions::hanoi_arrival(21.03, 105.85, YearCe(year)),
             expected,
             "{year}"
         );
@@ -1514,7 +1514,10 @@ fn xian_arrival_captions_cover_banpo_through_present() {
         (1940., "Republic of China · Xijing"),
         (2026., "People's Republic of China · Xi'an"),
     ] {
-        assert_eq!(captions::xian_arrival(at.0, at.1, year), Some(expected));
+        assert_eq!(
+            captions::xian_arrival(at.0, at.1, YearCe(year)),
+            Some(expected)
+        );
     }
     for (year, expected) in [
         (1026., "Five Dynasties & Northern Song · Jingzhao"),
@@ -1526,7 +1529,7 @@ fn xian_arrival_captions_cover_banpo_through_present() {
         let lines = Fly::new(at, ce(year), true).texts_over(24.);
         assert!(lines.iter().any(|l| l == expected), "{year}: {lines:?}");
     }
-    assert_eq!(captions::xian_arrival(39.9, 116.4, 700.), None);
+    assert_eq!(captions::xian_arrival(39.9, 116.4, YearCe(700.)), None);
 }
 
 /// The 1200, 1350 and 1450 CE stops name the polity that held each city then (2026-12-21).

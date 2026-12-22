@@ -4,6 +4,6 @@
 pub mod timeline;
 
 pub use timeline::{
-    Bracket, DeepBracket, FrameMeta, FrameSelection, FrameSource, Timeline, TimelineError, bracket,
-    effective_elevation_m,
+    Bracket, DeepBracket, FrameMeta, FrameSelection, FrameSource, GEOGRAPHIC_FRAME_MAX_YEARS,
+    Timeline, TimelineError, bracket, effective_elevation_m,
 };

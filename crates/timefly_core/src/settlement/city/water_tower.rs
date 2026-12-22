@@ -2,6 +2,7 @@
 //! and freestanding municipal water towers from [`WATER_TOWERS_FROM_CE`] onward.
 
 use crate::culture::Regions;
+use crate::deep_time::YearCe;
 use crate::geo::latlon_to_geo;
 use crate::settlement::architecture::Design;
 use crate::settlement::layout::{Building, MATERIAL_REED, OrientedRect};
@@ -47,7 +48,7 @@ const ROOF_HOTSPOTS: &[(f64, f64, f64, f64)] = &[
 
 /// Probability that a flat-roofed building of suitable height and footprint carries a wooden
 /// rooftop water tank at `(lat, lon)` in calendar `year`.
-pub fn rooftop_chance(lat: f64, lon: f64, year: f64) -> f64 {
+pub fn rooftop_chance(lat: f64, lon: f64, year: YearCe) -> f64 {
     if year < WATER_TOWERS_FROM_CE {
         return 0.0;
     }
@@ -69,7 +70,13 @@ pub fn rooftop_chance(lat: f64, lon: f64, year: f64) -> f64 {
 /// A rooftop wooden water tank seated on `host`'s roof (as a building part: its `height_m` is
 /// the top above the ground, its base `host.height_m`), or `None` if `host` is unsuitable or not
 /// selected by `(lat, lon, year, seed)`.
-pub fn rooftop_on(host: &Building, lat: f64, lon: f64, year: f64, seed: u32) -> Option<Building> {
+pub fn rooftop_on(
+    host: &Building,
+    lat: f64,
+    lon: f64,
+    year: YearCe,
+    seed: u32,
+) -> Option<Building> {
     let chance = rooftop_chance(lat, lon, year);
     if chance <= 0.0
         || !(ROOF_MIN_HEIGHT_M..=ROOF_MAX_HEIGHT_M).contains(&host.height_m)
@@ -110,7 +117,7 @@ pub fn rooftop_on(host: &Building, lat: f64, lon: f64, year: f64, seed: u32) -> 
 }
 
 /// Whether freestanding municipal water towers make sense at `(lat, lon)` in calendar `year`.
-pub fn municipal_region(lat: f64, lon: f64, year: f64) -> bool {
+pub fn municipal_region(lat: f64, lon: f64, year: YearCe) -> bool {
     if year < WATER_TOWERS_FROM_CE {
         return false;
     }
@@ -167,18 +174,18 @@ mod tests {
 
     #[test]
     fn rooftop_water_towers_follow_geography_era_and_host_size() {
-        assert!(rooftop_chance(40.73, -73.96, 2026.0) > 0.35);
-        assert!(rooftop_chance(40.73, -73.96, 1929.0) > 0.35);
-        assert_eq!(rooftop_chance(40.73, -73.96, 1857.0), 0.0);
-        assert!(rooftop_chance(42.36, -71.06, 1950.0) > 0.20);
-        assert!(rooftop_chance(41.88, -87.63, 1991.0) > 0.20);
-        assert_eq!(rooftop_chance(35.68, 139.77, 2026.0), 0.0); // Tokyo
-        assert_eq!(rooftop_chance(48.86, 2.35, 2026.0), 0.0); // Paris
-        assert_eq!(rooftop_chance(51.51, -0.12, 2026.0), 0.0); // London
+        assert!(rooftop_chance(40.73, -73.96, YearCe(2026.0)) > 0.35);
+        assert!(rooftop_chance(40.73, -73.96, YearCe(1929.0)) > 0.35);
+        assert_eq!(rooftop_chance(40.73, -73.96, YearCe(1857.0)), 0.0);
+        assert!(rooftop_chance(42.36, -71.06, YearCe(1950.0)) > 0.20);
+        assert!(rooftop_chance(41.88, -87.63, YearCe(1991.0)) > 0.20);
+        assert_eq!(rooftop_chance(35.68, 139.77, YearCe(2026.0)), 0.0); // Tokyo
+        assert_eq!(rooftop_chance(48.86, 2.35, YearCe(2026.0)), 0.0); // Paris
+        assert_eq!(rooftop_chance(51.51, -0.12, YearCe(2026.0)), 0.0); // London
 
         let h = host(30.0, [14.0, 10.0]);
         let got: Vec<_> = (0..200)
-            .filter_map(|s| rooftop_on(&h, 40.73, -73.96, 2026.0, s * 31 + 7))
+            .filter_map(|s| rooftop_on(&h, 40.73, -73.96, YearCe(2026.0), s * 31 + 7))
             .collect();
         assert!(!got.is_empty());
         for t in got {
@@ -189,27 +196,25 @@ mod tests {
             }
         }
         // Too short or too narrow.
-        assert!(
-            (0..200)
-                .all(|s| rooftop_on(&host(10.0, [14.0, 10.0]), 40.73, -73.96, 2026.0, s).is_none())
-        );
-        assert!(
-            (0..200)
-                .all(|s| rooftop_on(&host(30.0, [3.5, 10.0]), 40.73, -73.96, 2026.0, s).is_none())
-        );
+        assert!((0..200).all(|s| {
+            rooftop_on(&host(10.0, [14.0, 10.0]), 40.73, -73.96, YearCe(2026.0), s).is_none()
+        }));
+        assert!((0..200).all(|s| {
+            rooftop_on(&host(30.0, [3.5, 10.0]), 40.73, -73.96, YearCe(2026.0), s).is_none()
+        }));
     }
 
     #[test]
     fn municipal_regions_follow_geography_and_era() {
-        assert!(municipal_region(40.73, -73.96, 1929.0));
-        assert!(municipal_region(41.88, -87.63, 2026.0));
-        assert!(municipal_region(51.51, -0.12, 1950.0));
-        assert!(municipal_region(52.52, 13.40, 1991.0));
-        assert!(municipal_region(28.61, 77.21, 1991.0));
-        assert!(!municipal_region(28.61, 77.21, 1929.0));
-        assert!(!municipal_region(40.73, -73.96, 1857.0));
-        assert!(!municipal_region(35.68, 139.77, 2026.0));
-        assert!(!municipal_region(-13.52, -71.97, 2026.0));
+        assert!(municipal_region(40.73, -73.96, YearCe(1929.0)));
+        assert!(municipal_region(41.88, -87.63, YearCe(2026.0)));
+        assert!(municipal_region(51.51, -0.12, YearCe(1950.0)));
+        assert!(municipal_region(52.52, 13.40, YearCe(1991.0)));
+        assert!(municipal_region(28.61, 77.21, YearCe(1991.0)));
+        assert!(!municipal_region(28.61, 77.21, YearCe(1929.0)));
+        assert!(!municipal_region(40.73, -73.96, YearCe(1857.0)));
+        assert!(!municipal_region(35.68, 139.77, YearCe(2026.0)));
+        assert!(!municipal_region(-13.52, -71.97, YearCe(2026.0)));
     }
 
     /// A tank stands on its roof's back edge (off the street the house fronts), at either end,
@@ -220,7 +225,7 @@ mod tests {
             let h = host(30.0, half);
             let mut ends = [0; 2];
             for seed in 0..200 {
-                let Some(t) = rooftop_on(&h, 40.73, -73.96, 2026.0, seed * 31 + 7) else {
+                let Some(t) = rooftop_on(&h, 40.73, -73.96, YearCe(2026.0), seed * 31 + 7) else {
                     continue;
                 };
                 let [x, z] = h

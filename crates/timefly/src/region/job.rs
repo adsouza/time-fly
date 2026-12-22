@@ -49,7 +49,7 @@ use crate::grid_load::{GridLoad, load_checked, load_timed_out, load_timeout_s};
 use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
 use crate::landuse::{LandUseGate, LandUseWait};
-use crate::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
+use timefly_flow::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
 use timefly_flow::replay::Event as ReplayEvent;
 use timefly_flow::{ClimateStep, Fallback, Input, climate_step};
 
@@ -415,7 +415,7 @@ pub(super) fn cancel_preload(
 
 /// [`RegionSwapRequested`]: promotes the pending neighbour to the active region in this frame
 /// and sends [`RegionEntered`]. The caller gates it on an opaque cloud.
-pub(super) fn swap_region(
+pub(crate) fn swap_region(
     mut swaps: MessageReader<RegionSwapRequested>,
     mut pending: ResMut<PendingRegion>,
     mut shown: ResMut<ShownBiomes>,

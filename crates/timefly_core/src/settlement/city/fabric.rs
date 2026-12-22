@@ -43,6 +43,7 @@
 //! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
 
 use super::footprint::{CELL_M, CityFootprint, region_footprints};
+use crate::deep_time::YearCe;
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
@@ -71,7 +72,7 @@ pub const GARDEN_SUBURBS_FROM_CE: f64 = 1955.0;
 /// suburbs: a thin post-war Metro, Modern or Grid city ([`GARDEN_SUBURBS_FROM_CE`],
 /// [`SUBURB_MAX_PER_HA`]). Its districts away from the core are laid as them
 /// ([`District::suburban`]), and the terrain paints its far built ground as their lawns.
-pub fn garden_suburbs(style: Style, year: f64, per_ha: f32) -> bool {
+pub fn garden_suburbs(style: Style, year: YearCe, per_ha: f32) -> bool {
     (GARDEN_SUBURBS_FROM_CE..2027.0).contains(&year)
         && matches!(style, Style::Metro | Style::Modern | Style::Grid)
         && per_ha <= SUBURB_MAX_PER_HA.max(super::footprint::density_per_ha(style) as f32)
@@ -275,7 +276,7 @@ pub const SETTS_FROM_CE: f64 = 1762.0;
 pub const MACADAM_FROM_CE: f64 = 1880.0;
 
 /// The surfaces of a city of `style`'s main streets and lanes in calendar `year`.
-pub fn surfaces(style: Style, year: f64) -> (Surface, Surface) {
+pub fn surfaces(style: Style, year: YearCe) -> (Surface, Surface) {
     use Surface::*;
     let european = |cobbled_from: f64| {
         if year >= MACADAM_FROM_CE {
@@ -330,7 +331,7 @@ impl District {
         matches!(style, Style::Metro | Style::Modern) && self.per_ha >= DENSE_MIN_PER_HA
     }
 
-    fn suburban(&self, style: Style, year: f64, distance: f64) -> bool {
+    fn suburban(&self, style: Style, year: YearCe, distance: f64) -> bool {
         garden_suburbs(style, year, self.per_ha)
             && (self.core < 160 || (distance > 1200. && self.core < 200))
     }
@@ -642,7 +643,7 @@ fn port_district(
     struct Table {
         ports: Vec<Port>,
     }
-    type DatedPort = (String, [f64; 2], std::ops::Range<f64>);
+    type DatedPort = (String, [f64; 2], std::ops::Range<YearCe>);
     static PORTS: std::sync::LazyLock<Vec<DatedPort>> = std::sync::LazyLock::new(|| {
         let table: Table =
             serde_json::from_str(include_str!("../../../../../data/culture/ports.json"))
@@ -655,13 +656,13 @@ fn port_district(
                 let [from, to] = p
                     .era
                     .map(|s| crate::maritime::parse_year(&s).expect("port era"));
-                Some((city, p.at, from.calendar_year()..to.calendar_year() + 1.0))
+                Some((city, p.at, from.date()..to.date() + 1.0))
             })
             .collect()
     });
-    let (_, [lat, lon], _) = PORTS.iter().find(|(city, _, years)| {
-        *city == fp.name && years.contains(&inputs.age().calendar_year())
-    })?;
+    let (_, [lat, lon], _) = PORTS
+        .iter()
+        .find(|(city, _, years)| *city == fp.name && years.contains(&inputs.age().date()))?;
     let (x, z) = fp
         .frame
         .dir_to_local(geo_to_render(latlon_to_geo(*lat, *lon)))?;
@@ -694,7 +695,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
     for fp in fps.iter() {
         let temple = temple_of(fp);
         let bazaars = if fp.style == Style::TempleTown {
-            temple_town::city_bazaars(&fp.name, age.calendar_year())
+            temple_town::city_bazaars(&fp.name, age.date())
         } else {
             0
         };
@@ -712,7 +713,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 continue;
             };
             let [u, v] = district_local(fp, ab);
-            let year = age.calendar_year();
+            let year = age.date();
             let (lat, lon) = geo_to_latlon(render_to_geo(centre));
             let has_brownstones =
                 crate::settlement::architecture::brownstone_share(lat, lon, year) > 0.0;
@@ -797,7 +798,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
 
 /// Whether a district of `style` in `year` whose built cells' mean coreness is `core` gives its
 /// middle block to a paved square ([`SQUARES_FROM_CE`]).
-pub fn square(style: Style, year: f64, core: u8, seed: u32) -> bool {
+pub fn square(style: Style, year: YearCe, core: u8, seed: u32) -> bool {
     matches!(style, Style::Modern | Style::Metro | Style::Grid)
         && year >= SQUARES_FROM_CE
         && core >= SQUARE_CORE
@@ -805,7 +806,7 @@ pub fn square(style: Style, year: f64, core: u8, seed: u32) -> bool {
 }
 
 /// The hospital a district of `style` in `year` gives a block to, if any ([`HOSPITAL_SHARE`]).
-pub fn hospital(style: Style, year: f64, seed: u32) -> Option<Design> {
+pub fn hospital(style: Style, year: YearCe, seed: u32) -> Option<Design> {
     (matches!(style, Style::Modern | Style::Metro | Style::Grid)
         && year >= HOSPITALS_FROM_CE
         && seed_unit_at(seed, STREAM_HOSPITAL, 0) < HOSPITAL_SHARE)
@@ -818,7 +819,7 @@ pub fn hospital(style: Style, year: f64, seed: u32) -> Option<Design> {
 
 mod historic;
 
-pub(in crate::settlement) fn has_historic_quarter_at(year: f64, lat: f64, lon: f64) -> bool {
+pub(in crate::settlement) fn has_historic_quarter_at(year: YearCe, lat: f64, lon: f64) -> bool {
     historic::district(year, lat, lon).is_some()
 }
 
@@ -826,7 +827,7 @@ pub(in crate::settlement) fn has_historic_quarter_at(year: f64, lat: f64, lon: f
 /// boulevard transitions (Yazd, Cairo, Alexandria, and Damascus).
 fn historic_district_override(
     base_style: Style,
-    year: f64,
+    year: YearCe,
     lat: f64,
     lon: f64,
 ) -> Option<(Style, &'static str)> {
@@ -852,7 +853,7 @@ fn historic_district_override(
 
 fn alexandria_district_override(
     base_style: Style,
-    year: f64,
+    year: YearCe,
     lat: f64,
     lon: f64,
 ) -> Option<(Style, &'static str)> {
@@ -883,7 +884,7 @@ fn alexandria_district_override(
 
 fn damascus_district_override(
     base_style: Style,
-    year: f64,
+    year: YearCe,
     lat: f64,
     lon: f64,
 ) -> Option<(Style, &'static str)> {
@@ -912,7 +913,7 @@ fn damascus_district_override(
 
 /// The place of worship a district of `style` in `year` at `(lat, lon)` gives a block to, if any
 /// ([`WORSHIP_SHARE`]).
-pub fn worship(style: Style, year: f64, lat: f64, lon: f64, seed: u32) -> Option<Design> {
+pub fn worship(style: Style, year: YearCe, lat: f64, lon: f64, seed: u32) -> Option<Design> {
     if super::cairo::in_cairo_historic_core(lat, lon)
         && year >= super::cairo::THOUSAND_MINARETS_FROM_CE
         && matches!(style, Style::Medina | Style::Modern | Style::Metro)
@@ -939,7 +940,7 @@ pub fn worship(style: Style, year: f64, lat: f64, lon: f64, seed: u32) -> Option
 
 /// The fire or police station a district of `style` in `year` gives a block to, if any
 /// ([`STATIONS_FROM_CE`]).
-pub fn station(style: Style, year: f64, seed: u32) -> Option<Design> {
+pub fn station(style: Style, year: YearCe, seed: u32) -> Option<Design> {
     if !matches!(style, Style::Modern | Style::Metro | Style::Grid) || year < STATIONS_FROM_CE {
         return None;
     }
@@ -957,7 +958,7 @@ pub fn station(style: Style, year: f64, seed: u32) -> Option<Design> {
 /// municipal water tower ([`MUNICIPAL_WATER_TOWER_SHARE`]).
 pub fn district_water_tower(
     style: Style,
-    year: f64,
+    year: YearCe,
     core: u8,
     lat: f64,
     lon: f64,
@@ -2123,7 +2124,7 @@ const LATE_SIGNAL_CORE: u8 = 96;
 pub fn corner_signal(
     d: District,
     site: &Site,
-    year: f64,
+    year: YearCe,
 ) -> Option<([f64; 2], [[f64; 2]; 4], f64)> {
     use super::street_detail::{SIGNALS_SPREAD_CE, signals_in};
     let core = if year < SIGNALS_SPREAD_CE {

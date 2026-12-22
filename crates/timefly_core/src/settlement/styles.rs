@@ -73,7 +73,7 @@
 
 use super::{Style, Tier};
 use crate::culture::{Chronology, RegionId, Regions, culture_at};
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -1017,7 +1017,7 @@ pub const PLACE_STYLES: &[PlaceStyle] = &[
 ];
 
 /// The [`PLACE_STYLES`] style holding `(lat, lon)` in calendar `year`, if any.
-pub fn place_style(lat: f64, lon: f64, year: f64) -> Option<Style> {
+pub fn place_style(lat: f64, lon: f64, year: YearCe) -> Option<Style> {
     PLACE_STYLES
         .iter()
         .find(|&&(_, la, lo, [from, until], _)| {
@@ -1058,7 +1058,7 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
         (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
         (f64::from(cell.1) + 0.5) * STYLE_CELL_DEG,
     );
-    let place = place_style(lat, lon, age.calendar_year());
+    let place = place_style(lat, lon, age.date());
     let by_region = place.or_else(|| {
         native.map_or_else(
             || {

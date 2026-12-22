@@ -2,6 +2,7 @@
 //! Feed it through the same overlap, grading and reservation code as dated packs.
 use super::{Road, SITE_REACH_M, SettlementSource, SettlementTileKey};
 use std::{collections::HashMap, sync::LazyLock};
+use timefly_core::deep_time::YearCe;
 
 static ROUTES: LazyLock<HashMap<String, Vec<Road>>> = LazyLock::new(|| {
     serde_json::from_str(include_str!(
@@ -60,7 +61,11 @@ static HANOI_ROADS: LazyLock<Vec<IndexedRoad>> = LazyLock::new(|| {
         .collect()
 });
 
-pub fn routes(source: &SettlementSource, key: SettlementTileKey, year: f64) -> Vec<&'static Road> {
+pub fn routes(
+    source: &SettlementSource,
+    key: SettlementTileKey,
+    year: YearCe,
+) -> Vec<&'static Road> {
     if year >= f64::from(timefly_core::deep_time::PRESENT_YEAR_CE) {
         return Vec::new();
     }
@@ -125,13 +130,13 @@ mod tests {
         let mut source = flat_source_at(-17.928294, 25.8571538, 760.);
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let nearby = |year| routes(&source, key, year).len();
-        assert_eq!(nearby(1929.), 0);
-        assert_eq!(nearby(1930.), 2);
-        assert_eq!(nearby(2025.), 2);
-        assert_eq!(nearby(2026.), 0);
-        assert!(routes(&source, SettlementTileKey { ix: 6, iz: 6 }, 1930.).is_empty());
+        assert_eq!(nearby(YearCe(1929.)), 0);
+        assert_eq!(nearby(YearCe(1930.)), 2);
+        assert_eq!(nearby(YearCe(2025.)), 2);
+        assert_eq!(nearby(YearCe(2026.)), 0);
+        assert!(routes(&source, SettlementTileKey { ix: 6, iz: 6 }, YearCe(1930.)).is_empty());
         source.works = Default::default();
-        assert!(routes(&source, key, 1930.).is_empty());
+        assert!(routes(&source, key, YearCe(1930.)).is_empty());
     }
 
     #[test]
@@ -181,14 +186,14 @@ mod tests {
 
         let central = flat_source_at(39.908, 116.391, 45.);
         let key = SettlementTileKey { ix: 0, iz: 0 };
-        assert_eq!(routes(&central, key, 1300.).len(), 0);
+        assert_eq!(routes(&central, key, YearCe(1300.)).len(), 0);
         for year in [1776., 1929., 1950., 1991.] {
             assert!(
-                !routes(&central, key, year).is_empty(),
+                !routes(&central, key, YearCe(year)).is_empty(),
                 "expected historic streets at central Beijing in {year}"
             );
         }
-        assert_eq!(routes(&central, key, 2026.).len(), 0);
+        assert_eq!(routes(&central, key, YearCe(2026.)).len(), 0);
 
         let north_ring2 = flat_source_at(39.948, 116.391, 45.);
         let ring2_in = |year| {
@@ -197,11 +202,11 @@ mod tests {
                 .filter(|r| r.start == 1992.)
                 .count()
         };
-        assert_eq!(ring2_in(1950.), 0);
-        assert_eq!(ring2_in(1991.), 0);
-        assert!(ring2_in(1992.) > 0);
-        assert!(ring2_in(2025.) > 0);
-        assert_eq!(ring2_in(2026.), 0);
+        assert_eq!(ring2_in(YearCe(1950.)), 0);
+        assert_eq!(ring2_in(YearCe(1991.)), 0);
+        assert!(ring2_in(YearCe(1992.)) > 0);
+        assert!(ring2_in(YearCe(2025.)) > 0);
+        assert_eq!(ring2_in(YearCe(2026.)), 0);
     }
 
     #[test]
@@ -218,10 +223,10 @@ mod tests {
         }
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let old_q = flat_source_at(21.036, 105.850, 12.);
-        assert!(routes(&old_q, key, 1300.).is_empty());
-        assert!(!routes(&old_q, key, 1776.).is_empty());
-        assert!(!routes(&old_q, key, 1929.).is_empty());
-        assert!(routes(&old_q, key, 2026.).is_empty());
+        assert!(routes(&old_q, key, YearCe(1300.)).is_empty());
+        assert!(!routes(&old_q, key, YearCe(1776.)).is_empty());
+        assert!(!routes(&old_q, key, YearCe(1929.)).is_empty());
+        assert!(routes(&old_q, key, YearCe(2026.)).is_empty());
 
         let french_q = flat_source_at(21.022, 105.852, 12.);
         let fq_in = |year| {
@@ -230,9 +235,9 @@ mod tests {
                 .filter(|r| r.start == 1888.)
                 .count()
         };
-        assert_eq!(fq_in(1776.), 0);
-        assert!(fq_in(1929.) > 0);
-        assert!(fq_in(1991.) > 0);
-        assert_eq!(fq_in(2026.), 0);
+        assert_eq!(fq_in(YearCe(1776.)), 0);
+        assert!(fq_in(YearCe(1929.)) > 0);
+        assert!(fq_in(YearCe(1991.)) > 0);
+        assert_eq!(fq_in(YearCe(2026.)), 0);
     }
 }

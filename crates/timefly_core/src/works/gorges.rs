@@ -23,7 +23,8 @@
 
 use std::sync::OnceLock;
 
-use crate::deep_time::CalendarYear;
+use crate::deep_time::{CalendarYear, YearCe};
+use crate::table_read::{Fault, ReadError};
 use bevy_math::DVec2;
 use serde::Deserialize;
 
@@ -88,7 +89,7 @@ pub struct Water {
 }
 
 impl Water {
-    fn stands_at(&self, year: f64) -> bool {
+    fn stands_at(&self, year: YearCe) -> bool {
         self.from.is_none_or(|f| year >= f64::from(f))
             && self.until.is_none_or(|u| year < f64::from(u))
     }
@@ -115,37 +116,45 @@ pub struct Gorge {
 }
 
 impl Gorge {
-    fn check(&self) -> Result<(), String> {
-        let id = &self.id;
+    fn check(&self) -> Result<(), Fault> {
         if self.points.len() < 2 || self.source.trim().is_empty() {
-            return Err(format!("{id}: needs two points and a source"));
+            return Err(Fault::rule("needs two points and a source"));
         }
         for p in &self.points {
             let ok = (-90.0..=90.0).contains(&p.lat())
                 && (-180.0..=180.0).contains(&p.lon())
                 && p.floor_half_m() > 0.0;
             if !ok {
-                return Err(format!("{id}: a bad point {:?}", p.0));
+                return Err(Fault::rule(format!("a bad point {:?}", p.0)));
             }
         }
         for w in &self.waters {
             if w.first >= w.last || w.last >= self.points.len() {
-                return Err(format!(
-                    "{id}: water '{}' runs {}..={}",
+                return Err(Fault::rule(format!(
+                    "water '{}' runs {}..={}",
                     w.note, w.first, w.last
-                ));
+                )));
             }
             if w.level_m.is_some() == w.depth_m.is_some() {
-                return Err(format!("{id}: water '{}' needs a level or a depth", w.note));
+                return Err(Fault::rule(format!(
+                    "water '{}' needs a level or a depth",
+                    w.note
+                )));
             }
             if let (Some(f), Some(u)) = (w.from, w.until)
                 && f >= u
             {
-                return Err(format!("{id}: water '{}' ends before it starts", w.note));
+                return Err(Fault::rule(format!(
+                    "water '{}' ends before it starts",
+                    w.note
+                )));
             }
             let floors = self.points[w.first..=w.last].iter().map(Point::floor_m);
             if floors.clone().any(|f| w.level_at(f) < f) {
-                return Err(format!("{id}: water '{}' stands below its floor", w.note));
+                return Err(Fault::rule(format!(
+                    "water '{}' stands below its floor",
+                    w.note
+                )));
             }
         }
         // No two waters fill the same piece at the same date.
@@ -156,7 +165,10 @@ impl Gorge {
                 let years = a.from.max(b.from).unwrap_or(CalendarYear(i32::MIN))
                     < a.until.unwrap_or(never).min(b.until.unwrap_or(never));
                 if pieces && years {
-                    return Err(format!("{id}: '{}' and '{}' overlap", a.note, b.note));
+                    return Err(Fault::rule(format!(
+                        "'{}' and '{}' overlap",
+                        a.note, b.note
+                    )));
                 }
             }
         }
@@ -173,10 +185,10 @@ struct Table {
 }
 
 /// Parses `{ "comment", "gorges": [...] }` ([module docs](self)) and checks every gorge.
-pub fn parse(json: &str) -> Result<Vec<Gorge>, String> {
-    let t: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse(json: &str) -> Result<Vec<Gorge>, ReadError> {
+    let t: Table = serde_json::from_str(json)?;
     for g in &t.gorges {
-        g.check()?;
+        g.check().map_err(|f| f.at(&g.id))?;
     }
     Ok(t.gorges)
 }
@@ -191,7 +203,7 @@ pub fn shipped() -> &'static [Gorge] {
 /// frame: one pair per piece of a cut gorge's line within reach of the inner field.
 pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<GroundFeature> {
     let basis = spec.frame().basis();
-    let year = spec.snapshot.calendar_year();
+    let year = spec.snapshot.date();
     let reach = REGION_SIZE_M / 2.0 + REGION_MARGIN_M;
     let local = |p: &Point| {
         basis

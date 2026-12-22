@@ -88,7 +88,7 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
                 id,
             });
         } else {
-            let age = |year: f64| YearsBp::of_date(year).0;
+            let age = |year_ce| YearsBp::of_date(year_ce).0;
             sites.push(DocumentedSite {
                 name,
                 centre: latlon_to_geo(lat, lon),

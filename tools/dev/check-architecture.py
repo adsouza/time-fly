@@ -52,6 +52,7 @@ TEXGEN_DEPS = ()
 # The game's music and the sampler that plays it: notes and recordings in, sound out. The shell's
 # `audio::music` loads the recordings and runs it on the audio thread.
 SCORE = ROOT / "timefly_score"
+WORKER = ROOT / "timefly_worker"
 SCORE_DEPS = ("midly", "serde", "serde_json")
 # Region generation: the one place that puts the core's contexts together into a region's grid.
 # Pure, like the core (no state but its memos, no logs); it reads the core and nothing reads it
@@ -81,26 +82,26 @@ CONTEXTS = {
     "work": set(),
     "packed": {"sha256"},
     "render_scale": set(),
+    "table_read": set(),
     "surface": set(),
     "geodynamics": {"geo", "cube"},
     "formats": {"geodynamics"},
     "globe": {"cube", "formats", "geo", "geodynamics", "surface"},
-    "region": SHARED | {"cube", "formats", "geodynamics", "globe", "packed", "surface"},
+    "region": SHARED | {"cube", "formats", "geodynamics", "globe", "packed", "surface", "table_read"},
     "aviation": SHARED | {"packed", "region"},
-    "landmarks": SHARED | {"packed", "region"},
-    "works": SHARED | {"aviation", "landmarks", "region"},
+    "landmarks": SHARED | {"packed", "region", "table_read"},
+    "works": SHARED | {"aviation", "landmarks", "region", "table_read"},
     "culture": SHARED | {"globe", "hydrology", "landmarks", "packed", "region"},
     "flight": {"geo", "globe", "region", "voxel"},
-    "hydrology": SHARED | {"cube", "formats", "packed", "region", "surface"},
+    "hydrology": SHARED | {"cube", "formats", "packed", "region", "surface", "table_read"},
     "terrain": {"geo", "hydrology", "region"},
     "transport": SHARED | {"region", "sha256"},
     "spatial": {"cube", "geo", "region", "terrain"},
-    "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region"},
-    "fauna": SHARED | {"ranges", "region", "terrain", "vegetation"},
+    "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
+    "fauna": SHARED | {"ranges", "region", "table_read", "terrain", "vegetation"},
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
-    "ranges": {"deep_time"},
-    "settlement": SHARED | {"culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial",
-                            "terrain", "work", "works"},
+    "ranges": {"deep_time", "table_read"},
+    "settlement": SHARED | {"culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
     "vegetation": SHARED | {"cube", "hydrology", "landuse", "packed", "ranges", "region", "settlement", "spatial", "terrain",
                             "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
@@ -115,6 +116,7 @@ OWNS = {
     "sha256": "naming a bake revision",
     "work": "cooperative checkpoints for budgeted computation",
     "packed": "the large data tables: verified and published together before play",
+    "table_read": "reading a shipped table: its fields, its packed rows and why it was refused",
     "render_scale": "the region view's dynamic render scale controller",
     "surface": "the timeline of frames, the bridge, sea level, frame selection",
     "geodynamics": "plates, rotations, footprints, crust positions, the resolver",
@@ -170,8 +172,8 @@ WRITERS = {
     "FlyState": {"application/placement.rs", "fly_camera/mod.rs"},
     "GlobeFlightState": {"application/placement.rs", "globe_flight.rs"},
     # Navigation owns its state; the slider sends `TimeSelectionRequested`.
-    "Navigation": {"region/navigate/mod.rs"},
-    "NavigationNotices": {"region/navigate/mod.rs"},
+    "Navigation": {"navigation/mod.rs"},
+    "NavigationNotices": {"navigation/mod.rs"},
     # The keys step the throttles; navigation and the fly use `ThrottleControl`.
     "Throttles": {"flight_input/mod.rs"},
     # Only the Minecraft controls' grab system grabs and frees the mouse.
@@ -207,8 +209,8 @@ WRITERS = {
     # Each world updates throttle bounds while it flies the creature.
     "ThrottleLimits": {"fly_camera/mod.rs", "globe_flight.rs"},
     # Headless replay and simulation traces.
-    "ReplayTrace": {"application/snapshot.rs", "region/job.rs"},
-    "SimulationTrace": {"fly_camera/mod.rs", "globe_flight.rs", "region/navigate/mod.rs"},
+    "ReplayTrace": {"session/snapshot.rs", "region/job.rs"},
+    "SimulationTrace": {"fly_camera/mod.rs", "globe_flight.rs", "navigation/mod.rs"},
     # Presentation scene & spatial obstacle stores.
     "TerrainScene": {"terrain/mod.rs"},
     "Assets<TerrainMaterial>": {"terrain/mod.rs", "terrain/overlays.rs", "warmup.rs"},
@@ -219,15 +221,15 @@ WRITERS = {
     # The cameras: each world's camera system aims its own; navigation hands the look from one
     # world to the other on a dive or climb; a bug shot's repro restores the captured ones; the
     # globe bench points the globe camera along its path.
-    "GlobeLook": {"globe_flight.rs", "region/navigate/mod.rs", "application/snapshot.rs", "bench/globe.rs"},
-    "GlobeChase": {"globe_flight.rs", "region/navigate/mod.rs", "application/snapshot.rs"},
-    "FlyChase": {"fly_camera/chase.rs", "region/navigate/mod.rs", "application/snapshot.rs"},
+    "GlobeLook": {"globe_flight.rs", "navigation/mod.rs", "session/snapshot.rs", "bench/globe.rs"},
+    "GlobeChase": {"globe_flight.rs", "navigation/mod.rs", "session/snapshot.rs"},
+    "FlyChase": {"fly_camera/chase.rs", "navigation/mod.rs", "session/snapshot.rs"},
     # The keys and pointer set the fly's intent; navigation clears it across a swap; the journey
     # bench scripts it.
-    "FlightIntent": {"flight_input/mod.rs", "region/navigate/mod.rs", "bench/journey/mod.rs"},
+    "FlightIntent": {"flight_input/mod.rs", "navigation/mod.rs", "bench/journey/mod.rs"},
     # Navigation switches views and raises cloud cover during a swap.
-    "TerrainSettings": {"terrain/mod.rs", "region/navigate/mod.rs"},
-    "CloudDensity": {"application/view.rs", "region/navigate/mod.rs"},
+    "TerrainSettings": {"terrain/mod.rs", "navigation/mod.rs"},
+    "CloudDensity": {"application/view.rs", "navigation/mod.rs"},
     "NearObstacles": {"plants/obstacles.rs"},
     "GlobeRenderStatus": {"globe/mod.rs"},
     "DrawnRegion": {"terrain/mod.rs"},
@@ -255,8 +257,10 @@ WRITERS = {
 # presentation, plus diagnostics/CLI/tools support. Every top-level Rust module in `timefly/src`
 # belongs to one of these layers. Presentation may import state and adapters; state and adapters
 # may not import presentation, except for the seams below, each with its reason. The list only shrinks.
-STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "flight_input", "region",
-               "render_origin")
+# The state layer, bottom to top: a module imports only the ones before it. What two of them share
+# (state, system sets, the pure flight step) lives in `application`.
+STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "flight_input", "fly_camera",
+               "globe_flight", "navigation", "session")
 ADAPTERS = ("asset_retry", "data", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature",
@@ -267,7 +271,7 @@ SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics",
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
 LAYER_SEAMS = {
     # Reproduction records the renderer's noise quality and scale.
-    "application/snapshot.rs": {"terrain"},
+    "session/snapshot.rs": {"terrain"},
     # Input yields to UI focus and shortcut keys.
     "flight_input/mod.rs": {"ui"},
     # Both cameras animate the fly. Long steps query individual scene chunks.
@@ -276,8 +280,8 @@ LAYER_SEAMS = {
     "globe_flight.rs": {"creature"},
 }
 
-# The shell speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
-# `YearsBp::calendar_year` / `YearsBp::of_year`, not calendar maths (review §1.1, §3.1). The UI
+# Every crate speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
+# `YearsBp::date` / `YearsBp::of_year`, not calendar maths (review §1.1, §3.1). The UI
 # formats ages and the launch flags parse raw input, so they may use bare numbers.
 RAW_AGES = re.compile(
     r"\b(?:age|years|age_years|age_bp|years_bp)\s*:\s*f64\b"
@@ -299,8 +303,27 @@ RAW_YEARS = re.compile(
 )
 RAW_YEAR_FILES = ("deep_time.rs",)
 
-# Core/worldgen date fields and parameters use `YearCe` or `CalendarYear`, never bare scalars.
-RAW_DATES = re.compile(r"\byear_ce\s*:\s*f64\b|\bmade_ce\s*:\s*i32\b")
+# A date with a fraction is a `YearCe` (or a whole `CalendarYear`) in every crate, never a bare
+# scalar. Spans of years (`lead_years`, `step_years`) are plain numbers.
+RAW_DATES = re.compile(
+    r"\b(?:[a-z_]+_)?(?:year|year_ce|date)\s*:\s*(?:Option<\s*)?(?:&\s*)?f(?:32|64)\b"
+    r"|\bmade_ce\s*:\s*i32\b"
+)
+
+# A landmark's dates are its stages' and its site files' (`data/landmarks`), once. The models ask
+# for a stage's phase (`params::phases`) or a site's dated `Feature`, and hold no year of their own.
+LANDMARK_DATES = re.compile(
+    r"\b(?:year|from|until|phase|y)\s*(?:[<>]=?|[!=]=)\s*-?\d{3,4}\b(?!\.)"
+    r"|\(-?\d{3,4}\.\.=?-?\d{3,4}\)\s*\.contains\(&"
+    r"|\bCalendarYear\(\s*-?\d+"
+    r"|\bconst\s+\w+\s*:\s*(?:i32|CalendarYear)\s*=\s*-?\d{3,4}\b"
+)
+
+# An error keeps its type up to the place that shows, logs or sends it, so a caller can tell the
+# cases apart. No `Result<_, String>` and no error that only wraps a string in the pure crates,
+# the web worker, or the shell's state and adapters. The core's table readers share
+# `table_read::ReadError`.
+TEXT_ERRORS = re.compile(r"\bstruct\s+\w*Error\s*\(\s*(?:pub\s+)?String\s*\)")
 
 # A shell system gathers from the ECS, hands the data to a decide fn that unit tests reach
 # without an App, and applies what it returns (review 3 §2.2). A system whose own body has more
@@ -343,11 +366,11 @@ CITY_DOOR = re.compile(r"\b(?:super|settlement)::city::(\w+)::")
 # Region jobs, worker, navigation, hydrology and terrain report through domain events, each logged
 # by the logger registered with it (spec §20, review 3 F9): no hand-written `info!`, `warn!` or
 # `error!` in them outside their event files. `debug!` and `trace!` stay, as traces.
-EVENT_LOGGED = ("region/job.rs", "region/worker.rs", "region/navigate/", "hydro/", "terrain/")
+EVENT_LOGGED = ("region/job.rs", "region/worker.rs", "navigation/", "hydro/", "terrain/")
 EVENT_LOGGERS = {
     "region/job_events.rs",
     "region/worker_events.rs",
-    "region/navigate/events.rs",
+    "navigation/events.rs",
     "hydro/events.rs",
     "terrain/events.rs",
     # `TerrainParams::new` warns of a grid whose texels are not whole cells: a constructor, not
@@ -644,6 +667,30 @@ def normalized(source):
     return re.sub(r"(?<!:)\b\w+\b", resolve, source + "\n" + "\n".join(paths))
 
 
+def text_errors(source):
+    """The `Result` types whose error is a `String`, and the error structs that only wrap one."""
+    for start in re.finditer(r"\bResult<", source):
+        depth, last = 1, start.end()
+        for at in range(start.end(), len(source)):
+            c = source[at]
+            if c in "<([":
+                depth += 1
+            elif c == ">" and source[at - 1] == "-":
+                continue
+            elif c in ">)]":
+                depth -= 1
+                if depth == 0:
+                    if source[last:at].strip() == "String":
+                        yield source[start.start():at + 1]
+                    break
+            elif c == "," and depth == 1 and source[at + 1:at + 2] != ">":
+                last = at + 1
+            elif c in ";{}":
+                break
+    for found in TEXT_ERRORS.finditer(source):
+        yield found.group()
+
+
 def writes(source, state):
     # A generic state (`NextState<RegionState>`) may be spaced or path-qualified inside.
     name = re.escape(state).replace("<", r"\s*<\s*(?:\w+::)*").replace(">", r"\s*>")
@@ -657,7 +704,7 @@ def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
     geom_root=GEOM, railways_root=RAILWAYS, texgen_root=TEXGEN,
-    score_root=SCORE,
+    score_root=SCORE, worker_root=WORKER,
 ):
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
@@ -764,9 +811,6 @@ def violations(
                 for target in CONTEXTS[module]:
                     if re.search(rf"\b(?:crate|super)::{target}\b", source):
                         context_edges_used.add((module, target))
-            if crate in (core_root, worldgen_root) and not relative.as_posix().startswith(RAW_YEAR_FILES):
-                for raw in RAW_DATES.finditer(source):
-                    yield f"{relative}: `{raw.group()}` should be a YearCe or CalendarYear"
             if crate == app_root and module in ("application", "resume", "region"):
                 denied = ("ui",)
             if crate == app_root and module in ("asset_retry", "grid_load", "work", "storage"):
@@ -791,6 +835,10 @@ def violations(
                         continue
                     if re.search(rf"\b(?:crate|super)::{target}\b", source):
                         yield f"{relative} (state) cannot import {target} (presentation)"
+            if crate == app_root and module in STATE_LAYER and not path.stem.endswith("_tests"):
+                above = STATE_LAYER[STATE_LAYER.index(module) + 1:]
+                for target in sorted(imported & set(above)):
+                    yield f"{relative} imports {target}, which is above it in the state layer; move what they share into application"
             if crate == app_root and module in ADAPTERS:
                 for target in PRESENTATION:
                     if target in denied:
@@ -818,19 +866,24 @@ def violations(
             if crate in railways_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_railways/{relative} uses the ECS ({found.strip()}); spawn in the shell's railways"
-            if crate in (app_root, *landmark_roots, *wildlife_roots, *settlement_roots) and not relative.as_posix().startswith(
-                RAW_AGE_FILES
-            ):
-                for raw in RAW_AGES.finditer(source):
-                    yield f"{relative}: `{raw.group()}` should be a YearsBp (or calendar_year)"
             if not path.stem.endswith("_tests") and not relative.as_posix().startswith(RAW_YEAR_FILES) and not (
                 crate == app_root and relative.as_posix().startswith(RAW_AGE_FILES)
             ):
+                for raw in RAW_AGES.finditer(source):
+                    yield f"{relative}: `{raw.group()}` should be a YearsBp (or YearsBp::date)"
+                for raw in RAW_DATES.finditer(source):
+                    yield f"{relative}: `{raw.group()}` should be a YearCe or CalendarYear"
                 for raw in RAW_YEARS.finditer(source):
-                    # The shell's sums with the present are already ages done by hand (above).
-                    if crate == app_root and RAW_AGES.fullmatch(raw.group()):
+                    # Sums with the present are already ages done by hand (above).
+                    if RAW_AGES.fullmatch(raw.group()):
                         continue
                     yield f"{relative}: `{raw.group()}` should be a CalendarYear (YearsBp::year)"
+            if not path.stem.endswith("_tests") and (crate != app_root or module in STATE_LAYER + ADAPTERS):
+                for found in text_errors(source):
+                    yield f"{relative}: `{found}` is an error as text; give it a type"
+            if crate in landmark_roots and not path.stem.endswith("_tests"):
+                for raw in LANDMARK_DATES.finditer(source):
+                    yield f"{relative}: `{raw.group()}` dates a landmark in code; name a phase or a Feature in data/landmarks"
             if crate == app_root and not path.stem.endswith("_tests"):
                 for name, branches in system_branches(source):
                     key = f"{relative.as_posix()}::{name}"
@@ -871,6 +924,12 @@ def violations(
                         continue
                     if writes(source, state):
                         yield f"{relative} must use the application writer for {state}"
+    # The web worker sends its errors to the page as text, and only there.
+    if worker_root and (worker_root / "src").exists():
+        for path in sorted((worker_root / "src").rglob("*.rs")):
+            relative = path.relative_to(worker_root / "src")
+            for found in text_errors(normalized(production(path))):
+                yield f"timefly_worker/{relative}: `{found}` is an error as text; give it a type"
     cycles = {
         (a, b)
         for a in PRESENTATION
@@ -942,7 +1001,9 @@ def layer_table():
         ("Presentation", PRESENTATION),
         ("Support & tools", SHELL_SUPPORT),
     ):
-        rows.append(f"| {name} | {', '.join(f'`{m}`' for m in sorted(modules))} |")
+        # The state layer's order is its rule: bottom to top.
+        listed = modules if modules is STATE_LAYER else sorted(modules)
+        rows.append(f"| {name} | {', '.join(f'`{m}`' for m in listed)} |")
     return "\n".join(rows)
 
 
@@ -1052,7 +1113,8 @@ def check_negative_examples():
         wl = Path(temp) / "wildlife"
         st = Path(temp) / "settlement"
         wg = Path(temp) / "worldgen"
-        for root in (core, app, lm, wl, st, wg):
+        wk = Path(temp) / "worker"
+        for root in (core, app, lm, wl, st, wg, wk):
             (root / "src").mkdir(parents=True)
         (core / "src/hydrology.rs").write_text("use crate::settlement::Tier;")
         (core / "src/flight.rs").write_text("use crate::settlement::sites::SiteOrigin;")
@@ -1084,6 +1146,11 @@ def check_negative_examples():
             "world.resource_scope::<crate::globe_flight::GlobeFlightState, _>(update);"
         )
         (app / "src/time.rs").write_text("use crate::water::WaterScene;")
+        (app / "src/flight_input").mkdir()
+        (app / "src/flight_input/keys.rs").write_text(
+            "use crate::{application::view, navigation::Navigation}; use super::super::fly_camera::FlyState; "
+            "#[cfg(test)] mod tests { use crate::session::snapshot; }"
+        )
         (app / "src/data.rs").write_text("use crate::water::WaterScene;")
         (app / "src/dates.rs").write_text(
             "fn shown(age: f64, age_years: f64) -> f64 { "
@@ -1091,7 +1158,7 @@ def check_negative_examples():
         )
         (core / "src/landmarks.rs").write_text(
             "pub struct Site { pub from_year: i32, until_year: Option<i32> } "
-            "fn at(age: YearsBp, year_ce: f64, made_ce: i32) -> i32 { let y = age.calendar_year().round() as i32; "
+            "fn at(age: YearsBp, year_ce: f64, year: f64, made_ce: i32, lead_years: f64) -> i32 { let y = age.calendar_year().round() as i32; "
             "f64::from(PRESENT_YEAR_CE) - 3.0; y } "
             "#[cfg(test)] mod tests { fn t(year: i32) {} }"
         )
@@ -1117,7 +1184,19 @@ def check_negative_examples():
             "fn add(meshes: &mut Assets<Mesh>) {} "
             "#[cfg(test)] mod tests { fn t(q: Query<&A>) {} }"
         )
-        (lm / "src/ages.rs").write_text("fn shown(age: f64) -> f64 { age }")
+        (lm / "src/dated.rs").write_text(
+            "const TOPPED: i32 = 1970; fn keep(m: &mut Model, year: CalendarYear, y: f32) { "
+            "if year >= 1685 && y < 360.0 { wings(m); } if (1806..1814).contains(&year) { bare(m); } "
+            "if year < CalendarYear(1134) { early(m); } }"
+        )
+        (wl / "src/table.rs").write_text(
+            "pub struct TableError(pub String); "
+            "fn parse(t: &str) -> Result<Vec<(u8, String)>, String> { x } "
+            "fn names() -> Result<HashMap<u8, String>, Fault> { x } "
+            "#[cfg(test)] mod tests { fn t() -> Result<(), String> { x } }"
+        )
+        (wk / "src/lib.rs").write_text("fn setup() -> Result<(), String> { x }")
+        (lm / "src/ages.rs").write_text("fn shown(age: f64, survey_year: Option<f32>) -> f64 { age }")
         (app / "src/args.rs").write_text("use crate::diagnostics::probe;")
         (app / "src/diagnostics").mkdir()
         (app / "src/diagnostics/probe.rs").write_text("use crate::args::LaunchArgs;")
@@ -1207,6 +1286,13 @@ def check_negative_examples():
             "generate/fine.rs uses std::fs in pure code; supply inputs from the shell",
             "generate/fine.rs uses Instant::now in pure code; supply inputs from the shell",
             "generate/fine.rs uses rand::rng in pure code; supply inputs from the shell",
+            *(
+                f"flight_input/keys.rs imports {target}, which is above it in the state layer; move what they share into application"
+                for target in ("fly_camera", "navigation")
+            ),
+            "table.rs: `struct TableError(pub String)` is an error as text; give it a type",
+            "table.rs: `Result<Vec<(u8, String)>, String>` is an error as text; give it a type",
+            "timefly_worker/lib.rs: `Result<(), String>` is an error as text; give it a type",
             "culture.rs cannot import settlement",
             "culture.rs cannot import vegetation",
             "spatial.rs cannot import vegetation",
@@ -1228,10 +1314,10 @@ def check_negative_examples():
             "region.rs cannot import ui",
             "time.rs (state) cannot import water (presentation)",
             "data.rs (adapter) cannot import water (presentation)",
-            "dates.rs: `age: f64` should be a YearsBp (or calendar_year)",
-            "dates.rs: `age_years: f64` should be a YearsBp (or calendar_year)",
-            "dates.rs: `PRESENT_YEAR_CE -` should be a YearsBp (or calendar_year)",
-            "dates.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or calendar_year)",
+            "dates.rs: `age: f64` should be a YearsBp (or YearsBp::date)",
+            "dates.rs: `age_years: f64` should be a YearsBp (or YearsBp::date)",
+            "dates.rs: `PRESENT_YEAR_CE -` should be a YearsBp (or YearsBp::date)",
+            "dates.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or YearsBp::date)",
             "loader.rs: Bare::load needs #[instrument] (spec §20)",
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
             "read.rs: std::fs::read_to_string (a read or download) needs an #[instrument]ed fn",
@@ -1241,7 +1327,7 @@ def check_negative_examples():
             "landmarks.rs: `from_year: i32` should be a CalendarYear (YearsBp::year)",
             "landmarks.rs: `until_year: Option<i32` should be a CalendarYear (YearsBp::year)",
             "landmarks.rs: `calendar_year().round() as i32` should be a CalendarYear (YearsBp::year)",
-            "landmarks.rs: `f64::from(PRESENT_YEAR_CE) -` should be a CalendarYear (YearsBp::year)",
+            "landmarks.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or YearsBp::date)",
             "railways.rs: `year: i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs: `calendar_year().floor() as i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs cannot import bench; a bench drives the game, the game never reads it",
@@ -1264,10 +1350,16 @@ def check_negative_examples():
             "impure.rs holds mutable state (Mutex); pure core code keeps none",
             "impure.rs logs in pure core (warn!); return data to the shell instead",
             "landmarks.rs: `year_ce: f64` should be a YearCe or CalendarYear",
+            "landmarks.rs: `year: f64` should be a YearCe or CalendarYear",
             "landmarks.rs: `made_ce: i32` should be a YearCe or CalendarYear",
             "mat.rs must use the application writer for Assets<TerrainMaterial>",
             "SHELL_SUPPORT cycle through args, diagnostics",
-            "ages.rs: `age: f64` should be a YearsBp (or calendar_year)",
+            *(
+                f"dated.rs: `{raw}` dates a landmark in code; name a phase or a Feature in data/landmarks"
+                for raw in ("const TOPPED: i32 = 1970", "year >= 1685", "(1806..1814).contains(&", "CalendarYear(1134")
+            ),
+            "ages.rs: `age: f64` should be a YearsBp (or YearsBp::date)",
+            "ages.rs: `survey_year: Option<f32` should be a YearCe or CalendarYear",
             "timefly_wildlife/herd.rs uses the ECS (Query<); spawn in the shell's wildlife",
             "timefly_settlement/kit.rs uses the ECS (Commands); spawn in the shell's settlement",
             "timefly_settlement/kit.rs uses the ECS (Res<); spawn in the shell's settlement",
@@ -1275,7 +1367,7 @@ def check_negative_examples():
         }
         actual = set(violations(
             core, app, flow_root=None, check_shell_modules=False, landmarks_root=lm, wildlife_root=wl,
-            settlement_root=st, worldgen_root=wg,
+            settlement_root=st, worldgen_root=wg, worker_root=wk,
         ))
         if actual != expected:
             sys.exit(f"Architecture check fixture mismatch: {actual ^ expected}")

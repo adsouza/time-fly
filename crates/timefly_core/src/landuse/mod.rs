@@ -244,7 +244,7 @@ pub fn values(steps: &LandUseSteps, geo: GeoDir, age: YearsBp) -> LandUseSample 
         return out;
     };
     let (lat, lon) = geo_to_latlon(geo);
-    let held = age.calendar_year() < BUILT_HELD_UNTIL_CE;
+    let held = age.date() < BUILT_HELD_UNTIL_CE;
     let read = |channel: u8| -> Option<f32> {
         let a = steps.decode(channel, grid_value(gy, channel, lat, lon)?);
         let b = steps.decode(channel, grid_value(go, channel, lat, lon)?);
@@ -257,8 +257,8 @@ pub fn values(steps: &LandUseSteps, geo: GeoDir, age: YearsBp) -> LandUseSample 
     out.cropland = read(CHANNEL_CROPLAND);
     out.pasture = read(CHANNEL_PASTURE);
     out.built = read(CHANNEL_BUILT);
-    recorded::apply(&mut out, recorded::shipped(), lat, lon, age.calendar_year());
-    frontier::apply(&mut out, frontier::shipped(), lat, lon, age.calendar_year());
+    recorded::apply(&mut out, recorded::shipped(), lat, lon, age.date());
+    frontier::apply(&mut out, frontier::shipped(), lat, lon, age.date());
     out
 }
 

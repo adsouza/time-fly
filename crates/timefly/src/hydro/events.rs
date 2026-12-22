@@ -75,13 +75,31 @@ impl HydroPassMetrics {
 /// Non-fatal notices and warnings from the continental pass scheduler and cache.
 #[derive(Message, Clone, Debug)]
 pub enum HydroPassNotice {
-    StaleDroppedForRegion { age: YearsBp },
-    WaitDeadline { age: YearsBp, wait_s: f64 },
-    RecoveredDropped { age: YearsBp },
-    RecoveredKeptForShown { age: YearsBp },
-    WorkerFallback { age: YearsBp, error: String },
-    UnplacedLakeLevel { age: YearsBp, lake: String },
-    MissingInputs { age: YearsBp, missing: String },
+    StaleDroppedForRegion {
+        age: YearsBp,
+    },
+    WaitDeadline {
+        age: YearsBp,
+        wait_s: f64,
+    },
+    RecoveredDropped {
+        age: YearsBp,
+    },
+    RecoveredKeptForShown {
+        age: YearsBp,
+    },
+    WorkerFallback {
+        age: YearsBp,
+        error: crate::region::worker::WorkerError,
+    },
+    UnplacedLakeLevel {
+        age: YearsBp,
+        lake: String,
+    },
+    MissingInputs {
+        age: YearsBp,
+        missing: String,
+    },
 }
 
 impl HydroPassNotice {

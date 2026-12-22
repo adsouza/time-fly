@@ -412,29 +412,30 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `render_scale` | the region view's dynamic render scale controller | – |
 | `sha256` | naming a bake revision | – |
 | `surface` | the timeline of frames, the bridge, sea level, frame selection | – |
+| `table_read` | reading a shipped table: its fields, its packed rows and why it was refused | – |
 | `work` | cooperative checkpoints for budgeted computation | – |
 | `cube` | the cube-map convention | geo |
 | `packed` | the large data tables: verified and published together before play | sha256 |
-| `ranges` | hand-kept geographic ranges from `data/ecology` | deep_time |
+| `ranges` | hand-kept geographic ranges from `data/ecology` | deep_time, table_read |
 | `geodynamics` | plates, rotations, footprints, crust positions, the resolver | cube, geo |
 | `formats` | readers for the bake's binary formats | geodynamics |
 | `globe` | globe sampling: rotations, endpoints, the visible surface | cube, formats, geo, geodynamics, surface |
-| `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, cube, formats, geodynamics, globe, packed, surface |
+| `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, cube, formats, geodynamics, globe, packed, surface, table_read |
 | `aviation` | dated landing areas and movement windows | shared, packed, region |
-| `hydrology` | the continental water pass: routing, rivers, lakes | shared, cube, formats, packed, region, surface |
-| `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, packed, region |
+| `hydrology` | the continental water pass: routing, rivers, lakes | shared, cube, formats, packed, region, surface, table_read |
+| `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, packed, region, table_read |
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, region, sha256 |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, packed, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
-| `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, landmarks, region |
-| `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region |
+| `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, landmarks, region, table_read |
+| `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region, table_read |
 | `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |
 | `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, packed, region, spatial, terrain, work |
-| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landmarks, landuse, maritime, packed, ranges, region, spatial, terrain, work, works |
+| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landmarks, landuse, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | geo, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, cube, hydrology, landuse, packed, ranges, region, settlement, spatial, terrain, voxel |
-| `fauna` | which land animal turns up at a place and date | shared, ranges, region, terrain, vegetation |
+| `fauna` | which land animal turns up at a place and date | shared, ranges, region, table_read, terrain, vegetation |
 <!-- /contexts -->
 
 Outside the core:

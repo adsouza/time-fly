@@ -7,6 +7,7 @@ use super::sites::{
     site_salt,
 };
 use super::*;
+use crate::deep_time::YearCe;
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::biome::{BiomeClass, vegetation_era};
 use crate::region::frame::RegionFrame;
@@ -1561,7 +1562,7 @@ fn beirut_and_plovdiv_hand_off_between_sites_and_recorded_districts() {
                 c.people_at(age)
                     .is_some_and(|n| footprint::eligible_record(c, n, age))
             })
-            .map(|c| c.name_in(age.calendar_year()));
+            .map(|c| c.name_in(age.date()));
         assert_eq!(
             documented.chain(cities).collect::<Vec<_>>(),
             [expected],
@@ -1667,7 +1668,7 @@ fn historical_cities_occupy_their_dated_centres() {
             .iter()
             .filter(|c| {
                 near(c.centre)
-                    && c.name_in(age.calendar_year()) == name
+                    && c.name_in(age.date()) == name
                     && c.people_at(age)
                         .is_some_and(|n| footprint::eligible_record(c, n, age))
             })
@@ -4601,7 +4602,7 @@ fn early_london_has_one_occupied_centre_and_the_roman_wall_outlasts_the_city() {
                 assert_eq!(fp.style, Style::Castrum);
             }
         }
-        let roman_wall = walls::traced_standing(f64::from(year), [city.0, city.1], 3000.0)
+        let roman_wall = walls::traced_standing(YearCe::year(year), [city.0, city.1], 3000.0)
             .any(|section| section.built == 200);
         assert_eq!(roman_wall, (200..1275).contains(&year), "{year}");
     }
@@ -4657,7 +4658,9 @@ fn smaller_ancient_towns_have_explicit_settlements_worldwide() {
             YearsBp::of_year(year as i32),
         );
         let footprints = footprint::region_footprints(&grid);
-        let footprint = footprints.iter().find(|fp| fp.name == town.name_in(year));
+        let footprint = footprints
+            .iter()
+            .find(|fp| fp.name == town.name_in(YearCe(year)));
         let documented_name = match town.name.as_str() {
             "Mohenjodaro" => Some("Mohenjo-daro"),
             "Harappa" | "Dholavira" | "Rakhigarhi" => Some(town.name.as_str()),
@@ -5416,9 +5419,9 @@ fn asian_trade_centres_follow_the_dated_occupations() {
             .find(|c| c.name == name)
             .unwrap();
         assert_eq!(occupied(name, year - 0.25), [3.]);
-        assert!(city.people_in(year - 0.25).is_none());
+        assert!(city.people_in(YearCe(year - 0.25)).is_none());
         assert!(occupied(name, year).is_empty());
-        assert!((city.people_in(year).unwrap() - people).abs() < 1e-6);
+        assert!((city.people_in(YearCe(year)).unwrap() - people).abs() < 1e-6);
     }
 }
 

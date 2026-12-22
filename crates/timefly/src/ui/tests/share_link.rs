@@ -1,5 +1,5 @@
 use super::*;
-use crate::application::snapshot::link::decode;
+use crate::session::snapshot::link::decode;
 use crate::ui::copyable::TestClipboard;
 
 fn page(query: &str) -> PageAddress {
@@ -86,11 +86,11 @@ mod apps {
     use timefly_core::deep_time::YearsBp;
 
     use super::*;
-    use crate::application::snapshot::ShotRestorePlugin;
     use crate::diagnostics::DiagnosticsContext;
     use crate::fly_camera::{FlyChase, FlyState};
     use crate::globe_flight::{GlobeFlightPlugin, GlobeFlightState, GlobeLook};
     use crate::scene::GlobeCamera;
+    use crate::session::snapshot::ShotRestorePlugin;
     use crate::time::GlobeTime;
     use crate::ui::bug_shot::ShotFolder;
     use crate::ui::{BlocksCamera, CORNER_BUTTON_PX, GUTTER_PX};

@@ -23,7 +23,7 @@ use std::collections::HashMap;
 use std::io::Read;
 use std::sync::OnceLock;
 
-use crate::deep_time::{CalendarYear, YearsBp};
+use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::region::biome::BiomeClass;
 use crate::vegetation::params::tree_per_ha;
 
@@ -302,8 +302,8 @@ pub fn at(year: CalendarYear, lat: f64, lon: f64) -> Forest {
 /// The map whose forests a stop at `age` stands in: the nearest in time, if it was made within
 /// [`MAP_REACH_Y`] of the stop (1991 reads 1992, Present reads 2020), else none.
 pub fn map_for(age: YearsBp) -> Option<CalendarYear> {
-    let year = age.calendar_year();
-    let gap = |y: CalendarYear| (f64::from(y.get()) - year).abs();
+    let year = age.date();
+    let gap = |y: CalendarYear| (YearCe::from(y) - year).abs();
     map_years()
         .iter()
         .copied()

@@ -429,11 +429,8 @@ pub async fn run_region(
             checkpoint.checkpoint().await;
         }
     }
-    let city_footprints_year = timefly_core::settlement::city::prepare_epoch(
-        grid.spec.snapshot.calendar_year(),
-        checkpoint,
-    )
-    .await;
+    let city_footprints_year =
+        timefly_core::settlement::city::prepare_epoch(grid.spec.snapshot.date(), checkpoint).await;
     crate::generate::finalize_grid_sliced(
         &mut grid,
         Some(timefly_core::landmarks::canals::shipped_courses()),

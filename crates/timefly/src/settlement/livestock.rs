@@ -915,7 +915,6 @@ pub(super) fn pens(
     buildings: &[PlacedBuilding],
 ) -> std::collections::BTreeMap<usize, Livestock> {
     let frame = grid.spec.frame();
-    let age = grid.spec.snapshot.0;
     buildings
         .iter()
         .enumerate()
@@ -923,7 +922,7 @@ pub(super) fn pens(
         .filter_map(|(i, b)| {
             let [x, z] = b.building.footprint.centre;
             let (lat, lon) = geo_to_latlon(render_to_geo(frame.local_to_dir(x, z)));
-            let kinds = herded(lat, lon, age);
+            let kinds = herded(lat, lon, grid.spec.snapshot);
             (!kinds.is_empty()).then(|| (i, kinds[b.seed as usize % kinds.len()]))
         })
         .collect()

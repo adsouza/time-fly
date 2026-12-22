@@ -1,11 +1,10 @@
 //! Shared flight position projection for the HUD, persistence and captures: the read models
 //! [`FlyPlace`] (where the fly is, as the HUD shows it) and [`FlyMotion`] (the fly as the speed
 //! meter and the minimap sample it). The HUD reads these, never the flight state itself.
-use crate::application::flight::{FlyState, GlobeFlightState, GlobeLook};
+use crate::application::flight::{FlyState, GlobeFlightState, GlobeLook, chase_look_pitch_deg};
 use crate::application::placement::FlyPlacements;
+use crate::application::schedule::{FlySystems, GlobeFlightSystems};
 use crate::application::view::DrawnRegion;
-use crate::fly_camera::chase_look_pitch_deg;
-use crate::region::navigate::GEOGRAPHIC_FRAME_MAX_YEARS;
 use crate::time::GlobeTime;
 use bevy::math::DVec3;
 use bevy::prelude::*;
@@ -16,6 +15,7 @@ use timefly_core::flight::position::{compass_bearing_deg, region_bearing_deg};
 use timefly_core::geo::{EARTH_RADIUS_KM, RenderDir, geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::RegionSpec;
+use timefly_core::surface::GEOGRAPHIC_FRAME_MAX_YEARS;
 /// The fly's altitude above sea level, in the active world's units.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Altitude {
@@ -210,8 +210,8 @@ impl Plugin for PositionPlugin {
             .add_systems(
                 Update,
                 update_fly_place
-                    .after(crate::fly_camera::FlySystems::Apply)
-                    .after(crate::globe_flight::GlobeFlightSystems::Apply),
+                    .after(FlySystems::Apply)
+                    .after(GlobeFlightSystems::Apply),
             );
     }
 }

@@ -26,6 +26,7 @@ use super::layout::{
     OrientedRect, Path, fields,
 };
 use super::sites::seed_unit_at;
+use crate::deep_time::YearCe;
 
 /// The temple court's half side (m): about 70 m square, Thanjavur's inner court is about
 /// 240 by 120 m, a town temple's far smaller.
@@ -438,7 +439,7 @@ pub const BAZAAR_COURT_M: f64 = 45.0;
 
 /// The bit (in [`super::city::fabric::District::bazaars`]) of each of `city`'s bazaar streets laid
 /// out by calendar `year`.
-pub fn city_bazaars(city: &str, year: f64) -> u8 {
+pub fn city_bazaars(city: &str, year: YearCe) -> u8 {
     BAZAAR_STREETS
         .iter()
         .enumerate()

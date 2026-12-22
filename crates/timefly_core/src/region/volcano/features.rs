@@ -1,5 +1,6 @@
 //! Resolve dated outlines once, outside the terrain sampling loop.
 use super::*;
+use crate::deep_time::YearsBp;
 use std::collections::HashMap;
 
 #[derive(Deserialize)]
@@ -275,14 +276,14 @@ pub(super) fn deposits(site: &Site, dir: RenderDir, age: YearsBp, stamp: &mut St
 }
 
 /// Net deposit thickness at the survey date, before any target-age filtering.
-pub(super) fn survey_delta(site: &Site, dir: RenderDir, age: f64) -> f64 {
+pub(super) fn survey_delta(site: &Site, dir: RenderDir, age: YearsBp) -> f64 {
     let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
     site.features
         .iter()
         .filter(|f| {
             f.kind != Kind::Shore
-                && age <= f.from_years_ago
-                && age > f.until_years_ago.unwrap_or(-1.)
+                && age.0 <= f.from_years_ago
+                && age.0 > f.until_years_ago.unwrap_or(-1.)
                 && f.contains(lon, lat)
         })
         .filter_map(|f| f.thickness_m)

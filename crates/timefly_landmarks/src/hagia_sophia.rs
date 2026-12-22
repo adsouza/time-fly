@@ -12,9 +12,7 @@
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
-use timefly_core::deep_time::CalendarYear;
-
-use super::domes::{self, BRICK, GILT, LEAD, STONE};
+use super::domes::{self, BRICK, Era, Feature, GILT, LEAD, STONE};
 use super::doors::BRONZE;
 use super::models::{Collider, Lod, Model};
 use super::parts::{face, lathe, slab};
@@ -35,9 +33,7 @@ const ATRIUM_FLOOR_Y: f32 = 0.62;
 
 /// Unique sRGB palette (every matte color and the glass color are strictly distinct).
 const WALL_BYZ: [u8; 3] = [214, 206, 188];
-const WALL_FOSSATI: [u8; 3] = [222, 188, 122];
 const STRIPE_FOSSATI: [u8; 3] = [176, 86, 68];
-const WALL_MODERN: [u8; 3] = [206, 152, 116];
 const MARBLE_PALE: [u8; 3] = [224, 220, 210];
 const PORPHYRY: [u8; 3] = [118, 52, 66];
 const TERRACOTTA: [u8; 3] = [166, 98, 68];
@@ -60,31 +56,29 @@ pub(crate) const MINARET_NE_POS: Vec2 = Vec2::new(16.6, 70.1);
 pub(crate) const MINARET_NW_POS: Vec2 = Vec2::new(74.2, -18.9);
 pub(crate) const MINARET_SW_POS: Vec2 = Vec2::new(13.7, -58.3);
 
-/// Build Hagia Sophia as it stood in `year` at `lod`. Returns `None` before 360 CE.
-pub fn build(year: CalendarYear, lod: Lod) -> Option<Model> {
-    let y = year.get();
-    if y < 360 {
-        return None;
-    }
+/// Hagia Sophia as it stood in `era` at `lod`, or `None` before its first church.
+pub(super) fn build(era: Era, lod: Lod) -> Option<Model> {
     let mut local = Model::default();
-    if y < 404 {
+    if era.has(Feature::FirstChurch) {
         first_church(&mut local, lod);
-    } else if y < 415 {
+    } else if era.has(Feature::FirstChurchRuins) {
         first_church_ruins(&mut local, lod);
-    } else if y < 532 {
+    } else if era.has(Feature::SecondChurch) {
         second_church(&mut local, lod);
-    } else if y < 537 {
+    } else if era.has(Feature::BasilicaWorks) {
         justinian_construction(&mut local, lod);
+    } else if era.has(Feature::Basilica) {
+        basilica_and_precinct(&mut local, era, lod);
     } else {
-        basilica_and_precinct(&mut local, y, lod);
+        return None;
     }
 
     let mut m = Model::default();
     m.extend_placed(local, DOME_ORIGIN, AXIS_YAW);
 
-    if y >= 537 {
-        add_minarets(&mut m, y, lod);
-        add_imperial_tombs(&mut m, year, lod);
+    if era.has(Feature::Basilica) {
+        add_minarets(&mut m, era, lod);
+        add_imperial_tombs(&mut m, era, lod);
     }
 
     m.batch_flat_parts();
@@ -715,25 +709,16 @@ fn justinian_construction(m: &mut Model, lod: Lod) {
 // Justinian's Basilica (537 CE – present)
 // ---------------------------------------------------------------------------
 
-fn wall_palette(y: i32) -> ([u8; 3], Option<[u8; 3]>) {
-    if y < 1847 {
-        (WALL_BYZ, None)
-    } else if y < 1935 {
-        (WALL_FOSSATI, Some(STRIPE_FOSSATI))
-    } else {
-        (WALL_MODERN, None)
-    }
-}
-
-fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
-    let (wall_c, stripe_c) = wall_palette(y);
-    let inner_dome_c = if (1453..1935).contains(&y) {
+fn basilica_and_precinct(m: &mut Model, era: Era, lod: Lod) {
+    let wall_c = era.walls();
+    let stripe_c = era.has(Feature::FossatiStripes).then_some(STRIPE_FOSSATI);
+    let inner_dome_c = if era.has(Feature::OttomanMosque) {
         OTTOMAN_PLASTER
     } else {
         GOLD_MOSAIC
     };
-    let east_collapsed = (558..562).contains(&y) || (1346..1354).contains(&y);
-    let west_collapsed = (989..994).contains(&y);
+    let east_collapsed = era.has(Feature::EastDomeFallen);
+    let west_collapsed = era.has(Feature::WestDomeFallen);
 
     // Continuous nave + narthex floor (sits at y = 0.65 >= GROUND_TOP_M).
     box_solid(
@@ -748,7 +733,7 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
     add_crossing_and_tympana(m, wall_c, stripe_c, lod);
     add_drum_and_main_dome(
         m,
-        y,
+        era,
         (east_collapsed, west_collapsed),
         (wall_c, stripe_c, inner_dome_c),
         lod,
@@ -763,12 +748,12 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
 
     // Era-specific interior fittings (visible when flying inside at Full & Mid).
     if lod != Lod::Far {
-        add_interior_fittings(m, y);
+        add_interior_fittings(m, era);
         add_door_and_lamps(m);
     }
 
     // Dated exterior & courtyard additions.
-    add_courtyard_additions(m, y, wall_c, lod);
+    add_courtyard_additions(m, era, wall_c, lod);
 }
 
 fn add_perimeter_and_galleries(
@@ -1075,13 +1060,17 @@ fn add_crossing_and_tympana(m: &mut Model, wall_c: [u8; 3], stripe_c: Option<[u8
 
 fn add_drum_and_main_dome(
     m: &mut Model,
-    y: i32,
+    era: Era,
     (east_collapsed, west_collapsed): (bool, bool),
     (wall_c, stripe_c, inner_dome_c): ([u8; 3], Option<[u8; 3]>, [u8; 3]),
     lod: Lod,
 ) {
     let any_collapse = east_collapsed || west_collapsed;
-    let dome_rise = if y < 562 { 9.75 } else { 16.0 };
+    let dome_rise = if era.has(Feature::LowDome) {
+        9.75
+    } else {
+        16.0
+    };
 
     // Hollow 40-window drum (y = 40.0..44.8).
     let dome_segs = match lod {
@@ -1210,7 +1199,7 @@ fn add_drum_and_main_dome(
     // Rooftop finial (absent during active collapse years)
     if !any_collapse {
         let crown_y = 40.0 + dome_rise;
-        if y < 1453 {
+        if era.has(Feature::Church) {
             finial_cross(m, Vec2::ZERO, crown_y, 1.0);
         } else {
             finial_crescent(m, Vec2::ZERO, crown_y, 1.0);
@@ -1456,8 +1445,8 @@ fn hollow_dome_exact_crown(
     }
 }
 
-fn add_interior_fittings(m: &mut Model, y: i32) {
-    if y < 1453 {
+fn add_interior_fittings(m: &mut Model, era: Era) {
+    if era.has(Feature::Church) {
         // Byzantine church fittings:
         // Porphyry & gold circular omphalion on nave floor (offset south so z=0 path stays open).
         lathe(
@@ -1513,7 +1502,7 @@ fn add_interior_fittings(m: &mut Model, y: i32) {
         );
     } else {
         // Ottoman mosque fittings (retained in museum & post-2020 mosque stages):
-        if y < 1935 {
+        if era.has(Feature::OttomanMosque) {
             // Crimson prayer carpets (1453–1935)
             box_part(
                 m,
@@ -1521,7 +1510,7 @@ fn add_interior_fittings(m: &mut Model, y: i32) {
                 Vec3::new(-33.0, FLOOR_Y, -15.5),
                 Vec3::new(32.0, FLOOR_Y + 0.08, 15.5),
             );
-        } else if y < 2020 {
+        } else if era.has(Feature::Museum) {
             // Museum: exposed pale marble floor + omphalion
             lathe(
                 m.part(PORPHYRY),
@@ -1588,7 +1577,7 @@ fn add_interior_fittings(m: &mut Model, y: i32) {
         }
 
         // Eight giant Fossati calligraphy medallions (from 1847 onward)
-        if y >= 1847 {
+        if era.has(Feature::Medallions) {
             let medallions = [
                 (Vec3::new(-13.5, 19.5, -13.8), -0.65_f32),
                 (Vec3::new(-13.5, 19.5, 13.8), 0.65),
@@ -1622,26 +1611,26 @@ fn add_interior_fittings(m: &mut Model, y: i32) {
     }
 }
 
-fn add_courtyard_additions(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
-    if y < 1453 {
+fn add_courtyard_additions(m: &mut Model, era: Era, wall_c: [u8; 3], lod: Lod) {
+    if era.has(Feature::Church) {
         add_western_atrium(m, wall_c, lod);
     }
-    add_baptistery(m, y, wall_c, lod);
-    if (1204..1453).contains(&y) {
+    add_baptistery(m, era, wall_c, lod);
+    if era.has(Feature::LatinBelfry) {
         add_latin_belfry(m, wall_c, lod);
     }
-    add_buttresses(m, y, wall_c);
-    if (1453..1481).contains(&y) {
+    add_buttresses(m, era, wall_c);
+    if era.has(Feature::WoodenMinaret) {
         let wc = Vec2::new(-46.0, 32.0);
         lathe(m.part(WOOD), wc, &[(1.6, 20.0), (1.4, 38.0)], 8, 0.0);
         lathe(m.part(WOOD), wc, &[(2.3, 35.0), (2.3, 36.2)], 8, 0.0);
         lathe(m.part(LEAD), wc, &[(1.7, 38.0), (0.0, 44.0)], 8, 0.0);
         m.collide(Vec3::new(wc.x, 32.0, wc.y), Vec3::new(3.4, 24.0, 3.4));
     }
-    if (1481..1935).contains(&y) {
+    if era.has(Feature::Madrasa) {
         add_madrasa(m, wall_c, lod);
     }
-    add_ottoman_courtyard_monuments(m, y, wall_c, lod);
+    add_ottoman_courtyard_monuments(m, era, wall_c, lod);
 }
 
 fn add_western_atrium(m: &mut Model, wall_c: [u8; 3], lod: Lod) {
@@ -1730,7 +1719,7 @@ fn add_western_atrium(m: &mut Model, wall_c: [u8; 3], lod: Lod) {
     m.collide(Vec3::new(-61.5, 1.2, 9.0), Vec3::new(5.2, 1.6, 5.2));
 }
 
-fn add_baptistery(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
+fn add_baptistery(m: &mut Model, era: Era, wall_c: [u8; 3], lod: Lod) {
     // Byzantine Baptistery (537+, converted to Tomb of Mustafa I & Ibrahim in 1639).
     let bap_c = Vec2::new(-29.0, 46.0);
     lathe(
@@ -1751,7 +1740,7 @@ fn add_baptistery(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
         Vec3::new(bap_c.x, 7.0, bap_c.y),
         Vec3::new(13.0, 14.0, 13.0),
     );
-    if y >= 1639 {
+    if era.has(Feature::BaptisteryTomb) {
         finial_crescent(m, bap_c, 14.5, 0.55);
     }
 }
@@ -1784,9 +1773,9 @@ fn add_latin_belfry(m: &mut Model, wall_c: [u8; 3], lod: Lod) {
     finial_cross(m, Vec2::new(-46.5, 0.0), 44.0, 0.65);
 }
 
-fn add_buttresses(m: &mut Model, y: i32, wall_c: [u8; 3]) {
+fn add_buttresses(m: &mut Model, era: Era, wall_c: [u8; 3]) {
     // Andronikos II Palaiologos's great western flying buttresses (1317+; clear of z in [-4.5, +4.5]).
-    if y >= 1317 {
+    if era.has(Feature::GreatButtresses) {
         for bz in [-25.0_f32, -11.0, 11.0, 25.0] {
             box_solid(
                 m,
@@ -1803,7 +1792,7 @@ fn add_buttresses(m: &mut Model, y: i32, wall_c: [u8; 3]) {
         }
     }
     // Mimar Sinan's south & east retaining buttresses (1577+).
-    if y >= 1577 {
+    if era.has(Feature::SinanWorks) {
         for bx in [-26.0_f32, -9.0, 9.0, 26.0] {
             box_solid(
                 m,
@@ -1863,9 +1852,9 @@ fn add_madrasa(m: &mut Model, wall_c: [u8; 3], lod: Lod) {
     }
 }
 
-fn add_ottoman_courtyard_monuments(m: &mut Model, y: i32, wall_c: [u8; 3], lod: Lod) {
+fn add_ottoman_courtyard_monuments(m: &mut Model, era: Era, wall_c: [u8; 3], lod: Lod) {
     // Princes' Tomb (Şehzadeler Türbesi, 1600+).
-    if y >= 1600 {
+    if era.has(Feature::PrincesTomb) {
         let pt = Vec2::new(35.0, 55.0);
         box_solid(
             m,
@@ -1884,7 +1873,7 @@ fn add_ottoman_courtyard_monuments(m: &mut Model, y: i32, wall_c: [u8; 3], lod: 
     }
 
     // Mahmud I's Ablution Fountain (Şadırvan, 1740+).
-    if y >= 1740 {
+    if era.has(Feature::AblutionFountain) {
         let sc = Vec2::new(-44.0, 57.0);
         lathe(
             m.part(MARBLE_PALE),
@@ -1919,7 +1908,7 @@ fn add_ottoman_courtyard_monuments(m: &mut Model, y: i32, wall_c: [u8; 3], lod: 
     }
 
     // Fossati Muvakkithane / Clock House (1847+).
-    if y >= 1847 {
+    if era.has(Feature::ClockHouse) {
         let mc = Vec2::new(-59.5, 45.0);
         box_solid(
             m,
@@ -1937,7 +1926,7 @@ fn add_ottoman_courtyard_monuments(m: &mut Model, y: i32, wall_c: [u8; 3], lod: 
     }
 
     // Excavated Theodosian Propylaeum Ruins (1935+).
-    if y >= 1935 {
+    if era.has(Feature::PropylaeumRuins) {
         box_solid(
             m,
             MARBLE_PALE,
@@ -1975,7 +1964,7 @@ fn add_ottoman_courtyard_monuments(m: &mut Model, y: i32, wall_c: [u8; 3], lod: 
 
 struct MinaretSpec {
     pos: Vec2,
-    from: i32,
+    built: Feature,
     colour: [u8; 3],
     plinth_half: f32,
     plinth_h: f32,
@@ -1987,12 +1976,12 @@ struct MinaretSpec {
     finial_scale: f32,
 }
 
-fn add_minarets(m: &mut Model, y: i32, lod: Lod) {
+fn add_minarets(m: &mut Model, era: Era, lod: Lod) {
     let specs = [
         // SE Red-Brick Minaret (Mehmed II, by 1481)
         MinaretSpec {
             pos: MINARET_SE_POS,
-            from: 1481,
+            built: Feature::SoutheastMinaret,
             colour: BRICK,
             plinth_half: 2.9,
             plinth_h: 19.0,
@@ -2006,7 +1995,7 @@ fn add_minarets(m: &mut Model, y: i32, lod: Lod) {
         // NE Limestone Minaret (Bayezid II, c. 1500) — includes its şerefe balcony!
         MinaretSpec {
             pos: MINARET_NE_POS,
-            from: 1500,
+            built: Feature::NortheastMinaret,
             colour: STONE,
             plinth_half: 3.1,
             plinth_h: 21.0,
@@ -2020,7 +2009,7 @@ fn add_minarets(m: &mut Model, y: i32, lod: Lod) {
         // NW Limestone Minaret (Mimar Sinan, 1577)
         MinaretSpec {
             pos: MINARET_NW_POS,
-            from: 1577,
+            built: Feature::SinanWorks,
             colour: STONE,
             plinth_half: 3.6,
             plinth_h: 24.0,
@@ -2034,7 +2023,7 @@ fn add_minarets(m: &mut Model, y: i32, lod: Lod) {
         // SW Limestone Minaret (Mimar Sinan, 1577)
         MinaretSpec {
             pos: MINARET_SW_POS,
-            from: 1577,
+            built: Feature::SinanWorks,
             colour: STONE,
             plinth_half: 3.6,
             plinth_h: 24.0,
@@ -2052,7 +2041,7 @@ fn add_minarets(m: &mut Model, y: i32, lod: Lod) {
         Lod::Far => 8,
     };
     for s in specs {
-        if y < s.from {
+        if !era.has(s.built) {
             continue;
         }
         if lod == Lod::Far {
@@ -2123,18 +2112,9 @@ fn add_minarets(m: &mut Model, y: i32, lod: Lod) {
 // Three Surveyed Ottoman Imperial Tombs (loaded from hagia-sophia.json)
 // ---------------------------------------------------------------------------
 
-fn add_imperial_tombs(m: &mut Model, year: CalendarYear, lod: Lod) {
-    let Some(site) = domes::Site::named("hagia-sophia") else {
-        return;
-    };
-    let walls = site
-        .walls
-        .iter()
-        .rev()
-        .find(|w| w.from <= year)
-        .unwrap_or(&site.walls[0])
-        .rgb;
-    for p in site.parts.iter().filter(|p| p.stands(year)) {
+fn add_imperial_tombs(m: &mut Model, era: Era, lod: Lod) {
+    let walls = era.walls();
+    for (_, p) in era.parts() {
         domes::part(m, p, walls, lod);
         if p.roof == domes::Roof::Dome {
             let outline = p.outline();

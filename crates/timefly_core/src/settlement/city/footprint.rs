@@ -39,7 +39,7 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::sync::Arc;
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::grid::{
@@ -549,8 +549,8 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     let region = spec.frame().basis();
     let inner_half = grid.inner.size_m / 2.0;
     let reach = inner_half * std::f64::consts::SQRT_2 + OUTSIDE_REACH_M;
-    let modern = super::ghsl::epoch_for(age.calendar_year());
-    let atlas = crate::settlement::atlas::surveys(age.calendar_year());
+    let modern = super::ghsl::epoch_for(age.date());
+    let atlas = crate::settlement::atlas::surveys(age.date());
     let mut existing: Vec<_> = if let Some(epoch) = modern {
         epoch
             .cities
@@ -575,7 +575,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
             .map(|(city, people)| footprint_of(grid, city, people, age))
             .collect()
     };
-    let year = age.calendar_year();
+    let year = age.date();
     let mut mapped = Vec::new();
     for dated in crate::settlement::documented::mapped_settlements() {
         if year < dated.start || year >= dated.end {
@@ -657,7 +657,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
 
 /// Whether a recorded population qualifies for the historical fabric before the terrain fit.
 pub fn eligible_record(city: &RecordedCity, people: f64, age: YearsBp) -> bool {
-    age.calendar_year() < FOOTPRINTS_UNTIL_CE
+    age.date() < FOOTPRINTS_UNTIL_CE
         && people >= 1.0
         && (people >= city_fabric_min_people(age.date())
             || city
@@ -683,7 +683,7 @@ fn reaches(
     let Some((x, z)) = region.dir_to_local(geo_to_render(centre)) else {
         return false;
     };
-    let outside = if ohm || grid.spec.snapshot.calendar_year() < FOOTPRINTS_UNTIL_CE {
+    let outside = if ohm || grid.spec.snapshot.date() < FOOTPRINTS_UNTIL_CE {
         cell_m * f64::from(half) * std::f64::consts::SQRT_2
     } else {
         OUTSIDE_REACH_M
@@ -766,14 +766,14 @@ fn mapped_footprint(
         cells,
         towers,
         atlas: [None; 2],
-        street_style: street_style_near(&c.name, c.at, age.calendar_year()),
+        street_style: street_style_near(&c.name, c.at, age.date()),
     })
 }
 
 /// The street style of a baked GHSL city named `name` anchored at `at` (`[lat, lon]`) in
 /// `year`: its recorded city's country (by name, else the nearest recorded city within
 /// [`STYLE_REACH_KM`]), or the default (keep right, signals on posts).
-fn street_style_near(name: &str, at: [f64; 2], year: f64) -> super::street_detail::Style {
+fn street_style_near(name: &str, at: [f64; 2], year: YearCe) -> super::street_detail::Style {
     let cities = crate::settlement::recorded::shipped_cities();
     let km = |c: &RecordedCity| {
         let (lat, lon) = (at[0].to_radians(), at[1].to_radians());
@@ -833,7 +833,7 @@ fn with_people(
 /// the baked tables, not the region's ground, so the terrain look can ask it (the far paint
 /// of a garden suburb past the settlement districts' window, 2026-12-16).
 pub fn garden_suburb_region(grid: &RegionGrid) -> bool {
-    let year = grid.spec.snapshot.calendar_year();
+    let year = grid.spec.snapshot.date();
     let Some(epoch) = super::ghsl::epoch_for(year) else {
         return false;
     };
@@ -901,7 +901,7 @@ fn uncovered(placed: &[CityFootprint], mut fp: CityFootprint) -> Option<CityFoot
 /// They constrain growth in the same way as a wall interior without drawing a wall.
 fn historical_core(
     city: &str,
-    year: f64,
+    year: YearCe,
 ) -> Option<&'static crate::culture::regions::SphericalPolygon> {
     use crate::culture::regions::SphericalPolygon;
     #[derive(serde::Deserialize)]
@@ -959,7 +959,7 @@ pub fn footprint_of(
     let radius_m = (wanted as f64 / std::f64::consts::PI).sqrt() * cell_m;
     // A traced wall standing round the city: the grid takes it all in, and the city fills
     // what it encloses before it spills past it.
-    let walls = super::walls::traced_circuit_for(city, age.calendar_year());
+    let walls = super::walls::traced_circuit_for(city, age.date());
     let reach_m = walls
         .iter()
         .map(|&w| super::walls::traced_reach_m(city, w))
@@ -972,7 +972,7 @@ pub fn footprint_of(
         .occupation
         .as_ref()
         .and_then(|o| o.secondary_centre.as_ref())
-        .filter(|core| age.calendar_year() >= f64::from(core.from))
+        .filter(|core| age.date() >= f64::from(core.from))
         .and_then(|core| frame.dir_to_local(geo_to_render(latlon_to_geo(core.at[0], core.at[1]))));
     let reach_m = secondary.map_or(reach_m, |(x, z)| reach_m.max(x.hypot(z) + radius_m));
     let half = ((radius_m * 2.5 / cell_m).ceil() as u32 + 4)
@@ -1001,7 +1001,7 @@ pub fn footprint_of(
             super::walls::traced_interior(walls, &frame, cell_m, half, reach_m, &water)
         })
         .or_else(|| {
-            let core = historical_core(&city.name, age.calendar_year())?;
+            let core = historical_core(&city.name, age.date())?;
             let side = half * 2;
             Some(
                 (0..side * side)
@@ -1041,12 +1041,8 @@ pub fn footprint_of(
         }
     }
     CityFootprint {
-        street_style: super::street_detail::country_style(
-            &city.name,
-            &city.country,
-            age.calendar_year(),
-        ),
-        name: city.name_in(age.calendar_year()).to_owned(),
+        street_style: super::street_detail::country_style(&city.name, &city.country, age.date()),
+        name: city.name_in(age.date()).to_owned(),
         people,
         people_per_ha,
         style,
@@ -1299,7 +1295,7 @@ pub fn enclosed_within(
 /// it at the inner field's texel spacing). A lattice village laid there would farm its fields in
 /// the city's parks: San Francisco's Presidio drew two crop squares in 1991.
 pub fn encloses(grid: &RegionGrid, fps: &[CityFootprint], dir: RenderDir) -> bool {
-    if super::ghsl::epoch_for(grid.spec.snapshot.calendar_year()).is_none() {
+    if super::ghsl::epoch_for(grid.spec.snapshot.date()).is_none() {
         return false;
     }
     let near_metro = fps.iter().filter(|fp| fp.is_metro()).any(|fp| {
@@ -1426,7 +1422,7 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     // lower cut-off (`packaging/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
     // not parks. Taken for parks, they lost HYDE's built share and grew woods up to the cells'
     // straight edges through Sandy Springs in 1991, lawn beyond.
-    let modern = super::ghsl::epoch_for(grid.spec.snapshot.calendar_year())
+    let modern = super::ghsl::epoch_for(grid.spec.snapshot.date())
         .is_some_and(|epoch| epoch.year != 1990 || !garden_suburb_region(grid));
     let enclosed = if modern && footprints.iter().any(|fp| fp.built().next().is_some()) {
         let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
@@ -1860,13 +1856,13 @@ mod tests {
             ("Jaipur", [26.9227, 75.823], [26.91962, 75.78781]),
             ("Surat", [21.19594, 72.83023], [21.19752, 72.80241]),
         ] {
-            let ring = historical_core(name, 1929.0).unwrap();
+            let ring = historical_core(name, YearCe(1929.0)).unwrap();
             assert!(ring.contains(latlon_to_geo(centre[0], centre[1])), "{name}");
             assert!(
                 !ring.contains(latlon_to_geo(exterior[0], exterior[1])),
                 "{name}"
             );
-            assert!(historical_core(name, 2026.0).is_none());
+            assert!(historical_core(name, YearCe(2026.0)).is_none());
         }
         let age = YearsBp::of_year(1526);
         for (name, lat, lon) in [
@@ -2115,9 +2111,9 @@ mod tests {
         use crate::settlement::city::fabric;
         use crate::settlement::{atlas, recorded};
         for year in [1776., 1928., 1930., 1991., 2026.] {
-            assert!(atlas::surveys(year).is_empty());
+            assert!(atlas::surveys(YearCe(year)).is_empty());
         }
-        let surveys = atlas::surveys(1929.);
+        let surveys = atlas::surveys(YearCe(1929.));
         assert_eq!(surveys.len(), 10);
         for survey in surveys {
             let [lat, lon] = survey.city.at;

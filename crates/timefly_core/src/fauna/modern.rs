@@ -145,14 +145,14 @@ pub fn coastal(age: YearsBp, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
         return None;
     }
     let t = &*ranges::RANGES;
-    if any(&t.penguin, age.0, lat, lon) {
+    if any(&t.penguin, age, lat, lon) {
         return Some(Penguin);
     }
     if age.0 > super::RECENT_MAX_YEARS {
         return None;
     }
-    if any(&t.polar_bear, age.0, lat, lon) {
-        if any(&t.walrus, age.0, lat, lon) && seed & 16 != 0 {
+    if any(&t.polar_bear, age, lat, lon) {
+        if any(&t.walrus, age, lat, lon) && seed & 16 != 0 {
             return Some(Walrus);
         }
         return sparse_roll(seed).then_some(Polar);

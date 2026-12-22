@@ -7,6 +7,7 @@
 //! terrain is today's ([`NodeSource::data_lakes`](super::NodeSource)).
 
 use crate::deep_time::CalendarYear;
+use crate::table_read::{Fault, ReadError};
 use std::sync::OnceLock;
 
 use super::params::HYDRO_RECENT_N;
@@ -34,10 +35,10 @@ pub struct LakeMap {
     runs: Vec<(u16, u16, u16)>,
 }
 
-fn u32_at(b: &[u8], at: usize) -> Result<u32, String> {
+fn u32_at(b: &[u8], at: usize) -> Result<u32, Fault> {
     b.get(at..at + 4)
         .map(|s| u32::from_le_bytes(s.try_into().expect("four bytes")))
-        .ok_or_else(|| format!("truncated at byte {at}"))
+        .ok_or(Fault::Truncated { at })
 }
 
 fn u16_at(b: &[u8], at: usize) -> u16 {
@@ -46,17 +47,21 @@ fn u16_at(b: &[u8], at: usize) -> u16 {
 
 impl LakeMap {
     /// Decodes a lake map file, checking its structure.
-    pub fn parse(bytes: &[u8]) -> Result<LakeMap, String> {
+    pub fn parse(bytes: &[u8]) -> Result<LakeMap, ReadError> {
         if bytes.get(..4) != Some(MAGIC.as_slice()) {
-            return Err("not a lake map (bad magic)".into());
+            return Err(Fault::Header("lake map").into());
         }
         let version = u32_at(bytes, 4)?;
         if version != VERSION {
-            return Err(format!("lake map version {version}, expected {VERSION}"));
+            return Err(Fault::Version {
+                found: version,
+                expected: VERSION,
+            }
+            .into());
         }
         let (width, height, lakes) = (u32_at(bytes, 8)?, u32_at(bytes, 12)?, u32_at(bytes, 16)?);
         if width == 0 || width > 65_535 || height == 0 || lakes > 65_535 {
-            return Err(format!("bad size {width} x {height}, {lakes} lakes"));
+            return Err(Fault::rule(format!("bad size {width} x {height}, {lakes} lakes")).into());
         }
         let mut at = HEADER_BYTES;
         let levels = (0..lakes as usize)
@@ -69,14 +74,14 @@ impl LakeMap {
         at += 4 * (height as usize + 1);
         let n = *row_start.last().expect("height + 1 entries") as usize;
         if row_start[0] != 0 || row_start.windows(2).any(|w| w[0] > w[1]) {
-            return Err("row starts do not ascend from 0".into());
+            return Err(Fault::Order("the row starts").into());
         }
         if bytes.len() != at + RUN_BYTES * n {
-            return Err(format!(
-                "{} bytes, expected {} for {n} runs",
-                bytes.len(),
-                at + RUN_BYTES * n
-            ));
+            return Err(Fault::Length {
+                found: bytes.len(),
+                expected: at + RUN_BYTES * n,
+            }
+            .into());
         }
         let runs: Vec<(u16, u16, u16)> = (0..n)
             .map(|k| {
@@ -94,7 +99,8 @@ impl LakeMap {
                     || id == 0
                     || u32::from(id) > lakes
                 {
-                    return Err(format!("bad run ({s}, {e}, {id}) in row {r}"));
+                    return Err(Fault::rule(format!("bad run ({s}, {e}, {id})"))
+                        .at(format_args!("row {r}")));
                 }
                 last_end = e;
             }
@@ -312,7 +318,7 @@ pub struct ReservoirMap(LakeMap);
 
 impl ReservoirMap {
     /// Decodes a reservoir map file, checking its structure.
-    pub fn parse(bytes: &[u8]) -> Result<ReservoirMap, String> {
+    pub fn parse(bytes: &[u8]) -> Result<ReservoirMap, ReadError> {
         LakeMap::parse(bytes).map(ReservoirMap)
     }
 
@@ -369,6 +375,7 @@ pub mod reservoir_shores {
 
     use super::RESERVOIR_LAKES_JSON;
     use crate::hydrology::coastmask::harbours::{Harbour, parse_boxes};
+    use crate::table_read::{Fault, ReadError};
 
     const MAGIC: &[u8; 4] = b"TFR1";
     const BYTES: &[u8] = include_bytes!("../../../../data/hydrology/reservoir_shores.bin");
@@ -403,8 +410,8 @@ pub mod reservoir_shores {
     }
 
     /// The boxes with their reservoirs, checked against the table's ids in order.
-    pub(crate) fn parse(bytes: &'static [u8], json: &str) -> Result<Vec<ShoreBox>, String> {
-        let table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    pub(crate) fn parse(bytes: &'static [u8], json: &str) -> Result<Vec<ShoreBox>, ReadError> {
+        let table: Table = serde_json::from_str(json)?;
         let want: Vec<(&str, u16, f32)> = table
             .reservoirs
             .iter()
@@ -417,7 +424,10 @@ pub mod reservoir_shores {
         let boxes = parse_boxes(bytes, MAGIC);
         let got: Vec<&str> = boxes.iter().map(|b| b.0.as_str()).collect();
         if got != want.iter().map(|w| w.0).collect::<Vec<_>>() {
-            return Err(format!("shore boxes {got:?} against the table's {want:?}"));
+            return Err(Fault::Mismatch(format!(
+                "shore boxes {got:?} against the table's {want:?}"
+            ))
+            .into());
         }
         Ok(boxes
             .into_iter()
@@ -509,15 +519,16 @@ pub struct ReservoirLakes {
 impl ReservoirLakes {
     /// Decodes the outlines and the table, checking that they agree: one table entry per id,
     /// at the outline's level.
-    pub fn parse(bytes: &[u8], json: &str) -> Result<ReservoirLakes, String> {
+    pub fn parse(bytes: &[u8], json: &str) -> Result<ReservoirLakes, ReadError> {
         let map = LakeMap::parse(bytes)?;
-        let table: ReservoirTable = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        let table: ReservoirTable = serde_json::from_str(json)?;
         if table.reservoirs.len() != map.lakes() {
-            return Err(format!(
+            return Err(Fault::Mismatch(format!(
                 "{} table entries for {} outlines",
                 table.reservoirs.len(),
                 map.lakes()
-            ));
+            ))
+            .into());
         }
         let lakes = table
             .reservoirs
@@ -526,7 +537,10 @@ impl ReservoirLakes {
             .map(|(k, r)| {
                 let baked = map.levels[k];
                 if baked != r.level_m {
-                    return Err(format!("{}: level {} baked as {baked}", r.name, r.level_m));
+                    return Err(
+                        Fault::Mismatch(format!("level {} baked as {baked}", r.level_m))
+                            .at(&r.name),
+                    );
                 }
                 Ok(ReservoirLake {
                     gdw_id: r.gdw_id,
@@ -536,7 +550,7 @@ impl ReservoirLakes {
                     replaces_lake_map: r.replaces_lake_map,
                 })
             })
-            .collect::<Result<Vec<_>, String>>()?;
+            .collect::<Result<Vec<_>, ReadError>>()?;
         Ok(ReservoirLakes { map, lakes })
     }
 
@@ -644,6 +658,7 @@ pub mod lake_shores {
     use super::{LAKE_SHORES_JSON, shipped_lake_map};
     use crate::hydrology::coastmask::harbours::{Harbour, parse_boxes};
     use crate::hydrology::made_land::{self, Piece};
+    use crate::table_read::{Fault, ReadError};
 
     use super::reservoir_shores::LEVEL_TOL_M;
 
@@ -680,22 +695,25 @@ pub mod lake_shores {
 
     /// The boxes with their lakes, checked against the table's ids in order; each `lake_at` must
     /// lie in a lake of the shipped map.
-    pub(crate) fn parse(bytes: &'static [u8], json: &str) -> Result<Vec<ShoreBox>, String> {
-        let table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    pub(crate) fn parse(bytes: &'static [u8], json: &str) -> Result<Vec<ShoreBox>, ReadError> {
+        let table: Table = serde_json::from_str(json)?;
         let boxes = parse_boxes(bytes, MAGIC);
         let got: Vec<&str> = boxes.iter().map(|b| b.0.as_str()).collect();
         let want: Vec<&str> = table.boxes.iter().map(|r| r.id.as_str()).collect();
         if got != want {
-            return Err(format!("shore boxes {got:?} against the table's {want:?}"));
+            return Err(Fault::Mismatch(format!(
+                "shore boxes {got:?} against the table's {want:?}"
+            ))
+            .into());
         }
         boxes
             .into_iter()
             .zip(table.boxes)
             .map(|((id, shore), row)| {
                 let [lat, lon] = row.lake_at;
-                let lake = shipped_lake_map()
-                    .lake_at(lat, lon)
-                    .ok_or_else(|| format!("{id}: no lake at {:?}", row.lake_at))?;
+                let lake = shipped_lake_map().lake_at(lat, lon).ok_or_else(|| {
+                    Fault::Mismatch(format!("no lake at {:?}", row.lake_at)).at(&id)
+                })?;
                 Ok(ShoreBox {
                     id,
                     lake,
@@ -1138,11 +1156,21 @@ mod tests {
         let mut bad = good.clone();
         let last = bad.len() - 2;
         bad[last] = 3;
-        assert!(LakeMap::parse(&bad).unwrap_err().contains("bad run"));
+        assert!(
+            LakeMap::parse(&bad)
+                .unwrap_err()
+                .to_string()
+                .contains("bad run")
+        );
         let mut bad = good;
         let second_start = bad.len() - 6 - 6;
         bad[second_start] = 0;
-        assert!(LakeMap::parse(&bad).unwrap_err().contains("bad run"));
+        assert!(
+            LakeMap::parse(&bad)
+                .unwrap_err()
+                .to_string()
+                .contains("bad run")
+        );
     }
 
     #[test]

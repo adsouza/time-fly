@@ -46,7 +46,9 @@ use timefly_core::flight::globe::{
     GlobeFlight, GlobeInput, SPEED_PER_ALTITUDE, globe_fly_step, globe_speed_km_s,
 };
 
+use crate::application::navigation::{NavPhase, Navigation};
 use crate::application::position::{Altitude, FlyAltitude};
+pub use crate::application::schedule::GlobeFlightSystems;
 use crate::application::view::GlobeCamera;
 use crate::application::view::RegionViewSystems;
 use crate::application::view::{GlobeCameraSync, GlobeExaggeration, GlobeExaggerationSync};
@@ -60,11 +62,7 @@ use crate::fly_camera::{
     fly_speed,
 };
 use crate::region::RegionState;
-use crate::region::navigate::{NavPhase, Navigation};
 use timefly_core::globe::EARTH_RADIUS_KM;
-
-/// Trackpad pixels per scroll line.
-pub const PIXELS_PER_LINE: f32 = 24.0;
 
 /// The globe camera's far plane (km), for culling only (the depth is reversed-Z and infinite):
 /// past the far side of the globe from the farthest eye.
@@ -82,16 +80,6 @@ pub(crate) fn opening_globe_flight() -> (GlobeFlightState, GlobeLook) {
         }),
         GlobeLook { offset_deg: 7.5 },
     )
-}
-
-/// Globe flight's systems: [`GlobeFlightSystems::Step`] turns input into
-/// [`GlobeFlightState`] on the globe; [`GlobeFlightSystems::Apply`] moves the globe camera and
-/// writes the fly's pose. Anything else that writes the state (region navigation, the region
-/// bench) runs before `Apply`.
-#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum GlobeFlightSystems {
-    Step,
-    Apply,
 }
 
 /// The chase camera's glide and the fly's visual state between frames.
@@ -438,6 +426,7 @@ mod tests {
 
     use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
 
+    use crate::flight_input::PIXELS_PER_LINE;
     use crate::ui::PointerOverUi;
 
     use super::*;
@@ -878,7 +867,7 @@ mod tests {
 
     #[test]
     fn the_climb_combo_and_world_transitions_cancel_scroll_momentum() {
-        use crate::region::navigate::World;
+        use crate::navigation::World;
         use bevy::state::app::StatesPlugin;
 
         let (mut app, _) = app(16.0 / 9.0);
@@ -1362,7 +1351,7 @@ mod tests {
 
     #[test]
     fn the_flight_takes_input_while_diving_but_not_while_emerging() {
-        use crate::region::navigate::World;
+        use crate::navigation::World;
         use bevy::state::app::StatesPlugin;
         let (mut app, _) = app(16.0 / 9.0);
         app.add_plugins(StatesPlugin)

@@ -33,8 +33,6 @@ const ASPHALT: Colour = [92, 92, 90];
 const LEAVES: [Colour; 3] = [[84, 122, 58], [104, 136, 66], [70, 112, 62]];
 /// How far (m) a pane or panel stands off the wall behind it.
 const PROUD_M: f32 = 0.07;
-/// The year Dana Porter Library's last three floors were done.
-const LIBRARY_TOPPED: i32 = 1970;
 
 #[derive(Deserialize)]
 struct Survey {
@@ -56,6 +54,9 @@ struct Path {
 struct Building {
     name: String,
     from: i32,
+    /// The year its last floors were done, where they followed the opening.
+    #[serde(default)]
+    topped: Option<i32>,
     facade: Facade,
     storey: f32,
     blocks: Vec<Block>,
@@ -400,7 +401,7 @@ impl Block {
 
 /// Dana Porter Library: a plinth behind a square arcade of elliptical concrete arches, two
 /// projecting floors, a recessed glass storey, and the floating cube with its slot windows.
-fn library(s: &mut Site, [x, z]: [f32; 2], year: Option<CalendarYear>) {
+fn library(s: &mut Site, [x, z]: [f32; 2], topped: bool) {
     let square = |r: f32| [x, z, r, r];
     let sides = |r: f32| {
         [Vec2::X, Vec2::Y, -Vec2::X, -Vec2::Y].map(|out| {
@@ -418,10 +419,7 @@ fn library(s: &mut Site, [x, z]: [f32; 2], year: Option<CalendarYear>) {
     s.block(CONCRETE, square(41.), 0., 4.);
     s.block(PRECAST, square(49.6), 5.2, 12.);
     s.with_finish(Finish::Glass, |s| s.block(GLAZING, square(28.6), 12., 16.));
-    let top = match year {
-        Some(CalendarYear(y)) if y < LIBRARY_TOPPED => 28.,
-        _ => 40.,
-    };
+    let top = if topped { 40. } else { 28. };
     s.block(PRECAST, square(33.2), 16., top);
     s.block(MACHINE, square(14.), top, top + 3.);
     for side in sides(49.6) {
@@ -620,7 +618,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         if building.facade == Facade::Library {
             let platform = building.blocks.iter().find(|b| b.lo > 0.)?.outline();
             let mid = platform.iter().sum::<Vec2>() / platform.len() as f32;
-            library(s, mid.into(), year);
+            library(s, mid.into(), building.topped.is_none_or(stands));
             continue;
         }
         for block in &building.blocks {

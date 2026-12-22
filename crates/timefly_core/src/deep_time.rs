@@ -279,6 +279,44 @@ impl PartialOrd<f64> for YearCe {
     }
 }
 
+// The other way round too, so a range of plain dates holds a `YearCe`
+// (`(1193.0..1803.0).contains(&year)`).
+impl PartialEq<YearCe> for f64 {
+    fn eq(&self, other: &YearCe) -> bool {
+        *self == other.0
+    }
+}
+
+impl PartialOrd<YearCe> for f64 {
+    fn partial_cmp(&self, other: &YearCe) -> Option<std::cmp::Ordering> {
+        self.partial_cmp(&other.0)
+    }
+}
+
+/// The years from `earlier` to this date.
+impl std::ops::Sub for YearCe {
+    type Output = f64;
+    fn sub(self, earlier: YearCe) -> f64 {
+        self.0 - earlier.0
+    }
+}
+
+/// So many years later.
+impl std::ops::Add<f64> for YearCe {
+    type Output = YearCe;
+    fn add(self, years: f64) -> YearCe {
+        YearCe(self.0 + years)
+    }
+}
+
+/// So many years earlier.
+impl std::ops::Sub<f64> for YearCe {
+    type Output = YearCe;
+    fn sub(self, years: f64) -> YearCe {
+        YearCe(self.0 - years)
+    }
+}
+
 impl PartialEq<CalendarYear> for YearCe {
     fn eq(&self, other: &CalendarYear) -> bool {
         self.0 == other.as_f64()

@@ -10,8 +10,8 @@ use timefly_core::deep_time::{StopCatalog, YearsBp};
 use timefly_flow::navigate::NavPhase;
 
 use super::{Effects, synth, synth::Gesture};
-use crate::application::snapshot::LastShot;
-use crate::region::navigate::NavPhaseChanged;
+use crate::navigation::NavPhaseChanged;
+use crate::session::snapshot::LastShot;
 use crate::time::{TimeChangeCause, TimeChanged};
 
 /// The gestures' sounds, made once at startup.

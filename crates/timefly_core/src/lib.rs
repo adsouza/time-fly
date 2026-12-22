@@ -22,6 +22,7 @@ pub mod settlement;
 pub mod sha256;
 pub mod spatial;
 pub mod surface;
+pub mod table_read;
 pub mod terrain;
 #[cfg(any(test, feature = "test-tables"))]
 pub mod testkit;

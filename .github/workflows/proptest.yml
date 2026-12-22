@@ -95,7 +95,7 @@ jobs:
       - name: Deep property tests (timefly shell modules)
         run: |
           cargo test --locked --profile ci-test -p timefly --lib -- \
-            args:: fly_camera:: hydro:: region::job:: region::navigate:: \
+            args:: fly_camera:: hydro:: region::job:: navigation:: \
             terrain::material:: ui::bug_shot:: ui::measured_speed:: \
             ui::throttle:: world_consistency::
 

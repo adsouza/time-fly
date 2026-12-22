@@ -13,6 +13,8 @@
 //! share counting as none; the built-up share is taken as none where unknown, so the clearing
 //! (their sum) is known. Population stays as HYDE has it. Before the start year nothing changes.
 
+use crate::deep_time::YearCe;
+use crate::table_read::{Fault, ReadError};
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -54,37 +56,37 @@ impl Clearing {
     }
 
     /// How much of the clearing has happened by calendar `year`, 0 to 1.
-    pub fn progress(&self, year: f64) -> f32 {
+    pub fn progress(&self, year: YearCe) -> f32 {
         let [a, b] = self.years;
         if year <= a {
             0.0
         } else if year >= b {
             1.0
         } else {
-            ((year - a) / (b - a)) as f32
+            ((year.0 - a) / (b - a)) as f32
         }
     }
 }
 
 /// Parses a clearings file, checking each clearing's box, years and shares.
-pub fn parse(json: &str) -> Result<Vec<Clearing>, String> {
-    let file: File = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse(json: &str) -> Result<Vec<Clearing>, ReadError> {
+    let file: File = serde_json::from_str(json)?;
     for c in &file.clearings {
         let [w, s, e, n] = c.bbox;
         if !(w < e && s < n && (-180.0..=180.0).contains(&w) && (-180.0..=180.0).contains(&e))
             || !((-90.0..=90.0).contains(&s) && (-90.0..=90.0).contains(&n))
         {
-            return Err(format!("{}: bad box", c.id));
+            return Err(Fault::rule("bad box").at(&c.id));
         }
         if c.years[0] >= c.years[1] {
-            return Err(format!("{}: years must rise", c.id));
+            return Err(Fault::Order("the years").at(&c.id));
         }
         let shares = [c.pasture, c.cropland];
         if shares.iter().any(|s| !(0.0..=1.0).contains(s)) || c.pasture + c.cropland > 1.0 {
-            return Err(format!("{}: shares out of range", c.id));
+            return Err(Fault::rule("shares out of range").at(&c.id));
         }
         if c.sources.is_empty() {
-            return Err(format!("{}: no sources", c.id));
+            return Err(Fault::Missing("sources").at(&c.id));
         }
     }
     Ok(file.clearings)
@@ -99,7 +101,7 @@ pub fn shipped() -> &'static [Clearing] {
 }
 
 /// Raises `s` to the recorded clearings over `(lat, lon)` at calendar `year` (module notes).
-pub fn apply(s: &mut LandUseSample, clearings: &[Clearing], lat: f64, lon: f64, year: f64) {
+pub fn apply(s: &mut LandUseSample, clearings: &[Clearing], lat: f64, lon: f64, year: YearCe) {
     for c in clearings.iter().filter(|c| c.contains(lat, lon)) {
         let k = c.progress(year);
         if k <= 0.0 {
@@ -134,15 +136,15 @@ mod tests {
             s
         };
         assert_eq!(
-            at(1000.0),
+            at(YearCe(1000.0)),
             LandUseSample::default(),
             "nothing before the clearing"
         );
-        let mid = at(1526.0);
+        let mid = at(YearCe(1526.0));
         let half = mid.pasture.unwrap();
         assert!(half > 0.3 && half < 0.9, "half cleared in 1526: {half}");
         for year in [1991.0, 2026.0] {
-            let s = at(year);
+            let s = at(YearCe(year));
             assert!(s.pasture.unwrap() >= 0.9, "{year}: {s:?}");
             assert!(
                 super::super::clearing(&s).unwrap() >= 0.9,
@@ -162,11 +164,11 @@ mod tests {
             built: Some(0.0),
             ..Default::default()
         };
-        apply(&mut s, std::slice::from_ref(c), lat, lon, 2000.0);
+        apply(&mut s, std::slice::from_ref(c), lat, lon, YearCe(2000.0));
         assert_eq!(s.pasture, Some(0.99));
         assert_eq!(s.cropland, Some(0.01));
         let mut far = LandUseSample::default();
-        apply(&mut far, shipped(), 48.85, 2.35, 2000.0);
+        apply(&mut far, shipped(), 48.85, 2.35, YearCe(2000.0));
         assert_eq!(far, LandUseSample::default(), "nothing outside the boxes");
     }
 

@@ -84,7 +84,7 @@ impl Fixture {
         .add_plugins((
             crate::time::TimePlugin,
             SliderUiPlugin,
-            crate::region::navigate::TimeSelectionPlugin,
+            crate::navigation::TimeSelectionPlugin,
             KeyStripPlugin,
             ToastUiPlugin,
         ))
