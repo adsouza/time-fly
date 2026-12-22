@@ -75,7 +75,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 1030);
+    assert_eq!(tested.len(), 1032);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1504,4 +1504,37 @@ fn famous_buildings_keep_what_people_know_them_by() {
     assert!(!occupied(&at("one-pillar-pagoda", 2026), 2., 1.6, 0.));
     // The fallen front of the House of Wonders took its clock tower with it.
     assert!(occupied(&at("beit-al-ajaib", 2000), 8.6, 28., 21.));
+}
+
+#[test]
+fn isfahans_square_is_open_ground_between_its_shops() {
+    for (year, storeys) in [(1600, 1), (1655, 2), (2026, 2)] {
+        let square = at("naqsh-e-jahan", year);
+        // Nothing stands on the open ground between the rows of trees.
+        for x in [-200., -100., 0., 100., 200.] {
+            for z in [-40., 3.5, 40.] {
+                assert!(!occupied(&square, x, 2., z), "{year} {x} {z}");
+            }
+        }
+        // Shops on every side, two storeys of them once they were rebuilt.
+        for [x, z] in [[-269., 60.], [256., 60.], [100., -84.], [100., 91.]] {
+            assert!(occupied(&square, x, 3., z), "{year} {x} {z}");
+            assert_eq!(occupied(&square, x, 8., z), storeys == 2, "{year} {x} {z}");
+        }
+    }
+    // The Shah Mosque's gate stands in a gap in the south range, and the bazaar's gate looks
+    // south: its arch is open towards the square and walled behind.
+    let square = at("naqsh-e-jahan", 1655);
+    assert!(occupied(&at("naqsh-e-jahan", 1600), -269., 3., 0.));
+    assert!(!occupied(&square, -269., 3., 0.));
+    assert!(!occupied(&square, 254.5, 4., 6.5) && occupied(&square, 260., 4., 6.5));
+    // The palace's tower rises behind its terrace only in the second stage.
+    assert!(occupied(&square, -67.5, 30., -92.));
+    assert!(!occupied(&at("naqsh-e-jahan", 1600), -67.5, 30., -92.));
+    let mosque = shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "sheikh-lotfollah");
+    assert!(standing_at(mosque.unwrap(), YearsBp::of_year(1600)).is_none());
+    assert!(occupied(&at("sheikh-lotfollah", 1655), 0., 24., 1.));
 }

@@ -20,6 +20,8 @@ use super::models::{Collider, Lod, Model};
 use super::parts::{face, lathe, slab};
 use crate::prelude::*;
 
+mod ceilings;
+
 /// Main dome center in model space (`+x` north, `+z` east), measured from the surveyed parts.
 pub(crate) const DOME_ORIGIN: Vec2 = Vec2::new(11.97, 4.72);
 /// Building longitudinal axis yaw (`+x` local toward ESE apse, clockwise from north).
@@ -217,7 +219,7 @@ fn shell_seg(
         let dir = Vec2::from_angle(b).perp();
         face(
             m.part(edge_c),
-            &[ai0, ai1, ao1, ao0],
+            &[bi0, bi1, bo1, bo0],
             Vec3::new(dir.x, 0.0, dir.y),
         );
     }
@@ -752,6 +754,12 @@ fn basilica_and_precinct(m: &mut Model, y: i32, lod: Lod) {
         lod,
     );
     add_semidomes_and_apse(m, east_collapsed, wall_c, inner_dome_c, lod);
+    if lod != Lod::Far {
+        ceilings::great_arches(m, wall_c);
+        ceilings::corner_vaults(m, inner_dome_c);
+        ceilings::exedra_arches(m, wall_c, inner_dome_c);
+        ceilings::apse_arch(m, wall_c, inner_dome_c);
+    }
 
     // Era-specific interior fittings (visible when flying inside at Full & Mid).
     if lod != Lod::Far {
@@ -1124,14 +1132,14 @@ fn add_drum_and_main_dome(
             // Glazed window bay between piers
             let r_win = 16.75;
             let wt = (pier_b + b) * 0.5;
-            let pos = Vec3::new(r_win * wt.cos(), 42.3, r_win * wt.sin());
+            let pos = Vec2::from_angle(wt) * r_win;
             let mut bld = Model::default();
             bld.glass_part(WINDOW_GLASS).cuboid(
-                Vec3::ZERO,
+                Vec3::Y * 42.35,
                 Vec3::new(0.28, 3.0, 1.1),
                 Quat::IDENTITY,
             );
-            m.extend_placed(bld, Vec2::new(pos.x, pos.z), wt);
+            m.extend_placed(bld, pos, wt);
             // Window sill and lintel
             shell_seg(
                 m,
@@ -1195,6 +1203,10 @@ fn add_drum_and_main_dome(
         breach_fn,
     );
 
+    if lod == Lod::Full {
+        ceilings::pendentives(m, inner_dome_c, breach_fn);
+    }
+
     // Rooftop finial (absent during active collapse years)
     if !any_collapse {
         let crown_y = 40.0 + dome_rise;
@@ -1233,7 +1245,7 @@ fn add_semidomes_and_apse(
     let semi_rings = if lod == Lod::Far { 2 } else { 3 };
     hollow_dome_exact_crown(
         m,
-        Vec2::new(-17.7, 0.0),
+        Vec2::new(ceilings::SEMI_X[0], 0.0),
         FRAC_PI_2,
         PI,
         15.0,
@@ -1249,7 +1261,7 @@ fn add_semidomes_and_apse(
     );
     hollow_dome_exact_crown(
         m,
-        Vec2::new(19.3, 0.0),
+        Vec2::new(ceilings::SEMI_X[1], 0.0),
         -FRAC_PI_2,
         PI,
         15.0,
@@ -1266,12 +1278,8 @@ fn add_semidomes_and_apse(
 
     // Four true semi-domed exedrae flanking the half-domes.
     let ex_segs = if lod == Lod::Far { 4 } else { 8 };
-    for (ex, ez, a_start) in [
-        (-25.8_f32, -14.2, PI),
-        (-25.8, 14.2, FRAC_PI_2),
-        (25.8, -14.2, -FRAC_PI_2),
-        (25.8, 14.2, 0.0),
-    ] {
+    for (Vec2 { x: ex, y: ez }, bearing) in ceilings::exedrae() {
+        let a_start = bearing - FRAC_PI_2;
         // Curved cylindrical lower wall
         for i in 0..ex_segs {
             let a = a_start + i as f32 * PI / ex_segs as f32;
@@ -1350,7 +1358,7 @@ fn add_semidomes_and_apse(
             let p = Vec2::new(36.9 + 7.25 * wt.cos(), 7.25 * wt.sin());
             let mut bld = Model::default();
             bld.glass_part(WINDOW_GLASS).cuboid(
-                Vec3::ZERO,
+                Vec3::Y * 15.0,
                 Vec3::new(0.22, 6.2, 2.0),
                 Quat::IDENTITY,
             );
@@ -1394,7 +1402,6 @@ fn hollow_dome_exact_crown(
     breached: impl Fn(f32) -> bool,
 ) {
     let full_circle = (angle_span - TAU).abs() < 1e-3;
-    let rise_in = (rise - (r_out - r_in) * 0.7).max(0.5);
     let kept: Vec<bool> = (0..segs)
         .map(|i| {
             let t = angle_start + (i as f32 + 0.5) * angle_span / segs as f32;
@@ -1424,7 +1431,7 @@ fn hollow_dome_exact_crown(
             let ri1 = (r_in * p1.cos()).max(0.0);
             let ro0 = (r_out * p0.cos()).max(0.15);
             let ro1 = (r_out * p1.cos()).max(0.15);
-            let y0 = base_y + 0.5 * (rise + rise_in) * p0.sin();
+            let y0 = base_y + rise * p0.sin();
             let y1 = base_y + rise * p1.sin();
             let s0 = (ri0, ro0, y0);
             let s1 = (ri1, ro1, y1);

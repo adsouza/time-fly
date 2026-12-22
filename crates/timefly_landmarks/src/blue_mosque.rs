@@ -9,6 +9,7 @@
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use super::castles::{Colour, block, segment};
+use super::ceilings::{arc, pierced_ceiling};
 use super::doors::OAK;
 use super::historic_sanctuaries::sides;
 use super::models::{Lod, Model};
@@ -524,8 +525,8 @@ fn add_main_dome(m: &mut Model, lod: Lod) {
             let wp = P + Vec2::from_angle(wt) * 12.1;
             let mut win = Model::default();
             win.glass_part(WINDOW_GLASS).cuboid(
-                Vec3::ZERO,
-                Vec3::new(0.24, 4.2, 1.0),
+                Vec3::Y * 27.1,
+                Vec3::new(0.24, 4.3, 1.3),
                 Quat::IDENTITY,
             );
             m.extend_placed(win, wp, wt);
@@ -596,50 +597,11 @@ fn add_cascading_half_domes(m: &mut Model, lod: Lod) {
             STONE_EXT, 6,
         );
     }
-    // Four corner flat roof decks + hollow corner cupolas enclosing the square prayer hall.
     let cup_segs = if lod == Lod::Full { 10 } else { 8 };
+    add_hall_ceiling(m, cup_segs);
+    // The hollow corner cupolas.
     for sx in [-1.0_f32, 1.0] {
         for sz in [-1.0_f32, 1.0] {
-            let (xa, xb) = if sx < 0.0 {
-                (8.5_f32, 23.5)
-            } else {
-                (44.5, 59.5)
-            };
-            let (za, zb) = if sz < 0.0 {
-                (-28.5_f32, -13.5)
-            } else {
-                (13.5, 28.5)
-            };
-            // Corner roof framing slab with central open square for the cupola.
-            let c = Vec2::new(0.5 * (xa + xb), 0.5 * (za + zb));
-            box_part(
-                m,
-                LEAD,
-                Vec3::new(xa, 14.0, za),
-                Vec3::new(xb, 14.4, c.y - 5.4),
-            );
-            box_part(
-                m,
-                LEAD,
-                Vec3::new(xa, 14.0, c.y + 5.4),
-                Vec3::new(xb, 14.4, zb),
-            );
-            box_part(
-                m,
-                LEAD,
-                Vec3::new(xa, 14.0, c.y - 5.4),
-                Vec3::new(c.x - 5.4, 14.4, c.y + 5.4),
-            );
-            box_part(
-                m,
-                LEAD,
-                Vec3::new(c.x + 5.4, 14.0, c.y - 5.4),
-                Vec3::new(xb, 14.4, c.y + 5.4),
-            );
-            m.collide(
-                Vec3::new(c.x, 14.2, c.y - 6.4),
-                Vec3::new(xb - xa, 0.4, 2.0),
-            );
             let t = P + Vec2::new(sx * 16.5, sz * 16.5);
             hollow_dome(
                 m,
@@ -659,23 +621,26 @@ fn add_cascading_half_domes(m: &mut Model, lod: Lod) {
             );
         }
     }
-    // Bridge flat lead roofs between the corner cupolas and the half-domes.
-    for (lo, hi) in [
-        (Vec3::new(10.5, 13.6, -13.5), Vec3::new(22.0, 14.2, -8.5)),
-        (Vec3::new(10.5, 13.6, 8.5), Vec3::new(22.0, 14.2, 13.5)),
-        (Vec3::new(46.0, 13.6, -13.5), Vec3::new(57.5, 14.2, -8.5)),
-        (Vec3::new(46.0, 13.6, 8.5), Vec3::new(57.5, 14.2, 13.5)),
-    ] {
-        box_part(m, LEAD, lo, hi);
+}
+
+/// The square hall's flat ceiling and lead roof, open under the crossing, the four half-domes
+/// and the corner cupolas, whose shells close on it.
+fn add_hall_ceiling(m: &mut Model, cup_segs: usize) {
+    let square = |r: f32| [(-r, -r), (r, -r), (r, r), (-r, r)].map(|(x, z)| P + Vec2::new(x, z));
+    let mut holes = vec![square(10.4).to_vec()];
+    for axis in [Vec2::X, Vec2::NEG_X, Vec2::Y, Vec2::NEG_Y] {
+        let mut bay = arc(P + axis * 12.0, 10.1, axis.to_angle() - FRAC_PI_2, PI, 12);
+        // Back to the crossing.
+        let (first, last) = (bay[0], bay[12]);
+        bay.extend([last - axis * 1.6, first - axis * 1.6]);
+        holes.push(bay);
     }
-    for (lo, hi) in [
-        (Vec3::new(21.5, 13.6, -26.5), Vec3::new(24.0, 14.2, -13.5)),
-        (Vec3::new(44.0, 13.6, -26.5), Vec3::new(46.5, 14.2, -13.5)),
-        (Vec3::new(21.5, 13.6, 13.5), Vec3::new(24.0, 14.2, 26.5)),
-        (Vec3::new(44.0, 13.6, 13.5), Vec3::new(46.5, 14.2, 26.5)),
-    ] {
-        box_part(m, LEAD, lo, hi);
+    for (sx, sz) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)] {
+        let t = P + Vec2::new(sx, sz) * 16.5;
+        holes.push(arc(t, 6.1, 0.0, TAU, cup_segs));
     }
+    let corners = [Vec2::new(8.5, -28.5), Vec2::new(59.5, 28.5)];
+    pierced_ceiling(m, [PLASTER_CREAM, LEAD], corners, [13.8, 14.4], &holes);
 }
 
 fn add_interior_fittings(m: &mut Model, lod: Lod) {

@@ -34,6 +34,9 @@
 //!   Moscow's Garden and Boulevard Rings, Beijing's Second Ring Road) are traced from those
 //!   roads and stand until they came down.
 //!
+//! A rule wall stops at a landmark's cleared ground and goes on beyond it: Isfahan's crossed the
+//! open square the shah laid out over its line.
+//!
 //! Like a footprint, a rule wall is a function of the city, the age and the drawn ground, so
 //! overlapping regions agree to their ground's interpolation.
 
@@ -235,10 +238,18 @@ fn wall_of(
             .find(|p| p.entry.id == id)
             .map(|p| (p, start, end, slope))
     });
+    let landmarks = crate::landmarks::for_region_in(crate::landmarks::table::shipped(), &grid.spec);
     let frame = grid.spec.frame().basis();
     let open = |p: DVec2| {
         let dir = then.frame.local_to_dir(p.x, p.y);
+        let on_landmark = || {
+            frame.dir_to_local(dir).is_some_and(|(x, z)| {
+                let here = DVec2::new(x, z);
+                landmarks.iter().any(|l| l.in_clearing(here, 0.))
+            })
+        };
         wet_at(grid, dir).unwrap_or(false)
+            || on_landmark()
             || street.as_ref().is_some_and(|(bridge, start, end, slope)| {
                 frame.dir_to_local(dir).is_some_and(|(x, z)| {
                     let delta = DVec2::new(x, z) - bridge.centre;

@@ -1442,7 +1442,9 @@
     "half_width_m": 5000,
     "models": [
       "crossing-khaju",
-      "shah-isfahan"
+      "shah-isfahan",
+      "naqsh-e-jahan",
+      "sheikh-lotfollah"
     ]
   },
   {

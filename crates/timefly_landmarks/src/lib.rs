@@ -28,6 +28,7 @@ mod carved;
 pub mod carvings;
 pub mod castles;
 pub mod causeways;
+mod ceilings;
 pub mod channel_terminals;
 mod city_towers;
 pub mod colosseum;
