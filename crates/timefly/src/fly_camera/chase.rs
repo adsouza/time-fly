@@ -24,6 +24,10 @@ pub const CHASE_LOOK_MAX_DEG: f64 =
 /// The shallowest chase look under a roof (Tony, 2026-12-22): 75° up, so a vault right overhead
 /// is well inside the view.
 pub const INDOOR_LOOK_MIN_DEG: f64 = -75.0;
+/// Looking up, the eye comes in to this far (m) from the fly by the time it is level with it:
+/// swinging down from its usual distance, over 10 m high in a hall, it would go through a side
+/// aisle's columns.
+pub const INDOOR_FAR_M: f64 = 2.5;
 /// Looking up indoors, the eye comes no nearer the fly than this (m) to stay off the floor; with
 /// less room than that beneath it, the eye rises instead and the fly leaves the view.
 pub const INDOOR_NEAREST_M: f64 = 0.5;
@@ -187,7 +191,8 @@ pub fn region_chase_pose_rigged(
 /// The eye's distance from the fly (m) and elevation above its horizon (degrees) for a chase
 /// look of `look_deg`, from the `far` and `elevation_deg` it has for a level one. Looking higher
 /// than [`CHASE_LOOK_MIN_DEG`] the eye swings down round the fly, which so stays
-/// [`CHASE_LOOK_MARGIN_DEG`] inside the bottom of the view. `room(reach)` is how far (m) the eye
+/// [`CHASE_LOOK_MARGIN_DEG`] inside the bottom of the view, and comes in to [`INDOOR_FAR_M`].
+/// `room(reach)` is how far (m) the eye
 /// may sink below the fly, looked for as far as `reach`: the eye first comes nearer to keep to it
 /// (to [`INDOOR_NEAREST_M`]), then stays higher.
 fn look_up_rig(
@@ -200,6 +205,13 @@ fn look_up_rig(
     if swung >= elevation_deg {
         return (far, elevation_deg);
     }
+    // A landing rig may already sit below the fly, where there is no more coming in to do.
+    let level = if swung > 0.0 {
+        1.0 - swung / elevation_deg
+    } else {
+        1.0
+    };
+    let far = far + (far.min(INDOOR_FAR_M) - far) * level;
     if swung >= 0.0 {
         return (far, swung);
     }

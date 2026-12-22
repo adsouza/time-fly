@@ -89,7 +89,7 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 pub use chase::{
     CHASE_ARM_EASE_S, CHASE_ARM_RADIUS_M, CHASE_LOOK_MARGIN_DEG, CHASE_LOOK_MAX_DEG,
-    CHASE_LOOK_MIN_DEG, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, INDOOR_LOOK_MIN_DEG,
+    CHASE_LOOK_MIN_DEG, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, INDOOR_FAR_M, INDOOR_LOOK_MIN_DEG,
     INDOOR_NEAREST_M, LANDING_RIG_EASE_S, chase_look_pitch_deg, critically_damped,
     pitch_for_look_deg, region_chase_pose, region_chase_pose_rigged, region_near_m,
 };

@@ -1919,6 +1919,8 @@ fn looking_up_indoors_keeps_the_fly_in_view_and_the_eye_off_the_floor() {
             assert!(eye.length() >= INDOOR_NEAREST_M - 1e-9, "{what}");
             assert!(eye.length() <= last + 1e-9, "{what}, {last} m before");
             last = eye.length();
+            // By the time it is level with the fly it is close behind.
+            assert!(deg < 20 || eye.length() <= INDOOR_FAR_M + 1e-3, "{what}");
             // With room beneath it the fly keeps its place at the bottom of the view.
             let below = up - (-eye.y).atan2(eye.z).to_degrees();
             if under_m >= 1.0 {
