@@ -132,6 +132,11 @@ pub struct Ground {
     /// graded after a higher one cuts only the higher one's edge, under its walls.
     #[serde(default)]
     pub walled: bool,
+    /// The year from which the landmark stands at the shore, as `kind` and `height_m` say. In a
+    /// stage that starts before it the sea was lower and far off (a cave in what is now a sea
+    /// cliff): the landmark then stands on a pad at the height of its own ground.
+    #[serde(default, with = "crate::deep_time::chronology_year::option")]
+    pub inland_until: Option<CalendarYear>,
 }
 
 /// A footprint centred on the anchor: a rectangle `[length, width]` (m), its length along the
@@ -311,8 +316,8 @@ pub enum PrecinctGround {
     /// pine slopes round Mount Rushmore). The works grade clears its land use from the grid,
     /// so the paint and the plants read the same ground.
     Wild,
-    /// A meadow: open ground as `Open` is, but round, the ellipse within the rectangle, so a
-    /// clearing in a forest shows no straight edge or corner.
+    /// A meadow: open ground as `Open` is, but round, the circle within the square `rect`, so a
+    /// clearing in a forest shows no long straight edge or corner.
     Meadow,
 }
 
@@ -505,6 +510,9 @@ impl Precinct {
         }
         if !positive(self.rect) {
             return Err("precinct must have positive sizes");
+        }
+        if self.ground == PrecinctGround::Meadow && self.rect[0] != self.rect[1] {
+            return Err("a meadow must be as wide as it is long");
         }
         if !cited(&self.sources) {
             return Err("the precinct cites no source");

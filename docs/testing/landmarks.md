@@ -206,4 +206,4 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1174 | Tsagaan Salaa, 49.333967, 88.395383 | Elk and wild oxen at 5440 BCE, chariots, archers and laden yaks from 1090 BCE. |
 | 1175 | Manda Guéli, 16.89, 21.76965 | Climb to the ledge 15 m up the cliff. Cattle at 2260 BCE, galloping camels over them from 640 CE. |
 | 1176 | Uan Muhuggiag, 24.8424, 10.5072 | Fly into the shelter. A boat at 5440 BCE, herds from 3410 BCE, a file of women from 1090 BCE. |
-| 1177 | Cosquer, 43.2028, 5.4492 | At 21,000 years ago, fly in under the arch: black horses and auks on the left wall, hands and seals on the right. At Present, fly in over the water, and see the horses' legs washed away. |
+| 1177 | Cosquer, 43.2024, 5.4492 | At 21,000 years ago, fly in under the arch: black horses and auks on the left wall, hands and seals on the right. At Present, fly in over the water, and see the horses' legs washed away. |

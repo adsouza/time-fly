@@ -100,22 +100,19 @@ impl Area {
         d.dot(self.axis).abs() <= self.half.x && d.dot(self.axis.perp()).abs() <= self.half.y
     }
 
-    /// Whether region-local `p` lies in the ellipse the rectangle holds.
+    /// Whether region-local `p` lies in the circle a square holds.
     pub fn rounds(&self, p: DVec2) -> bool {
-        let d = p - self.centre;
-        let across = DVec2::new(d.dot(self.axis), d.dot(self.axis.perp()));
-        (across / self.half).length_squared() <= 1.0
+        p.distance(self.centre) <= self.half.x
     }
 
-    /// Rectangles inside the ellipse that together nearly fill it, for the paint, which knows
-    /// only rectangles.
-    pub fn steps(&self) -> [Area; 3] {
-        [1.0, 2.0, 3.0].map(|k: f64| {
-            let (sin, cos) = (k * std::f64::consts::FRAC_PI_8).sin_cos();
-            Area {
-                half: self.half * DVec2::new(cos, sin),
-                ..*self
-            }
+    /// Rectangles that together make the twelve-sided figure in that circle, for the paint,
+    /// which knows only rectangles: each spans two opposite sides.
+    pub fn spokes(&self) -> [Area; 6] {
+        let (sin, cos) = (std::f64::consts::FRAC_PI_6 / 2.0).sin_cos();
+        std::array::from_fn(|k| Area {
+            axis: DVec2::from_angle(std::f64::consts::FRAC_PI_6 * k as f64).rotate(self.axis),
+            half: self.half.x * DVec2::new(cos, sin),
+            ..*self
         })
     }
 }
@@ -130,6 +127,16 @@ impl Placed {
             .is_some_and(|p| p.ground == table::PrecinctGround::Wild)
     }
 
+    /// The ground the landmark takes in this stage and its height (m) above the sea, where the
+    /// entry gives it ([`table::Ground::inland_until`]).
+    pub fn ground(&self) -> (table::GroundKind, Option<f64>) {
+        let g = &self.entry.ground;
+        match g.inland_until {
+            Some(year) if self.stage.from < year => (table::GroundKind::Pad, None),
+            _ => (g.kind, g.height_m),
+        }
+    }
+
     /// The precinct's open ground, as rectangles: none where it is wild or there is no precinct.
     pub fn open_ground(&self) -> Vec<Area> {
         use table::PrecinctGround as G;
@@ -138,7 +145,7 @@ impl Placed {
         };
         match p.ground {
             G::Open => vec![area],
-            G::Meadow => area.steps().to_vec(),
+            G::Meadow => area.spokes().to_vec(),
             G::Wild => Vec::new(),
         }
     }

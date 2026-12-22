@@ -793,6 +793,19 @@ mod tests {
     }
 
     #[test]
+    fn cosquer_stands_inland_until_the_sea_comes_up() {
+        use crate::landmarks::table::GroundKind;
+        let ground = |year| {
+            let works = Works::for_region(&spec(year, 43.2024, 5.4492));
+            let cave = works.landmarks().find(|l| l.entry.id == "cosquer").unwrap();
+            cave.ground()
+        };
+        assert_eq!(ground(-19_000), (GroundKind::Pad, None));
+        assert_eq!(ground(-6_700), (GroundKind::Pad, None));
+        assert_eq!(ground(2026), (GroundKind::Fixed, Some(-2.3)));
+    }
+
+    #[test]
     fn a_meadow_is_open_and_round() {
         // Tamgaly's canyon is steppe; the region's own cover is forest at some stops.
         let works = Works::for_region(&spec(2026, 43.80393, 75.53424));
@@ -806,7 +819,7 @@ mod tests {
         assert!(works.in_precinct(corner.x, corner.y));
         // The paint's rectangles keep inside the round.
         let steps = rocks.open_ground();
-        assert_eq!(steps.len(), 3);
+        assert_eq!(steps.len(), 6);
         for s in steps {
             let reach = s.centre + 0.99 * (s.axis * s.half.x + s.axis.perp() * s.half.y);
             assert!(works.in_open_precinct(reach.x, reach.y));

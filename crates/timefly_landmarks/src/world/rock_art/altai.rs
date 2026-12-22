@@ -111,7 +111,6 @@ fn herders(s: &mut Site, wall: &Wall, ink: Ink) {
         ridden(s, wall, &HORSE, [0.52, 0.66], pose(x, y, 0.8), ink);
     }
     for (k, (x, y, size)) in [
-        (-7.3, 2.1, 0.55),
         (-4.6, 1.7, 0.7),
         (-3.6, 1.9, 0.6),
         (-0.3, 3.0, 0.6),

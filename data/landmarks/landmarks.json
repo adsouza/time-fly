@@ -98448,14 +98448,14 @@
             52
           ],
           [
-            -92,
+            -98,
             0,
-            34
+            27
           ],
           [
-            92,
+            98,
             0,
-            34
+            27
           ]
         ]
       },
@@ -98465,12 +98465,11 @@
       },
       "precinct": {
         "anchor": [22.25867, 107.011843],
-        "rect": [200, 50],
+        "rect": [170, 44],
         "yaw_deg": 180,
         "sources": [
           "Builder's estimate: open ground at the cliff's foot"
-        ],
-        "ground": "meadow"
+        ]
       },
       "tier": 2,
       "kind": "schematic",
@@ -98537,27 +98536,27 @@
           [
             0,
             0,
-            152
+            158
           ],
           [
             -72,
             0,
-            116
+            128
           ],
           [
             72,
             0,
-            116
+            128
           ],
           [
-            -132,
+            -126,
             0,
-            66
+            84
           ],
           [
-            132,
+            126,
             0,
-            66
+            84
           ]
         ]
       },
@@ -98567,12 +98566,11 @@
       },
       "precinct": {
         "anchor": [5.53772, -67.548544],
-        "rect": [190, 40],
+        "rect": [170, 36],
         "yaw_deg": 180,
         "sources": [
           "Builder's estimate: open ground at the foot of the snake's slab"
-        ],
-        "ground": "meadow"
+        ]
       },
       "tier": 2,
       "kind": "schematic",
@@ -99558,18 +99556,19 @@
       "group": "cosquer",
       "name": "Cosquer Cave",
       "category": "rock art",
-      "anchor": [43.2028, 5.4492],
+      "anchor": [43.2024, 5.4492],
       "yaw_deg": 90,
       "footprint": {
-        "rect": [92, 82]
+        "rect": [92, 126]
       },
       "ground": {
-        "kind": "pad",
+        "kind": "fixed",
         "shoulder_m": 14,
-        "height_m": -2.3
+        "height_m": -2.3,
+        "inland_until": -2500
       },
       "precinct": {
-        "anchor": [43.2028, 5.4492],
+        "anchor": [43.2024, 5.4492],
         "rect": [400, 400],
         "yaw_deg": 90,
         "sources": [

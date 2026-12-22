@@ -106,6 +106,7 @@ pub(super) fn cosquer(s: &mut Site) {
         section: &section,
     };
     rock.build_over(s, Some(CAVE.hollow()));
+    neck(s, top);
     CAVE.build(s, &rock);
     let flooded = s.phase == Some("flooded");
     if flooded {
@@ -145,6 +146,32 @@ pub(super) fn cosquer(s: &mut Site) {
             tide(s, wall, HALL[0] - HALL[1]);
         }
     }
+}
+
+/// The low neck of rock that joins the headland to the shore behind it.
+fn neck(s: &mut Site, top: [Colour; 3]) {
+    let section = |x: f32| {
+        let wave = |long: f32, seed| noise(Vec2::new(x / long, 0.0), seed);
+        let share = (1.0 - (x / 32.0).powi(2)).max(0.02).sqrt();
+        let end = -61.0 + 9.0 * (1.0 - share) + 1.0 * wave(7.0, 219);
+        vec![
+            corner(-24.0, 0.0, 1, 0.0, 0),
+            corner(-25.0, 8.0 * share, 4, 0.8, 1),
+            corner(-38.0, (7.4 + wave(6.0, 220)) * share, 6, 0.8, 1),
+            corner(end + 7.0, 4.6 * share, 3, 0.8, 0),
+            corner(end, 0.0, 1, 0.0, 0),
+        ]
+    };
+    Rock {
+        half_m: 32.0,
+        ends_m: 9.0,
+        step_m: 1.3,
+        beds_m: Vec2::new(4.0, 1.7),
+        palettes: &[LIMESTONE, top],
+        seed: 218,
+        section: &section,
+    }
+    .build(s);
 }
 
 /// The rock's lip before the mouth, down to the ground outside.
