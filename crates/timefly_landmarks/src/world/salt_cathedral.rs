@@ -372,7 +372,9 @@ fn portal(s: &mut Site) {
     // The cross on the square, 4.2 m high, and the miners' monument.
     s.block(MARBLE, [-9., -8., 0.45, 0.45], -1., FLOOR_M + 4.2);
     s.block(MARBLE, [-9., -8., 0.45, 2.4], FLOOR_M + 2.7, FLOOR_M + 3.15);
-    s.block(MASONRY, [-9., 8., 2.2, 2.2], -1., FLOOR_M + 1.4);
+    s.with_finish(Finish::Stone, |s| {
+        s.block(MASONRY, [-9., 8., 2.2, 2.2], -1., FLOOR_M + 1.4);
+    });
     s.roundel(
         [96, 78, 58],
         [-9., 8.],

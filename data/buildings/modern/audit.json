@@ -22035,17 +22035,34 @@
         "fitted": 50,
         "wings": 262
       }
+    },
+    "model-zipaquira": {
+      "first_pack": 3849,
+      "packs": 2,
+      "buildings": 17914,
+      "heights": {
+        "reported": 0,
+        "floors": 26,
+        "ghsl_2018": 17562,
+        "default": 434
+      },
+      "street_fits": {
+        "large": 259,
+        "conflicts": 68,
+        "fitted": 57,
+        "wings": 165
+      }
     }
   },
-  "buildings": 51736812,
-  "records": 52670594,
-  "bytes": 447815107,
+  "buildings": 51754726,
+  "records": 52688616,
+  "bytes": 447967693,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 302812,
-    "conflicts": 112234,
-    "fitted": 85096,
-    "wings": 397963
+    "large": 303071,
+    "conflicts": 112302,
+    "fitted": 85153,
+    "wings": 398128
   }
 }

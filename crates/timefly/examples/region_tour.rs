@@ -47,7 +47,8 @@
 //!
 //! A sixth argument `AGL_M` places the camera that many metres above `max(ground, 0)` at the
 //! region's centre instead of [`CAMERA_START_ALTITUDE_M`]. Heights outside the flight clearance
-//! and absolute ceiling at that centre cause the tour to exit with an error.
+//! and absolute ceiling at that centre cause the tour to exit with an error. In the `high` mode a
+//! negative one holds the fly that far under the ground, for pictures in a mine.
 //!
 //! `--eye-agl=M`, anywhere among the arguments, lowers the region camera (not the fly) to `M`
 //! metres above the drawn ground (or the drawn water) under it every frame, after the chase camera places it, looking
@@ -886,7 +887,8 @@ fn tour(
         }
         if let Some(r) = region.as_ref() {
             let surface = timefly_core::terrain::blended_surface_m(&r.grid, 0.0, 0.0);
-            if !(FLY_CLEARANCE_M..=CAMERA_CEILING_M - surface).contains(&tour.agl_m) {
+            let above = (FLY_CLEARANCE_M..=CAMERA_CEILING_M - surface).contains(&tour.agl_m);
+            if !above && tour.agl_m >= 0.0 {
                 error!(
                     requested_agl_m = tour.agl_m,
                     min_agl_m = FLY_CLEARANCE_M,
@@ -2693,7 +2695,13 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         None => CAMERA_START_ALTITUDE_M,
         Some(s) => match s.parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => v,
-            _ => return Err(format!("bad AGL_M {s:?}: want a positive number of metres")),
+            Ok(v) if v.is_finite() && v < 0.0 && mode == Mode::High => v,
+            _ => {
+                return Err(format!(
+                    "bad AGL_M {s:?}: want a positive number of metres, or in the high mode a \
+                     negative one in a mine"
+                ));
+            }
         },
     };
     let later_s = match args.get(6) {
@@ -3485,6 +3493,10 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         assert_eq!(low.pitch_deg, Some(-10.0));
         assert_eq!(low.heading_deg, None);
         assert!(!low.settings.show_window);
+        // Only the high mode goes under the ground, into a mine.
+        let mine = |mode: &str| parse_batch(&format!("out 800x600 5,-74,0 mine {mode} -60\n"), &[]);
+        assert_eq!(mine("high").unwrap()[0].1.agl_m, -60.0);
+        assert!(mine("shaded").is_err());
         // The batch command line's `--show-window` goes to every line.
         let shown = parse_batch(text, &["--show-window".into()]).unwrap();
         assert!(shown.iter().all(|(_, s)| s.settings.show_window));
