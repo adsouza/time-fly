@@ -76,6 +76,11 @@
 //! the fly has been held by its boat for a few seconds (the boats come only once the region's
 //! routes are traced), or as long as the settlement wait at most.
 //!
+//! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
+//! over a briskly flowing river near the region's centre, no more than `HALF_WIDTH` metres
+//! from its middle to its bank (default 15), looking upstream: running water up close. With
+//! `rapids`, the river is one at a rapid's boulder. A `region tour stream` line logs where.
+//!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
 //! shot's log line also names the scale at its capture frame, the bug shot's sidecar records it,
@@ -253,6 +258,7 @@
 
 mod capture_lock;
 
+use std::f64::consts::TAU;
 use std::path::PathBuf;
 
 use bevy::camera::RenderTarget;
@@ -312,7 +318,10 @@ use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
+use timefly_core::geo::RenderDir;
 use timefly_core::region::frame::RegionFrame;
+use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
+use timefly_core::terrain::blended_water;
 use timefly_core::vegetation::kinds::SizeClass;
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
@@ -2422,6 +2431,141 @@ fn follow_boat(
     }
 }
 
+/// How far (m) from the region's centre `--stream` looks for one.
+const STREAM_REACH_M: f64 = 60_000.0;
+/// The steps (m) it looks for a river's middle in.
+const STREAM_STEP_M: f64 = 4.0;
+/// How far (m) up the river it looks for the way the water comes from.
+const STREAM_LOOK_M: f64 = 40.0;
+/// Of this many stretches of river, the nearest the centre, it takes the steepest.
+const STREAM_CHOICES: usize = 40;
+
+/// `--stream=AGL[,HALF_WIDTH[,rapids]]`: the fly held `agl_m` over the middle of a brisk river
+/// near the region's centre ([`find_stream`]), looking upstream.
+#[derive(Resource, Copy, Clone, Debug, PartialEq)]
+struct StreamView {
+    agl_m: f64,
+    half_width_m: f32,
+    rapids: bool,
+}
+
+/// `--stream`'s flag, taken out of the arguments.
+fn take_stream_flag(argv: &mut Vec<String>) -> Result<Option<StreamView>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--stream=")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let raw: Vec<&str> = flag["--stream=".len()..].split(',').collect();
+    let metres = |k: usize, default: f64| {
+        raw.get(k).map_or(Some(default), |v| {
+            v.parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0)
+        })
+    };
+    match (metres(0, 0.0), metres(1, 15.0), raw.get(2), raw.len()) {
+        (Some(agl_m), Some(half_width), None | Some(&"rapids"), 1..=3) => Ok(Some(StreamView {
+            agl_m,
+            half_width_m: half_width as f32,
+            rapids: raw.len() == 3,
+        })),
+        _ => Err(format!(
+            "bad {flag:?}: want --stream=<metres>[,<half width in metres>[,rapids]]"
+        )),
+    }
+}
+
+/// The middle of the river `view` asks for (region-local `x`, `z`): the point furthest from the
+/// banks near a brisk texel, or a rapid's boulder, on the steepest of the [`STREAM_CHOICES`]
+/// stretches nearest the region's centre.
+fn find_stream(scene: &TerrainScene, view: StreamView) -> Option<DVec2> {
+    let grid = &scene.grid;
+    let field = &grid.inner;
+    let frame = grid.spec.frame();
+    let mut near: Vec<DVec2> = if view.rapids {
+        grid.boulders
+            .iter()
+            .filter_map(|b| frame.dir_to_local(RenderDir(b.dir)).map(DVec2::from))
+            .collect()
+    } else {
+        (0..field.res())
+            .flat_map(|row| (0..field.res()).map(move |col| (row, col)))
+            .map(|(row, col)| DVec2::from(field.local_of(row, col)))
+            .filter(|at| at.length() < STREAM_REACH_M && scene.brisk.at(field, at.x, at.y))
+            .collect()
+    };
+    near.sort_by(|a, b| a.length().total_cmp(&b.length()));
+    let steps = (0.5 * field.spacing_m() / STREAM_STEP_M) as i32;
+    let middle = |at: DVec2| {
+        (-steps..=steps)
+            .flat_map(|i| (-steps..=steps).map(move |j| (i, j)))
+            .map(|(i, j)| at + DVec2::new(f64::from(i), f64::from(j)) * STREAM_STEP_M)
+            .map(|p| (p, blended_water(grid, p.x, p.y)))
+            .filter(|(_, w)| {
+                (1.0..RIBBON_NONE_M as f32).contains(&w.ribbon_m)
+                    && w.half_width_m <= view.half_width_m
+                    && w.thickness_m > 0.0
+            })
+            .max_by(|(_, a), (_, b)| a.ribbon_m.total_cmp(&b.ribbon_m))
+            .map(|(p, _)| p)
+    };
+    near.into_iter()
+        .filter_map(middle)
+        .take(STREAM_CHOICES)
+        .max_by(|a, b| upstream(grid, *a).1.total_cmp(&upstream(grid, *b).1))
+}
+
+/// The way up the river from its middle at `at`, toward the highest water round it that is still
+/// the river's, and how high that stands (m) over the water at `at`.
+fn upstream(grid: &RegionGrid, at: DVec2) -> (DVec2, f32) {
+    let level = blended_water(grid, at.x, at.y).level_m;
+    (0..72)
+        .map(|i| DVec2::from_angle(f64::from(i) * TAU / 72.0))
+        .map(|d| (d, at + d * STREAM_LOOK_M))
+        .map(|(d, p)| (d, blended_water(grid, p.x, p.y)))
+        .filter(|(_, w)| (0.0..RIBBON_NONE_M as f32).contains(&w.ribbon_m))
+        .max_by(|(_, a), (_, b)| a.level_m.total_cmp(&b.level_m))
+        .map_or((DVec2::NEG_Y, 0.0), |(d, w)| (d, w.level_m - level))
+}
+
+/// The view and the region a stream was looked for in, and where the fly goes: its place and the
+/// way it looks, if there is one.
+type FoundStream = (StreamView, RegionSpec, Option<(DVec3, DVec2)>);
+
+fn hold_over_stream(
+    view: Res<StreamView>,
+    scene: Option<Res<TerrainScene>>,
+    fly: Option<ResMut<FlyState>>,
+    mut found: Local<Option<FoundStream>>,
+) {
+    let (Some(scene), Some(mut fly)) = (scene, fly) else {
+        return;
+    };
+    let spec = scene.grid.spec;
+    if found
+        .as_ref()
+        .is_none_or(|(v, at, _)| *v != *view || *at != spec)
+    {
+        let pose = find_stream(&scene, *view).map(|at| {
+            let (look, rise_m) = upstream(&scene.grid, at);
+            let water = blended_water(&scene.grid, at.x, at.y);
+            let dir = scene.grid.spec.frame().local_to_dir(at.x, at.y);
+            let (lat, lon) =
+                timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(dir));
+            let heading = look.x.atan2(-look.y).to_degrees();
+            info!(lat, lon, local = ?at, level = water.level_m, half_width_m = water.half_width_m, rise_m, heading, "region tour stream");
+            (DVec3::new(at.x, f64::from(water.level_m) + view.agl_m, at.y), look)
+        });
+        if pose.is_none() {
+            warn!(view = ?*view, "region tour stream: none near the region's centre");
+        }
+        *found = Some((*view, spec, pose));
+    }
+    if let Some((_, _, Some((at, look)))) = *found {
+        fly.pos_m = at;
+        // The fly's yaw: about +y from north (−z), positive turning west.
+        fly.yaw = (-look.x).atan2(-look.y) as f32;
+    }
+}
+
 /// `time` mode: vsync off, as `--region-bench` sets it, so frame times show the real cost.
 fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
     for mut window in &mut windows {
@@ -2466,6 +2610,7 @@ struct ShotSpec {
     require_water: bool,
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
+    stream: Option<StreamView>,
     macro_view: Option<Macro>,
     low_shots: (f32, f32),
     from_shot: Option<String>,
@@ -2473,7 +2618,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--eye-agl=M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window]";
 
@@ -2562,6 +2707,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             }
         }
     }
+    let stream = take_stream_flag(&mut argv)?;
     let noise = take_noise_flag(&mut argv);
     let mut web_plants = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--web-plants")) {
@@ -2757,6 +2903,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         require_water: flag("--require-water"),
         pitch_deg,
         boat_follow,
+        stream,
         macro_view,
         low_shots,
         from_shot,
@@ -3139,6 +3286,9 @@ fn main() -> AppExit {
             follow_boat
                 .run_if(resource_exists::<BoatFollow>)
                 .before(FlySystems::Step),
+            hold_over_stream
+                .run_if(resource_exists::<StreamView>)
+                .before(FlySystems::Step),
         ),
     );
     if let Some(eye) = first.eye_agl {
@@ -3149,6 +3299,9 @@ fn main() -> AppExit {
     }
     if let Some(follow) = first.boat_follow.clone() {
         app.insert_resource(follow);
+    }
+    if let Some(view) = first.stream {
+        app.insert_resource(view);
     }
     if matches!(mode, Mode::Bug { .. }) {
         // The game's shots go to the tour's folder.
@@ -3321,6 +3474,7 @@ fn start_shot(
     commands.remove_resource::<EyeAgl>();
     commands.remove_resource::<Macro>();
     commands.remove_resource::<BoatFollow>();
+    commands.remove_resource::<StreamView>();
     next.keys.release_all();
     *next.drive = Drive::default();
     *next.last_shot = LastShot::default();
@@ -3331,6 +3485,9 @@ fn start_shot(
         commands.insert_resource(eye);
     }
     if let Some(view) = shot.macro_view {
+        commands.insert_resource(view);
+    }
+    if let Some(view) = shot.stream {
         commands.insert_resource(view);
     }
     if let Some(follow) = &shot.boat_follow {
@@ -3501,6 +3658,29 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         // The batch command line's `--show-window` goes to every line.
         let shown = parse_batch(text, &["--show-window".into()]).unwrap();
         assert!(shown.iter().all(|(_, s)| s.settings.show_window));
+    }
+
+    #[test]
+    fn the_stream_flag_reads_its_height_width_and_rapids() {
+        let take = |flag: &str| {
+            let mut argv = vec!["out".to_string(), flag.into()];
+            let view = take_stream_flag(&mut argv);
+            assert_eq!(argv, ["out"]);
+            view.map(|v| v.map(|v| (v.agl_m, v.half_width_m, v.rapids)))
+        };
+        assert_eq!(take("--stream=2"), Ok(Some((2.0, 15.0, false))));
+        assert_eq!(take("--stream=1.5,6"), Ok(Some((1.5, 6.0, false))));
+        assert_eq!(take("--stream=3,40,rapids"), Ok(Some((3.0, 40.0, true))));
+        for bad in [
+            "--stream=",
+            "--stream=-1",
+            "--stream=2,x",
+            "--stream=2,6,falls",
+            "--stream=2,6,rapids,1",
+        ] {
+            assert!(take(bad).is_err(), "{bad}");
+        }
+        assert_eq!(take_stream_flag(&mut vec!["out".into()]), Ok(None));
     }
 
     #[test]
