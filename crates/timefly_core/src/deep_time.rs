@@ -492,7 +492,7 @@ impl StopCatalog {
         static CATALOG: OnceLock<StopCatalog> = OnceLock::new();
         CATALOG.get_or_init(|| {
             // The modern and medieval dates sit outside the evenly spaced ancient grid.
-            let mut cultural = [1991, 1950, 1857, 1776, 1655, 1600, 1450, 1350, 1200]
+            let mut cultural = [1991, 1950, 1857, 1776, 1728, 1655, 1600, 1450, 1350, 1200]
                 .map(|year| YearsBp(f64::from(PRESENT_YEAR_CE - year)))
                 .to_vec();
             cultural.extend(cultural_stop_grid());
@@ -788,7 +788,7 @@ mod tests {
     fn stop_stepping() {
         let c = catalog();
         let recent = [
-            0., 35., 76., 97., 169., 250., 371., 426., 500., 576., 676., 826., 1000.,
+            0., 35., 76., 97., 169., 250., 298., 371., 426., 500., 576., 676., 826., 1000.,
         ];
         for pair in recent.windows(2) {
             assert_eq!(c.next(YearsBp(pair[0])).0, pair[1]);
@@ -835,10 +835,10 @@ mod tests {
     #[test]
     fn modern_and_ancient_cultural_stops() {
         assert_eq!(
-            cultural()[..9],
-            [35., 76., 169., 250., 371., 426., 576., 676., 826.]
+            cultural()[..10],
+            [35., 76., 169., 250., 298., 371., 426., 576., 676., 826.]
         );
-        assert_eq!(cultural()[9..], APPENDIX_A);
+        assert_eq!(cultural()[10..], APPENDIX_A);
         assert_eq!(cultural_stop_grid().len(), 27);
         assert!(cultural().len() <= MAX_CULTURAL_STOPS);
     }
@@ -852,7 +852,7 @@ mod tests {
             / f64::from(CULTURAL_STOP_INTERVALS);
         assert!((step - 0.00486).abs() < 1e-5, "{step}");
         let mut taken = Vec::new();
-        for &age in &cultural()[9..] {
+        for &age in &cultural()[10..] {
             let k = (years_to_slider(YearsBp(age)) - from) / step;
             assert!((k - k.round()).abs() < 0.1, "{age} is {k} steps from 1 ka");
             taken.push(k.round() as u32);
@@ -978,12 +978,13 @@ mod tests {
     #[test]
     fn uneven_stops_read_as_round_ages() {
         let l = |v: f64| format_years_bp(YearsBp(v));
-        // 1200, 1350, 1450, 1600 and 1655 CE.
+        // 1200, 1350, 1450, 1600, 1655 and 1728 CE.
         assert_eq!(l(826.0), "about 825 years ago");
         assert_eq!(l(676.0), "about 675 years ago");
         assert_eq!(l(576.0), "about 575 years ago");
         assert_eq!(l(426.0), "about 425 years ago");
         assert_eq!(l(371.0), "about 375 years ago");
+        assert_eq!(l(298.0), "about 300 years ago");
         // The cultural grid: 940 CE, 1620 BCE, 9440 BCE and 9970 BCE.
         assert_eq!(l(1_086.0), "about 1,100 years ago");
         assert_eq!(l(3_645.0), "about 3,600 years ago");

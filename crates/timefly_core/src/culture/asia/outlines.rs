@@ -2400,3 +2400,119 @@ pub(super) const TERNATE: &[[f64; 2]] = &[[127.2, 0.55], [128.2, 0.55], [128.2, 
 
 /// Muscat, Nizwa and Sur: a box.
 pub(super) const OMAN: &[[f64; 2]] = &[[56.0, 20.0], [60.0, 20.0], [60.0, 24.6], [56.0, 24.6]];
+
+/// Isfahan, Qom, Shiraz and Kerman: a box.
+pub(super) const CENTRAL_PERSIA: &[[f64; 2]] = &[
+    [49.60, 27.00],
+    [58.60, 27.00],
+    [58.60, 35.50],
+    [49.60, 35.50],
+];
+
+/// Rasht and Gilan: a box.
+pub(super) const GILAN: &[[f64; 2]] = &[
+    [48.70, 36.80],
+    [50.40, 36.80],
+    [50.40, 37.90],
+    [48.70, 37.90],
+];
+
+/// Baku, Shirvan's coast and Derbent: a box.
+pub(super) const BAKU_COAST: &[[f64; 2]] = &[
+    [48.00, 39.00],
+    [50.50, 39.00],
+    [50.50, 42.30],
+    [48.00, 42.30],
+];
+
+/// Tbilisi and Kartli: a box.
+pub(super) const KARTLI: &[[f64; 2]] = &[
+    [43.40, 41.10],
+    [45.60, 41.10],
+    [45.60, 42.40],
+    [43.40, 42.40],
+];
+
+/// Hamadan, Kermanshah and Luristan: a box.
+pub(super) const WESTERN_PERSIA: &[[f64; 2]] = &[
+    [45.40, 33.00],
+    [49.20, 33.00],
+    [49.20, 36.40],
+    [45.40, 36.40],
+];
+
+/// Kandahar and the Helmand: a box.
+pub(super) const KANDAHAR: &[[f64; 2]] = &[
+    [61.80, 29.40],
+    [68.00, 29.40],
+    [68.00, 33.30],
+    [61.80, 33.30],
+];
+
+/// Herat and the Hari Rud: a box.
+pub(super) const HERAT: &[[f64; 2]] = &[
+    [60.50, 33.50],
+    [64.50, 33.50],
+    [64.50, 36.00],
+    [60.50, 36.00],
+];
+
+/// Thiruvananthapuram and Kollam: a box.
+pub(super) const TRAVANCORE: &[[f64; 2]] =
+    &[[76.40, 8.00], [77.30, 8.00], [77.30, 9.60], [76.40, 9.60]];
+
+/// Bednur, Shimoga and Mangalore: a box.
+pub(super) const KANARA: &[[f64; 2]] = &[
+    [74.30, 12.70],
+    [75.90, 12.70],
+    [75.90, 14.30],
+    [74.30, 14.30],
+];
+
+/// Mysore, Srirangapatna and Bangalore: a box.
+pub(super) const MYSORE: &[[f64; 2]] = &[
+    [75.90, 11.50],
+    [78.30, 11.50],
+    [78.30, 13.60],
+    [75.90, 13.60],
+];
+
+/// The Dnieper below the rapids: a box.
+pub(super) const ZAPORIZHZHIA: &[[f64; 2]] = &[
+    [33.20, 47.20],
+    [36.60, 47.20],
+    [36.60, 48.40],
+    [33.20, 48.40],
+];
+
+/// Kyiv, Chernihiv and Poltava: a box.
+pub(super) const LEFT_BANK: &[[f64; 2]] = &[
+    [30.20, 49.00],
+    [34.60, 49.00],
+    [34.60, 52.30],
+    [30.20, 52.30],
+];
+
+/// St Petersburg and Ingria: a box.
+pub(super) const INGRIA: &[[f64; 2]] = &[
+    [27.80, 58.60],
+    [33.00, 58.60],
+    [33.00, 61.20],
+    [27.80, 61.20],
+];
+
+/// Kharkiv, Belgorod and Voronezh: a box.
+pub(super) const SLOBODA: &[[f64; 2]] = &[
+    [34.70, 49.20],
+    [40.00, 49.20],
+    [40.00, 52.00],
+    [34.70, 52.00],
+];
+
+/// Perm and Yekaterinburg: a box.
+pub(super) const URALS: &[[f64; 2]] = &[
+    [56.00, 56.00],
+    [62.00, 56.00],
+    [62.00, 61.00],
+    [56.00, 61.00],
+];

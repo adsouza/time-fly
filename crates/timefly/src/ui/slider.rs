@@ -661,6 +661,7 @@ mod tests {
             (97., "About a century ago", "1929 CE"),
             (169., "About 170 years ago", "1857 CE"),
             (250., "250 years ago", "1776 CE"),
+            (298., "About 300 years ago", "1728 CE"),
             (500., "500 years ago", "1526 CE"),
             (371., "About 375 years ago", "1655 CE"),
             (426., "About 425 years ago", "1600 CE"),

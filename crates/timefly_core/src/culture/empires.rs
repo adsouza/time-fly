@@ -297,7 +297,7 @@ const MAGHREB: &[[f64; 2]] = &[
 ];
 
 /// The Iranian plateau.
-const IRAN: &[[f64; 2]] = &[
+pub(super) const IRAN: &[[f64; 2]] = &[
     [44.0, 39.5],
     [48.0, 38.5],
     [54.0, 37.5],
