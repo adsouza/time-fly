@@ -373,13 +373,7 @@ pub fn land_slots_outlined(
         let (s, c) = r.yaw.sin_cos();
         let [lane, strip] = match i.checked_sub(clearings.len()) {
             Some(j) => [farms[j].lane_m as f32, farms[j].strip_m as f32].map(f32::to_bits),
-            None if i < lawns.min(wandering) => [0, LAWN_CODE],
-            None if i < wandering => [0, 1],
-            None if i < wandering + verges => [0, 2],
-            None if i < wandering + verges + paved.len() => [paved[i - wandering - verges], 3],
-            None if i < wandering + verges + paved.len() + rings[0] => [0, 4],
-            None if i < wandering + verges + paved.len() + rings[0] + rings[1] => [0, 5],
-            None => [0, 0],
+            None => clearing_code(i, [wandering, lawns], verges, paved, rings),
         };
         slots[rect0 + k] = PatchInstance {
             cells: [(c as f32).to_bits(), (s as f32).to_bits(), lane, strip],
@@ -392,6 +386,32 @@ pub fn land_slots_outlined(
         };
     }
     slots
+}
+
+/// The `cells.z` and `cells.w` (module docs) of the clearing at `i` in the packing's order:
+/// `[wandering, lawns]` landmarks', then the verges, the paved ground, the `rings` and the
+/// villages'.
+fn clearing_code(
+    i: usize,
+    [wandering, lawns]: [usize; 2],
+    verges: usize,
+    paved: &[u32],
+    rings: [usize; 2],
+) -> [u32; 2] {
+    if i < wandering {
+        return [0, if i < lawns { LAWN_CODE } else { 1 }];
+    }
+    let Some(i) = (i - wandering).checked_sub(verges) else {
+        return [0, 2];
+    };
+    if let Some(&code) = paved.get(i) {
+        return [code, 3];
+    }
+    match i - paved.len() {
+        j if j < rings[0] => [0, 4],
+        j if j < rings[0] + rings[1] => [0, 5],
+        _ => [0, 0],
+    }
 }
 
 /// A split bucket's index and its sub-buckets' lists of rects, row by row.
