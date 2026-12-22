@@ -85,6 +85,7 @@ pub use timefly_core::terrain::swash::{
     swash_reach_factor,
 };
 
+use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::{region_look, sky_tint};
 use crate::terrain::{TerrainPatch, TerrainPatchSystems, TerrainScene, TerrainSceneSystems};
@@ -493,7 +494,8 @@ pub struct WaterLook {
     pub swash: Vec4,
     /// `xy`: the region-local wind direction (`wind_axis`), the way it blows; `zw`: half the
     /// sides (m) of the moving grid and of the splashes' lattice ([`stream`]), 0 while no lively
-    /// river is near the camera.
+    /// river is near the camera and under 0 while a low frame rate cuts the running water's
+    /// close-up detail.
     pub wind: Vec4,
     /// `x`: [`BAND_SLOPE`]; `y`: [`BAND_PATCH_M`]; `z`, `w`: [`SWELL_FADE_DEPTH_M`], the depths
     /// over which every wave (displaced or normal-only) comes in from the shore.
@@ -715,10 +717,15 @@ impl Plugin for WaterPlugin {
 
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_water_systems(app: &mut App) {
-    app.add_systems(Update, sync_water.after(TerrainSceneSystems))
+    app.init_resource::<stream::StreamGuard>()
+        .add_structured_domain_event(stream::StreamDetailChanged::log)
+        .add_systems(Update, sync_water.after(TerrainSceneSystems))
         .add_systems(
             PostUpdate,
-            (sync_water_patches, stream::sync_stream)
+            (
+                sync_water_patches,
+                (stream::guard_stream, stream::sync_stream).chain(),
+            )
                 .after(TerrainPatchSystems)
                 .before(VisibilitySystems::VisibilityPropagate),
         );
