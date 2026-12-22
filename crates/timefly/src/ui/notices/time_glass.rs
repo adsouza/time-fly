@@ -29,7 +29,7 @@ use timefly_core::surface::timeline::{FrameSelection, Timeline};
 
 use super::{NavigationNotices, ReconstructionMotion, show_node};
 use crate::data::GlobeData;
-use crate::region::navigate::carry_crust_position;
+use crate::navigation::carry_crust_position;
 
 /// The place each globe turns toward the viewer: Hainan (19.2° N, 109.7° E).
 pub const FACING_LAT_LON: (f64, f64) = (19.2, 109.7);

@@ -32,7 +32,7 @@ use timefly::data::{GlobeDataPlugin, GlobeLoadState};
 use timefly::fly_camera::FlyCameraPlugin;
 use timefly::globe_flight::GlobeFlightPlugin;
 use timefly::hydro::{HydroPlugin, HydroSettings};
-use timefly::region::navigate::RegionNavigationPlugin;
+use timefly::navigation::RegionNavigationPlugin;
 use timefly::region::{GenMode, RegionPlugin, RegionSettings};
 use timefly::scene::GlobeRenderStatus;
 use timefly::time::TimePlugin;

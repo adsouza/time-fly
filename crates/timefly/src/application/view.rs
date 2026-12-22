@@ -4,10 +4,13 @@ use std::sync::Arc;
 
 use bevy::math::DVec3;
 use bevy::prelude::*;
+use serde::{Deserialize, Serialize};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Cavity;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
+
+use super::position::ShotWorld;
 
 #[derive(Resource)]
 pub(crate) struct DrawnRegion {
@@ -15,6 +18,25 @@ pub(crate) struct DrawnRegion {
     pub camera: Entity,
     pub settings: LodSettings,
     pub holds_cloud: bool,
+}
+
+/// The camera on screen, in its world's frame (globe: km from the centre, render frame;
+/// region: local metres, not the render space it is drawn in, `crate::render_origin`): the eye, a target one unit ahead along the view, the up vector and
+/// the rotation itself (`[x, y, z, w]`), so a repro restores it exactly.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CameraShot {
+    pub eye: [f64; 3],
+    pub target: [f64; 3],
+    pub up: [f64; 3],
+    pub rotation: [f64; 4],
+}
+
+/// The camera held at a shot's pose until the player's first input (keys other than
+/// `session::snapshot::SHOT_KEY` and `MODIFIER_KEYS`, a mouse button or the scroll wheel).
+#[derive(Resource, Copy, Clone, Debug, PartialEq)]
+pub struct HeldCamera {
+    pub world: ShotWorld,
+    pub camera: CameraShot,
 }
 
 /// None while the tiles are settling. An absent resource means no plants.

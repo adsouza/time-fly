@@ -26,8 +26,8 @@ use timefly_core::terrain::blended_surface_m;
 
 use super::events::RegionViewSwitched;
 use super::{TerrainScene, TerrainSettings};
+use crate::application::flight::CAMERA_START_ALTITUDE_M;
 use crate::application::flight::FlyEye;
-use crate::region::CAMERA_START_ALTITUDE_M;
 use crate::scene::CLOUD_LAYER;
 use crate::scene::FLY_LAYER;
 use crate::scene::GlobeCamera;

@@ -8,12 +8,13 @@ use timefly_core::flight::globe::globe_speed_km_s;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::LodSettings;
 
+use crate::application::flight::{
+    EDGE_M, FlyState, GlobeFlightState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed,
+};
 use crate::application::view::GlobeCamera;
 use crate::application::view::RegionCamera;
 use crate::application::view::Underground;
 use crate::application::view::window_to_view;
-use crate::fly_camera::{EDGE_M, FlyState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed};
-use crate::globe_flight::GlobeFlightState;
 use crate::region::ActiveRegion;
 use crate::render_origin::RenderOrigin;
 

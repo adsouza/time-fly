@@ -201,7 +201,7 @@ mod tests {
     use super::*;
     use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE};
     use crate::fly_camera::FlyState;
-    use crate::region::navigate::PLACEMENT_MPS;
+    use crate::navigation::PLACEMENT_MPS;
     use bevy::math::DVec3;
     use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
     use timefly_core::flight::globe::GlobeFlight;

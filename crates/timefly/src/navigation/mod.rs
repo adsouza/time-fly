@@ -24,7 +24,7 @@
 //!   navigation, before the terrain scene and the fly camera, so that frame draws the new
 //!   region with the fly in it, under the opaque cloud.
 //! - **A resumed flight** ([`ResumeDescent`], set by the restore in
-//!   `crate::application::snapshot`) descends over the globe to its saved place while its region
+//!   `crate::session::snapshot`) descends over the globe to its saved place while its region
 //!   loads. No dive or approach starts under it; a region entered before the cloud is opaque
 //!   waits for it ([`Navigation::held_entry`]), then swaps in with the fly at its saved place;
 //!   and the caption reads [`RESUME_CAPTION_TEXT`].
@@ -64,17 +64,12 @@ use timefly_core::globe::{
 use timefly_core::surface::{FrameSelection, Timeline};
 use tracing::instrument;
 
-use super::frames::FrameCache;
-use super::{
-    ActiveRegion, LargeGenBudget, PendingRegion, RegionEntered, RegionGenerated,
-    RegionLeaveRequested, RegionOutcome, RegionPreloadCancelRequested, RegionRequested,
-    RegionResult, RegionSnapshotChanged, RegionState, RegionSwapRequested, RegionSwapSystems,
-    RegionSystems, RequestId, RequestPurpose,
-};
+pub use crate::application::navigation::Navigation;
 use crate::application::placement::{Arrival, FlyPlacements, FlyPlacer};
+pub use crate::application::schedule::NavigationSystems;
 use crate::application::view::{
-    CloudDensity, DrawnRegion, NearObstacles, ObstacleSystems, PlantReadiness, TerrainSceneSystems,
-    TerrainSettings, add_cloud_density,
+    CloudDensity, DrawnRegion, HeldCamera, NearObstacles, ObstacleSystems, PlantReadiness,
+    TerrainSceneSystems, TerrainSettings, add_cloud_density,
 };
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
@@ -86,6 +81,13 @@ use crate::fly_camera::{
 };
 use crate::globe_flight::{
     GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, globe_input,
+};
+use crate::region::frames::FrameCache;
+use crate::region::{
+    ActiveRegion, LargeGenBudget, PendingRegion, RegionEntered, RegionGenerated,
+    RegionLeaveRequested, RegionOutcome, RegionPreloadCancelRequested, RegionRequested,
+    RegionResult, RegionSnapshotChanged, RegionState, RegionSwapRequested, RegionSwapSystems,
+    RegionSystems, RequestId, RequestPurpose,
 };
 use crate::time::{GlobeTimeWriter, TimeChangeCause};
 use timefly_core::flight::obstacles::clear_height_m;
@@ -190,7 +192,7 @@ pub enum DescentTo {
 
 /// A resumed flight, a shared view, or a flight to the player's own place, descending over the
 /// globe to its place while its region loads
-/// (`timefly_core::flight::resume`). The restore (`crate::application::snapshot`) inserts it
+/// (`timefly_core::flight::resume`). The restore (`crate::session::snapshot`) inserts it
 /// when it asks for the region, steps it, and removes it once the fly is placed or the restore
 /// gives up.
 #[derive(Resource, Clone, Debug, PartialEq)]
@@ -268,13 +270,6 @@ pub const FALLBACK_NOTICE_S: f64 = 3.0;
 /// The region's fly never flies faster than this (twice its boosted cap): a faster jump between
 /// frames is a placement (a swap, a scripted pose), not flight, and gives no velocity.
 pub const PLACEMENT_MPS: f32 = 2.0 * CRUISE_RANGE.1 * MAX_SPEED_MPS;
-
-/// The ICE-6G_C frames, the recent globe's geographic frame, end at 26 ka BP (1950), 26,076
-/// years before the game's present. Up to that age a direction is geographic: crust positions
-/// use the present-day plate orientation, with validity still at the age (parent spec §5.2).
-/// Past it they use the era's rotation. (The short bridge above it, to 30 ka, crossfades two
-/// frames that differ by under 2 km of plate motion.)
-pub const GEOGRAPHIC_FRAME_MAX_YEARS: f64 = 26_076.0;
 
 /// Whether ages up to `age` read their directions in the geographic frame (see
 /// [`GEOGRAPHIC_FRAME_MAX_YEARS`]).
@@ -416,58 +411,6 @@ pub fn fallback_notice_shown(since_s: Option<f64>, now_s: f64, region_up: bool) 
 // ---------------------------------------------------------------------------------------------
 // The shell
 
-/// The navigation state: the phase, when the current generation started (for the caption),
-/// when the fallback notice started, the slider's hold, and the cloud density navigation raised
-/// last.
-#[derive(Resource, Clone, Debug, PartialEq)]
-pub struct Navigation {
-    pub phase: NavPhase,
-    pub generating_since: Option<f64>,
-    pub fallback_since: Option<f64>,
-    /// When the current hold inside the opaque cloud began ([`reconstruct_since`]).
-    pub reconstruct_since: Option<f64>,
-    /// The time a transition holds and a slider change waiting for its end (design §9).
-    pub slider: SliderHold,
-    /// The cloud's density from navigation in the last frame it ran.
-    pub density: f32,
-    /// The region's fly's `(x, z)` when navigation last ran, after its placements: its motion
-    /// since gives its velocity.
-    pub last_fly_m: Option<Vec2>,
-    /// The region generating in the background for the globe fly's descent, from the request
-    /// that started it until the dive's request or its cancel.
-    pub approach: Option<Approach>,
-    /// A region entered during a resumed descent before the cloud closed, held until it has
-    /// (its fallback flag; [`resume_entry`]).
-    pub held_entry: Option<bool>,
-}
-
-impl Navigation {
-    /// A slider change waiting for the transition to end.
-    pub fn queued_time(&self) -> Option<YearsBp> {
-        self.slider.queued
-    }
-}
-
-impl Default for Navigation {
-    fn default() -> Self {
-        Navigation {
-            phase: NavPhase::Globe,
-            generating_since: None,
-            fallback_since: None,
-            reconstruct_since: None,
-            slider: SliderHold::default(),
-            density: 0.0,
-            last_fly_m: None,
-            approach: None,
-            held_entry: None,
-        }
-    }
-}
-
-/// The navigation systems; the fly camera and the terrain scene order themselves after them.
-#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct NavigationSystems;
-
 /// Command: the player picked a time on the slider (a drag frame, a click, a key on the focused
 /// slider, or the stop a snapping slider settles on). Navigation decides what it does
 /// ([`select_time`]): queued while a transition holds the slider, set otherwise. The resulting
@@ -522,9 +465,6 @@ fn select_times(
         }
     }
 }
-
-/// `Backspace` climbs out of a region (or out of a dive).
-pub const LEAVE_KEY: KeyCode = KeyCode::Backspace;
 
 pub struct RegionNavigationPlugin;
 
@@ -742,8 +682,8 @@ struct NavWorld<'w> {
     hold_water_refresh: Option<Res<'w, HoldWaterRefresh>>,
     hydro: Option<Res<'w, crate::hydro::HydroCache>>,
     hydro_settings: Option<Res<'w, crate::hydro::HydroSettings>>,
-    provenance: Option<Res<'w, super::RegionProvenance>>,
-    held_camera: Option<Res<'w, crate::application::snapshot::HeldCamera>>,
+    provenance: Option<Res<'w, crate::region::RegionProvenance>>,
+    held_camera: Option<Res<'w, HeldCamera>>,
     resume: Option<Res<'w, ResumeDescent>>,
     region_state: Res<'w, State<RegionState>>,
     globe: Option<Res<'w, GlobeData>>,

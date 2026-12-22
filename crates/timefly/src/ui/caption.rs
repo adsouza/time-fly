@@ -29,7 +29,7 @@ use super::TEXT_COLOR;
 use super::notices::{DescendingCaption, ReconstructLine};
 use super::position::{FlyPlace, ShotWorld};
 use crate::clock::{LoadClock, add_load_clock};
-use crate::region::navigate::NavigationNotices;
+use crate::navigation::NavigationNotices;
 use crate::region::{RegionEntered, RegionLeft};
 use crate::scene::fonts::FontRole;
 

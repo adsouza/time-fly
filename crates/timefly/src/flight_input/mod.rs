@@ -16,18 +16,21 @@ use bevy::prelude::*;
 use bevy::ui::{CalculatedClip, UiGlobalTransform};
 use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow, WindowFocused};
 
-use crate::fly_camera::{FlySystems, LOOK_RADIANS_PER_PX, MAX_STEP_S};
-use crate::globe_flight::{GlobeFlightSystems, PIXELS_PER_LINE};
+use crate::application::flight::{LOOK_RADIANS_PER_PX, MAX_STEP_S};
+use crate::application::navigation::{NavPhase, Navigation};
+use crate::application::schedule::{FlySystems, GlobeFlightSystems, NavigationSystems};
 use crate::region::RegionState;
-use crate::region::navigate::{LEAVE_KEY, NavPhase, Navigation, NavigationSystems};
 use crate::ui::copyable::MessageFocus;
 use crate::ui::credits::{CREDITS_KEY, CreditsOpen};
 use crate::ui::{BlocksCamera, PointerOverUi};
 
+pub use crate::application::flight::{
+    CLIMB_AXIS_RANGE, CLIMB_RANGE, CRUISE_RANGE, FlightAxes, clamp_axes,
+};
+
 pub use self::keyboard::{
-    CLIMB_AXIS_RANGE, CLIMB_RANGE, CRUISE_RANGE, FlightAxes, KEY_PITCH_DEG_PER_S, KeyActivity,
-    REPEAT_DELAY_S, REPEAT_EVERY_S, THROTTLE_STEP, Throttles, altitude_modifiers,
-    altitude_modifiers_here, clamp_axes, is_mac_platform, platform_is_mac, throttle_step,
+    KEY_PITCH_DEG_PER_S, KeyActivity, REPEAT_DELAY_S, REPEAT_EVERY_S, THROTTLE_STEP, Throttles,
+    altitude_modifiers, altitude_modifiers_here, is_mac_platform, platform_is_mac, throttle_step,
 };
 
 use self::clicks::Clicks;
@@ -78,6 +81,10 @@ pub struct MouseGrab {
     pub grabbed: bool,
 }
 
+/// `Backspace` climbs out of a region (or out of a dive).
+pub const LEAVE_KEY: KeyCode = KeyCode::Backspace;
+/// Trackpad pixels per scroll line.
+pub const PIXELS_PER_LINE: f32 = 24.0;
 /// Time constant for the part of a scroll gesture that continues after the event.
 const SCROLL_COAST_S: f64 = 0.12;
 const MAX_SCROLL_COAST_LINES: f64 = 4.0;

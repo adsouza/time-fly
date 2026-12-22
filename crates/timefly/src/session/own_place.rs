@@ -18,12 +18,12 @@ use timefly_core::geo::RenderDir;
 use timefly_core::region::grid::RegionSpec;
 use timefly_flow::navigate::own_place_stop;
 
-use super::flight::GlobeFlightState;
 use super::snapshot::{HeldCamera, ShotRestore};
-use super::view::GlobeRenderStatus;
+use crate::application::flight::GlobeFlightState;
+use crate::application::view::GlobeRenderStatus;
 use crate::data::GlobeData;
 use crate::flight_input::ThrottleControl;
-use crate::region::navigate::{NavPhase, Navigation, carry_crust_position};
+use crate::navigation::{NavPhase, Navigation, carry_crust_position};
 use crate::region::{REGION_SEED, RegionState};
 use crate::time::GlobeTime;
 

@@ -10,20 +10,7 @@ pub const CHASE_SMOOTHING_S: f64 = 0.2;
 /// ([`timefly_core::flight::landing::landing_rig`]): it eases in and out rather than jumping
 /// with each throttle step.
 pub const LANDING_RIG_EASE_S: f64 = 0.4;
-/// The chase camera's look-down pitch stays within this margin of the view's edge, so the fly
-/// (seen [`CHASE_ELEVATION_DEG`] below the horizontal) never leaves the frame.
-pub const CHASE_LOOK_MARGIN_DEG: f64 = 5.0;
-/// The shallowest chase look (degrees below the horizontal; negative looks up): the fly stays
-/// [`CHASE_LOOK_MARGIN_DEG`] inside the bottom of the frame.
-pub const CHASE_LOOK_MIN_DEG: f64 =
-    CHASE_ELEVATION_DEG - (REGION_FOV_DEG as f64 / 2.0 - CHASE_LOOK_MARGIN_DEG);
-/// The steepest chase look: the fly stays [`CHASE_LOOK_MARGIN_DEG`] inside the top of the frame.
-pub const CHASE_LOOK_MAX_DEG: f64 =
-    CHASE_ELEVATION_DEG + (REGION_FOV_DEG as f64 / 2.0 - CHASE_LOOK_MARGIN_DEG);
 
-/// The shallowest chase look under a roof (Tony, 2026-12-22): 75° up, so a vault right overhead
-/// is well inside the view.
-pub const INDOOR_LOOK_MIN_DEG: f64 = -75.0;
 /// Looking up, the eye comes in to this far (m) from the fly by the time it is level with it:
 /// swinging down from its usual distance, over 10 m high in a hall, it would go through a side
 /// aisle's columns.
@@ -31,12 +18,6 @@ pub const INDOOR_FAR_M: f64 = 2.5;
 /// Looking up indoors, the eye comes no nearer the fly than this (m) to stay off the floor; with
 /// less room than that beneath it, the eye rises instead and the fly leaves the view.
 pub const INDOOR_NEAREST_M: f64 = 0.5;
-
-/// The view pitch (degrees) whose chase look is `look_deg` (degrees below the horizontal): the
-/// inverse of [`chase_look_pitch_deg`].
-pub const fn pitch_for_look_deg(look_deg: f64) -> f32 {
-    (-(START_PITCH_DEG as f64) + CHASE_START_LOOK_DEG - look_deg) as f32
-}
 
 /// The chase camera's spring arm (ruling R11-1): the line from the fly out to the camera is
 /// swept with a sphere this big (m) against the trunks and boulders...
@@ -115,20 +96,6 @@ impl ChaseArm {
 /// When the wanted eye offset from the fly jumps by more than this many chase distances (a
 /// region entered, a scripted height), the camera takes it at once instead of gliding.
 pub const CHASE_SNAP_DISTANCES: f64 = 4.0;
-
-/// How far below the horizontal the chase camera looks (degrees) for the view `pitch`
-/// (radians, negative looks down): [`CHASE_START_LOOK_DEG`] at the start pitch, and one degree
-/// further down per degree the pitch drops, so dragging down looks further down, as in M2
-/// (controller ruling, fix round 1). The start pose looks 15° down with the fly 5° below the
-/// view's centre. [`fly_step`] keeps the pitch within [`MIN_PITCH_DEG`]..=[`MAX_PITCH_DEG`]
-/// (under a roof, [`INDOOR_MAX_PITCH_DEG`]), which maps exactly onto
-/// [`CHASE_LOOK_MIN_DEG`]..=[`CHASE_LOOK_MAX_DEG`] (from [`INDOOR_LOOK_MIN_DEG`]); the clamp here
-/// only guards scripted poses.
-pub fn chase_look_pitch_deg(pitch: f32) -> f64 {
-    let start = -f64::from(START_PITCH_DEG);
-    (CHASE_START_LOOK_DEG - (f64::from(pitch).to_degrees() - start))
-        .clamp(INDOOR_LOOK_MIN_DEG, CHASE_LOOK_MAX_DEG)
-}
 
 /// One critically damped step of `dt_s` toward a fixed `target`, with time constant `tau_s`
 /// (`x'' = −2x'/τ − (x − target)/τ²`, integrated exactly): from rest it never overshoots, and

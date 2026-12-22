@@ -25,7 +25,7 @@ use tracing::trace;
 
 use crate::bench::memory;
 pub use crate::diagnostics::hop_memory::{TARGET, enabled};
-use crate::region::navigate::{NavPhase, Navigation};
+use crate::navigation::{NavPhase, Navigation};
 use crate::region::{ActiveRegion, PendingRegion, RegionJob};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 

@@ -5,11 +5,11 @@
 use super::*;
 
 use crate::application::position::region_place;
-use crate::application::snapshot::{
-    CameraShot, ShotInputs, ShotRestore, ShotRestorePlugin, WindowShot, shot_pose,
-};
 use crate::diagnostics::session::UtcTime;
 use crate::scene::GlobeRenderStatus;
+use crate::session::snapshot::{
+    CameraShot, ShotInputs, ShotRestore, ShotRestorePlugin, WindowShot, shot_pose,
+};
 use crate::ui::notices::{DescendingCaptionText, ReconstructLine, ReconstructLineText};
 
 /// The saved fly: low over the region, off its centre.
@@ -27,7 +27,7 @@ fn saved_spec() -> RegionSpec {
 }
 
 /// A flight saved in the region at `saved_spec`.
-fn saved_pose() -> crate::application::snapshot::ShotPose {
+fn saved_pose() -> crate::session::snapshot::ShotPose {
     let spec = saved_spec();
     let fly = saved_fly();
     let globe = GlobeFlight::start(20.0, 60.0);
@@ -310,7 +310,7 @@ fn a_flight_to_the_players_own_place_ends_over_it_at_the_height_asked_for() {
     // No camera is held: the flight is the player's.
     assert!(
         app.world()
-            .get_resource::<crate::application::snapshot::HeldCamera>()
+            .get_resource::<crate::session::snapshot::HeldCamera>()
             .is_none()
     );
 }

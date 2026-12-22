@@ -176,7 +176,7 @@ pub struct LaunchArgs {
     /// there once the globe data is ready.
     pub region: Option<RegionArg>,
     /// `--view=CODE` (web: `?view=CODE`): open the view a shared link carries
-    /// (`crate::application::snapshot::link`); natively the whole link will do. It takes
+    /// (`crate::session::snapshot::link`); natively the whole link will do. It takes
     /// precedence over `--region`, and `--from-shot` and the benches over it.
     pub view: Option<String>,
     /// `--from-shot <json>` (native only): start at a bug shot's pose, read from its sidecar

@@ -1,9 +1,10 @@
 //! Flight snapshot format, capture from live state, and restoration.
-use super::ReplayTrace;
-use super::placement::{Arrival, FlyPlacements, FlyPlacer};
-use super::position::{FlyPlace, Place, ShotWorld};
+use crate::application::ReplayTrace;
+use crate::application::placement::{Arrival, FlyPlacements, FlyPlacer};
+use crate::application::position::{FlyPlace, Place, ShotWorld};
 use crate::application::view::DrawnRegion;
 use crate::application::view::GlobeCameraSync;
+pub use crate::application::view::{CameraShot, HeldCamera};
 use crate::application::view::{GlobeCamera, GlobeRenderStatus};
 use crate::args::NoiseMode;
 use crate::args::RenderScaleArg;
@@ -14,7 +15,7 @@ use crate::fly_camera::{FlyChase, FlyState, FlySystems, apply_fly};
 use crate::globe_flight::{
     GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, apply_globe_flight,
 };
-use crate::region::navigate::{DescentTo, NavPhase, Navigation, NavigationSystems, ResumeDescent};
+use crate::navigation::{DescentTo, NavPhase, Navigation, NavigationSystems, ResumeDescent};
 use crate::region::{ActiveRegion, RegionRequested, RegionState, RegionSystems, RequestPurpose};
 use crate::render_origin::RenderOrigin;
 use crate::terrain::NoiseQuality;
@@ -714,14 +715,6 @@ impl ShotRestore {
     pub fn placed(&self) -> bool {
         self.stage == RestoreStage::Placed
     }
-}
-
-/// The camera held at a shot's pose until the player's first input (keys other than
-/// [`SHOT_KEY`] and [`MODIFIER_KEYS`], a mouse button or the scroll wheel).
-#[derive(Resource, Copy, Clone, Debug, PartialEq)]
-pub struct HeldCamera {
-    pub world: ShotWorld,
-    pub camera: CameraShot,
 }
 
 /// The worlds a repro writes.

@@ -68,7 +68,7 @@ const LOOK: Hint = hint(&[Word("Drag")], "Look");
 const FLY_TO: Hint = hint(&[Word("2×Click")], "Fly to");
 const BORDERS: Hint = hint(&[Word("B")], "Borders");
 const SCROLL: Hint = hint(&[Word("Scroll")], "Climb");
-/// `Backspace` (`crate::region::navigate::LEAVE_KEY`), which Mac keyboards print `Delete`.
+/// `Backspace` (`crate::flight_input::LEAVE_KEY`), which Mac keyboards print `Delete`.
 const LEAVE_MAC: Hint = hint(&[Word("Del")], "Leave");
 const LEAVE_OTHER: Hint = hint(&[Word("Bksp")], "Leave");
 
@@ -267,8 +267,8 @@ mod tests {
     fn the_chips_name_the_keys_the_game_reads() {
         use bevy::input::keyboard::KeyCode;
 
+        use crate::flight_input::LEAVE_KEY;
         use crate::flight_input::altitude_modifiers;
-        use crate::region::navigate::LEAVE_KEY;
         for (mac, modifier, name) in [
             (true, KeyCode::AltLeft, "Opt"),
             (false, KeyCode::ControlLeft, "Ctrl"),

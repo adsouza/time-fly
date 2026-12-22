@@ -28,18 +28,18 @@
 
 use std::path::PathBuf;
 
-pub use crate::application::snapshot::{PoseError, plausible};
+pub use crate::session::snapshot::{PoseError, plausible};
 use bevy::prelude::*;
 
 use crate::application::position::{FlyPlace, Place, ShotWorld};
-use crate::application::snapshot::{
-    HeldCamera, RestoreKind, ShotPose, ShotRestore, ShotSources, parse_shot,
-};
 use crate::application::view::GlobeRenderStatus;
 use crate::args::LaunchArgs;
 use crate::diagnostics::session::UtcTime;
+use crate::navigation::{NavPhase, Navigation};
 use crate::region::RegionState;
-use crate::region::navigate::{NavPhase, Navigation};
+use crate::session::snapshot::{
+    HeldCamera, RestoreKind, ShotPose, ShotRestore, ShotSources, parse_shot,
+};
 
 /// The saved flight's file inside the state folder (native).
 pub const RESUME_FILE: &str = "resume.json";
@@ -122,7 +122,7 @@ pub enum ResumeError {
     #[error(transparent)]
     Storage(#[from] crate::storage::StorageError),
     #[error(transparent)]
-    Snapshot(#[from] crate::application::snapshot::SnapshotError),
+    Snapshot(#[from] crate::session::snapshot::SnapshotError),
     #[error("invalid saved flight: {0}")]
     InvalidPose(#[from] PoseError),
 }
@@ -135,7 +135,7 @@ pub fn load(store: &ResumeStore) -> Result<Option<ShotPose>, ResumeError> {
     };
     match parse_shot(&text) {
         Ok(pose) => Ok(Some(pose)),
-        Err(crate::application::snapshot::SnapshotError::InvalidPose(error)) => Err(error.into()),
+        Err(crate::session::snapshot::SnapshotError::InvalidPose(error)) => Err(error.into()),
         Err(error) => Err(error.into()),
     }
 }

@@ -3,7 +3,7 @@
 //!
 //! The browser asks the player's permission the first time, and answers whenever they have
 //! decided and the device has found itself. The answer stays in the page: it goes to the flight
-//! ([`crate::application::own_place`]) and nowhere else, and is never written to the log.
+//! ([`crate::session::own_place`]) and nowhere else, and is never written to the log.
 use std::sync::{Arc, Mutex};
 
 use bevy::prelude::*;

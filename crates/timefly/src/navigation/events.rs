@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use timefly_core::geo::RenderDir;
 
-/// Navigation hop and placement events logged by `region::navigate`.
+/// Navigation hop and placement events logged by `navigation`.
 #[derive(Message, Clone, Debug)]
 pub enum NavigationEvent {
     PlacementLifted {

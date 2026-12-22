@@ -170,8 +170,8 @@ WRITERS = {
     "FlyState": {"application/placement.rs", "fly_camera/mod.rs"},
     "GlobeFlightState": {"application/placement.rs", "globe_flight.rs"},
     # Navigation owns its state; the slider sends `TimeSelectionRequested`.
-    "Navigation": {"region/navigate/mod.rs"},
-    "NavigationNotices": {"region/navigate/mod.rs"},
+    "Navigation": {"navigation/mod.rs"},
+    "NavigationNotices": {"navigation/mod.rs"},
     # The keys step the throttles; navigation and the fly use `ThrottleControl`.
     "Throttles": {"flight_input/mod.rs"},
     # Only the Minecraft controls' grab system grabs and frees the mouse.
@@ -207,8 +207,8 @@ WRITERS = {
     # Each world updates throttle bounds while it flies the creature.
     "ThrottleLimits": {"fly_camera/mod.rs", "globe_flight.rs"},
     # Headless replay and simulation traces.
-    "ReplayTrace": {"application/snapshot.rs", "region/job.rs"},
-    "SimulationTrace": {"fly_camera/mod.rs", "globe_flight.rs", "region/navigate/mod.rs"},
+    "ReplayTrace": {"session/snapshot.rs", "region/job.rs"},
+    "SimulationTrace": {"fly_camera/mod.rs", "globe_flight.rs", "navigation/mod.rs"},
     # Presentation scene & spatial obstacle stores.
     "TerrainScene": {"terrain/mod.rs"},
     "Assets<TerrainMaterial>": {"terrain/mod.rs", "terrain/overlays.rs", "warmup.rs"},
@@ -219,15 +219,15 @@ WRITERS = {
     # The cameras: each world's camera system aims its own; navigation hands the look from one
     # world to the other on a dive or climb; a bug shot's repro restores the captured ones; the
     # globe bench points the globe camera along its path.
-    "GlobeLook": {"globe_flight.rs", "region/navigate/mod.rs", "application/snapshot.rs", "bench/globe.rs"},
-    "GlobeChase": {"globe_flight.rs", "region/navigate/mod.rs", "application/snapshot.rs"},
-    "FlyChase": {"fly_camera/chase.rs", "region/navigate/mod.rs", "application/snapshot.rs"},
+    "GlobeLook": {"globe_flight.rs", "navigation/mod.rs", "session/snapshot.rs", "bench/globe.rs"},
+    "GlobeChase": {"globe_flight.rs", "navigation/mod.rs", "session/snapshot.rs"},
+    "FlyChase": {"fly_camera/chase.rs", "navigation/mod.rs", "session/snapshot.rs"},
     # The keys and pointer set the fly's intent; navigation clears it across a swap; the journey
     # bench scripts it.
-    "FlightIntent": {"flight_input/mod.rs", "region/navigate/mod.rs", "bench/journey/mod.rs"},
+    "FlightIntent": {"flight_input/mod.rs", "navigation/mod.rs", "bench/journey/mod.rs"},
     # Navigation switches views and raises cloud cover during a swap.
-    "TerrainSettings": {"terrain/mod.rs", "region/navigate/mod.rs"},
-    "CloudDensity": {"application/view.rs", "region/navigate/mod.rs"},
+    "TerrainSettings": {"terrain/mod.rs", "navigation/mod.rs"},
+    "CloudDensity": {"application/view.rs", "navigation/mod.rs"},
     "NearObstacles": {"plants/obstacles.rs"},
     "GlobeRenderStatus": {"globe/mod.rs"},
     "DrawnRegion": {"terrain/mod.rs"},
@@ -255,8 +255,10 @@ WRITERS = {
 # presentation, plus diagnostics/CLI/tools support. Every top-level Rust module in `timefly/src`
 # belongs to one of these layers. Presentation may import state and adapters; state and adapters
 # may not import presentation, except for the seams below, each with its reason. The list only shrinks.
-STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "flight_input", "region",
-               "render_origin")
+# The state layer, bottom to top: a module imports only the ones before it. What two of them share
+# (state, system sets, the pure flight step) lives in `application`.
+STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "flight_input", "fly_camera",
+               "globe_flight", "navigation", "session")
 ADAPTERS = ("asset_retry", "data", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature",
@@ -267,7 +269,7 @@ SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics",
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
 LAYER_SEAMS = {
     # Reproduction records the renderer's noise quality and scale.
-    "application/snapshot.rs": {"terrain"},
+    "session/snapshot.rs": {"terrain"},
     # Input yields to UI focus and shortcut keys.
     "flight_input/mod.rs": {"ui"},
     # Both cameras animate the fly. Long steps query individual scene chunks.
@@ -356,11 +358,11 @@ CITY_DOOR = re.compile(r"\b(?:super|settlement)::city::(\w+)::")
 # Region jobs, worker, navigation, hydrology and terrain report through domain events, each logged
 # by the logger registered with it (spec §20, review 3 F9): no hand-written `info!`, `warn!` or
 # `error!` in them outside their event files. `debug!` and `trace!` stay, as traces.
-EVENT_LOGGED = ("region/job.rs", "region/worker.rs", "region/navigate/", "hydro/", "terrain/")
+EVENT_LOGGED = ("region/job.rs", "region/worker.rs", "navigation/", "hydro/", "terrain/")
 EVENT_LOGGERS = {
     "region/job_events.rs",
     "region/worker_events.rs",
-    "region/navigate/events.rs",
+    "navigation/events.rs",
     "hydro/events.rs",
     "terrain/events.rs",
     # `TerrainParams::new` warns of a grid whose texels are not whole cells: a constructor, not
@@ -801,6 +803,10 @@ def violations(
                         continue
                     if re.search(rf"\b(?:crate|super)::{target}\b", source):
                         yield f"{relative} (state) cannot import {target} (presentation)"
+            if crate == app_root and module in STATE_LAYER and not path.stem.endswith("_tests"):
+                above = STATE_LAYER[STATE_LAYER.index(module) + 1:]
+                for target in sorted(imported & set(above)):
+                    yield f"{relative} imports {target}, which is above it in the state layer; move what they share into application"
             if crate == app_root and module in ADAPTERS:
                 for target in PRESENTATION:
                     if target in denied:
@@ -954,7 +960,9 @@ def layer_table():
         ("Presentation", PRESENTATION),
         ("Support & tools", SHELL_SUPPORT),
     ):
-        rows.append(f"| {name} | {', '.join(f'`{m}`' for m in sorted(modules))} |")
+        # The state layer's order is its rule: bottom to top.
+        listed = modules if modules is STATE_LAYER else sorted(modules)
+        rows.append(f"| {name} | {', '.join(f'`{m}`' for m in listed)} |")
     return "\n".join(rows)
 
 
@@ -1096,6 +1104,11 @@ def check_negative_examples():
             "world.resource_scope::<crate::globe_flight::GlobeFlightState, _>(update);"
         )
         (app / "src/time.rs").write_text("use crate::water::WaterScene;")
+        (app / "src/flight_input").mkdir()
+        (app / "src/flight_input/keys.rs").write_text(
+            "use crate::{application::view, navigation::Navigation}; use super::super::fly_camera::FlyState; "
+            "#[cfg(test)] mod tests { use crate::session::snapshot; }"
+        )
         (app / "src/data.rs").write_text("use crate::water::WaterScene;")
         (app / "src/dates.rs").write_text(
             "fn shown(age: f64, age_years: f64) -> f64 { "
@@ -1224,6 +1237,10 @@ def check_negative_examples():
             "generate/fine.rs uses std::fs in pure code; supply inputs from the shell",
             "generate/fine.rs uses Instant::now in pure code; supply inputs from the shell",
             "generate/fine.rs uses rand::rng in pure code; supply inputs from the shell",
+            *(
+                f"flight_input/keys.rs imports {target}, which is above it in the state layer; move what they share into application"
+                for target in ("fly_camera", "navigation")
+            ),
             "culture.rs cannot import settlement",
             "culture.rs cannot import vegetation",
             "spatial.rs cannot import vegetation",

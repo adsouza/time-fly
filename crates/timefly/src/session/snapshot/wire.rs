@@ -1,5 +1,5 @@
 //! Version 1 on disk. Fields added to this version are optional for older saves.
-use super::{ShotWorld, SnapshotError};
+use super::{CameraShot, ShotWorld, SnapshotError};
 use serde::{Deserialize, Serialize};
 
 /// The sidecar's format version.
@@ -31,17 +31,6 @@ pub struct RegionShot {
     pub fly_pos_m: [f64; 3],
     pub yaw_rad: f64,
     pub pitch_rad: f64,
-}
-
-/// The camera on screen, in its world's frame (globe: km from the centre, render frame;
-/// region: local metres, not the render space it is drawn in, `crate::render_origin`): the eye, a target one unit ahead along the view, the up vector and
-/// the rotation itself (`[x, y, z, w]`), so a repro restores it exactly.
-#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct CameraShot {
-    pub eye: [f64; 3],
-    pub target: [f64; 3],
-    pub up: [f64; 3],
-    pub rotation: [f64; 4],
 }
 
 /// The window at the shot: physical pixels and the scale factor.

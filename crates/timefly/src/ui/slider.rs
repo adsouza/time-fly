@@ -25,8 +25,8 @@ use timefly_core::deep_time::{YearsBp, format_years_bp, slider_to_years, years_t
 use super::credits::CreditsOpen;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
+use crate::navigation::{TimeSelectionRequested, TimeSelectionSystems, slider_snaps};
 use crate::region::RegionState;
-use crate::region::navigate::{TimeSelectionRequested, TimeSelectionSystems, slider_snaps};
 use crate::scene::fonts::FontRole;
 use crate::time::{GlobeTime, TimeChangeCause, nearest_stop};
 
@@ -581,7 +581,7 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
 
     use super::*;
-    use crate::region::navigate::{Navigation, TimeSelectionPlugin};
+    use crate::navigation::{Navigation, TimeSelectionPlugin};
     use crate::time::{TimePlugin, nearest_stop};
 
     fn app() -> App {

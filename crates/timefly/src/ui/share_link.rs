@@ -1,6 +1,6 @@
 //! Shared views: on the web, a bug shot (`super::bug_shot`: `F12`, or the button in the top-right
 //! corner) downloads its picture and copies a link to exactly what is on screen
-//! (`application::snapshot::link`), where the desktop writes a sidecar. Whoever opens the link
+//! (`session::snapshot::link`), where the desktop writes a sidecar. Whoever opens the link
 //! starts there: the same place, height, heading, camera and date.
 //!
 //! - **The link** is this page's own address with the view as its `view` parameter. Of the
@@ -18,9 +18,9 @@ use timefly_flow::RestoreStage;
 use super::bug_shot::{LastShot, ShotRequested, ShotToast, corner_button, take_shot};
 use super::copyable::{ClipboardWriter, CopyableUiPlugin, Write};
 use super::{PANEL_COLOR, TEXT_COLOR};
-use crate::application::snapshot::link::{LinkError, VIEW_PARAM, encode};
-use crate::application::snapshot::{HeldCamera, RestoreKind, ShotRestore};
 use crate::scene::GlobeRenderStatus;
+use crate::session::snapshot::link::{LinkError, VIEW_PARAM, encode};
+use crate::session::snapshot::{HeldCamera, RestoreKind, ShotRestore};
 
 /// The launch parameters a link hands on: they change what the world looks like.
 const SCENE_FLAGS: [&str; 2] = ["night", "no-dunes"];

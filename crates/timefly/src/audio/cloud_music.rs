@@ -15,7 +15,7 @@ use timefly_core::region::grid::RegionSpec;
 use timefly_core::settlement::world_parts::WorldPart;
 use timefly_flow::navigate::NavPhase;
 
-use crate::region::navigate::Navigation;
+use crate::navigation::Navigation;
 
 /// How long the cloud must have held before a piece starts (s).
 const PATIENCE_S: f64 = 1.0;

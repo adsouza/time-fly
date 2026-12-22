@@ -115,7 +115,7 @@ use crate::flight_input::{CLIMB_RANGE, FlightAxes, FlightInputSystems, FlightInt
 use crate::fly_camera::{FlyState, MAX_SPEED_MPS};
 use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroPassFinished;
-use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, World};
+use crate::navigation::{NavPhase, Navigation, NavigationSystems, World};
 use crate::region::{ActiveRegion, RegionGenerated, RegionState, RegionSystems};
 use crate::scene::GlobeRenderStatus;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};

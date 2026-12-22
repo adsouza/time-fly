@@ -1,5 +1,5 @@
 //! The location button (owner, 2026-12-22): a small target in the top-left column that flies the
-//! player to where they are in the real world (`application::own_place`).
+//! player to where they are in the real world (`session::own_place`).
 //!
 //! - **When it shows:** on the web, over the globe, and only at dates when the continents were
 //!   still in roughly the same place ([`OwnPlaceGate`]). It leaves its place in the column when
@@ -16,9 +16,9 @@ use super::altitude::HudColumn;
 use super::bug_shot::ShotToast;
 use super::position::spawn_position;
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
-use crate::application::own_place::{OwnPlaceFlight, OwnPlaceGate};
-use crate::application::snapshot::{RestoreKind, ShotRestore};
 use crate::geolocation::{Geolocator, LocationError};
+use crate::session::own_place::{OwnPlaceFlight, OwnPlaceGate};
+use crate::session::snapshot::{RestoreKind, ShotRestore};
 
 /// The button's side (px): larger than the corner's buttons, for a thumb.
 const BUTTON_PX: f32 = 32.0;

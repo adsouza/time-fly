@@ -814,7 +814,7 @@ mod tests {
         let mut failures = Vec::new();
         let mut hazard = 0;
         let mut densities: Vec<f32> = (1..=36)
-            .map(|k| crate::region::navigate::gather_density(k as f32 / 60.0))
+            .map(|k| crate::navigation::gather_density(k as f32 / 60.0))
             .collect();
         densities.extend([0.05, 0.3, 0.5, 0.9]);
         let densities = &densities;

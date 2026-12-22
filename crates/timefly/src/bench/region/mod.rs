@@ -72,9 +72,9 @@ use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrame
 use crate::fly_camera::{FlySystems, flight_surface_m};
 use crate::globe_flight::GlobeFlightSystems;
 use crate::hydro::HydroPassFinished;
+use crate::navigation::{HoldWaterRefresh, NavPhase, Navigation, NavigationSystems};
 use crate::plants::{PlantMaterial, PlantSettings, PlantTiles, PlantsChanged};
 use crate::region::launch::launch_request;
-use crate::region::navigate::{HoldWaterRefresh, NavPhase, Navigation, NavigationSystems};
 use crate::region::{
     ActiveRegion, RegionGenerated, RegionLeaveRequested, RegionRequested, RegionState,
     RegionSystems,

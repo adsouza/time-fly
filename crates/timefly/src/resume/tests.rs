@@ -11,15 +11,15 @@ use timefly_core::region::grid::RegionSpec;
 
 use super::*;
 use crate::application::position::{globe_place, region_place};
-use crate::application::snapshot::link::SharedView;
-use crate::application::snapshot::{
-    CameraShot, HeldCamera, RestoreKind, RestoreStage, ShotInputs, ShotRestorePlugin, WindowShot,
-    shot_pose,
-};
 use crate::diagnostics::DiagnosticsContext;
 use crate::fly_camera::{FlyChase, FlyState};
 use crate::globe_flight::{GlobeFlightPlugin, GlobeFlightState, GlobeLook};
 use crate::scene::GlobeCamera;
+use crate::session::snapshot::link::SharedView;
+use crate::session::snapshot::{
+    CameraShot, HeldCamera, RestoreKind, RestoreStage, ShotInputs, ShotRestorePlugin, WindowShot,
+    shot_pose,
+};
 use crate::time::GlobeTime;
 
 const STEP: Duration = Duration::from_micros(16_667);
@@ -162,7 +162,7 @@ fn a_saved_flight_round_trips_through_its_file() {
         last = Some(pose);
     }
     // The file is a sidecar: `--from-shot` reads it too.
-    assert_eq!(crate::application::snapshot::load_shot(&path).ok(), last);
+    assert_eq!(crate::session::snapshot::load_shot(&path).ok(), last);
 }
 
 #[test]
@@ -176,7 +176,7 @@ fn a_damaged_or_foreign_saved_flight_is_refused() {
     refused("{\"version\": 1}");
     assert!(matches!(
         refused("not json at all"),
-        ResumeError::Snapshot(crate::application::snapshot::SnapshotError::Decode(_))
+        ResumeError::Snapshot(crate::session::snapshot::SnapshotError::Decode(_))
     ));
     let mut invalid = globe_pose();
     invalid.globe.heading = [0.0; 3];
@@ -185,13 +185,13 @@ fn a_damaged_or_foreign_saved_flight_is_refused() {
         ResumeError::InvalidPose(PoseError::Direction("the globe heading"))
     ));
     let newer = serde_json::to_string(&ShotPose {
-        version: crate::application::snapshot::SIDECAR_VERSION + 1,
+        version: crate::session::snapshot::SIDECAR_VERSION + 1,
         ..globe_pose()
     })
     .unwrap();
     assert!(matches!(
         refused(&newer),
-        ResumeError::Snapshot(crate::application::snapshot::SnapshotError::Version(_))
+        ResumeError::Snapshot(crate::session::snapshot::SnapshotError::Version(_))
     ));
 }
 
@@ -619,10 +619,7 @@ fn high_flight_round_trips_as_a_resume_and_a_shot() {
         pose.region.as_mut().unwrap().fly_pos_m[1] = y;
         store.write(&serde_json::to_string(&pose).unwrap()).unwrap();
         assert_eq!(load(&store).unwrap().as_ref(), Some(&pose));
-        assert_eq!(
-            crate::application::snapshot::load_shot(&path).unwrap(),
-            pose
-        );
+        assert_eq!(crate::session::snapshot::load_shot(&path).unwrap(), pose);
     }
     pose.region.as_mut().unwrap().fly_pos_m[1] += 1.;
     assert!(plausible(&pose).is_err());

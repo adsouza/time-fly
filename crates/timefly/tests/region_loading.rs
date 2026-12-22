@@ -896,7 +896,7 @@ fn a_stalled_frame_times_out_back_to_the_globe() {
 #[test]
 fn the_fallback_notice_shows_only_when_a_tile_is_missing() {
     use timefly::fly_camera::FlyCameraPlugin;
-    use timefly::region::navigate::{FALLBACK_NOTICE_S, RegionNavigationPlugin};
+    use timefly::navigation::{FALLBACK_NOTICE_S, RegionNavigationPlugin};
     use timefly::time::TimePlugin;
     use timefly::ui::notices::{FallbackNotice, NavNoticeUiPlugin};
 
@@ -1381,7 +1381,7 @@ fn a_new_snapshot_replaces_the_region() {
 #[test]
 fn stepping_back_mid_generation_finishes_the_fade() {
     use timefly::fly_camera::{FlyCameraPlugin, FlyState};
-    use timefly::region::navigate::{NavPhase, Navigation, RegionNavigationPlugin};
+    use timefly::navigation::{NavPhase, Navigation, RegionNavigationPlugin};
     use timefly::time::{GlobeTime, OLDER_KEY, TimePlugin, YOUNGER_KEY};
 
     let budgeted = RegionSettings {
@@ -1463,7 +1463,7 @@ fn stepping_back_mid_generation_finishes_the_fade() {
 #[test]
 fn keys_step_a_region_through_the_cultural_stops() {
     use timefly::fly_camera::FlyCameraPlugin;
-    use timefly::region::navigate::{NavPhase, Navigation, RegionNavigationPlugin};
+    use timefly::navigation::{NavPhase, Navigation, RegionNavigationPlugin};
     use timefly::time::{GlobeTime, OLDER_KEY, TimePlugin};
 
     let mut app = region_app(&tiny_root(), SMALL);
@@ -2206,7 +2206,7 @@ fn an_ignored_neighbour_reports_failure() {
 mod hops {
     use super::*;
     use timefly::fly_camera::FlyState;
-    use timefly::region::navigate::{NavPhase, Navigation, RegionNavigationPlugin};
+    use timefly::navigation::{NavPhase, Navigation, RegionNavigationPlugin};
     use timefly::time::{GlobeTime, TimePlugin};
     use timefly_core::flight::hop::EDGE_M;
 
@@ -3284,8 +3284,8 @@ fn drop_and_note_hydro_requests(
 #[test]
 fn a_stalled_climate_grid_fits_in_the_hops_hold() {
     use timefly::hydro::{HYDRO_WAIT_MAX_S, HydroSystems};
+    use timefly::navigation::{EXPECTED_GEN_S, HOLD_MAX_S};
     use timefly::region::RegionSystems;
-    use timefly::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
     use timefly::time::GlobeTime;
     let manifest: serde_json::Value =
         serde_json::from_slice(&fs::read(tiny_root().join("data/climate/manifest.json")).unwrap())
@@ -3529,7 +3529,7 @@ fn a_disabled_pass_never_holds_a_region() {
 #[test]
 fn a_hop_neighbour_waits_for_its_eras_pass() {
     use hops::{fly_east, hop_app_with, phase};
-    use timefly::region::navigate::NavPhase;
+    use timefly::navigation::NavPhase;
     // The worker runs on wall time. Advancing 50 ms per 1 ms poll can force
     // the timeout fallback under CI load before this ordering test sees the pass.
     let step = Duration::from_millis(5);
@@ -3912,7 +3912,7 @@ fn regions_at_the_cultural_stops_take_their_pass_and_agree() {
 fn cultural_stop_holds_on_the_real_bake() {
     use timefly::cloud::CloudDensity;
     use timefly::fly_camera::FlyCameraPlugin;
-    use timefly::region::navigate::{NavPhase, Navigation, RegionNavigationPlugin};
+    use timefly::navigation::{NavPhase, Navigation, RegionNavigationPlugin};
     use timefly::time::{GlobeTime, YOUNGER_KEY};
 
     let root = std::env::var_os("TIMEFLY_REAL_ASSET_ROOT")

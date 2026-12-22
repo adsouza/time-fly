@@ -46,7 +46,7 @@ use super::cloud_music::{self, Interlude};
 use super::mix::SoundSettings;
 use super::retry::SoundRetries;
 use crate::application::view::GlobeRenderStatus;
-use crate::region::navigate::{Navigation, ResumeDescent};
+use crate::navigation::{Navigation, ResumeDescent};
 use crate::region::{ActiveRegion, RegionState};
 use crate::time::GlobeTime;
 
@@ -853,7 +853,7 @@ mod tests {
     #[test]
     fn a_descent_to_a_saved_place_has_that_places_music_all_the_way() {
         use crate::application::placement::Arrival;
-        use crate::region::navigate::DescentTo;
+        use crate::navigation::DescentTo;
         use timefly_core::flight::resume::descent_target;
 
         let on = SoundSettings::default();

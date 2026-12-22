@@ -22,10 +22,10 @@ use timefly_core::terrain::LodSettings;
 
 use super::indoors::Indoors;
 use super::{FlyInput, FlyState, flight_surface_m, fly_wish};
+use crate::application::navigation::Navigation;
 use crate::application::view::Underground;
 use crate::flight_input::FlightIntent;
 use crate::region::ActiveRegion;
-use crate::region::navigate::Navigation;
 
 /// Below this share of its full strength the fading ring no longer shows to the eye, so there
 /// is no spot: the ring goes and the chase eye returns (about 10 m up) rather than

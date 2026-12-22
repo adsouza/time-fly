@@ -8,7 +8,7 @@ use timefly_core::geo::RenderDir;
 
 use super::super::throttle_rules::{ThrottleLimits, apply_limits, controls_handed_over};
 use super::*;
-use crate::region::navigate::{Fade, HopEdge, World};
+use crate::navigation::{Fade, HopEdge, World};
 
 fn diving() -> NavPhase {
     NavPhase::Diving {

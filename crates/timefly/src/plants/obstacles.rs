@@ -259,7 +259,7 @@ pub fn add_obstacle_systems(app: &mut App) {
         .configure_sets(
             Update,
             ObstacleSystems
-                .after(crate::region::navigate::NavigationSystems)
+                .after(crate::navigation::NavigationSystems)
                 .before(FlySystems::Step),
         )
         .add_systems(
