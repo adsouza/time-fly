@@ -162,33 +162,48 @@ pub fn of_country(country: &str) -> Option<WorldPart> {
 /// The parts told by their bounds, whose nearest cities are of another world.
 fn outlying(geo: GeoDir) -> Option<WorldPart> {
     let (lat, lon) = geo_to_latlon(geo);
-    // Greenland, as far as Iceland; Canada north of the trees, with Labrador's coast; Alaska's.
-    let greenland =
-        lat > 59.0 && (-58.0..-27.0).contains(&lon) || lat > 67.5 && (-75.0..-12.0).contains(&lon);
-    let canada = lat > 60.0 && (-100.0..-60.0).contains(&lon)
-        || lat > 57.0 && (-80.0..-60.0).contains(&lon)
-        || lat > 67.0 && (-141.0..-60.0).contains(&lon);
-    let alaska = lat > 67.5 && (-168.5..-141.0).contains(&lon)
-        || lat > 59.0 && (-168.5..-160.0).contains(&lon);
-    if greenland || canada || alaska {
-        return Some(WorldPart::Inuit);
+    if is_inuit(lat, lon) {
+        Some(WorldPart::Inuit)
+    } else if lat >= 72.0 || lat <= -60.0 {
+        Some(WorldPart::Ice)
+    } else if is_australia(lat, lon) {
+        Some(WorldPart::Australia)
+    } else {
+        is_pacific(lat, lon).then_some(WorldPart::Pacific)
     }
-    if lat >= 72.0 || lat <= -60.0 {
-        return Some(WorldPart::Ice);
-    }
-    // Australia short of Timor and New Guinea, but for Cape York, which reaches between them.
+}
+
+/// Greenland, as far as Iceland; Canada north of the trees, with Labrador's coast; Alaska's north
+/// and west.
+fn is_inuit(lat: f64, lon: f64) -> bool {
+    // Each reaches from a southern edge to the pole, between two longitudes.
+    const NORTH_OF: [(f64, std::ops::Range<f64>); 7] = [
+        (59.0, -58.0..-27.0),
+        (67.5, -75.0..-12.0),
+        (60.0, -100.0..-60.0),
+        (57.0, -80.0..-60.0),
+        (67.0, -141.0..-60.0),
+        (67.5, -168.5..-141.0),
+        (59.0, -168.5..-160.0),
+    ];
+    let within = |(south, lons): &(f64, std::ops::Range<f64>)| lat > *south && lons.contains(&lon);
+    NORTH_OF.iter().any(within)
+}
+
+/// Australia short of Timor and New Guinea, but for Cape York, which reaches between them.
+fn is_australia(lat: f64, lon: f64) -> bool {
     let cape_york = (141.5..143.5).contains(&lon) && lat < -10.5;
-    if (112.5..154.5).contains(&lon) && lat > -45.0 && (lat < -11.1 || cape_york) {
-        return Some(WorldPart::Australia);
-    }
-    // New Guinea's east and Melanesia; Micronesia; and the open ocean's islands with New Zealand
-    // and Hawaii, short of the Americas' coasts and their own islands.
-    let pacific = (141.0..=180.0).contains(&lon) && (-11.5..20.0).contains(&lat)
+    (112.5..154.5).contains(&lon) && lat > -45.0 && (lat < -11.1 || cape_york)
+}
+
+/// New Guinea's east and Melanesia; Micronesia; and the open ocean's islands with New Zealand and
+/// Hawaii, short of the Americas' coasts and their own islands.
+fn is_pacific(lat: f64, lon: f64) -> bool {
+    (141.0..=180.0).contains(&lon) && (-11.5..20.0).contains(&lat)
         || (132.0..141.0).contains(&lon) && (1.5..20.0).contains(&lat)
         || lon >= 160.0 && (-50.0..30.0).contains(&lat)
         || lon < -130.0 && (-50.0..30.0).contains(&lat)
-        || lon < -100.0 && (-50.0..5.0).contains(&lat);
-    pacific.then_some(WorldPart::Pacific)
+        || lon < -100.0 && (-50.0..5.0).contains(&lat)
 }
 
 /// The part of the world `geo` lies in at `age`.
@@ -251,22 +266,47 @@ fn by_nearest_city(geo: GeoDir) -> WorldPart {
 fn within(country: &str, geo: GeoDir) -> Option<WorldPart> {
     use WorldPart::*;
     let (lat, lon) = geo_to_latlon(geo);
-    Some(match country {
-        // Past the Urals; the Uyghurs' and Inner Mongolia's dry north-west; Tibet; South Sudan.
-        "Russian Federation" if lon > 60.0 || lon < -160.0 => Steppe,
-        "China" if lon < 97.0 && lat > 36.0 || lat > 41.5 && lon < 112.0 => Steppe,
-        "China" if lon < 98.0 && lat > 27.0 => Himalaya,
-        "Sudan" if lat < 10.0 => SouthernAfrica,
-        "Bangladesh" | "India" | "Nepal" | "Pakistan" if above_the_ganges(lat, lon) => Himalaya,
-        "India" if lat < 16.0 || lat < 18.5 && lon > 77.0 => SouthIndia,
-        "India" if lon > 86.2 || lon > 84.0 && lat < 22.0 => Bengal,
-        // The Caribbean coast, the eastern plains; the Andes' south.
-        "Colombia" if lat > 9.0 => Caribbean,
-        "Colombia" if lon > -72.0 => Plains,
-        "Argentina" if lat > -28.0 && lon < -64.0 => Andes,
-        "Chile" if lat > -28.0 => Andes,
-        _ => return None,
-    })
+    match country {
+        // Past the Urals; South Sudan.
+        "Russian Federation" if lon > 60.0 || lon < -160.0 => Some(Steppe),
+        "Sudan" if lat < 10.0 => Some(SouthernAfrica),
+        "China" => within_china(lat, lon),
+        "Bangladesh" | "India" | "Nepal" | "Pakistan" if above_the_ganges(lat, lon) => {
+            Some(Himalaya)
+        }
+        "India" => within_india(lat, lon),
+        "Argentina" | "Chile" | "Colombia" => within_south_america(country, lat, lon),
+        _ => None,
+    }
+}
+
+/// The Uyghurs' and Inner Mongolia's dry north-west, and Tibet.
+fn within_china(lat: f64, lon: f64) -> Option<WorldPart> {
+    if lon < 97.0 && lat > 36.0 || lat > 41.5 && lon < 112.0 {
+        Some(WorldPart::Steppe)
+    } else {
+        (lon < 98.0 && lat > 27.0).then_some(WorldPart::Himalaya)
+    }
+}
+
+/// The south, and the east with Odisha.
+fn within_india(lat: f64, lon: f64) -> Option<WorldPart> {
+    if lat < 16.0 || lat < 18.5 && lon > 77.0 {
+        Some(WorldPart::SouthIndia)
+    } else {
+        (lon > 86.2 || lon > 84.0 && lat < 22.0).then_some(WorldPart::Bengal)
+    }
+}
+
+/// Colombia's Caribbean coast and eastern plains, and the Andes' south.
+fn within_south_america(country: &str, lat: f64, lon: f64) -> Option<WorldPart> {
+    match country {
+        "Colombia" if lat > 9.0 => Some(WorldPart::Caribbean),
+        "Colombia" if lon > -72.0 => Some(WorldPart::Plains),
+        "Argentina" if lat > -28.0 && lon < -64.0 => Some(WorldPart::Andes),
+        "Chile" if lat > -28.0 => Some(WorldPart::Andes),
+        _ => None,
+    }
 }
 
 /// Whether a place in South Asia is in the Himalaya rather than on the plains below: north of the

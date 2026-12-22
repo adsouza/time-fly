@@ -65,41 +65,47 @@ impl Interlude {
     }
 }
 
+/// Each part's piece in [`timefly_score::clouds`].
+const PIECES: [(WorldPart, &str); 31] = [
+    (WorldPart::WestAfrica, "west_africa"),
+    (WorldPart::SouthernAfrica, "southern_africa"),
+    (WorldPart::MiddleEast, "middle_east"),
+    (WorldPart::Steppe, "steppe"),
+    (WorldPart::NorthIndia, "north_india"),
+    (WorldPart::Bengal, "bengal"),
+    (WorldPart::SouthIndia, "south_india"),
+    (WorldPart::Himalaya, "himalaya"),
+    (WorldPart::China, "china"),
+    (WorldPart::JapanKorea, "japan_korea"),
+    (WorldPart::SoutheastAsia, "southeast_asia"),
+    (WorldPart::IslandSoutheastAsia, "island_southeast_asia"),
+    (WorldPart::NorthernEurope, "northern_europe"),
+    (WorldPart::Mediterranean, "mediterranean"),
+    (WorldPart::EasternEurope, "eastern_europe"),
+    (WorldPart::Inuit, "inuit"),
+    (WorldPart::NorthAmericaFirst, "north_america_first"),
+    (WorldPart::NorthAmerica, "north_america"),
+    (WorldPart::MesoamericaFirst, "mesoamerica_first"),
+    (WorldPart::AndesFirst, "andes_first"),
+    (WorldPart::LowlandsFirst, "lowlands_first"),
+    (WorldPart::CentralAmerica, "central_america"),
+    (WorldPart::Caribbean, "caribbean"),
+    (WorldPart::Andes, "andes"),
+    (WorldPart::Brazil, "brazil"),
+    (WorldPart::Plains, "plains"),
+    (WorldPart::Australia, "australia"),
+    (WorldPart::Pacific, "pacific"),
+    (WorldPart::Ice, "ice"),
+    (WorldPart::FirstPeople, "first_people"),
+    (WorldPart::Beasts, "beasts"),
+];
+
 /// The name of the part's piece in [`timefly_score::clouds`].
 pub(super) fn piece(part: WorldPart) -> &'static str {
-    match part {
-        WorldPart::WestAfrica => "west_africa",
-        WorldPart::SouthernAfrica => "southern_africa",
-        WorldPart::MiddleEast => "middle_east",
-        WorldPart::Steppe => "steppe",
-        WorldPart::NorthIndia => "north_india",
-        WorldPart::Bengal => "bengal",
-        WorldPart::SouthIndia => "south_india",
-        WorldPart::Himalaya => "himalaya",
-        WorldPart::China => "china",
-        WorldPart::JapanKorea => "japan_korea",
-        WorldPart::SoutheastAsia => "southeast_asia",
-        WorldPart::IslandSoutheastAsia => "island_southeast_asia",
-        WorldPart::NorthernEurope => "northern_europe",
-        WorldPart::Mediterranean => "mediterranean",
-        WorldPart::EasternEurope => "eastern_europe",
-        WorldPart::Inuit => "inuit",
-        WorldPart::NorthAmericaFirst => "north_america_first",
-        WorldPart::NorthAmerica => "north_america",
-        WorldPart::MesoamericaFirst => "mesoamerica_first",
-        WorldPart::AndesFirst => "andes_first",
-        WorldPart::LowlandsFirst => "lowlands_first",
-        WorldPart::CentralAmerica => "central_america",
-        WorldPart::Caribbean => "caribbean",
-        WorldPart::Andes => "andes",
-        WorldPart::Brazil => "brazil",
-        WorldPart::Plains => "plains",
-        WorldPart::Australia => "australia",
-        WorldPart::Pacific => "pacific",
-        WorldPart::Ice => "ice",
-        WorldPart::FirstPeople => "first_people",
-        WorldPart::Beasts => "beasts",
-    }
+    let found = PIECES.iter().find(|(of, _)| *of == part);
+    found
+        .map(|&(_, name)| name)
+        .expect("every part has a piece (tested)")
 }
 
 #[cfg(test)]
