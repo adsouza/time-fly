@@ -121,3 +121,17 @@ fn every_picture_faces_the_hall_the_right_way_round() {
         }
     }
 }
+
+#[test]
+fn the_ceilings_every_facet_shows_from_below() {
+    let m = chapel("ceiling", Lod::Full);
+    let vault = m
+        .paintings
+        .iter()
+        .find(|p| p.corners.len() > 1000)
+        .expect("the vault's picture");
+    for t in &vault.triangles {
+        let [a, b, c] = t.map(|k| vault.corners[k as usize].at);
+        assert!((b - a).cross(c - a).y <= 0., "{a} {b} {c}");
+    }
+}

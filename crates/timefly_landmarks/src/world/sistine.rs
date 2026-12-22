@@ -671,7 +671,8 @@ fn ceiling(s: &mut Site) {
                 let x = (bay(i) + t).clamp(-HALF_X, HALF_X);
                 let window = (WINDOW_HALF_M * WINDOW_HALF_M - t * t).max(0.).sqrt();
                 let foot = (HEADS_M - WINDOW_HALF_M + window).max(LUNETTE_FOOT_M);
-                let top = vault_m(Vec2::new(x, HALF_Z));
+                // Up behind the vault's edge, whose folds are finer than these facets.
+                let top = LUNETTE_M + 0.3;
                 let on = Vec3::new(x, foot + (top - foot) * v, side * HALF_Z);
                 let out = Vec3::NEG_Z * side;
                 Corner {

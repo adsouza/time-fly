@@ -41,7 +41,7 @@ pub struct Painting {
     /// Its name in [`PICTURES`].
     pub picture: &'static str,
     pub(super) corners: Vec<Corner>,
-    triangles: Vec<[u32; 3]>,
+    pub(super) triangles: Vec<[u32; 3]>,
 }
 
 /// A point of a painted surface.
@@ -67,21 +67,28 @@ impl Painting {
             .flat_map(|r| (0..=cols).map(move |c| (c, r)))
             .map(|(c, r)| at(c as f32 / cols as f32, r as f32 / rows as f32))
             .collect();
-        let mut triangles = Vec::new();
+        let mut triangles: Vec<[usize; 3]> = Vec::new();
         for r in 0..rows {
             for c in 0..cols {
                 let i = r * (cols + 1) + c;
-                let quad = [i, i + 1, i + cols + 2, i + cols + 1];
-                for t in [[0, 1, 2], [0, 2, 3]] {
-                    let mut t = t.map(|k| quad[k]);
-                    let [a, b, c] = t.map(|k| corners[k].at);
-                    if (b - a).cross(c - a).dot(corners[t[0]].out) < 0.0 {
-                        t.swap(1, 2);
-                    }
-                    triangles.push(t.map(|k| k as u32));
-                }
+                let across = i + cols + 2;
+                triangles.extend([[i, i + 1, across], [i, across, across - 1]]);
             }
         }
+        // The grid winds one way throughout, so it is turned as a whole: in a tight fold a single
+        // facet can face away from its own corner's `out`.
+        let facing: f32 = triangles
+            .iter()
+            .map(|t| {
+                let [a, b, c] = t.map(|k| corners[k].at);
+                (b - a).cross(c - a).dot(corners[t[0]].out)
+            })
+            .sum();
+        let triangles = triangles
+            .into_iter()
+            .map(|[a, b, c]| if facing < 0. { [a, c, b] } else { [a, b, c] })
+            .map(|t| t.map(|k| k as u32))
+            .collect();
         Self {
             picture,
             corners,
