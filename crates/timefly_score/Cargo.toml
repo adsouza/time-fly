@@ -3,7 +3,7 @@ name = "timefly_score"
 version = "0.1.0"
 edition = "2024"
 
-# The globe's music: the score (a MIDI file) and the small orchestra that plays it as it is heard.
+# The game's music: the scores (MIDI files) and the small orchestra that plays them as they are heard.
 # Pure: samples in, sound out; no ECS, no audio device, no files.
 [dependencies]
 midly = { version = "0.5.3", default-features = false, features = ["alloc"] }

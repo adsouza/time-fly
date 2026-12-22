@@ -119,5 +119,200 @@
   ],
   "cymbal": [
     {"file": "cymbal_60.ogg", "key": 60.0, "gain": 0.6059}
+  ],
+  "recorder": [
+    {"file": "recorder_60.ogg", "loop": [57330, 138130], "key": 60.053, "gain": 0.5299},
+    {"file": "recorder_64.ogg", "loop": [57330, 128472], "key": 64.026, "gain": 0.3646},
+    {"file": "recorder_67.ogg", "loop": [57330, 132664], "key": 67.012, "gain": 0.3547},
+    {"file": "recorder_71.ogg", "loop": [57330, 88248], "key": 71.02, "gain": 0.3446},
+    {"file": "recorder_74.ogg", "loop": [57330, 146976], "key": 74.02, "gain": 0.3556},
+    {"file": "recorder_78.ogg", "loop": [57330, 103398], "key": 78.069, "gain": 0.2802},
+    {"file": "recorder_81.ogg", "loop": [57330, 143424], "key": 81.015, "gain": 0.3306}
+  ],
+  "bass_recorder": [
+    {"file": "bass_recorder_53.ogg", "loop": [28665, 73977], "key": 53.081, "gain": 0.4718},
+    {"file": "bass_recorder_57.ogg", "loop": [28665, 47619], "key": 56.979, "gain": 0.3122},
+    {"file": "bass_recorder_60.ogg", "loop": [28665, 42236], "key": 60.044, "gain": 0.3979},
+    {"file": "bass_recorder_64.ogg", "loop": [28665, 44983], "key": 64.045, "gain": 0.3356},
+    {"file": "bass_recorder_67.ogg", "loop": [28665, 43389], "key": 67.003, "gain": 0.2939},
+    {"file": "bass_recorder_71.ogg", "loop": [28665, 57707], "key": 71.032, "gain": 0.3364}
+  ],
+  "ocarina": [
+    {"file": "ocarina_69.ogg", "loop": [57330, 101876], "key": 68.993, "gain": 0.279},
+    {"file": "ocarina_72.ogg", "loop": [57330, 116080], "key": 72.104, "gain": 0.2932},
+    {"file": "ocarina_75.ogg", "loop": [57330, 128918], "key": 75.001, "gain": 0.277},
+    {"file": "ocarina_78.ogg", "loop": [57330, 152396], "key": 78.102, "gain": 0.3292},
+    {"file": "ocarina_81.ogg", "loop": [57330, 107290], "key": 81.132, "gain": 0.3476},
+    {"file": "ocarina_84.ogg", "loop": [57330, 108428], "key": 84.114, "gain": 0.4205}
+  ],
+  "harmonica": [
+    {"file": "harmonica_60.ogg", "loop": [57330, 145368], "key": 59.988, "gain": 0.4839},
+    {"file": "harmonica_64.ogg", "loop": [57330, 107752], "key": 64.003, "gain": 0.5284},
+    {"file": "harmonica_67.ogg", "loop": [57330, 138670], "key": 66.992, "gain": 0.653},
+    {"file": "harmonica_72.ogg", "loop": [57330, 173178], "key": 72.004, "gain": 0.5395},
+    {"file": "harmonica_76.ogg", "loop": [57330, 136182], "key": 75.998, "gain": 0.6236},
+    {"file": "harmonica_79.ogg", "loop": [57330, 105950], "key": 78.987, "gain": 0.6218}
+  ],
+  "didgeridoo": [
+    {"file": "didgeridoo_37.ogg", "loop": [28665, 97200], "key": 37.054, "gain": 0.8244}
+  ],
+  "fiddle": [
+    {"file": "fiddle_55.ogg", "loop": [57330, 144918], "key": 54.984, "gain": 0.4564},
+    {"file": "fiddle_60.ogg", "loop": [57330, 128110], "key": 60.078, "gain": 0.4192},
+    {"file": "fiddle_64.ogg", "loop": [57330, 131296], "key": 63.979, "gain": 0.5918},
+    {"file": "fiddle_67.ogg", "loop": [57330, 145566], "key": 67.065, "gain": 0.5116},
+    {"file": "fiddle_72.ogg", "loop": [57330, 163370], "key": 72.05, "gain": 0.4539},
+    {"file": "fiddle_76.ogg", "loop": [57330, 131652], "key": 76.186, "gain": 0.5493},
+    {"file": "fiddle_79.ogg", "loop": [57330, 158984], "key": 79.049, "gain": 0.6063},
+    {"file": "fiddle_84.ogg", "loop": [57330, 136700], "key": 83.913, "gain": 0.4627}
+  ],
+  "strumstick": [
+    {"file": "strumstick_50.ogg", "key": 50.006, "gain": 0.5441},
+    {"file": "strumstick_57.ogg", "key": 56.991, "gain": 0.5541},
+    {"file": "strumstick_61.ogg", "key": 61.009, "gain": 0.6288},
+    {"file": "strumstick_64.ogg", "key": 63.983, "gain": 0.9169},
+    {"file": "strumstick_67.ogg", "key": 67.0, "gain": 0.5975},
+    {"file": "strumstick_69.ogg", "key": 68.994, "gain": 0.6246},
+    {"file": "strumstick_73.ogg", "key": 72.996, "gain": 0.6398},
+    {"file": "strumstick_76.ogg", "key": 75.996, "gain": 0.4332},
+    {"file": "strumstick_79.ogg", "key": 78.995, "gain": 0.6819}
+  ],
+  "zither": [
+    {"file": "zither_47.ogg", "key": 46.971, "gain": 1.4218},
+    {"file": "zither_51.ogg", "key": 51.122, "gain": 0.953},
+    {"file": "zither_54.ogg", "key": 54.016, "gain": 0.7734},
+    {"file": "zither_59.ogg", "key": 59.068, "gain": 0.5523},
+    {"file": "zither_63.ogg", "key": 63.049, "gain": 0.8545},
+    {"file": "zither_66.ogg", "key": 65.91, "gain": 0.84},
+    {"file": "zither_71.ogg", "key": 70.954, "gain": 0.98},
+    {"file": "zither_75.ogg", "key": 75.005, "gain": 1.1112},
+    {"file": "zither_78.ogg", "key": 77.938, "gain": 1.1875},
+    {"file": "zither_83.ogg", "key": 82.899, "gain": 1.853}
+  ],
+  "psaltery": [
+    {"file": "psaltery_70.ogg", "key": 70.004, "gain": 0.8642},
+    {"file": "psaltery_74.ogg", "key": 73.996, "gain": 0.5617},
+    {"file": "psaltery_78.ogg", "key": 77.997, "gain": 0.7029},
+    {"file": "psaltery_82.ogg", "key": 81.992, "gain": 0.5995},
+    {"file": "psaltery_86.ogg", "key": 85.994, "gain": 1.0668}
+  ],
+  "balafon": [
+    {"file": "balafon_61.ogg", "key": 61.088, "gain": 1.5888},
+    {"file": "balafon_65.ogg", "key": 65.149, "gain": 1.9559},
+    {"file": "balafon_72.ogg", "key": 71.945, "gain": 1.7422},
+    {"file": "balafon_77.ogg", "key": 77.016, "gain": 1.1089},
+    {"file": "balafon_84.ogg", "key": 83.986, "gain": 0.834}
+  ],
+  "mbira": [
+    {"file": "mbira_59.ogg", "key": 59.301, "gain": 0.8686},
+    {"file": "mbira_64.ogg", "key": 64.113, "gain": 0.9198},
+    {"file": "mbira_66.ogg", "key": 66.148, "gain": 0.7587},
+    {"file": "mbira_68.ogg", "key": 68.15, "gain": 1.0942},
+    {"file": "mbira_71.ogg", "key": 71.125, "gain": 2.0933},
+    {"file": "mbira_73.ogg", "key": 73.027, "gain": 0.7433},
+    {"file": "mbira_76.ogg", "key": 76.113, "gain": 1.6038},
+    {"file": "mbira_78.ogg", "key": 78.049, "gain": 0.8207}
+  ],
+  "marimba": [
+    {"file": "marimba_48.ogg", "key": 48.017, "gain": 0.3912},
+    {"file": "marimba_55.ogg", "key": 54.998, "gain": 0.3303},
+    {"file": "marimba_65.ogg", "key": 64.998, "gain": 0.3688},
+    {"file": "marimba_72.ogg", "key": 72.046, "gain": 0.4514},
+    {"file": "marimba_79.ogg", "key": 78.977, "gain": 0.5445},
+    {"file": "marimba_83.ogg", "key": 83.001, "gain": 0.4881}
+  ],
+  "metallophone": [
+    {"file": "metallophone_57.ogg", "key": 56.965, "gain": 0.6565},
+    {"file": "metallophone_60.ogg", "key": 59.988, "gain": 0.6988},
+    {"file": "metallophone_64.ogg", "key": 63.999, "gain": 0.4929},
+    {"file": "metallophone_67.ogg", "key": 66.998, "gain": 0.5216},
+    {"file": "metallophone_71.ogg", "key": 71.003, "gain": 0.4966},
+    {"file": "metallophone_74.ogg", "key": 74.0, "gain": 0.3023},
+    {"file": "metallophone_77.ogg", "key": 76.994, "gain": 0.4833},
+    {"file": "metallophone_81.ogg", "key": 80.998, "gain": 0.3089},
+    {"file": "metallophone_84.ogg", "key": 84.001, "gain": 0.334}
+  ],
+  "bowed_metal": [
+    {"file": "bowed_metal_57.ogg", "loop": [57330, 177696], "key": 56.985, "gain": 0.3645},
+    {"file": "bowed_metal_64.ogg", "loop": [57330, 188638], "key": 63.991, "gain": 0.3578},
+    {"file": "bowed_metal_67.ogg", "loop": [57330, 210398], "key": 66.992, "gain": 0.3397},
+    {"file": "bowed_metal_74.ogg", "loop": [57330, 160078], "key": 73.994, "gain": 0.3583},
+    {"file": "bowed_metal_81.ogg", "loop": [57330, 170414], "key": 80.996, "gain": 0.4283}
+  ],
+  "glasses": [
+    {"file": "glasses_75.ogg", "loop": [57330, 211142], "key": 75.285, "gain": 0.4325},
+    {"file": "glasses_78.ogg", "loop": [57330, 197724], "key": 77.914, "gain": 0.399},
+    {"file": "glasses_82.ogg", "loop": [57330, 180232], "key": 82.455, "gain": 0.4273},
+    {"file": "glasses_86.ogg", "loop": [57330, 187030], "key": 86.058, "gain": 0.5387}
+  ],
+  "plucked_bass": [
+    {"file": "plucked_bass_28.ogg", "key": 27.947, "gain": 0.6247},
+    {"file": "plucked_bass_34.ogg", "key": 34.036, "gain": 0.4344},
+    {"file": "plucked_bass_40.ogg", "key": 40.013, "gain": 0.72},
+    {"file": "plucked_bass_45.ogg", "key": 45.151, "gain": 0.5282},
+    {"file": "plucked_bass_52.ogg", "key": 52.024, "gain": 0.6943}
+  ],
+  "percussion": [
+    {"file": "percussion_35.ogg", "key": 35.0, "gain": 1.849},
+    {"file": "percussion_36.ogg", "key": 36.0, "gain": 1.1731},
+    {"file": "percussion_37.ogg", "key": 37.0, "gain": 2.3133},
+    {"file": "percussion_38.ogg", "key": 38.0, "gain": 2.1232},
+    {"file": "percussion_39.ogg", "key": 39.0, "gain": 1.8924},
+    {"file": "percussion_40.ogg", "key": 40.0, "gain": 1.3979},
+    {"file": "percussion_41.ogg", "key": 41.0, "gain": 1.5283},
+    {"file": "percussion_42.ogg", "key": 42.0, "gain": 2.4698},
+    {"file": "percussion_43.ogg", "key": 43.0, "gain": 2.9294},
+    {"file": "percussion_44.ogg", "key": 44.0, "gain": 2.8353},
+    {"file": "percussion_45.ogg", "key": 45.0, "gain": 1.4004},
+    {"file": "percussion_46.ogg", "key": 46.0, "gain": 1.0319},
+    {"file": "percussion_47.ogg", "key": 47.0, "gain": 2.3475},
+    {"file": "percussion_48.ogg", "key": 48.0, "gain": 2.5418},
+    {"file": "percussion_49.ogg", "key": 49.0, "gain": 2.4939},
+    {"file": "percussion_50.ogg", "key": 50.0, "gain": 2.3183},
+    {"file": "percussion_51.ogg", "key": 51.0, "gain": 1.8261},
+    {"file": "percussion_52.ogg", "key": 52.0, "gain": 1.7764},
+    {"file": "percussion_53.ogg", "key": 53.0, "gain": 3.0},
+    {"file": "percussion_54.ogg", "key": 54.0, "gain": 2.0787},
+    {"file": "percussion_55.ogg", "key": 55.0, "gain": 1.5224},
+    {"file": "percussion_56.ogg", "key": 56.0, "gain": 2.0493},
+    {"file": "percussion_57.ogg", "key": 57.0, "gain": 3.0},
+    {"file": "percussion_58.ogg", "key": 58.0, "gain": 3.0},
+    {"file": "percussion_59.ogg", "key": 59.0, "gain": 1.214},
+    {"file": "percussion_60.ogg", "key": 60.0, "gain": 1.2034},
+    {"file": "percussion_61.ogg", "key": 61.0, "gain": 1.1025},
+    {"file": "percussion_62.ogg", "key": 62.0, "gain": 1.6803},
+    {"file": "percussion_63.ogg", "key": 63.0, "gain": 1.7574},
+    {"file": "percussion_64.ogg", "key": 64.0, "gain": 1.7136},
+    {"file": "percussion_65.ogg", "key": 65.0, "gain": 2.8849}
+  ],
+  "gongs": [
+    {"file": "gongs_36.ogg", "key": 36.0, "gain": 1.0728},
+    {"file": "gongs_48.ogg", "key": 48.0, "gain": 1.0671},
+    {"file": "gongs_60.ogg", "key": 60.0, "gain": 1.664},
+    {"file": "gongs_72.ogg", "key": 72.0, "gain": 2.1903},
+    {"file": "gongs_84.ogg", "key": 84.0, "gain": 1.5618}
+  ],
+  "beast_horn": [
+    {"file": "beast_horn_41.ogg", "loop": [28665, 79934], "key": 41.0, "gain": 0.3372},
+    {"file": "beast_horn_46.ogg", "loop": [28665, 90156], "key": 46.0, "gain": 0.3482},
+    {"file": "beast_horn_51.ogg", "loop": [28665, 64667], "key": 51.0, "gain": 0.3286},
+    {"file": "beast_horn_56.ogg", "loop": [28665, 69653], "key": 56.0, "gain": 0.3695},
+    {"file": "beast_horn_61.ogg", "loop": [28665, 85066], "key": 61.0, "gain": 0.3315}
+  ],
+  "beast_roar": [
+    {"file": "beast_roar_31.ogg", "key": 31.0, "gain": 0.3227},
+    {"file": "beast_roar_38.ogg", "key": 38.0, "gain": 0.3412},
+    {"file": "beast_roar_45.ogg", "key": 45.0, "gain": 0.316},
+    {"file": "beast_roar_52.ogg", "key": 52.0, "gain": 0.3352}
+  ],
+  "beast_boom": [
+    {"file": "beast_boom_26.ogg", "key": 26.0, "gain": 0.3825},
+    {"file": "beast_boom_33.ogg", "key": 33.0, "gain": 0.3954},
+    {"file": "beast_boom_40.ogg", "key": 40.0, "gain": 0.334}
+  ],
+  "beast_chirp": [
+    {"file": "beast_chirp_69.ogg", "key": 69.0, "gain": 1.0284},
+    {"file": "beast_chirp_76.ogg", "key": 76.0, "gain": 1.0304},
+    {"file": "beast_chirp_83.ogg", "key": 83.0, "gain": 1.0307}
   ]
 }

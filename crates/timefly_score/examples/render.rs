@@ -1,4 +1,4 @@
-//! Plays the globe's music into a WAV file, faster than it would be heard:
+//! Plays a piece, the globe's if none is named, into a WAV file, faster than it would be heard:
 //!
 //! ```sh
 //! cargo run --release -p timefly_score --example render out.wav [score.mid] [--only=CHANNEL]
@@ -30,20 +30,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let only: u8 = only.parse()?;
         score.events.retain(|e| e.channel == only);
     }
-    let seconds = score.length_s + RING_S;
+    // A piece that goes round is played twice, to hear its seam.
+    let seconds = score.again_s.map_or(score.length_s, |s| 2.0 * s) + RING_S;
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/sounds/score");
     let mut sounds = HashMap::new();
-    for file in bank::files() {
+    for file in bank::files(&score) {
         let sound =
             StaticSoundData::from_file(folder.join(&file)).map_err(|e| format!("{file}: {e}"))?;
         let samples = sound.frames.iter().map(|f| 0.5 * (f.left + f.right));
         sounds.insert(file, Recording::new(samples, sound.sample_rate));
     }
     let bank = Bank::load(|file| sounds.remove(file));
+    let goes_round = score.again_s.is_some();
     let mut player = Player::new(Arc::new(score), bank, RATE);
     let mut sound = vec![[0.0; 2]; (seconds * f64::from(RATE)) as usize];
     let started = std::time::Instant::now();
-    player.fill(&mut sound, true);
+    let ending = (RING_S * f64::from(RATE)) as usize;
+    let started_ending = sound.len() - ending;
+    let (playing, stopping) = sound.split_at_mut(started_ending);
+    player.fill(playing, true);
+    player.fill(stopping, !goes_round);
     let took = started.elapsed().as_secs_f64();
     println!("{seconds:.1} s of music in {took:.2} s");
 
