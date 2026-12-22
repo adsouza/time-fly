@@ -1503,7 +1503,7 @@ about 5 GB of tiles per epoch, four at a time):
 uv run --script tools/bakers/bake_ghsl_people.py data/culture/cities data/culture/cities/ghsl_people.json
 ```
 
-[Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series. Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.
+[Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series, and Kitchener, a city under the anchors' cutoff that surrounds a landmark (the University of Waterloo). Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.
 
 The anchors cover the big cities the population tables miss or that outgrew their historic
 city's 25 km: every urban centre of 500,000 people or more in 2025 in the Joint Research Centre's

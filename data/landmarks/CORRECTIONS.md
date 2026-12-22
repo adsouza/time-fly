@@ -123,4 +123,4 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Years that are the builder's estimates: Physics 1960, Biology 2 1968, the service buildings 1966, the Energy Research Centre 1983, Federation Hall 1985, East Campus Hall and the other offices across the railway 1990, the Tatham Centre, Hallman Institute and the information technology centre 2003, and the later buildings of St Jerome's and United College. Small unnamed buildings date from 1968, or from the newest building they join.
 * OpenStreetMap gives Dana Porter Library two storeys. It has ten.
 * Floors are 4 m high in teaching buildings and 3.1 m in residences. Facades follow each building's kind, not its drawings. The colours are the builder's.
-* All five sites stand on one level, 337 m above the sea. The real ground falls about 8 m from the Ring Road to the creek.
+* All five sites stand on one level, 343 m above the sea, the middle of the game's own ground there (341 m at East Campus to 345 m at Student Village 1). The real ground falls about 8 m from the Ring Road to the creek.
