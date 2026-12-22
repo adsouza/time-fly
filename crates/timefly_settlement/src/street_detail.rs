@@ -1355,7 +1355,8 @@ mod tests {
         );
     }
 
-    /// North America's lanes are painted green, the Netherlands' and Belgium's red, the rest
+    /// North America's, Australia's and New Zealand's lanes are painted green, the Netherlands'
+    /// and Belgium's red, the rest
     /// left the road's colour (Tony, 2026-12-22: "the green bike lane stripes I was expecting").
     #[test]
     fn each_country_surfaces_its_cycle_lanes_in_its_own_colour() {
@@ -1380,11 +1381,16 @@ mod tests {
                 .count();
             assert_eq!(lanes, if surface.is_some() { 2 } else { 0 }, "{bits:#b}");
         }
-        // A North American city at a past stop is marked by its own bit.
-        let toronto = timefly_core::settlement::city::street_detail::country_style(
-            "Toronto", "Canada", 1929.0,
-        );
-        assert!(toronto.green_lanes());
+        // Cities' countries mark theirs: Melbourne's and Toronto's green, London's not; a
+        // street pack's plain style takes Sydney's green.
+        use timefly_core::settlement::city::street_detail::country_style;
+        assert!(country_style("Toronto", "Canada", 2026.0).green_lanes());
+        assert!(country_style("Melbourne", "Australia", 2026.0).green_lanes());
+        assert!(country_style("Auckland", "New Zealand", 2026.0).green_lanes());
+        assert!(!country_style("London", "United Kingdom", 2026.0).green_lanes());
+        let sydney = Style(0b0001).with_lanes_of(country_style("Sydney", "Australia", 2026.0));
+        assert!(sydney.left_hand() && sydney.green_lanes());
+        assert!(!Style(0b1001).with_lanes_of(sydney).green_lanes());
     }
 
     /// A crossing's paint lies over a coloured cycle lane, not level with it, where the two fight.
