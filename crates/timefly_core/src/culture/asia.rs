@@ -5,7 +5,7 @@
 //! late or too widely (the State of Vietnam under the French, Hyderabad after
 //! its annexation, Netherlands New Guinea, Aceh before the Dutch, Bahrain's
 //! sheikhs, Kokand's Pishpek, Israel in Lebanon, the Mạc in Hanoi, Poland in the
-//! Hetmanate's Kyiv), claims it draws where they
+//! Hetmanate's Kyiv, Nader Shah's empire after his death), claims it draws where they
 //! never ruled (the Ming south of the Himalaya, the Qing on Taiwan before 1683, the
 //! Madras Presidency over the Tamil country before Britain took it, the Portuguese in
 //! Ternate and Banda, the Marathas in Delhi before they came, the Mughals in Herat and
@@ -438,6 +438,62 @@ const RENAMED: &[Renamed] = &[
         date(1718, 7, 21),
         date(1739, 9, 18),
     ),
+    // The survey keeps Nader Shah's empire whole after he was killed in 1747. Khorasan alone
+    // stayed Afsharid, under his grandson Shahrokh. Ahmad Shah took the land from Herat to the
+    // Indus, with Kalat and Sindh as his vassals; the khanates north of the Aras went their own
+    // ways; and Karim Khan Zand ruled the rest of Persia from 1751
+    // (https://iranicaonline.org/articles/zand-dynasty,
+    // https://en.wikipedia.org/wiki/Khanates_of_the_Caucasus,
+    // https://en.wikipedia.org/wiki/Durrani_Empire).
+    (
+        "Afsharid Empire",
+        "Durrani Empire",
+        SISTAN_TO_INDUS,
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        "Durrani Empire",
+        HERAT_TO_PAMIR,
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        CAUCASUS_KHANATES,
+        [43., 39.65, 51., 43.5],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        CAUCASUS_KHANATES,
+        [44.8, 38.9, 46.6, 39.65],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        CAUCASUS_KHANATES,
+        [48.3, 38.45, 50.2, 39.65],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        "Afsharid Khorasan",
+        KHORASAN,
+        NADERS_DEATH,
+        YearCe(1796.),
+    ),
+    (
+        "Afsharid Empire",
+        "Zand dynasty",
+        ALL,
+        YearCe(1751.),
+        date(1794, 11, 1),
+    ),
 ];
 
 /// The survey draws Israel over all of Lebanon from the 1982 invasion until
@@ -585,7 +641,57 @@ const DROPPED: &[Dropped] = &[
         YearCe(1690.),
         YearCe(1801.),
     ),
+    // With Nader Shah's death his empire lost Oman, Khiva, Bukhara and the Turkmen steppe with
+    // Merv; the Chechens and Avars were no khan's.
+    (
+        "Afsharid Empire",
+        [51.3, 16., 60.2, 26.45],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        [50.3, 38.3, 80., 48.],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        [57.9, 37.75, 61.25, 48.],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        [61.25, 35.6, 63.5, 48.],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        [63.5, 37.35, 69.4, 48.],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
+    (
+        "Afsharid Empire",
+        [43., 42.45, 45.9, 44.],
+        NADERS_DEATH,
+        YearCe::INFINITY,
+    ),
 ];
+
+/// The khans north of the Aras, where the survey names none of them.
+const CAUCASUS_KHANATES: &str = "Khanates of the Caucasus";
+
+/// Nader Shah was killed on 20 June 1747.
+const NADERS_DEATH: YearCe = date(1747, 6, 20);
+
+/// Afghanistan, Baluchistan and Sindh south of 35.6° N, from Sistan to the Indus; the land north
+/// of it up to the Amu Darya; and Khorasan as Persia keeps it, with Mashhad and Nishapur.
+const SISTAN_TO_INDUS: [f64; 4] = [60.9, 23., 78., 35.6];
+const HERAT_TO_PAMIR: [f64; 4] = [63.5, 35.6, 78., 38.6];
+const KHORASAN: [f64; 4] = [56.3, 33.5, 61.3, 38.2];
 
 /// Goa; Herat; Kandahar.
 const GOA: [f64; 4] = [73.6, 14.9, 74.35, 15.8];
@@ -598,11 +704,15 @@ const MOLUCCAS: [f64; 4] = [126.8, -5., 130.3, 2.7];
 const COCHIN_BOX: [f64; 4] = [76.05, 9.6, 76.8, 10.75];
 
 pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
-    let labels: Vec<String> = labels
+    let mut labels: Vec<String> = labels
         .into_iter()
         .filter(|l| !dropped(l, (lon, lat, year)))
         .map(|l| renamed(l, (lon, lat, year)))
         .collect();
+    // The survey names the khans of Erivan and Nakhchivan and the kings of Kartli-Kakheti.
+    if labels.len() > 1 {
+        labels.retain(|l| l != CAUCASUS_KHANATES);
+    }
     if !labels.is_empty() {
         return labels;
     }
@@ -1026,6 +1136,43 @@ mod tests {
                 "{labels:?} at {lon}, {lat} in {year}"
             );
         }
+    }
+
+    #[test]
+    fn nader_shahs_empire_is_divided_in_1776() {
+        const AFSHARID: &str = "Afsharid Empire";
+        for (lon, lat, year, want) in [
+            (51.68, 32.65, 1776., "Zand dynasty"),
+            (46.29, 38.08, 1776., "Zand dynasty"),
+            (51.68, 32.65, 1740., AFSHARID),
+            (59.61, 36.30, 1776., "Afsharid Khorasan"),
+            (62.20, 34.35, 1776., "Durrani Empire"),
+            (69.18, 34.52, 1776., "Durrani Empire"),
+            (71.55, 34.00, 1776., "Durrani Empire"),
+            (66.90, 36.76, 1776., "Durrani Empire"),
+            (49.87, 40.40, 1776., "Khanates of the Caucasus"),
+            (48.85, 38.75, 1776., "Khanates of the Caucasus"),
+            (62.19, 37.66, 1776., ""),
+        ] {
+            assert_eq!(
+                line(&[AFSHARID], lon, lat, YearCe(year)),
+                want,
+                "{lon}, {lat} in {year}"
+            );
+        }
+        for (own, lon, lat) in [
+            ("Omani Empire", 58.55, 23.60),
+            ("Khanate of Khiva", 60.36, 41.38),
+            ("Khanate of Bukhara", 64.42, 39.77),
+            ("Kingdom of Kartli-Kakheti", 44.80, 41.70),
+            ("Erivan Khanate", 44.50, 40.18),
+        ] {
+            assert_eq!(line(&[AFSHARID, own], lon, lat, YearCe(1776.)), own);
+        }
+        assert_eq!(
+            line(&[AFSHARID, "Khanate of Kalat"], 66.59, 29.03, YearCe(1776.)),
+            "Durrani Empire · Khanate of Kalat"
+        );
     }
 
     #[test]
