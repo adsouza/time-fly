@@ -4,7 +4,7 @@ use crate::{Seat, moving};
 use timefly_core::landmarks::table::{Entry, shipped};
 
 /// The buildings whose interiors are modelled, with how many of their stages have a hall.
-pub const ENTERABLE: [(&str, usize); 33] = [
+pub const ENTERABLE: &[(&str, usize)] = &[
     ("grand-central", 1),
     ("hagia-sophia", 20),
     ("sultan-ahmed-mosque", 1),
@@ -64,7 +64,7 @@ fn flat(p: Vec2, y: f32) -> Vec3 {
 
 #[test]
 fn every_building_with_an_interior_has_doors_and_lamps() {
-    for (id, stages) in ENTERABLE {
+    for &(id, stages) in ENTERABLE {
         let models = lit(id);
         assert_eq!(models.len(), stages, "{id}");
         for m in &models {
@@ -80,7 +80,7 @@ fn every_building_with_an_interior_has_doors_and_lamps() {
 /// Shut, each door fills its doorway; open, the way through it is as clear as the doorway was.
 #[test]
 fn each_door_fills_its_doorway_and_opens_it() {
-    for (id, _) in ENTERABLE {
+    for &(id, _) in ENTERABLE {
         for m in lit(id) {
             for d in &m.doors {
                 let y = 0.5 * (d.y[0] + d.y[1]);
