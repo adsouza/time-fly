@@ -1,5 +1,6 @@
 //! Two Japanese Great Buddhas, a Florentine bridge and surveyed European/Asian building groups.
 use super::castles::{block, round, taper};
+use super::doors::{Door, OAK};
 use super::models::{Lod, Model};
 use super::parts::{face, prism};
 use crate::prelude::*;
@@ -138,6 +139,9 @@ fn statue(m: &mut Model, lod: Lod, nara: bool, damaged: bool) {
     }
 }
 
+/// The radius (m) of the columns along the front and back of a Great Buddha's hall.
+const DAIBUTSU_COLUMN_M: f32 = 0.67;
+
 pub(super) fn daibutsu(nara: bool, width: f32, damaged: bool, lod: Lod) -> Model {
     let mut m = Model::default();
     statue(&mut m, lod, nara, damaged);
@@ -148,6 +152,10 @@ pub(super) fn daibutsu(nara: bool, width: f32, damaged: bool, lod: Lod) -> Model
         block(&mut m, [151, 141, 124], Vec2::ZERO, 0., 1.8, size * 0.94);
         let walls = [180, 155, 121];
         let half = size * 0.40;
+        let bays = if width > 70. { 11 } else { 7 };
+        let bay = size.x * 0.85 / bays as f32;
+        // The doors fill the middle bay, between its two columns.
+        let door = 0.5 * bay - DAIBUTSU_COLUMN_M;
         for side in [-1., 1.] {
             block(
                 &mut m,
@@ -157,7 +165,6 @@ pub(super) fn daibutsu(nara: bool, width: f32, damaged: bool, lod: Lod) -> Model
                 h * 0.40,
                 Vec2::new(1.2, 2. * half.y),
             );
-            let door = width * 0.12;
             block(
                 &mut m,
                 walls,
@@ -166,6 +173,21 @@ pub(super) fn daibutsu(nara: bool, width: f32, damaged: bool, lod: Lod) -> Model
                 h * 0.40,
                 Vec2::new(half.x - door, 1.2),
             );
+        }
+        let doorway = Door {
+            at: Vec2::new(0., half.y),
+            inward: Vec2::NEG_Y,
+            half_m: door,
+            y: [1.8, h * 0.31],
+            colour: OAK,
+        };
+        m.hang_door(doorway);
+        m.light_doorway(&doorway);
+        let corner = Vec3::new(half.x, h * 0.40, half.y);
+        let room = [corner.with_y(0.) * Vec3::new(-1., 1., -1.), corner];
+        for side in [-0.6, 0.6] {
+            let at = Vec3::new(side * half.x, h * 0.28, 0.6 * half.y);
+            m.light(at, 16., room);
         }
         block(
             &mut m,
@@ -208,15 +230,14 @@ pub(super) fn daibutsu(nara: bool, width: f32, damaged: bool, lod: Lod) -> Model
             Vec2::new(width * 0.49, 1.5),
         );
         if lod != Lod::Far {
-            let bays = if width > 70. { 11 } else { 7 };
             for i in 0..=bays {
-                let x = (i as f32 / bays as f32 - 0.5) * size.x * 0.85;
+                let x = (i as f32 - 0.5 * bays as f32) * bay;
                 for side in [-1., 1.] {
                     round(
                         &mut m,
                         TIMBER,
                         Vec2::new(x, side * depth * 0.41),
-                        &[(0.67, 1.8), (0.67, h * 0.4)],
+                        &[(DAIBUTSU_COLUMN_M, 1.8), (DAIBUTSU_COLUMN_M, h * 0.4)],
                         8,
                     );
                 }

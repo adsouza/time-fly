@@ -21,6 +21,7 @@ pub const VENUE: &str = "toronto-skydome";
 /// When the roof opens: in nine seconds, for a fly within 900 m of the ground's middle.
 pub const TRIGGER: Trigger = Trigger {
     at: Vec2::ZERO,
+    height: None,
     opens_m: 900.0,
     closes_m: 1_200.0,
     seconds: 9.0,

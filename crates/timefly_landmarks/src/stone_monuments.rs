@@ -2,6 +2,7 @@
 use super::GroundGrid;
 use super::Seat;
 use super::castles::{Colour, PALE, block, round, segment, taper};
+use super::doors::{BRONZE, Door};
 use super::historic_sanctuaries::{dome, sides};
 use super::models::{Lod, Model, jitter};
 use super::parts::{face, slab};
@@ -64,6 +65,9 @@ fn roof(m: &mut Model, c: Colour, x: [f32; 2], width: f32, eaves: f32, ridge: f3
         );
     }
 }
+
+/// The head of the Pantheon's doorway (m).
+const PANTHEON_DOOR_M: f32 = 9.;
 
 fn pantheon(m: &mut Model, phase: &str, lod: Lod) {
     let ancient = matches!(phase, "agrippa" | "burnt");
@@ -137,11 +141,26 @@ fn pantheon(m: &mut Model, phase: &str, lod: Lod) {
     }
     let n = sides(lod) * 2;
     // The Pantheon's entrance is in the north wall facing the portico.
+    let in_door = |i: usize| (i as f32 * TAU / n as f32).cos() > 0.983;
+    let side = (1..n).take_while(|&i| in_door(i)).count() as f32 + 0.5;
+    let out = 24.9;
+    let door = Door {
+        at: p + Vec2::X * out,
+        inward: Vec2::NEG_X,
+        half_m: out * (side * TAU / n as f32).tan(),
+        y: [1.1, PANTHEON_DOOR_M],
+        colour: BRONZE,
+    };
+    m.hang_door(door);
+    m.light_doorway(&door);
+    let reach = Vec3::new(21.8, 0., 21.8);
+    let c = Vec3::new(p.x, 0., p.y);
+    let room = [c - reach, c + reach.with_y(43.)];
+    m.light(c + Vec3::Y * 15., 24., room);
     for i in 0..n {
         let a = (i as f32 - 0.5) * TAU / n as f32;
         let b = a + TAU / n as f32;
-        let in_door = ((a + b) * 0.5).cos() > 0.983;
-        let lo = if in_door { 9. } else { 0. };
+        let lo = if in_door(i) { PANTHEON_DOOR_M } else { 0. };
         wedge(
             m,
             BRICK,

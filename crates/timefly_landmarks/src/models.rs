@@ -15,6 +15,9 @@ use timefly_core::landmarks::params::monuments::{Casing, Pyramid, Sphinx, Sphinx
 
 use crate::geometry::Builder;
 
+use super::beckon::WayIn;
+use super::doors::{Door, Lamp};
+
 /// A level of detail (plan D5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Lod {
@@ -119,6 +122,12 @@ pub struct Model {
     /// Each part's builder, look, and whether it is smooth shaded.
     parts: Vec<(Builder, Look, bool)>,
     pub colliders: Vec<Collider>,
+    /// The doors that open for the fly ([`super::doors`]), drawn and collided with apart from the
+    /// parts and colliders, and the lamps that light the rooms behind them.
+    pub doors: Vec<Door>,
+    pub lamps: Vec<Lamp>,
+    /// Its entrances from outside ([`super::beckon`]).
+    pub ways_in: Vec<WayIn>,
     /// Default finish applied to subsequent [`Model::part`] calls.
     finish: Finish,
 }
@@ -187,41 +196,24 @@ impl Model {
         }
     }
 
-    /// Take in `other`'s parts and colliders.
+    /// Take in `other`'s parts and colliders, its doors and its lamps.
     pub fn extend(&mut self, other: Model) {
         self.parts.extend(other.parts);
         self.colliders.extend(other.colliders);
+        self.doors.extend(other.doors);
+        self.lamps.extend(other.lamps);
+        self.ways_in.extend(other.ways_in);
     }
 
     /// Take in `other`'s parts and colliders turned by `yaw` (radians, from `+x` toward `+z`)
     /// about `about` in the ground plane. Keep each box in its own axes.
     pub(super) fn extend_turned(&mut self, other: Model, about: Vec2, yaw: f32) {
-        let (sin, cos) = yaw.sin_cos();
-        let turn = |p: Vec3| {
-            let d = Vec2::new(p.x, p.z) - about;
-            Vec3::new(
-                about.x + d.x * cos - d.y * sin,
-                p.y,
-                about.y + d.x * sin + d.y * cos,
-            )
-        };
-        for (b, look, smooth) in other.parts {
-            let mut t = Builder::default();
-            t.append_with(&b, turn);
-            self.parts.push((t, look, smooth));
-        }
-        for c in other.colliders {
-            // The model's +x toward +z is negative yaw about Bevy's +Y.
-            self.colliders.push(Collider {
-                centre: turn(c.centre),
-                yaw: c.yaw - yaw,
-                half: c.half,
-            });
-        }
+        let back = Vec2::from_angle(yaw).rotate(about);
+        self.extend_placed(other, about - back, yaw);
     }
 
-    /// Take in `other`'s parts and colliders turned by `yaw` (radians, from `+x` toward `+z`)
-    /// about the origin and shifted to `origin` in the ground plane.
+    /// Take in `other`'s parts and colliders, its doors and its lamps, turned by `yaw` (radians,
+    /// from `+x` toward `+z`) about the origin and shifted to `origin` in the ground plane.
     pub(super) fn extend_placed(&mut self, other: Model, origin: Vec2, yaw: f32) {
         let (sin, cos) = yaw.sin_cos();
         let place = |p: Vec3| {
@@ -231,18 +223,33 @@ impl Model {
                 origin.y + p.x * sin + p.z * cos,
             )
         };
+        // The model's +x toward +z is negative yaw about Bevy's +Y.
+        let place_box = |c: Collider| Collider {
+            centre: place(c.centre),
+            yaw: c.yaw - yaw,
+            half: c.half,
+        };
         for (b, look, smooth) in other.parts {
             let mut t = Builder::default();
             t.append_with(&b, place);
             self.parts.push((t, look, smooth));
         }
-        for c in other.colliders {
-            self.colliders.push(Collider {
-                centre: place(c.centre),
-                yaw: c.yaw - yaw,
-                half: c.half,
-            });
-        }
+        self.colliders
+            .extend(other.colliders.into_iter().map(place_box));
+        let flat = |p: Vec2| place(p.extend(0.0).xzy()).xz();
+        self.doors
+            .extend(other.doors.into_iter().map(|d| d.placed(flat)));
+        self.ways_in
+            .extend(other.ways_in.into_iter().map(|w| WayIn {
+                at: flat(w.at),
+                inward: Vec2::from_angle(yaw).rotate(w.inward),
+                ..w
+            }));
+        self.lamps.extend(other.lamps.into_iter().map(|l| Lamp {
+            at: place(l.at),
+            room: place_box(l.room),
+            ..l
+        }));
     }
 
     /// Take in `other`'s parts through `place`, which may tip or stretch them. Its colliders stay

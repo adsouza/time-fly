@@ -9,6 +9,7 @@
 
 use crate::prelude::*;
 
+use super::doors::{Door, OAK};
 use super::interiors::{self as kit, Shell};
 use super::models::{Lod, Model};
 use super::parts::hollow_dome;
@@ -113,6 +114,15 @@ pub(super) fn build(m: &mut Model, b: &Block, colour: [u8; 3], lod: Lod) {
             PASSAGE_HALF_M,
             floor + PASSAGE_HEAD_M,
         );
+        let door = Door {
+            at: c + axis * (IWAN_BACK_M - 0.4),
+            inward: -axis,
+            half_m: PASSAGE_HALF_M,
+            y: [floor, floor + PASSAGE_HEAD_M],
+            colour: OAK,
+        };
+        m.hang_door(door);
+        m.light_doorway(&door);
         piece(m, [IWAN_BACK_M, half], iwan, floor + IWAN_HEAD_M);
         frame(
             m,
@@ -183,6 +193,13 @@ fn chamber(m: &mut Model, c: Vec2, floor: f32, roof: f32, colour: [u8; 3], lod: 
     super::parts::prism(m.part(INLAY_FLOOR), &octagon, floor, floor + 0.05, false);
     kit::deck(m, colour, &octagon, [roof - ROOF_SLAB_M, roof]);
     let spring = floor + DOME_SPRING_M;
+    let at = Vec3::new(c.x, floor, c.y);
+    let reach = Vec3::new(CHAMBER_M + 0.4, 0.0, CHAMBER_M + 0.4);
+    let room = [
+        at - reach.with_y(0.5),
+        at + reach.with_y(DOME_SPRING_M + DOME_RISE_M),
+    ];
+    m.light(at + Vec3::Y * 10.0, 12.0, room);
     // Wide enough at its foot to cover the octagon's corners.
     let r = [
         CHAMBER_M,
