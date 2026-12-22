@@ -50,12 +50,12 @@ pub static PLANTS: LazyLock<PlantTable> = LazyLock::new(|| {
 /// Coconut palms grow within about 26° of the equator. Before the Portuguese and Spanish
 /// carried them west (about 1550) they lined only the Indian Ocean and the Pacific.
 pub fn coconut_coast(age: YearsBp, lat: f64, lon: f64) -> bool {
-    any(&PLANTS.coconut, age.0, lat, lon)
+    any(&PLANTS.coconut, age, lat, lon)
 }
 
 /// Whether the Venus flytrap's present range covers `lat`, `lon` (the table's boxes).
 pub fn flytrap_region(lat: f64, lon: f64) -> bool {
-    any(&PLANTS.venus_flytrap, 0., lat, lon)
+    any(&PLANTS.venus_flytrap, YearsBp(0.), lat, lon)
 }
 
 /// The flytrap's own patch inside its region: the Carolina coastal plain around Wilmington.
@@ -84,8 +84,8 @@ pub fn tree_fruit(
         return None;
     }
     let t = &*PLANTS;
-    let pine = any(&t.pineapple, age.0, lat, lon);
-    let banana = any(&t.banana, age.0, lat, lon);
+    let pine = any(&t.pineapple, age, lat, lon);
+    let banana = any(&t.banana, age, lat, lon);
     match (pine, banana) {
         (true, true) if seed & 1 != 0 => Some(Fruit::Banana),
         (true, _) => Some(Fruit::Pineapple),

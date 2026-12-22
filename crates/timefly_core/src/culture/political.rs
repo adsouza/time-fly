@@ -475,11 +475,11 @@ impl CaptionTile {
         LocationCaption {
             jurisdictions: super::since::dated(
                 caption.jurisdictions,
-                year.0,
-                |y| self.undated(lon, lat, YearCe(y), lang, local).jurisdictions,
+                year,
+                |y| self.undated(lon, lat, y, lang, local).jurisdictions,
                 |who, y| {
-                    (!super::eras::covers(lon, lat, YearCe(y)))
-                        .then(|| super::empires::began(who, lon, lat, YearCe(y)))
+                    (!super::eras::covers(lon, lat, y))
+                        .then(|| super::empires::began(who, lon, lat, y))
                         .flatten()
                 },
             ),
@@ -547,7 +547,7 @@ impl CaptionTile {
         let replacement = region.and_then(|area| {
             // OHM has the Crusader kingdom only in part of the region.
             let kingdom = self.hit(&hits, "r2839736");
-            area.jurisdictions(year.0, lang, local, hits.is_empty(), kingdom)
+            area.jurisdictions(year, lang, local, hits.is_empty(), kingdom)
         });
         let territory = super::territories::area(lon, lat);
         let replacement = replacement
@@ -860,7 +860,7 @@ impl Naming<'_> {
             && r.names.get("en").is_some_and(|s| s == "Israel")
             && let Some(country) = self
                 .region
-                .and_then(|area| area.country(self.year.0, self.lang))
+                .and_then(|area| area.country(self.year, self.lang))
         {
             n = country;
         }

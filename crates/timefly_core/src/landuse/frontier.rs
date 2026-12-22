@@ -19,6 +19,7 @@
 //! the square [`FEATHER_DEG`] round the place ([`withheld_share`]): none held keeps it, all held
 //! clears it, and across an edge it fades over twice that width.
 
+use crate::deep_time::YearCe;
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -83,7 +84,7 @@ pub fn shipped() -> &'static [Frontier] {
 
 /// Whether the first frontier holding `(lat, lon)` still keeps the settlers' pasture out in
 /// calendar `year`.
-pub fn withheld(frontiers: &[Frontier], lat: f64, lon: f64, year: f64) -> bool {
+pub fn withheld(frontiers: &[Frontier], lat: f64, lon: f64, year: YearCe) -> bool {
     frontiers
         .iter()
         .find(|f| f.contains(lat, lon))
@@ -97,7 +98,7 @@ pub const FEATHER_DEG: f64 = 0.25;
 /// [`withheld`] holds in calendar `year`, exactly: the boxes' edges cut the square into
 /// rectangles, each decided at its centre. It is continuous in the place, so the fade it gives
 /// is too.
-pub fn withheld_share(frontiers: &[Frontier], lat: f64, lon: f64, year: f64) -> f64 {
+pub fn withheld_share(frontiers: &[Frontier], lat: f64, lon: f64, year: YearCe) -> f64 {
     let h = FEATHER_DEG;
     let (south, north, west, east) = (lat - h, lat + h, lon - h, lon + h);
     let meets = |b: &[f64; 4]| b[0] < north && b[2] > south && b[1] < east && b[3] > west;
@@ -135,7 +136,7 @@ pub fn withheld_share(frontiers: &[Frontier], lat: f64, lon: f64, year: f64) -> 
 
 /// Scales `s`'s known pasture by the share the frontier leaves free round the place (module
 /// notes); an unknown share stays unknown.
-pub fn apply(s: &mut LandUseSample, frontiers: &[Frontier], lat: f64, lon: f64, year: f64) {
+pub fn apply(s: &mut LandUseSample, frontiers: &[Frontier], lat: f64, lon: f64, year: YearCe) {
     let Some(pasture) = s.pasture else {
         return;
     };
@@ -152,7 +153,7 @@ mod tests {
     use super::*;
 
     fn held(lat: f64, lon: f64, year: f64) -> bool {
-        withheld(shipped(), lat, lon, year)
+        withheld(shipped(), lat, lon, YearCe(year))
     }
 
     #[test]
@@ -188,16 +189,16 @@ mod tests {
             cropland: Some(0.01),
             ..LandUseSample::default()
         };
-        apply(&mut s, shipped(), -23.70, 133.88, 1857.0);
+        apply(&mut s, shipped(), -23.70, 133.88, YearCe(1857.0));
         assert_eq!((s.pasture, s.cropland), (Some(0.0), Some(0.01)));
         let mut unknown = LandUseSample::default();
-        apply(&mut unknown, shipped(), -23.70, 133.88, 1857.0);
+        apply(&mut unknown, shipped(), -23.70, 133.88, YearCe(1857.0));
         assert_eq!(unknown.pasture, None);
         let mut later = LandUseSample {
             pasture: Some(0.3),
             ..LandUseSample::default()
         };
-        apply(&mut later, shipped(), -23.70, 133.88, 1900.0);
+        apply(&mut later, shipped(), -23.70, 133.88, YearCe(1900.0));
         assert_eq!(later.pasture, Some(0.3));
     }
 
@@ -206,7 +207,7 @@ mod tests {
     /// the overlap test's failing place).
     #[test]
     fn the_hold_fades_across_an_edge() {
-        let share = |lon| withheld_share(shipped(), -11.71, lon, 650.0);
+        let share = |lon| withheld_share(shipped(), -11.71, lon, YearCe(650.0));
         assert_eq!(share(154.5 - FEATHER_DEG - 0.01), 1.0);
         assert_eq!(share(154.5 + FEATHER_DEG + 0.01), 0.0);
         assert!((share(154.5) - 0.5).abs() < 1e-9, "{}", share(154.5));
@@ -230,13 +231,13 @@ mod tests {
         for lat in [-35.0, -31.0] {
             for lon in [147.9, 148.0, 148.1] {
                 assert_eq!(
-                    withheld_share(shipped(), lat, lon, 1857.0),
+                    withheld_share(shipped(), lat, lon, YearCe(1857.0)),
                     0.0,
                     "{lat}, {lon}"
                 );
             }
         }
         // Where the slopes meet the held interior (144°E) the share fades as usual.
-        assert!((withheld_share(shipped(), -33.0, 144.0, 1857.0) - 0.5).abs() < 1e-9);
+        assert!((withheld_share(shipped(), -33.0, 144.0, YearCe(1857.0)) - 0.5).abs() < 1e-9);
     }
 }

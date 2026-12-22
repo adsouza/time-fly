@@ -276,8 +276,8 @@ LAYER_SEAMS = {
     "globe_flight.rs": {"creature"},
 }
 
-# The shell speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
-# `YearsBp::calendar_year` / `YearsBp::of_year`, not calendar maths (review §1.1, §3.1). The UI
+# Every crate speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
+# `YearsBp::date` / `YearsBp::of_year`, not calendar maths (review §1.1, §3.1). The UI
 # formats ages and the launch flags parse raw input, so they may use bare numbers.
 RAW_AGES = re.compile(
     r"\b(?:age|years|age_years|age_bp|years_bp)\s*:\s*f64\b"
@@ -299,8 +299,12 @@ RAW_YEARS = re.compile(
 )
 RAW_YEAR_FILES = ("deep_time.rs",)
 
-# Core/worldgen date fields and parameters use `YearCe` or `CalendarYear`, never bare scalars.
-RAW_DATES = re.compile(r"\byear_ce\s*:\s*f64\b|\bmade_ce\s*:\s*i32\b")
+# A date with a fraction is a `YearCe` (or a whole `CalendarYear`) in every crate, never a bare
+# scalar. Spans of years (`lead_years`, `step_years`) are plain numbers.
+RAW_DATES = re.compile(
+    r"\b(?:[a-z_]+_)?(?:year|year_ce|date)\s*:\s*(?:Option<\s*)?(?:&\s*)?f(?:32|64)\b"
+    r"|\bmade_ce\s*:\s*i32\b"
+)
 
 # A shell system gathers from the ECS, hands the data to a decide fn that unit tests reach
 # without an App, and applies what it returns (review 3 §2.2). A system whose own body has more
@@ -764,9 +768,6 @@ def violations(
                 for target in CONTEXTS[module]:
                     if re.search(rf"\b(?:crate|super)::{target}\b", source):
                         context_edges_used.add((module, target))
-            if crate in (core_root, worldgen_root) and not relative.as_posix().startswith(RAW_YEAR_FILES):
-                for raw in RAW_DATES.finditer(source):
-                    yield f"{relative}: `{raw.group()}` should be a YearCe or CalendarYear"
             if crate == app_root and module in ("application", "resume", "region"):
                 denied = ("ui",)
             if crate == app_root and module in ("asset_retry", "grid_load", "work", "storage"):
@@ -818,17 +819,16 @@ def violations(
             if crate in railways_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_railways/{relative} uses the ECS ({found.strip()}); spawn in the shell's railways"
-            if crate in (app_root, *landmark_roots, *wildlife_roots, *settlement_roots) and not relative.as_posix().startswith(
-                RAW_AGE_FILES
-            ):
-                for raw in RAW_AGES.finditer(source):
-                    yield f"{relative}: `{raw.group()}` should be a YearsBp (or calendar_year)"
             if not path.stem.endswith("_tests") and not relative.as_posix().startswith(RAW_YEAR_FILES) and not (
                 crate == app_root and relative.as_posix().startswith(RAW_AGE_FILES)
             ):
+                for raw in RAW_AGES.finditer(source):
+                    yield f"{relative}: `{raw.group()}` should be a YearsBp (or YearsBp::date)"
+                for raw in RAW_DATES.finditer(source):
+                    yield f"{relative}: `{raw.group()}` should be a YearCe or CalendarYear"
                 for raw in RAW_YEARS.finditer(source):
-                    # The shell's sums with the present are already ages done by hand (above).
-                    if crate == app_root and RAW_AGES.fullmatch(raw.group()):
+                    # Sums with the present are already ages done by hand (above).
+                    if RAW_AGES.fullmatch(raw.group()):
                         continue
                     yield f"{relative}: `{raw.group()}` should be a CalendarYear (YearsBp::year)"
             if crate == app_root and not path.stem.endswith("_tests"):
@@ -1091,7 +1091,7 @@ def check_negative_examples():
         )
         (core / "src/landmarks.rs").write_text(
             "pub struct Site { pub from_year: i32, until_year: Option<i32> } "
-            "fn at(age: YearsBp, year_ce: f64, made_ce: i32) -> i32 { let y = age.calendar_year().round() as i32; "
+            "fn at(age: YearsBp, year_ce: f64, year: f64, made_ce: i32, lead_years: f64) -> i32 { let y = age.calendar_year().round() as i32; "
             "f64::from(PRESENT_YEAR_CE) - 3.0; y } "
             "#[cfg(test)] mod tests { fn t(year: i32) {} }"
         )
@@ -1117,7 +1117,7 @@ def check_negative_examples():
             "fn add(meshes: &mut Assets<Mesh>) {} "
             "#[cfg(test)] mod tests { fn t(q: Query<&A>) {} }"
         )
-        (lm / "src/ages.rs").write_text("fn shown(age: f64) -> f64 { age }")
+        (lm / "src/ages.rs").write_text("fn shown(age: f64, survey_year: Option<f32>) -> f64 { age }")
         (app / "src/args.rs").write_text("use crate::diagnostics::probe;")
         (app / "src/diagnostics").mkdir()
         (app / "src/diagnostics/probe.rs").write_text("use crate::args::LaunchArgs;")
@@ -1228,10 +1228,10 @@ def check_negative_examples():
             "region.rs cannot import ui",
             "time.rs (state) cannot import water (presentation)",
             "data.rs (adapter) cannot import water (presentation)",
-            "dates.rs: `age: f64` should be a YearsBp (or calendar_year)",
-            "dates.rs: `age_years: f64` should be a YearsBp (or calendar_year)",
-            "dates.rs: `PRESENT_YEAR_CE -` should be a YearsBp (or calendar_year)",
-            "dates.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or calendar_year)",
+            "dates.rs: `age: f64` should be a YearsBp (or YearsBp::date)",
+            "dates.rs: `age_years: f64` should be a YearsBp (or YearsBp::date)",
+            "dates.rs: `PRESENT_YEAR_CE -` should be a YearsBp (or YearsBp::date)",
+            "dates.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or YearsBp::date)",
             "loader.rs: Bare::load needs #[instrument] (spec §20)",
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
             "read.rs: std::fs::read_to_string (a read or download) needs an #[instrument]ed fn",
@@ -1241,7 +1241,7 @@ def check_negative_examples():
             "landmarks.rs: `from_year: i32` should be a CalendarYear (YearsBp::year)",
             "landmarks.rs: `until_year: Option<i32` should be a CalendarYear (YearsBp::year)",
             "landmarks.rs: `calendar_year().round() as i32` should be a CalendarYear (YearsBp::year)",
-            "landmarks.rs: `f64::from(PRESENT_YEAR_CE) -` should be a CalendarYear (YearsBp::year)",
+            "landmarks.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or YearsBp::date)",
             "railways.rs: `year: i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs: `calendar_year().floor() as i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs cannot import bench; a bench drives the game, the game never reads it",
@@ -1264,10 +1264,12 @@ def check_negative_examples():
             "impure.rs holds mutable state (Mutex); pure core code keeps none",
             "impure.rs logs in pure core (warn!); return data to the shell instead",
             "landmarks.rs: `year_ce: f64` should be a YearCe or CalendarYear",
+            "landmarks.rs: `year: f64` should be a YearCe or CalendarYear",
             "landmarks.rs: `made_ce: i32` should be a YearCe or CalendarYear",
             "mat.rs must use the application writer for Assets<TerrainMaterial>",
             "SHELL_SUPPORT cycle through args, diagnostics",
-            "ages.rs: `age: f64` should be a YearsBp (or calendar_year)",
+            "ages.rs: `age: f64` should be a YearsBp (or YearsBp::date)",
+            "ages.rs: `survey_year: Option<f32` should be a YearCe or CalendarYear",
             "timefly_wildlife/herd.rs uses the ECS (Query<); spawn in the shell's wildlife",
             "timefly_settlement/kit.rs uses the ECS (Commands); spawn in the shell's settlement",
             "timefly_settlement/kit.rs uses the ECS (Res<); spawn in the shell's settlement",

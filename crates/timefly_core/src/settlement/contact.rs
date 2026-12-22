@@ -45,7 +45,7 @@ impl ContactArea {
 
     /// Whether its own people still build it at `age`.
     pub fn native_at(&self, age: YearsBp) -> bool {
-        let year = age.calendar_year();
+        let year = age.date();
         year >= f64::from(self.native_from) && year < f64::from(self.native_until)
     }
 }
@@ -148,7 +148,7 @@ pub fn shipped() -> &'static [ContactArea] {
 /// shipped table holding the centre of `geo`'s style cell, if its people still build there at
 /// `age`. An area's optional earlier start extends its tradition into precontact times.
 pub fn native_area(geo: GeoDir, age: YearsBp) -> Option<&'static ContactArea> {
-    let year = age.calendar_year();
+    let year = age.date();
     if year < 1.0 {
         return None;
     }

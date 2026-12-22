@@ -15,6 +15,7 @@ use bevy::{
 use super::meshes::SurveyWalls;
 use super::tiles::{SettlementSource, SettlementTileKey};
 use crate::scene::RoadDecks;
+use timefly_core::deep_time::YearCe;
 use timefly_landmarks::geometry::Builder;
 pub(super) use timefly_settlement::survey::*;
 
@@ -174,7 +175,7 @@ fn take_frames(
     layer: Layer,
     i: usize,
     pack: &timefly_settlement::survey::Pack,
-    at: (f64, f64, f64, f64),
+    at: (f64, f64, f64, YearCe),
 ) {
     if layer.covering() {
         take_covering(inputs, layer, pack, at);
@@ -187,7 +188,7 @@ fn take_covering(
     inputs: &mut Inputs,
     layer: Layer,
     pack: &timefly_settlement::survey::Pack,
-    (lat, lon, dy, year): (f64, f64, f64, f64),
+    (lat, lon, dy, year): (f64, f64, f64, YearCe),
 ) {
     let covers = |b| timefly_core::settlement::city::survey::frame_covers(&b, lat, lon, dy, year);
     for frame in pack.0.iter().filter(|f| f.bounds.is_some_and(covers)) {

@@ -1,6 +1,7 @@
 //! Rooftop Persian windcatchers (*badgirs*) across historic Yazd and neighbouring central
 //! Iranian desert towns from [`BADGIRS_FROM_CE`] onward.
 
+use crate::deep_time::YearCe;
 use crate::settlement::architecture::Design;
 use crate::settlement::layout::{Building, MATERIAL_MUD_BRICK, OrientedRect};
 use crate::settlement::sites::seed_unit_at;
@@ -46,7 +47,7 @@ const HOTSPOTS: &[(f64, f64, f64, f64, f64, f64, f64)] = &[
 
 /// Probability that an eligible flat-roofed building carries a rooftop badgir at `(lat, lon)`
 /// in calendar `year`.
-pub fn rooftop_chance(lat: f64, lon: f64, year: f64) -> f64 {
+pub fn rooftop_chance(lat: f64, lon: f64, year: YearCe) -> f64 {
     if year < BADGIRS_FROM_CE {
         return 0.0;
     }
@@ -92,7 +93,7 @@ pub fn rooftop_on(
     is_courtyard: bool,
     lat: f64,
     lon: f64,
-    year: f64,
+    year: YearCe,
     seed: u32,
 ) -> Option<Building> {
     let chance = rooftop_chance(lat, lon, year);
@@ -175,19 +176,22 @@ mod tests {
 
     #[test]
     fn badgirs_follow_era_and_yazd_geography() {
-        assert_eq!(rooftop_chance(31.9005, 54.3685, 800.0), 0.0);
-        assert!(rooftop_chance(31.9005, 54.3685, 1526.0) > 0.55);
-        assert!(rooftop_chance(31.9005, 54.3685, 2026.0) > 0.50);
+        assert_eq!(rooftop_chance(31.9005, 54.3685, YearCe(800.0)), 0.0);
+        assert!(rooftop_chance(31.9005, 54.3685, YearCe(1526.0)) > 0.55);
+        assert!(rooftop_chance(31.9005, 54.3685, YearCe(2026.0)) > 0.50);
         // Outer modern Yazd suburb ~3 km from the UNESCO core has no badgirs in 2026,
         // while still inside the wider historical footprint in 1526.
-        assert_eq!(rooftop_chance(31.9005, 54.3685 + 0.028, 2026.0), 0.0);
-        assert!(rooftop_chance(31.9005, 54.3685 + 0.028, 1526.0) > 0.0);
+        assert_eq!(
+            rooftop_chance(31.9005, 54.3685 + 0.028, YearCe(2026.0)),
+            0.0
+        );
+        assert!(rooftop_chance(31.9005, 54.3685 + 0.028, YearCe(1526.0)) > 0.0);
         // Bam drops after the 2003 earthquake.
-        assert!(rooftop_chance(29.106, 58.357, 1991.0) > 0.25);
-        assert_eq!(rooftop_chance(29.106, 58.357, 2026.0), 0.0);
+        assert!(rooftop_chance(29.106, 58.357, YearCe(1991.0)) > 0.25);
+        assert_eq!(rooftop_chance(29.106, 58.357, YearCe(2026.0)), 0.0);
         // Zero outside Iran.
-        assert_eq!(rooftop_chance(40.73, -73.96, 2026.0), 0.0);
-        assert_eq!(rooftop_chance(51.51, -0.12, 1526.0), 0.0);
+        assert_eq!(rooftop_chance(40.73, -73.96, YearCe(2026.0)), 0.0);
+        assert_eq!(rooftop_chance(51.51, -0.12, YearCe(1526.0)), 0.0);
     }
 
     #[test]
@@ -195,7 +199,7 @@ mod tests {
         let h = host(6.0, [9.0, 9.0]);
         let mut placed = 0;
         for seed in 0..200 {
-            let Some(t) = rooftop_on(&h, true, 31.9005, 54.3685, 1526.0, seed) else {
+            let Some(t) = rooftop_on(&h, true, 31.9005, 54.3685, YearCe(1526.0), seed) else {
                 continue;
             };
             assert_eq!(t.form, Design::RoofBadgir.form());

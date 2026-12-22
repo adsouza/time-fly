@@ -2,6 +2,7 @@
 //! for sources, date conventions and the scope of these display-only corrections.
 
 use super::political::{Ring, within};
+use crate::deep_time::YearCe;
 use std::sync::LazyLock;
 
 #[derive(serde::Deserialize)]
@@ -69,7 +70,7 @@ fn localized(lang: &str, [en, ar, he]: [&'static str; 3]) -> &'static str {
 impl Area {
     /// Only the modern country entry receives the editorial name. Districts,
     /// settlement names and the ancient kingdom retain their own wording.
-    pub(super) fn country(self, year: f64, lang: &str) -> Option<&'static str> {
+    pub(super) fn country(self, year: YearCe, lang: &str) -> Option<&'static str> {
         (self == Self::RestOfMandate && year >= MAY_14_1948).then(|| {
             localized(
                 lang,
@@ -80,11 +81,11 @@ impl Area {
 
     /// Egypt held Gaza by force from its May 1948 invasion to June 1967,
     /// apart from Israel's months there in 1956–57.
-    fn egyptian(self, year: f64) -> bool {
+    fn egyptian(self, year: YearCe) -> bool {
         self == Self::Gaza && (year < NOV_3_1956 || (MAR_7_1957..JUN_6_1967).contains(&year))
     }
 
-    fn administration(self, year: f64, lang: &str) -> &'static str {
+    fn administration(self, year: YearCe, lang: &str) -> &'static str {
         let label = match self {
             _ if self.egyptian(year) => ["Egyptian occupation", "الاحتلال المصري", "כיבוש מצרי"],
             Self::EastJerusalem if year < JUN_7_1967 => {
@@ -101,7 +102,7 @@ impl Area {
     /// Replace only the jurisdiction line. Place names and globe linework stay independent.
     pub(super) fn jurisdictions(
         self,
-        year: f64,
+        year: YearCe,
         lang: &str,
         local: bool,
         gap: bool,
@@ -145,12 +146,12 @@ impl Area {
 
 // Use regional periods where the survey has a gap or simultaneous, incompatible
 // empire outlines. Retain the more specific province and dynasty names elsewhere.
-fn historical(year: f64, gap: bool, kingdom: bool) -> Option<&'static str> {
+fn historical(year: YearCe, gap: bool, kingdom: bool) -> Option<&'static str> {
     const FALL_OF_JERUSALEM: f64 = 1187. + 274. / 365.;
     const FALL_OF_ACRE: f64 = 1291. + 137. / 365.;
     const CIVIL_ADMINISTRATION: f64 = 1920. + 182. / 366.;
     const MANDATE_IN_FORCE: f64 = 1923. + 271. / 365.;
-    let label = match year {
+    let label = match year.0 {
         -538.0..-331.0 if gap => "Achaemenid Empire",
         -331.0..-139.0 if gap => "Palestine · Hellenistic period",
         -139.0..-62.0 if gap => "Hasmonean Kingdom",
@@ -174,12 +175,12 @@ fn historical(year: f64, gap: bool, kingdom: bool) -> Option<&'static str> {
 
 /// Regional arrivals fill gaps between Levant entries and prevent a single
 /// city or coastal culture from labelling the entire hinterland.
-pub(super) fn arrival(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+pub(super) fn arrival(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
     let region = area(lon, lat)?;
     // Describe the vicinity of the ancient sites without projecting one
     // kingdom's borders over every community in the southern Levant.
     let near = |x: f64, y: f64| ((lon - x) * 0.85).hypot(lat - y) < 0.10;
-    let period = match year.floor() as i32 {
+    let period = match year.0.floor() as i32 {
         // Astronomical years: 1 BCE is zero.
         -8999..=-3800 if near(35.444, 31.871) => return None, // Jericho's own entry
         -9499..=-4500 => "Neolithic · Southern Levant",
@@ -209,6 +210,7 @@ pub(super) fn arrival(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::historical;
+    use crate::deep_time::YearCe;
 
     #[test]
     fn historical_periods_follow_the_dated_rows() {
@@ -271,7 +273,7 @@ mod tests {
         ];
         for (year, gap, kingdom, label) in cases {
             assert_eq!(
-                historical(year, gap, kingdom),
+                historical(YearCe(year), gap, kingdom),
                 label,
                 "{year} gap {gap} kingdom {kingdom}"
             );

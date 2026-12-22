@@ -51,7 +51,7 @@ pub fn penguin_colonies(age: YearsBp) -> Vec<&'static Colony> {
     RANGES
         .penguin_colonies
         .iter()
-        .filter(|c| crate::ranges::any(&RANGES.penguin, age.0, c.lat, c.lon))
+        .filter(|c| crate::ranges::any(&RANGES.penguin, age, c.lat, c.lon))
         .collect()
 }
 
@@ -116,12 +116,7 @@ pub fn colony_spot(
     top_m: f32,
 ) -> Option<DVec3> {
     // The guaranteed groups obey the same dated coastal range as random penguins.
-    if !crate::ranges::any(
-        &RANGES.penguin,
-        grid.spec.snapshot.0,
-        colony.lat,
-        colony.lon,
-    ) {
+    if !crate::ranges::any(&RANGES.penguin, grid.spec.snapshot, colony.lat, colony.lon) {
         return None;
     }
     let dir = geo_to_render(latlon_to_geo(colony.lat, colony.lon));
@@ -177,7 +172,7 @@ mod tests {
             assert!((-180. ..=180.).contains(&c.lon), "{}: {}", c.name, c.lon);
             // Every colony lies inside the penguins' range.
             assert!(
-                crate::ranges::any(&RANGES.penguin, 0., c.lat, c.lon),
+                crate::ranges::any(&RANGES.penguin, YearsBp(0.), c.lat, c.lon),
                 "{} is outside the penguin range",
                 c.name
             );

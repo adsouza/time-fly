@@ -121,7 +121,7 @@ pub fn bamboo_habitat(age: YearsBp, lat: f64, lon: f64, biome: BiomeClass) -> bo
             biome,
             TemperateBroadleaf | TemperateRainforest | TropicalRainforest
         )
-        && any(&ranges::RANGES.bamboo, age.0, lat, lon)
+        && any(&ranges::RANGES.bamboo, age, lat, lon)
 }
 
 /// A camel of the desert caravans.
@@ -134,9 +134,9 @@ pub enum Camel {
 /// The camel that crosses the sand at `lat`, `lon` at `age`, if any.
 pub fn camel_range(age: YearsBp, lat: f64, lon: f64) -> Option<Camel> {
     let t = &*ranges::RANGES;
-    if any(&t.bactrian_camel, age.0, lat, lon) {
+    if any(&t.bactrian_camel, age, lat, lon) {
         Some(Camel::Bactrian)
-    } else if any(&t.dromedary, age.0, lat, lon) {
+    } else if any(&t.dromedary, age, lat, lon) {
         Some(Camel::Dromedary)
     } else {
         None
@@ -151,18 +151,18 @@ pub fn survey_shores(age: YearsBp) -> bool {
             .dodo
             .iter()
             .chain(&ranges::RANGES.penguin)
-            .any(|a| a.dated(age.0))
+            .any(|a| a.dated(age))
 }
 
 /// Whether the dodo lives at `lat`, `lon` at `age` (Mauritius, until it was gone).
 pub fn dodo_range(age: YearsBp, lat: f64, lon: f64) -> bool {
-    any(&ranges::RANGES.dodo, age.0, lat, lon)
+    any(&ranges::RANGES.dodo, age, lat, lon)
 }
 
 /// Whether `lat`, `lon` is in the Galápagos (present-day boxes; the shell clips them to each
 /// snapshot's shore).
 pub fn galapagos(lat: f64, lon: f64) -> bool {
-    any(&ranges::RANGES.galapagos, 0., lat, lon)
+    any(&ranges::RANGES.galapagos, YearsBp(0.), lat, lon)
 }
 
 /// The Galápagos animal on ground `height_m` above the sea at `lat`, `lon`, `sea` when the spot
@@ -176,8 +176,8 @@ pub fn galapagos_animal(lat: f64, lon: f64, height_m: f32, sea: bool, seed: u32)
     if sea && height_m < 14. {
         return Some(Animal::MarineIguana);
     }
-    let tortoise = any(&t.galapagos_tortoise, 0., lat, lon);
-    let iguana = any(&t.galapagos_land_iguana, 0., lat, lon);
+    let tortoise = any(&t.galapagos_tortoise, YearsBp(0.), lat, lon);
+    let iguana = any(&t.galapagos_land_iguana, YearsBp(0.), lat, lon);
     if iguana && height_m < 350. && (!tortoise || seed & 16 != 0) {
         Some(Animal::LandIguana)
     } else if tortoise && (3.0..=850.).contains(&height_m) {
@@ -189,7 +189,7 @@ pub fn galapagos_animal(lat: f64, lon: f64, height_m: f32, sea: bool, seed: u32)
 
 /// Whether sea turtles nest on the beaches at `lat`, `lon`.
 pub fn turtle_nesting(lat: f64, lon: f64) -> bool {
-    any(&ranges::RANGES.sea_turtle_nesting, 0., lat, lon)
+    any(&ranges::RANGES.sea_turtle_nesting, YearsBp(0.), lat, lon)
 }
 
 #[cfg(test)]

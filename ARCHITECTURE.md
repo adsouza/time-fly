@@ -279,7 +279,9 @@ every feature's pipeline, is a module of its own (`warmup`) that nothing imports
 A calendar year is a `deep_time::CalendarYear` everywhere outside the UI and the launch flags:
 `YearsBp::year` makes one (the date floored, exact at the slider's stops), and a dated table
 reads one, through `deep_time::chronology_year` where the table writes BCE years as negative
-numbers with no year zero. The checker refuses bare `i32` year fields and parameters, hand
+numbers with no year zero. A date with a fraction of a year, such as a border change or the
+snapshot a region is built for, is a `deep_time::YearCe`, which `YearsBp::date` makes. In every
+crate the checker refuses bare `i32` and `f64` year fields and parameters, bare `f64` ages, hand
 rounding of `calendar_year()`, and sums with `PRESENT_YEAR_CE` outside `deep_time`.
 
 Shared state has one writer each, listed in the checker's `WRITERS`. A second writer goes

@@ -1,8 +1,8 @@
 //! Cluster cultivation on the accessible side of a farming settlement. Work in
 //! site metres, after water fitting, so the lane starts at a surviving house.
 use super::{architecture::Design, layout::*, *};
+use crate::deep_time::{YearCe, YearsBp};
 use crate::{
-    deep_time::PRESENT_YEAR_CE,
     ranges::{self, Area},
     spatial::blended_byte,
     terrain::{blended_height_m, blended_surface_m},
@@ -82,7 +82,7 @@ struct Herd {
 }
 
 impl Herd {
-    fn kept(&self, age: f64, lat: f64, lon: f64) -> bool {
+    fn kept(&self, age: YearsBp, lat: f64, lon: f64) -> bool {
         let dates = Area {
             lat: [-90., 90.],
             lon: [-180., 180.],
@@ -110,9 +110,9 @@ static HERDING: LazyLock<Herding> = LazyLock::new(|| {
 });
 
 /// The livestock farms kept at a present-day `lat`, `lon` (degrees) and
-/// `age` (years before present); empty where none were herded yet. The
+/// `age`; empty where none were herded yet. The
 /// regions and dates are in `data/ecology/livestock.json`.
-pub fn herded(lat: f64, lon: f64, age: f64) -> &'static [Livestock] {
+pub fn herded(lat: f64, lon: f64, age: YearsBp) -> &'static [Livestock] {
     let Some(region) = HERDING
         .regions
         .iter()
@@ -132,7 +132,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     if !site.farming || site.city || site.tier == Tier::Camp || candidates.is_empty() {
         return;
     }
-    let year = PRESENT_YEAR_CE as f64 - inputs.age().0;
+    let year = inputs.age().date();
     let modern = farms_modern(inputs, site, year);
     let (length, width, strip, lane) = farm_size(site.style, modern, year);
     let grid = inputs.grid;
@@ -177,7 +177,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     let geo = crate::geo::render_to_geo(site.centre);
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
     let pen = (inputs.landuse)(geo).pasture.unwrap_or_default() > 0.02
-        && !herded(lat, lon, inputs.age().0).is_empty();
+        && !herded(lat, lon, inputs.age()).is_empty();
     for (_, edge, yaw) in options {
         if let Some(buildings) = farmyard(&carry, &basis, grid, site, modern, pen, edge, yaw) {
             ground.lay(layout, buildings, (edge, yaw), (strip, lane));
@@ -188,7 +188,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
 
 /// Whether the site's farms are mechanised. The modern architecture rule applies only to
 /// towns; nearby villages share that regional transition to mechanised farming.
-fn farms_modern(inputs: &SiteInputs, site: &Site, year: f64) -> bool {
+fn farms_modern(inputs: &SiteInputs, site: &Site, year: YearCe) -> bool {
     let modern = |style| matches!(style, Style::Modern | Style::Metro);
     year >= 1900.
         && (modern(site.style)
@@ -200,7 +200,7 @@ fn farms_modern(inputs: &SiteInputs, site: &Site, year: f64) -> bool {
 }
 
 /// A farm's field length and width, its strips' width and its lane's (m), by the site's style.
-fn farm_size(style: Style, modern: bool, year: f64) -> (f64, f64, f64, f64) {
+fn farm_size(style: Style, modern: bool, year: YearCe) -> (f64, f64, f64, f64) {
     match style {
         _ if modern => (380., 270., 135., 5.),
         Style::Medieval => (310., 195., 13., 3.),
@@ -535,7 +535,7 @@ fn farmyard(
 
 #[cfg(test)]
 mod tests {
-    use super::{Livestock::*, herded};
+    use super::{Livestock::*, YearsBp, herded};
     #[test]
     fn livestock_table_is_well_formed() {
         let last = super::HERDING.regions.last().unwrap();
@@ -545,38 +545,38 @@ mod tests {
     #[test]
     fn livestock_spread_from_the_near_east() {
         // Anatolia at 9.5 ka, but not yet Europe, China or the Cape.
-        assert_eq!(herded(38., 33., 9500.), [Sheep, Goat, Cattle, Pig]);
-        assert!(herded(48., 2., 9500.).is_empty());
-        assert!(herded(48., 2., 6000.).contains(&Pig));
-        assert!(herded(35., 110., 6000.).contains(&Pig));
-        assert!(herded(35., 110., 9500.).is_empty());
-        assert!(herded(-33., 25., 3000.).is_empty());
-        assert!(herded(-33., 25., 1000.).contains(&Cattle));
+        assert_eq!(herded(38., 33., YearsBp(9500.)), [Sheep, Goat, Cattle, Pig]);
+        assert!(herded(48., 2., YearsBp(9500.)).is_empty());
+        assert!(herded(48., 2., YearsBp(6000.)).contains(&Pig));
+        assert!(herded(35., 110., YearsBp(6000.)).contains(&Pig));
+        assert!(herded(35., 110., YearsBp(9500.)).is_empty());
+        assert!(herded(-33., 25., YearsBp(3000.)).is_empty());
+        assert!(herded(-33., 25., YearsBp(1000.)).contains(&Cattle));
         // Llamas in the Andes before contact; cattle, sheep and horses after it.
-        assert_eq!(herded(-13.5, -72., 1000.), [Llama]);
-        assert!(herded(40., -90., 1000.).is_empty());
-        let ranch = herded(40., -90., 97.);
+        assert_eq!(herded(-13.5, -72., YearsBp(1000.)), [Llama]);
+        assert!(herded(40., -90., YearsBp(1000.)).is_empty());
+        let ranch = herded(40., -90., YearsBp(97.));
         assert!(ranch.contains(&Cattle) && ranch.contains(&Horse));
-        assert!(herded(-13.5, -72., 97.).contains(&Llama));
+        assert!(herded(-13.5, -72., YearsBp(97.)).contains(&Llama));
         // Australia from 1800.
-        assert!(herded(-33., 150., 500.).is_empty());
-        assert!(herded(-33., 150., 97.).contains(&Sheep));
+        assert!(herded(-33., 150., YearsBp(500.)).is_empty());
+        assert!(herded(-33., 150., YearsBp(97.)).contains(&Sheep));
     }
 
     #[test]
     fn later_animals_arrive_on_their_dates() {
         // Horses from about 2200 BCE, chickens from the early Iron Age, in Europe.
-        assert!(!herded(48., 2., 4500.).contains(&Horse));
-        assert!(herded(48., 2., 3500.).contains(&Horse));
-        assert!(!herded(48., 2., 3500.).contains(&Chicken));
-        assert!(herded(48., 2., 1000.).contains(&Chicken));
+        assert!(!herded(48., 2., YearsBp(4500.)).contains(&Horse));
+        assert!(herded(48., 2., YearsBp(3500.)).contains(&Horse));
+        assert!(!herded(48., 2., YearsBp(3500.)).contains(&Chicken));
+        assert!(herded(48., 2., YearsBp(1000.)).contains(&Chicken));
         // Zebu and buffalo in South Asia, not humpless cattle.
-        let india = herded(25., 80., 1000.);
+        let india = herded(25., 80., YearsBp(1000.));
         assert!(india.contains(&Zebu) && india.contains(&Buffalo) && !india.contains(&Cattle));
-        assert!(!herded(25., 80., 6000.).contains(&Buffalo));
+        assert!(!herded(25., 80., YearsBp(6000.)).contains(&Buffalo));
         // Pigs leave the Near East after the Islamic conquests.
-        assert!(herded(33., 44., 2000.).contains(&Pig));
-        assert!(!herded(33., 44., 500.).contains(&Pig));
+        assert!(herded(33., 44., YearsBp(2000.)).contains(&Pig));
+        assert!(!herded(33., 44., YearsBp(500.)).contains(&Pig));
         // Every kind is kept somewhere today.
         let places = [
             (48., 2.),
@@ -589,7 +589,7 @@ mod tests {
             assert!(
                 places
                     .iter()
-                    .any(|&(lat, lon)| herded(lat, lon, 50.).contains(&kind)),
+                    .any(|&(lat, lon)| herded(lat, lon, YearsBp(50.)).contains(&kind)),
                 "{kind:?}"
             );
         }

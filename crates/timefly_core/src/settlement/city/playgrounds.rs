@@ -21,6 +21,7 @@
 //! keeps a park off mapped buildings, works and railways before it stands anything in it.
 
 use super::fabric::{STREET_OVER, Surface};
+use crate::deep_time::YearCe;
 use crate::settlement::Style;
 use crate::settlement::layout::OrientedRect;
 use crate::settlement::sites::seed_unit_at;
@@ -100,7 +101,7 @@ impl Era {
 }
 
 /// How the playgrounds of calendar `year` are built; `None` before there were any.
-pub fn era(year: f64) -> Option<Era> {
+pub fn era(year: YearCe) -> Option<Era> {
     if year < PLAYGROUNDS_FROM_CE {
         None
     } else if year < PAINTED_FROM_CE {
@@ -111,7 +112,7 @@ pub fn era(year: f64) -> Option<Era> {
 }
 
 /// The share of a city's districts with a playground in `year`, for a city of `style`.
-pub fn share(style: Style, year: f64) -> f64 {
+pub fn share(style: Style, year: YearCe) -> f64 {
     if year < PLAYGROUNDS_FROM_CE {
         0.0
     } else if year < COMMON_FROM_CE {
@@ -131,7 +132,7 @@ pub fn share(style: Style, year: f64) -> f64 {
 
 /// Whether the district whose site has `seed`, of a city of `style`, has a playground in
 /// `year`, and how it is built.
-pub fn hosts(style: Style, year: f64, seed: u32) -> Option<Era> {
+pub fn hosts(style: Style, year: YearCe, seed: u32) -> Option<Era> {
     let era = era(year)?;
     (seed_unit_at(seed ^ SEED, STREAM_HOSTS, 0) < share(style, year)).then_some(era)
 }
@@ -228,16 +229,16 @@ mod tests {
 
     #[test]
     fn playgrounds_come_in_with_the_playground_movement_and_turn_to_painted_steel() {
-        assert_eq!(era(1857.0), None);
-        assert_eq!(era(1776.0), None);
-        assert_eq!(era(1929.0), Some(Era::Timber));
-        assert_eq!(era(1991.0), Some(Era::Painted));
-        assert_eq!(era(2026.0), Some(Era::Painted));
+        assert_eq!(era(YearCe(1857.0)), None);
+        assert_eq!(era(YearCe(1776.0)), None);
+        assert_eq!(era(YearCe(1929.0)), Some(Era::Timber));
+        assert_eq!(era(YearCe(1991.0)), Some(Era::Painted));
+        assert_eq!(era(YearCe(2026.0)), Some(Era::Painted));
         // Few before the war, and only in the industrial world's cities.
-        assert_eq!(share(Style::Medina, 1929.0), 0.0);
-        assert!(share(Style::Modern, 1929.0) < share(Style::Modern, 1991.0));
-        assert!(share(Style::Medina, 1991.0) > 0.0);
-        assert_eq!(share(Style::Lagoon, 2026.0), 0.0);
+        assert_eq!(share(Style::Medina, YearCe(1929.0)), 0.0);
+        assert!(share(Style::Modern, YearCe(1929.0)) < share(Style::Modern, YearCe(1991.0)));
+        assert!(share(Style::Medina, YearCe(1991.0)) > 0.0);
+        assert_eq!(share(Style::Lagoon, YearCe(2026.0)), 0.0);
     }
 
     #[test]
@@ -249,9 +250,9 @@ mod tests {
                 .count() as f64
                 / n as f64
         };
-        assert!((count(Style::Modern, 1929.0) - EARLY_SHARE).abs() < 0.03);
-        assert!((count(Style::Metro, 2026.0) - MODERN_SHARE).abs() < 0.03);
-        assert_eq!(count(Style::Modern, 1857.0), 0.0);
+        assert!((count(Style::Modern, YearCe(1929.0)) - EARLY_SHARE).abs() < 0.03);
+        assert!((count(Style::Metro, YearCe(2026.0)) - MODERN_SHARE).abs() < 0.03);
+        assert_eq!(count(Style::Modern, YearCe(1857.0)), 0.0);
     }
 
     #[test]

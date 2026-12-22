@@ -122,7 +122,7 @@ pub(super) fn sync(
         .as_ref()
         .filter(|_| g.spec.snapshot.0 <= LIMIT)
         .map_or(0., |data| {
-            rise_m(g.spec.snapshot.0, |t| data.timeline.sea_level_anomaly_m(t))
+            rise_m(g.spec.snapshot, |t| data.timeline.sea_level_anomaly_m(t))
         });
     set.instances = field(g, cell, rise);
     *last = Some((g.clone(), cell));

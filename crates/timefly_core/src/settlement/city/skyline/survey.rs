@@ -178,7 +178,7 @@ pub(super) fn claims(d: RenderDir, age: YearsBp, margin: f64) -> bool {
         let y = -z;
         if year >= s.survey_year
             && s.bounds.iter().any(|&[w, s, e, n]| {
-                x >= w.into() && x <= e.into() && y >= s.into() && y <= n.into()
+                x >= f64::from(w) && x <= f64::from(e) && y >= f64::from(s) && y <= f64::from(n)
             })
         {
             return true;

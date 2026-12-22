@@ -2,6 +2,7 @@
 //! Ellipses cover the old centre only. The underlying city still controls occupancy,
 //! including the transition to satellite coverage. See historical_towns.json.
 use super::Style;
+use crate::deep_time::YearCe;
 
 struct Quarter {
     at: [f64; 2],
@@ -167,7 +168,7 @@ const QUARTERS: &[Quarter] = &[
     },
 ];
 
-pub(super) fn district(year: f64, lat: f64, lon: f64) -> Option<(Style, &'static str)> {
+pub(super) fn district(year: YearCe, lat: f64, lon: f64) -> Option<(Style, &'static str)> {
     let q = QUARTERS.iter().find(|q| {
         let north = lat - q.at[0];
         if north.abs() > q.extent[0] || year < f64::from(q.from) {
@@ -187,11 +188,11 @@ mod tests {
         for q in QUARTERS {
             let [lat, lon] = q.at;
             let year = f64::from(q.from);
-            assert_eq!(district(year - 1., lat, lon), None);
-            assert_eq!(district(year, lat, lon), Some((q.style, q.family)));
-            assert_eq!(district(2026., lat, lon), Some((q.style, q.family)));
-            assert_eq!(district(2026., lat + q.extent[0] * 1.1, lon), None);
-            assert_eq!(district(2026., lat, lon - q.extent[1] * 1.1), None);
+            assert_eq!(district(YearCe(year - 1.), lat, lon), None);
+            assert_eq!(district(YearCe(year), lat, lon), Some((q.style, q.family)));
+            assert_eq!(district(YearCe(2026.), lat, lon), Some((q.style, q.family)));
+            assert_eq!(district(YearCe(2026.), lat + q.extent[0] * 1.1, lon), None);
+            assert_eq!(district(YearCe(2026.), lat, lon - q.extent[1] * 1.1), None);
             assert!(
                 crate::settlement::coverage::KIT_FAMILIES
                     .iter()

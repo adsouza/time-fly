@@ -2,6 +2,7 @@
 //! A grade travels along shared map vertices, never across intersecting lines.
 use super::*;
 use crate::street_detail;
+use timefly_core::deep_time::YearCe;
 mod approaches;
 mod gaps;
 use bevy_math::I64Vec2;
@@ -240,7 +241,7 @@ impl Network {
         let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
         let snapshot = source.grid.spec.snapshot;
         let present = snapshot.year() == timefly_core::deep_time::CalendarYear::PRESENT;
-        let year = snapshot.calendar_year();
+        let year = snapshot.date();
         // The mapped furniture is the Present's alone: an older stop reads no street pack.
         let mapped: Vec<_> = if present {
             self.detail
@@ -479,7 +480,7 @@ impl Network {
 /// [`signal_width_m`]: timefly_core::settlement::city::street_detail::signal_width_m
 fn era_signals(
     source: &SettlementSource,
-    year: f64,
+    year: YearCe,
     streets: &[street_detail::Street],
     junctions: &[street_detail::Junction],
     inside: impl Fn(DVec2) -> bool,

@@ -136,7 +136,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let ports: Vec<_> = ports.ports.iter().filter(|p| near(dir(p.at))).collect();
             for stop in StopCatalog::shipped().stops() {
                 let age = stop.age;
-                let year = age.calendar_year();
+                let year = age.date();
                 let city_rows: Vec<_> = cities
                     .iter()
                     .filter_map(|city| {
@@ -145,7 +145,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             "name": city.name_in(year),
                             "at": [city.lat_deg, city.lon_deg],
                             "people": people.round() as u64,
-                            "basis": evidence(city, year),
+                            "basis": evidence(city, year.0),
                             "historical_fabric": footprint::eligible_record(city, people, age)
                         }))
                     })
@@ -189,7 +189,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     .filter(|w| w.stands(year))
                     .map(|w| &w.id)
                     .collect();
-                let mut row = json!({"metro":m.id,"centre":c.name,"age_bp":age.0,"year":year,"cities":city_rows,"sites":occupied,"ports":active_ports,"traced_walls":standing_walls,"landmarks":monuments});
+                let mut row = json!({"metro":m.id,"centre":c.name,"age_bp":age.0,"year":year.0,"cities":city_rows,"sites":occupied,"ports":active_ports,"traced_walls":standing_walls,"landmarks":monuments});
                 if let Some(epoch) = ghsl::epoch_for(year) {
                     let mut probes = json!({});
                     for (key, p) in [

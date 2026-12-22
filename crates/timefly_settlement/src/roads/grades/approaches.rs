@@ -432,7 +432,7 @@ impl Landing {
         };
         let axis = (end - self.point).normalize();
         let half = axis.perp() * width * 0.5;
-        let colour = if source.grid.spec.snapshot.calendar_year() < 1850. || width < 4. {
+        let colour = if source.grid.spec.snapshot.date() < 1850. || width < 4. {
             [157, 136, 111]
         } else {
             [120, 116, 111]

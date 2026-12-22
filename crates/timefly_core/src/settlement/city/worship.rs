@@ -3,6 +3,7 @@
 //! culture polygons and historically mixed zones.
 
 use crate::culture::Regions;
+use crate::deep_time::YearCe;
 use crate::geo::latlon_to_geo;
 use crate::settlement::architecture::Design;
 use crate::settlement::sites::seed_unit_at;
@@ -72,7 +73,7 @@ fn in_box(lat: f64, lon: f64, lat_r: [f64; 2], lon_r: [f64; 2]) -> bool {
 }
 
 /// Share triple `[church, mosque, temple]` for Western regions with a given synagogue share.
-fn western_mix(syn: f64, year: f64) -> [f64; 3] {
+fn western_mix(syn: f64, year: YearCe) -> [f64; 3] {
     let mosque = if year >= 1965.0 { 0.07 } else { 0.01 };
     let temple = if year >= 1970.0 { 0.04 } else { 0.0 };
     [1.0 - syn - mosque - temple, mosque, temple]
@@ -82,7 +83,7 @@ fn western_mix(syn: f64, year: f64) -> [f64; 3] {
 fn muslim_majority_mix(
     lat: f64,
     lon: f64,
-    year: f64,
+    year: YearCe,
     regions: &Regions,
     geo: crate::geo::GeoDir,
 ) -> Option<[f64; 3]> {
@@ -152,7 +153,7 @@ fn muslim_majority_mix(
 fn asia_pacific_mix(
     lat: f64,
     lon: f64,
-    year: f64,
+    year: YearCe,
     regions: &Regions,
     geo: crate::geo::GeoDir,
 ) -> Option<[f64; 3]> {
@@ -222,7 +223,7 @@ fn asia_pacific_mix(
 fn western_and_europe_mix(
     lat: f64,
     lon: f64,
-    year: f64,
+    year: YearCe,
     regions: &Regions,
     geo: crate::geo::GeoDir,
 ) -> Option<[f64; 3]> {
@@ -278,7 +279,7 @@ fn western_and_europe_mix(
 
 /// Picks the faith of a generated place of worship at `(lat, lon)` in calendar `year`
 /// using `seed`.
-pub fn faith_at(lat: f64, lon: f64, year: f64, seed: u32) -> Faith {
+pub fn faith_at(lat: f64, lon: f64, year: YearCe, seed: u32) -> Faith {
     let draw = seed_unit_at(seed, STREAM_FAITH, 0);
     // Israel / Palestine: distinct mix before and after 1948.
     let [p_church, p_mosque, p_temple] = if in_box(lat, lon, [29.5, 33.4], [34.2, 35.9]) {
@@ -308,7 +309,7 @@ mod tests {
     fn share(lat: f64, lon: f64, year: f64, faith: Faith) -> f64 {
         let n = 1_000u32;
         let hits = (0..n)
-            .filter(|&i| faith_at(lat, lon, year, i * 7919 + 13) == faith)
+            .filter(|&i| faith_at(lat, lon, YearCe(year), i * 7919 + 13) == faith)
             .count();
         hits as f64 / f64::from(n)
     }

@@ -43,7 +43,7 @@ pub fn has_perched_animals(age: YearsBp) -> bool {
     RANGES
         .perched
         .iter()
-        .any(|r| r.areas.iter().any(|a| a.dated(age.0)))
+        .any(|r| r.areas.iter().any(|a| a.dated(age)))
 }
 
 /// One row of an encounter table: the animals, and the continents, biomes,
@@ -88,7 +88,7 @@ impl<K> Rule<K> {
             && self
                 .elevation_m
                 .is_none_or(|[low, high]| (low..=high).contains(&s.elevation))
-            && ranges::any(&self.areas, s.age.0, s.lat, s.lon)
+            && ranges::any(&self.areas, s.age, s.lat, s.lon)
     }
 }
 

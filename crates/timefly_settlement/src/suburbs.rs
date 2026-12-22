@@ -1,6 +1,7 @@
 //! Present-day procedural infill. A measured street supplies both the lot and
 //! its front door direction. Only beyond the survey do we infer a street plan.
 use std::{f64::consts::FRAC_PI_2, sync::LazyLock};
+use timefly_core::deep_time::YearCe;
 
 use bevy_math::DVec2;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
@@ -405,7 +406,7 @@ pub struct Infill {
     car: bool,
     lat: f64,
     lon: f64,
-    year: f64,
+    year: YearCe,
     /// Its civic lots' outlines, once laid (before the houses along the mapped streets).
     lots_laid: Option<Vec<OrientedRect>>,
 }
@@ -419,7 +420,7 @@ impl Infill {
         carry: &SiteCarry,
         survey: &Survey,
         present: bool,
-        year: f64,
+        year: YearCe,
     ) -> Self {
         let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
         let radius = d.side_m() * 0.71 + 36.;
@@ -439,11 +440,7 @@ impl Infill {
             lots: Lots {
                 district: d,
                 seed: site.seed,
-                brownstones: brownstone_share(
-                    lat,
-                    lon,
-                    f64::from(timefly_core::deep_time::PRESENT_YEAR_CE),
-                ),
+                brownstones: brownstone_share(lat, lon, YearCe::PRESENT),
                 modern_coverage: Vec::new(),
                 region_origin: DVec2::ZERO,
                 region_rot: DVec2::X,
@@ -868,15 +865,7 @@ mod tests {
         }
         .basis();
         let carry = SiteCarry::new(&basis, &site).unwrap();
-        let mut job = Infill::new(
-            d,
-            site,
-            &basis,
-            &carry,
-            survey,
-            present,
-            f64::from(timefly_core::deep_time::PRESENT_YEAR_CE),
-        );
+        let mut job = Infill::new(d, site, &basis, &carry, survey, present, YearCe::PRESENT);
         loop {
             if let Some(layout) = job.step(4) {
                 return layout;
@@ -1052,11 +1041,7 @@ mod tests {
             let (mut chosen, mut laid) = (0, 0);
             for seed in 0..60 {
                 let seed = seed * 977 + 5;
-                let wt = water_tower::municipal_region(
-                    lat,
-                    lon,
-                    f64::from(timefly_core::deep_time::PRESENT_YEAR_CE),
-                );
+                let wt = water_tower::municipal_region(lat, lon, YearCe::PRESENT);
                 chosen += civic::chosen(seed, wt).len();
                 let layout = scene_seeded(lat, lon, &survey, None, seed);
                 let lots: Vec<_> = layout
@@ -1349,7 +1334,7 @@ mod tests {
         );
         let carry = SiteCarry::new(&basis, &site).unwrap();
         // Cover only the west half (x < 0); east half (x > 0) stays uncovered.
-        let mut infill = Infill::new(d, site, &basis, &carry, &survey, true, 2026.)
+        let mut infill = Infill::new(d, site, &basis, &carry, &survey, true, YearCe(2026.))
             .with_modern_coverage(
                 &[[DVec2::new(-200., -200.), DVec2::new(0., 200.)]],
                 DVec2::ZERO,

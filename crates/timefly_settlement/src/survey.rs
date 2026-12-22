@@ -8,7 +8,7 @@ use std::{
 
 use crate::prelude::*;
 use serde::Deserialize;
-use timefly_core::deep_time::YearsBp;
+use timefly_core::deep_time::{YearCe, YearsBp};
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::RegionGrid;
@@ -243,7 +243,7 @@ impl Pack {
     }
 }
 
-fn active(start: f64, end: f64, year: f64) -> bool {
+fn active(start: f64, end: f64, year: YearCe) -> bool {
     start <= year && year < end
 }
 
@@ -252,7 +252,7 @@ fn active(start: f64, end: f64, year: f64) -> bool {
 /// which put 1,600 of Amsterdam's houses and warehouses, many of them on docks filled after
 /// 1857, in the Middle Ages. Boston's First Church carries its congregation's year (1630) on the
 /// building of 1868 in the Back Bay, which was water until then.
-fn misdated(layer: Layer, row: &Row, year: f64) -> bool {
+fn misdated(layer: Layer, row: &Row, year: YearCe) -> bool {
     const REGISTER_UNKNOWN_CE: f64 = 1005.;
     const FIRST_CHURCH_BOSTON: u64 = 281_475_021_376_094;
     layer == Layer::OsmBuildings
@@ -270,7 +270,7 @@ const SHORE_SLACK_M: f64 = 250.;
 /// a bridge or a river island; both stay, but for a house in a river's mouth, with open water
 /// beside it: the Amstel's runs over the quays at the IJ. So do forts, mills, towers and works,
 /// which did stand in the water, and from 1900 on the mapped piers and quays carry their buildings.
-fn afloat(grid: &RegionGrid, form: u8, year: f64, outline: &Outline) -> bool {
+fn afloat(grid: &RegionGrid, form: u8, year: YearCe, outline: &Outline) -> bool {
     let wet = |p: DVec2| drawn_water(grid, p.x, p.y).is_some();
     let river = |p: DVec2| river_taps_near(grid, p.x, p.y);
     if form != 0 || year >= 1900. {
@@ -376,12 +376,12 @@ fn covered_by_landmark<'a>(
 // Neighboring outlines beyond the furthest generated lot may still be evidence for its block.
 const SURVEY_REACH_M: f64 = SITE_REACH_M + MAPPED_SUPPORT_M + MAPPED_CELL_M;
 
-pub fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64, f64, f64) {
+pub fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64, f64, YearCe) {
     let rect = key.rect();
     let mid = DVec2::from(rect.min_m) + rect.size_m / 2.;
     let dir = source.grid.spec.frame().local_to_dir(mid.x, mid.y);
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    let year = source.grid.spec.snapshot.calendar_year();
+    let year = source.grid.spec.snapshot.date();
     // Circumscribe the tile plus the sites that can extend into its neighbours.
     let dy = (rect.size_m / 2. + SURVEY_REACH_M + 80.) * std::f64::consts::SQRT_2 / 110_000.;
     (lat, lon, dy, year)
@@ -700,7 +700,7 @@ impl Inputs {
         layer: Layer,
         frame: &Frame,
     ) -> bool {
-        let year = source.grid.spec.snapshot.calendar_year();
+        let year = source.grid.spec.snapshot.date();
         let present = layer == Layer::HistoricalRoads && year >= 2026.;
         let rows = frame.road_rows().unwrap_or_else(|error| {
             self.failures.push(frame.failure(error));
@@ -957,7 +957,7 @@ struct Batch<'a> {
     hi: DVec2,
     basis: FrameBasis,
     age: YearsBp,
-    year: f64,
+    year: YearCe,
     style: timefly_core::settlement::Style,
     kit: timefly_core::settlement::KitId,
     family: &'a crate::kits::KitFamily,
@@ -1021,7 +1021,7 @@ impl<'a> Batch<'a> {
             hi: lo + rect.size_m,
             basis,
             age,
-            year: age.calendar_year(),
+            year: age.date(),
             style,
             kit,
             family: source.kits.family(kit),
@@ -1270,7 +1270,12 @@ fn roof_shape(shape: u8, point: bool, form: u8, style: timefly_core::settlement:
 }
 
 /// Wall colour: grey for disused works, brick for industrial-age factories, else the kit's.
-fn wall_colour(form: u8, inactive: u8, year: f64, material: &crate::kits::KitMaterial) -> [u8; 3] {
+fn wall_colour(
+    form: u8,
+    inactive: u8,
+    year: YearCe,
+    material: &crate::kits::KitMaterial,
+) -> [u8; 3] {
     match (form, inactive, year >= 1800.) {
         (9..=12 | 16, 1, _) => [122, 119, 110],
         (12, _, true) => [156, 98, 77],
@@ -1969,8 +1974,8 @@ mod tests {
     fn dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals() {
         use timefly_core::settlement::city::survey::nearby_osm_packs;
         let at = |year| nearby_osm_packs(43.732, 7.421, 0.005, year);
-        assert_eq!(at(2026.), (vec![], vec![]));
-        let (buildings, roads) = at(1991.);
+        assert_eq!(at(YearCe(2026.)), (vec![], vec![]));
+        let (buildings, roads) = at(YearCe(1991.));
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets");
         let load = |name: String| Pack::parse(&std::fs::read(assets.join(name)).unwrap()).unwrap();
         // Monaco's Chapelle de la Miséricorde and the Serravalle tunnel.
@@ -1980,8 +1985,8 @@ mod tests {
                 frame.rows().unwrap().iter().any(|row| {
                     row.id == (1 << 48) + 196_838_577
                         && !row.polygons.is_empty()
-                        && !active(row.start, row.end, 1638.)
-                        && active(row.start, row.end, 1776.)
+                        && !active(row.start, row.end, YearCe(1638.))
+                        && active(row.start, row.end, YearCe(1776.))
                 })
             })
         }));
@@ -1990,8 +1995,8 @@ mod tests {
             pack.0.iter().any(|frame| {
                 frame.road_rows().unwrap().iter().any(|row| {
                     row.id == (1 << 48) + 372_365_257
-                        && !active(row.start, row.end, 1929.)
-                        && active(row.start, row.end, 1991.)
+                        && !active(row.start, row.end, YearCe(1929.))
+                        && active(row.start, row.end, YearCe(1991.))
                 })
             })
         }));
@@ -2007,7 +2012,7 @@ mod tests {
         ];
         for (lat, lon, year, id, point) in cases {
             let mut found = false;
-            for i in nearby_frames(lat, lon, 0.001, year) {
+            for i in nearby_frames(lat, lon, 0.001, YearCe(year)) {
                 let bytes =
                     std::fs::read(assets.join(format!("{}.ohb", i / FRAMES_PER_PACK))).unwrap();
                 let pack = Pack::parse(&bytes).unwrap();
@@ -2017,10 +2022,10 @@ mod tests {
                     .iter()
                     .find(|row| row.id == id)
                 {
-                    assert!(active(row.start, row.end, year));
+                    assert!(active(row.start, row.end, YearCe(year)));
                     if point {
                         assert!(row.polygons.is_empty());
-                        assert!(!active(row.start, row.end, 1890.));
+                        assert!(!active(row.start, row.end, YearCe(1890.)));
                     } else {
                         let rings = &row.polygons[0];
                         assert!(rings.len() > 1);
@@ -2047,7 +2052,7 @@ mod tests {
                             half: [2.; 2],
                             yaw: 0.4
                         }));
-                        assert!(!active(row.start, row.end, 1876.));
+                        assert!(!active(row.start, row.end, YearCe(1876.)));
                     }
                     found = true;
                     break;
@@ -2055,7 +2060,7 @@ mod tests {
             }
             assert!(found, "missing OHM feature {id}");
         }
-        assert!(nearby_frames(0., -145., 0.04, 1500.).is_empty());
+        assert!(nearby_frames(0., -145., 0.04, YearCe(1500.)).is_empty());
     }
 
     #[test]
@@ -2089,9 +2094,9 @@ mod tests {
             (3, -36.84, 174.765, 216, 13),
             (4, 29.39, 47.98, 21, 0),
         ] {
-            assert_eq!(nearby_pier_frames(lat, lon, 0.001, 2026.), vec![i]);
+            assert_eq!(nearby_pier_frames(lat, lon, 0.001, YearCe(2026.)), vec![i]);
             for year in [1900., 2025., 2027.] {
-                assert!(nearby_pier_frames(lat, lon, 0.001, year).is_empty());
+                assert!(nearby_pier_frames(lat, lon, 0.001, YearCe(year)).is_empty());
             }
             let rows = pack.0[i].rows().unwrap();
             let shores = rows.iter().filter(|r| r.form == PIER_SHORE).count();
@@ -2099,11 +2104,11 @@ mod tests {
             assert_eq!(rows.len(), decks + buildings + shores);
             assert_eq!(rows.iter().filter(|r| r.form == 15).count(), decks);
             assert!(rows.iter().all(|r| !r.polygons.is_empty()
-                && active(r.start, r.end, 2026.)
-                && !active(r.start, r.end, 2025.)
+                && active(r.start, r.end, YearCe(2026.))
+                && !active(r.start, r.end, YearCe(2025.))
                 && (matches!(r.form, 15 | PIER_SHORE) || (r.form == 0 && r.height > 0.))));
         }
-        assert!(nearby_pier_frames(0., 0., 0.1, 2026.).is_empty());
+        assert!(nearby_pier_frames(0., 0., 0.1, YearCe(2026.)).is_empty());
     }
 
     #[test]
@@ -2120,8 +2125,8 @@ mod tests {
             (45.432, 12.338),
             (35.458, 139.643),
         ] {
-            assert!(nearby_pier_frames(lat, lon, 0.001, 2025.).is_empty());
-            let nearby = nearby_pier_frames(lat, lon, 0.001, 2026.);
+            assert!(nearby_pier_frames(lat, lon, 0.001, YearCe(2025.)).is_empty());
+            let nearby = nearby_pier_frames(lat, lon, 0.001, YearCe(2026.));
             assert!(!nearby.is_empty(), "{lat}, {lon}");
             for i in nearby {
                 let id = i / FRAMES_PER_PACK;
@@ -2170,7 +2175,7 @@ mod tests {
             (19.08417, -155.55061, 803951517, 1946., 15),
         ] {
             for (year, expected) in [(end - 1., true), (end, false)] {
-                let count = nearby_industry_frames(lat, lon, 0.008, year)
+                let count = nearby_industry_frames(lat, lon, 0.008, YearCe(year))
                     .into_iter()
                     .map(|i| {
                         let pack = Pack::parse(
@@ -2186,7 +2191,7 @@ mod tests {
                                 r.id == id
                                     && r.form == form
                                     && !r.style_only
-                                    && active(r.start, r.end, year)
+                                    && active(r.start, r.end, YearCe(year))
                             })
                             .count()
                     })
@@ -2194,8 +2199,8 @@ mod tests {
                 assert_eq!(count, usize::from(expected));
             }
         }
-        assert!(nearby_industry_frames(0., -145., 0.05, 1500.).is_empty());
-        assert!(nearby_industry_frames(-17.817, 177.449, 0.05, 1750.).is_empty());
+        assert!(nearby_industry_frames(0., -145., 0.05, YearCe(1500.)).is_empty());
+        assert!(nearby_industry_frames(-17.817, 177.449, 0.05, YearCe(1750.)).is_empty());
     }
 
     #[test]
@@ -2204,9 +2209,9 @@ mod tests {
         let assets =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/modern-roads");
         let at = |year| nearby_modern_road_frames(37.392, 126.642, 0.01, year);
-        assert!(at(1991.).is_empty());
+        assert!(at(YearCe(1991.)).is_empty());
         let mut count = 0;
-        for id in at(2026.) {
+        for id in at(YearCe(2026.)) {
             let bytes = std::fs::read(assets.join(format!("{id}.rds"))).unwrap();
             for frame in Pack::parse(&bytes).unwrap().0 {
                 if timefly_core::settlement::city::survey::frame_covers(
@@ -2214,7 +2219,7 @@ mod tests {
                     37.392,
                     126.642,
                     0.01,
-                    2026.,
+                    YearCe(2026.),
                 ) {
                     let rows = frame.road_rows().unwrap();
                     assert!(!rows.is_empty());
@@ -2239,7 +2244,7 @@ mod tests {
             (40.639427, -74.143184, 1929., 198409602, false),
             (40.639427, -74.143184, 1935., 198409602, true),
         ] {
-            let found = nearby_road_frames(lat, lon, 0.002, year)
+            let found = nearby_road_frames(lat, lon, 0.002, YearCe(year))
                 .into_iter()
                 .any(|i| {
                     let bytes = std::fs::read(assets.join(format!("{i}.rds"))).unwrap();
@@ -2247,13 +2252,17 @@ mod tests {
                     pack.0.iter().any(|f| {
                         f.bounds.is_some_and(|b| {
                             timefly_core::settlement::city::survey::frame_covers(
-                                &b, lat, lon, 0.002, year,
+                                &b,
+                                lat,
+                                lon,
+                                0.002,
+                                YearCe(year),
                             )
                         }) && f
                             .road_rows()
                             .unwrap()
                             .iter()
-                            .any(|r| r.id == id && active(r.start, r.end, year))
+                            .any(|r| r.id == id && active(r.start, r.end, YearCe(year)))
                     })
                 });
             assert_eq!(found, expected, "OHM way {id}, year {year}");
@@ -2262,9 +2271,9 @@ mod tests {
 
     #[test]
     fn replacement_changes_at_documented_boundary() {
-        assert!(active(1850., 1906.5, 1906.49));
-        assert!(!active(1850., 1906.5, 1906.5));
-        assert!(active(1906.5, 2027., 1906.5));
+        assert!(active(1850., 1906.5, YearCe(1906.49)));
+        assert!(!active(1850., 1906.5, YearCe(1906.5)));
+        assert!(active(1906.5, 2027., YearCe(1906.5)));
     }
 
     #[test]

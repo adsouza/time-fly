@@ -15,6 +15,7 @@
 //!   about 95% of the cells are unbuilt, so the 2020 epoch takes about 15 MB instead of the
 //!   230 MB of its whole grids. A region unpacks only the cities that reach it.
 
+use crate::deep_time::YearCe;
 use crate::work::Checkpoint;
 use ruzstd::decoding::{BlockDecodingStrategy, FrameDecoder};
 use std::{io::Read, sync::OnceLock};
@@ -254,7 +255,7 @@ struct Source {
     bytes: &'static [u8],
 }
 
-fn source(year: f64) -> Option<Source> {
+fn source(year: YearCe) -> Option<Source> {
     static EARLY: OnceLock<Epoch> = OnceLock::new();
     static LATE: OnceLock<Epoch> = OnceLock::new();
     if year < super::footprint::FOOTPRINTS_UNTIL_CE {
@@ -274,7 +275,7 @@ fn source(year: f64) -> Option<Source> {
 
 /// Prepare only the requested epoch on the region job's frame budget. Dropping the job
 /// drops its partial decode. Other callers can only see a complete epoch.
-pub async fn prepare_epoch(year: f64, checkpoint: &mut impl Checkpoint) -> Option<u16> {
+pub async fn prepare_epoch(year: YearCe, checkpoint: &mut impl Checkpoint) -> Option<u16> {
     if let Some(source) = source(year)
         && source.cache.get().is_none()
     {
@@ -289,7 +290,7 @@ pub async fn prepare_epoch(year: f64, checkpoint: &mut impl Checkpoint) -> Optio
 }
 
 /// The epoch standing in calendar `year`, or `None` before the first modern footprints.
-pub fn epoch_for(year: f64) -> Option<&'static Epoch> {
+pub fn epoch_for(year: YearCe) -> Option<&'static Epoch> {
     let source = source(year)?;
     Some(
         source
@@ -344,7 +345,7 @@ mod tests {
     #[test]
     fn every_footprint_has_its_people() {
         for year in [1991., 2026.] {
-            let epoch = epoch_for(year).unwrap();
+            let epoch = epoch_for(YearCe(year)).unwrap();
             for city in &epoch.cities {
                 assert!(
                     people(epoch.year, &city.name, city.at).is_some(),
@@ -362,14 +363,17 @@ mod tests {
 
     #[test]
     fn the_stops_take_their_epochs() {
-        assert!(epoch_for(1929.0).is_none());
-        assert_eq!(epoch_for(1991.0).map(|e| e.year), Some(1990));
-        assert_eq!(epoch_for(2026.0).map(|e| e.year), Some(2020));
+        assert!(epoch_for(YearCe(1929.0)).is_none());
+        assert_eq!(epoch_for(YearCe(1991.0)).map(|e| e.year), Some(1990));
+        assert_eq!(epoch_for(YearCe(2026.0)).map(|e| e.year), Some(2020));
     }
 
     #[test]
     fn regional_towns_have_independently_named_satellite_grids() {
-        for epoch in [epoch_for(1991.).unwrap(), epoch_for(2026.).unwrap()] {
+        for epoch in [
+            epoch_for(YearCe(1991.)).unwrap(),
+            epoch_for(YearCe(2026.)).unwrap(),
+        ] {
             for name in [
                 "Anuradhapura",
                 "Byblos",
@@ -396,7 +400,10 @@ mod tests {
 
     #[test]
     fn the_shipped_epochs_parse_with_their_grids_whole() {
-        for e in [epoch_for(1991.).unwrap(), epoch_for(2026.).unwrap()] {
+        for e in [
+            epoch_for(YearCe(1991.)).unwrap(),
+            epoch_for(YearCe(2026.)).unwrap(),
+        ] {
             assert!(!e.cities.is_empty(), "{}", e.year);
             for c in &e.cities {
                 let cells = c.cells();
@@ -566,7 +573,10 @@ mod tests {
     /// The shipped epochs stay small in memory once decoded (the 2020 grids are 230 MB whole).
     #[test]
     fn the_decoded_epochs_are_small() {
-        for e in [epoch_for(1991.).unwrap(), epoch_for(2026.).unwrap()] {
+        for e in [
+            epoch_for(YearCe(1991.)).unwrap(),
+            epoch_for(YearCe(2026.)).unwrap(),
+        ] {
             let bytes: usize = e.cities.iter().map(PackedCity::packed_bytes).sum();
             assert!(bytes < 32 << 20, "{}: {bytes} bytes packed", e.year);
         }

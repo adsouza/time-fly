@@ -4,6 +4,7 @@
 use bevy_math::DVec2;
 use std::collections::HashMap;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
+use timefly_core::deep_time::YearCe;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
 use timefly_core::settlement::layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect};
@@ -77,7 +78,7 @@ impl StreetFrontages {
         mut lot: OrientedRect,
         height: f32,
         basis: &FrameBasis,
-        year: f64,
+        year: YearCe,
     ) -> Option<OrientedRect> {
         use timefly_core::{
             geo::{geo_to_latlon, render_to_geo},
@@ -703,14 +704,14 @@ mod tests {
             yaw: 0.,
         };
         let style = |roads: &StreetFrontages, h, year| roads.brownstone(lot, h, &basis, year);
-        assert!(style(&streets, 12., 2026.).is_none());
+        assert!(style(&streets, 12., YearCe(2026.)).is_none());
         streets.insert(1, DVec2::new(-15., -50.), DVec2::new(-15., 50.), 4.);
-        let f = style(&streets, 12., 2026.).unwrap();
+        let f = style(&streets, 12., YearCe(2026.)).unwrap();
         assert_eq!(f.half, [3., 8.]);
         assert!(f.yaw.sin() < -0.99);
         assert!(f.corners().iter().all(|&[x, z]| lot.contains(x, z, 0.001)));
-        assert!(style(&streets, 30., 2026.).is_none());
-        assert!(style(&streets, 12., 1800.).is_none());
+        assert!(style(&streets, 30., YearCe(2026.)).is_none());
+        assert!(style(&streets, 12., YearCe(1800.)).is_none());
     }
 }
 

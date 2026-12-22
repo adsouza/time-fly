@@ -234,7 +234,7 @@ pub const SITES: &[Site] = &[
 pub fn sites(spec: RegionSpec) -> impl Iterator<Item = (&'static Site, f64, f64)> {
     let frame = spec.frame();
     SITES.iter().filter_map(move |site| {
-        if spec.snapshot.calendar_year() < f64::from(site.from_ce) {
+        if spec.snapshot.date() < f64::from(site.from_ce) {
             return None;
         }
         let (x, z) = frame.dir_to_local(geo_to_render(latlon_to_geo(site.lat, site.lon)))?;

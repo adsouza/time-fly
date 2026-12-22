@@ -62,7 +62,7 @@ pub static CROPS: LazyLock<CropTable> = LazyLock::new(|| {
 pub fn choose(age: YearsBp, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
     use Crop::*;
     let t = &*CROPS;
-    let at = |areas: &[Area]| any(areas, age.0, lat, lon);
+    let at = |areas: &[Area]| any(areas, age, lat, lon);
     if !at(&t.farming) {
         return None;
     }

@@ -23,7 +23,7 @@
 
 use std::sync::OnceLock;
 
-use crate::deep_time::CalendarYear;
+use crate::deep_time::{CalendarYear, YearCe};
 use bevy_math::DVec2;
 use serde::Deserialize;
 
@@ -88,7 +88,7 @@ pub struct Water {
 }
 
 impl Water {
-    fn stands_at(&self, year: f64) -> bool {
+    fn stands_at(&self, year: YearCe) -> bool {
         self.from.is_none_or(|f| year >= f64::from(f))
             && self.until.is_none_or(|u| year < f64::from(u))
     }
@@ -191,7 +191,7 @@ pub fn shipped() -> &'static [Gorge] {
 /// frame: one pair per piece of a cut gorge's line within reach of the inner field.
 pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<GroundFeature> {
     let basis = spec.frame().basis();
-    let year = spec.snapshot.calendar_year();
+    let year = spec.snapshot.date();
     let reach = REGION_SIZE_M / 2.0 + REGION_MARGIN_M;
     let local = |p: &Point| {
         basis

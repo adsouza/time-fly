@@ -1143,6 +1143,7 @@ pub fn mitre(axis: DVec2, at: DVec2, other: Option<DVec2>, start: bool) -> DVec2
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::deep_time::YearCe;
 
     struct Flat;
     impl Ground for Flat {
@@ -1384,11 +1385,12 @@ mod tests {
         // Cities' countries mark theirs: Melbourne's and Toronto's green, London's not; a
         // street pack's plain style takes Sydney's green.
         use timefly_core::settlement::city::street_detail::country_style;
-        assert!(country_style("Toronto", "Canada", 2026.0).green_lanes());
-        assert!(country_style("Melbourne", "Australia", 2026.0).green_lanes());
-        assert!(country_style("Auckland", "New Zealand", 2026.0).green_lanes());
-        assert!(!country_style("London", "United Kingdom", 2026.0).green_lanes());
-        let sydney = Style(0b0001).with_lanes_of(country_style("Sydney", "Australia", 2026.0));
+        assert!(country_style("Toronto", "Canada", YearCe(2026.0)).green_lanes());
+        assert!(country_style("Melbourne", "Australia", YearCe(2026.0)).green_lanes());
+        assert!(country_style("Auckland", "New Zealand", YearCe(2026.0)).green_lanes());
+        assert!(!country_style("London", "United Kingdom", YearCe(2026.0)).green_lanes());
+        let sydney =
+            Style(0b0001).with_lanes_of(country_style("Sydney", "Australia", YearCe(2026.0)));
         assert!(sydney.left_hand() && sydney.green_lanes());
         assert!(!Style(0b1001).with_lanes_of(sydney).green_lanes());
     }

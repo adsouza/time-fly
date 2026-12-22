@@ -3,7 +3,7 @@
 use super::{Frame, Inputs, SURVEY_REACH_M, SettlementTileKey};
 use bevy_math::DVec2;
 use std::io;
-use timefly_core::deep_time::PRESENT_YEAR_CE;
+use timefly_core::deep_time::YearCe;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::{
@@ -203,17 +203,9 @@ impl Inputs {
                         ^ (row.lon as u32).wrapping_mul(0x85EB_CA6B);
                     let lat_deg = f64::from(row.lat) * 1e-7;
                     let lon_deg = f64::from(row.lon) * 1e-7;
-                    water_tower::rooftop_on(&b, lat_deg, lon_deg, f64::from(PRESENT_YEAR_CE), seed)
-                        .or_else(|| {
-                            badgir::rooftop_on(
-                                &b,
-                                false,
-                                lat_deg,
-                                lon_deg,
-                                f64::from(PRESENT_YEAR_CE),
-                                seed,
-                            )
-                        })
+                    water_tower::rooftop_on(&b, lat_deg, lon_deg, YearCe::PRESENT, seed).or_else(
+                        || badgir::rooftop_on(&b, false, lat_deg, lon_deg, YearCe::PRESENT, seed),
+                    )
                 } else {
                     None
                 };
@@ -456,14 +448,14 @@ mod tests {
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../timefly/assets/modern-buildings");
         let at = |year| nearby_modern_building_packs(43.64, -79.39, 0.005, year);
-        assert!(at(2025.99).is_empty() && at(2027.).is_empty());
+        assert!(at(YearCe(2025.99)).is_empty() && at(YearCe(2027.)).is_empty());
         let mut nearby = 0;
-        for id in at(2026.) {
+        for id in at(YearCe(2026.)) {
             let bytes = std::fs::read(assets.join(format!("{id}.ohb"))).unwrap();
             assert!(bytes.starts_with(b"TMB2"));
             for frame in Pack::parse(&bytes).unwrap().0 {
                 let b = frame.bounds.unwrap();
-                if !frame_covers(&b, 43.64, -79.39, 0.005, 2026.) {
+                if !frame_covers(&b, 43.64, -79.39, 0.005, YearCe(2026.)) {
                     continue;
                 }
                 let rows = frame.modern_rows().unwrap();

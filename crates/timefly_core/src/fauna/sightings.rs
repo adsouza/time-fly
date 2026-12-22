@@ -90,9 +90,9 @@ pub fn sought(age: YearsBp, lat: f64, lon: f64, roll: u32) -> Option<Sight> {
     }
     let t = &*RANGES;
     let one_in = |n: u32, shift: u32| (roll >> shift).is_multiple_of(n);
-    if any(&t.polar_bear, age.0, lat, lon) {
+    if any(&t.polar_bear, age, lat, lon) {
         return one_in(2, 0).then(|| {
-            if any(&t.walrus, age.0, lat, lon) && roll & 16 != 0 {
+            if any(&t.walrus, age, lat, lon) && roll & 16 != 0 {
                 Sight::Shore(Animal::Walrus)
             } else {
                 Sight::Shore(Animal::Polar)

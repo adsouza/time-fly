@@ -2,6 +2,7 @@
 //! of present-day latitude and longitude, each optionally limited in time.
 //! Dates are either years before present (`since`, `until`) or calendar years
 //! (`since_ce`, `until_ce`), and every limit is inclusive.
+use crate::deep_time::YearsBp;
 use serde::Deserialize;
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -39,16 +40,16 @@ impl Area {
         inside(self) && !self.except.iter().any(inside)
     }
 
-    /// Whether `age` (years before present) is within the box's dates.
-    pub fn dated(&self, age: f64) -> bool {
-        let year = crate::deep_time::YearsBp(age).calendar_year();
-        self.since.is_none_or(|y| age <= y)
-            && self.until.is_none_or(|y| age >= y)
+    /// Whether `age` is within the box's dates.
+    pub fn dated(&self, age: YearsBp) -> bool {
+        let year = age.date();
+        self.since.is_none_or(|y| age.0 <= y)
+            && self.until.is_none_or(|y| age.0 >= y)
             && self.since_ce.is_none_or(|y| year >= y)
             && self.until_ce.is_none_or(|y| year <= y)
     }
 
-    pub fn contains(&self, age: f64, lat: f64, lon: f64) -> bool {
+    pub fn contains(&self, age: YearsBp, lat: f64, lon: f64) -> bool {
         self.dated(age) && self.covers(lat, lon)
     }
 
@@ -77,7 +78,7 @@ impl Area {
 }
 
 /// Whether any of `areas` holds `lat`, `lon` at `age`.
-pub fn any(areas: &[Area], age: f64, lat: f64, lon: f64) -> bool {
+pub fn any(areas: &[Area], age: YearsBp, lat: f64, lon: f64) -> bool {
     areas.iter().any(|a| a.contains(age, lat, lon))
 }
 
@@ -103,13 +104,16 @@ mod tests {
             r#"{"lat":[-1.09,0.19],"lon":[-91.69,-90.73],"since":21000,"until":100,
                 "except":[{"lat":[-0.51,-0.23],"lon":[-91.73,-91.39]}]}"#,
         );
-        assert!(a.contains(500., -0.8, -91.));
-        assert!(!a.contains(500., -0.4, -91.5), "cut out");
-        assert!(!a.contains(50., -0.8, -91.), "after `until`");
-        assert!(!a.contains(30000., -0.8, -91.), "before `since`");
-        assert!(a.contains(100., -1.09, -90.73), "edges are inclusive");
+        assert!(a.contains(YearsBp(500.), -0.8, -91.));
+        assert!(!a.contains(YearsBp(500.), -0.4, -91.5), "cut out");
+        assert!(!a.contains(YearsBp(50.), -0.8, -91.), "after `until`");
+        assert!(!a.contains(YearsBp(30000.), -0.8, -91.), "before `since`");
+        assert!(
+            a.contains(YearsBp(100.), -1.09, -90.73),
+            "edges are inclusive"
+        );
         let ce = area(r#"{"lat":[-26,26],"lon":[-180,180],"since_ce":1550,"until_ce":1700}"#);
-        let age = |year: i32| crate::deep_time::YearsBp::of_year(year).0;
+        let age = YearsBp::of_year;
         assert!(!ce.dated(age(1549)));
         assert!(ce.dated(age(1550)) && ce.dated(age(1700)));
         assert!(!ce.dated(age(1701)));

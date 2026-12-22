@@ -25,8 +25,7 @@ pub mod wildlife;
 #[cfg(test)]
 mod tests;
 
-use crate::deep_time::bce_age;
-use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
+use crate::deep_time::{PRESENT_YEAR_CE, YearsBp, bce_age};
 use crate::geo::{GeoDir, latlon_to_geo};
 
 /// A hull's size (m).
@@ -192,7 +191,7 @@ pub fn parse_year(text: &str) -> Option<YearsBp> {
         return Some(YearsBp(0.0));
     }
     let (number, era) = text.split_once(' ')?;
-    let year: f64 = number.parse().ok().filter(|y: &f64| *y >= 1.0)?;
+    let year = number.parse().ok().filter(|y: &f64| *y >= 1.0)?;
     match era {
         "BCE" => Some(bce_age(year)),
         "CE" if year <= f64::from(PRESENT_YEAR_CE) => Some(YearsBp::of_date(year)),

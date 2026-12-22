@@ -33,12 +33,12 @@ pub const TOWN_TILE_FROM: f64 = 306.0;
 /// The share of a site's houses under tile ([`MATERIAL_BAKED_BRICK`]): a town's at `age`,
 /// else a village's.
 pub fn tile_share(town: bool, age: YearsBp) -> f64 {
-    let year = age.calendar_year();
+    let year = age.date();
     if town {
         if age.0 <= TOWN_TILE_FROM { 0.92 } else { 0.4 }
     } else {
         // 10% in 1500, rising to 85% by 1970, and no further.
-        (0.1 + 0.75 * ((year - 1500.0) / 470.0)).clamp(0.1, 0.85)
+        (0.1 + 0.75 * ((year.0 - 1500.0) / 470.0)).clamp(0.1, 0.85)
     }
 }
 

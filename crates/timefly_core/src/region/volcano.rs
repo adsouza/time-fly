@@ -205,14 +205,14 @@ pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
             if vent.site.activity[..i].iter().any(same) {
                 continue;
             }
-            let years: f64 = vent
+            let erupting: f64 = vent
                 .site
                 .activity
                 .iter()
                 .filter(|o| same(o))
                 .map(|o| (f64::from(o.to).min(end) - f64::from(o.from).max(end - 10.)).max(0.))
                 .sum();
-            if years < ACTIVE_YEARS {
+            if erupting < ACTIVE_YEARS {
                 continue;
             }
             let dir = match (interval.lat, interval.lon) {
@@ -626,8 +626,8 @@ pub enum Deposit {
 pub struct VolcanicSurface(pub u8);
 
 impl Deposit {
-    pub fn pack(self, years: f64, wet: bool, buried: bool) -> VolcanicSurface {
-        let recovery = if wet { years * 2. } else { years };
+    pub fn pack(self, since: f64, wet: bool, buried: bool) -> VolcanicSurface {
+        let recovery = if wet { since * 2. } else { since };
         let stage = if recovery < 50. {
             0
         } else if recovery < 500. {
@@ -635,7 +635,7 @@ impl Deposit {
         } else {
             2
         };
-        let excluded = buried || years < 30. || matches!(self, Self::Ice);
+        let excluded = buried || since < 30. || matches!(self, Self::Ice);
         VolcanicSurface(self as u8 | stage << 3 | u8::from(excluded) << 5 | u8::from(buried) << 6)
     }
 }
@@ -900,7 +900,8 @@ fn hold_runout(v: &Vent, p: &Point, extent: f64, original: f64, stamp: &mut Stam
 
 /// Swaps in the surveyed terrain deposit for a site modelled from a later survey.
 fn survey_terrain(v: &Vent, p: &Point, original: f64, stamp: &mut Stamp) {
-    let survey_age = 2026. - f64::from(v.site.survey_year.expect("terrain deposit source epoch"));
+    let survey_year = v.site.survey_year.expect("terrain deposit source epoch");
+    let survey_age = YearsBp::of_year(survey_year.into());
     let grid = v.survey.get_or_init(|| {
         relief::Survey::new(v.site.lat, v.site.radius_m, |u, w| {
             features::survey_delta(&v.site, v.frame.local_to_dir(u, w), survey_age)
@@ -1723,25 +1724,31 @@ fn volcano_surface_age_separates_placement_from_plant_recovery() {
 
 #[test]
 fn volcano_schematic_ice_caps_follow_the_catalog() {
-    let ice = |id: &str, age: f64, x: f64, z: f64| {
+    let ice = |id: &str, years: u32, x: f64, z: f64| {
         let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
-        profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1500.)
-            .is_some_and(|s| matches!(s.deposit, Some((Deposit::Ice, _))))
+        profile(
+            v,
+            v.frame.local_to_dir(x, z),
+            YearsBp(years.into()),
+            |_| 0.,
+            1500.,
+        )
+        .is_some_and(|s| matches!(s.deposit, Some((Deposit::Ice, _))))
     };
     // Redoubt's crater breaches north (local -z): no ice in the notch.
-    assert!(!ice("redoubt", 0., 0., -1500.));
-    assert!(ice("redoubt", 0., 0., 1500.));
-    assert!(ice("redoubt", 0., 1000., -1500.));
+    assert!(!ice("redoubt", 0, 0., -1500.));
+    assert!(ice("redoubt", 0, 0., 1500.));
+    assert!(ice("redoubt", 0, 1000., -1500.));
     // Mount Baker's Sherman Crater lies south of the summit.
-    assert!(!ice("mount-baker", 0., 260., 810.));
-    assert!(ice("mount-baker", 0., -260., -810.));
+    assert!(!ice("mount-baker", 0, 260., 810.));
+    assert!(ice("mount-baker", 0, -260., -810.));
     // Ruiz shrinks across the recent stops and keeps a cap before 1929.
-    assert!(!ice("nevado-del-ruiz", 0., 300., 0.));
-    assert!(ice("nevado-del-ruiz", 0., 1500., 0.));
-    assert!(!ice("nevado-del-ruiz", 0., 1700., 0.));
-    assert!(ice("nevado-del-ruiz", 35., 1700., 0.));
-    assert!(ice("nevado-del-ruiz", 97., 2200., 0.));
-    assert!(ice("nevado-del-ruiz", 250., 2200., 0.));
+    assert!(!ice("nevado-del-ruiz", 0, 300., 0.));
+    assert!(ice("nevado-del-ruiz", 0, 1500., 0.));
+    assert!(!ice("nevado-del-ruiz", 0, 1700., 0.));
+    assert!(ice("nevado-del-ruiz", 35, 1700., 0.));
+    assert!(ice("nevado-del-ruiz", 97, 2200., 0.));
+    assert!(ice("nevado-del-ruiz", 250, 2200., 0.));
     for v in VENTS.iter() {
         assert_eq!(
             v.site.runout,

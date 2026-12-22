@@ -3,7 +3,7 @@
 use super::layout::*;
 use super::{Site, Style, Tier};
 use crate::culture::Regions;
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearCe, YearsBp};
 use crate::geo::{geo_to_latlon, render_to_geo};
 
 macro_rules! designs {
@@ -488,10 +488,10 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
 pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
     if let super::SiteOrigin::Fabric(d) = site.origin
         && matches!(site.style, Style::Modern | Style::Metro)
-        && age.calendar_year() >= 1840.
+        && age.date() >= 1840.
     {
         let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
-        let share = brownstone_share(lat, lon, age.calendar_year());
+        let share = brownstone_share(lat, lon, age.date());
         if share > 0. {
             return super::city::layout_with_brownstones(d, site, share);
         }
@@ -637,7 +637,7 @@ fn place_town_worship(
     site: &Site,
     lat: f64,
     lon: f64,
-    year: f64,
+    year: YearCe,
     out: &mut Layout,
     used: &mut Vec<usize>,
 ) {
@@ -670,7 +670,7 @@ fn place_town_worship(
 }
 
 /// Restyles eligible buildings into a fire station (and, in larger towns, a police station).
-fn place_town_stations(site: &Site, year: f64, out: &mut Layout, used: &mut Vec<usize>) {
+fn place_town_stations(site: &Site, year: YearCe, out: &mut Layout, used: &mut Vec<usize>) {
     if year < super::city::STATIONS_FROM_CE
         || !matches!(site.style, Style::Modern | Style::Metro | Style::Grid)
         || site.tier < Tier::MarketTown
@@ -709,7 +709,7 @@ fn place_town_water_tower(
     site: &Site,
     lat: f64,
     lon: f64,
-    year: f64,
+    year: YearCe,
     out: &mut Layout,
     used: &[usize],
 ) {
@@ -736,7 +736,7 @@ fn place_town_water_tower(
 /// or present (`Modern`, `Metro`, `Colonial`, `Grid`) into a place of worship, fire station,
 /// police station and/or municipal water tower.
 fn modern_town_civic(site: &Site, age: YearsBp, out: &mut Layout) {
-    let year = age.calendar_year();
+    let year = age.date();
     if !matches!(
         site.origin,
         super::SiteOrigin::Lattice(_) | super::SiteOrigin::Documented(_)
@@ -761,7 +761,7 @@ fn modern_town_civic(site: &Site, age: YearsBp, out: &mut Layout) {
 /// Neighbourhood centres (degrees), radius (km), first era and peak share.
 /// See NYC LPC's Rowhouse Manual and historic district maps, Boston's South
 /// End, Albany's Center Square and the Spruce Street houses in Philadelphia.
-pub fn brownstone_share(lat: f64, lon: f64, year: f64) -> f64 {
+pub fn brownstone_share(lat: f64, lon: f64, year: YearCe) -> f64 {
     if year < 1840. || !(39.8..43.).contains(&lat) || !(-76.0..-70.9).contains(&lon) {
         return 0.;
     }

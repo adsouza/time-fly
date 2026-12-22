@@ -106,12 +106,12 @@ impl Empire {
     }
 
     /// The start of the run that holds `year`, as an astronomical year.
-    fn began(&self, lon: f64, lat: f64, year: YearCe, resolution: f64) -> Option<f64> {
+    fn began(&self, lon: f64, lat: f64, year: YearCe, resolution: f64) -> Option<YearCe> {
         self.runs(lon, lat, resolution)
             .iter()
             .map(|&[from, to]| (astronomical(from), astronomical(to) + 1.))
             .find(|&(from, until)| from <= year.0 && year.0 < until)
-            .map(|(from, _)| from)
+            .map(|(from, _)| YearCe(from))
     }
 }
 
@@ -498,7 +498,7 @@ fn home_name(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
 /// Abbas II took it back in 1649, and the Hotaks threw the Safavids out in 1709. `None` elsewhere
 /// and in other years; `Some(None)` while no empire held it.
 #[expect(clippy::option_option, reason = "no correction here, or no empire")]
-fn kandahar(lon: f64, lat: f64, year: YearCe) -> Option<Option<(&'static str, f64)>> {
+fn kandahar(lon: f64, lat: f64, year: YearCe) -> Option<Option<(&'static str, YearCe)>> {
     const HOLDERS: &[(Option<&str>, f64, f64)] = &[
         (Some("Safavid"), 1622., 1638.),
         (Some("Mughal"), 1638., 1649.),
@@ -511,12 +511,12 @@ fn kandahar(lon: f64, lat: f64, year: YearCe) -> Option<Option<(&'static str, f6
     HOLDERS
         .iter()
         .find(|&&(_, from, until)| (from..until).contains(&year.0))
-        .map(|&(who, from, _)| who.map(|who| (who, from)))
+        .map(|&(who, from, _)| who.map(|who| (who, YearCe(from))))
 }
 
 /// The empire holding a point outside its homeland, with the start of its
 /// run there. Where two borders overlap the later conqueror holds it.
-fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, f64)> {
+fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, YearCe)> {
     if let Some(held) = kandahar(lon, lat, year) {
         return held;
     }
@@ -528,11 +528,11 @@ fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, f64)> {
             let occupier = e.grid.occupier.as_str();
             (!at_home(occupier, lon, lat, year)).then_some((occupier, began))
         })
-        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .max_by(|a, b| a.1.total_cmp(b.1))
 }
 
 /// When `occupier`'s run at a point began, from its borders.
-pub(super) fn began(occupier: &str, lon: f64, lat: f64, year: YearCe) -> Option<f64> {
+pub(super) fn began(occupier: &str, lon: f64, lat: f64, year: YearCe) -> Option<YearCe> {
     let (resolution, empires) = &*EMPIRES;
     empires
         .iter()
