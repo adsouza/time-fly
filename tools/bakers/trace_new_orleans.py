@@ -41,7 +41,7 @@ wide, under the harbour grid's narrowest water, so the box draws none of them to
 
 Rewrites only the pieces it traces, keeping every other piece of `made_land.json` as it is.
 
-    TRACE_CACHE=<dir> uv run --script packaging/trace_new_orleans.py data/hydrology/harbours.bin data/hydrology/made_land.json
+    TRACE_CACHE=<dir> uv run --script tools/bakers/trace_new_orleans.py data/hydrology/harbours.bin data/hydrology/made_land.json
 """
 
 import math

@@ -2729,10 +2729,11 @@ fn shot_rivers_dump() {
 /// on a side about the region's centre, read cold, then again through the era's cache, then by
 /// a second region 100 km east that shares the cache. The owner's Hudson bug shots at 2,000
 /// years ago (region centre and seed from the sidecars). Tiles missing from this checkout fall
-/// back to the overview. Prints the time per node and the blocks cached.
+/// back to the overview. The three reads agree bit for bit. Prints the time per node and the
+/// blocks cached.
 #[test]
-#[ignore = "reads the real bake; bench, run in release"]
-fn fine_ground_bench() {
+#[ignore = "reads the real bake"]
+fn fine_ground_reads_the_same_cold_cached_and_from_a_neighbour() {
     use std::time::Instant;
     use timefly_core::hydrology::climate::ZonalClimate;
     use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
@@ -2833,11 +2834,14 @@ fn fine_ground_bench() {
     assert_eq!(cold, warm);
     let g2 = RegionGenerator::new(spec(east), &field, Some(&h));
     let shared = time("second region", &g2, &nodes);
+    let mut both = 0;
     for (a, b) in cold.iter().zip(&shared) {
         if let (Some(a), Some(b)) = (a, b) {
             assert_eq!(a.to_bits(), b.to_bits());
+            both += 1;
         }
     }
+    assert!(both > 0, "the regions share no fine ground");
 }
 
 /// The real bake's era at `age` (Myr) with its hydrology, and a region at `lat`, `lon` with
@@ -2915,11 +2919,12 @@ fn with_real_region<R>(
 
 /// Water-fit Task 3 on the real bake: the lakes a region at `LAKE_LAT`, `LAKE_LON` checks
 /// against the fine ground at `LAKE_AGE_YEARS` (default: the false lake near Dushanbe at 6,895
-/// years ago), with the tiles under them loaded as the shell loads them. Prints each lake's
-/// planned level, kind, area and fit. Diagnosis only.
+/// years ago), with the tiles under them loaded as the shell loads them. A region prepared again
+/// fits them the same, with the era's cache and without it. Prints each lake's planned level,
+/// kind, area and fit.
 #[test]
-#[ignore = "reads the real bake and climate; diagnosis"]
-fn lake_fit_replay() {
+#[ignore = "reads the real bake and climate"]
+fn lakes_fit_the_same_with_the_eras_cache_and_without() {
     use std::time::Instant;
     let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
     let (lat, lon) = (
@@ -5779,13 +5784,13 @@ fn governors_island_stands_above_harbour_swash() {
 }
 
 /// The ground under each surveyed hill (`data/landmarks/hills.json`) without its knobs, as
-/// `packaging/fit_hills.py` fits them to: a Present region centred on the hill's anchor,
+/// `tools/bakers/fit_hills.py` fits them to: a Present region centred on the hill's anchor,
 /// finalised, its hill knobs taken out, read with `blended_height_m` every 30 m over 273 x 273
 /// points east and north of the anchor (row 0 the north edge), f32 little-endian, one
 /// `<HILL_DUMP_OUT>/<id>.f32` per hill (`HILL_DUMP_ONLY`: ids, comma-separated). About 5 s a
 /// hill.
 #[test]
-#[ignore = "tool: dumps the surveyed hills' base ground for packaging/fit_hills.py; reads the real bake"]
+#[ignore = "tool: dumps the surveyed hills' base ground for tools/bakers/fit_hills.py; reads the real bake"]
 fn hill_base_dump() {
     use timefly_core::terrain::blended_height_m;
     let out = std::path::PathBuf::from(std::env::var("HILL_DUMP_OUT").unwrap());

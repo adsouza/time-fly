@@ -207,7 +207,7 @@ The worldwide input is the [11 December 2026 OHM planet](https://planet.openhist
 
 ```sh
 curl -fLO https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf
-uv run --script packaging/bake_ohm_settlements.py planet-261211_0000.osm.pbf
+uv run --script tools/bakers/bake_ohm_settlements.py planet-261211_0000.osm.pbf
 ```
 
 **Selection and dates.** Candidates include settlement-class place points and areas, explicitly tagged archaeological and abandoned settlements, place boundaries, and named residential polygons. A residential polygon needs a matching settlement. A municipal boundary can identify a settlement by its centre or a uniquely matching place inside it. Its jurisdiction supplies no built extent. Unknown population, area and name are allowed. [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)

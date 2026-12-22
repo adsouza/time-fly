@@ -26,7 +26,7 @@ of a cross-section ACROSS_M long that holds the centreline), as `bake_venice_rii
 listing, 2007). The rivers stand at every stop, captioned as the canal's from 1832, when its
 dams raised them to the levels OpenStreetMap maps (their widths are today's at every stop).
 
-    TRACE_CACHE=<dir> uv run --script packaging/bake_rideau.py
+    TRACE_CACHE=<dir> uv run --script tools/bakers/bake_rideau.py
 """
 
 import json
@@ -81,7 +81,7 @@ PARKS = (
 )
 OSM = (
     f"OpenStreetMap contributors (ODbL), surveyed through Overture Maps release {RELEASE}: the "
-    "course (packaging/bake_rideau.py)"
+    "course (tools/bakers/bake_rideau.py)"
 )
 WIDTH = "its width the median of OpenStreetMap's water across it"
 

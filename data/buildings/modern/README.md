@@ -2,7 +2,7 @@
 
 The [surveyed cities](../../../docs/testing/metros/approaches.json) and [London](../../../docs/testing/metros/atlas/historical/london-approach.json) give 109 surveyed-city windows across 104 metros. Each window is the union of three squares, extending 2.5 km in each direction from the flight's eye, target and core. Each of the [116 additional districts](districts.json) covers a 10 km × 10 km square with a 5,000 m half-width. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
 
-The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 surveyed-city windows take precedence. Within the districts, Shibuya owns the overlap with Shinjuku. The game uses the spatial index to find nearby roofs across all windows. Of 46,470,038 buildings, 8,273,804 belong to the additional districts, 29,478,594 to model surveys, 4,130,840 to travel surveys and 11,047 to natural site surveys.
+The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 surveyed-city windows take precedence. Within the districts, Shibuya owns the overlap with Shinjuku. The game uses the spatial index to find nearby roofs across all windows. Of 51,791,880 buildings in 1,182 windows, 8,273,804 belong to the additional districts, 29,496,256 to model surveys, 4,130,840 to travel surveys and 11,047 to natural site surveys. The rest belong to the surveyed cities, the neighbourhood, city gap and historic city surveys, and the single places below.
 
 ## Model coverage
 
@@ -18,7 +18,7 @@ The geometry check counts building volume centres and mapped streets within 1 km
 | Pink and White Terraces | Paths along Lake Rotomahana. The nearest mapped buildings are more than 1.8 km from the former springs. |
 | Garzweiler II | Buildings and no mapped transport line at the mine anchor. |
 
-Run [the building tests](../../../packaging/test_metro_buildings.py) and [the street tests](../../../packaging/test_modern_roads.py) against the pinned packs to repeat the checks. The tests read the landmark and stadium catalogs directly and verify coverage through the same spatial indexes used by the game.
+Run [the building tests](../../../tools/bakers/test_metro_buildings.py) and [the street tests](../../../tools/bakers/test_modern_roads.py) against the pinned packs to repeat the checks. The tests read the landmark and stadium catalogs directly and verify coverage through the same spatial indexes used by the game.
 
 ## Travel surveys
 
@@ -84,11 +84,11 @@ The rest of the world has no such map, and its unrecorded buildings keep the ras
 
 ## Large footprints beside streets
 
-The [fitter](../../../packaging/metro_wings.py) checks single building rectangles of at least 2,500 m² against [modern streets](../../roads/modern/). It uses the same flat-ended strips and widths as the game. Paths, bridges and tunnels leave the ground open. Surveyed parts, podiums and dedicated models keep their existing geometry. Two reviewed Victoria Basin sites retain their 31 hand-checked wings.
+The [fitter](../../../tools/bakers/metro_wings.py) checks single building rectangles of at least 2,500 m² against [modern streets](../../roads/modern/). It uses the same flat-ended strips and widths as the game. Paths, bridges and tunnels leave the ground open. Surveyed parts, podiums and dedicated models keep their existing geometry. Two reviewed Victoria Basin sites retain their 31 hand-checked wings.
 
 The bake tries a new fit when the rectangle covers at least 0.5 m² of street outside the actual footprint. It leaves the original record alone if the street itself takes up more than 5% of the source area. It fits up to 12 rectangular wings inside the remaining polygon, preserving holes. Each wing inherits the original height and source. The packed sections must cover at least 60% of the original area, remain inside its outline and clear the streets after rounding. Narrow projections may be omitted.
 
-Across 1,085 windows, the audit records 289,135 eligible rectangles and 108,250 street conflicts. The bake replaces 81,938 conflicting rectangles with 384,024 wings. The other 26,312 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
+Across the 1,182 windows, the audit records 303,166 eligible rectangles and 112,317 street conflicts. The bake replaces 85,163 conflicting rectangles with 398,159 wings. The other 27,154 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
 
 ## Reproduce
 
@@ -97,10 +97,10 @@ Run from the repository root with a writable cache outside the checkout. Start w
 ```sh
 python3 packaging/fetch_modern.py crates/timefly/assets
 python3 packaging/fetch_historical.py crates/timefly/assets --with-inputs
-uv run --script packaging/bake_metro_buildings.py /tmp/timefly-metro-cache --jobs 3
+uv run --script tools/bakers/bake_metro_buildings.py /tmp/timefly-metro-cache --jobs 3
 python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
 python3 packaging/fetch_modern.py crates/timefly/assets --write-pins
-(cd tools/bake && uv run --locked pytest -q ../../packaging/test_metro_buildings.py ../../packaging/test_modern_roads.py ../../packaging/test_survey_bundles.py)
+(cd tools/bake && uv run --locked pytest -q ../../tools/bakers/test_metro_buildings.py ../../tools/bakers/test_modern_roads.py ../../packaging/test_survey_bundles.py)
 ```
 
 Follow the [modern publication steps](../../modern/README.md#updating-the-data) to ship the new packs.
@@ -115,9 +115,9 @@ After that 32-byte header, a Zstandard stream holds up to 512 spatially sorted r
 
 ## Playgrounds
 
-[playgrounds.bin](playgrounds.bin) holds 77,183 mapped playgrounds inside the 1,085 windows above. They come from the OpenStreetMap `leisure=playground` areas that the Overture `2026-11-18.0` base theme carries as land use of class `playground`. The map data is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each area becomes one rectangle. The bake takes its minimum rotated rectangle and shrinks it until 90% lies inside the area. It drops areas under 60 m² or narrower than 5 m and caps each half at 60 m. Only areas whose centres fall inside a window are kept, and point-only playgrounds are left out. The game draws them at the Present stop, where it streams these windows' buildings. [The bake script](../../../packaging/bake_metro_playgrounds.py) documents the file layout.
+[playgrounds.bin](playgrounds.bin) holds 77,183 mapped playgrounds inside the 1,085 windows above. They come from the OpenStreetMap `leisure=playground` areas that the Overture `2026-11-18.0` base theme carries as land use of class `playground`. The map data is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each area becomes one rectangle. The bake takes its minimum rotated rectangle and shrinks it until 90% lies inside the area. It drops areas under 60 m² or narrower than 5 m and caps each half at 60 m. Only areas whose centres fall inside a window are kept, and point-only playgrounds are left out. The game draws them at the Present stop, where it streams these windows' buildings. [The bake script](../../../tools/bakers/bake_metro_playgrounds.py) documents the file layout.
 
-[grounds.bin](grounds.bin) holds 349,365 rectangles of mapped car parks, sports pitches and schoolyards inside the same windows. They come from the Overture `2026-11-18.0` base theme: infrastructure of class `parking` (OpenStreetMap `amenity=parking` areas) and land use of class `pitch` and `schoolyard`. The map data is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each area becomes up to three rectangles, so an L-shaped car park is two. The bake fits the area's minimum rotated rectangle and shrinks it until 90% lies inside, then fits the largest piece left while it holds a fifth of the area. It drops car parks under 1,000 m² (about forty cars), pitches under 500 m² (a single tennis court) and schoolyards under 300 m². Of 949,143 areas, that leaves 225,707 car-park, 124,573 pitch and 1,561 schoolyard rectangles. The game paints them at the Present stop as asphalt, mown turf with a white line, and concrete. [The bake script](../../../packaging/bake_metro_grounds.py) documents the file layout.
+[grounds.bin](grounds.bin) holds 349,365 rectangles of mapped car parks, sports pitches and schoolyards inside the same windows. They come from the Overture `2026-11-18.0` base theme: infrastructure of class `parking` (OpenStreetMap `amenity=parking` areas) and land use of class `pitch` and `schoolyard`. The map data is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each area becomes up to three rectangles, so an L-shaped car park is two. The bake fits the area's minimum rotated rectangle and shrinks it until 90% lies inside, then fits the largest piece left while it holds a fifth of the area. It drops car parks under 1,000 m² (about forty cars), pitches under 500 m² (a single tennis court) and schoolyards under 300 m². Of 949,143 areas, that leaves 225,707 car-park, 124,573 pitch and 1,561 schoolyard rectangles. The game paints them at the Present stop as asphalt, mown turf with a white line, and concrete. [The bake script](../../../tools/bakers/bake_metro_grounds.py) documents the file layout.
 
 ## Cemeteries and parks
 

@@ -22,7 +22,7 @@ box's water and leave the river below it undrawn. The box's `exclude_clear_m` le
 water within that distance of the excluded areas too: canals that meet the river (the Harvey and
 Algiers canals) drew the region's course of the Mississippi down them.
 
-    uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin [CACHE_DIR]
+    uv run --script tools/bakers/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin [CACHE_DIR]
 
 Water narrower than MIN_WIDTH_M, and land narrower (a pier, a breakwater, an islet), are left
 out: the region's texels are about 293 m apart, and a creek a texel never lands on would only
@@ -31,11 +31,11 @@ wide (the Thames through London, 250 to 300 m) is widened toward it about its mi
 WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. Set
 `widen_channels` to false to retain the surveyed banks beside dense waterfront buildings. A
 box's `min_water_m` leaves out more of its narrow water: Venice's canals (the Grand Canal 30 to
-90 m) are drawn at their true width as canals (`packaging/bake_venice.py`), not widened into a
+90 m) are drawn at their true width as canals (`tools/bakers/bake_venice.py`), not widened into a
 string of round pools over the islands. A box's `painted_canals` (a reach id prefix) leaves out
 the water along those canal reaches in `data/landmarks/canal_sources`, out
 to PAINTED_CLEAR_M past their banks, where it is narrower than PAINTED_WIDE_M: the terrain paints
-them at their true width (Amsterdam's canals and the Amstel, `packaging/bake_amsterdam.py`), and
+them at their true width (Amsterdam's canals and the Amstel, `tools/bakers/bake_amsterdam.py`), and
 the grid drew the Amstel three times too wide. CACHE_DIR, if given, keeps each box's Overture
 features between runs.
 

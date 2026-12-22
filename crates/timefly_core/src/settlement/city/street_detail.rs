@@ -12,7 +12,7 @@
 //! start): each `modern-streets` pack pairs a `modern-roads` pack of the same number, frame for
 //! frame with the same bounds, so a tile reads the detail of exactly the streets it draws. A frame
 //! holds the sides of its road frame's ways and the furniture within its bounds (each piece in
-//! one frame only); [`decode_frame`] reads one. `packaging/bake_street_detail.py` writes them and
+//! one frame only); [`decode_frame`] reads one. `tools/bakers/bake_street_detail.py` writes them and
 //! documents the layout. © OpenStreetMap contributors (ODbL 1.0).
 //!
 //! The rules for streets the map says nothing about are here too: a city street's sidewalks

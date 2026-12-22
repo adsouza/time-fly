@@ -89,7 +89,7 @@ cd time-fly
 
 Time Fly uses Rust and Bevy. With `rustup`, `uv`, Git, Python 3 and curl installed, run these commands from the repository root to fetch the globe and terrain source datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 112 MB of local tiles.
 
-For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `packaging/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 1.36 GB for offline play. Web builds stream them directly.
+For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `tools/bakers/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 1.36 GB for offline play. Web builds stream them directly.
 
 For [survey tests](data/README.md#survey-tests), fetch modern and OpenHistoricalMap packs. Add `--with-inputs` to the OpenHistoricalMap command below for the survey bundle and political bake tests.
 
@@ -100,7 +100,7 @@ uv run --locked timefly-bake --raw ../../data/raw --out ../../crates/timefly/ass
 uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timefly/assets/data/tiles
 uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
 cd ../..
-uv run --script packaging/bake_railways.py
+uv run --script tools/bakers/bake_railways.py
 python3 packaging/fetch_osm_history.py crates/timefly/assets
 python3 packaging/fetch_modern.py crates/timefly/assets
 python3 packaging/fetch_historical.py crates/timefly/assets

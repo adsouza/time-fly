@@ -40,8 +40,8 @@ pack that covers it reads each piece once.
 * style (furniture): bit 0 traffic keeps left; bits 1-2 signals, 0 posts, 1 mast arms, 2 horizontal heads;
   bits 3-4 cycle lanes, 0 asphalt, 1 red.
 
-    uv run --script packaging/bake_street_detail.py fetch CACHE_DIR [--endpoint URL] [--jobs N] [--shard K/N] [--shared]
-    uv run --script packaging/bake_street_detail.py bake ASSETS NE_ADMIN0_ZIP CACHE_DIR [CACHE_DIR ...]
+    uv run --script tools/bakers/bake_street_detail.py fetch CACHE_DIR [--endpoint URL] [--jobs N] [--shard K/N] [--shared]
+    uv run --script tools/bakers/bake_street_detail.py bake ASSETS NE_ADMIN0_ZIP CACHE_DIR [CACHE_DIR ...]
 
 `bake` reads the street packs in `ASSETS/modern-roads` and writes `ASSETS/modern-streets`; any
 number of caches in the fetch's line format are merged (an Overpass fetch, a Geofabrik one).

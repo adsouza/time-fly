@@ -13,7 +13,7 @@ by REACH_M, so its seaward side lies past today's shore and never reaches the fa
 Centrelines are OpenStreetMap's street segments from the Overture Maps transportation theme,
 binned along the street so parallel carriageways merge.
 
-    uv run --script packaging/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
+    uv run --script tools/bakers/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
 """
 
 import json
@@ -301,11 +301,11 @@ COMMENT = (
     "are [lat, lon] degrees, their seaward side drawn out past today's shore (OpenStreetMap via "
     f"Overture Maps {RELEASE}; ODbL 1.0, see data/README.md \"Made land\"): harbour fill traced "
     "along the streets that marked each old shore and clipped to today's shore "
-    f"{REACH_M:.0f} m out by packaging/trace_made_land.py; polders traced from their boundaries "
-    "less water by packaging/trace_polders.py. Pieces marked dug are the other way round: water "
+    f"{REACH_M:.0f} m out by tools/bakers/trace_made_land.py; polders traced from their boundaries "
+    "less water by tools/bakers/trace_polders.py. Pieces marked dug are the other way round: water "
     "dug out of the land (a canal), drawn as ground before made_ce, the year it was flooded; "
-    "traced by packaging/trace_canals.py; Amsterdam's IJ, lakes and canals by "
-    "packaging/trace_amsterdam.py. A piece's holes (old islands in a polder) are no part of "
+    "traced by tools/bakers/trace_canals.py; Amsterdam's IJ, lakes and canals by "
+    "tools/bakers/trace_amsterdam.py. A piece's holes (old islands in a polder) are no part of "
     "it. Read by timefly_core::hydrology::made_land."
 )
 

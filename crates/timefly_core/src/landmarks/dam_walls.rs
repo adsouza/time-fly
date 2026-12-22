@@ -1,7 +1,7 @@
 //! Simple dam walls (M6 landmarks plan D8, Task 21: "listed dams are modelled; the others get
 //! simple walls"): one wall across the river at each of the reservoir table's canyon dams
 //! (`data/landmarks/dam_walls.json`, generated from Global Dam Watch and Copernicus GLO-90 by
-//! `packaging/bake_dam_gorges.py`), from the reservoir's fill year, drawn by the `dam` model as an
+//! `tools/bakers/bake_dam_gorges.py`), from the reservoir's fill year, drawn by the `dam` model as an
 //! embankment or a concrete wall. Each stands on the floor of its gorge
 //! (`data/hydrology/gorges.json`, cut by [`crate::works::gorges`]): the 1' terrain can't hold
 //! the canyons these dams close, so without the gorge the wall would stand on ground drawn tens

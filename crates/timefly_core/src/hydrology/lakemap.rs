@@ -300,7 +300,7 @@ pub fn canal_lake_year(id: u16) -> Option<CalendarYear> {
 }
 
 /// The harbour boxes (`data/hydrology/harbours.json`, baked into the harbour shores by
-/// `packaging/bake_harbours.py`): the game reads each box's `river_mouth_m` and `draws_lakes`
+/// `tools/bakers/bake_harbours.py`): the game reads each box's `river_mouth_m` and `draws_lakes`
 /// ([`super::coastmask`]).
 pub const HARBOURS_JSON: &str = include_str!("../../../../data/hydrology/harbours.json");
 
@@ -637,7 +637,7 @@ pub fn shipped_outline_nodes(lattice: CubeLattice, id: u16) -> &'static [u32] {
 pub const LAKE_SHORES_JSON: &str = include_str!("../../../../data/hydrology/lake_shores.json");
 
 /// Fine shores for natural lakes and the rivers leaving them (`data/hydrology/lake_shores.bin`,
-/// baked from OpenStreetMap by `packaging/bake_lake_shores.py`; ODbL 1.0, see
+/// baked from OpenStreetMap by `tools/bakers/bake_lake_shores.py`; ODbL 1.0, see
 /// `data/README.md`): the boxes of [`LAKE_SHORES_JSON`], in the harbour shores' layout
 /// ([`super::coastmask`]). The lake map's cells lie three arc-minutes (about 5.5 km) apart and
 /// ETOPO smooths a low island under its lake, so the islands in a lake cannot show: the St

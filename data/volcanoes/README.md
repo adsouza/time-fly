@@ -243,7 +243,7 @@ Individual interruptions and changes in plumbing are omitted.
 
 ### Geyser landscapes
 
-Run `uv run packaging/bake_geyser_basins.py` to rebuild the six shared
+Run `uv run tools/bakers/bake_geyser_basins.py` to rebuild the six shared
 surveys in `basins/`. Each file contains the following little-endian data.
 
 - Centre latitude and longitude in degrees (two f64s).

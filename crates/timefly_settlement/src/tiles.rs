@@ -536,11 +536,12 @@ pub struct SettlementSource {
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
     /// The region's mapped playgrounds ([`timefly_core::settlement::city::mapped_playgrounds`]), read
-    /// when a tile first streams present-day buildings.
-    mapped_playgrounds: std::sync::OnceLock<Vec<Playground>>,
+    /// when a tile first streams present-day buildings. Shared by the source's clones, one a
+    /// tile job, so the region projects them once.
+    mapped_playgrounds: Arc<std::sync::OnceLock<Vec<Playground>>>,
     /// The region's mapped grounds ([`timefly_core::settlement::city::mapped_grounds`]), read
     /// with its mapped playgrounds.
-    mapped_grounds: std::sync::OnceLock<Vec<Ground>>,
+    mapped_grounds: Arc<std::sync::OnceLock<Vec<Ground>>>,
 }
 
 impl SettlementSource {
@@ -589,8 +590,8 @@ impl SettlementSource {
             settings,
             kits: shipped_kits(),
             documented: shipped_sites(),
-            mapped_playgrounds: std::sync::OnceLock::new(),
-            mapped_grounds: std::sync::OnceLock::new(),
+            mapped_playgrounds: Default::default(),
+            mapped_grounds: Default::default(),
         }
     }
 
@@ -2536,6 +2537,21 @@ mod mapped_neighbour_tests {
     use super::*;
     use crate::test_support::{flat_source_at, road_obstacles};
     use std::collections::HashMap;
+
+    /// Each tile job has its own clone of the region's source. Projecting a region's mapped
+    /// grounds reads the whole table, so the clones must share the first one's work.
+    #[test]
+    fn a_sources_clones_share_its_mapped_places() {
+        let source = flat_source_at(40.75, -73.98, 10.);
+        let job = source.clone();
+        assert!(!job.mapped_grounds().is_empty());
+        assert!(!job.mapped_playgrounds().is_empty());
+        assert!(std::ptr::eq(source.mapped_grounds(), job.mapped_grounds()));
+        assert!(std::ptr::eq(
+            source.mapped_playgrounds(),
+            job.mapped_playgrounds()
+        ));
+    }
 
     /// The fly passes under a house's eaves to its walls, between a porch's posts, between a
     /// fence's rails, under a raised granary, between a temple's columns and into an arena's

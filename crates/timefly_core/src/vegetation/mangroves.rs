@@ -1,5 +1,5 @@
 //! Where mangrove forests stand today: the share of the ground under mangroves, from
-//! `data/vegetation/mangroves.bin` (`packaging/bake_mangroves.py`: ESA WorldCover's mangrove
+//! `data/vegetation/mangroves.bin` (`tools/bakers/bake_mangroves.py`: ESA WorldCover's mangrove
 //! class, through Overture Maps' land cover, on 15″ cells in [`LEVELS`] steps).
 //!
 //! The generator reads [`cover`] at each texel of a Holocene region ([`texel_level`]) and keeps

@@ -1426,7 +1426,7 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     }
     // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]). Not a
     // garden suburb's in the 1990 epoch: that layer misses much of a leafy suburb even at its
-    // lower cut-off (`packaging/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
+    // lower cut-off (`tools/bakers/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
     // not parks. Taken for parks, they lost HYDE's built share and grew woods up to the cells'
     // straight edges through Sandy Springs in 1991, lawn beyond.
     let modern = super::ghsl::epoch_for(grid.spec.snapshot.date())

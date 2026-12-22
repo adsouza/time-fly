@@ -14,7 +14,7 @@ out over its banks so the harbour grid's water cells along it lie well inside.
 
 Rewrites only the pieces it traces, keeping every other piece of `made_land.json` as it is.
 
-    uv run --script packaging/trace_canals.py data/hydrology/made_land.json
+    uv run --script tools/bakers/trace_canals.py data/hydrology/made_land.json
 """
 
 import math

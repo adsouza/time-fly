@@ -14,7 +14,7 @@ largest piece, so Liberty and Ellis Islands stay out), and sums them on the plan
 own generic blocks and towers on the street grid and reads their heights from these cells, so
 towers stand where Manhattan's do and lower blocks between.
 
-    uv run --script packaging/bake_skylines.py data/culture/skylines.json data/culture/skylines [CACHE_DIR] [IDS]
+    uv run --script tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines [CACHE_DIR] [IDS]
 
 The plan's frame is the tangent plane at its origin (azimuthal equidistant, as a region's frame
 in `timefly_core::region::frame`), turned `yaw_deg` east of north: v along the avenues, u across
@@ -46,7 +46,7 @@ A plan may also give:
 - eras with `from_today`: drawn from today's cells, heights held to the era's `cap_m`, and, with
   `within` (a division as `division` names one), only the cells inside it (Barcelona's 1929
   grid within today's Eixample district: Sant Martí's part of the grid was still factories).
-  Written as `<id>-<year>.json` beside today's; packaging/bake_skyline_eras.py bakes the rest.
+  Written as `<id>-<year>.json` beside today's; tools/bakers/bake_skyline_eras.py bakes the rest.
 
 CACHE_DIR, if given, keeps the fetched buildings between runs; IDS, if given, bakes only those
 plans (comma-separated). With --footprints-only, use the existing mask and cached building

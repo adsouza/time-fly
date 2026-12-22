@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The #[ignore]d tests that read the real bake (globe, tiles and climate under
 # crates/timefly/assets/data/), split into the ones CI runs (ci.yml's `real-data` job) and the
-# ones left to hand runs (surveys that only print, timings, diagnosis dumps).
+# ones left to hand runs (surveys that only print, timings, diagnosis dumps, exhaustive sweeps).
 #
 #   real-data-tests.sh check [ROOT]   fail unless every ignored test whose reason names the real
 #                                     bake, the climate grids or assets/ is on exactly one list,
@@ -78,18 +78,21 @@ RUN=(
   "timefly_worldgen real_bake_region every_penguin_colony_has_a_shore_on_the_real_bake"
   "timefly_worldgen real_bake_region sea_animals_marked_from_the_air_are_the_ones_met_up_close"
   "timefly_worldgen real_bake_region every_vessel_sails_its_water_in_its_era_and_not_outside_it"
+  "timefly_worldgen real_bake_region fine_ground_reads_the_same_cold_cached_and_from_a_neighbour"
+  "timefly_worldgen real_bake_region lakes_fit_the_same_with_the_eras_cache_and_without"
   "timefly region_bench bench_coast_runs_follow_real_coasts"
   "timefly region_loading regions_at_the_cultural_stops_take_their_pass_and_agree"
+  "timefly region_loading the_time_boxed_pass_is_the_threaded_one_on_the_real_bake"
 )
 
-# Not run in CI: they print for a person to read (no assertion on the data), or time a stage.
+# Not run in CI: they print for a person to read, time a stage against a wall-clock bound a shared
+# runner can't keep, or cover every case of something CI samples (every_vessel_is_drawn_..., by the
+# owner's choice). A test that holds the data to something else belongs on RUN.
 MANUAL=(
   "timefly_worldgen real_bake_region volcanic_region_prep_times"
   "timefly_worldgen real_bake_region ten_ma_channels"
   "timefly_worldgen real_bake_region covered_land_fallback_survey"
   "timefly_worldgen real_bake_region bench_region_candidates"
-  "timefly_worldgen real_bake_region fine_ground_bench"
-  "timefly_worldgen real_bake_region lake_fit_replay"
   "timefly_worldgen real_bake_region river_fit_survey"
   "timefly_worldgen real_bake_region grand_canyon_map"
   "timefly_worldgen real_bake_region holocene_cooling_against_today"

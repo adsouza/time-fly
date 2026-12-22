@@ -1,6 +1,6 @@
 //! The recorded cities' modern footprints (city fabric step 7): their real built-up outlines
 //! from the European Commission JRC's Global Human Settlement Layer (GHS-BUILT-S R2023A,
-//! CC BY 4.0), baked by `packaging/bake_ghsl_cities.py` for the epochs 1990 and 2020.
+//! CC BY 4.0), baked by `tools/bakers/bake_ghsl_cities.py` for the epochs 1990 and 2020.
 //!
 //! - **The data** (`data/culture/cities/ghsl_E<epoch>.bin`): per recorded city still recorded
 //!   from 1800 on, and per modern metro anchor (`modern_anchors.json`, from the JRC's Urban
@@ -165,7 +165,7 @@ fn take_varint(bytes: &mut &[u8]) -> usize {
     }
 }
 
-/// Parses a baked epoch (the layout in `packaging/bake_ghsl_cities.py`).
+/// Parses a baked epoch (the layout in `tools/bakers/bake_ghsl_cities.py`).
 pub fn parse(bytes: &[u8]) -> Result<Epoch, ReadError> {
     futures_lite::future::block_on(parse_sliced(bytes, &mut ()))
 }
@@ -302,7 +302,7 @@ pub fn epoch_for(year: YearCe) -> Option<&'static Epoch> {
 }
 
 /// The people living in the built cells of a baked footprint (`data/culture/cities/
-/// ghsl_people.json`, `packaging/bake_ghsl_people.py`): the JRC's GHS-POP R2023A (CC BY 4.0)
+/// ghsl_people.json`, `tools/bakers/bake_ghsl_people.py`): the JRC's GHS-POP R2023A (CC BY 4.0)
 /// summed over them, the 1990 footprints at 1990 and the 2020 ones at 2025. `None` for a city
 /// the table doesn't hold.
 pub fn people(epoch: u16, name: &str, at: [f64; 2]) -> Option<f64> {

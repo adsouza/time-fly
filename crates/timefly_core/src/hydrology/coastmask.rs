@@ -140,7 +140,7 @@ fn land_m(dir: DVec3, year: CalendarYear) -> f64 {
 }
 
 /// Fine shores for harbours and straits (`data/hydrology/harbours.bin`, baked from
-/// OpenStreetMap by `packaging/bake_harbours.py`; ODbL 1.0, a separate database, see
+/// OpenStreetMap by `tools/bakers/bake_harbours.py`; ODbL 1.0, a separate database, see
 /// data/README.md "Harbour shores"). The coast mask's rows lie 1.85 km apart, so a harbour or
 /// strait narrower than that read as land: the Sydney Harbour Bridge and the Opera House stood
 /// on dry ground 15 to 21 m up, and the Brooklyn Bridge crossed no East River (landmarks,
@@ -471,7 +471,7 @@ pub mod harbours {
 }
 
 /// Fine shores for small-island coasts (`data/hydrology/islands.bin`, baked from OpenStreetMap
-/// by `packaging/bake_islands.py`; ODbL 1.0, a separate database, see data/README.md "Island
+/// by `tools/bakers/bake_islands.py`; ODbL 1.0, a separate database, see data/README.md "Island
 /// shores"), in the harbours' layout. Natural Earth merges an archipelago of islets into a few
 /// lumps and the coast mask's rows lie 1.85 km apart, so the Ten Thousand Islands' 1,200
 /// mangrove islands were six smooth blobs and the Florida Keys broke up between Long Key and
@@ -570,7 +570,7 @@ pub(crate) mod islands {
     }
 
     /// The island boxes (`data/hydrology/islands.json`, baked into `islands.bin` by
-    /// `packaging/bake_islands.py`): the game reads each box's `river_mouth_m`.
+    /// `tools/bakers/bake_islands.py`): the game reads each box's `river_mouth_m`.
     const ISLANDS_JSON: &str = include_str!("../../../../data/hydrology/islands.json");
 
     /// The boxes whose water ends the rivers drawn into it: each box's bounds and its

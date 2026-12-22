@@ -19,7 +19,7 @@ simplified to SIMPLIFY_M:
 - `suez-port-said-bypass` and `suez-ballah-bypass`: the 1980 bypasses;
 - `suez-new-channel`: the parallel channel opened on 6 August 2015.
 
-    uv run --script packaging/bake_suez.py
+    uv run --script tools/bakers/bake_suez.py
 
 The layout is `bake_canals.py`'s.
 """

@@ -645,7 +645,7 @@ impl RegionGrid {
         &self.inner.ground_features
     }
     /// Keep only the craters `keep` passes: for tools that read the ground some of them raise,
-    /// without them (`packaging/fit_hills.py`'s base dumps, `real_bake_region`'s
+    /// without them (`tools/bakers/fit_hills.py`'s base dumps, `real_bake_region`'s
     /// `hill_base_dump`).
     pub fn retain_ground_features(
         &mut self,

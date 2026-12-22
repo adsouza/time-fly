@@ -22,7 +22,7 @@ SUPER samples becomes one cell's cover: the share of the cell under mangroves, i
 bilinearly, so a 15 arcsecond cell (about 460 m) draws a forest's edge to within a texel or two
 and the file stays small. Tiles without a mangrove are left out.
 
-    uv run --script packaging/bake_mangroves.py data/vegetation/mangroves.bin CACHE_DIR
+    uv run --script tools/bakers/bake_mangroves.py data/vegetation/mangroves.bin CACHE_DIR
 
 Layout of `mangroves.bin` (little-endian): the magic b"TFM1", u32 cell (arcseconds), u32 tile
 count, then per tile, sorted by (south, west): i16 south and i16 west (whole degrees), u32 byte

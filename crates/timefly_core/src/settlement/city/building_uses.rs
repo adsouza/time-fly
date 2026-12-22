@@ -5,7 +5,7 @@
 //! stone tombs in cemeteries and a plain pavilion look in parks.
 //!
 //! - **The data** (`data/buildings/modern/building_uses.bin`,
-//!   `packaging/bake_metro_cemeteries.py`): every surveyed building (a pack row's centre, as the
+//!   `tools/bakers/bake_metro_cemeteries.py`): every surveyed building (a pack row's centre, as the
 //!   `modern-buildings` packs hold it) standing in a mapped cemetery (OpenStreetMap
 //!   `landuse=cemetery`, `amenity=grave_yard`) or a park of 2 ha or more (`leisure=park`), via
 //!   Overture's land use. A small one in a cemetery is a tomb; anything else there, or a

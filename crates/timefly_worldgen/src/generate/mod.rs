@@ -370,6 +370,8 @@ pub struct RegionPrep<'a, F: CoarseField> {
     /// The lakes still to check (`None` before they are listed), and each checked lake's fit,
     /// by lake.
     lake_domains: Option<Vec<lakefit::LakeDomain>>,
+    /// The flood under way in the last of them.
+    lake_flood: Option<lakefit::LakeFlood>,
     lake_fits: Vec<(u16, lakefit::LakeFit)>,
     /// Each field's rivers while they are refined, then once they are done.
     builders: [Option<RiverBuilder<'a>>; 2],
@@ -521,6 +523,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             detail: Detail::new(spacing_m, spec.seed, spec.snapshot),
             phase: Phase::Plan(0),
             lake_domains: None,
+            lake_flood: None,
             lake_fits: Vec::new(),
             builders: [None, None],
             rivers: [None, None],
@@ -752,8 +755,8 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         }
     }
 
-    /// The lakes near the inner square checked against the fine ground, one lake per unit of
-    /// `budget` (a lake's flood runs whole), through the era's cache; true once they are done
+    /// The lakes near the inner square checked against the fine ground, one node of a lake's
+    /// flood per unit of `budget`, through the era's cache; true once they are done
     /// (at once without a pass). A lake too large to check stays as planned.
     fn lakes_step(&mut self, budget: &mut u32, used_any: &mut bool) -> bool {
         let Some(hydro) = self.hydro else {
@@ -765,9 +768,10 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             d
         });
         while *budget > 0 {
-            let Some(domain) = domains.pop() else {
+            let Some(domain) = domains.last() else {
                 break;
             };
+            *used_any = true;
             let fit = if domain.checkable() {
                 let sampler = Sampler {
                     snapshot: self.spec.snapshot,
@@ -795,13 +799,22 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                     Some(fit) => fit,
                     None => {
                         let grid = fine.grid();
-                        let fit = lakefit::fit_lake(
+                        let flood = self.lake_flood.get_or_insert_with(|| {
+                            lakefit::LakeFlood::new(domain.level_m, domain.seeds(hydro, &grid))
+                        });
+                        // Without the era's cache, a later slice would compute the ground again.
+                        let mut nodes = if cache.is_some() { *budget } else { u32::MAX };
+                        let given = nodes;
+                        let fit = flood.step(
                             &grid,
-                            domain.level_m,
-                            &domain.seeds(hydro, &grid),
                             |v| domain.contains(hydro, grid.dir(v)),
                             |v| Some(fine.height_anywhere(&sampler, v)),
+                            &mut nodes,
                         );
+                        *budget -= (given - nodes).min(*budget);
+                        let Some(fit) = fit else {
+                            break;
+                        };
                         if let Some(c) = cache {
                             c.put_lake(key, domain.lake, fit);
                         }
@@ -812,8 +825,9 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 lakefit::LakeFit::Unknown
             };
             self.lake_fits.push((domain.lake, fit));
-            *budget -= 1;
-            *used_any = true;
+            self.lake_flood = None;
+            domains.pop();
+            *budget = budget.saturating_sub(1);
         }
         let done = self.lake_domains.as_ref().is_some_and(Vec::is_empty);
         if done {

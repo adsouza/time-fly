@@ -192,95 +192,130 @@ fn order(v: FineNode) -> (u8, u32, u32) {
     (v.face as u8, v.row, v.col)
 }
 
-/// Checks a lake at `level_m` against the fine ground: floods from `seeds` (fine nodes at the
-/// lake's footprint) over nodes `inside` its domain, reading heights with `height` (`None`:
-/// unknown). See the module's rule.
-pub fn fit_lake(
-    grid: &FineGrid,
+/// A node waiting to be flooded, the lowest water first (heights are finite, so their bits
+/// order like the numbers once the sign is folded in), ties by node order: water key, node
+/// order, node index, water bits.
+type Entry = (Reverse<u32>, Reverse<(u8, u32, u32)>, usize, u32);
+
+/// The check of one lake against the fine ground, flooding from its seeds a few nodes at a time
+/// ([`LakeFlood::step`]), so that a page can draw between them. See the module's rule.
+#[derive(Clone)]
+pub struct LakeFlood {
     level_m: f32,
-    seeds: &[FineNode],
-    inside: impl Fn(FineNode) -> bool,
-    mut height: impl FnMut(FineNode) -> Option<f32>,
-) -> LakeFit {
-    // Lowest water first (heights are finite, so their bits order like the numbers once the
-    // sign is folded in), ties by node order. Entries: (water key, node order, node index,
-    // water bits).
-    let key = |w: f32| {
-        let b = w.to_bits();
-        if b >> 31 == 1 { !b } else { b | 1 << 31 }
-    };
-    type Entry = (Reverse<u32>, Reverse<(u8, u32, u32)>, usize, u32);
-    let mut heap: BinaryHeap<Entry> = BinaryHeap::new();
-    let mut nodes: Vec<FineNode> = Vec::new();
-    let mut seen: HashSet<FineNode> = HashSet::new();
-    let mut lowest = f32::INFINITY;
-    for &s in seeds {
-        if !seen.insert(s) {
-            continue;
-        }
-        let Some(h) = height(s) else {
-            return LakeFit::Unknown;
-        };
-        if h < level_m {
-            nodes.push(s);
-            heap.push((
-                Reverse(key(h)),
-                Reverse(order(s)),
-                nodes.len() - 1,
-                h.to_bits(),
-            ));
+    /// Seeds not yet read, in reverse.
+    seeds: Vec<FineNode>,
+    heap: BinaryHeap<Entry>,
+    nodes: Vec<FineNode>,
+    seen: HashSet<FineNode>,
+    lowest: f32,
+}
+
+impl LakeFlood {
+    /// The check of a lake at `level_m` from `seeds` (fine nodes at the lake's footprint).
+    pub fn new(level_m: f32, mut seeds: Vec<FineNode>) -> LakeFlood {
+        seeds.reverse();
+        LakeFlood {
+            level_m,
+            seeds,
+            heap: BinaryHeap::new(),
+            nodes: Vec::new(),
+            seen: HashSet::new(),
+            lowest: f32::INFINITY,
         }
     }
-    if heap.is_empty() {
-        // Every seed stands at or above the level: the lake is over no fine ground.
-        return LakeFit::Dry(level_m);
-    }
-    while let Some((_, _, k, w)) = heap.pop() {
-        let (v, w) = (nodes[k], f32::from_bits(w));
-        if w >= level_m {
-            // The lowest way on needs the lake's own level: the basin holds it.
-            break;
-        }
-        if !inside(v) {
-            // The water leaves the domain below the level: the basin is open at `w`.
-            return settle(w, lowest);
-        }
-        let Some(h) = height(v) else {
-            return LakeFit::Unknown;
+
+    fn push(&mut self, v: FineNode, water: f32) {
+        let bits = water.to_bits();
+        let key = if bits >> 31 == 1 {
+            !bits
+        } else {
+            bits | 1 << 31
         };
-        lowest = lowest.min(h);
-        if seen.len() > LAKE_FIT_MAX_NODES {
-            return LakeFit::Unknown;
-        }
-        for nb in grid.neighbours(v) {
-            if !seen.insert(nb) {
-                continue;
-            }
-            // Past the domain the height is not read: leaving it at all, at the water needed so
-            // far, is the escape.
-            let need = if inside(nb) {
-                match height(nb) {
-                    Some(h) => w.max(h),
-                    None => return LakeFit::Unknown,
-                }
-            } else {
-                w
+        self.nodes.push(v);
+        let entry = (Reverse(key), Reverse(order(v)), self.nodes.len() - 1, bits);
+        self.heap.push(entry);
+    }
+
+    /// Floods at most `budget` nodes (one unit each, taken from it) `inside` the lake's domain,
+    /// reading heights with `height` (`None`: unknown). The lake's fit once it is known.
+    pub fn step(
+        &mut self,
+        grid: &FineGrid,
+        inside: impl Fn(FineNode) -> bool,
+        mut height: impl FnMut(FineNode) -> Option<f32>,
+        budget: &mut u32,
+    ) -> Option<LakeFit> {
+        while *budget > 0 {
+            let Some(s) = self.seeds.pop() else {
+                break;
             };
-            if need < level_m {
-                nodes.push(nb);
-                heap.push((
-                    Reverse(key(need)),
-                    Reverse(order(nb)),
-                    nodes.len() - 1,
-                    need.to_bits(),
-                ));
+            *budget -= 1;
+            if self.seen.insert(s) {
+                let Some(h) = height(s) else {
+                    return Some(LakeFit::Unknown);
+                };
+                if h < self.level_m {
+                    self.push(s, h);
+                }
             }
         }
+        if !self.seeds.is_empty() {
+            return None;
+        }
+        if self.nodes.is_empty() {
+            // Every seed stands at or above the level: the lake is over no fine ground.
+            return Some(LakeFit::Dry(self.level_m));
+        }
+        while *budget > 0 {
+            // No way on, or the lowest needs the lake's own level: the basin holds it.
+            let Some((_, _, k, w)) = self.heap.pop() else {
+                return Some(self.held());
+            };
+            *budget -= 1;
+            let (v, w) = (self.nodes[k], f32::from_bits(w));
+            if w >= self.level_m {
+                return Some(self.held());
+            }
+            if !inside(v) {
+                // The water leaves the domain below the level: the basin is open at `w`.
+                return Some(settle(w, self.lowest));
+            }
+            let Some(h) = height(v) else {
+                return Some(LakeFit::Unknown);
+            };
+            self.lowest = self.lowest.min(h);
+            if self.seen.len() > LAKE_FIT_MAX_NODES {
+                return Some(LakeFit::Unknown);
+            }
+            for nb in grid.neighbours(v) {
+                if !self.seen.insert(nb) {
+                    continue;
+                }
+                // Past the domain the height is not read: leaving it at all, at the water needed
+                // so far, is the escape.
+                let need = if inside(nb) {
+                    match height(nb) {
+                        Some(h) => w.max(h),
+                        None => return Some(LakeFit::Unknown),
+                    }
+                } else {
+                    w
+                };
+                if need < self.level_m {
+                    self.push(nb, need);
+                }
+            }
+        }
+        None
     }
-    if level_m - lowest < MIN_LAKE_DEPTH_M as f32 {
-        LakeFit::Dry(lowest)
-    } else {
-        LakeFit::Held
+
+    /// The lake over a basin that holds it.
+    fn held(&self) -> LakeFit {
+        if self.level_m - self.lowest < MIN_LAKE_DEPTH_M as f32 {
+            LakeFit::Dry(self.lowest)
+        } else {
+            LakeFit::Held
+        }
     }
 }
 
@@ -297,6 +332,31 @@ fn settle(spill_m: f32, lowest_m: f32) -> LakeFit {
 mod tests {
     use super::*;
     use timefly_core::cube::CubeFace;
+
+    /// A whole check, a few nodes at a time as the page takes it and all at once: the same fit.
+    fn fit_lake(
+        grid: &FineGrid,
+        level_m: f32,
+        seeds: &[FineNode],
+        inside: impl Fn(FineNode) -> bool,
+        height: impl Fn(FineNode) -> Option<f32>,
+    ) -> LakeFit {
+        let whole = LakeFlood::new(level_m, seeds.to_vec())
+            .step(grid, &inside, &height, &mut u32::MAX.clone())
+            .expect("a whole flood");
+        let mut sliced = LakeFlood::new(level_m, seeds.to_vec());
+        let fit = (0..100_000).find_map(|_| {
+            let mut budget = 7;
+            let fit = sliced.step(grid, &inside, &height, &mut budget);
+            assert!(
+                fit.is_some() || budget == 0,
+                "a slice stops only when spent"
+            );
+            fit
+        });
+        assert_eq!(fit, Some(whole));
+        whole
+    }
 
     /// A patch of a face around its centre, `r` nodes in each direction, with ground from `f`
     /// at offsets `(dc, dr)` from the centre.

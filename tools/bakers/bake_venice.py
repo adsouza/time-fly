@@ -17,7 +17,7 @@ Maps' base theme carries it (release RELEASE, type `water`, lines of class `cana
 "Canal Grande" inside BOX), chained from the Bacino di San Marco to the station, resampled to
 RESAMPLE_M and simplified to SIMPLIFY_M.
 
-    uv run --script packaging/bake_venice.py
+    uv run --script tools/bakers/bake_venice.py
 
 The layout is `bake_canals.py`'s.
 """

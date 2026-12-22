@@ -24,7 +24,7 @@ Layout (little-endian): `b"TGR1"`, `u32` count, then the zstd-compressed rows so
 `u16` half length and `u16` half width (cm), `u16` the long side's bearing counter-clockwise
 from east, in 1/65536 of a half turn, and `u8` the kind (1 car park, 2 pitch, 3 schoolyard).
 
-    uv run --script packaging/bake_metro_grounds.py data/buildings/modern/grounds.bin CACHE_DIR
+    uv run --script tools/bakers/bake_metro_grounds.py data/buildings/modern/grounds.bin CACHE_DIR
 
 The map data is © OpenStreetMap contributors (ODbL 1.0), via Overture Maps.
 """

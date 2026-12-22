@@ -1,6 +1,6 @@
 //! Passenger ropeways (aerial trams and gondolas): the line table, when each line runs and
 //! which lines pass near a point. `data/aerialways/lines.bin`, baked by
-//! `packaging/bake_aerialways.py`.
+//! `tools/bakers/bake_aerialways.py`.
 use crate::{
     deep_time::CalendarYear,
     region::{REGION_SIZE_M, frame::FrameBasis, grid::RegionSpec},

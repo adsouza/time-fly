@@ -3,7 +3,7 @@
 //! surveys, which the game draws at the Present stop where it draws those surveys' buildings
 //! (the shell's settlement tiles), each as a painted [`Playground`].
 //!
-//! - **The data** (`data/buildings/modern/playgrounds.bin`, `packaging/bake_metro_playgrounds.py`):
+//! - **The data** (`data/buildings/modern/playgrounds.bin`, `tools/bakers/bake_metro_playgrounds.py`):
 //!   one rectangle per mapped area, its minimum rotated rectangle shrunk until it lies nearly all
 //!   inside the area, sorted by latitude. © OpenStreetMap contributors (ODbL 1.0), via Overture.
 //! - **The park:** the mapped area is the play area itself, so the lawn round it is narrow
