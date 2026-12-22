@@ -620,6 +620,14 @@ pub fn sweep_share(from: DVec3, to: DVec3, radius_m: f64, obstacles: &[Obstacle]
         .fold(1.0, f64::min)
 }
 
+/// The highest (m over the fly) a roof counts as one: past St. Peter's dome.
+pub const ROOF_REACH_M: f64 = 150.0;
+
+/// Whether something solid stands over `p`: the fly is in a hall, or under a bridge.
+pub fn under_a_roof(p: DVec3, obstacles: &[Obstacle]) -> bool {
+    sweep_share(p, p + DVec3::Y * ROOF_REACH_M, 0.0, obstacles) < 1.0
+}
+
 /// The lowest height at or above `p.y` at which a sphere of `radius_m` over `p`'s `(x, z)` is
 /// clear of every obstacle: each obstacle it overlaps lifts it to just over its top, until none
 /// does.
