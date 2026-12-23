@@ -19,6 +19,8 @@
 // - Opacity: the density lowers the field's coverage threshold and adds a veil; at density 1
 //   every pixel is opaque, whatever the noise says.
 // - Tilt-shift: while state.z > 0, the top and bottom bands drop the fine octaves and soften.
+// - Froth: while sun.w > 0 (the change between the air and the water, `crate::cloud`) the pass draws
+//   bubbles and froth instead, over the fly too, so its change of shape is never seen (`froth_color`).
 // - Colour: display colour in both worlds, never tone-mapped (the globe camera does not tone
 //   map; the region's materials tone-map themselves), so the cloud looks the same in each.
 
@@ -26,7 +28,7 @@
 import bevy_pbr::render::mesh_view_bindings::view;
 @if(CLOUD_SCREEN_PIPELINE)
 import bevy_render::view::View;
-import package::noise::gradient_noise3;
+import package::noise::{gradient_noise2, gradient_noise3, hash2};
 
 struct CloudParams {
     // x: density (0 clear, 1 opaque); y: the cloud's view depth (world units); z: tilt-shift;
@@ -35,13 +37,14 @@ struct CloudParams {
     // The fly's hole in the opaque cloud: xy its centre (NDC); z the radius (NDC height units, 0
     // for none); w the view depth just past the fly.
     fly: vec4<f32>,
-    // xyz: the camera's accumulated motion and the wind, in cloud depths.
+    // xyz: the camera's accumulated motion and the wind, in cloud depths; w: how far the froth's
+    // bubbles have risen (view heights).
     motion: vec4<f32>,
-    // xyz: world direction toward the active world's sun.
+    // xyz: world direction toward the active world's sun; w: 1 to draw froth instead of cloud.
     sun: vec4<f32>,
     // rgb: the sun's linear colour.
     sun_color: vec4<f32>,
-    // rgb: the era's sky overhead and at the horizon (linear).
+    // rgb: the era's sky overhead and at the horizon (linear); in froth, the water's colour.
     zenith: vec4<f32>,
     horizon: vec4<f32>,
 }
@@ -173,6 +176,9 @@ fn cloud_color(in: CloudOut) -> vec4<f32> {
         // Clear: drawn only to warm the pipeline.
         return vec4<f32>(0.0);
     }
+    if cloud.sun.w > 0.0 {
+        return froth_color(in.ndc, density);
+    }
     // The view ray, rotated to the world without subtracting large world positions (the globe is
     // in kilometres thousands out).
     let v = view.view_from_clip * vec4<f32>(in.ndc, 1.0, 1.0);
@@ -218,4 +224,69 @@ fn cloud_color(in: CloudOut) -> vec4<f32> {
     let veil = 0.65 * density * density;
     let alpha = 1.0 - (1.0 - wisps) * (1.0 - veil);
     return vec4<f32>(color, alpha);
+}
+
+// The froth's layers of bubbles, near to far: x: cells per view height; y: how fast they rise over
+// the nearest; z: how much of a cell the largest bubble fills; w: hash seed.
+const BUBBLE_LAYERS = array<vec4<f32>, 4>(
+    vec4<f32>(3.5, 1.0, 0.46, 101.0),
+    vec4<f32>(8.0, 0.8, 0.44, 211.0),
+    vec4<f32>(17.0, 0.62, 0.42, 307.0),
+    vec4<f32>(34.0, 0.5, 0.40, 401.0),
+);
+
+// One layer of bubbles at `p` (view heights, up): x: the light on them, y: how much of the pixel
+// they cover. A bubble is a bright ring round a clearer middle with a glint up and to the left.
+fn bubbles(p: vec2<f32>, layer: vec4<f32>) -> vec2<f32> {
+    // Each column of cells starts and rises on its own, so the bubbles never line up in rows.
+    let across = floor(p.x * layer.x);
+    let own = f32(hash2(vec2<i32>(i32(across), 0), u32(layer.w)) & 255u) / 255.0;
+    let rise = cloud.motion.w * layer.x * layer.y * (0.75 + 0.5 * own);
+    let at = p * layer.x + vec2<f32>(0.0, 7.0 * own - rise);
+    let cell = floor(at);
+    let h = hash2(vec2<i32>(cell), u32(layer.w));
+    let jitter = vec2<f32>(f32(h & 255u), f32((h >> 8u) & 255u)) / 255.0;
+    let size = f32((h >> 16u) & 255u) / 255.0;
+    let radius = layer.z * (0.35 + 0.65 * size);
+    // Kept whole inside its cell, so no bubble is cut off at a cell's edge.
+    let centre = mix(vec2<f32>(radius), vec2<f32>(1.0 - radius), jitter);
+    let d = (at - cell - centre) / radius;
+    // One cell in five is empty.
+    let r = length(d) + select(0.0, 2.0, (h >> 24u) % 5u == 0u);
+    let soft = 2.0 * layer.x / 700.0 / radius + 0.04;
+    let inside = 1.0 - smoothstep(1.0 - soft, 1.0, r);
+    let rim = smoothstep(0.55, 0.95, r) * inside;
+    let glint = (1.0 - smoothstep(0.10, 0.22, length(d - vec2<f32>(-0.38, 0.42)))) * inside;
+    return vec2<f32>(0.75 * rim + glint, inside * (0.35 + 0.65 * max(rim, glint)));
+}
+
+// The change between the air and the water: foam and rising bubbles that well up from below as
+// the density grows and sink away as it falls, opaque at density 1 like the cloud.
+fn froth_color(ndc: vec2<f32>, density: f32) -> vec4<f32> {
+    let p = vec2<f32>(ndc.x * cloud.state.w, ndc.y) * 0.5;
+    let q = p * 5.0 - vec2<f32>(0.0, cloud.motion.w * 2.4);
+    let base = floor(q);
+    let churn = gradient_noise2(vec2<i32>(base), q - base, 503u);
+    let q2 = p * 13.0 + vec2<f32>(churn, -cloud.motion.w * 5.0);
+    let base2 = floor(q2);
+    let foam = clamp(0.5 + 0.6 * churn + 0.45 * gradient_noise2(vec2<i32>(base2), q2 - base2, 509u), 0.0, 1.0);
+
+    let water = cloud.zenith.rgb;
+    let white = vec3<f32>(0.90, 0.97, 0.98);
+    var color = mix(water, white, 0.25 + 0.6 * foam);
+    var cover = 0.0;
+    for (var k = 4u; k > 0u; k -= 1u) {
+        let b = bubbles(p, BUBBLE_LAYERS[k - 1u]);
+        color = mix(color, mix(mix(water, white, 0.35), white, min(b.x, 1.0)), 0.8 * b.y);
+        cover = max(cover, b.y);
+    }
+    if density >= OPAQUE_FROM {
+        return vec4<f32>(color, 1.0);
+    }
+    // It wells up: the foot of the view fills first. The bubbles run ahead of the foam.
+    let fill = 1.5 * density - 0.35 * (0.5 + 0.5 * ndc.y);
+    let foamed = smoothstep(1.0 - fill - 0.18, 1.0 - fill + 0.18, 0.15 + 0.7 * foam);
+    let bubbled = cover * smoothstep(0.0, 0.35, fill);
+    let veil = density * density;
+    return vec4<f32>(color, 1.0 - (1.0 - max(foamed, bubbled)) * (1.0 - veil));
 }

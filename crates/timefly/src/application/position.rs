@@ -21,6 +21,8 @@ use timefly_core::surface::GEOGRAPHIC_FRAME_MAX_YEARS;
 pub enum Altitude {
     /// In a region (local metres above sea level).
     Metres(f32),
+    /// Under the water in a region (metres below its surface).
+    Depth(f32),
     /// On the globe.
     Kilometres(f64),
 }
@@ -174,7 +176,9 @@ pub(crate) fn update_fly_place(
 ) {
     let placements = placements.map_or_else(FlyPlacements::default, |p| *p);
     let next = match altitude.0 {
-        Some(Altitude::Metres(_)) => scene.map(|s| region_place(&fly, &s.grid.spec)),
+        Some(Altitude::Metres(_) | Altitude::Depth(_)) => {
+            scene.map(|s| region_place(&fly, &s.grid.spec))
+        }
         Some(Altitude::Kilometres(_)) => Some(globe_place(
             &flight.0,
             look.offset_deg,

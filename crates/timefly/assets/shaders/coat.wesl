@@ -16,6 +16,7 @@
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
+import package::daylight::daylight_share;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
@@ -232,7 +233,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         colour = colour * (1.0 - 0.14 * back) * mix(0.72, 1.0, feet);
     }
     pbr_input.material.base_color = vec4<f32>(colour, pbr_input.material.base_color.a);
-    pbr_input.material.emissive = vec4<f32>(colour * look.shape.w, pbr_input.material.emissive.a);
+    pbr_input.material.emissive = vec4<f32>(colour * look.shape.w * daylight_share(), pbr_input.material.emissive.a);
     let lit = apply_pbr_lighting(pbr_input);
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, lit);

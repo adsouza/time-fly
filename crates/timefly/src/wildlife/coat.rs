@@ -96,10 +96,9 @@ pub fn register(app: &mut App) {
         include_str!("../../assets/shaders/coat.wesl"),
         "embedded://timefly/coat.wesl",
     );
-    let _ = app
-        .world_mut()
-        .resource_mut::<Assets<Shader>>()
-        .insert(COAT_SHADER.id(), shader);
+    let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
+    crate::scene::add_daylight_shader(&mut shaders);
+    let _ = shaders.insert(COAT_SHADER.id(), shader);
     app.add_plugins(MaterialPlugin::<CoatMaterial>::default());
 }
 

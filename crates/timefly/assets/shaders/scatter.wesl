@@ -70,6 +70,7 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
+import package::daylight::daylight_share;
 import package::natural::{natural_fade, natural_lod, natural_triplanar};
 
 // `WATER_NEAR_PULL` in water.rs: near the eye the water's constant pull is this share of the
@@ -577,7 +578,7 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0);
     var color = apply_pbr_lighting(pbr_input);
-    color = vec4<f32>(max(color.rgb, albedo * look.light.x), 1.0);
+    color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), 1.0);
     var out: ScatterFragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
     out.mask = (1u << min(n, 31u)) - 1u;
@@ -666,7 +667,7 @@ fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
         pbr_input.material.perceptual_roughness = roughness;
     }
     var color = apply_pbr_lighting(pbr_input);
-    color = vec4<f32>(max(color.rgb, albedo * look.light.x), color.a);
+    color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), color.a);
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
     return out;

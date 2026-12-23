@@ -581,6 +581,45 @@ fn boats_drop_with_the_curvature_and_wakes_are_drawn_over_the_pulled_water() {
     }
 }
 
+/// A comb-like mark hung over the sea bed of Monterey: a ship 7.9 km off, half faded out (nymph
+/// pictures of 2026-12-23).
+#[test]
+fn under_the_water_far_boats_are_lost_in_the_murk() {
+    let grid = river_grid(bce_age(2260.0));
+    let mut app = app_with(&grid);
+    app.update();
+    let world = app.world_mut();
+    let near = world.query::<(&Ship, &Transform)>().iter(world).next();
+    let near = near.expect("a boat").1.translation + Vec3::Y * -3.0;
+    world.spawn((RegionCamera, GlobalTransform::from_translation(near)));
+    // The farthest boat and wake drawn (m).
+    let farthest = |app: &mut App| {
+        app.update();
+        let world = app.world_mut();
+        let ships: Vec<(Entity, Entity)> = world
+            .query::<(Entity, &Ship)>()
+            .iter(world)
+            .map(|(boat, s)| (boat, s.wake))
+            .collect();
+        ships
+            .into_iter()
+            .flat_map(|(boat, wake)| [boat, wake])
+            .filter(|e| world.get::<Visibility>(*e) != Some(&Visibility::Hidden))
+            .map(|e| world.get::<Transform>(e).unwrap().translation)
+            .map(|at| at.distance(near))
+            .fold(0.0, f32::max)
+    };
+    assert!(farthest(&mut app) > 2.0 * UNDER_RANGE_M, "from the air");
+    app.insert_resource(DiveState {
+        dive: timefly_core::flight::dive::Dive::Under { held_s: 0.0 },
+        ..default()
+    });
+    let under = farthest(&mut app);
+    assert!(under > 0.0 && under <= UNDER_RANGE_M, "{under}");
+    app.insert_resource(DiveState::default());
+    assert!(farthest(&mut app) > 2.0 * UNDER_RANGE_M, "back in the air");
+}
+
 /// Every type has a kit, so every vessel sails in its era, on any water.
 #[test]
 fn vessels_sail_in_their_eras() {

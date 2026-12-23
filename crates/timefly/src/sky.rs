@@ -57,7 +57,8 @@ const SKY_SUN_GLOW: f32 = 0.45;
 /// The dome's uniform (`SkyParams` in `sky.wesl`).
 #[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
 pub struct SkyParams {
-    /// Linear colour overhead.
+    /// `rgb`: the linear colour overhead; `w`: the sine of the height over the horizon at which the
+    /// sky starts to turn to it, 0 in the air.
     pub zenith: Vec4,
     /// Linear colour at the horizon.
     pub horizon: Vec4,
@@ -77,7 +78,7 @@ pub fn sky_params(era: VegetationEra, biome: BiomeClass) -> SkyParams {
     let (zenith, horizon, fog) = sky_tint(era, biome);
     let v = |c: Color| Vec4::from_array(c.to_linear().to_f32_array());
     SkyParams {
-        zenith: v(zenith),
+        zenith: v(zenith).truncate().extend(0.0),
         horizon: v(horizon),
         sun: REGION_SUN_DIRECTION.normalize().extend(SKY_SUN_GLOW),
         sun_color: v(REGION_SUN_COLOR),
@@ -165,6 +166,10 @@ pub struct RegionSky {
     pub biome: BiomeClass,
 }
 
+/// The sky's system: what dresses the view over it (`crate::underwater`) runs after.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct SkySystems;
+
 pub struct SkyPlugin;
 
 impl Plugin for SkyPlugin {
@@ -185,7 +190,10 @@ impl Plugin for SkyPlugin {
 
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_sky_systems(app: &mut App) {
-    app.add_systems(Update, sync_sky.after(TerrainSceneSystems));
+    app.add_systems(
+        Update,
+        sync_sky.in_set(SkySystems).after(TerrainSceneSystems),
+    );
 }
 
 /// What the sky must do for the current terrain scene.
@@ -212,7 +220,8 @@ pub fn sky_action(scene: Option<&Arc<RegionGrid>>, sky: Option<&Arc<RegionGrid>>
 #[derive(Resource)]
 pub(crate) struct NightPreview;
 
-fn regional_sky(era: VegetationEra, biome: BiomeClass, night: bool) -> SkyParams {
+/// The dome's look in a region, in daylight or for the night preview.
+pub(crate) fn regional_sky(era: VegetationEra, biome: BiomeClass, night: bool) -> SkyParams {
     let mut p = sky_params(era, biome);
     if night {
         let tint = Vec4::new(0.045, 0.07, 0.13, 1.);
@@ -295,6 +304,27 @@ fn sync_sky(
     }
 }
 
+/// What the sky lends the region camera: its fog and the ambient light.
+pub(crate) fn camera_look(
+    era: VegetationEra,
+    biome: BiomeClass,
+    night: bool,
+) -> (DistanceFog, AmbientLight) {
+    let (zenith, _, _) = sky_tint(era, biome);
+    let mut fog = distance_fog(era, biome);
+    if night {
+        let rgb = regional_sky(era, biome, true).fog;
+        fog.color = Color::linear_rgb(rgb.x, rgb.y, rgb.z);
+        fog.directional_light_color = Color::NONE;
+    }
+    let ambient = AmbientLight {
+        color: zenith,
+        brightness: if night { 28. } else { REGION_AMBIENT },
+        ..default()
+    };
+    (fog, ambient)
+}
+
 /// The fog and the sky-coloured ambient light on the region camera.
 #[instrument(level = "debug", skip_all, fields(?camera, ?era, ?biome))]
 fn tint_camera(
@@ -304,22 +334,8 @@ fn tint_camera(
     biome: BiomeClass,
     night: bool,
 ) {
-    let (zenith, _, _) = sky_tint(era, biome);
-    let mut fog = distance_fog(era, biome);
-    if night {
-        let rgb = regional_sky(era, biome, true).fog;
-        fog.color = Color::linear_rgb(rgb.x, rgb.y, rgb.z);
-        fog.directional_light_color = Color::NONE;
-    }
     if let Ok(mut camera) = commands.get_entity(camera) {
-        camera.insert((
-            fog,
-            AmbientLight {
-                color: zenith,
-                brightness: if night { 28. } else { REGION_AMBIENT },
-                ..default()
-            },
-        ));
+        camera.insert(camera_look(era, biome, night));
     }
 }
 

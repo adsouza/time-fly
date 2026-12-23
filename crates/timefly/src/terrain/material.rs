@@ -1463,6 +1463,7 @@ pub fn no_rail_cuts() -> ShaderBuffer {
 /// as `package::waves` and `stream.wesl` as `package::stream`.
 pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     add_noise_shader(shaders);
+    crate::scene::add_daylight_shader(shaders);
     let planet = Shader::from_wesl(
         include_str!("../../assets/shaders/planet.wesl"),
         "embedded://timefly/planet.wesl",

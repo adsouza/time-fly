@@ -5,6 +5,7 @@
 pub mod altitudes;
 pub mod chase;
 pub mod cloud;
+pub mod dive;
 pub mod globe;
 pub mod hop;
 pub mod landing;

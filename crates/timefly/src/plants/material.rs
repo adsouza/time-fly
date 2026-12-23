@@ -569,6 +569,7 @@ impl Plugin for PlantMaterialPlugin {
             "embedded://timefly/view_capsule.wesl",
         );
         let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
+        crate::scene::add_daylight_shader(&mut shaders);
         let _ = shaders.insert(VIEW_CAPSULE_SHADER.id(), capsule);
         let _ = shaders.insert(PLANT_SHADER.id(), shader);
         let mut buffers = app.world_mut().resource_mut::<Assets<ShaderBuffer>>();
@@ -889,10 +890,9 @@ mod tests {
         const { assert!(LEAF_LARCH < 0.5 && LEAF_CANOPY > 0.5) };
         assert!(PLANTS_WESL.contains("let larch = in.part == PART_LEAF && in.round < 0.5;"));
         // The shade floor applies after the lighting, to the jittered and darkened colour.
-        assert!(
-            PLANTS_WESL
-                .contains("color = vec4<f32>(max(color.rgb, albedo * look.light.x), color.a);")
-        );
+        assert!(PLANTS_WESL.contains(
+            "color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), color.a);"
+        ));
         // The vertex stage reads the layout the material specialises.
         for (attribute, at) in PLANT_VERTEX_ATTRIBUTES {
             let _ = attribute;

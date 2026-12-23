@@ -19,6 +19,7 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::documented::historical_markers;
 use timefly_core::terrain::blended_surface_m;
 
+use crate::application::dive::DiveState;
 use crate::application::flight::FlyEye;
 use crate::application::position::{FlyPlace, ShotWorld};
 use crate::cloud::CloudDensity;
@@ -242,6 +243,7 @@ fn update(
     fly: FlyEye,
     origin: Res<RenderOrigin>,
     cloud: Res<CloudDensity>,
+    dive: Option<Res<DiveState>>,
     cameras: Query<(&Camera, &Transform), GlobeCameraFilter>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<MarkerMaterial>>,
@@ -270,8 +272,10 @@ fn update(
             ))
         }),
     };
+    let under = dive.is_some_and(|d| d.submerged());
     for (mut batch, mut mesh, material, mut transform, mut visibility) in &mut batches {
-        let Some(draw) = batch.plan(&view) else {
+        // They mark what stands on the land: a nymph under the water sees none of them.
+        let Some(draw) = (!under).then(|| batch.plan(&view)).flatten() else {
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
@@ -449,6 +453,13 @@ mod tests {
         };
         app.update();
         assert!(shown(&mut app).contains(&false), "Kraków in the region");
+        app.insert_resource(DiveState {
+            dive: timefly_core::flight::dive::Dive::Under { held_s: 0.0 },
+            ..default()
+        });
+        app.update();
+        assert!(shown(&mut app).is_empty(), "none from under the Vistula");
+        app.insert_resource(DiveState::default());
         // On the globe, seen from 8,000 km over Kraków.
         let eye = geo_to_render(latlon_to_geo(50.06, 19.94)).0.as_vec3()
             * (EARTH_RADIUS_KM as f32 + 8_000.);

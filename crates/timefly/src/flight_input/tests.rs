@@ -620,14 +620,17 @@ fn key_activity_names_bound_keys_and_the_climb_combo() {
                 activity(&[key]),
                 KeyActivity {
                     any_held: true,
-                    climb_combo_held: false
+                    climb_combo_held: false,
+                    climb: 0.0,
                 },
                 "mac {mac}, {key:?}"
             );
         }
         assert_eq!(activity(&[]), KeyActivity::default());
-        for arrow in [ArrowUp, ArrowDown] {
+        for (arrow, climb) in [(ArrowUp, 1.0), (ArrowDown, -1.0)] {
             assert!(activity(&[alt(mac), arrow]).climb_combo_held);
+            assert_eq!(activity(&[alt(mac), arrow]).climb, climb);
+            assert_eq!(activity(&[ShiftLeft, arrow]).climb, 0.0);
             assert!(!activity(&[ShiftLeft, arrow]).climb_combo_held);
         }
         // A running climb throttle is no key held.

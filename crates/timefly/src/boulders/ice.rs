@@ -2,6 +2,7 @@
 //! drawn as scatter instances round the fly.
 use super::*;
 use crate::application::flight::FlyEye;
+use crate::application::view::IceFloes;
 use crate::scene::BOULDER_SHADE_FLOOR;
 use crate::spotting::{Sight, Sights};
 use bevy::math::{DVec2, DVec3};
@@ -112,6 +113,7 @@ pub(super) fn sync(
     fly: FlyEye,
     mut sets: Query<(&mut ScatterSet, &mut Sights), With<Ice>>,
     mut last: Local<Option<(Arc<RegionGrid>, IVec2)>>,
+    mut commands: Commands,
 ) {
     let fly = fly.spot();
     let Ok((mut set, mut sights)) = sets.single_mut() else {
@@ -125,6 +127,7 @@ pub(super) fn sync(
         if last.take().is_some() {
             *set = ScatterSet::empty(ScatterKind::Ice);
             sights.0.clear();
+            commands.remove_resource::<IceFloes>();
         }
         return;
     };
@@ -147,5 +150,6 @@ pub(super) fn sync(
     let floes = sea_ice::field(g, cell, rise);
     set.instances = floes.iter().map(instance).collect();
     sights.0 = floes.iter().map(sight).collect();
+    commands.insert_resource(IceFloes(floes.iter().map(|f| (f.at, f.radius)).collect()));
     *last = Some((g.clone(), cell));
 }

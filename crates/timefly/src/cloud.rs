@@ -21,6 +21,9 @@
 //!   looks the same in each.
 //! - **Tilt-shift** ([`tilt_shift`], design §6): between densities 0.05 and 0.95 the top and
 //!   bottom bands of the cloud lose their fine octaves and soften.
+//! - **Froth** ([`in_froth`]): while the fly goes under the water or comes up
+//!   (`crate::application::dive`) the same pass draws bubbles and foam instead of cloud, over the
+//!   fly too.
 //! - **Warm pipelines.** It draws (at density 0, invisibly) while the globe prepares its GPU
 //!   assets behind the loading screen, and the region warm-up draws one too
 //!   (`crate::warmup`), so the first transition never waits for a pipeline in either
@@ -41,8 +44,10 @@ use bevy::shader::ShaderRef;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::chase::fly_scale;
+use timefly_core::flight::dive::Dive;
 use timefly_core::region::biome::{BiomeClass, vegetation_era};
 
+use crate::application::dive::DiveState;
 use crate::creature::FlyPose;
 use crate::render_origin::RenderOrigin;
 use crate::scene::CLOUD_LAYER;
@@ -104,13 +109,14 @@ pub struct CloudParams {
     /// The fly's hole in the opaque cloud ([`fly_hole`]): xy its centre (NDC), z the radius
     /// (NDC height units, 0 for none), w the view depth just past the fly.
     pub fly: Vec4,
-    /// xyz: the camera's accumulated motion and the wind, in cloud depths.
+    /// xyz: the camera's accumulated motion and the wind, in cloud depths; w: how far the
+    /// froth's bubbles have risen (view heights).
     pub motion: Vec4,
-    /// xyz: world direction toward the active world's sun.
+    /// xyz: world direction toward the active world's sun; w: 1 to draw froth ([`in_froth`]).
     pub sun: Vec4,
     /// The sun's linear colour.
     pub sun_color: Vec4,
-    /// The era's sky overhead and at the horizon, linear.
+    /// The era's sky overhead and at the horizon, linear; in froth, the water's colour.
     pub zenith: Vec4,
     pub horizon: Vec4,
 }
@@ -365,6 +371,30 @@ struct CloudWorld<'w, 's> {
     /// The region's render origin: its camera's travel is measured in region-local space, so
     /// a recentre (`crate::render_origin`) is not motion.
     origin: Option<Res<'w, RenderOrigin>>,
+    /// While the fly goes under the water or comes up, the cloud is froth.
+    dive: Option<Res<'w, DiveState>>,
+}
+
+/// How fast the froth's nearest bubbles rise (view heights a second).
+const FROTH_RISE: f32 = 0.55;
+/// The froth's water (linear) until the nymph is in some.
+const FROTH_WATER: Vec3 = Vec3::new(0.10, 0.34, 0.36);
+
+/// `params` as the froth between the air and the water: no hole for the fly, which changes its
+/// shape under it, the bubbles risen for `elapsed_s`, and the water's colour, lightened as the
+/// air whipped into it does.
+fn in_froth(params: CloudParams, elapsed_s: f32, water: Option<Vec3>) -> CloudParams {
+    let water = water.map_or(FROTH_WATER, |c| {
+        let bright = c / c.max_element().max(1e-4);
+        FROTH_WATER.lerp(bright * FROTH_WATER.max_element(), 0.5)
+    });
+    CloudParams {
+        fly: Vec4::ZERO,
+        motion: params.motion.truncate().extend(FROTH_RISE * elapsed_s),
+        sun: params.sun.truncate().extend(1.0),
+        zenith: water.extend(1.0),
+        ..params
+    }
 }
 
 fn linear(c: Color) -> Vec4 {
@@ -466,6 +496,16 @@ fn update_cloud(
         sun_color: linear(REGION_SUN_COLOR),
         zenith: linear(zenith),
         horizon: linear(horizon),
+    };
+    let params = match world.dive.as_deref() {
+        Some(state) if in_region => match state.dive {
+            Dive::GoingUnder { elapsed_s } | Dive::ComingUp { elapsed_s } => {
+                let water = state.water.map(|w| Vec3::from_array(w.murk.colour));
+                in_froth(params, elapsed_s as f32, water)
+            }
+            _ => params,
+        },
+        _ => params,
     };
     if materials
         .get(&scene.material)
@@ -1004,6 +1044,16 @@ mod tests {
         assert!(wesl.contains("@builtin(frag_depth) depth: f32"));
         assert!(wesl.contains("const OPAQUE_FROM: f32 = 0.999;"));
         assert_eq!(OPAQUE_FROM, 0.999);
+        // The froth covers all of it at full density too, and leaves the fly no hole.
+        let froth = &wesl[wesl.find("fn froth_color").unwrap()..];
+        assert!(
+            froth.contains("if density >= OPAQUE_FROM {\n        return vec4<f32>(color, 1.0);")
+        );
+        let cloud = CloudParams {
+            fly: Vec4::ONE,
+            ..default()
+        };
+        assert_eq!(in_froth(cloud, 0.2, None).fly, Vec4::ZERO);
         assert!(wesl.contains(
             "let in_hole = cloud.fly.z > 0.0 && length((ndc - cloud.fly.xy) * vec2<f32>(cloud.state.w, 1.0)) <= cloud.fly.z;"
         ));
@@ -1011,7 +1061,7 @@ mod tests {
         assert!(wesl.contains(
             "textureSample(cloud_image, cloud_sampler, uv), cloud_depth(in.ndc, in.clip.z)"
         ));
-        assert!(wesl.contains("import package::noise::gradient_noise3;"));
+        assert!(wesl.contains("import package::noise::{gradient_noise2, gradient_noise3, hash2};"));
         assert!(wesl.contains(&format!("const OCTAVES: u32 = {CLOUD_OCTAVES}u;")));
         assert!((3..=4).contains(&CLOUD_OCTAVES), "design: 3-4 octaves");
         // Display colour in both worlds: never tone-mapped (the globe camera does not tone map,

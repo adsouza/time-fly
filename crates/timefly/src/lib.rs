@@ -62,6 +62,7 @@ pub mod terrain;
 pub mod textures;
 pub mod time;
 pub mod ui;
+pub mod underwater;
 mod volcano;
 pub mod voxel;
 pub mod warmup;
@@ -386,7 +387,11 @@ pub fn app(
             terrain::landing_mark::LandingMarkPlugin,
             wildlife::marks::WildlifeMarkPlugin,
         ),
-        (sky::SkyPlugin, scene::ModelLodPlugin),
+        (
+            sky::SkyPlugin,
+            underwater::UnderwaterPlugin,
+            scene::ModelLodPlugin,
+        ),
         (
             water::WaterPlugin,
             scatter::ScatterPlugin,

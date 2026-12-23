@@ -69,6 +69,7 @@ use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::{blended_water, curvature_drop_m};
 
+use crate::application::dive::DiveState;
 use crate::application::flight::FlyEye;
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::landuse::LandUse;
@@ -411,6 +412,7 @@ pub fn add_headless_ship_systems(app: &mut App) {
                 pose_ships,
                 drift_smoke,
                 harbour::pose_moored,
+                lose_far_boats,
             )
                 .chain()
                 .in_set(ShipSystems),
@@ -886,6 +888,35 @@ fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (En
         ))
         .id();
     (root, wake)
+}
+
+/// Under the water no boat is drawn farther off than this (m): half the longest hull and well past
+/// the clearest water's sight.
+const UNDER_RANGE_M: f32 = 400.0;
+
+/// A boat's root, under way or moored.
+type Afloat = Or<(With<Ship>, With<harbour::Moored>)>;
+
+/// Hides the boats and wakes the murk swallows. They are not left to the fog: a boat fading out at
+/// [`SHIP_RANGE_M`] leaves pixels out that its depth keeps from the water behind it.
+fn lose_far_boats(
+    dive: Option<Res<DiveState>>,
+    cameras: Query<&GlobalTransform, With<RegionCamera>>,
+    ships: Query<&Ship>,
+    boats: Query<Entity, Afloat>,
+    mut drawn: Query<(&Transform, &mut Visibility)>,
+) {
+    let eye = cameras.iter().next().map(GlobalTransform::translation);
+    let Some(eye) = eye.filter(|_| dive.is_some_and(|d| d.submerged())) else {
+        return;
+    };
+    for entity in boats.iter().chain(ships.iter().map(|s| s.wake)) {
+        if let Ok((at, mut visibility)) = drawn.get_mut(entity)
+            && at.translation.distance(eye) > UNDER_RANGE_M
+        {
+            *visibility = Visibility::Hidden;
+        }
+    }
 }
 
 /// Boats draw out to [`SHIP_RANGE_M`], fading over the last [`SHIP_FADE_M`].

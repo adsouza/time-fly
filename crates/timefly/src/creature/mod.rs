@@ -13,6 +13,8 @@
 //!   stage draws the wings' veins from their UVs, lights the fly with Bevy's PBR and adds a
 //!   subtle rim light ([`RIM_COLOR`], [`RIM_STRENGTH`], [`RIM_POWER`]) so it reads over dark
 //!   ground.
+//! - **The nymph** ([`nymph`]): under the water the same root shows another body instead
+//!   ([`change_shape`]), changed while the froth hides it.
 //! - **Pose** ([`FlyPose`]): whichever world is active writes it (the region's
 //!   `crate::fly_camera::apply_fly`, the globe's `crate::globe_flight`); [`follow_fly_pose`]
 //!   copies it to the root's transform, adding the pitch and the bank. The bank into turns
@@ -26,6 +28,7 @@
 //!   view's, and lights every mesh in that view with them.
 
 pub mod mesh;
+pub mod nymph;
 
 use bevy::asset::uuid_handle;
 use bevy::camera::visibility::RenderLayers;
@@ -41,6 +44,7 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 
+use crate::application::dive::DiveState;
 use crate::fly_camera::FlySystems;
 use crate::globe_flight::GlobeFlightSystems;
 use crate::scene::FLY_LAYER;
@@ -82,6 +86,8 @@ pub const RIM_COLOR: Vec3 = Vec3::new(0.55, 0.9, 1.0);
 /// The rim light's strength where the surface is edge-on to the view, in the lit colour's units
 /// (sunlit white is about 2.2 there) *(call: subtle)*.
 pub const RIM_STRENGTH: f32 = 0.35;
+/// The nymph's: just enough to part it from the murk.
+pub const NYMPH_RIM_STRENGTH: f32 = 0.06;
 /// How tightly the rim hugs the outline: the brightening goes as `(1 − N·V)^power`.
 pub const RIM_POWER: f32 = 3.0;
 /// Bank (radians) per radian a second of turn *(call)*: the full arrow-key turn (60°/s) banks
@@ -308,6 +314,32 @@ pub fn wing_material() -> DragonflyMaterial {
     }
 }
 
+/// The nymph's material: opaque, dull and seen through the water's murk like all else down there.
+pub fn nymph_material() -> DragonflyMaterial {
+    let look = DragonflyLook::default();
+    DragonflyMaterial {
+        base: StandardMaterial {
+            base_color: Color::WHITE,
+            perceptual_roughness: 0.55,
+            ..default()
+        },
+        extension: DragonflyExtension {
+            look: DragonflyLook {
+                rim: look.rim.truncate().extend(NYMPH_RIM_STRENGTH),
+                ..look
+            },
+        },
+    }
+}
+
+/// Which of the creature's shapes a part belongs to: the dragonfly in the air or the nymph
+/// under the water.
+#[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Shape {
+    Dragonfly,
+    Nymph,
+}
+
 pub struct CreaturePlugin;
 
 impl Plugin for CreaturePlugin {
@@ -331,13 +363,14 @@ impl Plugin for CreaturePlugin {
 pub(crate) fn add_creature_systems(app: &mut App) {
     app.init_resource::<FlyPose>().add_systems(
         Update,
-        follow_fly_pose
+        (follow_fly_pose, change_shape)
             .after(FlySystems::Apply)
             .after(GlobeFlightSystems::Apply),
     );
 }
 
-/// Spawns the dragonfly, hidden: a root with the opaque body and the translucent wings.
+/// Spawns the dragonfly, hidden: a root with the opaque body and the translucent wings, and the
+/// nymph it is under the water.
 fn spawn_dragonfly(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -346,6 +379,7 @@ fn spawn_dragonfly(
     let layer = RenderLayers::layer(FLY_LAYER);
     let body = (
         Name::new("Dragonfly body"),
+        Shape::Dragonfly,
         Mesh3d(meshes.add(dragonfly_body_mesh())),
         MeshMaterial3d(materials.add(body_material())),
         layer.clone(),
@@ -353,8 +387,18 @@ fn spawn_dragonfly(
     );
     let wings = (
         Name::new("Dragonfly wings"),
+        Shape::Dragonfly,
         Mesh3d(meshes.add(dragonfly_wings_mesh())),
         MeshMaterial3d(materials.add(wing_material())),
+        layer.clone(),
+        NotShadowCaster,
+    );
+    let nymph = (
+        Name::new("Nymph"),
+        Shape::Nymph,
+        Mesh3d(meshes.add(nymph::nymph_mesh())),
+        MeshMaterial3d(materials.add(nymph_material())),
+        Visibility::Hidden,
         layer.clone(),
         NotShadowCaster,
     );
@@ -364,7 +408,7 @@ fn spawn_dragonfly(
         Transform::default(),
         Visibility::Hidden,
         layer,
-        children![body, wings],
+        children![body, wings, nymph],
     ));
 }
 
@@ -386,6 +430,22 @@ fn follow_fly_pose(
             *transform = want;
         }
         visibility.set_if_neq(if shown {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+}
+
+/// Shows the creature's shape for the side of the water it is on.
+fn change_shape(dive: Option<Res<DiveState>>, mut parts: Query<(&Shape, &mut Visibility)>) {
+    let shape = if dive.is_some_and(|d| d.submerged()) {
+        Shape::Nymph
+    } else {
+        Shape::Dragonfly
+    };
+    for (part, mut visibility) in &mut parts {
+        visibility.set_if_neq(if *part == shape {
             Visibility::Inherited
         } else {
             Visibility::Hidden

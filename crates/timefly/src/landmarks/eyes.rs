@@ -15,6 +15,7 @@ use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 use timefly_landmarks::beckon::Sign;
 
+use crate::application::dive::DiveState;
 use crate::cloud::CloudDensity;
 use crate::scatter::ScatterAnchor;
 use crate::scene::FLY_LAYER;
@@ -122,7 +123,7 @@ fn tag(b: &Beckon) -> MeshTag {
 pub fn sync(
     mut commands: Commands,
     beckons: Res<Beckons>,
-    cloud: Option<Res<CloudDensity>>,
+    (cloud, dive): (Option<Res<CloudDensity>>, Option<Res<DiveState>>),
     time: Res<Time<Virtual>>,
     mut assets: Local<EyeAssets>,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<EyeMaterial>>),
@@ -140,7 +141,13 @@ pub fn sync(
     {
         m.look = want;
     }
-    let mut waiting = beckons.0.clone();
+    // Nothing beckons through the water.
+    let under = dive.is_some_and(|d| d.view().is_some());
+    let mut waiting = if under {
+        HashMap::new()
+    } else {
+        beckons.0.clone()
+    };
     for (entity, eye, mut anchor, mut shown) in &mut eyes {
         let Some(b) = waiting.remove(&eye.0) else {
             commands.entity(entity).despawn();

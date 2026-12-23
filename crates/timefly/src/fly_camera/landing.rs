@@ -10,7 +10,7 @@
 //! Nothing while the player is not flying the region (`NavPhase::is_flying`), when the ray
 //! leaves the inner field (a hop would take the fly to the neighbour first), low down
 //! ([`mark_alpha`]: fading below the treetops, gone once under [`SHOWN_SHARE`] of full), or
-//! indoors ([`Indoors`]): the ground may lie far below a hall's floor, and making room for a
+//! under the water, or indoors ([`Indoors`]): the ground may lie far below a hall's floor, and making room for a
 //! spot there would push the eye out through the walls or into the floor.
 
 use bevy::math::DVec3;
@@ -22,6 +22,7 @@ use timefly_core::terrain::LodSettings;
 
 use super::indoors::Indoors;
 use super::{FlyInput, FlyState, flight_surface_m, fly_wish};
+use crate::application::dive::DiveState;
 use crate::application::navigation::Navigation;
 use crate::application::view::Underground;
 use crate::flight_input::FlightIntent;
@@ -46,7 +47,7 @@ pub(super) fn find_landing_spot(
     region: Option<Res<ActiveRegion>>,
     fly: Res<FlyState>,
     intent: Option<Res<FlightIntent>>,
-    indoors: Indoors,
+    (indoors, dive): (Indoors, Option<Res<DiveState>>),
     underground: Option<Res<Underground>>,
     mut landing: ResMut<LandingSpot>,
 ) {
@@ -55,7 +56,7 @@ pub(super) fn find_landing_spot(
         if phase.is_some_and(|p| !p.is_flying()) {
             return None;
         }
-        if indoors.at(fly.pos_m) {
+        if indoors.at(fly.pos_m) || dive.is_some_and(|d| d.holds_navigation()) {
             return None;
         }
         let grid = &region.as_ref()?.grid;

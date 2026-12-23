@@ -11,6 +11,7 @@
 //!   fly is at it. [`Encounters`] turns glimpses into sightings.
 //! - **Apply:** one [`Sighted`] for each new sighting.
 //!
+//! Under the water only what is in it counts, no farther than the murk lets the nymph see.
 //! Over the globe, and behind a transition's cloud, nothing is seen.
 
 use std::collections::HashSet;
@@ -26,6 +27,7 @@ use timefly_core::discoveries::{Find, natural_landmarks};
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::terrain::drawn_ground_m;
 
+use crate::application::dive::DiveState;
 use crate::application::flight::FlyEye;
 use crate::application::position::{FlyPlace, Place, ShotWorld};
 use crate::application::view::{CloudDensity, DrawnRegion};
@@ -105,6 +107,7 @@ struct Picture<'w, 's> {
     region: Option<Res<'w, DrawnRegion>>,
     cloud: Option<Res<'w, CloudDensity>>,
     origin: Option<Res<'w, RenderOrigin>>,
+    dive: Option<Res<'w, DiveState>>,
     cameras: Query<'w, 's, (&'static Camera, &'static GlobalTransform)>,
     things: Query<
         'w,
@@ -136,7 +139,13 @@ impl Picture<'_, '_> {
         let eye = view.translation();
         let eye_m = origin.to_local(eye);
         let ground = |x, z| f64::from(drawn_ground_m(&region.grid, &region.settings, x, z, 0));
+        let water = self.dive.as_deref().and_then(DiveState::view);
         let mut look_at = |find: Find, at: Vec3, within_m: f32| {
+            let within_m = match water {
+                Some(w) if origin.to_local(at).y > w.level_m => return,
+                Some(w) => within_m.min(w.murk.sight_m as f32),
+                None => within_m,
+            };
             let seen_before = seen.contains(&find);
             if seen_before || eye.distance_squared(at) > within_m * within_m {
                 return;
@@ -243,6 +252,7 @@ mod tests {
     use timefly_core::terrain::LodSettings;
     use timefly_core::vegetation::continent::Continent;
 
+    use crate::application::dive::WaterHere;
     use crate::application::flight::FlyState;
 
     /// A flat plain 60 m up, the fly and the camera 20 m over its middle, looking north.
@@ -382,6 +392,30 @@ mod tests {
         assert_eq!(seen(&mut app, 4), ["animal/scorpion", "landmark/taj-mahal"]);
         app.world_mut().resource_mut::<AtLandmarks>().0 = vec![(taj, true)];
         assert_eq!(seen(&mut app, 4), ["landmark/taj-mahal"], "gone inside");
+    }
+
+    #[test]
+    fn under_the_water_only_what_the_murk_lets_through_counts() {
+        use timefly_core::flight::dive::{Column, Dive, Water};
+        let mut app = app();
+        // The eye is 2 m down in a lake, where one sees 12 m.
+        let lake = Column {
+            bed_m: 60.0,
+            level_m: 82.0,
+        };
+        app.insert_resource(DiveState {
+            dive: Dive::Under { held_s: 0.0 },
+            water: Some(WaterHere::new(lake, Water::Lake, 80.0)),
+            ..default()
+        });
+        put(&mut app, animal(Animal::Moose), Vec3::new(0.0, 80.0, -30.0));
+        put(&mut app, animal(Animal::Zebra), Vec3::new(0.0, 82.5, -11.0));
+        assert!(
+            seen(&mut app, 4).is_empty(),
+            "past the murk, and on the bank"
+        );
+        put(&mut app, animal(Animal::Lion), Vec3::new(0.0, 79.0, -10.0));
+        assert_eq!(seen(&mut app, 4), ["animal/lion"]);
     }
 
     #[test]
