@@ -571,6 +571,8 @@ pub struct Inputs {
 pub struct Survey {
     pub streets: Arc<crate::frontages::StreetFrontages>,
     pub ground: Arc<SurveyGround>,
+    // Today's narrow streets before the Present, which houses keep off but distant blocks don't.
+    pub lanes: Arc<SurveyGround>,
     // Reserve these for vegetation and generated lots, without displacing mapped skylines.
     pub generated_only: Arc<SurveyGround>,
     // Reserve these for generated lots and roads only: ground that keeps its trees (a mapped
@@ -712,9 +714,14 @@ impl Survey {
     }
 
     pub fn reservations(&self) -> impl Iterator<Item = &Arc<SurveyGround>> {
-        [&self.ground, &self.generated_only, &self.factory_zones.area]
-            .into_iter()
-            .filter(|g| !g.is_empty())
+        [
+            &self.ground,
+            &self.lanes,
+            &self.generated_only,
+            &self.factory_zones.area,
+        ]
+        .into_iter()
+        .filter(|g| !g.is_empty())
     }
 }
 

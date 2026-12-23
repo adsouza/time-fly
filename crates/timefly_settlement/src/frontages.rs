@@ -134,13 +134,14 @@ impl StreetFrontages {
     fn fit(
         &self,
         original: OrientedRect,
-        reservations: &SurveyGround,
+        reservations: &[&SurveyGround],
         blocks: &MappedBlocks,
     ) -> Option<OrientedRect> {
         if blocks.overlaps(&original) {
             return None;
         }
-        let available = |r: &OrientedRect| !reservations.overlaps(r) && !blocks.overlaps(r);
+        let available =
+            |r: &OrientedRect| !reservations.iter().any(|g| g.overlaps(r)) && !blocks.overlaps(r);
         let p = DVec2::from(original.centre);
         let reach = FRONT_YARD + original.half[0].hypot(original.half[1]);
         let mut ids = Vec::new();
@@ -313,6 +314,13 @@ impl StreetFit {
             let i = self.next;
             self.next += 1;
             let mass = i < self.masses.len();
+            // A distant block stands over today's narrow streets ([`Survey::lanes`]).
+            let grounds: &[&SurveyGround] = if mass {
+                &[&survey.ground]
+            } else {
+                &[&survey.ground, &survey.lanes]
+            };
+            let reserved = |r: &OrientedRect| grounds.iter().any(|g| g.overlaps(r));
             let mut b = if mass {
                 self.masses[i]
             } else {
@@ -343,11 +351,11 @@ impl StreetFit {
                     Some(transformed(original, old, new))
                 }
                 Some(_) => None,
-                None if in_row => (!survey.ground.overlaps(&original)
+                None if in_row => (!reserved(&original)
                     && !survey.blocks.overlaps(&original)
                     && !self.occupied.overlaps(&original))
                 .then_some(original),
-                None => survey.streets.fit(original, &survey.ground, &survey.blocks),
+                None => survey.streets.fit(original, grounds, &survey.blocks),
             };
             let Some(fit) = fit else {
                 // A block too big for the room between the mapped lanes stands in pieces
@@ -361,7 +369,7 @@ impl StreetFit {
                 continue;
             }
             if fit != original {
-                if survey.ground.overlaps(&fit)
+                if reserved(&fit)
                     || survey.blocks.overlaps(&fit)
                     || (!mass && self.occupied.overlaps(&fit))
                 {
@@ -677,7 +685,7 @@ mod tests {
         let axis = DVec2::new(3., 2.).normalize();
         street(&mut streets, &mut ground, 1, -axis * 100., axis * 100.);
         let lot = streets
-            .fit(lot(axis.perp() * 5.), &ground, &MappedBlocks::default())
+            .fit(lot(axis.perp() * 5.), &[&ground], &MappedBlocks::default())
             .unwrap();
         let front = DVec2::new(lot.yaw.cos(), -lot.yaw.sin());
         assert!(front.dot(axis).abs() > 0.999999);
@@ -701,10 +709,18 @@ mod tests {
             );
         }
         let lower = streets
-            .fit(lot(DVec2::new(-8., 5.2)), &ground, &MappedBlocks::default())
+            .fit(
+                lot(DVec2::new(-8., 5.2)),
+                &[&ground],
+                &MappedBlocks::default(),
+            )
             .unwrap();
         let upper = streets
-            .fit(lot(DVec2::new(8., 17.1)), &ground, &MappedBlocks::default())
+            .fit(
+                lot(DVec2::new(8., 17.1)),
+                &[&ground],
+                &MappedBlocks::default(),
+            )
             .unwrap();
         assert_eq!(lower.centre[1], 7.);
         assert_eq!(upper.centre[1], 15.);
@@ -730,11 +746,19 @@ mod tests {
         );
         assert!(
             streets
-                .fit(lot(DVec2::new(4., 3.)), &ground, &MappedBlocks::default())
+                .fit(
+                    lot(DVec2::new(4., 3.)),
+                    &[&ground],
+                    &MappedBlocks::default()
+                )
                 .is_none()
         );
         let edge = streets
-            .fit(lot(DVec2::new(13., 5.)), &ground, &MappedBlocks::default())
+            .fit(
+                lot(DVec2::new(13., 5.)),
+                &[&ground],
+                &MappedBlocks::default(),
+            )
             .unwrap();
         assert!(!ground.overlaps(&edge));
     }
@@ -758,7 +782,7 @@ mod tests {
             };
             let mut blocks = MappedBlocks::default();
             blocks.insert_outline(&roof.corners().map(DVec2::from));
-            assert!(streets.fit(house, &ground, &blocks).is_none());
+            assert!(streets.fit(house, &[&ground], &blocks).is_none());
         }
     }
 
@@ -770,7 +794,7 @@ mod tests {
         };
         let streets = StreetFrontages::default();
         assert_eq!(
-            streets.fit(lot, &SurveyGround::default(), &MappedBlocks::default()),
+            streets.fit(lot, &[&SurveyGround::default()], &MappedBlocks::default()),
             Some(lot)
         );
     }

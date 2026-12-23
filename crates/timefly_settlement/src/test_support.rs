@@ -9,7 +9,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
 use timefly_core::{
-    deep_time::YearsBp,
+    deep_time::{CalendarYear, YearsBp},
     geo::{geo_to_render, latlon_to_geo},
     region::grid::{Field, RegionSpec},
 };
@@ -21,11 +21,11 @@ use bevy_math::Vec3;
 /// A settlement source over a flat region at `lat`, `lon`, its ground `height` m (under water
 /// at sea level when negative), today.
 pub fn flat_source_at(lat: f64, lon: f64, height: f32) -> SettlementSource {
-    flat_source_in(lat, lon, height, 2026)
+    flat_source_in(lat, lon, height, CalendarYear::PRESENT)
 }
 
 /// [`flat_source_at`] in calendar `year`.
-pub fn flat_source_in(lat: f64, lon: f64, height: f32, year: i32) -> SettlementSource {
+pub fn flat_source_in(lat: f64, lon: f64, height: f32, year: CalendarYear) -> SettlementSource {
     let centre = geo_to_render(latlon_to_geo(lat, lon));
     let field = || {
         let mut field = Field::dry(3, 30_000., vec![height; 9], vec![[0; 4]; 9]);
@@ -39,7 +39,7 @@ pub fn flat_source_in(lat: f64, lon: f64, height: f32, year: i32) -> SettlementS
             spec: RegionSpec {
                 inner_res: 3,
                 apron_res: 3,
-                ..RegionSpec::new(centre, YearsBp::of_year(year), 1)
+                ..RegionSpec::new(centre, YearsBp::of_year(year.0), 1)
             },
             inner: field(),
             apron: field(),
