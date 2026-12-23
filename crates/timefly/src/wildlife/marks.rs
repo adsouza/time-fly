@@ -13,6 +13,7 @@
 //! colony from a herd from a lone animal.
 
 use super::*;
+use crate::application::dive::DiveState;
 use crate::scene::{REGION_SUN_DIRECTION, TerrainSun};
 use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose, kits};
 use std::sync::Arc;
@@ -514,8 +515,9 @@ fn draw_mark(
     put_all(gizmos, render, strokes.into_iter(), fade(mark.look.color));
 }
 
-/// Draws every mark for the region camera.
+/// Draws every mark for the region camera; none under the water, whose murk would not dim them.
 fn draw(
+    dive: Option<Res<DiveState>>,
     marked: Marked,
     view: Option<Res<PlantView>>,
     origin: Res<RenderOrigin>,
@@ -523,7 +525,7 @@ fn draw(
     mut gizmos: Gizmos<MarkGizmos>,
     mut shadows: Gizmos<MarkShadowGizmos>,
 ) {
-    let Some(view) = view else {
+    let Some(view) = view.filter(|_| !dive.is_some_and(|d| d.submerged())) else {
         return;
     };
     let eye = view.camera_local_m;

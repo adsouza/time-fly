@@ -1,0 +1,16 @@
+[
+  {
+    "id": "svartsengi",
+    "center": [
+      63.866,
+      -22.44
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "blue-lagoon",
+      "svartsengi",
+      "blue-lagoon-north-barrier",
+      "blue-lagoon-west-barrier"
+    ]
+  }
+]

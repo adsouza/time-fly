@@ -219,7 +219,7 @@ const STREAM_YARD: u32 = 9;
 const MIN_PIECE_M2: f64 = 300.0;
 
 /// One of a plan's districts, the site that draws its blocks.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum District {
     Grid {
         plan: u16,

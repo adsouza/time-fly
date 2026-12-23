@@ -1,0 +1,123 @@
+[
+  {
+    "id": "quseir-amra",
+    "center": [
+      31.8018,
+      36.5872
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "quseir-amra"
+    ]
+  },
+  {
+    "id": "um-er-rasas",
+    "center": [
+      31.503,
+      35.918
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "um-er-rasas"
+    ]
+  },
+  {
+    "id": "umm-al-jimal",
+    "center": [
+      32.327,
+      36.3697
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "umm-al-jimal"
+    ]
+  },
+  {
+    "id": "bethany-jordan",
+    "center": [
+      31.8372,
+      35.5503
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bethany-beyond-the-jordan"
+    ]
+  },
+  {
+    "id": "as-salt",
+    "center": [
+      32.0392,
+      35.7272
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "as-salt"
+    ]
+  },
+  {
+    "id": "wadi-rum",
+    "center": [
+      29.4687,
+      35.4492
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "wadi-rum"
+    ]
+  },
+  {
+    "id": "aqaba-reef",
+    "center": [
+      29.41,
+      34.976
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "aqaba-reef"
+    ]
+  },
+  {
+    "id": "saint-catherine",
+    "center": [
+      28.5559,
+      33.976
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "saint-catherines-monastery"
+    ]
+  },
+  {
+    "id": "battir",
+    "center": [
+      31.7253,
+      35.137
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "battir"
+    ]
+  },
+  {
+    "id": "bahai-gardens",
+    "center": [
+      32.8144,
+      34.9872
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "shrine-of-the-bab"
+    ]
+  },
+  {
+    "id": "tel-aviv",
+    "center": [
+      32.0779,
+      34.774
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "dizengoff-square"
+    ]
+  }
+]

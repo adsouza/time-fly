@@ -15,7 +15,7 @@ pub const EARTH_RADIUS_KM: f64 = 6371.0;
 pub struct GeoDir(pub DVec3);
 
 /// A direction in the render (Y-up) frame.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct RenderDir(pub DVec3);
 
 /// Checked geographic coordinates at launch and persistence boundaries.

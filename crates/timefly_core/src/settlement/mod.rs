@@ -84,7 +84,9 @@ pub use sites::{
 pub use styles::{style_at, style_for_culture};
 
 /// A settlement's size class (D7's table).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum Tier {
     Camp,
     Hamlet,
@@ -128,7 +130,7 @@ impl Climate {
 }
 
 /// A kit family (Task 12 fills them from `kits.json`).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct KitId(pub u16);
 
 /// The kit families: which kit a culture builds with, and the kit of each family id the
@@ -182,7 +184,7 @@ impl Kits {
 }
 
 /// Where a site comes from.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum SiteOrigin {
     Lattice(LatticeCell),
     /// The index of a documented site in [`SiteInputs::documented`].
@@ -194,7 +196,7 @@ pub enum SiteOrigin {
 }
 
 /// One settlement.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Site {
     pub origin: SiteOrigin,
     pub tier: Tier,
@@ -226,7 +228,7 @@ pub struct Site {
 
 /// How a culture lays out its settlements (the styles the owner approved on 2026-12-03;
 /// [`styles::style_for_culture`] picks one).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Style {
     /// Streets in a grid near the cardinal directions with blocks of four plots (towns, as the
@@ -309,7 +311,7 @@ pub enum Style {
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the
 /// drawn ground in the site's own tangent frame ([`sites::setting_at`]), so the layout itself
 /// still reads no ground (R18) and overlapping regions agree to their interpolation.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Setting {
     /// The yaw (radians, as [`OrientedRect`]'s) of the layout's long axis: along the shore or
     /// bank of the water nearby, else along the contour of a slope, else along a valley or a
@@ -359,34 +361,62 @@ const FARMING_WORDS: [&str; 8] = [
 
 /// Whether a chronology entry starts farming where it captions.
 fn starts_farming(kind: EntryKind, name: &str) -> bool {
-    let name = name.to_lowercase();
-    // The Saladoid chronology row marks the spread of horticultural settlements.
-    (kind == EntryKind::Civilization && name == "saladoid")
-        || kind == EntryKind::Technology
-            && (name.contains("farming") || FARMING_WORDS.iter().any(|w| name == *w))
+    match kind {
+        // The Saladoid chronology row marks the spread of horticultural settlements.
+        EntryKind::Civilization => name.eq_ignore_ascii_case("saladoid"),
+        EntryKind::Technology => {
+            let name = name.to_lowercase();
+            name.contains("farming") || FARMING_WORDS.contains(&name.as_str())
+        }
+        _ => false,
+    }
 }
 
-/// The age of the oldest farming entry captioned over a region containing `geo`, if any (D7's
-/// "the region's first farming entry"). Older ages there have only camps unless the land use
-/// shows cropland.
-pub fn first_farming(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Option<YearsBp> {
-    if regions
-        .id("arctic")
-        .is_some_and(|r| regions.contains(r, geo))
-    {
-        return None;
+/// When farming starts in each region that a farming entry captions over, for reading at many
+/// places ([`FarmingStarts::at`]).
+pub struct FarmingStarts<'a> {
+    regions: &'a Regions,
+    arctic: Option<crate::culture::RegionId>,
+    /// Each region once, at its oldest entry, oldest first.
+    starts: Vec<(crate::culture::RegionId, YearsBp)>,
+}
+
+impl<'a> FarmingStarts<'a> {
+    pub fn new(chron: &Chronology, regions: &'a Regions) -> Self {
+        let mut starts: Vec<(crate::culture::RegionId, YearsBp)> = Vec::new();
+        // The chronology runs oldest first.
+        for e in chron.entries() {
+            if starts_farming(e.kind, &e.name)
+                && let Some(r) = regions.id(&e.polygon)
+                && !starts.iter().any(|s| s.0 == r)
+            {
+                starts.push((r, e.game_age));
+            }
+        }
+        FarmingStarts {
+            regions,
+            arctic: regions.id("arctic"),
+            starts,
+        }
     }
-    chron
-        .entries()
-        .iter()
-        .filter(|e| starts_farming(e.kind, &e.name))
-        .filter(|e| {
-            regions
-                .id(&e.polygon)
-                .is_some_and(|r| regions.contains(r, geo))
-        })
-        .map(|e| e.game_age)
-        .max_by(|a, b| a.0.total_cmp(&b.0))
+
+    /// The age of the oldest farming entry captioned over a region containing `geo`, if any
+    /// (D7's "the region's first farming entry"). Older ages there have only camps unless the
+    /// land use shows cropland.
+    pub fn at(&self, geo: GeoDir) -> Option<YearsBp> {
+        if self.arctic.is_some_and(|r| self.regions.contains(r, geo)) {
+            return None;
+        }
+        self.starts
+            .iter()
+            .find(|(r, _)| self.regions.contains(*r, geo))
+            .map(|s| s.1)
+    }
+}
+
+/// [`FarmingStarts::at`] one place.
+pub fn first_farming(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Option<YearsBp> {
+    FarmingStarts::new(chron, regions).at(geo)
 }
 
 /// Boats moored by a village, a market town and a town.

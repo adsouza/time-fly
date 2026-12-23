@@ -1,0 +1,122 @@
+[
+  {
+    "id": "sanchi",
+    "center": [
+      23.4794,
+      77.7398
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sanchi-great-stupa"
+    ]
+  },
+  {
+    "id": "bodh-gaya",
+    "center": [
+      24.6959,
+      84.9914
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bodh-gaya-mahabodhi"
+    ]
+  },
+  {
+    "id": "sarnath",
+    "center": [
+      25.381,
+      83.0238
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sarnath-dhamek"
+    ]
+  },
+  {
+    "id": "nalanda",
+    "center": [
+      25.1371,
+      85.443
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "nalanda"
+    ]
+  },
+  {
+    "id": "ajanta",
+    "center": [
+      20.5526,
+      75.701
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ajanta-caves"
+    ]
+  },
+  {
+    "id": "lumbini",
+    "center": [
+      27.4695,
+      83.2758
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "lumbini-maya-devi"
+    ]
+  },
+  {
+    "id": "paharpur",
+    "center": [
+      25.0312,
+      88.977
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "paharpur-somapura"
+    ]
+  },
+  {
+    "id": "charaideo",
+    "center": [
+      26.9366,
+      94.8777
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "charaideo-moidams"
+    ]
+  },
+  {
+    "id": "santiniketan",
+    "center": [
+      23.6815,
+      87.6862
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "santiniketan-glass-hall"
+    ]
+  },
+  {
+    "id": "bagerhat",
+    "center": [
+      22.6745,
+      89.7418
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bagerhat-sixty-dome"
+    ]
+  }
+]

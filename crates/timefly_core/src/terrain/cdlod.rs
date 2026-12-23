@@ -96,7 +96,7 @@ const REGION_LEVELS: u32 = 20;
 const REGION_BASE_RANGE_PATCHES: f64 = 4.25;
 
 /// The quadtree's shape and the LOD ranges.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct LodSettings {
     /// Quads per patch side.
     pub patch_quads: u32,

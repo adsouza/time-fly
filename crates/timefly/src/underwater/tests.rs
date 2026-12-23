@@ -117,10 +117,33 @@ fn the_backdrop_is_the_fogs_and_brightens_overhead() {
             part.truncate().abs_diff_eq(fog * glow, 1e-6),
             "{part} {fog}"
         );
-        assert_eq!(part.w, 0.0, "no glow of the sun's");
     }
+    assert_eq!(
+        (dome.horizon.w, dome.fog.w),
+        (0.0, 0.0),
+        "no glow of the sun's"
+    );
+    assert_eq!(dome.zenith.w, glow_from(&water));
     assert!(WGSL.contains(&format!("const UP_GLOW: f32 = {UP_GLOW};")));
     assert_eq!((dome.sun.w, dome.sun_color), (0.0, Vec4::ZERO));
+}
+
+/// A hull or a pier too far off to see has the fog's one colour up to the surface, so the water
+/// behind it must have that colour as well.
+#[test]
+fn nothing_past_the_murks_reach_stands_out_against_the_water() {
+    for (kind, depth_m) in [(Water::Sea, 3.0), (Water::Lake, 1.0), (Water::Lake, 5.0)] {
+        let water = at_depth(kind, depth_m);
+        let waterline = water.depth_m.atan2(water.murk.sight_m).sin() as f32;
+        assert!(glow_from(&water) >= waterline, "{kind:?}");
+        assert!(glow_from(&water) < waterline + 0.1, "{kind:?}");
+    }
+    // It still brightens overhead in the deep, and the sky in the air from the horizon up.
+    assert!(glow_from(&at_depth(Water::Sea, MAX_DEPTH_M)) < 0.7);
+    let (era, biome) = era_and_biome();
+    assert_eq!(sky_params(era, biome).zenith.w, 0.0);
+    assert!(WGSL.contains("(dir.y - under.eye.w) / (1.0 - under.eye.w)"));
+    assert!(include_str!("../../assets/shaders/sky.wesl").contains("dip + sky.zenith.w"));
 }
 
 #[test]

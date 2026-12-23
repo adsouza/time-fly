@@ -41,7 +41,7 @@ WILDLIFE_DEPS = ("timefly_core", "timefly_geom", "bevy_math", "bevy_mesh", "bevy
 SETTLEMENT = ROOT / "timefly_settlement"
 SETTLEMENT_DEPS = (
     "timefly_core", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
-    "bevy_transform", "serde", "serde_json", "ruzstd",
+    "bevy_transform", "serde", "serde_json", "postcard", "ruzstd",
 )
 SETTLEMENT_MEMOS = {
     "roads/grades.rs": "deterministic memo of fitted road grades",
@@ -77,6 +77,7 @@ ECS = re.compile(
 SHARED = {"geo", "deep_time"}
 CONTEXTS = {
     "geo": set(),
+    "cell_map": set(),
     "cube": {"geo"},
     "deep_time": set(),
     "sha256": set(),
@@ -91,7 +92,7 @@ CONTEXTS = {
     "region": SHARED | {"cube", "formats", "geodynamics", "globe", "packed", "surface", "table_read"},
     "aviation": SHARED | {"packed", "region"},
     "landmarks": SHARED | {"packed", "region", "table_read"},
-    "works": SHARED | {"aviation", "landmarks", "region", "table_read"},
+    "works": SHARED | {"aviation", "cell_map", "landmarks", "region", "table_read"},
     "culture": SHARED | {"globe", "hydrology", "landmarks", "packed", "region"},
     "flight": {"geo", "globe", "region", "voxel"},
     "hydrology": SHARED | {"cube", "formats", "packed", "region", "surface", "table_read"},
@@ -103,7 +104,7 @@ CONTEXTS = {
     "fauna": SHARED | {"ranges", "region", "table_read", "terrain", "vegetation"},
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
-    "settlement": SHARED | {"culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
+    "settlement": SHARED | {"cell_map", "culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
     "vegetation": SHARED | {"cube", "hydrology", "landuse", "packed", "ranges", "region", "settlement", "spatial", "table_read",
                             "terrain", "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
@@ -114,6 +115,7 @@ CONTEXTS = {
 OWNS = {
     "geo": "geographic and render frames",
     "cube": "the cube-map convention",
+    "cell_map": "fast hash maps keyed by grid cells and other whole numbers",
     "deep_time": "game age (`YearsBp`), slider scale, snapshots, reference year, labels",
     "sha256": "naming a bake revision",
     "work": "cooperative checkpoints for budgeted computation",
@@ -747,7 +749,7 @@ def violations(
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_score", SCORE_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
-        ("timefly_worker", {"timefly_core", "timefly_worldgen", "wasm-bindgen", "js-sys"}),
+        ("timefly_worker", {"timefly_core", "timefly_settlement", "timefly_worldgen", "wasm-bindgen", "js-sys"}),
     ):
         package = next(p for p in metadata["packages"] if p["name"] == crate)
         for dep in package["dependencies"]:

@@ -210,6 +210,21 @@
       "id": "kilwa",
       "name": "Kilwa Kisiwani and Songo Mnara, off Kilwa Masoko",
       "bbox": [39.44, -9.1, 39.62, -8.86]
+    },
+    {
+      "id": "aqaba",
+      "name": "The head of the Gulf of Aqaba, whose reefs lie a stone's throw off the shore",
+      "bbox": [34.88, 29.34, 35.04, 29.57]
+    },
+    {
+      "id": "kerkuane",
+      "name": "Cap Bon's east coast at Kerkuane, whose ruins stand on the shore",
+      "bbox": [11.0, 36.86, 11.18, 37.03]
+    },
+    {
+      "id": "mahabalipuram",
+      "name": "The shore of Mahabalipuram, whose temple stands on the beach",
+      "bbox": [80.1, 12.52, 80.26, 12.72]
     }
   ]
 }

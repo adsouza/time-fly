@@ -4,6 +4,7 @@
 #[cfg(test)]
 mod build_tests;
 mod cable;
+mod gather;
 mod piers;
 mod traffic;
 
@@ -37,6 +38,7 @@ use timefly_railways::{
 #[cfg(test)]
 use timefly_railways::{Cell, RESERVE_RADIUS, ZSTD_MAGIC, active, crossing_track, urban};
 
+use self::gather::{Gathering, Rebuild};
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
@@ -149,7 +151,7 @@ struct Tracks {
     loaded: usize,
     entity: Option<Entity>,
     material: Option<Handle<StandardMaterial>>,
-    pending: Option<Build>,
+    pending: Option<Rebuild>,
     bridge_material: Option<Handle<StandardMaterial>>,
 }
 
@@ -200,21 +202,9 @@ fn sync(
             &mut reservations,
         );
     }
-    let Some(build) = st.pending.as_mut() else {
+    let Some(finished) = step_rebuild(st, scene, &tiles, &mut reservations) else {
         return;
     };
-    if !build.advance(
-        &scene.grid,
-        &scene.settings,
-        st.center,
-        crate::scene::SHORE_HEIGHT_M,
-    ) {
-        return;
-    }
-    let finished = st
-        .pending
-        .take()
-        .expect("a pending build was just advanced");
     show_build(
         st,
         finished,
@@ -255,8 +245,8 @@ fn settled_tiles(st: &mut Tracks, server: &AssetServer, tiles: &Assets<Tile>, no
         .sum()
 }
 
-/// Starts building the tracks round `eye`, and publishes their clearance for the settlements
-/// once every tile they need has settled.
+/// Starts rebuilding the tracks round `eye`, asking for the tiles they need. Until they are read
+/// the clearance of the last ones stands, unless a tile has yet to settle.
 fn start_build(
     st: &mut Tracks,
     scene: &TerrainScene,
@@ -267,12 +257,70 @@ fn start_build(
 ) {
     st.grid = Arc::downgrade(&scene.grid);
     st.center = eye;
-    let mut build = collect(st, scene, eye, server, tiles, now_s);
+    let cells = gather::cells_round(&scene.grid, eye);
+    st.trams.retain(&cells);
+    st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
+    for cell in cells.iter().filter(|c| INDEX[c.tile] != 0) {
+        st.tiles.entry(cell.tile).or_insert_with(|| {
+            crate::asset_retry::SceneryLoad::new(
+                server.load(format!("railways/{}.rail", cell.tile)),
+                now_s,
+            )
+        });
+    }
     st.loaded = settled_tiles(st, server, tiles, now_s);
+    let complete = st.loaded == st.tiles.len();
+    if !complete || !reservations.grid.ptr_eq(&st.grid) {
+        reservations.ready = None;
+    }
     reservations.grid = st.grid.clone();
-    reservations.ready =
-        (st.loaded == st.tiles.len()).then(|| Arc::new(std::mem::take(&mut build.clearance)));
-    st.pending = Some(build);
+    st.pending = Some(Rebuild::Gathering(Gathering::new(
+        scene, eye, cells, complete,
+    )));
+}
+
+/// One frame's share of the rebuild under way, if there is one: reading the tracks, whose
+/// clearance is published for the settlements and trees once all are read, then laying them.
+/// The build, once it is laid.
+fn step_rebuild(
+    st: &mut Tracks,
+    scene: &TerrainScene,
+    tiles: &Assets<Tile>,
+    reservations: &mut RailReservations,
+) -> Option<Build> {
+    match st.pending.take()? {
+        Rebuild::Gathering(mut gathering) => {
+            let window = gather::frame_window();
+            let tile = |id: usize| st.tiles.get(&id)?.get(tiles).map(|t| &t.0);
+            let done = gathering.advance(&scene.grid, st.center, &mut st.trams, tile, || {
+                window.spent()
+            });
+            st.pending = Some(if done {
+                let complete = gathering.complete;
+                let (build, clearance) = gathering.finish();
+                if complete {
+                    reservations.ready = Some(Arc::new(clearance));
+                }
+                Rebuild::Laying(build)
+            } else {
+                Rebuild::Gathering(gathering)
+            });
+            None
+        }
+        Rebuild::Laying(mut build) => {
+            let laid = build.advance(
+                &scene.grid,
+                &scene.settings,
+                st.center,
+                crate::scene::SHORE_HEIGHT_M,
+            );
+            if laid {
+                return Some(build);
+            }
+            st.pending = Some(Rebuild::Laying(build));
+            None
+        }
+    }
 }
 
 /// Replaces the drawn tracks with a finished build, and its cuttings in the terrain.
@@ -312,96 +360,6 @@ fn show_build(
 /// since.
 fn rebuild_due(first: bool, eye: DVec2, center: DVec2, loaded: usize, was_loaded: usize) -> bool {
     first || eye.distance(center) > 400. || loaded != was_loaded
-}
-
-/// Gathers what the tracks round `eye` are built from: the rail tiles (asking for any not yet
-/// loaded), cached streetcar networks, cable and dated lines, landmark bridges that carry
-/// tracks and airfield strips to keep clear of.
-fn collect(
-    st: &mut Tracks,
-    scene: &TerrainScene,
-    eye: DVec2,
-    server: &AssetServer,
-    tiles: &Assets<Tile>,
-    now_s: f64,
-) -> Build {
-    let (lat, lon) = geo_to_latlon(render_to_geo(
-        scene.grid.spec.frame().local_to_dir(eye.x, eye.y),
-    ));
-    let year = scene.grid.spec.snapshot.year();
-    // As far as any settlement tile reaches, at every stop: a tile keeps the houses it was
-    // placed with, so a line it wasn't told of would run through them.
-    let cells = nearby(lat, lon, BUILDING_RADIUS);
-    st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
-    let mut build = Build::default();
-    let cfg = config();
-    use timefly_core::landmarks;
-    build.crossings = landmarks::for_region_in(landmarks::table::shipped(), &scene.grid.spec)
-        .into_iter()
-        .filter(|p| carries_tracks(p) && p.centre.distance(eye) < RADIUS + p.half.length() + 400.)
-        .map(|site| {
-            use crate::landmarks::{Seat, arches, bridges, seat};
-            use timefly_core::landmarks::params::Params;
-            let (base_m, approach_end_m) = seat(&scene.grid, &scene.settings, &site);
-            let mut span = RailCrossing {
-                site,
-                base_m: base_m as f32,
-                road: None,
-            };
-            let on_bridge = || Seat {
-                approach_end_m,
-                ground: None,
-            };
-            span.road = match &span.site.stage.params {
-                Params::ArchBridge(a) => {
-                    arches::rail_profile(a, &on_bridge()).map(|f| Box::new(f) as _)
-                }
-                Params::SuspensionBridge(b) => {
-                    bridges::rail_profile(b, &on_bridge()).map(|f| Box::new(f) as _)
-                }
-                _ => None,
-            };
-            span
-        })
-        .collect();
-    build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
-        .into_iter()
-        .filter(|r| r.distance(eye) < BUILDING_RADIUS + 500.)
-        .collect();
-    st.trams.retain(&cells);
-    cable::collect(
-        &mut build,
-        &scene.grid,
-        &scene.settings,
-        eye,
-        year,
-        BUILDING_RADIUS,
-    );
-    for cell in cells {
-        historical::collect(&mut build, &scene.grid, eye, year, cell, &cfg);
-        if year >= timefly_core::transport::FIRST_STREETCARS
-            && let Some((data, classes)) = st.trams.get(&cell)
-        {
-            build.collect::<true>(&scene.grid, eye, year, cell, data, classes, &cfg);
-        }
-        if INDEX[cell.tile] == 0 {
-            continue;
-        }
-        let handle = st.tiles.entry(cell.tile).or_insert_with(|| {
-            crate::asset_retry::SceneryLoad::new(
-                server.load(format!("railways/{}.rail", cell.tile)),
-                now_s,
-            )
-        });
-        if let Some(tile) = handle.get(tiles) {
-            let start = tile.offset(cell.slot);
-            let end = tile.offset(cell.slot + 1);
-            let data = &tile.0.0[HEADER + start..HEADER + end];
-            let classes = tile.1.get(start / 12..end / 12).unwrap_or_default();
-            build.collect::<false>(&scene.grid, eye, year, cell, data, classes, &cfg);
-        }
-    }
-    build
 }
 
 fn track_texture() -> Image {

@@ -331,6 +331,17 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     out
 }
 
+/// Where steam rises from the landmarks of the region, with the id of each one's entry.
+pub fn steam(spec: &RegionSpec) -> Vec<(&'static str, DVec2)> {
+    for_region_in(table::shipped(), spec)
+        .iter()
+        .flat_map(|p| {
+            let at = |&[along, across]: &[f64; 2]| (p.entry.id.as_str(), p.point(along, across));
+            p.stage.steam_m.iter().map(at)
+        })
+        .collect()
+}
+
 /// The fewest metres beyond its footprint a landmark captions from (plan D7): the Sphinx's own
 /// shoulder.
 pub const CAPTION_RADIUS_MIN_M: f64 = 400.0;

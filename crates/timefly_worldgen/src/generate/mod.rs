@@ -190,6 +190,20 @@ fn at_estuary(
         && water::surveyed_inlet(hydro, carved.dir, true)
 }
 
+/// Depths (m) below the sea between which inland ground passes from polder, raised as land the
+/// DEM reads as sea floor, to a hollow that keeps the DEM's ground.
+const INLAND_HOLLOW_M: [f64; 2] = [10.0, 30.0];
+
+/// The least height of surveyed land away from the sea: `floor`, but the DEM's own ground
+/// `h0` in a hollow deeper than any polder. Raised to the sea's level, the Jordan's valley was a
+/// plain 370 m too high with the river in a trench, which flooded wall to wall (the baptism site
+/// at 640 CE, 2026-12-23).
+fn inland_floor_m(floor: f64, h0: f64) -> f64 {
+    let [shallow, deep] = INLAND_HOLLOW_M;
+    let hollow = ((-shallow - h0) / (deep - shallow)).clamp(0.0, 1.0);
+    floor + (h0.min(floor) - floor) * hollow
+}
+
 /// Continue one signed slope across the coastline, rejoining the DEM or dry shelf farther out.
 fn raised_beach_height(margin: f64, interior: f64) -> f64 {
     let rise = margin.abs() * RAISED_BEACH_SLOPE;
@@ -1972,7 +1986,8 @@ impl<F: CoarseField> Sampler<'_, F> {
             && carved.lake.is_none()
             && !hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0)
         {
-            self.surveyed_land(at, surveyed, carved, ground);
+            let inland = !water::ocean_near(hydro, dir);
+            self.surveyed_land(at, surveyed, inland, carved, ground);
         }
         !surveyed_sea && !fading
     }
@@ -2119,11 +2134,13 @@ impl<F: CoarseField> Sampler<'_, F> {
     }
 
     /// Surveyed land the DEM reads as sea floor (a barrier island a cell wide): stood above
-    /// the sea, or the sea's surface cuts its edges into teeth along the mesh.
+    /// the sea, or the sea's surface cuts its edges into teeth along the mesh. Far `inland` a
+    /// deep hollow is no sea floor: it keeps the DEM's ground (the Dead Sea's valley).
     fn surveyed_land(
         &self,
         at: &TexelAt,
         surveyed: bool,
+        inland: bool,
         carved: &mut Carved,
         ground: &mut Ground,
     ) {
@@ -2141,6 +2158,9 @@ impl<F: CoarseField> Sampler<'_, F> {
             // Continue the sea plane beneath the beach. Dry vertices otherwise
             // pull the water triangles below the rising ground at oblique shores.
             ground.beach = coast.margin_m < SURVEY_RAMP_M;
+        }
+        if inland {
+            floor = inland_floor_m(floor, at.h0);
         }
         ground.m = ground.m.max(floor);
         // A river's dish (a small river's lies on texels outside its own width) is carved

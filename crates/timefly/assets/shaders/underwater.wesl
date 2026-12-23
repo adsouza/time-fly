@@ -21,7 +21,8 @@ struct UnderParams {
     // x: 0 the surface, 1 the specks; y: the specks' box (m); z: the surface's height in render
     // space (m); w: the share of the surface's daylight left at the eye.
     state: vec4<f32>,
-    // xyz: the eye's place in the water (m), wrapped small enough to keep its precision.
+    // xyz: the eye's place in the water (m), wrapped small enough to keep its precision; w: the
+    // sine of the height over level at which the water starts to brighten (`glow_from`).
     eye: vec4<f32>,
     // rgb: the water's colour in the distance; w: its fog's density (1/m), exponential squared.
     fog: vec4<f32>,
@@ -116,7 +117,7 @@ fn rippled(p: vec2<f32>, distance: f32) -> vec3<f32> {
 // (`sky.wesl`) eases from its horizon to its zenith (`UP_GLOW` in `crate::underwater`).
 const UP_GLOW: f32 = 1.8;
 fn murk(dir: vec3<f32>) -> vec3<f32> {
-    let t = 1.0 - pow(1.0 - clamp(dir.y, 0.0, 1.0), 3.0);
+    let t = 1.0 - pow(1.0 - clamp((dir.y - under.eye.w) / (1.0 - under.eye.w), 0.0, 1.0), 3.0);
     return under.fog.rgb * mix(1.0, UP_GLOW, t);
 }
 

@@ -1010,3 +1010,100 @@ Aphrodisias, Sardis, Xanthos and Letoon, Gordion, Arslantepe, Ani, Göreme and D
 theatres with the Greek kit. `mod.rs` adds parts later groups can reuse: `mound` and `heap` for solid
 hills of any profile, `relief` for shapes standing out from a wall, `arch` for round and pointed
 openings, and `placed` for anything turned to a bearing.
+
+**The Persian empires (ranks 1236 to 1249)** are the third group: Persepolis, the Tomb of Cyrus, Bisotun,
+Susa, Chogha Zanbil, Firuzabad, Takht-e Soleyman, Shushtar, Hegmataneh, Shahr-i Sokhta, Kaldar Cave and
+Bam. The models are in [`world/persia/`](../../crates/timefly_landmarks/src/world/persia/mod.rs). `mod.rs`
+adds parts for mud-brick places that later groups can reuse: `room` for a room with doors in any wall,
+`teeth` for stepped battlements, `climb` for flights of steps, `cupola`, `bay` for deep arched niches and
+`pierced` for a wall with an opening of any outline.
+
+**Syria, Iraq and Lebanon (ranks 1250 to 1265)** are the fourth group: Palmyra, Bosra, Aleppo, Saint
+Simeon, Hatra, Ashur, Erbil, Byblos, Anjar, the Cedars of God, the fair at Tripoli and Beaufort Castle.
+The models are in [`world/levant/`](../../crates/timefly_landmarks/src/world/levant/mod.rs). `mod.rs` adds
+parts for towns on hills that later groups can reuse: `hill` for a flat-topped mound with any outline,
+`houses` for rows of flat-roofed houses with a rule for where they may stand, `strewn` for fallen blocks
+and `reach` for how far an outline lies in any direction. A theatre's bank of earth now has its own colour.
+
+**The Holy Land (ranks 1266 to 1277)** is the fifth group: Masada, Acre, Avdat, Megiddo, the bell caves of
+Bet Guvrin, Bet She'arim, the caves of Mount Carmel, the Church of the Nativity, Hebron, Sebastia and Saint
+Hilarion. The models are in [`world/holy_land/`](../../crates/timefly_landmarks/src/world/holy_land/mod.rs).
+`mod.rs` adds `crag` for rock that rises in bands with a rough edge, `rooms_left` for the low walls of a dug
+building and `yard_house` for rooms round a yard. The cave tools `rock_skin` and `solid_rock` now live beside
+[Kaldar's cave](../../crates/timefly_landmarks/src/world/persia/kaldar.rs), for every cave to use.
+
+**Jordan, Sinai and nearby (ranks 1278 to 1288)** is the sixth group: Quseir Amra, Um er-Rasas, Umm
+al-Jimal, the Baptism Site, As-Salt, Wadi Rum, Aqaba's reef, Saint Catherine's Monastery, Battir, the Shrine
+of the Báb and Dizengoff Square. The models are in
+[`world/jordan/`](../../crates/timefly_landmarks/src/world/jordan/mod.rs). `mod.rs` adds `half_round` for
+vaults seen from inside and out, and `lights` for rows of round-headed windows. The reef stands on the sea
+(`fixed` at 0 m) and only its top shows, as the game's water hides what is under it.
+
+**North Africa and Sudan (ranks 1289 to 1298)** is the seventh group: Timgad, Djémila, the Royal Mausoleum
+of Mauretania, Sabratha, Cyrene, Dougga, Volubilis, Kerkuane, Abu Mena and Gebel Barkal. The models are in
+[`world/africa/`](../../crates/timefly_landmarks/src/world/africa/mod.rs). `mod.rs` adds `gateway` for arches
+through a wall, `smooth_column` and `stump` for columns whole and broken, and `bow` for curved rows.
+
+**The Blue Lagoon (rank 1299)** is four adjoining sites on one level: the lagoon with its spa and
+hotels, the Svartsengi power plant, and the north and west stretches of the earth barrier with the
+new lava behind it. [`tools/bakers/bake_blue_lagoon.py`](../../tools/bakers/bake_blue_lagoon.py)
+bakes `sites/blue-lagoon.json` from OpenStreetMap through Overture Maps, the Copernicus 30 m
+heights and a Landsat scene of May 1992. Rebuild it with `fetch CACHE`, then `bake CACHE`.
+
+* `world/blue_lagoon/ground.rs` draws lava, silica and water on one 5 m lattice. The survey holds
+  each corner's distance to the shore, and the triangles are cut along it, so the shoreline is
+  smooth. The white silica and the water's depth bands are cut in the same way.
+* `works.rs` has the low dark buildings, the pale power halls, pipes, footpaths and boardwalks.
+* A stage's `phase` names its ground: `1987` or `today`. All sites are cut from one lattice, so the
+  ground runs on over the lines between them, and a test holds them to it.
+* `steam_m` on a stage lists where steam rises, in metres along and across the footprint from its
+  centre. The game draws and sounds each one as a fumarole.
+
+**Roman and Etruscan Italy (ranks 1300 to 1310)** is the eighth group: the Maritime Theatre and the Canopus
+of Hadrian's Villa, the Villa Romana del Casale, Cerveteri, Aquileia, three buildings of Ravenna, Barumini,
+Montessu and Santa Sofia at Benevento. The models are in
+[`world/italy/`](../../crates/timefly_landmarks/src/world/italy/mod.rs). `mod.rs` adds `Church`, a church
+with a high nave between two aisles, and `apse` for its round end.
+
+**The Romans in the west and the Balkans (ranks 1311 to 1324)** is the ninth group: the theatre of Orange, the
+Maison Carrée, Diocletian's Palace, Gamzigrad, Pécs, two buildings of Butrint, two of Chersonese, Las Médulas,
+Sarmizegetusa Regia, the tombs of Kazanlak and Sveshtari and the Madara Rider. The models are in
+[`world/romans/`](../../crates/timefly_landmarks/src/world/romans/mod.rs). Split, Gamzigrad and Sarmizegetusa
+draw the surveyed outlines kept in [`sites/roman-provinces.json`](sites/roman-provinces.json).
+
+**The Maya and Central America (ranks 1325 to 1336)** is the tenth group: Copán, Quiriguá, Structures I and II of
+Calakmul, Tak'alik Ab'aj, Joya de Cerén, the stone spheres of Finca 6, three buildings of Antigua Guatemala, León
+Viejo and León's cathedral. The models are in
+[`world/maya/`](../../crates/timefly_landmarks/src/world/maya/mod.rs).
+
+**Mexico (ranks 1337 to 1346)** is the eleventh group: the Pyramid of the Niches at El Tajín, the feathered serpents
+of Xochicalco, Paquimé, Mitla, Yagul, the aqueduct of Padre Tembleque, the Purrón Dam, the Hospicio Cabañas, Luis
+Barragán's house and the distillery at Tequila. The models are in
+[`world/anahuac/`](../../crates/timefly_landmarks/src/world/anahuac/mod.rs). The Wixárika Route is left out: the
+people whose sacred way it is ask that visits to it be strictly regulated.
+
+**The Andes before the Inca (ranks 1347 to 1357)** is the twelfth group: Chavín de Huántar, the fort and the thirteen
+towers of Chankillo, the statues of San Agustín, the painted tombs of Tierradentro, the carved rock of Samaipata, a
+Chinchorro camp and cemetery at Arica, Gran Pajatén, the Pucará de Tilcara, the giant puyas of Huascarán and the
+petroglyphs of Pusharo in Manú. The models are in
+[`world/andes/`](../../crates/timefly_landmarks/src/world/andes/mod.rs), but for Pusharo, which is with the rock art.
+Chankillo's hills and Tilcara's are raised with `relief` knobs, as the game's own ground there is a smooth plain.
+
+**The Indus and Gujarat (ranks 1358 to 1369)** is the thirteenth group: Moenjodaro, Dholavira, the Dharmarajika stupa and
+the town of Sirkap at Taxila, Takht-i-Bahi, a tomb of Makli, the Alamgiri Gate and the Shalimar Gardens of Lahore, the
+Sohail Gate of Rohtas Fort, the great mosques of Champaner and Ahmedabad and the stepwell Rani-ki-Vav. The models are in
+[`world/indus/`](../../crates/timefly_landmarks/src/world/indus/mod.rs). Dholavira's tanks and the stepwell go down into
+the ground: each stands in a walled cut (`cut_m`). Takht-i-Bahi's hill is raised with `relief` knobs.
+
+**Buddhist India and Nepal (ranks 1370 to 1379)** is the fourteenth group: the Great Stupa of Sanchi, the Mahabodhi
+Temple, Sarnath, Nalanda, the Ajanta Caves, Lumbini and Paharpur, and three later places in the same country: the
+Moidams of Charaideo, the glass hall of Santiniketan and the Sixty Dome Mosque. The models are in
+[`world/stupas/`](../../crates/timefly_landmarks/src/world/stupas/mod.rs). Ajanta's gorge stands in a walled cut
+(`cut_m`), and its larger caves are real rooms behind their doors.
+
+**Hindu temples of India, and Goa (ranks 1380 to 1391)** is the fifteenth group: Khajuraho, two temples at Hampi, the
+Great Temple of Thanjavur, the Shore Temple and Five Rathas of Mahabalipuram, Pattadakal, the great cave of Elephanta,
+Somanathapura, Ramappa, and Old Goa's Bom Jesus and Sé Cathedral. The models are in
+[`world/mandirs/`](../../crates/timefly_landmarks/src/world/mandirs/mod.rs). Elephanta's cave is one room under a hill
+of its own, open on three sides. Mahabalipuram's beach has a shore box in `islands.json`, as the coarse coast put the
+Shore Temple in the sea.

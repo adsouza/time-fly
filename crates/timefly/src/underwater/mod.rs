@@ -71,6 +71,14 @@ const HUE_AT_DEPTH: f32 = 0.9;
 /// The water straight up is this much brighter than level (`UP_GLOW` in `underwater.wesl`).
 const UP_GLOW: f32 = 1.8;
 
+/// The sine of the height over level at which the water starts to brighten toward the light above.
+/// Whatever stands farther off than the murk lets through (a hull, a pier) has faded to the fog's
+/// one colour, and reaches up to the surface no higher than this; behind it the water has that
+/// colour too, so it is gone and not a dark outline.
+pub fn glow_from(water: &WaterHere) -> f32 {
+    (water.depth_m / (0.9 * water.murk.sight_m)).clamp(0.0, 0.6) as f32
+}
+
 /// What a material of this module draws.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Reflect)]
 pub enum UnderwaterPart {
@@ -84,7 +92,7 @@ pub struct UnderParams {
     /// x: 0 the surface, 1 the specks; y: the specks' box (m); z: the surface's height in render
     /// space (m); w: the share of the surface's daylight left at the eye.
     pub state: Vec4,
-    /// xyz: the eye's place in the water (m), modulo [`EYE_WRAP_M`].
+    /// xyz: the eye's place in the water (m), modulo [`EYE_WRAP_M`]; w: [`glow_from`].
     pub eye: Vec4,
     /// rgb: the water's colour in the distance; w: its fog's density (1/m).
     pub fog: Vec4,
@@ -227,11 +235,11 @@ pub fn water_look(water: &WaterHere) -> (DistanceFog, AmbientLight) {
     (fog, ambient)
 }
 
-/// The sky's dome as the water's backdrop: the fog's colour, brighter overhead.
+/// The sky's dome as the water's backdrop: the fog's colour, brighter overhead ([`glow_from`]).
 pub fn backdrop(water: &WaterHere, air: SkyParams) -> SkyParams {
     let fog = water.fog_colour().extend(0.0);
     SkyParams {
-        zenith: fog * UP_GLOW,
+        zenith: (fog * UP_GLOW).truncate().extend(glow_from(water)),
         horizon: fog,
         sun: air.sun.truncate().extend(0.0),
         sun_color: Vec4::ZERO,
@@ -258,7 +266,7 @@ pub fn under_params(
             (water.level_m - SURFACE_SINK_M) as f32,
             water.daylight(),
         ),
-        eye: eye.extend(0.0),
+        eye: eye.extend(glow_from(water)),
         fog: water.fog_colour().extend(density),
         zenith: air.zenith,
         horizon: air.horizon,

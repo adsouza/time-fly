@@ -43,10 +43,10 @@ use super::sites::seed_unit_at;
 use super::{Site, Style, Tier};
 
 /// A building form (Task 12's kit forms).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct FormId(pub u16);
 /// A building material (Task 12's kit materials).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct MaterialId(pub u16);
 
 pub const FORM_COURTYARD_HOUSE: FormId = FormId(0);
@@ -79,7 +79,7 @@ pub const MATERIAL_STONE: MaterialId = MaterialId(4);
 
 /// A rectangle turned `yaw` radians (counter-clockwise seen from above, from `+x` towards
 /// `−z`) about its centre.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OrientedRect {
     pub centre: [f64; 2],
     pub half: [f64; 2],
@@ -113,7 +113,7 @@ impl OrientedRect {
     }
 }
 
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Building {
     pub footprint: OrientedRect,
     pub height_m: f32,
@@ -122,14 +122,14 @@ pub struct Building {
 }
 
 /// A path: a polyline (site-local metres) with a width.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Path {
     pub points: Vec<[f64; 2]>,
     pub width_m: f64,
 }
 
 /// A field round a farming site.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct FieldPatch {
     /// Zero on candidate plots. A fitted farm has a lane along its long axis.
     pub lane_m: f64,
@@ -139,7 +139,7 @@ pub struct FieldPatch {
     pub area: OrientedRect,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Layout {
     pub buildings: Vec<Building>,
     pub paths: Vec<Path>,
@@ -165,7 +165,7 @@ pub struct Layout {
 /// patio behind. The ground paint once laid hard standing as noise patches anywhere on a
 /// suburb's lawn, houses or none, which read from the air as pale stains (Katy, 1991 renders,
 /// 2026-12-17); each pad now belongs to a house.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct HardStanding {
     /// Its house's footprint centre (site-local): the pad is laid only where its house stands.
     pub house: [f64; 2],
@@ -175,7 +175,7 @@ pub struct HardStanding {
 /// A settlement's landing (site-local): the shore point where water a boat can lie in begins,
 /// the unit direction out over the water, and whether that water stands (the sea or a lake) or
 /// flows (a river).
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Landing {
     pub at: [f64; 2],
     pub out: [f64; 2],

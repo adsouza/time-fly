@@ -1,0 +1,123 @@
+[
+  {
+    "id": "chavin",
+    "center": [
+      -9.594,
+      -77.1777
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chavin-de-huantar"
+    ]
+  },
+  {
+    "id": "chankillo",
+    "center": [
+      -9.5585,
+      -78.2315
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chankillo-fort",
+      "chankillo-thirteen-towers"
+    ]
+  },
+  {
+    "id": "san-agustin",
+    "center": [
+      1.884,
+      -76.296
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "san-agustin-mesita-b"
+    ]
+  },
+  {
+    "id": "tierradentro",
+    "center": [
+      2.5738,
+      -76.0326
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tierradentro-segovia"
+    ]
+  },
+  {
+    "id": "samaipata",
+    "center": [
+      -18.1793,
+      -63.8196
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "samaipata-carved-rock"
+    ]
+  },
+  {
+    "id": "arica",
+    "center": [
+      -18.4807,
+      -70.3216
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chinchorro-colon-10"
+    ]
+  },
+  {
+    "id": "pajaten",
+    "center": [
+      -7.649,
+      -77.418
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gran-pajaten"
+    ]
+  },
+  {
+    "id": "tilcara",
+    "center": [
+      -23.5862,
+      -65.4026
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "pucara-de-tilcara"
+    ]
+  },
+  {
+    "id": "puyas",
+    "center": [
+      -9.88,
+      -77.2697
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "huascaran-puyas"
+    ]
+  },
+  {
+    "id": "pusharo",
+    "center": [
+      -12.5847,
+      -71.486
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "pusharo-petroglyphs"
+    ]
+  }
+]

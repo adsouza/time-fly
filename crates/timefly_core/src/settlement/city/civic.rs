@@ -72,7 +72,7 @@ const STREAM: u32 = 60;
 
 /// The corner of a ball field's rect that home plate stands in: at the far end of its long axis
 /// (local `+x`) or the near, and to the right of it (local `+z`) or the left.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct HomePlate {
     pub far_end: bool,
     pub right: bool,
@@ -91,7 +91,7 @@ pub const FULL_SIZE_FIELD_M: f64 = 70.0;
 
 /// A lot's painted ground: its rect, the surface inside it, and a band of lawn (m) along its
 /// edge, a verge or the field's surround. A [`Surface::Pitch`] with a home plate is a ball field.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Ground {
     pub rect: OrientedRect,
     pub surface: Surface,

@@ -21,6 +21,7 @@ pub(super) const THEATRE: Theatre = Theatre {
     ],
     walk: [1.9, 1.],
     bank: 17.,
+    earth: SCRUB,
 };
 
 pub(super) fn theatre(s: &mut Site) {

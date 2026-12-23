@@ -1,8 +1,8 @@
 //! The ground a railway takes in a region: its track and the airfields' strips that cut it.
 //! Trees whose crowns would reach the track, and buildings on a surveyed track, are not placed.
 use crate::aviation::Strip;
+use crate::cell_map::CellMap;
 use bevy_math::{DVec2, DVec3, Vec3Swizzles};
-use std::collections::HashMap;
 
 /// The widest a drawn track bed reaches either side of its centreline (m).
 pub const MAX_HALF_WIDTH: f64 = 5.;
@@ -16,7 +16,7 @@ pub const BIN: f64 = 128.;
 pub struct RailClearance {
     /// The region's airfield strips: no track is laid and nothing is placed on them.
     pub airfields: Vec<Strip>,
-    bins: HashMap<(i32, i32), Vec<RailSegment>>,
+    bins: CellMap<(i32, i32), Vec<RailSegment>>,
     has_survey: bool,
 }
 
@@ -51,6 +51,31 @@ impl RailClearance {
             }
             from = to;
         }
+    }
+
+    /// The surveyed tracks' segments that come into the box from `lo` to `hi`, each once.
+    pub fn surveyed_in(&self, lo: DVec2, hi: DVec2) -> Vec<[DVec2; 2]> {
+        let first_in_box =
+            |s: &RailSegment| Self::bins_for(s.a.min(s.b).max(lo), s.a.max(s.b).min(hi)).next();
+        Self::bins_for(lo, hi)
+            .filter_map(|key| Some((key, self.bins.get(&key)?)))
+            .flat_map(|(key, segments)| {
+                segments
+                    .iter()
+                    // A segment lies in every bin its box touches: take it from the first.
+                    .filter(move |s| s.surveyed && first_in_box(s) == Some(key))
+                    .map(|s| [s.a, s.b])
+            })
+            .collect()
+    }
+
+    /// The clearance buildings read, from [`Self::surveyed_in`]'s segments.
+    pub fn of_surveyed(tracks: &[[DVec2; 2]]) -> RailClearance {
+        let mut rails = RailClearance::default();
+        for &[a, b] in tracks {
+            rails.add(a, b, true);
+        }
+        rails
     }
 
     /// Whether a building footprint (`centre`, `half` sizes, `yaw` radians) comes within 3 m of

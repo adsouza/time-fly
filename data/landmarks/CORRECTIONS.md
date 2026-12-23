@@ -137,6 +137,15 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Floors are 4 m high in teaching buildings and 3.1 m in residences. Facades follow each building's kind, not its drawings. The colours are the builder's.
 * All five sites stand on one level, 343 m above the sea, the middle of the game's own ground there (341 m at East Campus to 345 m at Student Village 1). The real ground falls about 8 m from the Ring Road to the creek.
 
+
+### Blue Lagoon (rank 1299)
+
+* The game has stops at 1991 and at Present, so there are two stages: the lagoon of 1987, when the first changing rooms opened, and today's. The bathing that began in 1981, the move to the present site in 1999, and the lagoon before the Retreat opened in 2018 fall between stops and are left out.
+* The old lagoon lay where the two newest power halls stand. Its shore, the silica flats and the western pools follow a 30 m satellite picture of May 1992, so the shape is right to about 15 m. The first changing room is known only as a simple wooden shed. Its size and place on the shore are guesses.
+* All four sites stand on one level, 34 m above the sea, the middle of the game's own ground there (26 m in the west to 41 m in the east). The real lagoon lies about 23 m up.
+* No survey gives the buildings' heights. They are read from photographs, and so are the plant's halls, coolers, separators and flues. Which halls stood in 1991 follows the plant's published dates and the satellite picture.
+* The barrier follows satellite pictures of 2025 and 2026. It stands 9 m over the lagoon in the game, and the lava behind it 3 to 8 m. Both are estimates, and only the stretch beside the lagoon is drawn.
+* The car parks, one of which the lava of November 2024 covered, are left out.
 ### Salt Cathedral of Zipaquirá (rank 1183)
 
 * The cathedral lies about 180 m under the real ridge. The game's hill is smoother, so the naves have about 60 m of rock over them.
@@ -358,3 +367,843 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The doorways are carved in outline, with a few of their leaves, discs and stars.
 * All heights are estimates. So is the first minaret, which fell before the 16th century.
 * The rooms inside are not shown.
+
+### Persepolis (rank 1236)
+
+* The halls were built over some 170 years. The game shows them all from 450 BCE.
+* Roofs, wall heights and platform heights are estimates.
+* Which columns stood after the fire is a guess. Travellers counted 25 in 1621.
+* The carved figures on the stairs are plain shapes in rows.
+* The royal tombs in the cliff behind and the town below are left out.
+
+### Tomb of Cyrus, Pasargadae (rank 1237)
+
+* The garden's size, channels and trees are estimates. Arrian writes only of a grove and streams.
+* The year of the mosque, 1250 CE, stands for the 13th century.
+* The palaces, the gate and the Tall-e Takht platform are left out.
+
+### Bisotun (rank 1238)
+
+* The crag is a guess at the shape of the rock near the carving. The real cliff is far higher.
+* Which way the carving faces was estimated from the line of the cliff.
+* The figures are about twice life size, to be seen from the air.
+* The other carvings, the Safavid inn and the bridge are left out.
+
+### Susa (ranks 1239 and 1240)
+
+* The palace's walls, roofs and gate are estimates above the published plan.
+* The fire under Artaxerxes I is set at 440 BCE, and the repair under Artaxerxes II at 390 BCE. The slider has no stop between the repair and the palace's end.
+* The year the ruins became a mound, 640 CE, is an estimate. So is 1908 for the cleared walls.
+* The castle's heights are estimates.
+* The Acropolis, the Royal City and Daniel's tomb are left out.
+
+### Chogha Zanbil (rank 1241)
+
+* The storeys above the second are gone. Their heights share out the published total of 53 m.
+* Of the three walls round the tower, only the inner one is shown.
+* The year it had become a hill, 200 CE, is an estimate.
+
+### Palace of Ardashir, Firuzabad (rank 1242)
+
+* The front's upper wall and its round arch are estimates.
+* The year of the ruin, 1000 CE, stands for a slow change.
+* The spring pool in front, the round city of Gur, the fort on the cliff and the other places on this list are left out.
+
+### Takht-e Soleyman (rank 1243)
+
+* The stone wall and the fire temple were built over a century or more. The game shows them from 500 CE.
+* The halls round the fire and the Mongol halls follow the published plan only roughly. All heights are estimates.
+* The lake is drawn at the same level at every date.
+
+### Shushtar (ranks 1244 and 1245)
+
+* The bridge's bends are simplified, and its place was set from the modern bridge beside it.
+* The arches of the first bridge are drawn pointed, as the last repairs left them.
+* The mills show from 1840, when the dam above them was rebuilt. Older mills stood here, but nobody has drawn them.
+* The gorge is about 10 m deep in the game. The number and places of the mills and falls are estimates.
+* The Gargar canal, the Mizan dam and Salasel Castle are left out.
+
+### Hegmataneh (rank 1246)
+
+* Only the Parthian town is shown. The Medes' capital has not been found on the hill.
+* The town's start, 200 BCE, and its end, 300 CE, are estimates. So is the way its grid points.
+* The year, size and place of the roof are estimates.
+
+### Shahr-i Sokhta (rank 1247)
+
+* One group of rooms round the large building stands for a town of 80 ha or more.
+* The plan of the building and the houses is a guess.
+* The few people who came back about 2100 BCE are not shown.
+
+### Kaldar Cave (rank 1248)
+
+* One cave stands for the whole Khorramabad Valley, which has five caves and a rock shelter on the list.
+* The rock's shape and the way the cave opens are estimates. Its length, width and height are published.
+* The first fires were lit about 52,000 BCE, but landmarks can start no earlier than 24,000 BCE. The youngest charcoal is from about 21,000 BCE, before the game's ice age stop, so the slider never shows the fires.
+
+### Citadel of Bam (rank 1249)
+
+* The walls are drawn at their 16th-century size from 400 CE on.
+* Houses are placed by guess along the main street. The bazaar, the mosque and the stables are not told apart.
+* The outer town and the underground channels are left out.
+
+### Palmyra (ranks 1250 to 1252)
+
+* The temple's court took some 70 years to build. The game shows it whole from 100 CE.
+* The gate, the porches and the roof of the temple are estimates.
+* Which columns of the street stood at each date is a guess.
+* The theatre's stage wall was blown up in 2017 and rebuilt in 2023. The slider has no stop between, so the damage is not drawn.
+* The four-column crossing, the temple of Baalshamin, the baths, the tower tombs and the castle on the hill are left out.
+
+### Roman Theatre, Bosra (rank 1253)
+
+* The start, 150 CE, stands for the 2nd century.
+* The outside's arches and the towers' heights are estimates.
+* The baths, the cathedral, the mosque and the Roman streets are left out.
+
+### Aleppo (ranks 1254 and 1255)
+
+* The hill is drawn at its later size and shape at every date.
+* Only the bases of the storm god's temple have been dug up. Its walls are estimates.
+* The Greek town's wall and houses are guesses.
+* The first mosque's look is not known. It is drawn as a plain court with a tiled hall.
+* The minaret fell in 2013 and was finished again by October 2026. The slider has no stop between, so the ruin is not drawn.
+* The covered markets, the khans and the schools are left out.
+
+### Church of Saint Simeon (rank 1256)
+
+* One church stands for the 40 or so villages on this list.
+* Writers disagree on whether the eight-sided yard had a roof. The game gives it a wooden one.
+* The pillar's height is given as 15 to 18 m. The game uses 18 m.
+* The saint lived on the pillar until 459 CE, but the slider has no stop between then and the church.
+* The monastery, the baptistery and the guest houses are left out.
+
+### Hatra (rank 1257)
+
+* The sources give the precinct's size and the front's length. The heights are estimates.
+* How much had fallen by each date is a guess.
+* The round city wall and its towers, the tombs and the houses are left out.
+
+### Great Ziggurat, Ashur (rank 1258)
+
+* The storeys are estimates. Only the lowest part is left, and it is said to have been twice as high.
+* The temple of Ashur, the palaces, the Tabira Gate and the Parthian buildings are left out.
+
+### Erbil Citadel (rank 1259)
+
+* The hill is given a lower height at the first two dates. Nobody has measured how fast it grew.
+* The temple of Ishtar is known from texts. Its place, plan and look are guesses.
+* The houses are placed by rule, not one by one.
+* The south gate is drawn with a long straight stair. The real ramps wind up the slope.
+
+### Byblos (ranks 1260 and 1261)
+
+* The castle's towers and walls have estimated heights.
+* The year of the ruin, 1600 CE, stands for a slow change.
+* The Temple of the Obelisks stands in its present place at every date. Its first place was 40 m to the west.
+* The older temples, the royal tombs, the Roman theatre and the town wall are left out.
+
+### Anjar (rank 1262)
+
+* The town was empty after 744 CE. The game shows it whole at 750, because nobody has written what still stood.
+* The houses are placed by guess in the western half.
+* The years 900 and 1300 stand for slow changes.
+
+### Cedars of God (rank 1263)
+
+* The grove stands for the whole Qadisha Valley. Its monasteries are left out.
+* Each tree but the four oldest is placed by guess.
+* The number of trees at each date is an estimate. Travellers from the 16th century on counted a few dozen or fewer.
+
+### Rachid Karami Fair, Tripoli (rank 1264)
+
+* Only the dome, the arch and the open-air theatre are shown. The long curved roof, the pavilions and the water tower are left out.
+* The heights of the arch and the dome are estimates.
+
+### Beaufort Castle (rank 1265)
+
+* One castle stands for the five Mount Amel castles on the list.
+* The lower ward is later than 1140, but the game shows both from the start.
+* The heights, and what stood at each date, are estimates. So is the damage of 2026.
+* The rock-cut ditch is left out.
+
+### Masada (rank 1266)
+
+* The slider has no stop between 229 BCE and 250 CE, so Herod's palaces are never seen whole. They are drawn as ruins at every date.
+* The rock is drawn 90 m high, which is its height over the saddle on the west. The real drop on the east is about 400 m.
+* The Roman camps and the wall round the rock are left out. They lie up to 600 m away.
+* The cable car and the visitors' buildings are left out.
+
+### Acre (ranks 1267 and 1268)
+
+* The knights' halls lie about 4 m below today's streets. The game puts them at street level.
+* The upper floors and the towers of 1185 are estimates. Little of them is left.
+* The vaults are drawn as flat ceilings.
+* The town walls, the khans, the Templars' tunnel and the baths are left out.
+* The year the mosque's dome turned green is a guess.
+
+### Avdat (rank 1269)
+
+* Avdat stands for the four towns and the road on this list. Haluza, Mamshit and Shivta are left out.
+* The temple's exact place on the terrace is a guess.
+* The caves and houses on the slope below, the baths and the Roman camp are left out.
+
+### Megiddo (rank 1270)
+
+* Megiddo stands for the three mounds on this list. Hazor and Beer Sheba are left out.
+* The hill grows from 14 m to 30 m. Its height at each date is a guess.
+* Writers disagree on who built the long buildings and on whether they were stables.
+* The water tunnel is under the ground and is not drawn. Only the head of its shaft shows.
+
+### Bell Caves, Bet Guvrin (rank 1271)
+
+* Nine joined caves stand for about 800. No plan was found, so their places and sizes are guesses.
+* The caves of Maresha, with their dovecotes, oil presses and painted tombs, are left out.
+
+### Bet She'arim (rank 1272)
+
+* Two caves stand for more than thirty.
+* Each cave is drawn as one straight passage. The real ones branch into many rooms.
+* The carvings on the coffins are left out.
+
+### Caves of Mount Carmel (rank 1273)
+
+* People used these caves for about 500,000 years. The game's stages can't start before 23,974 BCE.
+* The cliff's shape is an estimate between the caves' mapped mouths. Skhul is left out.
+* The village's huts are placed by guess.
+
+### Church of the Nativity (rank 1274)
+
+* Only the floor of the first church has been found. Its walls and roofs are estimates.
+* The cave under the church is not drawn. Its two doors are.
+* The convents are simplified to one block each. The year 1500 stands for a slow change.
+* The pilgrims' road on this list is left out.
+
+### Ibrahimi Mosque / Cave of the Patriarchs (rank 1275)
+
+* The game uses both names that people use for this place.
+* The six monuments and the inner rooms are simplified. The cave below is not drawn.
+* The church of the crusaders, from about 1100 to 1188, falls between two stops and is not drawn.
+* The old town of Hebron is left out.
+
+### Sebastia (rank 1276)
+
+* The palace is drawn much smaller than its wall of 178 by 89 m, and its rooms are guesses.
+* The temple was made longer around 200 CE. The game shows one form.
+* The street of columns, the theatre, the stadium, the forum and the cathedral in the village are left out.
+
+### Saint Hilarion Monastery (rank 1277)
+
+* The plan is simplified from descriptions. The church is drawn in its last form.
+* The first hut and cells are guesses.
+* What the war since 2023 has done to the ruins is not drawn.
+
+### Quseir Amra (rank 1278)
+
+* No source gives the rooms' sizes. The hall, the alcove and the bath's rooms follow the description, and the model is wider than the mapped outline.
+* The wall paintings are a few plain figures. The real ones cover walls and vaults.
+* The fort, the watchtower and the visitors' centre are left out.
+
+### Tower of Um er-Rasas (rank 1279)
+
+* The tower stands for the whole site. The walled Roman town and its sixteen churches, 1.5 km to the south, are left out.
+* The tower is 14 m high. Its width is a guess, and so is which mapped ruin is its church.
+* The great mosaic floor of Saint Stephen's is in the town and is not drawn.
+
+### Umm al-Jimal (rank 1280)
+
+* The barracks stand for a town of about 150 houses. The outline and the chapel's place are mapped.
+* The storeys' heights are guesses. A source says that some of the town's towers had five or six storeys.
+* After 1200 people came back to live among the ruins. That is not drawn.
+
+### Baptism Site, Bethany Beyond the Jordan (rank 1281)
+
+* Only the floors, the stair and the four piers are left. The chapel and the church above are estimates.
+* The first church, of about 500, falls before the marble steps. The 520 stop shows nothing here.
+* The caves, the other churches and the pools up the valley are left out.
+* The modern churches near the river are left out.
+
+### Abu Jaber House, As-Salt (rank 1282)
+
+* One house stands for the whole town.
+* The lower floors were finished by 1896. No stop falls between then and 1905, when the top floor was added.
+* The painted ceilings and the rooms inside are not drawn.
+
+### Um Fruth Rock Bridge, Wadi Rum (rank 1283)
+
+* One rock bridge stands for a desert of 742 square kilometres.
+* The bridge's top is 15 m up, as published. Its span and the way it runs are guesses.
+* It is much older than its first stage. The game's stages can't start before 23,974 BCE.
+* The rock carvings and the inscriptions are left out.
+
+### Aqaba Coral Reef (rank 1284)
+
+* The game can't show anything under water. The coral is drawn just breaking the surface, as at a very low tide.
+* The *Cedar Pride* lies 10 to 27 m down, so only a buoy marks it.
+* The reef's edge and the jetty are not surveyed.
+
+### Saint Catherine's Monastery (rank 1285)
+
+* The walls follow the map. The real ground slopes, and the game's is flat, so the walls are 11 m high all round.
+* The long wing with the library was built in the twentieth century. The game shows it from the 1929 stop on, a few years too early.
+* The bell tower's height is a guess.
+* The steps up Mount Sinai and the chapels on it are left out.
+
+### Battir (rank 1286)
+
+* The terraces round one pool stand for the whole valley.
+* Nobody knows when most of the terraces were built. The game shows them from Roman times.
+* The fort where the Bar Kokhba revolt ended is left out.
+
+### Shrine of the Báb (rank 1287)
+
+* The first six rooms, of 1909, fall between two stops. The game starts with the nine rooms of 1929.
+* The whole is about 40 m high. How that is shared between the octagon and the dome is an estimate.
+* Nineteen terraces run for 1 km up the hill. Only the one round the shrine is drawn.
+
+### Dizengoff Square, Tel Aviv (rank 1288)
+
+* One square stands for about 4,000 white houses.
+* The houses' outlines are today's. The newer ones among them are drawn like the old ones.
+* The plaza was raised in 1978, and its fountain came in 1986. The game shows both at the 1991 stop.
+* The streets round the garden are drawn as plain paving.
+
+### Arch of Trajan, Timgad (rank 1289)
+
+* One arch and a piece of its street stand for a whole planned town.
+* The statues on it are lost and are not drawn.
+* No source says how much of the arch was missing before 1900.
+
+### Severan Forum, Djémila (rank 1290)
+
+* The square slopes in reality. The game's is flat, with steps up to the temple.
+* The arch was taken down in 1839. The 1857 stop still shows it broken.
+* The older forum, the theatre and the baptistery are left out.
+
+### Royal Mausoleum of Mauretania (rank 1291)
+
+* The first height, about 40 m, is an estimate. Today's 32.4 m is published.
+* What stood on the top is unknown. The game draws an urn.
+* The gallery inside is not drawn.
+
+### Roman Theatre of Sabratha (rank 1292)
+
+* The town round the theatre is left out.
+* The number of seats and the outer arches' heights are estimates.
+* The carvings along the stage are plain figures.
+
+### Temple of Zeus, Cyrene (rank 1293)
+
+* The temple leaned and was repaired several times. The game shows only the great changes.
+* One and a half columns were put up in 1957. The game shows columns going up from the 1991 stop on.
+* The giant statue inside is not drawn.
+* The sanctuary of Apollo, the baths and the theatre are left out.
+
+### Capitol of Dougga (rank 1294)
+
+* The Capitol and its square stand for the town.
+* No date was found for the clearing of the village houses. 1910 is an estimate.
+
+### Basilica of Volubilis (rank 1295)
+
+* The basilica and the Capitol stand for the town.
+* The year when the roof fell is a guess.
+* The mosaics in the houses near by are left out.
+
+### Kerkuane (rank 1296)
+
+* Three blocks of houses and a small temple stand for the town. The plan follows the kind of house found there, not each house.
+* Only a piece of the double walls on the land side is drawn. The cemetery is left out.
+
+### Abu Mena (rank 1297)
+
+* The lengths and heights of the three churches and their exact places are estimates.
+* The baths, the hostels and the market are left out.
+* The ground is sinking as water rises under it. That is not drawn.
+
+### Gebel Barkal (rank 1298)
+
+* The hill is a model, because the game's ground is too coarse for its cliffs.
+* It is much older than its first stage. The game's stages can't start before 23,974 BCE.
+* Many temples stood under the hill. The game shows the largest.
+* The palaces and the temple of Mut cut into the rock are left out.
+
+### Maritime Theatre, Hadrian's Villa (rank 1300)
+
+* Two parts of the villa stand for all of it. The rest is not drawn before the 1991 stop, and its walls are left out after that.
+* The island's rooms are drawn as four about a court. The real plan is more tangled.
+* No year was found for the raising of the columns. 1957 is an estimate.
+
+### Canopus, Hadrian's Villa (rank 1301)
+
+* The number of columns is an estimate.
+* The figures are plain, and the crocodile is left out.
+
+### Villa Romana del Casale (rank 1302)
+
+* The mosaics are plain coloured floors and bands, not pictures.
+* The villa stood on steps down a slope. The game's is flat.
+* The village's houses stand on the old walls in made-up places.
+
+### Banditaccia Necropolis, Cerveteri (rank 1303)
+
+* A few of the thousands of tombs stand for the cemetery. Tarquinia, whose painted tombs share the listing, is left out.
+* The tombs can't be entered yet.
+
+### Basilica of Aquileia (rank 1304)
+
+* The great church of the late fourth century, burnt in 452, is left out: only the halls before it are drawn.
+* The tower's belfry and spire are later than 1031 but are drawn from then on.
+* The forum and the river port are left out.
+
+### San Vitale, Ravenna (rank 1305)
+
+* The mosaics are fields of gold and green.
+* The bell tower's year and height are estimates.
+* The tomb of Galla Placidia, the two baptisteries, the archbishop's chapel and Sant'Apollinare Nuovo share the listing and are left out.
+
+### Sant'Apollinare in Classe (rank 1306)
+
+* The mosaics are fields of gold and green.
+* The harbour that the church stood beside is not drawn.
+
+### Mausoleum of Theodoric (rank 1307)
+
+* The upper walk's arcade is lost. The game's is a guess.
+* The silt's depth is an estimate.
+
+### Su Nuraxi, Barumini (rank 1308)
+
+* Sources give the first tower's years as a span. The game takes one year in it.
+* The well and the rooms inside are not drawn.
+* Each hut's place is a guess.
+
+### Necropolis of Montessu (rank 1309)
+
+* One cemetery stands for the many of the listing.
+* The cliff is a model, and each small door's place is a guess.
+* The small tombs can't be entered. The two great ones can.
+
+### Santa Sofia, Benevento (rank 1310)
+
+* The church stands for the seven places of the Longobards in the listing.
+* The cloister beside it is the survey's plain building.
+* The star's points are drawn by eye from the outline.
+
+### Roman Theatre of Orange (rank 1311)
+
+* Orange's triumphal arch shares the listing and is left out.
+* The year of each repair in the 19th century is not told apart: the houses go and the seats come back at once.
+* The new roof's beams are drawn by eye.
+
+### Maison Carrée, Nîmes (rank 1312)
+
+* The square's columns and the glass Carré d'Art beside it are left to the survey.
+* The dwelling, stables and church that it served as after the 16th century are not told apart from the consuls' house.
+
+### Diocletian's Palace, Split (rank 1313)
+
+* The rooms by the sea are lost above their cellars, so theirs are plain halls.
+* The town inside the walls is today's outlines at every date from 640.
+* The bell tower is drawn whole from 1550, as it was rebuilt in 1908.
+
+### Felix Romuliana, Gamzigrad (rank 1314)
+
+* The older wall inside the outer one is left out.
+* The tombs of the emperor and his mother on the hill to the east share the listing and are left out.
+
+### Cella Septichora, Pécs (rank 1315)
+
+* The painted tombs near by share the listing and are left out.
+* No walls show between 450 and 2007, though they were dug in 1938 and 1939 and buried again.
+
+### Theatre of Butrint (rank 1316)
+
+* The theatre and the baptistery stand for the whole city. Its walls, its great basilica and the Venetian castle are left out.
+
+### Baptistery of Butrint (rank 1317)
+
+* The floor of small stones is a plain colour, and from 1929 it lies under sand.
+
+### The 1935 Basilica, Chersonese (rank 1318)
+
+* The survey has no outline for it, so its place is good to about 20 m.
+* The older church and the synagogue under it are left out.
+* The city round it is left out.
+
+### St Vladimir's Cathedral, Chersonese (rank 1319)
+
+* The years of building, from 1850, are not drawn: the church stands from 1891.
+
+### Las Médulas (rank 1320)
+
+* The model is one part of a mine 3 km across, and its cliffs are made up. The game's own ground is the rest.
+* The tunnels are mouths only.
+
+### Sarmizegetusa Regia (rank 1321)
+
+* Five other forts of the Dacians share the listing and are left out.
+* The temples stood whole from about 50 BCE to 106 CE, between two stops, so the game shows only their ruins.
+* The timber halls stood on terraces. The game's stand on one level.
+
+### Thracian Tomb of Kazanlak (rank 1322)
+
+* The horses and the feast are plain bands of colour, with no people.
+* The mound has a cut from the start so that the way in can be flown.
+
+### Thracian Tomb of Sveshtari (rank 1323)
+
+* The way in is open at every date.
+* The other mounds near by are left out.
+
+### Madara Rider (rank 1324)
+
+* The cliff is a model 100 m high and 230 m long. The real one runs on for kilometres, and the game's ground may not meet it.
+* The writing round the horseman is left out.
+
+### Copán (rank 1325)
+
+* The heights of the courts, the temples and the hill under them are estimates.
+* The river ate the east side of the hill until the 1930s. The cut is not drawn.
+* Temples 11, 16 and 22 were new between 738 and 822, and no stop of the slider falls there.
+* The Rosalila temple is buried whole inside the hill. It is drawn only while it stood in the open.
+* Las Sepulturas and the other quarters are left out.
+
+### Quiriguá (rank 1326)
+
+* Which stone stands where inside each group is drawn by eye.
+* The stones' carving is plain bands and a face.
+
+### Structure II, Calakmul (rank 1327)
+
+* The tiers and the temples on top are estimates, and the plaza's other buildings are simplified.
+* The painted walls of the Chiik Nahb quarter, the reservoirs and the other 6,000 buildings are left out.
+* The forest of the listing is the game's own.
+
+### Structure I, Calakmul (rank 1328)
+
+* Its width and the temple on top are estimates.
+
+### Tak'alik Ab'aj (rank 1329)
+
+* Only Structure 12 with its row of stones is drawn, with one pyramid near it. Structures 5 and 7, which are far larger, are left out.
+* Its place is good to about 50 m, as no survey shows it.
+
+### Joya de Cerén (rank 1330)
+
+* The pits are five metres deep. A model can't go below the ground, so banks stand round them.
+* The maize fields are drawn at every season as if in August.
+
+### Stone Spheres of Finca 6 (rank 1331)
+
+* Where the mounds lie on the farm is an estimate, good to about 100 m.
+* The three other places in the listing (Batambal, El Silencio and Grijalba-2) are left out.
+
+### Santa Catalina Arch, Antigua Guatemala (rank 1332)
+
+* The arch, La Merced and the cathedral stand for the whole town, whose streets and houses are the survey's.
+* The nuns' convent beside it is left to the survey.
+
+### La Merced, Antigua Guatemala (rank 1333)
+
+* The plaster vines on its front are left out.
+* The church is drawn from 1767, though the friars had others there from 1548.
+* The ruined cloister with the great fountain is left to the survey.
+
+### Cathedral of Santiago, Antigua Guatemala (rank 1334)
+
+* The older cathedral of 1541 is left out.
+* How many domes it had is told differently by different writers.
+
+### León Viejo (rank 1335)
+
+* Only the buildings that have been dug out are placed from the survey. The houses between them are made up.
+
+### León Cathedral (rank 1336)
+
+* Its two older churches are left out.
+* The towers were being finished for some years after 1814.
+
+### Pyramid of the Niches, El Tajín (rank 1337)
+
+* The width of each of the seven tiers is an estimate, as no survey of them was found.
+* The niches are painted on, not hollow, and their number on each side is rounded.
+* The carved ball courts and the hill of Tajín Chico are left to the survey's outlines.
+
+### Temple of the Feathered Serpent, Xochicalco (rank 1338)
+
+* The serpents are plain winding bands with plumes. The seated lords between them are only hinted at.
+* The observatory, a cave with a shaft for the sun, is left out.
+
+### Paquimé, Casas Grandes (rank 1339)
+
+* The rooms are laid out as a grid inside the surveyed blocks. The real plan is less regular.
+* The water channels and the reservoir are left out.
+
+### Mitla (rank 1340)
+
+* The fretwork is one pattern repeated. The real halls have fourteen.
+* Only the group of columns is drawn. The church group, with its Spanish church, is left to the survey.
+
+### Yagul (rank 1341)
+
+* The fortress on the hill and the painted caves of the listing are left out.
+* The mounds of the first town are drawn at their later size.
+
+### Aqueduct of Padre Tembleque (rank 1342)
+
+* The arches are drawn at an even spacing. The real ones vary.
+* Only the great arcade at Tepeyahualco is drawn, not the 48 km of channel or the two smaller arcades.
+
+### Purrón Dam (rank 1343)
+
+* The dam stands for the valley of Tehuacán and Cuicatlán. The biosphere's cactus forest is only the plants round it.
+* When the stream cut through it is not known. The slider shows it cut from 1600.
+
+### Hospicio Cabañas (rank 1344)
+
+* Orozco's 57 frescoes are red ceilings and a ring of flames.
+* The rooms round the courts are solid. Only the court on the west and the chapel can be entered.
+
+### Barragán House, Mexico City (rank 1345)
+
+* The living room can be entered from the garden. The other rooms are solid.
+* The colours of the roof terrace changed over the years, and those drawn are from late in the architect's life.
+
+### La Rojeña, Tequila (rank 1346)
+
+* The old works are one building round a yard. The factory behind is the survey's.
+* The field of agave lies in what is a garden today. The real fields are outside the town.
+
+### Chavín de Huántar (rank 1347)
+
+* The two courts were sunk into the ground. They are drawn at ground level inside raised rims.
+* The passage to the Lanzón is one straight corridor from the front. The real galleries turn, and there are over thirty.
+* The carved obelisk and the figures on the portal's columns are left out.
+
+### Chankillo Fort (rank 1348)
+
+* The gates in the walls are placed at the middle of each stretch. The real ones have bends and barred doors.
+* Which wall was painted which colour is a guess from traces of white, cream, yellow and ochre plaster.
+
+### Thirteen Towers of Chankillo (rank 1349)
+
+* The two places from which the sun was watched are left out.
+* The towers' heights fall evenly from 6 m to 2.4 m. The real ones vary.
+
+### San Agustín, Mesita B (rank 1350)
+
+* Three mounds stand for the park's many, and about a dozen loose statues for the more than 60 of this terrace.
+* The statues are one simple shape in several colours. Each real one is different.
+
+### Alto de Segovia, Tierradentro (rank 1351)
+
+* Models can't go below the ground, so the hilltop is drawn as a raised block with one tomb open inside it.
+* The stair is a ring of blocks. The real stairs are cut in spirals.
+
+### El Fuerte de Samaipata (rank 1352)
+
+* The carvings are a few channels, pools and seats out of hundreds.
+* The rock's top is drawn flat. The real one slopes and has several levels.
+
+### Chinchorro Cemetery, Arica (rank 1353)
+
+* The mummies are not shown. Low mounds of sand stand for the graves.
+* The camp is a guess. The year the museum opened was not found, only that the graves were found in 2004.
+* The cemetery at the Morro and the village at Camarones are left out.
+
+### Gran Pajatén (rank 1354)
+
+* Fourteen of the 26 buildings are drawn, on four even terraces.
+* The slate pictures are two figures and a zigzag. The real ones are more varied.
+
+### Pucará de Tilcara (rank 1355)
+
+* Only the middle of the town is drawn, on a levelled hilltop. The real one has 15 ha of houses down the slopes.
+* The town stands for the whole Quebrada de Humahuaca.
+
+### Giant Puyas of Huascarán (rank 1356)
+
+* One stage stands for ten thousand years, and the same plants are always in flower.
+* The grove stands for the park. The mountain itself is the game's own terrain.
+
+### Pusharo Petroglyphs, Manú (rank 1357)
+
+* The place comes from a travel map and the wall's bearing is a guess.
+* The carvings' year is not known. Estimates run from 2000 BCE to 1000 CE.
+
+### Moenjodaro (rank 1358)
+
+* Only the citadel is drawn, on one level platform. The lower town is left out.
+* What stood on the round drum, and when, is disputed. It is drawn as a small white stupa of the Kushan years.
+* The granary's wooden hall is a guess over a real brick base, and its use is disputed.
+
+### Dholavira (rank 1359)
+
+* The east wall of the outer city and most of the sixteen tanks are left out.
+* The streets follow the plan on the site's board. The houses between them are a simple pattern.
+
+### Dharmarajika Stupa, Taxila (rank 1360)
+
+* The first stupa's size is a guess, as the later one covers it.
+* The small stupas round it stand in even rows. The real ones are scattered.
+
+### Sirkap, Taxila (rank 1361)
+
+* Only the north part of the main street is drawn, about 400 m of 1,200.
+* No date on the game's timeline falls while the town was lived in, from about 180 BCE to 130 CE. It is only seen as a ruin, though both living stages are built.
+
+### Takht-i-Bahi (rank 1362)
+
+* The ruins on the ridges above the monastery are left out.
+* The chapels' domes are drawn alike. The real ones had several shapes.
+
+### Tomb of Isa Khan, Makli (rank 1363)
+
+* The carving is too fine to draw and is left out.
+* One tomb stands for a graveyard of about 10 square km. The other surveyed tombs near it are cleared away, as they would be drawn as houses.
+
+### Alamgiri Gate, Lahore Fort (rank 1364)
+
+* What stood here before 1674 is not known. A plain gate in Akbar's brick wall is drawn.
+* The rest of the fort is drawn from today's survey as ordinary buildings.
+
+### Shalimar Gardens, Lahore (rank 1365)
+
+* About a hundred fountains stand for over 400.
+* The three terraces' heights are estimates.
+* How much marble was taken, and when, is not recorded exactly.
+
+### Sohail Gate, Rohtas Fort (rank 1366)
+
+* One gate and two of the 68 bastions' stretches are drawn, out of more than 5 km of wall.
+* No date on the game's timeline falls while the fort was being built.
+
+### Jami Masjid, Champaner (rank 1367)
+
+* The carved stone windows are drawn as plain openings.
+* Which minaret was hit in 1812 is a guess.
+
+### Jama Masjid, Ahmedabad (rank 1368)
+
+* The shaking minarets' height is an estimate, from others of their time.
+* The hall has about 260 pillars. Fewer are drawn.
+
+### Rani-ki-Vav, Patan (rank 1369)
+
+* About 60 gods stand for more than 500 large carvings.
+* The well's shaft is open on the side toward the stair.
+
+### Great Stupa of Sanchi (rank 1370)
+
+* The first stupa's height is a guess, as the later one covers it.
+* The gates' carvings are too fine to draw and are left out.
+* Stupa 2, farther down the hill, is left out.
+
+### Mahabodhi Temple, Bodh Gaya (rank 1371)
+
+* The temple of about 500 is drawn like the restored one. How it looked then is partly known from small copies only.
+* The hundreds of small stupas are drawn as two rows.
+
+### Dhamek Stupa, Sarnath (rank 1372)
+
+* The Dharmarajika stupa, the great shrine and the pillar stand at estimated places.
+* The great shrine's height follows a traveller's account of about 200 feet only loosely.
+
+### Nalanda (rank 1373)
+
+* The living halls are drawn with two storeys. Their real height is not known.
+* The temples' towers are guesses over real bases.
+* What lies unexcavated round the ruins is not drawn.
+
+### Ajanta Caves (rank 1374)
+
+* The cliff is about 75 m high. 50 m is drawn.
+* The caves stand in their right order round the bend, but evenly spaced and on one level. Really they climb up and down.
+* Eight of the caves can be flown into. The others are porches with dark doors.
+* The paintings are drawn as plain coloured walls.
+
+### Maya Devi Temple, Lumbini (rank 1375)
+
+* The pillar and the pool stand at estimated places.
+* The horse on the pillar is known only from a traveller's account.
+
+### Somapura Mahavihara, Paharpur (rank 1376)
+
+* How the temple was topped is not known. A brick tower is drawn.
+* The clay plaques are drawn as a band.
+
+### Moidams of Charaideo (rank 1377)
+
+* Five mounds stand for about ninety. Two are at places seen from space. The rest are estimates.
+
+### Glass Hall, Santiniketan (rank 1378)
+
+* The hall's height and the order of its colours are estimates.
+
+### Sixty Dome Mosque, Bagerhat (rank 1379)
+
+* The curved roofs over the middle aisle are drawn simply.
+* Which domes fell before the repairs is a guess.
+
+### Temples of Khajuraho (rank 1380)
+
+* Seven of the western temples are drawn. Matangeshvara, still in use, and the eastern and southern temples are left out.
+* Kandariya Mahadeva has about twenty small spires for its eighty-four.
+* The thousands of figures are plain blocks.
+* What stood on the site between the temples is not known. Trees are drawn.
+
+### Virupaksha Temple, Hampi (rank 1381)
+
+* The first shrine's size is a guess.
+* How much of the towers was broken in 1565 is not known.
+
+### Vittala Temple, Hampi (rank 1382)
+
+* The stone chariot stands at an estimated place. Its brick tower was taken down in the 19th century and is drawn gone from 1565.
+* The long market street is left out.
+
+### Great Temple of Thanjavur (rank 1383)
+
+* The gates' heights are estimates.
+* The outer wall and moat of the fort are left out.
+
+### Shore Temple, Mahabalipuram (rank 1384)
+
+* The colour of the first plaster is a guess.
+* The stepped court and round shrine stand at estimated places.
+
+### Five Rathas, Mahabalipuram (rank 1385)
+
+* The animals stand at estimated places.
+* How deep the sand lay is a guess.
+
+### Temples of Pattadakal (rank 1386)
+
+* Papanatha, to the south, is left out.
+* The village that stood among the temples until it was moved is left out.
+
+### Great Cave of Elephanta (rank 1387)
+
+* The hill is drawn 17 m high, lower than the real one.
+* The cave's place is known to about 20 m.
+* The carved scenes are drawn as simple figures.
+* The smaller caves are left out.
+
+### Keshava Temple, Somanathapura (rank 1388)
+
+* Which parts were broken in the raids is not known in detail.
+
+### Ramappa Temple (rank 1389)
+
+* The tower's lost top and the side temples' roofs are guesses.
+
+### Basilica of Bom Jesus, Goa (rank 1390)
+
+* The heights are estimates.
+* The saint's tomb is left out.
+
+### Sé Cathedral, Goa (rank 1391)
+
+* The heights are estimates.
+* How far the walls had risen at each date is a guess.

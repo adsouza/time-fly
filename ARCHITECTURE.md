@@ -59,8 +59,9 @@ The main components are listed below.
    it: the score's events, the orchestra's table, voices, the hall and the player that fades,
    rests and starts over. It has no Bevy and does not allocate while playing; the shell's
    `audio::music` loads the instruments' recordings and runs it on the audio thread.
-11. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web.
-   It depends only on the core, worldgen and the JavaScript bindings. The game tests its engine
+11. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web,
+   and between them places the settlement tiles of the regions it made. It depends only on the
+   core, worldgen, the settlements and the JavaScript bindings. The game tests its engine
    natively using the same wire messages.
 
 ```
@@ -784,7 +785,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   into the current terrain grid. A line owns its structures and cabins under one floating-origin
   anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
 - **Railways** (`railways.rs`, `railways/bridge.rs`) load [5-degree tiles](data/README.md#railway-tracks)
-  for the current region. The tree and canopy streams share an index of active tracks.
+  for the current region. A rebuild reads the tracks round the fly for 3 ms a frame
+  (`railways/gather.rs`), then lays them in slices of its own. The tree and canopy streams
+  share an index of active tracks.
   In the present day, settlement placement also uses the surveyed segments of that
   index to keep generated buildings clear. Mapped footprints keep priority. The
   survey covers the building stream's outer ring, tile diagonal and site reach.
@@ -1041,6 +1044,14 @@ The same code builds for both targets. The main differences are:
   waiting. While it is busy the worker says so about once a second. A broken link, or 20 seconds
   on the load clock without a sign of work, retires the worker; its start may take as long as any
   download of its engine's size. Outstanding jobs can then restart through the page's sliced runners.
+  Another worker takes the place of one that died or fell silent, after the waits of
+  `asset_retry::PATIENT_DELAYS_S`, which start over once a worker has finished a pass or a region.
+  The page does the work until the new worker is ready.
+  The worker keeps the grids of its last regions and places their settlement tiles
+  (`timefly_settlement::remote`): the page sends the survey frames a tile reads and awaits at
+  most two tiles, nearest first, and region work goes ahead of them. A region the worker did not
+  make, one with the Great Wall in it, or a lost worker leaves the tiles to the page, which
+  places them in 1 ms a frame.
 - **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.
   On the web those spans would leak browser memory, and CI checks the wasm build has none.
 - **Storage and files.** Native builds use the platform's log, data and pictures folders and

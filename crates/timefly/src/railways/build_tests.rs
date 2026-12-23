@@ -177,3 +177,59 @@ fn streetcar_tracks_are_laid_in_the_street() {
     eprintln!("tram: {print:?}");
     assert!(print.0 > 0);
 }
+
+/// The present-day tracks round the region's centre, read with `spent` deciding each frame's
+/// end, and how many frames that took. The rail tile holds 1,500 edges in each of two cells.
+fn gathered(spent: &mut dyn FnMut() -> bool) -> (Build, RailClearance, usize) {
+    let grid = region(2026, hills);
+    let app = scene_app(&grid);
+    let scene = app.world().resource::<TerrainScene>();
+    let home = centre_cell();
+    let cells = gather::cells_round(&scene.grid, DVec2::ZERO);
+    let mut bytes = Vec::new();
+    let mut offsets = Vec::new();
+    for slot in 0..=2500 {
+        offsets.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
+        let Some(cell) = cells
+            .iter()
+            .find(|c| c.tile == home.tile && c.slot == slot && slot.abs_diff(home.slot) < 2)
+        else {
+            continue;
+        };
+        for i in 0..1500 {
+            let lat = cell.lat + 0.03 + 4e-5 * f64::from(i);
+            let (a, b) = ([lat, cell.lon + 0.01], [lat, cell.lon + 0.09]);
+            bytes.extend_from_slice(&edge(*cell, a, b, 0, 0));
+        }
+    }
+    let tile = RawTile::parse([offsets, bytes].concat()).unwrap();
+    let mut trams = streetcars::Cache::default();
+    let mut gathering = Gathering::new(scene, DVec2::ZERO, cells, true);
+    let find = |id| (id == home.tile).then_some(&tile);
+    let frames = (1..)
+        .find(|_| gathering.advance(&scene.grid, DVec2::ZERO, &mut trams, find, &mut *spent))
+        .unwrap();
+    let (build, clearance) = gathering.finish();
+    (build, clearance, frames)
+}
+
+#[test]
+fn tracks_read_over_many_frames_are_those_read_in_one() {
+    let (whole, clear, frames) = gathered(&mut || false);
+    assert_eq!(frames, 1);
+    assert!(whole.edges.len() > 1000, "{}", whole.edges.len());
+    let (sliced, sliced_clear, frames) = gathered(&mut || true);
+    // At most 256 edges a step, so a dense cell takes several frames.
+    assert!(frames > 2 * 1500 / 256, "{frames}");
+    assert_eq!(format!("{:?}", whole.edges), format!("{:?}", sliced.edges));
+    let mut inside = 0;
+    for i in 0..40 {
+        for j in 0..40 {
+            let at = [f64::from(i - 20) * 400., f64::from(j - 20) * 400.];
+            let hit = clear.overlaps_footprint(at, [10., 10.], 0.);
+            assert_eq!(hit, sliced_clear.overlaps_footprint(at, [10., 10.], 0.));
+            inside += u32::from(hit);
+        }
+    }
+    assert!(inside > 0);
+}

@@ -1,18 +1,20 @@
 //! The tally of what the fly has seen: `T` opens and closes a screen over the game with how much
 //! of each group has been found and, under it, what has been, with how many times. The list runs
-//! down one column and on into the next, and scrolls sideways once it is wider than the window.
+//! down one column and on into the next, and moves sideways once it is wider than the window
+//! ([`columns`]).
 //! What has not been found stays a number, so its name is still to be discovered.
 //!
 //! [`crate::discoveries`] counts and keeps the sightings; [`page`] says what the screen shows.
 
+mod columns;
+
 use bevy::ecs::system::SystemParam;
 use bevy::input::keyboard::Key;
-use bevy::input::mouse::MouseScrollPixelsPerLine;
-use bevy::picking::events::PointerScroll;
 use bevy::prelude::*;
-use bevy::ui_widgets::{ControlOrientation, Scrollbar, ScrollbarThumb};
 use timefly_core::discoveries::journal::{Count, Found};
 use timefly_core::discoveries::{Chapter, Tally};
+
+use columns::TallyPage;
 
 use super::copyable::EscapeTaken;
 use super::credits::{CREDITS_KEY, CreditsOpen, toggle_credits};
@@ -32,14 +34,18 @@ const OVERLAY_COLOR: Color = Color::srgba(0.02, 0.025, 0.04, 0.94);
 const DIM_COLOR: Color = Color::srgb(0.62, 0.65, 0.72);
 /// The mark on a landmark the fly has been inside.
 const ENTERED_COLOR: Color = Color::srgb(0.93, 0.78, 0.45);
-/// The width of a column, the gap to the next (four fill a window 1280 px wide), and the width of
-/// the counts before the names.
-const COLUMN_PX: f32 = 286.0;
-const COLUMN_GAP_PX: f32 = 24.0;
+/// The width of the counts before the names.
 const COUNT_PX: f32 = 28.0;
-/// How thick the scroll bar is, and how short its thumb may get.
-const BAR_PX: f32 = 6.0;
-const THUMB_PX: f32 = 40.0;
+
+/// With one of these a key is the browser's or the system's.
+const MODIFIERS: [KeyCode; 6] = [
+    KeyCode::ControlLeft,
+    KeyCode::ControlRight,
+    KeyCode::AltLeft,
+    KeyCode::AltRight,
+    KeyCode::SuperLeft,
+    KeyCode::SuperRight,
+];
 
 /// Whether the tally is open.
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
@@ -48,10 +54,6 @@ pub struct TallyOpen(pub bool);
 /// The screen's root node.
 #[derive(Component)]
 struct TallyScreen;
-
-/// The node the page is built in.
-#[derive(Component)]
-struct TallyPage;
 
 pub struct TallyPlugin;
 
@@ -64,7 +66,8 @@ impl Plugin for TallyPlugin {
                 Update,
                 // Before the credits: an `Esc` that closes the tally does not open them.
                 (toggle_tally.before(toggle_credits), show_tally).chain(),
-            );
+            )
+            .add_plugins(columns::plugin);
     }
 }
 
@@ -172,57 +175,8 @@ fn spawn_screen(mut commands: Commands) {
                 FontRole::Narrative.text_font(22.0),
                 TextColor(TEXT_COLOR),
             ));
-            let page = root
-                .spawn((
-                    TallyPage,
-                    ScrollPosition::default(),
-                    Node {
-                        width: percent(100),
-                        flex_grow: 1.0,
-                        flex_basis: px(0),
-                        min_height: px(0),
-                        overflow: Overflow::scroll_x(),
-                        flex_direction: FlexDirection::Column,
-                        flex_wrap: FlexWrap::Wrap,
-                        align_content: AlignContent::FlexStart,
-                        column_gap: px(COLUMN_GAP_PX),
-                        ..default()
-                    },
-                ))
-                .observe(scroll_sideways)
-                .id();
-            root.spawn((
-                Scrollbar::new(page, ControlOrientation::Horizontal, THUMB_PX),
-                Node {
-                    width: percent(100),
-                    height: px(BAR_PX),
-                    flex_shrink: 0.0,
-                    ..default()
-                },
-            ))
-            .with_child((
-                ScrollbarThumb {
-                    border_radius: BorderRadius::all(px(BAR_PX / 2.0)),
-                    ..default()
-                },
-                BackgroundColor(DIM_COLOR.with_alpha(0.5)),
-            ));
+            columns::spawn_page(root);
         });
-}
-
-/// The page is only wider than the window, never taller, so a wheel's turn moves it sideways as
-/// a sideways swipe does.
-fn scroll_sideways(
-    mut scroll: On<PointerScroll>,
-    mut pages: Query<(&ComputedNode, &mut ScrollPosition), With<TallyPage>>,
-    line_px: Res<MouseScrollPixelsPerLine>,
-) {
-    if let Ok((node, mut position)) = pages.get_mut(scroll.event_target()) {
-        scroll.propagate(false);
-        let delta = scroll.to_pixels(&line_px);
-        let hidden_px = (node.content_size().x - node.size().x) * node.inverse_scale_factor;
-        position.x = (position.x - delta.x - delta.y).clamp(0.0, hidden_px.max(0.0));
-    }
 }
 
 /// The keys the tally listens to.
@@ -235,16 +189,8 @@ struct TallyKeys<'w> {
 }
 
 impl TallyKeys<'_> {
-    /// `T` alone: with a modifier it is the browser's or the system's.
+    /// `T` alone.
     fn toggled(&self) -> bool {
-        const MODIFIERS: [KeyCode; 6] = [
-            KeyCode::ControlLeft,
-            KeyCode::ControlRight,
-            KeyCode::AltLeft,
-            KeyCode::AltRight,
-            KeyCode::SuperLeft,
-            KeyCode::SuperRight,
-        ];
         let modified = self.keys.as_ref().is_some_and(|k| k.any_pressed(MODIFIERS));
         !modified
             && self.typed.as_ref().is_some_and(|typed| {
@@ -286,7 +232,7 @@ fn show_tally(
     open: Res<TallyOpen>,
     discoveries: Option<Res<Discoveries>>,
     mut screens: Query<&mut Node, With<TallyScreen>>,
-    pages: Query<Entity, With<TallyPage>>,
+    pages: Query<(Entity, &TallyPage)>,
     mut commands: Commands,
 ) {
     if open.is_changed() {
@@ -306,7 +252,7 @@ fn show_tally(
         Some(discoveries) => page(&discoveries.tally),
         None => page(&Tally::default()),
     };
-    for entity in &pages {
+    for (entity, shape) in &pages {
         commands
             .entity(entity)
             .despawn_children()
@@ -314,7 +260,7 @@ fn show_tally(
                 for block in blocks(&lines) {
                     parent
                         .spawn(Node {
-                            width: px(COLUMN_PX),
+                            width: px(shape.column_px),
                             flex_shrink: 0.0,
                             flex_direction: FlexDirection::Column,
                             ..default()

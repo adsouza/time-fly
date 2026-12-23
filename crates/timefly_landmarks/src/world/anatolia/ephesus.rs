@@ -331,12 +331,14 @@ pub(super) const THEATRE: Theatre = Theatre {
     ],
     walk: [1.7, 1.1],
     bank: 9.,
+    earth: SCRUB,
 };
 
 pub(super) fn theatre(s: &mut Site) {
     let greek = Theatre {
         tiers: &THEATRE.tiers[..1],
         bank: 14.,
+        earth: SCRUB,
         ..THEATRE
     };
     let look = match s.phase {

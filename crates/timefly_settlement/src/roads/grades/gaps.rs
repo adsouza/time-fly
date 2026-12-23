@@ -15,7 +15,7 @@ impl Network {
         let cell = |p: DVec2| (p / MAX_GAP).floor().as_ivec2();
         // Index only bridge tips. Most tiles have none. Include neighbouring
         // buckets so a street tip needs a single lookup.
-        let mut tips = HashMap::new();
+        let mut tips = CellMap::default();
         for bridge in self.edges.iter().filter(|e| e.crossing == 1) {
             for (p, q) in [(bridge.a, bridge.b), (bridge.b, bridge.a)] {
                 if !loose(p) {
@@ -34,7 +34,7 @@ impl Network {
             return;
         }
         let mut matches = Vec::new();
-        let mut count = HashMap::new();
+        let mut count = CellMap::default();
         for road in self.edges.iter().filter(|e| e.crossing == 0) {
             for (p, q) in [(road.a, road.b), (road.b, road.a)] {
                 let Some(near) = tips.get(&cell(p)) else {

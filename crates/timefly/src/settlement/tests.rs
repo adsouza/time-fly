@@ -34,6 +34,11 @@ fn mohenjo_daro() -> RenderDir {
 
 /// A flat hot plain 60 m up round Mohenjo-daro in 2260 BCE, no water, no ice.
 fn plain() -> Arc<RegionGrid> {
+    plain_round(mohenjo_daro())
+}
+
+/// [`plain`] round another place.
+fn plain_round(centre: RenderDir) -> Arc<RegionGrid> {
     let age = bce_age(2260.0);
     let era = vegetation_era(age) as u8;
     let field = |res: u32, size_m: f64| {
@@ -53,7 +58,7 @@ fn plain() -> Arc<RegionGrid> {
         spec: RegionSpec {
             inner_res: 129,
             apron_res: 65,
-            ..RegionSpec::new(mohenjo_daro(), age, 1)
+            ..RegionSpec::new(centre, age, 1)
         },
         inner: field(129, REGION_SIZE_M),
         apron: field(65, APRON_SIZE_M),
@@ -124,6 +129,82 @@ fn settle(app: &mut App, frames: usize) -> Vec<SettlementTileKey> {
 fn count<C: Component>(app: &mut App) -> usize {
     let world = app.world_mut();
     world.query_filtered::<(), With<C>>().iter(world).count()
+}
+
+/// Every tile shown, in order, as text (a layout's maps have no order of their own).
+fn shown_layouts(app: &App) -> Vec<String> {
+    let mut tiles: Vec<_> = app
+        .world()
+        .resource::<SettlementTiles>()
+        .shown()
+        .map(|(k, t)| {
+            let l = &t.layout;
+            let mut chunks: Vec<_> = l.survey.chunks.iter().collect();
+            chunks.sort_by_key(|c| *c.0);
+            let text = format!(
+                "{:?} {:?} {:?} {chunks:?}",
+                l.sites, l.buildings, l.playgrounds
+            );
+            (*k, text)
+        })
+        .collect();
+    tiles.sort();
+    tiles
+        .into_iter()
+        .map(|(k, t)| format!("{k:?} {t}"))
+        .collect()
+}
+
+#[test]
+fn the_worker_places_the_tiles_the_page_would() {
+    use crate::region::worker;
+    let grid = worker::tests::install_with_region();
+    // The link belongs to the web's one thread.
+    let app = || {
+        let mut app = app(unbounded());
+        app.edit_schedule(PostUpdate, |s| {
+            s.set_executor(bevy::ecs::schedule::SingleThreadedExecutor::new());
+        });
+        app
+    };
+    let mut there = app();
+    look_from(&mut there, &grid, 0.0, 0.0);
+    let order = settle(&mut there, 400);
+    assert_eq!(worker::tests::tiles_placed() as usize, order.len());
+    let there = shown_layouts(&there);
+
+    // A worker lost with tiles still asked of it: the page places them.
+    let mut lost = app();
+    look_from(&mut lost, &grid, 0.0, 0.0);
+    lost.update();
+    lost.update();
+    worker::uninstall();
+    settle(&mut lost, 60);
+
+    let mut here = app();
+    look_from(&mut here, &grid, 0.0, 0.0);
+    settle(&mut here, 60);
+    let here = shown_layouts(&here);
+    assert!(here.iter().any(|t| t.contains("PlacedBuilding")));
+    assert_eq!(there.len(), here.len());
+    for ((a, b), c) in there.iter().zip(&here).zip(shown_layouts(&lost)) {
+        assert!(a == b, "the worker's tile differs: {}", &b[..60]);
+        assert!(*b == c, "the lost worker's tile differs: {}", &b[..60]);
+    }
+}
+
+#[test]
+fn a_region_the_worker_did_not_make_is_settled_by_the_page() {
+    use crate::region::worker;
+    worker::tests::install_with_region();
+    let mut app = app(unbounded());
+    app.edit_schedule(PostUpdate, |s| {
+        s.set_executor(bevy::ecs::schedule::SingleThreadedExecutor::new());
+    });
+    look_from(&mut app, &plain(), 0.0, 0.0);
+    settle(&mut app, 60);
+    assert_eq!(worker::tests::tiles_placed(), 0);
+    worker::uninstall();
 }
 
 #[test]
@@ -754,12 +835,13 @@ fn the_terrain_paints_every_sites_clearing() {
     let world = app.world();
     let clearings = world.resource::<TerrainClearings>();
     let tiles = world.resource::<SettlementTiles>();
-    let expected: usize = tiles
+    let sites: usize = tiles
         .shown()
         .map(|(_, t)| t.field.painted_clearings().count())
         .sum();
-    assert!(expected > 0);
-    assert_eq!(clearings.rects.len(), expected);
+    assert!(sites > 0);
+    // Before them comes the ground of the landmarks here (Moenjodaro's citadel).
+    assert_eq!(clearings.rects.len(), clearings.wandering + sites);
     for (_, t) in tiles.shown() {
         for r in t.field.painted_clearings() {
             assert!(clearings.rects.contains(r), "{r:?}");
@@ -1125,19 +1207,25 @@ fn a_buildings_colliders_cover_whatever_its_mesh_roofs_over() {
     assert!(roofed >= 3 && open >= 2, "roofed {roofed}, open {open}");
 }
 
-/// Mohenjo-daro's buildings on its citadel stand on the mound's top, the rest on the plain.
+/// Harappa's buildings on its citadel stand on the mound's top, the rest on the plain.
+/// (Mohenjo-daro's citadel is a landmark's own model.)
 #[test]
 fn a_citys_citadel_buildings_stand_on_its_mound() {
     use super::tiles::{BUILDING_EMBED_M, SettlementSource, place_settlement_tile};
     use timefly_core::settlement::city::harappan::{MOUND_HEIGHT_M, stands_on};
     use timefly_core::settlement::layout::FORM_MOUND;
 
-    let source = SettlementSource::of(plain(), LodSettings::region(), Default::default(), None);
+    let source = SettlementSource::of(
+        plain_round(geo_to_render(latlon_to_geo(30.6311, 72.8639))),
+        LodSettings::region(),
+        Default::default(),
+        None,
+    );
     let tile = needed_settlement_tiles(DVec2::ZERO, 2_000.0)
         .into_iter()
         .map(|(key, _)| place_settlement_tile(&source, key))
         .find(|t| t.buildings.iter().any(|b| b.building.form == FORM_MOUND))
-        .expect("Mohenjo-daro's mound");
+        .expect("Harappa's mound");
     let mound = *tile
         .buildings
         .iter()

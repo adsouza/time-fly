@@ -51,6 +51,14 @@ pub enum RegionWorkerEvent {
         table_bytes: usize,
         setup_bytes: usize,
     },
+    /// Another worker took a dead one's place.
+    Restarted {
+        restarts: u32,
+    },
+    /// The dead worker won't be replaced.
+    GaveUp {
+        restarts: u32,
+    },
     RegionGenerated {
         worker_ms: f64,
         wall_ms: f64,
@@ -125,6 +133,18 @@ impl RegionWorkerEvent {
                 table_bytes,
                 setup_bytes,
             } => info!(event, table_bytes, setup_bytes, "region worker starting"),
+            Self::Restarted { restarts } => {
+                info!(
+                    event,
+                    restarts, "another region worker starts for the dead one"
+                );
+            }
+            Self::GaveUp { restarts } => {
+                warn!(
+                    event,
+                    restarts, "no further region worker: the page makes its regions"
+                );
+            }
             Self::RegionGenerated {
                 worker_ms,
                 wall_ms,
@@ -223,6 +243,8 @@ mod tests {
                 table_bytes: 1024,
                 setup_bytes: 512,
             },
+            RegionWorkerEvent::Restarted { restarts: 1 },
+            RegionWorkerEvent::GaveUp { restarts: 5 },
             RegionWorkerEvent::RegionGenerated {
                 worker_ms: 40.2,
                 wall_ms: 55.8,
@@ -242,7 +264,8 @@ mod tests {
         assert!(lines[0].starts_with("WARN") && lines[0].contains("boom"));
         assert!(lines[1].starts_with("INFO") && lines[1].contains("region worker ready"));
         assert!(lines[4].contains("worker_ms=\"12\""));
-        assert!(lines[11].contains("worker_ms=\"40\"") && lines[11].contains("wall_ms=\"56\""));
-        assert!(lines[12].starts_with("WARN") && lines[12].contains("missing"));
+        assert!(lines[13].contains("worker_ms=\"40\"") && lines[13].contains("wall_ms=\"56\""));
+        assert!(lines[12].starts_with("WARN") && lines[12].contains("restarts=5"));
+        assert!(lines[14].starts_with("WARN") && lines[14].contains("missing"));
     }
 }

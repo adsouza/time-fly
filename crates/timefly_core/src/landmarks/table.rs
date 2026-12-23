@@ -66,8 +66,21 @@ use std::sync::LazyLock;
 /// The mines after the first two take 1189 (Khewra), 1190 (Turda), 1191 (Hallstatt), 1192 (the Old
 /// Timers Mine) and 1193 (St Elijah's church, dug by miners).
 /// The yogini temples at Hirapur, Ranipur-Jharial and Bhedaghat take 1194–1196.
-/// The World Heritage groups follow: Greek sanctuaries 1197–1214, ancient Anatolia 1215–1235.
-pub const MAX_RANK: u32 = 1235;
+/// The World Heritage groups follow: Greek sanctuaries 1197–1214, ancient Anatolia 1215–1235,
+/// the Persian empires 1236–1249,
+/// Syria, Iraq and Lebanon 1250–1265, the Holy Land
+/// 1266–1277, Jordan, Sinai and nearby 1278–1288,
+/// North Africa and Sudan 1289–1298.
+/// The Blue Lagoon and the power plant beside it, on four sites, take 1299.
+/// Roman and Etruscan Italy: 1300–1310.
+/// The Romans in the west and the Balkans: 1311–1324.
+/// The Maya and Central America: 1325–1336.
+/// Mexico: 1337–1346.
+/// The Andes before the Inca: 1347–1357.
+/// The Indus and Gujarat: 1358–1369.
+/// Buddhist India and Nepal: 1370–1379.
+/// Hindu temples of India, and Goa: 1380–1391.
+pub const MAX_RANK: u32 = 1391;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -208,6 +221,9 @@ pub struct Stage {
     /// The structure's highest point above its ground (m), given where it stands much taller
     /// than its footprint is wide: a tower captions from farther out (plan D7).
     pub top_m: Option<f64>,
+    /// Where steam rises all day, in metres along and across the footprint from its centre (a
+    /// geothermal power plant's separators and coolers).
+    pub steam_m: Vec<[f64; 2]>,
     pub sources: Vec<String>,
 }
 
@@ -225,6 +241,8 @@ struct RawStage {
     caption: String,
     #[serde(default)]
     top_m: Option<f64>,
+    #[serde(default)]
+    steam_m: Vec<[f64; 2]>,
     sources: Vec<String>,
 }
 
@@ -239,6 +257,7 @@ impl TryFrom<RawStage> for Stage {
             spots_m: raw.spots_m,
             caption: raw.caption,
             top_m: raw.top_m,
+            steam_m: raw.steam_m,
             sources: raw.sources,
         })
     }

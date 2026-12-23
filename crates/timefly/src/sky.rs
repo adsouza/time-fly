@@ -57,7 +57,8 @@ const SKY_SUN_GLOW: f32 = 0.45;
 /// The dome's uniform (`SkyParams` in `sky.wesl`).
 #[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
 pub struct SkyParams {
-    /// Linear colour overhead.
+    /// `rgb`: the linear colour overhead; `w`: the sine of the height over the horizon at which the
+    /// sky starts to turn to it, 0 in the air.
     pub zenith: Vec4,
     /// Linear colour at the horizon.
     pub horizon: Vec4,
@@ -77,7 +78,7 @@ pub fn sky_params(era: VegetationEra, biome: BiomeClass) -> SkyParams {
     let (zenith, horizon, fog) = sky_tint(era, biome);
     let v = |c: Color| Vec4::from_array(c.to_linear().to_f32_array());
     SkyParams {
-        zenith: v(zenith),
+        zenith: v(zenith).truncate().extend(0.0),
         horizon: v(horizon),
         sun: REGION_SUN_DIRECTION.normalize().extend(SKY_SUN_GLOW),
         sun_color: v(REGION_SUN_COLOR),

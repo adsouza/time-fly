@@ -76,8 +76,8 @@ fn curated_reservoir(spec: &RegionSpec, p: DVec2) -> bool {
             .is_some()
 }
 
-/// Twice area over perimeter estimates the width of an elongated bank polygon.
-fn mean_width(rings: &[Vec<DVec2>]) -> f64 {
+/// The ground a bank polygon covers, and its width: twice area over perimeter, as for a long strip.
+fn extent(rings: &[Vec<DVec2>]) -> (f64, f64) {
     let mut perimeter = 0.;
     let mut area2 = 0.;
     for (i, ring) in rings.iter().enumerate() {
@@ -90,7 +90,7 @@ fn mean_width(rings: &[Vec<DVec2>]) -> f64 {
             .sum();
         area2 += if i == 0 { cross.abs() } else { -cross.abs() };
     }
-    area2 / perimeter.max(1.)
+    (0.5 * area2, area2 / perimeter.max(1.))
 }
 
 fn fill_pool(grid: &mut RegionGrid, pool: &waterways::Pool) {
@@ -105,7 +105,13 @@ fn fill_pool(grid: &mut RegionGrid, pool: &waterways::Pool) {
         return;
     };
     let f = &mut grid.inner;
-    let narrow_bank = !pool.reservoir && mean_width(&pool.rings) < f.spacing_m();
+    let (area, width) = extent(&pool.rings);
+    let narrow_bank = !pool.reservoir && width < f.spacing_m();
+    // A basin smaller than one texel would flood the whole of any texel it held: a mill race of
+    // 140 m became a lake of 600 m.
+    if !pool.reservoir && area < f.spacing_m().powi(2) {
+        return;
+    }
     let (min, max) = pool
         .rings
         .iter()
@@ -221,6 +227,21 @@ mod tests {
         };
         fill_pool(&mut g, &p);
         assert_eq!(g.inner.river()[centre], river);
+    }
+
+    #[test]
+    fn a_basin_smaller_than_one_texel_floods_none() {
+        // The mill basin at Shushtar, 140 m by 210 m, held one point of the grid.
+        let mut g = grid();
+        let dry = g.clone();
+        let [a, b] = [DVec2::new(-45., -45.), DVec2::new(45., 45.)];
+        let p = waterways::Pool {
+            rings: vec![vec![a, DVec2::new(b.x, a.y), b, DVec2::new(a.x, b.y), a]],
+            reservoir: false,
+            level: None,
+        };
+        fill_pool(&mut g, &p);
+        assert_eq!(g, dry);
     }
 
     #[test]

@@ -1,0 +1,124 @@
+[
+  {
+    "id": "masada",
+    "center": [
+      31.3156,
+      35.3537
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "masada"
+    ]
+  },
+  {
+    "id": "acre",
+    "center": [
+      32.9235,
+      35.069
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "acre-hospitaller-fortress",
+      "acre-jazzar-mosque"
+    ]
+  },
+  {
+    "id": "avdat",
+    "center": [
+      30.7937,
+      34.7731
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "avdat"
+    ]
+  },
+  {
+    "id": "megiddo",
+    "center": [
+      32.5852,
+      35.1843
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "megiddo"
+    ]
+  },
+  {
+    "id": "bet-guvrin",
+    "center": [
+      31.603,
+      34.896
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bet-guvrin-bell-caves"
+    ]
+  },
+  {
+    "id": "bet-shearim",
+    "center": [
+      32.7025,
+      35.129
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bet-shearim"
+    ]
+  },
+  {
+    "id": "carmel-caves",
+    "center": [
+      32.67,
+      34.9655
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "carmel-caves"
+    ]
+  },
+  {
+    "id": "nativity",
+    "center": [
+      31.7043,
+      35.2076
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "church-of-the-nativity"
+    ]
+  },
+  {
+    "id": "hebron",
+    "center": [
+      31.5247,
+      35.1107
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "hebron-ibrahimi-mosque"
+    ]
+  },
+  {
+    "id": "sebastia",
+    "center": [
+      32.2765,
+      35.1905
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "sebastia"
+    ]
+  },
+  {
+    "id": "saint-hilarion",
+    "center": [
+      31.447,
+      34.3655
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "saint-hilarion"
+    ]
+  }
+]

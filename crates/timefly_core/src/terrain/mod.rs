@@ -77,7 +77,11 @@ pub fn lit_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
 fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, pads: bool) -> f32 {
     let s = blend_weight(grid, x_m, z_m);
     let hi = sample_clamped(&grid.inner, x_m, z_m);
-    let ha = sample_clamped(&grid.apron, x_m, z_m);
+    let blended = if s > 0.0 {
+        hi + (sample_clamped(&grid.apron, x_m, z_m) - hi) * s
+    } else {
+        hi
+    };
     let fold = |pad: bool, h: f32| {
         grid.ground_features()
             .iter()
@@ -86,7 +90,7 @@ fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, pads: bool) -> f32 {
                 crater.height(x_m as f32, z_m as f32, height)
             })
     };
-    let ground = fold(false, hi + (ha - hi) * s);
+    let ground = fold(false, blended);
     if pads { fold(true, ground) } else { ground }
 }
 
@@ -485,7 +489,14 @@ fn sample_clamped(field: &Field, x_m: f64, z_m: f64) -> f32 {
 
 /// [`sample_clamped`] of any per-texel value `at(row × res + col)`.
 fn sample_field(field: &Field, x_m: f64, z_m: f64, at: impl Fn(usize) -> f32) -> f32 {
-    let ([i00, i10, i01, i11], fu, fv) = taps(field, x_m, z_m);
+    mix_taps(taps(field, x_m, z_m), at)
+}
+
+/// The bilinear mix of the values `at` a field's [`taps`].
+fn mix_taps(
+    ([i00, i10, i01, i11], fu, fv): ([usize; 4], f32, f32),
+    at: impl Fn(usize) -> f32,
+) -> f32 {
     let top = at(i00) + (at(i10) - at(i00)) * fu;
     let bottom = at(i01) + (at(i11) - at(i01)) * fu;
     top + (bottom - top) * fv

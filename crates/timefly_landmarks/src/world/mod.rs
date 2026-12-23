@@ -7,13 +7,17 @@ use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
 #[macro_use]
 mod finished;
+mod africa;
 mod alexandria;
 mod amarna;
+mod anahuac;
 mod anatolia;
+mod andes;
 mod angkor;
 mod architecture;
 mod babylon;
 mod beijing;
+mod blue_lagoon;
 mod brasilia_cathedral;
 mod cairo;
 mod campuses;
@@ -37,16 +41,23 @@ mod hanoi;
 mod hassan_ii;
 mod hattusa;
 mod historic;
+mod holy_land;
+mod indus;
 mod isfahan;
+mod italy;
 mod japan;
+mod jordan;
 mod khewra;
 mod khorsabad;
 mod knossos;
 mod konark;
+mod levant;
 mod lima;
 mod linzi;
 mod lotus;
+mod mandirs;
 mod mari;
+mod maya;
 mod medieval;
 mod mexico;
 mod mining;
@@ -56,9 +67,11 @@ mod nimrud;
 mod nineveh;
 mod old_timers;
 mod parks;
+mod persia;
 mod registan;
 mod reichstag;
 mod rock_art;
+mod romans;
 mod salt_cathedral;
 mod sedlec;
 mod shah_mosque;
@@ -66,6 +79,7 @@ mod sistine;
 mod st_elijah;
 mod st_pancras;
 mod stations;
+mod stupas;
 mod suzhou;
 mod temples;
 #[cfg(test)]
@@ -309,6 +323,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| rock_art::build(s, id))
         .or_else(|| sistine::build(s, id))
         .or_else(|| waterloo::build(s, id))
+        .or_else(|| blue_lagoon::build(s, id))
         .or_else(|| salt_cathedral::build(s, id))
         .or_else(|| wieliczka::build(s, id))
         .or_else(|| sedlec::build(s, id))
@@ -320,6 +335,19 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| yogini::build(s, id))
         .or_else(|| greek::build(s, id))
         .or_else(|| anatolia::build(s, id))
+        .or_else(|| persia::build(s, id))
+        .or_else(|| levant::build(s, id))
+        .or_else(|| holy_land::build(s, id))
+        .or_else(|| jordan::build(s, id))
+        .or_else(|| africa::build(s, id))
+        .or_else(|| italy::build(s, id))
+        .or_else(|| romans::build(s, id))
+        .or_else(|| maya::build(s, id))
+        .or_else(|| anahuac::build(s, id))
+        .or_else(|| andes::build(s, id))
+        .or_else(|| indus::build(s, id))
+        .or_else(|| stupas::build(s, id))
+        .or_else(|| mandirs::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

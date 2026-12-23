@@ -11,6 +11,8 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 @if(TONEMAP_IN_SHADER) import bevy_core_pipeline::tonemapping::tone_mapping;
 
 struct SkyParams {
+    // rgb: the tint overhead; w: the sine of the height over the horizon at which the sky starts to
+    // turn from the horizon's tint to it: 0 but under water (`glow_from` in `crate::underwater`).
     zenith: vec4<f32>,
     horizon: vec4<f32>,
     // xyz: direction toward the sun; w: glow strength.
@@ -52,7 +54,8 @@ fn fragment(in: SkyOut) -> @location(0) vec4<f32> {
     // The geometric horizon's elevation (radians, negative) for the camera's height.
     let height = max(view.world_position.y, 1.0);
     let dip = -sqrt(2.0 * height / EARTH_RADIUS_M);
-    let up = clamp((dir.y - dip) / (1.0 - dip), 0.0, 1.0);
+    let foot = dip + sky.zenith.w;
+    let up = clamp((dir.y - foot) / (1.0 - foot), 0.0, 1.0);
     // Ease out of the horizon quickly, so the haze is a band, not half the sky.
     let t = 1.0 - pow(1.0 - up, 3.0);
     var color = mix(sky.horizon.rgb, sky.zenith.rgb, t);

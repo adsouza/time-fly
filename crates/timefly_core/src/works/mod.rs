@@ -11,12 +11,12 @@
 //! [`SUPPORT_MARGIN_M`] round it.
 
 use crate::aviation::{self, Strip};
+use crate::cell_map::CellMap;
 use crate::landmarks::canals;
 use crate::landmarks::lines::{self, Piece, Sections};
 use crate::landmarks::{self, Placed};
 use crate::region::grid::{RegionGrid, RegionSpec};
 use bevy_math::DVec2;
-use std::collections::HashMap;
 
 mod clearance;
 pub mod gorges;
@@ -247,7 +247,7 @@ pub fn clear_airport_grounds(grid: &mut RegionGrid) {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Works {
     works: Vec<Work>,
-    buckets: HashMap<(i64, i64), Vec<u32>>,
+    buckets: CellMap<(i64, i64), Vec<u32>>,
 }
 
 fn bucket(p: DVec2) -> (i64, i64) {

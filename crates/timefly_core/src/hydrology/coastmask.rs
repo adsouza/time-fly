@@ -2503,6 +2503,12 @@ mod harbour_tests {
             ("the Great Mosque of Kilwa", -8.95919, 39.498287),
             // OSM's outline of the Aegean covered every small island in it.
             ("the Terrace of the Lions, Delos", 37.402296, 25.266889),
+            // The coast mask's shore ran 1 km inland here.
+            ("Kerkuane, Cap Bon", 36.9465, 11.0987),
+            // The coast mask's shore ran inland of it.
+            ("the Shore Temple, Mahabalipuram", 12.6164, 80.1992),
+            ("the Five Rathas, Mahabalipuram", 12.6088, 80.1896),
+            ("Elephanta's great cave", 18.9631, 72.9315),
         ];
         for (name, lat, lon) in land {
             assert!(
@@ -2512,6 +2518,8 @@ mod harbour_tests {
             );
         }
         let water = [
+            // The coast mask had the reefs south of Aqaba 900 m inland.
+            ("the Japanese Garden reef, Aqaba", 29.43087, 34.9737),
             ("the Ems below Emden", 53.3230, 7.2940),
             ("the Ems at Knock", 53.3350, 7.0300),
             ("Hạ Long Bay among its towers", 20.8800, 107.1000),

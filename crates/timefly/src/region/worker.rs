@@ -10,13 +10,17 @@
 //! (a broken worker, a failed pass, a missing grid) falls back to the main thread's time-boxed
 //! run with the same inputs. Natively no link is ever made: native runs are already parallel.
 //!
+//! A worker that dies or stops answering is replaced by a new one after a wait
+//! ([`crate::asset_retry::PATIENT_DELAYS_S`]); what it was at falls back, and the page does the
+//! work until the new one is ready.
+//!
 //! `?worker=0` keeps generation on the main thread; `?worker=1` uses the worker on phones and
 //! tablets too.
 //!
 //! [`EraHydrology`]: timefly_core::hydrology::EraHydrology
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
@@ -24,6 +28,7 @@ use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::hydrology::EraHydrology;
+use timefly_core::landuse::LandUseSteps;
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::region::grid_codec::GridDecodeError;
 use timefly_worldgen::pass::HydroInputs;
@@ -31,6 +36,8 @@ use timefly_worldgen::remote::{
     ClimateKeys, FromWorker, GenerateRequest, GridKey, LandUseKeys, PassRequest, ToWorker,
 };
 use timefly_worldgen::run::{GenInputs, PrepTimes, RegionRun};
+
+use crate::asset_retry::AssetRetry;
 
 /// Units per prep step in the worker: its checkpoints only need to come round often enough to
 /// cancel, so 16 times the main thread's step ([`super::generate::WEB_PREP_STEP`]).
@@ -175,7 +182,7 @@ pub enum WorkerError {
     Mismatched(&'static str),
     #[error("the worker sent no era back")]
     NoEra,
-    #[error("the worker was not asked for this pass")]
+    #[error("the worker was not asked for this")]
     NotAsked,
     /// It took too long over this stage.
     #[error("worker {0} timed out")]
@@ -228,6 +235,13 @@ fn era_outcome(era: Option<Arc<EraHydrology>>, error: Option<WorkerError>, ms: f
     }
 }
 
+/// A settlement tile the worker placed (`timefly_settlement::remote` reads it) and its compute
+/// there (ms), or why the page must place it.
+pub type TileBack = Result<(Vec<u8>, f64), WorkerError>;
+
+/// How many regions the worker keeps the grids of at most.
+const REGIONS_KEPT: usize = 2;
+
 struct RegionWork {
     seq: u64,
     spec: RegionSpec,
@@ -239,6 +253,27 @@ struct PassWork {
     age: YearsBp,
     n: u32,
     send_back: bool,
+}
+
+impl WorkerError {
+    /// Whether a new worker may do better: one that died or fell silent, but not one that refused
+    /// this build's setup or answered what this build can't read.
+    fn may_pass(&self) -> bool {
+        matches!(self, WorkerError::Browser(_) | WorkerError::TimedOut(_))
+    }
+}
+
+/// Starts another worker and sends it what goes ahead of the setup.
+pub type Starter = Box<dyn FnMut() -> Result<Box<dyn Port>, WorkerError>>;
+
+/// How a link replaces a worker that died.
+struct Revival {
+    start: Starter,
+    setup: Vec<u8>,
+    /// The deaths since a worker last finished a pass or a region, and when the next one starts.
+    wait: AssetRetry,
+    /// A death `wait` has not heard of yet, and whether another worker may do better.
+    died: Option<bool>,
 }
 
 impl PassWork {
@@ -264,12 +299,22 @@ pub struct Link {
     finished: HashMap<u32, Result<Made, WorkerError>>,
     made: u32,
     fell_back: u32,
+    /// How many settlement tiles it placed for the page.
+    tiles_placed: u32,
     /// The worker's wasm memory as it last reported it, in bytes.
     memory: u64,
     /// The submission of each region in flight there, by id.
     in_flight: HashMap<u32, RegionWork>,
     passes: HashMap<u32, PassWork>,
     awaiting: HashMap<u32, Option<EraBack>>,
+    /// The last regions made there, oldest first: it keeps their grids for their settlements.
+    regions: VecDeque<(RegionSpec, u32)>,
+    /// Each settlement tile asked for, and its bytes once it is in.
+    tiles: HashMap<u32, Option<TileBack>>,
+    /// `None` leaves a dead worker dead.
+    revival: Option<Revival>,
+    /// How many workers have replaced one that died.
+    restarts: u32,
     events: Vec<super::RegionWorkerEvent>,
 }
 
@@ -288,12 +333,29 @@ impl Link {
             finished: HashMap::new(),
             made: 0,
             fell_back: 0,
+            tiles_placed: 0,
             memory: 0,
             in_flight: HashMap::new(),
             passes: HashMap::new(),
             awaiting: HashMap::new(),
+            regions: VecDeque::new(),
+            tiles: HashMap::new(),
+            revival: None,
+            restarts: 0,
             events: Vec::new(),
         }
+    }
+
+    /// A link to a worker from `start`, sent `setup`, that starts another when it dies.
+    pub fn reviving(mut start: Starter, setup: Vec<u8>) -> Result<Link, WorkerError> {
+        let mut link = Link::new(start()?, setup.clone());
+        link.revival = Some(Revival {
+            start,
+            setup,
+            wait: AssetRetry::patient(),
+            died: None,
+        });
+        Ok(link)
     }
 
     fn broken(&self) -> Option<&WorkerError> {
@@ -305,18 +367,87 @@ impl Link {
 
     fn retire(&mut self, why: WorkerError) {
         self.port.stop();
+        if let Some(revival) = &mut self.revival {
+            revival.died = Some(why.may_pass());
+        }
+        // Completed replies still have live owners. The rest learn here that theirs won't come:
+        // by their next poll another worker may have taken over.
+        for era in self.awaiting.values_mut() {
+            era.get_or_insert_with(|| Err(why.clone()));
+        }
+        for tile in self.tiles.values_mut() {
+            tile.get_or_insert_with(|| Err(why.clone()));
+        }
+        for (id, _) in self.in_flight.drain() {
+            self.finished.entry(id).or_insert_with(|| Err(why.clone()));
+        }
         self.health = Health::Broken(why);
         self.keys = GridKeys::default();
         self.pass = None;
         self.passes.clear();
-        self.in_flight.clear();
-        // Completed replies still have live owners. Other owners poll the broken link.
+        self.regions.clear();
+    }
+
+    /// Starts another worker once the wait after a death is over.
+    fn revive(&mut self, now_s: f64) {
+        let Some(revival) = &mut self.revival else {
+            return;
+        };
+        if let Some(may_pass) = revival.died.take() {
+            revival.wait.record(may_pass, now_s);
+            if revival.wait.retry_at_s.is_none() {
+                self.events.push(super::RegionWorkerEvent::GaveUp {
+                    restarts: self.restarts,
+                });
+            }
+        }
+        if !revival.wait.due(now_s) {
+            return;
+        }
+        revival.wait.retry_at_s = None;
+        match (revival.start)() {
+            Ok(mut port) => {
+                port.post(revival.setup.clone());
+                self.port = port;
+                self.health = Health::Starting;
+                self.waiting_since = None;
+                self.engine_bytes = None;
+                self.restarts += 1;
+                self.events.push(super::RegionWorkerEvent::Restarted {
+                    restarts: self.restarts,
+                });
+            }
+            Err(error) => {
+                revival.died = Some(error.may_pass());
+                self.events
+                    .push(super::RegionWorkerEvent::CouldNotStart { error });
+            }
+        }
+    }
+
+    /// Whether to hand the worker a pass or a region: not while a replacement starts, as the page
+    /// would then wait for its download where it can do the work itself.
+    fn takes_work(&self) -> bool {
+        match self.health {
+            Health::Ready => true,
+            Health::Starting => self.restarts == 0,
+            Health::Broken(_) => false,
+        }
+    }
+
+    /// The worker finished a pass or a region: it works, so its next death is a first one.
+    fn proved(&mut self) {
+        self.waiting_since = None;
+        if let Some(revival) = &mut self.revival {
+            revival.wait = AssetRetry::patient();
+        }
     }
 
     fn stale_reply(&self, bytes: &[u8]) -> bool {
         use timefly_worldgen::remote::ReplyOwner;
         match FromWorker::owner(bytes) {
             Ok(ReplyOwner::Pass(id)) => !self.passes.contains_key(&id),
+            Ok(ReplyOwner::Tile(id)) => !self.tiles.contains_key(&id),
             Ok(ReplyOwner::Region(id)) => {
                 !self.in_flight.contains_key(&id) || self.finished.contains_key(&id)
             }
@@ -394,6 +525,21 @@ impl Link {
                 }
                 Ok(())
             }
+            FromWorker::Tile { id, ms, tile } => {
+                if let Some(slot) = self.tiles.get_mut(&id) {
+                    self.waiting_since = None;
+                    self.tiles_placed += 1;
+                    *slot = Some(Ok((tile, ms)));
+                }
+                Ok(())
+            }
+            FromWorker::TileFailed { id, error } => {
+                if let Some(slot) = self.tiles.get_mut(&id) {
+                    self.waiting_since = None;
+                    *slot = Some(Err(WorkerError::Reported(error)));
+                }
+                Ok(())
+            }
             FromWorker::Memory {
                 bytes,
                 live,
@@ -433,6 +579,9 @@ impl Link {
             self.pass = None;
         }
         self.waiting_since = None;
+        if error.is_none() {
+            self.proved();
+        }
         match &error {
             None => self.events.push(super::RegionWorkerEvent::PassDone {
                 age,
@@ -461,7 +610,12 @@ impl Link {
         if expected.spec != run.grid.spec {
             return Err(WorkerError::Mismatched("region"));
         }
-        self.waiting_since = None;
+        let spec = expected.spec;
+        self.proved();
+        self.regions.push_back((spec, id));
+        while self.regions.len() > REGIONS_KEPT {
+            self.regions.pop_front();
+        }
         self.finished.insert(id, Ok(Made { run, worker_ms: ms }));
         Ok(())
     }
@@ -498,7 +652,7 @@ impl Link {
     /// Run a pass for the page. Repeated visits to an age have distinct owners.
     pub fn start_pass(&mut self, p: &HydroInputs) -> Option<u32> {
         self.pump();
-        if self.broken().is_some() {
+        if !self.takes_work() {
             return None;
         }
         let seq = self.keys.begin();
@@ -516,11 +670,7 @@ impl Link {
         self.pump();
         match self.awaiting.get(&id) {
             Some(Some(_)) => self.awaiting.remove(&id).flatten(),
-            Some(None) => {
-                let why = self.broken()?.clone();
-                self.forget_era(id);
-                Some(Err(why))
-            }
+            Some(None) => None,
             None => Some(Err(WorkerError::NotAsked)),
         }
     }
@@ -599,11 +749,11 @@ impl Link {
         self.port.post(ToWorker::Pass(p).to_bytes());
     }
 
-    /// Sends a region; its id, or `None` when the worker can't take it (broken, or the era's
-    /// pass inputs are not `pass`).
+    /// Sends a region; its id, or `None` when the worker can't take it (broken, starting after a
+    /// death, or the era's pass inputs are not `pass`).
     pub fn submit(&mut self, inputs: &GenInputs, pass: Option<&HydroInputs>) -> Option<u32> {
         self.pump();
-        if self.broken().is_some() {
+        if !self.takes_work() {
             return None;
         }
         let seq = self.keys.begin();
@@ -645,11 +795,10 @@ impl Link {
             ],
             older_weight: c.older_weight,
         });
-        let landuse = inputs.landuse.as_ref().map(|l| LandUseKeys {
-            ages: l.ages().to_vec(),
-            grids: self.keys.list(l.shared_grids(), &mut put),
-            density_scale: l.density_scale(),
-        });
+        let landuse = inputs
+            .landuse
+            .as_ref()
+            .map(|l| self.landuse_keys(l, &mut put));
         let request = GenerateRequest {
             id,
             spec: inputs.spec,
@@ -708,20 +857,105 @@ impl Link {
         self.clear_idle_timer();
     }
 
+    /// Sends the settlements of the region with this `spec` (`parts` as
+    /// `timefly_settlement::remote` writes them, asked for only if they are to be sent), so that
+    /// its tiles can be asked for; `None` when the worker is not ready or did not make that
+    /// region.
+    pub fn settle(
+        &mut self,
+        spec: &RegionSpec,
+        landuse: &LandUseSteps,
+        parts: impl FnOnce() -> Vec<u8>,
+    ) -> Option<u32> {
+        self.pump();
+        if self.health != Health::Ready {
+            return None;
+        }
+        let region = self.regions.iter().rev().find(|(s, _)| s == spec)?.1;
+        // Not a submission of its own: that would age the last regions' grids.
+        let seq = self.keys.now;
+        let mut put = Vec::new();
+        let landuse = self.landuse_keys(landuse, &mut put);
+        self.send_grids(seq, put);
+        let id = self.allocate_id();
+        let message = ToWorker::Settlements {
+            id,
+            region,
+            landuse,
+            parts: parts(),
+        };
+        self.port.post(message.to_bytes());
+        Some(id)
+    }
+
+    /// Asks for a tile of `settlements`; its id.
+    pub fn ask_tile(&mut self, settlements: u32, request: Vec<u8>) -> u32 {
+        let id = self.allocate_id();
+        let ready = self.health == Health::Ready;
+        // The settlements went to a worker that was ready: it has died since.
+        self.tiles
+            .insert(id, (!ready).then_some(Err(WorkerError::NoWorker)));
+        if ready {
+            let message = ToWorker::Tile {
+                id,
+                settlements,
+                request,
+            };
+            self.port.post(message.to_bytes());
+        }
+        id
+    }
+
+    /// Tile `id`, once it is in.
+    pub fn take_tile(&mut self, id: u32) -> Option<TileBack> {
+        self.pump();
+        match self.tiles.get(&id) {
+            Some(Some(_)) => self.tiles.remove(&id).flatten(),
+            Some(None) => None,
+            None => Some(Err(WorkerError::NotAsked)),
+        }
+    }
+
+    /// Tile `id` is no longer wanted.
+    pub fn forget_tile(&mut self, id: u32) {
+        if self.tiles.remove(&id) == Some(None) {
+            self.port.post(ToWorker::Cancel { id }.to_bytes());
+            self.clear_idle_timer();
+        }
+    }
+
+    fn landuse_keys(
+        &mut self,
+        l: &LandUseSteps,
+        put: &mut Vec<(GridKey, Arc<Grid>)>,
+    ) -> LandUseKeys {
+        LandUseKeys {
+            ages: l.ages().to_vec(),
+            grids: self.keys.list(l.shared_grids(), put),
+            density_scale: l.density_scale(),
+        }
+    }
+
     fn clear_idle_timer(&mut self) -> bool {
         let idle = self.health == Health::Ready
             && self.passes.is_empty()
-            && self.in_flight.len() == self.finished.len();
+            && self
+                .in_flight
+                .keys()
+                .all(|id| self.finished.contains_key(id))
+            && self.tiles.values().all(Option::is_some);
         if idle {
             self.waiting_since = None;
         }
         idle
     }
 
-    /// Reads the worker's replies (each frame, so its state is current between regions).
+    /// Reads the worker's replies (each frame, so its state is current between regions), and
+    /// replaces a worker that died.
     pub fn tick(&mut self, now_s: f64) {
         self.pump();
         if self.broken().is_some() {
+            self.revive(now_s);
             return;
         }
         if self.clear_idle_timer() {
@@ -752,10 +986,12 @@ impl Link {
             Health::Broken(why) => format!("broken ({why})"),
         };
         format!(
-            "worker, {state}; {} regions made there, {} back on the main thread; worker wasm \
-             memory {} MiB",
+            "worker, {state}; {} restarts; {} regions made there, {} back on the main thread; \
+             {} settlement tiles placed there; worker wasm memory {} MiB",
+            self.restarts,
             self.made,
             self.fell_back,
+            self.tiles_placed,
             self.memory >> 20
         )
     }
@@ -814,6 +1050,44 @@ pub fn forget_era(id: u32) {
             l.forget_era(id);
         }
     });
+}
+
+/// Hands the worker a region's settlements ([`Link::settle`]); `None` without a worker that can
+/// place their tiles.
+pub fn settle(
+    spec: &RegionSpec,
+    landuse: &LandUseSteps,
+    parts: impl FnOnce() -> Vec<u8>,
+) -> Option<u32> {
+    LINK.with_borrow_mut(|l| l.as_mut()?.settle(spec, landuse, parts))
+}
+
+/// A settlement tile asked of the worker ([`Link::ask_tile`]). Dropping it before it is in
+/// cancels it there.
+pub struct TileRun(u32);
+
+impl TileRun {
+    pub fn ask(settlements: u32, request: Vec<u8>) -> Option<TileRun> {
+        LINK.with_borrow_mut(|l| Some(TileRun(l.as_mut()?.ask_tile(settlements, request))))
+    }
+
+    /// The tile, once it is in ([`Link::take_tile`]).
+    pub fn poll(&mut self) -> Option<TileBack> {
+        LINK.with_borrow_mut(|l| match l.as_mut() {
+            Some(l) => l.take_tile(self.0),
+            None => Some(Err(WorkerError::NoWorker)),
+        })
+    }
+}
+
+impl Drop for TileRun {
+    fn drop(&mut self) {
+        LINK.with_borrow_mut(|l| {
+            if let Some(l) = l.as_mut() {
+                l.forget_tile(self.0);
+            }
+        });
+    }
 }
 
 /// Drains buffered worker domain events into Bevy messages so they log through
@@ -1002,22 +1276,19 @@ pub(crate) fn start_worker(
         });
         return;
     }
-    let mut port = match web::WebPort::start() {
-        Ok(port) => port,
-        Err(e) => {
-            set_why_not("the worker could not start");
-            events.write(super::RegionWorkerEvent::CouldNotStart { error: e });
-            return;
-        }
+    let sent = move || {
+        timefly_core::packed::fetched_tables()
+            .iter()
+            .filter_map(|t| Some((t.path, tables.get(t.path)?)))
     };
-    // Tables go one per message, so neither side holds a second copy of all of them at once.
-    let mut table_bytes = 0;
-    for t in timefly_core::packed::fetched_tables() {
-        if let Some(bytes) = tables.get(t.path) {
-            table_bytes += bytes.len();
-            port.post(timefly_worldgen::remote::table_bytes(t.path, bytes));
+    let start = move || {
+        let mut port = web::WebPort::start()?;
+        // Tables go one per message, so neither side holds a second copy of all of them at once.
+        for (path, bytes) in sent() {
+            port.post(timefly_worldgen::remote::table_bytes(path, bytes));
         }
-    }
+        Ok(Box::new(port) as Box<dyn Port>)
+    };
     let setup = timefly_worldgen::remote::setup_bytes(
         globe.timeline.frames(),
         globe.timeline.sea_level_knots(),
@@ -1025,11 +1296,20 @@ pub(crate) fn start_worker(
         &plates.rotations,
         std::iter::empty(),
     );
-    events.write(super::RegionWorkerEvent::Starting {
-        table_bytes,
-        setup_bytes: setup.len(),
-    });
-    install(Link::new(Box::new(port), setup));
+    let setup_bytes = setup.len();
+    match Link::reviving(Box::new(start), setup) {
+        Ok(link) => {
+            events.write(super::RegionWorkerEvent::Starting {
+                table_bytes: sent().map(|(_, bytes)| bytes.len()).sum(),
+                setup_bytes,
+            });
+            install(link);
+        }
+        Err(error) => {
+            set_why_not("the worker could not start");
+            events.write(super::RegionWorkerEvent::CouldNotStart { error });
+        }
+    }
 }
 
 /// A region running in the worker. Dropping it before it finishes cancels it there.
@@ -1124,7 +1404,7 @@ impl Drop for WorkerRun {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::cell::RefCell;
     use timefly_core::formats::{DType, GridKind};
@@ -1697,6 +1977,190 @@ mod tests {
             climate: None,
             landuse: None,
         }
+    }
+
+    /// Installs a link to a worker in this process and has it make a small region; its grid.
+    pub(crate) fn install_with_region() -> Arc<RegionGrid> {
+        let mut inputs = tiny_region();
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.0,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        inputs.spec.center =
+            timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(45.07, 7.69));
+        let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state)), tiny_setup(&pass));
+        let id = link.submit(&inputs, None).expect("the worker takes it");
+        let made = link.poll(id).expect("finished in-process").unwrap();
+        install(link);
+        Arc::new(made.run.grid)
+    }
+
+    /// How many settlement tiles the installed link's worker has placed.
+    pub(crate) fn tiles_placed() -> u32 {
+        LINK.with_borrow(|l| l.as_ref().map_or(0, |l| l.tiles_placed))
+    }
+
+    /// What the last worker started by [`mortal`]'s link was posted, and what it says next.
+    #[derive(Default)]
+    struct Worker {
+        started: u32,
+        refuses: bool,
+        posted: Vec<Vec<u8>>,
+        says: Vec<Incoming>,
+    }
+
+    impl Port for std::rc::Rc<RefCell<Worker>> {
+        fn post(&mut self, bytes: Vec<u8>) {
+            self.borrow_mut().posted.push(bytes);
+        }
+        fn take(&mut self) -> Vec<Incoming> {
+            std::mem::take(&mut self.borrow_mut().says)
+        }
+    }
+
+    fn ready() -> Incoming {
+        Incoming::Message(FromWorker::Ready.to_bytes())
+    }
+
+    fn died() -> Incoming {
+        Incoming::Broken(WorkerError::Browser("out of memory".into()))
+    }
+
+    /// A link that starts another worker when one dies.
+    fn mortal() -> (Link, std::rc::Rc<RefCell<Worker>>) {
+        let worker = std::rc::Rc::new(RefCell::new(Worker::default()));
+        let next = worker.clone();
+        let start = move || {
+            let mut w = next.borrow_mut();
+            if w.refuses {
+                return Err(WorkerError::Browser("could not start".into()));
+            }
+            w.started += 1;
+            w.posted.clear();
+            w.says.clear();
+            drop(w);
+            Ok(Box::new(next.clone()) as Box<dyn Port>)
+        };
+        let link = Link::reviving(Box::new(start), b"setup".to_vec()).unwrap();
+        (link, worker)
+    }
+
+    #[test]
+    fn a_dead_worker_is_replaced_and_its_work_goes_back_to_the_page() {
+        let (mut link, worker) = mortal();
+        let inputs = tiny_region();
+        let lost = link
+            .submit(&inputs, None)
+            .expect("the first start takes work");
+        worker.borrow_mut().says = vec![ready()];
+        link.tick(0.);
+        let tile = link.ask_tile(1, vec![]);
+        worker.borrow_mut().says = vec![died()];
+        link.tick(10.);
+        link.tick(11.9);
+        assert_eq!(worker.borrow().started, 1, "not at once");
+        link.tick(12.);
+        assert_eq!((worker.borrow().started, link.restarts), (2, 1));
+        assert_eq!(worker.borrow().posted, [b"setup".to_vec()]);
+        // The page has not looked since: it still learns that the work is lost.
+        assert!(link.poll(lost).unwrap().is_err());
+        assert!(link.take_tile(tile).unwrap().is_err());
+        assert!(link.submit(&inputs, None).is_none(), "the page won't wait");
+        let stale = link.ask_tile(1, vec![]);
+        assert!(link.take_tile(stale).unwrap().is_err());
+        worker.borrow_mut().says = vec![ready()];
+        link.tick(13.);
+        let id = link.submit(&inputs, None).expect("ready again");
+        assert!(id > lost, "a late reply to the old id fits nothing");
+        let sent = &worker.borrow().posted;
+        assert!(
+            sent.len() > 2,
+            "the setup, every grid the dead worker held, and the region"
+        );
+    }
+
+    #[test]
+    fn workers_that_keep_dying_are_replaced_ever_later_and_then_left() {
+        let (mut link, worker) = mortal();
+        let mut now = 0.;
+        for (n, wait) in crate::asset_retry::PATIENT_DELAYS_S.iter().enumerate() {
+            worker.borrow_mut().says = vec![ready(), died()];
+            link.tick(now);
+            link.tick(now + wait - 0.1);
+            assert_eq!(worker.borrow().started as usize, n + 1);
+            now += wait;
+            // One that can't even start counts as dead.
+            worker.borrow_mut().refuses = n == 1;
+            link.tick(now);
+            if n == 1 {
+                worker.borrow_mut().refuses = false;
+                worker.borrow_mut().started += 1;
+            }
+        }
+        let started = worker.borrow().started;
+        worker.borrow_mut().says = vec![died()];
+        link.tick(now);
+        link.tick(now + 1e6);
+        assert_eq!(worker.borrow().started, started);
+        assert!(link.broken().is_some());
+        assert!(matches!(
+            link.events.last(),
+            Some(crate::region::RegionWorkerEvent::GaveUp { .. })
+        ));
+    }
+
+    #[test]
+    fn a_worker_that_did_some_work_has_all_its_replacements_again() {
+        let (mut link, worker) = mortal();
+        let mut now = 0.;
+        for _ in 0..2 * crate::asset_retry::PATIENT_DELAYS_S.len() {
+            worker.borrow_mut().says = vec![ready()];
+            link.tick(now);
+            link.proved();
+            worker.borrow_mut().says = vec![died()];
+            link.tick(now);
+            now += crate::asset_retry::PATIENT_DELAYS_S[0];
+            link.tick(now);
+            assert!(link.broken().is_none());
+        }
+    }
+
+    #[test]
+    fn a_worker_from_another_build_is_not_started_again() {
+        for says in [
+            Incoming::Message(FromWorker::SetupFailed("no tables".into()).to_bytes()),
+            Incoming::Message(vec![0xff, 0, 1]),
+        ] {
+            let (mut link, worker) = mortal();
+            worker.borrow_mut().says = vec![says];
+            link.tick(0.);
+            link.tick(1e6);
+            assert_eq!(worker.borrow().started, 1);
+        }
+    }
+
+    #[test]
+    fn a_worker_that_hangs_over_a_tile_is_noticed() {
+        let mut link = Link::new(Box::new(Silent(true)), Vec::new());
+        link.tick(0.);
+        let tile = link.ask_tile(1, vec![]);
+        link.tick(1.);
+        link.tick(1. + crate::grid_load::LOAD_TIMEOUT_S);
+        assert_eq!(
+            link.take_tile(tile),
+            Some(Err(WorkerError::TimedOut("generation")))
+        );
+        let mut link = Link::new(Box::new(Silent(true)), Vec::new());
+        link.tick(0.);
+        let tile = link.ask_tile(1, vec![]);
+        link.tick(1.);
+        link.forget_tile(tile);
+        link.tick(1e6);
+        assert!(link.broken().is_none(), "nothing asked for, nothing late");
     }
 
     struct Silent(bool);
