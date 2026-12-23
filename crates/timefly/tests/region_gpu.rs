@@ -119,6 +119,8 @@ mod foliage;
 mod globe_lod;
 #[path = "region_gpu/ground.rs"]
 mod ground;
+#[path = "region_gpu/marks.rs"]
+mod marks;
 #[path = "region_gpu/morph.rs"]
 mod morph;
 #[path = "region_gpu/noise.rs"]
