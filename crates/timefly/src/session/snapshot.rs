@@ -33,7 +33,7 @@ mod validation;
 pub use validation::{PoseError, plausible};
 pub mod link;
 mod wire;
-use crate::region::{RegionOutcome, RegionResult};
+use crate::region::{RegionOutcome, RegionProvenance, RegionResult};
 use std::path::{Path, PathBuf};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::chase::globe_chase_pose;
@@ -865,6 +865,27 @@ fn buried(grid: &timefly_core::region::grid::RegionGrid, camera: &CameraShot) ->
     eye.y < crate::terrain::ground_under_m(grid, eye) + CLEAR_OF_GROUND_M
 }
 
+/// Whether the region was made of other inputs than the ones `pose` was saved over.
+fn terrain_changed(pose: &RestorePose, inputs: &RegionProvenance) -> bool {
+    let Some(saved) = pose
+        .ground
+        .as_ref()
+        .filter(|s| !s.matches(&inputs.contract))
+    else {
+        return false;
+    };
+    let saved_generator = match saved {
+        SavedGround::Inputs(saved) => Some(saved.generator),
+        SavedGround::Tag(_) => None,
+    };
+    warn!(
+        saved_generator,
+        current_generator = inputs.contract.generator,
+        "saved region generation inputs differ from this build"
+    );
+    true
+}
+
 /// Steps a repro: the globe pose once the globe is interactive; or the region asked for, and
 /// the fly placed once it is entered. A region that fails to load, or is not flown in within
 /// [`RESTORE_GIVE_UP_S`], ends the repro with a warning (a resume then flies on over the globe
@@ -890,19 +911,8 @@ fn restore_shot(
         let shown = matches!(event.result, RegionResult::Shown(_));
         if restore.pending.id == Some(event.id)
             && let RegionResult::Shown(inputs) = &event.result
-            && let Some(saved) = &pose.ground
-            && !saved.matches(&inputs.contract)
         {
-            restore.terrain_changed = true;
-            let saved_generator = match saved {
-                SavedGround::Inputs(saved) => Some(saved.generator),
-                SavedGround::Tag(_) => None,
-            };
-            warn!(
-                saved_generator,
-                current_generator = inputs.contract.generator,
-                "saved region generation inputs differ from this build"
-            );
+            restore.terrain_changed |= terrain_changed(pose, inputs);
         }
         if restore.stage == RestoreStage::Requested
             && let Some(trace) = trace.as_deref_mut()
