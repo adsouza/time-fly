@@ -339,7 +339,7 @@ fn level_at(&[a, b, c, d]: &[Vec3; 4], p: Vec3) -> Option<f32> {
         let area = u.perp_dot(v);
         let (s, t) = (w.perp_dot(v) / area, u.perp_dot(w) / area);
         (area.abs() > 1e-6 && s >= 0. && t >= 0. && s + t <= 1.)
-            .then(|| a.y + (b.y - a.y) * s + (c.y - a.y) * t)
+            .then_some(a.y + (b.y - a.y) * s + (c.y - a.y) * t)
     })
 }
 

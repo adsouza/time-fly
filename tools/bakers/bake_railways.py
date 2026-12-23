@@ -152,6 +152,7 @@ def graded_tracks(modern, survey):
         raise ValueError("unused railway grades")
 
 
+@traced
 def elevated_ways(path=ELEVATED_WAYS):
     """What each listed way stood on, as the mark its edges' traffic class takes."""
     ways = {}
