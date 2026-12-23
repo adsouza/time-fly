@@ -1248,3 +1248,11 @@ path, a royal mound at A'ali, Al Zubarah Fort, the Grand Tomb at Hili, the rock 
 Wadi Wurayah. The models are in
 [`world/persia/later/gulf/`](../../crates/timefly_landmarks/src/world/persia/later/gulf/mod.rs), the big forts and
 Sumhuram from their real outlines.
+
+**Towns of the Maghreb (ranks 1570 to 1581)** are the thirty-third group: Aït Benhaddou, Bab Mansour in Meknes, the
+Hassan tower in Rabat, the harbour fort of Essaouira, Tétouan's Bab el-Okla, the cistern of Mazagan, the Ketchaoua
+mosque in Algiers, Ghardaïa, the great mosque of the Beni Hammad, the Zaytuna mosque in Tunis, the ribat of Sousse and
+Sidi Bou Saïd. The models are in
+[`world/persia/later/maghreb/`](../../crates/timefly_landmarks/src/world/persia/later/maghreb/mod.rs). Essaouira's
+fort and the houses of Ghardaïa and Sidi Bou Saïd stand on their real outlines. A fly can go into the cistern, by its
+door or through the round hole in its roof.

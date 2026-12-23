@@ -38,7 +38,7 @@ const GRAVEL: Colour = [168, 146, 116];
 const PALE: Colour = [204, 186, 152];
 
 /// Calls `f` with each side of the outline and its way out.
-fn each_side(line: &[Vec2], mut f: impl FnMut(Vec2, Vec2, Vec2)) {
+pub(super) fn each_side(line: &[Vec2], mut f: impl FnMut(Vec2, Vec2, Vec2)) {
     let turn: f32 = (0..line.len())
         .map(|i| line[i].perp_dot(line[(i + 1) % line.len()]))
         .sum();
@@ -50,7 +50,14 @@ fn each_side(line: &[Vec2], mut f: impl FnMut(Vec2, Vec2, Vec2)) {
 
 /// A wall from `a` to `b` between two heights, `t` thick at the foot and thinner above, with
 /// `teeth` along its top.
-fn rampart(s: &mut Site, c: Colour, [a, b]: [Vec2; 2], [lo, hi]: [f32; 2], t: f32, teeth: f32) {
+pub(super) fn rampart(
+    s: &mut Site,
+    c: Colour,
+    [a, b]: [Vec2; 2],
+    [lo, hi]: [f32; 2],
+    t: f32,
+    teeth: f32,
+) {
     let way = b - a;
     s.placed(0.5 * (a + b), way.y.atan2(way.x), |s| {
         let l = way.length() + 0.5 * t;
@@ -66,7 +73,7 @@ fn rampart(s: &mut Site, c: Colour, [a, b]: [Vec2; 2], [lo, hi]: [f32; 2], t: f3
 }
 
 /// A round tower, wider at the foot, with a ring of teeth.
-fn drum(s: &mut Site, c: Colour, p: Vec2, r: f32, [lo, hi]: [f32; 2]) {
+pub(super) fn drum(s: &mut Site, c: Colour, p: Vec2, r: f32, [lo, hi]: [f32; 2]) {
     let n = s.steps(18, 11, 7);
     let lip = 0.86 * r;
     s.post(
