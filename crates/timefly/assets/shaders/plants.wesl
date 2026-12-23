@@ -10,7 +10,9 @@
 // Vertex: the sway (`sway_offset`), in the mesh's own units, so a share of the plant's height,
 // then the instance's transform (render space: a set's transform is its anchor's place from the
 // render origin), then the curvature drop d² / 2R for the horizontal distance d from the camera,
-// as scatter.wesl drops the boulders. Bevy's visibility-range dither level is taken at the
+// as scatter.wesl drops the boulders. All of it relative to the eye (`plant_from_eye`,
+// `clip_from_eye`): a grass blade is two sheets under a millimetre apart, as little as an f32 step
+// of a render-space height in the mountains. Bevy's visibility-range dither level is taken at the
 // instance's origin when the pipeline crossfades (VISIBILITY_RANGE_DITHER: a pool with a dithered
 // ScatterRange). No shadows. The position is `@invariant`: plants draw twice (below), and the
 // two pipelines' depths must agree to the bit.
@@ -53,7 +55,6 @@ import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_no
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 import bevy_pbr::render::mesh_view_bindings::view;
-import bevy_pbr::render::view_transformations::position_world_to_clip;
 import package::view_capsule::view_capsule_fade;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
@@ -253,6 +254,32 @@ fn plant_fade(seed: u32, d: f32) -> f32 {
     return f * (1.0 - smoothstep(look.thin.z * (1.0 - look.thin.w), look.thin.z, d));
 }
 
+// Where the point `local` of a mesh placed by `world_from_local` lies from the eye at `eye`
+// (render axes, m), after the curvature drop. The instance's origin less the eye comes first:
+// the points of one plant share its rounding, so they keep their places to each other.
+fn plant_from_eye(
+    world_from_local: mat4x4<f32>, local: vec3<f32>, eye: vec3<f32>, earth_radius: f32,
+) -> vec3<f32> {
+    let origin = world_from_local[3].xyz - eye;
+    let turned = mat3x3<f32>(
+        world_from_local[0].xyz, world_from_local[1].xyz, world_from_local[2].xyz,
+    ) * local;
+    var p = origin + turned;
+    p.y -= dot(p.xz, p.xz) / (2.0 * earth_radius);
+    return p;
+}
+
+// The clip position of the point `p` from the eye (render axes, m): the view's turn, then its
+// projection. `clip_from_world` would add the eye's height back and take it off again.
+fn clip_from_eye(
+    p: vec3<f32>, view_from_world: mat4x4<f32>, clip_from_view: mat4x4<f32>,
+) -> vec4<f32> {
+    let turn = mat3x3<f32>(
+        view_from_world[0].xyz, view_from_world[1].xyz, view_from_world[2].xyz,
+    );
+    return clip_from_view * vec4<f32>(turn * p, 1.0);
+}
+
 @vertex
 fn vertex(in: Vertex) -> PlantVertexOutput {
     let world_from_local = get_world_from_local(in.instance_index);
@@ -260,11 +287,10 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     let seed = tag & 0xFFFFFFu;
     let bend = sway_offset(globals.time, seed, in.color.g, look.sway.x);
     let local = in.position + vec3<f32>(bend.x, 0.0, bend.y);
-    var world = (world_from_local * vec4<f32>(local, 1.0)).xyz;
-    let d = world.xz - view.world_position.xz;
-    world.y -= dot(d, d) / (2.0 * look.sway.y);
+    let from_eye = plant_from_eye(world_from_local, local, view.world_position, look.sway.y);
+    let world = view.world_position + from_eye;
     var out: PlantVertexOutput;
-    out.position = position_world_to_clip(world);
+    out.position = clip_from_eye(from_eye, view.view_from_world, view.clip_from_view);
     out.world_position = vec4<f32>(world, 1.0);
     out.world_normal = mesh_normal_local_to_world(in.normal, in.instance_index);
     out.uv = in.uv;
@@ -286,7 +312,7 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     if look.far.w > 0.0 {
         // Crowns share a tile mesh. Evaluate their fades at the geometry, in 3D,
         // so gaining altitude or crossing a tile boundary never reveals a whole tile.
-        out.distance = length(world - view.world_position);
+        out.distance = length(from_eye);
         let outer = smoothstep(0.55 * look.far.w, look.far.w, out.distance);
         out.fade = smoothstep(look.far.x, look.far.y, out.distance)
             * (1.0 - outer) * (f32(tag & 255u) / 255.0);
