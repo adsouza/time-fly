@@ -242,7 +242,7 @@ pub fn terrace_levels(b: &Building, ground_at: impl Fn([f64; 2]) -> f32) -> (f32
     (high + TERRACE_MIN_M, Some(low - BUILDING_EMBED_M))
 }
 
-/// A Franciscan friary's seat: (its base, the foot of the stone base under it, on a slope). It is
+/// A Franciscan friary's seat: (its base, the foot of the platform under it, on a slope). It is
 /// far wider than a house, so at the lowest ground under it a gentle slope would bury the
 /// church's door. It is seated by the highest instead, as on level ground, and walled down to the
 /// lowest.
@@ -916,8 +916,8 @@ impl Placement {
         // A raised site's buildings stand on platforms up to its flood margin, where
         // the ground under them lies below it; a Tairona house on its own terrace,
         // level with the highest ground under it, walled down to the lowest under
-        // the terrace's edge. A friary on a slope has a stone base. A stone sphere rests on the
-        // ground itself.
+        // the terrace's edge. A friary on a slope has a platform in its own finish. A stone
+        // sphere rests on the ground itself.
         let (ground_m, platform_base_m) = match self.platform_top_m {
             _ if b.form == FORM_SPHERE => (base, None),
             Some(top) if top > ground => (top, Some(base)),
@@ -925,8 +925,7 @@ impl Placement {
             _ if is_friary(&b) => friary_levels(&b, ground_at),
             _ => (base, None),
         };
-        let stone_platform =
-            matches!(self.style, Style::Terraces | Style::Spheres) || is_friary(&b);
+        let stone_platform = matches!(self.style, Style::Terraces | Style::Spheres);
         // Drawn (and collided) at its mesh's height: a house on stilts stands taller
         // than the layout's house.
         let b = Building {
