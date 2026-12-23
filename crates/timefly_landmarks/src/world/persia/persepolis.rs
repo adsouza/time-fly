@@ -180,56 +180,67 @@ fn apadana(s: &mut Site, age: Age) {
     let p = APADANA;
     let floor = T + PLINTH;
     s.block(LIME, [p.x - 4.5, p.y, 105., 112.], T, floor);
-    // Double stairs on the north and the east, carved with the peoples bringing gifts.
     for (way, out) in [(Vec2::NEG_X, 57.), (Vec2::NEG_Y, 56.)] {
-        let across = way.perp();
-        let front = p + way * (out + 5.);
-        s.block(
-            LIME,
-            {
-                let size = (way.abs() * 5. + across.abs() * 28.).to_array();
-                let at = p + way * (out + 2.5);
-                [at.x, at.y, size[0], size[1]]
-            },
-            T,
-            floor,
-        );
-        for side in [-1., 1.] {
-            for (from, to, off) in [(38., 28., 2.5), (28., 14., 6.8)] {
-                let a = p + way * (out + off) + across * side * from;
-                let b = p + way * (out + off) + across * side * to;
-                let wide = if off < 5. { 5. } else { 3.6 };
-                s.climb(LIME, point(a, T), point(b, floor), wide, T);
-            }
-        }
-        if s.near() {
-            // Rows of small carved figures along the stair's face.
-            let n = s.steps(46, 16, 1);
-            for tier in 0..s.steps(3, 1, 1) {
-                for i in 0..n {
-                    let u = 54. * ((i as f32 + 0.5) / n as f32 - 0.5);
-                    let h = (T + 0.25 + 0.75 * tier as f32, 0.6);
-                    if u.abs() > 27. - 8. * tier as f32 {
-                        continue;
-                    }
-                    let at = if u.abs() < 14. {
-                        front
-                    } else {
-                        front + way * 3.6
-                    };
-                    let at = at + across * u;
-                    let size = way.abs() * 0.14 + across.abs() * 0.4;
-                    s.block(
-                        [188, 182, 168],
-                        [at.x, at.y, size.x, size.y],
-                        h.0,
-                        h.0 + h.1,
-                    );
-                }
-            }
+        apadana_stairs(s, way, out, floor);
+    }
+    apadana_columns_left(s, age, floor);
+    apadana_walls(s, age, floor);
+}
+
+/// Double stairs up to the hall on one side, carved with the peoples bringing gifts.
+fn apadana_stairs(s: &mut Site, way: Vec2, out: f32, floor: f32) {
+    let p = APADANA;
+    let across = way.perp();
+    let front = p + way * (out + 5.);
+    s.block(
+        LIME,
+        {
+            let size = (way.abs() * 5. + across.abs() * 28.).to_array();
+            let at = p + way * (out + 2.5);
+            [at.x, at.y, size[0], size[1]]
+        },
+        T,
+        floor,
+    );
+    for side in [-1., 1.] {
+        for (from, to, off) in [(38., 28., 2.5), (28., 14., 6.8)] {
+            let a = p + way * (out + off) + across * side * from;
+            let b = p + way * (out + off) + across * side * to;
+            let wide = if off < 5. { 5. } else { 3.6 };
+            s.climb(LIME, point(a, T), point(b, floor), wide, T);
         }
     }
-    // Which columns were left: 25 were counted in 1621, 13 stood in the 20th century.
+    if !s.near() {
+        return;
+    }
+    // Rows of small carved figures along the stair's face.
+    let n = s.steps(46, 16, 1);
+    for tier in 0..s.steps(3, 1, 1) {
+        for i in 0..n {
+            let u = 54. * ((i as f32 + 0.5) / n as f32 - 0.5);
+            let h = (T + 0.25 + 0.75 * tier as f32, 0.6);
+            if u.abs() > 27. - 8. * tier as f32 {
+                continue;
+            }
+            let at = if u.abs() < 14. {
+                front
+            } else {
+                front + way * 3.6
+            };
+            let at = at + across * u;
+            let size = way.abs() * 0.14 + across.abs() * 0.4;
+            s.block(
+                [188, 182, 168],
+                [at.x, at.y, size.x, size.y],
+                h.0,
+                h.0 + h.1,
+            );
+        }
+    }
+}
+
+/// Which columns were left: 25 were counted in 1621, 13 stood in the 20th century.
+fn apadana_columns_left(s: &mut Site, age: Age, floor: f32) {
     for (i, at) in apadana_columns().into_iter().enumerate() {
         let hidden = age == Age::City && i < 36 && !s.full();
         if hidden {
@@ -258,6 +269,10 @@ fn apadana(s: &mut Site, age: Age) {
             }
         }
     }
+}
+
+fn apadana_walls(s: &mut Site, age: Age, floor: f32) {
+    let p = APADANA;
     let hall = [p.x, p.y, 71., 71.];
     let doors = [[4., 12.]; 4];
     s.with_finish(Finish::Plaster, |s| match age {
