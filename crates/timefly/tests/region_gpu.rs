@@ -51,6 +51,8 @@
 //!   `plants::material::plant_samples`, and `foliage_prepass_draws_what_the_single_pass_drew`
 //!   renders overlapping leaf cards at 4× MSAA with the old single masked pass and with the
 //!   prepass then the `Equal`-depth shaded pass, and checks every sample matches (M4 Task 13c).
+//! - `a_blade_shows_the_side_that_faces_the_eye` draws every grass tuft high in the mountains with
+//!   `plants.wesl`'s own positions and checks no blade's far sheet comes through its near one.
 //! - `wesl_globe_patches_match_rust_and_close` runs `globe_lod.wesl`'s `lod_vertex` and
 //!   `lod_position` (the recent globe's level-of-detail patches, Plan B step 2) over every
 //!   boundary vertex of the patches selected for cameras at the dive and above, against
