@@ -1,0 +1,136 @@
+[
+  {
+    "id": "persepolis",
+    "center": [
+      29.9352,
+      52.89
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "persepolis"
+    ]
+  },
+  {
+    "id": "pasargadae",
+    "center": [
+      30.198,
+      53.172
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "pasargadae-cyrus-tomb"
+    ]
+  },
+  {
+    "id": "bisotun",
+    "center": [
+      34.3905,
+      47.436
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bisotun-relief"
+    ]
+  },
+  {
+    "id": "susa",
+    "center": [
+      32.192,
+      48.247
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "susa-darius-palace",
+      "susa-french-castle"
+    ]
+  },
+  {
+    "id": "chogha-zanbil",
+    "center": [
+      32.0083,
+      48.5211
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "chogha-zanbil"
+    ]
+  },
+  {
+    "id": "firuzabad",
+    "center": [
+      28.898,
+      52.5392
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "firuzabad-ardashir-palace"
+    ]
+  },
+  {
+    "id": "takht-e-soleyman",
+    "center": [
+      36.6045,
+      47.2348
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "takht-e-soleyman"
+    ]
+  },
+  {
+    "id": "shushtar",
+    "center": [
+      32.0494,
+      48.8528
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "shushtar-band-e-kaisar",
+      "shushtar-water-mills"
+    ]
+  },
+  {
+    "id": "hegmataneh",
+    "center": [
+      34.8066,
+      48.5162
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "hegmataneh"
+    ]
+  },
+  {
+    "id": "shahr-i-sokhta",
+    "center": [
+      30.5947,
+      61.3258
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "shahr-i-sokhta"
+    ]
+  },
+  {
+    "id": "khorramabad-kaldar",
+    "center": [
+      33.55694,
+      48.29306
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "kaldar-cave"
+    ]
+  },
+  {
+    "id": "bam",
+    "center": [
+      29.1169,
+      58.3681
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bam-citadel"
+    ]
+  }
+]

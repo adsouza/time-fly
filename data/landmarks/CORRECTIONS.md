@@ -358,3 +358,82 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The doorways are carved in outline, with a few of their leaves, discs and stars.
 * All heights are estimates. So is the first minaret, which fell before the 16th century.
 * The rooms inside are not shown.
+
+### Persepolis (rank 1236)
+
+* The halls were built over some 170 years. The game shows them all from 450 BCE.
+* Roofs, wall heights and platform heights are estimates.
+* Which columns stood after the fire is a guess. Travellers counted 25 in 1621.
+* The carved figures on the stairs are plain shapes in rows.
+* The royal tombs in the cliff behind and the town below are left out.
+
+### Tomb of Cyrus, Pasargadae (rank 1237)
+
+* The garden's size, channels and trees are estimates. Arrian writes only of a grove and streams.
+* The year of the mosque, 1250 CE, stands for the 13th century.
+* The palaces, the gate and the Tall-e Takht platform are left out.
+
+### Bisotun (rank 1238)
+
+* The crag is a guess at the shape of the rock near the carving. The real cliff is far higher.
+* Which way the carving faces was estimated from the line of the cliff.
+* The figures are about twice life size, to be seen from the air.
+* The other carvings, the Safavid inn and the bridge are left out.
+
+### Susa (ranks 1239 and 1240)
+
+* The palace's walls, roofs and gate are estimates above the published plan.
+* The fire under Artaxerxes I is set at 440 BCE, and the repair under Artaxerxes II at 390 BCE. The slider has no stop between the repair and the palace's end.
+* The year the ruins became a mound, 640 CE, is an estimate. So is 1908 for the cleared walls.
+* The castle's heights are estimates.
+* The Acropolis, the Royal City and Daniel's tomb are left out.
+
+### Chogha Zanbil (rank 1241)
+
+* The storeys above the second are gone. Their heights share out the published total of 53 m.
+* Of the three walls round the tower, only the inner one is shown.
+* The year it had become a hill, 200 CE, is an estimate.
+
+### Palace of Ardashir, Firuzabad (rank 1242)
+
+* The front's upper wall and its round arch are estimates.
+* The year of the ruin, 1000 CE, stands for a slow change.
+* The spring pool in front, the round city of Gur, the fort on the cliff and the other places on this list are left out.
+
+### Takht-e Soleyman (rank 1243)
+
+* The stone wall and the fire temple were built over a century or more. The game shows them from 500 CE.
+* The halls round the fire and the Mongol halls follow the published plan only roughly. All heights are estimates.
+* The lake is drawn at the same level at every date.
+
+### Shushtar (ranks 1244 and 1245)
+
+* The bridge's bends are simplified, and its place was set from the modern bridge beside it.
+* The arches of the first bridge are drawn pointed, as the last repairs left them.
+* The mills show from 1840, when the dam above them was rebuilt. Older mills stood here, but nobody has drawn them.
+* The gorge is about 10 m deep in the game. The number and places of the mills and falls are estimates.
+* The Gargar canal, the Mizan dam and Salasel Castle are left out.
+
+### Hegmataneh (rank 1246)
+
+* Only the Parthian town is shown. The Medes' capital has not been found on the hill.
+* The town's start, 200 BCE, and its end, 300 CE, are estimates. So is the way its grid points.
+* The year, size and place of the roof are estimates.
+
+### Shahr-i Sokhta (rank 1247)
+
+* One group of rooms round the large building stands for a town of 80 ha or more.
+* The plan of the building and the houses is a guess.
+* The few people who came back about 2100 BCE are not shown.
+
+### Kaldar Cave (rank 1248)
+
+* One cave stands for the whole Khorramabad Valley, which has five caves and a rock shelter on the list.
+* The rock's shape and the way the cave opens are estimates. Its length, width and height are published.
+* The first fires were lit about 52,000 BCE, but landmarks can start no earlier than 24,000 BCE. The youngest charcoal is from about 21,000 BCE, before the game's ice age stop, so the slider never shows the fires.
+
+### Citadel of Bam (rank 1249)
+
+* The walls are drawn at their 16th-century size from 400 CE on.
+* Houses are placed by guess along the main street. The bazaar, the mosque and the stables are not told apart.
+* The outer town and the underground channels are left out.

@@ -1010,3 +1010,10 @@ Aphrodisias, Sardis, Xanthos and Letoon, Gordion, Arslantepe, Ani, Göreme and D
 theatres with the Greek kit. `mod.rs` adds parts later groups can reuse: `mound` and `heap` for solid
 hills of any profile, `relief` for shapes standing out from a wall, `arch` for round and pointed
 openings, and `placed` for anything turned to a bearing.
+
+**The Persian empires (ranks 1236 to 1249)** are the third group: Persepolis, the Tomb of Cyrus, Bisotun,
+Susa, Chogha Zanbil, Firuzabad, Takht-e Soleyman, Shushtar, Hegmataneh, Shahr-i Sokhta, Kaldar Cave and
+Bam. The models are in [`world/persia/`](../../crates/timefly_landmarks/src/world/persia/mod.rs). `mod.rs`
+adds parts for mud-brick places that later groups can reuse: `room` for a room with doors in any wall,
+`teeth` for stepped battlements, `climb` for flights of steps, `cupola`, `bay` for deep arched niches and
+`pierced` for a wall with an opening of any outline.
