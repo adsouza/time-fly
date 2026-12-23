@@ -60,6 +60,7 @@ use bevy::render::render_resource::{
 use bevy::render::storage::ShaderBuffer;
 use bevy::shader::{ShaderDefVal, ShaderRef};
 use bytemuck::{Pod, Zeroable};
+use timefly_core::flight::bed::BedGround;
 use timefly_core::geo::RenderDir;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::region::biome::{
@@ -75,6 +76,7 @@ pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
 use super::ground_tiles::{SAVED_TABLE, SavedImages};
 use super::view::ViewRanges;
 
+use crate::application::view::BedView;
 use crate::scene::REGION_SUN_DIRECTION;
 use crate::scene::add_noise_shader;
 
@@ -88,6 +90,8 @@ pub const TERRAIN_PREPASS_SHADER: Handle<Shader> =
 /// `terrain_cdlod.wesl`: the shared CDLOD vertex math (imported by the two above).
 pub const TERRAIN_CDLOD_SHADER: Handle<Shader> =
     uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e13");
+/// `bed.wesl`: what the ground is under water, imported as `package::bed`.
+pub const BED_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e2b");
 /// `snowline.wesl`: the snowline (`snowline_m`), imported as `package::snowline`.
 pub const SNOWLINE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e15");
 
@@ -592,7 +596,7 @@ fn every_point_within_reach_walks_its_record_and_far_points_walk_few() {
 }
 
 /// Bytes of [`TerrainParams`]: the patch array starts here.
-pub const TERRAIN_PARAMS_BYTES: usize = 96;
+pub const TERRAIN_PARAMS_BYTES: usize = 144;
 /// Bytes of one [`PatchInstance`] (the array stride).
 pub const PATCH_INSTANCE_BYTES: usize = 32;
 
@@ -634,6 +638,13 @@ pub struct TerrainParams {
     /// ([`ViewRanges::first_cascade_m`]): the prepass draws the detail relief into that cascade
     /// only (M4 Task 5, ruling R5-4); 0 until the ranges are set, which draws it into none.
     pub shading: [f32; 4],
+    /// What the bed is made of while the nymph is under water (`BedGround` in `bed.wesl`):
+    /// `[mud, sand, gravel, the ripples' way]` in the shallows...
+    pub bed_shallow: [f32; 4],
+    /// ...`[mud, sand, gravel, algae]` in the deep...
+    pub bed_deep: [f32; 4],
+    /// ...and `[from m, to m, 1, 0]`, the depths between them; zeros in the air.
+    pub bed_depths: [f32; 4],
 }
 
 impl TerrainParams {
@@ -676,6 +687,7 @@ impl TerrainParams {
             apron: field(&grid.apron, e1),
             origin: [0.0; 4],
             shading: [0.0, 0.0, 1.0, 0.0],
+            ..default()
         }
         .with_origin([settings.centre_cells(); 2])
     }
@@ -720,6 +732,30 @@ impl TerrainParams {
     pub fn with_camera(self, camera: Vec3) -> TerrainParams {
         TerrainParams {
             camera: [camera.x, camera.y, camera.z, 0.0],
+            ..self
+        }
+    }
+
+    /// The same header over `bed`, or the ground above the water.
+    pub fn with_bed(self, bed: Option<&BedView>) -> TerrainParams {
+        let Some(bed) = bed else {
+            return TerrainParams {
+                bed_shallow: [0.0; 4],
+                bed_deep: [0.0; 4],
+                bed_depths: [0.0; 4],
+                ..self
+            };
+        };
+        let BedGround {
+            shallow: [mud, sand, gravel],
+            deep: [deep_mud, deep_sand, deep_gravel],
+            from_m,
+            to_m,
+        } = bed.ground;
+        TerrainParams {
+            bed_shallow: [mud, sand, gravel, bed.ripples],
+            bed_deep: [deep_mud, deep_sand, deep_gravel, bed.algae],
+            bed_depths: [from_m, to_m, 1.0, 0.0],
             ..self
         }
     }
@@ -1460,7 +1496,7 @@ pub fn no_rail_cuts() -> ShaderBuffer {
 /// asset root. `terrain_cdlod.wesl` registers as the WESL module `package::terrain_cdlod`,
 /// `noise.wesl` as `package::noise` (`import package::noise::gradient_noise3;`) and
 /// `snowline.wesl` as `package::snowline`, `planet.wesl` as `package::planet`, `waves.wesl`
-/// as `package::waves` and `stream.wesl` as `package::stream`.
+/// as `package::waves`, `stream.wesl` as `package::stream` and `bed.wesl` as `package::bed`.
 pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     add_noise_shader(shaders);
     crate::scene::add_daylight_shader(shaders);
@@ -1471,6 +1507,10 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
     let snowline = Shader::from_wesl(
         include_str!("../../assets/shaders/snowline.wesl"),
         "embedded://timefly/snowline.wesl",
+    );
+    let bed = Shader::from_wesl(
+        include_str!("../../assets/shaders/bed.wesl"),
+        "embedded://timefly/bed.wesl",
     );
     let waves = Shader::from_wesl(
         include_str!("../../assets/shaders/waves.wesl"),
@@ -1497,6 +1537,7 @@ pub fn add_terrain_shaders(shaders: &mut Assets<Shader>) {
         "embedded://timefly/terrain_prepass.wesl",
     );
     let _ = shaders.insert(PLANET_SHADER.id(), planet);
+    let _ = shaders.insert(BED_SHADER.id(), bed);
     let _ = shaders.insert(SNOWLINE_SHADER.id(), snowline);
     let _ = shaders.insert(WAVES_SHADER.id(), waves);
     let _ = shaders.insert(STREAM_SHADER.id(), stream);
@@ -1905,19 +1946,16 @@ mod tests {
             (offset_of!(TerrainParams, apron), "apron"),
             (offset_of!(TerrainParams, origin), "origin"),
             (offset_of!(TerrainParams, shading), "shading"),
+            (offset_of!(TerrainParams, bed_shallow), "bed_shallow"),
+            (offset_of!(TerrainParams, bed_deep), "bed_deep"),
+            (offset_of!(TerrainParams, bed_depths), "bed_depths"),
         ];
         // The shader declares the same fields, in the same order, as 16-byte vectors.
         let wesl = wesl_fields("TerrainParams");
         assert_eq!(wesl.len(), header.len());
         for (i, ((offset, name), (wname, wtype))) in header.iter().zip(&wesl).enumerate() {
-            let slot = if i == 7 { 9 } else { i };
-            assert_eq!((*offset, *name), (16 * slot, wname.as_str()));
-            let expected = if i >= 6 {
-                "array<vec4<f32>, 3>"
-            } else {
-                "vec4<f32>"
-            };
-            assert_eq!(wtype, expected, "{wname}");
+            assert_eq!((*offset, *name), (16 * i, wname.as_str()));
+            assert_eq!(wtype, "vec4<f32>", "{wname}");
         }
         assert_eq!(
             wesl_fields("PatchInstance"),

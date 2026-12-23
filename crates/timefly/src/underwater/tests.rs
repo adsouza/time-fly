@@ -228,6 +228,7 @@ fn app() -> App {
         .init_asset::<SkyMaterial>()
         .init_asset::<crate::water::WaterMaterial>()
         .init_asset::<UnderwaterMaterial>()
+        .init_asset::<submerged::SubmergedMaterial>()
         .init_resource::<DiveState>();
     add_underwater_systems(&mut app);
     let (era, biome) = era_and_biome();
@@ -332,4 +333,93 @@ fn going_under_floods_the_view_and_coming_up_puts_the_air_back() {
         app.update();
         assert_eq!(look(&mut app), air);
     }
+}
+
+/// The bed's stones are laid round the nymph a few tiles a frame, follow it, and are gone in the
+/// air; the ground's paint is told what the bed is made of for as long.
+#[test]
+fn the_bed_is_laid_round_the_nymph() {
+    use crate::application::flight::FlyState;
+    use crate::application::view::DrawnRegion;
+    use timefly_core::terrain::LodSettings;
+
+    let mut app = app();
+    let world = app.world_mut();
+    let camera = world.spawn_empty().id();
+    world.insert_resource(DrawnRegion {
+        grid: region(),
+        camera,
+        settings: LodSettings::region(),
+        holds_cloud: false,
+    });
+    let swim_to = |app: &mut App, x: f64, y: f64| {
+        let world = app.world_mut();
+        world.insert_resource(FlyState {
+            pos_m: DVec3::new(x, y, 40.0),
+            ..default()
+        });
+        *world.resource_mut::<DiveState>() = DiveState {
+            dive: Dive::Under { held_s: 0.0 },
+            water: Some(at_depth(Water::Sea, -y)),
+            ..default()
+        };
+    };
+    let tiles = |app: &mut App| {
+        let world = app.world_mut();
+        world.query::<&bed::StoneTile>().iter(world).count()
+    };
+    swim_to(&mut app, 12.0, -28.0);
+    app.update();
+    let first = tiles(&mut app);
+    assert!((1..=6).contains(&first), "{first}");
+    assert!(app.world().resource::<BedHere>().0.is_some());
+    for _ in 0..40 {
+        app.update();
+    }
+    let all = tiles(&mut app);
+    assert!(all > 40, "{all}");
+    // They follow the nymph rather than pile up behind it.
+    swim_to(&mut app, 52.0, -28.0);
+    for _ in 0..40 {
+        app.update();
+    }
+    assert!(tiles(&mut app).abs_diff(all) < 12);
+    // Far above the bed there is nothing to see, and nothing in the air.
+    swim_to(&mut app, 52.0, -1.0);
+    app.world_mut().resource_mut::<DiveState>().water = Some(WaterHere {
+        murk: timefly_core::flight::dive::Murk {
+            sight_m: 5.0,
+            colour: [0.1; 3],
+        },
+        ..at_depth(Water::Sea, 1.0)
+    });
+    app.update();
+    app.update();
+    assert_eq!(tiles(&mut app), 0);
+    *app.world_mut().resource_mut::<DiveState>() = DiveState::default();
+    app.update();
+    assert_eq!(app.world().resource::<BedHere>().0, None);
+}
+
+/// `bed.wesl` and `daylight.wesl` keep to the core's rules and the region's sun.
+#[test]
+fn the_bed_shader_mirrors_the_rules() {
+    use timefly_core::flight::bed::{PATCH_SHIFT, ROCK_SLOPE_FROM, ROCK_SLOPE_TO};
+    let bed = include_str!("../../assets/shaders/bed.wesl");
+    for line in [
+        format!("const ROCK_SLOPE_FROM: f32 = {ROCK_SLOPE_FROM};"),
+        format!("const ROCK_SLOPE_TO: f32 = {ROCK_SLOPE_TO};"),
+        format!("const PATCH_SHIFT: f32 = {PATCH_SHIFT};"),
+    ] {
+        assert!(bed.contains(&line), "{line}");
+    }
+    let sun = REGION_SUN_DIRECTION.normalize();
+    let level = Vec2::new(sun.x, sun.z) / 1.33;
+    let lean = level / (1.0 - level.length_squared()).sqrt();
+    let daylight = include_str!("../../assets/shaders/daylight.wesl");
+    let line = format!(
+        "const SUN_LEAN: vec2<f32> = vec2<f32>({:.3}, {:.3});",
+        lean.x, lean.y
+    );
+    assert!(daylight.contains(&line), "{line}");
 }

@@ -2,7 +2,7 @@
 //! [`DiveState::view`] says the nymph is below the surface.
 //!
 //! The region stays the region: the bed, the hulls and the rocks keep their places and their
-//! materials, and what is above the water is hidden behind it. Three things change.
+//! materials, and what is above the water is hidden behind it. Four things change.
 //!
 //! - **The light and the murk** ([`flood_view`]). Every region material already fades into the
 //!   camera's `DistanceFog`, so the water is that fog: its colour the water's, dimmed with the
@@ -12,9 +12,15 @@
 //! - **The surface from below**: the region's water, made to be seen from above, is hidden, and
 //!   a disc round the eye shows Snell's window and the mirror round it.
 //! - **Specks** adrift in the water, which show that the nymph moves where nothing else is near.
+//! - **The bed** close by ([`bed`]): what it is made of, for the ground's paint (`bed.wesl`), and
+//!   its stones, in the material of everything that is only ever seen under water
+//!   ([`submerged`]).
 //!
-//! The last two share one material and shader (`underwater.wesl`). The froth that hides the
+//! The surface and the specks share one material and shader (`underwater.wesl`). The froth that hides the
 //! change is the cloud's (`crate::cloud`).
+
+mod bed;
+pub mod submerged;
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
@@ -33,6 +39,7 @@ use timefly_core::flight::dive::MAX_DEPTH_M;
 
 use crate::application::dive::{DiveState, WaterHere};
 use crate::application::schedule::FlySystems;
+use crate::application::view::BedHere;
 use crate::render_origin::RenderOrigin;
 use crate::scene::{REGION_AMBIENT, REGION_SUN_DIRECTION, RegionCamera, TERRAIN_LAYER, TerrainSun};
 use crate::sky::{NightPreview, RegionSky, SkyMaterial, SkyParams, camera_look, regional_sky};
@@ -222,8 +229,10 @@ pub fn water_look(water: &WaterHere) -> (DistanceFog, AmbientLight) {
     let (hue, daylight) = light_in(water);
     let fog = DistanceFog {
         color: linear_rgb(water.fog_colour()),
-        directional_light_color: Color::NONE,
-        // Read by the lit materials' shade floors (`daylight.wesl`); never zero, which says the air.
+        // No sun glow (its alpha is 0): its red carries the water's level instead, and its
+        // exponent the daylight, for the materials that ask (`daylight.wesl`).
+        directional_light_color: Color::linear_rgba(water.level_m as f32, 0.0, 0.0, 0.0),
+        // Never zero, which says the air.
         directional_light_exponent: -daylight.max(1e-3),
         falloff: falloff(water),
     };
@@ -294,15 +303,17 @@ impl Plugin for UnderwaterPlugin {
         );
         let _ = shaders.insert(UNDERWATER_SHADER.id(), shader);
         app.add_plugins(MaterialPlugin::<UnderwaterMaterial>::default());
+        submerged::register(app);
         add_underwater_systems(app);
     }
 }
 
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_underwater_systems(app: &mut App) {
+    app.init_resource::<BedHere>();
     app.add_systems(Startup, spawn_parts).add_systems(
         Update,
-        (flood_view, draw_parts)
+        (flood_view, draw_parts, bed::read_bed, bed::lay_stones)
             .chain()
             .after(FlySystems::Apply)
             .after(crate::sky::SkySystems),

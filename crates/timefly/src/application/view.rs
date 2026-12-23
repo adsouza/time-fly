@@ -5,6 +5,7 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
+use timefly_core::flight::bed::BedGround;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Cavity;
 use timefly_core::region::grid::RegionGrid;
@@ -84,6 +85,20 @@ impl Underground {
 /// nymph never goes under it.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct IceFloes(pub Vec<(DVec2, f64)>);
+
+/// What the bed is made of round the nymph; `None` in the air.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct BedHere(pub Option<BedView>);
+
+/// The bed's make-up, and how it is painted.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BedView {
+    pub ground: BedGround,
+    /// The way the sand's ripples run (radians).
+    pub ripples: f32,
+    /// How green its stones grow where light reaches (0 to 1).
+    pub algae: f32,
+}
 
 /// The system that rebuilds [`NearObstacles`]: after navigation has placed the fly, before
 /// the fly steps.

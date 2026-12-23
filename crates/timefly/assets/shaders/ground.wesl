@@ -24,7 +24,8 @@ import package::terrain_cdlod::{
     SURVEY_SHORE_TAG, TerrainBuffer, TerrainLook, TerrainParams, cdlod_vertex, fog_position,
     grid_index_of, origin_cells, to_local,
 };
-import package::daylight::{daylight_share, under_water};
+import package::bed::{BedGround, BedPoint, bed_look};
+import package::daylight::{caustics, daylight_share, under_water, water_depth};
 import package::natural::{
     NaturalDetail, natural_fade, natural_lod, natural_mix, natural_planar, natural_triplanar,
 };
@@ -476,7 +477,34 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // The natural surfaces' detail, near the camera only, under the snow.
     let natural_strength = (1.0 - smoothstep(NATURAL_RANGE_M.x, NATURAL_RANGE_M.y, footprint))
         * (1.0 - snow) * (1.0 - saved.shape.w);
-    if near && natural_strength > 0.0 {
+    let bed_here = under_water() && !wireframe && params.bed_depths.z > 0.0;
+    if bed_here {
+        // The nymph's bed takes the place of the region's paint, whose hue still shows.
+        let slope = length(shading_normal.xz) / max(shading_normal.y, 0.05);
+        let bed = bed_look(
+            BedGround(params.bed_shallow, params.bed_deep, params.bed_depths),
+            BedPoint(cell, offset, quad, water_depth(in.world_position.y), slope, footprint),
+        );
+        let paint = albedo / max(dot(albedo, LUMA), 1e-3) * dot(bed.albedo, LUMA);
+        albedo = mix(bed.albedo, paint, 0.25);
+        let stony = bed.shares.z + bed.shares.w;
+        let seen = 1.0 - smoothstep(NATURAL_RANGE_M.x, NATURAL_RANGE_M.y, footprint);
+        if stony > 0.05 && seen > 0.0 {
+            let height = in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief
+                + in.river_drop;
+            let detail = natural_fade(
+                natural_detail(
+                    vec3<f32>(0.0, 0.0, bed.shares.w), vec3<f32>(bed.shares.z, 0.0, 0.0),
+                    vec2<u32>(cell), offset, quad, height, footprint, shading_normal,
+                ),
+                stony * seen, shading_normal, GROUND_ROUGHNESS,
+            );
+            albedo *= detail.factor;
+            shading_normal = detail.normal;
+        }
+        shading_normal = normalize(shading_normal - vec3<f32>(bed.slope.x, 0.0, bed.slope.y));
+        roughness = GROUND_ROUGHNESS;
+    } else if near && natural_strength > 0.0 {
         // The terrain's own height: without the relief and the river floors' lowering.
         let height = in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief
             + in.river_drop;
@@ -521,6 +549,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     var out: FragmentOutput;
     let lit = apply_pbr_lighting(pbr_input);
     out.color = vec4<f32>(paint_light(lit.rgb, pbr_input.material.base_color.rgb, snow), lit.a);
+    out.color = vec4<f32>(out.color.rgb * caustics(in.world_position.xyz, shading_normal), out.color.a);
     pbr_input.world_position = vec4<f32>(fog_world, 1.0);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
     if wireframe {
