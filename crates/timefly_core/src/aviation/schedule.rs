@@ -91,6 +91,8 @@ pub struct Flight {
     pub pitch: f64,
     pub bank: f64,
     pub gear: f64,
+    /// On its stand, engines off.
+    pub parked: bool,
 }
 
 fn mix(mut h: u64, v: u64) -> u64 {
@@ -671,6 +673,7 @@ impl Airport {
         let p = s.point(if t.reversed { s.length - x } else { x }, stand.side * z);
         let h = s.dir * (along * heading.cos()) + s.dir.perp() * (stand.side * heading.sin());
         Some(Flight {
+            parked: (parked_from..=parked_to).contains(&now),
             slot: t.id,
             strip: t.strip,
             model: t.model,

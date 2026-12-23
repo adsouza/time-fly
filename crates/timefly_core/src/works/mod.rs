@@ -352,17 +352,20 @@ impl Works {
     /// Whether region-local `(x, z)` lies within `margin` metres of a work's reserved ground.
     pub fn within(&self, x: f64, z: f64, margin: f64) -> bool {
         let p = DVec2::new(x, z);
-        let mut ids: Vec<u32> = Vec::new();
-        let (i0, j0) = bucket(p - margin);
-        let (i1, j1) = bucket(p + margin);
-        for j in j0..=j1 {
-            for i in i0..=i1 {
-                if let Some(b) = self.buckets.get(&(i, j)) {
-                    ids.extend(b);
-                }
-            }
-        }
-        ids.iter().any(|&k| self.works[k as usize].holds(p, margin))
+        self.candidates(p, margin)
+            .any(|k| self.works[k as usize].holds(p, margin))
+    }
+
+    /// The works whose buckets come within `r` of `centre`, one in several buckets as often: a
+    /// walk without a list, since placement asks for every plant and boulder.
+    fn candidates(&self, centre: DVec2, r: f64) -> impl Iterator<Item = u32> {
+        let (i0, j0) = bucket(centre - r);
+        let (i1, j1) = bucket(centre + r);
+        (j0..=j1)
+            .flat_map(move |j| (i0..=i1).map(move |i| (i, j)))
+            .filter_map(|at| self.buckets.get(&at))
+            .flatten()
+            .copied()
     }
 
     /// Whether a rectangle (region-local `centre`, unit `axis` of its first side, `half` sizes)
@@ -382,16 +385,7 @@ impl Works {
 
     /// The works whose buckets come within `r` of `centre`, each once.
     fn near(&self, centre: DVec2, r: f64) -> Vec<u32> {
-        let (i0, j0) = bucket(centre - r);
-        let (i1, j1) = bucket(centre + r);
-        let mut ids: Vec<u32> = Vec::new();
-        for j in j0..=j1 {
-            for i in i0..=i1 {
-                if let Some(b) = self.buckets.get(&(i, j)) {
-                    ids.extend(b);
-                }
-            }
-        }
+        let mut ids: Vec<u32> = self.candidates(centre, r).collect();
         ids.sort_unstable();
         ids.dedup();
         ids
@@ -473,7 +467,6 @@ impl Works {
         })
     }
 
-    /// The landmarks among the works.
     /// Whether region-local `(x, z)` lies in a landmark's precinct (the Giza plateau) or the open
     /// ground round a ground mark, where no house stands.
     pub fn in_precinct(&self, x: f64, z: f64) -> bool {
@@ -515,6 +508,7 @@ impl Works {
         })
     }
 
+    /// The landmarks among the works.
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
         self.works.iter().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),

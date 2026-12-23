@@ -2801,7 +2801,7 @@ fn check_hop_invariants(
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(256))]
+    #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(256)))]
 
     /// I1–I4 on every frame of random play near an edge: random wishes held for random spans
     /// (moments included), climb or descend held at random, and a neighbour job that is ready,

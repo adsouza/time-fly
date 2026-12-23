@@ -148,9 +148,6 @@ fn excavation_records(spec: &RegionSpec) -> Vec<GroundFeature> {
     records
 }
 
-/// A natural karst depression, with the extra excavation for the reflector only after
-/// construction. [Rim radius, lowest saddle, natural floor, excavated floor], in metres.
-/// The existing smooth, circular crater profile carries both the drawn and sampled ground.
 /// A radio telescope's karst sinkhole `[radius, rim, natural floor, built floor]`, where the
 /// stage has one.
 fn karst_basin(stage: &crate::landmarks::table::Stage) -> Option<[f32; 4]> {
@@ -160,6 +157,9 @@ fn karst_basin(stage: &crate::landmarks::table::Stage) -> Option<[f32; 4]> {
     }
 }
 
+/// A natural karst depression, with the extra excavation for the reflector only once `built`.
+/// `basin` is [rim radius, lowest saddle, natural floor, excavated floor], in metres. The
+/// smooth, circular crater profile carries both the drawn and sampled ground.
 fn reflector_basin(c: DVec2, basin: [f32; 4], built: bool) -> GroundFeature {
     let [radius, rim, natural, dug] = basin;
     let floor = if built { dug } else { natural };

@@ -11,7 +11,7 @@
 //! - **Existence.** A vessel exists only while its era range holds the shown age and its route
 //!   validates on that era's water ([`routes::validate_chain`] for rivers); a date or region
 //!   change despawns it before the new world shows (the shell, `crate::ships` in the app). Lakes,
-//!   coasts and sea lanes are routed in Task 20; until then only the river kits sail.
+//!   coasts and sea lanes are routed by [`lanes`].
 
 pub mod drawn;
 pub mod harbours;

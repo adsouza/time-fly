@@ -845,7 +845,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             },
             paint(0.82, 0.76, 0.62, 0.9),
         ),
-        // ---- Sea and lake types: they sail once Task 20 routes coasts, lanes and lakes. ----
+        // ---- Sea and lake types, sailing the coasts, lanes and lakes. ----
         // A long, low oared galley with a projecting bow, a raised stern, a square sail and a
         // canopy aft (the Thera flotilla).
         "bronze-age-galley" => VesselKit {
