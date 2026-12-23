@@ -931,7 +931,9 @@ impl Inputs {
         }
         // In the present day, heightless generic OHM outlines fall back to 4-6 m and block real
         // Overture / mapped skyline skyscrapers underneath them (e.g. FiDi and Midtown Manhattan).
+        // Ellis Island's halls have no newer outlines, so there they stay.
         if batch.layer == Layer::Buildings
+            && island_m.is_none()
             && batch.source.grid.spec.snapshot.0 <= 0.5
             && self.has_modern()
             && form == 0
