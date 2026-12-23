@@ -27717,17 +27717,262 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-bukhara": {
+      "first_pack": 4265,
+      "packs": 1,
+      "buildings": 12357,
+      "heights": {
+        "reported": 30,
+        "floors": 1403,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10976,
+        "default": 6,
+        "podium": 7,
+        "part_floors": 5,
+        "part_height": 14
+      },
+      "street_fits": {
+        "large": 157,
+        "conflicts": 31,
+        "fitted": 16,
+        "wings": 82
+      }
+    },
+    "model-shakhrisyabz": {
+      "first_pack": 4266,
+      "packs": 1,
+      "buildings": 3183,
+      "heights": {
+        "reported": 5,
+        "floors": 1036,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2146,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 31,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 10
+      }
+    },
+    "model-merv": {
+      "first_pack": 4267,
+      "packs": 1,
+      "buildings": 13737,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13690,
+        "default": 53
+      },
+      "street_fits": {
+        "large": 32,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 7
+      }
+    },
+    "model-kunya-urgench": {
+      "first_pack": 4268,
+      "packs": 1,
+      "buildings": 332,
+      "heights": {
+        "reported": 6,
+        "floors": 80,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 249,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 3,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-nisa": {
+      "first_pack": 4269,
+      "packs": 1,
+      "buildings": 11681,
+      "heights": {
+        "reported": 0,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11621,
+        "default": 64
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 10
+      }
+    },
+    "model-turkistan": {
+      "first_pack": 4270,
+      "packs": 3,
+      "buildings": 37329,
+      "heights": {
+        "reported": 9,
+        "floors": 244,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 36518,
+        "default": 585,
+        "podium": 5,
+        "part_floors": 4,
+        "part_height": 8
+      },
+      "street_fits": {
+        "large": 66,
+        "conflicts": 10,
+        "fitted": 9,
+        "wings": 41
+      }
+    },
+    "model-rabat-i-malik": {
+      "first_pack": 4273,
+      "packs": 1,
+      "buildings": 2600,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2581,
+        "default": 26
+      },
+      "street_fits": {
+        "large": 39,
+        "conflicts": 4,
+        "fitted": 2,
+        "wings": 10
+      }
+    },
+    "model-sarazm": {
+      "first_pack": 4274,
+      "packs": 1,
+      "buildings": 5139,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5127,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hulbuk": {
+      "first_pack": 4275,
+      "packs": 1,
+      "buildings": 8981,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8980,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-jam": {
+      "first_pack": 4276,
+      "packs": 1,
+      "buildings": 346,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23,
+        "default": 322
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-osh": {
+      "first_pack": 4277,
+      "packs": 3,
+      "buildings": 46533,
+      "heights": {
+        "reported": 17,
+        "floors": 780,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 45774,
+        "default": 41,
+        "podium": 5,
+        "part_floors": 15
+      },
+      "street_fits": {
+        "large": 193,
+        "conflicts": 43,
+        "fitted": 24,
+        "wings": 109
+      }
+    },
+    "model-shakpak-ata": {
+      "first_pack": 4280,
+      "packs": 1,
+      "buildings": 15,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tashkent-chorsu": {
+      "first_pack": 4281,
+      "packs": 2,
+      "buildings": 26117,
+      "heights": {
+        "reported": 144,
+        "floors": 3617,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 22452,
+        "default": 0,
+        "podium": 10,
+        "part_height": 68,
+        "part_floors": 112
+      },
+      "street_fits": {
+        "large": 135,
+        "conflicts": 64,
+        "fitted": 38,
+        "wings": 188
+      }
     }
   },
-  "buildings": 55450498,
-  "records": 56394267,
-  "bytes": 487647725,
+  "buildings": 55618848,
+  "records": 56563164,
+  "bytes": 489053715,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 316645,
-    "conflicts": 115496,
-    "fitted": 87537,
-    "wings": 408652
+    "large": 317333,
+    "conflicts": 115656,
+    "fitted": 87631,
+    "wings": 409113
   }
 }

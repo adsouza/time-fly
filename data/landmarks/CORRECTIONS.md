@@ -1986,3 +1986,70 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The slopes under the bridge are shaped to fit it.
 * The story that the engineer and his family stood under the first train is told everywhere, but isn't proven.
+
+### Po-i-Kalyan, Bukhara (rank 1534)
+
+* The mosque of 1127 beside the minaret is known from pieces only. Its shape is a guess.
+* The halls of the mosque are closed: a fly can't go in under the 288 domes yet.
+* The town's other monuments aren't modelled yet.
+
+### Ak-Saray, Shakhrisyabz (rank 1535)
+
+* The arch and the towers of 1396 are drawn far above what is left. How high they were is argued about.
+* The court is much shorter than the real one, which was about 240 m long.
+* The statue of Timur, which stands in the park behind it, is left out.
+
+### Tomb of Sultan Sanjar, Merv (rank 1536)
+
+* The mosque and the palace that stood beside it are left out.
+* The height of the blue outer dome is a guess from old writers.
+
+### Minaret of Kutlug Timur, Kunya-Urgench (rank 1537)
+
+* The mosque that stood round it is only a floor and some stumps, for its height isn't known.
+* The other tombs of Kunya-Urgench are left out.
+
+### Old Nisa (rank 1538)
+
+* The dome over the round hall is argued about: it may have had a wooden roof.
+* The rooms are drawn in a simpler plan.
+
+### Mausoleum of Khoja Ahmed Yasawi, Turkistan (rank 1539)
+
+* The writing in the tiles is drawn as lozenges.
+* The great bronze cauldron of the hall was away in Leningrad from 1935 to 1989, but is drawn at every stop.
+
+### Rabat-i Malik (rank 1540)
+
+* The place and the bearing are estimates from the road and the domed cistern across it, some 30 m either way.
+* The rooms behind the front are a guess.
+
+### Sarazm (rank 1541)
+
+* The houses stand closer together than the diggings, which are spread over a kilometre.
+* The heights, the doors and the roofs are guesses.
+
+### Palace of Hulbuk (rank 1542)
+
+* Only the later palace is drawn. The one before it, of about 800 to 950, isn't.
+* The rooms are drawn in a simpler plan.
+
+### Minaret of Jam (rank 1543)
+
+* The houses of 1194 are guesses. Robbers' pits, which cover the slopes today, are left out.
+* The two rivers that meet at its foot are too small for the world's river map, and aren't drawn.
+
+### Sulaiman-Too (rank 1544)
+
+* Only the little mosque on one of the five peaks is modelled. The caves with their museum and the carved rocks are left out.
+* The place on the ridge is an estimate.
+
+### Shakpak-Ata (rank 1545)
+
+* The rooms are a little larger than the real ones, so that a fly can turn round in them.
+* Its date isn't known: it may have been cut at any time from the 10th to the 16th century.
+
+### Chorsu Bazaar, Tashkent (rank 1546)
+
+* It stands for the modern buildings of Tashkent that joined the list together. The others aren't modelled yet, but for the TV tower.
+* The bazaar that stood here for centuries before 1980 isn't drawn.

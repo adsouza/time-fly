@@ -1227,3 +1227,10 @@ the Veresk Bridge. The models are in
 [`world/persia/later/`](../../crates/timefly_landmarks/src/world/persia/later/mod.rs). The qanat is a real tunnel, built
 with the kit of the mines ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)), and a fly can go into the dome of
 Soltaniyeh.
+
+**The Silk Road's oases (ranks 1534 to 1546)** are the thirtieth group: Po-i-Kalyan in Bukhara, Ak-Saray, the tomb of
+Sultan Sanjar in Merv, the minaret of Kutlug Timur, Old Nisa, the mausoleum of Khoja Ahmed Yasawi, Rabat-i Malik, Sarazm,
+the palace of Hulbuk, the minaret of Jam, the mosque on Sulaiman-Too, the rock mosque of Shakpak-Ata and the Chorsu
+bazaar in Tashkent. The models are in
+[`world/persia/later/oases/`](../../crates/timefly_landmarks/src/world/persia/later/oases/mod.rs). A fly can go into the
+tombs of Sanjar and Yasawi, Old Nisa's round hall, Shakpak-Ata and the bazaar.
