@@ -10,8 +10,8 @@ const PLINTH: [Colour; 3] = [[142, 108, 80], [131, 98, 73], [151, 118, 89]];
 const FLAG: [Colour; 3] = [[158, 141, 118], [147, 131, 110], [167, 151, 128]];
 const JOINT: Colour = [66, 52, 41];
 /// The black chlorite of the figures inside, and of the slabs they stand before.
-const CHLORITE: Colour = [70, 74, 74];
-const SLAB: Colour = [47, 49, 50];
+const CHLORITE: Colour = [114, 118, 114];
+const SLAB: Colour = [56, 58, 58];
 /// The yellowish sandstone of the figures outside.
 const YELLOW: Colour = [196, 166, 118];
 const CLOTH: Colour = [178, 34, 38];
@@ -637,12 +637,23 @@ fn hall(s: &mut Site, age: Age) {
     }
 }
 
-/// The ring of wedge stones round an opening's round head.
+/// The ring of wedge stones round an opening's round head, with mortar between them.
 fn voussoirs(s: &mut Site, at: impl Fn(f32, f32, f32) -> Vec3) {
     let n = s.steps(11, 7, 4);
     for i in 0..n {
         let turn = |t: f32| Vec2::from_angle(PI * t / n as f32);
         let (a, b) = (turn(i as f32 + 0.03), turn(i as f32 + 0.97));
+        let ends = [turn(i as f32), turn(i as f32 + 1.)];
+        let mortar = |r: f32, d: f32| ends.map(|e| at(e.x * r, SPRING + e.y * r, d));
+        let [front, back] = [-0.01, -0.3].map(|d| (mortar(ARCH + 0.012, d), mortar(0.64, d)));
+        let part = s.m.part(JOINT);
+        for ([a, b], [c, d], away) in [
+            (front.0, front.1, front.0[0] - back.0[0]),
+            (back.0, back.1, back.0[0] - front.0[0]),
+            (front.0, back.0, front.0[0] - front.1[0]),
+        ] {
+            face(part, &[a, b, d, c], away);
+        }
         let ring = [a * ARCH, a * 0.58, b * 0.58, b * ARCH];
         let [front, back] = [0.018, -0.325].map(|d| ring.map(|p| at(p.x, SPRING + p.y, d)));
         let mid = front.iter().chain(&back).sum::<Vec3>() / 8.;

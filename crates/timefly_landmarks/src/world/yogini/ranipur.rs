@@ -70,18 +70,18 @@ pub fn temple(s: &mut Site) {
 
 /// The bare rock the whole site stands on, swelling a little out of the ground.
 fn rock(s: &mut Site) {
-    let half = Vec2::new(27.4, 19.4);
+    let half = Vec2::new(27.8, 19.8);
     let n = s.steps(44, 24, 12);
     let edge = |i: usize| {
         let d = radial(i % n, n);
         // Between an ellipse and a rectangle, with a ragged rim.
         let square = (d.x.powi(4) + d.y.powi(4)).powf(-0.25);
-        d * half * square.min(1.12) * (0.88 + 0.12 * chance(3, i % n)) * 0.89
+        d * half * square * (0.95 + 0.05 * chance(3, i % n))
     };
     for i in 0..n {
         let b = s.m.part(ROCK);
         let (p, q) = (edge(i), edge(i + 1));
-        let (a, c) = (p * 0.94, q * 0.94);
+        let (a, c) = (p * 0.96, q * 0.96);
         let top = [Vec3::Y * FLOOR, point(a, FLOOR), point(c, FLOOR)];
         face(b, &top, Vec3::Y);
         let side = [
@@ -92,7 +92,7 @@ fn rock(s: &mut Site) {
         ];
         face(b, &side, point(p + q, 1.));
     }
-    for (x, z) in [(46., 22.), (36., 32.)] {
+    for (x, z) in [(49., 18.), (45., 28.), (36., 33.)] {
         s.m.collide(Vec3::Y * FLOOR / 2., Vec3::new(x, FLOOR, z));
     }
 }

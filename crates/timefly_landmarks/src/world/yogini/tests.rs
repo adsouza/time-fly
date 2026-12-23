@@ -132,6 +132,41 @@ fn the_rings_keep_their_measured_widths_and_heights() {
 }
 
 #[test]
+fn ranipur_stands_wholly_on_its_rock() {
+    let ground = crate::models::GROUND_TOP_M;
+    // The ring's foot, and the outer corners of the three shrines' platforms.
+    let ring = (0..72).map(|i| ranipur::RING + radial(i, 72) * (ranipur::OUTER + 0.3));
+    let shrines = [
+        [24.4, -1.],
+        [24.4, -4.3],
+        [10.3, -5.9],
+        [8.5, 14.4],
+        [5.5, 14.4],
+    ];
+    let feet: Vec<Vec2> = ring.chain(shrines.map(Vec2::from)).collect();
+    for lod in [Lod::Full, Lod::Mid] {
+        let m = temple(ranipur::ID, "goddesses", lod);
+        let rock: Vec<_> = m
+            .triangles()
+            .filter(|t| t.iter().all(|p| (p.y - ground).abs() < 1e-3))
+            .map(|t| t.map(|p| p.xz()))
+            .collect();
+        for p in &feet {
+            let on = rock.iter().any(|t| {
+                let turns = [0, 1, 2].map(|k| (t[(k + 1) % 3] - t[k]).perp_dot(*p - t[k]));
+                turns.iter().all(|x| *x >= 0.) || turns.iter().all(|x| *x <= 0.)
+            });
+            assert!(on, "{lod:?}: nothing under {p}");
+            let held = m.colliders.iter().any(|c| {
+                let away = (*p - c.centre.xz()).abs();
+                c.half.y <= ground && away.x <= c.half.x && away.y <= c.half.z
+            });
+            assert!(held, "{lod:?}: the fly falls through at {p}");
+        }
+    }
+}
+
+#[test]
 fn the_goddesses_are_carved_close_up_and_change_with_the_years() {
     let count = |m: &Model| m.triangles().count();
     for (id, phases) in TEMPLES {

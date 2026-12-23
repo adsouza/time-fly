@@ -591,7 +591,6 @@ fn body(b: &mut Chisel, c: &Carved) {
             ],
         );
     }
-    // The ends of her sash hang between her legs.
     if c.pose == Pose::Seat {
         // The cushion she sits on.
         limb(
@@ -604,14 +603,12 @@ fn body(b: &mut Chisel, c: &Carved) {
             ],
         );
     } else {
-        limb(
-            b,
-            4,
-            &[
-                (p.hips + v(0., -0.02, 0.055), [0.018, 0.01]),
-                (v(p.hips.x * 0.6, 0.2, 0.05), [0.012, 0.006]),
-            ],
-        );
+        // The short cloth about her hips.
+        let cloth = [
+            (p.hips - Vec3::Y * 0.085, [0.128, 0.086]),
+            (p.hips + Vec3::Y * 0.002, [0.112, 0.073]),
+        ];
+        tube(b, 8, &cloth, [true, false]);
     }
     if c.hurt != Hurt::Waist {
         arms(b, c, p.chest);
