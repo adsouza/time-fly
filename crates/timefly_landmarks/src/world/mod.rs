@@ -51,6 +51,7 @@ mod khewra;
 mod khorsabad;
 mod knossos;
 mod konark;
+mod lanka;
 mod levant;
 mod lima;
 mod linzi;
@@ -350,6 +351,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| stupas::build(s, id))
         .or_else(|| mandirs::build(s, id))
         .or_else(|| rajput::build(s, id))
+        .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

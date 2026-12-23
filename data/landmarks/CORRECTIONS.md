@@ -1259,3 +1259,59 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The harm done to this house in the fighting is a guess.
 * The lodge's height and roof are estimates.
+
+### Ruwanwelisaya, Anuradhapura (rank 1402)
+
+* Its height before 1940 is not known. The first dome is drawn 82 m high.
+* The mound in the forest years is a guess.
+
+### Jetavanaramaya, Anuradhapura (rank 1403)
+
+* The spire of the first stupa is an estimate.
+* Abhayagiri and the other monasteries of the World Heritage site are left out.
+
+### Sacred Quadrangle, Polonnaruwa (rank 1404)
+
+* Only stumps of most of the twelve buildings are left, so their first roofs are guesses.
+* The royal palace and the northern monasteries are left out.
+
+### Gal Vihara, Polonnaruwa (rank 1405)
+
+* The brick houses over the statues are known only from sockets in the rock.
+* The faces are simplified.
+
+### Cave Temple of Dambulla (rank 1406)
+
+* The caves have the sizes on record. The place of each statue inside them is simplified, and there are fewer than the real 150 or so.
+* The painted ceilings are rows of coloured dabs.
+* The stairs up the rock and the new temple at its foot are left out.
+
+### Temple of the Tooth, Kandy (rank 1407)
+
+* The game draws no Kandy Lake, which the last king dug in 1807.
+* The rest of the old palace, including the queens' and kings' houses, is left out.
+
+### Galle Fort (rank 1408)
+
+* The bank behind the walls is drawn at one height.
+* The other eleven bastions are left out. The streets inside the fort are the surveyed ones.
+
+### Galle Lighthouse (rank 1409)
+
+* The iron lighthouse stood about 100 m from here. It is drawn on this bastion.
+
+### Bawbawgyi Stupa, Sri Ksetra (rank 1410)
+
+* The city's walls, moats and other stupas are left out, and so are the Pyu cities of Halin and Beikthano.
+* The date is somewhere in the 5th to the 7th century.
+
+### Adam's Peak (rank 1411)
+
+* The ground is shaped from today's heights, at about 100 m between points, so small cliffs are missing.
+* The long stairs up the mountain are left out.
+* It stands for the whole of the Central Highlands. Horton Plains and the Knuckles are left out.
+
+### Sinharaja Forest (rank 1412)
+
+* The giant tree is an example, not a known tree.
+* The birds are still figures.

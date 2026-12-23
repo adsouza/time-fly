@@ -332,7 +332,7 @@ impl Site<'_> {
     }
 
     /// A stone elephant that stands looking along `way`.
-    fn elephant(&mut self, c: Colour, p: Vec2, way: Vec2, lo: f32, h: f32) {
+    pub(super) fn elephant(&mut self, c: Colour, p: Vec2, way: Vec2, lo: f32, h: f32) {
         self.placed(p, way.to_angle(), |s| {
             for (x, z) in [(1., 1.), (1., -1.), (-1., 1.), (-1., -1.)] {
                 s.block(

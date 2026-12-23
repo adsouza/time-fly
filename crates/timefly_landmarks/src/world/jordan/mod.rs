@@ -50,7 +50,7 @@ const NONE: [f32; 2] = [0., 0.];
 impl Site<'_> {
     /// A half-round vault `t` thick over a room `[x, z, l, w]` (measured inside), its axis along
     /// `x`, or along `z` when `turned`, springing at `lo`. Its ends are walled up.
-    fn half_round(
+    pub(super) fn half_round(
         &mut self,
         c: Colour,
         [x, z, l, w]: [f32; 4],
