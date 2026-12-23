@@ -107132,6 +107132,1436 @@
           ]
         }
       ]
+    },
+    {
+      "id": "palmyra-bel-temple",
+      "outside_city": true,
+      "rank": 1250,
+      "group": "palmyra",
+      "name": "Temple of Bel, Palmyra",
+      "category": "religious sites",
+      "anchor": [
+        34.547314,
+        38.274072
+      ],
+      "yaw_deg": 2,
+      "footprint": {
+        "rect": [
+          206,
+          230
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-bel-temple",
+            "phase": "temple"
+          },
+          "caption": "a god's house in the middle of a vast court",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Bel (dedicated in AD 32, its court finished about the end of the first century; a court 205 by 210 m; the house of the god inside a ring of columns; a fort from 1132; cleared from 1929 to 1932; blown up on 30 August 2015, but for its doorway)",
+            "https://smarthistory.org/temple-of-bel-palmyra (the plan, the side door and the stepped battlements)",
+            "https://whc.unesco.org/en/list/23/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the court was done; the roof, the porches and the gate's heights"
+          ]
+        },
+        {
+          "from": 1132,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-bel-temple",
+            "phase": "fort"
+          },
+          "caption": "a walled village inside an old temple court",
+          "top_m": 19.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Bel (dedicated in AD 32, its court finished about the end of the first century; a court 205 by 210 m; the house of the god inside a ring of columns; a fort from 1132; cleared from 1929 to 1932; blown up on 30 August 2015, but for its doorway)",
+            "Builder's estimates: every house, and which columns stood"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-bel-temple",
+            "phase": "cleared"
+          },
+          "caption": "a temple alone in its court, the village cleared away",
+          "top_m": 19.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Bel (dedicated in AD 32, its court finished about the end of the first century; a court 205 by 210 m; the house of the god inside a ring of columns; a fort from 1132; cleared from 1929 to 1932; blown up on 30 August 2015, but for its doorway)",
+            "https://smarthistory.org/temple-of-bel-palmyra (the plan, the side door and the stepped battlements)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high each stretch of the court's wall stands"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-bel-temple",
+            "phase": "rubble"
+          },
+          "caption": "one tall doorway above the fallen stones",
+          "top_m": 16.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Bel (dedicated in AD 32, its court finished about the end of the first century; a court 205 by 210 m; the house of the god inside a ring of columns; a fort from 1132; cleared from 1929 to 1932; blown up on 30 August 2015, but for its doorway)",
+            "Builder's estimates: where the stones lie"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palmyra-arch",
+      "outside_city": true,
+      "rank": 1251,
+      "group": "palmyra",
+      "name": "Monumental Arch, Palmyra",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.550123,
+        38.270532
+      ],
+      "yaw_deg": 306,
+      "footprint": {
+        "rect": [
+          130,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          34.550155,
+          38.269814
+        ],
+        "rect": [
+          640,
+          250
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 211,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-arch",
+            "phase": "street"
+          },
+          "caption": "a three-sided arch where the street of columns bends",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monumental_Arch_of_Palmyra (three-sided, where the street bends; about 193 to 211; put in order in the 1930s; blown up in October 2015)",
+            "https://en.wikipedia.org/wiki/Great_Colonnade_at_Palmyra",
+            "https://whc.unesco.org/en/list/23/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the emperor's reign; every height; the shops"
+          ]
+        },
+        {
+          "from": 800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-arch",
+            "phase": "sand"
+          },
+          "caption": "an arch and broken columns in the sand",
+          "top_m": 17.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Colonnade_at_Palmyra",
+            "Builder's estimates: the year; which columns stood"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-arch",
+            "phase": "cleared"
+          },
+          "caption": "an arch and a street of columns in the desert",
+          "top_m": 17.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monumental_Arch_of_Palmyra (three-sided, where the street bends; about 193 to 211; put in order in the 1930s; blown up in October 2015)",
+            "https://en.wikipedia.org/wiki/Great_Colonnade_at_Palmyra",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the 1930s; which columns stand"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-arch",
+            "phase": "fallen"
+          },
+          "caption": "two piers left of a three-sided arch",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monumental_Arch_of_Palmyra (three-sided, where the street bends; about 193 to 211; put in order in the 1930s; blown up in October 2015)",
+            "Builder's estimates: how much of each pier stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palmyra-theatre",
+      "outside_city": true,
+      "rank": 1252,
+      "group": "palmyra",
+      "name": "Roman Theatre, Palmyra",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.550631,
+        38.268773
+      ],
+      "yaw_deg": 33,
+      "footprint": {
+        "rect": [
+          52,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-theatre",
+            "phase": "theatre"
+          },
+          "caption": "a small theatre, never quite finished",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_at_Palmyra (second century, never finished; an orchestra 23.5 m across and a stage 45.5 by 10.5 m; cleared of sand in the 1950s; its back wall blown up in January 2017 and rebuilt by the end of 2023)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the seats' rows and the back wall's height"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-theatre",
+            "phase": "sand"
+          },
+          "caption": "a theatre filled with sand",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_at_Palmyra (second century, never finished; an orchestra 23.5 m across and a stage 45.5 by 10.5 m; cleared of sand in the 1950s; its back wall blown up in January 2017 and rebuilt by the end of 2023)",
+            "Builder's estimates: the year and the depth of sand"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-theatre",
+            "phase": "cleared"
+          },
+          "caption": "a small theatre dug out of the sand",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_at_Palmyra (second century, never finished; an orchestra 23.5 m across and a stage 45.5 by 10.5 m; cleared of sand in the 1950s; its back wall blown up in January 2017 and rebuilt by the end of 2023)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the 1950s"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "palmyra-theatre",
+            "phase": "cleared"
+          },
+          "caption": "a stage wall broken in a war and built again",
+          "top_m": 11.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_at_Palmyra (second century, never finished; an orchestra 23.5 m across and a stage 45.5 by 10.5 m; cleared of sand in the 1950s; its back wall blown up in January 2017 and rebuilt by the end of 2023)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bosra-theatre",
+      "outside_city": true,
+      "rank": 1253,
+      "group": "bosra-theatre",
+      "name": "Roman Theatre, Bosra",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.517746,
+        36.481697
+      ],
+      "yaw_deg": 17,
+      "footprint": {
+        "rect": [
+          132,
+          148
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bosra-theatre",
+            "phase": "theatre"
+          },
+          "caption": "a theatre of black stone for 15,000 people",
+          "top_m": 24.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_at_Bosra (second century; 102 m across, about 15,000 seats, columns along the top; a fortress from 1000 to 1218; cleared between 1947 and 1970)",
+            "https://madainproject.com/roman_theatre_of_bosra (a stage 45 by 8 m between towers)",
+            "https://whc.unesco.org/en/list/22/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the outside's arches and the stage's roof"
+          ]
+        },
+        {
+          "from": 1218,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bosra-theatre",
+            "phase": "fort"
+          },
+          "caption": "a fortress wrapped round a theatre",
+          "top_m": 25.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_at_Bosra (second century; 102 m across, about 15,000 seats, columns along the top; a fortress from 1000 to 1218; cleared between 1947 and 1970)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights and the houses inside"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bosra-theatre",
+            "phase": "cleared"
+          },
+          "caption": "a theatre hidden inside a fortress",
+          "top_m": 25.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_at_Bosra (second century; 102 m across, about 15,000 seats, columns along the top; a fortress from 1000 to 1218; cleared between 1947 and 1970)",
+            "https://madainproject.com/roman_theatre_of_bosra (a stage 45 by 8 m between towers)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much of the back wall's columns stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aleppo-citadel",
+      "outside_city": true,
+      "rank": 1254,
+      "group": "aleppo-old-city",
+      "name": "Citadel of Aleppo",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        36.199336,
+        37.162918
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          416,
+          318
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-citadel",
+            "phase": "temple"
+          },
+          "caption": "the storm god's temple on a hill",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Aleppo (a hill 50 m high, 450 by 325 m at its foot and 285 by 160 m on top; the storm god's temple from the middle of the third millennium BC; Seleucus's town after 333 BC; al-Zahir Ghazi's walls, moat and gate, 1193 to 1215; the throne hall of 1415 or so; the earthquake of 1822)",
+            "https://whc.unesco.org/en/list/21/",
+            "Builder's estimates: the year; the hill, drawn at its later size; the temple's height and the houses"
+          ]
+        },
+        {
+          "from": -300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-citadel",
+            "phase": "town"
+          },
+          "caption": "a Greek king's walled hilltop town",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Aleppo (a hill 50 m high, 450 by 325 m at its foot and 285 by 160 m on top; the storm god's temple from the middle of the third millennium BC; Seleucus's town after 333 BC; al-Zahir Ghazi's walls, moat and gate, 1193 to 1215; the throne hall of 1415 or so; the earthquake of 1822)",
+            "Builder's estimates: the year; the wall and the houses"
+          ]
+        },
+        {
+          "from": 1213,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-citadel",
+            "phase": "fort"
+          },
+          "caption": "a sultan's fortress behind a bridge and a crooked gate",
+          "top_m": 59.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Aleppo (a hill 50 m high, 450 by 325 m at its foot and 285 by 160 m on top; the storm god's temple from the middle of the third millennium BC; Seleucus's town after 333 BC; al-Zahir Ghazi's walls, moat and gate, 1193 to 1215; the throne hall of 1415 or so; the earthquake of 1822)",
+            "https://syriaphotoguide.com (the bridge's eight arches; the throne hall, 24 by 27 m; the barracks of 1834)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the palace, the houses and the towers' heights"
+          ]
+        },
+        {
+          "from": 1415,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-citadel",
+            "phase": "mamluk"
+          },
+          "caption": "a throne hall built on top of the gate",
+          "top_m": 60.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Aleppo (a hill 50 m high, 450 by 325 m at its foot and 285 by 160 m on top; the storm god's temple from the middle of the third millennium BC; Seleucus's town after 333 BC; al-Zahir Ghazi's walls, moat and gate, 1193 to 1215; the throne hall of 1415 or so; the earthquake of 1822)",
+            "https://syriaphotoguide.com (the bridge's eight arches; the throne hall, 24 by 27 m; the barracks of 1834)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' heights"
+          ]
+        },
+        {
+          "from": 1822,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-citadel",
+            "phase": "worn"
+          },
+          "caption": "walls and halls shaken down by an earthquake",
+          "top_m": 61.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Aleppo (a hill 50 m high, 450 by 325 m at its foot and 285 by 160 m on top; the storm god's temple from the middle of the third millennium BC; Seleucus's town after 333 BC; al-Zahir Ghazi's walls, moat and gate, 1193 to 1215; the throne hall of 1415 or so; the earthquake of 1822)",
+            "Builder's estimates: what fell"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-citadel",
+            "phase": "now"
+          },
+          "caption": "a mended fortress with a new open-air theatre",
+          "top_m": 60.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_Aleppo (a hill 50 m high, 450 by 325 m at its foot and 285 by 160 m on top; the storm god's temple from the middle of the third millennium BC; Seleucus's town after 333 BC; al-Zahir Ghazi's walls, moat and gate, 1193 to 1215; the throne hall of 1415 or so; the earthquake of 1822)",
+            "https://syriaphotoguide.com (the bridge's eight arches; the throne hall, 24 by 27 m; the barracks of 1834)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aleppo-great-mosque",
+      "outside_city": true,
+      "rank": 1255,
+      "group": "aleppo-old-city",
+      "name": "Great Mosque of Aleppo",
+      "category": "religious sites",
+      "anchor": [
+        36.199309,
+        37.156907
+      ],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [
+          104,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 717,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-great-mosque",
+            "phase": "first"
+          },
+          "caption": "a wide court beside the market street",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Aleppo (founded about 715 to 717; the minaret of 1090 to 1094, 45 m high, fallen in April 2013)",
+            "https://whc.unesco.org/en/list/21/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first mosque's look; only its place and its founding are known"
+          ]
+        },
+        {
+          "from": 1094,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-great-mosque",
+            "phase": "minaret"
+          },
+          "caption": "a tall carved minaret in the corner of the court",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Aleppo (founded about 715 to 717; the minaret of 1090 to 1094, 45 m high, fallen in April 2013)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hall's height and the fountains"
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aleppo-great-mosque",
+            "phase": "minaret"
+          },
+          "caption": "a minaret put up again stone by stone",
+          "top_m": 44.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Aleppo (founded about 715 to 717; the minaret of 1090 to 1094, 45 m high, fallen in April 2013)",
+            "https://english.enabbaladi.net (the mosque open again on 8 October 2026 with its minaret rebuilt)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-simeon",
+      "outside_city": true,
+      "rank": 1256,
+      "group": "saint-simeon",
+      "name": "Church of Saint Simeon",
+      "category": "religious sites",
+      "anchor": [
+        36.334054,
+        36.844201
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          120,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          36.33387,
+          36.844647
+        ],
+        "rect": [
+          420,
+          200
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-simeon",
+            "phase": "church"
+          },
+          "caption": "four halls round the pillar where a saint lived",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Simeon_Stylites (four halls round an eight-sided yard; finished about 490; a pillar 15 m high or more; a fort in the tenth century)",
+            "https://www.ancient-history-sites.com/?p=175249 (the halls' lengths)",
+            "https://whc.unesco.org/en/list/1348/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof over the yard, which may have been open, and the pillar's height, 18 m"
+          ]
+        },
+        {
+          "from": 990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-simeon",
+            "phase": "fort"
+          },
+          "caption": "a church inside a fortress wall",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Simeon_Stylites (four halls round an eight-sided yard; finished about 490; a pillar 15 m high or more; a fort in the tenth century)",
+            "Builder's estimates: the year; the towers and which roofs stood"
+          ]
+        },
+        {
+          "from": 1164,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "saint-simeon",
+            "phase": "ruin"
+          },
+          "caption": "roofless halls round the stump of a pillar",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Simeon_Stylites (four halls round an eight-sided yard; finished about 490; a pillar 15 m high or more; a fort in the tenth century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and which walls stand"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "saint-simeon",
+            "phase": "scarred"
+          },
+          "caption": "halls hurt by war and an earthquake",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_Saint_Simeon_Stylites (four halls round an eight-sided yard; finished about 490; a pillar 15 m high or more; a fort in the tenth century)",
+            "Builder's estimates: what fell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hatra-great-temple",
+      "outside_city": true,
+      "rank": 1257,
+      "group": "hatra-great-temple",
+      "name": "Hatra",
+      "category": "religious sites",
+      "anchor": [
+        35.588246,
+        42.717884
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          450,
+          326
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          35.58825,
+          42.71788
+        ],
+        "rect": [
+          700,
+          600
+        ],
+        "yaw_deg": 102,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 138,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hatra-great-temple",
+            "phase": "temples"
+          },
+          "caption": "high vaulted halls for the sun god, in a desert city",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hatra (a precinct of about 437 by 322 m; the vaulted halls; taken by the Persians in 240 to 241)",
+            "https://www.universalis.fr (the great sanctuary: 437 by 322 m, walled in 138; a front of about 100 m)",
+            "https://www.iranicaonline.org/articles/hatra (the vaulted halls and the temple in the outer court)",
+            "https://whc.unesco.org/en/list/277/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, from the wall round them; the smaller temples and every height"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hatra-great-temple",
+            "phase": "ruin"
+          },
+          "caption": "vaulted halls of an empty city",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hatra (a precinct of about 437 by 322 m; the vaulted halls; taken by the Persians in 240 to 241)",
+            "Builder's estimates: the year, and what had fallen"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hatra-great-temple",
+            "phase": "restored"
+          },
+          "caption": "vaulted halls put up again in the desert",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hatra (a precinct of about 437 by 322 m; the vaulted halls; taken by the Persians in 240 to 241)",
+            "https://www.iranicaonline.org/articles/hatra (the vaulted halls and the temple in the outer court)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and how far the work went"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ashur-ziggurat",
+      "outside_city": true,
+      "rank": 1258,
+      "group": "ashur-ziggurat",
+      "name": "Great Ziggurat, Ashur",
+      "category": "religious sites",
+      "anchor": [
+        35.460791,
+        43.262599
+      ],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [
+          98,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ashur-ziggurat",
+            "phase": "tower"
+          },
+          "caption": "the stepped tower of the god Ashur",
+          "top_m": 51.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Assur (settled from the third millennium BC, taken in 614 BC, dug from 1903 to 1914)",
+            "https://madainproject.com/assur (the ziggurat stands about 26 m high today, once at least twice that)",
+            "https://whc.unesco.org/en/list/1130/",
+            "Builder's estimates: the storeys, their colours and heights; the wall round it"
+          ]
+        },
+        {
+          "from": -614,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ashur-ziggurat",
+            "phase": "ruined"
+          },
+          "caption": "a tower crumbling after Assyria's fall",
+          "top_m": 33.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Assur (settled from the third millennium BC, taken in 614 BC, dug from 1903 to 1914)",
+            "Builder's estimates: its height"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ashur-ziggurat",
+            "phase": "mound"
+          },
+          "caption": "a bare hill above the Tigris",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Assur (settled from the third millennium BC, taken in 614 BC, dug from 1903 to 1914)",
+            "https://madainproject.com/assur (the ziggurat stands about 26 m high today, once at least twice that)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ashur-ziggurat",
+            "phase": "dug"
+          },
+          "caption": "a hill of mud brick with a tunnel in its side",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Assur (settled from the third millennium BC, taken in 614 BC, dug from 1903 to 1914)",
+            "https://madainproject.com/assur (the ziggurat stands about 26 m high today, once at least twice that)",
+            "https://whc.unesco.org/document/151822 (its state of conservation)",
+            "Builder's estimates: the tunnel's place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "erbil-citadel",
+      "outside_city": true,
+      "rank": 1259,
+      "group": "erbil-citadel",
+      "name": "Erbil Citadel",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        36.191,
+        44.0091
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          510,
+          510
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "erbil-citadel",
+            "phase": "town"
+          },
+          "caption": "a town on a hill of older towns",
+          "top_m": 19.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erbil_Citadel (430 by 340 m on top and 25 to 32 m high; the temple of Ishtar; about 100 houses make up its outer wall; a road cut through in 1960; people moved out in 2007)",
+            "https://whc.unesco.org/en/list/1437/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, the hill's height then and every house"
+          ]
+        },
+        {
+          "from": -680,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "erbil-citadel",
+            "phase": "temple"
+          },
+          "caption": "the goddess Ishtar's town, behind a strong wall",
+          "top_m": 37.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erbil_Citadel (430 by 340 m on top and 25 to 32 m high; the temple of Ishtar; about 100 houses make up its outer wall; a road cut through in 1960; people moved out in 2007)",
+            "Builder's estimates: the year; the temple's place, look and size; the wall"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "erbil-citadel",
+            "phase": "fort"
+          },
+          "caption": "a fortress town above a lower town",
+          "top_m": 40.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erbil_Citadel (430 by 340 m on top and 25 to 32 m high; the temple of Ishtar; about 100 houses make up its outer wall; a road cut through in 1960; people moved out in 2007)",
+            "Builder's estimates: the year; the wall, the towers and the houses"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "erbil-citadel",
+            "phase": "houses"
+          },
+          "caption": "a hundred tall houses make the town wall",
+          "top_m": 50.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erbil_Citadel (430 by 340 m on top and 25 to 32 m high; the temple of Ishtar; about 100 houses make up its outer wall; a road cut through in 1960; people moved out in 2007)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the houses' fronts and the ramp"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "erbil-citadel",
+            "phase": "now"
+          },
+          "caption": "a hilltop town, half empty, being mended",
+          "top_m": 58.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Erbil_Citadel (430 by 340 m on top and 25 to 32 m high; the temple of Ishtar; about 100 houses make up its outer wall; a road cut through in 1960; people moved out in 2007)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which houses inside have gone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "byblos-castle",
+      "outside_city": true,
+      "rank": 1260,
+      "group": "byblos",
+      "name": "Byblos Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        34.119856,
+        35.646459
+      ],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [
+          64,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1110,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "byblos-castle",
+            "phase": "castle"
+          },
+          "caption": "a castle made from a Roman city's stones",
+          "top_m": 29.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Byblos_Castle (twelfth century, from Roman stones; a keep in the middle of a walled square, with a ditch)",
+            "https://www.ancient-history-sites.com (the keep, 17.6 by 21.3 m)",
+            "https://whc.unesco.org/en/list/295/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the towers' and the keep's heights"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "byblos-castle",
+            "phase": "worn"
+          },
+          "caption": "a square keep above broken walls",
+          "top_m": 22.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Byblos_Castle (twelfth century, from Roman stones; a keep in the middle of a walled square, with a ditch)",
+            "https://www.ancient-history-sites.com (the keep, 17.6 by 21.3 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and how much of each wall stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "byblos-obelisk-temple",
+      "outside_city": true,
+      "rank": 1261,
+      "group": "byblos",
+      "name": "Temple of the Obelisks, Byblos",
+      "category": "religious sites",
+      "anchor": [
+        34.118876,
+        35.647236
+      ],
+      "yaw_deg": 154,
+      "footprint": {
+        "rect": [
+          24,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          34.118965,
+          35.646307
+        ],
+        "rect": [
+          240,
+          170
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "byblos-obelisk-temple",
+            "phase": "shrine"
+          },
+          "caption": "a small temple in a yard full of standing stones",
+          "top_m": 6.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Obelisks (about 1900 to 1600 BC; moved 40 m east by its digger, Maurice Dunand)",
+            "https://www.ancient-history-sites.com/?p=133100 (about 30 obelisks round a raised house)",
+            "https://whc.unesco.org/en/list/295/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the house's walls and roof; each stone's place. It stood 40 m west of here"
+          ]
+        },
+        {
+          "from": -1200,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "byblos-obelisk-temple",
+            "phase": "gone"
+          },
+          "caption": "buried under later streets",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Obelisks (about 1900 to 1600 BC; moved 40 m east by its digger, Maurice Dunand)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "byblos-obelisk-temple",
+            "phase": "dug"
+          },
+          "caption": "about thirty small obelisks round a raised floor",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Obelisks (about 1900 to 1600 BC; moved 40 m east by its digger, Maurice Dunand)",
+            "https://www.ancient-history-sites.com/?p=133100 (about 30 obelisks round a raised house)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; each stone's place and height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anjar",
+      "outside_city": true,
+      "rank": 1262,
+      "group": "anjar",
+      "name": "Anjar",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        33.73232,
+        35.93352
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          312,
+          372
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 715,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "anjar",
+            "phase": "city"
+          },
+          "caption": "a caliph's new town of shops and palaces",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anjar,_Lebanon (walls of 370 by 310 m, 2 m thick and 7 m high, with 40 towers; left after 744)",
+            "https://www.worldhistory.org/anjar/ (four gates, two streets of columns with shops, the palaces, mosque and baths; found in the 1940s)",
+            "https://lebanon.icomos.org/anjar/ (the palace, 59 by 70 m, and the smaller one)",
+            "https://whc.unesco.org/en/list/293/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses, the roofs and every height but the wall's"
+          ]
+        },
+        {
+          "from": 744,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "anjar",
+            "phase": "city"
+          },
+          "caption": "a caliph's new town, empty after thirty years",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anjar,_Lebanon (walls of 370 by 310 m, 2 m thick and 7 m high, with 40 towers; left after 744)",
+            "https://www.worldhistory.org/anjar/ (four gates, two streets of columns with shops, the palaces, mosque and baths; found in the 1940s)",
+            "Builder's estimates: how whole it still was"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "anjar",
+            "phase": "ruin"
+          },
+          "caption": "low walls along two empty streets",
+          "top_m": 9.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anjar,_Lebanon (walls of 370 by 310 m, 2 m thick and 7 m high, with 40 towers; left after 744)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "anjar",
+            "phase": "buried"
+          },
+          "caption": "a square of old walls in the fields",
+          "top_m": 3.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anjar,_Lebanon (walls of 370 by 310 m, 2 m thick and 7 m high, with 40 towers; left after 744)",
+            "Builder's estimates: the year, and what showed"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "anjar",
+            "phase": "dug"
+          },
+          "caption": "two streets of columns, and arches put up again",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anjar,_Lebanon (walls of 370 by 310 m, 2 m thick and 7 m high, with 40 towers; left after 744)",
+            "https://www.worldhistory.org/anjar/ (four gates, two streets of columns with shops, the palaces, mosque and baths; found in the 1940s)",
+            "https://lebanon.icomos.org/anjar/ (the palace, 59 by 70 m, and the smaller one)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which columns stand; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cedars-of-god",
+      "outside_city": true,
+      "rank": 1263,
+      "group": "cedars-of-god",
+      "name": "Cedars of God",
+      "category": "Natural wonders",
+      "anchor": [
+        34.243509,
+        36.04954
+      ],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [
+          204,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cedars-of-god",
+            "phase": "forest"
+          },
+          "caption": "part of a great forest, cut for ships and temples",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cedars_of_God (four trees 35 m high, 12 to 14 m round the trunk; a wall round the grove paid for by Queen Victoria in 1876; replanted since 1985)",
+            "https://whc.unesco.org/en/list/850/",
+            "Builder's estimates: every tree; the forest covered the whole mountain"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cedars-of-god",
+            "phase": "few"
+          },
+          "caption": "a last few old cedars on a bare mountain",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cedars_of_God (four trees 35 m high, 12 to 14 m round the trunk; a wall round the grove paid for by Queen Victoria in 1876; replanted since 1985)",
+            "Builder's estimates: the year; how many trees there were and where"
+          ]
+        },
+        {
+          "from": 1876,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cedars-of-god",
+            "phase": "walled"
+          },
+          "caption": "old cedars behind a wall that keeps goats out",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cedars_of_God (four trees 35 m high, 12 to 14 m round the trunk; a wall round the grove paid for by Queen Victoria in 1876; replanted since 1985)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every tree but the oldest, and the chapel's look"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cedars-of-god",
+            "phase": "grown"
+          },
+          "caption": "an old grove, with new cedars planted round it",
+          "top_m": 35.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cedars_of_God (four trees 35 m high, 12 to 14 m round the trunk; a wall round the grove paid for by Queen Victoria in 1876; replanted since 1985)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where each tree stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tripoli-fair",
+      "outside_city": true,
+      "rank": 1264,
+      "group": "tripoli-fair",
+      "name": "Rachid Karami Fair, Tripoli",
+      "category": "conventions & exhibitions",
+      "anchor": [
+        34.439174,
+        35.824884
+      ],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [
+          116,
+          246
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tripoli-fair",
+            "phase": "shells"
+          },
+          "caption": "a theatre dome and an arch, left bare by a war",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rachid_Karami_International_Fair (Oscar Niemeyer, from 1962; building stopped in 1975)",
+            "https://whc.unesco.org/document/192806 (the dome, 62 m across; the arch and the open-air theatre)",
+            "https://whc.unesco.org/en/list/1702/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the dome's and the arch's heights, the ramp and the stage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beaufort-castle",
+      "outside_city": true,
+      "rank": 1265,
+      "group": "beaufort-castle",
+      "name": "Beaufort Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        33.324358,
+        35.532096
+      ],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [
+          146,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1140,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beaufort-castle",
+            "phase": "castle"
+          },
+          "caption": "a castle on a cliff above the Litani",
+          "top_m": 28.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beaufort_Castle,_Lebanon (built from about 1139; besieged and broken in 1782; shaken in 1837; shelled in 1982; bombed in 2026)",
+            "https://whc.unesco.org/en/list/1810/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the towers. The lower ward is later"
+          ]
+        },
+        {
+          "from": 1782,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "beaufort-castle",
+            "phase": "ruin"
+          },
+          "caption": "a cliff castle broken by a siege",
+          "top_m": 18.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beaufort_Castle,_Lebanon (built from about 1139; besieged and broken in 1782; shaken in 1837; shelled in 1982; bombed in 2026)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much of each wall stands"
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "beaufort-castle",
+            "phase": "scarred"
+          },
+          "caption": "a broken castle, hit again by war",
+          "top_m": 18.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beaufort_Castle,_Lebanon (built from about 1139; besieged and broken in 1782; shaken in 1837; shelled in 1982; bombed in 2026)",
+            "Builder's estimates: what fell"
+          ]
+        }
+      ]
     }
   ]
 }

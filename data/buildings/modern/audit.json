@@ -23221,17 +23221,239 @@
         "fitted": 3,
         "wings": 16
       }
+    },
+    "model-palmyra": {
+      "first_pack": 3900,
+      "packs": 1,
+      "buildings": 6021,
+      "heights": {
+        "reported": 3,
+        "floors": 8,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5436,
+        "default": 574,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-bosra": {
+      "first_pack": 3901,
+      "packs": 1,
+      "buildings": 5990,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5612,
+        "default": 382
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 5
+      }
+    },
+    "model-aleppo-old-city": {
+      "first_pack": 3902,
+      "packs": 5,
+      "buildings": 69198,
+      "heights": {
+        "reported": 14,
+        "floors": 4,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 69200,
+        "default": 51,
+        "podium": 6,
+        "part_height": 15
+      },
+      "street_fits": {
+        "large": 123,
+        "conflicts": 49,
+        "fitted": 40,
+        "wings": 117
+      }
+    },
+    "model-saint-simeon": {
+      "first_pack": 3907,
+      "packs": 1,
+      "buildings": 5117,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4593,
+        "default": 524
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hatra": {
+      "first_pack": 3908,
+      "packs": 1,
+      "buildings": 1190,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1095,
+        "default": 95
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ashur": {
+      "first_pack": 3909,
+      "packs": 1,
+      "buildings": 11227,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11151,
+        "default": 76
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-erbil": {
+      "first_pack": 3910,
+      "packs": 7,
+      "buildings": 111122,
+      "heights": {
+        "reported": 2808,
+        "floors": 963,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 107633,
+        "default": 28,
+        "podium": 9,
+        "part_floors": 11,
+        "part_height": 39
+      },
+      "street_fits": {
+        "large": 417,
+        "conflicts": 110,
+        "fitted": 93,
+        "wings": 413
+      }
+    },
+    "model-byblos": {
+      "first_pack": 3917,
+      "packs": 1,
+      "buildings": 14477,
+      "heights": {
+        "reported": 4,
+        "floors": 47,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14401,
+        "default": 57
+      },
+      "street_fits": {
+        "large": 39,
+        "conflicts": 6,
+        "fitted": 6,
+        "wings": 38
+      }
+    },
+    "model-anjar": {
+      "first_pack": 3918,
+      "packs": 1,
+      "buildings": 15142,
+      "heights": {
+        "reported": 0,
+        "floors": 58,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14720,
+        "default": 370
+      },
+      "street_fits": {
+        "large": 24,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 10
+      }
+    },
+    "model-cedars-of-god": {
+      "first_pack": 3919,
+      "packs": 1,
+      "buildings": 2249,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2058,
+        "default": 190
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tripoli-fair": {
+      "first_pack": 3920,
+      "packs": 1,
+      "buildings": 14008,
+      "heights": {
+        "reported": 160,
+        "floors": 108,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 13732,
+        "default": 68
+      },
+      "street_fits": {
+        "large": 93,
+        "conflicts": 19,
+        "fitted": 15,
+        "wings": 75
+      }
+    },
+    "model-beaufort-castle": {
+      "first_pack": 3921,
+      "packs": 1,
+      "buildings": 10085,
+      "heights": {
+        "reported": 1,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9716,
+        "default": 371
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 7
+      }
     }
   },
-  "buildings": 52029393,
-  "records": 52964337,
-  "bytes": 458097292,
+  "buildings": 52295219,
+  "records": 53230738,
+  "bytes": 460319518,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 305401,
-    "conflicts": 112692,
-    "fitted": 85473,
-    "wings": 399486
+    "large": 306113,
+    "conflicts": 112884,
+    "fitted": 85634,
+    "wings": 400153
   }
 }

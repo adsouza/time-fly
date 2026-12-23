@@ -1,0 +1,138 @@
+[
+  {
+    "id": "palmyra",
+    "center": [
+      34.549,
+      38.2714
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "palmyra-bel-temple",
+      "palmyra-arch",
+      "palmyra-theatre"
+    ]
+  },
+  {
+    "id": "bosra",
+    "center": [
+      32.517746,
+      36.481697
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bosra-theatre"
+    ]
+  },
+  {
+    "id": "aleppo-old-city",
+    "center": [
+      36.199336,
+      37.162918
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "aleppo-citadel",
+      "aleppo-great-mosque"
+    ]
+  },
+  {
+    "id": "saint-simeon",
+    "center": [
+      36.334,
+      36.8439
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "saint-simeon"
+    ]
+  },
+  {
+    "id": "hatra",
+    "center": [
+      35.5883,
+      42.717
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "hatra-great-temple"
+    ]
+  },
+  {
+    "id": "ashur",
+    "center": [
+      35.4585,
+      43.261
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "ashur-ziggurat"
+    ]
+  },
+  {
+    "id": "erbil",
+    "center": [
+      36.191,
+      44.0091
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "erbil-citadel"
+    ]
+  },
+  {
+    "id": "byblos",
+    "center": [
+      34.1194,
+      35.6468
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "byblos-castle",
+      "byblos-obelisk-temple"
+    ]
+  },
+  {
+    "id": "anjar",
+    "center": [
+      33.7258,
+      35.9297
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "anjar"
+    ]
+  },
+  {
+    "id": "cedars-of-god",
+    "center": [
+      34.243509,
+      36.04954
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cedars-of-god"
+    ]
+  },
+  {
+    "id": "tripoli-fair",
+    "center": [
+      34.4388,
+      35.825
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "tripoli-fair"
+    ]
+  },
+  {
+    "id": "beaufort-castle",
+    "center": [
+      33.324358,
+      35.532096
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "beaufort-castle"
+    ]
+  }
+]
