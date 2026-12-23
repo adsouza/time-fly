@@ -68,6 +68,12 @@ impl GroundChanges {
         self.roofs = tiles;
     }
 
+    /// Test hook: the changed areas, for those outside the terrain who tell them.
+    #[cfg(test)]
+    pub(crate) fn areas(&self) -> &[Rect] {
+        &self.areas
+    }
+
     pub(super) fn everywhere(&mut self) {
         self.areas
             .push(Rect::from_center_half_size(Vec2::ZERO, Vec2::splat(1e7)));

@@ -251,4 +251,49 @@ mod tests {
         let bare = ReadError::from(serde_json::from_str::<u8>("x").unwrap_err());
         assert!(bare.row().is_none() && std::error::Error::source(&bare).is_some());
     }
+
+    #[test]
+    fn every_fault_says_what_is_wrong() {
+        let json = serde_json::from_str::<u8>("x").unwrap_err();
+        let json_text = json.to_string();
+        let faults = [
+            (Fault::Json(json), json_text.as_str()),
+            (Fault::inflate("bad frame"), "zstd: bad frame"),
+            (
+                Fault::Header("lakes"),
+                "not a lakes file (bad magic or header)",
+            ),
+            (
+                Fault::Version {
+                    found: 1,
+                    expected: 2,
+                },
+                "version 1, expected 2",
+            ),
+            (Fault::Truncated { at: 7 }, "truncated at byte 7"),
+            (
+                Fault::Length {
+                    found: 3,
+                    expected: 4,
+                },
+                "3 bytes, expected 4",
+            ),
+            (Fault::Missing("name"), "no valid \"name\""),
+            (
+                Fault::Unknown {
+                    field: "kind",
+                    name: "pond".into(),
+                },
+                "unknown kind \"pond\"",
+            ),
+            (Fault::Place("the box".into()), "the box is off the globe"),
+            (Fault::Order("years"), "years out of order"),
+            (Fault::Duplicate, "listed twice"),
+            (Fault::Mismatch("two sizes".into()), "two sizes"),
+            (Fault::rule("too wide"), "too wide"),
+        ];
+        for (fault, text) in faults {
+            assert_eq!(fault.to_string(), text);
+        }
+    }
 }

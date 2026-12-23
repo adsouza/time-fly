@@ -101,3 +101,86 @@ pub(super) fn paint(
     features.set(&scene.grid, buffers.add(buffer));
     atlas.tiles = ids;
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use bevy::math::DVec3;
+    use timefly_core::region::grid::RegionGrid;
+    use timefly_settlement::ranking::Ranking;
+
+    use super::*;
+    use crate::settlement::tiles::{ShownTile, TileLayout};
+    use crate::terrain::ground_tiles::GroundChanges;
+    use crate::terrain::tests::scene::{region, scene_app};
+
+    /// A tile with a mapped roof in the survey cell `(x, 0)`, or with none.
+    fn tile(world: &mut World, roof: Option<i32>) -> ShownTile {
+        let mut layout = TileLayout::default();
+        if let Some(x) = roof {
+            Arc::make_mut(&mut layout.survey.roofs).cover(x, 0);
+        }
+        ShownTile {
+            kite_roofs: default(),
+            pens: default(),
+            layout: Arc::new(layout),
+            field: default(),
+            ranking: Ranking::of(&[], DVec3::ZERO),
+            obstacles: Arc::from([]),
+            entity: world.spawn_empty().id(),
+            full: Vec::new(),
+            block: Vec::new(),
+            occupied_slots: 0,
+        }
+    }
+
+    fn put(app: &mut App, ix: i64, roof: Option<i32>) {
+        let tile = tile(app.world_mut(), roof);
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown.insert(SettlementTileKey { ix, iz: 0 }, tile);
+    }
+
+    /// The rows the ground reads the roofs from after a frame, if it reads any.
+    fn painted(app: &mut App, grid: &Arc<RegionGrid>) -> Option<Handle<ShaderBuffer>> {
+        app.update();
+        let features = app.world().resource::<TerrainMappedFeatures>();
+        features.for_grid(grid).cloned()
+    }
+
+    #[test]
+    fn the_ground_is_painted_with_the_roofs_of_the_tiles_shown() {
+        let grid = region(40.7, -74.0, 2026, |_, _| 5.0);
+        let mut app = scene_app(&grid);
+        app.init_resource::<SettlementTiles>()
+            .init_resource::<GroundChanges>()
+            .add_systems(PostUpdate, paint);
+        // Tiles of no region, then of this one but without a mapped roof, paint nothing.
+        put(&mut app, 0, None);
+        assert_eq!(painted(&mut app, &grid), None);
+        app.world_mut().resource_mut::<SettlementTiles>().grid = Some(grid.clone());
+        assert_eq!(painted(&mut app, &grid), None);
+
+        put(&mut app, 1, Some(0));
+        let one = painted(&mut app, &grid).expect("the first roof is painted");
+        assert_eq!(app.world().resource::<GroundChanges>().areas().len(), 1);
+        assert_eq!(painted(&mut app, &grid), Some(one.clone()), "nothing new");
+        put(&mut app, 2, Some(40));
+        let two = painted(&mut app, &grid).expect("both roofs are painted");
+        assert_ne!(one, two);
+        assert_eq!(app.world().resource::<GroundChanges>().areas().len(), 2);
+
+        // The last roof gone, the ground goes back to its own features.
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles.shown.retain(|key, _| key.ix == 0);
+        assert_eq!(painted(&mut app, &grid), None);
+
+        // And so it does when the region is left.
+        put(&mut app, 1, Some(0));
+        assert!(painted(&mut app, &grid).is_some());
+        app.world_mut()
+            .remove_resource::<crate::region::ActiveRegion>();
+        app.update();
+        assert_eq!(painted(&mut app, &grid), None);
+    }
+}

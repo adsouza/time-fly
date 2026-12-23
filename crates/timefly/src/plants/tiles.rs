@@ -930,6 +930,27 @@ impl PlantTiles {
         true
     }
 
+    /// Test hook: `plants` placed as the tile `key`, without pools.
+    #[cfg(test)]
+    pub(super) fn put(&mut self, key: TileKey, entity: Entity, plants: &[Plant], shown: bool) {
+        let tile = PlacedTile {
+            key,
+            plants: Arc::from(plants),
+            entity,
+            pools: Vec::new(),
+            reach: Vec::new(),
+            refreshed_at: DVec3::ZERO,
+            refreshed_cap_m: NO_CAP_M,
+            refreshed_lod_scale: 1.0,
+            last_needed: 0,
+            shown,
+            distance_m: 0.0,
+            priority_m: 0.0,
+            order: 0,
+        };
+        self.tiles.insert(key, tile);
+    }
+
     /// The placed tiles, in no order.
     pub fn placed(&self) -> impl Iterator<Item = &PlacedTile> {
         self.tiles.values()

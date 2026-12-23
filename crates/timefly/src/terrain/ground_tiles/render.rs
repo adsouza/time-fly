@@ -320,3 +320,78 @@ fn draw(
         span.end(&mut pass);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::render::MainWorld;
+
+    use super::super::tests::{app_over_ground, lose_view};
+    use super::*;
+
+    /// [`extract`] from `app`'s world, as the render app runs it.
+    fn extract_from(app: &mut App, render: &mut World) {
+        let mut main = MainWorld::default();
+        std::mem::swap(&mut *main, app.world_mut());
+        render.insert_resource(main);
+        render.run_system_once(extract).unwrap();
+        let mut main = render.remove_resource::<MainWorld>().unwrap();
+        std::mem::swap(&mut *main, app.world_mut());
+    }
+
+    #[test]
+    fn the_pages_outlast_a_frame_that_wants_nothing_but_not_their_region() {
+        let mut app = app_over_ground();
+        app.update();
+        let mut render = World::new();
+        render.insert_resource(Drawing {
+            painted: Painted::default(),
+            tiles: None,
+            table: Vec::new(),
+            jobs: Vec::new(),
+            bind_groups: None,
+        });
+        extract_from(&mut app, &mut render);
+        let ground = app.world().resource::<GroundTiles>().wanted.clone();
+        let mut drawing = render.resource_mut::<Drawing>();
+        let tiles = drawing.tiles.as_mut().expect("the scene's ground");
+        assert!(tiles.wanted == ground && ground.seen > 0);
+        // Every tile in view is drawn.
+        let pace = || Pace {
+            height: 200.0,
+            reach: 200.0,
+            flies: false,
+            budget: 64,
+        };
+        while !tiles.pages.shows(&ground) {
+            tiles.pages.plan(&ground, &[], pace());
+        }
+
+        // The next frame keeps the pages.
+        app.update();
+        extract_from(&mut app, &mut render);
+        let shows = |render: &World| {
+            let tiles = render.resource::<Drawing>().tiles.as_ref();
+            tiles.map(|tiles| tiles.pages.shows(&ground))
+        };
+        assert_eq!(shows(&render), Some(true));
+
+        // Without a view nothing is wanted, and what changes meanwhile is noted.
+        lose_view(&mut app);
+        app.update();
+        extract_from(&mut app, &mut render);
+        assert_eq!(shows(&render), Some(true));
+        let tiles = render.resource::<Drawing>().tiles.as_ref().unwrap();
+        assert!(tiles.wanted.tiles.is_empty());
+        let everywhere = Rect::from_center_half_size(Vec2::ZERO, Vec2::splat(1e7));
+        let mut wanted = app.world_mut().resource_mut::<GroundTiles>();
+        wanted.changed.push(everywhere);
+        extract_from(&mut app, &mut render);
+        assert_eq!(shows(&render), Some(false));
+
+        // The region left, they go.
+        app.world_mut().remove_resource::<TerrainScene>();
+        extract_from(&mut app, &mut render);
+        assert_eq!(shows(&render), None);
+    }
+}
