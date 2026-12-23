@@ -1179,4 +1179,35 @@ mod tests {
             assert!(visible && submerged, "{animal:?}");
         }
     }
+
+    #[test]
+    fn a_bigger_animal_stirs_more_foam_and_a_crocodilian_none() {
+        let at = |p: DVec2, y: f64| DVec3::new(p.x, y, p.y).as_vec3();
+        let yaw = Quat::from_rotation_y(0.7);
+        let pose = Pose {
+            position: DVec2::new(3., -40.),
+            heading: DVec2::Y,
+            surface: 0.,
+            height: 0.,
+            pitch: 0.,
+            spray: None,
+            foam: 0.5,
+        };
+        let foam = |animal| foam_transform(animal, &pose, (&at, Vec3::new(0., 5., 0.), yaw));
+        for animal in [Animal::Alligator, Animal::Crocodile] {
+            assert!(foam(animal).is_none(), "{animal:?}");
+        }
+        let widths = [
+            Animal::Dolphin,
+            Animal::Shark,
+            Animal::Plesiosaur,
+            Animal::Whale,
+        ]
+        .map(|animal| {
+            let foam = foam(animal).unwrap();
+            assert_eq!(foam.rotation, yaw, "{animal:?} lies along its heading");
+            foam.scale.x
+        });
+        assert!(widths.is_sorted_by(|a, b| a < b), "{widths:?}");
+    }
 }
