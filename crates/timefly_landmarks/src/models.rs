@@ -477,7 +477,7 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
         P::Park(p) => super::park::park(p, lod),
         P::LondonEye(_) => Some(super::london_eye::build(lod)),
         P::LatticeTower(p) => super::lattice::lattice_tower(p, lod),
-        P::AbbeyMount(p) => super::abbey::abbey_mount(p, lod),
+        P::AbbeyMount(_) | P::Monastery(_) => abbey(params, lod),
         P::Causeway(p) => super::causeways::causeway(p, seat, lod),
         P::Dam(p) => super::dams::dam(p, lod),
         P::Mughal(p) => super::mughal::mughal(p, lod),
@@ -546,6 +546,15 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
             seat.approach_end_m,
             lod,
         )?),
+    }
+}
+
+/// A Cistercian abbey of the monasteries' table, or an abbey mount.
+fn abbey(params: &Params, lod: Lod) -> Option<Model> {
+    match params {
+        Params::Monastery(p) => super::world::abbey(p, lod),
+        Params::AbbeyMount(p) => super::abbey::abbey_mount(p, lod),
+        _ => None,
     }
 }
 

@@ -84,6 +84,21 @@ fn pen() -> impl Iterator<Item = Solid> {
     rails.chain(posts)
 }
 
+/// A friary's buildings, shares of its ground and of its bell turret's height: `[x, z]`, `[wide, deep]`,
+/// eaves and ridge. The preaching church along the street (`+z`) first, then the three ranges of
+/// the cloister behind it, round an open garth. They overlap where they meet, so no two share an edge.
+const FRIARY: [([f32; 2], [f32; 2], f32, f32); 4] = [
+    ([0., 0.33], [1., 0.32], 0.46, 0.74),
+    ([0., -0.4], [0.98, 0.2], 0.29, 0.44),
+    ([-0.4, -0.07], [0.18, 0.52], 0.28, 0.42),
+    ([0.4, -0.07], [0.18, 0.52], 0.28, 0.42),
+];
+/// Where its bell turret rises through the church's roof, and how wide it is.
+const FRIARY_TURRET: ([f32; 2], f32) = ([0.24, 0.33], 0.1);
+/// Its church door's surround, just proud of the street front. It stands in the middle, since a
+/// doorway is painted near a face's middle, and is narrow enough for the gap between two windows.
+const FRIARY_DOOR: Solid = Solid::new([0., 0.485], [0.03, 0.015], [0., 0.18]);
+
 /// The segments of an arena's or a theatre's ring of seating, `n` of twelve round the centre.
 const RING_SEGMENT: Solid = Solid::new([0., 0.367], [0.1025, 0.11], [0., 1.]);
 
@@ -96,6 +111,16 @@ pub fn open_solids(design: Design) -> Option<Vec<Solid>> {
     Some(match design {
         Stockyard => pen().collect(),
         FuelStation => fuel().collect(),
+        Friary | Greyfriars => {
+            let whole = |&([x, z], [w, d], _, ridge): &([f32; 2], [f32; 2], f32, f32)| {
+                Solid::new([x, z], [0.5 * w, 0.5 * d], [0., ridge])
+            };
+            let mut s: Vec<_> = FRIARY.iter().map(whole).collect();
+            let (at, w) = FRIARY_TURRET;
+            s.push(Solid::new(at, [0.6 * w; 2], [0., 1.]));
+            s.push(FRIARY_DOOR);
+            s
+        }
         FireStation => vec![
             Solid::new([0., 0.02], [0.5, 0.46], [0., 0.60]),
             Solid::new([0.34, -0.30], [0.13, 0.13], [0., 1.]),
@@ -464,6 +489,30 @@ fn civic(design: Design, b: &mut Builder) {
             cap.hip([0.12, 0.12], [0.01, 0.01], 0.85, 1., Roof);
             b.append(cap, 0., 0.44);
         }
+        Friary | Greyfriars => {
+            // Franciscan friaries (`friaries`): a long plain hall to preach in, with a small bell
+            // turret and no tower, and a cloister of low ranges behind it.
+            for (i, ([x, z], [w, d], eaves, ridge)) in FRIARY.into_iter().enumerate() {
+                // Windows are placed by the whole form's height, the turret's, and `Windows`
+                // would set them above these eaves: tall ones light the church, a low row the
+                // cloister's ranges.
+                b.openings = [Openings::Courtyard, Openings::Chapel][usize::from(i == 0)];
+                b.block([x, 0., z], [w, eaves, d], Wall);
+                let top = if w >= d { [w, 0.02] } else { [0.02, d] };
+                let mut roof = Builder::default();
+                roof.hip([w, d], top, eaves - 0.01, ridge, Roof);
+                b.append(roof, x, z);
+            }
+            let ([x, z], w) = FRIARY_TURRET;
+            b.openings = Openings::None;
+            b.block([x, 0.6, z], [w, 0.28, w], Wall);
+            let mut cap = Builder::default();
+            cap.hip([1.2 * w; 2], [0.01; 2], 0.87, 1., Roof);
+            b.append(cap, x, z);
+            b.openings = Openings::Door;
+            let [x, z] = FRIARY_DOOR.centre;
+            b.block([x, 0., z], FRIARY_DOOR.size(), Wall);
+        }
         FuelStation => {
             // The canopy on its posts over the pumps, the kiosk behind: an open form
             // (`open_solids`), so the fly passes under the canopy.
@@ -614,8 +663,8 @@ pub fn mesh(design: Design) -> Mesh {
     match design {
         Brownstone => return super::brownstone(false),
         StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
-        | WardHospital | Mosque | Synagogue | FireStation | PoliceStation | WaterTower
-        | RoofWaterTower | RoofBadgir => civic(design, &mut b),
+        | WardHospital | Friary | Greyfriars | Mosque | Synagogue | FireStation | PoliceStation
+        | WaterTower | RoofWaterTower | RoofBadgir => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.

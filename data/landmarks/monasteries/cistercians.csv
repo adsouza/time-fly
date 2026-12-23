@@ -1,0 +1,710 @@
+Monastery,Latitude,Longitude,City,Country,Administrative Region,Historical Region,Starting,Ending
+Rein,47.13,15.28,Seckau,Austria,Steiermark,STYRIA (AUSTRIA),1130,1958
+Heiligenkreuz,48.05,16.13,Vienne,Austria,Niederoesterreich,STYRIA (AUSTRIA),1135,2011
+Zwettl,48.61,15.2,Sanct Pölten,Austria,Niederoesterreich,STYRIA (AUSTRIA),1138,2011
+Baumgartemberg,48.2,14.74,Linz,Austria,Oberoesterreich,STYRIA (AUSTRIA),1142,1784
+Wilhering,48.32,14.17,Linz,Austria,Oberoesterreich,STYRIA (AUSTRIA),1146,1945
+Lilienfeld,48.01,15.59,St.Pölten,Austria,Niederoesterreich,STYRIA (AUSTRIA),1202,1790
+Engelszell,48.5,13.73,Linz,Austria,Oberoesterreich,STYRIA (AUSTRIA),1295,1925
+Neuberg,47.66,15.57,Seckau,Austria,Steiermark,STYRIA (AUSTRIA),1327,1786
+Säusenstein,48.19,15.11,Sanhippolytensi,Austria,Niederoesterreich,STYRIA (AUSTRIA),1338,1798
+Schlierbach,47.93,14.12,Linz,Austria,Oberoesterreich,STYRIA (AUSTRIA),1355,2011
+Wiener Neustadt,47.81,16.24,Wien,Austria,Niederoesterreich,STYRIA (AUSTRIA),1444,2011
+Viktring,46.58,14.26,Klagenfurt,Austria,Kaernten,TYROLE-TRENTINO-ALTO-ADIGE ,1142,1786
+Stams,47.27,10.98,Innsbruck,Austria,Tirol,TYROLE-TRENTINO-ALTO-ADIGE ,1173,1946
+Aulne,50.36,4.33,Tournay,Belgium,Hainaut,REGION WALLONNE,1098,1794
+Orval,49.63,5.34,Trèves,Belgium,Luxembourg ,REGION WALLONNE,1098,1927
+Clairefontaine,49.78,5.06,Bouillon,Belgium,Luxembourg ,REGION WALLONNE,1132,1791
+Villers la Ville,50.59,4.52,Namur,Belgium,Brabant Walloon,REGION WALLONNE,1146,1797
+Cambron,50.58,3.88,Cambrai,Belgium,Hainaut,REGION WALLONNE,1148,1796
+Valdieu,50.69,5.8,Liège,Belgium,Liege,REGION WALLONNE,1180,1840
+Val-Saint-Lambert,50.59,5.48,Liège,Belgium,Liege,REGION WALLONNE,1202,1797
+Moulins,50.31,4.86,Liége,Belgium,Namur ,REGION WALLONNE,1230,1787
+Grandpré,50.41,5.01,Namur,Belgium,Namur ,REGION WALLONNE,1231,1796
+Jardinet,50.45,5.85,Namur,Belgium,Namur ,REGION WALLONNE,1430,1793
+Nizelles,50.66,4.31,Malines,Belgium,Brabant Walloon,REGION WALLONNE,1441,1783
+Boneffe,50.41,5.01,Namur,Belgium,Namur ,REGION WALLONNE,1461,1794
+Saint Remy,50.31,4.86,Liége,Belgium,Namur ,REGION WALLONNE,1464,1887
+Ter Doest,51.28,3.21,Brugensi,Belgium,West-Vlaanderen,VLAAMS GEWEST,1106,1624
+Ter Duinen,51.1,2.63,Iprivensi,Belgium,West-Vlaanderen,VLAAMS GEWEST,1107,1796
+Baudelo,51.18,3.99,Tournai,Belgium,Oost-Vlaanderen,VLAAMS GEWEST,1199,1797
+Saint Bernard sur l'Escaut,51.13,4.33,Anvers,Belgium,Antwerpen,VLAAMS GEWEST,1237,1796
+S. Bernardus,51.41,5.15,S. Bernardus,Belgium,West-Vlaanderen,VLAAMS GEWEST,1243,1789
+Waerschoot,51.18,3.99,Tournai,Belgium,Oost-Vlaanderen,VLAAMS GEWEST,1446,2011
+Velehrad,49.1,17.39,Olmutz,Czech Republic,Střední Morava,EASTERN CZECH REPUBLIC,1205,1784
+Žďár,49.58,15.93,Olomouc,Czech Republic,Jihovýchod,EASTERN CZECH REPUBLIC,1252,1784
+Visovic,49.21,17.85,Otomouc,Czech Republic,Střední Morava,EASTERN CZECH REPUBLIC,1262,1482
+Zbraslav,49.97,14.39,Praha,Czech Republic,Jihovýchod,EASTERN CZECH REPUBLIC,1292,1785
+Sedlec,49.96,15.29,Praha,Czech Republic,Střední Čechy,WESTERN CZECH REPUBLIC,1143,1784
+Nepomuk,49.5,13.57,Praha,Czech Republic,Jihozápad,WESTERN CZECH REPUBLIC,1145,1420
+Plasy,49.93,13.39,Praha,Czech Republic,Jihozápad,WESTERN CZECH REPUBLIC,1145,1785
+Svaté Pole,50.23,16.04,Praha,Czech Republic,Střední Čechy,EASTERN CZECH REPUBLIC,1157,1420
+Hradište,50.52,14.94,Klášter Hradiště,Czech Republic,Střední Čechy,WESTERN CZECH REPUBLIC,1177,1420
+Ossek,50.62,13.69,Leitmeritz,Czech Republic,Severozápad,WESTERN CZECH REPUBLIC,1194,1991
+Vyšší Brod,48.6,14.3,Budweis,Czech Republic,Jihozápad,WESTERN CZECH REPUBLIC,1259,2011
+Zlatà Koruna,48.85,14.36,Bodovice,Czech Republic,Jihozápad,WESTERN CZECH REPUBLIC,1263,1785
+Scalic,50.02,14.98,Praha,Czech Republic,Praha,WESTERN CZECH REPUBLIC,1357,1783
+Aulps,46.24,6.64,Annecy,France ,Rhône-Alpes ,EASTERN FRANCE,1098,1791
+Balerne,46.72,5.85,Saint-Claude,France ,Franche-Comte,EASTERN FRANCE,1107,1791
+Mont-Ste-Marie,46.78,6.27,Chézery-Mont-Sainte-Marie,France ,Rhône-Alpes ,EASTERN FRANCE,1119,1791
+Bonnevaux,45.45,5.15,Vienne,France ,Rhône-Alpes ,EASTERN FRANCE,1119,1791
+Bellevaux,47.4,6.12,Besançon,France ,Franche-Comte,EASTERN FRANCE,1120,1830
+Mazan,44.72,4.08,Viviers,France ,Rhône-Alpes ,EASTERN FRANCE,1120,1791
+Hautecombe,45.75,5.83,Chambéry,France ,Rhône-Alpes ,EASTERN FRANCE,1121,1790
+Lucelle,47.42,7.24,Bâte,France ,Alsace,EASTERN FRANCE,1124,1792
+La Chalade,49.16,4.95,Verdun,France ,Lorraine,EASTERN FRANCE,1128,1790
+St. Benôit en Voivre,48.98,5.78,Metz,France ,Lorraine,EASTERN FRANCE,1128,1810
+Neuburg,48.84,7.68,Strasbourg,France ,Alsace,EASTERN FRANCE,1131,1791
+Cherlieu,47.78,5.82,Besançon,France ,Franche-Comte,EASTERN FRANCE,1131,1790
+Theulay,47.54,5.52,Besançon,France ,Franche-Comte,EASTERN FRANCE,1131,1791
+Rosières,46.95,5.65,Saint-Claude,France ,Franche-Comte,EASTERN FRANCE,1132,1791
+Sept-Fons,46.54,3.7,Autun,France ,Rhône-Alpes ,EASTERN FRANCE,1132,1845
+Bithaine,47.69,6.36,Besançon,France ,Franche-Comte,EASTERN FRANCE,1133,1791
+La Charité,47.51,5.93,Besançon,France ,Franche-Comte,EASTERN FRANCE,1133,1791
+Vaux en Ornois,48.58,5.43,Toul,France ,Lorraine,EASTERN FRANCE,1133,1791
+Villers Bettnach,49.23,6.36,Metz,France ,Lorraine,EASTERN FRANCE,1133,1790
+St. Sulpice-en-Bugey,45.89,5.58,Belley,France ,Rhône-Alpes ,EASTERN FRANCE,1133,2011
+Lieu Croissant,47.48,6.56,Besançon,France ,Franche-Comte,EASTERN FRANCE,1134,1791
+Tamié,45.68,6.3,Chambéry,France ,Rhône-Alpes ,EASTERN FRANCE,1134,1861
+Beaupré,48.55,6.53,Nancy,France ,Lorraine,EASTERN FRANCE,1135,1790
+Acey,47.26,5.65,Saint-Claude,France ,Franche-Comte,EASTERN FRANCE,1136,1873
+Léoncel,44.91,5.19,Die,France ,Rhône-Alpes ,EASTERN FRANCE,1137,1791
+Aiguebelle,44.46,4.84,Valence,France ,Rhône-Alpes ,EASTERN FRANCE,1137,1816
+La Bénissons Dieu,46.15,4.04,Lyon,France ,Rhône-Alpes ,EASTERN FRANCE,1138,1791
+Pairis,48.12,7.14,Strasbourg,France ,Alsace,EASTERN FRANCE,1139,1792
+Grâce Dieu,47.24,6.34,Besanon,France ,Franche-Comte,EASTERN FRANCE,1139,1921
+Haute-Seille,48.58,6.92,Nancy,France ,Lorraine,EASTERN FRANCE,1140,1791
+Îsle en Barrois,48.89,5.12,Nancy,France ,Lorraine,EASTERN FRANCE,1140,1791
+Chézery,46.22,5.86,Belley,France ,Rhône-Alpes ,EASTERN FRANCE,1140,1791
+Stürzelbronn,49.05,7.58,Metz,France ,Lorraine,EASTERN FRANCE,1143,1790
+Escurey,49.16,5.38,Verdun,France ,Lorraine,EASTERN FRANCE,1144,1791
+Baumgarten,48.37,7.4,Argentinensi,France ,Alsace,EASTERN FRANCE,1148,1530
+Buillon,47.1,5.96,Besançon,France ,Franche-Comte,EASTERN FRANCE,1148,1536
+Clairlieu,48.65,6.11,Nancy,France ,Lorraine,EASTERN FRANCE,1151,1791
+Chambons,44.63,4.05,Viviers,France ,Rhône-Alpes ,EASTERN FRANCE,1152,1791
+Châtillon,49.38,5.58,Verdun,France ,Lorraine,EASTERN FRANCE,1153,1791
+Chassagne-en-Bresse,45.96,5.18,Lyon,France ,Rhône-Alpes ,EASTERN FRANCE,1162,1791
+Valbenoît,45.42,4.39,Lyon,France ,Rhône-Alpes ,EASTERN FRANCE,1184,1791
+le Bouchet,45.78,6.35,Clermont,France ,Rhône-Alpes ,EASTERN FRANCE,1184,1413
+Valcroissant,44.74,5.43,Die,France ,Rhône-Alpes ,EASTERN FRANCE,1188,1791
+Pontifroid,49.12,6.17,Metz,France ,Lorraine,EASTERN FRANCE,1323,1740
+Freistroff,49.28,6.49,Metz,France ,Lorraine,EASTERN FRANCE,1470,1790
+Preuilly,48.44,3.11,Meaux,France ,Ile-de-France ,ILE DE FRANCE,1118,1791
+Vaux-de-Cernay,48.68,1.93,Paris,France ,Ile-de-France ,ILE DE FRANCE,1118,1790
+Jouy en Brie,48.64,3.2,Sens,France ,Ile-de-France ,ILE DE FRANCE,1124,1791
+le Val,49.07,2.22,Paris,France ,Ile-de-France ,ILE DE FRANCE,1136,1791
+Barbeaux,48.46,2.77,Sens,France ,Ile-de-France ,ILE DE FRANCE,1148,1791
+Cercanceaux,48.16,2.75,Souppes-sur-Loing,France ,Ile-de-France ,ILE DE FRANCE,1181,1791
+Royaumont,49.14,2.38,Beauvais,France ,Ile-de-France ,ILE DE FRANCE,1228,1791
+Bernardins de Paris,48.84,2.35,Paris,France ,Ile-de-France ,ILE DE FRANCE,1244,1791
+Fontfroide,43.12,2.89,Narbonne,France ,Languedoc-Roussillon ,MEDITERREAN FR,1098,1791
+le Thoronet,43.46,6.26,Fréjus,France ,Provence-Alpes-Côte-d'Azur ,MEDITERREAN FR,1136,1791
+Franquevaux,43.64,4.34,Nîmes,France ,Languedoc-Roussillon ,MEDITERREAN FR,1143,1791
+Silvacane,43.71,5.32,Aix,France ,Provence-Alpes-Côte-d'Azur ,MEDITERREAN FR,1147,1443
+Sénanque,43.92,5.18,Avignon,France ,Provence-Alpes-Côte-d'Azur ,MEDITERREAN FR,1148,1791
+Villelongue,43.3,2.16,Carcassonne,France ,Languedoc-Roussillon ,MEDITERREAN FR,1150,1791
+Valmagne,43.48,3.56,Agde,France ,Languedoc-Roussillon ,MEDITERREAN FR,1155,1790
+Perpignan,42.68,2.26,Du Jau,France ,Languedoc-Roussillon ,MEDITERREAN FR,1162,1700
+Sauve-Réal,43.54,4.34,Aix,France ,Provence-Alpes-Côte-d'Azur ,MEDITERREAN FR,1173,1321
+Valsainte,43.95,5.61,Apt,France ,Provence-Alpes-Côte-d'Azur ,MEDITERREAN FR,1188,1791
+Valbonne,42.49,3.04,Perpignan,France ,Languedoc-Roussillon ,MEDITERREAN FR,1242,1791
+Saint-Sauveur,43.68,3.58,Aniane,France ,Languedoc-Roussillon ,MEDITERREAN FR,1433,1796
+Boulancourt,48.45,4.64,Troyes,France ,Champagne-Ardenne ,NORTHERN FRANCE,1098,1791
+Longuay,47.92,4.91,Langres,France ,Champagne-Ardenne ,NORTHERN FRANCE,1102,1791
+Savigny,48.5,-1.02,Avranches,France ,Basse-Normandie,NORTHERN FRANCE,1112,1791
+Morimond,48.03,5.66,Langres,France ,Champagne-Ardenne ,NORTHERN FRANCE,1115,1791
+Clairvaux,48.14,4.78,Langres,France ,Champagne-Ardenne ,NORTHERN FRANCE,1115,1791
+Troisfontaines,48.71,4.94,Chalon,France ,Champagne-Ardenne ,NORTHERN FRANCE,1118,1790
+La Boisièrre,47.55,0.12,Angers,France ,Pays de la Loire,NORTHERN FRANCE,1119,1791
+La Crète,48.2,5.31,Langres,France ,Champagne-Ardenne ,NORTHERN FRANCE,1121,1791
+le Loroux ,47.42,0.02,Angers,France ,Pays de la Loire ,NORTHERN FRANCE,1121,1791
+Foigny,49.89,3.97,Laon,France ,Picardie,NORTHERN FRANCE,1121,1791
+Beaubec,49.64,1.49,Vexin,France ,Haute-Normandie,NORTHERN FRANCE,1127,1791
+Igny,49.21,3.68,Reims,France ,Champagne-Ardenne ,NORTHERN FRANCE,1128,1929
+Ourscamp,49.53,2.97,Noyon,France ,Picardie,NORTHERN FRANCE,1129,1792
+Mortemer-en-Lyons,49.36,1.48,Rouen,France ,Basse-Normandie,NORTHERN FRANCE,1130,1791
+Bégard,48.63,-3.29,Tréguier,France ,Bretagne,NORTHERN FRANCE,1130,1790
+Aulnay,49.01,-0.65,Lisieux,France ,Basse-Normandie,NORTHERN FRANCE,1131,1791
+Le Relecq,48.44,-3.82,Saint-Pol-de-Léon,France ,Bretagne,NORTHERN FRANCE,1132,1791
+Voucelles,50.07,3.22,Cambrai,France ,Nord-Pas-de-Calais ,NORTHERN FRANCE,1132,1790
+Longpont,49.27,3.22,Soissons,France ,Picardie,NORTHERN FRANCE,1132,1791
+Montier-en-Argonne,48.89,4.87,Châlons,France ,Champagne-Ardenne ,NORTHERN FRANCE,1134,1791
+Pontrond,47.55,0.12,Angers,France ,Pays de la Loire ,NORTHERN FRANCE,1134,1791
+Vauclair,49.45,3.74,Laon,France ,Picardie,NORTHERN FRANCE,1134,1790
+Signy,49.7,4.42,Reims,France ,Champagne-Ardenne ,NORTHERN FRANCE,1135,1791
+Beaupré,49.43,2.08,Beauvais,France ,Picardie,NORTHERN FRANCE,1135,1791
+Longvilliers,50.54,1.73,Arras,France ,Nord-Pas-de-Calais ,NORTHERN FRANCE,1135,1791
+Buzay,47.2,-1.82,Nantes,France ,Pays de la Loire ,NORTHERN FRANCE,1135,1791
+Langonnet,48.1,-3.43,Quimper,France ,Bretagne,NORTHERN FRANCE,1136,1791
+Haute-Fontaine,48.64,4.78,Châlons,France ,Champagne-Ardenne ,NORTHERN FRANCE,1136,1791
+Breuil-Benoit,48.8,1.35,Évreux,France ,Haute-Normandie,NORTHERN FRANCE,1137,1791
+Vieuville,48.52,-1.68,Rennes,France ,Bretagne,NORTHERN FRANCE,1137,1791
+le Boquen,48.33,-2.45,Saint-Brieuc,France ,Bretagne,NORTHERN FRANCE,1137,1973
+Auberive,47.78,5.06,Langres,France ,Champagne-Ardenne ,NORTHERN FRANCE,1137,1791
+Chaâlis,49.14,2.68,Senlis,France ,Picardie,NORTHERN FRANCE,1137,1791
+Le Gard,49.96,2.1,Amiens,France ,Picardie,NORTHERN FRANCE,1137,1790
+Lanvaux,47.8,-2.93,Vannes,France ,Bretagne,NORTHERN FRANCE,1138,1791
+St. Aubin du Bois,48.49,-2.39,Saint-Brieuc,France ,Bretagne,NORTHERN FRANCE,1138,1830
+Cheminon,48.74,4.9,Châlons,France ,Champagne-Ardenne ,NORTHERN FRANCE,1138,1791
+Valloires,50.34,1.81,Amiens,France ,Picardie,NORTHERN FRANCE,1138,1791
+Barbéry,49.02,-0.34,Bayeux,France ,Basse-Normandie,NORTHERN FRANCE,1140,1791
+Larrivour,48.27,4.25,Troyes,France ,Champagne-Ardenne ,NORTHERN FRANCE,1140,1791
+Clairmarais,50.76,2.3,Saint Omer,France ,Nord-Pas-de-Calais,NORTHERN FRANCE,1140,1791
+Cercamp,50.26,2.3,Amiens,France ,Nord-Pas-de-Calais ,NORTHERN FRANCE,1141,1791
+Bohéries,49.91,3.57,Laon,France ,Picardie,NORTHERN FRANCE,1141,1791
+Froidmont,49.38,2.26,Beauvais,France ,Picardie,NORTHERN FRANCE,1141,1791
+Coëtmaloën,48.37,-3.12,Quimper,France ,Bretagne,NORTHERN FRANCE,1142,1791
+Le Reclus,48.83,3.72,Châlons,France ,Champagne-Ardenne ,NORTHERN FRANCE,1142,1791
+La Noë ,48.99,1.04,Èvreux,France ,Haute-Normandie,NORTHERN FRANCE,1145,1791
+L'Estrée,48.76,1.3,Èvreux,France ,Haute-Normandie,NORTHERN FRANCE,1145,1684
+Melleray,47.54,-1.37,Nantes,France ,Pays de la Loire ,NORTHERN FRANCE,1145,1794
+Perseigne,48.39,0.26,Mans,France ,Pays de la Loire ,NORTHERN FRANCE,1145,1791
+Trisay,46.58,-1.11,Vendée,France ,Pays de la Loire,NORTHERN FRANCE,1145,1790
+Foucarmont,49.84,1.56,Rouen,France ,Haute-Normandie,NORTHERN FRANCE,1147,1791
+La Trappe ,48.63,0.57,Sées,France ,Basse-Normandie,NORTHERN FRANCE,1147,1814
+Savigny,48.5,-1.02,Countances,France ,Basse-Normandie,NORTHERN FRANCE,1147,1791
+St. André de Gouffern,48.85,-0.1,Séez,France ,Basse-Normandie,NORTHERN FRANCE,1147,1791
+Val Richer,49.16,0.09,Bayeux,France ,Basse-Normandie,NORTHERN FRANCE,1147,1791
+Chéri,49.28,4.97,Reims,France ,Champagne-Ardenne ,NORTHERN FRANCE,1147,1791
+Chaloché,47.55,-0.31,Angers,France ,Pays de la Loire,NORTHERN FRANCE,1147,1791
+Lannoy,49.59,1.91,Beauvais,France ,Picardie,NORTHERN FRANCE,1147,1791
+Elant,49.66,4.75,Reims,France ,Champagne-Ardenne,NORTHERN FRANCE,1148,1791
+Loos,50.61,2.99,Cambrai,France ,Nord-Pas-de-Calais ,NORTHERN FRANCE,1149,1791
+Tyronneau,48.21,0.34,Mans,France ,Pays de la Loire,NORTHERN FRANCE,1149,1791
+Valroy,49.57,4.08,Reims,France ,Champagne-Ardenne ,NORTHERN FRANCE,1150,1791
+Clermont,48.09,-0.93,Laval,France ,Pays de la Loire,NORTHERN FRANCE,1152,1791
+Belle-Branche,47.87,-0.44,Mans,France ,Pays de la Loire,NORTHERN FRANCE,1152,1686
+Mores,48.07,4.4,Troyes,France ,Champagne-Ardenne ,NORTHERN FRANCE,1153,1791
+Gruchet-le-Valasse,49.53,0.5,Rouen,France ,Haute-Normandie,NORTHERN FRANCE,1157,1791
+La Charmoye,48.92,3.84,Châlons,France ,Champagne-Ardenne ,NORTHERN FRANCE,1167,1791
+Les Sellières,48.53,3.68,Troyes,France ,Champagne-Ardenne ,NORTHERN FRANCE,1168,1791
+Vaux-la-Douce,47.86,5.74,Vaux-la-Douce,France ,Champagne-Ardenne,NORTHERN FRANCE,1168,1791
+Beaulieu-en-Bassigny,47.82,5.56,Langres,France ,Champagne-Ardenne ,NORTHERN FRANCE,1170,1790
+Carnoët,47.8,-3.52,Quimper,France ,Bretagne,NORTHERN FRANCE,1171,1791
+Bonrepos,48.21,-3.12,Quinper,France ,Bretagne,NORTHERN FRANCE,1172,1790
+Île-Dieu,46.69,-2.37,Lucionensi,France ,Pays de la Loire,NORTHERN FRANCE,1172,1791
+Champagne,48.13,-0.08,Mans,France ,Pays de la Loire,NORTHERN FRANCE,1188,1791
+Bonport,49.3,1.13,Évreux,France ,Haute-Normandie,NORTHERN FRANCE,1191,1791
+Boisgroland,46.52,-1.54,Vendée,France ,Pays de la Loire,NORTHERN FRANCE,1201,1791
+Villenevue,47.12,-1.53,Nantes,France ,Pays de la Loire,NORTHERN FRANCE,1202,1791
+Fontaine-Daniel,48.27,-0.67,Mans,France ,Pays de la Loire,NORTHERN FRANCE,1204,1791
+l'Epau,47.99,0.24,Mans,France ,Pays de la Loire,NORTHERN FRANCE,1229,1790
+Prières,47.52,-2.48,Vannes,France ,Bretagne,NORTHERN FRANCE,1252,1791
+Torigny,49.03,-0.97,Bayeux,France ,Basse-Normandie,NORTHERN FRANCE,1308,1791
+Piété-Dieu,48.52,4.3,Liége,France ,Champagne-Ardenne ,NORTHERN FRANCE,1430,1793
+Pré-Benoît,46.34,2.08,Limoges,France ,Limousin,PARIS BASIN,1098,1791
+Cîteaux,47.12,5.09,Dijon,France ,Bourgogne,PARIS BASIN,1098,1898
+La Fertè,46.67,4.81,Chalon-sur-Saône,France ,Bourgogne,PARIS BASIN,1113,1791
+Pontigny,47.9,3.71,Auxerre,France ,Bourgogne,PARIS BASIN,1114,1791
+le Landais,47,1.48,Bourges,France ,Centre,PARIS BASIN,1115,1791
+Bonlieu,46.08,2.3,Limoges,France ,Limousin,PARIS BASIN,1117,1791
+Bouras,47.29,3.29,Auxerre,France ,Bourgogne,PARIS BASIN,1119,1791
+Fontenay,47.63,4.38,Autun,France ,Bourgogne,PARIS BASIN,1119,1791
+La Cour-Dieu,48,2.19,Orléans,France ,Centre,PARIS BASIN,1119,1791
+L'Aumône,47.87,1.37,Blois,France ,Centre,PARIS BASIN,1121,1791
+Fontaine-Jean-en-Gâtinais,47.84,2.96,Sens,France ,Centre,PARIS BASIN,1124,1791
+Reigny,47.64,3.72,Sens,France ,Bourgogne,PARIS BASIN,1128,1790
+Vauluisant,48.26,3.53,Sens,France ,Bourgogne,PARIS BASIN,1129,1791
+Lorroy,47.31,2.41,Bourges,France ,Centre,PARIS BASIN,1129,1791
+La Bussière,47.21,4.72,Autun,France ,Bourgogne,PARIS BASIN,1131,1791
+le Miroir,46.54,5.3,Autun,France ,Bourgogne,PARIS BASIN,1131,1613
+Ècharlis,47.94,3.14,Sens,France ,Bourgogne,PARIS BASIN,1131,1791
+Mazières,46.94,4.88,Chalon-sur-Saône,France ,Bourgogne,PARIS BASIN,1132,1927
+Quincy,47.86,4.1,Langres,France ,Bourgogne,PARIS BASIN,1133,1791
+Obazine,45.17,1.67,Limoges,France ,Limousin,PARIS BASIN,1134,1791
+Noirlac,46.74,2.46,Bourges,France ,Centre,PARIS BASIN,1136,1791
+Les Roches ,47.46,2.92,Auxerre,France ,Bourgogne,PARIS BASIN,1137,1791
+Barzelle,47.16,1.6,Bourges,France ,Centre,PARIS BASIN,1138,1791
+Chalivoy,47.23,2.92,Bourges,France ,Centre,PARIS BASIN,1138,1791
+La Prée ,46.9,2.13,Bourges,France ,Centre,PARIS BASIN,1145,1791
+Olivet,47.27,1.8,Bourges,France ,Centre,PARIS BASIN,1145,1791
+la Colombe,46.43,1.22,Limoges,France ,Centre,PARIS BASIN,1146,1791
+Fontaine les Blanches,47.51,0.9,Tours,France ,Centre,PARIS BASIN,1147,1791
+Bonnaigue,45.57,2.36,Limoges,France ,Limousin,PARIS BASIN,1147,1791
+La Valette,45.2,2.16,"Tulle, Auriac",France ,Limousin,PARIS BASIN,1147,1791
+Varennes,46.58,1.86,Bourges,France ,Centre,PARIS BASIN,1148,1791
+Fontmorigny,47.08,2.38,Cher,France ,Centre,PARIS BASIN,1149,1790
+Les Pierres,46.51,2.28,Bourges,France ,Centre,PARIS BASIN,1149,1791
+Aubepierres,46.39,1.76,Limoges,France ,Limousin,PARIS BASIN,1149,1791
+Baugerais,47.06,1.16,Tours,France ,Centre,PARIS BASIN,1153,1791
+Aubignac,46.39,1.5,Saint-Sébastien,France ,Limousin,PARIS BASIN,1162,1791
+Le Beuil,45.9,1.06,Limoges,France ,Limousin,PARIS BASIN,1162,1791
+Palais-Notre-Dame,45.99,1.76,Limoges,France ,Limousin,PARIS BASIN,1162,1791
+Lieu-Dieu,47.12,4.87,Dijon,France ,Bourgogne,PARIS BASIN,1180,2011
+Clarté-Dieu,47.6,0.45,Tours,France ,Centre,PARIS BASIN,1240,1791
+La Charité lès Lézines,47.79,4.09,Lézinnes,France ,Bourgogne,PARIS BASIN,1432,1791
+Marcilly,47.54,3.93,Autun,France ,Bourgogne,PARIS BASIN,1460,1791
+Montpeyroux,45.94,3.52,Clermont,France ,Auvergne,SOUTH-EASTERN FRANCE,1126,1791
+Bellaigue,46.15,2.69,Clermont,France ,Auvergne,SOUTH-EASTERN FRANCE,1137,1791
+Féniers,45.32,2.77,Saint-Flour,France ,Auvergne,SOUTH-EASTERN FRANCE,1173,1791
+Gradselve,43.85,1.13,Toulose,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1114,1791
+Loc-Dieu,44.33,1.93,Rodez,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1124,1791
+Boulbonne,43.22,1.68,Toulose,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1130,1791
+Saint Marcel,44.11,1.46,Montauban,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1130,1791
+Silvanès,43.83,2.95,Rodez,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1136,1768
+Berdouës,43.48,0.4,Auch,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1137,1791
+Bonnefont,43.14,0.87,Comminges,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1137,1791
+Escaledieu,43.11,0.26,Tarbes,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1137,1790
+Belle-Perche,43.99,1.12,Montauban,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1143,1791
+Gimont,43.62,0.86,Auch,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1143,1791
+Belloc,44.21,1.85,Rodez,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1144,1791
+Ardorel,43.54,2.34,Castres,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1147,1791
+Calers,43.25,1.47,Toulose,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1148,1790
+La Garde-Dieu,44.17,1.41,Cahors,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1150,1791
+Boüillas,43.88,0.57,Auch,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1150,1791
+Eaunes,43.41,1.35,Toulose,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1150,1791
+Flaran,43.88,0.37,Auch,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1151,1791
+Candeil,43.79,1.98,Albi,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1152,1791
+Bonneval,44.56,2.79,Rodez,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1161,1875
+Bonnecombe,44.24,2.55,Rodez,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1166,1791
+Feuillants,43.35,1.13,Toulouse,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1169,1791
+Nizors,43.26,0.65,Comminges,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1180,1790
+Gourdon,44.7,1.3,Cahors,France ,Midi-Pyrenees,SOUTH-WESTERN FRANCE,1261,1791
+Cadouin,44.81,0.87,Sarlat,France ,Aquitane,WESTERN FRANCE,1115,1791
+L'Ètoile,46.65,0.7,Poitiers,France ,Poitou-Charentes ,WESTERN FRANCE,1117,1791
+Le Pin,46.56,0.17,Poitiers,France ,Poitou-Charentes ,WESTERN FRANCE,1120,1791
+Gondom,44.51,0.53,Agen,France ,Aquitane,WESTERN FRANCE,1123,1791
+Bonnevaux,46.48,0.23,Poitiers,France ,Poitou-Charentes ,WESTERN FRANCE,1124,1791
+La Faise,44.96,-0.12,Bordeaux,France ,Aquitane,WESTERN FRANCE,1137,1790
+Bonlieu,44.89,-0.49,Bordeaux,France ,Aquitane,WESTERN FRANCE,1141,1791
+Bouchaud,45.42,0.73,Périgueux,France ,Aquitane,WESTERN FRANCE,1145,1791
+Fontguillem,44.39,-0.07,Bazas,France ,Aquitane,WESTERN FRANCE,1147,1791
+Perignac,44.34,0.56,Agen,France ,Aquitane,WESTERN FRANCE,1151,1791
+Pontaut,43.58,-0.51,Aire,France ,Aquitane,WESTERN FRANCE,1151,1791
+La Frenade,45.65,-0.37,Saintes,France ,Poitou-Charentes ,WESTERN FRANCE,1151,1791
+La Merci-Dieu,46.76,0.83,Poitiers,France ,Poitou-Charentes ,WESTERN FRANCE,1151,1791
+Moreilles,46.41,-1.08,Poitiers,France ,Poitou-Charentes,WESTERN FRANCE,1152,1791
+La Peyrouse,45.48,0.86,Périgueux,France ,Aquitane,WESTERN FRANCE,1153,1793
+Grosbot,45.55,0.39,Angoulême,France ,Poitou-Charentes ,WESTERN FRANCE,1161,1791
+Dalon,45.27,1.22,Limoges,France ,Aquitane,WESTERN FRANCE,1162,1791
+Les Châtelliers,46.48,-0.13,Poitiers,France ,Poitou-Charentes ,WESTERN FRANCE,1163,1791
+Saint-Léonard-des-Chaumes,46.16,-1.07,La Rochelle,France ,Poitou-Charentes ,WESTERN FRANCE,1168,1791
+Le Rivet,44.51,-0.16,Bordeaux,France ,Aquitane,WESTERN FRANCE,1189,1939
+Charon,46.28,-1.1,Saintes,France ,Poitou-Charentes ,WESTERN FRANCE,1191,1791
+Valence,46.31,0.17,Poitiers,France ,Poitou-Charentes ,WESTERN FRANCE,1230,1791
+Sauvelade,43.39,-0.7,Bayonne,France ,Aquitane,WESTERN FRANCE,1287,1791
+La Grâce Dieu,45.74,-0.6371,Saintes,France ,Aquitane,WESTERN FRANCE,1292,2011
+Salem,47.77,9.27,Konstanz,Germany,Tübingen,BADEN-WUERTTEMBERG,1134,1804
+Maulbronn,49,8.81,Spire,Germany,Karlsruhe,BADEN-WUERTTEMBERG,1139,1648
+Schönau,49.43,8.8,Freiburg,Germany,Karlsruhe,BADEN-WUERTTEMBERG,1145,1556
+Herrenalb,48.79,8.43,Spire,Germany,Karlsruhe,BADEN-WUERTTEMBERG,1147,1535
+Bronnbach,49.71,9.54,Fribourg-Brisgrovie,Germany,Stuttgart,BADEN-WUERTTEMBERG,1151,1931
+Schönthal,49.36,12.51,Stuttgart,Germany,Stuttgart,BADEN-WUERTTEMBERG,1156,1803
+Thennenbach,48.14,7.89,Constance,Germany,Freiburg,BADEN-WUERTTEMBERG,1158,1806
+Bebenhausen,48.56,9.06,Constance,Germany,Tübingen,BADEN-WUERTTEMBERG,1180,1560
+Alderspach,48.58,13.08,Passau,Germany,Niederbayern,BAYERN,1123,1991
+Ebrach,49.84,10.49,Wurzbourg,Germany,Oberfranken,BAYERN,1127,1803
+Heilsbronn,49.33,10.79,Eichstätt,Germany,Mittelfranken,BAYERN,1132,1578
+Kaisheim,48.76,10.79,Augsbourg,Germany,Schwaben,BAYERN,1133,1802
+Langheim,50.11,11.11,Bamberg,Germany,Oberfranken,BAYERN,1133,1803
+Waldsassen,50,12.3,Ratisbonne,Germany,Oberpfalz,BAYERN,1133,1803
+Raitenhaslach,48.12,12.78,Passau,Germany,Oberbayern,BAYERN,1143,1803
+Walderbach,49.18,12.37,Regensburg,Germany,Oberpfalz,BAYERN,1143,1803
+Bildhausen,50.27,10.28,Würzburg,Germany,Unterfranken,BAYERN,1158,1897
+Fürstenfeld,48.17,11.24,München-Fr.,Germany,Oberbayern,BAYERN,1263,1803
+Fürstenzell,48.52,13.31,Passau,Germany,Niederbayern,BAYERN,1274,1930
+Gotteszell,48.96,12.96,Regensburg,Germany,Niederbayern,BAYERN,1285,1930
+Königbrunn,48.73,10.11,Augsbourg,Germany,Schwaben,BAYERN,1303,1553
+Zinna,51.99,13.07,Juterbog,Germany,Brandenburg Südwest,BRANDENBURG,1170,1553
+Lehnin,53.32,12.74,Berlin,Germany,Brandenburg Südwest,BRANDENBURG,1188,1542
+Chorin,52.89,13.88,Berlin,Germany,Brandenburg – Nordost,BRANDENBURG,1231,1540
+Neuzelle,52.09,14.65,Görlitz,Germany,Brandenburg – Nordost,BRANDENBURG,1268,1817
+Himmelpfort,53.17,13.22,Berlin,Germany,Brandenburg – Nordost,BRANDENBURG,1299,1541
+Marienrode,52.11,9.91,Hildesheim,Germany,Hannover,BREMEN - HAMBURG - NIEDERSACHSEN,1125,1806
+Walkenried,51.58,10.61,Mayence,Germany,Braunschweig,BREMEN - HAMBURG - NIEDERSACHSEN,1129,1668
+Amelunxborn,51.89,9.59,Holzminden,Germany,Hannover,BREMEN - HAMBURG - NIEDERSACHSEN,1135,1542
+Riddagshausen,52.26,10.57,Halberstadt,Germany,Braunschweig,BREMEN - HAMBURG - NIEDERSACHSEN,1145,1568
+Loccum,52.45,9.15,Minden,Germany,Hannover,BREMEN - HAMBURG - NIEDERSACHSEN,1163,1593
+Hude,53.11,8.44,Münster,Germany,Weser-Ems,BREMEN - HAMBURG - NIEDERSACHSEN,1192,1536
+Ihlo,53.39,7.43,Brême,Germany,Weser-Ems,BREMEN - HAMBURG - NIEDERSACHSEN,1228,1527
+Marienthal,52.28,10.99,Helmstedt,Germany,Braunschweig,BREMEN - HAMBURG - NIEDERSACHSEN,1234,2011
+Scharnebeck,53.29,10.51,Hildesheim,Germany,Lüneburg,BREMEN - HAMBURG - NIEDERSACHSEN,1243,1531
+Derneburg,52.09,10.13,Hildesheim,Germany,Hannover,BREMEN - HAMBURG - NIEDERSACHSEN,1443,1803
+Eberbach,50.04,8.04,Limburg,Germany,Darmstadt,HESSEN,1135,1803
+Arnsburg,50.49,8.79,Wetteraukreis,Germany,Darmstadt,HESSEN,1151,1803
+Haina,51.02,8.97,Mainz,Germany,Kassel,HESSEN,1188,1527
+Stolpa,53.87,13.56,Berlin,Germany,Mecklenburg-Vorpommern,MECKLENBURG - VORPOMMERN,1153,1535
+Doberan,54.1,11.9,Schwerin,Germany,Mecklenburg-Vorpommern,MECKLENBURG - VORPOMMERN,1171,1552
+Dargun,53.89,12.86,Hamburg,Germany,Mecklenburg-Vorpommern,MECKLENBURG - VORPOMMERN,1172,1552
+Eldena,54.08,13.45,Berlin,Germany,Mecklenburg-Vorpommern,MECKLENBURG - VORPOMMERN,1199,1535
+Hiddensee,54.58,13.1,Berlin,Germany,Mecklenburg-Vorpommern,MECKLENBURG - VORPOMMERN,1296,1536
+Hardehausen,51.55,8.99,Paderborn,Germany,Detmold,NORDRHEIN - WESTFALEN,1098,1944
+Camp,51.5,6.51,Cologne,Germany,Düsseldorf,NORDRHEIN - WESTFALEN,1123,1802
+Altemberg,51.05,7.13,Cologne,Germany,Arnsberg,NORDRHEIN - WESTFALEN,1133,1803
+Bredelar,51.41,8.77,Paderborn,Germany,Arnsberg,NORDRHEIN - WESTFALEN,1170,1804
+Marienfeld,51.94,8.28,Gütersloh,Germany,Detmold,NORDRHEIN - WESTFALEN,1185,1803
+Heisterbach,50.69,7.21,Köln,Germany,Köln,NORDRHEIN - WESTFALEN,1189,1803
+Walberbeng,50.79,6.91,Köln,Germany,Köln,NORDRHEIN - WESTFALEN,1197,1591
+Neuenkamp,51.43,6.73,Düsseldorf,Germany,Düsseldorf,NORDRHEIN - WESTFALEN,1231,1534
+Grevenbroich,51.08,6.59,Köln,Germany,Düsseldorf,NORDRHEIN - WESTFALEN,1296,1803
+Klein & Gross Burlo,52.04,7.24,Münster,Germany,Münster,NORDRHEIN - WESTFALEN,1448,1803
+Disibodemberg,49.77,7.7,Bad Kreuznach,Germany,Koblenz,RHEINLAND - PFALZ - SAARL,1119,1555
+Himmerod,50.02,6.75,Trier,Germany,Rheinhessen- Pfalz,RHEINLAND - PFALZ - SAARL,1134,1819
+Ottemberg,49.5,7.77,Mayence,Germany,Rheinhessen- Pfalz,RHEINLAND - PFALZ - SAARL,1145,1561
+Eussertal,49.24,7.97,Spire,Germany,Rheinhessen- Pfalz,RHEINLAND - PFALZ - SAARL,1148,1560
+Werschweiler,49.45,7.23,Werschweiler,Germany,Saarland,RHEINLAND - PFALZ - SAARL,1171,2011
+Marienstatt,50.68,7.8,Limburg,Germany,Rheinhessen- Pfalz,RHEINLAND - PFALZ - SAARL,1215,1888
+Altzelle,51.05,13.3,Dresden-Meissen,Germany,Dresden,SACHSEN,1162,1540
+Buch,51.15,12.98,Dresden-Meissen,Germany,Leipzig,SACHSEN,1192,1526
+Grünhain,50.57,12.81,Dresden-Meissen,Germany,Chemnitz,SACHSEN,1235,1536
+Reinfeld,53.82,10.47,Hamburg,Germany,Schleswig-Holstein ,SCHLESWIG - HOLSTEIN,1188,1582
+Ryd,54.83,9.54,Slesvig,Germany,Schleswig-Holstein ,SCHLESWIG - HOLSTEIN,1192,1541
+Volkenrode,51.25,10.56,Mayence,Germany,Thuringen,THURINGEN - ANHALT,1131,1540
+Pforta,51.14,11.75,Magdeburg,Germany,Sachsen-Anhalt ,THURINGEN - ANHALT,1132,1540
+Sittichenbach,51.46,11.51,Halberstadt,Germany,Sachsen-Anhalt ,THURINGEN - ANHALT,1141,1550
+Georgenthal,50.82,10.65,Mayence,Germany,Thuringen,THURINGEN - ANHALT,1142,1528
+Michelstein,51.8,10.91,Halberstadt,Germany,Sachsen-Anhalt ,THURINGEN - ANHALT,1146,1544
+Reifenstein,51.35,10.38,Eichsfeld,Germany,Thuringen,THURINGEN - ANHALT,1162,1803
+Pilis,47.69,18.9,Veszprém,Hungary,Közép-Magyarország,CENTRAL HUNGARY,1184,1526
+Pásztó,47.91,19.69,Heves,Hungary,Észak-Magyarország,CENTRAL HUNGARY,1191,1544
+Bélapátfalva,48.04,20.36,Eger,Hungary,Észak-Magyarország,CENTRAL HUNGARY,1232,1534
+Czlkádor,46.18,18.72,Pécs,Hungary,Dél-Dunántúl,WESTERN HUNGARY,1142,1478
+Zirc,47.26,17.87,Veszprém,Hungary,Közép-Dunántúl,WESTERN HUNGARY,1182,1527
+Szent Gotthárd ,46.95,16.27,Szombathely,Hungary,Nyugat-Dunántúl,WESTERN HUNGARY,1184,1950
+Bors Monostra ,48.61,16.13,Györ,Hungary,Nyugat-Dunántúl,WESTERN HUNGARY,1197,2011
+Kerz,47.78,18.73,Esztergom,Hungary,Közép-Dunántúl,WESTERN HUNGARY,1202,1474
+Pornó,47.15,16.45,Szombathely,Hungary,Nyugat-Dunántúl,WESTERN HUNGARY,1219,1526
+Tisztesvölgy,46.07,18.23,Pécs,Hungary,Dél-Dunántúl,WESTERN HUNGARY,1232,2011
+Ercsi,47.23,18.9,Veszprém,Hungary,Közép-Dunántúl,WESTERN HUNGARY,1252,1482
+Ábrahám,46.37,18.13,Kalocsa,Hungary,Dél-Dunántúl,WESTERN HUNGARY,1263,1537
+Bective,53.58,-6.69,Meath,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1147,1537
+Nenay,52.51,-8.66,Limerick,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1148,1576
+Baltinglass,52.94,-6.7,Leighlin,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1149,1537
+Inishounaght,52.34,-7.74,Lismore,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1151,1540
+Abbeydorney,52.33,-9.79,Ardfert,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1154,1537
+Fermoy,52.13,-8.28,Cloyne,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1170,1540
+Abbeymahon,51.64,-8.75,Ross,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1172,1544
+Jerpoint,52.52,-7.13,Ossory,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1180,1540
+Holy Cross,52.64,-7.86,Cashel,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1180,1536
+Dunbrody,52.38,-6.95,Fern,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1182,1537
+Kilcooly,52.67,-7.55,Cashel,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1184,1539
+Glandy,53.95,-6.63,Kilkenny,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1185,1227
+Rosglas,53.16,-6.91,Kildare,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1189,1540
+Corcomroe,53.12,-9.05,Kilfenora,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1195,1582
+Kilshane,52.66,-8.63,Limerik,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1198,1350
+Glengragh,52.35,-7.74,Cork,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1200,1228
+Tinterna,52.23,-6.83,Tintern,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1200,1537
+St. Mary's ,53.34,-6.26,Dublin,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1200,1539
+Graiguenamanagh,52.54,-6.95,Leighlin,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1204,1580
+Abbington,52.63,-8.42,Emly,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1206,1627
+Tracton,51.75,-8.38,Corck,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1225,1540
+Hore,52.51,-7.9,Cashel,Ireland,Ireland - Southern and Eastern,EASTERN IRELAND,1272,1540
+Mellifont,53.74,-6.46,Armagh,Ireland,"Ireland - Border, Midland and Western",WESTERN IRELAND,1142,1938
+Boyle,53.97,-8.29,Elphin,Ireland,"Ireland - Border, Midland and Western",WESTERN IRELAND,1148,1569
+Abbeyshrule,53.58,-7.65,Meath,Ireland,"Ireland - Border, Midland and Western",WESTERN IRELAND,1150,1540
+Astrath,54.87,-7.6,Raphoe,Ireland,"Ireland - Border, Midland and Western",WESTERN IRELAND,1178,1791
+Abbeyleix,52.91,-7.34,Leighlin,Ireland,"Ireland - Border, Midland and Western",WESTERN IRELAND,1184,1551
+Knockmoy,53.43,-8.75,Tuam,Ireland,"Ireland - Border, Midland and Western",WESTERN IRELAND,1190,1542
+Kilbeggan,53.36,-7.5,Leinster,Ireland,"Ireland - Border, Midland and Western",WESTERN IRELAND,1200,1540
+Abbeylara,53.76,-7.44,Ardagh,Ireland,"Ireland - Border, Midland and Western",WESTERN IRELAND,1214,1540
+Santi Vito e Salvo,42.04,14.72,Chieti,Italy,Abruzzo,ABRUZZO - MOLISE,1147,1453
+Casanova di Civitella,42.37,13.85,Penne,Italy,Abruzzo,ABRUZZO - MOLISE,1191,1807
+Arabona,42.3,14.06,Chieti,Italy,Abruzzo,ABRUZZO - MOLISE,1209,1587
+S. Spirito d'Ocre,42.28,13.49,Furcona,Italy,Abruzzo,ABRUZZO - MOLISE,1226,1692
+S. Maria della Vittoria,42.07,13.35,Avezzano,Italy,Abruzzo,ABRUZZO - MOLISE,1268,1350
+Santo Stefano del Bosco,38.56,16.32,Squillace,Italy,Calabria,CALABRIA,1150,1513
+Sanbucina,39.44,16.29,Bisignano,Italy,Calabria,CALABRIA,1160,1780
+Corazzo,39.05,16.42,Marturanensi,Italy,Calabria,CALABRIA,1173,1809
+Mattina,39.57,16.14,Sancti Marci,Italy,Calabria,CALABRIA,1180,1652
+Trinità del Legno,39.54,16.49,Rossano,Italy,Calabria,CALABRIA,1185,1819
+Acquaformosa,39.72,16.08,Cassano Ionio,Italy,Calabria,CALABRIA,1197,1807
+Sant' Angelo in Frigido,39.08,16.78,Sanseverina,Italy,Calabria,CALABRIA,1219,1652
+Ferraria,41.35,14.15,Teano,Italy,Campania,CAMPANIA - BASILICATA,1179,1807
+Sagittario,40.04,16.15,Anglona,Italy,Basilicata,CAMPANIA - BASILICATA,1202,1803
+San Pietro della Canonica,40.63,14.59,Amalfi,Italy,Campania,CAMPANIA - BASILICATA,1223,1583
+Realvalle,40.76,14.54,Nola,Italy,Campania,CAMPANIA - BASILICATA,1277,1750
+Chiaravalle della Colomba,44.92,9.97,Piacenza,Italy,Emilia Romagna,EMILIA-ROMAGNA,1137,1937
+Fontevivo,44.85,10.17,Parma,Italy,Emilia Romagna,EMILIA-ROMAGNA,1142,1518
+Quartazzola,45,9.6,Piacenza,Italy,Emilia Romagna,EMILIA-ROMAGNA,1143,1810
+Santa Maria in Strada,44.57,11.15,Strada,Italy,Emilia Romagna,EMILIA-ROMAGNA,1250,1400
+San Severo,44.42,12.2,Ravenna,Italy,Emilia-Romagna,EMILIA-ROMAGNA,1257,2011
+Casamari,41.69,13.42,Véroli,Italy,Lazio,LAZIO,1098,2011
+Tre Fontane,41.83,12.48,Roma,Italy,Lazio,LAZIO,1119,1809
+Fossanuova,41.43,13.19,Latina,Italy,Lazio,LAZIO,1135,1810
+Falleri,42.3,12.35,Civita Castellana,Italy,Lazio,LAZIO,1143,1649
+Valvisciolo,41.56,12.98,Latina,Italy,Lazio,LAZIO,1145,1864
+San Giusto,42.38,11.87,Viterbo,Italy,Lazio,LAZIO,1146,1373
+S. Martino al Cimino,42.36,12.12,Viterbo,Italy,Lazio,LAZIO,1150,1564
+Marmosolio,41.58,12.83,Velletri,Italy,Lazio,LAZIO,1167,1396
+S. Sebastiano in Catacumbas,41.85,12.51,Roma,Italy,Lazio,LAZIO,1171,1802
+Sala,42.57,11.74,Viterbo,Italy,Lazio,LAZIO,1189,1257
+S. Agostino in Montalto,42.34,11.57,Castro,Italy,Lazio,LAZIO,1215,1350
+Palazzuolo,41.74,12.69,Albano,Italy,Lazio,LAZIO,1244,1398
+Santo Stefano di Valvisciolo di Carpineto,41.34,12.58,Anagni,Italy,Lazio,LAZIO,1245,1312
+Santa Maria di Ponza,40.9,12.96,Gaeta,Italy,Lazio,LAZIO,1246,1542
+Tiglieto,44.52,8.6,Acqui Terme,Italy,Liguria,LIGURIA,1120,2000
+Sesto,44.41,8.86,Genova,Italy,Liguria,LIGURIA,1131,1797
+Preallo,44.61,8.9,Genova,Italy,Liguria,LIGURIA,1237,1481
+Morimondo,45.35,8.95,Milano,Italy,Lombardia,LOMBARDIA,1134,1799
+Cerreto,45.31,9.59,Lodi,Italy,Lombardia,LOMBARDIA,1135,1798
+Chiaravalle Milanese,45.41,9.23,Milano,Italy,Lombardia,LOMBARDIA,1135,1952
+Acquafredda,45.97,9.18,Como,Italy,Lombardia,LOMBARDIA,1143,1785
+Barona,45.21,9.27,Papiensi,Italy,Lombardia,LOMBARDIA,1190,1200
+S. Maria di Acqualunga,45.05,8.68,Frascarolo,Italy,Lombardia,LOMBARDIA,1204,1530
+S. Stefano al Corno,45.12,9.74,Lodi,Italy,Lombardia,LOMBARDIA,1231,1777
+Santa Maria Maddalena della Cava ,45.14,9.95,Cremona,Italy,Lombardia,LOMBARDIA,1231,1782
+SS. Trintà di Capolago,45.79,8.8,Milano,Italy,Lombardia,LOMBARDIA,1236,1400
+Lacedio,45.23,8.23,Casale Monferrato,Italy,Piemonte,PIEMONTE - VALLE D'AOSTA,1124,1784
+Staffarda,44.72,7.43,Saluzzo,Italy,Piemonte,PIEMONTE - VALLE D'AOSTA,1135,1750
+Casanova di Carmagnola,44.87,7.79,Torino,Italy,Piemonte,PIEMONTE - VALLE D'AOSTA,1151,1775
+Casalvolone,45.4,8.47,Novara,Italy,Piemonte,PIEMONTE - VALLE D'AOSTA,1169,1400
+Ripalta Scrivia,44.85,8.82,Tortona,Italy,Piemonte,PIEMONTE - VALLE D'AOSTA,1180,1538
+Ripalta,45.03,7.52,Ripalta,Italy,Piemonte,PIEMONTE - VALLE D'AOSTA,1254,1770
+Galeso,40.5,17.25,Taranto,Italy,Puglia,PUGLIA,1195,1392
+Ripalta Civitate,41.86,15.27,Severo,Italy,Puglia,PUGLIA,1201,2011
+Santa Maria della Carità ,40.47,17.24,Taranto,Italy,Puglia,PUGLIA,1211,2011
+S. Spirito della Valle del Fico,40.47,17.24,Taranto,Italy,Puglia,PUGLIA,1215,1232
+Santa Maria dell'Incoronata,41.38,15.64,Taranto,Italy,Puglia,PUGLIA,1225,1613
+Santa Maria dello Stirpeto,41.3,16.31,Trani,Italy,Puglia,PUGLIA,1259,1374
+Cabuabbas,40.28,8.69,Bosa,Italy,Sardegna,SARDEGNA,1150,1458
+N.S. de Paulis,40.63,8.52,Sassari,Italy,Sardegna,SARDEGNA,1205,1432
+La Noara,38.01,15.13,Messina,Italy,Sicilia,SICILIA,1137,1784
+SS. Trinità,38.12,13.36,Palermo,Italy,Sicilia,SICILIA,1150,1197
+S. Spirito,38.09,13.36,Palermo,Italy,Sicilia,SICILIA,1172,1516
+Roccadia,37.26,15.02,Siracusa,Italy,Sicilia,SICILIA,1176,1693
+Roccamadore,38.14,15.52,Messina,Italy,Sicilia,SICILIA,1193,1861
+Santa Maria dell'Arco,36.89,15.07,Siracusa,Italy,Sicilia,SICILIA,1212,1789
+San Nicola,37.29,13.58,Agrigento,Italy,Sicilia,SICILIA,1219,1322
+Santa Maria di Spanò,37.72,14.73,Messina,Italy,Sicilia,SICILIA,1263,1310
+Altofonte,38.08,13.29,Monreale,Italy,Sicilia,SICILIA,1307,1766
+Buonsollazzo,43.91,11.31,Firenze,Italy,Toscana,TOSCANA,1098,1782
+San Salvatore in Monte Amiata,42.87,11.68,Chiusi,Italy,Toscana,TOSCANA,1119,1939
+Badia a Settimo,43.78,11.14,Firenze,Italy,Toscana,TOSCANA,1119,1783
+S. Galgano,43.14,11.15,Volterra,Italy,Toscana,TOSCANA,1181,1652
+S. Pantaleone,43.77,10.47,Lucca,Italy,Toscana,TOSCANA,1233,1939
+San. Michele alla Verruca,43.7,10.54,Pisa,Italy,Toscana,TOSCANA,1261,1432
+Valserena,43.31,10.58,Volterra,Italy,Toscana,TOSCANA,1298,2011
+San Michele a Quarto ,43.34,11.28,Siena,Italy,Toscana,TOSCANA,1337,1497
+Follina,45.95,12.11,Cenetensi,Italy,Veneto,VENETO - FRIULI-VENEZIA-GIULIA,1146,1572
+S. Tommaso,45.49,12.41,Torcello,Italy,Veneto,VENETO - FRIULI-VENEZIA-GIULIA,1206,2011
+Brondolo,45.18,12.27,Choggia,Italy,Veneto,VENETO - FRIULI-VENEZIA-GIULIA,1229,1409
+Santa Maria delle Piane,45.81,12.3,Treviso,Italy,Veneto,VENETO - FRIULI-VENEZIA-GIULIA,1229,1791
+Fiastra,43.22,13.4,Macerata,Italy,Marche,UMBRIA - MARCHE,1142,1985
+Castagnola,43.6,13.32,Sinigaglia,Italy,Marche,UMBRIA - MARCHE,1147,1796
+San Salvatore de Monte Acuto,43.28,12.35,Perugia,Italy,Umbria,UMBRIA - MARCHE,1234,1504
+Klaarkamp,53.3,5.9,Utrecht,Netherlands,Friesland,NOORD NEDERLAND - GRONINGEN,1165,1580
+Bloemkamp,53.06,5.56,Utrecht,Netherlands,Friesland,NOORD NEDERLAND - GRONINGEN,1192,1572
+Aduard,53.25,6.46,Münster,Netherlands,Friesland,NOORD NEDERLAND - GRONINGEN,1192,1580
+Menterna,53.25,6.46,Groningue,Netherlands,Friesland,NOORD NEDERLAND - GRONINGEN,1220,2011
+Gerkeskleaster,53.23,6.2,Leovard,Netherlands,Friesland,NOORD NEDERLAND - GRONINGEN,1240,1580
+Mariënberg,52.03,5.04,Utrecht,Netherlands,Friesland,NOORD NEDERLAND - GRONINGEN,1342,1577
+Mariënhaven,52.37,4.63,Harlem,Netherlands,Noord-Holland,NOORD NEDERLAND - GRONINGEN,1412,1574
+Sibculo,52.25,6.2,Deventer,Netherlands,Overijssel ,NOORD NEDERLAND - GRONINGEN,1412,1575
+Hemelspoort,52.37,4.63,Harlem,Netherlands,Noord-Holland,NOORD NEDERLAND - GRONINGEN,1458,1560
+Galilea Minor,52.46,5.02,Utrecht,Netherlands,Noord-Holland,NOORD NEDERLAND - GRONINGEN,1465,1574
+Bethlehem,53.06,5.56,Utrecht,Netherlands,Friesland,NOORD NEDERLAND - GRONINGEN,1485,1573
+Mariënkroon,51.7,5.18,s'Hertogenbosch,Netherlands,Noord-Brabant,ZUID NEDERLAND,1338,1874
+Mariëndonk,51.7,5.17,,Netherlands,Noord-Brabant,ZUID NEDERLAND,1439,1577
+Mironice,52.8,15.18,Kamień Pomorski,Poland,Lubelskie,EASTERN POLAND,1376,1539
+Wagrowiec,52.83,17.3,Wągrowiec,Poland,Wielkospolskie,NORTHERN POLAND,1143,1835
+Lad,52.2,17.89,Gniezno,Poland,Wielkopolskie ,NORTHERN POLAND,1146,1819
+Sulejów,51.35,19.87,Gnesnen,Poland,Lódzkie,NORTHERN POLAND,1177,1993
+Ołiwa,54.41,18.55,Gdansk,Poland,Pomorskie,NORTHERN POLAND,1186,2011
+Paradyz,52.33,15.54,Poznań,Poland,Wielkopolskie,NORTHERN POLAND,1236,1834
+Kamieniec,52,16.88,Wroclaw,Poland,Wielkopolskie ,NORTHERN POLAND,1239,1810
+Korónowo,53.3,17.93,Byszewo-Korónowo,Poland,Kujawsko-Pomorskie,NORTHERN POLAND,1256,1288
+Pelplin,53.56,18.42,Gdansk,Poland,Pomorskie,NORTHERN POLAND,1267,1823
+Przemet,52.01,16.3,Poznań,Poland,Wielkopolskie ,NORTHERN POLAND,1285,1834
+Jedrzelóv,50.63,20.3,Petite-Pologne,Poland,Malopolskie,SOUTHERN POLAND,1149,1945
+Lubiaź,51.26,16.46,Wołów,Poland,Dolnoslaskie ,SOUTHERN POLAND,1163,1810
+Wachock,51.07,21.01,Wąchock,Poland,Swietokrzyskie,SOUTHERN POLAND,1179,1951
+Koprzywnica,50.59,21.57,Cracovie,Poland,Swietokrzyskie,SOUTHERN POLAND,1185,1819
+Mogila,50.06,20.05,Kraków,Poland,Malopolskie,SOUTHERN POLAND,1222,2011
+Henryköw,50.65,17.01,Wroclaw,Poland,Dolnoslaskie,SOUTHERN POLAND,1222,1810
+Szczyrzyc,49.78,20.18,Tarnów,Poland,Malopolskie,SOUTHERN POLAND,1239,2011
+Rudy,50.19,18.44,Wroclaw,Poland,Slaskie,SOUTHERN POLAND,1255,1810
+Bykòw,51.18,17.23,Bykòw,Poland,Dolnoslaskie,SOUTHERN POLAND,1260,1535
+Krzeszòw,50.73,22,Wroclaw,Poland,Podkarpackie,SOUTHERN POLAND,1292,1810
+Kołbacz,53.3,14.81,Kołbacz,Poland,Zachodniopomorskie ,WESTERN POLAND,1175,1535
+Obra,52.07,16.04,Gościkowo,Poland,Lubuskie,WESTERN POLAND,1237,1835
+Bledzew,52.51,15.41,Posen,Poland,Lubuskie ,WESTERN POLAND,1282,1836
+Marienwalde,53,15,Kammin,Poland,Zachodniopomorskie,WESTERN POLAND,1294,1539
+S. Pedro das Águias,41.06,-7.51,Lamego,Portugal,Centro,CENTRO,1119,1834
+Lafões,40.76,-8.17,Viseu,Portugal,Centro,CENTRO,1138,2011
+Tarouca,40.99,-7.74,Lamego,Portugal,Centro,CENTRO,1140,1834
+Alcobaça,39.54,-8.97,Leiria,Portugal,Centro,CENTRO,1148,1834
+Salzedas,41.04,-7.72,Lamego,Portugal,Centro,CENTRO,1159,1834
+S. Paulo de Frades,40.24,-8.39,Coimbra,Portugal,Centro,CENTRO,1163,1554
+Águiar,40.88,-6.94,Guarda,Portugal,Centro,CENTRO,1165,1550
+Maceira,40.61,-7.82,Viseu,Portugal,Centro,CENTRO,1188,1834
+Estrela,40.24,-7.47,Guarda,Portugal,Centro,CENTRO,1230,1579
+Tamarães,38.71,-9.14,Santarém,Portugal,Alentejo,ALENTEJO,1171,1554
+Fiães,42.11,-8.19,Braga,Portugal,Northe,NORTE,1151,1834
+Bouro,41.65,-8.27,Braga,Portugal,Northe,NORTE,1169,1834
+Szepes,48.99,20.36,Estergom,Slovakia,Východné Slovensko,WESTERN SLOVAKIA,1223,1531
+Stična,45.96,14.79,Ljubljana,Slovenia,Zahodna,STYRIA (SLOVENIA),1156,1898
+Landstrass,46.59,14.27,Aquilée,Slovenia,Zahodna,STYRIA (SLOVENIA),1248,1786
+S. Isidoro Santipance ,37.43,-6.03,Sevilla,Spain,Andalucia,ANDALUCIA,1301,1431
+Veruela,41.81,-1.69,Tarazona,Spain,Aragon,ARAGON,1146,1835
+Rueda,41.29,-0.31,Saragoss,Spain,Aragon,ARAGON,1153,1835
+Piedra,41.19,-1.78,Tarazona,Spain,Aragon,ARAGON,1194,1835
+Santa Fé,41.68,0.14,Lérida,Spain,Aragon,ARAGON,1223,1835
+Valdediós,43.43,-5.5,Oviedo,Spain,Asturias,ASTURIAS - CANTABRIA,1196,1835
+Villanueva,43.31,-6.98,Oviedo,Spain,Asturias,ASTURIAS - CANTABRIA,1203,1835
+Belmonte,43.28,-6.21,Oviedo,Spain,Asturias,ASTURIAS - CANTABRIA,1206,1835
+Castañeda,42.13,-6.72,Astorga,Spain,Asturias,ASTURIAS - CANTABRIA,1245,1835
+La Real,39.57,2.65,Palma,Spain,Baleares,BALEARES,1236,1835
+Monsalud,40.49,-2.66,Cuenca,Spain,Castilla-La-Mancha,CASTILLA-LA MANCHA,1141,2011
+Bonaval,40.96,-3.29,Tolède,Spain,Castilla-La-Mancha,CASTILLA-LA MANCHA,1164,1835
+Obila,40.7,-2.56,Santa María de Óvila,Spain,Castilla-La-Mancha,CASTILLA-LA MANCHA,1186,2011
+Carracedo,42.57,-6.73,Astorga,Spain,Castilla-Y-Leon,CASTILLA-LEON,1119,1835
+Sotos Albus,41.02,-3.9,Segovia,Spain,Castilla-Y-Leon,CASTILLA-LEON,1126,1498
+Moreruela,41.81,-5.77,Zamora,Spain,Castilla-Y-Leon,CASTILLA-LEON,1132,1835
+Valparayso,41.32,-5.73,Zamora,Spain,Castilla-Y-Leon,CASTILLA-LEON,1137,1835
+Sagramenia,41.49,-3.95,Ségovie,Spain,Castilla-Y-Leon,CASTILLA-LEON,1142,1835
+Valbuena,41.62,-4.26,Palencia,Spain,Castilla-Y-Leon,CASTILLA-LEON,1143,1853
+Huerta,41.26,-2.17,Siguenza,Spain,Castilla-Y-Leon,CASTILLA-LEON,1144,2011
+La Espina,41.73,-5.09,Palencia,Spain,Castilla-Y-Leon,CASTILLA-LEON,1147,1835
+Rioseca,42.89,-3.62,Burgos,Spain,Castilla-Y-Leon,CASTILLA-LEON,1148,1835
+Nogales,42.46,-6.06,Astorga,Spain,Castilla-Y-Leon,CASTILLA-LEON,1150,1835
+Palazuelos,41.81,-4.69,Palencia,Spain,Castilla-Y-Leon,CASTILLA-LEON,1169,1835
+Valverde,42.01,-4.53,Palencia,Spain,Castilla-Y-Leon,CASTILLA-LEON,1169,2011
+Sandoval,42.49,-5.47,León,Spain,Castilla-Y-Leon,CASTILLA-LEON,1171,1835
+Bujedo,42.23,-3.49,Burgos,Spain,Castilla-Y-Leon,CASTILLA-LEON,1172,1835
+Matallana,41.9,-4.86,Palencia,Spain,Castilla-Y-Leon,CASTILLA-LEON,1174,1835
+S. Pedro de Gumiel ,41.76,-3.67,Osma,Spain,Castilla-Y-Leon,CASTILLA-LEON,1194,1835
+La Vega,42.6,-5.57,León,Spain,Castilla-Y-Leon,CASTILLA-LEON,1215,1835
+La Baix,41.62,0.63,Lérida,Spain,Cataluna,CATALUNA,1124,1835
+Poblet,41.38,1.08,Tarragone,Spain,Cataluna,CATALUNA,1151,1835
+Santes Creu,41.34,1.36,Barcellona,Spain,Cataluna,CATALUNA,1152,1835
+Saya,42.3,1.97,Calahorra,Spain,Cataluna,CATALUNA,1174,1791
+Escarpe,41.43,0.35,Lerida,Spain,Cataluna,CATALUNA,1213,1835
+Benifaza,40.67,-0.21,Tortosa,Spain,Comunidad Valenciana,COMUNIDAD VALENCIANA,1235,1835
+Valdigna,39.04,-0.3,Valencia,Spain,Comunidad Valenciana,COMUNIDAD VALENCIANA,1279,1835
+San Bernardo,39.47,-0.38,Valencia,Spain,Comunidad Valenciana,COMUNIDAD VALENCIANA,1381,2011
+Montederramo,42.27,-7.5,Orense,Spain,Galicia,GALICIA,1124,1835
+Oya,42.25,-7.5,Tùy,Spain,Galicia,GALICIA,1137,1835
+Osera,42.53,-7.95,Orense,Spain,Galicia,GALICIA,1141,1929
+Melón,42.25,-8.21,Tuy,Spain,Galicia,GALICIA,1142,1835
+Sobrado,43.03,-8.02,Santiago de Compostella,Spain,Galicia,GALICIA,1142,1966
+Meira,43.21,-7.29,Lugo,Spain,Galicia,GALICIA,1143,1835
+Armentera,42.46,-8.74,Santiago de Compostella,Spain,Galicia,GALICIA,1162,2011
+Acibeiro,42.61,-8.3,Santiago de Compostella,Spain,Galicia,GALICIA,1170,2011
+Junquera,42.31,-7.63,Orense,Spain,Galicia,GALICIA,1170,1835
+Monfero,43.34,-8.03,Santiago de Compostella,Spain,Galicia,GALICIA,1201,1835
+Peña Mayor ,42.84,-7.16,Lugo,Spain,Galicia,GALICIA,1225,1835
+San Clodio ,42.36,-8.11,Orense,Spain,Galicia,GALICIA,1225,1835
+Valdiglesias,40.36,-4.32,Tolède,Spain,Madrid,MADRID,1177,1835
+La Oliva,42.37,-1.46,Pamplone,Spain,Navarra,NAVARRA - RIOJA,1134,2011
+Fitero,42.05,-1.85,Tarazona,Spain,Navarra,NAVARRA - RIOJA,1141,1835
+S. Prudencio,42.31,-2.4,Clavijo,Spain,La Rioja,NAVARRA - RIOJA,1162,2011
+Herrera,42.63,-2.86,Santa Maria de Sajazarra,Spain,La Rioja,NAVARRA - RIOJA,1171,1835
+Iranzu,42.75,-2.03,Pamplona,Spain,Navarra,NAVARRA - RIOJA,1178,1835
+Leyre,42.63,-1.17,Pampelune,Spain,Navarra,NAVARRA - RIOJA,1269,1835
+Marcilla,42.33,-1.73,Pampelune,Spain,Navarra,NAVARRA - RIOJA,1407,1835
+Wettingen,47.45,8.31,Aargau,Switzerland,Nordwestschweiz,NORTHERN SWITZERLAND,1127,1841
+Kappel,47.22,8.52,Konstanz,Switzerland,Zurich,NORTHERN SWITZERLAND,1185,1526
+Bonmont,46.4,6.14,Genève,Switzerland,Région lémanique,SOUTHERN SWITZERLAND,1123,1536
+Monthéron,46.58,6.66,Lausanne,Switzerland,Région lémanique,SOUTHERN SWITZERLAND,1126,1536
+Frienisberg,47.02,7.33,Lausanne,Switzerland,Espace Mittelland,SOUTHERN SWITZERLAND,1131,1528
+Hautcrêt,46.55,6.8,Lausanne,Switzerland,Région lémanique,SOUTHERN SWITZERLAND,1134,1536
+Hauterive,46.76,7.11,Lausanne,Switzerland,Espace Mittelland,SOUTHERN SWITZERLAND,1138,1939
+St. Urban,47.23,7.83,Lucerne,Switzerland,Zentralschweiz,SOUTHERN SWITZERLAND,1194,1848
+Stratford Langthorne or West Ham,51.53,0,London,UK,London-Inner,EAST ANGLIA - LONDON,1135,1538
+Wardon,52.08,-0.36,Wardon,UK,Bedfordshire and Hertfordshire,EAST ANGLIA - LONDON,1136,1537
+Field Dalling,52.91,0.98,Norfolk,UK,East Anglia,EAST ANGLIA - LONDON,1138,1414
+Coggeshall,51.86,0.68,Coggeshall,UK,Essex,EAST ANGLIA - LONDON,1140,1538
+Woburn,51.98,-0.59,Woburn,UK,Bedfordshire and Hertfordshire,EAST ANGLIA - LONDON,1145,1538
+Sawtry,52.42,-0.24,Sawtry,UK,East Anglia,EAST ANGLIA - LONDON,1147,1536
+Sibton,52.27,1.46,Yoxford,UK,East Anglia,EAST ANGLIA - LONDON,1150,1536
+Tiltey,51.91,0.32,Great Dunmow,UK,Essex,EAST ANGLIA - LONDON,1153,1536
+St. Maria of Graces,51.5,-0.07,London,UK,London-Inner,EAST ANGLIA - LONDON,1350,1538
+Garendon,52.77,-1.25,Shepshed,UK,"Leicestershire, Rutland and Northamptonshire",EAST MIDLANDS,1133,1536
+Swineshead,52.94,-0.14,Lincoln,UK,Lincolnshire,EAST MIDLANDS,1136,1536
+Kirkstead,53.13,-0.22,Kirkstead,UK,Lincolnshire,EAST MIDLANDS,1139,1537
+Louth Park,53.37,-0.03,Louth Park,UK,Lincolnshire,EAST MIDLANDS,1139,1536
+Pipewell,52.46,-0.76,Corby,UK,"Leicestershire, Rutland and Northamptonshire",EAST MIDLANDS,1143,1538
+Revesby,53.13,-0.05,Lincolnshire,UK,Lincolnshire,EAST MIDLANDS,1143,1539
+Vaudey,52.78,-0.46,Grimsthorpe Castle,UK,Lincolnshire,EAST MIDLANDS,1147,1536
+Rufford,53.17,-1.03,York,UK,Derbyshire and Nottinghamshire,EAST MIDLANDS,1148,1536
+Limber Magna,53.56,-0.28,Lincolnshire,UK,Lincolnshire,EAST MIDLANDS,1157,1393
+Long Bennington,52.98,-0.74,Long Bennington,UK,Lincolnshire,EAST MIDLANDS,1193,1399
+Newminster,55.16,-1.7,Northumberland,UK,Northumberland and Tyne and Wear,NORTH-EASTERN UK,1139,1537
+Furness,54.13,-3.19,Cumbria,UK,Cumbria,NORTH-WESTERN UK,1127,1537
+Combermere,52.99,-2.61,Whitchurch,UK,Cheshire,NORTH-WESTERN UK,1133,1539
+Calder,54.44,-3.46,Savigniac,UK,Cumbria,NORTH-WESTERN UK,1135,1536
+Sawley,53.91,-2.34,Sawley,UK,Lancashire,NORTH-WESTERN UK,1148,1536
+Holm Cultram,54.84,-3.28,Abbeytown,UK,Cumbria,NORTH-WESTERN UK,1151,1538
+Poulton,53.11,-2.88,Poulton,UK,Cheshire,NORTH-WESTERN UK,1153,1214
+Stanlaw,53.28,-2.85,Whalley,UK,Lancashire,NORTH-WESTERN UK,1172,1537
+Wyresdale,53.58,-2.4,Lancashire,UK,Lancashire,NORTH-WESTERN UK,1193,1204
+Dieulacres,53.11,-2.03,Poulton,UK,Cheshire,NORTH-WESTERN UK,1214,1539
+Vale Royal ,53.22,-2.54,Whitegate,UK,Cheshire,NORTH-WESTERN UK,1274,1538
+Inch,54.33,-5.73,Down,UK,Northern Ireland,NORTHERN IRELAND,1127,1541
+Newry,54.17,-6.33,Down,UK,Northern Ireland,NORTHERN IRELAND,1153,1538
+Gray,54.53,-5.56,Down,UK,Northern Ireland,NORTHERN IRELAND,1193,1539
+Cumber,54.55,-5.75,Down,UK,Northern Ireland,NORTHERN IRELAND,1200,1543
+Melrose,55.59,-2.71,Roxburghshire,UK,Eastern Scotland,SCOTLAND,1136,1560
+Newbottle,55.88,-3.06,Newbottle,UK,Eastern Scotland,SCOTLAND,1140,1587
+Dundrennan,54.8,-3.94,Kirkcudbright,UK,South Western Scotland,SCOTLAND,1142,1560
+Kinloss,57.63,-3.56,Moray,UK,Highlands and Islands,SCOTLAND,1151,1601
+Cupar,56.34,-2.8,Angus,UK,Eastern Scotland,SCOTLAND,1164,2011
+Glenluce,54.88,-4.83,Glenluce,UK,South Western Scotland,SCOTLAND,1191,1602
+Culross,56.05,-3.62,Culross,UK,Eastern Scotland,SCOTLAND,1217,1589
+Deer,57.52,-2.05,Buchan,UK,North Eastern Scotland,SCOTLAND,1219,1357
+Saundle,56.04,-5.46,Saddell-and-Skipness,UK,Highlands and Islands,SCOTLAND,1220,2011
+Balmerino,56.4,-3.04,Balmerino,UK,Eastern Scotland,SCOTLAND,1229,1607
+Sweetheart,54.97,-3.61,Dumfries and Galloway ,UK,South Western Scotland,SCOTLAND,1275,1624
+Waverley,51.19,-0.75,Farnham,UK,"Surrey, East and West Sussex",SOUTH-EASTERN UK,1129,1536
+Quarr,50.73,-1.19,Binstead ,UK,Hampshire and Isle of Wight,SOUTH-EASTERN UK,1132,1536
+Thame,51.72,-0.96,Thame,UK,Oxfordshire,SOUTH-EASTERN UK,1137,1539
+Boxley,51.29,0.52,Boxley,UK,Kent,SOUTH-EASTERN UK,1146,1538
+Biddlesden,52.05,-1.07,Leicester,UK,"Berkshire, Buckinghamshire and Oxfordshire",SOUTH-EASTERN UK,1147,1538
+Bruern,51.88,-1.61,Burford,UK,"Berkshire, Buckinghamshire and Oxfordshire",SOUTH-EASTERN UK,1147,1536
+Robertsbridge,50.98,0.49,Rother,UK,"Surrey, East and West Sussex",SOUTH-EASTERN UK,1176,1538
+Medmenham,51.55,-0.82,Wycombe,UK," Berkshire, Buckinghamshire and Oxfordshire",SOUTH-EASTERN UK,1202,1536
+Beaulieu,51.66,-1.58,Winchester,UK,Hampshire and Isle of Wight,SOUTH-EASTERN UK,1204,1538
+Netley,50.87,-1.35,Southampton,UK,Hampshire and Isle of Wight,SOUTH-EASTERN UK,1239,1536
+New Romney,50.59,-0.56,New Romney,UK,Kent,SOUTH-EASTERN UK,1264,1414
+Rewley,51.75,-1.26,Oxford,UK,"Berkshire, Buckinghamshire and Oxfordshire",SOUTH-EASTERN UK,1281,1536
+"Oxford, St Bernard's College",51.76,-1.27,"Berkshire, Buckinghamshire and Oxfordshire",UK,"Berkshire, Buckinghamshire and Oxfordshire",SOUTH-EASTERN UK,1437,1539
+Buckfast,50.49,-3.77,Buckfastleigh,UK,Devon,SOUTH-WESTERN UK,1098,1538
+Brightley,50.76,-3.98,Okehampton,UK,Devon,SOUTH-WESTERN UK,1136,1141
+Ford,50.84,-2.91,Chard,UK,Dorset and Somerset,SOUTH-WESTERN UK,1136,1539
+Kingswood,51.62,-2.36,Kingswood,UK,"Gloucestershire, Wiltshire and Bristol/Bath area",SOUTH-WESTERN UK,1139,1538
+Flaxey,51.83,-2.45,Flaxey,UK,"Gloucestershire, Wiltshire and Bristol/Bath area",SOUTH-WESTERN UK,1151,1536
+Stanley,51.44,-2.05,Chippenham,UK,"Gloucestershire, Wiltshire and Bristol/Bath area",SOUTH-WESTERN UK,1151,1536
+Bindon,50.68,-2.2,Bindon Hill,UK,Dorset and Somerset,SOUTH-WESTERN UK,1172,1539
+Cleeve,51.15,-3.36,Washford,UK,"Gloucestershire, Wiltshire and Bristol/Bath area",SOUTH-WESTERN UK,1198,1537
+Dunkeswell,50.88,-3.21,Honiton,UK,Devon,SOUTH-WESTERN UK,1201,1539
+Hayles,51.96,-1.92,Winchcombe,UK,"Gloucestershire, Wiltshire and Bristol/Bath area",SOUTH-WESTERN UK,1246,1539
+Newenham,50.77,-3,Axminster,UK,Devon,SOUTH-WESTERN UK,1247,1539
+Buckland,50.48,-4.13,Yelverton,UK,Devon,SOUTH-WESTERN UK,1278,1538
+Neath,51.66,-3.82,Neath,UK,Wales-West,WALES,1130,1539
+Tintern,51.69,-2.67,Tintern,UK,Wales-East,WALES,1131,1536
+Basingwerk,53.28,-3.2,Holywell,UK,Wales-East,WALES,1147,1535
+Margan,51.55,-3.72,Port Talbot,UK,Wales-West,WALES,1147,1536
+Strata Florida,52.27,-3.83,Pontrhydfendigaid,UK,Wales-West,WALES,1164,1539
+Strata Marcella,52.67,-3.11,Welshpool,UK,Wales-East,WALES,1170,1536
+Aberconway,53.28,-3.83,Maenan ,UK,Wales-West,WALES,1186,1537
+Caerleon,53,-3,Glamorgan ,UK,Wales-East,WALES,1189,1536
+Cymmer,52.75,-3.89,Llanelltyd,UK,Wales-West,WALES,1199,1536
+Valle Crucis,52.98,-3.18,Llantysilio,UK,Wales-West,WALES,1201,1536
+Grâce-Dieu,51.82,-2.82,Monmouth,UK,Wales-East,WALES,1226,1536
+Buildwas,52.63,-2.52,Buildwas,UK,Shropshire and Staffordshire,WEST MIDLANDS,1135,1536
+Bordesley,52.31,-1.93,Redditch,UK,"Herefordshire, Worcestershire and Warwickshire",WEST MIDLANDS,1138,1538
+Radmore,52.69,-2.03,Cannock,UK,Shropshire and Staffordshire,WEST MIDLANDS,1139,1154
+Dore,51.96,-2.89,Abbey Dore,UK,"Herefordshire, Worcestershire and Warwickshire",WEST MIDLANDS,1147,1536
+Merevale,52.57,-1.57,Merevale,UK,"Herefordshire, Worcestershire and Warwickshire",WEST MIDLANDS,1148,1538
+Combe,52.41,-1.4,Lichfield,UK,"Herefordshire, Worcestershire and Warwickshire",WEST MIDLANDS,1150,1539
+Stoneleigh,52.33,-1.53,Stoneleigh,UK,"Herefordshire, Worcestershire and Warwickshire",WEST MIDLANDS,1154,1554
+Croxden,52.95,-1.9,Croxden,UK,Shropshire and Staffordshire,WEST MIDLANDS,1178,1538
+Hulton,53.02,-2.14,Stoke-on-Trent,UK,Shropshire and Staffordshire,WEST MIDLANDS,1219,1538
+Rievaulx,54.25,-1.11,Rievaulx,UK,East Reading and Northern Lincolnshire,YORKSHIRE - HUMBERSIDE,1132,1538
+Byland,54.2,-1.15,Ryedale,UK,North Yorkshire,YORKSHIRE - HUMBERSIDE,1135,1539
+Fountains,54.1,-1.58,Aldfield,UK,North Yorkshire,YORKSHIRE - HUMBERSIDE,1135,1539
+Jervaulx,54.26,-1.73,Ripon,UK,North Yorkshire,YORKSHIRE - HUMBERSIDE,1145,1537
+Kirkstall,53.82,-1.6,Kirkstall,UK,West Yorkshire,YORKSHIRE - HUMBERSIDE,1147,1540
+Roche,53.4,-1.18,Maltby,UK,South Yorkshire,YORKSHIRE - HUMBERSIDE,1147,1538
+Meaux,53.83,-0.34,Beverley,UK,East Reading and Northern Lincolnshire,YORKSHIRE - HUMBERSIDE,1151,1539
+Begare,54.4,-1.74,Richmond,UK,North Yorkshire,YORKSHIRE - HUMBERSIDE,1272,1414
+Variable,Definition,,,,,,,
+Monastery,Name of monastery.,,,,,,,
+Latitude,Latitude in degrees.,,,,,,,
+Longitude,Longitude in degrees.,,,,,,,
+City,Name of present-day village/city.,,,,,,,
+Country,Present-day country.,,,,,,,
+Administrative Region,Present-day NUTS 2 region.,,,,,,,
+Historical Region,Historical region.,,,,,,,
+Starting,Starting date of activity.,,,,,,,
+Ending,Ending date of activity.,,,,,,,
