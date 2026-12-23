@@ -720,8 +720,8 @@ fn pending(tiles: &SettlementTiles, k: &SettlementTileKey, wanted: TileDetail) -
 /// of its own where the page has a millisecond a frame for them.
 #[derive(Default)]
 struct Remote {
-    /// The settlements' id there, with the railways they keep off, once they are sent.
-    settlements: Option<(u32, Option<Arc<timefly_core::works::RailClearance>>)>,
+    /// The settlements' id there, once they are sent.
+    settlements: Option<u32>,
     frames: FrameKeys,
     asked: HashMap<SettlementTileKey, crate::region::worker::TileRun>,
     /// The worker can't place this region's tiles: the page does.
@@ -731,27 +731,17 @@ struct Remote {
 impl Remote {
     /// The settlements' id in the worker, sending them first where it has not got them.
     fn settle(&mut self, source: &SettlementSource) -> Option<u32> {
-        let same = |a: &Option<Arc<_>>, b: &Option<Arc<_>>| match (a, b) {
-            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
-            (None, None) => true,
-            _ => false,
-        };
-        if let Some((id, rails)) = &self.settlements
-            && same(rails, &source.rails)
-        {
-            return Some(*id);
+        if self.settlements.is_some() {
+            return self.settlements;
         }
         if source.loaded_walls {
             return None;
         }
-        let id = crate::region::worker::settle(&source.grid.spec, &source.landuse, || {
-            SourceParts::of(source).to_bytes()
-        })?;
-        *self = Remote {
-            settlements: Some((id, source.rails.clone())),
-            ..Default::default()
-        };
-        Some(id)
+        self.settlements =
+            crate::region::worker::settle(&source.grid.spec, &source.landuse, || {
+                SourceParts::of(source).to_bytes()
+            });
+        self.settlements
     }
 }
 
@@ -811,10 +801,14 @@ fn step_remote(
         if !pending(tiles, k, wanted) {
             continue;
         }
-        let Some(inputs) = packs.for_tile(source, *k, wanted) else {
+        let Some(inputs) = packs.frames_for(source, *k, wanted) else {
             continue;
         };
-        let request = tiles.remote.frames.request(*k, wanted, &inputs).to_bytes();
+        let request = tiles
+            .remote
+            .frames
+            .request(*k, wanted, &inputs, source.rails.as_deref())
+            .to_bytes();
         if let Some(run) = crate::region::worker::TileRun::ask(settlements, request) {
             tiles.remote.asked.insert(*k, run);
         }

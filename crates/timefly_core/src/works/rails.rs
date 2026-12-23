@@ -53,24 +53,23 @@ impl RailClearance {
         }
     }
 
-    /// The surveyed tracks' segments, each once, in no order.
-    pub fn surveyed(&self) -> Vec<[DVec2; 2]> {
-        self.bins
-            .iter()
+    /// The surveyed tracks' segments that come into the box from `lo` to `hi`, each once.
+    pub fn surveyed_in(&self, lo: DVec2, hi: DVec2) -> Vec<[DVec2; 2]> {
+        let first_in_box =
+            |s: &RailSegment| Self::bins_for(s.a.min(s.b).max(lo), s.a.max(s.b).min(hi)).next();
+        Self::bins_for(lo, hi)
+            .filter_map(|key| Some((key, self.bins.get(&key)?)))
             .flat_map(|(key, segments)| {
                 segments
                     .iter()
-                    .filter(|s| s.surveyed)
                     // A segment lies in every bin its box touches: take it from the first.
-                    .filter(|s| {
-                        Self::bins_for(s.a.min(s.b), s.a.max(s.b)).next().as_ref() == Some(key)
-                    })
+                    .filter(move |s| s.surveyed && first_in_box(s) == Some(key))
                     .map(|s| [s.a, s.b])
             })
             .collect()
     }
 
-    /// The clearance buildings read, from [`Self::surveyed`]'s segments.
+    /// The clearance buildings read, from [`Self::surveyed_in`]'s segments.
     pub fn of_surveyed(tracks: &[[DVec2; 2]]) -> RailClearance {
         let mut rails = RailClearance::default();
         for &[a, b] in tracks {

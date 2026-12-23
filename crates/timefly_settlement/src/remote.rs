@@ -61,15 +61,12 @@ impl From<postcard::Error> for RemoteError {
 #[derive(Serialize, Deserialize)]
 pub struct SourceParts {
     settings: LodSettings,
-    /// The surveyed tracks buildings keep off, once the railways are in.
-    rails: Option<Vec<[DVec2; 2]>>,
 }
 
 impl SourceParts {
     pub fn of(source: &SettlementSource) -> SourceParts {
         SourceParts {
             settings: source.settings,
-            rails: source.rails.as_ref().map(|r| r.surveyed()),
         }
     }
 
@@ -83,6 +80,9 @@ impl SourceParts {
 pub struct TileRequest {
     key: SettlementTileKey,
     detail: TileDetail,
+    /// The surveyed tracks near it, which its buildings keep off, once the railways are in. The
+    /// page collects them round the fly as it moves, so they go with each tile.
+    rails: Option<Vec<[DVec2; 2]>>,
     frames: Vec<(Layer, FrameKey)>,
     modern: Vec<FrameKey>,
     /// Frames the worker has not got yet.
@@ -96,6 +96,9 @@ impl TileRequest {
         postcard::to_stdvec(self).expect("plain data encodes")
     }
 }
+
+/// How far (m) past a tile the tracks go with it: past any building it places or tests.
+const RAILS_REACH_M: f64 = 2. * crate::reach::SITE_REACH_M;
 
 /// Requests a frame may go unused before the worker drops it: neighbouring tiles share frames,
 /// and a frame keeps its decoded rows. More than the page has in flight ([`MAX_AWAITED`]).
@@ -120,11 +123,17 @@ impl FrameKeys {
         key: SettlementTileKey,
         detail: TileDetail,
         inputs: &Inputs,
+        rails: Option<&RailClearance>,
     ) -> TileRequest {
         self.now += 1;
         let mut request = TileRequest {
             key,
             detail,
+            rails: rails.map(|r| {
+                let rect = key.rect();
+                let lo = DVec2::from(rect.min_m) - RAILS_REACH_M;
+                r.surveyed_in(lo, lo + rect.size_m + 2. * RAILS_REACH_M)
+            }),
             frames: Vec::new(),
             modern: Vec::new(),
             put: Vec::new(),
@@ -204,10 +213,7 @@ impl City {
     /// What its tiles are placed from.
     pub fn source(&mut self) -> &SettlementSource {
         if let Some((grid, landuse, parts)) = self.unread.take() {
-            let mut source = SettlementSource::of(grid, parts.settings, landuse, None);
-            source.rails = parts
-                .rails
-                .map(|tracks| Arc::new(RailClearance::of_surveyed(&tracks)));
+            let source = SettlementSource::of(grid, parts.settings, landuse, None);
             self.source = Some(source);
         }
         self.source.as_ref().expect("made from the parts")
@@ -242,7 +248,13 @@ impl City {
         for k in request.modern {
             inputs.modern.push(frame(k)?);
         }
-        let source = self.source();
+        self.source();
+        let source = self.source.as_mut().expect("just made");
+        // One tile is placed at a time.
+        source.rails = request
+            .rails
+            .map(|tracks| Arc::new(RailClearance::of_surveyed(&tracks)));
+        let source = &*source;
         inputs.complete(source, request.key);
         let mut job = TileJob::with_detail(source, request.key, request.detail);
         job.inputs = inputs;
@@ -290,7 +302,7 @@ mod tests {
             let read = read.iter().map(|&i| (Layer::Buildings, frames[i].clone()));
             inputs.frames.extend(read);
             let key = SettlementTileKey { ix: 0, iz: 0 };
-            let request = keys.request(key, TileDetail::Far, &inputs);
+            let request = keys.request(key, TileDetail::Far, &inputs, None);
             let sent = (request.put.len(), request.drop.len());
             city.take(&request.to_bytes()).unwrap();
             (sent, city.frames.len())
@@ -311,9 +323,9 @@ mod tests {
         let mut inputs = Inputs::default();
         inputs.modern = frames();
         let key = SettlementTileKey { ix: 0, iz: 0 };
-        keys.request(key, TileDetail::Far, &inputs);
+        keys.request(key, TileDetail::Far, &inputs, None);
         // The first request never arrived.
-        let second = keys.request(key, TileDetail::Far, &inputs).to_bytes();
+        let second = keys.request(key, TileDetail::Far, &inputs, None).to_bytes();
         let mut city = city();
         let taken = city.take(&second).unwrap();
         assert!(matches!(
@@ -324,20 +336,28 @@ mod tests {
     }
 
     #[test]
-    fn the_surveyed_railways_cross_to_the_worker() {
-        let mut source = crate::test_support::flat_source_at(40.755, -73.985, 12.);
+    fn the_surveyed_railways_near_a_tile_go_with_it() {
         let mut rails = RailClearance::default();
-        rails.add(DVec2::new(-300., 40.), DVec2::new(500., 90.), true);
+        rails.add(DVec2::new(-9_000., 40.), DVec2::new(9_000., 900.), true);
         rails.add(DVec2::new(0., 900.), DVec2::new(100., 900.), false);
-        source.rails = Some(Arc::new(rails));
-        let parts = SourceParts::of(&source).to_bytes();
-        let mut city = City::new(source.grid.clone(), source.landuse.clone(), &parts).unwrap();
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let inputs = Inputs::default();
+        let request = FrameKeys::default().request(key, TileDetail::Far, &inputs, Some(&rails));
+        let segments = request.rails.as_ref().unwrap().len();
+        let mut city = city();
+        let taken = city.take(&request.to_bytes()).unwrap();
+        city.start(taken).unwrap();
         let there = city.source().rails.clone().unwrap();
-        for i in 0..200 {
-            let centre = [f64::from(i) * 5. - 400., 65.];
-            let on = |r: &RailClearance| r.overlaps_footprint(centre, [6., 9.], 0.4);
-            assert_eq!(on(&there), on(source.rails.as_ref().unwrap()), "{centre:?}");
+        let rect = key.rect();
+        for i in 0..400 {
+            let x = rect.min_m[0] - 500. + (rect.size_m + 1_000.) * f64::from(i) / 400.;
+            for z in [300., 500., 900.] {
+                let on = |r: &RailClearance| r.overlaps_footprint([x, z], [6., 90.], 0.4);
+                assert_eq!(on(&there), on(&rails), "{x} {z}");
+            }
         }
-        assert!(!there.overlaps_footprint([50., 900.], [6., 6.], 0.));
+        // The rest of the line stays behind, and each piece goes once.
+        assert!((90..100).contains(&segments), "{segments}");
+        assert!(!there.overlaps_footprint([-8_000., 88.], [60., 60.], 0.));
     }
 }

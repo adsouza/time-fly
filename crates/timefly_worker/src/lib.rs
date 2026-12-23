@@ -732,6 +732,7 @@ mod tests {
             timefly_settlement::tiles::SettlementTileKey { ix, iz: 0 },
             timefly_settlement::reach::TileDetail::Far,
             &Default::default(),
+            None,
         );
         ToWorker::Tile {
             id,
