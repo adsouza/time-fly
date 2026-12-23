@@ -14,7 +14,7 @@ the water between an island's fronds or between its islets, which is sea at ever
 
 Rewrites only the pieces it traces, keeping every other piece of `made_land.json` as it is.
 
-    uv run --script packaging/trace_islands.py data/hydrology/harbours.bin data/hydrology/made_land.json
+    uv run --script tools/bakers/trace_islands.py data/hydrology/harbours.bin data/hydrology/made_land.json
 """
 
 import math

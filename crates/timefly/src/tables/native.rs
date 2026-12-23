@@ -1,8 +1,12 @@
 //! Native startup. Resolve the same table set as the browser before constructing
 //! the world. Local tools and benchmarks must be reproducible without a cache.
-use super::TablesError;
+pub mod progress;
+
+use self::progress::{Progress, ProgressWindow};
+use super::{TABLE_TRIES, TablesError};
 use crate::{
     args::LaunchArgs,
+    asset_retry::{RETRY_DELAYS_S, reader_failure},
     diagnostics::{self, Session},
     downloads::{self, PAGES},
     region::tiles::FileEntry,
@@ -14,6 +18,8 @@ use bevy::{
 use std::{
     io::{self, Read},
     path::PathBuf,
+    sync::atomic::{AtomicBool, Ordering},
+    time::Duration,
 };
 use timefly_core::packed::{self, InstallError, InstalledTables, Table, TableBatch};
 
@@ -28,12 +34,15 @@ struct Sources {
     roots: Vec<PathBuf>,
     cache: Option<PathBuf>,
     agent: Option<ureq::Agent>,
+    progress: Progress,
 }
 
 /// Reads, checks and publishes every table: from the checkout or the staged assets, else the
-/// cache, else the deployed site. Fails with the first table that can't be had.
-#[tracing::instrument(level = "info", skip_all, fields(local = local_only(args)), err)]
-pub fn prepare(args: &LaunchArgs) -> Result<&'static InstalledTables, TablesError> {
+/// cache, else the deployed site. Fails with the first table that can't be had. A download shows
+/// a small window with its progress, and closing that window stops it.
+#[tracing::instrument(level = "info", skip_all, fields(local = local_only(session.args())), err)]
+pub fn prepare(session: &Session) -> Result<&'static InstalledTables, TablesError> {
+    let args = session.args();
     let local = local_only(args);
     // A Cargo run should see current checkout data even if an old web build
     // has left stale files in assets/tables. Never bake host paths into releases.
@@ -45,15 +54,101 @@ pub fn prepare(args: &LaunchArgs) -> Result<&'static InstalledTables, TablesErro
     let cache = directories::BaseDirs::new()
         .filter(|_| !local)
         .map(|d| d.cache_dir().join("time-fly/tables"));
-    Sources {
+    let sources = Sources {
         roots,
         cache,
-        agent: (!local && !downloads::offline()).then(downloads::https_agent),
+        agent: (!local && !downloads::offline()).then(downloads::table_agent),
+        progress: Progress::default(),
+    };
+    let total = sources.bytes_to_download();
+    if total == 0 {
+        return sources.load();
     }
-    .load()
+    session.eprint(&format!(
+        "Time Fly is downloading {:.0} MB of world data.",
+        total as f64 / 1e6
+    ));
+    // A player who ends the game during the wait has not seen a crash.
+    session.set_waiting(true);
+    let window = crate::gpu::shows_dialog(session.probe()).then(ProgressWindow::open);
+    let loaded = sources.load_in_view(window, total);
+    session.set_waiting(false);
+    loaded
+}
+
+/// Runs `attempt` up to [`TABLE_TRIES`] times while its failure may pass, `wait`ing between the
+/// tries as every other load does. `stopped` ends it early.
+fn with_retries<T>(
+    stopped: impl Fn() -> bool,
+    wait: impl Fn(Duration),
+    mut attempt: impl FnMut() -> Result<T, AssetReaderError>,
+) -> Result<T, AssetReaderError> {
+    let mut tries = 0;
+    loop {
+        let result = attempt();
+        tries += 1;
+        match &result {
+            Err(e) if reader_failure(e).retryable && tries < TABLE_TRIES && !stopped() => {
+                let last = RETRY_DELAYS_S.len() - 1;
+                let delay = RETRY_DELAYS_S[(tries as usize - 1).min(last)];
+                wait(Duration::from_secs_f64(delay));
+            }
+            _ => return result,
+        }
+    }
 }
 
 impl Sources {
+    /// How much the next [`Self::load`] will download: the tables that are in no folder and not
+    /// whole in the cache.
+    fn bytes_to_download(&self) -> u64 {
+        if self.agent.is_none() {
+            return 0;
+        }
+        let here = |table: &Table| {
+            let cached = self.cache.as_ref().is_some_and(|dir| {
+                std::fs::metadata(dir.join(table.sha256)).is_ok_and(|m| m.len() == table.bytes)
+            });
+            cached || self.roots.iter().any(|r| r.join(table.path).exists())
+        };
+        packed::fetched_tables()
+            .iter()
+            .filter(|table| !here(table))
+            .map(|table| table.bytes)
+            .sum()
+    }
+
+    /// [`Self::load`] with `window` showing how much of `total` has come.
+    fn load_in_view(
+        &self,
+        window: Option<ProgressWindow>,
+        total: u64,
+    ) -> Result<&'static InstalledTables, TablesError> {
+        let ended = AtomicBool::new(false);
+        let loaded = std::thread::scope(|scope| {
+            if let Some(mut window) = window {
+                let ended = &ended;
+                scope.spawn(move || {
+                    while !ended.load(Ordering::Acquire) {
+                        window.show(self.progress.done(), total);
+                        if window.closed() {
+                            self.progress.stop();
+                            return;
+                        }
+                        std::thread::sleep(progress::TICK);
+                    }
+                });
+            }
+            let loaded = self.load();
+            ended.store(true, Ordering::Release);
+            loaded
+        });
+        match loaded {
+            Err(_) if self.progress.stopped() => Err(TablesError::Stopped),
+            loaded => loaded,
+        }
+    }
+
     fn load(&self) -> Result<&'static InstalledTables, TablesError> {
         let mut batch = TableBatch::default();
         // Bound simultaneous connections and transient file buffers. All workers
@@ -107,23 +202,45 @@ impl Sources {
                 .agent
                 .as_ref()
                 .ok_or_else(|| AssetReaderError::NotFound(table.path.into()))?;
-            downloads::fetch(agent, url, table.bytes)
+            let mut got = 0;
+            let fetched = downloads::fetch(agent, url, table.bytes, |bytes| {
+                got += bytes;
+                self.progress.add(bytes);
+                if self.progress.stopped() {
+                    return Err(io::Error::other("the player stopped the download"));
+                }
+                Ok(())
+            });
+            if fetched.is_err() {
+                self.progress.take_back(got);
+            }
+            fetched
         };
         let load = |url: &str| downloads::cached_or_fetch(path.as_deref(), &pin, || get(url));
         // Pages tracks main. If the deployed table has changed, a published
         // build can still recover its exact version from the source repository.
-        let primary = load(&format!("{PAGES}tables/{}", table.path));
-        match (primary, downloads::DATA_REVISION) {
-            (Err(_), Some(revision)) if self.agent.is_some() => load(&format!(
-                "https://raw.githubusercontent.com/adsouza/time-fly/{revision}/data/{}",
-                table.path
-            )),
-            (result, _) => result,
-        }
+        let attempt = || {
+            let primary = load(&format!("{PAGES}tables/{}", table.path));
+            match (primary, downloads::DATA_REVISION) {
+                (Err(_), Some(revision)) if self.agent.is_some() && !self.progress.stopped() => {
+                    load(&format!(
+                        "https://raw.githubusercontent.com/adsouza/time-fly/{revision}/data/{}",
+                        table.path
+                    ))
+                }
+                (result, _) => result,
+            }
+        };
+        with_retries(|| self.progress.stopped(), std::thread::sleep, attempt)
     }
 }
 
 pub fn stop(session: Session, error: &TablesError) -> AppExit {
+    if *error == TablesError::Stopped {
+        session.eprint("The download was stopped. The files that finished are kept.");
+        session.finish_clean(&AppExit::Success);
+        return AppExit::Success;
+    }
     let text = format!(
         "Time Fly couldn't load its world data.\n{}\n\nCheck your connection or install the matching full package.",
         error.detail()
@@ -154,7 +271,9 @@ mod tests {
             roots: vec![data],
             cache: None,
             agent: None,
+            progress: Progress::default(),
         };
+        assert_eq!(sources.bytes_to_download(), 0);
         let installed = sources.load().unwrap();
         for t in packed::fetched_tables() {
             assert_eq!(installed.get(t.path).unwrap().len() as u64, t.bytes);
@@ -165,6 +284,7 @@ mod tests {
             roots: vec![tmp.path().into()],
             cache: None,
             agent: None,
+            progress: Progress::default(),
         };
         assert!(matches!(
             partial.load().unwrap_err(),
@@ -179,6 +299,61 @@ mod tests {
                 path: first.path.to_owned()
             }
         );
+    }
+
+    #[test]
+    fn only_tables_that_are_nowhere_count_as_a_download() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (root, cache) = (tmp.path().join("root"), tmp.path().join("cache"));
+        let sources = Sources {
+            roots: vec![root.clone()],
+            cache: Some(cache.clone()),
+            agent: Some(downloads::table_agent()),
+            progress: Progress::default(),
+        };
+        let tables = packed::fetched_tables();
+        let all: u64 = tables.iter().map(|t| t.bytes).sum();
+        assert_eq!(sources.bytes_to_download(), all);
+        let staged = root.join(tables[0].path);
+        fs::create_dir_all(staged.parent().unwrap()).unwrap();
+        fs::write(staged, b"any").unwrap();
+        // Half a file in the cache is downloaded again; a whole one is not.
+        fs::create_dir_all(&cache).unwrap();
+        fs::write(cache.join(tables[1].sha256), b"half").unwrap();
+        fs::write(
+            cache.join(tables[2].sha256),
+            vec![0; tables[2].bytes as usize],
+        )
+        .unwrap();
+        assert_eq!(
+            sources.bytes_to_download(),
+            all - tables[0].bytes - tables[2].bytes
+        );
+    }
+
+    #[test]
+    fn a_passing_failure_is_tried_again_and_a_lasting_one_is_not() {
+        let run = |code: u16, good_at: u32, stopped: bool| {
+            let mut tries = 0;
+            let waited = std::cell::RefCell::new(Vec::new());
+            let result = with_retries(
+                || stopped,
+                |d| waited.borrow_mut().push(d.as_secs_f64()),
+                || {
+                    tries += 1;
+                    if tries == good_at {
+                        Ok(())
+                    } else {
+                        Err(AssetReaderError::HttpError(code))
+                    }
+                },
+            );
+            (result.is_ok(), tries, waited.into_inner())
+        };
+        assert_eq!(run(503, 3, false), (true, 3, vec![2., 8.]));
+        assert_eq!(run(503, 9, false), (false, TABLE_TRIES, vec![2., 8.]));
+        assert_eq!(run(403, 2, false), (false, 1, vec![]));
+        assert_eq!(run(503, 2, true), (false, 1, vec![]));
     }
 
     #[test]
@@ -206,7 +381,8 @@ mod tests {
         let mut sources = Sources {
             roots: vec![],
             cache: Some(tmp.path().into()),
-            agent: Some(downloads::https_agent()),
+            agent: Some(downloads::table_agent()),
+            progress: Progress::default(),
         };
         sources.load().unwrap();
         sources.agent = None;
@@ -215,7 +391,7 @@ mod tests {
         let entry = tmp.path().join(table.sha256);
         fs::write(&entry, b"corrupt").unwrap();
         assert!(sources.load().unwrap_err().detail().contains(table.path));
-        sources.agent = Some(downloads::https_agent());
+        sources.agent = Some(downloads::table_agent());
         sources.load().unwrap();
         assert_eq!(fs::metadata(entry).unwrap().len(), table.bytes);
     }

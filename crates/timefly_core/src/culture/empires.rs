@@ -140,7 +140,7 @@ const fn home(
     }
 }
 
-const fn rect(w: f64, s: f64, e: f64, n: f64) -> [[f64; 2]; 4] {
+pub(super) const fn rect(w: f64, s: f64, e: f64, n: f64) -> [[f64; 2]; 4] {
     [[w, s], [e, s], [e, n], [w, n]]
 }
 
@@ -516,7 +516,7 @@ fn kandahar(lon: f64, lat: f64, year: YearCe) -> Option<Option<(&'static str, Ye
 
 /// The empire holding a point outside its homeland, with the start of its
 /// run there. Where two borders overlap the later conqueror holds it.
-fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, YearCe)> {
+pub(crate) fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, YearCe)> {
     if let Some(held) = kandahar(lon, lat, year) {
         return held;
     }
@@ -526,7 +526,9 @@ fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, YearCe)> {
         .filter_map(|e| {
             let began = e.began(lon, lat, year, *resolution)?;
             let occupier = e.grid.occupier.as_str();
-            (!at_home(occupier, lon, lat, year)).then_some((occupier, began))
+            (!at_home(occupier, lon, lat, year)
+                && !super::overreach::denied(occupier, lon, lat, year))
+            .then_some((occupier, began))
         })
         .max_by(|a, b| a.1.total_cmp(b.1))
 }
@@ -635,6 +637,16 @@ mod tests {
         assert_eq!(who(65.71, 31.61, YearCe(1600.)), Some("Mughal"));
         assert_eq!(who(65.71, 31.61, YearCe(1655.)), Some("Safavid"));
         assert_eq!(who(65.71, 31.61, YearCe(1720.)), None);
+        // Baghdad after the Seljuks' last siege, Isfahan before and after Tughril III, and the
+        // towns the treaty of 1590 left to the Safavids.
+        assert_eq!(who(44.36, 33.31, YearCe(1100.)), Some("Seljuk"));
+        assert_eq!(who(44.36, 33.31, YearCe(1200.)), None);
+        assert_eq!(who(51.67, 32.65, YearCe(1180.)), Some("Seljuk"));
+        assert_eq!(who(51.67, 32.65, YearCe(1200.)), None);
+        assert_eq!(who(48.51, 34.80, YearCe(1600.)), None);
+        assert_eq!(who(47.06, 34.31, YearCe(1600.)), None);
+        assert_eq!(who(49.58, 37.28, YearCe(1600.)), None);
+        assert_eq!(who(46.29, 38.08, YearCe(1600.)), Some("Ottoman"));
         // China proper is the Yuan's and the Qing's own; Tibet, Xinjiang,
         // Mongol lands beyond the Wall and Taiwan are not.
         assert_eq!(who(116.4, 39.9, YearCe(1260.)), Some("Mongol"));

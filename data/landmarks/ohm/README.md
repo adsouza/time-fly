@@ -2,7 +2,7 @@
 
 [Fetch the OpenHistoricalMap packs](../../historical/) for offline use and tests. The local packs under `crates/timefly/assets/` are ignored by Git. [Publish rebuilt geometry](../../historical/README.md#publishing-new-geometry) in Time Fly Data before updating the game pins.
 
-Time Fly streams dated buildings, building parts and architectural landmarks from the worldwide OpenHistoricalMap planet of December 11, 2026. The extract includes building and lifecycle tags, places of worship, mapped monuments, castles, forts, gates, towers, statues and related structures. The baker reads the entire planet, including member ways and nodes needed to assemble multipolygons and courtyards. The exact tag selection is in the baker. [Source planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Baker](../../../packaging/bake_ohm_buildings.py) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
+Time Fly streams dated buildings, building parts and architectural landmarks from the worldwide OpenHistoricalMap planet of December 11, 2026. The extract includes building and lifecycle tags, places of worship, mapped monuments, castles, forts, gates, towers, statues and related structures. The baker reads the entire planet, including member ways and nodes needed to assemble multipolygons and courtyards. The exact tag selection is in the baker. [Source planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Baker](../../../tools/bakers/bake_ohm_buildings.py) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 
 ## Worldwide import
 
@@ -21,7 +21,7 @@ The published bake used osmium 1.19.1 with libosmium 2.23.1. Install osmium and 
 
 ```sh
 curl --fail --location --remote-name https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf
-uv run packaging/bake_ohm_buildings.py planet-261211_0000.osm.pbf
+uv run tools/bakers/bake_ohm_buildings.py planet-261211_0000.osm.pbf
 uv run --python 3.12 --with 'osmium==4.4.0' --with 'shapely==2.2.0' \
   --with 'numpy==2.5.5' --with 'zstandard==0.25.0' \
   python -m unittest discover -s packaging -p test_bake_ohm_buildings.py

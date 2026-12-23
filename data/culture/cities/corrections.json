@@ -1,0 +1,50 @@
+{
+  "sources": {},
+  "notes": [
+    "Figures and places the digitised tables got wrong, found by comparing every figure with its neighbours in time (2026-12-22). A revision's `why` says what is wrong. Where the right figure isn't certain, the wrong one is dropped and the city grows between its neighbours.",
+    "`swings` lists the figures more than four times above or below both neighbours that stand: sieges, sackings and lost capitals, and a few the tables give without one. The bake refuses any other, so a slipped digit can't come in unseen."
+  ],
+  "revisions": [
+    {"match": ["Algiers", "Algiers"], "remove_pop": [[1925, 2220000]], "add_pop": [[1925, 222000]], "why": "A digit too many: 140,000 in 1900 and 430,000 in 1950."},
+    {"match": ["Palermo", "Italy"], "remove_pop": [[1150, 125]], "add_pop": [[1150, 125000]], "why": "Three digits lost: 90,000 in 1100 and 150,000 in 1200."},
+    {"match": ["Birmingham", "United States of America"], "remove_pop": [[1970, 2705000]], "why": "The English Birmingham's figure; Alabama's city had 445,000 in 1950 and 679,000 with its suburbs in 1975."},
+    {"match": ["Lahore", "Pakistan"], "remove_pop": [[1600, 34000], [1631, 84000]], "why": "A digit short, between 300,000 in 1590, 500,000 in 1622 and 360,000 in 1650."},
+    {"match": ["Nanjing", "China"], "remove_pop": [[1970, 200000]], "why": "A digit short, between 1,020,000 in 1950 and 2,000,000 in 1975."},
+    {"match": ["Baghdad", "Iraq"], "remove_pop": [[1150, 10000]], "why": "A digit short, between 150,000 in 1100 and 100,000 in 1200."},
+    {"match": ["Nanhai", "China"], "remove_pop": [[1750, 10000]], "why": "A digit short, between 75,000 in 1725 and 124,000 in 1800."},
+    {"match": ["Cordoba", "Spain"], "remove_pop": [[900, 20000]], "why": "A digit short, between 160,000 in 800 and 450,000 in 1000."},
+    {"match": ["Rome", "Italy"], "remove_pop": [[361, 150000]], "why": "Chandler's lower estimate stands alone between Modelski's 1,000,000 in 300 and 800,000 in 400, and drew a city that lost most of its people for a generation."},
+    {"match": ["Barrow", "United States of America"], "set": {"other": ["Barrow-in-Furness"], "country": "United Kingdom", "lat": 54.111, "lon": -3.2261, "years": [1846, null]}, "why": "56,000 people in 1900 lived in Barrow-in-Furness, the shipbuilding town in Lancashire, not at Barrow in Alaska. It grew from a hamlet once the Furness Railway came in 1846."},
+    {"match": ["Spokane", "United States of America"], "set": {"years": [1873, null]}, "why": "Founded in 1873; its one figure, 36,000 in 1900, was carried back to 1857."},
+    {"match": ["Hydra", "Algeria"], "set": {"country": "Greece", "lat": 37.3503, "lon": 23.4658}, "why": "The 22,000 of 1800 are the shipowners' island town of Hydra in the Saronic Gulf, not the suburb of Algiers."},
+    {"match": ["Ohrid", "Bulgaria"], "set": {"country": "North Macedonia", "lat": 41.1125, "lon": 20.7992}, "why": "The point stood 330 km away in north-west Bulgaria; Ohrid stands on its lake."},
+    {"match": ["Brasov", "Romania"], "at": [45.65565, 25.6108], "set": {"name": "Kronstadt", "other": [], "country": "Russian Federation", "lat": 59.9907, "lon": 29.7669}, "why": "The 60,000 of 1900 were at Kronstadt, the naval fortress off St Petersburg; Brașov, Kronstadt in German, has its own row with 34,000."},
+    {"match": ["Gwalior", "India"], "at": [26.22982, 78.17337], "add_pop": [[1900, 90000]], "set": {"other": ["Lashkar"]}, "why": "Gwalior with its new town of Lashkar; the tables hold 1900 in a second row 700 m away."},
+    {"match": ["Gwalior", "India"], "at": [26.22337, 78.17362], "drop": true, "why": "The second row, joined above."},
+    {"match": ["East Berlin", "Germany"], "drop": true, "why": "Berlin's own series counts the whole city through the years it was divided, so the eastern half was drawn twice."}
+  ],
+  "swings": [
+    {"city": "Aleppo", "country": "Syria", "year": 1260, "why": "The Mongols sacked the city in January 1260."},
+    {"city": "Antioch", "country": "Syria/Turkey", "year": 1432, "why": "Baybars razed Antioch in 1268; travellers found a village among its walls."},
+    {"city": "Basra", "country": "Iraq", "year": 1525, "why": "Old Basra was given up after the Mongols, and the town moved to today's site."},
+    {"city": "Berenice", "country": "Libya", "year": 200, "why": "An area-model estimate for the Roman town, between two small ones."},
+    {"city": "Bukhara", "country": "Uzbekistan", "year": 1220, "why": "Chinggis Khan burnt the city in 1220."},
+    {"city": "Carthage", "country": "Tunisia", "year": 361, "why": "The tables' own figure, between estimates of 300,000 and 270,000 from another author; the year falls between stops."},
+    {"city": "Delhi", "country": "India", "year": 1666, "why": "Shah Jahan's new capital; the court had left for the Deccan by 1681."},
+    {"city": "Inwa", "country": "Myanmar", "year": 1755, "why": "The Mon sacked the capital in 1752."},
+    {"city": "Inwa", "country": "Myanmar", "year": 1770, "why": "Capital again from 1765."},
+    {"city": "Inwa", "country": "Myanmar", "year": 1800, "why": "The court had moved to Amarapura in 1783; it came back in 1821."},
+    {"city": "Konya", "country": "Turkey", "year": 1520, "why": "The first Ottoman registers, after the Seljuk capital's fall."},
+    {"city": "Londinium", "country": "United Kingdom", "year": 60, "why": "The town Boudica burnt in 60 or 61."},
+    {"city": "Londinium", "country": "United Kingdom", "year": 61, "why": "After Boudica's fire."},
+    {"city": "Magdeburg", "country": "Germany", "year": 1632, "why": "The sack of May 1631 left a few hundred people."},
+    {"city": "Narbonne", "country": "France", "year": 1378, "why": "The plague, the Black Prince's raid of 1355 and the harbour's silting."},
+    {"city": "Nimes", "country": "France", "year": 1399, "why": "The plague and the war companies."},
+    {"city": "Ohrid", "country": "North Macedonia", "year": 1530, "why": "The first Ottoman register, five centuries after Samuel's capital."},
+    {"city": "Peshawar", "country": "Pakistan", "year": 1000, "why": "Eight centuries after the Kushan capital."},
+    {"city": "Shenyang", "country": "China", "year": 1631, "why": "Mukden, the Later Jin's capital from 1625 until the court left for Beijing in 1644."},
+    {"city": "Sivas", "country": "Turkey", "year": 1525, "why": "Timur sacked the city in 1400."},
+    {"city": "Thessaloniki", "country": "Greece", "year": 1430, "why": "The Ottomans took and emptied the city in 1430, then resettled it."}
+  ],
+  "towns": []
+}

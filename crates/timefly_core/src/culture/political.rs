@@ -835,6 +835,9 @@ impl Naming<'_> {
                     Some("Qing" | "Outer Mongolia" | "Kazakh Khanate" | "Dzungar Khanate")
                 ))
             || (self.new_hampshire && r.source_id == "r2861369")
+            || r.name_at(self.year, "en").is_some_and(|(n, _)| {
+                super::overreach::denied(n, self.lon, self.lat, self.year)
+            })
             // The survey groups the US with its territories as a
             // level 1 "United States Empire". The country leads instead.
             || (r.level < 2

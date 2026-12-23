@@ -18,6 +18,7 @@ use timefly_landmarks::doors::Lamp;
 use timefly_landmarks::paintings::Painting;
 
 use super::lamps::{self, LampMaterial, Lit};
+use crate::asset_retry::LateLoads;
 use crate::scene::TERRAIN_LAYER;
 
 /// The pictures' extension, which sends them to [`FrescoLoader`].
@@ -91,6 +92,20 @@ pub(super) fn unveil(
             commands.entity(e).remove::<Hung>();
         }
     }
+}
+
+/// Asks again for the pictures that failed for a passing reason.
+pub(super) fn retry_pictures(
+    hung: Query<&Hung>,
+    server: Res<AssetServer>,
+    time: Res<Time<Real>>,
+    mut late: Local<LateLoads>,
+) {
+    late.retry(
+        &server,
+        hung.iter().map(|picture| &picture.0),
+        time.elapsed_secs_f64(),
+    );
 }
 
 /// A picture's share (sRGB, of 255) of the light on it: the photographs were lit already, and at

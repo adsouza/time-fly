@@ -21,7 +21,7 @@ more). For each box of BOXES below this:
 3. Stores the survey less the coarse ground, whole metres (i16), rows from the south, as one
    zstd frame per box.
 
-    uv run --script packaging/bake_fine_relief.py data/terrain/fine_relief.bin [CACHE_DIR] [ETOPO_NC]
+    uv run --script tools/bakers/bake_fine_relief.py data/terrain/fine_relief.bin [CACHE_DIR] [ETOPO_NC]
 
 Format, little-endian: `"TFRELIEF"`, `version: u32` (1), `count: u32`; per box `id_len: u8`,
 the id (UTF-8), `south_as: i32`, `west_as: i32` (arc-seconds, the first sample's), `step_as:

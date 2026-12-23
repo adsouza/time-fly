@@ -20,7 +20,7 @@ starts there.
 
 Run from the repository root, with the raw ETOPO file fetched:
 
-    uv run --project tools/bake python tools/dev/trace_past_rivers.py \
+    uv run --project tools/bake python tools/bakers/trace_past_rivers.py \
         data/hydrology/rivers_past.json data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc
 
 It rewrites each course's "points" in place and leaves every other field as it is.

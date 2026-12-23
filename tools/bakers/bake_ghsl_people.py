@@ -5,7 +5,7 @@
 # ///
 """Bake how many people live in each modern city footprint (`data/culture/cities/ghsl_people.json`).
 
-The footprints (`ghsl_E1990.bin`, `ghsl_E2020.bin`, made by `packaging/bake_ghsl_cities.py`)
+The footprints (`ghsl_E1990.bin`, `ghsl_E2020.bin`, made by `tools/bakers/bake_ghsl_cities.py`)
 give each city's built cells. This sums the European Commission JRC's Global Human Settlement
 Layer population grid (GHS-POP R2023A, WGS84 at 3 arcseconds, CC BY 4.0) over them: each 3″
 pixel's people go to the footprint cell its centre falls in, and count where that cell is
@@ -17,7 +17,7 @@ The game divides these people by the footprint's area for its density
 about 450 people a hectare, Houston's about 30, so Karachi's blocks fill with houses and
 Houston's suburbs keep their gardens.
 
-    uv run --script packaging/bake_ghsl_people.py data/culture/cities OUT [CACHE_DIR]
+    uv run --script tools/bakers/bake_ghsl_people.py data/culture/cities OUT [CACHE_DIR]
 
 Tiles (10 degrees square, up to about 90 MB) are fetched from jeodpp.jrc.ec.europa.eu into
 CACHE_DIR/E<epoch> unless already there; four tiles are read at once. With GHSL_EPOCHS
@@ -205,7 +205,7 @@ def main():
         "version": 1,
         "why": (
             "People living in each modern city footprint's built cells (ghsl_E<epoch>.bin), "
-            "for the footprint's density. Made by packaging/bake_ghsl_people.py."
+            "for the footprint's density. Made by tools/bakers/bake_ghsl_people.py."
         ),
         "source": SOURCE,
         "epochs": epochs,

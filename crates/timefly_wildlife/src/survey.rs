@@ -5,7 +5,7 @@
 
 use super::{
     animal_scale, bamboo, bears, boughs, cenozoic, clearance, desert, drinking, encounter, fauna,
-    feeding_site, herds, mangroves, modern, near_drawn_water, sightings::Sighting,
+    feeding_site, herds, modern, near_drawn_water, sightings::Sighting,
 };
 use bevy_math::{DVec3, Quat, Vec3, Vec3Swizzles};
 use timefly_core::settlement::SettlementField;
@@ -226,9 +226,6 @@ fn shores(plan: &mut Plan) -> bool {
     if h.view.grid.spec.snapshot.is_recent() {
         for (model, at, yaw, size) in desert::caravan(h, seed) {
             plan.whole(model, at, yaw, size, seed.wrapping_add(yaw.to_bits()));
-        }
-        for (at, yaw, size) in mangroves::sites(h, seed) {
-            plan.whole(mangroves::INDEX, at, yaw, size, seed);
         }
     }
     if let Some((animal, at, yaw)) = fauna::special(h, seed) {

@@ -342,7 +342,7 @@ fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
         .find(|l| l.entry.id == "mount-rushmore")
         .expect("Mount Rushmore stands at present");
     let relief = rushmore.entry.relief.as_ref().expect("its relief");
-    let knobs = relief_knobs(&g.inner, &works, &texel_wet);
+    let knobs = relief_knobs(&g.inner, &g.spec, &texel_wet);
     assert_eq!(knobs.len(), relief.knobs_m.len());
     assert!(knobs.iter().all(|k| !k.is_pad()));
     // North and east at the anchor: the first knob lies where its offsets say.
@@ -381,7 +381,37 @@ fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
     // Over water, none.
     let mut sea = plateau();
     sea.water_level_m_mut().fill(5_000.0);
-    assert!(relief_knobs(&sea, &works, &texel_wet).is_empty());
+    assert!(relief_knobs(&sea, &g.spec, &texel_wet).is_empty());
+}
+
+/// Machu Picchu's ridge and peaks stand before the Inca build on them (1450), and Potala's hill
+/// before the palace: until 2026-12-22 the rock came with the building.
+#[test]
+fn a_landmarks_rock_stands_before_the_landmark() {
+    for (id, year, lat, lon) in [
+        ("machu-picchu", 1350, -13.163425, -72.545021),
+        ("potala", 1600, 29.6580286, 91.1174675),
+    ] {
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon)),
+            YearsBp::of_year(year),
+            7,
+        );
+        let standing = Works::for_region(&spec);
+        assert!(standing.landmarks().all(|l| l.entry.id != id), "{id}");
+        let entry = (crate::landmarks::table::shipped().entries.iter())
+            .find(|e| e.id == id)
+            .unwrap();
+        let knobs = relief_knobs(&plateau(), &spec, &|_: &Field, _: DVec2| false);
+        assert_eq!(knobs.len(), entry.relief.as_ref().unwrap().knobs_m.len());
+    }
+    // Before the ice-age eras the ground is not today's.
+    let old = RegionSpec::new(
+        geo_to_render(latlon_to_geo(-13.163425, -72.545021)),
+        YearsBp(66.0e6),
+        7,
+    );
+    assert!(relief_knobs(&plateau(), &old, &|_: &Field, _: DVec2| false).is_empty());
 }
 
 #[test]
@@ -608,7 +638,7 @@ fn a_knob_beside_water_narrows_rather_than_going() {
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .expect("a texel in the band");
     f.water_level_m_mut()[i] = f.elevation_m()[i] + 5.0;
-    let knobs = relief_knobs(&f, &works, &texel_wet);
+    let knobs = relief_knobs(&f, &g.spec, &texel_wet);
     let knob = knobs
         .iter()
         .find(|k| {
@@ -668,9 +698,8 @@ fn pads_and_knobs_read_the_water_they_are_given() {
     assert!(!analytic_pads(&f, &works, &|_: &Field, _: DVec2| false).is_empty());
     assert!(analytic_pads(&f, &works, &|_: &Field, _: DVec2| true).is_empty());
     let rushmore = grid(2026, 43.878944, -103.458921);
-    let w = Works::for_region(&rushmore.spec);
-    assert!(!relief_knobs(&f, &w, &|_: &Field, _: DVec2| false).is_empty());
-    assert!(relief_knobs(&f, &w, &|_: &Field, _: DVec2| true).is_empty());
+    assert!(!relief_knobs(&f, &rushmore.spec, &|_: &Field, _: DVec2| false).is_empty());
+    assert!(relief_knobs(&f, &rushmore.spec, &|_: &Field, _: DVec2| true).is_empty());
 }
 
 /// A flat 40 m inner field round Mount Royal at `years`, its texels of `biome`.

@@ -7,7 +7,7 @@ crates/timefly/src/ships/kits.rs::kit,47,47.0
 crates/timefly_core/src/aviation/fleet.rs::Model::airframe,55,55.0
 crates/timefly_core/src/landmarks/params/mod.rs::Params::model,88,88.0
 crates/timefly_core/src/vegetation/mix.rs::shrubs,65,65.0
-crates/timefly_core/src/vegetation/mix.rs::trees,65,65.12
+crates/timefly_core/src/vegetation/mix.rs::trees,67,67.12
 crates/timefly_landmarks/src/models.rs::build,91,91.0
 crates/timefly_landmarks/src/stadium/plans.rs::ancient,91,91.0
 crates/timefly_landmarks/src/stadium/plans.rs::modern,467,467.0

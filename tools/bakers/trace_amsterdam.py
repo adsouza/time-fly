@@ -33,7 +33,7 @@ harbour grid's water (`harbours.bin`) inside their outlines, BUFFER_M out over t
 
 Rewrites only the pieces it traces, keeping every other piece of `made_land.json` as it is.
 
-    uv run --script packaging/trace_amsterdam.py data/hydrology/harbours.bin data/hydrology/made_land.json
+    uv run --script tools/bakers/trace_amsterdam.py data/hydrology/harbours.bin data/hydrology/made_land.json
 """
 
 import math

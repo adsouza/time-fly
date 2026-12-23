@@ -34,12 +34,14 @@ mod creeks;
 mod estuaries;
 pub mod events;
 pub mod ground_tiles;
+mod held_shadows;
 pub mod holes;
 pub mod landing_mark;
 pub mod marks;
 pub mod material;
 mod noise_quality;
 pub mod overlays;
+mod patch_upload;
 pub mod render_scale;
 pub mod view;
 
@@ -629,6 +631,7 @@ impl Plugin for TerrainCdlodPlugin {
             .expect("the coarse paint cache has a fixed asset ID");
         app.add_plugins(MaterialPlugin::<TerrainMaterial>::default());
         ground_tiles::add_ground_tiles(app);
+        patch_upload::add_patch_upload(app);
         add_terrain_systems(app);
         debug!(
             max_patches = MAX_TERRAIN_PATCHES,
@@ -673,12 +676,14 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
                     .in_set(TerrainPatchSystems)
                     .before(VisibilitySystems::VisibilityPropagate),
                 apply_view_ranges.before(bevy::camera::CameraUpdateSystems),
-                deepen_cascades
+                (deepen_cascades, held_shadows::hold_cascades)
+                    .chain()
                     .after(SimulationLightSystems::UpdateDirectionalLightCascades)
                     .before(SimulationLightSystems::UpdateLightFrusta),
             ),
         );
     add_render_scale(app);
+    held_shadows::add_held_shadows(app);
 }
 
 fn toggle_wireframe(
@@ -1214,6 +1219,16 @@ type PoolPatch = (
     &'static mut Mesh3d,
 );
 
+/// Where the patch buffer's sections lie, in bytes: the header, the patches' slots, the
+/// clearings and the ground marks ([`patch_buffer`]).
+const SECTIONS: [std::ops::Range<usize>; 4] = {
+    let slots = TERRAIN_PARAMS_BYTES;
+    let clearings = slots + MAX_TERRAIN_PATCHES * PATCH_INSTANCE_BYTES;
+    let marks = clearings + clearings::CLEARING_SLOTS * PATCH_INSTANCE_BYTES;
+    let end = marks + marks::MARK_SLOTS * PATCH_INSTANCE_BYTES;
+    [0..slots, slots..clearings, clearings..marks, marks..end]
+};
+
 /// Gathers the region camera, plans the frame's patches, then writes the buffer and updates the
 /// pool: grows it if needed, shows the used slots with their bounds and hides the rest.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -1230,6 +1245,7 @@ fn update_patches(
     clearings: Option<Res<TerrainClearings>>,
     rail_cuts: Option<Res<TerrainRailCuts>>,
     mut changes: Option<ResMut<ground_tiles::GroundChanges>>,
+    mut parts: Option<ResMut<patch_upload::ChangedParts>>,
 ) {
     let fly = fly.spot();
     let Some(mut scene) = scene else {
@@ -1295,39 +1311,45 @@ fn update_patches(
     };
     let plan = &cached.plan;
     report_overflow(&mut commands, plan.dropped, &mut scene.overflow_reported);
-    if (header_changed || slots_changed || clearings_changed || marks_changed)
-        && let Some(mut buffer) = buffers.get_mut(&scene.buffer)
-        && let Some(data) = buffer.cast_slice_mut::<u8>()
-    {
-        let (header, rest) = data.split_at_mut(TERRAIN_PARAMS_BYTES);
-        let (slots, rest) = rest.split_at_mut(MAX_TERRAIN_PATCHES * PATCH_INSTANCE_BYTES);
-        let (section, mark_section) =
-            rest.split_at_mut(clearings::CLEARING_SLOTS * PATCH_INSTANCE_BYTES);
-        if header_changed {
-            header.copy_from_slice(bytemuck::bytes_of(&params));
-            cached.header = Some(params);
-        }
-        if slots_changed {
-            write_patch_slots(slots, &plan.instances, previous_slots);
-        }
-        if clearings_changed {
-            let written = clearing_section(clearings.as_deref());
-            section.copy_from_slice(bytemuck::cast_slice(&written));
-            if let Some(changes) = &mut changes {
-                changes.clearings(written);
+    if header_changed || slots_changed || clearings_changed || marks_changed {
+        let parts = parts.as_deref_mut();
+        patch_upload::change_parts(&mut buffers, parts, scene.buffer.id(), |data| {
+            let [header, slots, section, mark_section] = SECTIONS;
+            if header_changed {
+                data[header.clone()].copy_from_slice(bytemuck::bytes_of(&params));
+                cached.header = Some(params);
             }
-            cached.clearings = Some(clearings_version);
-        }
-        if marks_changed {
-            let spec = scene.grid.spec;
-            let list = mark_list_for(&mut cached.mark_list, spec);
-            let written = marks::mark_slots_at(list, DVec2::from(mark_focus));
-            mark_section.copy_from_slice(bytemuck::cast_slice(&written));
-            cached.marks = Some((spec, mark_focus));
-            if let Some(changes) = &mut changes {
-                changes.marks(written);
+            // The slots that were in use, or are.
+            let used = plan.instances.len().max(previous_slots) * PATCH_INSTANCE_BYTES;
+            let used = slots.start..slots.end.min(slots.start + used);
+            if slots_changed {
+                write_patch_slots(&mut data[slots], &plan.instances, previous_slots);
             }
-        }
+            if clearings_changed {
+                let written = clearing_section(clearings.as_deref());
+                data[section.clone()].copy_from_slice(bytemuck::cast_slice(&written));
+                if let Some(changes) = &mut changes {
+                    changes.clearings(written);
+                }
+                cached.clearings = Some(clearings_version);
+            }
+            if marks_changed {
+                let spec = scene.grid.spec;
+                let list = mark_list_for(&mut cached.mark_list, spec);
+                let written = marks::mark_slots_at(list, DVec2::from(mark_focus));
+                data[mark_section.clone()].copy_from_slice(bytemuck::cast_slice(&written));
+                cached.marks = Some((spec, mark_focus));
+                if let Some(changes) = &mut changes {
+                    changes.marks(written);
+                }
+            }
+            [
+                header_changed.then_some(header),
+                slots_changed.then_some(used),
+                clearings_changed.then_some(section),
+                marks_changed.then_some(mark_section),
+            ]
+        });
     }
     let change = PoolChange {
         visibility: visibility_changed || previous_slots != plan.instances.len(),

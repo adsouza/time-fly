@@ -9,7 +9,7 @@ A way's intervals include their start and exclude their end. Missing starts may 
 Download the pinned planet and run the following with osmium installed. The baker verifies its checksum before extracting the features. OpenHistoricalMap contributors supply the data. The default dedication is CC0. Individual source and attribution terms are in the ledger. [Attribution and licensing](https://www.openhistoricalmap.org/copyright)
 
 ```sh
-uv run packaging/bake_ohm_roads.py planet-261211_0000.osm.pbf
+uv run tools/bakers/bake_ohm_roads.py planet-261211_0000.osm.pbf
 ```
 
 In flight, nearby road frames are selected by both date and location. The road mesh samples terrain along each segment. Bridge strips clear the local surface, fords follow it and tunnels stay underground. The travelled width reserves ground from generated buildings and vegetation. Road edges clip to settlement tiles with a shared boundary. Regional materials estimate the appearance of unspecified surfaces; uncertain alignments use a muted colour. Bridge decks use an estimated clearance, and an eligible road without measured width uses a class estimate.

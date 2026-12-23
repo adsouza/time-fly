@@ -9,7 +9,7 @@
 //!   rims about 200 m under theirs, and no wall was steeper than 14° where a twentieth of the
 //!   canyon stands steeper than 30°. Colca, Yarlung Tsangpo, Copper Canyon and the rest lose
 //!   as much (survey of 14 canyons, 2026-12-11).
-//! - **The data** (`data/terrain/fine_relief.bin`, baked by `packaging/bake_fine_relief.py`):
+//! - **The data** (`data/terrain/fine_relief.bin`, baked by `tools/bakers/bake_fine_relief.py`):
 //!   per box, GLO-30's mean over 6″ cells less the coarse ground at the same points (ETOPO
 //!   node means, bilinear: what the tiles hold), in whole metres. Layout in the bake script's
 //!   docs. Fourteen canyons (2026-12-11): the Grand Canyon's box takes the survey whole, over

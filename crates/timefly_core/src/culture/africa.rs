@@ -7,6 +7,12 @@ use super::territories::{Area, date};
 use crate::deep_time::YearCe;
 use Area::*;
 
+/// Oman took Fort Jesus after the long siege.
+const MOMBASA_TAKEN: YearCe = date(1698, 12, 13);
+/// The Portuguese took Fort Jesus back from Oman for twenty months.
+const MOMBASA_RETAKEN: YearCe = date(1728, 3, 12);
+const MOMBASA_LOST: YearCe = date(1729, 11, 26);
+
 fn mthatha(lon: f64, lat: f64) -> bool {
     (28.4..=29.1).contains(&lon) && (-31.9..=-31.25).contains(&lat)
 }
@@ -351,9 +357,16 @@ const LINES: &[Row] = &[
         Text("Mombasa · Swahili city-state"),
     )
     .until(YearCe(1593.)),
-    since(&[Mombasa], YearCe(1593.), Text("Mombasa · Portuguese rule")).until(YearCe(1699.)),
-    since(&[Mombasa], YearCe(1699.), Text("Mombasa · Omani rule")).until(YearCe(1746.)),
-    since(&[Mombasa], YearCe(1746.), Text("Mombasa · Mazrui dynasty")).until(YearCe(1837.)),
+    since(&[Mombasa], YearCe(1593.), Text("Mombasa · Portuguese rule")).until(MOMBASA_TAKEN),
+    since(&[Mombasa], MOMBASA_TAKEN, Text("Mombasa · Omani rule")).until(MOMBASA_RETAKEN),
+    since(
+        &[Mombasa],
+        MOMBASA_RETAKEN,
+        Text("Mombasa · Portuguese rule"),
+    )
+    .until(MOMBASA_LOST),
+    since(&[Mombasa], MOMBASA_LOST, Text("Mombasa · Omani rule")).until(YearCe(1741.)),
+    since(&[Mombasa], YearCe(1741.), Text("Mombasa · Mazrui dynasty")).until(YearCe(1837.)),
     since(&[Mombasa], YearCe(1837.), Text("Mombasa · Omani rule")).until(YearCe(1856.)),
     since(
         &[Mombasa],

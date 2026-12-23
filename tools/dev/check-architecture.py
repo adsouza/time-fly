@@ -6,6 +6,7 @@ graph. This check catches common aliases and grouped imports without resolving R
 import ast
 from graphlib import TopologicalSorter, CycleError
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -419,6 +420,12 @@ FILE_READ = re.compile(
 FILE_WRITE = re.compile(
     r"\b(?:std::)?fs::(?:write|create_dir_all|rename|remove_file|File::create(?:_new)?|OpenOptions)\b"
 )
+
+
+# One rule says how long an asset load may take, which failures pass and when the file is asked for
+# again. The globe's own data drives a state machine under it, and the data check runs by hand.
+LOAD_FAILURE = re.compile(r"\bLoadState::Failed\s*\(")
+LOAD_RULE = ("asset_retry.rs", "data.rs", "check_data.rs")
 
 
 def enclosing_fn_is_instrumented(source, offset):
@@ -915,6 +922,13 @@ def violations(
             ):
                 for found in sorted(set(LOUD_LOG.findall(source))):
                     yield f"{relative} logs by hand ({found}); send a domain event with its own logger"
+            if (
+                crate == app_root
+                and not path.stem.endswith("_tests")
+                and relative.as_posix() not in LOAD_RULE
+                and LOAD_FAILURE.search(source)
+            ):
+                yield f"{relative} reads a load's failure itself; use asset_retry (load_step, WaitedLoad, LateLoads)"
             if crate == app_root and module in PRESENTATION and not path.stem.endswith("_tests"):
                 if FLY_WRITE_MODEL.search(source):
                     yield f"{relative} reads FlyState; read the fly through application::flight::FlyEye"
@@ -1073,6 +1087,32 @@ def packaging_bake_violations(
             )
             if not decorated:
                 yield f"{label}: public function `{node.name}` needs @traced (spec §20)"
+
+
+# A script of `packaging/` or `tools/` named by its path from the repository root, or by a link up to it.
+SCRIPT_PATH = re.compile(r"(?<![\w/.-])(?:\.\./)*((?:packaging|tools)/[\w./-]*\w\.(?:py|sh|mjs))\b")
+
+
+def script_path_violations(repo_root=ROOT.parent):
+    """Every script a README, a script or a source comment names must exist, so that the commands
+    the documents give still run after a script moves. docs/ is left out: its plans and reports
+    describe the repository as it was."""
+    files = [repo_root / "README.md", repo_root / "ARCHITECTURE.md"]
+    for folder, suffixes in (
+        ("data", {".md"}), ("packaging", {".md", ".py", ".sh"}), ("tools", {".md", ".py", ".sh", ".mjs"}),
+        ("crates", {".md", ".rs"}),
+    ):
+        for directory, below, names in os.walk(repo_root / folder):
+            below[:] = sorted(d for d in below if d not in {"node_modules", "__pycache__", "target", "assets", ".venv", "raw"})
+            files.extend(Path(directory) / name for name in sorted(names) if Path(name).suffix in suffixes)
+    for path in files:
+        # This file's own examples name scripts that don't exist.
+        if not path.is_file() or path.resolve() == Path(__file__).resolve():
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            for named in SCRIPT_PATH.findall(line):
+                if not (repo_root / named).is_file():
+                    yield f"{path.relative_to(repo_root).as_posix()}:{number}: names {named}, which doesn't exist"
 
 
 def spec_violations(spec=SPEC, contexts=CONTEXTS, owns=OWNS):
@@ -1242,7 +1282,7 @@ def check_negative_examples():
         )
         (app / "src/terrain/events.rs").write_text("fn log(e: &E) { info!(\"logged\"); }")
         (app / "src/sky.rs").write_text(
-            "fn glow(fly: Res<FlyState>) {} #[cfg(test)] mod tests { fn t(f: FlyState) {} }"
+            "fn glow(fly: Res<FlyState>) {} fn lost(s: LoadState) { if let LoadState::Failed(e) = s {} } #[cfg(test)] mod tests { fn t(f: FlyState) {} }"
         )
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
@@ -1335,6 +1375,7 @@ def check_negative_examples():
             "presentation modules airports and art import each other; move what they share into scene",
             "scene imports ships; the shared module imports no feature (move the piece into it)",
             "sky.rs reads FlyState; read the fly through application::flight::FlyEye",
+            "sky.rs reads a load's failure itself; use asset_retry (load_step, WaitedLoad, LateLoads)",
             "terrain/patches.rs logs by hand (bevy::log::warn!); send a domain event with its own logger",
             "settlement/sites.rs reaches into city::fabric; use the names settlement::city re-exports",
             "landmarks/towers.rs: `Map<String, Value>` reads landmark params untyped; build from the core's Params",
@@ -1392,6 +1433,13 @@ def check_negative_examples():
         }
         if pkg_got != pkg_expected:
             sys.exit(f"Architecture check fixture mismatch (packaging): {pkg_got ^ pkg_expected}")
+        (Path(temp) / "README.md").write_text(
+            "Run `python3 packaging/bake_demo.py`, then `tools/dev/moved.sh`.\n"
+            "See [the baker](../tools/bakers/helper.py) and https://example.com/tools/elsewhere.py.\n"
+        )
+        named = list(script_path_violations(Path(temp)))
+        if named != ["README.md:1: names tools/dev/moved.sh, which doesn't exist"]:
+            sys.exit(f"Architecture check fixture mismatch (script paths): {named}")
         spec = Path(temp) / "spec.md"
         small, owns = {"geo": set(), "region": {"geo"}}, {"geo": "frames", "region": "kernel"}
         spec.write_text(f"x\n{TABLE_BEGIN}\n| stale |\n{TABLE_END}\n")
@@ -1455,7 +1503,8 @@ if __name__ == "__main__":
     if "--write-context-table" in sys.argv:
         write_context_table()
     errors = (list(violations()) + list(spec_violations()) + list(architecture_violations())
-              + list(packaging_bake_violations()) + list(proptest_regression_violations()))
+              + list(packaging_bake_violations()) + list(script_path_violations())
+              + list(proptest_regression_violations()))
     if errors:
         sys.exit("\n".join(errors))
     check_negative_examples()

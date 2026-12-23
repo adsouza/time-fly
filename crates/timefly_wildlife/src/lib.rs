@@ -19,7 +19,6 @@ pub mod fauna;
 pub mod grazers;
 pub mod herds;
 pub mod llama;
-pub mod mangroves;
 pub mod modern;
 pub mod sightings;
 pub mod snakes;
@@ -91,7 +90,7 @@ pub enum Motion {
 pub enum Size {
     /// An animal's longest extent in model metres.
     Body(f32),
-    /// Groves and mangroves draw out as far as the plants around them.
+    /// Bamboo groves draw out as far as the plants around them.
     Plant,
 }
 impl Size {
@@ -496,7 +495,7 @@ pub fn bones() -> Painted {
     painted(b, [218, 201, 159])
 }
 
-/// Every land model by name (groves and mangroves start `x_`), as `setup` draws them.
+/// Every land model by name (groves start `x_`), as `setup` draws them.
 pub fn named_models() -> Vec<(String, Model)> {
     let mut all: Vec<(String, Model)> = vec![
         ("dino_sauropod".into(), browser()),
@@ -527,7 +526,6 @@ pub fn named_models() -> Vec<(String, Model)> {
     ));
     all.push(("modern_draped_Leopard".into(), modern::draped_leopard()));
     all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
-    all.push(("x_mangrove".into(), mangroves::model()));
     all
 }
 

@@ -295,7 +295,8 @@ pub struct Entry {
     #[serde(default)]
     pub ruins: Option<Ruins>,
     /// Surveyed rock round the scene that the terrain's grid smooths away (Mount Rushmore's
-    /// neighbouring granite knobs): drawn into the ground itself, at every stage.
+    /// neighbouring granite knobs): drawn into the ground itself, at every stage and before
+    /// the first.
     #[serde(default)]
     pub relief: Option<Relief>,
 }

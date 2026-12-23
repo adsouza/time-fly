@@ -6,7 +6,7 @@
 """Bake the recorded cities' modern footprints from GHSL (`data/culture/cities/ghsl_E<year>.bin`).
 
 For each recorded city of `data/culture/cities/cities.json` still recorded from 1800 on, and
-each independent city in `regional_centres.json`, and each modern metro anchor of `modern_anchors.json` beside it (`packaging/bake_modern_anchors.py`:
+each independent city in `regional_centres.json`, and each modern metro anchor of `modern_anchors.json` beside it (`tools/bakers/bake_modern_anchors.py`:
 San Jose, Dubai, Tokyo's far suburbs and the like, which the population tables miss), this
 reads the European Commission JRC's Global Human Settlement Layer built-up surface (GHS-BUILT-S
 R2023A, epoch `<year>`, WGS84 at 3 arcseconds, CC BY 4.0) within REACH_M of its point and
@@ -25,7 +25,7 @@ reduces it to the footprint grid the game lays (`timefly_core::settlement::city:
    of it so no city has more than about MAX_CELLS), built where at least half their fine cells
    are, each with a coreness from its mean share (CORE_SHARE or more is 255).
 
-    uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json EPOCH OUT [CACHE_DIR]
+    uv run --script tools/bakers/bake_ghsl_cities.py data/culture/cities/cities.json EPOCH OUT [CACHE_DIR]
 
 EPOCH is 1990 or 2020. With GHSL_ONLY (names, comma-separated), only those cities and the
 cities beside them (whose ground they share, step 2) are baked again; every other city keeps
@@ -279,7 +279,7 @@ def main(cities_path, epoch, out_path, cache=None):
     regional = Path(cities_path).with_name("regional_centres.json")
     if regional.exists():
         cities.extend(City(c) for c in json.loads(regional.read_text())["cities"])
-    # The modern metro anchors beside it (packaging/bake_modern_anchors.py), if there are any.
+    # The modern metro anchors beside it (tools/bakers/bake_modern_anchors.py), if there are any.
     anchors = Path(cities_path).with_name(ANCHORS)
     if anchors.exists():
         with open(anchors, encoding="utf-8") as f:

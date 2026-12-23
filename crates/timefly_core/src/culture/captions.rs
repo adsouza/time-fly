@@ -325,8 +325,8 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'stat
     match year.0 {
         220.0..265.0 => Some("Cao Wei · Youzhou"),
         265.0..317.0 => Some("Western Jin · Youzhou"),
-        317.0..386.0 => Some("Sixteen Kingdoms · Youzhou"),
-        386.0..534.0 => Some("Northern Wei · Youzhou"),
+        317.0..397.0 => Some("Sixteen Kingdoms · Youzhou"),
+        397.0..534.0 => Some("Northern Wei · Youzhou"),
         534.0..550.0 => Some("Eastern Wei · Youzhou"),
         550.0..577.0 => Some("Northern Qi · Youzhou"),
         577.0..581.0 => Some("Northern Zhou · Youzhou"),
@@ -371,11 +371,7 @@ pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static
             d(1946, 12, 19),
             "Democratic Republic of Vietnam · Hanoi",
         ),
-        (
-            d(1946, 12, 19),
-            d(1954, 10, 10),
-            "First Indochina War · French-held Hanoi",
-        ),
+        (d(1946, 12, 19), d(1954, 10, 10), "French-held Hanoi"),
         (
             d(1954, 10, 10),
             d(1976, 7, 2),
@@ -404,8 +400,10 @@ pub(super) fn xian_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static 
         (-202.0, 9.0, "Western Han · Chang'an"),
         (9.0, 25.0, "Xin dynasty · Chang'an"),
         (25.0, 220.0, "Eastern Han · Chang'an"),
+        (220.0, 265.0, "Cao Wei · Chang'an"),
+        (265.0, 316.0, "Western Jin · Chang'an"),
         (
-            220.0,
+            316.0,
             582.0,
             "Sixteen Kingdoms & Northern Dynasties · Chang'an",
         ),

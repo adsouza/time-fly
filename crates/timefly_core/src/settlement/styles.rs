@@ -1,8 +1,9 @@
 //! Which layout [`Style`] a culture builds in (the styles the owner approved on 2026-12-03).
 //!
 //! Each civilization in the shipped chronology that the archaeology ties to a style names it
-//! here; the rest, and places no civilization covers, keep [`Style::Grid`]. Camps take their
-//! own shapes whatever the culture. The references:
+//! here; the rest, and places no civilization covers, fall to [`Style::Grid`], which the
+//! coverage tests refuse for any listed city. Camps take their own shapes whatever the culture.
+//! The references:
 //!
 //! - **Packed:** Jericho's and Tell Qaramel's clustered houses; Çatalhöyük's houses entered from
 //!   the roof, wall to wall (Hodder 2006); the Kura–Araxes villages of clustered houses; the
@@ -78,8 +79,10 @@ use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-/// The cultures with a style other than [`Style::Grid`], by their chronology names.
+/// The cultures with a style of their own, by their chronology names. Only the Indus cities name
+/// [`Style::Grid`]: a culture left out has no rule here, and the region's own applies.
 pub const CULTURE_STYLES: &[(&str, Style)] = &[
+    ("Harappa", Style::Grid),
     ("Jericho", Style::Packed),
     ("Tell Qaramel", Style::Packed),
     ("Göbekli Tepe", Style::Packed),
@@ -209,6 +212,18 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Vijayanagara", Style::TempleTown),
     ("Delhi sultanate", Style::Medina),
     ("Mughals", Style::Medina),
+    ("Company Raj", Style::Medina),
+    ("Roman Africa", Style::Castrum),
+    ("Vandals", Style::Castrum),
+    ("Byzantine Africa", Style::Castrum),
+    ("Roman Cyrenaica", Style::Hippodamian),
+    ("Byzantine Cyrenaica", Style::Hippodamian),
+    ("Greek Cyrenaica", Style::Hippodamian),
+    ("Greek Sicily", Style::Hippodamian),
+    ("Corcyra", Style::Hippodamian),
+    ("Bosporan Kingdom", Style::Hippodamian),
+    ("Lelang Commandery", Style::Wards),
+    ("Shu", Style::Wards),
     ("Yuan", Style::Wards),
     ("Ming", Style::Wards),
     ("Qing", Style::Wards),
@@ -359,6 +374,7 @@ pub const METRO_FROM: f64 = 56.0;
 pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("al-andalus", METRO_FROM, true, Style::Metro),
     ("frangistan", METRO_FROM, true, Style::Metro),
+    ("italy", METRO_FROM, true, Style::Metro),
     ("north-america", METRO_FROM, true, Style::Metro),
     ("mississippi", METRO_FROM, true, Style::Metro),
     ("ohio-valley", METRO_FROM, true, Style::Metro),
@@ -385,11 +401,17 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("central-asia", METRO_FROM, true, Style::Metro),
     ("anatolia", METRO_FROM, true, Style::Metro),
     ("china", METRO_FROM, true, Style::Metro),
+    ("taiwan", METRO_FROM, true, Style::Metro),
     ("japan-and-korea", METRO_FROM, true, Style::Metro),
     ("korea", METRO_FROM, true, Style::Metro),
     ("east-africa", METRO_FROM, true, Style::Metro),
     ("swahili-coast", METRO_FROM, true, Style::Metro),
     ("southern-africa", METRO_FROM, true, Style::Metro),
+    ("south-africa", METRO_FROM, true, Style::Metro),
+    ("natal", METRO_FROM, true, Style::Metro),
+    ("zimbabwe", METRO_FROM, true, Style::Metro),
+    ("zambia", METRO_FROM, true, Style::Metro),
+    ("lourenco-marques", METRO_FROM, true, Style::Metro),
     ("great-lakes", METRO_FROM, true, Style::Metro),
     ("ethiopian-highlands", METRO_FROM, true, Style::Metro),
     ("central-africa", METRO_FROM, true, Style::Metro),
@@ -407,6 +429,8 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("southeast-asia", METRO_FROM, true, Style::Metro),
     ("al-andalus", 176.0, true, Style::Modern),
     ("frangistan", 176.0, true, Style::Modern),
+    // Italy's ports lie past Frangistan's simplified shore, on Italy's own (Livorno, Syracuse).
+    ("italy", 176.0, true, Style::Modern),
     ("north-america", 176.0, true, Style::Modern),
     ("mississippi", 176.0, true, Style::Modern),
     ("ohio-valley", 176.0, true, Style::Modern),
@@ -435,11 +459,20 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("central-asia", 91.0, true, Style::Modern),
     ("anatolia", 86.0, true, Style::Modern),
     ("china", 66.0, true, Style::Modern),
+    ("taiwan", 66.0, true, Style::Modern),
     ("japan-and-korea", 76.0, true, Style::Modern),
     ("korea", 66.0, true, Style::Modern),
     ("east-africa", 61.0, true, Style::Modern),
     ("swahili-coast", 61.0, true, Style::Modern),
     ("southern-africa", 91.0, true, Style::Modern),
+    // The colonists' own towns were brick streets on a grid before the rest of the region's:
+    // Johannesburg, Harare and Lusaka from the Union and the Rhodesias, Durban from the colony.
+    ("south-africa", 116.0, true, Style::Modern),
+    ("natal", 116.0, true, Style::Modern),
+    ("natal", 183.0, true, Style::Colonial),
+    ("zimbabwe", 103.0, true, Style::Modern),
+    ("zambia", 102.0, true, Style::Modern),
+    ("lourenco-marques", 131.0, true, Style::Modern),
     ("great-lakes", 61.0, true, Style::Modern),
     ("ethiopian-highlands", 61.0, true, Style::Modern),
     ("central-africa", 61.0, true, Style::Modern),
@@ -480,6 +513,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("al-andalus", 778.0, false, Style::Medieval),
     ("al-andalus", 1315.0, false, Style::Medina),
     ("frangistan", 1550.0, false, Style::Medieval),
+    ("italy", 1550.0, false, Style::Medieval),
     ("arabia", 1394.0, false, Style::Medina),
     ("levant", 1390.0, false, Style::Medina),
     ("mesopotamia", 1389.0, false, Style::Medina),
@@ -500,38 +534,93 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
 /// region whose towns fell back to the courtyard grid; [`super::southeast_asia`]); Africa's
 /// homesteads south of the Sahara ([`super::africa`]); the Nubian Nile's mud-brick houses
 /// packed along lanes.
-pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[
-    ("southeast-asia", Style::Kampong),
-    ("west-africa", Style::Homesteads),
-    ("sahel", Style::Homesteads),
-    ("western-sahel", Style::Homesteads),
-    ("east-africa", Style::Homesteads),
-    ("swahili-coast", Style::Homesteads),
-    ("great-lakes", Style::Homesteads),
-    ("ethiopian-highlands", Style::Homesteads),
-    ("central-africa", Style::Homesteads),
-    ("southern-africa", Style::Homesteads),
-    ("nilo-saharan", Style::Tell),
-    ("steppes", Style::Ring),
-    ("northern-eurasia", Style::Ring),
-    ("japan-and-korea", Style::Machi),
+///
+/// Each row is as [`REGION_ERA_STYLES`]'s: from an age onward, for every site or only market
+/// towns and towns. The first row of the smallest region that speaks for the age wins. The dated
+/// rows cover the spans the chronology leaves open or gives to a culture with no plan of its
+/// own (review, 2026-12-22: 174 of the recorded cities of 1950 stood on the Harappan grid):
+///
+/// - **India** and Ceylon: mud-brick towns along lanes from about 1300 BCE, after the Harappans,
+///   whose grid is their own, and bazaar towns of courtyard houses on narrow lanes from 1200 CE,
+///   as the sultanates', the Mughals' and the later courts' ([`CULTURE_STYLES`]).
+/// - **Taiwan:** the Austronesian villages (Bellwood 2017), then the Qing's walled towns and
+///   the Han settlers' villages from 1683.
+/// - **The Aegean:** Europe's rows, for the ports past Europe's simplified shore (Patras) and
+///   Cyprus, planned towns before them and packed ones in the Bronze Age (Kition). Defaults,
+///   not an era's rule: Smyrna's shore follows Anatolia.
+/// - **North America:** the colonists' towns from Jamestown (1607) to the Land Ordinance
+///   (Quebec, Philadelphia), and before them the Mississippi's and the Ohio's mound towns.
+/// - **Mesoamerica and the Andes:** the plaza of their named cultures.
+/// - **China:** walled wards before the Song too (Beijing, Chengdu).
+/// - **Egypt, Mesopotamia, Persia, Arabia and Central Asia:** mud-brick towns until their
+///   conquests' medinas; **the Levant and Anatolia** the same, but the towns the Seleucids and
+///   Rome planned from 314 BCE (Antioch, Damascus, Ephesus; Hoepfner & Schwandner 1994), and
+///   Anatolia's Byzantine towns as Europe's from 476 CE.
+pub const REGION_DEFAULT_STYLES: &[(&str, f64, bool, Style)] = &[
+    ("southeast-asia", f64::INFINITY, false, Style::Kampong),
+    ("west-africa", f64::INFINITY, false, Style::Homesteads),
+    ("sahel", f64::INFINITY, false, Style::Homesteads),
+    ("western-sahel", f64::INFINITY, false, Style::Homesteads),
+    ("east-africa", f64::INFINITY, false, Style::Homesteads),
+    ("swahili-coast", f64::INFINITY, false, Style::Homesteads),
+    ("great-lakes", f64::INFINITY, false, Style::Homesteads),
+    (
+        "ethiopian-highlands",
+        f64::INFINITY,
+        false,
+        Style::Homesteads,
+    ),
+    ("central-africa", f64::INFINITY, false, Style::Homesteads),
+    ("southern-africa", f64::INFINITY, false, Style::Homesteads),
+    ("nilo-saharan", f64::INFINITY, false, Style::Tell),
+    ("steppes", f64::INFINITY, false, Style::Ring),
+    ("northern-eurasia", f64::INFINITY, false, Style::Ring),
+    ("japan-and-korea", f64::INFINITY, false, Style::Machi),
     // The Pacific's villages round their green, and Aotearoa's kāinga before the settlements.
-    ("oceania", Style::Ring),
-    ("new-zealand", Style::Ring),
-    ("tonga", Style::Ring),
-    ("hawaii", Style::Ring),
+    ("oceania", f64::INFINITY, false, Style::Ring),
+    ("new-zealand", f64::INFINITY, false, Style::Ring),
+    ("tonga", f64::INFINITY, false, Style::Ring),
+    ("hawaii", f64::INFINITY, false, Style::Ring),
     // The Taíno's, the Tupi's and the Amazon's villages round their plaza; colonists'
     // villages on the mainland where they settled (`super::caribbean`).
-    ("greater-antilles", Style::Ring),
-    ("lesser-antilles", Style::Ring),
-    ("brazil-coast", Style::Ring),
-    ("amazonia-and-caribbean", Style::Ring),
+    ("greater-antilles", f64::INFINITY, false, Style::Ring),
+    ("lesser-antilles", f64::INFINITY, false, Style::Ring),
+    ("brazil-coast", f64::INFINITY, false, Style::Ring),
+    ("amazonia-and-caribbean", f64::INFINITY, false, Style::Ring),
     // Korea's towns and villages after the Joseon, as under it.
-    ("korea", Style::Wards),
+    ("korea", f64::INFINITY, false, Style::Wards),
+    ("india", 826.0, false, Style::Medina),
+    ("india", 3_300.0, false, Style::Tell),
+    ("taiwan", 343.0, false, Style::Wards),
+    ("taiwan", f64::INFINITY, false, Style::Kampong),
+    ("aegean", METRO_FROM, true, Style::Metro),
+    ("aegean", 176.0, true, Style::Modern),
+    ("aegean", 1550.0, false, Style::Medieval),
+    ("aegean", 2_340.0, true, Style::Hippodamian),
+    ("aegean", f64::INFINITY, true, Style::Packed),
+    ("north-america", 419.0, true, Style::Colonial),
+    ("mississippi", 419.0, true, Style::Colonial),
+    ("mississippi", f64::INFINITY, true, Style::Plaza),
+    ("ohio-valley", 419.0, true, Style::Colonial),
+    ("ohio-valley", f64::INFINITY, true, Style::Plaza),
+    ("mesoamerica", f64::INFINITY, true, Style::Plaza),
+    ("andes", f64::INFINITY, true, Style::Plaza),
+    ("china", f64::INFINITY, true, Style::Wards),
+    ("egypt", f64::INFINITY, false, Style::Tell),
+    ("mesopotamia", f64::INFINITY, false, Style::Tell),
+    ("persia", f64::INFINITY, false, Style::Tell),
+    ("arabia", f64::INFINITY, false, Style::Tell),
+    ("central-asia", f64::INFINITY, false, Style::Tell),
+    ("levant", 2_340.0, true, Style::Hippodamian),
+    ("levant", f64::INFINITY, false, Style::Tell),
+    ("anatolia", 1550.0, false, Style::Medieval),
+    ("anatolia", 2_340.0, true, Style::Hippodamian),
+    ("anatolia", f64::INFINITY, false, Style::Tell),
 ];
 
 /// The [`REGION_DEFAULT_STYLES`] style of the first of `holding` that has one, at (`lat`,
-/// `lon`) and `age`: the steppe's and the taiga's camps become street villages and wooden
+/// `lon`) and `age`, for a town or not; a `native` area ([`super::contact`]) never takes the
+/// colonists' plan: the steppe's and the taiga's camps become street villages and wooden
 /// towns where and when houses were built there ([`super::steppe::style_for`]).
 fn region_default(
     regions: &Regions,
@@ -539,13 +628,17 @@ fn region_default(
     lat: f64,
     lon: f64,
     age: YearsBp,
+    town: bool,
+    native: bool,
 ) -> Option<Style> {
     holding.iter().find_map(|&r| {
         let id = &regions.get(r).id;
         REGION_DEFAULT_STYLES
             .iter()
-            .find(|&&(rid, _)| rid == id)
-            .map(|&(rid, s)| {
+            .find(|&&(rid, from, towns, s)| {
+                rid == id && age.0 <= from && (town || !towns) && !(native && s == Style::Colonial)
+            })
+            .map(|&(rid, .., s)| {
                 if STEPPE_DEFAULTS.contains(&rid) {
                     super::steppe::style_for(s, lat, lon, age)
                 } else if rid == "amazonia-and-caribbean" {
@@ -561,12 +654,12 @@ fn region_default(
 /// built ([`super::steppe`]).
 const STEPPE_DEFAULTS: &[&str] = &["steppes", "northern-eurasia"];
 
-/// The style of the culture named `name` ([`Style::Grid`] for one not listed).
-pub fn style_for_culture(name: &str) -> Style {
+/// The style of the culture named `name`, if it has a rule.
+pub fn style_for_culture(name: &str) -> Option<Style> {
     CULTURE_STYLES
         .iter()
         .find(|(n, _)| *n == name)
-        .map_or(Style::Grid, |&(_, s)| s)
+        .map(|&(_, s)| s)
 }
 
 /// The cells (degrees of latitude and longitude) the style and kit family are read at: a site
@@ -601,6 +694,46 @@ pub const STYLE_SHORE_REACH_DEG: f64 = 0.25;
 /// The rings searched within [`STYLE_SHORE_REACH_DEG`], nearest first, and the bearings on each.
 const SHORE_RINGS: usize = 5;
 const SHORE_BEARINGS: usize = 16;
+
+/// How far (degrees of latitude) a site no settled region reaches looks for the nearest one,
+/// whose rules and coverage rows it then builds by: islands and gaps between the outlines
+/// (Funen, Majorca, Gotland, Galveston, Kandahar, Grozny). Its culture is still read where it
+/// stands.
+pub const STYLE_NEAREST_REACH_DEG: f64 = 3.0;
+/// The rings searched out to [`STYLE_NEAREST_REACH_DEG`], nearest first, and the bearings on
+/// each.
+const NEAREST_RINGS: usize = 12;
+const NEAREST_BEARINGS: usize = 32;
+
+/// A [`BUILDS_AS`] row: name, latitude and longitude ranges, the place (latitude, longitude)
+/// whose regions it takes.
+pub type BuildsAs = (&'static str, [f64; 2], [f64; 2], (f64, f64));
+
+/// Islands no settled region's outline holds that build as another place than the nearest
+/// shore, or lie farther than [`STYLE_NEAREST_REACH_DEG`] from any: the Canaries' Castilian
+/// towns as Seville's, not the Maghreb's; the Balearics' as Valencia's; Cyprus's as Attica's;
+/// Malta's as Sicily's; the Mascarenes' Creole plantation towns as the Lesser Antilles'
+/// (Guadeloupe), not Madagascar's; the Maldives' as southern India's.
+pub const BUILDS_AS: &[BuildsAs] = &[
+    (
+        "Canary Islands",
+        [27.5, 29.5],
+        [-18.3, -13.3],
+        (37.4, -5.98),
+    ),
+    ("Balearics", [38.6, 40.2], [1.1, 4.4], (39.5, -0.6)),
+    ("Cyprus", [34.5, 35.75], [32.2, 34.7], (38.05, 23.8)),
+    ("Malta", [35.7, 36.2], [14.1, 14.7], (37.5, 14.3)),
+    ("Mascarenes", [-21.5, -19.6], [55.1, 63.6], (16.2, -61.6)),
+    ("Maldives", [-1.0, 7.5], [72.4, 74.0], (9.5, 77.2)),
+    ("Tonga", [-22.5, -15.4], [-176.3, -173.6], (-13.6, -172.4)),
+    (
+        "Rapa Nui",
+        [-27.3, -27.0],
+        [-109.6, -109.1],
+        (-17.6, -149.5),
+    ),
+];
 
 /// The regions drawn for the later centuries' captions (2026-12-09): each lies inside a larger
 /// region whose style rules and coverage rows its sites keep, so they have neither, and a
@@ -895,6 +1028,137 @@ pub const CAPTION_REGIONS: &[&str] = &[
     "central-brazil",
     "colonia",
     "montevideo",
+    "bithynia",
+    "seljuk-anatolia",
+    "byzantine-anatolia",
+    "trebizond",
+    "cilicia",
+    "karaman",
+    "western-anatolia",
+    "eretna",
+    "ottoman-anatolia",
+    "aq-qoyunlu",
+    "erzurum",
+    "lake-van",
+    "diyar-bakr",
+    "ottoman-east",
+    "antioch",
+    "edessa",
+    "al-jazira",
+    "arab-cilicia",
+    "thrace",
+    "zhetysu",
+    "song-china",
+    "yunnan",
+    "liao",
+    "qocho",
+    "angkor",
+    "viking-lands",
+    "francia",
+    "carolingian-europe",
+    "east-francia",
+    "arelat",
+    "provence",
+    "avignon",
+    "geneva",
+    "alsace",
+    "lorraine",
+    "metz",
+    "franche-comte",
+    "french-flanders",
+    "liege",
+    "hispania",
+    "gallaecia",
+    "leon-kingdom",
+    "leon-city",
+    "upper-march",
+    "catalonia",
+    "imperial-italy",
+    "papal-lands",
+    "venetian-lagoon",
+    "southern-italy",
+    "campania",
+    "naples-duchy",
+    "amalfi",
+    "sicily",
+    "eastern-sicily",
+    "western-sicily",
+    "corcyra",
+    "bosporus",
+    "first-bulgaria",
+    "ottoman-danube",
+    "athens-duchy",
+    "silesia",
+    "pomerelia",
+    "smolensk",
+    "tver",
+    "crimea",
+    "budjak",
+    "israel",
+    "phoenicia",
+    "aram",
+    "syria",
+    "kuwait",
+    "ani",
+    "kura-araxes",
+    "sistan",
+    "khuzestan",
+    "seleucid-iran",
+    "afsharid-khorasan",
+    "kushanshahr",
+    "samanid-lands",
+    "khorasan",
+    "merv",
+    "ghor",
+    "tashkent",
+    "khujand",
+    "sri-lanka-north",
+    "kashmir",
+    "jammu-and-kashmir",
+    "sindh",
+    "punjab",
+    "derajat",
+    "bahawalpur",
+    "diu",
+    "bassein",
+    "haidar-mysore",
+    "tibet",
+    "hong-kong",
+    "weihai",
+    "zhanjiang",
+    "dalian",
+    "blagoveshchensk",
+    "outer-manchuria",
+    "fezzan",
+    "punic-africa",
+    "oran",
+    "bougie",
+    "tripoli",
+    "ceuta",
+    "marrakesh",
+    "soba",
+    "transcaucasia",
+    "mysore-state",
+    "aurangabad",
+    "gulbarga",
+    "delhi",
+    "chandernagore",
+    "madras",
+    "shu",
+    "lelang",
+    "gao",
+    "flanders",
+    "caffa",
+    "trieste",
+    "piedmont",
+    "south-africa",
+    "natal",
+    "zambia",
+    "lourenco-marques",
+    "roman-africa",
+    "cyrenaica",
+    "khandesh",
+    "alessandria",
 ];
 
 /// Whether `region` is one of the [`CAPTION_REGIONS`].
@@ -907,7 +1171,8 @@ pub fn caption_region(regions: &Regions, region: RegionId) -> bool {
 /// the nearest held point within [`STYLE_SHORE_REACH_DEG`] where no region holds either. A
 /// point held only by [`CAPTION_REGIONS`] counts as held for the culture, but the search goes
 /// on for a larger region, whose regions follow them in the list (Queens's cells lie in
-/// Lenapehoking's box and outside North America's simplified outline).
+/// Lenapehoking's box and outside North America's simplified outline), as far as
+/// [`nearest_settled`] goes. A [`BUILDS_AS`] island takes its other place's.
 pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec<RegionId>) {
     let (lat, lon) = (
         (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
@@ -926,6 +1191,14 @@ pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec
             latlon_to_geo(lat + r * c, lon + r * s / squeeze)
         })
     });
+    let builds_as = BUILDS_AS
+        .iter()
+        .find(|(_, la, lo, _)| (la[0]..=la[1]).contains(&lat) && (lo[0]..=lo[1]).contains(&lon));
+    if let Some(&(.., (as_lat, as_lon))) = builds_as {
+        let mut found = regions.containing(centre);
+        found.extend(settled_at(regions, latlon_to_geo(as_lat, as_lon)));
+        return (centre, found);
+    }
     let mut read_at = None;
     let mut found: Vec<RegionId> = Vec::new();
     for at in [centre, shore].into_iter().chain(ring) {
@@ -941,10 +1214,35 @@ pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec
             }
         }
         if settled {
-            break;
+            return (read_at.unwrap_or(shore), found);
         }
     }
+    found.extend(nearest_settled(regions, lat, lon));
     (read_at.unwrap_or(shore), found)
+}
+
+/// The regions holding `at` that aren't [`CAPTION_REGIONS`].
+fn settled_at(regions: &Regions, at: GeoDir) -> Vec<RegionId> {
+    let mut held = regions.containing(at);
+    held.retain(|&r| !caption_region(regions, r));
+    held
+}
+
+/// The regions a site at (`lat`, `lon`) that no settled region holds builds by: those at the
+/// nearest settled point within [`STYLE_NEAREST_REACH_DEG`].
+fn nearest_settled(regions: &Regions, lat: f64, lon: f64) -> Vec<RegionId> {
+    let squeeze = lat.to_radians().cos().max(0.1);
+    (1..=NEAREST_RINGS)
+        .flat_map(|ring| {
+            let r = STYLE_NEAREST_REACH_DEG * ring as f64 / NEAREST_RINGS as f64;
+            (0..NEAREST_BEARINGS).map(move |k| {
+                let (s, c) = (std::f64::consts::TAU * k as f64 / NEAREST_BEARINGS as f64).sin_cos();
+                latlon_to_geo((lat + r * c).clamp(-90.0, 90.0), lon + r * s / squeeze)
+            })
+        })
+        .map(|at| settled_at(regions, at))
+        .find(|held| !held.is_empty())
+        .unwrap_or_default()
 }
 
 /// A [`PLACE_STYLES`] row: name, latitude and longitude ranges, `[from, until)` calendar years, style.
@@ -958,6 +1256,13 @@ pub type PlaceStyle = (&'static str, [f64; 2], [f64; 2], [f64; 2], Style);
 ///   (renders 2026-12-09: straight rows over the islands at 1526).
 /// - Pera and Galata north of the Golden Horn (1860–1940): European-style masonry apartment
 ///   districts before Anatolia's 1940 modern-town rule.
+/// - Mundigak above Kandahar, a mud-brick mound town of the Helmand civilization inside the
+///   Indus valley's outline (Casal 1961).
+/// - Pretoria (1855) and Johannesburg (1886), the Transvaal's towns, until the Union of 1910.
+/// - The Island of Mozambique, a Swahili port of coral stone, until the Portuguese.
+/// - Amida (Diyarbakır) and Edessa from Rome's loss of Nisibis to the Arab conquest: the
+///   fortress cities of the Persian frontier, walled round crossing main streets.
+/// - Alexandria from its founding (331 BCE) to the conquest: Dinocrates' grid (McKenzie 2007).
 /// - Byzantion (657 BCE–195 CE): Megarian Greek colony (Hippodamian plan instead of the default
 ///   courtyard grid).
 /// - Constantinople (196–1452 CE): Severan Roman and Byzantine imperial capital (Castrum plan;
@@ -978,6 +1283,41 @@ pub const PLACE_STYLES: &[PlaceStyle] = &[
         [28.965, 29.005],
         [1860.0, 1940.0],
         Style::Modern,
+    ),
+    (
+        "Mundigak",
+        [31.8, 32.0],
+        [65.4, 65.6],
+        [-4000.0, -1500.0],
+        Style::Tell,
+    ),
+    (
+        "Pretoria and Johannesburg",
+        [-26.35, -25.6],
+        [27.85, 28.4],
+        [1855.0, 1910.0],
+        Style::Colonial,
+    ),
+    (
+        "Island of Mozambique",
+        [-15.1, -14.95],
+        [40.65, 40.8],
+        [1000.0, 1507.0],
+        Style::Medina,
+    ),
+    (
+        "Amida and Edessa",
+        [37.0, 38.1],
+        [38.6, 40.4],
+        [363.0, 639.0],
+        Style::Castrum,
+    ),
+    (
+        "Alexandria",
+        [31.17, 31.23],
+        [29.85, 29.97],
+        [-330.0, 641.0],
+        Style::Hippodamian,
     ),
     (
         "Byzantion",
@@ -1036,9 +1376,17 @@ pub fn place_style(lat: f64, lon: f64, year: YearCe) -> Option<Style> {
 /// culture of the smallest region with a covering span ([`culture_at`] in the shipped
 /// chronology), else [`Style::Grid`].
 pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
+    style_rule_at(geo, age, tier).unwrap_or(Style::Grid)
+}
+
+/// The style by the cell, the age's bits and whether it is a town.
+type StyleCache = HashMap<(i32, i32, u64, bool), Option<Style>>;
+
+/// [`style_at`]'s rule, or `None` where no table names a plan for the place and age: only empty
+/// land and foragers' camps may read that, never a recorded city (`every_recorded_city_has_a_rule`).
+pub fn style_rule_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Option<Style> {
     thread_local! {
-        static CACHE: RefCell<HashMap<(i32, i32, u64, bool), Style>> =
-            RefCell::new(HashMap::new());
+        static CACHE: RefCell<StyleCache> = RefCell::new(HashMap::new());
     }
     let town = matches!(tier, Tier::MarketTown | Tier::Town);
     let cell = style_cell(geo);
@@ -1075,18 +1423,13 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
             |a| a.style,
         )
     });
-    let style = by_region.unwrap_or_else(|| {
-        culture_at(chron, regions, centre, age)
-            .first()
-            .map_or(Style::Grid, |a| {
-                style_for_culture(&chron.get(a.civilization).name)
-            })
-    });
-    let style = if style == Style::Grid {
-        region_default(regions, &holding, lat, lon, age).unwrap_or(style)
-    } else {
-        style
-    };
+    let style = by_region
+        .or_else(|| {
+            culture_at(chron, regions, centre, age)
+                .first()
+                .and_then(|a| style_for_culture(&chron.get(a.civilization).name))
+        })
+        .or_else(|| region_default(regions, &holding, lat, lon, age, town, native.is_some()));
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         if c.len() >= 4096 {

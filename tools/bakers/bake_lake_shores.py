@@ -20,14 +20,14 @@ the first lock or dam: above Kingston Mills the Rideau Canal stands 13 m higher,
 at Lake Ontario's level would sink the canal into a trench. Every other cell is land, ponds on
 the islands included: they lie above the lake, and the game's own lakes draw them.
 
-    uv run --script packaging/bake_lake_shores.py data/hydrology/lake_shores.json data/hydrology/lake_shores.bin DEM_DIR [CACHE_DIR]
+    uv run --script tools/bakers/bake_lake_shores.py data/hydrology/lake_shores.json data/hydrology/lake_shores.bin DEM_DIR [CACHE_DIR]
 
 DEM_DIR holds the GLO-30 tiles under the box, named as on copernicus-dem-30m.s3.amazonaws.com
 (`Copernicus_DSM_COG_10_N44_00_W077_00_DEM.tif`). Water narrower than MIN_WATER_M is left out,
 then land narrower than MIN_LAND_M (or the box's `min_land_m`), as for the island boxes
-(`packaging/bake_islands.py`): the region's texels are about 293 m apart.
+(`tools/bakers/bake_islands.py`): the region's texels are about 293 m apart.
 
-Layout of `lake_shores.bin`: the harbour shores' layout (`packaging/bake_harbours.py`) under the
+Layout of `lake_shores.bin`: the harbour shores' layout (`tools/bakers/bake_harbours.py`) under the
 magic b"TFS1", the boxes in the table's order, each with its own cell.
 """
 

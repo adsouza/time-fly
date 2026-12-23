@@ -23,7 +23,7 @@ The Zuiderzee's dikes are pieces too: a corridor DIKE_HALF_M either side of the 
 either side is sea at every stop anyway. So are the Marker Wadden, islands built in
 the Markermeer from 2016: the hull of their land in that box, drawn REACH_M out.
 
-    uv run --script packaging/trace_polders.py data/hydrology/harbours.bin data/hydrology/made_land.json
+    uv run --script tools/bakers/trace_polders.py data/hydrology/harbours.bin data/hydrology/made_land.json
 """
 
 import io

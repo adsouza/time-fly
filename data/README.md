@@ -1300,8 +1300,8 @@ courses lie on other points and mostly carry no name. So a detour's end may lie 
 today's course rather than on a point of it: each table fits it its own way, the course running to
 its point nearest the end (of the detour's name, or else of an unnamed course). The regions draw
 a river along the era's courses, past ones included (`hydrology::course_lines::course_lines_at`).
-The Brahmaputra's old course (owner, 2026-12-15, R50) ran 1500–1800 CE east of the Madhupur
-Tract, from today's river north of Bahadurabad past Jamalpur, Mymensingh and Toke to the Meghna
+The Brahmaputra's old course (owner, 2026-12-15, R50) ran until 1800 CE east of the Madhupur
+Tract (drawn from 1200 CE; its oldest record is 16th-century, owner 2026-12-22), from today's river north of Bahadurabad past Jamalpur, Mymensingh and Toke to the Meghna
 at Bhairab Bazar, a detour to its own mouth that leaves the Jamuna dry; the curated table has no
 Meghna, so a whole course of it (today's, as mapped) carries the water from Bhairab Bazar to its
 estuary at the stops before 1776. The Tista ran south from Jalpaiguri down the Karatoya to the
@@ -1326,7 +1326,8 @@ detour to its own mouth: from today's river below Guangwu (Xingyang) past Hua, D
 Gaotang and Dezhou to the Bohai east of Huanghua. No map of its bed is published as coordinates,
 so its waypoints are the towns its sources name (Ge Jianxiong after Tan Qixiang; Wikipedia;
 Zhang Xinbin 2021), placed from Overture Maps divisions (OpenStreetMap, ODbL), joined straight.
-The Indus's Nasarpur course (owner, 2026-12-15, R54), 1500–1758 CE, is a third `Indus` detour:
+The Indus's Nasarpur course (owner, 2026-12-15, R54), to 1758 CE, is a third `Indus` detour
+(drawn from 1200 CE; its oldest record is of about 1519, owner 2026-12-22):
 from today's river below Hala past the north side of Nasarpur to the delta's apex by Tando
 Muhammad Khan, and back west to today's river at Jherruck (Syvitski et al. 2014 after Holmes
 1968; Wilhelmy 1968). Its waypoints are those places, joined over the low ground.

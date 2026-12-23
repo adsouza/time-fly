@@ -235,3 +235,60 @@ fn lake_levels_fill_their_footprint_and_gather_at_the_taps() {
     // NO_LAKE_M survives f16.
     assert_eq!(f32::from(half::f16::from_f32(NO_LAKE_M)), NO_LAKE_M);
 }
+
+/// A river that forks draws both its arms: the trunk east to its sea, and the side arm south
+/// from the fork to its own (2026-12-22: the globe drew only the main arm of every delta).
+#[test]
+fn a_fork_draws_both_arms() {
+    use crate::hydrology::delta::{Arm, Deltas};
+    use crate::hydrology::graph::GraphBuild;
+    let trunk = lattice_walk(&LAT, node(40, 64), 0, 20);
+    let head = node(50, 64);
+    let arm = lattice_walk(&LAT, head, 2, 10)[1..].to_vec();
+    let mut down = std::collections::BTreeMap::new();
+    let sea = |v: u32, side: usize| Down::Ocean(LAT.neighbours(v)[side].unwrap());
+    for (line, side) in [(&trunk, 0), (&arm, 2)] {
+        for (k, &v) in line.iter().enumerate() {
+            let next = line.get(k + 1).map_or(sea(v, side), |&n| Down::River(n));
+            down.insert(v, next);
+        }
+    }
+    let q = |v: u32| {
+        if arm.contains(&v) {
+            400.0
+        } else if trunk[11..].contains(&v) {
+            600.0
+        } else {
+            1000.0
+        }
+    };
+    let mut deltas = Deltas::default();
+    deltas.forks.insert(
+        head,
+        vec![Arm {
+            to: arm[0],
+            share: 0.4,
+            flow: 400.0,
+            area: 1000.0,
+        }],
+    );
+    let mut build =
+        GraphBuild::new(down.keys().copied().collect()).with_deltas(&deltas, q, Down::River);
+    while !build
+        .step(&LAT, &|v| down[&v], &|v| (q(v), 1000.0, 10.0), &[], 64)
+        .0
+    {}
+    let hydro = EraHydrology::with_rivers(LAT, vec![], build.finish());
+    let chains = river_chains(&hydro);
+    let has = |chain: &[ChainPoint], v: u32| {
+        let p = LAT.dir(v).0.normalize();
+        chain.iter().any(|c| (c.0 - p).length() < 1e-6)
+    };
+    assert_eq!(chains.len(), 2);
+    assert!(chains.iter().any(|c| trunk.iter().all(|&v| has(c, v))));
+    assert!(
+        chains
+            .iter()
+            .any(|c| has(c, head) && arm.iter().all(|&v| has(c, v)))
+    );
+}

@@ -1,4 +1,4 @@
-//! Sparse clearance constraints from packaging/bake_crossings.py. An anchor
+//! Sparse clearance constraints from tools/bakers/bake_crossings.py. An anchor
 //! describes a minimum height at a fraction of an *unclipped* survey edge.
 //! The same grade continues through both endpoint nodes and into adjacent
 //! frames. No dependency on which network streamed in first.

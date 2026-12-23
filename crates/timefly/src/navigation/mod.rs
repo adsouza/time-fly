@@ -51,7 +51,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::altitudes::APPROACH_MAX_ALTITUDE_KM;
+use timefly_core::flight::altitudes::{APPROACH_FORESIGHT_S, APPROACH_MAX_ALTITUDE_KM};
 use timefly_core::flight::globe::{GlobeFlight, predicted_dive_point};
 use timefly_core::flight::hop::{carry_pose, velocity_at_edges};
 use timefly_core::formats::Grid;
@@ -1059,8 +1059,14 @@ fn globe_dive(
         intent.scroll_lines,
         intent.dt_s,
     );
-    predicted_dive_point(*flight, input.forward, input.strafe, input.climb)
-        .map(|(dir, s)| (RenderDir(dir), s))
+    predicted_dive_point(
+        *flight,
+        input.forward,
+        input.strafe,
+        input.climb,
+        APPROACH_FORESIGHT_S,
+    )
+    .map(|(dir, s)| (RenderDir(dir), s))
 }
 
 /// The approach the shell keeps after `action`: an approach request starts or moves it, any

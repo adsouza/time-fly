@@ -1,5 +1,5 @@
 //! How tall the trees stand: the canopy's top height on 120″ cells (3.7 km), from
-//! `data/vegetation/tree_heights.bin` (`packaging/bake_tree_heights.py`: Meta and the World
+//! `data/vegetation/tree_heights.bin` (`tools/bakers/bake_tree_heights.py`: Meta and the World
 //! Resources Institute's global 1 m canopy-height map, Tolan et al. 2024, imagery mostly
 //! 2018–2020).
 //!

@@ -60,7 +60,7 @@ nodes used the 2026-12-13T01:58:01Z base. The remaining node exports used
 [out:json][date:"2026-12-13T01:59:01Z"][timeout:115];way[aerialway=KIND];node(w)[aerialway];out body qt;
 ```
 
-Run `python3 packaging/bake_aerialways.py EXPORT_DIRECTORY` from the repository root.
+Run `python3 tools/bakers/bake_aerialways.py EXPORT_DIRECTORY` from the repository root.
 The committed bake is 311,436 bytes with SHA-256
 `77d208f69efeb02c04b0c181aad3f1717103eead239986d33308b02ad2e66e38`.
 

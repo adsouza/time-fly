@@ -333,20 +333,7 @@ impl Model {
 
     /// Every part's triangles, in model space, for checks.
     pub fn triangles(&self) -> impl Iterator<Item = [Vec3; 3]> + '_ {
-        // The flat mesh lists each triangle's three corners in order; the builder's own
-        // positions are shared, indexed vertices.
-        self.parts.iter().flat_map(|(b, _, _)| {
-            let mesh = b.mesh();
-            match mesh.attribute(Mesh::ATTRIBUTE_POSITION) {
-                Some(bevy_mesh::VertexAttributeValues::Float32x3(p)) => p
-                    .as_chunks::<3>()
-                    .0
-                    .iter()
-                    .map(|c| c.map(Vec3::from))
-                    .collect::<Vec<_>>(),
-                _ => Vec::new(),
-            }
-        })
+        self.parts.iter().flat_map(|(b, _, _)| b.faces())
     }
 
     /// The parts as meshes, flat shaded unless made smooth, one per look (colour and finish), in
@@ -982,8 +969,9 @@ mod tests {
                     if m.rooms.is_empty() {
                         assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
                     }
-                    // A surveyed turf mesh supplies its own triangle-interpolated flight floor.
-                    if s.model() != "surveyed_mound" {
+                    // A surveyed turf mesh supplies its own triangle-interpolated flight floor, and
+                    // a park's trees stand on trunks the shell plants.
+                    if !matches!(s.model(), "surveyed_mound" | "park") {
                         assert!(!m.colliders.is_empty(), "{} {} {lod:?}", e.id, s.from);
                     }
                     let meshes = m.meshes();

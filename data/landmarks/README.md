@@ -149,7 +149,7 @@ Wikidata (CC0).
 one-arc-minute grid averages away (Mount Royal drew as a 125 m swell, Sugarloaf as a 30 m rise).
 Each hill has an `anchor` (`[lat, lon]`), its cited `summit_m`, and `knobs_m` in the landmark
 relief's form (`[east, north, top, radius]`, metres from the anchor). The knobs are fitted to
-Copernicus GLO-30 by [`packaging/fit_hills.py`](../../packaging/fit_hills.py), which lists the
+Copernicus GLO-30 by [`tools/bakers/fit_hills.py`](../../tools/bakers/fit_hills.py), which lists the
 hills and writes the whole file; rerun it rather than editing the knobs by hand. It fits them
 over the game's own ground under each hill (`real_bake_region`'s `hill_base_dump`), greedily
 from the crests and then all together, so they smooth into one hill rather than a cluster of
@@ -276,7 +276,7 @@ The model and the landing profiles in
 `timefly_worldgen/src/generate/surveyed_valleys/crossings.rs` use metres
 along and across the same axis. Update both when changing the span.
 
-Rebuild `sites/bridge-valleys.bin` with `uv run packaging/bake_bridge_valleys.py`
+Rebuild `sites/bridge-valleys.bin` with `uv run tools/bakers/bake_bridge_valleys.py`
 after changing anchors or bearings. Each record holds the ID suffix (24 bytes,
 zero padded), sample spacing in metres (u16), then 81 × 81 elevations (i16,
 little endian, complemented on water). The bake uses Copernicus DEM GLO-30

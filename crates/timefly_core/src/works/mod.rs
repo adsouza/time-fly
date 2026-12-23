@@ -7,7 +7,8 @@
 //! its cleared ground (its footprint unless the entry clears less) and [`LANDMARK_MARGIN_M`]
 //! round it; a wall piece (the Great Wall, a city's wall), the ground within [`WALL_RESERVE_M`] of its course;
 //! a canal standing at the region's age, its water and [`canals::BANK_M`] of bank either side
-//! ([`Works::with_canals`]).
+//! ([`Works::with_canals`]); a passenger ropeway's station or tower, its footprint and
+//! [`SUPPORT_MARGIN_M`] round it.
 
 use crate::aviation::{self, Strip};
 use crate::landmarks::canals;
@@ -48,6 +49,16 @@ pub fn wall_reserve_m(build: lines::Build) -> f64 {
         _ => WALL_RESERVE_M,
     }
 }
+/// The margin (m) round a ropeway's station or tower that stays clear of plants and houses.
+pub const SUPPORT_MARGIN_M: f64 = 1.0;
+
+fn widened(a: &landmarks::Area, by: f64) -> landmarks::Area {
+    landmarks::Area {
+        half: a.half + by,
+        ..*a
+    }
+}
+
 /// The bucket side (m).
 const BUCKET_M: f64 = 500.0;
 
@@ -66,6 +77,9 @@ pub enum Work {
     /// A piece of a canal holding water or a dry bed at the region's age: its water and its
     /// banks ([`canals::BANK_M`]).
     Canal(canals::Piece),
+    /// The ground a passenger ropeway's station or tower takes
+    /// (`transport::aerial::supports`).
+    Support(landmarks::Area),
 }
 
 /// How far (m) from a canal piece's course its work holds: its half-width and its bank.
@@ -136,6 +150,7 @@ impl Work {
                 d.dot(a.axis).abs() <= a.half.x + margin
                     && d.dot(a.axis.perp()).abs() <= a.half.y + margin
             }
+            Work::Support(a) => widened(a, SUPPORT_MARGIN_M + margin).contains(p),
         }
     }
 
@@ -171,6 +186,10 @@ impl Work {
             }
             Work::Open(a) => {
                 let r = DVec2::splat(a.half.length());
+                (a.centre - r, a.centre + r)
+            }
+            Work::Support(a) => {
+                let r = DVec2::splat(a.half.length() + SUPPORT_MARGIN_M);
                 (a.centre - r, a.centre + r)
             }
         }
@@ -290,6 +309,15 @@ impl Works {
         )
     }
 
+    /// These works and the ground the region's ropeways stand on.
+    pub fn with_supports(self, supports: impl IntoIterator<Item = landmarks::Area>) -> Works {
+        Works::of(
+            self.works
+                .into_iter()
+                .chain(supports.into_iter().map(Work::Support)),
+        )
+    }
+
     /// An index of `works`, in the order given.
     pub fn of(works: impl IntoIterator<Item = Work>) -> Works {
         let mut out = Works::default();
@@ -340,9 +368,33 @@ impl Works {
     /// Whether a rectangle (region-local `centre`, unit `axis` of its first side, `half` sizes)
     /// overlaps a landmark's footprint widened by [`LANDMARK_MARGIN_M`] (or, for a footprint of
     /// cleared spots, one of its spots): a building larger than a landmark can straddle it with
-    /// no corner on it (a city block over the Empire State Building's lot).
+    /// no corner on it (a city block over the Empire State Building's lot). Or a ropeway's
+    /// tower, which is smaller than most houses.
     pub fn overlaps_landmark(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
         self.overlaps_landmark_where(centre, axis, half, |_| true)
+            || self.near(centre, half.length()).into_iter().any(|k| {
+                matches!(&self.works[k as usize], Work::Support(a) if {
+                    let a = widened(a, SUPPORT_MARGIN_M);
+                    rects_overlap((centre, axis, half), (a.centre, a.axis, a.half))
+                })
+            })
+    }
+
+    /// The works whose buckets come within `r` of `centre`, each once.
+    fn near(&self, centre: DVec2, r: f64) -> Vec<u32> {
+        let (i0, j0) = bucket(centre - r);
+        let (i1, j1) = bucket(centre + r);
+        let mut ids: Vec<u32> = Vec::new();
+        for j in j0..=j1 {
+            for i in i0..=i1 {
+                if let Some(b) = self.buckets.get(&(i, j)) {
+                    ids.extend(b);
+                }
+            }
+        }
+        ids.sort_unstable();
+        ids.dedup();
+        ids
     }
 
     /// Whether a playing field (as [`Works::overlaps_landmark`] takes it) lies in a park whose
@@ -366,7 +418,7 @@ impl Works {
                     p.dot(axis).abs() <= half.x && p.dot(axis.perp()).abs() <= half.y
                 })
         };
-        self.overlaps_landmark(centre, axis, half)
+        self.overlaps_landmark_where(centre, axis, half, |_| true)
             && !self.overlaps_landmark_where(centre, axis, half, |l| !round(l))
     }
 
@@ -377,19 +429,7 @@ impl Works {
         half: DVec2,
         counts: impl Fn(&Placed) -> bool,
     ) -> bool {
-        let r = half.length();
-        let (i0, j0) = bucket(centre - r);
-        let (i1, j1) = bucket(centre + r);
-        let mut ids: Vec<u32> = Vec::new();
-        for j in j0..=j1 {
-            for i in i0..=i1 {
-                if let Some(b) = self.buckets.get(&(i, j)) {
-                    ids.extend(b);
-                }
-            }
-        }
-        ids.sort_unstable();
-        ids.dedup();
+        let ids = self.near(centre, half.length());
         ids.iter().any(|&k| match &self.works[k as usize] {
             Work::Landmark(l) => {
                 counts(l)
@@ -401,26 +441,16 @@ impl Works {
                         .into_iter()
                         .any(|sq| rects_overlap((centre, axis, half), sq))
             }
-            Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) => false,
+            Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) | Work::Support(_) => {
+                false
+            }
         })
     }
 
     /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) comes onto a canal's
     /// water or its banks: a city block's box spanning a canal with no corner on it.
     pub fn overlaps_canal(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
-        let r = half.length();
-        let (i0, j0) = bucket(centre - r);
-        let (i1, j1) = bucket(centre + r);
-        let mut ids: Vec<u32> = Vec::new();
-        for j in j0..=j1 {
-            for i in i0..=i1 {
-                if let Some(b) = self.buckets.get(&(i, j)) {
-                    ids.extend(b);
-                }
-            }
-        }
-        ids.sort_unstable();
-        ids.dedup();
+        let ids = self.near(centre, half.length());
         ids.iter().any(|&k| match &self.works[k as usize] {
             Work::Canal(c) => c.points.windows(2).enumerate().any(|(i, w)| {
                 let hw = c.segment_half_widths(i);
@@ -473,7 +503,11 @@ impl Works {
     pub fn walls(&self) -> impl Iterator<Item = &Piece> {
         self.works.iter().filter_map(|w| match w {
             Work::Wall(p) => Some(p),
-            Work::Strip(_) | Work::Landmark(_) | Work::Open(_) | Work::Canal(_) => None,
+            Work::Strip(_)
+            | Work::Landmark(_)
+            | Work::Open(_)
+            | Work::Canal(_)
+            | Work::Support(_) => None,
         })
     }
 
@@ -481,14 +515,20 @@ impl Works {
     pub fn open_areas(&self) -> impl Iterator<Item = &landmarks::Area> {
         self.works.iter().filter_map(|w| match w {
             Work::Open(a) => Some(a),
-            Work::Strip(_) | Work::Landmark(_) | Work::Wall(_) | Work::Canal(_) => None,
+            Work::Strip(_)
+            | Work::Landmark(_)
+            | Work::Wall(_)
+            | Work::Canal(_)
+            | Work::Support(_) => None,
         })
     }
 
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
         self.works.iter().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),
-            Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) => None,
+            Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) | Work::Support(_) => {
+                None
+            }
         })
     }
 }
@@ -508,6 +548,28 @@ mod tests {
             YearsBp::of_year(year),
             7,
         )
+    }
+
+    /// No plant or house stands on a ropeway's tower, nor a house over it.
+    #[test]
+    fn a_ropeways_supports_keep_their_ground() {
+        let tower = landmarks::Area {
+            centre: DVec2::new(490., -1_000.),
+            axis: DVec2::new(0.6, 0.8),
+            half: DVec2::new(2.5, 1.5),
+        };
+        let works = Works::default().with_supports([tower]);
+        let at = |along: f64, across: f64| {
+            let p = tower.centre + tower.axis * along + tower.axis.perp() * across;
+            works.reserved(p.x, p.y)
+        };
+        assert!(at(0., 0.) && at(3.4, 2.4));
+        assert!(!at(3.6, 0.) && !at(0., 2.6));
+        let house = |off: DVec2| works.overlaps_landmark(off, DVec2::X, DVec2::splat(8.));
+        assert!(house(tower.centre + 3.), "no corner of it on the tower");
+        assert!(house(tower.centre + DVec2::X * 11.), "over a bucket's edge");
+        assert!(!house(tower.centre + 20.));
+        assert!(!works.in_precinct(490., -1_000.));
     }
 
     /// Karachi's Jinnah airport (bug shots, 2026-12-14): a trunk airport in 1991 and a hub

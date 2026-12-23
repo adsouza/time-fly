@@ -7,14 +7,15 @@
 //! going. A tile both load is taken by whichever finishes first: the other finds it in the
 //! cache (the job counts a tile the stream took as loaded).
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use bevy::prelude::*;
 
 use super::tiles::{TileCache, tile_path};
 use super::{RegionJob, TileIndex};
+use crate::asset_retry::{AssetRetry, LoadStep, load_step};
 use crate::clock::LoadClock;
-use crate::grid_load::{CpuGrid, load_checked, load_timed_out, take_grid};
+use crate::grid_load::{CpuGrid, classify_grid_load_error, load_checked, take_grid};
 
 /// Tiles the globe's stream loads at once.
 pub const GLOBE_TILE_LOADS: usize = 4;
@@ -36,12 +37,12 @@ struct PendingTile {
     started_s: f64,
 }
 
-/// The globe's tile loads in flight, and the tiles that failed this session (left to the
-/// overview; a region that needs one retries it itself).
+/// The globe's tile loads in flight, and the tiles that failed (left to the overview until they
+/// are asked for again; a region that needs one retries it itself).
 #[derive(Resource, Default)]
 pub struct GlobeTileLoads {
     pending: Vec<PendingTile>,
-    failed: HashSet<(u8, u8)>,
+    failed: HashMap<(u8, u8), AssetRetry>,
 }
 
 impl GlobeTileLoads {
@@ -67,8 +68,9 @@ pub(super) fn stream_globe_tiles(
     let GlobeTileLoads { pending, failed } = &mut *loads;
     pending.retain(|tile| {
         let done = settle(tile, &server, &mut grids, &mut cache, &wants.0, now_s);
-        if done == Settled::Failed {
-            failed.insert(tile.key);
+        if let Settled::Failed { passing } = done {
+            let retry = failed.entry(tile.key).or_insert_with(AssetRetry::patient);
+            retry.record(passing, now_s);
         }
         done == Settled::Loading
     });
@@ -92,7 +94,7 @@ pub(super) fn stream_globe_tiles(
 fn start_wanted(
     wants: &[(u8, u8)],
     pending: &mut Vec<PendingTile>,
-    failed: &mut HashSet<(u8, u8)>,
+    failed: &mut HashMap<(u8, u8), AssetRetry>,
     cache: &TileCache,
     manifest: &super::tiles::TileManifest,
     server: &AssetServer,
@@ -103,25 +105,29 @@ fn start_wanted(
         if pending.len() >= most {
             break;
         }
-        if !is_new(key, cache, failed, pending) {
+        if !is_new(key, cache, failed, pending, now_s) {
             continue;
         }
         let Some(tile) = start_tile(manifest, server, key, now_s) else {
-            failed.insert(key);
+            let retry = failed.entry(key).or_insert_with(AssetRetry::patient);
+            retry.record(false, now_s);
             continue;
         };
         pending.push(tile);
     }
 }
 
-/// A tile neither cached, failed nor loading.
+/// A tile neither cached nor loading, nor failed and not yet due again.
 fn is_new(
     key: (u8, u8),
     cache: &TileCache,
-    failed: &HashSet<(u8, u8)>,
+    failed: &HashMap<(u8, u8), AssetRetry>,
     pending: &[PendingTile],
+    now_s: f64,
 ) -> bool {
-    !(cache.contains(key) || failed.contains(&key) || pending.iter().any(|p| p.key == key))
+    !cache.contains(key)
+        && failed.get(&key).is_none_or(|retry| retry.due(now_s))
+        && !pending.iter().any(|p| p.key == key)
 }
 
 /// Where a globe tile load stands this frame.
@@ -129,7 +135,10 @@ fn is_new(
 enum Settled {
     Loading,
     Taken,
-    Failed,
+    /// `passing`: it may load if asked for again.
+    Failed {
+        passing: bool,
+    },
 }
 
 /// Takes a finished load into the cache, or reports it failed or still loading.
@@ -141,22 +150,29 @@ fn settle(
     wants: &[(u8, u8)],
     now_s: f64,
 ) -> Settled {
-    let state = server.load_state(&tile.handle);
-    if state.is_loaded() {
-        return take_loaded(tile, grids, cache, wants);
+    match load_step(
+        server,
+        &tile.handle,
+        tile.started_s,
+        now_s,
+        Some(tile.bytes),
+    ) {
+        LoadStep::Waiting => Settled::Loading,
+        LoadStep::Loaded => take_loaded(tile, grids, cache, wants),
+        LoadStep::Failed(error) => {
+            warn!(tile = tile.path, %error, "globe tile unavailable; the globe keeps the overview there");
+            Settled::Failed {
+                passing: classify_grid_load_error(&error).retryable,
+            }
+        }
+        LoadStep::TimedOut(_) => {
+            warn!(
+                tile = tile.path,
+                "globe tile load timed out; the globe keeps the overview there"
+            );
+            Settled::Failed { passing: true }
+        }
     }
-    if let bevy::asset::LoadState::Failed(error) = &state {
-        warn!(tile = tile.path, %error, "globe tile unavailable; the globe keeps the overview there");
-        return Settled::Failed;
-    }
-    if load_timed_out(tile.started_s, now_s, Some(tile.bytes)) {
-        warn!(
-            tile = tile.path,
-            "globe tile load timed out; the globe keeps the overview there"
-        );
-        return Settled::Failed;
-    }
-    Settled::Loading
 }
 
 /// Takes a loaded tile into the cache. A region job loading the same file may have taken it
@@ -171,7 +187,7 @@ fn take_loaded(
         && let Err(error) = cache.insert(tile.key, grid, wants)
     {
         warn!(tile = tile.path, %error, "globe tile is invalid; the globe keeps the overview there");
-        return Settled::Failed;
+        return Settled::Failed { passing: false };
     }
     Settled::Taken
 }

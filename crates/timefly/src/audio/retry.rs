@@ -1,46 +1,20 @@
 //! Sound files that failed to load for a passing reason (on the web: a dropped connection, or
 //! the host answering 408, 429 or 5xx, as GitHub Pages sometimes does) are asked for again, a
-//! few times over a few minutes, so a brief outage doesn't leave a sound silent all session.
-//! A file that is missing or broken is not asked for again.
-use std::collections::HashMap;
-
-use bevy::asset::{LoadState, UntypedAssetId};
+//! few times over a few minutes ([`LateLoads`]), so a brief outage doesn't leave a sound silent
+//! all session. A file that is missing or broken is not asked for again.
 use bevy::prelude::*;
 use bevy_kira_audio::prelude::AudioSource;
 
-use crate::asset_retry::transport_failure;
+use crate::asset_retry::LateLoads;
 
-/// How long after each failure the file is asked for again (s); after the last, it stays
-/// silent.
-pub const RETRY_DELAYS_S: [f64; 5] = [2.0, 8.0, 30.0, 60.0, 120.0];
-
-/// When to ask again after a file's `failures`-th failure (counted from 0) at `now_s`, or
-/// `None` to give up: the failure isn't a passing one, or the retries are spent.
-pub fn next_retry_s(failures: usize, retryable: bool, now_s: f64) -> Option<f64> {
-    RETRY_DELAYS_S
-        .get(failures)
-        .filter(|_| retryable)
-        .map(|delay| now_s + delay)
-}
-
-#[derive(Default)]
-struct Retry {
-    failures: usize,
-    /// When to ask again; `None` while the file loads, or once given up.
-    at_s: Option<f64>,
-    given_up: bool,
-}
-
-/// The sound files that have failed, by asset.
+/// The sound files that have failed.
 #[derive(Resource, Default)]
-pub(super) struct SoundRetries(HashMap<UntypedAssetId, Retry>);
+pub(super) struct SoundRetries(LateLoads);
 
 impl SoundRetries {
     /// Whether this file won't be asked for again.
     pub(super) fn given_up(&self, handle: &Handle<AudioSource>) -> bool {
-        self.0
-            .get(&handle.id().untyped())
-            .is_some_and(|retry| retry.given_up)
+        self.0.given_up(handle)
     }
 }
 
@@ -54,72 +28,18 @@ pub(super) fn retry_failed(
     time: Res<Time<Real>>,
     mut retries: ResMut<SoundRetries>,
 ) {
-    let now = time.elapsed_secs_f64();
-    retry_loads(
+    retries.0.retry(
         &server,
         cues.handles()
             .chain(beds.handles())
             .chain(orchestra.handles()),
-        now,
-        &mut retries,
+        time.elapsed_secs_f64(),
     );
-}
-
-/// [`retry_failed`] over any handles. A failed handle loads again when asked:
-/// `AssetServer::load` requests a failed path anew, under the same id.
-fn retry_loads<'a>(
-    server: &AssetServer,
-    handles: impl Iterator<Item = &'a Handle<AudioSource>>,
-    now: f64,
-    retries: &mut SoundRetries,
-) {
-    for handle in handles {
-        let Some(LoadState::Failed(error)) = server.get_load_state(handle.id()) else {
-            continue;
-        };
-        let retry = retries.0.entry(handle.id().untyped()).or_default();
-        if retry.given_up {
-            continue;
-        }
-        if retry.at_s.is_none() {
-            let policy = transport_failure(&error);
-            retry.at_s = next_retry_s(retry.failures, policy.retryable, now);
-            retry.failures += 1;
-            if retry.at_s.is_none() {
-                retry.given_up = true;
-                warn!(path = ?handle.path(), %error, "sound: not loaded, left silent");
-                continue;
-            }
-        }
-        if retry.at_s.is_some_and(|at| at <= now) {
-            retry.at_s = None;
-            if let Some(path) = handle.path() {
-                info!(%path, attempt = retry.failures, "sound: asking again");
-                let _ = server.load::<AudioSource>(path.clone());
-            }
-        }
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn passing_failures_are_retried_a_few_times_then_dropped() {
-        assert_eq!(next_retry_s(0, true, 10.0), Some(12.0));
-        assert_eq!(next_retry_s(1, true, 10.0), Some(18.0));
-        assert_eq!(
-            next_retry_s(RETRY_DELAYS_S.len() - 1, true, 0.0),
-            Some(120.0)
-        );
-        assert_eq!(next_retry_s(RETRY_DELAYS_S.len(), true, 0.0), None);
-        assert_eq!(
-            next_retry_s(0, false, 0.0),
-            None,
-            "a missing file stays silent"
-        );
-    }
 
     use std::path::{Path, PathBuf};
     use std::sync::Mutex;
@@ -182,12 +102,9 @@ mod tests {
         time: Res<Time<Real>>,
         mut retries: ResMut<SoundRetries>,
     ) {
-        retry_loads(
-            &server,
-            wanted.0.iter(),
-            time.elapsed_secs_f64(),
-            &mut retries,
-        );
+        retries
+            .0
+            .retry(&server, wanted.0.iter(), time.elapsed_secs_f64());
     }
 
     /// A bed whose first two fetches get 503s loads on the second retry (2 s and 8 s later), and
@@ -239,10 +156,9 @@ mod tests {
             "the wind loads once the host answers"
         );
         let retries = app.world().resource::<SoundRetries>();
-        assert_eq!(retries.0[&wind.id().untyped()].failures, 2);
-        let gone = &retries.0[&missing.id().untyped()];
+        assert_eq!(retries.0.failures(&wind), 2);
         assert!(
-            gone.given_up && gone.failures == 1,
+            retries.given_up(&missing) && retries.0.failures(&missing) == 1,
             "a missing file isn't asked for again"
         );
     }

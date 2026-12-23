@@ -3568,52 +3568,43 @@ fn a_hop_neighbour_waits_for_its_eras_pass() {
     assert!(app.world().resource::<Seen>().failed.is_empty());
 }
 
-/// The real present day's pass at the plan's sizes (n = 900), natively: the in-app task (the
-/// globe's 0 ka prefetch: loads, parallel sampling and the pass), then the same inputs through
-/// the web's time-boxed path at 6 and 12 ms on one thread. Prints for the Task 4 report.
-///
-/// The worktree has no globe data: point `TIMEFLY_REAL_ASSET_ROOT` at a folder whose `data`
-/// links to the main checkout's `crates/timefly/assets/data`.
-#[test]
-#[ignore = "needs the real bake, tiles and climate; prints the pass's native timing"]
-fn real_continental_pass_timing() {
-    use std::sync::atomic::AtomicBool;
-    use timefly::hydro::climate::{CLIMATE_MANIFEST_PATH, ClimateManifest, climate_table};
-    use timefly::hydro::job::{HydroInputs, HydroRun, run_parallel};
-
+/// The folder with the real bake, or `None` (printed) where this checkout has none: point
+/// `TIMEFLY_REAL_ASSET_ROOT` at a folder whose `data` links to one that has.
+fn real_asset_root() -> Option<PathBuf> {
     let root = std::env::var_os("TIMEFLY_REAL_ASSET_ROOT")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets"));
     if !root.join(TILE_MANIFEST_PATH).exists() {
         eprintln!("no real data under {}; skipped", root.display());
-        return;
+        return None;
     }
-    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+    Some(root)
+}
+
+/// The app over the real bake once the globe's 0 ka prefetch has finished the present day's
+/// pass at the plan's sizes (n = 900).
+fn app_after_the_real_pass(root: &std::path::Path) -> App {
+    let mut app = region_app_with(root, RegionSettings::default(), None, |app| {
         add_hydro_sized(app, true, LatticeSizes::default());
     });
-    println!(
-        "async compute threads: {}",
-        bevy::tasks::AsyncComputeTaskPool::get().thread_num()
-    );
     let deadline = Instant::now() + Duration::from_secs(120);
     while hydro_seen(&app).finished().is_empty() {
         app.update();
         assert!(Instant::now() < deadline, "no pass after 120 s");
         std::thread::sleep(Duration::from_millis(1));
     }
-    println!("in-app: {:?}", hydro_seen(&app).finished()[0]);
-    for line in logs().lock().unwrap().iter() {
-        if line.contains("continental pass done") || line.contains("lake level table") {
-            println!("    {line}");
-        }
-    }
+    app
+}
 
-    // The same inputs, read from the files, for the time-boxed path.
+/// The pass's inputs at `age` at the plan's sizes, read from the files under `root`.
+fn real_hydro_inputs(
+    app: &App,
+    root: &std::path::Path,
+    age: YearsBp,
+) -> timefly::hydro::job::HydroInputs {
+    use timefly::hydro::climate::{CLIMATE_MANIFEST_PATH, ClimateManifest, climate_table};
     let data = app.world().resource::<GlobeData>();
     let read = |path: &str| Arc::new(read_tfgrid(&fs::read(root.join(path)).unwrap()).unwrap());
-    let frames: Vec<Option<Arc<Grid>>> = (0..data.timeline.frames().len())
-        .map(|f| Some(read(data.frame_path(f).path().to_str().unwrap())))
-        .collect();
     let mut tiles = TileSet::new();
     tiles
         .set_overview(
@@ -3626,19 +3617,72 @@ fn real_continental_pass_timing() {
         .unwrap();
     let climate =
         ClimateManifest::parse(&fs::read(root.join(CLIMATE_MANIFEST_PATH)).unwrap()).unwrap();
+    let ([y, o], w) = climate.bracket(age).unwrap();
+    timefly::hydro::job::HydroInputs {
+        age,
+        sizes: LatticeSizes::default(),
+        timeline: data.timeline.clone(),
+        crust: data.crust.clone(),
+        tiles,
+        frames: (0..data.timeline.frames().len())
+            .map(|f| Some(read(data.frame_path(f).path().to_str().unwrap())))
+            .collect(),
+        climate: Some(([read(&y.path()), read(&o.path())], w)),
+        climate_today: climate.today().map(|t| read(&t.path())),
+        table: climate_table(),
+    }
+}
+
+/// The web's time-boxed pass over the real bake at the last glacial maximum is the native
+/// threaded one, bit for bit.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_time_boxed_pass_is_the_threaded_one_on_the_real_bake() {
+    use std::sync::atomic::AtomicBool;
+    use timefly::hydro::job::{HydroRun, run_parallel};
+    let Some(root) = real_asset_root() else {
+        return;
+    };
+    let app = app_after_the_real_pass(&root);
+    let inputs = real_hydro_inputs(&app, &root, YearsBp(21_000.0));
+    let parallel = run_parallel(&inputs, &AtomicBool::new(false)).unwrap();
+    let mut run = HydroRun::new(inputs, Duration::from_millis(12));
+    let boxed = loop {
+        if let Some(r) = run.poll_slice() {
+            break r.unwrap();
+        }
+    };
+    assert!(boxed.slices > 1, "the pass ran in one slice");
+    assert!(boxed.hydrology == parallel.hydrology, "the passes differ");
+}
+
+/// The real present day's pass at the plan's sizes (n = 900), natively: the in-app task (the
+/// globe's 0 ka prefetch: loads, parallel sampling and the pass), then the same inputs through
+/// the web's time-boxed path at 6 and 12 ms on one thread. Prints for the Task 4 report.
+#[test]
+#[ignore = "needs the real bake, tiles and climate; prints the pass's native timing"]
+fn real_continental_pass_timing() {
+    use std::sync::atomic::AtomicBool;
+    use timefly::hydro::job::{HydroRun, run_parallel};
+
+    let Some(root) = real_asset_root() else {
+        return;
+    };
+    let app = app_after_the_real_pass(&root);
+    println!(
+        "async compute threads: {}",
+        bevy::tasks::AsyncComputeTaskPool::get().thread_num()
+    );
+    println!("in-app: {:?}", hydro_seen(&app).finished()[0]);
+    for line in logs().lock().unwrap().iter() {
+        if line.contains("continental pass done") || line.contains("lake level table") {
+            println!("    {line}");
+        }
+    }
+
+    // The same inputs, read from the files, for the time-boxed path.
     for age in [YearsBp(0.0), YearsBp(21_000.0)] {
-        let ([y, o], w) = climate.bracket(age).unwrap();
-        let inputs = HydroInputs {
-            age,
-            sizes: LatticeSizes::default(),
-            timeline: data.timeline.clone(),
-            crust: data.crust.clone(),
-            tiles: tiles.clone(),
-            frames: frames.clone(),
-            climate: Some(([read(&y.path()), read(&o.path())], w)),
-            climate_today: climate.today().map(|t| read(&t.path())),
-            table: climate_table(),
-        };
+        let inputs = real_hydro_inputs(&app, &root, age);
         println!("== {} years", age.0);
         let t = Instant::now();
         let parallel = run_parallel(&inputs, &AtomicBool::new(false)).unwrap();

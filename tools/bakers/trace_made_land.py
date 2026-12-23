@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
+# dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "zstandard"]
 # ///
 """Trace made land (`data/hydrology/made_land.json`): ground filled out of a harbour, which the
 game draws as water before the year it was made (`timefly_core::hydrology::made_land`).
@@ -13,7 +13,7 @@ by REACH_M, so its seaward side lies past today's shore and never reaches the fa
 Centrelines are OpenStreetMap's street segments from the Overture Maps transportation theme,
 binned along the street so parallel carriageways merge.
 
-    uv run --script packaging/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
+    uv run --script tools/bakers/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
 """
 
 import json
@@ -28,7 +28,6 @@ from pathlib import Path
 import fsspec
 import numpy as np
 import pyarrow.parquet as pq
-import requests
 import shapely
 import zstandard
 from shapely.geometry import LineString, Point, Polygon, box
@@ -38,6 +37,7 @@ _BAKE = str(Path(__file__).resolve().parents[2] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 from timefly_bake.log import configure, traced
+from timefly_bake.overture import keys as release_files
 
 RELEASE = "2026-11-18.0"
 BASE = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/"
@@ -120,18 +120,7 @@ BY_HAND = [
 @traced
 def segments(bbox, names):
     """Named road segments meeting `bbox`: [(name, [(lon, lat), ...])]."""
-    prefix = f"release/{RELEASE}/theme=transportation/type=segment/"
-    keys, token = [], None
-    while True:
-        params = {"list-type": "2", "prefix": prefix}
-        if token:
-            params["continuation-token"] = token
-        text = requests.get(BASE, params=params, timeout=60).text
-        keys += re.findall(r"<Key>([^<]*)</Key>", text)
-        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
-        if not m:
-            break
-        token = m.group(1)
+    keys = release_files(RELEASE, "transportation", "segment")
     w, s, e, n = bbox
     fs = fsspec.filesystem("http")
     out = []
@@ -174,18 +163,7 @@ def cached(key, get):
 @traced
 def overture(theme, kind, columns, bbox):
     """Rows of an Overture Maps theme/type whose bounding boxes meet `bbox`."""
-    prefix = f"release/{RELEASE}/theme={theme}/type={kind}/"
-    keys, token = [], None
-    while True:
-        params = {"list-type": "2", "prefix": prefix}
-        if token:
-            params["continuation-token"] = token
-        text = requests.get(BASE, params=params, timeout=60).text
-        keys += re.findall(r"<Key>([^<]*)</Key>", text)
-        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
-        if not m:
-            break
-        token = m.group(1)
+    keys = release_files(RELEASE, theme, kind)
     w, s, e, n = bbox
     fs = fsspec.filesystem("http")
     out = []
@@ -323,11 +301,11 @@ COMMENT = (
     "are [lat, lon] degrees, their seaward side drawn out past today's shore (OpenStreetMap via "
     f"Overture Maps {RELEASE}; ODbL 1.0, see data/README.md \"Made land\"): harbour fill traced "
     "along the streets that marked each old shore and clipped to today's shore "
-    f"{REACH_M:.0f} m out by packaging/trace_made_land.py; polders traced from their boundaries "
-    "less water by packaging/trace_polders.py. Pieces marked dug are the other way round: water "
+    f"{REACH_M:.0f} m out by tools/bakers/trace_made_land.py; polders traced from their boundaries "
+    "less water by tools/bakers/trace_polders.py. Pieces marked dug are the other way round: water "
     "dug out of the land (a canal), drawn as ground before made_ce, the year it was flooded; "
-    "traced by packaging/trace_canals.py; Amsterdam's IJ, lakes and canals by "
-    "packaging/trace_amsterdam.py. A piece's holes (old islands in a polder) are no part of "
+    "traced by tools/bakers/trace_canals.py; Amsterdam's IJ, lakes and canals by "
+    "tools/bakers/trace_amsterdam.py. A piece's holes (old islands in a polder) are no part of "
     "it. Read by timefly_core::hydrology::made_land."
 )
 

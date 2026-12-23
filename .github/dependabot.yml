@@ -1,0 +1,11 @@
+# Actions from outside GitHub are pinned to commits (`uses: owner/action@<sha> # <version>`), so
+# their updates arrive as pull requests that move the pin.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

@@ -16,7 +16,7 @@ pub mod attribution;
 pub mod captions;
 mod colonies;
 mod dated;
-mod empires;
+pub(crate) mod empires;
 mod english_names;
 pub mod entries;
 pub mod epochs;
@@ -25,6 +25,7 @@ mod homelands;
 mod isles;
 pub mod kites;
 mod occupations;
+mod overreach;
 mod palestine;
 mod parts;
 pub mod political;
@@ -48,6 +49,22 @@ pub use captions::{
 pub use entries::{Chronology, ChronologyError, Convention, Entry, EntryId, EntryKind};
 pub use epochs::{EPOCHS, Epoch, epoch_at, epoch_caption};
 pub use regions::{Region, RegionError, RegionId, Regions, SphericalPolygon};
+pub use territories::province_names;
+
+/// A dated row's name, and its first and last dates.
+#[cfg(test)]
+pub(crate) type DatedRow = (String, crate::deep_time::YearCe, crate::deep_time::YearCe);
+
+/// Every dated row of the rulers' tables, by table.
+#[cfg(test)]
+pub(crate) fn dated_rows() -> [(&'static str, Vec<DatedRow>); 4] {
+    [
+        ("asia", asia::dated_rows()),
+        ("atlantic", atlantic::dated_rows()),
+        ("overreach", overreach::dated_rows()),
+        ("dated", dated::dated_rows()),
+    ]
+}
 
 /// A year with a thousands separator from five digits up, as the sheet writes it (`8000`,
 /// `18,000`).

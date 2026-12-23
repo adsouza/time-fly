@@ -10,6 +10,49 @@ use super::*;
 use crate::diagnostics::report::{Home, RedactingWriter};
 use crate::diagnostics::{Findings, KEEP_SESSIONS};
 
+/// A session's log file stops growing here, so an error that repeats all night can't fill the
+/// disk. The recorder and the crash report still have what came last.
+const MAX_LOG_FILE_BYTES: usize = 20 * 1024 * 1024;
+/// The last line of a log that reached [`MAX_LOG_FILE_BYTES`].
+const LOG_FULL: &str = "--- log full: later events are not written ---\n";
+
+/// Passes writes on until `room` bytes are used up, then writes [`LOG_FULL`] and drops the rest.
+struct CappedWriter<W> {
+    inner: W,
+    room: usize,
+    full: bool,
+}
+
+impl<W> CappedWriter<W> {
+    fn new(inner: W, cap: usize) -> Self {
+        Self {
+            inner,
+            room: cap.saturating_sub(LOG_FULL.len()),
+            full: false,
+        }
+    }
+}
+
+impl<W: Write> Write for CappedWriter<W> {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        if self.full {
+            return Ok(buf.len());
+        }
+        if buf.len() > self.room {
+            self.full = true;
+            self.inner.write_all(LOG_FULL.as_bytes())?;
+            return Ok(buf.len());
+        }
+        let written = self.inner.write(buf)?;
+        self.room -= written;
+        Ok(written)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.inner.flush()
+    }
+}
+
 /// Names of the session directories in `root`, in no particular order.
 pub fn session_names(root: &Path) -> Vec<String> {
     let Ok(entries) = fs::read_dir(root) else {
@@ -185,7 +228,10 @@ pub fn open(
     let (writer, guard) = NonBlockingBuilder::default()
         .lossy(false)
         .thread_name("timefly-log")
-        .finish(RedactingWriter::new(file, home.clone()));
+        .finish(RedactingWriter::new(
+            CappedWriter::new(file, MAX_LOG_FILE_BYTES),
+            home.clone(),
+        ));
     (findings, Some(writer), Some(guard))
 }
 
@@ -211,6 +257,20 @@ mod tests {
             reached_first_frame: true,
             acknowledged: false,
         }
+    }
+
+    #[test]
+    fn a_full_log_says_so_once_and_stops() {
+        let cap = LOG_FULL.len() + 10;
+        let mut log = CappedWriter::new(Vec::new(), cap);
+        for line in ["12345\n", "abc\n", "dropped\n", "x\n"] {
+            log.write_all(line.as_bytes()).unwrap();
+        }
+        assert_eq!(
+            String::from_utf8(log.inner.clone()).unwrap(),
+            format!("12345\nabc\n{LOG_FULL}")
+        );
+        assert!(log.inner.len() <= cap);
     }
 
     #[test]

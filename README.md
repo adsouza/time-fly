@@ -24,7 +24,7 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 - `[` and `]` step to the next older or younger snapshot in time.
 - A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
 - `B` shows or hides historical political borders on the globe. Borders start hidden.
-- `Backspace` climbs out of a region back to the globe.
+- `Backspace` climbs out of a region back to the globe. On the way to a saved or shared place, or to your own location, `Backspace` or `Esc` calls the flight off.
 - `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
 - `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up.
 - `N` (for noise) turns the ambient sound of wind, water, wildlife and towns, and the music over the globe, in the clouds and on the web page's loading screen, off or on; the other sounds keep playing.
@@ -72,7 +72,7 @@ The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` 
 The Linux packaging workflow produces the slim Debian package and Flatpak by default, and builds the full offline packages only when dispatched with the `full` input.
 
 - **Full** (opt-in via the `full` workflow input) includes the world tables, regional terrain, railways and all survey packs. Choose this for fully offline play, benchmarks and headless tools.
-- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings and 416 MB of modern streets. Dated OSM and OpenHistoricalMap roads are included. First launch needs internet access for 33 world tables (about 72 MB). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. Only the slim Flatpak has network permission.
+- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles, about 756 MB of surveyed buildings and 416 MB of modern streets. Dated OSM and OpenHistoricalMap roads are included. First launch needs internet access for the world tables (about 111 MB, with a small window showing the progress). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways, modern streets and nearby building packs as you explore. Only the slim Flatpak has network permission.
 
 The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
 
@@ -89,7 +89,7 @@ cd time-fly
 
 Time Fly uses Rust and Bevy. With `rustup`, `uv`, Git, Python 3 and curl installed, run these commands from the repository root to fetch the globe and terrain source datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 112 MB of local tiles.
 
-For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `packaging/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 1.36 GB for offline play. Web builds stream them directly.
+For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `tools/bakers/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 1.36 GB for offline play. Web builds stream them directly.
 
 For [survey tests](data/README.md#survey-tests), fetch modern and OpenHistoricalMap packs. Add `--with-inputs` to the OpenHistoricalMap command below for the survey bundle and political bake tests.
 
@@ -100,7 +100,7 @@ uv run --locked timefly-bake --raw ../../data/raw --out ../../crates/timefly/ass
 uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timefly/assets/data/tiles
 uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
 cd ../..
-uv run --script packaging/bake_railways.py
+uv run --script tools/bakers/bake_railways.py
 python3 packaging/fetch_osm_history.py crates/timefly/assets
 python3 packaging/fetch_modern.py crates/timefly/assets
 python3 packaging/fetch_historical.py crates/timefly/assets

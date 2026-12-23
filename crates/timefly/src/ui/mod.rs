@@ -8,6 +8,7 @@
 
 pub mod altitude;
 pub mod bug_shot;
+pub mod cancel_flight;
 pub mod caption;
 pub mod copyable;
 pub mod crash_notice;
@@ -107,6 +108,7 @@ impl Plugin for GameUiPlugins {
             notices::NavNoticeUiPlugin,
             sound_level::SoundLevelPlugin,
         ))
+        .add_plugins(cancel_flight::CancelFlightPlugin)
         .add_plugins(crosshair::CrosshairPlugin)
         .add_plugins(share_link::ShareLinkPlugin {
             button: cfg!(target_arch = "wasm32"),

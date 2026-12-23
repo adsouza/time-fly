@@ -6,6 +6,7 @@ use crate::application::view::DrawnRegion;
 use crate::application::view::GlobeCameraSync;
 pub use crate::application::view::{CameraShot, HeldCamera};
 use crate::application::view::{GlobeCamera, GlobeRenderStatus};
+use crate::args::ControlScheme;
 use crate::args::NoiseMode;
 use crate::args::RenderScaleArg;
 use crate::clock::{LoadClock, add_load_clock};
@@ -32,7 +33,7 @@ mod validation;
 pub use validation::{PoseError, plausible};
 pub mod link;
 mod wire;
-use crate::region::{RegionOutcome, RegionResult};
+use crate::region::{RegionOutcome, RegionProvenance, RegionResult};
 use std::path::{Path, PathBuf};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::chase::globe_chase_pose;
@@ -635,6 +636,10 @@ pub struct ShotRestore {
     requested_at: Option<std::time::Duration>,
     pub pending: PendingRestore,
     terrain_changed: bool,
+    /// The player asked to stop ([`Self::cancel`]).
+    cancel: bool,
+    /// The player has given an input since the restore ended ([`Self::only_viewed`]).
+    flown: bool,
 }
 
 impl ShotRestore {
@@ -650,6 +655,8 @@ impl ShotRestore {
             requested_at: None,
             pending: PendingRestore::default(),
             terrain_changed: false,
+            cancel: false,
+            flown: false,
         }
     }
 
@@ -693,6 +700,35 @@ impl ShotRestore {
             self.stage,
             RestoreStage::WaitGlobe | RestoreStage::Requested
         )
+    }
+
+    /// Whether a shared view is still only looked at: it was placed, or given up on, and the
+    /// player has not touched the controls since. Their own saved flight is kept until they do.
+    pub fn only_viewed(&self) -> bool {
+        self.kind == RestoreKind::Link && !self.flown
+    }
+
+    /// Whether the player can still call the flight off: it is on its way over the globe and its
+    /// region is not in yet. (A `--from-shot` repro has no such flight.)
+    pub fn can_cancel(&self) -> bool {
+        self.kind != RestoreKind::Repro
+            && self.stage == RestoreStage::Requested
+            && !self.pending.shown
+    }
+
+    /// Calls the flight off: it stops over the globe where it has got to.
+    pub fn cancel(&mut self) {
+        self.cancel = true;
+    }
+
+    #[cfg(test)]
+    pub fn cancel_asked(&self) -> bool {
+        self.cancel
+    }
+
+    /// Whether the player called the flight off.
+    pub fn cancelled(&self) -> bool {
+        self.stage == RestoreStage::Cancelled
     }
 
     /// The prefix of the restore's log lines.
@@ -763,6 +799,7 @@ struct RestoreFrame {
     state: Option<RegionState>,
     phase: Option<NavPhase>,
     failed: bool,
+    cancelled: bool,
     waited_s: f64,
 }
 
@@ -795,6 +832,7 @@ fn restore_plan(frame: RestoreFrame) -> RestorePlan {
         flying: frame.state.is_none_or(|s| s == RegionState::InRegion)
             && frame.phase.is_none_or(|p| p == NavPhase::Flying),
         failed: frame.failed,
+        cancelled: frame.cancelled,
         waited_s: frame.waited_s,
     };
     let action = restore_step(frame.stage, observation);
@@ -827,6 +865,27 @@ fn buried(grid: &timefly_core::region::grid::RegionGrid, camera: &CameraShot) ->
     eye.y < crate::terrain::ground_under_m(grid, eye) + CLEAR_OF_GROUND_M
 }
 
+/// Whether the region was made of other inputs than the ones `pose` was saved over.
+fn terrain_changed(pose: &RestorePose, inputs: &RegionProvenance) -> bool {
+    let Some(saved) = pose
+        .ground
+        .as_ref()
+        .filter(|s| !s.matches(&inputs.contract))
+    else {
+        return false;
+    };
+    let saved_generator = match saved {
+        SavedGround::Inputs(saved) => Some(saved.generator),
+        SavedGround::Tag(_) => None,
+    };
+    warn!(
+        saved_generator,
+        current_generator = inputs.contract.generator,
+        "saved region generation inputs differ from this build"
+    );
+    true
+}
+
 /// Steps a repro: the globe pose once the globe is interactive; or the region asked for, and
 /// the fly placed once it is entered. A region that fails to load, or is not flown in within
 /// [`RESTORE_GIVE_UP_S`], ends the repro with a warning (a resume then flies on over the globe
@@ -852,19 +911,8 @@ fn restore_shot(
         let shown = matches!(event.result, RegionResult::Shown(_));
         if restore.pending.id == Some(event.id)
             && let RegionResult::Shown(inputs) = &event.result
-            && let Some(saved) = &pose.ground
-            && !saved.matches(&inputs.contract)
         {
-            restore.terrain_changed = true;
-            let saved_generator = match saved {
-                SavedGround::Inputs(saved) => Some(saved.generator),
-                SavedGround::Tag(_) => None,
-            };
-            warn!(
-                saved_generator,
-                current_generator = inputs.contract.generator,
-                "saved region generation inputs differ from this build"
-            );
+            restore.terrain_changed |= terrain_changed(pose, inputs);
         }
         if restore.stage == RestoreStage::Requested
             && let Some(trace) = trace.as_deref_mut()
@@ -897,6 +945,7 @@ fn restore_shot(
         state: state.map(|s| *s.get()),
         phase: nav.map(|n| n.phase),
         failed,
+        cancelled: restore.cancel && restore.can_cancel(),
         waited_s,
     });
     if restore.stage == RestoreStage::Requested
@@ -986,6 +1035,18 @@ fn restore_shot(
                     .max(timefly_core::flight::altitudes::CLOUD_TOP_KM);
             }
         }
+        RestoreAction::Cancel => {
+            commands.remove_resource::<ResumeDescent>();
+            if let Some(id) = restore.pending.id.take() {
+                commands.write_message(crate::region::RegionCancelRequested(id));
+            }
+            // At the flight floor the globe's fly would dive at once.
+            let globe = worlds.placer.globe_mut();
+            globe.altitude_km = globe
+                .altitude_km
+                .max(timefly_core::flight::altitudes::CLOUD_TOP_KM);
+            info!(file = pose.file, waited_s, "{label}: called off");
+        }
         RestoreAction::PlaceRegion => {
             commands.remove_resource::<ResumeDescent>();
             // Over the player's own place the fly is already theirs, and may have been lifted
@@ -1070,7 +1131,8 @@ fn hold_globe_camera(held: Res<HeldCamera>, mut cameras: Query<&mut Transform, W
     }
 }
 
-/// Keys that do nothing in the game alone, but go before the browser's or the system's own
+/// Keys that do nothing in the game alone (but `Shift` descends with the Minecraft controls,
+/// [`plays`]), but go before the browser's or the system's own
 /// shortcuts: copying the address, a screen capture or another window must not move the view.
 const MODIFIER_KEYS: [KeyCode; 8] = [
     KeyCode::ShiftLeft,
@@ -1083,28 +1145,44 @@ const MODIFIER_KEYS: [KeyCode; 8] = [
     KeyCode::SuperRight,
 ];
 
-/// The player's first input lets the chase camera go.
+/// Whether pressing `code` is a move in the game rather than half of a system shortcut.
+fn plays(code: KeyCode, scheme: Option<&ControlScheme>) -> bool {
+    let descends = scheme == Some(&ControlScheme::Minecraft)
+        && matches!(code, KeyCode::ShiftLeft | KeyCode::ShiftRight);
+    code != SHOT_KEY && (descends || !MODIFIER_KEYS.contains(&code))
+}
+
+/// The player's first input lets the chase camera go, and makes a shared view their flight.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn release_held_camera(
     held: Option<Res<HeldCamera>>,
+    restore: Option<ResMut<ShotRestore>>,
+    scheme: Option<Res<ControlScheme>>,
     keys: Option<Res<ButtonInput<KeyCode>>>,
     mouse: Option<Res<ButtonInput<MouseButton>>>,
     scroll: Option<Res<AccumulatedMouseScroll>>,
     touches: Option<Res<Touches>>,
     mut commands: Commands,
 ) {
-    if held.is_none() {
+    let viewed = restore.filter(|r| r.only_viewed() && !r.restoring());
+    if held.is_none() && viewed.is_none() {
         return;
     }
     let key = keys.is_some_and(|k| {
         k.get_just_pressed()
-            .any(|code| *code != SHOT_KEY && !MODIFIER_KEYS.contains(code))
+            .any(|code| plays(*code, scheme.as_deref()))
     });
     let button = mouse.is_some_and(|m| m.get_just_pressed().next().is_some());
     let scrolled = scroll.is_some_and(|s| s.delta != Vec2::ZERO);
     let touched = touches.is_some_and(|t| t.iter_just_pressed().next().is_some());
     if key || button || scrolled || touched {
-        info!("the held camera is released");
-        commands.remove_resource::<HeldCamera>();
+        if held.is_some() {
+            info!("the held camera is released");
+            commands.remove_resource::<HeldCamera>();
+        }
+        if let Some(mut restore) = viewed {
+            restore.flown = true;
+        }
     }
 }
 
@@ -1112,6 +1190,20 @@ fn release_held_camera(
 mod restore_tests {
     use super::*;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
+
+    /// `Shift` is half of a system shortcut with the classic keys and a descent with
+    /// Minecraft's, where it must let a held camera go.
+    #[test]
+    fn shift_plays_only_with_the_minecraft_controls() {
+        let minecraft = Some(&ControlScheme::Minecraft);
+        for shift in [KeyCode::ShiftLeft, KeyCode::ShiftRight] {
+            assert!(plays(shift, minecraft));
+            assert!(!plays(shift, Some(&ControlScheme::Classic)) && !plays(shift, None));
+        }
+        assert!(!plays(KeyCode::ControlLeft, minecraft));
+        assert!(!plays(SHOT_KEY, minecraft));
+        assert!(plays(KeyCode::KeyW, None));
+    }
 
     #[test]
     fn streaming_restore_distinguishes_repro_from_resume() {
@@ -1128,6 +1220,7 @@ mod restore_tests {
             state: Some(RegionState::InRegion),
             phase: Some(NavPhase::Flying),
             failed: false,
+            cancelled: false,
             waited_s: 1.,
         };
         let request = restore_plan(RestoreFrame {

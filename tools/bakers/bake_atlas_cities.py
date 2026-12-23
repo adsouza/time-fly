@@ -4,7 +4,7 @@
 # ///
 """Bake the two historical Atlas of Urban Expansion cohorts for the 1929 stop.
 
-Usage: uv run --script packaging/bake_atlas_cities.py Blocks_and_Roads_Table_2.csv SOURCES
+Usage: uv run --script tools/bakers/bake_atlas_cities.py Blocks_and_Roads_Table_2.csv SOURCES
 SOURCES contains the pinned MP4s and survey ZIPs from the Atlas historical data page.
 See data/README.md for map registration, dates, resolution and limitations.
 """

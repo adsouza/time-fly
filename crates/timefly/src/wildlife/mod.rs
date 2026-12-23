@@ -30,9 +30,7 @@ use timefly_core::fauna::Creature;
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::{kinds::SizeClass, place::class_tile_m};
 use timefly_wildlife::*;
-use timefly_wildlife::{
-    bamboo, boughs, cenozoic, drinking, early, grazers, herds, mangroves, modern, survey,
-};
+use timefly_wildlife::{bamboo, boughs, cenozoic, drinking, early, grazers, herds, modern, survey};
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
 pub(crate) fn land(view: &PlantView) -> Land<'_> {
@@ -213,7 +211,6 @@ fn setup(
     assert_eq!(parts.len(), bamboo::GROVE);
     parts.push(build(bamboo::grove(), Some(0.)));
     parts.push(build(modern::lioness(), None));
-    parts.push(build(mangroves::model(), Some(0.)));
     parts.push(build(desert::camel(false), None));
     parts.push(build(desert::camel(true), None));
     assert_eq!(parts.len(), bears::CLAWING);
@@ -222,7 +219,7 @@ fn setup(
     parts.push(build(modern::draped_leopard(), None));
     let mut land_marks = Vec::with_capacity(drinking::BASE);
     for (kind, model) in parts.iter_mut().enumerate() {
-        let size = if matches!(kind, bamboo::GROVE | mangroves::INDEX) {
+        let size = if kind == bamboo::GROVE {
             Size::Plant
         } else {
             let (lo, hi) = model

@@ -61,7 +61,6 @@ use timefly_core::region::{APRON_RES, REGION_RES};
 pub use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, LoadClock, advance_load_clock};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::grid_load::LOAD_TIMEOUT_S;
-pub(crate) use crate::grid_load::load_timed_out;
 use frames::{CpuGrid, CpuGridLoader, FrameCache};
 pub use job::region_job_progress;
 pub(crate) use job::{RegionJob, TileIndex, swap_region};

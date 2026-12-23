@@ -29,7 +29,7 @@ coastline runs along the landward edge of the tidal mangroves, and the mangrove 
 the creeks are mapped outside it as natural=wetland: as water they flooded the delta tens of
 kilometres inland, and as land they leave the creeks between them open.
 
-    uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
+    uv run --script tools/bakers/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
 
 Water narrower than MIN_WATER_M (or the box's `min_water_m`: a mangrove creek) is left out, and
 land narrower than MIN_LAND_M (or the box's `min_land_m`): the region's texels are about 293 m
@@ -45,7 +45,7 @@ rasters stay a few hundred megabytes and the game's blend across a tile's edge f
 neighbour (where boxes overlap, the game takes the one a point lies deepest inside). The box's
 features are fetched once.
 
-Layout of `islands.bin`: the harbour shores' layout (`packaging/bake_harbours.py`) under the
+Layout of `islands.bin`: the harbour shores' layout (`tools/bakers/bake_harbours.py`) under the
 magic b"TFI1", each box with its own cell.
 """
 

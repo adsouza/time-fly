@@ -18,7 +18,7 @@ script draws them by rule (a builder's estimate, seeded): RAY_CENTRES centres on
 each with a few lines out to a few kilometres (Aveni's ray centres), and TRAPEZOIDS
 trapezoids, all clipped to PAMPA.
 
-    python3 packaging/bake_nazca.py nazca_overpass.json data/landmarks/nazca.json --mapped-only
+    python3 tools/bakers/bake_nazca.py nazca_overpass.json data/landmarks/nazca.json --mapped-only
 
 Coordinates are `[lat, lon]` degrees, rounded to a millionth.
 """

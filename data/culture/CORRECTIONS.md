@@ -644,7 +644,7 @@ table's Region is the sheet's column, and `mapping.json` places each entry in it
 | `mesoamerica-new-spain-ce1521` | 1821 CE | Mexico's independence, 1821. |
 | `frangistan-kingdom-of-sweden-ce1523` | 1850 CE | Europe's towns are the game's modern towns from 1850. |
 | `frangistan-denmark-norway-ce1524` | 1814 CE | The Treaty of Kiel parted Norway from Denmark in 1814 (Derry 1979). |
-| `india-mughals-ce1526` | 1858 CE | Britain deposed the last emperor in 1858 after the 1857 rising, so the 1857 stop still shows the Mughals (Richards 1993; owner, 2026-12-13). |
+| `india-mughals-ce1526` | 1803 CE | The Company's army took Delhi in 1803 and left the emperor only the city, which `india-mughals-of-delhi-ce1803` carries to 1858, so the 1857 stop still shows the Mughals there (Richards 1993; owner, 2026-12-13). |
 | `amazonia-and-caribbean-colonial-brazil-ce1532` | 1822 CE | Brazil's independence, 1822. |
 | `mesopotamia-ottomans-ce1534` | 1918 CE | British forces held Mesopotamia by the armistice of 1918 (Rogan 2015). |
 | `southern-africa-merina-kingdom-ce1540` | 1897 CE | France deposed Queen Ranavalona III in 1897 (Campbell 2005). |
@@ -1392,3 +1392,379 @@ End dates. An entry ends when its rule there ended, or where the column’s next
 | `amazonia-and-caribbean-mato-grosso-and-goias-ce1719` | 1822 CE | Mato Grosso and Goiás: its rule there ended (https://en.wikipedia.org/wiki/Captaincy_of_Mato_Grosso). |
 | `amazonia-and-caribbean-portuguese-colonia-ce1680` | 1777 CE | Portuguese Colônia: its rule there ended (https://en.wikipedia.org/wiki/Colonia_del_Sacramento). |
 | `amazonia-and-caribbean-spanish-montevideo-ce1726` | 1814 CE | Spanish Montevideo: its rule there ended (https://en.wikipedia.org/wiki/Montevideo). |
+
+## Wide realms at the 640 to 1450 CE stops (2026-12-22)
+
+Four entries named their polity over a whole modern region: the Khmer Empire over Luzon, Borneo and Sulawesi, the Song over Kashgar, Ürümqi and Kunming, the Seljuks over Trabzon and İzmir, and the Ottomans of 1299 over Konya, Trabzon and Van. Each keeps its dates and takes the ground it held: `southeast-asia-khmer-empire-ce802` `angkor`, `china-song-ce960` `song-china`, `anatolia-seljuks-ce1077` `seljuk-anatolia` and `anatolia-ottomans-ce1299` `bithynia`, with the Ottomans' later Anatolia in two entries of its own. The polities that held the rest then:
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Arab Upper Mesopotamia | Anatolia | 639 CE | https://en.wikipedia.org/wiki/History_of_Urfa Captioned as Caliphate. Region `al-jazira`. |
+| Arab Cilicia | Anatolia | 703 CE | https://en.wikipedia.org/wiki/Al-Awasim Captioned as Caliphate. Region `arab-cilicia`. |
+| Principality of Antioch | Anatolia | 1098 CE | https://en.wikipedia.org/wiki/Principality_of_Antioch Region `antioch`. |
+| Ayyubid Edessa | Anatolia | 1182 CE | https://en.wikipedia.org/wiki/History_of_Urfa Captioned as Ayyubids. Region `edessa`. |
+| Byzantine Thrace | Anatolia | 1261 CE | https://en.wikipedia.org/wiki/Ottoman_conquest_of_Adrianople Captioned as Byzantines. Region `thrace`. |
+| Byzantine Anatolia | Anatolia | 1071 CE | https://en.wikipedia.org/wiki/Byzantine_Anatolia Captioned as Byzantines. Region `byzantine-anatolia`. |
+| Saltukids | Anatolia | 1071 CE | https://en.wikipedia.org/wiki/Saltukids Region `erzurum`. |
+| Cilician Armenia | Anatolia | 1080 CE | https://en.wikipedia.org/wiki/Armenian_Kingdom_of_Cilicia Region `cilicia`. |
+| Artuqids | Anatolia | 1102 CE | https://en.wikipedia.org/wiki/Artuqids Region `diyar-bakr`. |
+| Shah-Armens | Anatolia | 1100 CE | https://en.wikipedia.org/wiki/Shah-Armens Region `lake-van`. |
+| Empire of Trebizond | Anatolia | 1204 CE | https://en.wikipedia.org/wiki/Empire_of_Trebizond Region `trebizond`. |
+| Karamanids | Anatolia | 1250 CE | https://en.wikipedia.org/wiki/Karamanids Region `karaman`. |
+| Anatolian beyliks | Anatolia | 1300 CE | https://en.wikipedia.org/wiki/Anatolian_beyliks Region `western-anatolia`. |
+| Eretnids | Anatolia | 1335 CE | https://en.wikipedia.org/wiki/Eretnid_dynasty Region `eretna`. |
+| Ramadanids | Anatolia | 1375 CE | https://en.wikipedia.org/wiki/Ramadanid_Emirate Region `cilicia`. |
+| Qara Qoyunlu | Anatolia | 1375 CE | https://en.wikipedia.org/wiki/Qara_Qoyunlu Region `lake-van`. |
+| Aq Qoyunlu | Anatolia | 1378 CE | https://en.wikipedia.org/wiki/Aq_Qoyunlu Region `aq-qoyunlu`. |
+| Ottoman Anatolia | Anatolia | 1425 CE | https://en.wikipedia.org/wiki/Anatolia_Eyalet Captioned as Ottomans. Region `ottoman-anatolia`. |
+| Ottoman eastern Anatolia | Anatolia | 1514 CE | https://en.wikipedia.org/wiki/Battle_of_Chaldiran Captioned as Ottomans. Region `ottoman-east`. |
+| Nanzhao | China | 738 CE | https://en.wikipedia.org/wiki/Nanzhao Region `yunnan`. |
+| Kingdom of Qocho | China | 843 CE | https://en.wikipedia.org/wiki/Qocho Region `qocho`. |
+| Liao dynasty | China | 916 CE | https://en.wikipedia.org/wiki/Liao_dynasty Region `liao`. |
+| Dali Kingdom | China | 937 CE | https://en.wikipedia.org/wiki/Dali_Kingdom Region `yunnan`. |
+| Kara-Khanids | China | 1006 CE | https://en.wikipedia.org/wiki/Kara-Khanid_Khanate Region `altishahr`. |
+| Qara Khitai | China | 1137 CE | https://en.wikipedia.org/wiki/Qara_Khitai Region `altishahr`. |
+| Qara Khitai of Balasaghun | Central Asia | 1134 CE | https://en.wikipedia.org/wiki/Balasagun Captioned as Qara Khitai. Region `zhetysu`. |
+| Hariphunchai | Southeast Asia | 750 CE | https://en.wikipedia.org/wiki/Hariphunchai Region `lan-na`. |
+| Tondo | Southeast Asia | 900 CE | https://en.wikipedia.org/wiki/Tondo_(historical_polity) Region `manila-bay`. |
+| Po-ni | Southeast Asia | 977 CE | https://en.wikipedia.org/wiki/Po-ni Region `brunei`. |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `anatolia-arab-upper-mesopotamia-ce639` | 990 CE | Arab Upper Mesopotamia: its rule there ended (https://en.wikipedia.org/wiki/History_of_Urfa). |
+| `anatolia-arab-cilicia-ce703` | 965 CE | Arab Cilicia: its rule there ended (https://en.wikipedia.org/wiki/Al-Awasim). |
+| `anatolia-principality-of-antioch-ce1098` | 1268 CE | Principality of Antioch: its rule there ended (https://en.wikipedia.org/wiki/Principality_of_Antioch). |
+| `anatolia-ayyubid-edessa-ce1182` | 1260 CE | Ayyubid Edessa: its rule there ended (https://en.wikipedia.org/wiki/History_of_Urfa). |
+| `anatolia-byzantine-thrace-ce1261` | 1369 CE | Byzantine Thrace: its rule there ended (https://en.wikipedia.org/wiki/Ottoman_conquest_of_Adrianople). |
+| `anatolia-byzantine-anatolia-ce1071` | 1304 CE | Byzantine Anatolia: its rule there ended (https://en.wikipedia.org/wiki/Byzantine_Anatolia). |
+| `anatolia-saltukids-ce1071` | 1202 CE | Saltukids: its rule there ended (https://en.wikipedia.org/wiki/Saltukids). |
+| `anatolia-cilician-armenia-ce1080` | 1375 CE | Cilician Armenia: its rule there ended (https://en.wikipedia.org/wiki/Armenian_Kingdom_of_Cilicia). |
+| `anatolia-artuqids-ce1102` | 1409 CE | Artuqids: its rule there ended (https://en.wikipedia.org/wiki/Artuqids). |
+| `anatolia-shah-armens-ce1100` | 1207 CE | Shah-Armens: its rule there ended (https://en.wikipedia.org/wiki/Shah-Armens). |
+| `anatolia-empire-of-trebizond-ce1204` | 1461 CE | Empire of Trebizond: its rule there ended (https://en.wikipedia.org/wiki/Empire_of_Trebizond). |
+| `anatolia-karamanids-ce1250` | 1487 CE | Karamanids: its rule there ended (https://en.wikipedia.org/wiki/Karamanids). |
+| `anatolia-anatolian-beyliks-ce1300` | 1425 CE | Anatolian beyliks: its rule there ended (https://en.wikipedia.org/wiki/Anatolian_beyliks). |
+| `anatolia-eretnids-ce1335` | 1381 CE | Eretnids: its rule there ended (https://en.wikipedia.org/wiki/Eretnid_dynasty). |
+| `anatolia-ramadanids-ce1375` | 1516 CE | Ramadanids: its rule there ended (https://en.wikipedia.org/wiki/Ramadanid_Emirate). |
+| `anatolia-qara-qoyunlu-ce1375` | 1468 CE | Qara Qoyunlu: its rule there ended (https://en.wikipedia.org/wiki/Qara_Qoyunlu). |
+| `anatolia-aq-qoyunlu-ce1378` | 1508 CE | Aq Qoyunlu: its rule there ended (https://en.wikipedia.org/wiki/Aq_Qoyunlu). |
+| `anatolia-ottoman-anatolia-ce1425` | 1922 CE | Ottoman Anatolia: its rule there ended (https://en.wikipedia.org/wiki/Anatolia_Eyalet). |
+| `anatolia-ottoman-eastern-anatolia-ce1514` | 1922 CE | Ottoman eastern Anatolia: its rule there ended (https://en.wikipedia.org/wiki/Battle_of_Chaldiran). |
+| `china-nanzhao-ce738` | 902 CE | Nanzhao: its rule there ended (https://en.wikipedia.org/wiki/Nanzhao). |
+| `china-kingdom-of-qocho-ce843` | 1335 CE | Kingdom of Qocho: its rule there ended (https://en.wikipedia.org/wiki/Qocho). |
+| `china-liao-dynasty-ce916` | 1125 CE | Liao dynasty: its rule there ended (https://en.wikipedia.org/wiki/Liao_dynasty). |
+| `china-dali-kingdom-ce937` | 1253 CE | Dali Kingdom: its rule there ended (https://en.wikipedia.org/wiki/Dali_Kingdom). |
+| `china-kara-khanids-ce1006` | 1137 CE | Kara-Khanids: its rule there ended (https://en.wikipedia.org/wiki/Kara-Khanid_Khanate). |
+| `china-qara-khitai-ce1137` | 1218 CE | Qara Khitai: its rule there ended (https://en.wikipedia.org/wiki/Qara_Khitai). |
+| `central-asia-qara-khitai-of-balasaghun-ce1134` | 1218 CE | Qara Khitai of Balasaghun: its rule there ended (https://en.wikipedia.org/wiki/Balasagun). |
+| `southeast-asia-hariphunchai-ce750` | 1292 CE | Hariphunchai: its rule there ended (https://en.wikipedia.org/wiki/Hariphunchai). |
+| `southeast-asia-tondo-ce900` | 1500 CE | Tondo: its rule there ended (https://en.wikipedia.org/wiki/Tondo_(historical_polity)). |
+| `southeast-asia-po-ni-ce977` | 1368 CE | Po-ni: its rule there ended (https://en.wikipedia.org/wiki/Po-ni). |
+
+## Cities whose caption and ruler disagreed (2026-12-22)
+
+A check of every recorded city at every stop compares its caption with the ruler line. Broad entries named their culture over whole modern regions: the Vikings over Rome and Palermo, the Franks over Lisbon and Thessaloniki, the Garamantes over Carthage, Israel over Aleppo, and the Kingdom of Iraq over Damascus. Each keeps its dates and takes its own ground: The Mughals' broad entry ends in 1803, when the East India Company took Delhi. `frangistan-vikings-ce793` reads `viking-lands`, `frangistan-franks-ce481` reads `francia`, `frangistan-carolingians-ce800` reads `carolingian-europe`, `maghreb-garamantes-bce1000` reads `fezzan`, `maghreb-carthage-bce814` reads `punic-africa`, `levant-israel-bce1046` reads `israel`, `levant-phoenicians-bce1150` reads `phoenicia`, `mesopotamia-kingdom-of-iraq-ce1921` reads `iraq`, `persia-kura-araxes-bce3400` reads `kura-araxes`, `india-kingdom-of-mysore-ce1610` reads `mysore-state`. The realms below fill what they leave, and name who held the towns that a neighbour's outline covered.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Greek Sicily | Frangistan | 733 BCE | https://en.wikipedia.org/wiki/Magna_Graecia Region `eastern-sicily`. |
+| Punic Sicily | Frangistan | 580 BCE | https://en.wikipedia.org/wiki/Punic_Sicily Captioned as Carthage. Region `western-sicily`. |
+| Corcyra | Frangistan | 733 BCE | https://en.wikipedia.org/wiki/Corfu Captioned as Greek classical. Region `corcyra`. |
+| Bosporan Kingdom | Frangistan | 438 BCE | https://en.wikipedia.org/wiki/Bosporan_Kingdom Region `bosporus`. |
+| Arameans | Levant | 1100 BCE | https://en.wikipedia.org/wiki/Arameans Region `aram`. |
+| Judeans | Levant | 538 BCE | https://en.wikipedia.org/wiki/Yehud_Medinata Region `israel`. |
+| Helmand culture | Persia | 3200 BCE | https://en.wikipedia.org/wiki/Helmand_culture Region `sistan`. |
+| Elam of Susa | Persia | 2700 BCE | https://en.wikipedia.org/wiki/Elam Captioned as Elam. Region `khuzestan`. |
+| Seleucids | Persia | 312 BCE | https://en.wikipedia.org/wiki/Seleucid_Empire Region `seleucid-iran`. |
+| Anuradhapura Kingdom | India | 437 BCE | https://en.wikipedia.org/wiki/Anuradhapura_Kingdom Region `sri-lanka-north`. |
+| Parthian Merv | Persia | 141 BCE | https://en.wikipedia.org/wiki/Merv Captioned as Parthians. Region `merv`. |
+| Shu | China | 1600 BCE | https://en.wikipedia.org/wiki/Shu_(kingdom) Region `shu`. |
+| Lelang Commandery | Japan and Korea | 108 BCE | https://en.wikipedia.org/wiki/Lelang_Commandery Region `lelang`. |
+| Roman Africa | Maghreb | 146 BCE | https://en.wikipedia.org/wiki/Africa_(Roman_province) Captioned as Roman Empire. Region `roman-africa`. |
+| Greek Cyrenaica | Maghreb | 631 BCE | https://en.wikipedia.org/wiki/Cyrenaica Region `cyrenaica`. |
+| Roman Cyrenaica | Maghreb | 74 BCE | https://en.wikipedia.org/wiki/Crete_and_Cyrenaica Captioned as Roman Empire. Region `cyrenaica`. |
+| West Francia | Frangistan | 888 CE | https://en.wikipedia.org/wiki/West_Francia Region `france`. |
+| East Francia | Frangistan | 888 CE | https://en.wikipedia.org/wiki/East_Francia Region `east-francia`. |
+| Ottonian empire | Frangistan | 962 CE | https://en.wikipedia.org/wiki/Holy_Roman_Empire Captioned as Holy Roman Empire. Region `east-francia`. |
+| Kingdom of Burgundy | Frangistan | 888 CE | https://en.wikipedia.org/wiki/Kingdom_of_Arles Region `arelat`. |
+| County of Provence | Frangistan | 1032 CE | https://en.wikipedia.org/wiki/County_of_Provence Region `provence`. |
+| Papal Avignon | Frangistan | 1348 CE | https://en.wikipedia.org/wiki/Comtat_Venaissin Captioned as Papal States. Region `avignon`. |
+| Imperial Geneva | Frangistan | 1032 CE | https://en.wikipedia.org/wiki/History_of_Geneva Captioned as Holy Roman Empire. Region `geneva`. |
+| Republic of Geneva | Frangistan | 1534 CE | https://en.wikipedia.org/wiki/Republic_of_Geneva Region `geneva`. |
+| Imperial Alsace | Frangistan | 962 CE | https://en.wikipedia.org/wiki/History_of_Alsace Captioned as Holy Roman Empire. Region `alsace`. |
+| Duchy of Lorraine | Frangistan | 962 CE | https://en.wikipedia.org/wiki/Duchy_of_Lorraine Region `lorraine`. |
+| Imperial Metz | Frangistan | 962 CE | https://en.wikipedia.org/wiki/Republic_of_Metz Captioned as Holy Roman Empire. Region `metz`. |
+| Imperial Franche-Comté | Frangistan | 1032 CE | https://en.wikipedia.org/wiki/County_of_Burgundy Captioned as Holy Roman Empire. Region `franche-comte`. |
+| Habsburg Artois | Frangistan | 1493 CE | https://en.wikipedia.org/wiki/County_of_Artois Captioned as Habsburg Netherlands. Region `french-flanders`. |
+| Spanish Artois | Frangistan | 1556 CE | https://en.wikipedia.org/wiki/Spanish_Netherlands Captioned as Spanish Netherlands. Region `french-flanders`. |
+| French Flanders | Frangistan | 1668 CE | https://en.wikipedia.org/wiki/French_Flanders Captioned as Kingdom of France. Region `french-flanders`. |
+| Prince-Bishopric of Liège | Frangistan | 980 CE | https://en.wikipedia.org/wiki/Prince-Bishopric_of_Liège Region `liege`. |
+| Visigoths | Frangistan | 418 CE | https://en.wikipedia.org/wiki/Visigothic_Kingdom Region `hispania`. |
+| Suebi | Frangistan | 411 CE | https://en.wikipedia.org/wiki/Kingdom_of_the_Suebi Region `gallaecia`. |
+| Kingdom of Asturias | Frangistan | 718 CE | https://en.wikipedia.org/wiki/Kingdom_of_Asturias Region `leon-kingdom`. |
+| Kingdom of León and Castile | Frangistan | 910 CE | https://en.wikipedia.org/wiki/Kingdom_of_León Captioned as Kingdom of León. Region `leon-kingdom`. |
+| Kingdom of León | Frangistan | 1157 CE | https://en.wikipedia.org/wiki/Kingdom_of_León Region `leon-city`. |
+| Al-Andalus on the Ebro | Frangistan | 714 CE | https://en.wikipedia.org/wiki/Upper_March Captioned as Al-Andalus. Region `upper-march`. |
+| Catalan counties | Frangistan | 888 CE | https://en.wikipedia.org/wiki/Catalan_counties Region `catalonia`. |
+| Ostrogoths | Frangistan | 493 CE | https://en.wikipedia.org/wiki/Ostrogothic_Kingdom Region `italy`. |
+| Lombards | Frangistan | 568 CE | https://en.wikipedia.org/wiki/Kingdom_of_the_Lombards Region `imperial-italy`. |
+| Kingdom of Italy | Frangistan | 888 CE | https://en.wikipedia.org/wiki/Kingdom_of_Italy_(Holy_Roman_Empire) Region `imperial-italy`. |
+| Imperial Italy | Frangistan | 962 CE | https://en.wikipedia.org/wiki/Kingdom_of_Italy_(Holy_Roman_Empire) Captioned as Holy Roman Empire. Region `imperial-italy`. |
+| Byzantine Rome | Frangistan | 553 CE | https://en.wikipedia.org/wiki/Duchy_of_Rome Captioned as Byzantines. Region `papal-lands`. |
+| Papal States | Frangistan | 756 CE | https://en.wikipedia.org/wiki/Papal_States Region `papal-lands`. |
+| Early Venice | Frangistan | 697 CE | https://en.wikipedia.org/wiki/Republic_of_Venice Captioned as Republic of Venice. Region `venetian-lagoon`. |
+| Byzantine Italy | Frangistan | 553 CE | https://en.wikipedia.org/wiki/Catepanate_of_Italy Captioned as Byzantines. Region `southern-italy`. |
+| Lombard Campania | Frangistan | 570 CE | https://en.wikipedia.org/wiki/Duchy_of_Benevento Captioned as Lombards. Region `campania`. |
+| Byzantine Naples | Frangistan | 553 CE | https://en.wikipedia.org/wiki/Duchy_of_Naples Captioned as Byzantines. Region `naples-duchy`. |
+| Duchy of Naples | Frangistan | 840 CE | https://en.wikipedia.org/wiki/Duchy_of_Naples Region `naples-duchy`. |
+| Duchy of Amalfi | Frangistan | 839 CE | https://en.wikipedia.org/wiki/Duchy_of_Amalfi Region `amalfi`. |
+| Norman and Swabian south | Frangistan | 1130 CE | https://en.wikipedia.org/wiki/Kingdom_of_Sicily Captioned as Kingdom of Sicily. Region `southern-italy`. |
+| Kingdom of Naples | Frangistan | 1282 CE | https://en.wikipedia.org/wiki/Kingdom_of_Naples Region `southern-italy`. |
+| Byzantine Sicily | Frangistan | 535 CE | https://en.wikipedia.org/wiki/Sicily_(theme) Captioned as Byzantines. Region `sicily`. |
+| Emirate of Sicily | Frangistan | 843 CE | https://en.wikipedia.org/wiki/Emirate_of_Sicily Region `sicily`. |
+| Kingdom of Sicily | Frangistan | 1130 CE | https://en.wikipedia.org/wiki/Kingdom_of_Sicily Region `sicily`. |
+| Anglo-Saxons | Frangistan | 450 CE | https://en.wikipedia.org/wiki/Anglo-Saxons Region `england`. |
+| Gaelic Ireland | Frangistan | 400 CE | https://en.wikipedia.org/wiki/Gaelic_Ireland Region `ireland`. |
+| Byzantine Balkans | Frangistan | 395 CE | https://en.wikipedia.org/wiki/Byzantine_Empire Captioned as Byzantines. Region `balkans`. |
+| First Bulgarian Empire | Frangistan | 809 CE | https://en.wikipedia.org/wiki/First_Bulgarian_Empire Region `first-bulgaria`. |
+| Emirate of Crete | Frangistan | 824 CE | https://en.wikipedia.org/wiki/Emirate_of_Crete Region `crete`. |
+| Ottoman Danube | Frangistan | 1393 CE | https://en.wikipedia.org/wiki/Silistra_Eyalet Captioned as Ottomans. Region `ottoman-danube`. |
+| Duchy of Athens | Frangistan | 1205 CE | https://en.wikipedia.org/wiki/Duchy_of_Athens Region `athens-duchy`. |
+| Duchy of Pomerania | Frangistan | 1121 CE | https://en.wikipedia.org/wiki/Duchy_of_Pomerania Region `pomerania`. |
+| Bohemian Silesia | Frangistan | 1335 CE | https://en.wikipedia.org/wiki/Duchies_of_Silesia Captioned as Crown of Bohemia. Region `silesia`. |
+| Prussian Silesia | Frangistan | 1742 CE | https://en.wikipedia.org/wiki/Province_of_Silesia Captioned as Kingdom of Prussia. Region `silesia`. |
+| Teutonic Prussia | Frangistan | 1308 CE | https://en.wikipedia.org/wiki/State_of_the_Teutonic_Order Captioned as Teutonic Order. Region `pomerelia`. |
+| Lithuanian Smolensk | Frangistan | 1404 CE | https://en.wikipedia.org/wiki/Principality_of_Smolensk Captioned as Grand Duchy of Lithuania. Region `smolensk`. |
+| Principality of Tver | Frangistan | 1247 CE | https://en.wikipedia.org/wiki/Principality_of_Tver Region `tver`. |
+| Crimean Khanate | Frangistan | 1441 CE | https://en.wikipedia.org/wiki/Crimean_Khanate Region `crimea`. |
+| Ottoman Budjak | Frangistan | 1484 CE | https://en.wikipedia.org/wiki/Budjak Captioned as Ottomans. Region `budjak`. |
+| Mandatory Syria | Levant | 1920 CE | https://en.wikipedia.org/wiki/Mandate_for_Syria_and_the_Lebanon Region `syria`. |
+| Syrian Republic | Levant | 1946 CE | https://en.wikipedia.org/wiki/Syrian_Republic_(1946–1963) Region `syria`. |
+| Sheikhdom of Kuwait | Mesopotamia | 1752 CE | https://en.wikipedia.org/wiki/Sheikhdom_of_Kuwait Region `kuwait`. |
+| Arab Antioch | Anatolia | 638 CE | https://en.wikipedia.org/wiki/Antioch Captioned as Caliphate. Region `antioch`. |
+| French Antioch | Anatolia | 1920 CE | https://en.wikipedia.org/wiki/Sanjak_of_Alexandretta Captioned as Mandatory Syria. Region `antioch`. |
+| Bagratid Armenia | Anatolia | 884 CE | https://en.wikipedia.org/wiki/Bagratid_Armenia Region `ani`. |
+| Marwanids | Anatolia | 990 CE | https://en.wikipedia.org/wiki/Marwanids_(Diyar_Bakr) Region `diyar-bakr`. |
+| Numayrids | Anatolia | 990 CE | https://en.wikipedia.org/wiki/Numayrid_dynasty Region `edessa`. |
+| Soviet Transcaucasia | Persia | 1922 CE | https://en.wikipedia.org/wiki/Transcaucasian_Socialist_Federative_Soviet_Republic Captioned as Soviet Union. Region `transcaucasia`. |
+| Kingdom of Kartli-Kakheti | Persia | 1762 CE | https://en.wikipedia.org/wiki/Kingdom_of_Kartli-Kakheti Region `georgia`. |
+| Afsharid Khorasan | Persia | 1750 CE | https://en.wikipedia.org/wiki/Afsharid_Iran Captioned as Afsharids. Region `afsharid-khorasan`. |
+| Kushano-Sasanians | Central Asia | 230 CE | https://en.wikipedia.org/wiki/Kushano-Sasanian_Kingdom Region `kushanshahr`. |
+| Samanids | Central Asia | 819 CE | https://en.wikipedia.org/wiki/Samanid_Empire Region `samanid-lands`. |
+| Ghaznavid Khorasan | Central Asia | 999 CE | https://en.wikipedia.org/wiki/Ghaznavids Captioned as Ghaznavids. Region `khorasan`. |
+| Khwarazmian Merv | Central Asia | 1193 CE | https://en.wikipedia.org/wiki/Khwarazmian_Empire Captioned as Khwarazmians. Region `merv`. |
+| Ghurid Ghazni | Central Asia | 1175 CE | https://en.wikipedia.org/wiki/Ghurid_dynasty Captioned as Ghurids. Region `ghor`. |
+| Kazakh Tashkent | Central Asia | 1598 CE | https://en.wikipedia.org/wiki/Tashkent Captioned as Kazakh Khanate. Region `tashkent`. |
+| Kokandi Tashkent | Central Asia | 1809 CE | https://en.wikipedia.org/wiki/Tashkent Captioned as Khanate of Kokand. Region `tashkent`. |
+| Kokandi Khujand | Central Asia | 1842 CE | https://en.wikipedia.org/wiki/Khujand Captioned as Khanate of Kokand. Region `khujand`. |
+| Kashmir Sultanate | India | 1339 CE | https://en.wikipedia.org/wiki/Kashmir_Sultanate Region `kashmir`. |
+| Durrani Kashmir | India | 1753 CE | https://en.wikipedia.org/wiki/Durrani_Empire Captioned as Durrani empire. Region `kashmir`. |
+| Jammu and Kashmir | India | 1846 CE | https://en.wikipedia.org/wiki/Jammu_and_Kashmir_(princely_state) Region `jammu-and-kashmir`. |
+| Samma dynasty | India | 1336 CE | https://en.wikipedia.org/wiki/Samma_dynasty Region `sindh`. |
+| Arghun dynasty | India | 1524 CE | https://en.wikipedia.org/wiki/Arghun_dynasty Region `sindh`. |
+| Kalhora dynasty | India | 1701 CE | https://en.wikipedia.org/wiki/Kalhora_dynasty Region `sindh`. |
+| Sikh Confederacy | India | 1748 CE | https://en.wikipedia.org/wiki/Sikh_Confederacy Region `punjab`. |
+| Durrani Derajat | India | 1748 CE | https://en.wikipedia.org/wiki/Durrani_Empire Captioned as Durrani empire. Region `derajat`. |
+| Bahawalpur | India | 1748 CE | https://en.wikipedia.org/wiki/Bahawalpur_(princely_state) Region `bahawalpur`. |
+| Portuguese Diu | India | 1535 CE | https://en.wikipedia.org/wiki/Portuguese_India Region `diu`. |
+| Gujarati Thana | India | 1407 CE | https://en.wikipedia.org/wiki/Gujarat_Sultanate Captioned as Gujarat sultanate. Region `bassein`. |
+| Portuguese Bassein | India | 1534 CE | https://en.wikipedia.org/wiki/Fort_Vasai Region `bassein`. |
+| Khandesh sultanate | India | 1382 CE | https://en.wikipedia.org/wiki/Khandesh_Sultanate Region `khandesh`. |
+| Maratha Khandesh | India | 1760 CE | https://en.wikipedia.org/wiki/Burhanpur Captioned as Marathas. Region `khandesh`. |
+| Savoyard Alessandria | Frangistan | 1707 CE | https://en.wikipedia.org/wiki/Alessandria Captioned as Kingdom of Sardinia. Region `alessandria`. |
+| Bahmani Goa | India | 1347 CE | https://en.wikipedia.org/wiki/History_of_Goa Captioned as Bahmani sultanate. Region `goa`. |
+| Vijayanagara Goa | India | 1380 CE | https://en.wikipedia.org/wiki/History_of_Goa Captioned as Vijayanagara. Region `goa`. |
+| Mysore under Haidar Ali | India | 1766 CE | https://en.wikipedia.org/wiki/Kingdom_of_Mysore Captioned as Kingdom of Mysore. Region `haidar-mysore`. |
+| Lakhnauti under Ilyas Shah | India | 1342 CE | https://en.wikipedia.org/wiki/Bengal_Sultanate Captioned as Bengal sultanate. Region `bengal`. |
+| Tibetan Empire | China | 618 CE | https://en.wikipedia.org/wiki/Tibetan_Empire Region `tibet`. |
+| Tibet | China | 1354 CE | https://en.wikipedia.org/wiki/History_of_Tibet Region `tibet`. |
+| British Hong Kong | China | 1841 CE | https://en.wikipedia.org/wiki/British_Hong_Kong Region `hong-kong`. |
+| British Weihaiwei | China | 1898 CE | https://en.wikipedia.org/wiki/British_Weihaiwei Region `weihai`. |
+| French Kouang-Tchéou-Wan | China | 1899 CE | https://en.wikipedia.org/wiki/Guangzhouwan Region `zhanjiang`. |
+| Kwantung Leased Territory | China | 1905 CE | https://en.wikipedia.org/wiki/Kwantung_Leased_Territory Captioned as Empire of Japan. Region `dalian`. |
+| Soviet Amur | China | 1922 CE | https://en.wikipedia.org/wiki/Blagoveshchensk Captioned as Soviet Union. Region `blagoveshchensk`. |
+| Qing Outer Manchuria | China | 1644 CE | https://en.wikipedia.org/wiki/Outer_Manchuria Captioned as Qing. Region `outer-manchuria`. |
+| Spanish Oran | Maghreb | 1509 CE | https://en.wikipedia.org/wiki/Oran Region `oran`. |
+| Spanish Oran retaken | Maghreb | 1732 CE | https://en.wikipedia.org/wiki/Oran Captioned as Spanish Oran. Region `oran`. |
+| Spanish Bougie | Maghreb | 1510 CE | https://en.wikipedia.org/wiki/Béjaïa Region `bougie`. |
+| Spanish Tripoli | Maghreb | 1510 CE | https://en.wikipedia.org/wiki/Spanish_Tripoli Region `tripoli`. |
+| Portuguese Ceuta | Maghreb | 1415 CE | https://en.wikipedia.org/wiki/Ceuta Region `ceuta`. |
+| Saadis of Marrakesh | Maghreb | 1524 CE | https://en.wikipedia.org/wiki/Saadi_Sultanate Captioned as Saadis. Region `marrakesh`. |
+| Sasanian Merv | Persia | 224 CE | https://en.wikipedia.org/wiki/Merv Captioned as Sassanids. Region `merv`. |
+| Kingdom of Hormuz | Persia | 1060 CE | https://en.wikipedia.org/wiki/Kingdom_of_Hormuz Region `hormuz`. |
+| Mamluk Antioch | Anatolia | 1268 CE | https://en.wikipedia.org/wiki/Siege_of_Antioch_(1268) Captioned as Mamluks. Region `antioch`. |
+| County of Flanders | Frangistan | 888 CE | https://en.wikipedia.org/wiki/County_of_Flanders Region `flanders`. |
+| Genoese Gazaria | Frangistan | 1266 CE | https://en.wikipedia.org/wiki/Gazaria_(Genoese_colonies) Region `caffa`. |
+| Habsburg Trieste | Frangistan | 1382 CE | https://en.wikipedia.org/wiki/Trieste Captioned as Holy Roman Empire. Region `trieste`. |
+| Duchy of Savoy | Frangistan | 1418 CE | https://en.wikipedia.org/wiki/Duchy_of_Savoy Region `piedmont`. |
+| Kingdom of Sardinia | Frangistan | 1720 CE | https://en.wikipedia.org/wiki/Kingdom_of_Sardinia_(1700–1720) Region `piedmont`. |
+| Asaf Jahi Aurangabad | India | 1724 CE | https://en.wikipedia.org/wiki/Aurangabad Captioned as Asaf Jahis. Region `aurangabad`. |
+| Asaf Jahi Gulbarga | India | 1724 CE | https://en.wikipedia.org/wiki/Gulbarga Captioned as Asaf Jahis. Region `gulbarga`. |
+| Mughals of Delhi | India | 1803 CE | https://en.wikipedia.org/wiki/Siege_of_Delhi Captioned as Mughals. Region `delhi`. |
+| Company Raj | India | 1803 CE | https://en.wikipedia.org/wiki/Company_rule_in_India Region `india`. |
+| French Chandernagore | India | 1696 CE | https://en.wikipedia.org/wiki/Chandannagar Region `chandernagore`. |
+| British Madras | India | 1639 CE | https://en.wikipedia.org/wiki/Fort_St._George,_India Region `madras`. |
+| Maratha Gujarat | India | 1758 CE | https://en.wikipedia.org/wiki/Maratha_Empire Captioned as Marathas. Region `gujarat`. |
+| Songhai of Gao | Sahel | 1430 CE | https://en.wikipedia.org/wiki/Gao Captioned as Songhai empire. Region `gao`. |
+| Union of South Africa | Southern Africa | 1910 CE | https://en.wikipedia.org/wiki/Union_of_South_Africa Region `south-africa`. |
+| Colony of Natal | Southern Africa | 1843 CE | https://en.wikipedia.org/wiki/Colony_of_Natal Region `natal`. |
+| Southern Rhodesia | Southern Africa | 1923 CE | https://en.wikipedia.org/wiki/Southern_Rhodesia Region `zimbabwe`. |
+| Northern Rhodesia | Southern Africa | 1924 CE | https://en.wikipedia.org/wiki/Northern_Rhodesia Region `zambia`. |
+| Portuguese Lourenço Marques | Southern Africa | 1895 CE | https://en.wikipedia.org/wiki/Maputo Captioned as Portuguese Mozambique. Region `lourenco-marques`. |
+| Vandals | Maghreb | 439 CE | https://en.wikipedia.org/wiki/Vandal_Kingdom Region `roman-africa`. |
+| Byzantine Africa | Maghreb | 534 CE | https://en.wikipedia.org/wiki/Exarchate_of_Africa Captioned as Byzantines. Region `roman-africa`. |
+| Byzantine Cyrenaica | Maghreb | 395 CE | https://en.wikipedia.org/wiki/Cyrenaica Captioned as Byzantines. Region `cyrenaica`. |
+| Alodia | Nilo-Saharan | 580 CE | https://en.wikipedia.org/wiki/Alodia Region `soba`. |
+| Great Zimbabwe | Southern Africa | 1100 CE | https://en.wikipedia.org/wiki/Great_Zimbabwe Captioned as Kingdom of Zimbabwe. Region `zimbabwe`. |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `frangistan-greek-sicily-bce733` | 212 BCE | Greek Sicily: its rule there ended (https://en.wikipedia.org/wiki/Magna_Graecia). |
+| `frangistan-punic-sicily-bce580` | 241 BCE | Punic Sicily: its rule there ended (https://en.wikipedia.org/wiki/Punic_Sicily). |
+| `frangistan-corcyra-bce733` | 27 BCE | Corcyra: its rule there ended (https://en.wikipedia.org/wiki/Corfu). |
+| `frangistan-bosporan-kingdom-bce438` | 370 CE | Bosporan Kingdom: its rule there ended (https://en.wikipedia.org/wiki/Bosporan_Kingdom). |
+| `levant-arameans-bce1100` | 332 BCE | Arameans: its rule there ended (https://en.wikipedia.org/wiki/Arameans). |
+| `levant-judeans-bce538` | 63 BCE | Judeans: its rule there ended (https://en.wikipedia.org/wiki/Yehud_Medinata). |
+| `persia-helmand-culture-bce3200` | 1800 BCE | Helmand culture: its rule there ended (https://en.wikipedia.org/wiki/Helmand_culture). |
+| `persia-elam-of-susa-bce2700` | 539 BCE | Elam of Susa: its rule there ended (https://en.wikipedia.org/wiki/Elam). |
+| `persia-seleucids-bce312` | 148 BCE | Seleucids: its rule there ended (https://en.wikipedia.org/wiki/Seleucid_Empire). |
+| `india-anuradhapura-kingdom-bce437` | 1017 CE | Anuradhapura Kingdom: its rule there ended (https://en.wikipedia.org/wiki/Anuradhapura_Kingdom). |
+| `persia-parthian-merv-bce141` | 224 CE | Parthian Merv: its rule there ended (https://en.wikipedia.org/wiki/Merv). |
+| `china-shu-bce1600` | 316 BCE | Shu: its rule there ended (https://en.wikipedia.org/wiki/Shu_(kingdom)). |
+| `japan-and-korea-lelang-commandery-bce108` | 313 CE | Lelang Commandery: its rule there ended (https://en.wikipedia.org/wiki/Lelang_Commandery). |
+| `maghreb-roman-africa-bce146` | 439 CE | Roman Africa: its rule there ended (https://en.wikipedia.org/wiki/Africa_(Roman_province)). |
+| `maghreb-greek-cyrenaica-bce631` | 74 BCE | Greek Cyrenaica: its rule there ended (https://en.wikipedia.org/wiki/Cyrenaica). |
+| `maghreb-roman-cyrenaica-bce74` | 395 CE | Roman Cyrenaica: its rule there ended (https://en.wikipedia.org/wiki/Crete_and_Cyrenaica). |
+| `frangistan-west-francia-ce888` | 987 CE | West Francia: its rule there ended (https://en.wikipedia.org/wiki/West_Francia). |
+| `frangistan-east-francia-ce888` | 962 CE | East Francia: its rule there ended (https://en.wikipedia.org/wiki/East_Francia). |
+| `frangistan-ottonian-empire-ce962` | 1100 CE | Ottonian empire: its rule there ended (https://en.wikipedia.org/wiki/Holy_Roman_Empire). |
+| `frangistan-kingdom-of-burgundy-ce888` | 1032 CE | Kingdom of Burgundy: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Arles). |
+| `frangistan-county-of-provence-ce1032` | 1481 CE | County of Provence: its rule there ended (https://en.wikipedia.org/wiki/County_of_Provence). |
+| `frangistan-papal-avignon-ce1348` | 1791 CE | Papal Avignon: its rule there ended (https://en.wikipedia.org/wiki/Comtat_Venaissin). |
+| `frangistan-imperial-geneva-ce1032` | 1534 CE | Imperial Geneva: its rule there ended (https://en.wikipedia.org/wiki/History_of_Geneva). |
+| `frangistan-republic-of-geneva-ce1534` | 1798 CE | Republic of Geneva: its rule there ended (https://en.wikipedia.org/wiki/Republic_of_Geneva). |
+| `frangistan-imperial-alsace-ce962` | 1681 CE | Imperial Alsace: its rule there ended (https://en.wikipedia.org/wiki/History_of_Alsace). |
+| `frangistan-duchy-of-lorraine-ce962` | 1766 CE | Duchy of Lorraine: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Lorraine). |
+| `frangistan-imperial-metz-ce962` | 1552 CE | Imperial Metz: its rule there ended (https://en.wikipedia.org/wiki/Republic_of_Metz). |
+| `frangistan-imperial-franche-comte-ce1032` | 1678 CE | Imperial Franche-Comté: its rule there ended (https://en.wikipedia.org/wiki/County_of_Burgundy). |
+| `frangistan-habsburg-artois-ce1493` | 1556 CE | Habsburg Artois: its rule there ended (https://en.wikipedia.org/wiki/County_of_Artois). |
+| `frangistan-spanish-artois-ce1556` | 1668 CE | Spanish Artois: its rule there ended (https://en.wikipedia.org/wiki/Spanish_Netherlands). |
+| `frangistan-french-flanders-ce1668` | 1792 CE | French Flanders: its rule there ended (https://en.wikipedia.org/wiki/French_Flanders). |
+| `frangistan-prince-bishopric-of-liege-ce980` | 1795 CE | Prince-Bishopric of Liège: its rule there ended (https://en.wikipedia.org/wiki/Prince-Bishopric_of_Liège). |
+| `frangistan-visigoths-ce418` | 711 CE | Visigoths: its rule there ended (https://en.wikipedia.org/wiki/Visigothic_Kingdom). |
+| `frangistan-suebi-ce411` | 585 CE | Suebi: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_the_Suebi). |
+| `frangistan-kingdom-of-asturias-ce718` | 910 CE | Kingdom of Asturias: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Asturias). |
+| `frangistan-kingdom-of-leon-and-castile-ce910` | 1065 CE | Kingdom of León and Castile: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_León). |
+| `frangistan-kingdom-of-leon-ce1157` | 1230 CE | Kingdom of León: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_León). |
+| `frangistan-al-andalus-on-the-ebro-ce714` | 1118 CE | Al-Andalus on the Ebro: its rule there ended (https://en.wikipedia.org/wiki/Upper_March). |
+| `frangistan-catalan-counties-ce888` | 1137 CE | Catalan counties: its rule there ended (https://en.wikipedia.org/wiki/Catalan_counties). |
+| `frangistan-ostrogoths-ce493` | 553 CE | Ostrogoths: its rule there ended (https://en.wikipedia.org/wiki/Ostrogothic_Kingdom). |
+| `frangistan-lombards-ce568` | 774 CE | Lombards: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_the_Lombards). |
+| `frangistan-kingdom-of-italy-ce888` | 962 CE | Kingdom of Italy: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Italy_(Holy_Roman_Empire)). |
+| `frangistan-imperial-italy-ce962` | 1100 CE | Imperial Italy: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Italy_(Holy_Roman_Empire)). |
+| `frangistan-byzantine-rome-ce553` | 756 CE | Byzantine Rome: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Rome). |
+| `frangistan-papal-states-ce756` | 1100 CE | Papal States: its rule there ended (https://en.wikipedia.org/wiki/Papal_States). |
+| `frangistan-early-venice-ce697` | 1100 CE | Early Venice: its rule there ended (https://en.wikipedia.org/wiki/Republic_of_Venice). |
+| `frangistan-byzantine-italy-ce553` | 1071 CE | Byzantine Italy: its rule there ended (https://en.wikipedia.org/wiki/Catepanate_of_Italy). |
+| `frangistan-lombard-campania-ce570` | 1077 CE | Lombard Campania: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Benevento). |
+| `frangistan-byzantine-naples-ce553` | 840 CE | Byzantine Naples: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Naples). |
+| `frangistan-duchy-of-naples-ce840` | 1137 CE | Duchy of Naples: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Naples). |
+| `frangistan-duchy-of-amalfi-ce839` | 1131 CE | Duchy of Amalfi: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Amalfi). |
+| `frangistan-norman-and-swabian-south-ce1130` | 1282 CE | Norman and Swabian south: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Sicily). |
+| `frangistan-kingdom-of-naples-ce1282` | 1797 CE | Kingdom of Naples: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Naples). |
+| `frangistan-byzantine-sicily-ce535` | 843 CE | Byzantine Sicily: its rule there ended (https://en.wikipedia.org/wiki/Sicily_(theme)). |
+| `frangistan-emirate-of-sicily-ce843` | 1072 CE | Emirate of Sicily: its rule there ended (https://en.wikipedia.org/wiki/Emirate_of_Sicily). |
+| `frangistan-kingdom-of-sicily-ce1130` | 1797 CE | Kingdom of Sicily: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Sicily). |
+| `frangistan-anglo-saxons-ce450` | 927 CE | Anglo-Saxons: its rule there ended (https://en.wikipedia.org/wiki/Anglo-Saxons). |
+| `frangistan-gaelic-ireland-ce400` | 1171 CE | Gaelic Ireland: its rule there ended (https://en.wikipedia.org/wiki/Gaelic_Ireland). |
+| `frangistan-byzantine-balkans-ce395` | 1018 CE | Byzantine Balkans: its rule there ended (https://en.wikipedia.org/wiki/Byzantine_Empire). |
+| `frangistan-first-bulgarian-empire-ce809` | 1018 CE | First Bulgarian Empire: its rule there ended (https://en.wikipedia.org/wiki/First_Bulgarian_Empire). |
+| `frangistan-emirate-of-crete-ce824` | 961 CE | Emirate of Crete: its rule there ended (https://en.wikipedia.org/wiki/Emirate_of_Crete). |
+| `frangistan-ottoman-danube-ce1393` | 1878 CE | Ottoman Danube: its rule there ended (https://en.wikipedia.org/wiki/Silistra_Eyalet). |
+| `frangistan-duchy-of-athens-ce1205` | 1458 CE | Duchy of Athens: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Athens). |
+| `frangistan-duchy-of-pomerania-ce1121` | 1648 CE | Duchy of Pomerania: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Pomerania). |
+| `frangistan-bohemian-silesia-ce1335` | 1742 CE | Bohemian Silesia: its rule there ended (https://en.wikipedia.org/wiki/Duchies_of_Silesia). |
+| `frangistan-prussian-silesia-ce1742` | 1850 CE | Prussian Silesia: its rule there ended (https://en.wikipedia.org/wiki/Province_of_Silesia). |
+| `frangistan-teutonic-prussia-ce1308` | 1454 CE | Teutonic Prussia: its rule there ended (https://en.wikipedia.org/wiki/State_of_the_Teutonic_Order). |
+| `frangistan-lithuanian-smolensk-ce1404` | 1514 CE | Lithuanian Smolensk: its rule there ended (https://en.wikipedia.org/wiki/Principality_of_Smolensk). |
+| `frangistan-principality-of-tver-ce1247` | 1485 CE | Principality of Tver: its rule there ended (https://en.wikipedia.org/wiki/Principality_of_Tver). |
+| `frangistan-crimean-khanate-ce1441` | 1783 CE | Crimean Khanate: its rule there ended (https://en.wikipedia.org/wiki/Crimean_Khanate). |
+| `frangistan-ottoman-budjak-ce1484` | 1812 CE | Ottoman Budjak: its rule there ended (https://en.wikipedia.org/wiki/Budjak). |
+| `levant-mandatory-syria-ce1920` | 1946 CE | Mandatory Syria: its rule there ended (https://en.wikipedia.org/wiki/Mandate_for_Syria_and_the_Lebanon). |
+| `levant-syrian-republic-ce1946` | 1955 CE | Syrian Republic: its rule there ended (https://en.wikipedia.org/wiki/Syrian_Republic_(1946–1963)). |
+| `mesopotamia-sheikhdom-of-kuwait-ce1752` | 1955 CE | Sheikhdom of Kuwait: its rule there ended (https://en.wikipedia.org/wiki/Sheikhdom_of_Kuwait). |
+| `anatolia-arab-antioch-ce638` | 969 CE | Arab Antioch: its rule there ended (https://en.wikipedia.org/wiki/Antioch). |
+| `anatolia-french-antioch-ce1920` | 1938 CE | French Antioch: its rule there ended (https://en.wikipedia.org/wiki/Sanjak_of_Alexandretta). |
+| `anatolia-bagratid-armenia-ce884` | 1045 CE | Bagratid Armenia: its rule there ended (https://en.wikipedia.org/wiki/Bagratid_Armenia). |
+| `anatolia-marwanids-ce990` | 1085 CE | Marwanids: its rule there ended (https://en.wikipedia.org/wiki/Marwanids_(Diyar_Bakr)). |
+| `anatolia-numayrids-ce990` | 1031 CE | Numayrids: its rule there ended (https://en.wikipedia.org/wiki/Numayrid_dynasty). |
+| `persia-soviet-transcaucasia-ce1922` | 1935 CE | Soviet Transcaucasia: its rule there ended (https://en.wikipedia.org/wiki/Transcaucasian_Socialist_Federative_Soviet_Republic). |
+| `persia-kingdom-of-kartli-kakheti-ce1762` | 1801 CE | Kingdom of Kartli-Kakheti: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Kartli-Kakheti). |
+| `persia-afsharid-khorasan-ce1750` | 1796 CE | Afsharid Khorasan: its rule there ended (https://en.wikipedia.org/wiki/Afsharid_Iran). |
+| `central-asia-kushano-sasanians-ce230` | 365 CE | Kushano-Sasanians: its rule there ended (https://en.wikipedia.org/wiki/Kushano-Sasanian_Kingdom). |
+| `central-asia-samanids-ce819` | 999 CE | Samanids: its rule there ended (https://en.wikipedia.org/wiki/Samanid_Empire). |
+| `central-asia-ghaznavid-khorasan-ce999` | 1040 CE | Ghaznavid Khorasan: its rule there ended (https://en.wikipedia.org/wiki/Ghaznavids). |
+| `central-asia-khwarazmian-merv-ce1193` | 1221 CE | Khwarazmian Merv: its rule there ended (https://en.wikipedia.org/wiki/Khwarazmian_Empire). |
+| `central-asia-ghurid-ghazni-ce1175` | 1215 CE | Ghurid Ghazni: its rule there ended (https://en.wikipedia.org/wiki/Ghurid_dynasty). |
+| `central-asia-kazakh-tashkent-ce1598` | 1784 CE | Kazakh Tashkent: its rule there ended (https://en.wikipedia.org/wiki/Tashkent). |
+| `central-asia-kokandi-tashkent-ce1809` | 1865 CE | Kokandi Tashkent: its rule there ended (https://en.wikipedia.org/wiki/Tashkent). |
+| `central-asia-kokandi-khujand-ce1842` | 1866 CE | Kokandi Khujand: its rule there ended (https://en.wikipedia.org/wiki/Khujand). |
+| `india-kashmir-sultanate-ce1339` | 1586 CE | Kashmir Sultanate: its rule there ended (https://en.wikipedia.org/wiki/Kashmir_Sultanate). |
+| `india-durrani-kashmir-ce1753` | 1819 CE | Durrani Kashmir: its rule there ended (https://en.wikipedia.org/wiki/Durrani_Empire). |
+| `india-jammu-and-kashmir-ce1846` | 1947 CE | Jammu and Kashmir: its rule there ended (https://en.wikipedia.org/wiki/Jammu_and_Kashmir_(princely_state)). |
+| `india-samma-dynasty-ce1336` | 1524 CE | Samma dynasty: its rule there ended (https://en.wikipedia.org/wiki/Samma_dynasty). |
+| `india-arghun-dynasty-ce1524` | 1591 CE | Arghun dynasty: its rule there ended (https://en.wikipedia.org/wiki/Arghun_dynasty). |
+| `india-kalhora-dynasty-ce1701` | 1783 CE | Kalhora dynasty: its rule there ended (https://en.wikipedia.org/wiki/Kalhora_dynasty). |
+| `india-sikh-confederacy-ce1748` | 1849 CE | Sikh Confederacy: its rule there ended (https://en.wikipedia.org/wiki/Sikh_Confederacy). |
+| `india-durrani-derajat-ce1748` | 1818 CE | Durrani Derajat: its rule there ended (https://en.wikipedia.org/wiki/Durrani_Empire). |
+| `india-bahawalpur-ce1748` | 1947 CE | Bahawalpur: its rule there ended (https://en.wikipedia.org/wiki/Bahawalpur_(princely_state)). |
+| `india-portuguese-diu-ce1535` | 1960 CE | Portuguese Diu: its rule there ended (https://en.wikipedia.org/wiki/Portuguese_India). |
+| `india-gujarati-thana-ce1407` | 1534 CE | Gujarati Thana: its rule there ended (https://en.wikipedia.org/wiki/Gujarat_Sultanate). |
+| `india-portuguese-bassein-ce1534` | 1739 CE | Portuguese Bassein: its rule there ended (https://en.wikipedia.org/wiki/Fort_Vasai). |
+| `india-khandesh-sultanate-ce1382` | 1601 CE | Khandesh sultanate: its rule there ended (https://en.wikipedia.org/wiki/Khandesh_Sultanate). |
+| `india-maratha-khandesh-ce1760` | 1818 CE | Maratha Khandesh: its rule there ended (https://en.wikipedia.org/wiki/Burhanpur). |
+| `frangistan-savoyard-alessandria-ce1707` | 1797 CE | Savoyard Alessandria: its rule there ended (https://en.wikipedia.org/wiki/Alessandria). |
+| `india-bahmani-goa-ce1347` | 1380 CE | Bahmani Goa: its rule there ended (https://en.wikipedia.org/wiki/History_of_Goa). |
+| `india-vijayanagara-goa-ce1380` | 1469 CE | Vijayanagara Goa: its rule there ended (https://en.wikipedia.org/wiki/History_of_Goa). |
+| `india-mysore-under-haidar-ali-ce1766` | 1792 CE | Mysore under Haidar Ali: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Mysore). |
+| `india-lakhnauti-under-ilyas-shah-ce1342` | 1352 CE | Lakhnauti under Ilyas Shah: its rule there ended (https://en.wikipedia.org/wiki/Bengal_Sultanate). |
+| `china-tibetan-empire-ce618` | 842 CE | Tibetan Empire: its rule there ended (https://en.wikipedia.org/wiki/Tibetan_Empire). |
+| `china-tibet-ce1354` | 1950 CE | Tibet: its rule there ended (https://en.wikipedia.org/wiki/History_of_Tibet). |
+| `china-british-hong-kong-ce1841` | 1960 CE | British Hong Kong: its rule there ended (https://en.wikipedia.org/wiki/British_Hong_Kong). |
+| `china-british-weihaiwei-ce1898` | 1930 CE | British Weihaiwei: its rule there ended (https://en.wikipedia.org/wiki/British_Weihaiwei). |
+| `china-french-kouang-tcheou-wan-ce1899` | 1945 CE | French Kouang-Tchéou-Wan: its rule there ended (https://en.wikipedia.org/wiki/Guangzhouwan). |
+| `china-kwantung-leased-territory-ce1905` | 1945 CE | Kwantung Leased Territory: its rule there ended (https://en.wikipedia.org/wiki/Kwantung_Leased_Territory). |
+| `china-soviet-amur-ce1922` | 1935 CE | Soviet Amur: its rule there ended (https://en.wikipedia.org/wiki/Blagoveshchensk). |
+| `china-qing-outer-manchuria-ce1644` | 1858 CE | Qing Outer Manchuria: its rule there ended (https://en.wikipedia.org/wiki/Outer_Manchuria). |
+| `maghreb-spanish-oran-ce1509` | 1708 CE | Spanish Oran: its rule there ended (https://en.wikipedia.org/wiki/Oran). |
+| `maghreb-spanish-oran-retaken-ce1732` | 1792 CE | Spanish Oran retaken: its rule there ended (https://en.wikipedia.org/wiki/Oran). |
+| `maghreb-spanish-bougie-ce1510` | 1555 CE | Spanish Bougie: its rule there ended (https://en.wikipedia.org/wiki/Béjaïa). |
+| `maghreb-spanish-tripoli-ce1510` | 1551 CE | Spanish Tripoli: its rule there ended (https://en.wikipedia.org/wiki/Spanish_Tripoli). |
+| `maghreb-portuguese-ceuta-ce1415` | 1668 CE | Portuguese Ceuta: its rule there ended (https://en.wikipedia.org/wiki/Ceuta). |
+| `maghreb-saadis-of-marrakesh-ce1524` | 1554 CE | Saadis of Marrakesh: its rule there ended (https://en.wikipedia.org/wiki/Saadi_Sultanate). |
+| `persia-sasanian-merv-ce224` | 651 CE | Sasanian Merv: its rule there ended (https://en.wikipedia.org/wiki/Merv). |
+| `persia-kingdom-of-hormuz-ce1060` | 1515 CE | Kingdom of Hormuz: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Hormuz). |
+| `anatolia-mamluk-antioch-ce1268` | 1516 CE | Mamluk Antioch: its rule there ended (https://en.wikipedia.org/wiki/Siege_of_Antioch_(1268)). |
+| `frangistan-county-of-flanders-ce888` | 1384 CE | County of Flanders: its rule there ended (https://en.wikipedia.org/wiki/County_of_Flanders). |
+| `frangistan-genoese-gazaria-ce1266` | 1475 CE | Genoese Gazaria: its rule there ended (https://en.wikipedia.org/wiki/Gazaria_(Genoese_colonies)). |
+| `frangistan-habsburg-trieste-ce1382` | 1797 CE | Habsburg Trieste: its rule there ended (https://en.wikipedia.org/wiki/Trieste). |
+| `frangistan-duchy-of-savoy-ce1418` | 1720 CE | Duchy of Savoy: its rule there ended (https://en.wikipedia.org/wiki/Duchy_of_Savoy). |
+| `frangistan-kingdom-of-sardinia-ce1720` | 1797 CE | Kingdom of Sardinia: its rule there ended (https://en.wikipedia.org/wiki/Kingdom_of_Sardinia_(1700–1720)). |
+| `india-asaf-jahi-aurangabad-ce1724` | 1858 CE | Asaf Jahi Aurangabad: its rule there ended (https://en.wikipedia.org/wiki/Aurangabad). |
+| `india-asaf-jahi-gulbarga-ce1724` | 1858 CE | Asaf Jahi Gulbarga: its rule there ended (https://en.wikipedia.org/wiki/Gulbarga). |
+| `india-mughals-of-delhi-ce1803` | 1858 CE | Mughals of Delhi: its rule there ended (https://en.wikipedia.org/wiki/Siege_of_Delhi). |
+| `india-company-raj-ce1803` | 1858 CE | Company Raj: its rule there ended (https://en.wikipedia.org/wiki/Company_rule_in_India). |
+| `india-french-chandernagore-ce1696` | 1950 CE | French Chandernagore: its rule there ended (https://en.wikipedia.org/wiki/Chandannagar). |
+| `india-british-madras-ce1639` | 1858 CE | British Madras: its rule there ended (https://en.wikipedia.org/wiki/Fort_St._George,_India). |
+| `india-maratha-gujarat-ce1758` | 1818 CE | Maratha Gujarat: its rule there ended (https://en.wikipedia.org/wiki/Maratha_Empire). |
+| `sahel-songhai-of-gao-ce1430` | 1464 CE | Songhai of Gao: its rule there ended (https://en.wikipedia.org/wiki/Gao). |
+| `southern-africa-union-of-south-africa-ce1910` | 1961 CE | Union of South Africa: its rule there ended (https://en.wikipedia.org/wiki/Union_of_South_Africa). |
+| `southern-africa-colony-of-natal-ce1843` | 1910 CE | Colony of Natal: its rule there ended (https://en.wikipedia.org/wiki/Colony_of_Natal). |
+| `southern-africa-southern-rhodesia-ce1923` | 1960 CE | Southern Rhodesia: its rule there ended (https://en.wikipedia.org/wiki/Southern_Rhodesia). |
+| `southern-africa-northern-rhodesia-ce1924` | 1960 CE | Northern Rhodesia: its rule there ended (https://en.wikipedia.org/wiki/Northern_Rhodesia). |
+| `southern-africa-portuguese-lourenco-marques-ce1895` | 1960 CE | Portuguese Lourenço Marques: its rule there ended (https://en.wikipedia.org/wiki/Maputo). |
+| `maghreb-vandals-ce439` | 534 CE | Vandals: its rule there ended (https://en.wikipedia.org/wiki/Vandal_Kingdom). |
+| `maghreb-byzantine-africa-ce534` | 698 CE | Byzantine Africa: its rule there ended (https://en.wikipedia.org/wiki/Exarchate_of_Africa). |
+| `maghreb-byzantine-cyrenaica-ce395` | 643 CE | Byzantine Cyrenaica: its rule there ended (https://en.wikipedia.org/wiki/Cyrenaica). |
+| `nilo-saharan-alodia-ce580` | 1500 CE | Alodia: its rule there ended (https://en.wikipedia.org/wiki/Alodia). |
+| `southern-africa-great-zimbabwe-ce1100` | 1220 CE | Great Zimbabwe: its rule there ended (https://en.wikipedia.org/wiki/Great_Zimbabwe). |

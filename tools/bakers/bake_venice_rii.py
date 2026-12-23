@@ -31,7 +31,7 @@ dug out again in 1998. A filled rio (a rio terà) is traced from the street laid
 filled (FILLED, Conoscere Venezia's list of the rii terà, SOURCES); rii filled before 1526 are
 left out.
 
-    TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py data/hydrology/made_land.json
+    TRACE_CACHE=<dir> uv run --script tools/bakers/bake_venice_rii.py data/hydrology/made_land.json
 """
 
 import json
@@ -96,7 +96,7 @@ CREA = (
 )
 OSM = (
     f"OpenStreetMap contributors (ODbL), surveyed through Overture Maps release {RELEASE}: the "
-    "course (packaging/bake_venice_rii.py)"
+    "course (tools/bakers/bake_venice_rii.py)"
 )
 WIDTH = "its width the median of OpenStreetMap's water across it"
 FILLED_WIDTH = "builder's estimate (to cite): its width before it was filled, from the street's"

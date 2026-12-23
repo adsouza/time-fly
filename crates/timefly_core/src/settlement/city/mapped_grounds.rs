@@ -5,11 +5,11 @@
 //! settlement tiles), as the generated civic lots' grounds are painted ([`super::civic::Ground`]):
 //! asphalt with a kerb, a mown pitch with its white line, concrete.
 //!
-//! - **The data** (`data/buildings/modern/grounds.bin`, `packaging/bake_metro_grounds.py`): up to
+//! - **The data** (`data/buildings/modern/grounds.bin`, `tools/bakers/bake_metro_grounds.py`): up to
 //!   three rectangles per mapped area (an L-shaped car park is two), each shrunk until it lies
 //!   nearly all inside the area, sorted by latitude. © OpenStreetMap contributors (ODbL 1.0), via
 //!   Overture.
-//! - **Cemeteries** (`data/buildings/modern/cemeteries.bin`, `packaging/bake_metro_cemeteries.py`,
+//! - **Cemeteries** (`data/buildings/modern/cemeteries.bin`, `tools/bakers/bake_metro_cemeteries.py`,
 //!   the same layout): up to eight rectangles per mapped cemetery, painted as lawn in rows of
 //!   headstones. Unlike the paved grounds they clear no trees: Green-Wood is wooded.
 //! - **Plazas** (`tools/bakers/bake_metro_plazas.py`, kind 6 in `grounds.bin`): the car parks of
@@ -172,7 +172,7 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<MappedGround>, ReadError> {
 }
 
 /// The shipped tables (module docs): the car parks, pitches and schoolyards, and the
-/// cemeteries (`packaging/bake_metro_cemeteries.py`), one list sorted by latitude.
+/// cemeteries (`tools/bakers/bake_metro_cemeteries.py`), one list sorted by latitude.
 pub fn shipped() -> &'static [MappedGround] {
     static ROWS: OnceLock<Vec<MappedGround>> = OnceLock::new();
     ROWS.get_or_init(|| {

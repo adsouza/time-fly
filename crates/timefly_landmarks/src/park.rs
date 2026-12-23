@@ -23,7 +23,7 @@ use crate::prelude::*;
 use timefly_core::landmarks::params::modern::{Outline, Park};
 
 use super::models::{Lod, Model, jitter};
-use super::parts::prism;
+use super::parts::{prism, within};
 use crate::geometry::Builder;
 
 /// Lake and reservoir water, dark and a little green.
@@ -142,19 +142,6 @@ fn outlines(outlines: &[Outline]) -> Vec<(Vec<Vec2>, bool)> {
         .collect()
 }
 
-/// Whether `p` lies inside `ring`.
-fn within(ring: &[Vec2], p: Vec2) -> bool {
-    let n = ring.len();
-    let mut inside = false;
-    for i in 0..n {
-        let (a, b) = (ring[i], ring[(i + n - 1) % n]);
-        if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y) {
-            inside = !inside;
-        }
-    }
-    inside
-}
-
 /// How far `p` lies from `ring`'s edge.
 fn edge_distance(ring: &[Vec2], p: Vec2) -> f32 {
     let n = ring.len();
@@ -268,11 +255,7 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
             tree(&mut m, p, r, params.seed ^ k, lod);
         }
     }
-    // The fly bounces off the woods' canopy, as a box over each wood.
-    for &[x, z, l, w, _] in params.woods.iter() {
-        let top = TRUNK_M + 1.6 * CROWN_M * (1.0 + CROWN_VARY);
-        m.collide(Vec3::new(x, top / 2.0, z), Vec3::new(l, top, w));
-    }
+    // No boxes: the fly bounces off the trunks of the trees the shell plants, as in any wood.
     Some(m)
 }
 

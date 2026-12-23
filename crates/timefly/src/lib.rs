@@ -447,7 +447,9 @@ pub fn app(
                 None => {}
             }
         });
-        app.insert_resource(store);
+        if let Some(store) = start.writable(store) {
+            app.insert_resource(store);
+        }
         start.settings
     });
     let settings = settings.unwrap_or_default();

@@ -30,7 +30,7 @@ are cut where the Leidsegracht meets them (RING_CUT): the part north of it dug f
 rest from 1662. A filled canal is gone from the year it was filled (Bakker's survey of filled
 canals, SOURCES).
 
-    uv run --script packaging/bake_amsterdam.py
+    uv run --script tools/bakers/bake_amsterdam.py
 """
 
 import json
@@ -82,7 +82,7 @@ BAKKER = (
 )
 OSM = (
     f"OpenStreetMap contributors (ODbL), surveyed through Overture Maps release {RELEASE}: the "
-    "course (packaging/bake_amsterdam.py)"
+    "course (tools/bakers/bake_amsterdam.py)"
 )
 WIDTH = "its width the mean of OpenStreetMap's water along it"
 

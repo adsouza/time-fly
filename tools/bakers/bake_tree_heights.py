@@ -23,8 +23,8 @@ ranges, so the 189 GB of tiles never land on disk. `--pack` keeps one byte per 1
 (about 3.7 km; heights vary slowly, and the 60 arcsecond cells would take four times the bytes):
 the mean of its 60 arcsecond cells with trees, in whole metres (at least 1), 0 where none has:
 
-    uv run --script packaging/bake_tree_heights.py --reduce CELLS_DIR [WORKERS]
-    uv run --script packaging/bake_tree_heights.py --pack CELLS_DIR data/vegetation/tree_heights.bin
+    uv run --script tools/bakers/bake_tree_heights.py --reduce CELLS_DIR [WORKERS]
+    uv run --script tools/bakers/bake_tree_heights.py --pack CELLS_DIR data/vegetation/tree_heights.bin
 
 `--reduce` writes one .npy of 600 x 600 cells (rows north to south, half metres) per source
 tile into CELLS_DIR and skips tiles already there, so it can be rerun after an interruption.

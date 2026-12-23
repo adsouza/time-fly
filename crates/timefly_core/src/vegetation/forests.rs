@@ -1,6 +1,6 @@
 //! Where forests stood at the 1991 and Present stops, and what kind of trees they held: the tree
 //! cover and its needleleaved and deciduous shares, from `data/vegetation/forests.bin`
-//! (`packaging/bake_forests.py`: ESA CCI Land Cover's plant functional type maps of 1992 and
+//! (`tools/bakers/bake_forests.py`: ESA CCI Land Cover's plant functional type maps of 1992 and
 //! 2020, on 60″ cells).
 //!
 //! The generator reads the map at each texel of a Holocene region ([`texel`]) and keeps it in
