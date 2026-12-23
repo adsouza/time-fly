@@ -41,6 +41,12 @@ const PALESTINE: &[Era] = &[
 /// The Mandate's end; the lines after it are Palestine's own (palestine.rs).
 const MANDATE_ENDS: YearCe = YearCe(1948. + 134. / 366.);
 
+/// Acre fell to Saladin with Jerusalem, but the Third Crusade took it back in July 1191 and it
+/// was the Crusaders' capital until the Mamluks took it in May 1291.
+const ACRE_RETAKEN: YearCe = YearCe(1191.53);
+const ACRE_FALLS: YearCe = YearCe(1291.38);
+const ACRE_BOX: [f64; 4] = [35.03, 32.85, 35.15, 33.0];
+
 /// Malta until independence. The Phoenicians settled among the islanders
 /// from about 700 BCE; the run starts when Carthage ruled them.
 const MALTA: &[Era] = &[
@@ -100,6 +106,11 @@ const MALTA_LAND: Land = Land {
     ],
 };
 
+fn at_acre(lon: f64, lat: f64) -> bool {
+    let [w, s, e, n] = ACRE_BOX;
+    (w..=e).contains(&lon) && (s..=n).contains(&lat)
+}
+
 fn land(lon: f64, lat: f64, year: YearCe) -> Option<&'static Land> {
     let [w, s, e, n] = MALTA_BOX;
     let land = if palestine::area(lon, lat).is_some() {
@@ -156,6 +167,11 @@ pub(super) fn with_occupier(
         .rev()
         .find(|(from, _)| *from <= year)
         .map_or("", |(_, who)| *who);
+    let who = if at_acre(lon, lat) && ACRE_RETAKEN <= year && year < ACRE_FALLS {
+        "Crusader"
+    } else {
+        who
+    };
     if who.is_empty() {
         return labels;
     }
@@ -192,6 +208,10 @@ mod tests {
         assert_eq!(
             line(&[], jerusalem(1700.)),
             ["Palestine", "Ottoman occupation"]
+        );
+        assert_eq!(
+            line(&["Palestine"], (35.08, 32.93, 1200.)),
+            ["Palestine", "Crusader occupation"]
         );
         // The Hasmonean kingdom and the caliphates are the people's own.
         assert_eq!(

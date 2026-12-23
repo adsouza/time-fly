@@ -27,5 +27,9 @@
   {"name": "Kilwa", "country": "Tanzania", "from": [-9.149644, 38.987675], "to": [-8.958, 39.502], "why": "The medieval port on the island of Kilwa Kisiwani (UNESCO 144, the Great Mosque at -8.959, 39.498); the table's point is 60 km inland."},
   {"name": "Sarai", "country": "Russian Federation", "from": [53.74577, 41.02126], "to": [47.1814, 47.4345], "why": "The Golden Horde's capital on the Akhtuba, the Selitrennoe site (New Sarai by the present consensus, capital from Öz Beg's reign; Wikipedia, Sarai (city), read 2026-12-21); the table's point is 700 km north-west in Tambov oblast."},
   {"name": "Japalpur", "country": "India", "from": [23.1667, 79.95], "to": [23.16697, 79.95006], "into": "Jabalpur", "why": "A misspelling of Jabalpur, at the same point."},
-  {"name": "Qum", "country": "Iran", "from": [34.64, 50.87639], "to": [34.6401, 50.8764], "into": "Qom", "why": "Qom again under its older spelling, at the same point."}
+  {"name": "Qum", "country": "Iran", "from": [34.64, 50.87639], "to": [34.6401, 50.8764], "into": "Qom", "why": "Qom again under its older spelling, at the same point."},
+  {"name": "Campulung Muscel", "country": "Romania", "from": [47.5308, 25.5514], "to": [45.2690, 25.0450], "why": "The point is Câmpulung Moldovenesc in Bukovina; Muscel's Câmpulung, Wallachia's first seat, lies 250 km south."},
+  {"name": "Lawrence", "country": "United States of America", "from": [38.9717, -95.2353], "to": [42.7070, -71.1631], "other_to": ["Massachusetts"], "why": "The 71,000 people of 1900 are the mill city's in Massachusetts (62,559 at that census); Lawrence, Kansas had 10,862."},
+  {"name": "St. Helens", "country": "United States of America", "from": [45.85944, -122.81694], "to": [53.4539, -2.7369], "country_to": "United Kingdom", "other_to": ["Lancashire"], "why": "The 83,000 people of 1900 are the glass town's in Lancashire (84,410 in 1901); St. Helens, Oregon had 258."},
+  {"name": "Chibiri", "country": "Ghana", "from": [6.82, -2.42], "to": [13.5722, 7.0497], "country_to": "Niger", "why": "Gobir's Hausa capital, Tibiri by Maradi in Niger; the point is in the Ghanaian forest, in Asante country."}
 ]}

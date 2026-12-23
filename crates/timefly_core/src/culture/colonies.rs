@@ -785,6 +785,17 @@ const COLONIES: &[Colony] = &[
             ("Angolan", ANGOLA_FREE, YearCe::INFINITY),
         ],
     ),
+    // Kongo's own kingdom, and Ndongo's until its capital fell; then the rest from Luanda.
+    (
+        "Angola",
+        [13.4, -7.2, 16.6, -5.7],
+        &[("Portuguese", y(1888), ANGOLA_FREE)],
+    ),
+    (
+        "Angola",
+        [15.0, -10.3, 16.4, -8.8],
+        &[("Portuguese", y(1671), ANGOLA_FREE)],
+    ),
     ("Angola", ALL, &[("Portuguese", y(1575), ANGOLA_FREE)]),
     // East Africa.
     (
@@ -1347,7 +1358,7 @@ const COLONIES: &[Colony] = &[
     // Bombay island, then Salsette and Bassein to its north.
     (
         "India",
-        [72.78, 18.88, 72.9, 19.0],
+        [72.78, 18.88, 72.95, 19.1],
         &[
             ("Portuguese", date(1534, 12, 23), date(1665, 2, 18)),
             ("British", date(1665, 2, 18), date(1947, 8, 15)),
@@ -1355,7 +1366,7 @@ const COLONIES: &[Colony] = &[
     ),
     (
         "India",
-        [72.75, 19.0, 73.1, 19.5],
+        [72.75, 19.1, 73.1, 19.5],
         &[
             ("Portuguese", date(1534, 12, 23), date(1739, 5, 16)),
             ("British", date(1774, 12, 28), date(1947, 8, 15)),

@@ -140,7 +140,7 @@ const fn home(
     }
 }
 
-const fn rect(w: f64, s: f64, e: f64, n: f64) -> [[f64; 2]; 4] {
+pub(super) const fn rect(w: f64, s: f64, e: f64, n: f64) -> [[f64; 2]; 4] {
     [[w, s], [e, s], [e, n], [w, n]]
 }
 
@@ -514,41 +514,6 @@ fn kandahar(lon: f64, lat: f64, year: YearCe) -> Option<Option<(&'static str, Ye
         .map(|&(who, from, _)| who.map(|who| (who, YearCe(from))))
 }
 
-/// Lands an empire had lost by a year the borders still give it, as (occupier, outline, from,
-/// until): the empire doesn't hold them in those years.
-const LOST: &[(&str, &[[f64; 2]], YearCe, YearCe)] = &[
-    // The caliph al-Muqtafi held Iraq against the last Seljuk siege of Baghdad, in 1157, the year
-    // Sanjar died.
-    ("Seljuk", &SELJUK_IRAQ, YearCe(1157.), YearCe(1258.)),
-    // The Khwarazmshah Tekish killed the last Seljuk of Iran, Tughril III, at Rayy in 1194.
-    ("Seljuk", IRAN, YearCe(1194.), YearCe::INFINITY),
-    // Babur took Delhi and Agra in 1526, and the Ottomans Diyarbakır in 1515.
-    (
-        "Delhi Sultanate",
-        &HINDUSTAN,
-        YearCe(1526.),
-        YearCe::INFINITY,
-    ),
-    ("Safavid", &DIYAR_BAKR, YearCe(1516.), YearCe::INFINITY),
-    // The treaty of 1590 gave the Ottomans Azerbaijan and Luristan, but not these three towns.
-    ("Ottoman", &HAMADAN, YearCe(1588.), YearCe(1609.)),
-    ("Ottoman", &KERMANSHAH, YearCe(1588.), YearCe(1609.)),
-    ("Ottoman", &GILAN, YearCe(1588.), YearCe(1609.)),
-];
-
-const SELJUK_IRAQ: [[f64; 2]; 4] = rect(42.5, 29.5, 48.5, 34.8);
-const HINDUSTAN: [[f64; 2]; 4] = rect(65.0, 20.0, 92.0, 35.0);
-const DIYAR_BAKR: [[f64; 2]; 4] = rect(38.5, 37.0, 42.0, 39.0);
-const HAMADAN: [[f64; 2]; 4] = rect(48.0, 34.4, 49.2, 35.3);
-const KERMANSHAH: [[f64; 2]; 4] = rect(46.6, 33.9, 47.6, 34.8);
-const GILAN: [[f64; 2]; 4] = rect(48.8, 36.7, 50.6, 38.0);
-
-fn lost(occupier: &str, lon: f64, lat: f64, year: YearCe) -> bool {
-    LOST.iter().any(|&(who, outline, from, until)| {
-        who == occupier && from <= year && year < until && inside(outline, lon, lat)
-    })
-}
-
 /// The empire holding a point outside its homeland, with the start of its
 /// run there. Where two borders overlap the later conqueror holds it.
 pub(crate) fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, YearCe)> {
@@ -561,8 +526,9 @@ pub(crate) fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, 
         .filter_map(|e| {
             let began = e.began(lon, lat, year, *resolution)?;
             let occupier = e.grid.occupier.as_str();
-            (!at_home(occupier, lon, lat, year) && !lost(occupier, lon, lat, year))
-                .then_some((occupier, began))
+            (!at_home(occupier, lon, lat, year)
+                && !super::overreach::denied(occupier, lon, lat, year))
+            .then_some((occupier, began))
         })
         .max_by(|a, b| a.1.total_cmp(b.1))
 }

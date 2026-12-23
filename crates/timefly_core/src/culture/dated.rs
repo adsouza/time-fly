@@ -125,6 +125,25 @@ pub(super) fn first(rows: &[Row], at: At) -> Option<Option<&'static str>> {
     })
 }
 
+/// Every dated row of this module's tables, for the check that a stop shows it: name, from, until.
+#[cfg(test)]
+pub(super) fn dated_rows() -> Vec<(String, YearCe, YearCe)> {
+    use super::{africa, homelands, occupations};
+    africa::ROWS
+        .iter()
+        .flat_map(|(_, rows)| *rows)
+        .chain(homelands::REGIONAL_ROWS)
+        .chain(occupations::ROWS)
+        .map(|r| {
+            let says = match r.says {
+                Says::Text(s) => s.to_owned(),
+                _ => "a computed line".to_owned(),
+            };
+            (says, r.from, r.until)
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

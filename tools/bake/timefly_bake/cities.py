@@ -179,7 +179,7 @@ def read_points(text: str) -> list[dict]:
 @traced
 def move_points(tables: list[list[dict]], moves: list[dict]) -> None:
     """Moves each row a point move matches (every table's) to its ``to``; refuses a move that
-    matches no row."""
+    matches no row. A namesake's country and other names go with it (``country_to``, ``other_to``)."""
     for m in moves:
         hits = 0
         for table in tables:
@@ -194,6 +194,8 @@ def move_points(tables: list[list[dict]], moves: list[dict]) -> None:
                         round(m["to"][0], 5),
                         round(m["to"][1], 5),
                     )
+                    city["country"] = m.get("country_to", city["country"])
+                    city["other"] = m.get("other_to", city["other"])
                     hits += 1
                     if m.get("into"):
                         _join_into(table, city, m["into"])

@@ -23,7 +23,7 @@ use std::sync::OnceLock;
 
 use crate::culture::{Chronology, RegionId, Regions};
 use crate::deep_time::YearsBp;
-use crate::geo::{GeoDir, latlon_to_geo};
+use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
 use crate::landuse::Arrival;
 
 use super::styles::{style_cell, style_regions};
@@ -412,6 +412,7 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
     let row = super::madagascar::family_for(row, geo, age);
     let row = super::southeast_asia::family_for(row, geo, age);
     let row = super::africa::family_for(row, geo);
+    let row = place_family(row, geo, age);
     let row = super::steppe::family_for(row, geo, age);
     let row = super::pacific::family_for(row, geo, age, style);
     let town = matches!(tier, Tier::MarketTown | Tier::Town);
@@ -419,10 +420,15 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
     // Spanish colonial towns in Central Mexico, Mesoamerica and the Andes built whitewashed
     // masonry and tile roofs round the plaza, while pre-1521, Nahua plaza towns and rural
     // villages keep adobe and stone.
-    let row = if row == "american-adobe-stone" && style == Style::Colonial && town {
-        "mediterranean-stone"
-    } else {
-        row
+    let row = match row {
+        "american-adobe-stone" | "african-homestead" | "african-forest"
+            if style == Style::Colonial && town =>
+        {
+            "mediterranean-stone"
+        }
+        // The settlers' own towns beside the native villages (Portland, Salt Lake City).
+        "north-american" if style == Style::Colonial && town => "european-timber",
+        _ => row,
     };
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
@@ -435,6 +441,152 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
         };
     }
     row
+}
+
+/// Places whose houses differ from their region's row: name, the row replaced, latitude and
+/// longitude ranges, `[from, until)` calendar years, family.
+type PlaceFamily = (
+    &'static str,
+    &'static str,
+    [f64; 2],
+    [f64; 2],
+    [f64; 2],
+    &'static str,
+);
+
+/// - The Mediterranean south, which built in stone and tile while the row Europe shares builds
+///   in timber and thatch: Iberia, Languedoc and Provence, the Dalmatian coast, Greece and
+///   Epirus, and the shores of Sicily and Campania that Italy's simplified outline leaves out.
+/// - The Greek cities on the Kerch strait, until the Huns.
+/// - The Island of Mozambique, Swahili coral stone then Portuguese.
+/// - Hohhot and Baotou, walled Chinese brick towns on the steppe's edge from Altan Khan's Köke
+///   Qota (1575).
+/// - Acoma, Taos and their neighbours, still in their pueblos after the Spanish came, and the
+///   adobe of northern Mexico.
+const PLACE_FAMILIES: &[PlaceFamily] = &[
+    (
+        "Iberia",
+        TIMBER_ROW,
+        [35.9, 43.1],
+        [-9.7, 0.0],
+        STONE_AGES,
+        STONE_ROW,
+    ),
+    (
+        "Aragon and Catalonia",
+        TIMBER_ROW,
+        [38.0, 42.7],
+        [0.0, 4.5],
+        STONE_AGES,
+        STONE_ROW,
+    ),
+    (
+        "Toulouse",
+        TIMBER_ROW,
+        [42.7, 44.1],
+        [1.0, 2.5],
+        STONE_AGES,
+        STONE_ROW,
+    ),
+    (
+        "Languedoc and Provence",
+        TIMBER_ROW,
+        [42.3, 44.3],
+        [2.5, 7.7],
+        STONE_AGES,
+        STONE_ROW,
+    ),
+    (
+        "Italy's shores",
+        TIMBER_ROW,
+        [35.0, 42.5],
+        [8.0, 18.6],
+        STONE_AGES,
+        STONE_ROW,
+    ),
+    (
+        "Dalmatia",
+        TIMBER_ROW,
+        [42.5, 44.9],
+        [14.8, 16.6],
+        STONE_AGES,
+        STONE_ROW,
+    ),
+    (
+        "Ragusa",
+        TIMBER_ROW,
+        [41.8, 43.0],
+        [16.6, 19.2],
+        STONE_AGES,
+        STONE_ROW,
+    ),
+    (
+        "Greece and Epirus",
+        TIMBER_ROW,
+        [34.0, 41.3],
+        [19.0, 29.0],
+        STONE_AGES,
+        STONE_ROW,
+    ),
+    (
+        "Kerch strait",
+        TIMBER_ROW,
+        [44.4, 45.8],
+        [33.0, 37.9],
+        [-600.0, 375.0],
+        STONE_ROW,
+    ),
+    (
+        "Island of Mozambique",
+        "african-homestead",
+        [-15.1, -14.95],
+        [40.65, 40.8],
+        [1000.0, f64::INFINITY],
+        "mediterranean-stone",
+    ),
+    (
+        "The pueblos",
+        "north-american",
+        [34.7, 37.0],
+        [-108.9, -105.3],
+        [1500.0, f64::INFINITY],
+        "pueblo",
+    ),
+    (
+        "Chihuahua and Sonora",
+        "north-american",
+        [22.0, 31.3],
+        [-116.0, -104.5],
+        [1550.0, f64::INFINITY],
+        "american-adobe-stone",
+    ),
+    (
+        "Hohhot and Baotou",
+        "steppe-yurt",
+        [40.4, 41.0],
+        [109.5, 112.0],
+        [1575.0, f64::INFINITY],
+        "chinese-earth-timber",
+    ),
+];
+const TIMBER_ROW: &str = "european-timber";
+const STONE_ROW: &str = "mediterranean-stone";
+/// From the Bronze Age's stone villages on.
+const STONE_AGES: [f64; 2] = [-2000.0, f64::INFINITY];
+
+/// The [`PLACE_FAMILIES`] family at `geo` and `age` in place of the row's `row`.
+fn place_family(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
+    let ((lat, lon), year) = (geo_to_latlon(geo), age.date());
+    PLACE_FAMILIES
+        .iter()
+        .find(|&&(_, from_row, la, lo, [from, until], _)| {
+            row == from_row
+                && (la[0]..=la[1]).contains(&lat)
+                && (lo[0]..=lo[1]).contains(&lon)
+                && year >= from
+                && year < until
+        })
+        .map_or(row, |&(.., family)| family)
 }
 
 /// From 1950 (game years before present), when the timber-and-thatch family's era ends, a
@@ -461,9 +613,16 @@ pub const CAMP_FAMILIES: [&str; 3] = ["steppe-yurt", "northern-arctic", "plains"
 /// The family the coverage row at `geo` and `age` names (the smallest region holding the
 /// site's cell with a row for its band), camps where none does.
 fn row_family(geo: GeoDir, age: YearsBp) -> &'static str {
+    row_rule(geo, age).unwrap_or("camps")
+}
+
+/// The row's family by the cell and the age's bits.
+type FamilyCache = HashMap<(i32, i32, u64), Option<&'static str>>;
+
+/// [`row_family`]'s row, or `None` where no region holding `geo` has one that names a family.
+pub(super) fn row_rule(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     thread_local! {
-        static CACHE: RefCell<HashMap<(i32, i32, u64), &'static str>> =
-            RefCell::new(HashMap::new());
+        static CACHE: RefCell<FamilyCache> = RefCell::new(HashMap::new());
     }
     let cell = style_cell(geo);
     let key = (cell.0, cell.1, age.0.to_bits());
@@ -477,15 +636,12 @@ fn row_family(geo: GeoDir, age: YearsBp) -> &'static str {
     let island = holding
         .iter()
         .any(|&r| regions.get(r).id == "greater-antilles");
-    let family = holding
-        .into_iter()
-        .find_map(|r| {
-            let band = EraBand::at(age, profiles[r.0].first_farming);
-            coverage(&regions.get(r).id, band).and_then(|row| row.cover.family())
-        })
-        .unwrap_or("camps");
-    let family = if island && family == "lowland-longhouse" {
-        "tropical-lowlands"
+    let family = holding.into_iter().find_map(|r| {
+        let band = EraBand::at(age, profiles[r.0].first_farming);
+        coverage(&regions.get(r).id, band).and_then(|row| row.cover.family())
+    });
+    let family = if island && family == Some("lowland-longhouse") {
+        Some("tropical-lowlands")
     } else {
         family
     };
