@@ -2,13 +2,13 @@
 //! command post at the top of Namhansanseong. `+z` is outward at the gate, and south at the post.
 use super::*;
 
-const BLOCKS: Colour = [184, 174, 154];
-const BRICKS: Colour = [112, 104, 98];
+pub(super) const BLOCKS: Colour = [184, 174, 154];
+pub(super) const BRICKS: Colour = [112, 104, 98];
 /// How high the gate's stone base is.
 const BASE: f32 = 9.;
 
 /// A battlement: a wall from `a` to `b` with a parapet of brick along its outer side.
-fn rampart(s: &mut Site, [a, b]: [Vec2; 2], thick: f32, h: f32) {
+pub(super) fn rampart(s: &mut Site, [a, b]: [Vec2; 2], thick: f32, h: f32) {
     s.walling(BLOCKS, [a, b], thick, [0., LOW + h]);
     let way = (b - a).normalize();
     // Outward is to the left of the way.
@@ -61,7 +61,7 @@ pub(super) fn north_gate(s: &mut Site) {
 }
 
 /// The way through a wall: half round overhead, along `z`.
-fn vault(s: &mut Site, p: Vec2, [r, h, long]: [f32; 3]) {
+pub(super) fn vault(s: &mut Site, p: Vec2, [r, h, long]: [f32; 3]) {
     let n = s.steps(8, 6, 4);
     let spring = LOW + h - r - 0.4;
     for i in 0..n {

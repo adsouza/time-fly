@@ -1,0 +1,86 @@
+[
+  {
+    "id": "tongmyong",
+    "center": [
+      38.8953,
+      125.923
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tongmyong-tomb"
+    ]
+  },
+  {
+    "id": "kaesong",
+    "center": [
+      37.9718,
+      126.5565
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kaesong-namdaemun"
+    ]
+  },
+  {
+    "id": "kuryong",
+    "center": [
+      38.6651,
+      128.1355
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kuryong-falls"
+    ]
+  },
+  {
+    "id": "erdene-zuu",
+    "center": [
+      47.2016,
+      102.8432
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "erdene-zuu"
+    ]
+  },
+  {
+    "id": "uushigiin-ovor",
+    "center": [
+      49.6554,
+      99.9283
+    ],
+    "half_width_m": 5000,
+    "bare": true,
+    "models": [
+      "uushigiin-ovor"
+    ]
+  },
+  {
+    "id": "bosgo",
+    "center": [
+      48.628,
+      109.0565
+    ],
+    "half_width_m": 5000,
+    "bare": true,
+    "models": [
+      "bosgo-ovoo"
+    ]
+  },
+  {
+    "id": "gol-mod",
+    "center": [
+      48.006,
+      101.214
+    ],
+    "half_width_m": 5000,
+    "bare": true,
+    "models": [
+      "gol-mod-tomb"
+    ]
+  }
+]
