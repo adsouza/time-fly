@@ -1886,3 +1886,40 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The six posts carry three floors and no roof, as they were rebuilt. Nobody knows what stood on them.
 * The other sixteen Jomon sites in the listing are left out.
+
+### Hiroshima Peace Memorial (rank 1514)
+
+* At the 1950 stop the ruin is drawn as it was kept later, without the last broken pieces of the garden walls.
+* The steel props of 1967 inside the walls are left out.
+
+### Ogimachi, Shirakawa-go (rank 1515)
+
+* The houses stand at about the places of the real ones, but only two sizes of house are drawn.
+* The village is older than 1800. Its houses from before then aren't known well enough to draw.
+* The hanging bridge and the car park are left out.
+
+### Tomioka Silk Mill (rank 1516)
+
+* The machines inside the reeling hall are left out, and its doors stay shut.
+
+### Hashima (rank 1517)
+
+* The six fillings of the sea round the rock are drawn as two.
+* The numbered buildings are drawn from their published years and floors. The ruin of today keeps nearly all of them, though some have fallen since 2009.
+* Many of the miners between 1939 and 1945 were Koreans and Chinese made to work there. The caption for 1945 says so in short.
+
+### Ryugenji Mabu, Iwami Ginzan (rank 1518)
+
+* The passage is drawn wider and higher than the real one, so that a fly can turn round in it.
+* The real mine is nearly 600 m long. The first 190 m or so are drawn, and one shaft.
+* The new way out of 1989 is left out, so the way in is also the way out.
+
+### Doyu no Warito, Sado (rank 1519)
+
+* How deep the cut was at each date isn't known. It is drawn a third as deep in 1655 as it is now.
+* The ground around the hill is smoother than the real one, and the hill stands about 40 m too high.
+
+### Oura Cathedral, Nagasaki (rank 1520)
+
+* The damage of 1945 and the repairs up to 1952 aren't drawn.
+* The white statue of the Virgin at the door and the old seminary are left out.

@@ -27373,17 +27373,146 @@
         "fitted": 51,
         "wings": 262
       }
+    },
+    "model-hiroshima": {
+      "first_pack": 4231,
+      "packs": 7,
+      "buildings": 99113,
+      "heights": {
+        "reported": 23143,
+        "floors": 3354,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 72015,
+        "default": 0,
+        "podium": 93,
+        "part_height": 1382,
+        "part_floors": 173
+      },
+      "street_fits": {
+        "large": 339,
+        "conflicts": 56,
+        "fitted": 34,
+        "wings": 152
+      }
+    },
+    "model-shirakawa-go": {
+      "first_pack": 4238,
+      "packs": 1,
+      "buildings": 906,
+      "heights": {
+        "reported": 0,
+        "floors": 46,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 854,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tomioka": {
+      "first_pack": 4239,
+      "packs": 3,
+      "buildings": 34493,
+      "heights": {
+        "reported": 0,
+        "floors": 301,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 34191,
+        "default": 58
+      },
+      "street_fits": {
+        "large": 101,
+        "conflicts": 20,
+        "fitted": 16,
+        "wings": 73
+      }
+    },
+    "model-nagasaki": {
+      "first_pack": 4242,
+      "packs": 4,
+      "buildings": 59604,
+      "heights": {
+        "reported": 14,
+        "floors": 241,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 59418,
+        "default": 38
+      },
+      "street_fits": {
+        "large": 145,
+        "conflicts": 35,
+        "fitted": 28,
+        "wings": 135
+      }
+    },
+    "model-iwami": {
+      "first_pack": 4246,
+      "packs": 1,
+      "buildings": 2016,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2002,
+        "default": 15
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-sado": {
+      "first_pack": 4247,
+      "packs": 1,
+      "buildings": 5879,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5862,
+        "default": 30
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 6,
+        "fitted": 4,
+        "wings": 18
+      }
+    },
+    "model-hashima": {
+      "first_pack": 4248,
+      "packs": 1,
+      "buildings": 1850,
+      "heights": {
+        "reported": 42,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1802,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 55128938,
-  "records": 56070901,
-  "bytes": 484853094,
+  "buildings": 55332799,
+  "records": 56275990,
+  "bytes": 486608889,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 315292,
-    "conflicts": 115167,
-    "fitted": 87304,
-    "wings": 407566
+    "large": 315907,
+    "conflicts": 115285,
+    "fitted": 87387,
+    "wings": 407948
   }
 }

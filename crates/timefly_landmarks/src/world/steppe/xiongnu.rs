@@ -9,7 +9,7 @@ const SIDE: f32 = 23.;
 const HIGH: f32 = 2.4;
 /// How far the road down runs south of the platform.
 const ROAD: f32 = 37.;
-const TURF: Colour = [136, 138, 84];
+const TURF: Colour = [92, 106, 58];
 
 /// How high the made ground is at `p`.
 fn made(p: Vec2) -> f32 {
