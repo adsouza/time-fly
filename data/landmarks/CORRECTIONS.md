@@ -517,3 +517,74 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The lower ward is later than 1140, but the game shows both from the start.
 * The heights, and what stood at each date, are estimates. So is the damage of 2026.
 * The rock-cut ditch is left out.
+
+### Masada (rank 1266)
+
+* The slider has no stop between 229 BCE and 250 CE, so Herod's palaces are never seen whole. They are drawn as ruins at every date.
+* The rock is drawn 90 m high, which is its height over the saddle on the west. The real drop on the east is about 400 m.
+* The Roman camps and the wall round the rock are left out. They lie up to 600 m away.
+* The cable car and the visitors' buildings are left out.
+
+### Acre (ranks 1267 and 1268)
+
+* The knights' halls lie about 4 m below today's streets. The game puts them at street level.
+* The upper floors and the towers of 1185 are estimates. Little of them is left.
+* The vaults are drawn as flat ceilings.
+* The town walls, the khans, the Templars' tunnel and the baths are left out.
+* The year the mosque's dome turned green is a guess.
+
+### Avdat (rank 1269)
+
+* Avdat stands for the four towns and the road on this list. Haluza, Mamshit and Shivta are left out.
+* The temple's exact place on the terrace is a guess.
+* The caves and houses on the slope below, the baths and the Roman camp are left out.
+
+### Megiddo (rank 1270)
+
+* Megiddo stands for the three mounds on this list. Hazor and Beer Sheba are left out.
+* The hill grows from 14 m to 30 m. Its height at each date is a guess.
+* Writers disagree on who built the long buildings and on whether they were stables.
+* The water tunnel is under the ground and is not drawn. Only the head of its shaft shows.
+
+### Bell Caves, Bet Guvrin (rank 1271)
+
+* Nine joined caves stand for about 800. No plan was found, so their places and sizes are guesses.
+* The caves of Maresha, with their dovecotes, oil presses and painted tombs, are left out.
+
+### Bet She'arim (rank 1272)
+
+* Two caves stand for more than thirty.
+* Each cave is drawn as one straight passage. The real ones branch into many rooms.
+* The carvings on the coffins are left out.
+
+### Caves of Mount Carmel (rank 1273)
+
+* People used these caves for about 500,000 years. The game's stages can't start before 23,974 BCE.
+* The cliff's shape is an estimate between the caves' mapped mouths. Skhul is left out.
+* The village's huts are placed by guess.
+
+### Church of the Nativity (rank 1274)
+
+* Only the floor of the first church has been found. Its walls and roofs are estimates.
+* The cave under the church is not drawn. Its two doors are.
+* The convents are simplified to one block each. The year 1500 stands for a slow change.
+* The pilgrims' road on this list is left out.
+
+### Ibrahimi Mosque / Cave of the Patriarchs (rank 1275)
+
+* The game uses both names that people use for this place.
+* The six monuments and the inner rooms are simplified. The cave below is not drawn.
+* The church of the crusaders, from about 1100 to 1188, falls between two stops and is not drawn.
+* The old town of Hebron is left out.
+
+### Sebastia (rank 1276)
+
+* The palace is drawn much smaller than its wall of 178 by 89 m, and its rooms are guesses.
+* The temple was made longer around 200 CE. The game shows one form.
+* The street of columns, the theatre, the stadium, the forum and the cathedral in the village are left out.
+
+### Saint Hilarion Monastery (rank 1277)
+
+* The plan is simplified from descriptions. The church is drawn in its last form.
+* The first hut and cells are guesses.
+* What the war since 2023 has done to the ruins is not drawn.

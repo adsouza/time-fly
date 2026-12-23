@@ -45,18 +45,8 @@ pub(super) fn cave(s: &mut Site) {
         Vec3::new(-HALF.x, -2., -HALF.y),
         Vec3::new(HALF.x, 25., HALF.y),
     );
-    let skin = surface(rock, lo, hi, cell);
-    for (tone, c) in skin
-        .by_openness(rock, 2.6)
-        .into_iter()
-        .zip([DEEP, SHADE, ROCK])
-    {
-        let part = s.m.smooth_part(c);
-        for t in tone {
-            part.add(&t, &[[0, 1, 2]]);
-        }
-    }
-    solid_rock(s);
+    s.rock_skin(rock, [lo, hi], cell, [DEEP, SHADE, ROCK], None);
+    s.solid_rock(HALF, 24., 2., rock);
     match s.phase {
         Some("fires") => {
             // Hearths by the mouth, wood beside them, and a windbreak of hides.
@@ -105,26 +95,59 @@ pub(super) fn cave(s: &mut Site) {
     }
 }
 
-/// Boxes under the ground, and over the cave its roof alone, so that a fly can go in.
-fn solid_rock(s: &mut Site) {
-    let cell = 2.;
-    let n = (HALF / cell).as_ivec2();
-    for i in -n.x..n.x {
-        for k in -n.y..n.y {
-            let p = (Vec2::new(i as f32, k as f32) + 0.5) * cell;
-            let mut from: Option<f32> = None;
-            for j in 0..=48 {
-                let y = 0.5 * j as f32;
-                let inside = j < 48 && rock(point(p, y)) < 0.;
-                match (inside, from) {
-                    (true, None) => from = Some(y),
-                    (false, Some(lo)) => {
-                        if y - lo > 0.4 {
-                            s.m.collide(point(p, 0.5 * (lo + y)), Vec3::new(cell, y - lo, cell));
+impl Site<'_> {
+    /// The surface of `rock` between `lo` and `hi`, in three tones from the deepest hollows out.
+    /// Level ground above `turf`'s height takes its colour instead.
+    pub(in crate::world) fn rock_skin(
+        &mut self,
+        rock: impl Fn(Vec3) -> f32,
+        [lo, hi]: [Vec3; 2],
+        cell: f32,
+        tones: [Colour; 3],
+        turf: Option<(f32, Colour)>,
+    ) {
+        let skin = surface(&rock, lo, hi, cell);
+        for (tone, c) in skin.by_openness(&rock, 2.6).into_iter().zip(tones) {
+            for t in tone {
+                let up = (t[1] - t[0]).cross(t[2] - t[0]).normalize_or_zero().y;
+                let c = match turf {
+                    Some((lo, green)) if up > 0.9 && t[0].y > lo => green,
+                    _ => c,
+                };
+                self.m.smooth_part(c).add(&t, &[[0, 1, 2]]);
+            }
+        }
+    }
+
+    /// Boxes for `rock` up to `high` over a floor `half` each way, in columns `cell` wide. Over a
+    /// cave its roof alone, so that a fly can go in.
+    pub(in crate::world) fn solid_rock(
+        &mut self,
+        half: Vec2,
+        high: f32,
+        cell: f32,
+        rock: impl Fn(Vec3) -> f32,
+    ) {
+        let n = (half / cell).as_ivec2();
+        let top = (2. * high) as i32;
+        for i in -n.x..n.x {
+            for k in -n.y..n.y {
+                let p = (Vec2::new(i as f32, k as f32) + 0.5) * cell;
+                let mut from: Option<f32> = None;
+                for j in 0..=top {
+                    let y = 0.5 * j as f32;
+                    let inside = j < top && rock(point(p, y)) < 0.;
+                    match (inside, from) {
+                        (true, None) => from = Some(y),
+                        (false, Some(lo)) => {
+                            if y - lo > 0.4 {
+                                let size = Vec3::new(cell, y - lo, cell);
+                                self.m.collide(point(p, 0.5 * (lo + y)), size);
+                            }
+                            from = None;
                         }
-                        from = None;
+                        _ => (),
                     }
-                    _ => (),
                 }
             }
         }

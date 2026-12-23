@@ -108562,6 +108562,1110 @@
           ]
         }
       ]
+    },
+    {
+      "id": "masada",
+      "outside_city": true,
+      "rank": 1266,
+      "group": "masada",
+      "name": "Masada",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        31.3156,
+        35.3537
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          880,
+          594
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 74,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "masada",
+            "phase": "ruin"
+          },
+          "caption": "a king's burnt fort, with a Roman ramp up to it",
+          "top_m": 96.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Masada (Herod's palaces; the Roman siege of 73 to 74 and its ramp; a Byzantine church; dug from 1963 to 1965)",
+            "https://ancient-history-sites.com/sites/masada/ (the palaces', stores' and walls' sizes; the ramp ends 13 m below the top)",
+            "https://www.jewishvirtuallibrary.org (Masada: 27 towers and about 70 rooms in a double wall)",
+            "https://whc.unesco.org/en/list/1040/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
+            "Builder's estimates: how high each wall stood; the rock's height, drawn from the saddle on its west. The eastern drop is far deeper"
+          ]
+        },
+        {
+          "from": 450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "masada",
+            "phase": "church"
+          },
+          "caption": "a small church for hermits among the ruins",
+          "top_m": 98.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Masada (Herod's palaces; the Roman siege of 73 to 74 and its ramp; a Byzantine church; dug from 1963 to 1965)",
+            "Builder's estimates: the year; the church's height and where the hermits lived"
+          ]
+        },
+        {
+          "from": 660,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "masada",
+            "phase": "worn"
+          },
+          "caption": "an empty table of rock above the Dead Sea",
+          "top_m": 96.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Masada (Herod's palaces; the Roman siege of 73 to 74 and its ramp; a Byzantine church; dug from 1963 to 1965)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "masada",
+            "phase": "dug"
+          },
+          "caption": "a dug-out palace fort on a table of rock",
+          "top_m": 96.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Masada (Herod's palaces; the Roman siege of 73 to 74 and its ramp; a Byzantine church; dug from 1963 to 1965)",
+            "https://ancient-history-sites.com/sites/masada/ (the palaces', stores' and walls' sizes; the ramp ends 13 m below the top)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which columns and walls stand; the shades"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acre-hospitaller-fortress",
+      "outside_city": true,
+      "rank": 1267,
+      "group": "acre",
+      "name": "Hospitaller Fortress, Acre",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        32.923411,
+        35.069548
+      ],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [
+          108,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1185,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "acre-hospitaller-fortress",
+            "phase": "fortress"
+          },
+          "caption": "halls and towers of the knights who ran a hospital",
+          "top_m": 26.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hospitaller_commandery_of_Saint-Jean-d%27Acre (the court, the ten northern halls, the refectory of three great piers, 44 by 22 m; the fall of the city in 1291; the Ottoman citadel on top)",
+            "https://whc.unesco.org/en/list/1042/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the upper floors, the towers and the smaller halls"
+          ]
+        },
+        {
+          "from": 1291,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "acre-hospitaller-fortress",
+            "phase": "ruin"
+          },
+          "caption": "broken halls after the city's fall",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hospitaller_commandery_of_Saint-Jean-d%27Acre (the court, the ten northern halls, the refectory of three great piers, 44 by 22 m; the fall of the city in 1291; the Ottoman citadel on top)",
+            "Builder's estimates: what stood"
+          ]
+        },
+        {
+          "from": 1785,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "acre-hospitaller-fortress",
+            "phase": "citadel"
+          },
+          "caption": "an Ottoman citadel on top of buried halls",
+          "top_m": 31.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hospitaller_commandery_of_Saint-Jean-d%27Acre (the court, the ten northern halls, the refectory of three great piers, 44 by 22 m; the fall of the city in 1291; the Ottoman citadel on top)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the windows and the heights"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "acre-hospitaller-fortress",
+            "phase": "dug"
+          },
+          "caption": "the knights' halls, dug out from under a citadel",
+          "top_m": 31.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hospitaller_commandery_of_Saint-Jean-d%27Acre (the court, the ten northern halls, the refectory of three great piers, 44 by 22 m; the fall of the city in 1291; the Ottoman citadel on top)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year. The halls lie about 4 m under the streets; the model stands on the street's level"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acre-jazzar-mosque",
+      "outside_city": true,
+      "rank": 1268,
+      "group": "acre",
+      "name": "Al-Jazzar Mosque, Acre",
+      "category": "religious sites",
+      "anchor": [
+        32.922798,
+        35.070351
+      ],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [
+          60,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1782,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "acre-jazzar-mosque",
+            "phase": "white"
+          },
+          "caption": "a domed mosque in a garden court by the sea",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El-Jazzar_Mosque (built in 1781 to 1782; 124 steps in the minaret; a green dome; the fountain by the gate, about 1900)",
+            "https://whc.unesco.org/en/list/1042/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the trees"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "acre-jazzar-mosque",
+            "phase": "green"
+          },
+          "caption": "a green-domed mosque with a fountain at its gate",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El-Jazzar_Mosque (built in 1781 to 1782; 124 steps in the minaret; a green dome; the fountain by the gate, about 1900)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the dome was painted, which is only known to be later than the building"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avdat",
+      "outside_city": true,
+      "rank": 1269,
+      "group": "avdat",
+      "name": "Avdat",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.794398,
+        34.773602
+      ],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [
+          194,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "avdat",
+            "phase": "temple"
+          },
+          "caption": "a temple for a king made a god, on the incense road",
+          "top_m": 14.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Avdat",
+            "https://ancient-history-sites.com/sites/abdah/ (the temple of Obodas, 14 by 11 m, of 9 BC; the fortress, about 61 by 43 m with three towers a side; the churches; the tower of 293 to 294)",
+            "https://whc.unesco.org/en/list/1107/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the temple's place on the terrace, its height, the walks and the tents"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "avdat",
+            "phase": "churches"
+          },
+          "caption": "a desert town with a fortress and two churches",
+          "top_m": 15.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Avdat",
+            "https://ancient-history-sites.com/sites/abdah/ (the temple of Obodas, 14 by 11 m, of 9 BC; the fortress, about 61 by 43 m with three towers a side; the churches; the tower of 293 to 294)",
+            "https://www.jewishvirtuallibrary.org/avdat (inscriptions of 542 to 618, and the digs)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the houses and every height"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "avdat",
+            "phase": "ruin"
+          },
+          "caption": "a town left after an earthquake",
+          "top_m": 9.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Avdat",
+            "https://ancient-history-sites.com/sites/abdah/ (the temple of Obodas, 14 by 11 m, of 9 BC; the fortress, about 61 by 43 m with three towers a side; the churches; the tower of 293 to 294)",
+            "Builder's estimates: the year, and how much stood"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "avdat",
+            "phase": "dug"
+          },
+          "caption": "a dug-out town, with vines growing below it again",
+          "top_m": 15.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Avdat",
+            "https://www.jewishvirtuallibrary.org/avdat (inscriptions of 542 to 618, and the digs)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how high the walls were rebuilt; the vines' place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "megiddo",
+      "outside_city": true,
+      "rank": 1270,
+      "group": "megiddo",
+      "name": "Megiddo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.5852,
+        35.1843
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          456,
+          388
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "megiddo",
+            "phase": "altar"
+          },
+          "caption": "a town with a great round altar",
+          "top_m": 19.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tel_Megiddo (the round altar and its temples; gates and palaces; stables for some 450 horses; the shaft, 35 m deep; left about 350 BC; dug from 1903)",
+            "https://whc.unesco.org/en/list/1108/",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
+            "Builder's estimates: the year; the hill's height then; the houses and the wall"
+          ]
+        },
+        {
+          "from": -1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "megiddo",
+            "phase": "palace"
+          },
+          "caption": "a rich town of palaces above the pass",
+          "top_m": 35.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tel_Megiddo (the round altar and its temples; gates and palaces; stables for some 450 horses; the shaft, 35 m deep; left about 350 BC; dug from 1903)",
+            "Builder's estimates: the year; the palaces, the towered temple's height and the houses"
+          ]
+        },
+        {
+          "from": -870,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "megiddo",
+            "phase": "stables"
+          },
+          "caption": "long stables and a gate with six guardrooms",
+          "top_m": 38.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tel_Megiddo (the round altar and its temples; gates and palaces; stables for some 450 horses; the shaft, 35 m deep; left about 350 BC; dug from 1903)",
+            "Builder's estimates: the year; writers disagree on who built them, and on whether they were stables; the houses"
+          ]
+        },
+        {
+          "from": -350,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "megiddo",
+            "phase": "mound"
+          },
+          "caption": "a grassy hill made of old towns",
+          "top_m": 36.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tel_Megiddo (the round altar and its temples; gates and palaces; stables for some 450 horses; the shaft, 35 m deep; left about 350 BC; dug from 1903)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
+            "Builder's estimates: the bushes"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "megiddo",
+            "phase": "dug"
+          },
+          "caption": "a hill cut open to show town under town",
+          "top_m": 36.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tel_Megiddo (the round altar and its temples; gates and palaces; stables for some 450 horses; the shaft, 35 m deep; left about 350 BC; dug from 1903)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
+            "Builder's estimates: where the walls and trees stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bet-guvrin-bell-caves",
+      "outside_city": true,
+      "rank": 1271,
+      "group": "bet-guvrin-bell-caves",
+      "name": "Bell Caves, Bet Guvrin",
+      "category": "Engineering",
+      "anchor": [
+        31.596961,
+        34.900647
+      ],
+      "yaw_deg": 315,
+      "footprint": {
+        "rect": [
+          96,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 16,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bet-guvrin-bell-caves",
+            "phase": "quarry"
+          },
+          "caption": "chalk dug out through small holes, one bell at a time",
+          "top_m": 21.8,
+          "sources": [
+            "https://showcaves.com/english/il/subterranea/Bell.html (about 800 bell caves, 12 to 25 m high, and where they are)",
+            "https://whc.unesco.org/en/list/1370/",
+            "Builder's estimates: the year; each cave's place, size and shape, for no plan was found; the windlasses"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bet-guvrin-bell-caves",
+            "phase": "caves"
+          },
+          "caption": "tall chalk caves lit from holes in their roofs",
+          "top_m": 21.8,
+          "sources": [
+            "https://showcaves.com/english/il/subterranea/Bell.html (about 800 bell caves, 12 to 25 m high, and where they are)",
+            "Builder's estimates: the year; which roofs have fallen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bet-shearim",
+      "outside_city": true,
+      "rank": 1272,
+      "group": "bet-shearim",
+      "name": "Bet She'arim",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.70332,
+        35.12881
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          70,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bet-shearim",
+            "phase": "tombs"
+          },
+          "caption": "burial caves behind triple arches in a hillside",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beit_She%27arim_necropolis (the triple fronts of caves 14 and 20; about 125 coffins in cave 20; dug from 1936)",
+            "https://library.biblicalarchaeology.org/sidebar/beth-shearim/ (the caves in use from the second to the fourth century)",
+            "https://whc.unesco.org/en/list/1471/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the fronts' heights, the hill's shape and the coffins' places"
+          ]
+        },
+        {
+          "from": 352,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bet-shearim",
+            "phase": "buried"
+          },
+          "caption": "the tombs' doors half buried in earth",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beit_She%27arim_necropolis (the triple fronts of caves 14 and 20; about 125 coffins in cave 20; dug from 1936)",
+            "https://library.biblicalarchaeology.org/sidebar/beth-shearim/ (the caves in use from the second to the fourth century)",
+            "Builder's estimates: how deep the earth lay"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bet-shearim",
+            "phase": "dug"
+          },
+          "caption": "triple arches and stone coffins, dug out again",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beit_She%27arim_necropolis (the triple fronts of caves 14 and 20; about 125 coffins in cave 20; dug from 1936)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which coffins stand where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carmel-caves",
+      "outside_city": true,
+      "rank": 1273,
+      "group": "carmel-caves",
+      "name": "Caves of Mount Carmel",
+      "category": "Natural wonders",
+      "anchor": [
+        32.670352,
+        34.966054
+      ],
+      "yaw_deg": 226,
+      "footprint": {
+        "rect": [
+          114,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "carmel-caves",
+            "phase": "fires"
+          },
+          "caption": "caves where people had lived for half a million years",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nahal_Me%27arot_Nature_Reserve (Tabun, el-Wad, Gamal and Skhul; the Natufian village on the terrace; the digs of 1929 to 1934)",
+            "https://whc.unesco.org/en/list/1393/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
+            "Builder's estimates: the start, which is as early as the game's stages go; the cliff's shape and the fires"
+          ]
+        },
+        {
+          "from": -12000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "carmel-caves",
+            "phase": "village"
+          },
+          "caption": "one of the first villages, before farming",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nahal_Me%27arot_Nature_Reserve (Tabun, el-Wad, Gamal and Skhul; the Natufian village on the terrace; the digs of 1929 to 1934)",
+            "Builder's estimates: the year; the huts' number, places and roofs"
+          ]
+        },
+        {
+          "from": -9000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "carmel-caves",
+            "phase": "empty"
+          },
+          "caption": "quiet caves above the plain",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nahal_Me%27arot_Nature_Reserve (Tabun, el-Wad, Gamal and Skhul; the Natufian village on the terrace; the digs of 1929 to 1934)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "carmel-caves",
+            "phase": "dug"
+          },
+          "caption": "caves dug down through half a million years",
+          "top_m": 25.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nahal_Me%27arot_Nature_Reserve (Tabun, el-Wad, Gamal and Skhul; the Natufian village on the terrace; the digs of 1929 to 1934)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the steps left by the digs, the rails and the door"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "church-of-the-nativity",
+      "outside_city": true,
+      "rank": 1274,
+      "group": "church-of-the-nativity",
+      "name": "Church of the Nativity",
+      "category": "religious sites",
+      "anchor": [
+        31.704333,
+        35.207361
+      ],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [
+          90,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 339,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "church-of-the-nativity",
+            "phase": "first"
+          },
+          "caption": "an emperor's church over the cave of Jesus's birth",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Nativity (Constantine's church, dedicated in 339; rebuilt in the sixth century; the Door of Humility; Saint Catherine's; restored from 2013)",
+            "https://whc.unesco.org/en/list/1433/",
+            "Builder's estimates: the first church's outline and heights; only its floor has been found"
+          ]
+        },
+        {
+          "from": 565,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "church-of-the-nativity",
+            "phase": "church"
+          },
+          "caption": "a larger church, still in use today",
+          "top_m": 18.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Nativity (Constantine's church, dedicated in 339; rebuilt in the sixth century; the Door of Humility; Saint Catherine's; restored from 2013)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights and the lamps"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "church-of-the-nativity",
+            "phase": "convents"
+          },
+          "caption": "a church with a door too low to ride through",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Nativity (Constantine's church, dedicated in 339; rebuilt in the sixth century; the Door of Humility; Saint Catherine's; restored from 2013)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the convents' windows and heights"
+          ]
+        },
+        {
+          "from": 1882,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "church-of-the-nativity",
+            "phase": "now"
+          },
+          "caption": "an old church with a new one beside it",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Nativity (Constantine's church, dedicated in 339; rebuilt in the sixth century; the Door of Humility; Saint Catherine's; restored from 2013)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the cloister's columns and Saint Catherine's heights"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "church-of-the-nativity",
+            "phase": "now"
+          },
+          "caption": "an old church with its roof and mosaics mended",
+          "top_m": 22.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Nativity (Constantine's church, dedicated in 339; rebuilt in the sixth century; the Door of Humility; Saint Catherine's; restored from 2013)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hebron-ibrahimi-mosque",
+      "outside_city": true,
+      "rank": 1275,
+      "group": "hebron-ibrahimi-mosque",
+      "name": "Ibrahimi Mosque / Cave of the Patriarchs",
+      "category": "religious sites",
+      "anchor": [
+        31.524789,
+        35.110856
+      ],
+      "yaw_deg": 141,
+      "footprint": {
+        "rect": [
+          62,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -10,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hebron-ibrahimi-mosque",
+            "phase": "walls"
+          },
+          "caption": "huge stone walls round an ancient burial cave",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_the_Patriarchs (Herod's wall; the Byzantine church; the mosque; Saladin's minarets; the Jawli Mosque of 1318 to 1320)",
+            "https://islamicarchitecturalheritage.com/?p=1825 (the wall, 59.28 by 33.97 m, 16 m high and 2.68 m thick, with 48 pilasters)",
+            "https://whc.unesco.org/en/list/1565/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the six monuments inside, whose first look is not known"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hebron-ibrahimi-mosque",
+            "phase": "church"
+          },
+          "caption": "a church inside the great walls",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_the_Patriarchs (Herod's wall; the Byzantine church; the mosque; Saladin's minarets; the Jawli Mosque of 1318 to 1320)",
+            "Builder's estimates: the year; the church, drawn like the later hall; the rooms round the yard"
+          ]
+        },
+        {
+          "from": 640,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hebron-ibrahimi-mosque",
+            "phase": "church"
+          },
+          "caption": "the church becomes a mosque",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_the_Patriarchs (Herod's wall; the Byzantine church; the mosque; Saladin's minarets; the Jawli Mosque of 1318 to 1320)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1188,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hebron-ibrahimi-mosque",
+            "phase": "mosque"
+          },
+          "caption": "a mosque with minarets at the walls' corners",
+          "top_m": 36.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_the_Patriarchs (Herod's wall; the Byzantine church; the mosque; Saladin's minarets; the Jawli Mosque of 1318 to 1320)",
+            "https://islamicarchitecturalheritage.com/?p=1825 (the wall, 59.28 by 33.97 m, 16 m high and 2.68 m thick, with 48 pilasters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the minarets' and the stair's heights; four were built, and the two still standing are shown"
+          ]
+        },
+        {
+          "from": 1320,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hebron-ibrahimi-mosque",
+            "phase": "now"
+          },
+          "caption": "a holy place for Muslims, Jews and Christians",
+          "top_m": 36.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cave_of_the_Patriarchs (Herod's wall; the Byzantine church; the mosque; Saladin's minarets; the Jawli Mosque of 1318 to 1320)",
+            "https://islamicarchitecturalheritage.com/?p=1825 (the wall, 59.28 by 33.97 m, 16 m high and 2.68 m thick, with 48 pilasters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the Jawli Mosque's heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sebastia",
+      "outside_city": true,
+      "rank": 1276,
+      "group": "sebastia",
+      "name": "Sebastia",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.276833,
+        35.189091
+      ],
+      "yaw_deg": 283,
+      "footprint": {
+        "rect": [
+          126,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -875,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sebastia",
+            "phase": "palace"
+          },
+          "caption": "the hilltop palace of the kings of Israel",
+          "top_m": 14.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sebastia,_Nablus (Omri's capital, taken in 721 BC; Herod's Sebaste)",
+            "https://whc.unesco.org/en/list/1809/",
+            "Builder's estimates: the year; the palace's plan, simplified, and every height"
+          ]
+        },
+        {
+          "from": -721,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sebastia",
+            "phase": "burnt"
+          },
+          "caption": "a palace broken when the city fell",
+          "top_m": 5.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sebastia,_Nablus (Omri's capital, taken in 721 BC; Herod's Sebaste)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": -27,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sebastia",
+            "phase": "temple"
+          },
+          "caption": "Herod's temple to the emperor Augustus",
+          "top_m": 31.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sebastia,_Nablus (Omri's capital, taken in 721 BC; Herod's Sebaste)",
+            "https://apcz.umk.pl/ET/article/download/EtudTrav.30.019/12694/33652 (the temple of Augustus: its court of 85 by 74 m, its floor 6 m above, its stair 27 m wide)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the columns' height, the walks round the court and the statue"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sebastia",
+            "phase": "ruin"
+          },
+          "caption": "a temple's stones under fields",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sebastia,_Nablus (Omri's capital, taken in 721 BC; Herod's Sebaste)",
+            "Builder's estimates: the year, and what showed"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sebastia",
+            "phase": "dug"
+          },
+          "caption": "a wide stair to a temple that is gone",
+          "top_m": 11.0,
+          "sources": [
+            "https://apcz.umk.pl/ET/article/download/EtudTrav.30.019/12694/33652 (the temple of Augustus: its court of 85 by 74 m, its floor 6 m above, its stair 27 m wide)",
+            "https://www.biblewalks.com/?p=568 (the digs of 1908 to 1910 and 1931 to 1935)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which columns and trees stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-hilarion",
+      "outside_city": true,
+      "rank": 1277,
+      "group": "saint-hilarion",
+      "name": "Saint Hilarion Monastery",
+      "category": "religious sites",
+      "anchor": [
+        31.447498,
+        34.3664
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          124,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 340,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-hilarion",
+            "phase": "first"
+          },
+          "caption": "a hermit's hut and the first brothers' cells",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Hilarion_Monastery (founded about 340; the churches, the crypt, the baths and the inn; found in 1999)",
+            "https://en.wikipedia.org/wiki/Tell_Umm_el-%27Amr",
+            "https://whc.unesco.org/en/list/1749/",
+            "Builder's estimates: every building; nothing of this first stage is drawn in the sources"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-hilarion",
+            "phase": "monastery"
+          },
+          "caption": "a great monastery with a church, baths and an inn",
+          "top_m": 13.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Hilarion_Monastery (founded about 340; the churches, the crypt, the baths and the inn; found in 1999)",
+            "https://en.wikipedia.org/wiki/Tell_Umm_el-%27Amr",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the rooms' plan, simplified, and every height"
+          ]
+        },
+        {
+          "from": 749,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "saint-hilarion",
+            "phase": "ruin"
+          },
+          "caption": "a monastery shaken down by an earthquake",
+          "top_m": 6.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Hilarion_Monastery (founded about 340; the churches, the crypt, the baths and the inn; found in 1999)",
+            "https://palestine.icomos.org/?p=16131 (the earthquake of 749)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "saint-hilarion",
+            "phase": "gone"
+          },
+          "caption": "buried under sand",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Hilarion_Monastery (founded about 340; the churches, the crypt, the baths and the inn; found in 1999)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "saint-hilarion",
+            "phase": "dug"
+          },
+          "caption": "a monastery's floors found under the sand",
+          "top_m": 7.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Hilarion_Monastery (founded about 340; the churches, the crypt, the baths and the inn; found in 1999)",
+            "https://en.wikipedia.org/wiki/Tell_Umm_el-%27Amr",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high the walls stand; the roof's shape"
+          ]
+        }
+      ]
     }
   ]
 }

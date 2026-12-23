@@ -23443,17 +23443,217 @@
         "fitted": 1,
         "wings": 7
       }
+    },
+    "model-masada": {
+      "first_pack": 3922,
+      "packs": 1,
+      "buildings": 97,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 59,
+        "default": 38
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-acre": {
+      "first_pack": 3923,
+      "packs": 1,
+      "buildings": 5965,
+      "heights": {
+        "reported": 18,
+        "floors": 11,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5935,
+        "default": 87
+      },
+      "street_fits": {
+        "large": 116,
+        "conflicts": 27,
+        "fitted": 23,
+        "wings": 109
+      }
+    },
+    "model-avdat": {
+      "first_pack": 3924,
+      "packs": 1,
+      "buildings": 598,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 466,
+        "default": 132
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-megiddo": {
+      "first_pack": 3925,
+      "packs": 1,
+      "buildings": 6071,
+      "heights": {
+        "reported": 0,
+        "floors": 5,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5917,
+        "default": 151
+      },
+      "street_fits": {
+        "large": 65,
+        "conflicts": 3,
+        "fitted": 1,
+        "wings": 3
+      }
+    },
+    "model-bet-guvrin": {
+      "first_pack": 3926,
+      "packs": 1,
+      "buildings": 1120,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 910,
+        "default": 207
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bet-shearim": {
+      "first_pack": 3927,
+      "packs": 1,
+      "buildings": 12724,
+      "heights": {
+        "reported": 1,
+        "floors": 26,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12465,
+        "default": 265
+      },
+      "street_fits": {
+        "large": 115,
+        "conflicts": 12,
+        "fitted": 12,
+        "wings": 45
+      }
+    },
+    "model-carmel-caves": {
+      "first_pack": 3928,
+      "packs": 1,
+      "buildings": 5820,
+      "heights": {
+        "reported": 0,
+        "floors": 13,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5590,
+        "default": 241
+      },
+      "street_fits": {
+        "large": 97,
+        "conflicts": 8,
+        "fitted": 6,
+        "wings": 30
+      }
+    },
+    "model-nativity": {
+      "first_pack": 3929,
+      "packs": 2,
+      "buildings": 25783,
+      "heights": {
+        "reported": 9,
+        "floors": 68,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 24310,
+        "default": 1453,
+        "podium": 1,
+        "part_height": 10
+      },
+      "street_fits": {
+        "large": 53,
+        "conflicts": 26,
+        "fitted": 17,
+        "wings": 76
+      }
+    },
+    "model-hebron": {
+      "first_pack": 3931,
+      "packs": 2,
+      "buildings": 19893,
+      "heights": {
+        "reported": 0,
+        "floors": 10,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 19137,
+        "default": 766
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 11,
+        "fitted": 7,
+        "wings": 27
+      }
+    },
+    "model-sebastia": {
+      "first_pack": 3933,
+      "packs": 1,
+      "buildings": 7483,
+      "heights": {
+        "reported": 1,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7028,
+        "default": 460
+      },
+      "street_fits": {
+        "large": 10,
+        "conflicts": 4,
+        "fitted": 4,
+        "wings": 12
+      }
+    },
+    "model-saint-hilarion": {
+      "first_pack": 3934,
+      "packs": 3,
+      "buildings": 36977,
+      "heights": {
+        "reported": 1,
+        "floors": 22,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 36800,
+        "default": 170
+      },
+      "street_fits": {
+        "large": 65,
+        "conflicts": 19,
+        "fitted": 9,
+        "wings": 25
+      }
     }
   },
-  "buildings": 52295219,
-  "records": 53230738,
-  "bytes": 460319518,
+  "buildings": 52417750,
+  "records": 53353526,
+  "bytes": 461394477,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 306113,
-    "conflicts": 112884,
-    "fitted": 85634,
-    "wings": 400153
+    "large": 306703,
+    "conflicts": 112994,
+    "fitted": 85713,
+    "wings": 400480
   }
 }
