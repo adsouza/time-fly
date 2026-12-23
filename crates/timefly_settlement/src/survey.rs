@@ -308,6 +308,19 @@ pub enum Layer {
     ModernStreets,
 }
 impl Layer {
+    #[cfg(test)]
+    const ALL: [Layer; 9] = [
+        Self::Buildings,
+        Self::Industry,
+        Self::OsmBuildings,
+        Self::OsmRoads,
+        Self::ModernPiers,
+        Self::HistoricalRoads,
+        Self::ModernRoads,
+        Self::ModernBuildings,
+        Self::ModernStreets,
+    ];
+
     pub fn is_road(self) -> bool {
         matches!(
             self,
@@ -1751,17 +1764,10 @@ mod tests {
     /// Each layer has its own directory, and roads are told apart from buildings.
     #[test]
     fn each_layer_reads_its_own_directory() {
-        use Layer::*;
-        let all = [
-            Buildings,
-            Industry,
-            OsmBuildings,
-            OsmRoads,
-            ModernPiers,
-            HistoricalRoads,
-            ModernRoads,
-            ModernBuildings,
-        ];
+        let all = Layer::ALL;
+        // `ALL` holds each variant once: the last one's number is its length less one.
+        assert_eq!(Layer::ModernStreets as usize + 1, all.len());
+        assert!(all.iter().enumerate().all(|(i, l)| *l as usize == i));
         let dirs: std::collections::HashSet<_> = all.iter().map(|l| l.directory()).collect();
         assert_eq!(dirs.len(), all.len());
         for l in all {

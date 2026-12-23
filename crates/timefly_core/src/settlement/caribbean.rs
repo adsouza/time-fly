@@ -18,8 +18,8 @@
 //!   island's villages build in [`TIMBER_FAMILY`]: the timber house under shingles, the
 //!   thatched *bohío* and *kay*, more under corrugated iron each decade from 1880 and in
 //!   concrete block from 1960 ([`mix`]; Berthelot & Gaumé 1982; Edwards 1980).
-//! - Towns are modern from 1920 (the Greater Antilles, Brazil's coast) or 1950, and
-//!   present-day from 1970 ([`super::styles::REGION_ERA_STYLES`]).
+//! - [`super::styles::REGION_ERA_STYLES`] dates the modern and present-day towns, the Greater
+//!   Antilles' and Brazil's coast's first.
 
 use super::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT,

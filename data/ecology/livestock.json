@@ -41,7 +41,19 @@
     },
     {
       "region": "Near East",
-      "areas": [{"lat": [25, 42], "lon": [25, 60]}],
+      "areas": [
+        {"lat": [25, 42], "lon": [25, 60]},
+        {
+          "lat": [25, 37.4], "lon": [-13.2, 25],
+          "except": [
+            {"lat": [35.95, 37.4], "lon": [-9, -1]},
+            {"lat": [36.45, 37.4], "lon": [12, 25]},
+            {"lat": [35.7, 36.45], "lon": [14, 25]},
+            {"lat": [34.7, 35.75], "lon": [23.4, 25]}
+          ],
+          "note": "The Maghreb, Libya and Egypt's west, without southern Iberia, Sicily, Malta, the Peloponnese and Crete"
+        }
+      ],
       "herds": [
         {
           "animals": ["Sheep", "Goat", "Cattle", "Horse", "Chicken"],
