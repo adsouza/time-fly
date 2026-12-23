@@ -102,6 +102,8 @@ pub struct ShownTile {
     pub layout: Arc<TileLayout>,
     /// Its reservation field (its sites' footprints and paths).
     pub field: Arc<SettlementField>,
+    /// Its buildings laid out for the caps ([`super::pools`]).
+    pub(super) ranking: timefly_settlement::ranking::Ranking,
     /// Its buildings' colliders, one chunk of [`crate::scene::obstacles::BoxObstacles`].
     pub obstacles: Arc<[timefly_core::flight::obstacles::Obstacle]>,
     pub entity: Entity,
