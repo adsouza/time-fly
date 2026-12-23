@@ -51,6 +51,7 @@ import zstandard
 from shapely import affinity
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bake"))
 import bake_metro_grounds as grounds  # noqa: E402
 
 from timefly_bake.log import traced  # noqa: E402

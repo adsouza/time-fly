@@ -40,8 +40,9 @@ import shapely
 import zstandard
 from shapely import affinity
 
-from timefly_bake import overture
-from timefly_bake.log import traced
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bake"))
+from timefly_bake import overture  # noqa: E402
+from timefly_bake.log import traced  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/bakers"))

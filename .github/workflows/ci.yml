@@ -100,10 +100,15 @@ jobs:
             # The real-data tests of the rivers' older courses (RIVER_HISTORY in
             # tools/dev/real-data-tests.sh, about half the core suite's CPU time) run only when
             # the PR touches what draws a river at a past stop: the continental pass and region
-            # rivers, the coarse field under them, the river and lake data, the bake, the build
-            # and these lists.
+            # rivers, the ground under them, the river and lake data, the bake, the build and
+            # these lists.
             rivers=false
-            if grep -qE '^(crates/timefly_core/src/(hydrology|region|surface|geodynamics)/|crates/timefly_core/src/(deep_time|geo|formats)\.rs|crates/timefly_worldgen/|data/hydrology/|data/sources\.json|data/paleodem_ages\.csv|tools/bake/|tools/dev/real-data-tests\.sh|Cargo\.lock|Cargo\.toml|rust-toolchain\.toml|\.github/workflows/ci\.yml)' "$RUNNER_TEMP/files.txt"; then
+            # Any of the core's modules counts but those that no water or ground reads.
+            if grep -E '^crates/timefly_core/src/' "$RUNNER_TEMP/files.txt" \
+              | grep -qvE '^crates/timefly_core/src/(aviation|culture|fauna|flight|landmarks|maritime|render_scale|transport|voxel|works)(/|\.rs)'; then
+              rivers=true
+            fi
+            if grep -qE '^(crates/timefly_worldgen/|data/hydrology/|data/sources\.json|data/paleodem_ages\.csv|tools/bake/|tools/dev/real-data-tests\.sh|Cargo\.lock|Cargo\.toml|rust-toolchain\.toml|\.github/workflows/ci\.yml)' "$RUNNER_TEMP/files.txt"; then
               rivers=true
             fi
             echo "River-history real-data tests: $rivers"
@@ -159,6 +164,12 @@ jobs:
 
       - name: Architecture boundaries
         run: python3 tools/dev/check-architecture.py
+
+      - name: Every ignored test is run somewhere, or says why not
+        run: python3 tools/dev/check-ignored-tests.py
+
+      - name: Tests of the page's own scripts
+        run: node --test tools/dev/test-*.mjs
 
       # CRAP ratchet, PR half (tools/dev/crap.py; the nightly crap.yml adds coverage): no new
       # function over complexity 30, and no function in tools/dev/crap-baseline.csv more complex
