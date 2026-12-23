@@ -18,7 +18,11 @@ in no survey. So an era keeps today's cover (the city was built over by then: ev
 bake holds was, but those an era's `unbuilt` boxes name), and takes its heights from the
 buildings standing today that were built by the era's year (or its `built_by`), a cell's own where they cover
 SURVIVOR_SHARE of it or more, else theirs within NEIGHBOUR_CELLS cells round it (the street's
-other old buildings stand for the ones replaced). Each height is then today's baked one scaled
+other old buildings stand for the ones replaced). A cell with none so near stays empty, unless it
+lies in the era's `built_up_m` (`[[u0, u1], [v0, v1]]` in the plan's frame): streets known to have
+been built over by then, however little is left of them, take the nearest old buildings' heights
+(Midtown of 1900, rebuilt so thoroughly that 200 cells of it lay bare: Tony's report,
+2026-12-23). Each height is then today's baked one scaled
 by the era's share of today's in the footprints' own survey (`scaled_era`) and held to the era's
 `cap_m`; a building taller than any of its year (TALLEST_BY) is left out: a few rows carry the
 year of the building their lot held before.
@@ -44,6 +48,8 @@ FT_M = 0.3048
 SQFT_M2 = FT_M * FT_M
 SURVIVOR_SHARE = 0.3
 NEIGHBOUR_CELLS = 2
+# In streets known to have been built over, old buildings are looked for as far as this.
+BUILT_UP_NEIGHBOUR_CELLS = 12
 # The tallest building in New York by the year it was finished (m, roof): a row taller than
 # its year allows carries the year of the building its lot held before (one dated 1924 stands
 # 435 m on West 57th Street), and is left out.
@@ -88,6 +94,16 @@ def _weighted(h, w, p):
     return h[min(np.searchsorted(cw, p), len(h) - 1)]
 
 
+def _within(by_cell, jj, ii, reach):
+    """The buildings within `reach` cells of cell (jj, ii)."""
+    return [
+        q
+        for dj in range(-reach, reach + 1)
+        for di in range(-reach, reach + 1)
+        for q in by_cell.get((jj + dj, ii + di), [])
+    ]
+
+
 @traced
 def bake_era(plan, era, today, rows):
     frame = Frame(*plan["origin"], plan["yaw_deg"])
@@ -108,6 +124,7 @@ def bake_era(plan, era, today, rows):
     for k in range(len(i)):
         by_cell.setdefault((j[k], i[k]), []).append(k)
     unbuilt = [_frame_box(frame, b) for b in era.get("unbuilt", [])]
+    built_up = era.get("built_up_m")
     out = np.zeros_like(now)
     step = lambda m: min(255, int(round(m / 2.0)))
     for jj in range(nrows):
@@ -124,12 +141,11 @@ def bake_era(plan, era, today, rows):
             if own and ww[own].sum() >= SURVIVOR_SHARE * cover / 250 * cell * cell:
                 k = np.array(own)
             else:
-                k = [
-                    q
-                    for dj in range(-NEIGHBOUR_CELLS, NEIGHBOUR_CELLS + 1)
-                    for di in range(-NEIGHBOUR_CELLS, NEIGHBOUR_CELLS + 1)
-                    for q in by_cell.get((jj + dj, ii + di), [])
-                ]
+                known = built_up and all(lo <= x <= hi for x, (lo, hi) in zip((uc, vc), built_up))
+                for reach in range(NEIGHBOUR_CELLS, (BUILT_UP_NEIGHBOUR_CELLS if known else NEIGHBOUR_CELLS) + 1):
+                    k = _within(by_cell, jj, ii, reach)
+                    if k:
+                        break
                 if not k:
                     continue
                 k = np.array(k)
