@@ -58,6 +58,7 @@ RUN=(
   "timefly_worldgen real_bake_region metro_chronology_places_districts_at_the_occupied_site_elsewhere"
   "timefly_worldgen real_bake_region serdica_stands_dry_above_the_iskar_gorge"
   "timefly_worldgen real_bake_region venice_stands_low_over_its_lagoon"
+  "timefly_worldgen real_bake_region lighthouses_stand_on_their_own_side_of_the_drawn_shore"
   "timefly_worldgen real_bake_region chittagong_has_a_riverside_market_in_1526"
   "timefly_worldgen real_bake_region beirut_has_one_port_landing_in_each_city_layout"
   "timefly_worldgen real_bake_region jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis"
@@ -93,6 +94,7 @@ RUN=(
 # runner can't keep, or cover every case of something CI samples (every_vessel_is_drawn_..., by the
 # owner's choice). A test that holds the data to something else belongs on RUN.
 MANUAL=(
+  "timefly_worldgen real_bake_region rewrite_the_lighthouse_moves"
   "timefly_worldgen real_bake_region every_walrus_haulout_has_a_shore_on_the_real_bake"
   "timefly_worldgen real_bake_region volcanic_region_prep_times"
   "timefly_worldgen real_bake_region ten_ma_channels"
@@ -137,6 +139,7 @@ COST=(
   "metro_chronology_places_districts_at_the_occupied_site_in_the_americas_and_asia 92"
   "serdica_stands_dry_above_the_iskar_gorge 37"
   "venice_stands_low_over_its_lagoon 37"
+  "lighthouses_stand_on_their_own_side_of_the_drawn_shore 30"
   "modern_path_on_the_real_bake 40"
   "the_tigris_ran_past_girsu_and_lagash 193"
   "the_mississippi_ran_down_its_older_courses 183"

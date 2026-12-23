@@ -20,6 +20,9 @@ use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSelection, FrameSource, Timeline};
 use timefly_worldgen::generate::{RegionGenerator, RegionSpec};
 
+#[path = "real_bake_region/lighthouse_shores.rs"]
+mod lighthouse_shores;
+
 /// The real bake: `TIMEFLY_REAL_DATA` (a worktree has none; point it at the main checkout's
 /// `crates/timefly/assets/data`), else this checkout's.
 fn data() -> PathBuf {
@@ -6366,4 +6369,33 @@ fn around(p: bevy_math::DVec2, radius_m: f64) -> impl Iterator<Item = bevy_math:
         .flat_map(move |i| (-n..=n).map(move |j| bevy_math::DVec2::new(i.into(), j.into()) * 5.0))
         .filter(move |d| d.length() <= radius_m)
         .map(move |d| p + d)
+}
+
+/// The ground of the region round `[lat, lon]`, for the lights that stand on it.
+fn drawn_round([lat, lon]: [f64; 2], age: YearsBp) -> lighthouse_shores::Drawn {
+    let hydro = past_pass(age.0 / 1_000.0, true);
+    let climate = baked_region_climate(age.0 / 1_000.0);
+    let (grid, frame, _) = region_grid_with_water(lat, lon, age.0, Some(&hydro), Some(&climate));
+    lighthouse_shores::Drawn { grid, frame }
+}
+
+/// Beachy Head's tower stood on the beach while its place came from the surveyed coastline, which
+/// regions overrule under a cliff (pictures of 2026-12-23).
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn lighthouses_stand_on_their_own_side_of_the_drawn_shore() {
+    let channel = [
+        "north-foreland",
+        "south-foreland",
+        "dungeness",
+        "beachy-head",
+    ];
+    lighthouse_shores::check([50.95, 0.85], &channel, drawn_round);
+}
+
+/// Rewrites `data/landmarks/lighthouses/moved.json` after a change to the shore or the lights.
+#[test]
+#[ignore = "by hand: rewrites moved.json from the real bake and climate"]
+fn rewrite_the_lighthouse_moves() {
+    lighthouse_shores::rewrite(drawn_round);
 }
