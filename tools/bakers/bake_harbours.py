@@ -294,6 +294,8 @@ def bake_box(box, release, cell, cache=None):
     e0 = w0 + (nx - 1) * r
     n0 = s0 + (ny - 1) * r
     land_rows, water_rows = features_for(box["id"], release, w0, s0, e0, n0, cache)
+    if not box.get("named_seas", True):
+        water_rows = [r for r in water_rows if (r["subtype"], r["class"]) != ("physical", "sea")]
     frame = shapely.box(w0 - r, s0 - r, e0 + r, n0 + r)
     water = water_area(land_rows, water_rows, frame, box.get("seeds", []), box.get("exclude", []), box.get("exclude_clear_m", 0.0))
     # Pixel centres at (w0 + k r, s0 + j r), rows south to north.

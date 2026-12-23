@@ -439,6 +439,12 @@ fn no_city_is_one_building_repeated() {
                     station: None,
                     water_tower: false,
                     homesteads: false,
+                    // As `sites_in` lays the thinner outskirts from the 1950s on.
+                    compact: matches!(style, Style::Metro | Style::Modern)
+                        && !city::fabric::builds_garden_suburbs(&c.country)
+                        && year >= city::fabric::GARDEN_SUBURBS_FROM_CE
+                        && per_ha < city::fabric::DENSE_MIN_PER_HA
+                        && town.is_none(),
                     town,
                 };
                 let site = Site {

@@ -27204,17 +27204,186 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-miyajima": {
+      "first_pack": 4208,
+      "packs": 1,
+      "buildings": 12661,
+      "heights": {
+        "reported": 8,
+        "floors": 364,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12291,
+        "default": 12,
+        "podium": 3,
+        "part_floors": 20
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 6,
+        "fitted": 6,
+        "wings": 29
+      }
+    },
+    "model-horyuji": {
+      "first_pack": 4209,
+      "packs": 6,
+      "buildings": 85060,
+      "heights": {
+        "reported": 3064,
+        "floors": 89,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 81966,
+        "default": 15,
+        "part_height": 44
+      },
+      "street_fits": {
+        "large": 199,
+        "conflicts": 32,
+        "fitted": 25,
+        "wings": 121
+      }
+    },
+    "model-nikko": {
+      "first_pack": 4215,
+      "packs": 1,
+      "buildings": 6043,
+      "heights": {
+        "reported": 2,
+        "floors": 76,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5726,
+        "default": 249
+      },
+      "street_fits": {
+        "large": 29,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 14
+      }
+    },
+    "model-hiraizumi": {
+      "first_pack": 4216,
+      "packs": 1,
+      "buildings": 9897,
+      "heights": {
+        "reported": 0,
+        "floors": 104,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9681,
+        "default": 114
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 4
+      }
+    },
+    "model-nachi": {
+      "first_pack": 4217,
+      "packs": 1,
+      "buildings": 2647,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2629,
+        "default": 16
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-asuka": {
+      "first_pack": 4218,
+      "packs": 2,
+      "buildings": 31706,
+      "heights": {
+        "reported": 1,
+        "floors": 171,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 31539,
+        "default": 36
+      },
+      "street_fits": {
+        "large": 73,
+        "conflicts": 14,
+        "fitted": 11,
+        "wings": 52
+      }
+    },
+    "model-munakata": {
+      "first_pack": 4220,
+      "packs": 1,
+      "buildings": 8599,
+      "heights": {
+        "reported": 0,
+        "floors": 40,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8592,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 27,
+        "conflicts": 10,
+        "fitted": 9,
+        "wings": 47
+      }
+    },
+    "model-shuri": {
+      "first_pack": 4221,
+      "packs": 6,
+      "buildings": 84292,
+      "heights": {
+        "reported": 199,
+        "floors": 7037,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 77223,
+        "default": 1,
+        "podium": 66,
+        "part_height": 5,
+        "part_floors": 79
+      },
+      "street_fits": {
+        "large": 296,
+        "conflicts": 69,
+        "fitted": 52,
+        "wings": 290
+      }
+    },
+    "model-aomori": {
+      "first_pack": 4227,
+      "packs": 4,
+      "buildings": 55329,
+      "heights": {
+        "reported": 0,
+        "floors": 37,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 55475,
+        "default": 26,
+        "part_floors": 48
+      },
+      "street_fits": {
+        "large": 194,
+        "conflicts": 62,
+        "fitted": 51,
+        "wings": 262
+      }
     }
   },
-  "buildings": 54832704,
-  "records": 55773846,
-  "bytes": 482338040,
+  "buildings": 55128938,
+  "records": 56070901,
+  "bytes": 484853094,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 314408,
-    "conflicts": 114967,
-    "fitted": 87144,
-    "wings": 406747
+    "large": 315292,
+    "conflicts": 115167,
+    "fitted": 87304,
+    "wings": 407566
   }
 }

@@ -32,6 +32,7 @@ fn footprint(half: u32, built: impl Fn(u32, u32) -> bool) -> CityFootprint {
     let side = half * 2;
     CityFootprint {
         street_style: Default::default(),
+        garden_suburbs: true,
         name: "Test".into(),
         people: 50_000.0,
         people_per_ha: 200.0,

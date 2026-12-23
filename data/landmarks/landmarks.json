@@ -159305,6 +159305,2780 @@
           ]
         }
       ]
+    },
+    {
+      "id": "itsukushima-shrine",
+      "outside_city": true,
+      "rank": 1505,
+      "group": "itsukushima-shrine",
+      "name": "Itsukushima Shrine, Miyajima",
+      "category": "religious sites",
+      "anchor": [
+        34.296524,
+        132.319133
+      ],
+      "yaw_deg": 223,
+      "footprint": {
+        "rect": [
+          170,
+          276
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": -2.5,
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1168,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "itsukushima-shrine",
+            "phase": "taira"
+          },
+          "caption": "the island is holy, so the shrine stands in the sea instead; fly in under the tide's edge",
+          "top_m": 18.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Itsukushima_Shrine (593 by tradition; Taira no Kiyomori's building of 1168; the main hall rebuilt in 1571; the noh stage; the torii of 1875, 16 m high, of camphor wood)",
+            "https://whc.unesco.org/en/list/776",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: that the plan of 1168 was the one we see now; the first torii's size; the roofs' heights"
+          ]
+        },
+        {
+          "from": 1590,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "itsukushima-shrine",
+            "phase": "now"
+          },
+          "caption": "there's a stage in the sea now; when the tide is out, people walk to the gate",
+          "top_m": 18.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Itsukushima_Shrine (593 by tradition; Taira no Kiyomori's building of 1168; the main hall rebuilt in 1571; the noh stage; the torii of 1875, 16 m high, of camphor wood)",
+            "https://whc.unesco.org/en/list/776",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs' heights; the tide, drawn always in; the torii, drawn from the start as it has been since 1875"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horyuji",
+      "outside_city": true,
+      "rank": 1506,
+      "group": "horyuji",
+      "name": "Horyu-ji",
+      "category": "religious sites",
+      "anchor": [
+        34.6143,
+        135.7343
+      ],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [
+          106,
+          138
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          34.6143,
+          135.7343
+        ],
+        "rect": [
+          150,
+          200
+        ],
+        "yaw_deg": 81,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the temple's grounds"
+        ]
+      },
+      "stages": [
+        {
+          "from": 711,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "horyuji",
+            "phase": "first"
+          },
+          "caption": "the first temple here burnt down. This one hasn't, so far",
+          "top_m": 35.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hōryū-ji (607; burnt in 670; rebuilt by about 711; the pagoda, 32.45 m; the golden hall, 18.5 by 15.2 m; the lecture hall)",
+            "https://whc.unesco.org/en/list/660",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, by which it was done; the storeys' heights; the covered way behind the two towers, a straight line"
+          ]
+        },
+        {
+          "from": 990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "horyuji",
+            "phase": "now"
+          },
+          "caption": "the oldest wooden buildings in the world, and still no woodworm has finished them",
+          "top_m": 35.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hōryū-ji (607; burnt in 670; rebuilt by about 711; the pagoda, 32.45 m; the golden hall, 18.5 by 15.2 m; the lecture hall)",
+            "https://whc.unesco.org/en/list/660",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' heights; the year the covered way was joined to the hall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nikko-toshogu",
+      "outside_city": true,
+      "rank": 1507,
+      "group": "nikko-toshogu",
+      "name": "Tosho-gu, Nikko",
+      "category": "religious sites",
+      "anchor": [
+        36.7578,
+        139.5988
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          136,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          36.7578,
+          139.5988
+        ],
+        "rect": [
+          200,
+          280
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the cedar wood round the shrine"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1636,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nikko-toshogu",
+            "phase": "now"
+          },
+          "caption": "five hundred carvings on one gate; look for three monkeys on the plain stable",
+          "top_m": 43.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nikkō_Tōshō-gū (1617; made much larger in 1636; the gate Yōmeimon; the stable with the three monkeys; the temple with the crying dragon)",
+            "https://whc.unesco.org/en/list/913",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the courts' heights; every building's height but the gate's; the colours, much simpler than the real ones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chusonji-konjikido",
+      "outside_city": true,
+      "rank": 1508,
+      "group": "chusonji-konjikido",
+      "name": "Golden Hall, Chuson-ji",
+      "category": "religious sites",
+      "anchor": [
+        39.001356,
+        141.099873
+      ],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [
+          62,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 86,
+        "shoulder_m": 8
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -60,
+            100,
+            92.8,
+            350
+          ],
+          [
+            -380,
+            20,
+            136.0,
+            200
+          ],
+          [
+            -240,
+            -60,
+            128.6,
+            110
+          ],
+          [
+            200,
+            -60,
+            99.8,
+            110
+          ],
+          [
+            100,
+            -20,
+            89.8,
+            150
+          ],
+          [
+            -480,
+            -60,
+            118.0,
+            110
+          ],
+          [
+            -400,
+            -80,
+            135.8,
+            80
+          ],
+          [
+            -360,
+            180,
+            98.1,
+            110
+          ],
+          [
+            -220,
+            40,
+            111.9,
+            150
+          ],
+          [
+            -320,
+            -80,
+            125.3,
+            80
+          ],
+          [
+            220,
+            220,
+            77.9,
+            80
+          ],
+          [
+            -460,
+            160,
+            91.7,
+            110
+          ],
+          [
+            180,
+            100,
+            85.4,
+            110
+          ],
+          [
+            280,
+            -100,
+            84.4,
+            60
+          ],
+          [
+            -240,
+            180,
+            96.1,
+            80
+          ],
+          [
+            -540,
+            40,
+            89.7,
+            80
+          ],
+          [
+            -400,
+            100,
+            130.5,
+            80
+          ],
+          [
+            -160,
+            -40,
+            112.7,
+            80
+          ],
+          [
+            100,
+            60,
+            92.3,
+            60
+          ],
+          [
+            260,
+            260,
+            72.2,
+            45
+          ],
+          [
+            -260,
+            -100,
+            128.6,
+            60
+          ],
+          [
+            -560,
+            -100,
+            82.6,
+            60
+          ],
+          [
+            -520,
+            100,
+            90.5,
+            60
+          ],
+          [
+            -200,
+            -100,
+            115.8,
+            45
+          ],
+          [
+            -460,
+            -100,
+            124.5,
+            60
+          ],
+          [
+            140,
+            -100,
+            92.2,
+            60
+          ],
+          [
+            -560,
+            -40,
+            86.7,
+            60
+          ],
+          [
+            280,
+            -40,
+            72.3,
+            60
+          ],
+          [
+            240,
+            300,
+            63.3,
+            60
+          ],
+          [
+            240,
+            -100,
+            92.8,
+            45
+          ],
+          [
+            340,
+            -100,
+            61.6,
+            45
+          ],
+          [
+            240,
+            20,
+            68.9,
+            60
+          ],
+          [
+            -320,
+            120,
+            110.5,
+            60
+          ],
+          [
+            -160,
+            160,
+            97.8,
+            110
+          ],
+          [
+            -240,
+            300,
+            74.0,
+            60
+          ],
+          [
+            -360,
+            -100,
+            129.5,
+            60
+          ],
+          [
+            -480,
+            60,
+            109.0,
+            60
+          ],
+          [
+            -340,
+            80,
+            130.7,
+            45
+          ],
+          [
+            -420,
+            -20,
+            138.1,
+            45
+          ],
+          [
+            140,
+            200,
+            75.8,
+            60
+          ],
+          [
+            -420,
+            -100,
+            137.1,
+            45
+          ],
+          [
+            -280,
+            240,
+            76.8,
+            60
+          ],
+          [
+            -300,
+            60,
+            122.8,
+            45
+          ],
+          [
+            -560,
+            140,
+            72.2,
+            60
+          ],
+          [
+            -200,
+            -20,
+            121.2,
+            60
+          ],
+          [
+            -180,
+            300,
+            76.8,
+            45
+          ],
+          [
+            80,
+            -80,
+            86.7,
+            45
+          ],
+          [
+            260,
+            160,
+            61.2,
+            45
+          ],
+          [
+            -20,
+            -80,
+            78.8,
+            45
+          ],
+          [
+            320,
+            -60,
+            61.6,
+            45
+          ],
+          [
+            260,
+            220,
+            75.9,
+            45
+          ],
+          [
+            140,
+            80,
+            93.2,
+            45
+          ],
+          [
+            -520,
+            0,
+            100.6,
+            45
+          ],
+          [
+            200,
+            -100,
+            96.7,
+            45
+          ],
+          [
+            80,
+            100,
+            92.8,
+            45
+          ],
+          [
+            -20,
+            -40,
+            85.0,
+            45
+          ],
+          [
+            -520,
+            -100,
+            100.1,
+            45
+          ],
+          [
+            -520,
+            240,
+            68.5,
+            45
+          ],
+          [
+            -580,
+            100,
+            72.8,
+            45
+          ],
+          [
+            -600,
+            0,
+            72.4,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          39.001356,
+          141.099873
+        ],
+        "rect": [
+          110,
+          110
+        ],
+        "yaw_deg": 14,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the cedar wood round the hall"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1124,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chusonji-konjikido",
+            "phase": "gold"
+          },
+          "caption": "a room made of gold, out in the rain",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chūson-ji (the golden hall of 1124, 5.5 m square and 8 m tall; the wooden cover of 1288; the concrete one of 1965; the lords' bodies under the altars)",
+            "https://whc.unesco.org/en/list/1277",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: that it stood in the open until 1288; the altars and gods, much simpler than the real ones"
+          ]
+        },
+        {
+          "from": 1288,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chusonji-konjikido",
+            "phase": "cover"
+          },
+          "caption": "somebody built a house for the house",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chūson-ji (the golden hall of 1124, 5.5 m square and 8 m tall; the wooden cover of 1288; the concrete one of 1965; the lords' bodies under the altars)",
+            "https://whc.unesco.org/en/list/1277",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the cover's size and its door"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chusonji-konjikido",
+            "phase": "now"
+          },
+          "caption": "a new house for the golden one; go in, but don't touch",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chūson-ji (the golden hall of 1124, 5.5 m square and 8 m tall; the wooden cover of 1288; the concrete one of 1965; the lords' bodies under the altars)",
+            "https://whc.unesco.org/en/list/1277",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the new house's height, and the glass inside it, left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nachi-falls",
+      "outside_city": true,
+      "rank": 1509,
+      "group": "nachi-falls",
+      "name": "Nachi Falls",
+      "category": "Natural wonders",
+      "anchor": [
+        33.675019,
+        135.887814
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          150,
+          196
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 466,
+        "shoulder_m": 3
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -60,
+            160,
+            619.8,
+            350
+          ],
+          [
+            260,
+            300,
+            708.1,
+            270
+          ],
+          [
+            -340,
+            -100,
+            691.4,
+            350
+          ],
+          [
+            -240,
+            340,
+            698.3,
+            270
+          ],
+          [
+            -160,
+            -400,
+            631.3,
+            200
+          ],
+          [
+            60,
+            400,
+            689.2,
+            200
+          ],
+          [
+            20,
+            -440,
+            554.2,
+            200
+          ],
+          [
+            -420,
+            200,
+            637.3,
+            200
+          ],
+          [
+            420,
+            140,
+            583.7,
+            200
+          ],
+          [
+            -300,
+            -340,
+            631.9,
+            200
+          ],
+          [
+            -100,
+            480,
+            628.1,
+            150
+          ],
+          [
+            240,
+            80,
+            567.7,
+            150
+          ],
+          [
+            340,
+            220,
+            701.0,
+            110
+          ],
+          [
+            100,
+            120,
+            598.4,
+            110
+          ],
+          [
+            160,
+            -380,
+            511.8,
+            110
+          ],
+          [
+            160,
+            500,
+            612.7,
+            110
+          ],
+          [
+            -40,
+            -260,
+            517.2,
+            150
+          ],
+          [
+            100,
+            240,
+            671.0,
+            110
+          ],
+          [
+            -360,
+            -200,
+            707.6,
+            110
+          ],
+          [
+            460,
+            260,
+            588.5,
+            80
+          ],
+          [
+            -100,
+            -540,
+            529.7,
+            80
+          ],
+          [
+            220,
+            -460,
+            471.6,
+            110
+          ],
+          [
+            40,
+            560,
+            572.9,
+            80
+          ],
+          [
+            -500,
+            100,
+            615.6,
+            80
+          ],
+          [
+            -60,
+            400,
+            662.6,
+            80
+          ],
+          [
+            -60,
+            -420,
+            587.8,
+            80
+          ],
+          [
+            200,
+            360,
+            709.1,
+            80
+          ],
+          [
+            -240,
+            -520,
+            524.0,
+            60
+          ],
+          [
+            -420,
+            -280,
+            631.5,
+            60
+          ],
+          [
+            260,
+            500,
+            572.6,
+            60
+          ],
+          [
+            -140,
+            -40,
+            621.3,
+            45
+          ],
+          [
+            300,
+            120,
+            598.1,
+            60
+          ],
+          [
+            -120,
+            -240,
+            562.6,
+            45
+          ],
+          [
+            -180,
+            -540,
+            521.8,
+            60
+          ],
+          [
+            420,
+            320,
+            604.9,
+            60
+          ],
+          [
+            480,
+            -40,
+            480.0,
+            60
+          ],
+          [
+            80,
+            520,
+            614.6,
+            60
+          ],
+          [
+            -440,
+            340,
+            605.1,
+            60
+          ],
+          [
+            -440,
+            120,
+            644.8,
+            60
+          ],
+          [
+            440,
+            200,
+            609.1,
+            60
+          ],
+          [
+            -300,
+            -500,
+            515.0,
+            45
+          ],
+          [
+            540,
+            0,
+            482.1,
+            80
+          ],
+          [
+            500,
+            320,
+            522.3,
+            45
+          ],
+          [
+            340,
+            -20,
+            492.8,
+            60
+          ],
+          [
+            60,
+            80,
+            600.8,
+            60
+          ],
+          [
+            -60,
+            -500,
+            555.8,
+            60
+          ],
+          [
+            100,
+            580,
+            554.8,
+            45
+          ],
+          [
+            20,
+            220,
+            644.7,
+            60
+          ],
+          [
+            -340,
+            240,
+            658.0,
+            60
+          ],
+          [
+            140,
+            60,
+            574.7,
+            34
+          ],
+          [
+            180,
+            180,
+            644.4,
+            60
+          ],
+          [
+            -260,
+            100,
+            636.8,
+            60
+          ],
+          [
+            -40,
+            -560,
+            507.2,
+            60
+          ],
+          [
+            160,
+            -540,
+            465.7,
+            80
+          ],
+          [
+            -560,
+            140,
+            568.3,
+            45
+          ],
+          [
+            -100,
+            -20,
+            599.1,
+            45
+          ],
+          [
+            140,
+            460,
+            651.3,
+            45
+          ],
+          [
+            -460,
+            -320,
+            563.3,
+            45
+          ],
+          [
+            240,
+            140,
+            605.7,
+            45
+          ],
+          [
+            220,
+            440,
+            636.4,
+            45
+          ],
+          [
+            140,
+            300,
+            688.5,
+            80
+          ],
+          [
+            520,
+            280,
+            519.6,
+            45
+          ],
+          [
+            -120,
+            -500,
+            568.2,
+            45
+          ],
+          [
+            420,
+            260,
+            622.8,
+            45
+          ],
+          [
+            100,
+            -300,
+            486.5,
+            60
+          ],
+          [
+            520,
+            220,
+            536.0,
+            45
+          ],
+          [
+            -440,
+            60,
+            633.8,
+            80
+          ],
+          [
+            -240,
+            -60,
+            682.9,
+            60
+          ],
+          [
+            580,
+            60,
+            484.6,
+            45
+          ],
+          [
+            -20,
+            580,
+            548.7,
+            60
+          ],
+          [
+            320,
+            280,
+            717.6,
+            45
+          ],
+          [
+            -580,
+            80,
+            548.6,
+            45
+          ],
+          [
+            -120,
+            340,
+            674.2,
+            60
+          ],
+          [
+            -500,
+            160,
+            623.9,
+            45
+          ],
+          [
+            -420,
+            300,
+            630.7,
+            45
+          ],
+          [
+            160,
+            -40,
+            487.8,
+            34
+          ],
+          [
+            -380,
+            280,
+            647.9,
+            60
+          ],
+          [
+            -120,
+            -280,
+            570.6,
+            45
+          ],
+          [
+            60,
+            160,
+            617.8,
+            34
+          ],
+          [
+            -180,
+            -40,
+            645.8,
+            45
+          ],
+          [
+            380,
+            300,
+            657.5,
+            34
+          ],
+          [
+            260,
+            -380,
+            461.5,
+            60
+          ],
+          [
+            460,
+            360,
+            539.4,
+            45
+          ],
+          [
+            120,
+            400,
+            692.7,
+            45
+          ],
+          [
+            360,
+            20,
+            521.4,
+            45
+          ],
+          [
+            -460,
+            -240,
+            615.4,
+            34
+          ],
+          [
+            20,
+            520,
+            602.2,
+            45
+          ],
+          [
+            160,
+            -480,
+            487.2,
+            45
+          ],
+          [
+            -460,
+            -360,
+            527.2,
+            34
+          ],
+          [
+            480,
+            0,
+            500.1,
+            45
+          ],
+          [
+            -480,
+            -280,
+            570.4,
+            34
+          ],
+          [
+            360,
+            120,
+            596.6,
+            45
+          ],
+          [
+            280,
+            160,
+            636.6,
+            34
+          ],
+          [
+            -500,
+            320,
+            570.1,
+            34
+          ],
+          [
+            420,
+            -40,
+            474.8,
+            45
+          ],
+          [
+            -540,
+            180,
+            586.5,
+            34
+          ],
+          [
+            240,
+            560,
+            525.8,
+            34
+          ],
+          [
+            -300,
+            60,
+            647.7,
+            60
+          ],
+          [
+            -240,
+            0,
+            664.0,
+            45
+          ],
+          [
+            -140,
+            -580,
+            487.0,
+            34
+          ],
+          [
+            320,
+            -420,
+            445.1,
+            110
+          ],
+          [
+            180,
+            440,
+            647.7,
+            45
+          ],
+          [
+            -200,
+            560,
+            559.7,
+            34
+          ],
+          [
+            260,
+            460,
+            605.3,
+            45
+          ],
+          [
+            -340,
+            -480,
+            509.6,
+            34
+          ],
+          [
+            580,
+            100,
+            489.0,
+            45
+          ],
+          [
+            -100,
+            -200,
+            539.8,
+            34
+          ],
+          [
+            140,
+            580,
+            543.5,
+            34
+          ],
+          [
+            -540,
+            40,
+            576.8,
+            45
+          ],
+          [
+            100,
+            480,
+            643.6,
+            45
+          ],
+          [
+            -20,
+            -340,
+            538.0,
+            45
+          ],
+          [
+            560,
+            200,
+            502.4,
+            34
+          ],
+          [
+            -280,
+            -540,
+            483.5,
+            34
+          ],
+          [
+            100,
+            40,
+            564.0,
+            26
+          ],
+          [
+            -300,
+            -300,
+            647.5,
+            45
+          ],
+          [
+            380,
+            160,
+            642.6,
+            34
+          ],
+          [
+            240,
+            180,
+            645.9,
+            45
+          ],
+          [
+            540,
+            60,
+            503.9,
+            45
+          ],
+          [
+            -440,
+            -400,
+            510.3,
+            34
+          ],
+          [
+            -440,
+            400,
+            568.3,
+            34
+          ],
+          [
+            -160,
+            -260,
+            583.6,
+            45
+          ],
+          [
+            340,
+            80,
+            567.9,
+            45
+          ],
+          [
+            500,
+            180,
+            559.6,
+            34
+          ],
+          [
+            200,
+            120,
+            586.8,
+            45
+          ],
+          [
+            -200,
+            -500,
+            556.9,
+            34
+          ],
+          [
+            -320,
+            120,
+            627.5,
+            80
+          ],
+          [
+            -80,
+            -600,
+            470.0,
+            34
+          ],
+          [
+            -160,
+            0,
+            623.9,
+            34
+          ],
+          [
+            -280,
+            -80,
+            698.9,
+            34
+          ],
+          [
+            0,
+            -600,
+            467.6,
+            34
+          ],
+          [
+            380,
+            340,
+            639.0,
+            34
+          ],
+          [
+            580,
+            160,
+            491.3,
+            34
+          ],
+          [
+            -280,
+            -20,
+            682.2,
+            45
+          ],
+          [
+            240,
+            340,
+            722.2,
+            34
+          ],
+          [
+            340,
+            320,
+            687.1,
+            45
+          ],
+          [
+            0,
+            -160,
+            485.7,
+            34
+          ],
+          [
+            -500,
+            20,
+            608.0,
+            34
+          ],
+          [
+            -280,
+            -480,
+            543.7,
+            34
+          ],
+          [
+            -220,
+            -360,
+            639.1,
+            45
+          ],
+          [
+            20,
+            280,
+            646.2,
+            45
+          ],
+          [
+            -240,
+            540,
+            569.8,
+            34
+          ],
+          [
+            -300,
+            20,
+            667.5,
+            45
+          ],
+          [
+            220,
+            480,
+            604.4,
+            34
+          ],
+          [
+            160,
+            40,
+            555.8,
+            26
+          ],
+          [
+            -400,
+            340,
+            621.8,
+            45
+          ],
+          [
+            260,
+            420,
+            647.4,
+            34
+          ],
+          [
+            -480,
+            300,
+            592.9,
+            34
+          ],
+          [
+            -80,
+            -300,
+            539.5,
+            45
+          ],
+          [
+            -160,
+            -520,
+            546.5,
+            26
+          ],
+          [
+            560,
+            240,
+            491.9,
+            34
+          ],
+          [
+            -480,
+            380,
+            550.8,
+            26
+          ],
+          [
+            320,
+            500,
+            540.8,
+            34
+          ],
+          [
+            -220,
+            520,
+            591.5,
+            34
+          ],
+          [
+            420,
+            380,
+            567.1,
+            34
+          ],
+          [
+            -560,
+            100,
+            567.3,
+            34
+          ],
+          [
+            140,
+            -60,
+            481.7,
+            34
+          ],
+          [
+            120,
+            560,
+            570.9,
+            26
+          ],
+          [
+            120,
+            40,
+            557.8,
+            26
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          33.675019,
+          135.887814
+        ],
+        "rect": [
+          240,
+          270
+        ],
+        "yaw_deg": 60,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the old forest that nobody may cut"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nachi-falls",
+            "phase": "old"
+          },
+          "caption": "a river steps off a mountain",
+          "top_m": 161.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nachi_Falls (133 m high and 13 m wide; worshipped as a god; the rope across it)",
+            "https://whc.unesco.org/en/list/1142",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the cliff's shape; the pool; the boulders"
+          ]
+        },
+        {
+          "from": 907,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "nachi-falls",
+            "phase": "now"
+          },
+          "caption": "the waterfall is the god, so the shrine is only a gate to look through",
+          "top_m": 161.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nachi_Falls (133 m high and 13 m wide; worshipped as a god; the rope across it)",
+            "https://whc.unesco.org/en/list/1142",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, that of the first retired emperor's pilgrimage to Kumano; the gate's, the terrace's and the red stage's places and sizes; the cliff's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ishibutai-kofun",
+      "outside_city": true,
+      "rank": 1510,
+      "group": "ishibutai-kofun",
+      "name": "Ishibutai Kofun, Asuka",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.4668,
+        135.8262
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          88,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          34.4668,
+          135.8262
+        ],
+        "rect": [
+          130,
+          130
+        ],
+        "yaw_deg": 120,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the grass round the grave"
+        ]
+      },
+      "stages": [
+        {
+          "from": 626,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ishibutai-kofun",
+            "phase": "hill"
+          },
+          "caption": "a very important man is under here, with a moat so nobody gets in",
+          "top_m": 12.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ishibutai_Kofun (the room, 7.6 m long, 3.5 m wide and 4.7 m high, of 30 stones; the ceiling stones, 77 and 64 tons; perhaps the grave of Soga no Umako, who died in 626; dug in 1933 to 1935)",
+            "https://whc.unesco.org/en/list/1757",
+            "Builder's estimates: the year, that of Soga no Umako's death; the hill's shape and height, which nobody knows; the way it faces"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ishibutai-kofun",
+            "phase": "bare"
+          },
+          "caption": "the hill has gone. The stones didn't notice",
+          "top_m": 8.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ishibutai_Kofun (the room, 7.6 m long, 3.5 m wide and 4.7 m high, of 30 stones; the ceiling stones, 77 and 64 tons; perhaps the grave of Soga no Umako, who died in 626; dug in 1933 to 1935)",
+            "https://whc.unesco.org/en/list/1757",
+            "Builder's estimates: the year, by which the earth had gone; the fields round it"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ishibutai-kofun",
+            "phase": "now"
+          },
+          "caption": "seventy-seven tons of roof; go in underneath",
+          "top_m": 8.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ishibutai_Kofun (the room, 7.6 m long, 3.5 m wide and 4.7 m high, of 30 stones; the ceiling stones, 77 and 64 tons; perhaps the grave of Soga no Umako, who died in 626; dug in 1933 to 1935)",
+            "https://whc.unesco.org/en/list/1757",
+            "Builder's estimates: the stones' shapes; the way it faces; the bank and the cherry trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "munakata-hetsumiya",
+      "outside_city": true,
+      "rank": 1511,
+      "group": "munakata-hetsumiya",
+      "name": "Hetsu-miya, Munakata",
+      "category": "religious sites",
+      "anchor": [
+        33.83111,
+        130.51435
+      ],
+      "yaw_deg": 228,
+      "footprint": {
+        "rect": [
+          74,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          33.83111,
+          130.51435
+        ],
+        "rect": [
+          110,
+          130
+        ],
+        "yaw_deg": 228,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the shrine's wood"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1590,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "munakata-hetsumiya",
+            "phase": "now"
+          },
+          "caption": "her island is out at sea and nobody may land on it, so come to see her here",
+          "top_m": 20.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Munakata_Taisha (Hetsu-miya on the shore; the main hall of 1578 and the hall of worship of 1590; Okinoshima, closed to visitors)",
+            "https://whc.unesco.org/en/list/1535",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs' heights; the fence, the gate and the holy oak"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shuri-castle",
+      "outside_city": true,
+      "rank": 1512,
+      "group": "shuri-castle",
+      "name": "Shuri Castle",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        26.217,
+        127.7191
+      ],
+      "yaw_deg": 170,
+      "footprint": {
+        "rect": [
+          170,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 121,
+        "shoulder_m": 6
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            140,
+            0,
+            124.2,
+            350
+          ],
+          [
+            -120,
+            40,
+            121.4,
+            350
+          ],
+          [
+            180,
+            -320,
+            128.8,
+            270
+          ],
+          [
+            400,
+            -60,
+            123.0,
+            270
+          ],
+          [
+            260,
+            300,
+            114.5,
+            270
+          ],
+          [
+            -60,
+            360,
+            106.1,
+            270
+          ],
+          [
+            -360,
+            180,
+            106.2,
+            200
+          ],
+          [
+            380,
+            160,
+            119.2,
+            200
+          ],
+          [
+            -20,
+            -120,
+            120.4,
+            150
+          ],
+          [
+            360,
+            -260,
+            114.6,
+            150
+          ],
+          [
+            -260,
+            300,
+            102.4,
+            200
+          ],
+          [
+            -40,
+            -280,
+            93.5,
+            110
+          ],
+          [
+            -280,
+            100,
+            116.5,
+            110
+          ],
+          [
+            -120,
+            -80,
+            120.8,
+            80
+          ],
+          [
+            100,
+            220,
+            115.0,
+            110
+          ],
+          [
+            -420,
+            100,
+            109.0,
+            60
+          ],
+          [
+            -440,
+            20,
+            81.5,
+            110
+          ],
+          [
+            280,
+            80,
+            129.2,
+            80
+          ],
+          [
+            400,
+            -380,
+            90.6,
+            80
+          ],
+          [
+            100,
+            340,
+            107.9,
+            150
+          ],
+          [
+            80,
+            -220,
+            122.2,
+            80
+          ],
+          [
+            -520,
+            140,
+            80.5,
+            80
+          ],
+          [
+            480,
+            -280,
+            90.4,
+            80
+          ],
+          [
+            200,
+            60,
+            131.7,
+            60
+          ],
+          [
+            540,
+            120,
+            93.3,
+            80
+          ],
+          [
+            -180,
+            -180,
+            97.8,
+            60
+          ],
+          [
+            -180,
+            60,
+            126.2,
+            60
+          ],
+          [
+            520,
+            240,
+            91.3,
+            60
+          ],
+          [
+            -160,
+            0,
+            126.7,
+            45
+          ],
+          [
+            360,
+            -180,
+            120.6,
+            80
+          ],
+          [
+            -180,
+            220,
+            110.4,
+            80
+          ],
+          [
+            80,
+            -500,
+            87.2,
+            60
+          ],
+          [
+            80,
+            -400,
+            114.2,
+            60
+          ],
+          [
+            20,
+            -280,
+            105.0,
+            60
+          ],
+          [
+            300,
+            -440,
+            99.2,
+            60
+          ],
+          [
+            280,
+            -160,
+            120.5,
+            150
+          ],
+          [
+            140,
+            520,
+            83.0,
+            80
+          ],
+          [
+            -260,
+            480,
+            81.6,
+            80
+          ],
+          [
+            -460,
+            300,
+            80.4,
+            60
+          ],
+          [
+            -140,
+            -260,
+            81.6,
+            60
+          ],
+          [
+            480,
+            320,
+            88.7,
+            60
+          ],
+          [
+            -520,
+            240,
+            76.4,
+            60
+          ],
+          [
+            -40,
+            280,
+            110.9,
+            60
+          ],
+          [
+            -400,
+            -60,
+            80.2,
+            60
+          ],
+          [
+            80,
+            100,
+            120.6,
+            60
+          ],
+          [
+            460,
+            -340,
+            85.8,
+            60
+          ],
+          [
+            340,
+            -380,
+            101.5,
+            60
+          ],
+          [
+            -360,
+            60,
+            104.0,
+            45
+          ],
+          [
+            80,
+            -140,
+            117.9,
+            110
+          ],
+          [
+            140,
+            -380,
+            128.4,
+            60
+          ],
+          [
+            100,
+            -280,
+            126.3,
+            60
+          ],
+          [
+            -420,
+            360,
+            76.7,
+            60
+          ],
+          [
+            -460,
+            120,
+            95.8,
+            45
+          ],
+          [
+            120,
+            -540,
+            79.4,
+            60
+          ],
+          [
+            360,
+            -460,
+            81.4,
+            45
+          ],
+          [
+            -260,
+            200,
+            108.7,
+            80
+          ],
+          [
+            -520,
+            60,
+            73.2,
+            60
+          ],
+          [
+            0,
+            240,
+            108.4,
+            80
+          ],
+          [
+            -380,
+            120,
+            110.7,
+            45
+          ],
+          [
+            300,
+            -300,
+            119.5,
+            45
+          ],
+          [
+            100,
+            480,
+            89.5,
+            45
+          ],
+          [
+            160,
+            60,
+            129.6,
+            45
+          ],
+          [
+            480,
+            -220,
+            97.4,
+            45
+          ],
+          [
+            -140,
+            -140,
+            107.2,
+            45
+          ],
+          [
+            20,
+            -340,
+            100.9,
+            45
+          ],
+          [
+            -340,
+            460,
+            75.7,
+            60
+          ],
+          [
+            300,
+            -500,
+            82.2,
+            45
+          ],
+          [
+            220,
+            520,
+            84.5,
+            80
+          ],
+          [
+            200,
+            200,
+            115.1,
+            80
+          ],
+          [
+            320,
+            120,
+            125.8,
+            45
+          ],
+          [
+            -220,
+            460,
+            88.7,
+            45
+          ],
+          [
+            -200,
+            20,
+            124.9,
+            45
+          ],
+          [
+            80,
+            -460,
+            96.6,
+            45
+          ],
+          [
+            -400,
+            40,
+            90.1,
+            45
+          ],
+          [
+            560,
+            200,
+            84.1,
+            45
+          ],
+          [
+            300,
+            -380,
+            110.0,
+            45
+          ],
+          [
+            -120,
+            -40,
+            122.6,
+            45
+          ],
+          [
+            -20,
+            -240,
+            100.5,
+            45
+          ],
+          [
+            140,
+            460,
+            92.5,
+            45
+          ],
+          [
+            100,
+            160,
+            115.2,
+            45
+          ],
+          [
+            360,
+            100,
+            123.7,
+            45
+          ],
+          [
+            280,
+            -340,
+            119.6,
+            45
+          ],
+          [
+            -480,
+            80,
+            83.3,
+            45
+          ],
+          [
+            -480,
+            160,
+            88.6,
+            45
+          ],
+          [
+            520,
+            180,
+            93.6,
+            45
+          ],
+          [
+            540,
+            -240,
+            82.9,
+            45
+          ],
+          [
+            200,
+            -380,
+            128.9,
+            45
+          ],
+          [
+            -560,
+            200,
+            70.3,
+            45
+          ],
+          [
+            240,
+            -460,
+            102.8,
+            45
+          ],
+          [
+            500,
+            280,
+            89.9,
+            45
+          ],
+          [
+            -380,
+            420,
+            75.5,
+            60
+          ],
+          [
+            -220,
+            -160,
+            95.4,
+            45
+          ],
+          [
+            100,
+            -340,
+            124.3,
+            45
+          ],
+          [
+            -500,
+            200,
+            81.7,
+            45
+          ],
+          [
+            -420,
+            320,
+            83.9,
+            45
+          ],
+          [
+            180,
+            -560,
+            74.8,
+            45
+          ],
+          [
+            -80,
+            -120,
+            120.1,
+            45
+          ],
+          [
+            -120,
+            -300,
+            80.5,
+            45
+          ],
+          [
+            80,
+            -560,
+            74.9,
+            45
+          ],
+          [
+            240,
+            -520,
+            82.1,
+            45
+          ],
+          [
+            -120,
+            -220,
+            86.4,
+            45
+          ],
+          [
+            440,
+            340,
+            92.7,
+            45
+          ],
+          [
+            -200,
+            520,
+            80.4,
+            45
+          ],
+          [
+            -340,
+            420,
+            81.4,
+            45
+          ],
+          [
+            -60,
+            220,
+            109.1,
+            45
+          ],
+          [
+            360,
+            220,
+            121.8,
+            45
+          ],
+          [
+            -520,
+            300,
+            69.9,
+            45
+          ],
+          [
+            -160,
+            -40,
+            120.1,
+            45
+          ],
+          [
+            40,
+            -160,
+            120.0,
+            45
+          ],
+          [
+            420,
+            60,
+            118.8,
+            45
+          ],
+          [
+            -480,
+            240,
+            82.7,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.217,
+          127.7191
+        ],
+        "rect": [
+          210,
+          220
+        ],
+        "yaw_deg": 170,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the slopes under the castle's walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1429,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shuri-castle",
+            "phase": "shingled"
+          },
+          "caption": "one king for all the islands now, and this is his house",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shuri_Castle (burnt in 1453, 1660, 1709, 1945 and 2019; the university here from 1950; rebuilt in 1992)",
+            "https://whc.unesco.org/en/list/972",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, that of the kingdom's union; the hall's look before it had tiles; the other houses, as they were later"
+          ]
+        },
+        {
+          "from": 1715,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "shuri-castle",
+            "phase": "now"
+          },
+          "caption": "burnt and built again, with red tiles and more dragons",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shuri_Castle (burnt in 1453, 1660, 1709, 1945 and 2019; the university here from 1950; rebuilt in 1992)",
+            "https://whc.unesco.org/en/list/972",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the roofs' heights; the houses behind the hall; the outer walls, left out"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "shuri-castle",
+            "phase": "campus"
+          },
+          "caption": "a war took the castle; students moved in",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shuri_Castle (burnt in 1453, 1660, 1709, 1945 and 2019; the university here from 1950; rebuilt in 1992)",
+            "https://whc.unesco.org/en/list/972",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the university's buildings, their places and their heights; how much of the wall was left"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "shuri-castle",
+            "phase": "works"
+          },
+          "caption": "carpenters on every beam",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shuri_Castle (burnt in 1453, 1660, 1709, 1945 and 2019; the university here from 1950; rebuilt in 1992)",
+            "https://whc.unesco.org/en/list/972",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the frame and the shed over it, as they were in 1991"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "shuri-castle",
+            "phase": "now"
+          },
+          "caption": "the dragons are back, thirty-three of them",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shuri_Castle (burnt in 1453, 1660, 1709, 1945 and 2019; the university here from 1950; rebuilt in 1992)",
+            "https://whc.unesco.org/en/list/972",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the roofs' heights; the houses behind the hall, which came later"
+          ]
+        },
+        {
+          "from": 2025,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "shuri-castle",
+            "phase": "now"
+          },
+          "caption": "burnt again in 2019 and finished again; that's five times",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shuri_Castle (burnt in 1453, 1660, 1709, 1945 and 2019; the university here from 1950; rebuilt in 1992)",
+            "https://www.ryukyu.com/shuri-castle (the hall finished again and open since November 2026)",
+            "https://whc.unesco.org/en/list/972",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year for the outside of the hall; the roofs' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sannai-maruyama",
+      "outside_city": true,
+      "rank": 1513,
+      "group": "sannai-maruyama",
+      "name": "Sannai-Maruyama",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        40.811675,
+        140.697215
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          142
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          40.811675,
+          140.697215
+        ],
+        "rect": [
+          230,
+          210
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the grass and trees of the site"
+        ]
+      },
+      "stages": [
+        {
+          "from": -3900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sannai-maruyama",
+            "phase": "first"
+          },
+          "caption": "a village by the sea, with chestnuts; nobody grows rice yet",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sannai-Maruyama_Site (about 3900 to 2200 BC; the longhouse, 32 m long; the six posts, a metre thick and 4.2 m apart; found in 1992)",
+            "https://whc.unesco.org/en/list/1632",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' number and places; the longhouse's size then"
+          ]
+        },
+        {
+          "from": -2600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sannai-maruyama",
+            "phase": "posts"
+          },
+          "caption": "six tree trunks a metre thick, and nobody will ever know why",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sannai-Maruyama_Site (about 3900 to 2200 BC; the longhouse, 32 m long; the six posts, a metre thick and 4.2 m apart; found in 1992)",
+            "https://whc.unesco.org/en/list/1632",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's three floors, as it was rebuilt; the houses' number and places"
+          ]
+        },
+        {
+          "from": -2200,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "sannai-maruyama",
+            "phase": null
+          },
+          "caption": "it got colder and everyone left",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sannai-Maruyama_Site (about 3900 to 2200 BC; the longhouse, 32 m long; the six posts, a metre thick and 4.2 m apart; found in 1992)",
+            "https://whc.unesco.org/en/list/1632"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sannai-maruyama",
+            "phase": "now"
+          },
+          "caption": "they were going to build a baseball field here. They changed their minds",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sannai-Maruyama_Site (about 3900 to 2200 BC; the longhouse, 32 m long; the six posts, a metre thick and 4.2 m apart; found in 1992)",
+            "https://whc.unesco.org/en/list/1632",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of the new houses; the floors, which are a guess of the builders' too"
+          ]
+        }
+      ]
     }
   ]
 }

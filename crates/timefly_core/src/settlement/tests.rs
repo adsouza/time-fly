@@ -4447,6 +4447,7 @@ fn garden_suburbs_keep_a_few_yard_trees_and_no_wild_cover() {
         station: None,
         water_tower: false,
         homesteads: false,
+        compact: false,
         town: None,
     };
     let basis = g.spec.frame().basis();
@@ -4821,12 +4822,18 @@ fn no_hamlet_stands_on_karachis_airport_grounds() {
     }
 }
 
-/// Karachi's districts build with the dense family at both modern stops, London's do not.
+/// Karachi's districts build with the dense family at both modern stops, London's do not; nor do
+/// Bangkok's and Nairobi's build American suburbs, thin as they are ([`fabric::suburbs`]).
 #[test]
 fn karachis_districts_build_dense_and_londons_do_not() {
     for (lat, lon, year, dense) in [
         (24.86, 67.02, 1991, true),
         (24.86, 67.02, 2026, true),
+        (13.75, 100.50, 1974, true),
+        (13.75, 100.50, 1991, true),
+        (-1.286, 36.82, 1974, true),
+        (-1.286, 36.82, 1991, true),
+        (-1.286, 36.82, 2026, true),
         (51.51, -0.12, 2026, false),
     ] {
         let g = grid_at_age(
@@ -5188,6 +5195,7 @@ fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
         station: None,
         water_tower: false,
         homesteads: false,
+        compact: false,
         town: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
@@ -5251,6 +5259,7 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
         station: None,
         water_tower: false,
         homesteads: false,
+        compact: false,
         town: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
@@ -6169,6 +6178,9 @@ fn only_thin_post_war_metros_paint_garden_suburbs_to_the_horizon() {
         ("Atlanta", 33.935, -84.360, 1991.0, true),
         ("London", 51.400, 0.015, 2026.0, true),
         ("Karachi", 24.900, 67.080, 2026.0, false),
+        ("Bangkok", 13.750, 100.500, 1991.0, false),
+        ("Nairobi", -1.286, 36.820, 1991.0, false),
+        ("Johannesburg", -26.200, 28.040, 1991.0, true),
         ("Houston", 29.785, -95.740, 1929.0, false),
         ("Houston", 29.785, -95.740, 1950.0, false),
     ] {
@@ -6212,6 +6224,7 @@ fn partial_district_emits_only_built_cell_runs() {
         station: None,
         water_tower: false,
         homesteads: false,
+        compact: false,
         town: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);

@@ -845,6 +845,7 @@ mod tests {
             station: None,
             water_tower: false,
             homesteads: false,
+            compact: false,
             town: None,
         };
         let site = Site {
@@ -1307,6 +1308,7 @@ mod tests {
             station: None,
             water_tower: false,
             homesteads: false,
+            compact: false,
             town: None,
         };
         let site = Site {
