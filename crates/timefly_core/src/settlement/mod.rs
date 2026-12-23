@@ -359,34 +359,62 @@ const FARMING_WORDS: [&str; 8] = [
 
 /// Whether a chronology entry starts farming where it captions.
 fn starts_farming(kind: EntryKind, name: &str) -> bool {
-    let name = name.to_lowercase();
-    // The Saladoid chronology row marks the spread of horticultural settlements.
-    (kind == EntryKind::Civilization && name == "saladoid")
-        || kind == EntryKind::Technology
-            && (name.contains("farming") || FARMING_WORDS.iter().any(|w| name == *w))
+    match kind {
+        // The Saladoid chronology row marks the spread of horticultural settlements.
+        EntryKind::Civilization => name.eq_ignore_ascii_case("saladoid"),
+        EntryKind::Technology => {
+            let name = name.to_lowercase();
+            name.contains("farming") || FARMING_WORDS.contains(&name.as_str())
+        }
+        _ => false,
+    }
 }
 
-/// The age of the oldest farming entry captioned over a region containing `geo`, if any (D7's
-/// "the region's first farming entry"). Older ages there have only camps unless the land use
-/// shows cropland.
-pub fn first_farming(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Option<YearsBp> {
-    if regions
-        .id("arctic")
-        .is_some_and(|r| regions.contains(r, geo))
-    {
-        return None;
+/// When farming starts in each region that a farming entry captions over, for reading at many
+/// places ([`FarmingStarts::at`]).
+pub struct FarmingStarts<'a> {
+    regions: &'a Regions,
+    arctic: Option<crate::culture::RegionId>,
+    /// Each region once, at its oldest entry, oldest first.
+    starts: Vec<(crate::culture::RegionId, YearsBp)>,
+}
+
+impl<'a> FarmingStarts<'a> {
+    pub fn new(chron: &Chronology, regions: &'a Regions) -> Self {
+        let mut starts: Vec<(crate::culture::RegionId, YearsBp)> = Vec::new();
+        // The chronology runs oldest first.
+        for e in chron.entries() {
+            if starts_farming(e.kind, &e.name)
+                && let Some(r) = regions.id(&e.polygon)
+                && !starts.iter().any(|s| s.0 == r)
+            {
+                starts.push((r, e.game_age));
+            }
+        }
+        FarmingStarts {
+            regions,
+            arctic: regions.id("arctic"),
+            starts,
+        }
     }
-    chron
-        .entries()
-        .iter()
-        .filter(|e| starts_farming(e.kind, &e.name))
-        .filter(|e| {
-            regions
-                .id(&e.polygon)
-                .is_some_and(|r| regions.contains(r, geo))
-        })
-        .map(|e| e.game_age)
-        .max_by(|a, b| a.0.total_cmp(&b.0))
+
+    /// The age of the oldest farming entry captioned over a region containing `geo`, if any
+    /// (D7's "the region's first farming entry"). Older ages there have only camps unless the
+    /// land use shows cropland.
+    pub fn at(&self, geo: GeoDir) -> Option<YearsBp> {
+        if self.arctic.is_some_and(|r| self.regions.contains(r, geo)) {
+            return None;
+        }
+        self.starts
+            .iter()
+            .find(|(r, _)| self.regions.contains(*r, geo))
+            .map(|s| s.1)
+    }
+}
+
+/// [`FarmingStarts::at`] one place.
+pub fn first_farming(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Option<YearsBp> {
+    FarmingStarts::new(chron, regions).at(geo)
 }
 
 /// Boats moored by a village, a market town and a town.

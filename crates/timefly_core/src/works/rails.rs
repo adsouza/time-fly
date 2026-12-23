@@ -1,8 +1,8 @@
 //! The ground a railway takes in a region: its track and the airfields' strips that cut it.
 //! Trees whose crowns would reach the track, and buildings on a surveyed track, are not placed.
 use crate::aviation::Strip;
+use crate::cell_map::CellMap;
 use bevy_math::{DVec2, DVec3, Vec3Swizzles};
-use std::collections::HashMap;
 
 /// The widest a drawn track bed reaches either side of its centreline (m).
 pub const MAX_HALF_WIDTH: f64 = 5.;
@@ -16,7 +16,7 @@ pub const BIN: f64 = 128.;
 pub struct RailClearance {
     /// The region's airfield strips: no track is laid and nothing is placed on them.
     pub airfields: Vec<Strip>,
-    bins: HashMap<(i32, i32), Vec<RailSegment>>,
+    bins: CellMap<(i32, i32), Vec<RailSegment>>,
     has_survey: bool,
 }
 

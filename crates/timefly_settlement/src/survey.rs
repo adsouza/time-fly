@@ -8,6 +8,7 @@ use std::{
 
 use crate::prelude::*;
 use serde::Deserialize;
+use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::{YearCe, YearsBp};
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
@@ -469,11 +470,11 @@ pub struct Inputs {
     // Project only after OHM, streets and existing skyline roofs are indexed.
     pub modern: Vec<Arc<Frame>>,
     next: usize,
-    styles: HashMap<u64, (u8, u8)>,
+    styles: CellMap<u64, (u8, u8)>,
     // Freeze the ground supplied by higher priority sources before adding OSM.
     prior: Option<Arc<SurveyGround>>,
     // A terminal and its deck can be projected in separate batches of a frame.
-    pier_levels: HashMap<u64, f32>,
+    pier_levels: CellMap<u64, f32>,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -503,7 +504,7 @@ pub struct Survey {
     // Only the rendered land triangles, never the deck or its bounding box.
     pub shore: Arc<SurveyGround<f32>>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
-    pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
+    pub chunks: Arc<CellMap<(i32, i32), Chunk>>,
     pub detail: crate::reach::TileDetail,
     pub roofs: Arc<crate::mapped_roofs::RoofPages>,
     painted_blocks: timefly_core::settlement::city::survey::MappedCoverage,

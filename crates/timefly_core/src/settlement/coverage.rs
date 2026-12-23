@@ -27,7 +27,7 @@ use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
 use crate::landuse::Arrival;
 
 use super::styles::{style_cell, style_regions};
-use super::{Style, Tier, first_farming};
+use super::{FarmingStarts, Style, Tier};
 
 /// An era band of the coverage table (Task 16).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -243,7 +243,7 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
 pub struct RegionProfile {
     /// The oldest age at which the arrival table has people somewhere in the region.
     pub arrival: Option<YearsBp>,
-    /// The oldest farming entry captioned over any of its ground ([`first_farming`]).
+    /// The oldest farming entry captioned over any of its ground ([`FarmingStarts`]).
     pub first_farming: Option<YearsBp>,
 }
 
@@ -343,9 +343,9 @@ pub fn region_profile(
     } else {
         &samples.interior
     };
+    let farming = FarmingStarts::new(chron, regions);
     for &(lat, lon) in farm {
-        let geo = latlon_to_geo(lat, lon);
-        profile.first_farming = older(profile.first_farming, first_farming(chron, regions, geo));
+        profile.first_farming = older(profile.first_farming, farming.at(latlon_to_geo(lat, lon)));
     }
     profile
 }

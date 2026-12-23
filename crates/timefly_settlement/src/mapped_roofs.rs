@@ -1,6 +1,6 @@
 //! Terrain paint from the dated OHM cap triangles and skyline footprints used by the meshes.
 //! A 12 m survey cell holds sixteen 3 m roof samples. Only occupied 192 m pages are uploaded.
-use std::collections::{HashMap, HashSet};
+use timefly_core::cell_map::{CellMap, CellSet};
 
 use crate::prelude::*;
 use timefly_core::region::land_cover::Cover;
@@ -24,10 +24,10 @@ pub type Page = [u32; (PAGE * PAGE) as usize];
 
 #[derive(Debug, Default, Clone)]
 pub struct RoofPages {
-    pub pages: HashMap<PageKey, Box<Page>>,
+    pub pages: CellMap<PageKey, Box<Page>>,
     // Only a directory flag per 192 m page. Streets need no roof samples
     // and must not claim a roof cell or evict crops from open countryside.
-    streets: HashSet<PageKey>,
+    streets: CellSet<PageKey>,
 }
 
 impl RoofPages {
