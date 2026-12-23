@@ -1646,10 +1646,10 @@ output (a few MB) is committed in `crates/timefly/assets/landuse/`; the HYDE fil
 never in the repository. `packaging/stage_landuse.py` copies the committed steps into Pages and
 the Linux packages and fails a build without all of them.
 
-**Steps.** 27 of D6's 33: 10,000 BCE to 0 by 1,000 years, 100 to 1100 CE by 100, then 1500, 1600,
-1900, 1950 and 2023 CE. The original bake omitted 1200–1400, 1700, 1800 and 2000 CE.
-The core interpolates 1776 between 1600 and 1900, 1929 between 1900 and 1950, and
-1991 between 1950 and 2023.
+**Steps.** 33: 10,000 BCE to 0 by 1,000 years, 100 to 1800 CE by 100, then 1850, 1900, 1950 and
+2023 CE. The core interpolates between the two steps round a stop: 1776 between 1700 and 1800, 1929
+between 1900 and 1950, and 1991 between 1950 and 2023. HYDE has a step at 2000 CE too, which is not
+baked: with it 1991 would follow the change from 1950 to 2000 rather than a straight line to 2023.
 
 **Grids.** Each step is one `.tfgrid`: lat-lon, 0.25° (1440 × 720), four `u8` channels: population
 density as `round(log10(1 + inhabitants/km²) × 40)`, then the cropland, grazing (pasture and

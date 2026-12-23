@@ -58,8 +58,7 @@ pub const WEST_FAMILY: &str = "malagasy-west";
 pub const BRICK_FROM: f64 = 157.0;
 /// From 1896, the French conquest: the first corrugated iron, on the towns' houses.
 pub const IRON_FROM: f64 = 130.0;
-/// From 1950: corrugated iron in the villages and concrete in the towns (the owner's other
-/// rows switch to modern towns at the same date).
+/// From 1950: corrugated iron in the villages and concrete in the towns.
 pub const LATER_FROM: f64 = 76.0;
 
 /// The bearing the highlands' houses keep: their long axis (the layout's x, the gable's ridge)

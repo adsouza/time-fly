@@ -3309,6 +3309,7 @@ fn a_snapshot_change_left_mid_way_never_swaps_the_terrain() {
 
 mod approach;
 mod hop;
+mod keys;
 mod resume;
 
 // ---------------------------------------------------------------------------------------------

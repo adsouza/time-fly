@@ -298,8 +298,8 @@ region held by several. Upper Mesopotamia stops short of the Tigris, so Assyria 
 Nineveh. Italy after 27 BCE falls back to Europe's Roman Empire.
 
 Eight shorter civilizations still fall between stops (Monte Verde, Clovis, Folsom, Kot Diji, the
-Phrygians, the Neo-Babylonians, Qin and Sui). The owner left them as they are: each still gets a
-line in the arrival list at the next stop.
+Phrygians, the Neo-Babylonians, Qin and Sui). The owner left them as they are: the data keeps
+them, and no caption names one that began and ended between two stops (owner, 2026-12-04).
 
 ## Greece (2026-12-04)
 
@@ -344,8 +344,8 @@ The rest is in the caption rules (D5): a long jump forward captions only what is
 next older stop, and a civilization only while its span lasts; inventions (`Technology`) and
 one-off events and finds (`Event`) never caption; an arrival list says "years earlier" (not "ago",
 which read against the slider's date, as in "Chauvet cave art · about 15,000 years ago" at
-21,000 years ago), and a civilization that began and ended since the last stop shows its dates
-("Kot Diji · Indus Valley · 2800 BCE to 2610 BCE").
+21,000 years ago), and a civilization that began and ended since the last stop stays out of the
+list (Kot Diji, 2800 to 2610 BCE).
 
 ### Captions follow the settlements (2026-12-04)
 

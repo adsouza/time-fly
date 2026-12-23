@@ -1024,7 +1024,9 @@ mod tests {
         }
     }
     /// A site's rows follow each other without a gap or an overlap from one stop to the next one
-    /// it has, whichever stops it has.
+    /// it has. A stop its table leaves out is a gap: the field is on the 1929 or 1950 map and
+    /// today's, not on 1991's, so it stays closed round 1991 (the stop draws exactly its own
+    /// rows) and a stop added between 1960 and 2008 has to look at these.
     #[test]
     fn a_sites_rows_hand_over_the_year_after_the_last() {
         let mut sites: HashMap<usize, HashMap<i32, (i32, i32)>> = HashMap::new();
@@ -1032,7 +1034,7 @@ mod tests {
             let rows = sites.entry(w.site).or_default();
             rows.insert(*date, (w.from.0, w.until.0));
         }
-        let mut met = HashMap::new();
+        let (mut met, mut gaps) = (HashMap::new(), 0);
         for rows in sites.values() {
             for (a, b) in [(1929, 1950), (1929, 1991), (1950, 1991), (1991, 2026)] {
                 if (a, b) == (1929, 1991) && rows.contains_key(&1950) {
@@ -1043,7 +1045,15 @@ mod tests {
                     *met.entry((a, b)).or_insert(0) += 1;
                 }
             }
+            if let (Some(new), None) = (rows.get(&2026), rows.get(&1991))
+                && let Some(old) = rows.get(&1950).or(rows.get(&1929))
+            {
+                assert!((old.1 + 1..new.0).contains(&1991), "{rows:?}");
+                assert_eq!(new.0, HANDOVER[2], "{rows:?}");
+                gaps += 1;
+            }
         }
+        assert!(gaps > 0, "St Paul, Le Bourget and their like");
         assert_eq!(
             met.len(),
             4,

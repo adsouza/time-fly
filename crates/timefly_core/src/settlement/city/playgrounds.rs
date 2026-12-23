@@ -4,8 +4,8 @@
 //!
 //! - **When:** from [`PLAYGROUNDS_FROM_CE`], the playground movement's public sand gardens and
 //!   playgrounds (Boston's sand gardens of 1885–86, Chicago's and New York's municipal
-//!   playgrounds of the 1890s–1900s, the German Spielplätze), so of the slider's stops only
-//!   1929, 1991 and the Present have them. Before 1950 they were few and mostly in the
+//!   playgrounds of the 1890s–1900s, the German Spielplätze), so the slider's
+//!   stops have them from 1929 on. Before [`COMMON_FROM_CE`] they were few and mostly in the
 //!   industrial world's cities ([`EARLY_STYLES`], [`EARLY_SHARE`]); afterwards nearly every
 //!   neighbourhood has one ([`MODERN_SHARE`]).
 //! - **Look ([`Era`]):** timber frames and a sand pit on sand and gravel before

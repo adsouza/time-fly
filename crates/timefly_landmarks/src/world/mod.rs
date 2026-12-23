@@ -5,6 +5,8 @@ use super::models::{Finish, Lod, Model};
 use super::parts::{face, prism, prism_colliders, wire};
 use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
+#[macro_use]
+mod finished;
 mod alexandria;
 mod amarna;
 mod angkor;

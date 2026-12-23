@@ -226,7 +226,7 @@ fn naples(m: &mut Model, phase: Ovo, lod: Lod) {
 }
 fn prague(m: &mut Model, phase: PragueCastle, n: usize, ground: impl Fn(Vec2) -> f32) {
     let wall = &PLANS.prague;
-    let early = phase < PragueCastle::GothicBegun;
+    let early = phase < PragueCastle::StoneWalls;
     let line: Vec<_> = wall
         .iter()
         .map(|&p| {

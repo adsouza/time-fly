@@ -147,7 +147,7 @@ def _latitude(y):
 
 
 @traced
-def _bake_group(directory, coords, output, pins):
+def _bake_group(directory, coords, output, pins, repin=False):
     directory.mkdir(exist_ok=True, parents=True)
 
     def fetch(k):
@@ -164,10 +164,15 @@ def _bake_group(directory, coords, output, pins):
     with ThreadPoolExecutor(4) as pool:
         hashes = list(pool.map(fetch, coords))
     source = [[x, y, h] for (x, y), h in zip(coords, hashes)]
-    if pins is not None and any(
-        pins.get((x, y), h) != h for x, y, h in source
-    ):
-        raise ValueError("pinned transportation tile digest mismatch")
+    changed = [f"{x}-{y}" for x, y, h in source if pins and pins.get((x, y), h) != h]
+    if changed and not repin:
+        raise ValueError(
+            f"{len(changed)} transportation tiles differ from their pins ({', '.join(changed[:5])}…): "
+            "OpenFreeMap has written them again since. Bake from the cache that holds the pinned "
+            "tiles, or take the new ones with --repin and check the packs' changes"
+        )
+    if changed:
+        print(f"pinning {len(changed)} tiles again: {' '.join(changed)}")
     counts = Counter()
     with tempfile.TemporaryDirectory() as temp:
         writer = RoadWriter(Path(temp) / "chunks.sqlite")
@@ -307,7 +312,7 @@ def _publish(directory, groups, staging):
 
 
 @traced
-def bake(directory):
+def bake(directory, repin=False):
     manifest = DATA / "tiles.json"
     pins = None
     if manifest.exists():
@@ -321,11 +326,17 @@ def bake(directory):
         groups = []
         for i, coords in enumerate(_groups()):
             output = Path(temp) / str(i)
-            groups.append((output, _bake_group(directory, coords, output, pins)))
+            groups.append((output, _bake_group(directory, coords, output, pins, repin)))
         _publish(directory, groups, Path(temp))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("cache", type=Path)
-    bake(p.parse_args().cache)
+    p.add_argument(
+        "--repin",
+        action="store_true",
+        help="take the tiles OpenFreeMap serves now where they differ from the pinned ones",
+    )
+    args = p.parse_args()
+    bake(args.cache, args.repin)

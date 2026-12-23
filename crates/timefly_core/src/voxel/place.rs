@@ -155,23 +155,17 @@ pub fn features_in(field: &RockField, tile: TileRect) -> Vec<RockFeature> {
 }
 
 /// Every feature that may cover a point of `tile`: those whose cells lie within
-/// [`MAX_FEATURE_REACH_M`](super::MAX_FEATURE_REACH_M) of it.
+/// [`MAX_FEATURE_REACH_M`](super::MAX_FEATURE_REACH_M) of it, less those whose footprint does
+/// not reach it.
 pub fn features_near(field: &RockField, tile: TileRect) -> Vec<RockFeature> {
     let m = super::MAX_FEATURE_REACH_M;
     let wide = TileRect {
         min_m: [tile.min_m[0] - m, tile.min_m[1] - m],
         size_m: tile.size_m + 2.0 * m,
     };
-    let [x0, z0] = tile.min_m;
     features_in(field, wide)
         .into_iter()
-        .filter(|f| {
-            let c = DVec2::new(
-                f.seat_m.x.clamp(x0, x0 + tile.size_m),
-                f.seat_m.z.clamp(z0, z0 + tile.size_m),
-            );
-            f.ground_distance_m(c) <= 0.5
-        })
+        .filter(|f| f.over_square(DVec2::from(tile.min_m), tile.size_m, 0.5))
         .collect()
 }
 
@@ -299,7 +293,9 @@ impl<'f> Site<'f> {
             .is_some_and(|w| w.in_precinct(x, z));
         let grid = field.grid;
         let ground = blended_height_m(grid, x, z);
-        if settled || kept || ground > ROCK_MAX_HEIGHT_M {
+        // Nor in a lava lake or on ground an active vent buries.
+        let fresh = grid.volcanic_at(x, z).excluded();
+        if settled || kept || fresh || ground > ROCK_MAX_HEIGHT_M {
             return None;
         }
         if blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > ROCK_MAX_ICE {

@@ -16,8 +16,8 @@
 //!   whitewashed, under thatch; from 1900 more under iron. Ukraine, the Don, the lower Volga
 //!   and, from 1900, the settled villages of the Kazakh steppe.
 //!
-//! Towns of the steppe are modern from 1950 and present-day from 1970
-//! ([`super::styles::REGION_ERA_STYLES`]). Mongolia's herders keep their yurts.
+//! Towns of the steppe turn modern and then present-day at the dates of
+//! [`super::styles::REGION_ERA_STYLES`]. Mongolia's herders keep their yurts.
 
 use super::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT,

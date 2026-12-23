@@ -2,7 +2,7 @@
  "version": 1,
  "notes": [
   "Each box is [south, west, north, east] in degrees. The first matching area whose native_from year has arrived controls the site. Its tradition applies up to native_until (exclusive). The default native_from is 1500 CE.",
-  "Dates are the founding of the first lasting colonial town in the area, or the settlers' arrival in its interior; the game's stops are 1526, 1776, 1857, 1929, 1991 and the present.",
+  "Dates are the founding of the first lasting colonial town in the area, or the settlers' arrival in its interior; the game reads each at its own stop's year (deep_time::StopCatalog).",
   "\"herds\": false marks an area whose own people kept no grazing herds (Australia, New Zealand): land use reads no pasture there until its native_until year, since HYDE spreads a colony's pasture over the whole country (landuse::frontier)."
  ],
  "areas": [

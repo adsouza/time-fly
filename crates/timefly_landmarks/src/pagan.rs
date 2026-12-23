@@ -27,7 +27,7 @@ use serde::Deserialize;
 
 use super::Seat;
 use super::models::{Lod, Model, jitter};
-use super::parts::lathe;
+use super::parts::{lathe, unit};
 use crate::geometry::Builder;
 use timefly_core::landmarks::params::sites::TempleField;
 
@@ -74,15 +74,6 @@ impl Site {
         let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
         serde_json::from_str(text).ok()
     }
-}
-
-/// A monument's hash in `[0, 1)`.
-fn unit(seed: u32, k: u32) -> f32 {
-    let mut h = seed.wrapping_mul(0x9E37_79B9) ^ k.wrapping_mul(0x85EB_CA6B);
-    h ^= h >> 15;
-    h = h.wrapping_mul(0x2C1B_3C6D);
-    h ^= h >> 12;
-    (h & 0x00FF_FFFF) as f32 / 16_777_216.0
 }
 
 /// A square box centred on `c` (its foot), `half` wide, from `y0` to `y1`.

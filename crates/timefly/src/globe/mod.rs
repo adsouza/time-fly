@@ -1123,15 +1123,14 @@ fn sync_detail(
         &data.timeline,
         scene.view.as_ref().and_then(|v| v.deep.as_ref()),
     );
-    let want = |p: GlobeParams| p.with_detail(ready, bits).detail;
     if let Some(m) = plates_m.get(&scene.plate)
-        && m.params.detail != want(m.params)
+        && m.params.detail != m.params.with_detail(ready, bits).detail
         && let Some(mut m) = plates_m.get_mut(&scene.plate)
     {
         m.params = m.params.with_detail(ready, bits);
     }
     if let Some(m) = recents_m.get(&scene.recent)
-        && m.params.detail != want(m.params)
+        && m.params.detail != m.params.with_detail(ready, 0).detail
         && let Some(mut m) = recents_m.get_mut(&scene.recent)
     {
         m.params = m.params.with_detail(ready, 0);

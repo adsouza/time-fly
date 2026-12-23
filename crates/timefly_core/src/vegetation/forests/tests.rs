@@ -122,8 +122,9 @@ fn open_ground_is_what_the_forest_leaves() {
 /// kind of trees.
 #[test]
 fn reads_blend_cover_and_keep_the_kind_at_edges() {
-    let m = map();
-    let year = m.year_index(CalendarYear(2020));
+    let map = map();
+    let m = &map.cells;
+    let year = map.year_index(CalendarYear(2020));
     let n = m.per_deg as f64;
     // A forest cell beside open ground, west from the Black Forest into the Rhine plain.
     let (j, mut i) = (((48.2 + 90.0) * n) as i64, ((8.2 + 180.0) * n) as i64);
@@ -143,7 +144,7 @@ fn reads_blend_cover_and_keep_the_kind_at_edges() {
     // Halfway between the two cells' centres.
     let lon = (i as f64 + 1.0) / n - 180.0;
     let lat = (j as f64 + 0.5) / n - 90.0;
-    let mid = m.at(year, lat, lon);
+    let mid = map.at(year, lat, lon);
     let cover = (west.cover + east.cover) / 2.0;
     let needle = (west.cover * west.needle + east.cover * east.needle) / (2.0 * cover);
     assert!(

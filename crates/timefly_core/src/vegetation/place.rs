@@ -567,7 +567,7 @@ pub(crate) fn decide_cell(
 }
 
 /// Boulders keep off settled ground, off a town's or a city's built-up ground, and off the
-/// roofscape the terrain paints.
+/// roofscape the terrain paints, and out of lava lakes and ground an active vent buries.
 fn boulder_cell(
     field: &PlantField,
     cell: &LatticeCell,
@@ -579,6 +579,7 @@ fn boulder_cell(
             .settlements
             .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z))
             || town_factor(field.grid, x, z) < 1.0
+            || field.grid.volcanic_at(x, z).excluded()
     };
     if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
         return Decision::undecided(seed_unit(cell.seed, STREAM_KEEP));

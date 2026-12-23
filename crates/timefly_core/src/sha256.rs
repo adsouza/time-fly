@@ -1,6 +1,7 @@
-//! SHA-256 (FIPS 180-4), for naming the bake revision: the scrub bench prints the hash prefix
-//! of `manifest.json` so runs on different machines can confirm they used the same bake, and
-//! anyone can reproduce it with `shasum -a 256`. Not used for anything security-related.
+//! SHA-256 (FIPS 180-4): the check that a downloaded table or tile is the one its manifest
+//! names, and the bake revision's name (the scrub bench prints the hash prefix of
+//! `manifest.json`, which `shasum -a 256` reproduces). It hashes public data, so nothing here
+//! guards against timing.
 
 const K: [u32; 64] = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -19,13 +20,15 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
         0x5be0cd19,
     ];
-    let mut message = data.to_vec();
-    message.push(0x80);
-    while message.len() % 64 != 56 {
-        message.push(0);
-    }
-    message.extend_from_slice(&((data.len() as u64) * 8).to_be_bytes());
-    for block in message.as_chunks::<64>().0 {
+    // The whole blocks are read in place: a table is tens of megabytes, and the web never gives
+    // a copy's memory back. Only the tail is copied, with its padding and the length in bits.
+    let (blocks, tail) = data.as_chunks::<64>();
+    let mut last = [0u8; 128];
+    last[..tail.len()].copy_from_slice(tail);
+    last[tail.len()] = 0x80;
+    let padded = if tail.len() < 56 { 64 } else { 128 };
+    last[padded - 8..padded].copy_from_slice(&((data.len() as u64) * 8).to_be_bytes());
+    for block in blocks.iter().chain(last[..padded].as_chunks::<64>().0) {
         let mut w = [0u32; 64];
         for (i, word) in block.as_chunks::<4>().0.iter().enumerate() {
             w[i] = u32::from_be_bytes(*word);

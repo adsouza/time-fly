@@ -28,7 +28,7 @@ use crate::prelude::*;
 use serde::Deserialize;
 
 use super::models::{Lod, Model, jitter};
-use super::parts::{face, prism, triangulate, wire};
+use super::parts::{crown, face, prism, triangulate, wire};
 use crate::geometry::{Builder, oval};
 use timefly_core::landmarks::params::sites::RockCitadel;
 
@@ -294,32 +294,6 @@ fn bank(b: &mut Builder, p: Vec2, q: Vec2, y0: f32, [h, foot, top_w]: [f32; 3]) 
             at(q, -t, y0 + h),
             at(q, t, y0 + h),
             at(p, t, y0 + h),
-        ],
-    );
-}
-
-/// A tree crown: an octahedron, flattened a little.
-fn crown(b: &mut Builder, c: Vec3, r: f32) {
-    let h = 0.8 * r;
-    let p = [
-        c + Vec3::new(r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, r),
-        c + Vec3::new(-r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, -r),
-        c + Vec3::new(0.0, h, 0.0),
-        c + Vec3::new(0.0, -h, 0.0),
-    ];
-    b.add(
-        &p,
-        &[
-            [0, 4, 1],
-            [1, 4, 2],
-            [2, 4, 3],
-            [3, 4, 0],
-            [0, 1, 5],
-            [1, 2, 5],
-            [2, 3, 5],
-            [3, 0, 5],
         ],
     );
 }
@@ -630,7 +604,12 @@ fn trees(m: &mut Model, site: &Site, st: &RockCitadel, lod: Lod) {
         .step_by(every)
     {
         let r = r * grow;
-        crown(&mut builders[k % 4], Vec3::new(x, TRUNK_M + 0.6 * r, z), r);
+        crown(
+            &mut builders[k % 4],
+            Vec3::new(x, TRUNK_M + 0.6 * r, z),
+            r,
+            0.8,
+        );
     }
     for (colour, b) in parts.into_iter().zip(builders) {
         if !b.is_empty() {

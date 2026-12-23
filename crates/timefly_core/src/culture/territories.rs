@@ -463,7 +463,7 @@ const ARRIVALS: &[Row] = &[
     ),
     since(
         &[Area::Tibet],
-        YearCe(-3000.),
+        YearCe(super::captions::bce(3000)),
         Text("Tibetan Plateau communities · Tibet"),
     ),
     since(

@@ -518,8 +518,8 @@ pub struct HydroGate<'w> {
 impl HydroGate<'_> {
     /// `Some(hydro)` once the job may generate: the era's result, or `None` when the pass is
     /// disabled, failed, or took longer than [`HYDRO_WAIT_MAX_S`] (`now_s` on the
-    /// [`LoadClock`]). `None` while it waits; an absent era is asked for once, and again if its pass
-    /// was dropped before the job read it. A pass kept stale
+    /// [`LoadClock`]). `None` while it waits; an absent era, or one only a prefetch is running, is
+    /// asked for once, and again if its pass was dropped before the job read it. A pass kept stale
     /// for the shown region's neighbours is theirs (`shown_neighbour`): any other job drops it
     /// and waits for the pass to run again.
     pub fn wait(
@@ -558,7 +558,12 @@ impl HydroGate<'_> {
                     // unless another era's pass took its place.
                     (wait.running, wait.requested) = (false, false);
                 }
-                if status == HydroStatus::Absent
+                // An absent era is asked for; so is one a prefetch is running, which makes the
+                // pass the region's, safe from the next prefetch ([`Admit::Upgrade`]).
+                let ours = cache
+                    .running()
+                    .is_some_and(|r| r.purpose == HydroPurpose::Region);
+                if (status == HydroStatus::Absent || !ours)
                     && !wait.requested
                     && let Some(requests) = self.requests.as_mut()
                 {
@@ -886,6 +891,33 @@ pub(crate) mod tests {
         assert_eq!(asks(Some(YearsBp(0.0)), 1.0), 0, "another era's took over");
         assert_eq!(asks(None, 2.0), 1, "gone: asked for again");
         assert_eq!(asks(None, 2.1), 0, "once");
+    }
+
+    /// A region waiting on a pass a prefetch started asks for it as its own, once, so the next
+    /// prefetch can't take the pass's place.
+    #[test]
+    fn a_region_makes_a_prefetched_pass_its_own() {
+        use bevy::ecs::system::SystemState;
+        let mut world = World::new();
+        world.insert_resource(HydroSettings {
+            enabled: true,
+            ..default()
+        });
+        world.init_resource::<HydroCache>();
+        world.init_resource::<Messages<HydroRequested>>();
+        let mut state: SystemState<HydroGate> = SystemState::new(&mut world);
+        let mut wait = HydroWait::default();
+        let age = YearsBp(21.0e3);
+        let mut asks = |purpose: HydroPurpose, now_s: f64| {
+            world.resource_mut::<HydroCache>().running = Some(RunningPass { age, purpose });
+            let mut gate = state.get_mut(&mut world).expect("the gate's resources");
+            assert_eq!(gate.wait(age, &mut wait, now_s, false), None);
+            let mut requests = world.resource_mut::<Messages<HydroRequested>>();
+            requests.drain().map(|r| r.purpose).collect::<Vec<_>>()
+        };
+        assert_eq!(asks(HydroPurpose::Prefetch, 0.0), [HydroPurpose::Region]);
+        assert_eq!(asks(HydroPurpose::Prefetch, 0.1), [], "once");
+        assert_eq!(asks(HydroPurpose::Region, 0.2), [], "its own by now");
     }
 
     #[test]

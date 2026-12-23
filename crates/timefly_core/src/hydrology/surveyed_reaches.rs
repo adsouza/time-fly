@@ -27,6 +27,7 @@ use std::sync::OnceLock;
 use bevy_math::DVec3;
 use serde::Deserialize;
 
+use super::rings::METRES_PER_DEG;
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use crate::table_read::{Fault, ReadError};
 
@@ -38,8 +39,6 @@ pub const SURVEYED_REACHES_JSON: &str =
 /// Natural Earth course's vertices lie up to a few kilometres apart, and its chords cut the
 /// bends by up to about 2 km.
 pub const SPLICE_REACH_M: f64 = 2_500.0;
-
-const METRES_PER_DEG: f64 = 111_195.0;
 
 /// How near (m) a reach's centreline a course point keeps its place ([`holds`]): a spliced
 /// course lies on it, so this only has to span the sub-points' rounding and the reach's ends.

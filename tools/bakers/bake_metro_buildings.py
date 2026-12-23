@@ -146,9 +146,12 @@ def inputs(cache, window):
     cached(folder / "buildings.zst", lambda: _footprints(bbox))
     cached(folder / "heights.zst", lambda: _height_grid(bbox))
     cached(folder / "parts.zst", lambda: _footprints(bbox, "building_part"))
-    # Read last: it needs the footprints.
+    # Read last: it needs the footprints. Named by the rules that make the estimates as well, so
+    # a changed rule estimates again.
+    rules = [SEEN_M, SMALL_M2, SLENDER, NARROW_M, NARROW_SLENDER, FLOORS_M, LEAST_M2]
+    rules = hashlib.sha256(json.dumps(rules).encode()).hexdigest()[:8]
     cached(
-        folder / f"open-buildings-{open_buildings.YEAR}.zst",
+        folder / f"open-buildings-{open_buildings.YEAR}-{rules}.zst",
         lambda: estimates(cache, bbox, read(folder / "buildings.zst")),
     )
     return folder

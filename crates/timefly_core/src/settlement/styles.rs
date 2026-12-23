@@ -736,8 +736,9 @@ pub const BUILDS_AS: &[BuildsAs] = &[
 ];
 
 /// The regions drawn for the later centuries' captions (2026-12-09): each lies inside a larger
-/// region whose style rules and coverage rows its sites keep, so they have neither, and a
-/// cell that only one of them holds (a box drawn past a simplified shore) reads the larger
+/// region whose style rules and coverage rows its sites keep. Most have none of their own; a few
+/// that also build their own way do (al-Andalus, the Greater Antilles, Brazil's coast, Hawaiʻi).
+/// A cell that only one of them holds (a box drawn past a simplified shore) reads the larger
 /// regions at the fallback points too ([`style_regions`]).
 pub const CAPTION_REGIONS: &[&str] = &[
     "haida-gwaii",

@@ -18,7 +18,7 @@
 //! - **Colonial towns** of weatherboard houses with verandas under iron
 //!   ([`COLONIAL_FAMILY`], [`Style::Colonial`](super::Style::Colonial)): Honolulu from 1850,
 //!   the other islands' ports from 1880 (Papeete 1842, Levuka and Suva 1882, Port Moresby 1884);
-//!   modern from 1950 and present-day from 1970 ([`super::styles::REGION_ERA_STYLES`]).
+//!   modern and present-day from the dates of [`super::styles::REGION_ERA_STYLES`].
 //! - **Aotearoa before the settlements** (1840): the Māori *kāinga* round their marae, in the
 //!   islands' family, not the European timber family the coverage table falls back to.
 

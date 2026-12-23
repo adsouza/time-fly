@@ -19,13 +19,15 @@
 use bevy::clipboard::{Clipboard, ClipboardPlugin};
 use bevy::ecs::system::SystemParam;
 use bevy::input::InputSystems;
+use bevy::input_focus::InputFocusSystems;
 use bevy::input_focus::tab_navigation::TabIndex;
-use bevy::input_focus::{InputFocus, InputFocusSystems};
 use bevy::prelude::*;
 use bevy::text::{EditableText, EditableTextSystems, TextReadWriteMode};
 use bevy::ui::UiSystems;
 use bevy::ui::widget::update_editable_text_layout;
 use bevy::ui_widgets::{Activate, Button, TextInput, observe};
+
+pub(crate) use crate::scene::{CopyableMessage, MessageFocus};
 
 /// How long the Copy button reads "Copied" after the last press.
 pub const COPIED_FOR_S: f32 = 2.0;
@@ -37,11 +39,6 @@ pub const COPIED_LABEL: &str = "Copied";
 /// The crash notice's button colours (`diagnostics::notice`).
 const BUTTON_COLOR: Color = Color::srgb(0.24, 0.24, 0.28);
 const BUTTON_TEXT_COLOR: Color = Color::srgb(0.92, 0.92, 0.92);
-
-/// Marks a message drawn by [`copyable_text`]. While one has `InputFocus`, the flight keys do
-/// nothing.
-#[derive(Component)]
-pub struct CopyableMessage;
 
 /// Whether this frame's `Esc` press went to something else than the credits, whose `Esc` skips
 /// it: to a focused [`CopyableMessage`] (it is how the focus is dropped; set in `PreUpdate`
@@ -152,38 +149,6 @@ impl Plugin for CopyableUiPlugin {
                 .after(EditableTextSystems)
                 .after(update_editable_text_layout),
         );
-    }
-}
-
-/// Flight controls and the credits shortcut yield to a focused message while it is shown.
-#[derive(SystemParam)]
-pub(crate) struct MessageFocus<'w, 's> {
-    input_focus: Option<Res<'w, InputFocus>>,
-    copyable: Query<'w, 's, (), With<CopyableMessage>>,
-    nodes: Query<'w, 's, (&'static Node, Option<&'static ChildOf>)>,
-}
-
-impl MessageFocus<'_, '_> {
-    pub(crate) fn shown_message_has_focus(&self) -> bool {
-        self.input_focus
-            .as_ref()
-            .and_then(|focus| focus.get())
-            .is_some_and(|entity| self.copyable.contains(entity) && self.shown(entity))
-    }
-
-    /// Whether no node from `entity` up to its root is `Display::None`.
-    fn shown(&self, entity: Entity) -> bool {
-        let mut next = Some(entity);
-        while let Some(entity) = next {
-            let Ok((node, parent)) = self.nodes.get(entity) else {
-                return true;
-            };
-            if node.display == Display::None {
-                return false;
-            }
-            next = parent.map(ChildOf::parent);
-        }
-        true
     }
 }
 

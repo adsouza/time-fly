@@ -85,29 +85,7 @@ fn finish_of(c: Colour) -> Finish {
     }
 }
 
-fn block_t(s: &mut Site, c: Colour, rect: [f32; 4], lo: f32, hi: f32) {
-    s.with_finish(finish_of(c), |s| s.block(c, rect, lo, hi));
-}
-
-fn taper_t(s: &mut Site, c: Colour, rect: [f32; 4], lo: f32, hi: f32, cap: [f32; 2]) {
-    s.with_finish(finish_of(c), |s| s.taper(c, rect, lo, hi, cap));
-}
-
-fn polygon_t(s: &mut Site, c: Colour, outline: &[Vec2], lo: f32, hi: f32) {
-    s.with_finish(finish_of(c), |s| s.polygon(c, outline, lo, hi));
-}
-
-fn roundel_t(s: &mut Site, c: Colour, p: [f32; 2], profile: &[(f32, f32)]) {
-    s.with_finish(finish_of(c), |s| s.roundel(c, p, profile));
-}
-
-fn beam_t(s: &mut Site, c: Colour, a: Vec3, b: Vec3, r: f32) {
-    s.with_finish(finish_of(c), |s| s.beam(c, a, b, r));
-}
-
-fn rod_t(s: &mut Site, c: Colour, a: Vec3, b: Vec3, r: f32) {
-    s.with_finish(finish_of(c), |s| s.rod(c, a, b, r));
-}
+finished!(finish_of: block_t taper_t polygon_t roundel_t beam_t rod_t);
 
 fn decor_box(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
     if l <= 0.0 || w <= 0.0 || hi <= lo {

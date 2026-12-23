@@ -116,21 +116,12 @@ fn land_metres(lat: f64, lon: f64, year: CalendarYear) -> f64 {
     unmade(today, lat, lon, year)
 }
 
-/// The land function `land` at a point, in `year`: no more than minus the distance into
-/// made land not yet made there, and no less than the distance into water not yet dug.
+/// The land function `land` at a point, in `year` ([`dated_m`](super::made_land::dated_m)).
 fn unmade(land: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
     if year >= TODAY_CE {
         return land;
     }
-    let pieces = super::made_land::shipped();
-    let land = match super::made_land::unmade_m(pieces, lat, lon, year) {
-        Some(inside) => land.min(-inside),
-        None => land,
-    };
-    match super::made_land::undug_m(pieces, lat, lon, year) {
-        Some(inside) => land.max(inside),
-        None => land,
-    }
+    super::made_land::dated_m(super::made_land::shipped(), land, lat, lon, year)
 }
 
 /// The survey's land function at `dir` in metres, positive on land ([`land_metres`]).

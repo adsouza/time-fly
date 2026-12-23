@@ -718,7 +718,7 @@ fn the_trace_seeds_on_the_river_not_beside_a_lake() {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(256))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(256)))]
 
     /// The distance along stays in [0, length] and moves no faster than the vessel does.
     #[test]

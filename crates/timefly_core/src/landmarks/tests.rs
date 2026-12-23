@@ -86,7 +86,7 @@ fn the_validator_refuses_bad_tables() {
         (
             "\"tier\": 1,",
             "\"tier\": 2,",
-            "tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)",
+            "tier must be 1 for ranks 1-83 and 96-103 and 2 otherwise (ruling L1)",
         ),
         (
             "\"shoulder_m\": 0.0,\n        \"height_m\": 0.0",

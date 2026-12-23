@@ -20,8 +20,8 @@
 //! From [`SHOPHOUSE_FROM`] the towns' centres filled with shophouses: two storeys of plastered
 //! brick under tile, wall to wall along the street, the shop below and the family above, built
 //! by the Chinese merchants of the Straits, Bangkok, Saigon, Batavia and Manila (Knapp 2010).
-//! Corrugated iron came onto the houses from [`IRON_FROM`]; from 1950 the towns are modern and
-//! then present-day towns ([`super::styles::REGION_ERA_STYLES`]).
+//! Corrugated iron came onto the houses from [`IRON_FROM`]; the towns turn modern and then
+//! present-day at the dates of [`super::styles::REGION_ERA_STYLES`].
 //!
 //! Every site in Southeast Asia that neither a style rule nor its culture lays out otherwise
 //! (the Khmer's walled wards) lays out in [`Style::Kampong`](super::Style::Kampong); [`mix`]

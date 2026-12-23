@@ -12,6 +12,9 @@ on:
       - 'crates/*/Cargo.toml'
       - 'crates/*/build.rs'
       - 'tools/dev/check-pages-startup.py'
+      - 'crates/timefly_worker/src/**'
+      - 'crates/timefly/src/region/worker.rs'
+      - 'crates/timefly/src/favicon.js'
       - 'packaging/web/**'
       - '.github/social-preview.jpg'
       - 'crates/timefly/src/main.rs'
@@ -131,8 +134,8 @@ jobs:
       - name: No trace spans on wasm (ruling R29)
         run: tools/dev/test-check-wasm-spans.sh
 
-      - name: Test WebGPU shader diagnostics
-        run: node --test tools/dev/test-webgpu-capture.mjs tools/dev/test-table-fetch.mjs tools/dev/test-audio-unlock.mjs tools/dev/test-loading-music.mjs
+      - name: Tests of the page's own scripts
+        run: node --test tools/dev/test-*.mjs
 
       - name: Build the WebGPU app
         run: cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly

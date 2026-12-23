@@ -23,7 +23,7 @@ use crate::prelude::*;
 use serde::Deserialize;
 
 use super::models::{Lod, Model, jitter};
-use super::parts::{face, prism, triangulate};
+use super::parts::{crown, face, prism, triangulate, unit_of};
 use crate::geometry::Builder;
 use timefly_core::landmarks::params::sites::IncaTerraces;
 
@@ -170,17 +170,6 @@ impl Site {
                     && h.gable_m[3] > 0.0
             })
     }
-}
-
-/// A hash of `k` under `seed` in [0, 1).
-fn unit(seed: u32, k: u32) -> f32 {
-    let mut h = seed ^ k.wrapping_mul(0x9E37_79B9);
-    h ^= h >> 16;
-    h = h.wrapping_mul(0x7feb_352d);
-    h ^= h >> 15;
-    h = h.wrapping_mul(0x846c_a68b);
-    h ^= h >> 16;
-    (h >> 8) as f32 / 16_777_216.0
 }
 
 /// The ground grid at a stride of `s` cells, its skirt and its floor.
@@ -413,32 +402,6 @@ fn houses(m: &mut Model, site: &Site, roofs: bool, lod: Lod) {
     }
 }
 
-/// A tree's crown: an octahedron of radius `r` at `c`, flattened a little.
-fn crown(b: &mut Builder, c: Vec3, r: f32) {
-    let h = 0.8 * r;
-    let p = [
-        c + Vec3::new(r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, r),
-        c + Vec3::new(-r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, -r),
-        c + Vec3::new(0.0, h, 0.0),
-        c + Vec3::new(0.0, -h, 0.0),
-    ];
-    b.add(
-        &p,
-        &[
-            [0, 4, 1],
-            [1, 4, 2],
-            [2, 4, 3],
-            [3, 4, 0],
-            [0, 1, 5],
-            [1, 2, 5],
-            [2, 3, 5],
-            [3, 0, 5],
-        ],
-    );
-}
-
 /// Crowns over the forest cells, and over the grass ones too while the site is overgrown: one
 /// a cell at full detail, one per `s × s` cells, larger, further off.
 fn forest(m: &mut Model, g: &Ground, s: usize, overgrown: bool, seed: u32) {
@@ -461,15 +424,20 @@ fn forest(m: &mut Model, g: &Ground, s: usize, overgrown: bool, seed: u32) {
             } else {
                 (CROWN_M, CROWN_HEIGHT_M)
             };
-            let r = r0 * grow * (1.0 + CROWN_VARY * (2.0 * unit(seed, 3 * k) - 1.0));
+            let r = r0 * grow * (1.0 + CROWN_VARY * (2.0 * unit_of(seed, 3 * k) - 1.0));
             let cell = g.step_m * s as f32;
             let p = Vec2::new(
-                g.origin_m[0] + i as f32 * g.step_m + cell * unit(seed, 3 * k + 1),
-                g.origin_m[1] + j as f32 * g.step_m + cell * unit(seed, 3 * k + 2),
+                g.origin_m[0] + i as f32 * g.step_m + cell * unit_of(seed, 3 * k + 1),
+                g.origin_m[1] + j as f32 * g.step_m + cell * unit_of(seed, 3 * k + 2),
             )
             .clamp(lo + r, hi - r);
             let y = g.height(p.x, p.y) + rise;
-            crown(&mut builders[(k % 4) as usize], Vec3::new(p.x, y, p.y), r);
+            crown(
+                &mut builders[(k % 4) as usize],
+                Vec3::new(p.x, y, p.y),
+                r,
+                0.8,
+            );
         }
     }
     // Down the flare, a few rows of crowns along each of its strips.
@@ -477,12 +445,12 @@ fn forest(m: &mut Model, g: &Ground, s: usize, overgrown: bool, seed: u32) {
         let [(p0, t0), (p1, t1)] = [w[0], w[1]];
         for (row, f) in FLARE_ROWS.iter().enumerate() {
             let key = (100_000 + 8 * k + row) as u32;
-            let along = unit(seed, 3 * key);
+            let along = unit_of(seed, 3 * key);
             let top = p0.lerp(p1, along);
             let toe = t0.lerp(t1, along);
-            let r = CROWN_M * grow * (1.0 + CROWN_VARY * (2.0 * unit(seed, 3 * key + 1) - 1.0));
+            let r = CROWN_M * grow * (1.0 + CROWN_VARY * (2.0 * unit_of(seed, 3 * key + 1) - 1.0));
             let c = top.lerp(toe, *f) + Vec3::Y * (CROWN_HEIGHT_M * 0.6);
-            crown(&mut builders[(key % 4) as usize], c, r);
+            crown(&mut builders[(key % 4) as usize], c, r, 0.8);
         }
     }
     for (colour, b) in parts.into_iter().zip(builders) {
