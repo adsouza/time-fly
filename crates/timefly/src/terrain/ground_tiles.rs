@@ -396,6 +396,75 @@ mod tests {
         assert_eq!(PAGE_STEP % PAGES_A_SIDE.pow(2), 0);
     }
 
+    /// A flat region with a running camera over it, which looks down.
+    pub(super) fn app_over_ground() -> App {
+        use crate::terrain::tests::scene::{region, scene_app};
+        let mut app = scene_app(&region(10.0, 20.0, 2026, |_, _| 50.0));
+        app.init_resource::<GroundTiles>()
+            .init_resource::<GroundChanges>()
+            .add_systems(PostUpdate, choose.after(TerrainPatchSystems));
+        let camera = app.world().resource::<TerrainScene>().camera;
+        let mut camera = app.world_mut().entity_mut(camera);
+        *camera.get_mut::<Transform>().unwrap() =
+            Transform::from_xyz(0.0, 250.0, 0.0).looking_to(Vec3::new(0.0, -1.0, -1.0), Vec3::Y);
+        let mut view = camera.get_mut::<Camera>().unwrap();
+        view.is_active = true;
+        view.computed.target_info = Some(bevy::camera::RenderTargetInfo {
+            physical_size: UVec2::new(1280, 720),
+            scale_factor: 1.0,
+        });
+        app
+    }
+
+    /// Takes the picture the camera draws to away.
+    pub(super) fn lose_view(app: &mut App) {
+        let camera = app.world().resource::<TerrainScene>().camera;
+        let mut view = app.world_mut().get_mut::<Camera>(camera).unwrap();
+        view.computed.target_info = None;
+    }
+
+    #[test]
+    fn the_tiles_under_the_camera_are_wanted_while_there_is_a_view() {
+        let mut app = app_over_ground();
+        app.update();
+        let ground = app.world().resource::<GroundTiles>();
+        let pages = ground.images.pages;
+        assert_eq!(pages, 256, "a view of 1280 x 720");
+        assert!(ground.wanted.seen > 0 && ground.wanted.tiles.len() <= pages as usize);
+        assert!((ground.lens[1] - 200.0).abs() < 1.0, "{:?}", ground.lens);
+        assert_eq!(ground.changed.len(), 1, "a new region's ground is all new");
+        assert_eq!(ground.waited, 1);
+        assert!(ground.waits(app.world().resource::<TerrainScene>()));
+
+        // At rest nothing changed, and the cloud goes on waiting for the pages to be drawn.
+        app.update();
+        let ground = app.world().resource::<GroundTiles>();
+        assert!(ground.changed.is_empty());
+        assert_eq!(ground.waited, 2);
+        let heights = app
+            .world()
+            .resource::<TerrainScene>()
+            .paint
+            .inner_height
+            .id();
+        ground.painted.set(heights);
+        app.update();
+        assert_eq!(app.world().resource::<GroundTiles>().waited, 2);
+
+        // Without a view nothing is wanted, but the pages stay; without a scene they go.
+        lose_view(&mut app);
+        app.update();
+        let ground = app.world().resource::<GroundTiles>();
+        assert!(ground.wanted.tiles.is_empty());
+        assert_eq!(ground.images.pages, pages);
+        app.world_mut()
+            .remove_resource::<crate::region::ActiveRegion>();
+        app.update();
+        app.update();
+        let ground = app.world().resource::<GroundTiles>();
+        assert_eq!(ground.images, SavedImages::default());
+    }
+
     /// The ground is bound before its first pages exist, and again while there is no view.
     #[test]
     fn without_pages_the_ground_still_gets_texture_arrays() {

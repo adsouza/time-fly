@@ -213,3 +213,41 @@ fn a_second_click_with_jitter_between_press_and_release_sets_the_destination() {
     assert!(app.world().resource::<FlightIntent>().movement.move_local.z < -1.0);
     assert!(flight(&app).dir.distance(start.dir) > 0.0);
 }
+
+#[test]
+fn a_drag_stops_looking_when_the_window_loses_the_focus() {
+    let (mut app, _) = clicking_app();
+    let window = app
+        .world_mut()
+        .query_filtered::<Entity, With<PrimaryWindow>>()
+        .single(app.world())
+        .unwrap();
+    let look = |app: &App| app.world().resource::<FlightIntent>().look_delta;
+    let motion = Vec2::new(8.0, 3.0);
+
+    mouse_frame(&mut app, true, false, motion);
+    assert_eq!(look(&app), motion, "a held drag looks");
+
+    // Another window's news, and this one gaining the focus, change nothing.
+    let other = app.world_mut().spawn_empty().id();
+    for (window, focused) in [(other, false), (window, true)] {
+        app.world_mut()
+            .write_message(WindowFocused { window, focused });
+    }
+    mouse_frame(&mut app, false, false, motion);
+    assert_eq!(look(&app), motion);
+
+    app.world_mut().write_message(WindowFocused {
+        window,
+        focused: false,
+    });
+    mouse_frame(&mut app, false, false, motion);
+
+    // The release went to the other window: the button still reads as held, and must be
+    // pressed afresh to look again.
+    mouse_frame(&mut app, false, false, motion);
+    assert_eq!(look(&app), Vec2::ZERO);
+    mouse_frame(&mut app, false, true, motion);
+    mouse_frame(&mut app, true, false, motion);
+    assert_eq!(look(&app), motion);
+}

@@ -482,6 +482,90 @@ mod tests {
         }
     }
 
+    /// Under one of Amsterdam's canals the channel is built round the nymph, a few tiles a frame,
+    /// with its bed, its walls and what was lost in it; it goes with the dive.
+    #[test]
+    fn a_channel_is_dug_round_the_nymph_and_goes_when_it_surfaces() {
+        use bevy::ecs::system::RunSystemOnce;
+        use timefly_core::flight::dive::{Column, Dive, Water};
+        use timefly_core::landmarks::canals::{State, for_region, shipped_courses};
+        use timefly_core::landmarks::channels::Channels;
+        use timefly_core::terrain::LodSettings;
+
+        use crate::application::dive::WaterHere;
+        use crate::application::flight::FlyState;
+
+        let grid = crate::terrain::tests::scene::region(52.3745, 4.8845, 2026, |_, _| 1.0);
+        let pieces = for_region(shipped_courses(), &grid.spec);
+        let channels = Channels::new(&pieces);
+        let at = pieces
+            .iter()
+            .filter(|p| p.look.state == State::Water)
+            .map(|p| p.points[p.points.len() / 2])
+            .find_map(|p| {
+                // Beside the canal's wall: the murk hides it from the middle of a wide one.
+                let mut across = (0..60).map(|k| p + DVec2::X * 0.5 * f64::from(k));
+                across.find(|p| {
+                    channels
+                        .at(*p)
+                        .is_some_and(|c| (0.1..1.5).contains(&c.inside_m))
+                })
+            })
+            .expect("a canal to dive into");
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Mesh>()
+            .init_asset::<SubmergedMaterial>()
+            .init_asset::<SurfaceMaterial>()
+            .add_systems(Update, dig_channels);
+        let camera = app.world_mut().spawn_empty().id();
+        let column = Column {
+            bed_m: -1.5,
+            level_m: 1.0,
+        };
+        app.insert_resource(DrawnRegion {
+            grid,
+            camera,
+            settings: LodSettings::region(),
+            holds_cloud: false,
+        })
+        .insert_resource(Canals { channels, pieces })
+        .insert_resource(DiveState {
+            dive: Dive::Under { held_s: 0.0 },
+            water: Some(WaterHere::new(column, Water::Canal, 0.0)),
+            ..default()
+        })
+        .insert_resource(FlyState {
+            pos_m: DVec3::new(at.x, 0.0, at.y),
+            ..default()
+        });
+        let tiles = |app: &mut App| {
+            let world = app.world_mut();
+            world.query::<&ChannelTile>().iter(world).count()
+        };
+        app.update();
+        assert_eq!(tiles(&mut app), TILES_PER_FRAME);
+        for _ in 0..200 {
+            let before = tiles(&mut app);
+            app.update();
+            if tiles(&mut app) == before {
+                break;
+            }
+        }
+        let laid = tiles(&mut app);
+        assert!(laid > TILES_PER_FRAME, "{laid}");
+        let drawn = |beds: Query<(), With<MeshMaterial3d<SubmergedMaterial>>>,
+                     walls: Query<(), With<MeshMaterial3d<SurfaceMaterial>>>| {
+            (beds.iter().count(), walls.iter().count())
+        };
+        let (beds, walls) = app.world_mut().run_system_once(drawn).unwrap();
+        assert!(beds > 0 && walls > 0, "{beds} beds, {walls} walls");
+
+        app.world_mut().resource_mut::<DiveState>().dive = Dive::default();
+        app.update();
+        assert_eq!(tiles(&mut app), 0);
+    }
+
     #[test]
     fn tiles_reach_as_far_as_one_sees() {
         let tiles: Vec<_> = tiles_near(DVec2::new(3.0, 3.0), 13.0).collect();

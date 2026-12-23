@@ -263,6 +263,29 @@ struct InputState {
     minecraft: MinecraftKeys,
 }
 
+impl InputState {
+    /// Whether `window` lost the focus this frame. The held state and any flight to a place go
+    /// with it: their releases reach another window.
+    fn read_focus<'e>(
+        &mut self,
+        events: impl Iterator<Item = &'e WindowFocused>,
+        window: Option<Entity>,
+    ) -> bool {
+        let mut lost = false;
+        for event in events {
+            if window == Some(event.window) && !event.focused {
+                lost = true;
+                self.mouse_look = false;
+                self.gestures = Gestures::default();
+                self.clicks = Clicks::default();
+                self.destination = None;
+                self.minecraft.reset();
+            }
+        }
+        lost
+    }
+}
+
 /// One frame's reading of the input devices and the game's state, for [`decide_intent`].
 struct Frame<'k> {
     view: FlightView,
@@ -443,17 +466,7 @@ fn read_frame<'k>(
     };
 
     let window = ui.window.single().ok();
-    let mut lost_focus = false;
-    for event in devices.focus.read() {
-        if window.is_some_and(|(id, _)| id == event.window && !event.focused) {
-            lost_focus = true;
-            state.mouse_look = false;
-            state.gestures = Gestures::default();
-            state.clicks = Clicks::default();
-            state.destination = None;
-            state.minecraft.reset();
-        }
-    }
+    let lost_focus = state.read_focus(devices.focus.read(), window.map(|(id, _)| id));
     if modal {
         state.gestures.block();
     }

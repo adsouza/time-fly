@@ -1032,4 +1032,88 @@ mod tests {
         let rhine = numbers(shipped_today_rivers(), &ids.hybrid, (50.94, 6.965));
         assert!(nile.is_disjoint(&rhine));
     }
+
+    #[test]
+    fn the_bake_gathers_each_stops_deep_rivers_and_lakes() {
+        use crate::hydrology::Down;
+        use crate::testkit::{RiverChain, dir, river_hydro};
+
+        let lattice = lattice();
+        // Every course a river of its own: which pieces join is `river_ids`' affair.
+        let mut numbers = 1..;
+        let mut each = |n: usize| numbers.by_ref().take(n).collect();
+        let ids = RiverIds {
+            hybrid: each(shipped_today_rivers().len()),
+            historical: each(historical_rivers().len()),
+            past: each(shipped_past_rivers().len()),
+        };
+        // A mapped course long enough to have a node for a river and one for a lake.
+        let (id, course) = numbered_courses(&ids, NOW)
+            .into_iter()
+            .map(|(id, course)| (id, today_river_nodes(&lattice, &course)))
+            .find(|(_, nodes)| nodes.len() >= 3)
+            .unwrap();
+        let (deep_mapped, filled) = (course[0], course[2]);
+        // The middle of the Pacific, where no map has a river.
+        let deep_unmapped = lattice.nearest(dir(0.0, -140.0));
+        let shallow = lattice.nearest(dir(-20.0, -120.0));
+        let lone_lake = lattice.nearest(dir(-40.0, -120.0));
+
+        let deep = deep_discharge_m3s() as f32;
+        let chain = |node: u32, q: f32| RiverChain {
+            nodes: vec![node],
+            q: vec![q],
+            bed: vec![10.0],
+            end: Down::Sink(
+                lattice
+                    .neighbours(node)
+                    .into_iter()
+                    .flatten()
+                    .next()
+                    .unwrap(),
+            ),
+        };
+        let pass = |age: YearsBp| {
+            let mut hydro = river_hydro(
+                lattice,
+                &[
+                    chain(deep_mapped, 2.0 * deep),
+                    chain(deep_unmapped, 2.0 * deep),
+                    chain(shallow, 0.5 * deep),
+                ],
+                vec![],
+            )
+            .with_lake_nodes(&[(filled, 0), (lone_lake, 1)]);
+            hydro.age = age;
+            hydro
+        };
+
+        let mut bake = Bake::new(ids);
+        let stops = covered_stops();
+        bake.add(&pass(stops[0]));
+        bake.add(&pass(YearsBp(OLDEST.0 * 10.0)));
+        let one =
+            |bake: &Bake, node: u32, river: u32| bake.rivers.get(&(node, river)).map(|r| r.stops);
+        assert_eq!(one(&bake, deep_mapped, id), Some(0b1));
+        assert_eq!(one(&bake, filled, id), Some(0b1), "a lake on its course");
+        assert_eq!(one(&bake, deep_unmapped, UNMAPPED), Some(0b1));
+        assert_eq!(one(&bake, deep_mapped, UNMAPPED), None, "it has its number");
+        assert!(bake.rivers.keys().all(|&(node, _)| node != shallow));
+
+        bake.add(&pass(stops[1]));
+        assert_eq!(one(&bake, deep_unmapped, UNMAPPED), Some(0b11));
+
+        let table = bake.finish();
+        assert_eq!(table.lattice.n, N, "the pass's own lattice");
+        let lakes: Vec<_> = table.lakes.iter().map(|l| (l.node, l.stops)).collect();
+        let mut expected = vec![(filled, 0b11), (lone_lake, 0b11)];
+        expected.sort_unstable();
+        assert_eq!(lakes, expected);
+        assert!(
+            table
+                .rivers
+                .iter()
+                .any(|r| r.node == deep_mapped && r.river != UNMAPPED)
+        );
+    }
 }

@@ -178,45 +178,58 @@ impl Sources {
         batch.publish().map_err(TablesError::Incomplete)
     }
 
+    /// `table` from the first of the folders that has it.
     #[tracing::instrument(level = "debug", skip_all, fields(path = table.path), err(level = "warn"))]
-    fn read(&self, table: &Table) -> Result<Vec<u8>, AssetReaderError> {
+    fn staged(&self, table: &Table) -> io::Result<Option<Vec<u8>>> {
         for root in &self.roots {
             match std::fs::File::open(root.join(table.path)) {
                 Ok(file) => {
                     // Sized up front: a growing read can reserve up to twice the table.
                     let mut bytes = Vec::with_capacity(table.bytes as usize + 1);
                     file.take(table.bytes + 1).read_to_end(&mut bytes)?;
-                    return Ok(bytes);
+                    return Ok(Some(bytes));
                 }
                 Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
-                Err(e) => return Err(e.into()),
+                Err(e) => return Err(e),
             }
+        }
+        Ok(None)
+    }
+
+    /// `table` from `url`, counted in the progress; the player can stop it.
+    fn download(&self, table: &Table, url: &str) -> Result<Vec<u8>, AssetReaderError> {
+        let agent = self
+            .agent
+            .as_ref()
+            .ok_or_else(|| AssetReaderError::NotFound(table.path.into()))?;
+        let mut got = 0;
+        let fetched = downloads::fetch(agent, url, table.bytes, |bytes| {
+            got += bytes;
+            self.progress.add(bytes);
+            if self.progress.stopped() {
+                return Err(io::Error::other("the player stopped the download"));
+            }
+            Ok(())
+        });
+        if fetched.is_err() {
+            self.progress.take_back(got);
+        }
+        fetched
+    }
+
+    #[tracing::instrument(level = "debug", skip_all, fields(path = table.path), err(level = "warn"))]
+    fn read(&self, table: &Table) -> Result<Vec<u8>, AssetReaderError> {
+        if let Some(bytes) = self.staged(table)? {
+            return Ok(bytes);
         }
         let path = self.cache.as_ref().map(|dir| dir.join(table.sha256));
         let pin = FileEntry {
             bytes: table.bytes,
             sha256: table.sha256.to_owned(),
         };
-        let get = |url: &str| {
-            let agent = self
-                .agent
-                .as_ref()
-                .ok_or_else(|| AssetReaderError::NotFound(table.path.into()))?;
-            let mut got = 0;
-            let fetched = downloads::fetch(agent, url, table.bytes, |bytes| {
-                got += bytes;
-                self.progress.add(bytes);
-                if self.progress.stopped() {
-                    return Err(io::Error::other("the player stopped the download"));
-                }
-                Ok(())
-            });
-            if fetched.is_err() {
-                self.progress.take_back(got);
-            }
-            fetched
+        let load = |url: &str| {
+            downloads::cached_or_fetch(path.as_deref(), &pin, || self.download(table, url))
         };
-        let load = |url: &str| downloads::cached_or_fetch(path.as_deref(), &pin, || get(url));
         // Pages tracks main. If the deployed table has changed, a published
         // build can still recover its exact version from the source repository.
         let attempt = || {
@@ -299,6 +312,52 @@ mod tests {
                 path: first.path.to_owned()
             }
         );
+    }
+
+    #[test]
+    fn a_table_is_read_from_a_folder_or_whole_from_the_cache() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let tmp = tempfile::tempdir().unwrap();
+        let sources = |roots: Vec<PathBuf>| Sources {
+            roots,
+            cache: Some(tmp.path().into()),
+            agent: None,
+            progress: Progress::default(),
+        };
+        let table = &packed::fetched_tables()[0];
+        let whole = fs::read(data.join(table.path)).unwrap();
+        // The first folder lacks it.
+        let staged = sources(vec![tmp.path().join("none"), data]);
+        assert_eq!(staged.read(table).unwrap(), whole);
+        // Neither staged nor cached, and offline.
+        let offline = sources(Vec::new());
+        let missing = offline.read(table).unwrap_err();
+        assert!(
+            matches!(missing, AssetReaderError::NotFound(_)),
+            "{missing}"
+        );
+        let cached = tmp.path().join(table.sha256);
+        fs::write(&cached, &whole[1..]).unwrap();
+        assert!(offline.read(table).is_err(), "half a file is no table");
+        fs::write(&cached, &whole).unwrap();
+        assert_eq!(offline.read(table).unwrap(), whole);
+        assert_eq!(offline.progress.done(), 0);
+    }
+
+    /// A load that fails after the player closed the window was stopped, not broken.
+    #[test]
+    fn a_stopped_load_is_told_from_a_failed_one() {
+        let sources = Sources {
+            roots: Vec::new(),
+            cache: None,
+            agent: None,
+            progress: Progress::default(),
+        };
+        let failed = sources.load_in_view(None, 1).unwrap_err();
+        assert!(matches!(failed, TablesError::Fetch { .. }), "{failed:?}");
+        sources.progress.stop();
+        let stopped = sources.load_in_view(None, 1).unwrap_err();
+        assert_eq!(stopped, TablesError::Stopped);
     }
 
     #[test]

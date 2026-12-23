@@ -876,3 +876,62 @@ fn steamers_sound_engines_rowed_boats_oars_and_sailing_ships_creak() {
         "{cues:?}"
     );
 }
+
+/// Every kitted boat has its body, its rig, what turns or rows it and what lies under the water;
+/// furled at a mooring its sails and its smoke are gone.
+#[test]
+fn a_boat_is_spawned_with_all_its_kit() {
+    use bevy::ecs::system::RunSystemOnce;
+    let mut app = app();
+    app.update();
+    let world = app.world_mut();
+    let kits = world.resource::<ShipAssets>().kits.clone();
+    let (mut smoking, mut rowed, mut driven) = (0, 0, 0);
+    for (index, kit) in kits.iter().enumerate() {
+        let Some(kit) = kit else { continue };
+        for furled in [false, true] {
+            let root = world
+                .run_system_once(move |mut commands: Commands, assets: Res<ShipAssets>| {
+                    spawn_hull(&mut commands, &assets, index, furled)
+                })
+                .unwrap();
+            assert_eq!(world.get::<Visibility>(root), Some(&Visibility::Hidden));
+            let parts: Vec<Entity> = world.get::<Children>(root).unwrap().to_vec();
+            let smoke = parts.iter().filter(|e| world.get::<Smoke>(**e).is_some());
+            let smoke = smoke.count();
+            assert_eq!(smoke, if furled { 0 } else { 5 * kit.exhaust.len() });
+            let under = parts
+                .iter()
+                .filter(|e| world.get::<UnderwaterOnly>(**e).is_some());
+            let below = kit.below.as_ref();
+            let screws = below
+                .and_then(|b| b.screw.as_ref())
+                .map_or(0, |s| s.1.len());
+            assert_eq!(under.count(), below.map_or(0, |_| 1 + screws));
+            let oars = kit.oars.as_ref().map_or(0, |(.., pins)| pins.len());
+            let strokes = parts
+                .iter()
+                .filter(|e| world.get::<ShipStroke>(**e).is_some());
+            let wheels = usize::from(kit.wheel.is_some());
+            assert_eq!(strokes.count(), oars + wheels + screws);
+            let sails: Vec<Visibility> = parts
+                .iter()
+                .filter(|e| world.get::<ShipSail>(**e).is_some())
+                .map(|e| *world.get::<Visibility>(*e).unwrap())
+                .collect();
+            let look = if furled {
+                Visibility::Hidden
+            } else {
+                Visibility::Inherited
+            };
+            assert_eq!(sails, vec![look; kit.sails.len()]);
+            let whole = kit.body.len() + sails.len() + smoke + oars + wheels;
+            assert_eq!(parts.len(), whole + below.map_or(0, |_| 1 + screws));
+            smoking += usize::from(smoke > 0);
+            rowed += usize::from(oars > 0);
+            driven += wheels + screws;
+            world.despawn(root);
+        }
+    }
+    assert!(smoking > 0 && rowed > 0 && driven > 0);
+}
