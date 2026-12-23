@@ -4,8 +4,9 @@ use super::swim::{SWIM_CHASE_M, keep_eye_in_water, water_chase_pose};
 use super::*;
 use crate::application::dive::Waters;
 use crate::application::view::{Canals, IceFloes};
+use timefly_core::flight::chase::{CHASE_SINK_OVER_DEG, region_chase_elevation_deg};
 use timefly_core::flight::dive::SWIM_MPS;
-use timefly_core::flight::landing::{LandingRig, landing_rig};
+use timefly_core::flight::landing::{LANDING_MIN_ELEVATION_DEG, LandingRig, landing_rig};
 use timefly_core::flight::obstacles::sweep_share;
 
 /// The chase camera's smoothing time constant (s).
@@ -15,13 +16,15 @@ pub const CHASE_SMOOTHING_S: f64 = 0.2;
 /// with each throttle step.
 pub const LANDING_RIG_EASE_S: f64 = 0.4;
 
-/// Looking up, the eye comes in to this far (m) from the fly by the time it is level with it:
-/// swinging down from its usual distance, over 10 m high in a hall, it would go through a side
-/// aisle's columns.
+/// Looking up under a roof, the eye comes in to this far (m) from the fly over the first
+/// [`CHASE_SINK_OVER_DEG`] past the outdoor limit: swinging down from its usual distance, over
+/// 10 m high in a hall, it would go through a side aisle's columns.
 pub const INDOOR_FAR_M: f64 = 2.5;
 /// Looking up indoors, the eye comes no nearer the fly than this (m) to stay off the floor; with
 /// less room than that beneath it, the eye rises instead and the fly leaves the view.
 pub const INDOOR_NEAREST_M: f64 = 0.5;
+/// Halvings of the search for the lowest eye that clears the ground behind the fly.
+const CLEAR_HALVINGS: usize = 12;
 
 /// The chase camera's spring arm (ruling R11-1): the line from the fly out to the camera is
 /// swept with a sphere this big (m) against the trunks and boulders...
@@ -123,17 +126,21 @@ pub fn critically_damped(
 }
 
 /// The chase pose the camera wants for `fly`: [`chase_pose_at`] behind and above it at
-/// [`chase_distance_m`] (close behind low down, M3's distance from 118 m up) and
-/// [`chase_look_pitch_deg`], then lifted to [`CHASE_CLEARANCE_M`] over `ground_m(x, z)` (the
-/// drawn surface, [`flight_surface_m`]: the higher of the drawn ground and the water).
+/// [`chase_distance_m`] (close behind low down, M3's distance from 118 m up), looking
+/// [`chase_look_pitch_deg`] down from [`region_chase_elevation_deg`] above it, so a tilt of the
+/// view swings the eye round the fly and leaves it near the view's centre, then lifted to
+/// [`CHASE_CLEARANCE_M`] over `ground_m(x, z)` (the drawn surface, [`flight_surface_m`]: the
+/// higher of the drawn ground and the water).
 pub fn region_chase_pose(fly: &FlyState, ground_m: impl Fn(f64, f64) -> f64) -> ChasePose {
     region_chase_pose_rigged(fly, ground_m, None, &[])
 }
 
 /// [`region_chase_pose`] with the eye placed by `rig` (its elevation above the fly's horizon
 /// and its pull on the chase distance) to make room for the landing spot; `None` is the chase's
-/// own rig. The look stays the view pitch's; one above [`CHASE_LOOK_MIN_DEG`] swings the eye down
-/// round the fly ([`look_up_rig`]), over the floor among `obstacles`.
+/// own rig. The look stays the view pitch's; where that puts the eye below the fly, it keeps off
+/// the floor among `obstacles` ([`look_up_rig`]). Where the ground behind the fly rises into an
+/// eye lower than [`CHASE_ELEVATION_DEG`], the eye goes up round the fly as far as that first
+/// ([`clear_elevation_deg`]), which leaves the view's direction alone.
 pub fn region_chase_pose_rigged(
     fly: &FlyState,
     ground_m: impl Fn(f64, f64) -> f64,
@@ -143,11 +150,8 @@ pub fn region_chase_pose_rigged(
     let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let agl = p.y - ground_m(p.x, p.z);
-    let rig = rig.unwrap_or(LandingRig {
-        elevation_deg: CHASE_ELEVATION_DEG,
-        pull: 1.0,
-    });
     let look = chase_look_pitch_deg(fly.pitch);
+    let rig = rig.unwrap_or_else(|| own_rig(look));
     let far = chase_distance_m(agl) * rig.pull;
     let room = |reach: f64| {
         let down = p - DVec3::Y * reach;
@@ -155,38 +159,58 @@ pub fn region_chase_pose_rigged(
         (reach * share - CHASE_ARM_RADIUS_M).min(agl - CHASE_CLEARANCE_M)
     };
     let (distance, elevation) = look_up_rig(look, far, rig.elevation_deg, room);
+    let elevation = clear_elevation_deg(elevation, |e| {
+        let eye = chase_pose_at(p, forward, DVec3::Y, distance, e, look).eye;
+        eye.y >= ground_m(eye.x, eye.z) + CHASE_CLEARANCE_M
+    });
     let pose = chase_pose_at(p, forward, DVec3::Y, distance, elevation, look);
     lift_above_ground(pose, |e| ground_m(e.x, e.z), CHASE_CLEARANCE_M)
 }
 
+/// The chase's own rig for a view looking `look_deg` below the horizontal.
+fn own_rig(look_deg: f64) -> LandingRig {
+    LandingRig {
+        elevation_deg: region_chase_elevation_deg(look_deg),
+        pull: 1.0,
+    }
+}
+
+/// The least elevation (degrees) from `wanted` up at which the eye `clears` the ground, or
+/// [`CHASE_ELEVATION_DEG`] if none below that does ([`lift_above_ground`] then lifts it on).
+fn clear_elevation_deg(wanted: f64, clears: impl Fn(f64) -> bool) -> f64 {
+    if wanted >= CHASE_ELEVATION_DEG || clears(wanted) {
+        return wanted;
+    }
+    let (mut low, mut high) = (wanted, CHASE_ELEVATION_DEG);
+    for _ in 0..CLEAR_HALVINGS {
+        let mid = 0.5 * (low + high);
+        if clears(mid) {
+            high = mid;
+        } else {
+            low = mid;
+        }
+    }
+    high
+}
+
 /// The eye's distance from the fly (m) and elevation above its horizon (degrees) for a chase
-/// look of `look_deg`, from the `far` and `elevation_deg` it has for a level one. Looking higher
-/// than [`CHASE_LOOK_MIN_DEG`] the eye swings down round the fly, which so stays
-/// [`CHASE_LOOK_MARGIN_DEG`] inside the bottom of the view, and comes in to [`INDOOR_FAR_M`].
-/// `room(reach)` is how far (m) the eye
-/// may sink below the fly, looked for as far as `reach`: the eye first comes nearer to keep to it
-/// (to [`INDOOR_NEAREST_M`]), then stays higher.
+/// look of `look_deg`, from the `far` and `elevation_deg` wanted for it. Looking higher than
+/// [`CHASE_LOOK_MIN_DEG`], as only a roof or the water allows, the eye comes in to
+/// [`INDOOR_FAR_M`]. `room(reach)` is how far (m) the eye may sink below the fly, looked for as
+/// far as `reach`: an eye wanted below the fly first comes nearer to keep to it (to
+/// [`INDOOR_NEAREST_M`]), then stays higher.
 pub(super) fn look_up_rig(
     look_deg: f64,
     far: f64,
     elevation_deg: f64,
     room: impl Fn(f64) -> f64,
 ) -> (f64, f64) {
-    let swung = look_deg + CHASE_ELEVATION_DEG - CHASE_LOOK_MIN_DEG;
-    if swung >= elevation_deg {
+    let past = ((CHASE_LOOK_MIN_DEG - look_deg) / CHASE_SINK_OVER_DEG).clamp(0.0, 1.0);
+    let far = far + (far.min(INDOOR_FAR_M) - far) * past;
+    if elevation_deg >= 0.0 {
         return (far, elevation_deg);
     }
-    // A landing rig may already sit below the fly, where there is no more coming in to do.
-    let level = if swung > 0.0 {
-        1.0 - swung / elevation_deg
-    } else {
-        1.0
-    };
-    let far = far + (far.min(INDOOR_FAR_M) - far) * level;
-    if swung >= 0.0 {
-        return (far, swung);
-    }
-    let drop = -swung.to_radians().sin();
+    let drop = -elevation_deg.to_radians().sin();
     let room = room(far).max(0.0);
     let distance = far.min((room / drop).max(INDOOR_NEAREST_M));
     let elevation = -drop.min(room / distance).asin().to_degrees();
@@ -201,10 +225,8 @@ fn wanted_landing_rig(
     landing: Option<&LandingSpot>,
     ground_m: impl Fn(f64, f64) -> f64,
 ) -> LandingRig {
-    let own = LandingRig {
-        elevation_deg: CHASE_ELEVATION_DEG,
-        pull: 1.0,
-    };
+    let look = chase_look_pitch_deg(fly.pitch);
+    let own = own_rig(look);
     let Some(spot) = landing.and_then(|l| l.spot) else {
         return own;
     };
@@ -216,8 +238,8 @@ fn wanted_landing_rig(
         spot,
         forward,
         chase_distance_m(agl),
-        CHASE_ELEVATION_DEG,
-        chase_look_pitch_deg(fly.pitch),
+        own.elevation_deg,
+        look,
     )
 }
 
@@ -319,6 +341,15 @@ pub(crate) struct FlyTurn {
     pub(crate) idle: bool,
 }
 
+/// What the landing spot takes off the chase's own rig: eased by itself, so the eye still moves
+/// with a tilt of the view at once.
+#[derive(Copy, Clone, Debug)]
+struct LandingRoom {
+    /// How much lower the eye sits (degrees of elevation).
+    drop_deg: f64,
+    pull: f64,
+}
+
 /// The chase camera's smoothed pose and the fly's visual state between frames.
 #[derive(Resource, Clone, Debug, Default)]
 pub(crate) struct FlyChase {
@@ -327,8 +358,8 @@ pub(crate) struct FlyChase {
     /// The fly's state last frame, for the yaw rate and whether it is idle.
     last: Option<FlyState>,
     flourish: FlyFlourish,
-    /// The eased eye placement for the landing spot (`None` until it first moves).
-    rig: Option<LandingRig>,
+    /// The eased room made for the landing spot (`None` until it first moves).
+    room: Option<LandingRoom>,
     /// Whether it follows the nymph under the water.
     under: bool,
 }
@@ -363,11 +394,21 @@ impl FlyChase {
     ) -> Followed {
         let wanted = wanted_landing_rig(fly, landing, &ground);
         let ease = 1.0 - (-dt / LANDING_RIG_EASE_S).exp();
-        let rig = self.rig.map_or(wanted, |held| LandingRig {
-            elevation_deg: held.elevation_deg + (wanted.elevation_deg - held.elevation_deg) * ease,
+        let own_deg = region_chase_elevation_deg(chase_look_pitch_deg(fly.pitch));
+        let wanted = LandingRoom {
+            drop_deg: own_deg - wanted.elevation_deg,
+            pull: wanted.pull,
+        };
+        let room = self.room.map_or(wanted, |held| LandingRoom {
+            drop_deg: held.drop_deg + (wanted.drop_deg - held.drop_deg) * ease,
             pull: held.pull + (wanted.pull - held.pull) * ease,
         });
-        self.rig = Some(rig);
+        self.room = Some(room);
+        let rig = LandingRig {
+            // A drop still easing out never takes the eye under its lowest as the view tilts up.
+            elevation_deg: (own_deg - room.drop_deg).max(own_deg.min(LANDING_MIN_ELEVATION_DEG)),
+            pull: room.pull,
+        };
         let want = region_chase_pose_rigged(fly, &ground, Some(rig), obstacles);
 
         // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders
@@ -468,7 +509,7 @@ pub(crate) fn apply_fly(
         chase.glide.reset();
         chase.arm = ChaseArm::default();
         chase.last = None;
-        chase.rig = None;
+        chase.room = None;
         if altitude.0.is_some_and(regions) {
             altitude.0 = None;
         }

@@ -95,6 +95,9 @@ pub const RECORDED_HIGHS: [(&str, f64, f64, i32, f64); 1] =
 /// surface of the present-day mapped lake it overlaps drops to that surface (Task 8b): the
 /// lattice dammed it above the real lake.
 pub const OPEN_LAKE_MAP_TOL_M: f64 = 10.0;
+/// Terrain at most this far under a mapped lake's surface is that surface, not the lake's bed:
+/// the survey never sounded the lake (Tanganyika's is one flat sheet at 770 m).
+pub const LAKE_SURFACE_TOL_M: f64 = 2.0;
 
 // Rivers.
 

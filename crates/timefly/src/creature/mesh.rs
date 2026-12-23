@@ -100,7 +100,7 @@ const LEG_RADII: [f32; 3] = [0.007, 0.005, 0.003];
 /// turns about in the flap (the shader's `look.flap.w`), at the thorax's top.
 pub const WING_HINGE_Y: f32 = 0.05;
 /// Each wing's pitch about its own span, leading edge up (degrees) *(call)*. The chase eye sits
-/// `CHASE_ELEVATION_DEG` (20°) above the fly's horizon and a full-speed descent pitches the fly
+/// `CHASE_ELEVATION_DEG` (20°) above the fly's horizon at the start look and a full-speed descent pitches the fly
 /// `MAX_PITCH_DEG` (20°) nose down, so the camera then looks straight along the body axis: flat
 /// wings in the body plane were edge-on there whatever the flap (it turns them about that axis).
 /// Pitched, they show at least this angle to that view, and about twice it in level flight.

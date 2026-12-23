@@ -89,7 +89,8 @@ use std::sync::LazyLock;
 /// Cave temples and holy mountains of China: 1455–1466.
 /// Palaces and tombs of China: 1467–1474.
 /// Old towns of southern China: 1475–1485.
-pub const MAX_RANK: u32 = 1485;
+/// Korean palaces and forts: 1486–1497.
+pub const MAX_RANK: u32 = 1497;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

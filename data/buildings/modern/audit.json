@@ -26950,17 +26950,163 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-namhansanseong": {
+      "first_pack": 4193,
+      "packs": 2,
+      "buildings": 25799,
+      "heights": {
+        "reported": 1862,
+        "floors": 7539,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16418,
+        "default": 12,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 85,
+        "conflicts": 21,
+        "fitted": 14,
+        "wings": 48
+      }
+    },
+    "model-mireuksa": {
+      "first_pack": 4195,
+      "packs": 1,
+      "buildings": 2788,
+      "heights": {
+        "reported": 2,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2775,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 90,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 11
+      }
+    },
+    "model-donggureung": {
+      "first_pack": 4196,
+      "packs": 3,
+      "buildings": 34292,
+      "heights": {
+        "reported": 2962,
+        "floors": 355,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 31143,
+        "default": 1,
+        "part_height": 21
+      },
+      "street_fits": {
+        "large": 203,
+        "conflicts": 64,
+        "fitted": 48,
+        "wings": 226
+      }
+    },
+    "model-haeinsa": {
+      "first_pack": 4199,
+      "packs": 1,
+      "buildings": 187,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 182,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-beopjusa": {
+      "first_pack": 4200,
+      "packs": 1,
+      "buildings": 227,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 216,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hahoe": {
+      "first_pack": 4201,
+      "packs": 1,
+      "buildings": 837,
+      "heights": {
+        "reported": 0,
+        "floors": 147,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 690,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ganghwa-dolmen": {
+      "first_pack": 4202,
+      "packs": 1,
+      "buildings": 2291,
+      "heights": {
+        "reported": 0,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2284,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 31,
+        "conflicts": 5,
+        "fitted": 5,
+        "wings": 24
+      }
+    },
+    "model-jisan-dong": {
+      "first_pack": 4203,
+      "packs": 1,
+      "buildings": 274,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 273,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 1
+      }
     }
   },
-  "buildings": 54747064,
-  "records": 55687937,
-  "bytes": 481614325,
+  "buildings": 54813759,
+  "records": 55754887,
+  "bytes": 482175020,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 313946,
-    "conflicts": 114868,
-    "fitted": 87071,
-    "wings": 406420
+    "large": 314377,
+    "conflicts": 114962,
+    "fitted": 87141,
+    "wings": 406730
   }
 }
