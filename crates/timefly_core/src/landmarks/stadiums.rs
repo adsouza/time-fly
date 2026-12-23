@@ -205,6 +205,7 @@ pub fn entry(r: &Row) -> Entry {
         spots_m: None,
         caption: caption.into(),
         top_m: None,
+        steam_m: Vec::new(),
         sources: r.sources.clone(),
     };
     let mut stages = vec![stage(

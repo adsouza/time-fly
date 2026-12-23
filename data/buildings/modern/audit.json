@@ -24024,17 +24024,35 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-svartsengi": {
+      "first_pack": 3960,
+      "packs": 1,
+      "buildings": 1416,
+      "heights": {
+        "reported": 0,
+        "floors": 49,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1341,
+        "default": 28
+      },
+      "street_fits": {
+        "large": 14,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 3
+      }
     }
   },
-  "buildings": 52551419,
-  "records": 53487937,
-  "bytes": 462578550,
+  "buildings": 52552835,
+  "records": 53489355,
+  "bytes": 462590874,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 307367,
-    "conflicts": 113236,
-    "fitted": 85905,
-    "wings": 401412
+    "large": 307381,
+    "conflicts": 113238,
+    "fitted": 85906,
+    "wings": 401415
   }
 }

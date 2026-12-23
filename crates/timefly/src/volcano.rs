@@ -16,7 +16,7 @@ use std::sync::{Arc, Weak};
 use timefly_core::{
     discoveries::{Find, kinds::Phenomenon},
     region::{
-        grid::RegionGrid,
+        grid::{RegionGrid, RegionSpec},
         volcano::{ActiveVent, ActivityKind, activity},
         wind::wind_axis,
     },
@@ -557,6 +557,21 @@ impl VentLook {
     }
 }
 
+/// The steam over a landmark's works (Svartsengi's coolers and separators), drawn and heard as a
+/// fumarole's. It counts as no sighting: a power plant is no fumarole.
+fn works_steam(spec: RegionSpec) -> impl Iterator<Item = ActiveVent> {
+    let rising = timefly_core::landmarks::steam(&spec);
+    rising.into_iter().map(|(id, at)| ActiveVent {
+        id,
+        kind: ActivityKind::Fumarole,
+        ash: false,
+        x: at.x,
+        z: at.y,
+        radius: 15.,
+        lake_radius_m: None,
+    })
+}
+
 /// Spawns the vents the region draws, each as its [`VentLook`], with its sound and light.
 fn spawn_vents(
     scene: &TerrainScene,
@@ -565,9 +580,12 @@ fn spawn_vents(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Effect> {
-    let active = activity(scene.grid.spec);
+    let mut active = activity(scene.grid.spec);
+    let natural = active.len();
+    active.extend(works_steam(scene.grid.spec));
     let mut vents = Vec::new();
-    for v in drawn(&active).into_iter().map(|i| &active[i]) {
+    for i in drawn(&active) {
+        let v = &active[i];
         let look = VentLook::of(v);
         let bed = drawn_ground_m(&scene.grid, &scene.settings, v.x, v.z, 0);
         let point = DVec3::new(v.x, f64::from(bed) + 0.5, v.z);
@@ -590,7 +608,6 @@ fn spawn_vents(
         let entity = commands
             .spawn((
                 Mesh3d(mesh),
-                look.spottable(v),
                 MeshMaterial3d(material.clone()),
                 NotShadowCaster,
                 RenderLayers::layer(TERRAIN_LAYER),
@@ -601,6 +618,9 @@ fn spawn_vents(
                 },
             ))
             .id();
+        if i < natural {
+            commands.entity(entity).insert(look.spottable(v));
+        }
         let light = look.light.map(|(color, range)| {
             commands
                 .spawn((

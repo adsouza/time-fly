@@ -71,7 +71,8 @@ use std::sync::LazyLock;
 /// Syria, Iraq and Lebanon 1250–1265, the Holy Land
 /// 1266–1277, Jordan, Sinai and nearby 1278–1288,
 /// North Africa and Sudan 1289–1298.
-pub const MAX_RANK: u32 = 1298;
+/// The Blue Lagoon and the power plant beside it, on four sites, take 1299.
+pub const MAX_RANK: u32 = 1299;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -212,6 +213,9 @@ pub struct Stage {
     /// The structure's highest point above its ground (m), given where it stands much taller
     /// than its footprint is wide: a tower captions from farther out (plan D7).
     pub top_m: Option<f64>,
+    /// Where steam rises all day, in metres along and across the footprint from its centre (a
+    /// geothermal power plant's separators and coolers).
+    pub steam_m: Vec<[f64; 2]>,
     pub sources: Vec<String>,
 }
 
@@ -229,6 +233,8 @@ struct RawStage {
     caption: String,
     #[serde(default)]
     top_m: Option<f64>,
+    #[serde(default)]
+    steam_m: Vec<[f64; 2]>,
     sources: Vec<String>,
 }
 
@@ -243,6 +249,7 @@ impl TryFrom<RawStage> for Stage {
             spots_m: raw.spots_m,
             caption: raw.caption,
             top_m: raw.top_m,
+            steam_m: raw.steam_m,
             sources: raw.sources,
         })
     }
