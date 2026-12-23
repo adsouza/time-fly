@@ -1121,3 +1121,10 @@ stupa in Burma, Adam's Peak and Sinharaja. The models are in
 [`world/lanka/`](../../crates/timefly_landmarks/src/world/lanka/mod.rs). Dambulla's five caves are rooms to fly into, under
 a rock that the model draws. Raised ground shapes the hill round it and the whole of Adam's Peak. Galle's headland has its
 own shore box.
+
+**The Khmer and Cham temples (ranks 1413 to 1422)** is the eighteenth group: Preah Vihear's summit and its first gate,
+Sambor Prei Kuk, Koh Ker, Vat Phou, My Son, the stupa of Si Thep, Phu Phrabat's rock tower, the Plain of Jars and the
+memorial at Choeung Ek. The models are in
+[`world/khmer_cham/`](../../crates/timefly_landmarks/src/world/khmer_cham/mod.rs). Raised ground shapes Preah Vihear's
+cliff, Vat Phou's mountain and the hills round My Son. Vat Phou's hillside is part of its model. The cave at the Plain of
+Jars is a room to fly into, and out of through its roof.

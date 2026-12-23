@@ -335,7 +335,12 @@ impl Site<'_> {
     }
 
     /// A gabled roof over `[x, z, w, d]`, its ridge along the longer side unless `across`.
-    pub(super) fn gabled(&mut self, c: Colour, [x, z, w, d]: [f32; 4], [y, ridge]: [f32; 2]) {
+    pub(in crate::world) fn gabled(
+        &mut self,
+        c: Colour,
+        [x, z, w, d]: [f32; 4],
+        [y, ridge]: [f32; 2],
+    ) {
         let cap = if w > d { [w, 0.4] } else { [0.4, d] };
         self.taper(c, [x, z, w, d], y, ridge, cap);
     }

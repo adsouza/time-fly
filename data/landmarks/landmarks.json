@@ -126940,6 +126940,3415 @@
           ]
         }
       ]
+    },
+    {
+      "id": "preah-vihear",
+      "outside_city": true,
+      "rank": 1413,
+      "group": "preah-vihear",
+      "name": "Preah Vihear",
+      "category": "religious sites",
+      "anchor": [
+        14.390898,
+        104.6803
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          122,
+          246
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 613,
+        "shoulder_m": 3,
+        "walled": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -40,
+            200,
+            619.0,
+            800
+          ],
+          [
+            40,
+            720,
+            543.3,
+            800
+          ],
+          [
+            -600,
+            520,
+            574.6,
+            600
+          ],
+          [
+            -40,
+            -320,
+            515.4,
+            450
+          ],
+          [
+            520,
+            800,
+            518.4,
+            450
+          ],
+          [
+            -80,
+            0,
+            619.0,
+            340
+          ],
+          [
+            520,
+            360,
+            483.2,
+            340
+          ],
+          [
+            320,
+            -520,
+            308.8,
+            340
+          ],
+          [
+            -560,
+            -40,
+            427.7,
+            250
+          ],
+          [
+            -40,
+            -720,
+            294.0,
+            250
+          ],
+          [
+            -440,
+            -440,
+            307.6,
+            340
+          ],
+          [
+            -400,
+            280,
+            601.1,
+            340
+          ],
+          [
+            280,
+            400,
+            579.5,
+            250
+          ],
+          [
+            -400,
+            840,
+            543.7,
+            250
+          ],
+          [
+            560,
+            -40,
+            357.7,
+            250
+          ],
+          [
+            480,
+            -280,
+            318.9,
+            250
+          ],
+          [
+            -120,
+            440,
+            601.4,
+            160
+          ],
+          [
+            -840,
+            160,
+            411.5,
+            200
+          ],
+          [
+            -360,
+            1080,
+            458.4,
+            250
+          ],
+          [
+            120,
+            440,
+            587.2,
+            160
+          ],
+          [
+            -240,
+            -680,
+            286.5,
+            200
+          ],
+          [
+            0,
+            -160,
+            604.0,
+            110
+          ],
+          [
+            -200,
+            960,
+            527.1,
+            200
+          ],
+          [
+            800,
+            480,
+            335.5,
+            200
+          ],
+          [
+            -480,
+            -240,
+            371.0,
+            160
+          ],
+          [
+            160,
+            -720,
+            282.4,
+            200
+          ],
+          [
+            720,
+            160,
+            329.6,
+            160
+          ],
+          [
+            400,
+            40,
+            464.8,
+            160
+          ],
+          [
+            -600,
+            1080,
+            404.0,
+            200
+          ],
+          [
+            -400,
+            -40,
+            490.4,
+            130
+          ],
+          [
+            80,
+            -600,
+            346.9,
+            130
+          ],
+          [
+            -760,
+            -40,
+            339.0,
+            160
+          ],
+          [
+            -680,
+            160,
+            480.0,
+            130
+          ],
+          [
+            -280,
+            600,
+            579.8,
+            200
+          ],
+          [
+            600,
+            1160,
+            386.4,
+            160
+          ],
+          [
+            -640,
+            -240,
+            317.5,
+            130
+          ],
+          [
+            120,
+            280,
+            607.5,
+            200
+          ],
+          [
+            360,
+            -240,
+            362.0,
+            160
+          ],
+          [
+            360,
+            880,
+            537.8,
+            160
+          ],
+          [
+            720,
+            -240,
+            265.8,
+            160
+          ],
+          [
+            0,
+            480,
+            587.1,
+            75
+          ],
+          [
+            400,
+            200,
+            505.9,
+            130
+          ],
+          [
+            -840,
+            280,
+            463.1,
+            110
+          ],
+          [
+            440,
+            1200,
+            396.7,
+            160
+          ],
+          [
+            -760,
+            880,
+            453.1,
+            130
+          ],
+          [
+            800,
+            280,
+            316.3,
+            110
+          ],
+          [
+            80,
+            -80,
+            597.2,
+            75
+          ],
+          [
+            400,
+            -120,
+            395.8,
+            110
+          ],
+          [
+            760,
+            0,
+            289.2,
+            130
+          ],
+          [
+            320,
+            80,
+            515.8,
+            90
+          ],
+          [
+            -400,
+            -160,
+            428.0,
+            110
+          ],
+          [
+            280,
+            -400,
+            346.1,
+            130
+          ],
+          [
+            -640,
+            880,
+            476.2,
+            110
+          ],
+          [
+            -1040,
+            200,
+            337.9,
+            130
+          ],
+          [
+            -120,
+            560,
+            579.8,
+            60
+          ],
+          [
+            -120,
+            320,
+            616.1,
+            200
+          ],
+          [
+            560,
+            120,
+            396.1,
+            130
+          ],
+          [
+            -120,
+            720,
+            554.7,
+            90
+          ],
+          [
+            200,
+            -560,
+            329.2,
+            110
+          ],
+          [
+            -200,
+            -600,
+            322.3,
+            110
+          ],
+          [
+            120,
+            560,
+            570.9,
+            60
+          ],
+          [
+            -520,
+            760,
+            555.3,
+            130
+          ],
+          [
+            -520,
+            40,
+            483.5,
+            90
+          ],
+          [
+            920,
+            880,
+            329.3,
+            160
+          ],
+          [
+            -280,
+            160,
+            615.0,
+            110
+          ],
+          [
+            -960,
+            280,
+            402.6,
+            110
+          ],
+          [
+            -400,
+            -360,
+            346.5,
+            90
+          ],
+          [
+            80,
+            160,
+            619.0,
+            110
+          ],
+          [
+            920,
+            640,
+            307.7,
+            130
+          ],
+          [
+            120,
+            -160,
+            535.4,
+            75
+          ],
+          [
+            400,
+            600,
+            522.3,
+            130
+          ],
+          [
+            -40,
+            -640,
+            331.9,
+            75
+          ],
+          [
+            200,
+            -80,
+            525.9,
+            75
+          ],
+          [
+            80,
+            40,
+            619.0,
+            60
+          ],
+          [
+            -520,
+            1240,
+            387.7,
+            110
+          ],
+          [
+            760,
+            1120,
+            345.3,
+            110
+          ],
+          [
+            -560,
+            1000,
+            436.0,
+            90
+          ],
+          [
+            -240,
+            1280,
+            404.7,
+            130
+          ],
+          [
+            0,
+            -240,
+            570.8,
+            75
+          ],
+          [
+            -720,
+            40,
+            387.4,
+            90
+          ],
+          [
+            -760,
+            280,
+            490.0,
+            90
+          ],
+          [
+            -240,
+            480,
+            593.1,
+            200
+          ],
+          [
+            240,
+            920,
+            529.2,
+            110
+          ],
+          [
+            360,
+            1160,
+            422.5,
+            90
+          ],
+          [
+            -400,
+            720,
+            562.6,
+            160
+          ],
+          [
+            760,
+            560,
+            365.9,
+            75
+          ],
+          [
+            -40,
+            960,
+            524.0,
+            75
+          ],
+          [
+            840,
+            1040,
+            338.5,
+            110
+          ],
+          [
+            80,
+            520,
+            579.0,
+            60
+          ],
+          [
+            320,
+            -160,
+            414.9,
+            75
+          ],
+          [
+            520,
+            1120,
+            418.4,
+            75
+          ],
+          [
+            -400,
+            1320,
+            381.1,
+            90
+          ],
+          [
+            -720,
+            1000,
+            405.2,
+            130
+          ],
+          [
+            -880,
+            880,
+            412.5,
+            90
+          ],
+          [
+            -800,
+            800,
+            469.5,
+            90
+          ],
+          [
+            40,
+            440,
+            590.3,
+            110
+          ],
+          [
+            680,
+            -400,
+            249.8,
+            110
+          ],
+          [
+            160,
+            600,
+            558.2,
+            75
+          ],
+          [
+            -1120,
+            320,
+            331.3,
+            110
+          ],
+          [
+            760,
+            -120,
+            270.5,
+            110
+          ],
+          [
+            -80,
+            -600,
+            349.1,
+            75
+          ],
+          [
+            720,
+            240,
+            350.3,
+            75
+          ],
+          [
+            600,
+            1080,
+            420.8,
+            75
+          ],
+          [
+            -320,
+            -480,
+            326.8,
+            90
+          ],
+          [
+            -720,
+            -200,
+            301.7,
+            90
+          ],
+          [
+            -120,
+            920,
+            530.1,
+            90
+          ],
+          [
+            280,
+            -320,
+            378.0,
+            75
+          ],
+          [
+            320,
+            160,
+            522.8,
+            90
+          ],
+          [
+            80,
+            -40,
+            608.0,
+            45
+          ],
+          [
+            -120,
+            680,
+            560.4,
+            60
+          ],
+          [
+            -400,
+            -760,
+            236.5,
+            75
+          ],
+          [
+            -80,
+            520,
+            583.7,
+            60
+          ],
+          [
+            440,
+            1120,
+            428.6,
+            75
+          ],
+          [
+            600,
+            -520,
+            242.9,
+            90
+          ],
+          [
+            -280,
+            -560,
+            313.9,
+            90
+          ],
+          [
+            -600,
+            80,
+            459.4,
+            75
+          ],
+          [
+            840,
+            640,
+            335.7,
+            75
+          ],
+          [
+            -640,
+            800,
+            506.1,
+            90
+          ],
+          [
+            0,
+            -600,
+            359.4,
+            60
+          ],
+          [
+            -800,
+            200,
+            442.6,
+            60
+          ],
+          [
+            -360,
+            -280,
+            390.5,
+            75
+          ],
+          [
+            720,
+            480,
+            374.1,
+            90
+          ],
+          [
+            -200,
+            760,
+            547.3,
+            90
+          ],
+          [
+            -120,
+            1320,
+            391.7,
+            75
+          ],
+          [
+            440,
+            840,
+            542.1,
+            75
+          ],
+          [
+            760,
+            320,
+            340.9,
+            60
+          ],
+          [
+            360,
+            720,
+            525.9,
+            160
+          ],
+          [
+            280,
+            -120,
+            450.5,
+            60
+          ],
+          [
+            80,
+            0,
+            616.8,
+            45
+          ],
+          [
+            -680,
+            280,
+            528.0,
+            75
+          ],
+          [
+            80,
+            -200,
+            544.8,
+            45
+          ],
+          [
+            480,
+            -80,
+            384.4,
+            60
+          ],
+          [
+            480,
+            520,
+            498.2,
+            75
+          ],
+          [
+            320,
+            1120,
+            442.0,
+            75
+          ],
+          [
+            160,
+            -520,
+            353.8,
+            75
+          ],
+          [
+            -920,
+            320,
+            432.3,
+            60
+          ],
+          [
+            360,
+            240,
+            532.3,
+            60
+          ],
+          [
+            -360,
+            1280,
+            397.8,
+            75
+          ],
+          [
+            720,
+            1080,
+            369.0,
+            60
+          ],
+          [
+            -360,
+            -400,
+            346.1,
+            75
+          ],
+          [
+            880,
+            320,
+            287.8,
+            75
+          ],
+          [
+            -680,
+            -360,
+            272.6,
+            75
+          ],
+          [
+            -560,
+            880,
+            500.5,
+            60
+          ],
+          [
+            -760,
+            760,
+            494.7,
+            75
+          ],
+          [
+            280,
+            120,
+            535.0,
+            60
+          ],
+          [
+            -840,
+            1000,
+            384.4,
+            130
+          ],
+          [
+            -680,
+            -160,
+            334.0,
+            60
+          ],
+          [
+            -280,
+            760,
+            556.7,
+            75
+          ],
+          [
+            40,
+            960,
+            518.4,
+            60
+          ],
+          [
+            80,
+            -240,
+            526.9,
+            60
+          ],
+          [
+            720,
+            40,
+            305.1,
+            60
+          ],
+          [
+            320,
+            -80,
+            440.6,
+            75
+          ],
+          [
+            680,
+            200,
+            359.9,
+            60
+          ],
+          [
+            840,
+            960,
+            350.1,
+            90
+          ],
+          [
+            880,
+            720,
+            327.9,
+            90
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.39336,
+          104.6803
+        ],
+        "rect": [
+          700,
+          900
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ridge and the cliff round the temple, under forest"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          14.393585,
+          104.6803
+        ],
+        "rect": [
+          90,
+          120
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1037,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "preah-vihear",
+            "phase": "new"
+          },
+          "caption": "the last step of the stairway is a cliff five hundred metres high",
+          "top_m": 32.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Preah_Vihear_Temple (800 m along a north-south axis; the summit 525 m over the plain; the gates, halls and libraries; most of it built under Suryavarman I and II, 1006 to 1050 and 1113 to 1150; given to Cambodia in 1962)",
+            "https://helloangkor.com/attractions/preah-vihear-temple/ (the third gate the largest, with two halls; two libraries in the outer court; tiled roofs on wood; the first gate in the Koh Ker style, with traces of red paint)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year in a reign; every height; the holy tower's shape, since it has fallen"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "preah-vihear",
+            "phase": "lost"
+          },
+          "caption": "a temple in the clouds, and nobody home but the trees",
+          "top_m": 22.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Preah_Vihear_Temple (800 m along a north-south axis; the summit 525 m over the plain; the gates, halls and libraries; most of it built under Suryavarman I and II, 1006 to 1050 and 1113 to 1150; given to Cambodia in 1962)",
+            "Builder's estimates: the year for a slow change; when the tower fell; every tree"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "preah-vihear",
+            "phase": "now"
+          },
+          "caption": "two countries argued over it, and the view never took sides",
+          "top_m": 20.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Preah_Vihear_Temple (800 m along a north-south axis; the summit 525 m over the plain; the gates, halls and libraries; most of it built under Suryavarman I and II, 1006 to 1050 and 1113 to 1150; given to Cambodia in 1962)",
+            "https://helloangkor.com/attractions/preah-vihear-temple/ (the third gate the largest, with two halls; two libraries in the outer court; tiled roofs on wood; the first gate in the Koh Ker style, with traces of red paint)",
+            "https://whc.unesco.org/en/list/1224/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year after the court's ruling; which roofs still stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preah-vihear-gopura-v",
+      "outside_city": true,
+      "rank": 1414,
+      "group": "preah-vihear-gopura-v",
+      "name": "First Gate of Preah Vihear",
+      "category": "religious sites",
+      "anchor": [
+        14.396548,
+        104.680291
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          46,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 538,
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          14.396534,
+          104.680207
+        ],
+        "rect": [
+          80,
+          70
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "preah-vihear-gopura-v",
+            "phase": "new"
+          },
+          "caption": "a gate with no doors and no walls, painted bright red",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Preah_Vihear_Temple (800 m along a north-south axis; the summit 525 m over the plain; the gates, halls and libraries; most of it built under Suryavarman I and II, 1006 to 1050 and 1113 to 1150; given to Cambodia in 1962)",
+            "https://helloangkor.com/attractions/preah-vihear-temple/ (the third gate the largest, with two halls; two libraries in the outer court; tiled roofs on wood; the first gate in the Koh Ker style, with traces of red paint)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the height; the number of pillars"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "preah-vihear-gopura-v",
+            "phase": "lost"
+          },
+          "caption": "the roof fell in, and the pillars didn't mind",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Preah_Vihear_Temple (800 m along a north-south axis; the summit 525 m over the plain; the gates, halls and libraries; most of it built under Suryavarman I and II, 1006 to 1050 and 1113 to 1150; given to Cambodia in 1962)",
+            "Builder's estimates: the year for a slow change; which pillars fell; every tree"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "preah-vihear-gopura-v",
+            "phase": "now"
+          },
+          "caption": "the gate on Cambodia's banknotes, still leaning a little",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Preah_Vihear_Temple (800 m along a north-south axis; the summit 525 m over the plain; the gates, halls and libraries; most of it built under Suryavarman I and II, 1006 to 1050 and 1113 to 1150; given to Cambodia in 1962)",
+            "https://helloangkor.com/attractions/preah-vihear-temple/ (the third gate the largest, with two halls; two libraries in the outer court; tiled roofs on wood; the first gate in the Koh Ker style, with traces of red paint)",
+            "https://whc.unesco.org/en/list/1224/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which gables and pillars stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sambor-prei-kuk",
+      "outside_city": true,
+      "rank": 1415,
+      "group": "sambor-prei-kuk",
+      "name": "Sambor Prei Kuk",
+      "category": "religious sites",
+      "anchor": [
+        12.865404,
+        105.041839
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          186,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          12.8654,
+          105.0418
+        ],
+        "rect": [
+          900,
+          900
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest round the temples"
+        ]
+      },
+      "stages": [
+        {
+          "from": 627,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sambor-prei-kuk",
+            "phase": "new"
+          },
+          "caption": "towers with eight sides, and little palaces flying on the walls",
+          "top_m": 26.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sambor_Prei_Kuk (Isanapura, capital of Isanavarman I, 616 to 637; bombed in the 1970s; mines cleared by 2008)",
+            "https://helloangkor.com/attractions/yeay-poan-pr/ (the brick wall 160 m each way with medallions; the great tower 25 m high; five eight-sided temples with flying palaces; the hall of the bull)",
+            "https://whc.unesco.org/document/159725 (the plan of the southern group)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a reign; every height but the great tower's; the small shrines"
+          ]
+        },
+        {
+          "from": 1432,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sambor-prei-kuk",
+            "phase": "lost"
+          },
+          "caption": "a whole capital gone back to the forest",
+          "top_m": 24.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sambor_Prei_Kuk (Isanapura, capital of Isanavarman I, 616 to 637; bombed in the 1970s; mines cleared by 2008)",
+            "Builder's estimates: the year Angkor fell, for a slow change; every tree"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sambor-prei-kuk",
+            "phase": "now"
+          },
+          "caption": "the mines all lifted, and the flying palaces still up there",
+          "top_m": 24.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sambor_Prei_Kuk (Isanapura, capital of Isanavarman I, 616 to 637; bombed in the 1970s; mines cleared by 2008)",
+            "https://helloangkor.com/attractions/yeay-poan-pr/ (the brick wall 160 m each way with medallions; the great tower 25 m high; five eight-sided temples with flying palaces; the hall of the bull)",
+            "https://whc.unesco.org/document/159725 (the plan of the southern group)",
+            "https://whc.unesco.org/en/list/1532/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much of each tower stands; the bomb pits' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "koh-ker",
+      "outside_city": true,
+      "rank": 1416,
+      "group": "koh-ker",
+      "name": "Koh Ker",
+      "category": "religious sites",
+      "anchor": [
+        13.783406,
+        104.538272
+      ],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [
+          402,
+          190
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          13.7834,
+          104.5383
+        ],
+        "rect": [
+          900,
+          700
+        ],
+        "yaw_deg": 75,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest round the temples"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          13.783809,
+          104.540176
+        ],
+        "rect": [
+          140,
+          130
+        ],
+        "yaw_deg": 75,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "koh-ker",
+            "phase": "new"
+          },
+          "caption": "a king moved the capital here and built himself a mountain",
+          "top_m": 51.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Koh_Ker (capital from 928 to 944; the seven-tiered pyramid 62 m wide and 36 m high; Prasat Thom on its island; Prasat Krahom, the red temple)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the shrine on top; the heights of the brick towers"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "koh-ker",
+            "phase": "lost"
+          },
+          "caption": "a capital for sixteen years, and a jungle for eight hundred",
+          "top_m": 37.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Koh_Ker (capital from 928 to 944; the seven-tiered pyramid 62 m wide and 36 m high; Prasat Thom on its island; Prasat Krahom, the red temple)",
+            "Builder's estimates: the year for a slow change; every tree"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "koh-ker",
+            "phase": "now"
+          },
+          "caption": "new stairs up the side, and the best view for miles",
+          "top_m": 37.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Koh_Ker (capital from 928 to 944; the seven-tiered pyramid 62 m wide and 36 m high; Prasat Thom on its island; Prasat Krahom, the red temple)",
+            "https://whc.unesco.org/en/list/1667/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the stairs' course; how much of each tower stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vat-phou",
+      "outside_city": true,
+      "rank": 1417,
+      "group": "vat-phou",
+      "name": "Vat Phou",
+      "category": "religious sites",
+      "anchor": [
+        14.8485,
+        105.8162
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          452,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 212,
+        "shoulder_m": 3,
+        "walled": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -850,
+            0,
+            556.8,
+            800
+          ],
+          [
+            -350,
+            950,
+            427.1,
+            600
+          ],
+          [
+            -800,
+            -600,
+            393.8,
+            450
+          ],
+          [
+            -800,
+            900,
+            442.0,
+            450
+          ],
+          [
+            -1000,
+            100,
+            609.8,
+            250
+          ],
+          [
+            -400,
+            -500,
+            336.2,
+            250
+          ],
+          [
+            900,
+            -350,
+            202.9,
+            600
+          ],
+          [
+            -950,
+            -400,
+            476.7,
+            250
+          ],
+          [
+            0,
+            1150,
+            348.7,
+            340
+          ],
+          [
+            500,
+            -750,
+            205.9,
+            600
+          ],
+          [
+            850,
+            250,
+            210.5,
+            600
+          ],
+          [
+            -1150,
+            -550,
+            370.9,
+            180
+          ],
+          [
+            -1000,
+            -150,
+            550.1,
+            180
+          ],
+          [
+            -1200,
+            150,
+            524.2,
+            130
+          ],
+          [
+            -250,
+            250,
+            329.0,
+            90
+          ],
+          [
+            -900,
+            250,
+            559.8,
+            130
+          ],
+          [
+            -1150,
+            600,
+            430.0,
+            250
+          ],
+          [
+            -800,
+            -500,
+            444.3,
+            130
+          ],
+          [
+            -100,
+            1000,
+            402.9,
+            130
+          ],
+          [
+            -950,
+            -50,
+            604.1,
+            90
+          ],
+          [
+            -900,
+            400,
+            484.0,
+            180
+          ],
+          [
+            -1100,
+            -700,
+            334.6,
+            130
+          ],
+          [
+            -950,
+            -300,
+            510.7,
+            130
+          ],
+          [
+            -1150,
+            300,
+            485.5,
+            180
+          ],
+          [
+            -950,
+            50,
+            623.9,
+            90
+          ],
+          [
+            -1200,
+            0,
+            515.5,
+            90
+          ],
+          [
+            50,
+            -1000,
+            203.3,
+            450
+          ],
+          [
+            0,
+            950,
+            366.9,
+            90
+          ],
+          [
+            200,
+            900,
+            279.5,
+            90
+          ],
+          [
+            -200,
+            -550,
+            257.1,
+            90
+          ],
+          [
+            -1150,
+            -450,
+            407.1,
+            90
+          ],
+          [
+            -200,
+            550,
+            331.9,
+            90
+          ],
+          [
+            -800,
+            -1000,
+            253.7,
+            180
+          ],
+          [
+            -1050,
+            750,
+            431.4,
+            130
+          ],
+          [
+            -250,
+            100,
+            327.4,
+            90
+          ],
+          [
+            500,
+            -150,
+            210.1,
+            340
+          ],
+          [
+            -1100,
+            -300,
+            480.3,
+            90
+          ],
+          [
+            -550,
+            -600,
+            350.1,
+            90
+          ],
+          [
+            -1050,
+            300,
+            513.5,
+            90
+          ],
+          [
+            -1050,
+            -800,
+            314.2,
+            90
+          ],
+          [
+            -950,
+            150,
+            618.9,
+            60
+          ],
+          [
+            -250,
+            -450,
+            288.8,
+            90
+          ],
+          [
+            -950,
+            -950,
+            272.4,
+            90
+          ],
+          [
+            -800,
+            250,
+            532.6,
+            90
+          ],
+          [
+            -500,
+            -450,
+            356.0,
+            90
+          ],
+          [
+            -1100,
+            500,
+            441.8,
+            130
+          ],
+          [
+            500,
+            300,
+            215.2,
+            130
+          ],
+          [
+            250,
+            1050,
+            272.9,
+            90
+          ],
+          [
+            100,
+            850,
+            295.0,
+            90
+          ],
+          [
+            -1150,
+            -100,
+            511.1,
+            90
+          ],
+          [
+            -250,
+            -650,
+            243.7,
+            90
+          ],
+          [
+            -1050,
+            -600,
+            377.0,
+            90
+          ],
+          [
+            -1200,
+            450,
+            443.5,
+            130
+          ],
+          [
+            -950,
+            350,
+            504.7,
+            60
+          ],
+          [
+            -400,
+            -750,
+            242.2,
+            90
+          ],
+          [
+            -200,
+            200,
+            302.2,
+            60
+          ],
+          [
+            -950,
+            -150,
+            564.9,
+            60
+          ],
+          [
+            -250,
+            600,
+            353.4,
+            90
+          ],
+          [
+            -300,
+            350,
+            322.8,
+            90
+          ],
+          [
+            -1250,
+            50,
+            493.7,
+            90
+          ],
+          [
+            -150,
+            150,
+            277.7,
+            60
+          ],
+          [
+            -800,
+            550,
+            423.1,
+            90
+          ],
+          [
+            -700,
+            -450,
+            411.0,
+            60
+          ],
+          [
+            -100,
+            1150,
+            366.7,
+            90
+          ],
+          [
+            50,
+            900,
+            336.4,
+            60
+          ],
+          [
+            -950,
+            600,
+            425.4,
+            90
+          ],
+          [
+            -900,
+            150,
+            601.0,
+            60
+          ],
+          [
+            -1050,
+            -300,
+            495.9,
+            60
+          ],
+          [
+            -1000,
+            -100,
+            571.1,
+            60
+          ],
+          [
+            -1050,
+            -900,
+            275.6,
+            90
+          ],
+          [
+            -1200,
+            -350,
+            420.5,
+            60
+          ],
+          [
+            -450,
+            -400,
+            350.3,
+            60
+          ],
+          [
+            -1200,
+            -700,
+            307.7,
+            60
+          ],
+          [
+            -1100,
+            -550,
+            385.5,
+            60
+          ],
+          [
+            -550,
+            400,
+            412.3,
+            60
+          ],
+          [
+            -1050,
+            -700,
+            344.7,
+            60
+          ],
+          [
+            -1000,
+            300,
+            521.9,
+            60
+          ],
+          [
+            -1050,
+            450,
+            456.7,
+            90
+          ],
+          [
+            -1150,
+            250,
+            502.0,
+            60
+          ],
+          [
+            -50,
+            500,
+            271.6,
+            90
+          ],
+          [
+            -900,
+            350,
+            508.1,
+            60
+          ],
+          [
+            1350,
+            0,
+            161.3,
+            130
+          ],
+          [
+            -250,
+            200,
+            326.1,
+            60
+          ],
+          [
+            -1150,
+            -800,
+            288.6,
+            60
+          ],
+          [
+            -1050,
+            -50,
+            567.3,
+            60
+          ],
+          [
+            -550,
+            900,
+            432.7,
+            90
+          ],
+          [
+            -700,
+            -550,
+            400.5,
+            60
+          ],
+          [
+            -1150,
+            -400,
+            421.3,
+            60
+          ],
+          [
+            -850,
+            -950,
+            272.4,
+            60
+          ],
+          [
+            -1150,
+            -50,
+            521.6,
+            60
+          ],
+          [
+            400,
+            300,
+            218.3,
+            130
+          ],
+          [
+            -450,
+            -700,
+            269.4,
+            90
+          ],
+          [
+            -1150,
+            150,
+            546.7,
+            60
+          ],
+          [
+            -800,
+            -450,
+            450.1,
+            60
+          ],
+          [
+            -750,
+            500,
+            428.6,
+            60
+          ],
+          [
+            -50,
+            1100,
+            364.2,
+            60
+          ],
+          [
+            -950,
+            100,
+            624.3,
+            60
+          ],
+          [
+            -950,
+            -900,
+            289.1,
+            60
+          ],
+          [
+            -900,
+            200,
+            579.9,
+            60
+          ],
+          [
+            -1300,
+            200,
+            462.3,
+            60
+          ],
+          [
+            -100,
+            -900,
+            209.4,
+            180
+          ],
+          [
+            300,
+            1300,
+            257.0,
+            130
+          ],
+          [
+            -450,
+            850,
+            427.8,
+            90
+          ],
+          [
+            -1150,
+            -250,
+            472.1,
+            60
+          ],
+          [
+            -250,
+            -550,
+            277.2,
+            60
+          ],
+          [
+            -650,
+            -1050,
+            230.5,
+            90
+          ],
+          [
+            -250,
+            300,
+            323.7,
+            60
+          ],
+          [
+            100,
+            950,
+            315.8,
+            60
+          ],
+          [
+            -550,
+            -950,
+            231.4,
+            90
+          ],
+          [
+            -550,
+            300,
+            445.6,
+            60
+          ],
+          [
+            350,
+            -1300,
+            170.7,
+            130
+          ],
+          [
+            -750,
+            1050,
+            436.4,
+            90
+          ],
+          [
+            300,
+            1150,
+            258.3,
+            90
+          ],
+          [
+            -100,
+            500,
+            283.8,
+            60
+          ],
+          [
+            -1200,
+            -300,
+            438.0,
+            60
+          ],
+          [
+            1300,
+            50,
+            167.7,
+            90
+          ],
+          [
+            -250,
+            -1050,
+            207.6,
+            180
+          ],
+          [
+            -1250,
+            -450,
+            368.3,
+            60
+          ],
+          [
+            -600,
+            -600,
+            365.3,
+            60
+          ],
+          [
+            -1000,
+            -600,
+            388.6,
+            60
+          ],
+          [
+            -950,
+            550,
+            432.6,
+            90
+          ],
+          [
+            400,
+            450,
+            217.6,
+            130
+          ],
+          [
+            200,
+            950,
+            277.7,
+            60
+          ],
+          [
+            -1100,
+            -450,
+            429.2,
+            60
+          ],
+          [
+            -1000,
+            350,
+            498.6,
+            60
+          ],
+          [
+            1000,
+            -900,
+            159.1,
+            90
+          ],
+          [
+            -950,
+            -100,
+            582.9,
+            60
+          ],
+          [
+            -450,
+            -800,
+            242.4,
+            60
+          ],
+          [
+            -550,
+            450,
+            397.5,
+            60
+          ],
+          [
+            -1200,
+            50,
+            518.8,
+            60
+          ],
+          [
+            -1000,
+            -850,
+            301.8,
+            60
+          ],
+          [
+            1300,
+            -100,
+            166.3,
+            90
+          ],
+          [
+            800,
+            750,
+            206.9,
+            250
+          ],
+          [
+            350,
+            -500,
+            206.7,
+            340
+          ],
+          [
+            -300,
+            150,
+            344.9,
+            60
+          ],
+          [
+            -950,
+            0,
+            617.4,
+            60
+          ],
+          [
+            -900,
+            -900,
+            292.3,
+            60
+          ],
+          [
+            -150,
+            1000,
+            407.3,
+            90
+          ],
+          [
+            -850,
+            350,
+            498.6,
+            60
+          ],
+          [
+            150,
+            800,
+            270.6,
+            60
+          ],
+          [
+            100,
+            900,
+            307.2,
+            60
+          ],
+          [
+            -800,
+            200,
+            541.7,
+            60
+          ],
+          [
+            -400,
+            900,
+            433.6,
+            60
+          ],
+          [
+            -150,
+            -500,
+            236.3,
+            60
+          ],
+          [
+            -1150,
+            -200,
+            485.3,
+            60
+          ],
+          [
+            -1300,
+            150,
+            470.8,
+            60
+          ],
+          [
+            -700,
+            -500,
+            406.4,
+            60
+          ],
+          [
+            -300,
+            300,
+            330.7,
+            60
+          ],
+          [
+            1250,
+            -50,
+            173.1,
+            90
+          ],
+          [
+            -400,
+            -400,
+            337.8,
+            60
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.8485,
+          105.8162
+        ],
+        "rect": [
+          620,
+          520
+        ],
+        "yaw_deg": 98,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded mountainside and the grass at its foot"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1060,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vat-phou",
+            "phase": "new"
+          },
+          "caption": "a temple that begins at a spring and runs all the way down the hill",
+          "top_m": 101.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vat_Phou (the plan, 1.4 km long; the sanctuary, the two courts and the Nandin hall; mostly 11th to 13th century)",
+            "https://vatphou-champassak.com/index.php/vat-phou-complex-temples-2/main-complex (seven terraces with seven flights of eleven steps; the stone hall with three doors and the brick cell; the spring and its aqueduct)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year in a span; the roofs; every height"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "vat-phou",
+            "phase": "lost"
+          },
+          "caption": "roofs gone, monks still here, spring still running",
+          "top_m": 101.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vat_Phou (the plan, 1.4 km long; the sanctuary, the two courts and the Nandin hall; mostly 11th to 13th century)",
+            "https://vatphou-champassak.com/index.php/vat-phou-complex-temples-2/main-complex (seven terraces with seven flights of eleven steps; the stone hall with three doors and the brick cell; the spring and its aqueduct)",
+            "Builder's estimates: the year for a slow change; every tree"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "vat-phou",
+            "phase": "now"
+          },
+          "caption": "seventy-seven steps up, under the frangipani trees",
+          "top_m": 101.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vat_Phou (the plan, 1.4 km long; the sanctuary, the two courts and the Nandin hall; mostly 11th to 13th century)",
+            "https://vatphou-champassak.com/index.php/vat-phou-complex-temples-2/main-complex (seven terraces with seven flights of eleven steps; the stone hall with three doors and the brick cell; the spring and its aqueduct)",
+            "https://whc.unesco.org/document/153554 (repairs of 2005 to 2012 and after)",
+            "https://whc.unesco.org/en/list/481/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year in a span of repairs; the terraces' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "my-son",
+      "outside_city": true,
+      "rank": 1418,
+      "group": "my-son",
+      "name": "My Son",
+      "category": "religious sites",
+      "anchor": [
+        15.763165,
+        108.124673
+      ],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [
+          202,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 106,
+        "shoulder_m": 6
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            300,
+            950,
+            222.4,
+            600
+          ],
+          [
+            850,
+            -400,
+            256.4,
+            600
+          ],
+          [
+            1050,
+            250,
+            188.8,
+            600
+          ],
+          [
+            750,
+            850,
+            203.8,
+            340
+          ],
+          [
+            650,
+            -900,
+            250.4,
+            450
+          ],
+          [
+            -200,
+            950,
+            204.4,
+            340
+          ],
+          [
+            -950,
+            600,
+            154.5,
+            340
+          ],
+          [
+            300,
+            -1150,
+            222.3,
+            450
+          ],
+          [
+            1100,
+            50,
+            219.4,
+            250
+          ],
+          [
+            700,
+            -650,
+            294.1,
+            180
+          ],
+          [
+            -1200,
+            300,
+            149.2,
+            250
+          ],
+          [
+            600,
+            0,
+            186.8,
+            180
+          ],
+          [
+            550,
+            900,
+            236.8,
+            180
+          ],
+          [
+            1000,
+            700,
+            151.6,
+            250
+          ],
+          [
+            50,
+            950,
+            227.9,
+            180
+          ],
+          [
+            -750,
+            800,
+            135.4,
+            180
+          ],
+          [
+            150,
+            -950,
+            230.0,
+            180
+          ],
+          [
+            -450,
+            1000,
+            139.3,
+            180
+          ],
+          [
+            800,
+            -550,
+            288.9,
+            130
+          ],
+          [
+            450,
+            200,
+            122.7,
+            250
+          ],
+          [
+            750,
+            550,
+            163.4,
+            130
+          ],
+          [
+            1150,
+            -150,
+            202.7,
+            180
+          ],
+          [
+            -150,
+            1250,
+            120.2,
+            180
+          ],
+          [
+            -1100,
+            400,
+            159.6,
+            130
+          ],
+          [
+            -600,
+            -1150,
+            196.7,
+            180
+          ],
+          [
+            -100,
+            900,
+            228.8,
+            90
+          ],
+          [
+            450,
+            1000,
+            243.0,
+            90
+          ],
+          [
+            500,
+            -1150,
+            232.4,
+            180
+          ],
+          [
+            900,
+            -900,
+            227.5,
+            180
+          ],
+          [
+            -800,
+            700,
+            164.1,
+            90
+          ],
+          [
+            -200,
+            -1300,
+            196.2,
+            250
+          ],
+          [
+            -400,
+            1200,
+            106.5,
+            180
+          ],
+          [
+            1250,
+            -350,
+            190.7,
+            130
+          ],
+          [
+            150,
+            1000,
+            237.3,
+            90
+          ],
+          [
+            700,
+            -50,
+            199.7,
+            90
+          ],
+          [
+            450,
+            -50,
+            148.0,
+            90
+          ],
+          [
+            850,
+            -500,
+            284.9,
+            90
+          ],
+          [
+            -950,
+            -950,
+            187.1,
+            180
+          ],
+          [
+            600,
+            -750,
+            261.2,
+            90
+          ],
+          [
+            200,
+            -850,
+            209.9,
+            90
+          ],
+          [
+            -1000,
+            500,
+            161.0,
+            90
+          ],
+          [
+            1000,
+            850,
+            140.1,
+            130
+          ],
+          [
+            1300,
+            -250,
+            165.8,
+            130
+          ],
+          [
+            650,
+            450,
+            124.8,
+            130
+          ],
+          [
+            650,
+            900,
+            225.2,
+            90
+          ],
+          [
+            -400,
+            900,
+            154.9,
+            90
+          ],
+          [
+            -50,
+            1200,
+            140.9,
+            130
+          ],
+          [
+            -1350,
+            150,
+            128.5,
+            130
+          ],
+          [
+            -700,
+            950,
+            104.5,
+            130
+          ],
+          [
+            850,
+            650,
+            159.3,
+            130
+          ],
+          [
+            -50,
+            -500,
+            159.6,
+            90
+          ],
+          [
+            1300,
+            -100,
+            159.6,
+            90
+          ],
+          [
+            1050,
+            -850,
+            194.8,
+            90
+          ],
+          [
+            550,
+            100,
+            149.0,
+            90
+          ],
+          [
+            550,
+            1000,
+            218.3,
+            90
+          ],
+          [
+            -550,
+            1150,
+            96.3,
+            180
+          ],
+          [
+            -50,
+            1350,
+            111.9,
+            90
+          ],
+          [
+            400,
+            950,
+            234.2,
+            90
+          ],
+          [
+            500,
+            450,
+            108.7,
+            130
+          ],
+          [
+            250,
+            150,
+            120.7,
+            90
+          ],
+          [
+            1000,
+            -750,
+            208.7,
+            90
+          ],
+          [
+            650,
+            -1150,
+            225.9,
+            90
+          ],
+          [
+            400,
+            -1100,
+            233.2,
+            90
+          ],
+          [
+            750,
+            -100,
+            203.5,
+            90
+          ],
+          [
+            850,
+            -950,
+            235.0,
+            90
+          ],
+          [
+            -300,
+            1300,
+            101.6,
+            90
+          ],
+          [
+            500,
+            -100,
+            158.2,
+            90
+          ],
+          [
+            1250,
+            -450,
+            187.8,
+            90
+          ],
+          [
+            -1250,
+            550,
+            109.7,
+            90
+          ],
+          [
+            -850,
+            650,
+            155.0,
+            90
+          ],
+          [
+            -300,
+            1200,
+            114.2,
+            90
+          ],
+          [
+            -1300,
+            200,
+            137.3,
+            90
+          ],
+          [
+            -500,
+            850,
+            108.7,
+            90
+          ],
+          [
+            650,
+            550,
+            132.7,
+            90
+          ],
+          [
+            950,
+            800,
+            153.8,
+            90
+          ],
+          [
+            -1000,
+            450,
+            156.9,
+            90
+          ],
+          [
+            200,
+            1000,
+            235.4,
+            90
+          ],
+          [
+            400,
+            -100,
+            137.8,
+            90
+          ],
+          [
+            650,
+            1000,
+            195.1,
+            90
+          ],
+          [
+            550,
+            350,
+            113.9,
+            90
+          ],
+          [
+            600,
+            250,
+            125.7,
+            90
+          ],
+          [
+            1200,
+            -300,
+            194.8,
+            90
+          ],
+          [
+            -500,
+            -1050,
+            188.9,
+            90
+          ],
+          [
+            450,
+            -1000,
+            228.5,
+            90
+          ],
+          [
+            -600,
+            900,
+            99.5,
+            340
+          ],
+          [
+            -400,
+            1150,
+            114.9,
+            90
+          ],
+          [
+            -1200,
+            500,
+            120.8,
+            90
+          ],
+          [
+            950,
+            -750,
+            217.3,
+            90
+          ],
+          [
+            1200,
+            -400,
+            197.5,
+            90
+          ],
+          [
+            -150,
+            650,
+            120.2,
+            90
+          ],
+          [
+            -50,
+            -550,
+            163.0,
+            90
+          ],
+          [
+            -950,
+            -800,
+            176.3,
+            90
+          ],
+          [
+            -750,
+            -1150,
+            187.4,
+            130
+          ],
+          [
+            900,
+            750,
+            160.4,
+            90
+          ],
+          [
+            0,
+            -1350,
+            195.9,
+            180
+          ],
+          [
+            50,
+            -450,
+            144.4,
+            90
+          ],
+          [
+            600,
+            -700,
+            263.0,
+            90
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          15.7632,
+          108.1247
+        ],
+        "rect": [
+          900,
+          900
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded valley of the temples"
+        ]
+      },
+      "stages": [
+        {
+          "from": 925,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "my-son",
+            "phase": "new"
+          },
+          "caption": "red brick towers with no mortar that anyone can find",
+          "top_m": 24.0,
+          "sources": [
+            "https://newworldencyclopedia.org/entry/M%E1%BB%B9_S%C6%A1n (A1, 24 m high; the groups and the age of each temple; B5, C1, D1 and D2 mended 1937 to 1943; A1 destroyed in 1969)",
+            "https://en.wikipedia.org/wiki/M%E1%BB%B9_S%C6%A1n (the bombing of August 1969; the storehouse B5 with its roof like a boat)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the temples of later centuries are drawn from the start; every height but A1's"
+          ]
+        },
+        {
+          "from": 1471,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "my-son",
+            "phase": "lost"
+          },
+          "caption": "the Cham kings driven south, and vines in charge",
+          "top_m": 22.7,
+          "sources": [
+            "https://newworldencyclopedia.org/entry/M%E1%BB%B9_S%C6%A1n (A1, 24 m high; the groups and the age of each temple; B5, C1, D1 and D2 mended 1937 to 1943; A1 destroyed in 1969)",
+            "Builder's estimates: the year their capital fell, for a slow change; every tree"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "my-son",
+            "phase": "mended"
+          },
+          "caption": "scraped clean and propped up, good for another thousand years",
+          "top_m": 24.0,
+          "sources": [
+            "https://newworldencyclopedia.org/entry/M%E1%BB%B9_S%C6%A1n (A1, 24 m high; the groups and the age of each temple; B5, C1, D1 and D2 mended 1937 to 1943; A1 destroyed in 1969)",
+            "Builder's estimates: the year in a span of repairs; what stood of the small temples"
+          ]
+        },
+        {
+          "from": 1969,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "my-son",
+            "phase": "bombed"
+          },
+          "caption": "one week of bombs, and the finest tower was a heap of bricks",
+          "top_m": 17.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/M%E1%BB%B9_S%C6%A1n (the bombing of August 1969; the storehouse B5 with its roof like a boat)",
+            "https://newworldencyclopedia.org/entry/M%E1%BB%B9_S%C6%A1n (A1, 24 m high; the groups and the age of each temple; B5, C1, D1 and D2 mended 1937 to 1943; A1 destroyed in 1969)",
+            "Builder's estimates: where the bombs fell"
+          ]
+        },
+        {
+          "from": 2022,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "my-son",
+            "phase": "now"
+          },
+          "caption": "picking up the bricks, one by one",
+          "top_m": 17.2,
+          "sources": [
+            "https://www.indembassyhanoi.gov.in/ (the Archaeological Survey of India's booklet on repairs to groups A, H and K, 2017 to 2022)",
+            "https://en.wikipedia.org/wiki/M%E1%BB%B9_S%C6%A1n (the bombing of August 1969; the storehouse B5 with its roof like a boat)",
+            "https://whc.unesco.org/en/list/949/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the repairs to group A ended; how high its walls stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khao-khlang-nok",
+      "outside_city": true,
+      "rank": 1419,
+      "group": "khao-khlang-nok",
+      "name": "Khao Khlang Nok, Si Thep",
+      "category": "religious sites",
+      "anchor": [
+        15.486837,
+        101.144461
+      ],
+      "yaw_deg": 94.5,
+      "footprint": {
+        "rect": [
+          170,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          15.48684,
+          101.14446
+        ],
+        "rect": [
+          230,
+          230
+        ],
+        "yaw_deg": 94.5,
+        "sources": [
+          "Builder's estimate: the lawn round the stupa"
+        ]
+      },
+      "stages": [
+        {
+          "from": 800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khao-khlang-nok",
+            "phase": "new"
+          },
+          "caption": "a square mountain with a stair on every side",
+          "top_m": 29.6,
+          "sources": [
+            "https://southeastasianarchaeology.com/?p=49633 (64 m each way and 20 m high, laterite and brick, 8th to 9th century; dug out in 2008)",
+            "https://seaarts.sac.or.th/artwork/83?lang=en (square stages with stepped faces, a stair on each side, small palaces and lotus buds; a brick stupa on top with holes for posts round it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of two centuries; the plaster; the bell and spire, which are lost; the three small stupas"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khao-khlang-nok",
+            "phase": "lost"
+          },
+          "caption": "just a hill, thank you, nothing to see here",
+          "top_m": 32.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Si_Thep_Historical_Park (the city left in the 13th or 14th century)",
+            "Builder's estimates: the year the city emptied, for a slow change; every tree"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "khao-khlang-nok",
+            "phase": "now"
+          },
+          "caption": "dug out of its own hill after seven hundred years",
+          "top_m": 19.8,
+          "sources": [
+            "https://southeastasianarchaeology.com/?p=49633 (64 m each way and 20 m high, laterite and brick, 8th to 9th century; dug out in 2008)",
+            "https://seaarts.sac.or.th/artwork/83?lang=en (square stages with stepped faces, a stair on each side, small palaces and lotus buds; a brick stupa on top with holes for posts round it)",
+            "https://whc.unesco.org/en/list/1662/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the summit's height; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phu-phrabat-hor-nang-usa",
+      "outside_city": true,
+      "rank": 1420,
+      "group": "phu-phrabat-hor-nang-usa",
+      "name": "Hor Nang U-sa, Phu Phrabat",
+      "category": "religious sites",
+      "anchor": [
+        17.732762,
+        102.353357
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          50,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          17.7328,
+          102.3534
+        ],
+        "rect": [
+          700,
+          700
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest park on the plateau"
+        ]
+      },
+      "stages": [
+        {
+          "from": 800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phu-phrabat-hor-nang-usa",
+            "phase": "new"
+          },
+          "caption": "somebody walled in a room under a stone mushroom",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Phu_Phra_Bat_Historical_Park (rock shelters used as temples from the Dvaravati age; the park)",
+            "https://fahthaimag.com/phu-phra-bat-historical-park/ (the pillar about 10 m high under a cap of 5 by 7 m; rooms with windows; the boundary stones)",
+            "https://whc.unesco.org/document/200815 (eight boundary stones round Hor Nang U-sa)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the room's size and windows; the lamps"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "phu-phrabat-hor-nang-usa",
+            "phase": "lost"
+          },
+          "caption": "the tower where a princess was locked up, people say",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Phu_Phra_Bat_Historical_Park (rock shelters used as temples from the Dvaravati age; the park)",
+            "https://whc.unesco.org/document/200815 (eight boundary stones round Hor Nang U-sa)",
+            "Builder's estimates: the year for a slow change; the trees"
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "phu-phrabat-hor-nang-usa",
+            "phase": "now"
+          },
+          "caption": "it looks as if it will fall over, and it hasn't yet",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Phu_Phra_Bat_Historical_Park (rock shelters used as temples from the Dvaravati age; the park)",
+            "https://fahthaimag.com/phu-phra-bat-historical-park/ (the pillar about 10 m high under a cap of 5 by 7 m; rooms with windows; the boundary stones)",
+            "https://whc.unesco.org/document/200815 (eight boundary stones round Hor Nang U-sa)",
+            "https://whc.unesco.org/en/list/1507/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the stem's shape; the ladder"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plain-of-jars",
+      "outside_city": true,
+      "rank": 1421,
+      "group": "plain-of-jars",
+      "name": "Plain of Jars",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        19.430363,
+        103.153052
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          134
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          19.4304,
+          103.1531
+        ],
+        "rect": [
+          600,
+          600
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the grass between the groups of jars"
+        ]
+      },
+      "stages": [
+        {
+          "from": -660,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "plain-of-jars",
+            "phase": "jars"
+          },
+          "caption": "a giant's drinking party, and he left the cups",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Plain_of_Jars (jars set in place between 1240 and 660 BC; graves of the 8th to 13th century; cleared of bombs in 2004 and 2005)",
+            "https://world-archaeology.com/features/plain-of-jars (over 316 jars at Site 1 in five groups; a crescent of them before the cave; discs and boulders that mark graves)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: where each jar stands; the knoll's height and the cave's size; the trees"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "plain-of-jars",
+            "phase": "graves"
+          },
+          "caption": "people buried here, with a white stone to mark each place",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Plain_of_Jars (jars set in place between 1240 and 660 BC; graves of the 8th to 13th century; cleared of bombs in 2004 and 2005)",
+            "https://world-archaeology.com/features/plain-of-jars (over 316 jars at Site 1 in five groups; a crescent of them before the cave; discs and boulders that mark graves)",
+            "Builder's estimates: the year in five centuries of burials; where each stone lies"
+          ]
+        },
+        {
+          "from": 1969,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "plain-of-jars",
+            "phase": "bombed"
+          },
+          "caption": "the jars had lasted 2,600 years, and then came the bombers",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Plain_of_Jars (jars set in place between 1240 and 660 BC; graves of the 8th to 13th century; cleared of bombs in 2004 and 2005)",
+            "Builder's estimates: the year in nine years of bombing; the pits' places; which jars broke"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "plain-of-jars",
+            "phase": "now"
+          },
+          "caption": "bombs cleared away; fly into the cave and look up the chimney",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Plain_of_Jars (jars set in place between 1240 and 660 BC; graves of the 8th to 13th century; cleared of bombs in 2004 and 2005)",
+            "https://world-archaeology.com/features/plain-of-jars (over 316 jars at Site 1 in five groups; a crescent of them before the cave; discs and boulders that mark graves)",
+            "https://whc.unesco.org/en/list/1587/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the path; the altar in the cave; the two holes' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "choeung-ek-memorial",
+      "outside_city": true,
+      "rank": 1422,
+      "group": "choeung-ek-memorial",
+      "name": "Memorial at Choeung Ek",
+      "category": "Historic buildings",
+      "anchor": [
+        11.484409,
+        104.902009
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          50,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          11.48441,
+          104.90201
+        ],
+        "rect": [
+          130,
+          150
+        ],
+        "yaw_deg": 77,
+        "sources": [
+          "Builder's estimate: the memorial's own grounds"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1988,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "choeung-ek-memorial",
+            "phase": "now"
+          },
+          "caption": "a quiet tower for thousands of people who should have grown old",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Choeung_Ek (the Buddhist stupa of 1988 with sides of glass; given there as 62 m high)",
+            "https://whc.unesco.org/en/list/1748/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the height, drawn at 34 m because 62 m looks too tall for a base ten metres wide; the lawn and its trees"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,111 @@
+[
+  {
+    "id": "preah-vihear",
+    "center": [
+      14.393,
+      104.6803
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "preah-vihear",
+      "preah-vihear-gopura-v"
+    ]
+  },
+  {
+    "id": "sambor",
+    "center": [
+      12.87,
+      105.043
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sambor-prei-kuk"
+    ]
+  },
+  {
+    "id": "koh-ker",
+    "center": [
+      13.783,
+      104.538
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "koh-ker"
+    ]
+  },
+  {
+    "id": "vat-phou",
+    "center": [
+      14.8485,
+      105.818
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "vat-phou"
+    ]
+  },
+  {
+    "id": "my-son",
+    "center": [
+      15.764,
+      108.1243
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "my-son"
+    ]
+  },
+  {
+    "id": "si-thep",
+    "center": [
+      15.475,
+      101.145
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "khao-khlang-nok"
+    ]
+  },
+  {
+    "id": "phu-phrabat",
+    "center": [
+      17.7311,
+      102.3563
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "phu-phrabat-hor-nang-usa"
+    ]
+  },
+  {
+    "id": "plain-of-jars",
+    "center": [
+      19.4311,
+      103.1525
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "plain-of-jars"
+    ]
+  },
+  {
+    "id": "choeung-ek",
+    "center": [
+      11.4844,
+      104.9019
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "choeung-ek-memorial"
+    ]
+  }
+]
