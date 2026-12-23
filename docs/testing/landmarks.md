@@ -530,3 +530,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1483 | Imperial Kiln, Jingdezhen, 29.298022, 117.201372 | From 1450 to 1900 four long roofs with a tall chimney at each end. At 2026 eight brick vaults, open at both ends. Fly through one. |
 | 1484 | Duoyishu Rice Terraces, Honghe Hani, 23.0918, 102.796 | From 940 a hill in steps, with water on most of them, and thatched houses on top. |
 | 1485 | Wengji Village, Jingmai Mountain, 22.1737, 99.999 | From 1026 houses on stilts with thatched roofs in a tea forest. From 1974 grey tiled roofs, and a small red temple by a tall cypress. |
+| 1486 | Injeongjeon, Changdeokgung Palace, 37.579199, 126.991124 | At 1450, 1526 and from 1655 a palace hall with two roofs on a stone terrace, in a court with rows of small stones. At 1600 the bare terrace with burnt posts. |
+| 1487 | Jongmyo Shrine, Jeongjeon, 37.574678, 126.993854 | A very long low hall on a wide stone terrace. It has 7 rooms at 1450 and 1526, 11 at 1655, 15 at 1728 and 19 from 1857. At 1600 the terrace is empty. |
+| 1488 | Janganmun, Hwaseong Fortress, 37.288896, 127.014149 | From 1820 a stone gate with two roofs behind a half-round brick wall. Fly through the arch. At 1950 and 1974 the stone part alone. |
+| 1489 | Sueojangdae, Namhansanseong, 37.479845, 127.176601 | At 1655 and 1728 an open hall with one roof on a hilltop. From 1776 it has two. |
+| 1490 | Mireuksa Temple, Baekje, 36.012379, 127.031237 | From 640 to 1526 a tall wooden pagoda between two stone ones. At 1600 to 1900 one broken pagoda in a field. From 1929 to 1991 it has grey concrete on one side. At 2026 it is pale, with a whole one to its east. |
+| 1491 | Geonwolleung, Tomb of King Taejo, 37.624719, 127.131217 | From 1450 a round mound with long pale grass on a shelf above a red gate and a small hall. The other grass is short and green. |
+| 1492 | Janggyeong Panjeon, Haeinsa Temple, 35.801598, 128.09872 | From 1526 two very long halls with slatted windows. Fly in by the middle door, between the shelves. |
+| 1493 | Palsangjeon, Beopjusa Temple, 36.541989, 127.832793 | From 1655 a wooden pagoda with five roofs. A tall statue stands west of it: grey at 1974, green at 1991 and gold at 2026. |
+| 1494 | Byeongsan Seowon, 36.540476, 128.552667 | From 1655 a long open pavilion on posts, with a school behind it. |
+| 1495 | Yangjindang, Hahoe Village, 36.539018, 128.516738 | From 1655 a big tiled house among thatched ones. |
+| 1496 | Bugeun-ri Dolmen, Ganghwa, 37.773649, 126.437321 | From 850 to 420 BCE a flat rock on two stone legs, closed at both ends. From 230 BCE it is open. Fly under it. |
+| 1497 | Jisan-dong Tumuli, Gaya, 35.7262, 128.256 | At 520 a line of bare round mounds along a ridge. From 750 they are green. |

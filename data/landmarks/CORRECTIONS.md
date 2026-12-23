@@ -1734,3 +1734,66 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 ### Kulangsu and Xiamen (rank no landmark)
 
 * The coast mask had no Kulangsu, and drew the west side of Xiamen as sea. Both now have today's shore, with today's made land, at every recent date.
+
+### Injeongjeon, Changdeokgung Palace (rank 1486)
+
+* The first hall's look isn't known. It is drawn as the hall of 1804 at every date.
+* The fire of 1803 falls between two stops, so it is only told in the caption.
+* The galleries round the court are drawn as four plain rows.
+
+### Jongmyo Shrine, Jeongjeon (rank 1487)
+
+* The hall is drawn in the middle of its terrace at each length. The real one grew from its west end.
+* The second hall, Yeongnyeongjeon, is left out.
+
+### Janganmun, Hwaseong Fortress (rank 1488)
+
+* Only the gate, its half-moon wall and a short stretch of the ramparts are drawn. The rest of the 5.7 km of wall is missing.
+* A road cuts the wall beside the gate today. The wall is drawn whole.
+
+### Sueojangdae, Namhansanseong (rank 1489)
+
+* Only the command post and the wall behind it are drawn.
+* The peak is lower and rounder than the real one.
+
+### Mireuksa Temple, Baekje (rank 1490)
+
+* The wooden pagoda's nine storeys are a guess. Only its base was found.
+* The year in which the temple stood empty, 1600, is approximate, and so is the state of the west pagoda then.
+* The east pagoda was finished in 1993. It first shows today.
+
+### Geonwolleung, Tomb of King Taejo (rank 1491)
+
+* The eight other tombs of Donggureung are left out.
+* The number and places of the stone animals are guesses.
+
+### Janggyeong Panjeon, Haeinsa Temple (rank 1492)
+
+* Sources say that the windows differ in size, without giving the sizes. They are drawn from the general pattern.
+* The temple below the library is left out.
+
+### Palsangjeon, Beopjusa Temple (rank 1493)
+
+* The seven Sansa temples are shown by this one.
+* The cement statue of 1963 came down in 1986. It is drawn until 1990.
+
+### Byeongsan Seowon (rank 1494)
+
+* The nine schools of the World Heritage listing are shown by this one.
+* The year of Mandaeru isn't recorded. It is drawn from 1614.
+* The lecture hall is the one rebuilt in 1921, at every date.
+
+### Yangjindang, Hahoe Village (rank 1495)
+
+* The house was built in the 16th century and mended after the war of the 1590s. It is drawn from 1600.
+* The thatched houses' number and places are guesses. Yangdong, the listing's other village, is left out.
+
+### Bugeun-ri Dolmen, Ganghwa (rank 1496)
+
+* The year 1000 BCE stands for a Bronze Age date between 1500 and 300 BCE.
+* The dolmen's bearing wasn't found. The end stones are a guess.
+
+### Jisan-dong Tumuli, Gaya (rank 1497)
+
+* The mounds' places on the ridge are guesses. The biggest is 27 m across, as mound 44 is.
+* The ridge is gentler than the real one.

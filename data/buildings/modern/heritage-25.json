@@ -1,0 +1,99 @@
+[
+  {
+    "id": "namhansanseong",
+    "center": [
+      37.4798,
+      127.1766
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "namhansanseong-sueojangdae"
+    ]
+  },
+  {
+    "id": "mireuksa",
+    "center": [
+      36.0124,
+      127.0312
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "mireuksa-pagodas"
+    ]
+  },
+  {
+    "id": "donggureung",
+    "center": [
+      37.624,
+      127.1312
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "geonwolleung"
+    ]
+  },
+  {
+    "id": "haeinsa",
+    "center": [
+      35.8016,
+      128.0987
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "haeinsa-janggyeong-panjeon"
+    ]
+  },
+  {
+    "id": "beopjusa",
+    "center": [
+      36.542,
+      127.8328
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "beopjusa-palsangjeon"
+    ]
+  },
+  {
+    "id": "hahoe",
+    "center": [
+      36.5397,
+      128.5347
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "byeongsan-seowon",
+      "hahoe-yangjindang"
+    ]
+  },
+  {
+    "id": "ganghwa-dolmen",
+    "center": [
+      37.7736,
+      126.4373
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ganghwa-dolmen"
+    ]
+  },
+  {
+    "id": "jisan-dong",
+    "center": [
+      35.7262,
+      128.256
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "jisan-dong-tumuli"
+    ]
+  }
+]
