@@ -26,6 +26,8 @@ landmarks/sites/historic-precincts.json
 landmarks/landmarks.json
 landmarks/sites/landscapes.json
 landmarks/stadiums.json
+landmarks/lighthouses/lights.json
+landmarks/lighthouses/standing.json
 landmarks/ohm/index.json
 buildings/modern/grounds.bin
 buildings/modern/cemeteries.bin

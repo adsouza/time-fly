@@ -1,7 +1,7 @@
 //! Modern landmarks drawn from their own measurements: towers in setbacks, lattice towers,
 //! shell roofs, parks, stadiums, a radio telescope, open pits and the landmarks whose stages
 //! differ by a few switches.
-use crate::landmarks::stadiums;
+use crate::landmarks::{lighthouses, stadiums};
 use serde::Deserialize;
 
 fn yes() -> bool {
@@ -188,6 +188,27 @@ pub struct Outline {
     /// A stone rim round a pond.
     #[serde(default)]
     pub rim: bool,
+}
+
+/// The lattice (m) a light's drawn ground is sampled on.
+pub const LIGHTHOUSE_GROUND_STEP_M: f32 = 10.0;
+
+/// A coastal light, from the survey of lights ([`lighthouses::entry`]).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Lighthouse {
+    pub style: lighthouses::Style,
+    pub era: lighthouses::Era,
+    /// How many towers show a light, or lanterns on a ship.
+    pub lights: u8,
+    /// How far its light is seen (nautical miles).
+    #[serde(default)]
+    pub range_nmi: Option<f32>,
+    /// The lantern's height above the sea (m), not above the ground.
+    #[serde(default)]
+    pub lantern_m: Option<f32>,
+    #[serde(default)]
+    pub seed: u32,
 }
 
 /// A stadium, from the stadium table ([`stadiums::entry`]) or a landmark stage.

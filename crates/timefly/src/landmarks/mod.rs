@@ -356,7 +356,11 @@ pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
 
 /// Whether a stage's model stands on water and draws with [`AFLOAT_DEPTH_BIAS`].
 fn afloat(params: &Params) -> bool {
-    matches!(params, Params::Causeway(_))
+    match params {
+        Params::Causeway(_) => true,
+        Params::Lighthouse(p) => p.style == landmarks::lighthouses::Style::Lightship,
+        _ => false,
+    }
 }
 
 fn spawn_meshes(
