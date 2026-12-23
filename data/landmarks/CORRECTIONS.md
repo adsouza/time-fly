@@ -727,3 +727,65 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * It is much older than its first stage. The game's stages can't start before 23,974 BCE.
 * Many temples stood under the hill. The game shows the largest.
 * The palaces and the temple of Mut cut into the rock are left out.
+
+### Maritime Theatre, Hadrian's Villa (rank 1300)
+
+* Two parts of the villa stand for all of it. The rest is not drawn before the 1991 stop, and its walls are left out after that.
+* The island's rooms are drawn as four about a court. The real plan is more tangled.
+* No year was found for the raising of the columns. 1957 is an estimate.
+
+### Canopus, Hadrian's Villa (rank 1301)
+
+* The number of columns is an estimate.
+* The figures are plain, and the crocodile is left out.
+
+### Villa Romana del Casale (rank 1302)
+
+* The mosaics are plain coloured floors and bands, not pictures.
+* The villa stood on steps down a slope. The game's is flat.
+* The village's houses stand on the old walls in made-up places.
+
+### Banditaccia Necropolis, Cerveteri (rank 1303)
+
+* A few of the thousands of tombs stand for the cemetery. Tarquinia, whose painted tombs share the listing, is left out.
+* The tombs can't be entered yet.
+
+### Basilica of Aquileia (rank 1304)
+
+* The great church of the late fourth century, burnt in 452, is left out: only the halls before it are drawn.
+* The tower's belfry and spire are later than 1031 but are drawn from then on.
+* The forum and the river port are left out.
+
+### San Vitale, Ravenna (rank 1305)
+
+* The mosaics are fields of gold and green.
+* The bell tower's year and height are estimates.
+* The tomb of Galla Placidia, the two baptisteries, the archbishop's chapel and Sant'Apollinare Nuovo share the listing and are left out.
+
+### Sant'Apollinare in Classe (rank 1306)
+
+* The mosaics are fields of gold and green.
+* The harbour that the church stood beside is not drawn.
+
+### Mausoleum of Theodoric (rank 1307)
+
+* The upper walk's arcade is lost. The game's is a guess.
+* The silt's depth is an estimate.
+
+### Su Nuraxi, Barumini (rank 1308)
+
+* Sources give the first tower's years as a span. The game takes one year in it.
+* The well and the rooms inside are not drawn.
+* Each hut's place is a guess.
+
+### Necropolis of Montessu (rank 1309)
+
+* One cemetery stands for the many of the listing.
+* The cliff is a model, and each small door's place is a guess.
+* The small tombs can't be entered. The two great ones can.
+
+### Santa Sofia, Benevento (rank 1310)
+
+* The church stands for the seven places of the Longobards in the listing.
+* The cloister beside it is the survey's plain building.
+* The star's points are drawn by eye from the outline.

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "villa-adriana",
+    "center": [
+      41.9404,
+      12.7757
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "villa-adriana-maritime-theatre",
+      "villa-adriana-canopus"
+    ]
+  },
+  {
+    "id": "villa-casale",
+    "center": [
+      37.36486,
+      14.33472
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "villa-del-casale"
+    ]
+  },
+  {
+    "id": "cerveteri",
+    "center": [
+      42.0068,
+      12.1025
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "cerveteri-banditaccia"
+    ]
+  },
+  {
+    "id": "aquileia",
+    "center": [
+      45.769563,
+      13.370959
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "aquileia-basilica"
+    ]
+  },
+  {
+    "id": "ravenna",
+    "center": [
+      44.4025,
+      12.2145
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ravenna-san-vitale",
+      "ravenna-classe",
+      "ravenna-theodoric"
+    ]
+  },
+  {
+    "id": "barumini",
+    "center": [
+      39.7058,
+      8.9906
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "barumini-su-nuraxi"
+    ]
+  },
+  {
+    "id": "montessu",
+    "center": [
+      39.1333,
+      8.6686
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "montessu"
+    ]
+  },
+  {
+    "id": "benevento",
+    "center": [
+      41.1308,
+      14.7814
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "benevento-santa-sofia"
+    ]
+  }
+]

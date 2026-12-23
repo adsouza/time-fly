@@ -34,6 +34,8 @@ MARGIN_M = 2500
 # that it misses is usually a newer building, whose height it cannot tell.
 SEEN_M = 2.0
 SMALL_M2 = 250.0
+# A small building of unknown height in a window that asks for `sheds`: one storey.
+SHED_M = 4.0
 # The map blurs a tower over its low neighbours, which would stand as needles: an estimate is at
 # most this many times the footprint's narrow side, and fewer for one narrower than `NARROW_M`.
 # Recorded heights have no such limit.
@@ -102,6 +104,7 @@ def windows(*, include_models=True):
                     target=district["center"],
                     half_width_m=district["half_width_m"],
                     bare=district.get("bare", False),
+                    sheds=district.get("sheds", False),
                 ),
                 [(lon - dx, lat - dy, lon + dx, lat + dy)],
             )
@@ -224,7 +227,7 @@ def _outlines(rows):
 
 
 @traced
-def heights(rows, lon, lat, grid):
+def heights(rows, lon, lat, grid, default=DEFAULT_HEIGHT_M):
     # The 2018 GHS-BUILT-H layer is north-up. A zero is a missing observation.
     a, b, x, d, e, y = grid["transform"]
     if b or d or a <= 0 or e >= 0:
@@ -239,13 +242,13 @@ def heights(rows, lon, lat, grid):
     # Reject impossible heights, including elevations accidentally tagged as heights.
     sources = [reported, floors, mapped, block]
     masks = [(h > 0) & (h <= 900) for h in sources]
-    selected = np.select(masks, sources, default=DEFAULT_HEIGHT_M)
+    selected = np.select(masks, sources, default=default)
     counts = np.bincount(np.select(masks, range(4), default=4), minlength=5)
     return selected, dict(zip(SOURCES, counts.tolist()))
 
 
 @traced
-def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None, bare=False):
+def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None, bare=False, sheds=False):
     # One owner per parent GERS ID. Only overlapping earlier windows can own
     # the same centroid. Keep the first in fixture order regardless of fetch order.
     rows = {row["id"]: row for row in raw if row["id"] not in NAMED}
@@ -275,6 +278,10 @@ def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None, bare=Fal
     selected = np.array(list(rows.values()), dtype=object)[keep]
     shapes, lon, lat = shapes[keep], lon[keep], lat[keep]
     h, counts = heights(selected, lon, lat, grid)
+    if sheds:
+        # Far from any town no map gives a height, and a hut came out as a tower of four storeys.
+        unknown = heights(selected, lon, lat, grid, default=0)[0] == 0
+        h[unknown & (shapely.area(shapes) * scale.prod() < SMALL_M2)] = SHED_M
     output = _rectangles(shapes, h, origin, scale)
     parents = {part["building_id"] for part in parts}
     related = {
@@ -617,6 +624,7 @@ def _prepare(window, prior, cache, street_audit=None):
         parts=parts,
         street_audit=street_audit,
         bare=centre.get("bare", False),
+        sheds=centre.get("sheds", False),
     )
 
 

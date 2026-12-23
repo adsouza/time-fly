@@ -111717,6 +111717,966 @@
           ]
         }
       ]
+    },
+    {
+      "id": "villa-adriana-maritime-theatre",
+      "outside_city": true,
+      "rank": 1300,
+      "group": "villa-adriana-maritime-theatre",
+      "name": "Maritime Theatre, Hadrian's Villa",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        41.942353,
+        12.775783
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          46,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 125,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "villa-adriana-maritime-theatre",
+            "phase": "whole"
+          },
+          "caption": "an emperor's own island, with a moat to keep the world out",
+          "top_m": 8.5,
+          "sources": [
+            "https://www.worldhistory.org/article/1750/ (Hadrian's Villa: the Maritime Theatre of 118 to 125, its island and its moat 4.8 m wide; the Canopus, a pool more than 120 m long, and the Serapeum's half dome)",
+            "https://whc.unesco.org/en/list/907/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the forty columns; the island's rooms, drawn as four about a court, and every height"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "villa-adriana-maritime-theatre",
+            "phase": "ruin"
+          },
+          "caption": "a round wall, open to the sky",
+          "top_m": 6.8,
+          "sources": [
+            "https://www.worldhistory.org/article/1750/ (Hadrian's Villa: the Maritime Theatre of 118 to 125, its island and its moat 4.8 m wide; the Canopus, a pool more than 120 m long, and the Serapeum's half dome)",
+            "https://whc.unesco.org/en/list/907/",
+            "Builder's estimates: the year; which walls and columns stood"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "villa-adriana-maritime-theatre",
+            "phase": "now"
+          },
+          "caption": "water in the moat again, and some of its columns raised",
+          "top_m": 7.6,
+          "sources": [
+            "https://www.worldhistory.org/article/1750/ (Hadrian's Villa: the Maritime Theatre of 118 to 125, its island and its moat 4.8 m wide; the Canopus, a pool more than 120 m long, and the Serapeum's half dome)",
+            "https://whc.unesco.org/en/list/907/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which columns were raised"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "villa-adriana-canopus",
+      "outside_city": true,
+      "rank": 1301,
+      "group": "villa-adriana-canopus",
+      "name": "Canopus, Hadrian's Villa",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        41.938491,
+        12.775948
+      ],
+      "yaw_deg": 156,
+      "footprint": {
+        "rect": [
+          146,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          41.9406,
+          12.774903
+        ],
+        "rect": [
+          520,
+          380
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 130,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "villa-adriana-canopus",
+            "phase": "whole"
+          },
+          "caption": "a long pool to remember Egypt, with a dining hall at its end",
+          "top_m": 13.1,
+          "sources": [
+            "https://www.worldhistory.org/article/1750/ (Hadrian's Villa: the Maritime Theatre of 118 to 125, its island and its moat 4.8 m wide; the Canopus, a pool more than 120 m long, and the Serapeum's half dome)",
+            "https://whc.unesco.org/en/list/907/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the number of columns and every height"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "villa-adriana-canopus",
+            "phase": "ruin"
+          },
+          "caption": "a pool filled with earth, and half a dome",
+          "top_m": 13.1,
+          "sources": [
+            "https://www.worldhistory.org/article/1750/ (Hadrian's Villa: the Maritime Theatre of 118 to 125, its island and its moat 4.8 m wide; the Canopus, a pool more than 120 m long, and the Serapeum's half dome)",
+            "https://whc.unesco.org/en/list/907/",
+            "Builder's estimates: the year; which columns stood"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "villa-adriana-canopus",
+            "phase": "now"
+          },
+          "caption": "water in the pool again, with stone women beside it",
+          "top_m": 13.1,
+          "sources": [
+            "https://www.worldhistory.org/article/1750/ (Hadrian's Villa: the Maritime Theatre of 118 to 125, its island and its moat 4.8 m wide; the Canopus, a pool more than 120 m long, and the Serapeum's half dome)",
+            "https://whc.unesco.org/en/list/907/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the figures' heights and places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "villa-del-casale",
+      "outside_city": true,
+      "rank": 1302,
+      "group": "villa-del-casale",
+      "name": "Villa Romana del Casale",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.364761,
+        14.334746
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          126,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 320,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "villa-del-casale",
+            "phase": "villa"
+          },
+          "caption": "a rich Roman's country house, floored all over with pictures",
+          "top_m": 14.8,
+          "sources": [
+            "https://www.penn.museum/sites/expedition/?p=13212 (the Villa del Casale and its mosaics)",
+            "https://www.villaromanadelcasale.it/wp-content/uploads/2021/07/miniguida_042012_-ENG.pdf (the guide: 3,500 square metres of mosaic; the village on the ruins until 1160 or 1161; the digs of 1949 to 1956; Minissi's clear covers of 1957 to 1967; the new roofs from 2007)",
+            "https://whc.unesco.org/en/list/832/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the roofs and every height"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "villa-del-casale",
+            "phase": "village"
+          },
+          "caption": "village houses among the villa's old walls",
+          "top_m": 6.6,
+          "sources": [
+            "https://www.villaromanadelcasale.it/wp-content/uploads/2021/07/miniguida_042012_-ENG.pdf (the guide: 3,500 square metres of mosaic; the village on the ruins until 1160 or 1161; the digs of 1949 to 1956; Minissi's clear covers of 1957 to 1967; the new roofs from 2007)",
+            "Builder's estimates: the year; the houses' number and places"
+          ]
+        },
+        {
+          "from": 1161,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "villa-del-casale",
+            "phase": "ruin"
+          },
+          "caption": "a village lost under a mudslide",
+          "sources": [
+            "https://www.villaromanadelcasale.it/wp-content/uploads/2021/07/miniguida_042012_-ENG.pdf (the guide: 3,500 square metres of mosaic; the village on the ruins until 1160 or 1161; the digs of 1949 to 1956; Minissi's clear covers of 1957 to 1967; the new roofs from 2007)",
+            "Builder's estimates: when it was out of sight"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "villa-del-casale",
+            "phase": "glass"
+          },
+          "caption": "the floors dug out, under a house of clear plastic",
+          "top_m": 9.8,
+          "sources": [
+            "https://www.villaromanadelcasale.it/wp-content/uploads/2021/07/miniguida_042012_-ENG.pdf (the guide: 3,500 square metres of mosaic; the village on the ruins until 1160 or 1161; the digs of 1949 to 1956; Minissi's clear covers of 1957 to 1967; the new roofs from 2007)",
+            "https://whc.unesco.org/en/list/832/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs' slopes and posts"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "villa-del-casale",
+            "phase": "now"
+          },
+          "caption": "wooden roofs over the mosaics, in the old rooms' shapes",
+          "top_m": 11.9,
+          "sources": [
+            "https://www.villaromanadelcasale.it/wp-content/uploads/2021/07/miniguida_042012_-ENG.pdf (the guide: 3,500 square metres of mosaic; the village on the ruins until 1160 or 1161; the digs of 1949 to 1956; Minissi's clear covers of 1957 to 1967; the new roofs from 2007)",
+            "https://whc.unesco.org/en/list/832/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roofs' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cerveteri-banditaccia",
+      "outside_city": true,
+      "rank": 1303,
+      "group": "cerveteri-banditaccia",
+      "name": "Banditaccia Necropolis, Cerveteri",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        42.007123,
+        12.102648
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          116,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          42.00739,
+          12.103679
+        ],
+        "rect": [
+          250,
+          180
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cerveteri-banditaccia",
+            "phase": "mounds"
+          },
+          "caption": "round green mounds, each with a family's house of the dead inside",
+          "top_m": 11.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/necropolis-banditaccia/ (the Banditaccia: mounds 30 to 40 m across; the Tomb of the Shields and Chairs)",
+            "https://whc.unesco.org/en/list/1158/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which mounds came first and every height"
+          ]
+        },
+        {
+          "from": -450,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cerveteri-banditaccia",
+            "phase": "streets"
+          },
+          "caption": "tombs in rows along a street, a town for the dead",
+          "top_m": 11.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/necropolis-banditaccia/ (the Banditaccia: mounds 30 to 40 m across; the Tomb of the Shields and Chairs)",
+            "https://en.wikipedia.org/wiki/Tomb_of_the_Reliefs",
+            "https://whc.unesco.org/en/list/1158/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the number of tombs in the rows"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cerveteri-banditaccia",
+            "phase": "wild"
+          },
+          "caption": "a town of the dead under grass and bushes",
+          "top_m": 11.8,
+          "sources": [
+            "https://whc.unesco.org/en/list/1158/",
+            "Builder's estimates: the year; where the bushes grew"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cerveteri-banditaccia",
+            "phase": "now"
+          },
+          "caption": "Etruscan streets dug out, with cypresses between the mounds",
+          "top_m": 11.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/necropolis-banditaccia/ (the Banditaccia: mounds 30 to 40 m across; the Tomb of the Shields and Chairs)",
+            "https://en.wikipedia.org/wiki/Tomb_of_the_Reliefs",
+            "https://whc.unesco.org/en/list/1158/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the trees' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aquileia-basilica",
+      "outside_city": true,
+      "rank": 1304,
+      "group": "aquileia-basilica",
+      "name": "Basilica of Aquileia",
+      "category": "religious sites",
+      "anchor": [
+        45.769672,
+        13.370899
+      ],
+      "yaw_deg": 69,
+      "footprint": {
+        "rect": [
+          116,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 320,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aquileia-basilica",
+            "phase": "halls"
+          },
+          "caption": "two long halls with a sea of fish on the floor",
+          "top_m": 11.4,
+          "sources": [
+            "https://www.fondazioneaquileia.it/en/must-see/basilica (the halls of 313; the church of the late fourth century; Maxentius's church of the early ninth; the patriarch Poppo's of 1031; the earthquake of 1348; the mosaic floor found in 1909; the bell tower, 73 m)",
+            "https://whc.unesco.org/en/list/825/",
+            "Builder's estimates: the halls' heights and roofs"
+          ]
+        },
+        {
+          "from": 452,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aquileia-basilica",
+            "phase": "ruin"
+          },
+          "caption": "burnt halls, after Attila's Huns",
+          "top_m": 3.5,
+          "sources": [
+            "https://www.fondazioneaquileia.it/en/must-see/basilica (the halls of 313; the church of the late fourth century; Maxentius's church of the early ninth; the patriarch Poppo's of 1031; the earthquake of 1348; the mosaic floor found in 1909; the bell tower, 73 m)",
+            "https://whc.unesco.org/en/list/825/",
+            "Builder's estimates: how much of the walls stood; the great church built between is left out"
+          ]
+        },
+        {
+          "from": 811,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aquileia-basilica",
+            "phase": "old"
+          },
+          "caption": "a new church above the buried mosaics",
+          "top_m": 20.0,
+          "sources": [
+            "https://www.fondazioneaquileia.it/en/must-see/basilica (the halls of 313; the church of the late fourth century; Maxentius's church of the early ninth; the patriarch Poppo's of 1031; the earthquake of 1348; the mosaic floor found in 1909; the bell tower, 73 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a reign; the church's height then"
+          ]
+        },
+        {
+          "from": 1031,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aquileia-basilica",
+            "phase": "tower"
+          },
+          "caption": "a patriarch's church and a bell tower 73 m high",
+          "top_m": 73.0,
+          "sources": [
+            "https://www.fondazioneaquileia.it/en/must-see/basilica (the halls of 313; the church of the late fourth century; Maxentius's church of the early ninth; the patriarch Poppo's of 1031; the earthquake of 1348; the mosaic floor found in 1909; the bell tower, 73 m)",
+            "https://whc.unesco.org/en/list/825/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tower's upper floors, in their later shape from the start"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ravenna-san-vitale",
+      "outside_city": true,
+      "rank": 1305,
+      "group": "ravenna-san-vitale",
+      "name": "San Vitale, Ravenna",
+      "category": "religious sites",
+      "anchor": [
+        44.420535,
+        12.196401
+      ],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [
+          50,
+          38
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 547,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ravenna-san-vitale",
+            "phase": "church"
+          },
+          "caption": "an eight-sided church, glowing with gold inside",
+          "top_m": 28.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_San_Vitale (begun in 526 and hallowed in 547)",
+            "https://whc.unesco.org/en/list/788/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every height"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ravenna-san-vitale",
+            "phase": "bells"
+          },
+          "caption": "one of its stair towers raised to hold bells",
+          "top_m": 32.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_San_Vitale (begun in 526 and hallowed in 547)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year and the tower's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ravenna-classe",
+      "outside_city": true,
+      "rank": 1306,
+      "group": "ravenna-classe",
+      "name": "Sant'Apollinare in Classe",
+      "category": "religious sites",
+      "anchor": [
+        44.3803,
+        12.233
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          76,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 549,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ravenna-classe",
+            "phase": "church"
+          },
+          "caption": "a brick church by the harbour, with sheep in gold inside",
+          "top_m": 21.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Sant%27Apollinare_in_Classe (hallowed in 549; 24 marble columns)",
+            "https://whc.unesco.org/en/list/788/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every height"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ravenna-classe",
+            "phase": "tower"
+          },
+          "caption": "a round bell tower, its windows wider at every floor",
+          "top_m": 37.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Sant%27Apollinare_in_Classe (hallowed in 549; 24 marble columns)",
+            "https://www.ingenio-web.it/articoli/valutazione-della-vulnerabilita-sismica-della-basilica-e-del-campanile-di-sant-apollinare-in-classe-ravenna/ (the round bell tower, 37.5 m high and 9.6 m across)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ravenna-theodoric",
+      "outside_city": true,
+      "rank": 1307,
+      "group": "ravenna-theodoric",
+      "name": "Mausoleum of Theodoric",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        44.425045,
+        12.209138
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          26,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 526,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ravenna-theodoric",
+            "phase": "tomb"
+          },
+          "caption": "a king's tomb, roofed with one stone of 230 tonnes",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mausoleum_of_Theodoric (built in 520; one roof stone about 10 m across and of 230 tonnes; ten sides)",
+            "https://www.thebyzantinelegacy.com/mausoleum-theodoric (the twelve spurs; the ground drained in the late nineteenth century)",
+            "https://whc.unesco.org/en/list/788/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the arcade round the upper floor, which is lost"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ravenna-theodoric",
+            "phase": "silt"
+          },
+          "caption": "a tomb sunk half its door in mud",
+          "top_m": 15.0,
+          "sources": [
+            "https://www.thebyzantinelegacy.com/mausoleum-theodoric (the twelve spurs; the ground drained in the late nineteenth century)",
+            "Builder's estimates: the year and the silt's depth"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ravenna-theodoric",
+            "phase": "now"
+          },
+          "caption": "the tomb dug out, with stairs to its upper door",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mausoleum_of_Theodoric (built in 520; one roof stone about 10 m across and of 230 tonnes; ten sides)",
+            "https://www.thebyzantinelegacy.com/mausoleum-theodoric (the twelve spurs; the ground drained in the late nineteenth century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year and the stairs' shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barumini-su-nuraxi",
+      "outside_city": true,
+      "rank": 1308,
+      "group": "barumini-su-nuraxi",
+      "name": "Su Nuraxi, Barumini",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.705926,
+        8.990834
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          80,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1470,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barumini-su-nuraxi",
+            "phase": "tower"
+          },
+          "caption": "a tower of rough stones, built without mortar",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Su_Nuraxi_(Barumini)",
+            "https://virtualarchaeology.sardegnacultura.it/ (Su Nuraxi, the central tower: 10 m across at the foot, more than 18 m high once and 14 m now; the ground room 4.80 m across and 7.76 m high)",
+            "https://whc.unesco.org/en/list/833/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the tower's lost top"
+          ]
+        },
+        {
+          "from": -1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barumini-su-nuraxi",
+            "phase": "fort"
+          },
+          "caption": "four more towers round the first, and a village",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Su_Nuraxi_(Barumini)",
+            "https://www.fondazionebarumini.it/ (four towers, 17 to 18 m high once; the well 20 m deep; the way in moved 7 m up; the digs of 1951 to 1956)",
+            "https://whc.unesco.org/en/list/833/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the huts' places then"
+          ]
+        },
+        {
+          "from": -1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "barumini-su-nuraxi",
+            "phase": "village"
+          },
+          "caption": "a wall with seven towers, and huts packed close",
+          "top_m": 14.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Su_Nuraxi_(Barumini)",
+            "https://www.fondazionebarumini.it/ (four towers, 17 to 18 m high once; the well 20 m deep; the way in moved 7 m up; the digs of 1951 to 1956)",
+            "https://whc.unesco.org/en/list/833/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the huts' roofs"
+          ]
+        },
+        {
+          "from": -550,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "barumini-su-nuraxi",
+            "phase": "ruin"
+          },
+          "caption": "broken towers among roofless huts",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Su_Nuraxi_(Barumini)",
+            "https://www.fondazionebarumini.it/ (four towers, 17 to 18 m high once; the well 20 m deep; the way in moved 7 m up; the digs of 1951 to 1956)",
+            "Builder's estimates: the year; how high the walls stood"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "barumini-su-nuraxi",
+            "phase": "ruin"
+          },
+          "caption": "a green hill, with nobody left who knew what was inside",
+          "sources": [
+            "https://www.fondazionebarumini.it/ (four towers, 17 to 18 m high once; the well 20 m deep; the way in moved 7 m up; the digs of 1951 to 1956)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "barumini-su-nuraxi",
+            "phase": "now"
+          },
+          "caption": "the hill dug away, and a stone village found",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Su_Nuraxi_(Barumini)",
+            "https://virtualarchaeology.sardegnacultura.it/ (Su Nuraxi, the central tower: 10 m across at the foot, more than 18 m high once and 14 m now; the ground room 4.80 m across and 7.76 m high)",
+            "https://www.fondazionebarumini.it/ (four towers, 17 to 18 m high once; the well 20 m deep; the way in moved 7 m up; the digs of 1951 to 1956)",
+            "https://whc.unesco.org/en/list/833/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "montessu",
+      "outside_city": true,
+      "rank": 1309,
+      "group": "montessu",
+      "name": "Necropolis of Montessu",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.13333,
+        8.66861
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          88,
+          116
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          39.13333,
+          8.66861
+        ],
+        "rect": [
+          300,
+          300
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the hollow and the slopes above it, which bear scrub and no fields or houses"
+        ]
+      },
+      "stages": [
+        {
+          "from": -3100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montessu",
+            "phase": "shut"
+          },
+          "caption": "forty small tombs cut in a cliff, called fairy houses",
+          "top_m": 9.9,
+          "sources": [
+            "https://www.sardegnacultura.it/en/articles/villaperuccio-necropoli-di-montessu (Montessu: about forty tombs cut from 3200 to 2800 BCE in a hollow like a theatre; two pairs of great tombs face to face; spirals and false doors)",
+            "https://en.wikipedia.org/wiki/Necropolis_of_Montessu",
+            "https://whc.unesco.org/en/list/1730/",
+            "Builder's estimates: the year in a span; the cliff's shape and each door's place"
+          ]
+        },
+        {
+          "from": -1600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "montessu",
+            "phase": "open"
+          },
+          "caption": "fairy houses with their doors gone",
+          "top_m": 9.9,
+          "sources": [
+            "https://www.sardegnacultura.it/en/articles/villaperuccio-necropoli-di-montessu (Montessu: about forty tombs cut from 3200 to 2800 BCE in a hollow like a theatre; two pairs of great tombs face to face; spirals and false doors)",
+            "https://en.wikipedia.org/wiki/Necropolis_of_Montessu",
+            "https://whc.unesco.org/en/list/1730/",
+            "Builder's estimates: the year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "benevento-santa-sofia",
+      "outside_city": true,
+      "rank": 1310,
+      "group": "benevento-santa-sofia",
+      "name": "Santa Sofia, Benevento",
+      "category": "religious sites",
+      "anchor": [
+        41.130602,
+        14.781376
+      ],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [
+          28,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 760,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "benevento-santa-sofia",
+            "phase": "first"
+          },
+          "caption": "a small round church with walls folded like a star",
+          "top_m": 14.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Sofia,_Benevento (begun about 760; shaken in 1688 and 1702, and made over in 1705)",
+            "https://longobardinitalia.it/en/church-of-santa-sofia/ (Santa Sofia: 23.5 m across; six columns, then eight pillars and two columns; the restoration of 1957)",
+            "https://whc.unesco.org/en/list/1318/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every height"
+          ]
+        },
+        {
+          "from": 1705,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "benevento-santa-sofia",
+            "phase": "baroque"
+          },
+          "caption": "the star made round, behind a new front",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Sofia,_Benevento (begun about 760; shaken in 1688 and 1702, and made over in 1705)",
+            "https://longobardinitalia.it/en/church-of-santa-sofia/ (Santa Sofia: 23.5 m across; six columns, then eight pillars and two columns; the restoration of 1957)",
+            "Builder's estimates: the round wall's line and the front's shape"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "benevento-santa-sofia",
+            "phase": "now"
+          },
+          "caption": "the star's points built again",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Sofia,_Benevento (begun about 760; shaken in 1688 and 1702, and made over in 1705)",
+            "https://longobardinitalia.it/en/church-of-santa-sofia/ (Santa Sofia: 23.5 m across; six columns, then eight pillars and two columns; the restoration of 1957)",
+            "https://whc.unesco.org/en/list/1318/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the lantern's height"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -336,7 +336,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 1185
+    assert len(assigned) == 1196
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -529,7 +529,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1264
+    assert len(routes) == len(audit["approaches"]) == 1272
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0
@@ -714,6 +714,18 @@ def test_ground_level_slivers_are_rejected_while_elevated_masts_stay():
     rows, counts = _survey([fin, pillar, mast])
     assert counts["part_height"] == 1
     assert any(int(r["height"]) == 2100 for r in rows)
+
+
+def test_a_window_with_sheds_keeps_small_unknown_buildings_low():
+    grid = dict(transform=[1, 0, -0.5, 0, -1, 0.5], cells=[[0]])
+    raw = [
+        dict(id=key, geometry=shapely.box(0, 0, m / METRES, m / METRES).wkb_hex, height=h, num_floors=None)
+        for key, m, h in [("hut", 10, None), ("tower", 10, 30), ("barn", 40, None)]
+    ]
+    boxes = [(-0.1, -0.1, 0.1, 0.1)]
+    for sheds, want in [(False, [120, 120, 300]), (True, [40, 120, 300])]:
+        rows, _, _ = proxies(raw, grid, boxes, [], sheds=sheds)
+        assert sorted(int(r["height"]) for r in rows) == want
 
 
 def test_only_a_bare_window_may_be_empty():

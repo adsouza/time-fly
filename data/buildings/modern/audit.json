@@ -24042,17 +24042,168 @@
         "fitted": 1,
         "wings": 3
       }
+    },
+    "model-villa-adriana": {
+      "first_pack": 3961,
+      "packs": 1,
+      "buildings": 13424,
+      "heights": {
+        "reported": 9452,
+        "floors": 148,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3841,
+        "default": 32,
+        "part_floors": 9
+      },
+      "street_fits": {
+        "large": 88,
+        "conflicts": 27,
+        "fitted": 13,
+        "wings": 65
+      }
+    },
+    "model-villa-casale": {
+      "first_pack": 3962,
+      "packs": 1,
+      "buildings": 8076,
+      "heights": {
+        "reported": 4464,
+        "floors": 12,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3592,
+        "default": 28
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 24
+      }
+    },
+    "model-cerveteri": {
+      "first_pack": 3963,
+      "packs": 1,
+      "buildings": 7193,
+      "heights": {
+        "reported": 5125,
+        "floors": 75,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1974,
+        "default": 22
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-aquileia": {
+      "first_pack": 3964,
+      "packs": 1,
+      "buildings": 5712,
+      "heights": {
+        "reported": 4974,
+        "floors": 33,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 708,
+        "default": 1,
+        "podium": 2,
+        "part_height": 3,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 34,
+        "conflicts": 4,
+        "fitted": 2,
+        "wings": 9
+      }
+    },
+    "model-ravenna": {
+      "first_pack": 3965,
+      "packs": 2,
+      "buildings": 20576,
+      "heights": {
+        "reported": 8733,
+        "floors": 140,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11782,
+        "default": 23,
+        "podium": 2,
+        "part_height": 26,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 168,
+        "conflicts": 34,
+        "fitted": 26,
+        "wings": 131
+      }
+    },
+    "model-barumini": {
+      "first_pack": 3967,
+      "packs": 1,
+      "buildings": 2265,
+      "heights": {
+        "reported": 839,
+        "floors": 10,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1403,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-montessu": {
+      "first_pack": 3968,
+      "packs": 1,
+      "buildings": 3114,
+      "heights": {
+        "reported": 1955,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1151,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-benevento": {
+      "first_pack": 3969,
+      "packs": 1,
+      "buildings": 11846,
+      "heights": {
+        "reported": 10077,
+        "floors": 33,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1765,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 95,
+        "conflicts": 18,
+        "fitted": 14,
+        "wings": 47
+      }
     }
   },
-  "buildings": 52552835,
-  "records": 53489355,
-  "bytes": 462590874,
+  "buildings": 52625041,
+  "records": 53561820,
+  "bytes": 463249323,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 307381,
-    "conflicts": 113238,
-    "fitted": 85906,
-    "wings": 401415
+    "large": 307805,
+    "conflicts": 113330,
+    "fitted": 85967,
+    "wings": 401697
   }
 }
