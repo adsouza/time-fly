@@ -2,6 +2,7 @@
 //! A grade travels along shared map vertices, never across intersecting lines.
 use super::*;
 use crate::street_detail;
+use timefly_core::cell_map::{CellMap, CellSet};
 use timefly_core::deep_time::YearCe;
 mod approaches;
 mod gaps;
@@ -20,7 +21,7 @@ const PATH_ROAD_RISE: f32 = 0.19;
 
 #[derive(Clone, Default)]
 pub struct Network {
-    nodes: HashMap<I64Vec2, Node>,
+    nodes: CellMap<I64Vec2, Node>,
     queue: VecDeque<I64Vec2>,
     checked_gaps: bool,
     edges: Vec<Edge>,
@@ -28,7 +29,7 @@ pub struct Network {
     landings: Vec<approaches::Landing>,
     /// The present-day streets meeting at each node, which cut back each other's kerbs and
     /// carry the mapped street furniture ([`crate::street_detail`]).
-    streets: HashMap<I64Vec2, Vec<StreetEnd>>,
+    streets: CellMap<I64Vec2, Vec<StreetEnd>>,
     furnished: bool,
     /// The mapped street detail of the tile's street pack frames.
     detail: StreetDetail,
@@ -39,7 +40,7 @@ pub struct Network {
 /// the region's frame, and how often each street style turns up in it.
 #[derive(Clone, Default)]
 struct StreetDetail {
-    sides: HashMap<u64, timefly_core::settlement::city::street_detail::Sides>,
+    sides: CellMap<u64, timefly_core::settlement::city::street_detail::Sides>,
     furniture: Vec<timefly_core::settlement::city::street_detail::Placed>,
     styles: HashMap<timefly_core::settlement::city::street_detail::Style, usize>,
 }
@@ -319,13 +320,12 @@ impl Network {
     /// networks at quay height instead of lifting them to overpass height, and drops detached
     /// all-wet pier fragments that have no dry-land or surveyed-shore connection.
     fn suppress_dead_end_piers(&mut self, source: &SettlementSource, survey: &Survey) {
-        use std::collections::{HashMap, HashSet};
         let is_waterfront = |p: DVec2| {
             timefly_core::settlement::sites::drawn_water(&source.grid, p.x, p.y).is_some()
                 || survey.shore.near(p.x, p.y, 2.0)
         };
-        let mut adj: HashMap<I64Vec2, Vec<usize>> = HashMap::new();
-        let mut dry_linked: HashSet<I64Vec2> = HashSet::new();
+        let mut adj: CellMap<I64Vec2, Vec<usize>> = CellMap::default();
+        let mut dry_linked: CellSet<I64Vec2> = CellSet::default();
         for (idx, e) in self.edges.iter().enumerate() {
             let ka = node(e.a);
             let kb = node(e.b);
@@ -342,9 +342,9 @@ impl Network {
             }
         }
         let mut visited_edges = vec![false; self.edges.len()];
-        let mut real_bridges = HashSet::new();
-        let mut pier_nodes = HashSet::new();
-        let mut drop_edges = HashSet::new();
+        let mut real_bridges = CellSet::default();
+        let mut pier_nodes = CellSet::default();
+        let mut drop_edges = CellSet::default();
         for start in 0..self.edges.len() {
             if self.edges[start].crossing != 1 || visited_edges[start] {
                 continue;
@@ -352,7 +352,7 @@ impl Network {
             let mut stack = vec![start];
             visited_edges[start] = true;
             let mut comp_edges = Vec::new();
-            let mut comp_nodes = HashMap::<I64Vec2, DVec2>::new();
+            let mut comp_nodes = CellMap::<I64Vec2, DVec2>::default();
             let mut all_path = true;
             while let Some(ei) = stack.pop() {
                 let e = &self.edges[ei];
@@ -525,7 +525,7 @@ impl Edge {
         source: &SettlementSource,
         key: SettlementTileKey,
         survey: &mut Survey,
-        nodes: &HashMap<I64Vec2, Node>,
+        nodes: &CellMap<I64Vec2, Node>,
         ends: Option<[Vec<street_detail::Arm>; 2]>,
     ) {
         let rect = key.rect();
@@ -1006,7 +1006,7 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
             one_way: None,
         };
         let mut survey = Survey::default();
-        edge.draw(&source, key, &mut survey, &HashMap::new(), None);
+        edge.draw(&source, key, &mut survey, &CellMap::default(), None);
         survey.chunks.values().map(|c| c.roads.len()).sum::<usize>()
     };
     assert_eq!(strips(0), 40);
@@ -1040,7 +1040,7 @@ fn level_ways_end_on_the_ground_not_on_a_deck() {
                 one_way: None,
             };
             let mut survey = Survey::default();
-            edge.draw(&source, key, &mut survey, &HashMap::new(), None);
+            edge.draw(&source, key, &mut survey, &CellMap::default(), None);
             for chunk in survey.chunks.values() {
                 decks += chunk.freeways.len();
                 strips += chunk.roads.len();

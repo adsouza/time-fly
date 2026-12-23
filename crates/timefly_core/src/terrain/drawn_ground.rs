@@ -29,7 +29,7 @@ use super::cdlod::LodSettings;
 use super::detail::{FINEST_QUAD_M, detail_relief_m};
 use super::river_floor::river_floor_m;
 use super::strata::{strata_offset_m, zone_at};
-use super::{blend_weight, blended_height_m, sample_field, terrain_gradient};
+use super::{blend_weight, blended_height_m, mix_taps, taps, terrain_gradient};
 use crate::region::grid::{ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE};
 use crate::region::grid::{Field, RegionGrid};
 
@@ -39,13 +39,18 @@ use crate::region::grid::{Field, RegionGrid};
 /// `terrain_cdlod.wesl`, which the vertex stage reads at the vertex's whole cells.
 pub fn detail_ecology(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
     let s = blend_weight(grid, x_m, z_m);
-    let read =
-        |f: &Field, k: usize| sample_field(f, x_m, z_m, |i| f32::from(f.ecology()[i][k]) / 255.0);
-    [ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE].map(|k| {
-        let hi = read(&grid.inner, k);
-        let ha = read(&grid.apron, k);
-        hi + (ha - hi) * s
-    })
+    let read = |f: &Field| {
+        let at = taps(f, x_m, z_m);
+        let ecology = f.ecology();
+        [ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE]
+            .map(|k| mix_taps(at, |i| f32::from(ecology[i][k]) / 255.0))
+    };
+    let inner = read(&grid.inner);
+    if s <= 0.0 {
+        return inner;
+    }
+    let apron = read(&grid.apron);
+    std::array::from_fn(|k| inner[k] + (apron[k] - inner[k]) * s)
 }
 
 /// The drawn height of an unmorphed vertex of LOD `lod` at `cell` (finest cells from the root's

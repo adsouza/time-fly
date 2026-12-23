@@ -2,8 +2,8 @@
 //! water fitting. Source buildings, designed city plans and grade-separated roads retain
 //! their own geometry.
 use bevy_math::DVec2;
-use std::collections::HashMap;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
+use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::YearCe;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
@@ -24,7 +24,7 @@ struct Street {
 #[derive(Debug, Clone, Default)]
 pub struct StreetFrontages {
     streets: Vec<Street>,
-    cells: HashMap<(i32, i32), Vec<usize>>,
+    cells: CellMap<(i32, i32), Vec<usize>>,
 }
 fn cells(a: DVec2, b: DVec2) -> impl Iterator<Item = (i32, i32)> {
     let lo = (a.min(b) / CELL).floor().as_ivec2();
