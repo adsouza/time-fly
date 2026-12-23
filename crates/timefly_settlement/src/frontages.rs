@@ -32,6 +32,11 @@ fn cells(a: DVec2, b: DVec2) -> impl Iterator<Item = (i32, i32)> {
     (lo.x..=hi.x).flat_map(move |x| (lo.y..=hi.y).map(move |y| (x, y)))
 }
 
+/// The widest strip (m) between a divided street's two carriageways: narrower than a lot.
+const MEDIAN_M: f64 = 10.0;
+/// The sine of the most (about 15°) two carriageways of one street turn from each other.
+const PARALLEL_SIN: f64 = 0.26;
+
 impl StreetFrontages {
     /// Coarse terrain coverage of the surface streets used to align houses.
     pub(crate) fn occupied_cells(&self) -> impl Iterator<Item = DVec2> + '_ {
@@ -67,6 +72,21 @@ impl StreetFrontages {
         ids.into_iter().map(|i| {
             let s = self.streets[i];
             (s.a, s.b, s.half)
+        })
+    }
+
+    /// Whether the way at `p`, running along `axis` and `half` m wide to its edge, has its other
+    /// carriageway on the side `out` points to (unit, across it): a street alongside, the ground
+    /// between them under [`MEDIAN_M`] wide.
+    pub fn divided(&self, p: DVec2, axis: DVec2, half: f64, out: DVec2) -> bool {
+        self.nearby(p, half + MEDIAN_M).any(|(a, b, other)| {
+            let d = b - a;
+            let along = (p - a).dot(d) / d.length_squared();
+            let gap = (a + d * along - p).dot(out) - half - other;
+            // Its own line lies half a road away on both sides.
+            (0.0..=1.0).contains(&along)
+                && d.normalize().perp_dot(axis).abs() < PARALLEL_SIN
+                && (-half..MEDIAN_M).contains(&gap)
         })
     }
 
@@ -797,6 +817,28 @@ mod tests {
             streets.fit(lot, &[&SurveyGround::default()], &MappedBlocks::default()),
             Some(lot)
         );
+    }
+
+    /// Only the side toward the other carriageway, a few metres off and parallel, is a street's
+    /// middle.
+    #[test]
+    fn a_divided_street_knows_its_middle() {
+        let mut streets = StreetFrontages::default();
+        let line = |streets: &mut StreetFrontages, id, x: f64, slant: f64| {
+            streets.insert(id, DVec2::new(x, -50.), DVec2::new(x + slant, 50.), 5.);
+        };
+        line(&mut streets, 1, 0., 0.);
+        let divided = |streets: &StreetFrontages| {
+            [-1., 1.].map(|x| streets.divided(DVec2::ZERO, DVec2::Y, 5., DVec2::new(x, 0.)))
+        };
+        assert_eq!(divided(&streets), [false, false]);
+        // A crossing street, one at an angle, and one a lot's depth away.
+        streets.insert(2, DVec2::new(-50., 0.), DVec2::new(50., 0.), 5.);
+        line(&mut streets, 3, -14., 60.);
+        line(&mut streets, 4, 10. + MEDIAN_M + 0.5, 0.);
+        assert_eq!(divided(&streets), [false, false]);
+        line(&mut streets, 5, 14., 0.);
+        assert_eq!(divided(&streets), [false, true]);
     }
 
     #[test]

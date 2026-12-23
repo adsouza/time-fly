@@ -3,7 +3,7 @@
 use super::*;
 use crate::street_detail;
 use timefly_core::cell_map::{CellMap, CellSet};
-use timefly_core::deep_time::YearCe;
+use timefly_core::deep_time::{CalendarYear, YearCe};
 mod approaches;
 mod gaps;
 use bevy_math::I64Vec2;
@@ -247,7 +247,7 @@ impl Network {
         let hi = lo + rect.size_m;
         let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
         let snapshot = source.grid.spec.snapshot;
-        let present = snapshot.year() == timefly_core::deep_time::CalendarYear::PRESENT;
+        let present = snapshot.year() == CalendarYear::PRESENT;
         let year = snapshot.date();
         // The mapped furniture is the Present's alone: an older stop reads no street pack.
         let mapped: Vec<_> = if present {
@@ -596,6 +596,17 @@ impl Edge {
         if survey.detail.street()
             && let (Some(kerbs), Some(ends), false, 0) = (self.kerbs, ends, raised, self.crossing)
         {
+            let mut kerbs = kerbs;
+            // An older stop's streets have no tags to say which side is a divided street's
+            // middle (Bangkok 1991 renders, 2026-12-23: pale strips down Sukhumvit Road).
+            if source.grid.spec.snapshot.year() != CalendarYear::PRESENT {
+                let right = drawn.axis.perp();
+                for (m, out) in kerbs.sidewalk_m.iter_mut().zip([-right, right]) {
+                    if survey.streets.divided(centre, drawn.axis, drawn.half, out) {
+                        *m = 0.;
+                    }
+                }
+            }
             drawn.kerbs(survey, (a, b), &kerbs, ends);
         }
     }
