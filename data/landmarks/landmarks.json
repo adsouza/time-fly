@@ -178684,6 +178684,1064 @@
           ]
         }
       ]
+    },
+    {
+      "id": "svetitskhoveli",
+      "outside_city": true,
+      "rank": 1594,
+      "group": "svetitskhoveli",
+      "name": "Svetitskhoveli Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        41.842446,
+        44.72101
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          136,
+          136
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 436,
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          41.842446,
+          44.72101
+        ],
+        "rect": [
+          160,
+          160
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the lanes round the cathedral's wall"
+        ]
+      },
+      "stages": [
+        {
+          "from": 480,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "svetitskhoveli",
+            "phase": "basilica"
+          },
+          "caption": "a king's long stone church, with a holy tree stump inside",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral (a stone basilica of the late 5th century; the cathedral of 1010 to 1029 by Arsukidze; the dome pulled down by Tamerlane's men and rebuilt; the lower top of the 17th century; the wall of 1787 with eight towers)",
+            "https://whc.unesco.org/en/list/708",
+            "Builder's estimates: the year; the whole shape and every size"
+          ]
+        },
+        {
+          "from": 1029,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "svetitskhoveli",
+            "phase": "arsukidze"
+          },
+          "caption": "there's a stone hand on the wall, holding a set square. I waved",
+          "top_m": 54.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral (a stone basilica of the late 5th century; the cathedral of 1010 to 1029 by Arsukidze; the dome pulled down by Tamerlane's men and rebuilt; the lower top of the 17th century; the wall of 1787 with eight towers)",
+            "https://whc.unesco.org/en/list/708",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first dome's height; the heights of the arms"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "svetitskhoveli",
+            "phase": "fallen"
+          },
+          "caption": "an army came through. The dome is on the floor",
+          "top_m": 31.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral (a stone basilica of the late 5th century; the cathedral of 1010 to 1029 by Arsukidze; the dome pulled down by Tamerlane's men and rebuilt; the lower top of the 17th century; the wall of 1787 with eight towers)",
+            "Builder's estimates: the year; how much fell"
+          ]
+        },
+        {
+          "from": 1656,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "svetitskhoveli",
+            "phase": "rebuilt"
+          },
+          "caption": "a new hat, a bit shorter than the old one",
+          "top_m": 49.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral (a stone basilica of the late 5th century; the cathedral of 1010 to 1029 by Arsukidze; the dome pulled down by Tamerlane's men and rebuilt; the lower top of the 17th century; the wall of 1787 with eight towers)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the arms"
+          ]
+        },
+        {
+          "from": 1787,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "svetitskhoveli",
+            "phase": "now"
+          },
+          "caption": "now there's a wall with eight towers. I came in over the top",
+          "top_m": 49.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral (a stone basilica of the late 5th century; the cathedral of 1010 to 1029 by Arsukidze; the dome pulled down by Tamerlane's men and rebuilt; the lower top of the 17th century; the wall of 1787 with eight towers)",
+            "https://whc.unesco.org/en/list/708",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the wall and the arms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jvari-monastery",
+      "outside_city": true,
+      "rank": 1595,
+      "group": "jvari-monastery",
+      "name": "Jvari Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        41.838402,
+        44.733382
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          48,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          41.838402,
+          44.733382
+        ],
+        "rect": [
+          110,
+          100
+        ],
+        "yaw_deg": 104,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the bare hilltop"
+        ]
+      },
+      "stages": [
+        {
+          "from": 546,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jvari-monastery",
+            "phase": "small"
+          },
+          "caption": "one small church, one very big cross, and a long way down",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jvari_Monastery (the small church of about 545, the great one of 590 to 605, on the cliff over the two rivers)",
+            "https://whc.unesco.org/en/list/708",
+            "Builder's estimates: the wooden cross's shape and place; the heights"
+          ]
+        },
+        {
+          "from": 605,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jvari-monastery",
+            "phase": "great"
+          },
+          "caption": "the cross is indoors now. Two rivers meet below, one brown, one blue",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jvari_Monastery (the small church of about 545, the great one of 590 to 605, on the cliff over the two rivers)",
+            "https://whc.unesco.org/en/list/708",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights but the dome's"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jvari-monastery",
+            "phase": "now"
+          },
+          "caption": "the small one lost its roof. The big one hasn't moved in centuries",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jvari_Monastery (the small church of about 545, the great one of 590 to 605, on the cliff over the two rivers)",
+            "https://whc.unesco.org/en/list/708",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights of the walls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gelati-monastery",
+      "outside_city": true,
+      "rank": 1596,
+      "group": "gelati-monastery",
+      "name": "Gelati Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        42.29466,
+        42.768046
+      ],
+      "yaw_deg": 97.5,
+      "footprint": {
+        "rect": [
+          126,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          42.29466,
+          42.768046
+        ],
+        "rect": [
+          160,
+          120
+        ],
+        "yaw_deg": 97.5,
+        "sources": [
+          "Builder's estimate: the monastery's lawn"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1130,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gelati-monastery",
+            "phase": "david"
+          },
+          "caption": "the king wants to be buried in the gateway, so everyone steps on him. I flew",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gelati_Monastery (begun in 1106 by David IV; the Church of the Virgin finished in 1130; St George and St Nicholas of the 13th century; the academy)",
+            "https://whc.unesco.org/en/list/710",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1280,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gelati-monastery",
+            "phase": "school"
+          },
+          "caption": "a school and three more roofs. The smallest church stands on legs",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gelati_Monastery (begun in 1106 by David IV; the Church of the Virgin finished in 1130; St George and St Nicholas of the 13th century; the academy)",
+            "https://whc.unesco.org/en/list/710",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights"
+          ]
+        },
+        {
+          "from": 1759,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "gelati-monastery",
+            "phase": "ruin"
+          },
+          "caption": "no roof on the school. Best lesson ever: rain",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gelati_Monastery (begun in 1106 by David IV; the Church of the Virgin finished in 1130; St George and St Nicholas of the 13th century; the academy)",
+            "Builder's estimates: the year; how much of the academy stood"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "gelati-monastery",
+            "phase": "now"
+          },
+          "caption": "the school has a roof again, and nobody to teach",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gelati_Monastery (begun in 1106 by David IV; the Church of the Virgin finished in 1130; St George and St Nicholas of the 13th century; the academy)",
+            "https://whc.unesco.org/en/list/710",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chazhashi-ushguli",
+      "outside_city": true,
+      "rank": 1597,
+      "group": "chazhashi-ushguli",
+      "name": "Chazhashi, Ushguli",
+      "category": "Historic buildings",
+      "anchor": [
+        42.914834,
+        43.008377
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          194,
+          194
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 2059,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chazhashi-ushguli",
+            "phase": "first"
+          },
+          "caption": "every house wants its own tower. Nobody trusts anybody",
+          "top_m": 66.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ushguli (four hamlets; Chazhashi keeps more than 200 towers, churches and castles)",
+            "https://en.wikipedia.org/wiki/Svan_towers (most of the 9th to the 12th century; three to five floors, thinner toward the top)",
+            "Builder's estimates: the year; which towers came first; every height"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chazhashi-ushguli",
+            "phase": "towers"
+          },
+          "caption": "towers everywhere, and snow on everything behind them",
+          "top_m": 66.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ushguli (four hamlets; Chazhashi keeps more than 200 towers, churches and castles)",
+            "https://en.wikipedia.org/wiki/Svan_towers (most of the 9th to the 12th century; three to five floors, thinner toward the top)",
+            "https://whc.unesco.org/en/list/709",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; which buildings were towers"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "chazhashi-ushguli",
+            "phase": "now"
+          },
+          "caption": "the towers have stopped quarrelling. Cows live here now",
+          "top_m": 66.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ushguli (four hamlets; Chazhashi keeps more than 200 towers, churches and castles)",
+            "https://whc.unesco.org/en/list/709",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights; which buildings are towers; which are ruins"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haghpat-monastery",
+      "outside_city": true,
+      "rank": 1598,
+      "group": "haghpat-monastery",
+      "name": "Haghpat Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        41.093792,
+        44.711619
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          41.093792,
+          44.711619
+        ],
+        "rect": [
+          130,
+          140
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the monastery's meadow"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haghpat-monastery",
+            "phase": "bagratuni"
+          },
+          "caption": "two dark churches on a green shelf. The goats got here first",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Haghpat_Monastery (the cathedral of 976 to 991; St Gregory 1005; the bell tower of three floors, 1245; the house of Hamazasp 1257)",
+            "https://whc.unesco.org/en/list/777",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1257,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "haghpat-monastery",
+            "phase": "now"
+          },
+          "caption": "a bell tower with a tiny hat. I counted seven legs under it",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Haghpat_Monastery (the cathedral of 976 to 991; St Gregory 1005; the bell tower of three floors, 1245; the house of Hamazasp 1257)",
+            "https://whc.unesco.org/en/list/777",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the walls' line; the carved stones' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geghard-monastery",
+      "outside_city": true,
+      "rank": 1599,
+      "group": "geghard-monastery",
+      "name": "Geghard Monastery",
+      "category": "Religious buildings",
+      "anchor": [
+        40.14044,
+        44.8185
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          114,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          40.14044,
+          44.8185
+        ],
+        "rect": [
+          150,
+          120
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the rocks round the monastery"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1215,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "geghard-monastery",
+            "phase": "katoghike"
+          },
+          "caption": "a church at the end of the road. After this there's only cliff",
+          "top_m": 30.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Geghard (a chapel before 1177; the Katoghike of 1215; the hall of 1215 to 1225; the churches cut in the rock from the 1240s; Proshian's tomb 1283; the upper hall 1288)",
+            "https://whc.unesco.org/en/list/960",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1288,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "geghard-monastery",
+            "phase": "caves"
+          },
+          "caption": "they dug rooms down from the roof, all from one hole. Fly in and look up",
+          "top_m": 30.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Geghard (a chapel before 1177; the Katoghike of 1215; the hall of 1215 to 1225; the churches cut in the rock from the 1240s; Proshian's tomb 1283; the upper hall 1288)",
+            "https://whc.unesco.org/en/list/960",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rooms' sizes and how they join; the heights"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "geghard-monastery",
+            "phase": "now"
+          },
+          "caption": "there's a spring inside the mountain. It's the best sound here",
+          "top_m": 30.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Geghard (a chapel before 1177; the Katoghike of 1215; the hall of 1215 to 1225; the churches cut in the rock from the 1240s; Proshian's tomb 1283; the upper hall 1288)",
+            "https://whc.unesco.org/en/list/960",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the rooms' sizes and how they join; the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "echmiadzin-cathedral",
+      "outside_city": true,
+      "rank": 1600,
+      "group": "echmiadzin-cathedral",
+      "name": "Etchmiadzin Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        40.161843,
+        44.291103
+      ],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [
+          78,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          40.161843,
+          44.291103
+        ],
+        "rect": [
+          130,
+          120
+        ],
+        "yaw_deg": 98,
+        "sources": [
+          "Builder's estimate: the cathedral's court"
+        ]
+      },
+      "stages": [
+        {
+          "from": 483,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "echmiadzin-cathedral",
+            "phase": "vahan"
+          },
+          "caption": "very old already, and just rebuilt. It has a round end on every side",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Etchmiadzin_Cathedral (rebuilt in 483; 33 by 30 m; the belfry of 1654 to 1658; the small belfries of 1682; the sacristy of 1868)",
+            "https://whc.unesco.org/en/list/1011",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first dome, shown as the later one; the heights"
+          ]
+        },
+        {
+          "from": 1682,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "echmiadzin-cathedral",
+            "phase": "belfries"
+          },
+          "caption": "one big belfry, three little red ones. Bell time is loud",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Etchmiadzin_Cathedral (rebuilt in 483; 33 by 30 m; the belfry of 1654 to 1658; the small belfries of 1682; the sacristy of 1868)",
+            "https://whc.unesco.org/en/list/1011",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        },
+        {
+          "from": 1868,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "echmiadzin-cathedral",
+            "phase": "now"
+          },
+          "caption": "a treasure room at the back. Locked. I tried",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Etchmiadzin_Cathedral (rebuilt in 483; 33 by 30 m; the belfry of 1654 to 1658; the small belfries of 1682; the sacristy of 1868)",
+            "https://whc.unesco.org/en/list/1011",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zvartnots",
+      "outside_city": true,
+      "rank": 1601,
+      "group": "zvartnots",
+      "name": "Zvartnots Cathedral",
+      "category": "Religious buildings",
+      "anchor": [
+        40.160302,
+        44.336647
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          66,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          40.160302,
+          44.336647
+        ],
+        "rect": [
+          150,
+          150
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the excavated field"
+        ]
+      },
+      "stages": [
+        {
+          "from": 652,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zvartnots",
+            "phase": "whole"
+          },
+          "caption": "three round boxes, one on another, as high as anyone can look",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zvartnots_Cathedral (643 to 652; 45 m high; fell in the 10th century; dug out from 1901; partly put back up)",
+            "https://whc.unesco.org/en/list/1011",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the upper drums, after Toramanian's drawing"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "zvartnots",
+            "phase": "fallen"
+          },
+          "caption": "it fell down. Now it's a hill with grass and nobody remembers",
+          "top_m": 6.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zvartnots_Cathedral (643 to 652; 45 m high; fell in the 10th century; dug out from 1901; partly put back up)",
+            "Builder's estimates: the year; the hill's shape"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "zvartnots",
+            "phase": "now"
+          },
+          "caption": "some columns are back up, holding nothing. There's an eagle on one",
+          "top_m": 10.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zvartnots_Cathedral (643 to 652; 45 m high; fell in the 10th century; dug out from 1901; partly put back up)",
+            "https://whc.unesco.org/en/list/1011",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which columns stand and how tall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maiden-tower-baku",
+      "outside_city": true,
+      "rank": 1602,
+      "group": "maiden-tower-baku",
+      "name": "Maiden Tower",
+      "category": "Historic buildings",
+      "anchor": [
+        40.366148,
+        49.837211
+      ],
+      "yaw_deg": 107,
+      "footprint": {
+        "rect": [
+          46,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "maiden-tower-baku",
+            "phase": "foot"
+          },
+          "caption": "half a tower, right by the water. What's it for? Nobody will say",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maiden_Tower_(Baku) (29.5 m high and 16.5 m wide; the foot older than the 12th century top; the solid buttress to the east)",
+            "Builder's estimates: the year; how high the first part was"
+          ]
+        },
+        {
+          "from": 1150,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maiden-tower-baku",
+            "phase": "whole"
+          },
+          "caption": "twice as high and still nobody will say",
+          "top_m": 30.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maiden_Tower_(Baku) (29.5 m high and 16.5 m wide; the foot older than the 12th century top; the solid buttress to the east)",
+            "https://whc.unesco.org/en/list/958",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the top edge"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maiden-tower-baku",
+            "phase": "now"
+          },
+          "caption": "the sea has moved away. A glass lid, a shop, and no answers",
+          "top_m": 31.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maiden_Tower_(Baku) (29.5 m high and 16.5 m wide; the foot older than the 12th century top; the solid buttress to the east)",
+            "https://whc.unesco.org/en/list/958",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the glass roof's size; the arches beside it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheki-khans-palace",
+      "outside_city": true,
+      "rank": 1603,
+      "group": "sheki-khans-palace",
+      "name": "Palace of the Shaki Khans",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        41.204415,
+        47.197594
+      ],
+      "yaw_deg": 107.5,
+      "footprint": {
+        "rect": [
+          50,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          41.204415,
+          47.197594
+        ],
+        "rect": [
+          70,
+          80
+        ],
+        "yaw_deg": 107.5,
+        "sources": [
+          "Builder's estimate: the palace garden"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1797,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sheki-khans-palace",
+            "phase": "khans"
+          },
+          "caption": "a wall made of coloured glass. I turned red, then blue, then red",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Shaki_Khans (1797; 32 by 8.5 by 10 m; two floors of three rooms; windows of coloured glass; mended in 1955 to 1965 and 2002 to 2004)",
+            "https://whc.unesco.org/en/list/1549",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' pattern; the paintings, much simpler; the garden"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sheki-khans-palace",
+            "phase": "now"
+          },
+          "caption": "the two big trees are older than the khan. They still have the best view",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Shaki_Khans (1797; 32 by 8.5 by 10 m; two floors of three rooms; windows of coloured glass; mended in 1955 to 1965 and 2002 to 2004)",
+            "https://whc.unesco.org/en/list/1549",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the windows' pattern; the paintings, much simpler; the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khinalig",
+      "outside_city": true,
+      "rank": 1604,
+      "group": "khinalig",
+      "name": "Khinalig",
+      "category": "Historic buildings",
+      "anchor": [
+        41.1783,
+        48.128
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          174,
+          288
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 2101,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khinalig",
+            "phase": "early"
+          },
+          "caption": "houses on a hilltop, higher than most birds bother with",
+          "top_m": 68.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khinalug (over 2,300 m up; houses in steps, the roof of one the yard of the next; the old mosque)",
+            "Builder's estimates: the year; how big it was; every house"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khinalig",
+            "phase": "now"
+          },
+          "caption": "my roof is your yard. Your roof is my yard. Mind the sheep",
+          "top_m": 68.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khinalug (over 2,300 m up; houses in steps, the roof of one the yard of the next; the old mosque)",
+            "https://whc.unesco.org/en/list/1696",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; most of the houses' places and every height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naryn-kala",
+      "outside_city": true,
+      "rank": 1605,
+      "group": "naryn-kala",
+      "name": "Naryn-Kala, Derbent",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        42.052835,
+        48.274191
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          192,
+          280
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 117,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naryn-kala",
+            "phase": "yazdegerd"
+          },
+          "caption": "a mud wall across the only way north. Very short queue",
+          "top_m": 71.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Derbent (the wall of mud brick of Yazdegerd II, the stone one of Khosrow I; the citadel Naryn-Kala)",
+            "Builder's estimates: the year; the line and height of the first wall"
+          ]
+        },
+        {
+          "from": 570,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naryn-kala",
+            "phase": "khosrow"
+          },
+          "caption": "stone this time, all the way into the sea. I just go round",
+          "top_m": 78.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Derbent (the wall of mud brick of Yazdegerd II, the stone one of Khosrow I; the citadel Naryn-Kala)",
+            "https://ancient-history-sites.com/sites/naryn-castle/ (walls 2.5 to 3.5 m thick with a tower every 20 to 30 m; the baths; the buried cross-shaped hall; the guardhouse of 1828)",
+            "https://whc.unesco.org/en/list/1070",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the walls' height; the towers' places"
+          ]
+        },
+        {
+          "from": 1766,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naryn-kala",
+            "phase": "khan"
+          },
+          "caption": "somebody important lives inside now, with a bath house",
+          "top_m": 78.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Derbent (the wall of mud brick of Yazdegerd II, the stone one of Khosrow I; the citadel Naryn-Kala)",
+            "https://ancient-history-sites.com/sites/naryn-castle/ (walls 2.5 to 3.5 m thick with a tower every 20 to 30 m; the baths; the buried cross-shaped hall; the guardhouse of 1828)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the palace's rooms; the heights"
+          ]
+        },
+        {
+          "from": 1828,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "naryn-kala",
+            "phase": "now"
+          },
+          "caption": "the palace is a floor plan. The walls are fine, thank you",
+          "top_m": 78.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Derbent (the wall of mud brick of Yazdegerd II, the stone one of Khosrow I; the citadel Naryn-Kala)",
+            "https://ancient-history-sites.com/sites/naryn-castle/ (walls 2.5 to 3.5 m thick with a tower every 20 to 30 m; the baths; the buried cross-shaped hall; the guardhouse of 1828)",
+            "https://whc.unesco.org/en/list/1070",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the palace's rooms; the walls' height"
+          ]
+        }
+      ]
     }
   ]
 }

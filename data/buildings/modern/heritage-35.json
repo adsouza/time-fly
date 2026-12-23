@@ -1,0 +1,112 @@
+[
+  {
+    "id": "mtskheta",
+    "center": [
+      41.8404,
+      44.7272
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "svetitskhoveli",
+      "jvari-monastery"
+    ]
+  },
+  {
+    "id": "gelati",
+    "center": [
+      42.29466,
+      42.768046
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gelati-monastery"
+    ]
+  },
+  {
+    "id": "ushguli",
+    "center": [
+      42.914834,
+      43.008377
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chazhashi-ushguli"
+    ]
+  },
+  {
+    "id": "haghpat",
+    "center": [
+      41.093792,
+      44.711619
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "haghpat-monastery"
+    ]
+  },
+  {
+    "id": "geghard",
+    "center": [
+      40.14044,
+      44.8185
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "geghard-monastery"
+    ]
+  },
+  {
+    "id": "etchmiadzin",
+    "center": [
+      40.1611,
+      44.3139
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "echmiadzin-cathedral",
+      "zvartnots"
+    ]
+  },
+  {
+    "id": "sheki",
+    "center": [
+      41.204415,
+      47.197594
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sheki-khans-palace"
+    ]
+  },
+  {
+    "id": "khinalig",
+    "center": [
+      41.1783,
+      48.128
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "khinalig"
+    ]
+  },
+  {
+    "id": "derbent",
+    "center": [
+      42.052835,
+      48.274191
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "naryn-kala"
+    ]
+  }
+]

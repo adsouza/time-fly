@@ -639,3 +639,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1592 | Studenica Monastery, 43.486537, 20.531653 | From 1200 a white church with a red dome inside a round wall. From 1350 a small second church. From 1776 longer lodgings. |
 | 1593 | Gračanica Monastery, 42.598456, 21.193446 | From 1350 a church of striped stone and brick with five domes. From 1450 a lower porch in front. |
 | 2001 | Grand Mosque of Bursa, 40.18392, 29.061882 | From 1450 a long stone mosque with four rows of five grey domes, one of them pale glass, and two minarets. At 1857 most of the domes are gone. From 1900 they are back. |
+| 1594 | Svetitskhoveli Cathedral, 41.842446, 44.72101 | At 520 to 940 a plain long church. At 1200 and 1350 a great church with a very tall pointed dome. At 1450 to 1655 no dome. From 1728 a shorter dome, and from 1820 a wall with eight towers. |
+| 1595 | Jvari Monastery, 41.838402, 44.733382 | At 640 to 1200 a stone church with an eight-sided dome on a hill over two rivers, and a small one beside it. From 1350 the small one is broken. |
+| 1596 | Gelati Monastery, 42.29466, 42.768046 | At 1200 one big church with a green roof and a long school. From 1350 three more small buildings. From 1776 to 1991 the school has no roof. |
+| 1597 | Chazhashi, Ushguli, 42.914834, 43.008377 | From 940 stone towers with a wider top, in a high valley. From 1200 more of them and more houses. |
+| 1598 | Haghpat Monastery, 41.093792, 44.711619 | At 1026 and 1200 two dark stone churches. From 1350 a tall bell tower, big halls and a wall. Go into the hall at the west: four columns and a hole in the roof. |
+| 1599 | Geghard Monastery, 40.14044, 44.8185 | From 1350 a grey church against a cliff. Go in by the west door of the hall, then through the doors in the cliff: rooms cut in the rock, each with one hole of light. |
+| 1600 | Etchmiadzin Cathedral, 40.161843, 44.291103 | At 520 to 1655 a square church with a round end on every side and a dome. From 1728 a red tower at the west and three little red belfries. From 1900 a low building at the back. |
+| 1601 | Zvartnots Cathedral, 40.160302, 44.336647 | At 750 a round church in three steps, very tall. From 1026 to 1900 a low hill with stones. From 1929 broken walls and grey columns. |
+| 1602 | Maiden Tower, 40.366148, 49.837211 | From 750 a round tower with a long flat beak. From 1200 it is twice as high, with bands of stone. From 1974 a glass lid on top. |
+| 1603 | Palace of the Shaki Khans, 41.204415, 47.197594 | From 1820 a long low palace with coloured windows, two tall niches, a wide roof and two big trees. |
+| 1604 | Khinalig, 41.1783, 48.128 | From 1200 flat-roofed stone houses on a ridge, one over another. From 1728 many more, down both sides. |
+| 1605 | Naryn-Kala, Derbent, 42.052835, 48.274191 | At 520 a low mud wall round a hilltop. From 640 high stone walls with towers. At 1776 and 1820 red roofs inside. From 1857 low ruined rooms and a guardhouse. |

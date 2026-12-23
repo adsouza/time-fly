@@ -131,15 +131,35 @@ fn the_balkan_boxes_cut_the_bay_and_the_valleys() {
     );
 }
 
+#[test]
+fn the_caucasus_boxes_cut_the_gorges_and_lift_the_hills() {
+    let r = shipped();
+    assert!(r.residual_m(41.8384, 44.7334) > 40.0, "Jvari's hill");
+    assert!(
+        r.residual_m(41.8424, 44.7210) < -60.0,
+        "Mtskheta by the rivers"
+    );
+    assert!(r.residual_m(40.14044, 44.8185) < -200.0, "Geghard's ravine");
+    assert!(r.residual_m(42.9148, 43.0084) < -200.0, "Ushguli's valley");
+}
+
+/// Boxes for a spur or a cliff in low country, where the coarse ground is out by less.
+const LOW_HILLS: [&str; 1] = ["derbent"];
+
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
 /// ground on its edge: its corners take nothing, so no box shows as a step.
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 19);
+    assert_eq!(r.boxes.len(), 25);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
-        assert!(deepest < -200, "{}: deepest {deepest} m", b.id);
+        let least = if LOW_HILLS.contains(&b.id.as_str()) {
+            -90
+        } else {
+            -200
+        };
+        assert!(deepest < least, "{}: deepest {deepest} m", b.id);
         for (lat, lon) in [
             (b.south, b.west),
             (b.south, b.east()),

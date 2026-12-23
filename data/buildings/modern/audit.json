@@ -28743,17 +28743,184 @@
         "fitted": 30,
         "wings": 125
       }
+    },
+    "model-mtskheta": {
+      "first_pack": 4341,
+      "packs": 1,
+      "buildings": 8019,
+      "heights": {
+        "reported": 2,
+        "floors": 210,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 7786,
+        "default": 60,
+        "podium": 2,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 12,
+        "fitted": 11,
+        "wings": 54
+      }
+    },
+    "model-gelati": {
+      "first_pack": 4342,
+      "packs": 1,
+      "buildings": 9921,
+      "heights": {
+        "reported": 0,
+        "floors": 31,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9870,
+        "default": 23,
+        "part_floors": 10
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 5,
+        "fitted": 3,
+        "wings": 9
+      }
+    },
+    "model-ushguli": {
+      "first_pack": 4343,
+      "packs": 1,
+      "buildings": 290,
+      "heights": {
+        "reported": 1,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 244,
+        "default": 38
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-haghpat": {
+      "first_pack": 4344,
+      "packs": 1,
+      "buildings": 2440,
+      "heights": {
+        "reported": 0,
+        "floors": 157,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2148,
+        "default": 135
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-geghard": {
+      "first_pack": 4345,
+      "packs": 1,
+      "buildings": 1161,
+      "heights": {
+        "reported": 1,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1074,
+        "default": 80
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-etchmiadzin": {
+      "first_pack": 4346,
+      "packs": 2,
+      "buildings": 16497,
+      "heights": {
+        "reported": 1,
+        "floors": 346,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 15933,
+        "default": 232
+      },
+      "street_fits": {
+        "large": 86,
+        "conflicts": 6,
+        "fitted": 5,
+        "wings": 20
+      }
+    },
+    "model-sheki": {
+      "first_pack": 4348,
+      "packs": 2,
+      "buildings": 18347,
+      "heights": {
+        "reported": 9,
+        "floors": 1406,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16940,
+        "default": 22
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 11,
+        "fitted": 8,
+        "wings": 38
+      }
+    },
+    "model-khinalig": {
+      "first_pack": 4350,
+      "packs": 1,
+      "buildings": 323,
+      "heights": {
+        "reported": 0,
+        "floors": 116,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 185,
+        "default": 22
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-derbent": {
+      "first_pack": 4351,
+      "packs": 2,
+      "buildings": 18066,
+      "heights": {
+        "reported": 1004,
+        "floors": 69,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16883,
+        "default": 130,
+        "part_floors": 2,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 62,
+        "conflicts": 10,
+        "fitted": 9,
+        "wings": 31
+      }
     }
   },
-  "buildings": 56113913,
-  "records": 57060330,
-  "bytes": 493389686,
+  "buildings": 56188977,
+  "records": 57135524,
+  "bytes": 494048908,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 319811,
-    "conflicts": 116472,
-    "fitted": 88230,
-    "wings": 411754
+    "large": 320036,
+    "conflicts": 116516,
+    "fitted": 88266,
+    "wings": 411906
   }
 }
