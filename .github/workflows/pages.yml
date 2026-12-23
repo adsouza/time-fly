@@ -68,6 +68,13 @@ on:
 permissions:
   contents: read
 
+# As in ci.yml: a new push to a PR cancels its older run, and main builds and deploys one push at a
+# time (GitHub keeps only the newest waiting run). Side by side, an older build that finished last
+# put the site back.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     runs-on: ubuntu-24.04
