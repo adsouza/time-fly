@@ -252,98 +252,115 @@ const SCORPION: (&str, &str) = ("animal/scorpion", "Scorpion");
 const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
 const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
 
+/// The animals of the last ages, all but one alive today.
+const ANIMALS: [(Animal, &str, Section); 32] = {
+    use Animal::*;
+    [
+        (Dragon, "Komodo dragon", Living),
+        (Panda, "Giant panda", Living),
+        (Elephant, "Elephant", Living),
+        (Giraffe, "Giraffe", Living),
+        (Rhino, "Rhinoceros", Living),
+        (Zebra, "Zebra", Living),
+        (Moose, "Moose", Living),
+        (Roo, "Kangaroo", Living),
+        (Tapir, "Tapir", Living),
+        (Peacock, "Peacock", Living),
+        (Grizzly, "Grizzly bear", Living),
+        (Polar, "Polar bear", Living),
+        (Penguin, "Penguin", Living),
+        (Gorilla, "Gorilla", Living),
+        (Orangutan, "Orangutan", Living),
+        (Walrus, "Walrus", Living),
+        (Tiger, "Tiger", Living),
+        (Lion, "Lion", Living),
+        (Leopard, "Leopard", Living),
+        (Tortoise, "Giant tortoise", Living),
+        (LandIguana, "Land iguana", Living),
+        (MarineIguana, "Marine iguana", Living),
+        (Turtle, "Sea turtle", Living),
+        (Armadillo, "Armadillo", Living),
+        (Ostrich, "Ostrich", Living),
+        (Llama, "Llama", Living),
+        (Dodo, "Dodo", Extinct),
+        (Python, "Python", Living),
+        (Boa, "Boa", Living),
+        (GiantAnteater, "Giant anteater", Living),
+        (SnowLeopard, "Snow leopard", Living),
+        (Emu, "Emu", Living),
+    ]
+};
+
+/// The animals between the dinosaurs and today, all but one gone.
+const SPECIES: [(Species, &str, Section); 29] = {
+    use Species::*;
+    [
+        (Gastornis, "Gastornis", Extinct),
+        (Megacerops, "Megacerops", Extinct),
+        (Daeodon, "Daeodon", Extinct),
+        (Moropus, "Moropus", Extinct),
+        (Deinotherium, "Deinotherium", Extinct),
+        (GroundSloth, "Giant ground sloth", Extinct),
+        (TerrorBird, "Terror bird", Extinct),
+        (EarlyMammoth, "Southern mammoth", Extinct),
+        (SteppeMammoth, "Steppe mammoth", Extinct),
+        (StraightTusk, "Straight-tusked elephant", Extinct),
+        (GiantDeer, "Giant deer", Extinct),
+        (Woolly, "Woolly mammoth", Extinct),
+        (Rhino, "Woolly rhinoceros", Extinct),
+        (CaveLion, "Cave lion", Extinct),
+        (Diprotodon, "Diprotodon", Extinct),
+        (Kangaroo, "Giant kangaroo", Extinct),
+        (Smilodon, "Smilodon", Extinct),
+        (Glyptodont, "Glyptodont", Extinct),
+        (Aurochs, "Aurochs", Extinct),
+        (Bison, "Bison", Living),
+        (Mastodon, "Mastodon", Extinct),
+        (Columbian, "Columbian mammoth", Extinct),
+        (CaveBear, "Cave bear", Extinct),
+        (Buffalo, "Giant buffalo", Extinct),
+        (MarsupialLion, "Marsupial lion", Extinct),
+        (MammothBones, "Mammoth skeleton", Extinct),
+        (HornedBones, "Horned skeleton", Extinct),
+        (BirdBones, "Giant bird skeleton", Extinct),
+        (CatBones, "Big cat skeleton", Extinct),
+    ]
+};
+
 fn creature_kind(creature: Creature) -> Named {
     match creature {
-        Creature::Ancient(a) => {
-            use Ancient::*;
-            let name = match a {
-                Browser => "Sauropod",
-                Sleeper => "Theropod",
-                Bones => "Dinosaur skeleton",
-                Horned => "Horned dinosaur",
-                Plated => "Stegosaur",
-                Lystrosaurus => "Lystrosaurus",
-                Proterosuchus => "Proterosuchus",
-                Procolophonid => "Procolophonid",
-                Arthropleura => "Giant millipede (Arthropleura)",
-                Meganeura => "Giant dragonfly (Meganeura)",
-                Sail => "Sail-backed synapsid",
-            };
-            (variant_id("animal/ancient", a), name, Extinct)
-        }
+        Creature::Ancient(a) => (variant_id("animal/ancient", a), ancient_name(a), Extinct),
         Creature::Fossil(s) => {
-            use Species::*;
-            let name = match s {
-                Gastornis => "Gastornis",
-                Megacerops => "Megacerops",
-                Daeodon => "Daeodon",
-                Moropus => "Moropus",
-                Deinotherium => "Deinotherium",
-                GroundSloth => "Giant ground sloth",
-                TerrorBird => "Terror bird",
-                EarlyMammoth => "Southern mammoth",
-                SteppeMammoth => "Steppe mammoth",
-                StraightTusk => "Straight-tusked elephant",
-                GiantDeer => "Giant deer",
-                Woolly => "Woolly mammoth",
-                Rhino => "Woolly rhinoceros",
-                CaveLion => "Cave lion",
-                Diprotodon => "Diprotodon",
-                Kangaroo => "Giant kangaroo",
-                Smilodon => "Smilodon",
-                Glyptodont => "Glyptodont",
-                Aurochs => "Aurochs",
-                Bison => return (variant_id("animal/fossil", s), "Bison", Living),
-                Mastodon => "Mastodon",
-                Columbian => "Columbian mammoth",
-                CaveBear => "Cave bear",
-                Buffalo => "Giant buffalo",
-                MarsupialLion => "Marsupial lion",
-                MammothBones => "Mammoth skeleton",
-                HornedBones => "Horned skeleton",
-                BirdBones => "Giant bird skeleton",
-                CatBones => "Big cat skeleton",
-            };
-            (variant_id("animal/fossil", s), name, Extinct)
+            let (_, name, section) = row(&SPECIES, |r| r.0 == s);
+            (variant_id("animal/fossil", s), name, section)
         }
         Creature::Living(a) => {
-            use Animal::*;
-            let name = match a {
-                Dragon => "Komodo dragon",
-                Panda => "Giant panda",
-                Elephant => "Elephant",
-                Giraffe => "Giraffe",
-                Rhino => "Rhinoceros",
-                Zebra => "Zebra",
-                Moose => "Moose",
-                Roo => "Kangaroo",
-                Tapir => "Tapir",
-                Peacock => "Peacock",
-                Grizzly => "Grizzly bear",
-                Polar => "Polar bear",
-                Penguin => "Penguin",
-                Gorilla => "Gorilla",
-                Orangutan => "Orangutan",
-                Walrus => "Walrus",
-                Tiger => "Tiger",
-                Lion => "Lion",
-                Leopard => "Leopard",
-                Tortoise => "Giant tortoise",
-                LandIguana => "Land iguana",
-                MarineIguana => "Marine iguana",
-                Turtle => "Sea turtle",
-                Armadillo => "Armadillo",
-                Ostrich => "Ostrich",
-                Llama => "Llama",
-                Dodo => return animal(a, "Dodo", Extinct),
-                Python => "Python",
-                Boa => "Boa",
-                GiantAnteater => "Giant anteater",
-                SnowLeopard => "Snow leopard",
-                Emu => "Emu",
-            };
-            animal(a, name, Living)
+            let (_, name, section) = row(&ANIMALS, |r| r.0 == a);
+            animal(a, name, section)
         }
+    }
+}
+
+/// The row of a table that holds every variant; building the catalogue looks each of them up.
+fn row<T: Copy>(table: &[T], is_it: impl Fn(&T) -> bool) -> T {
+    let found = table.iter().copied().find(is_it);
+    found.expect("every creature has a row")
+}
+
+fn ancient_name(ancient: Ancient) -> &'static str {
+    use Ancient::*;
+    match ancient {
+        Browser => "Sauropod",
+        Sleeper => "Theropod",
+        Bones => "Dinosaur skeleton",
+        Horned => "Horned dinosaur",
+        Plated => "Stegosaur",
+        Lystrosaurus => "Lystrosaurus",
+        Proterosuchus => "Proterosuchus",
+        Procolophonid => "Procolophonid",
+        Arthropleura => "Giant millipede (Arthropleura)",
+        Meganeura => "Giant dragonfly (Meganeura)",
+        Sail => "Sail-backed synapsid",
     }
 }
 
