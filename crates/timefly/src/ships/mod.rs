@@ -295,6 +295,7 @@ fn kit_material(paint: &kits::Paint, sail: bool) -> StandardMaterial {
         },
         // Thin cloth: lit through from the sunny side, so its shaded face isn't black.
         diffuse_transmission: if sail { SAIL_TRANSMISSION } else { 0.0 },
+        alpha_mode: crate::scene::FADES,
         ..default()
     }
 }

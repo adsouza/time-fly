@@ -114,6 +114,7 @@ pub(super) fn load(
         paper: materials.add(StandardMaterial {
             unlit: true,
             cull_mode: None,
+            alpha_mode: crate::scene::FADES,
             ..default()
         }),
     });
