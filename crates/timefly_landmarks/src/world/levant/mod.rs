@@ -50,11 +50,11 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// The honey-coloured limestone of the desert cities.
-const HONEY: Colour = [216, 188, 142];
-const HONEY_WORN: Colour = [192, 162, 118];
+pub(super) const HONEY: Colour = [216, 188, 142];
+pub(super) const HONEY_WORN: Colour = [192, 162, 118];
 
 /// How far out from the origin `outline` lies toward `way`.
-fn reach(outline: &[Vec2], way: Vec2) -> f32 {
+pub(super) fn reach(outline: &[Vec2], way: Vec2) -> f32 {
     let mut far = 0_f32;
     for (i, &a) in outline.iter().enumerate() {
         let edge = outline[(i + 1) % outline.len()] - a;
@@ -73,7 +73,7 @@ fn reach(outline: &[Vec2], way: Vec2) -> f32 {
 impl Site<'_> {
     /// A hill with a flat top, from the outline of its `foot` on the ground up to that of its
     /// `top`, `h` high. Both go round the origin.
-    fn hill(&mut self, c: Colour, cap: Colour, foot: &[Vec2], top: &[Vec2], h: f32) {
+    pub(super) fn hill(&mut self, c: Colour, cap: Colour, foot: &[Vec2], top: &[Vec2], h: f32) {
         let n = self.steps(72, 36, 18);
         let ring = |line: &[Vec2], y: f32| -> Vec<Vec3> {
             (0..n)
@@ -99,7 +99,14 @@ impl Site<'_> {
     }
 
     /// Fallen blocks strewn over `[x, z, l, w]` on `lo`.
-    fn strewn(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, n: usize, size: f32) {
+    pub(super) fn strewn(
+        &mut self,
+        c: Colour,
+        [x, z, l, w]: [f32; 4],
+        lo: f32,
+        n: usize,
+        size: f32,
+    ) {
         for i in 0..n {
             let k = size * (0.5 + spread(i * 3 + 11));
             let p = Vec2::new(
@@ -114,7 +121,7 @@ impl Site<'_> {
 
     /// Houses with flat roofs round their yards, one to each square of `gap` over `[x, z, l, w]`,
     /// where `keep` allows, `h` metres high or so.
-    fn houses(
+    pub(super) fn houses(
         &mut self,
         [x, z, l, w]: [f32; 4],
         lo: f32,

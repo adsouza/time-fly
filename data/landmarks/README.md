@@ -1024,3 +1024,10 @@ The models are in [`world/levant/`](../../crates/timefly_landmarks/src/world/lev
 parts for towns on hills that later groups can reuse: `hill` for a flat-topped mound with any outline,
 `houses` for rows of flat-roofed houses with a rule for where they may stand, `strewn` for fallen blocks
 and `reach` for how far an outline lies in any direction. A theatre's bank of earth now has its own colour.
+
+**The Holy Land (ranks 1266 to 1277)** is the fifth group: Masada, Acre, Avdat, Megiddo, the bell caves of
+Bet Guvrin, Bet She'arim, the caves of Mount Carmel, the Church of the Nativity, Hebron, Sebastia and Saint
+Hilarion. The models are in [`world/holy_land/`](../../crates/timefly_landmarks/src/world/holy_land/mod.rs).
+`mod.rs` adds `crag` for rock that rises in bands with a rough edge, `rooms_left` for the low walls of a dug
+building and `yard_house` for rooms round a yard. The cave tools `rock_skin` and `solid_rock` now live beside
+[Kaldar's cave](../../crates/timefly_landmarks/src/world/persia/kaldar.rs), for every cave to use.
