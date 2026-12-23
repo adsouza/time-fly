@@ -73,8 +73,8 @@ const FLY_TO: Hint = hint(&[Word("2×Click")], "Fly to");
 /// What the fly has seen ([`crate::ui::tally`]).
 const TALLY: Hint = hint(&[Word("T")], "Tally");
 /// The controls that `C` switches to (`crate::ui::controls_key::SWITCH_KEY`).
-const TO_MINECRAFT: Hint = hint(&[Word("C")], "Minecraft");
-const TO_CLASSIC: Hint = hint(&[Word("C")], "Default");
+const TO_MINECRAFT: Hint = hint(&[Word("C")], "Minecraft controls");
+const TO_CLASSIC: Hint = hint(&[Word("C")], "Default controls");
 const BORDERS: Hint = hint(&[Word("B")], "Borders");
 const SCROLL: Hint = hint(&[Word("Scroll")], "Climb");
 /// `Backspace` (`crate::flight_input::LEAVE_KEY`), which Mac keyboards print `Delete`.
@@ -211,7 +211,7 @@ mod tests {
                 "Look",
                 "Fly to",
                 "Climb",
-                "Minecraft",
+                "Minecraft controls",
                 "Tally",
                 "Borders"
             ]
@@ -251,7 +251,7 @@ mod tests {
                 "Look",
                 "Fly to",
                 "Climb",
-                "Minecraft",
+                "Minecraft controls",
                 "Tally",
                 "Leave"
             ]
@@ -406,7 +406,7 @@ mod tests {
                 "Mouse look",
                 "Fly to",
                 "Climb",
-                "Default",
+                "Default controls",
                 "Tally",
                 "Borders"
             ]
@@ -447,7 +447,7 @@ mod tests {
                 "Fly to",
                 "Climb",
                 "Free mouse",
-                "Default",
+                "Default controls",
                 "Tally",
                 "Leave"
             ]

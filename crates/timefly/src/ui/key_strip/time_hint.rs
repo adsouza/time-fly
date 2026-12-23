@@ -116,7 +116,7 @@ fn spawn_time_hint(mut commands: Commands) {
                 flex_direction: FlexDirection::Row,
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
-                column_gap: px(HINT_GAP_PX * 2.0),
+                column_gap: px(HINT_GAP_PX * 2.4),
                 display: Display::None,
                 ..default()
             },

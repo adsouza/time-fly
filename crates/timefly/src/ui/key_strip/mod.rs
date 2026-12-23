@@ -46,11 +46,11 @@ pub const EMULATED_MOUSE_GUARD_S: f64 = 0.5;
 /// The gap (logical px) between the strip and the slider block under it.
 pub const STRIP_GAP_PX: f32 = 6.0;
 /// The gap between hints in a row, and between rows when the strip wraps.
-const HINT_GAP_PX: f32 = 12.0;
+const HINT_GAP_PX: f32 = 10.0;
 const ROW_GAP_PX: f32 = 6.0;
 /// The gap between a hint's chips, and before its word.
-const CHIP_GAP_PX: f32 = 3.0;
-const WORD_GAP_PX: f32 = 6.0;
+const CHIP_GAP_PX: f32 = 2.0;
+const WORD_GAP_PX: f32 = 5.0;
 /// The text size of the chips and the words.
 const FONT_PX: f32 = 13.0;
 /// A chip's height, and the least width (a square keycap for one arrow).
