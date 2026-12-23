@@ -23,6 +23,7 @@ railway and tram connections that supplement the regional maps at individual cro
 | `kind` | `surveyed` (traced from a survey or plan) or `schematic` (from published sizes) |
 | `part_of` | Optional: the entry whose scene this structure belongs to (Giza's queens' pyramids to Khufu's and Menkaure's). Drawn and reserved as its own entry, but not captioned on its own |
 | `precinct` | Optional: open ground round the scene, `anchor`, `rect` and `yaw_deg` as above, with its `sources`. No field, painted canopy or house lies on it |
+| `ruins` | Optional: ground where the modern survey maps an excavated site's walls and floors as buildings, `anchor`, `rect` and `yaw_deg` as above, with its `sources`. None of those outlines is raised as a house |
 | `stages` | In date order. `from` is the calendar year it starts (negative BCE, no year zero); `state` is what happened then; `model` and `params` pick the shell's generator; `caption` is the stage phrase after the name (ruling L3); `sources` cite every number |
 
 A stage lasts until the next one starts. The game shows a landmark at a stop in the stage that
@@ -988,3 +989,17 @@ round a court open to the sky, with a goddess in every niche or bay of the inner
 * `ranipur.rs` also has the pavilion of the dancing Shiva and the three small shrines on the rock.
 * `bhedaghat.rs` also has the pillared gallery of 84 bays, and the Gauri-Shankar temple with its
   curved first tower and its stepped later one.
+
+**Greek sanctuaries (ranks 1197 to 1214)** are the first group of World Heritage sites: Delphi,
+Olympia, Epidaurus, Delos, Bassae, Samos, Aigai, Philippi, Choirokoitia and the chapel near the top
+of Mount Olympus. They share [`world/greek/`](../../crates/timefly_landmarks/src/world/greek/mod.rs):
+
+* `order.rs` cuts Doric and Ionic columns, whole, broken or fallen in rows of drums.
+* `temple.rs` builds a temple from its columns, steps, beams, gables and tiles (`Dress`), and its ruin
+  from the columns that still stand (`Ruin`).
+* `round.rs` does the same for a tholos, a round building in a ring of columns.
+* `theatre.rs` steps rows of seats down to an open floor (`Tier`), whole, worn or buried (`Seats`).
+
+A temple rebuilt at another date takes the same table with other values, so later groups can reuse
+the kit. Mount Olympus also has a box in `data/terrain/fine_relief.bin`, as the coarse ground draws
+it as a smooth dome.

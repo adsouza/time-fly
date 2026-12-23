@@ -873,6 +873,7 @@ mod tests {
             axis: DVec2::X,
             half: DVec2::new(145.5, 14.0),
             precinct: None,
+            ruins: None,
         };
         let a = bridge.point(-157.2, 17.9);
         let b = bridge.point(164.6, 11.0);

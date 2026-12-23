@@ -57,6 +57,8 @@ MODEL_FILES = (
     "sedlec.json",
     "mines-2.json",
     "yogini.json",
+    # One file per group of World Heritage sites, so a new group never renumbers an older pack.
+    *(p.name for p in sorted((PROJECT / "data/buildings/modern").glob("heritage-*.json"))),
 )
 
 

@@ -30,6 +30,7 @@ mod florence;
 mod forts;
 mod grand_central;
 mod great_court;
+mod greek;
 mod hallstatt;
 mod hanoi;
 mod hassan_ii;
@@ -316,6 +317,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| old_timers::build(s, id))
         .or_else(|| st_elijah::build(s, id))
         .or_else(|| yogini::build(s, id))
+        .or_else(|| greek::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

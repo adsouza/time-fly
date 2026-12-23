@@ -2501,6 +2501,8 @@ mod harbour_tests {
             ("Nuuk Kolonihavnen", 64.179, -51.744),
             // The coast mask drew Kilwa Kisiwani's north shore as sea: its Great Mosque stood in water.
             ("the Great Mosque of Kilwa", -8.95919, 39.498287),
+            // OSM's outline of the Aegean covered every small island in it.
+            ("the Terrace of the Lions, Delos", 37.402296, 25.266889),
         ];
         for (name, lat, lon) in land {
             assert!(

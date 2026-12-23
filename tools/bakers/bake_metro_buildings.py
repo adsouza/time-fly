@@ -88,6 +88,7 @@ def windows(*, include_models=True):
                 ("sedlec.json", "model-"),
                 ("mines-2.json", "model-"),
                 ("yogini.json", "model-"),
+                *((p.name, "model-") for p in sorted(tables.glob("heritage-*.json"))),
             ]
         )
     for filename, prefix in files:

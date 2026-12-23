@@ -1067,12 +1067,14 @@ impl<'a> Batch<'a> {
         } else {
             polygon_reach(row)
         };
-        // Curated models already occupy their landmark footprint.
+        // Curated models already occupy their landmark footprint, and an excavated site's
+        // mapped foundations are no houses.
         if self.key.distance_m(anchor) > SURVEY_REACH_M + reach
             || self
                 .source
                 .works
                 .overlaps_landmark(anchor, DVec2::X, DVec2::splat(0.1))
+            || self.source.works.in_ruins(anchor)
         {
             return None;
         }

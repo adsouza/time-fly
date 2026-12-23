@@ -102157,6 +102157,1766 @@
           ]
         }
       ]
+    },
+    {
+      "id": "delphi-apollo-temple",
+      "outside_city": true,
+      "rank": 1197,
+      "group": "delphi",
+      "name": "Temple of Apollo, Delphi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        38.48228,
+        22.501165
+      ],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [
+          70,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          38.48242,
+          22.499729
+        ],
+        "rect": [
+          540,
+          220
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -510,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-apollo-temple",
+            "phase": "temple"
+          },
+          "caption": "the oracle's temple, new after a fire",
+          "top_m": 20.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Apollo_(Delphi) (six by fifteen Doric columns; working by 490 BC; rebuilt by 330 BC; destroyed in AD 390)",
+            "https://whc.unesco.org/en/list/393/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the plan and heights of the later temple stand for this one too"
+          ]
+        },
+        {
+          "from": -373,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-apollo-temple",
+            "phase": "fallen"
+          },
+          "caption": "the oracle's temple, thrown down by an earthquake",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Apollo_(Delphi) (six by fifteen Doric columns; working by 490 BC; rebuilt by 330 BC; destroyed in AD 390)",
+            "Builder's estimates: how much fell"
+          ]
+        },
+        {
+          "from": -330,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-apollo-temple",
+            "phase": "temple"
+          },
+          "caption": "the oracle's temple, rebuilt after an earthquake",
+          "top_m": 20.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Apollo_(Delphi) (six by fifteen Doric columns; working by 490 BC; rebuilt by 330 BC; destroyed in AD 390)",
+            "https://whc.unesco.org/en/list/393/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the beams, roof and gables; the gilded ornaments"
+          ]
+        },
+        {
+          "from": 390,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-apollo-temple",
+            "phase": "fallen"
+          },
+          "caption": "the last pagan emperors gone, the oracle's temple in ruins",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Apollo_(Delphi) (six by fifteen Doric columns; working by 490 BC; rebuilt by 330 BC; destroyed in AD 390)",
+            "Builder's estimates: how much fell and when"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-apollo-temple",
+            "phase": "gone"
+          },
+          "caption": "under the houses of Kastri village",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delphi (27 and 8 rows of seats, remodelled in 160 BC; the village of Kastri on the site after 390; dug from 1892)",
+            "Builder's estimates: the year the ruins were built over"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-apollo-temple",
+            "phase": "fallen"
+          },
+          "caption": "the temple's floor, dug out from under a village",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delphi (27 and 8 rows of seats, remodelled in 160 BC; the village of Kastri on the site after 390; dug from 1892)",
+            "https://en.wikipedia.org/wiki/Temple_of_Apollo_(Delphi) (six by fifteen Doric columns; working by 490 BC; rebuilt by 330 BC; destroyed in AD 390)"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-apollo-temple",
+            "phase": "standing"
+          },
+          "caption": "six columns put up again on the oracle's floor",
+          "top_m": 11.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Apollo_(Delphi) (six by fifteen Doric columns; working by 490 BC; rebuilt by 330 BC; destroyed in AD 390)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high each column stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delphi-theatre",
+      "rank": 1198,
+      "group": "delphi",
+      "name": "Theatre of Delphi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        38.482569,
+        22.500479
+      ],
+      "yaw_deg": 140,
+      "footprint": {
+        "rect": [
+          64,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -160,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-theatre",
+            "phase": "theatre"
+          },
+          "caption": "thirty-five rows of stone seats above the temple",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delphi (27 and 8 rows of seats, remodelled in 160 BC; the village of Kastri on the site after 390; dug from 1892)",
+            "https://whc.unesco.org/en/list/393/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the depth and height of a row; the low stage"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-theatre",
+            "phase": "buried"
+          },
+          "caption": "a hollow in the hillside",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delphi (27 and 8 rows of seats, remodelled in 160 BC; the village of Kastri on the site after 390; dug from 1892)",
+            "Builder's estimates: how deep it lay"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-theatre",
+            "phase": "dug"
+          },
+          "caption": "worn seats looking out over the temple",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Delphi (27 and 8 rows of seats, remodelled in 160 BC; the village of Kastri on the site after 390; dug from 1892)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year it was cleared"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delphi-tholos",
+      "rank": 1199,
+      "group": "delphi",
+      "name": "Tholos of Delphi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        38.480152,
+        22.507869
+      ],
+      "yaw_deg": 150,
+      "footprint": {
+        "rect": [
+          16,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          38.48015,
+          22.507985
+        ],
+        "rect": [
+          200,
+          80
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -375,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-tholos",
+            "phase": "tholos"
+          },
+          "caption": "a round building with twenty columns",
+          "top_m": 12.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tholos_of_Delphi (twenty Doric columns; 380 to 370 BC)",
+            "https://whc.unesco.org/en/list/393/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof, the door's bearing, and the heights of the beams"
+          ]
+        },
+        {
+          "from": -50,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-tholos",
+            "phase": "ruin"
+          },
+          "caption": "a round floor among fallen columns",
+          "top_m": 2.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tholos_of_Delphi (twenty Doric columns; 380 to 370 BC)",
+            "Builder's estimates: the year and what stood"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "delphi-tholos",
+            "phase": "raised"
+          },
+          "caption": "three of its twenty columns standing again",
+          "top_m": 8.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tholos_of_Delphi (twenty Doric columns; 380 to 370 BC)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the three stand on the ring"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "olympia-zeus-temple",
+      "outside_city": true,
+      "rank": 1200,
+      "group": "olympia",
+      "name": "Temple of Zeus, Olympia",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.637928,
+        21.63031
+      ],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [
+          76,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          37.63814,
+          21.630237
+        ],
+        "rect": [
+          330,
+          240
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the Altis, the walled sacred grove, which held temples and altars and no houses"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          37.63805,
+          21.631373
+        ],
+        "rect": [
+          650,
+          480
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -456,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-zeus-temple",
+            "phase": "temple"
+          },
+          "caption": "home of the gold and ivory Zeus, a wonder of the world",
+          "top_m": 22.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Olympia (six by thirteen columns; 472 to 456 BC; 20.7 m high; gilded shields and marble tiles; Phidias's statue, about 13 m; quakes of 522 and 551; up to 8 m of river silt; dug by Germans from 1875)",
+            "https://whc.unesco.org/en/list/517/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the statue's throne and pose follow descriptions in outline"
+          ]
+        },
+        {
+          "from": 551,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-zeus-temple",
+            "phase": "ruin"
+          },
+          "caption": "columns felled by earthquakes, lying in rows of drums",
+          "top_m": 3.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Olympia (six by thirteen columns; 472 to 456 BC; 20.7 m high; gilded shields and marble tiles; Phidias's statue, about 13 m; quakes of 522 and 551; up to 8 m of river silt; dug by Germans from 1875)",
+            "Builder's estimates: which columns lie where"
+          ]
+        },
+        {
+          "from": 800,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-zeus-temple",
+            "phase": "gone"
+          },
+          "caption": "buried under river silt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Olympia (six by thirteen columns; 472 to 456 BC; 20.7 m high; gilded shields and marble tiles; Phidias's statue, about 13 m; quakes of 522 and 551; up to 8 m of river silt; dug by Germans from 1875)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1875,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-zeus-temple",
+            "phase": "ruin"
+          },
+          "caption": "the fallen temple dug out of the silt",
+          "top_m": 3.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Olympia (six by thirteen columns; 472 to 456 BC; 20.7 m high; gilded shields and marble tiles; Phidias's statue, about 13 m; quakes of 522 and 551; up to 8 m of river silt; dug by Germans from 1875)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-zeus-temple",
+            "phase": "column"
+          },
+          "caption": "one column standing again among the fallen",
+          "top_m": 11.9,
+          "sources": [
+            "https://newsarchive.berkeley.edu/news/media/releases/2004/08/04_templezeus.shtml",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: which column of the back it is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "olympia-hera-temple",
+      "rank": 1201,
+      "group": "olympia",
+      "name": "Temple of Hera, Olympia",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.638849,
+        21.629865
+      ],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [
+          52,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -590,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-hera-temple",
+            "phase": "timber"
+          },
+          "caption": "oak columns giving way to stone ones",
+          "top_m": 12.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Hera,_Olympia (50 by 19 m, six by sixteen columns; wooden columns replaced by stone ones over centuries, one still of oak in AD 173; an earthquake in the early 4th century AD)",
+            "https://whc.unesco.org/en/list/517/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: which columns were timber, and the beams and roof"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-hera-temple",
+            "phase": "stone"
+          },
+          "caption": "all its columns stone but one of oak",
+          "top_m": 12.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Hera,_Olympia (50 by 19 m, six by sixteen columns; wooden columns replaced by stone ones over centuries, one still of oak in AD 173; an earthquake in the early 4th century AD)",
+            "Builder's estimates: the year, and where the oak column stood"
+          ]
+        },
+        {
+          "from": 350,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-hera-temple",
+            "phase": "ruin"
+          },
+          "caption": "thrown down by an earthquake",
+          "top_m": 2.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Hera,_Olympia (50 by 19 m, six by sixteen columns; wooden columns replaced by stone ones over centuries, one still of oak in AD 173; an earthquake in the early 4th century AD)",
+            "Builder's estimates: the year within the 4th century"
+          ]
+        },
+        {
+          "from": 800,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-hera-temple",
+            "phase": "gone"
+          },
+          "caption": "buried under river silt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Olympia (six by thirteen columns; 472 to 456 BC; 20.7 m high; gilded shields and marble tiles; Phidias's statue, about 13 m; quakes of 522 and 551; up to 8 m of river silt; dug by Germans from 1875)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1875,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-hera-temple",
+            "phase": "ruin"
+          },
+          "caption": "the temple's floor and stumps, dug out of the silt",
+          "top_m": 2.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Hera,_Olympia (50 by 19 m, six by sixteen columns; wooden columns replaced by stone ones over centuries, one still of oak in AD 173; an earthquake in the early 4th century AD)",
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Olympia (six by thirteen columns; 472 to 456 BC; 20.7 m high; gilded shields and marble tiles; Phidias's statue, about 13 m; quakes of 522 and 551; up to 8 m of river silt; dug by Germans from 1875)"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-hera-temple",
+            "phase": "raised"
+          },
+          "caption": "a few columns standing again",
+          "top_m": 7.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Hera,_Olympia (50 by 19 m, six by sixteen columns; wooden columns replaced by stone ones over centuries, one still of oak in AD 173; an earthquake in the early 4th century AD)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and which columns stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "olympia-philippeion",
+      "rank": 1202,
+      "group": "olympia",
+      "name": "Philippeion, Olympia",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.638712,
+        21.629334
+      ],
+      "yaw_deg": 176,
+      "footprint": {
+        "rect": [
+          18,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -336,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-philippeion",
+            "phase": "tholos"
+          },
+          "caption": "a round shrine to Philip of Macedon's family",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philippeion (18 Ionic columns outside, nine Corinthian half columns inside, a roof of marble tiles with a bronze poppy; 338 to 336 BC; partly restored 2004-2005)",
+            "https://whc.unesco.org/en/list/517/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights, and the door's bearing"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-philippeion",
+            "phase": "ruin"
+          },
+          "caption": "a round floor stripped for its stone",
+          "top_m": 1.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philippeion (18 Ionic columns outside, nine Corinthian half columns inside, a roof of marble tiles with a bronze poppy; 338 to 336 BC; partly restored 2004-2005)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 800,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-philippeion",
+            "phase": "gone"
+          },
+          "caption": "buried under river silt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Olympia (six by thirteen columns; 472 to 456 BC; 20.7 m high; gilded shields and marble tiles; Phidias's statue, about 13 m; quakes of 522 and 551; up to 8 m of river silt; dug by Germans from 1875)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1877,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-philippeion",
+            "phase": "ruin"
+          },
+          "caption": "a round floor dug out of the silt",
+          "top_m": 1.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philippeion (18 Ionic columns outside, nine Corinthian half columns inside, a roof of marble tiles with a bronze poppy; 338 to 336 BC; partly restored 2004-2005)",
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Olympia (six by thirteen columns; 472 to 456 BC; 20.7 m high; gilded shields and marble tiles; Phidias's statue, about 13 m; quakes of 522 and 551; up to 8 m of river silt; dug by Germans from 1875)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "olympia-philippeion",
+            "phase": "raised"
+          },
+          "caption": "three of its columns standing again",
+          "top_m": 8.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philippeion (18 Ionic columns outside, nine Corinthian half columns inside, a roof of marble tiles with a bronze poppy; 338 to 336 BC; partly restored 2004-2005)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "epidaurus-theatre",
+      "outside_city": true,
+      "rank": 1203,
+      "group": "epidaurus",
+      "name": "Theatre of Epidaurus",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.595867,
+        23.079454
+      ],
+      "yaw_deg": 329,
+      "footprint": {
+        "rect": [
+          108,
+          152
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "epidaurus-theatre",
+            "phase": "lower"
+          },
+          "caption": "thirty-four rows of seats on a hillside",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Theatre_of_Epidaurus (340 to 300 BC; the orchestra 20 m wide; 12 wedges below and 22 above; the stage in two phases; dug from 1881; restored in 1907 and 1954-1963)",
+            "https://whc.unesco.org/en/list/491/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the lower rows came first; the stage's height"
+          ]
+        },
+        {
+          "from": -160,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "epidaurus-theatre",
+            "phase": "theatre"
+          },
+          "caption": "fifty-five rows, with a new tier on top",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Theatre_of_Epidaurus (340 to 300 BC; the orchestra 20 m wide; 12 wedges below and 22 above; the stage in two phases; dug from 1881; restored in 1907 and 1954-1963)",
+            "https://whc.unesco.org/en/list/491/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the upper rows date with the stage's second phase"
+          ]
+        },
+        {
+          "from": 426,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "epidaurus-theatre",
+            "phase": "buried"
+          },
+          "caption": "a wooded hollow in the hillside",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Theatre_of_Epidaurus (340 to 300 BC; the orchestra 20 m wide; 12 wedges below and 22 above; the stage in two phases; dug from 1881; restored in 1907 and 1954-1963)",
+            "Builder's estimates: the year and how deep it lay"
+          ]
+        },
+        {
+          "from": 1881,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "epidaurus-theatre",
+            "phase": "dug"
+          },
+          "caption": "the seats dug out of the hillside",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Theatre_of_Epidaurus (340 to 300 BC; the orchestra 20 m wide; 12 wedges below and 22 above; the stage in two phases; dug from 1881; restored in 1907 and 1954-1963)"
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "epidaurus-theatre",
+            "phase": "restored"
+          },
+          "caption": "fifty-five rows, a match struck below heard at the top",
+          "top_m": 22.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ancient_Theatre_of_Epidaurus (340 to 300 BC; the orchestra 20 m wide; 12 wedges below and 22 above; the stage in two phases; dug from 1881; restored in 1907 and 1954-1963)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "epidaurus-tholos",
+      "rank": 1204,
+      "group": "epidaurus",
+      "name": "Tholos of Epidaurus",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.598412,
+        23.074049
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          24,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          37.59877,
+          23.074561
+        ],
+        "rect": [
+          320,
+          470
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "epidaurus-tholos",
+            "phase": "tholos"
+          },
+          "caption": "a round building over a stone maze",
+          "top_m": 15.7,
+          "sources": [
+            "https://whc.unesco.org/en/list/491/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: twenty-six Doric columns, their heights, the roof and the door"
+          ]
+        },
+        {
+          "from": 426,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "epidaurus-tholos",
+            "phase": "ruin"
+          },
+          "caption": "rings of foundation walls, laid out like a maze",
+          "top_m": 1.5,
+          "sources": [
+            "https://whc.unesco.org/en/list/491/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how high the rings stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delos-lions",
+      "outside_city": true,
+      "rank": 1205,
+      "group": "delos",
+      "name": "Terrace of the Lions, Delos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.402296,
+        25.266889
+      ],
+      "yaw_deg": 21,
+      "footprint": {
+        "rect": [
+          58,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -610,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delos-lions",
+            "phase": "row"
+          },
+          "caption": "marble lions watching over the Sacred Lake",
+          "top_m": 3.5,
+          "sources": [
+            "https://www.gtp.gr/TDirectoryDetails.asp?id=14632 (marble lions dedicated by the Naxians at the end of the 7th century BC; five stand and three more are in pieces; one in Venice; raids of 88 and 69 BC; French digs from 1873)",
+            "https://www.deseret.com/1999/11/2/19473482/old-lions-of-delos-will-yield-to-replicas/ (at least nine; found about 1900; copies from 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: nine lions; their size and the plinths"
+          ]
+        },
+        {
+          "from": -69,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "delos-lions",
+            "phase": "fallen"
+          },
+          "caption": "lions toppled after the raids on Delos",
+          "top_m": 2.5,
+          "sources": [
+            "https://www.gtp.gr/TDirectoryDetails.asp?id=14632 (marble lions dedicated by the Naxians at the end of the 7th century BC; five stand and three more are in pieces; one in Venice; raids of 88 and 69 BC; French digs from 1873)",
+            "https://www.deseret.com/1999/11/2/19473482/old-lions-of-delos-will-yield-to-replicas/ (at least nine; found about 1900; copies from 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: which lie and which stand"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "delos-lions",
+            "phase": "terrace"
+          },
+          "caption": "weathered lions set back on their terrace",
+          "top_m": 3.5,
+          "sources": [
+            "https://www.gtp.gr/TDirectoryDetails.asp?id=14632 (marble lions dedicated by the Naxians at the end of the 7th century BC; five stand and three more are in pieces; one in Venice; raids of 88 and 69 BC; French digs from 1873)",
+            "https://www.deseret.com/1999/11/2/19473482/old-lions-of-delos-will-yield-to-replicas/ (at least nine; found about 1900; copies from 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and the order of the whole and broken ones"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delos-lions",
+            "phase": "terrace"
+          },
+          "caption": "copies of the lions, the first now indoors",
+          "top_m": 3.5,
+          "sources": [
+            "https://www.gtp.gr/TDirectoryDetails.asp?id=14632 (marble lions dedicated by the Naxians at the end of the 7th century BC; five stand and three more are in pieces; one in Venice; raids of 88 and 69 BC; French digs from 1873)",
+            "https://www.deseret.com/1999/11/2/19473482/old-lions-of-delos-will-yield-to-replicas/ (at least nine; found about 1900; copies from 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delos-delians-temple",
+      "rank": 1206,
+      "group": "delos",
+      "name": "Temple of the Delians, Delos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.40039,
+        25.26697
+      ],
+      "yaw_deg": 265,
+      "footprint": {
+        "rect": [
+          32,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          37.399586,
+          25.26676
+        ],
+        "rect": [
+          660,
+          330
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -476,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "delos-delians-temple",
+            "phase": "begun"
+          },
+          "caption": "Apollo's largest temple on Delos, left half built",
+          "top_m": 7.5,
+          "sources": [
+            "https://www.gtp.gr/TDirectoryDetails.asp?id=14632 (marble lions dedicated by the Naxians at the end of the 7th century BC; five stand and three more are in pieces; one in Venice; raids of 88 and 69 BC; French digs from 1873)",
+            "https://whc.unesco.org/en/list/530/",
+            "Builder's estimates: six by thirteen columns on a floor of about 29 by 13 m, measured on satellite pictures; how far the work had got"
+          ]
+        },
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delos-delians-temple",
+            "phase": "temple"
+          },
+          "caption": "Apollo's largest temple on Delos",
+          "top_m": 10.9,
+          "sources": [
+            "https://www.gtp.gr/TDirectoryDetails.asp?id=14632 (marble lions dedicated by the Naxians at the end of the 7th century BC; five stand and three more are in pieces; one in Venice; raids of 88 and 69 BC; French digs from 1873)",
+            "https://whc.unesco.org/en/list/530/",
+            "Builder's estimates: the year; the roof"
+          ]
+        },
+        {
+          "from": -69,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "delos-delians-temple",
+            "phase": "ruin"
+          },
+          "caption": "the floor of Apollo's temple",
+          "top_m": 2.5,
+          "sources": [
+            "https://www.gtp.gr/TDirectoryDetails.asp?id=14632 (marble lions dedicated by the Naxians at the end of the 7th century BC; five stand and three more are in pieces; one in Venice; raids of 88 and 69 BC; French digs from 1873)",
+            "Builder's estimates: what stood after the raids"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bassae-apollo-temple",
+      "outside_city": true,
+      "rank": 1207,
+      "group": "bassae-apollo-temple",
+      "name": "Temple of Apollo Epicurius, Bassae",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.429601,
+        21.900227
+      ],
+      "yaw_deg": 359,
+      "footprint": {
+        "rect": [
+          50,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -420,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bassae-apollo-temple",
+            "phase": "temple"
+          },
+          "caption": "a grey temple alone on a mountain",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bassae (38.3 by 14.5 m, six by fifteen Doric columns; about 450 to 400 BC; faces north; in use until the 4th or 5th century; first noticed in 1765; the tent of 1987)",
+            "https://whc.unesco.org/en/list/392/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year between 450 and 400 BC; the tiles and gables"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bassae-apollo-temple",
+            "phase": "ruin"
+          },
+          "caption": "a roofless temple alone on a mountain",
+          "top_m": 8.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bassae (38.3 by 14.5 m, six by fifteen Doric columns; about 450 to 400 BC; faces north; in use until the 4th or 5th century; first noticed in 1765; the tent of 1987)",
+            "Builder's estimates: the year; which columns fell"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bassae-apollo-temple",
+            "phase": "tent"
+          },
+          "caption": "the mountain temple under a white tent",
+          "top_m": 13.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bassae (38.3 by 14.5 m, six by fifteen Doric columns; about 450 to 400 BC; faces north; in use until the 4th or 5th century; first noticed in 1765; the tent of 1987)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tent's height and masts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "samos-heraion",
+      "outside_city": true,
+      "rank": 1208,
+      "group": "samos-heraion",
+      "name": "Heraion of Samos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.67194,
+        26.88556
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          114,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -560,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "samos-heraion",
+            "phase": "rhoikos"
+          },
+          "caption": "Hera's temple, a forest of columns",
+          "top_m": 27.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heraion_of_Samos (Rhoikos's temple, about 100 by 50 m, 21 columns long, 8 in front and 10 behind, finished about 560 BC and gone about 550 BC; the later one, 55.2 by 108.6 m, never finished; quarried in Byzantine times but for one column, left as a mark for ships)",
+            "https://whc.unesco.org/en/list/595/",
+            "Builder's estimates: the heights and the roof. It stood some 40 m east of the later temple, and the game shows both in one place"
+          ]
+        },
+        {
+          "from": -550,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "samos-heraion",
+            "phase": "gone"
+          },
+          "caption": "Hera's temple taken down after ten years",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heraion_of_Samos (Rhoikos's temple, about 100 by 50 m, 21 columns long, 8 in front and 10 behind, finished about 560 BC and gone about 550 BC; the later one, 55.2 by 108.6 m, never finished; quarried in Byzantine times but for one column, left as a mark for ships)"
+          ]
+        },
+        {
+          "from": -500,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "samos-heraion",
+            "phase": "polycrates"
+          },
+          "caption": "Hera's great temple, never finished",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heraion_of_Samos (Rhoikos's temple, about 100 by 50 m, 21 columns long, 8 in front and 10 behind, finished about 560 BC and gone about 550 BC; the later one, 55.2 by 108.6 m, never finished; quarried in Byzantine times but for one column, left as a mark for ships)",
+            "https://whc.unesco.org/en/list/595/",
+            "Builder's estimates: 24 columns by 9 in two rings, and how far each had got"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "samos-heraion",
+            "phase": "column"
+          },
+          "caption": "one column left of Hera's great temple",
+          "top_m": 10.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heraion_of_Samos (Rhoikos's temple, about 100 by 50 m, 21 columns long, 8 in front and 10 behind, finished about 560 BC and gone about 550 BC; the later one, 55.2 by 108.6 m, never finished; quarried in Byzantine times but for one column, left as a mark for ships)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and the column's place and height, about half of the first"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aigai-palace",
+      "outside_city": true,
+      "rank": 1209,
+      "group": "aigai",
+      "name": "Palace of Aigai",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        40.47786,
+        22.32237
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          110,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          40.47831,
+          22.32237
+        ],
+        "rect": [
+          230,
+          220
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -340,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aigai-palace",
+            "phase": "palace"
+          },
+          "caption": "Philip's palace, where Alexander was made king",
+          "top_m": 17.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vergina (the palace of Philip II, two or perhaps three storeys; burnt after 168 BC; a landslide in the 1st century AD; nearly thirty columns of the court raised again, some 25 feet tall; reopened in January 2024. The Great Tumulus, heaped at the start of the 3rd century BC; dug in 1977; the shelter of 1993)",
+            "https://www.thehistoryblog.com/?p=69206 (sixteen Doric columns to a side of the court; a porch of two storeys; found in 1865)",
+            "https://whc.unesco.org/en/list/780/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the wings' depth, the windows and the roofs. A second court on the west is left out"
+          ]
+        },
+        {
+          "from": -168,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aigai-palace",
+            "phase": "ruin"
+          },
+          "caption": "the royal palace, burnt by the Romans",
+          "top_m": 2.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vergina (the palace of Philip II, two or perhaps three storeys; burnt after 168 BC; a landslide in the 1st century AD; nearly thirty columns of the court raised again, some 25 feet tall; reopened in January 2024. The Great Tumulus, heaped at the start of the 3rd century BC; dug in 1977; the shelter of 1993)"
+          ]
+        },
+        {
+          "from": 80,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "aigai-palace",
+            "phase": "gone"
+          },
+          "caption": "buried by a landslide",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vergina (the palace of Philip II, two or perhaps three storeys; burnt after 168 BC; a landslide in the 1st century AD; nearly thirty columns of the court raised again, some 25 feet tall; reopened in January 2024. The Great Tumulus, heaped at the start of the 3rd century BC; dug in 1977; the shelter of 1993)",
+            "Builder's estimates: the year within the 1st century"
+          ]
+        },
+        {
+          "from": 1865,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aigai-palace",
+            "phase": "ruin"
+          },
+          "caption": "the palace's floors, found by French diggers",
+          "top_m": 2.0,
+          "sources": [
+            "https://www.thehistoryblog.com/?p=69206 (sixteen Doric columns to a side of the court; a porch of two storeys; found in 1865)"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aigai-palace",
+            "phase": "restored"
+          },
+          "caption": "columns standing again round the palace court",
+          "top_m": 7.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vergina (the palace of Philip II, two or perhaps three storeys; burnt after 168 BC; a landslide in the 1st century AD; nearly thirty columns of the court raised again, some 25 feet tall; reopened in January 2024. The Great Tumulus, heaped at the start of the 3rd century BC; dug in 1977; the shelter of 1993)",
+            "https://www.thehistoryblog.com/?p=69206 (sixteen Doric columns to a side of the court; a porch of two storeys; found in 1865)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: which columns were raised, apart from the south side"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aigai-great-tumulus",
+      "rank": 1210,
+      "group": "aigai",
+      "name": "Great Tumulus of Aigai",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        40.487458,
+        22.319368
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          112,
+          112
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -275,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aigai-great-tumulus",
+            "phase": "mound"
+          },
+          "caption": "a mound heaped over the graves of kings",
+          "top_m": 12.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vergina (the palace of Philip II, two or perhaps three storeys; burnt after 168 BC; a landslide in the 1st century AD; nearly thirty columns of the court raised again, some 25 feet tall; reopened in January 2024. The Great Tumulus, heaped at the start of the 3rd century BC; dug in 1977; the shelter of 1993)",
+            "https://whc.unesco.org/en/list/780/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the height, 12.5 m, and the year"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aigai-great-tumulus",
+            "phase": "dug"
+          },
+          "caption": "the mound cut open to reach the graves of kings",
+          "top_m": 7.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vergina (the palace of Philip II, two or perhaps three storeys; burnt after 168 BC; a landslide in the 1st century AD; nearly thirty columns of the court raised again, some 25 feet tall; reopened in January 2024. The Great Tumulus, heaped at the start of the 3rd century BC; dug in 1977; the shelter of 1993)",
+            "Builder's estimates: the trenches and sheds"
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aigai-great-tumulus",
+            "phase": "shelter"
+          },
+          "caption": "a museum made to look like the mound, over the graves of kings",
+          "top_m": 12.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vergina (the palace of Philip II, two or perhaps three storeys; burnt after 168 BC; a landslide in the 1st century AD; nearly thirty columns of the court raised again, some 25 feet tall; reopened in January 2024. The Great Tumulus, heaped at the start of the 3rd century BC; dug in 1977; the shelter of 1993)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the two ways in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "philippi-theatre",
+      "outside_city": true,
+      "rank": 1211,
+      "group": "philippi",
+      "name": "Theatre of Philippi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        41.013114,
+        24.286697
+      ],
+      "yaw_deg": 169,
+      "footprint": {
+        "rect": [
+          82,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          41.01252,
+          24.284204
+        ],
+        "rect": [
+          360,
+          270
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -350,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philippi-theatre",
+            "phase": "greek"
+          },
+          "caption": "Philip's theatre under the acropolis",
+          "top_m": 6.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=231520 (built under Philip II; a stage of three storeys in the 2nd century; an arena with a parapet; ten rows below and ten to twelve above, in eight wedges; the quake of 619; dug 1921-1937; plays again from 1957)",
+            "https://whc.unesco.org/en/list/1517/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: ten rows of seats and a low stage"
+          ]
+        },
+        {
+          "from": 150,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "philippi-theatre",
+            "phase": "roman"
+          },
+          "caption": "a stage of three storeys, and an arena for beasts",
+          "top_m": 17.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=231520 (built under Philip II; a stage of three storeys in the 2nd century; an arena with a parapet; ten rows below and ten to twelve above, in eight wedges; the quake of 619; dug 1921-1937; plays again from 1957)",
+            "https://whc.unesco.org/en/list/1517/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the stage front's columns, and heights"
+          ]
+        },
+        {
+          "from": 619,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "philippi-theatre",
+            "phase": "buried"
+          },
+          "caption": "shaken down, and robbed for its stone",
+          "top_m": 11.3,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=231520 (built under Philip II; a stage of three storeys in the 2nd century; an arena with a parapet; ten rows below and ten to twelve above, in eight wedges; the quake of 619; dug 1921-1937; plays again from 1957)",
+            "Builder's estimates: how deep it lay"
+          ]
+        },
+        {
+          "from": 1921,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "philippi-theatre",
+            "phase": "ruin"
+          },
+          "caption": "old seats under the acropolis",
+          "top_m": 11.3,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=231520 (built under Philip II; a stage of three storeys in the 2nd century; an arena with a parapet; ten rows below and ten to twelve above, in eight wedges; the quake of 619; dug 1921-1937; plays again from 1957)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "philippi-basilica-b",
+      "rank": 1212,
+      "group": "philippi",
+      "name": "Basilica B, Philippi",
+      "category": "religious sites",
+      "anchor": [
+        41.01192,
+        24.28278
+      ],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [
+          58,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philippi-basilica-b",
+            "phase": "church"
+          },
+          "caption": "a great church whose dome soon fell",
+          "top_m": 29.7,
+          "sources": [
+            "https://whc.unesco.org/en/list/1517/",
+            "https://en.wikipedia.org/wiki/Philippi",
+            "Builder's estimates: the plan, about 56 by 31 m, measured on satellite pictures; every height; the year"
+          ]
+        },
+        {
+          "from": 565,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "philippi-basilica-b",
+            "phase": "ruin"
+          },
+          "caption": "great piers left when the dome fell",
+          "top_m": 14.7,
+          "sources": [
+            "https://whc.unesco.org/en/list/1517/",
+            "https://en.wikipedia.org/wiki/Philippi",
+            "Builder's estimates: the year, and what still stands"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "philippi-basilica-b",
+            "phase": "chapel"
+          },
+          "caption": "a small church inside the ruin of a great one",
+          "top_m": 14.7,
+          "sources": [
+            "https://whc.unesco.org/en/list/1517/",
+            "Builder's estimates: the year, and the small church's shape"
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "philippi-basilica-b",
+            "phase": "ruin"
+          },
+          "caption": "great piers left standing in the fields",
+          "top_m": 14.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philippi",
+            "Builder's estimates: the small church went with the city, in the 14th century"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "choirokoitia",
+      "outside_city": true,
+      "rank": 1213,
+      "group": "choirokoitia",
+      "name": "Choirokoitia",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.7966,
+        33.34432
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          64,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          34.7966,
+          33.34432
+        ],
+        "rect": [
+          190,
+          150
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the hillside of the round houses, which stand alone in it"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          34.796825,
+          33.343937
+        ],
+        "rect": [
+          190,
+          170
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -7000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "choirokoitia",
+            "phase": "village"
+          },
+          "caption": "round houses behind a stone wall",
+          "top_m": 4.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Choirokoitia (round houses 2 to 9 m wide; at least some roofs flat; a wall 2.5 m thick and up to 3 m high; dug from 1934)",
+            "https://whc.unesco.org/en/list/848/",
+            "Builder's estimates: which way the wall runs, where each house stands, and the flat roofs on all"
+          ]
+        },
+        {
+          "from": -5500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "choirokoitia",
+            "phase": "ruin"
+          },
+          "caption": "the footings of round houses",
+          "top_m": 1.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Choirokoitia (round houses 2 to 9 m wide; at least some roofs flat; a wall 2.5 m thick and up to 3 m high; dug from 1934)",
+            "Builder's estimates: the year the first village ended; sources differ"
+          ]
+        },
+        {
+          "from": -3500,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "choirokoitia",
+            "phase": "gone"
+          },
+          "caption": "buried in the hillside",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Choirokoitia (round houses 2 to 9 m wide; at least some roofs flat; a wall 2.5 m thick and up to 3 m high; dug from 1934)"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "choirokoitia",
+            "phase": "ruin"
+          },
+          "caption": "round footings dug from the hillside",
+          "top_m": 1.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Choirokoitia (round houses 2 to 9 m wide; at least some roofs flat; a wall 2.5 m thick and up to 3 m high; dug from 1934)"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "choirokoitia",
+            "phase": "rebuilt"
+          },
+          "caption": "five round houses rebuilt beside the dig",
+          "top_m": 4.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Choirokoitia (round houses 2 to 9 m wide; at least some roofs flat; a wall 2.5 m thick and up to 3 m high; dug from 1934)",
+            "https://whc.unesco.org/en/list/848/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the sizes of the five"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "olympus-prophet-elias",
+      "outside_city": true,
+      "rank": 1214,
+      "group": "olympus-prophet-elias",
+      "name": "Chapel of the Prophet Elias, Mount Olympus",
+      "category": "religious sites",
+      "anchor": [
+        40.098005,
+        22.364582
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          12,
+          10
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          40.098005,
+          22.364582
+        ],
+        "rect": [
+          400,
+          400
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the bare plateau round the chapel, 2,800 m up and far above the trees"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "olympus-prophet-elias",
+            "phase": "chapel"
+          },
+          "caption": "a stone chapel near the top of Mount Olympus",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chapel_of_the_Prophet_Elias,_Mount_Olympus (founded by St Dionysius in the 16th century, near 2,800 m; dry stone walls, a roof of stone slabs, a walled yard, a low door on the south)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the ruin's outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the 16th century; the chapel's size inside its walls"
+          ]
+        }
+      ]
     }
   ]
 }

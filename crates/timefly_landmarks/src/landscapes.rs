@@ -254,6 +254,7 @@ mod tests {
             axis: DVec2::Y,
             half: DVec2::splat(200.),
             precinct: None,
+            ruins: None,
         };
         let seat = Seat {
             ground: Some(BATAD_GROUND.clone()),
