@@ -372,8 +372,10 @@ impl StreetFit {
             // where it was laid. Turned to a street by itself it would show its blank sides.
             let in_row = !mass && europe::town_house(b.form);
             let fit = match inherited {
+                // Beside a block that only shrank, a house stays where it was laid: perhaps on
+                // the street the block shrank from.
                 Some((old, new)) if !survey.blocks.overlaps(&original) => {
-                    Some(transformed(original, old, new))
+                    Some(transformed(original, old, new)).filter(|r| !reserved(r))
                 }
                 Some(_) => None,
                 None if in_row => (!reserved(&original)
@@ -743,6 +745,38 @@ mod tests {
             for b in &stood[i + 1..] {
                 assert!(!overlaps(a, b, -0.2), "{a:?} through {b:?}");
             }
+        }
+    }
+
+    /// Where a mapped street clips a block, the block shrinks clear of it, and the houses on
+    /// that street go: the others stay where they were laid.
+    #[test]
+    fn a_shrunk_blocks_houses_keep_off_the_street() {
+        let block = building([0., 0.], [40., 20.], 1);
+        let houses: Vec<_> = [-36., 0., 36.]
+            .map(|x| building([x, 0.], [3., 5.], 1))
+            .into();
+        let (mut fit, basis) = street_fit(Layout {
+            masses: vec![block],
+            buildings: houses.clone(),
+            ..Layout::default()
+        });
+        let carry = fit.carry;
+        let edge = carry
+            .building(&basis, &building([39., 0.], [2., 60.], 1))
+            .unwrap();
+        let [a, b, c, d] = edge.footprint.corners().map(DVec2::from);
+        let mut survey = crate::survey::Survey::default();
+        let ground = std::sync::Arc::make_mut(&mut survey.ground);
+        ground.insert([a, b, c]);
+        ground.insert([a, c, d]);
+        while !fit.step(&survey, &basis, 4) {}
+        assert_eq!(fit.layout.masses.len(), 1);
+        assert!(fit.layout.masses[0].footprint.half[0] < 40.);
+        assert_eq!(fit.layout.buildings.len(), 2);
+        for (b, laid) in fit.layout.buildings.iter().zip(&houses) {
+            let [p, q] = [b, laid].map(|b| DVec2::from(b.footprint.centre));
+            assert!(p.distance(q) < 0.01, "{p} {q}");
         }
     }
 
