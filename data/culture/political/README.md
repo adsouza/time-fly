@@ -37,6 +37,8 @@ Names default to English. Use `--map-language=ru` on desktop or `?map-language=r
 
 On the English map no name shows in another script. About 3,000 survey names record no English name, only a local one such as 成都市, Казань or دبي: cities and towns on the globe, and the districts, villages, squares and old provinces that regional captions name close up. A few tag a local name as English (両国三-chome). [english-names.json](english-names.json) gives each of those names its English form, which the English map uses in their place: the usual English name where there is one (Chengdu, Kazan, Dubai, Kyoto, Corfu), otherwise a standard romanization (Hanyu Pinyin with county, district, prefecture and commune suffixes in English; Hepburn without macrons, with chōme as "3-chome"; Revised Romanization for Korean; BGN/PCGN for Russian and the national systems for Ukrainian, Serbian and Kazakh names; Vietnamese names in the Vietnamese alphabet). Tests fail if any globe city label or any place or jurisdiction name in the caption tiles has a letter outside the Latin script on the English map, and list the names to add after a survey update. Other map languages keep the survey's own names.
 
+Where the survey names no local division today, the line takes [today's district](../districts/).
+
 After an offline fetch, `crates/timefly/assets/ohm-political/` holds the globe overview and 446 caption tiles. `cells.json` indexes tile numbers and their date ranges. The game can skip a tile request for uncovered locations or dates. [In-game examples](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/settlements/ohm-political.jpg)
 
 ## Palestine captions

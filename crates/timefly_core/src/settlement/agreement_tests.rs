@@ -32,6 +32,7 @@ const HOUSES: &[(Style, &[&str])] = &[
         &[
             "caribbean-timber",
             "european-timber",
+            "georgian-brick",
             "mediterranean-stone",
             "pacific-colonial",
             "pueblo",
@@ -75,8 +76,11 @@ const HOUSES: &[(Style, &[&str])] = &[
     (
         Style::Medieval,
         &[
+            "canal-brick",
             "east-slavic-khata",
             "european-timber",
+            "european-town",
+            "georgian-brick",
             "mediterranean-stone",
             "russian-izba",
         ],
@@ -94,7 +98,10 @@ const HOUSES: &[(Style, &[&str])] = &[
         ],
     ),
     (Style::Metro, &["metro"]),
-    (Style::Modern, &["modern"]),
+    (
+        Style::Modern,
+        &["canal-brick", "european-town", "georgian-brick", "modern"],
+    ),
     (Style::Packed, &["mediterranean-stone", "pueblo"]),
     (
         Style::Plaza,

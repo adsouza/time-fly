@@ -1,10 +1,10 @@
 //! The handoff paint (Plan B step 5): near the dive the globe blends its painterly palette
 //! toward the colours the era's regions paint, so the land just above the cloud reads as the
-//! land below it. Once the water pass of the stop nearest the globe's time is cached with its
-//! inputs, a background task classifies every texel of a cube map by the regions' own biome
-//! rule ([`GlobeBiomes`]) and turns each biome into the mean colour a region's paint gives it
-//! from afar ([`far_colour`]); the plate, recent and ocean-shell (gap land) materials blend
-//! toward it by [`paint_strength`]: full from [`PAINT_FULL_KM`] of camera altitude down, none
+//! land below it. Once the water of the stop nearest the globe's time is drawn, a background
+//! build ([`StopBuild`]) classifies every texel of a cube map by the regions' own biome rule
+//! ([`GlobeBiomes`]) and turns each biome into the mean colour a region's paint gives it from
+//! afar ([`far_colour`]); the plate, recent and ocean-shell (gap land) materials blend toward
+//! it by [`paint_strength`]: full from [`PAINT_FULL_KM`] of camera altitude down, none
 //! from [`PAINT_NONE_KM`] up, and, like the water, only near its stop.
 
 use bevy::asset::RenderAssetUsages;
@@ -13,11 +13,12 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{
     Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension,
 };
-use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::hydrology::globe_paint::{GlobeBiomes, NO_BIOME};
 use timefly_core::region::biome::{BiomeClass, VegetationEra, palette};
+use timefly_core::work::Checkpoint;
 
+use super::build::StopBuild;
 use super::material::{
     GlobeParams, GlobeParamsMaterial, OceanMaterial, PlateMaterial, RecentGlobeMaterial,
 };
@@ -32,7 +33,8 @@ use crate::time::{GlobeTime, nearest_stop};
 
 /// Texels per face side of the paint cube: about 39 km natively, finer than the 1° climate
 /// grids and the zonal rule, coarser than the 5′ overview's Köppen codes (whose edges a region
-/// warps anyway). The web builds it on the main thread, so it takes a quarter of the texels.
+/// warps anyway). The web builds it in slices of its one thread, so it takes a quarter of the
+/// texels.
 pub const PAINT_N: u32 = if cfg!(target_arch = "wasm32") {
     128
 } else {
@@ -65,8 +67,8 @@ pub struct PaintImages {
     pub cube: Handle<Image>,
     /// The stop whose biomes the cube holds.
     pub stop: Option<YearsBp>,
-    /// The build in flight and its stop.
-    task: Option<(YearsBp, Task<Option<Vec<u8>>>)>,
+    /// The build in flight.
+    build: Option<StopBuild<Option<Vec<u8>>>>,
 }
 
 impl PaintImages {
@@ -75,7 +77,7 @@ impl PaintImages {
         PaintImages {
             cube: add(paint_image(&[0; 4 * 6], 1)),
             stop: None,
-            task: None,
+            build: None,
         }
     }
 }
@@ -94,8 +96,8 @@ pub const PAINT_WARP_KM: f64 = 30.0 + 12.0 + 4.0;
 /// blends no foreign colour into the land's. Both carry alpha 255: the paint draws only on the
 /// globe's land, so a sea texel's alpha would only fade the paint inside the coast (the 20 to
 /// 40 km band of the globe's own palette the first renders showed). Texels farther out to sea
-/// carry alpha 0.
-pub fn paint_texels(biomes: &GlobeBiomes) -> Vec<u8> {
+/// carry alpha 0. It comes to `checkpoint` every row or so of texels.
+pub async fn paint_texels(biomes: &GlobeBiomes, checkpoint: &mut impl Checkpoint) -> Vec<u8> {
     let n = biomes.n as usize;
     let mut colours: Vec<Option<[f32; 3]>> = biomes
         .biomes
@@ -108,36 +110,26 @@ pub fn paint_texels(biomes: &GlobeBiomes) -> Vec<u8> {
         })
         .collect();
     for _ in 0..PAINT_DILATE_RINGS {
-        let ring: Vec<(usize, [f32; 3])> = colours
-            .iter()
-            .enumerate()
-            .filter(|(_, c)| c.is_none())
-            .filter_map(|(i, _)| {
-                let (face, rest) = (i / (n * n), i % (n * n));
-                let (row, col) = (rest / n, rest % n);
-                let mut sum = [0.0f32; 3];
-                let mut count = 0.0f32;
-                for dr in -1i64..=1 {
-                    for dc in -1i64..=1 {
-                        let (r, c) = (row as i64 + dr, col as i64 + dc);
-                        if r < 0 || c < 0 || r >= n as i64 || c >= n as i64 {
-                            continue;
-                        }
-                        if let Some(rgb) = colours[face * n * n + r as usize * n + c as usize] {
-                            (0..3).for_each(|k| sum[k] += rgb[k]);
-                            count += 1.0;
-                        }
-                    }
-                }
-                (count > 0.0).then(|| (i, sum.map(|v| v / count)))
-            })
-            .collect();
+        let mut ring: Vec<(usize, [f32; 3])> = Vec::new();
+        for i in 0..colours.len() {
+            if i.is_multiple_of(n) {
+                checkpoint.checkpoint().await;
+            }
+            if colours[i].is_none()
+                && let Some(rgb) = mean_beside(&colours, n, i)
+            {
+                ring.push((i, rgb));
+            }
+        }
         for (i, rgb) in ring {
             colours[i] = Some(rgb);
         }
     }
     let mut out = Vec::with_capacity(colours.len() * 4);
-    for c in &colours {
+    for (i, c) in colours.iter().enumerate() {
+        if i.is_multiple_of(n) {
+            checkpoint.checkpoint().await;
+        }
         let (alpha, rgb) = match c {
             Some(c) => (255, *c),
             None => (0, [0.2; 3]),
@@ -145,8 +137,29 @@ pub fn paint_texels(biomes: &GlobeBiomes) -> Vec<u8> {
         let [r, g, b, _] = Srgba::from(LinearRgba::rgb(rgb[0], rgb[1], rgb[2])).to_u8_array();
         out.extend_from_slice(&[r, g, b, alpha]);
     }
-    mark_varied(&mut out, n);
+    mark_varied(&mut out, n, checkpoint).await;
     out
+}
+
+/// The mean of the colours beside texel `i` on its face of `n` × `n`, if any has one.
+fn mean_beside(colours: &[Option<[f32; 3]>], n: usize, i: usize) -> Option<[f32; 3]> {
+    let (face, rest) = (i / (n * n), i % (n * n));
+    let (row, col) = (rest / n, rest % n);
+    let mut sum = [0.0f32; 3];
+    let mut count = 0.0f32;
+    for dr in -1i64..=1 {
+        for dc in -1i64..=1 {
+            let (r, c) = (row as i64 + dr, col as i64 + dc);
+            if r < 0 || c < 0 || r >= n as i64 || c >= n as i64 {
+                continue;
+            }
+            if let Some(rgb) = colours[face * n * n + r as usize * n + c as usize] {
+                (0..3).for_each(|k| sum[k] += rgb[k]);
+                count += 1.0;
+            }
+        }
+    }
+    (count > 0.0).then(|| sum.map(|v| v / count))
 }
 
 /// How far (texels, on the face) a painted texel's neighbourhood must hold its colour alone for
@@ -162,28 +175,31 @@ pub const PAINT_VARIED_ALPHA: u8 = 254;
 /// read of the cube is whole (every tap 255), every texel the warped read could reach holds
 /// that one colour, so `globe.wesl` reads it unwarped and skips the warp's nine noise octaves
 /// (Plan B step 6: the warp was a third of the handoff's GPU time).
-fn mark_varied(texels: &mut [u8], n: usize) {
+async fn mark_varied(texels: &mut [u8], n: usize, checkpoint: &mut impl Checkpoint) {
     let r = PAINT_UNIFORM_RINGS as i64;
     let px = |t: &[u8], i: usize| [t[4 * i], t[4 * i + 1], t[4 * i + 2], t[4 * i + 3]];
-    let varied: Vec<usize> = (0..texels.len() / 4)
-        .filter(|&i| {
-            let here = px(texels, i);
-            if here[3] != 255 {
-                return false;
-            }
-            let (face, rest) = (i / (n * n), i % (n * n));
-            let (row, col) = ((rest / n) as i64, (rest % n) as i64);
-            (-r..=r).any(|dr| {
-                (-r..=r).any(|dc| {
-                    let (y, x) = (row + dr, col + dc);
-                    if y < 0 || x < 0 || y >= n as i64 || x >= n as i64 {
-                        return true;
-                    }
-                    px(texels, face * n * n + y as usize * n + x as usize) != here
-                })
+    let is_varied = |texels: &[u8], i: usize| {
+        let here = px(texels, i);
+        if here[3] != 255 {
+            return false;
+        }
+        let (face, rest) = (i / (n * n), i % (n * n));
+        let (row, col) = ((rest / n) as i64, (rest % n) as i64);
+        (-r..=r).any(|dr| {
+            (-r..=r).any(|dc| {
+                let (y, x) = (row + dr, col + dc);
+                if y < 0 || x < 0 || y >= n as i64 || x >= n as i64 {
+                    return true;
+                }
+                px(texels, face * n * n + y as usize * n + x as usize) != here
             })
         })
-        .collect();
+    };
+    let mut varied: Vec<usize> = Vec::new();
+    for row in 0..texels.len() / 4 / n {
+        checkpoint.checkpoint().await;
+        varied.extend((row * n..(row + 1) * n).filter(|&i| is_varied(texels, i)));
+    }
     for i in varied {
         texels[4 * i + 3] = PAINT_VARIED_ALPHA;
     }
@@ -304,9 +320,10 @@ pub(super) fn follow_dive_sun(
     }
 }
 
-/// Builds the nearest stop's paint once its water pass is cached with its inputs (on the async
-/// compute pool), uploads it when ready, and keeps the materials' paint strength in step with
-/// the time and the camera's altitude.
+/// Builds the nearest stop's paint once its water is drawn and its water pass is cached with its
+/// inputs, uploads it when ready, and keeps the materials' paint strength in step with the time
+/// and the camera's altitude. It waits for the water so that the web never runs both builds'
+/// slices in one frame.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn sync_paint(
     time: Res<GlobeTime>,
@@ -323,11 +340,14 @@ pub(super) fn sync_paint(
     let stop = nearest_stop(age);
     take_built_paint(&mut scene.paint, &mut images);
     // A build for another stop is dropped (which cancels it).
-    if scene.paint.task.as_ref().is_some_and(|(s, _)| *s != stop) {
-        scene.paint.task = None;
+    if scene.paint.build.as_ref().is_some_and(|b| b.stop() != stop) {
+        scene.paint.build = None;
     }
-    if scene.paint.stop != Some(stop) && scene.paint.task.is_none() {
-        scene.paint.task = start_paint(cache.as_deref(), stop);
+    if scene.paint.stop != Some(stop)
+        && scene.paint.build.is_none()
+        && scene.water.stop == Some(stop)
+    {
+        scene.paint.build = start_paint(cache.as_deref(), stop);
     }
     let altitude_km = active_altitude_km(&cameras);
     let strength = shown_paint(scene.paint.stop, stop, features.paint, age, altitude_km);
@@ -338,14 +358,14 @@ pub(super) fn sync_paint(
 
 /// Uploads a finished paint build.
 fn take_built_paint(paint: &mut PaintImages, images: &mut Assets<Image>) {
-    let Some((built, task)) = &mut paint.task else {
+    let Some(build) = &mut paint.build else {
         return;
     };
-    let Some(result) = bevy::tasks::futures::check_ready(task) else {
+    let built = build.stop();
+    let Some(result) = build.poll() else {
         return;
     };
-    let built = *built;
-    paint.task = None;
+    paint.build = None;
     if let Some(texels) = result
         && let Some(mut slot) = images.get_mut(&paint.cube)
     {
@@ -359,16 +379,12 @@ fn take_built_paint(paint: &mut PaintImages, images: &mut Assets<Image>) {
 }
 
 /// Starts building a stop's paint once its water pass is cached with its inputs.
-fn start_paint(
-    cache: Option<&HydroCache>,
-    stop: YearsBp,
-) -> Option<(YearsBp, Task<Option<Vec<u8>>>)> {
+fn start_paint(cache: Option<&HydroCache>, stop: YearsBp) -> Option<StopBuild<Option<Vec<u8>>>> {
     let (hydro, inputs) = cache?.with_inputs(stop)?;
-    let task = AsyncComputeTaskPool::get().spawn(async move {
-        let biomes = inputs.globe_biomes(&hydro, PAINT_N)?;
-        Some(paint_texels(&biomes))
-    });
-    Some((stop, task))
+    Some(StopBuild::start(stop, |mut slice| async move {
+        let biomes = inputs.globe_biomes(&hydro, PAINT_N, &mut slice).await?;
+        Some(paint_texels(&biomes, &mut slice).await)
+    }))
 }
 
 /// The active globe camera's height above the surface (infinite with none active).
@@ -464,7 +480,7 @@ mod tests {
             era: VegetationEra::Modern,
             biomes: b,
         };
-        let t = paint_texels(&biomes);
+        let t = bevy::tasks::block_on(paint_texels(&biomes, &mut ()));
         let alpha = |row: usize, col: usize| t[(row * n + col) * 4 + 3];
         let r = PAINT_UNIFORM_RINGS;
         // Deep inside each half: whole.
@@ -495,7 +511,7 @@ mod tests {
             era: VegetationEra::Modern,
             biomes: b,
         };
-        let t = paint_texels(&biomes);
+        let t = bevy::tasks::block_on(paint_texels(&biomes, &mut ()));
         assert_eq!(t.len(), 6 * 16 * 4);
         let px = |row: usize, col: usize| &t[(row * 4 + col) * 4..(row * 4 + col) * 4 + 4];
         let land = px(0, 1);

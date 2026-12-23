@@ -195,6 +195,14 @@ fn joint_bounds() -> [f64; 4] {
     })
 }
 
+/// The `y` range (the sine of the latitude) of render directions that can lie on a historical
+/// lake: a cheap test before [`level_at`] for a caller walking the whole globe.
+pub fn y_band() -> std::ops::RangeInclusive<f64> {
+    let [_, s, _, n] = joint_bounds();
+    // Wider than the rounding of a direction to degrees and back.
+    s.to_radians().sin() - 1e-9..=n.to_radians().sin() + 1e-9
+}
+
 /// Samples the active historical lake at `(lat, lon)` in `year`.
 /// Water samples (`shore_m < 0.0`) beat nearby bank samples; among water samples, the highest
 /// surface elevation wins.
@@ -237,6 +245,17 @@ mod tests {
         let lakes = shipped();
         assert!(lakes.len() >= 11);
         assert!(lakes.iter().any(|l| l.id == "texcoco-pre-1650"));
+    }
+
+    #[test]
+    fn every_historical_lake_lies_in_the_y_band() {
+        let band = y_band();
+        for lake in shipped() {
+            for [lat, lon] in &lake.ring {
+                let dir = crate::geo::geo_to_render(crate::geo::latlon_to_geo(*lat, *lon));
+                assert!(band.contains(&dir.0.normalize().y), "{} at {lat}", lake.id);
+            }
+        }
     }
 
     #[test]

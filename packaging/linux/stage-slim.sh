@@ -13,7 +13,7 @@ python3 "$here/../native_downloads.py" "$full/$assets"
 python3 "$here/../fetch_historical.py" --check "$full/$assets"
 python3 "$here/../fetch_modern.py" --check "$full/$assets"
 mkdir "$slim"
-# Keep survey metadata, dated roads, piers and industry.
+# Keep survey metadata, dated roads, piers, districts and industry.
 tar -C "$full" --exclude="./$assets/tables" --exclude="./$assets/data/tiles/*.tfgrid" \
   --exclude="./$assets/railways/*.rail" --exclude="./$assets/modern-buildings/*.ohb" \
   --exclude="./$assets/modern-roads/*.rds" --exclude="./$assets/modern-streets/*.sds" \
@@ -33,6 +33,7 @@ test -z "$(find "$slim/$assets/modern-streets" -name '*.sds' -print -quit)"
 test -f "$slim/$assets/osm-roads/0.rds"
 test -f "$slim/$assets/historical-roads/0.rds"
 test -f "$slim/$assets/modern-piers/0.ohb"
+test -f "$slim/$assets/today-districts/0.tdp"
 test -f "$slim/$assets/ohm-industry/0.ohb"
 test -z "$(find "$slim/$assets/data/tiles" "$slim/$assets/railways" \( -name '*.tfgrid' -o -name '*.rail' \) -print -quit)"
 cat >>"$slim/share/doc/time-fly/README" <<'README'

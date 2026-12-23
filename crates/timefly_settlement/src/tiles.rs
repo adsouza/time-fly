@@ -58,7 +58,8 @@ use crate::meshes::{carthage_court, courtyard_share, height_scale};
 use crate::reach::BUILDING_BLOCK_RANGE_M;
 use crate::reach::{BUILDING_FULL_RANGE_M, CITY_NEAR_RANGE_M};
 pub use crate::reach::{
-    CHUNK_KEEP_M, CHUNK_LOAD_M, STREET_KEEP_M, STREET_LOAD_M, TileDetail, wanted_detail,
+    CHUNK_KEEP_M, CHUNK_LOAD_M, STREET_BLOCK_DETAIL_M, STREET_KEEP_M, STREET_LOAD_M, TileDetail,
+    wanted_detail,
 };
 use crate::reach::{SETTLEMENT_TILE_M, SITE_REACH_M};
 
@@ -884,12 +885,15 @@ struct Placement {
     /// A district generated for a recorded city.
     city: bool,
     carthage: bool,
+    /// How its street blocks' houses stand ([`timefly_core::settlement::city::fabric`]).
+    grain: timefly_core::settlement::city::fabric::Grain,
 }
 
 impl Placement {
     /// The seating of `site`'s layout in `climate`.
     fn of_site(site: &Site, climate: Climate) -> Placement {
         Placement {
+            grain: timefly_core::settlement::city::site_grain(site),
             kit: site.kit,
             climate,
             style: site.style,
@@ -1003,9 +1007,9 @@ impl Placement {
     fn seed(&self, b: &Building, band: Band) -> u32 {
         match band {
             Band::CityBlock => {
-                let g = timefly_core::settlement::city::fabric::grain(self.style);
-                let packed = g.fill == timefly_core::settlement::city::fabric::Fill::Packed;
-                city_block_seed(building_seed(b), g.house_m, packed)
+                let packed =
+                    self.grain.fill == timefly_core::settlement::city::fabric::Fill::Packed;
+                city_block_seed(building_seed(b), self.grain.house_m, packed)
             }
             _ => building_seed(b),
         }
@@ -2309,6 +2313,7 @@ impl TileJob {
                     city: false,
                     kit: host_kit,
                     style: host_style,
+                    grain: timefly_core::settlement::city::fabric::grain(host_style),
                     urban: true,
                     carthage: false,
                     platform_top_m: None,
@@ -2393,6 +2398,7 @@ impl TileJob {
                 city: false,
                 kit,
                 style: Style::Metro,
+                grain: timefly_core::settlement::city::fabric::grain(Style::Metro),
                 urban: true,
                 carthage: false,
                 platform_top_m: None,

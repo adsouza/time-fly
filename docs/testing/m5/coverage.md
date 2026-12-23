@@ -45,6 +45,13 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   people a built hectare or more (GHS-POP at 1991 and Present: Karachi, Mumbai, Dhaka, Delhi)
   builds from the dense family (`metro-dense`, `fabric::District::dense`): small blocks packed
   with flat-roofed walk-ups painted pale, not the metro's terraces of brick under dark roofs.
+- **Europe's town houses** (`settlement::europe`): from 1501 to 1970 the market towns and towns of
+  Europe, and of its settlers in eastern North America and Australia, build their own country's
+  town houses in place of the timber, stone and modern families: `georgian-brick` (Britain and
+  Ireland from 1667, the settlers' towns), `canal-brick` (the Low Countries and the Hanse's
+  ports) and `european-town` (timber-framed houses until each country's own begin, then France's
+  under mansards, central Europe's under steep tile, the south's under low tile). Villages keep
+  the row's family.
 - **South Asia from 1000 BCE** (`settlement::south_asia`): from 1000 BCE (after the Harappan
   towns, through the Mauryas, Guptas and Cholas) to 1858 the Indus rows
   (`india`, `indus-valley`) build with the South Asian mud, thatch and country tile family. The

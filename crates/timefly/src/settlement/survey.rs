@@ -12,7 +12,6 @@ use bevy::{
     prelude::*,
 };
 
-use super::meshes::SurveyWalls;
 use super::tiles::{SettlementSource, SettlementTileKey};
 use crate::scene::RoadDecks;
 use timefly_core::deep_time::YearCe;
@@ -347,7 +346,7 @@ pub(super) fn draw(
         for face in &solids.surfaces {
             face.draw(origin, &mut colours, &mut shore);
         }
-        let mut facades = SurveyWalls::default();
+        let mut facades = Facades::default();
         let mut solid_colours = HashMap::new();
         for solid in &solids.buildings {
             solid.draw(origin, &mut solid_colours, &mut facades, &mut obstacles)
@@ -391,8 +390,12 @@ pub(super) fn draw(
                 ChildOf(chunk),
             ));
         }
-        if let Some(mesh) = facades.finish() {
-            let kit = super::kits::shipped_kits().kits.for_family("metro");
+        for (kit, walls) in facades {
+            let Some(mesh) = walls.finish() else {
+                continue;
+            };
+            let metro = || super::kits::shipped_kits().kits.for_family("metro");
+            let kit = kit.unwrap_or_else(metro);
             commands.spawn((
                 Mesh3d(meshes.add(mesh)),
                 MeshMaterial3d(assets.material(kit).clone()),

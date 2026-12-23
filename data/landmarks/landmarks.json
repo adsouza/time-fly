@@ -146840,6 +146840,4226 @@
           ]
         }
       ]
+    },
+    {
+      "id": "deyue-pavilion",
+      "outside_city": true,
+      "rank": 1475,
+      "group": "deyue-pavilion",
+      "name": "Deyue Pavilion, Black Dragon Pool, Lijiang",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        26.887474,
+        100.233401
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          174,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.887474,
+          100.233402
+        ],
+        "rect": [
+          300,
+          260
+        ],
+        "yaw_deg": 104,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the park round the pool"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1876,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "deyue-pavilion",
+            "phase": "pavilion"
+          },
+          "caption": "a house for looking at the moon twice, once up and once down",
+          "top_m": 21.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Black_Dragon_Pool (the pool of 1737, and the pavilion, burnt in 1950 and rebuilt in 1963)",
+            "https://whc.unesco.org/en/list/811",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, which one source puts in the Ming; the storeys' sizes; the pool's shore, simplified"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "deyue-pavilion",
+            "phase": "burnt"
+          },
+          "caption": "it burnt down in the middle of a lake",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Black_Dragon_Pool (the pool of 1737, and the pavilion, burnt in 1950 and rebuilt in 1963)",
+            "https://whc.unesco.org/en/list/811",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the bare floor that was left"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "deyue-pavilion",
+            "phase": "pavilion"
+          },
+          "caption": "back again, and on a clear morning a snow mountain stands on its head in the water",
+          "top_m": 21.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Black_Dragon_Pool (the pool of 1737, and the pavilion, burnt in 1950 and rebuilt in 1963)",
+            "https://whc.unesco.org/en/list/811",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' sizes; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tianluokeng-tulou",
+      "outside_city": true,
+      "rank": 1476,
+      "group": "tianluokeng-tulou",
+      "name": "Tianluokeng Tulou Cluster",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        24.5869,
+        117.056
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          218,
+          134
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 868,
+        "shoulder_m": 12
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            420,
+            160,
+            1030.3,
+            270
+          ],
+          [
+            220,
+            320,
+            989.9,
+            270
+          ],
+          [
+            -180,
+            380,
+            950.4,
+            270
+          ],
+          [
+            480,
+            -120,
+            1021.7,
+            200
+          ],
+          [
+            60,
+            500,
+            915.3,
+            150
+          ],
+          [
+            -360,
+            300,
+            909.9,
+            150
+          ],
+          [
+            540,
+            20,
+            1008.2,
+            150
+          ],
+          [
+            460,
+            -280,
+            962.2,
+            150
+          ],
+          [
+            320,
+            320,
+            1022.0,
+            110
+          ],
+          [
+            240,
+            20,
+            933.5,
+            110
+          ],
+          [
+            40,
+            100,
+            873.4,
+            150
+          ],
+          [
+            220,
+            540,
+            923.2,
+            110
+          ],
+          [
+            440,
+            400,
+            936.7,
+            110
+          ],
+          [
+            -500,
+            140,
+            863.6,
+            110
+          ],
+          [
+            -120,
+            60,
+            866.5,
+            80
+          ],
+          [
+            320,
+            -60,
+            943.7,
+            110
+          ],
+          [
+            340,
+            -220,
+            947.2,
+            80
+          ],
+          [
+            360,
+            460,
+            936.6,
+            110
+          ],
+          [
+            -520,
+            40,
+            857.7,
+            110
+          ],
+          [
+            460,
+            60,
+            1035.2,
+            80
+          ],
+          [
+            -60,
+            440,
+            938.0,
+            80
+          ],
+          [
+            60,
+            160,
+            902.6,
+            60
+          ],
+          [
+            -120,
+            -40,
+            866.5,
+            80
+          ],
+          [
+            -300,
+            360,
+            937.8,
+            80
+          ],
+          [
+            580,
+            -100,
+            999.8,
+            80
+          ],
+          [
+            -480,
+            -140,
+            856.5,
+            80
+          ],
+          [
+            -280,
+            180,
+            871.5,
+            60
+          ],
+          [
+            560,
+            -220,
+            973.2,
+            60
+          ],
+          [
+            140,
+            580,
+            901.5,
+            60
+          ],
+          [
+            400,
+            260,
+            1021.6,
+            60
+          ],
+          [
+            420,
+            -220,
+            982.6,
+            60
+          ],
+          [
+            180,
+            -60,
+            888.9,
+            45
+          ],
+          [
+            20,
+            280,
+            904.4,
+            80
+          ],
+          [
+            300,
+            540,
+            915.5,
+            60
+          ],
+          [
+            -420,
+            400,
+            864.1,
+            60
+          ],
+          [
+            500,
+            -60,
+            1027.1,
+            80
+          ],
+          [
+            480,
+            120,
+            1038.6,
+            60
+          ],
+          [
+            180,
+            100,
+            901.9,
+            32
+          ],
+          [
+            320,
+            -160,
+            931.7,
+            60
+          ],
+          [
+            420,
+            340,
+            964.9,
+            60
+          ],
+          [
+            120,
+            140,
+            898.1,
+            32
+          ],
+          [
+            240,
+            -100,
+            907.4,
+            60
+          ],
+          [
+            420,
+            -420,
+            918.2,
+            80
+          ],
+          [
+            -240,
+            220,
+            896.3,
+            60
+          ],
+          [
+            640,
+            -60,
+            953.2,
+            45
+          ],
+          [
+            320,
+            -380,
+            911.9,
+            60
+          ],
+          [
+            -60,
+            -80,
+            866.3,
+            45
+          ],
+          [
+            -540,
+            -100,
+            846.2,
+            80
+          ],
+          [
+            20,
+            200,
+            885.4,
+            60
+          ],
+          [
+            420,
+            0,
+            1003.6,
+            45
+          ],
+          [
+            140,
+            520,
+            920.6,
+            60
+          ],
+          [
+            440,
+            220,
+            1041.0,
+            45
+          ],
+          [
+            -80,
+            80,
+            866.3,
+            60
+          ],
+          [
+            300,
+            40,
+            953.6,
+            60
+          ],
+          [
+            600,
+            -180,
+            964.6,
+            45
+          ],
+          [
+            280,
+            500,
+            932.9,
+            60
+          ],
+          [
+            -260,
+            400,
+            952.7,
+            45
+          ],
+          [
+            -480,
+            380,
+            840.9,
+            60
+          ],
+          [
+            360,
+            400,
+            960.8,
+            45
+          ],
+          [
+            -240,
+            140,
+            855.1,
+            60
+          ],
+          [
+            580,
+            -280,
+            935.0,
+            45
+          ],
+          [
+            520,
+            340,
+            934.5,
+            60
+          ],
+          [
+            480,
+            -220,
+            986.3,
+            60
+          ],
+          [
+            -120,
+            440,
+            949.4,
+            60
+          ],
+          [
+            360,
+            0,
+            963.3,
+            60
+          ],
+          [
+            0,
+            -80,
+            866.3,
+            45
+          ],
+          [
+            120,
+            180,
+            924.8,
+            45
+          ],
+          [
+            20,
+            380,
+            905.4,
+            80
+          ],
+          [
+            -460,
+            60,
+            861.8,
+            45
+          ],
+          [
+            -100,
+            -80,
+            866.3,
+            45
+          ],
+          [
+            180,
+            480,
+            933.2,
+            80
+          ],
+          [
+            560,
+            -160,
+            999.8,
+            45
+          ],
+          [
+            20,
+            140,
+            886.1,
+            32
+          ],
+          [
+            300,
+            420,
+            961.5,
+            45
+          ],
+          [
+            460,
+            180,
+            1041.5,
+            45
+          ],
+          [
+            340,
+            260,
+            1016.4,
+            60
+          ],
+          [
+            160,
+            120,
+            897.9,
+            32
+          ],
+          [
+            160,
+            80,
+            883.0,
+            32
+          ],
+          [
+            100,
+            140,
+            897.4,
+            32
+          ],
+          [
+            -380,
+            400,
+            884.3,
+            45
+          ],
+          [
+            380,
+            -180,
+            965.7,
+            45
+          ],
+          [
+            -600,
+            100,
+            837.6,
+            80
+          ],
+          [
+            -440,
+            220,
+            856.6,
+            45
+          ],
+          [
+            160,
+            620,
+            884.4,
+            45
+          ],
+          [
+            -120,
+            20,
+            866.5,
+            45
+          ],
+          [
+            640,
+            -140,
+            944.4,
+            32
+          ],
+          [
+            280,
+            -200,
+            914.0,
+            32
+          ],
+          [
+            -580,
+            -40,
+            838.8,
+            80
+          ],
+          [
+            620,
+            -20,
+            967.8,
+            45
+          ],
+          [
+            -200,
+            420,
+            961.3,
+            32
+          ],
+          [
+            220,
+            100,
+            925.9,
+            45
+          ],
+          [
+            180,
+            -20,
+            895.8,
+            32
+          ],
+          [
+            80,
+            420,
+            922.2,
+            45
+          ],
+          [
+            140,
+            0,
+            872.7,
+            45
+          ],
+          [
+            -420,
+            -180,
+            849.8,
+            45
+          ],
+          [
+            640,
+            -100,
+            951.5,
+            32
+          ],
+          [
+            480,
+            340,
+            946.6,
+            45
+          ],
+          [
+            620,
+            -220,
+            933.6,
+            32
+          ],
+          [
+            -400,
+            440,
+            853.3,
+            45
+          ],
+          [
+            -340,
+            160,
+            843.0,
+            45
+          ],
+          [
+            -40,
+            380,
+            922.8,
+            32
+          ],
+          [
+            -280,
+            220,
+            895.1,
+            32
+          ],
+          [
+            640,
+            100,
+            934.6,
+            32
+          ],
+          [
+            420,
+            -180,
+            996.4,
+            32
+          ],
+          [
+            100,
+            620,
+            872.1,
+            45
+          ],
+          [
+            560,
+            -60,
+            1014.7,
+            32
+          ],
+          [
+            520,
+            80,
+            1020.4,
+            32
+          ],
+          [
+            480,
+            0,
+            1020.3,
+            45
+          ],
+          [
+            400,
+            380,
+            956.4,
+            32
+          ],
+          [
+            280,
+            -240,
+            908.4,
+            32
+          ],
+          [
+            40,
+            -80,
+            866.4,
+            45
+          ],
+          [
+            660,
+            -20,
+            934.7,
+            32
+          ],
+          [
+            340,
+            -420,
+            908.7,
+            60
+          ],
+          [
+            320,
+            -280,
+            911.9,
+            45
+          ],
+          [
+            -220,
+            400,
+            958.6,
+            45
+          ],
+          [
+            540,
+            -200,
+            987.9,
+            32
+          ],
+          [
+            260,
+            80,
+            943.8,
+            32
+          ],
+          [
+            160,
+            60,
+            882.0,
+            32
+          ],
+          [
+            280,
+            -400,
+            905.8,
+            32
+          ],
+          [
+            620,
+            140,
+            941.2,
+            32
+          ],
+          [
+            540,
+            -280,
+            950.1,
+            45
+          ],
+          [
+            600,
+            -240,
+            939.4,
+            32
+          ],
+          [
+            -160,
+            420,
+            959.2,
+            32
+          ],
+          [
+            140,
+            -40,
+            872.7,
+            32
+          ],
+          [
+            160,
+            160,
+            921.0,
+            45
+          ],
+          [
+            -340,
+            420,
+            894.8,
+            32
+          ],
+          [
+            280,
+            460,
+            942.1,
+            45
+          ],
+          [
+            -500,
+            320,
+            834.4,
+            60
+          ],
+          [
+            380,
+            20,
+            978.8,
+            32
+          ],
+          [
+            120,
+            420,
+            938.2,
+            32
+          ],
+          [
+            340,
+            560,
+            895.4,
+            32
+          ],
+          [
+            0,
+            160,
+            882.6,
+            32
+          ],
+          [
+            -300,
+            120,
+            841.8,
+            45
+          ],
+          [
+            -480,
+            240,
+            839.1,
+            45
+          ],
+          [
+            -440,
+            20,
+            844.9,
+            32
+          ],
+          [
+            460,
+            140,
+            1046.6,
+            32
+          ],
+          [
+            -140,
+            -80,
+            861.7,
+            32
+          ],
+          [
+            40,
+            320,
+            912.7,
+            45
+          ],
+          [
+            60,
+            200,
+            898.8,
+            45
+          ],
+          [
+            400,
+            320,
+            985.9,
+            32
+          ],
+          [
+            400,
+            220,
+            1032.4,
+            32
+          ],
+          [
+            -20,
+            480,
+            915.5,
+            32
+          ],
+          [
+            -200,
+            160,
+            860.3,
+            45
+          ],
+          [
+            60,
+            380,
+            916.4,
+            45
+          ],
+          [
+            280,
+            400,
+            980.6,
+            32
+          ],
+          [
+            560,
+            -320,
+            929.1,
+            32
+          ],
+          [
+            200,
+            -40,
+            903.9,
+            32
+          ],
+          [
+            -80,
+            400,
+            940.8,
+            45
+          ],
+          [
+            440,
+            300,
+            978.9,
+            32
+          ],
+          [
+            600,
+            -40,
+            984.9,
+            32
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          24.5869,
+          117.056
+        ],
+        "rect": [
+          420,
+          340
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the terraced and wooded slope round the houses"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1796,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tianluokeng-tulou",
+            "phase": "first"
+          },
+          "caption": "one square house, one front door, and all your cousins inside",
+          "top_m": 13.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tianluokeng_Tulou_cluster (the five houses and their years; Buyun, burnt by bandits in 1936 and rebuilt in 1953)",
+            "https://whc.unesco.org/en/list/1113",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the house's insides; the small houses and fields round it"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tianluokeng-tulou",
+            "phase": "burnt"
+          },
+          "caption": "bandits burnt the square one; its new neighbours are round, with no corners to hide behind",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tianluokeng_Tulou_cluster (the five houses and their years; Buyun, burnt by bandits in 1936 and rebuilt in 1953)",
+            "https://whc.unesco.org/en/list/1113",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: how much of the walls was left; that the round Hechang house stood by this date"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tianluokeng-tulou",
+            "phase": "now"
+          },
+          "caption": "four dishes and a soup, for a very hungry giant",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tianluokeng_Tulou_cluster (the five houses and their years; Buyun, burnt by bandits in 1936 and rebuilt in 1953)",
+            "https://whc.unesco.org/en/list/1113",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the gates' places; the small houses and fields between them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zili-towers",
+      "outside_city": true,
+      "rank": 1477,
+      "group": "zili-towers",
+      "name": "Zili Village Towers, Kaiping",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        22.3776,
+        112.5741
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          162,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "zili-towers",
+            "phase": "begun"
+          },
+          "caption": "uncles in America send money home, and bandits hear about it",
+          "top_m": 27.7,
+          "sources": [
+            "https://www.maigoo.com/citiao/150624.html (Zili village: its towers, their names, years and storeys)",
+            "https://whc.unesco.org/en/list/1112",
+            "Builder's estimates: drawn as in 1925 at every date of this stage"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zili-towers",
+            "phase": "now"
+          },
+          "caption": "ten towers among the rice, each with a different hat",
+          "top_m": 27.7,
+          "sources": [
+            "https://www.maigoo.com/citiao/150624.html (Zili village: its towers, their names, years and storeys)",
+            "https://whc.unesco.org/en/list/1112",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which crown belongs to which tower; the ponds and fields; more towers and villas stand here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hongcun-south-lake",
+      "outside_city": true,
+      "rank": 1478,
+      "group": "hongcun-south-lake",
+      "name": "South Lake, Hongcun",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        29.90388,
+        117.987444
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          210,
+          174
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1607,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hongcun-south-lake",
+            "phase": "lake"
+          },
+          "caption": "a pond shaped like a bow, dug in case of fire; the road over it is the arrow",
+          "top_m": 11.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hongcun (the village of 1131 and its water)",
+            "https://www.maigoo.com/citiao/304079.html (the South Lake, dug in 1607 in the shape of a bow; the academy of 1814; the painted bridge)",
+            "https://whc.unesco.org/en/list/1002",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' places and sizes; the six small schools"
+          ]
+        },
+        {
+          "from": 1814,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hongcun-south-lake",
+            "phase": "now"
+          },
+          "caption": "six schools became one, with a gate like a bird about to go",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hongcun (the village of 1131 and its water)",
+            "https://www.maigoo.com/citiao/304079.html (the South Lake, dug in 1607 in the shape of a bow; the academy of 1814; the painted bridge)",
+            "https://whc.unesco.org/en/list/1002",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' places and sizes; the academy's plan; the bridge, which was rebuilt in 1986"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruins-of-st-pauls",
+      "outside_city": true,
+      "rank": 1479,
+      "group": "ruins-of-st-pauls",
+      "name": "Ruins of St Paul's, Macao",
+      "category": "religious sites",
+      "anchor": [
+        22.197502,
+        113.54086
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          66,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1640,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ruins-of-st-pauls",
+            "phase": "church"
+          },
+          "caption": "one of the biggest churches in Asia, with a seven-headed dragon on its front",
+          "top_m": 36.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_Saint_Paul%27s (built from 1602 to 1640, burnt on 26 January 1835; the 68 steps)",
+            "https://whc.unesco.org/en/list/1110",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: everything behind the front; the bell tower; the hill's height"
+          ]
+        },
+        {
+          "from": 1835,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ruins-of-st-pauls",
+            "phase": "front"
+          },
+          "caption": "a fire, in a typhoon; the front door is still open",
+          "top_m": 36.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruins_of_Saint_Paul%27s (built from 1602 to 1640, burnt on 26 January 1835; the 68 steps)",
+            "https://whc.unesco.org/en/list/1110",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' heights between the known total and width; the landings of the steps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bagua-mansion",
+      "outside_city": true,
+      "rank": 1480,
+      "group": "bagua-mansion",
+      "name": "Bagua Mansion, Kulangsu",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        24.450126,
+        118.063234
+      ],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [
+          86,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1907,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "bagua-mansion",
+            "phase": "begun"
+          },
+          "caption": "a doctor draws a palace for a rich man, and the rich man runs out of money",
+          "top_m": 29.1,
+          "sources": [
+            "https://www.kulangsuisland.org/?p=1225 (the Bagua Mansion: drawn in 1907 by John Otte for Lin Heshou, who went bankrupt before it was done; the organ museum)",
+            "https://whc.unesco.org/en/list/1541",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how far it had got; drawn as one state until 1930"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bagua-mansion",
+            "phase": "now"
+          },
+          "caption": "a red dome with eight sides; the house is full of organs now",
+          "top_m": 29.1,
+          "sources": [
+            "https://www.kulangsuisland.org/?p=1225 (the Bagua Mansion: drawn in 1907 by John Otte for Lin Heshou, who went bankrupt before it was done; the organ museum)",
+            "https://whc.unesco.org/en/list/1541",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year it was finished; the storeys' heights; the columns' number and places; the stairs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaiyuan-twin-pagodas",
+      "outside_city": true,
+      "rank": 1481,
+      "group": "kaiyuan-twin-pagodas",
+      "name": "Kaiyuan Temple and its Twin Pagodas, Quanzhou",
+      "category": "religious sites",
+      "anchor": [
+        24.9168,
+        118.580887
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          244,
+          144
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 865,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaiyuan-twin-pagodas",
+            "phase": "wood"
+          },
+          "caption": "two towers of wood, a long way from any fire engine",
+          "top_m": 44.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaiyuan_Temple_(Quanzhou) (the temple of 685 or 686; its pagodas of 865 and 917, their heights, and the stone of 1238; the late Ming hall)",
+            "https://whc.unesco.org/en/list/1561",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the wooden towers' look and height; the west one was built only in 917; the hall and galleries of this date"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaiyuan-twin-pagodas",
+            "phase": "stone"
+          },
+          "caption": "stone this time, cut to look like wood; look for the monkey",
+          "top_m": 48.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaiyuan_Temple_(Quanzhou) (the temple of 685 or 686; its pagodas of 865 and 917, their heights, and the stone of 1238; the late Ming hall)",
+            "https://whc.unesco.org/en/list/1561",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' heights between the known totals; the court's trees and small towers; the hall as it is since the Ming"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tangya-archway",
+      "outside_city": true,
+      "rank": 1482,
+      "group": "tangya-archway",
+      "name": "Tangya Archway, Tusi Sites",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        29.6909,
+        109.005
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          74,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 601,
+        "shoulder_m": 10
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -320,
+            160,
+            687.8,
+            270
+          ],
+          [
+            -400,
+            -80,
+            670.4,
+            200
+          ],
+          [
+            -140,
+            -500,
+            672.0,
+            150
+          ],
+          [
+            -220,
+            400,
+            649.1,
+            270
+          ],
+          [
+            -460,
+            80,
+            687.0,
+            80
+          ],
+          [
+            -200,
+            -60,
+            642.0,
+            150
+          ],
+          [
+            -280,
+            -500,
+            646.4,
+            150
+          ],
+          [
+            -80,
+            160,
+            639.6,
+            110
+          ],
+          [
+            -460,
+            160,
+            685.0,
+            80
+          ],
+          [
+            -440,
+            20,
+            685.8,
+            110
+          ],
+          [
+            0,
+            -480,
+            635.3,
+            110
+          ],
+          [
+            -100,
+            280,
+            652.2,
+            110
+          ],
+          [
+            -420,
+            380,
+            637.4,
+            110
+          ],
+          [
+            -140,
+            100,
+            652.1,
+            80
+          ],
+          [
+            -380,
+            -220,
+            646.8,
+            80
+          ],
+          [
+            -120,
+            -360,
+            629.1,
+            80
+          ],
+          [
+            -480,
+            300,
+            638.5,
+            60
+          ],
+          [
+            20,
+            280,
+            622.7,
+            110
+          ],
+          [
+            -360,
+            280,
+            680.9,
+            60
+          ],
+          [
+            -120,
+            40,
+            636.4,
+            45
+          ],
+          [
+            -400,
+            100,
+            692.1,
+            110
+          ],
+          [
+            -420,
+            200,
+            688.9,
+            60
+          ],
+          [
+            -500,
+            100,
+            679.0,
+            45
+          ],
+          [
+            -480,
+            240,
+            645.2,
+            60
+          ],
+          [
+            -80,
+            -500,
+            672.5,
+            60
+          ],
+          [
+            -440,
+            -180,
+            662.2,
+            60
+          ],
+          [
+            -40,
+            -600,
+            623.7,
+            110
+          ],
+          [
+            -480,
+            -60,
+            672.6,
+            60
+          ],
+          [
+            -260,
+            -140,
+            641.5,
+            80
+          ],
+          [
+            -220,
+            280,
+            662.6,
+            80
+          ],
+          [
+            20,
+            380,
+            619.6,
+            80
+          ],
+          [
+            -340,
+            380,
+            652.9,
+            80
+          ],
+          [
+            -40,
+            -380,
+            619.7,
+            110
+          ],
+          [
+            -380,
+            -440,
+            631.3,
+            80
+          ],
+          [
+            -300,
+            280,
+            674.8,
+            60
+          ],
+          [
+            -200,
+            -380,
+            625.5,
+            60
+          ],
+          [
+            -500,
+            20,
+            672.1,
+            32
+          ],
+          [
+            -460,
+            -380,
+            625.0,
+            60
+          ],
+          [
+            -420,
+            300,
+            648.1,
+            60
+          ],
+          [
+            -80,
+            40,
+            611.9,
+            32
+          ],
+          [
+            -140,
+            0,
+            638.1,
+            60
+          ],
+          [
+            -500,
+            340,
+            624.4,
+            45
+          ],
+          [
+            -500,
+            200,
+            655.0,
+            32
+          ],
+          [
+            -500,
+            -20,
+            669.3,
+            32
+          ],
+          [
+            -320,
+            -140,
+            656.8,
+            45
+          ],
+          [
+            -500,
+            140,
+            670.6,
+            32
+          ],
+          [
+            -480,
+            -220,
+            630.2,
+            45
+          ],
+          [
+            -80,
+            -100,
+            613.1,
+            45
+          ],
+          [
+            -480,
+            -120,
+            660.9,
+            60
+          ],
+          [
+            60,
+            -340,
+            615.9,
+            110
+          ],
+          [
+            -340,
+            -480,
+            647.5,
+            60
+          ],
+          [
+            -60,
+            -440,
+            644.5,
+            45
+          ],
+          [
+            -400,
+            260,
+            673.4,
+            32
+          ],
+          [
+            -140,
+            180,
+            645.6,
+            60
+          ],
+          [
+            -100,
+            -60,
+            619.1,
+            32
+          ],
+          [
+            -180,
+            -620,
+            624.0,
+            45
+          ],
+          [
+            -80,
+            -20,
+            610.1,
+            32
+          ],
+          [
+            -80,
+            -400,
+            632.4,
+            45
+          ],
+          [
+            -280,
+            -80,
+            649.7,
+            80
+          ],
+          [
+            -80,
+            80,
+            620.8,
+            32
+          ],
+          [
+            -200,
+            -180,
+            624.2,
+            32
+          ],
+          [
+            -240,
+            0,
+            648.9,
+            80
+          ],
+          [
+            -180,
+            120,
+            659.6,
+            45
+          ],
+          [
+            -120,
+            -160,
+            616.3,
+            45
+          ],
+          [
+            -80,
+            -560,
+            647.5,
+            45
+          ],
+          [
+            -340,
+            -260,
+            627.6,
+            45
+          ],
+          [
+            -500,
+            60,
+            674.8,
+            45
+          ],
+          [
+            -160,
+            300,
+            657.4,
+            60
+          ],
+          [
+            -220,
+            -600,
+            628.1,
+            45
+          ],
+          [
+            20,
+            180,
+            611.5,
+            45
+          ],
+          [
+            0,
+            100,
+            606.3,
+            32
+          ],
+          [
+            -500,
+            -180,
+            634.3,
+            32
+          ],
+          [
+            -160,
+            40,
+            640.6,
+            45
+          ],
+          [
+            -460,
+            220,
+            667.5,
+            32
+          ],
+          [
+            -180,
+            -340,
+            621.7,
+            45
+          ],
+          [
+            -80,
+            20,
+            610.4,
+            32
+          ],
+          [
+            -140,
+            -620,
+            625.2,
+            45
+          ],
+          [
+            -80,
+            -460,
+            662.9,
+            32
+          ],
+          [
+            -20,
+            220,
+            621.9,
+            45
+          ],
+          [
+            -320,
+            -180,
+            640.5,
+            32
+          ],
+          [
+            620,
+            60,
+            610.2,
+            45
+          ],
+          [
+            0,
+            -280,
+            613.6,
+            45
+          ],
+          [
+            -160,
+            240,
+            650.8,
+            45
+          ],
+          [
+            -420,
+            -160,
+            667.5,
+            32
+          ],
+          [
+            -440,
+            -240,
+            629.7,
+            32
+          ],
+          [
+            -380,
+            240,
+            679.1,
+            32
+          ],
+          [
+            -440,
+            480,
+            610.8,
+            32
+          ],
+          [
+            -420,
+            240,
+            673.0,
+            32
+          ],
+          [
+            -280,
+            320,
+            660.9,
+            45
+          ],
+          [
+            -420,
+            -380,
+            624.6,
+            32
+          ],
+          [
+            -300,
+            -20,
+            656.0,
+            45
+          ],
+          [
+            -180,
+            -160,
+            623.4,
+            45
+          ],
+          [
+            100,
+            380,
+            608.1,
+            45
+          ],
+          [
+            -460,
+            -440,
+            619.1,
+            60
+          ],
+          [
+            -100,
+            -600,
+            631.7,
+            32
+          ],
+          [
+            -420,
+            -60,
+            680.3,
+            32
+          ],
+          [
+            -200,
+            100,
+            662.9,
+            32
+          ],
+          [
+            -80,
+            -140,
+            610.7,
+            45
+          ],
+          [
+            -440,
+            260,
+            653.4,
+            32
+          ],
+          [
+            -440,
+            -140,
+            666.6,
+            45
+          ],
+          [
+            60,
+            -560,
+            612.6,
+            110
+          ],
+          [
+            20,
+            140,
+            609.4,
+            32
+          ],
+          [
+            -60,
+            -60,
+            605.6,
+            32
+          ],
+          [
+            -320,
+            -400,
+            624.8,
+            32
+          ],
+          [
+            -460,
+            460,
+            611.7,
+            32
+          ],
+          [
+            -80,
+            480,
+            628.2,
+            45
+          ],
+          [
+            240,
+            -540,
+            610.4,
+            32
+          ],
+          [
+            -20,
+            340,
+            622.5,
+            80
+          ],
+          [
+            -40,
+            -540,
+            635.1,
+            32
+          ],
+          [
+            -380,
+            320,
+            654.2,
+            32
+          ],
+          [
+            80,
+            340,
+            611.7,
+            32
+          ],
+          [
+            -500,
+            380,
+            614.2,
+            45
+          ],
+          [
+            -200,
+            -580,
+            638.3,
+            32
+          ],
+          [
+            -180,
+            -400,
+            632.1,
+            32
+          ],
+          [
+            -460,
+            -100,
+            668.9,
+            32
+          ],
+          [
+            -200,
+            220,
+            659.1,
+            32
+          ],
+          [
+            -60,
+            60,
+            606.5,
+            32
+          ],
+          [
+            -280,
+            20,
+            656.5,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          29.69036,
+          109.005
+        ],
+        "rect": [
+          420,
+          420
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the overgrown streets of the seat and the wood behind it"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1624,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tangya-archway",
+            "phase": "town"
+          },
+          "caption": "the emperor said thank you with a gate",
+          "top_m": 12.3,
+          "sources": [
+            "https://www.maigoo.com/citiao/142717.html (Tangya: the gate of 1624, 7.15 m high and 8.4 m wide, the stone horses of 1611, the seat from 1355 to 1735)",
+            "https://whc.unesco.org/en/list/1474",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the gate's exact place and bearing; the houses behind it; the horses' places"
+          ]
+        },
+        {
+          "from": 1735,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tangya-archway",
+            "phase": "now"
+          },
+          "caption": "the lords were sent away; the gate still says who lives here",
+          "top_m": 7.8,
+          "sources": [
+            "https://www.maigoo.com/citiao/142717.html (Tangya: the gate of 1624, 7.15 m high and 8.4 m wide, the stone horses of 1611, the seat from 1355 to 1735)",
+            "https://whc.unesco.org/en/list/1474",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the gate's exact place and bearing; the walls left of the houses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jingdezhen-imperial-kiln",
+      "outside_city": true,
+      "rank": 1483,
+      "group": "jingdezhen-imperial-kiln",
+      "name": "Imperial Kiln, Jingdezhen",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        29.298022,
+        117.201372
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          70,
+          106
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1369,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jingdezhen-imperial-kiln",
+            "phase": "kilns"
+          },
+          "caption": "every pot for the emperor; the ones with a wobble get smashed and buried",
+          "top_m": 19.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jingdezhen_porcelain (the imperial kilns of 1369 at Pearl Hill; faulty pieces broken on the spot; the egg-shaped kiln of the late Ming with its 19 m chimney)",
+            "https://whc.unesco.org/en/list/1765",
+            "Builder's estimates: the kilns' number, shape and places; such kilns came only late in the Ming, and rebels wrecked the works in the 1850s, but it is drawn as one state until 1911"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "jingdezhen-imperial-kiln",
+            "phase": null
+          },
+          "caption": "no emperor, no emperor's pots",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jingdezhen_porcelain (the imperial kilns of 1369 at Pearl Hill; faulty pieces broken on the spot; the egg-shaped kiln of the late Ming with its 19 m chimney)",
+            "https://whc.unesco.org/en/list/1765",
+            "Builder's estimates: that nothing of the kilns showed; other buildings stood here since"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jingdezhen-imperial-kiln",
+            "phase": "museum"
+          },
+          "caption": "eight brick tunnels like kilns that somebody left open at both ends",
+          "top_m": 9.6,
+          "sources": [
+            "https://mooool.com/en?p=271176 (the Imperial Kiln Museum: eight brick vaults running north and south, 2020)",
+            "https://whc.unesco.org/en/list/1765",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the vaults' sizes, order and places, and the museum's exact place in the kiln park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duoyishu-terraces",
+      "outside_city": true,
+      "rank": 1484,
+      "group": "duoyishu-terraces",
+      "name": "Duoyishu Rice Terraces, Honghe Hani",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        23.0918,
+        102.796
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1948,
+        "shoulder_m": 12
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -420,
+            0,
+            2131.7,
+            350
+          ],
+          [
+            -200,
+            400,
+            2099.7,
+            270
+          ],
+          [
+            80,
+            400,
+            2047.5,
+            270
+          ],
+          [
+            -180,
+            -440,
+            2054.4,
+            270
+          ],
+          [
+            -400,
+            280,
+            2111.8,
+            200
+          ],
+          [
+            -360,
+            -280,
+            2056.3,
+            270
+          ],
+          [
+            40,
+            -480,
+            2037.6,
+            200
+          ],
+          [
+            -60,
+            520,
+            2056.3,
+            150
+          ],
+          [
+            -40,
+            220,
+            2007.5,
+            110
+          ],
+          [
+            260,
+            400,
+            2005.1,
+            110
+          ],
+          [
+            -80,
+            -220,
+            2000.6,
+            110
+          ],
+          [
+            -380,
+            440,
+            2055.1,
+            110
+          ],
+          [
+            0,
+            320,
+            2057.5,
+            110
+          ],
+          [
+            -140,
+            0,
+            1992.9,
+            80
+          ],
+          [
+            240,
+            -420,
+            1977.3,
+            150
+          ],
+          [
+            40,
+            140,
+            1948.1,
+            150
+          ],
+          [
+            260,
+            500,
+            1973.1,
+            80
+          ],
+          [
+            -140,
+            200,
+            2003.2,
+            80
+          ],
+          [
+            -320,
+            360,
+            2117.1,
+            110
+          ],
+          [
+            -480,
+            160,
+            2107.6,
+            110
+          ],
+          [
+            -540,
+            260,
+            2052.6,
+            80
+          ],
+          [
+            140,
+            -320,
+            1974.9,
+            150
+          ],
+          [
+            60,
+            -180,
+            1962.8,
+            80
+          ],
+          [
+            -240,
+            220,
+            2043.3,
+            110
+          ],
+          [
+            260,
+            300,
+            1968.4,
+            80
+          ],
+          [
+            -160,
+            -240,
+            2021.6,
+            80
+          ],
+          [
+            -480,
+            400,
+            2032.7,
+            60
+          ],
+          [
+            20,
+            -260,
+            1977.6,
+            110
+          ],
+          [
+            -60,
+            -600,
+            2008.2,
+            80
+          ],
+          [
+            280,
+            -300,
+            1964.8,
+            80
+          ],
+          [
+            340,
+            460,
+            1932.7,
+            80
+          ],
+          [
+            20,
+            620,
+            1967.2,
+            60
+          ],
+          [
+            220,
+            -540,
+            1973.1,
+            80
+          ],
+          [
+            200,
+            420,
+            2028.5,
+            60
+          ],
+          [
+            100,
+            -20,
+            1946.7,
+            80
+          ],
+          [
+            -100,
+            280,
+            2037.6,
+            80
+          ],
+          [
+            -120,
+            460,
+            2082.2,
+            80
+          ],
+          [
+            140,
+            -160,
+            1948.7,
+            110
+          ],
+          [
+            340,
+            320,
+            1930.3,
+            80
+          ],
+          [
+            -520,
+            340,
+            2038.0,
+            60
+          ],
+          [
+            60,
+            240,
+            2007.4,
+            60
+          ],
+          [
+            -580,
+            180,
+            2045.4,
+            60
+          ],
+          [
+            -60,
+            -480,
+            2050.6,
+            80
+          ],
+          [
+            220,
+            560,
+            1949.9,
+            60
+          ],
+          [
+            -40,
+            -300,
+            1999.7,
+            60
+          ],
+          [
+            80,
+            600,
+            1964.4,
+            60
+          ],
+          [
+            -160,
+            -160,
+            1993.4,
+            45
+          ],
+          [
+            0,
+            -180,
+            1972.7,
+            45
+          ],
+          [
+            -420,
+            220,
+            2119.8,
+            60
+          ],
+          [
+            -300,
+            460,
+            2073.4,
+            60
+          ],
+          [
+            -160,
+            140,
+            1982.8,
+            32
+          ],
+          [
+            80,
+            300,
+            2045.4,
+            60
+          ],
+          [
+            -80,
+            340,
+            2060.7,
+            80
+          ],
+          [
+            100,
+            60,
+            1946.7,
+            60
+          ],
+          [
+            -140,
+            620,
+            1978.2,
+            45
+          ],
+          [
+            200,
+            480,
+            2000.8,
+            60
+          ],
+          [
+            -500,
+            -160,
+            2078.6,
+            60
+          ],
+          [
+            -180,
+            20,
+            2024.0,
+            32
+          ],
+          [
+            -500,
+            280,
+            2077.8,
+            45
+          ],
+          [
+            -100,
+            140,
+            1956.3,
+            45
+          ],
+          [
+            -180,
+            -20,
+            2024.0,
+            32
+          ],
+          [
+            -440,
+            380,
+            2061.8,
+            45
+          ],
+          [
+            -80,
+            -560,
+            2028.7,
+            45
+          ],
+          [
+            -40,
+            420,
+            2057.3,
+            80
+          ],
+          [
+            -180,
+            560,
+            2030.5,
+            45
+          ],
+          [
+            -560,
+            -240,
+            2025.1,
+            60
+          ],
+          [
+            -480,
+            0,
+            2145.1,
+            45
+          ],
+          [
+            -40,
+            640,
+            1962.4,
+            45
+          ],
+          [
+            180,
+            380,
+            2033.9,
+            60
+          ],
+          [
+            320,
+            540,
+            1922.3,
+            45
+          ],
+          [
+            20,
+            -620,
+            1988.4,
+            45
+          ],
+          [
+            -480,
+            80,
+            2125.8,
+            45
+          ],
+          [
+            -200,
+            -180,
+            2015.3,
+            45
+          ],
+          [
+            280,
+            580,
+            1921.8,
+            45
+          ],
+          [
+            -460,
+            440,
+            2017.5,
+            45
+          ],
+          [
+            -260,
+            260,
+            2064.0,
+            45
+          ],
+          [
+            360,
+            380,
+            1924.7,
+            45
+          ],
+          [
+            -500,
+            -120,
+            2099.4,
+            45
+          ],
+          [
+            20,
+            -320,
+            1990.7,
+            45
+          ],
+          [
+            360,
+            -320,
+            1945.1,
+            45
+          ],
+          [
+            -300,
+            520,
+            2035.9,
+            32
+          ],
+          [
+            220,
+            320,
+            1989.7,
+            45
+          ],
+          [
+            -40,
+            -560,
+            2027.8,
+            45
+          ],
+          [
+            180,
+            -600,
+            1963.7,
+            60
+          ],
+          [
+            -600,
+            240,
+            2009.1,
+            45
+          ],
+          [
+            -480,
+            340,
+            2062.7,
+            45
+          ],
+          [
+            -580,
+            300,
+            2009.7,
+            32
+          ],
+          [
+            -100,
+            40,
+            1970.8,
+            32
+          ],
+          [
+            -180,
+            600,
+            1991.3,
+            32
+          ],
+          [
+            180,
+            600,
+            1937.8,
+            45
+          ],
+          [
+            -100,
+            640,
+            1962.2,
+            32
+          ],
+          [
+            -260,
+            500,
+            2063.4,
+            45
+          ],
+          [
+            -260,
+            440,
+            2096.0,
+            45
+          ],
+          [
+            -520,
+            -240,
+            2040.6,
+            45
+          ],
+          [
+            80,
+            560,
+            1989.2,
+            45
+          ],
+          [
+            -560,
+            -180,
+            2044.3,
+            45
+          ],
+          [
+            40,
+            180,
+            1959.7,
+            32
+          ],
+          [
+            -200,
+            140,
+            2005.9,
+            45
+          ],
+          [
+            -440,
+            -180,
+            2071.7,
+            45
+          ],
+          [
+            -60,
+            120,
+            1949.2,
+            110
+          ],
+          [
+            -560,
+            -300,
+            2006.1,
+            45
+          ],
+          [
+            -340,
+            520,
+            2018.4,
+            32
+          ],
+          [
+            140,
+            620,
+            1936.6,
+            45
+          ],
+          [
+            -220,
+            540,
+            2039.8,
+            32
+          ],
+          [
+            -400,
+            -500,
+            1985.9,
+            45
+          ],
+          [
+            -460,
+            120,
+            2118.7,
+            45
+          ],
+          [
+            180,
+            -500,
+            1986.3,
+            80
+          ],
+          [
+            100,
+            -80,
+            1946.7,
+            60
+          ],
+          [
+            180,
+            540,
+            1973.3,
+            32
+          ],
+          [
+            -140,
+            580,
+            2017.0,
+            32
+          ],
+          [
+            380,
+            -280,
+            1939.0,
+            60
+          ],
+          [
+            -100,
+            -280,
+            2007.6,
+            60
+          ],
+          [
+            -120,
+            -580,
+            2015.1,
+            45
+          ],
+          [
+            -300,
+            200,
+            2063.6,
+            45
+          ],
+          [
+            -580,
+            120,
+            2059.1,
+            45
+          ],
+          [
+            -100,
+            -20,
+            1979.6,
+            32
+          ],
+          [
+            -520,
+            -320,
+            2018.4,
+            45
+          ],
+          [
+            100,
+            -640,
+            1966.2,
+            45
+          ],
+          [
+            0,
+            -140,
+            1955.9,
+            32
+          ],
+          [
+            -80,
+            620,
+            1981.2,
+            32
+          ],
+          [
+            -180,
+            520,
+            2056.6,
+            45
+          ],
+          [
+            260,
+            220,
+            1927.9,
+            60
+          ],
+          [
+            -480,
+            260,
+            2093.3,
+            32
+          ],
+          [
+            -500,
+            -80,
+            2114.0,
+            45
+          ],
+          [
+            60,
+            -340,
+            1987.3,
+            60
+          ],
+          [
+            -540,
+            -120,
+            2080.9,
+            45
+          ],
+          [
+            -260,
+            400,
+            2110.3,
+            45
+          ],
+          [
+            -200,
+            0,
+            2034.5,
+            32
+          ],
+          [
+            -140,
+            540,
+            2047.0,
+            45
+          ],
+          [
+            260,
+            460,
+            1987.1,
+            45
+          ],
+          [
+            -560,
+            320,
+            2017.0,
+            32
+          ],
+          [
+            -480,
+            40,
+            2136.3,
+            32
+          ],
+          [
+            -20,
+            -660,
+            1966.7,
+            32
+          ],
+          [
+            -600,
+            -200,
+            2016.9,
+            32
+          ],
+          [
+            -380,
+            180,
+            2097.8,
+            45
+          ],
+          [
+            -140,
+            120,
+            1962.9,
+            32
+          ],
+          [
+            -220,
+            580,
+            2002.1,
+            32
+          ],
+          [
+            240,
+            -280,
+            1967.7,
+            32
+          ],
+          [
+            -480,
+            -40,
+            2133.9,
+            32
+          ],
+          [
+            -200,
+            -260,
+            2031.1,
+            60
+          ],
+          [
+            -360,
+            540,
+            1991.0,
+            32
+          ],
+          [
+            100,
+            340,
+            2050.3,
+            45
+          ],
+          [
+            -280,
+            540,
+            2024.5,
+            32
+          ],
+          [
+            -560,
+            160,
+            2064.7,
+            32
+          ],
+          [
+            -220,
+            280,
+            2058.3,
+            45
+          ],
+          [
+            60,
+            -640,
+            1971.7,
+            32
+          ],
+          [
+            320,
+            500,
+            1935.8,
+            32
+          ],
+          [
+            260,
+            340,
+            1987.0,
+            32
+          ],
+          [
+            160,
+            580,
+            1953.1,
+            32
+          ],
+          [
+            40,
+            580,
+            1984.7,
+            32
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          23.0918,
+          102.796
+        ],
+        "rect": [
+          700,
+          700
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the terraced slope, kept clear of other houses"
+        ]
+      },
+      "stages": [
+        {
+          "from": 750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "duoyishu-terraces",
+            "phase": "now"
+          },
+          "caption": "people cut a mountain into plates and filled every one with sky",
+          "top_m": 41.4,
+          "sources": [
+            "https://whc.unesco.org/en/list/1111",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, from the 1,300 years that UNESCO gives; the terraces' number, height and curves; the houses' number and places; drawn full of water, as in winter, at every date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wengji-village",
+      "outside_city": true,
+      "rank": 1485,
+      "group": "wengji-village",
+      "name": "Wengji Village, Jingmai Mountain",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        22.1737,
+        99.999
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          190,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1352,
+        "shoulder_m": 14
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            100,
+            420,
+            1481.3,
+            270
+          ],
+          [
+            -100,
+            480,
+            1438.1,
+            150
+          ],
+          [
+            -100,
+            -20,
+            1351.0,
+            150
+          ],
+          [
+            -380,
+            260,
+            1371.7,
+            150
+          ],
+          [
+            -120,
+            160,
+            1363.8,
+            110
+          ],
+          [
+            -60,
+            -120,
+            1350.5,
+            110
+          ],
+          [
+            -280,
+            400,
+            1380.6,
+            150
+          ],
+          [
+            -60,
+            240,
+            1390.1,
+            110
+          ],
+          [
+            540,
+            140,
+            1394.1,
+            110
+          ],
+          [
+            40,
+            220,
+            1407.5,
+            80
+          ],
+          [
+            500,
+            240,
+            1399.6,
+            110
+          ],
+          [
+            -120,
+            320,
+            1389.5,
+            110
+          ],
+          [
+            0,
+            540,
+            1454.6,
+            110
+          ],
+          [
+            -220,
+            560,
+            1387.5,
+            110
+          ],
+          [
+            80,
+            -120,
+            1350.5,
+            60
+          ],
+          [
+            -120,
+            600,
+            1401.7,
+            80
+          ],
+          [
+            480,
+            340,
+            1399.9,
+            110
+          ],
+          [
+            120,
+            220,
+            1408.9,
+            60
+          ],
+          [
+            60,
+            500,
+            1485.4,
+            60
+          ],
+          [
+            -140,
+            80,
+            1351.7,
+            80
+          ],
+          [
+            20,
+            -120,
+            1350.5,
+            60
+          ],
+          [
+            560,
+            40,
+            1375.2,
+            110
+          ],
+          [
+            -500,
+            220,
+            1333.5,
+            80
+          ],
+          [
+            100,
+            -60,
+            1351.0,
+            60
+          ],
+          [
+            -420,
+            400,
+            1351.4,
+            80
+          ],
+          [
+            -40,
+            620,
+            1406.0,
+            60
+          ],
+          [
+            120,
+            460,
+            1494.5,
+            60
+          ],
+          [
+            -20,
+            180,
+            1379.8,
+            32
+          ],
+          [
+            -120,
+            380,
+            1408.0,
+            60
+          ],
+          [
+            120,
+            160,
+            1369.6,
+            32
+          ],
+          [
+            -200,
+            260,
+            1360.8,
+            60
+          ],
+          [
+            -500,
+            320,
+            1334.8,
+            60
+          ],
+          [
+            60,
+            280,
+            1437.5,
+            60
+          ],
+          [
+            380,
+            380,
+            1393.6,
+            150
+          ],
+          [
+            -120,
+            -120,
+            1347.6,
+            45
+          ],
+          [
+            -20,
+            120,
+            1351.8,
+            200
+          ],
+          [
+            40,
+            620,
+            1419.0,
+            45
+          ],
+          [
+            -320,
+            500,
+            1372.7,
+            60
+          ],
+          [
+            140,
+            280,
+            1437.6,
+            45
+          ],
+          [
+            -60,
+            340,
+            1413.0,
+            45
+          ],
+          [
+            -20,
+            480,
+            1460.3,
+            45
+          ],
+          [
+            100,
+            600,
+            1426.2,
+            45
+          ],
+          [
+            0,
+            -160,
+            1345.2,
+            45
+          ],
+          [
+            80,
+            180,
+            1379.8,
+            32
+          ],
+          [
+            0,
+            160,
+            1366.0,
+            32
+          ],
+          [
+            -180,
+            380,
+            1383.7,
+            60
+          ],
+          [
+            220,
+            340,
+            1440.3,
+            45
+          ],
+          [
+            100,
+            0,
+            1351.0,
+            45
+          ],
+          [
+            -140,
+            220,
+            1373.9,
+            45
+          ],
+          [
+            0,
+            260,
+            1407.2,
+            60
+          ],
+          [
+            -180,
+            580,
+            1397.7,
+            45
+          ],
+          [
+            260,
+            340,
+            1420.2,
+            45
+          ],
+          [
+            0,
+            640,
+            1403.9,
+            45
+          ],
+          [
+            -380,
+            480,
+            1357.5,
+            60
+          ],
+          [
+            -120,
+            -160,
+            1335.5,
+            32
+          ],
+          [
+            140,
+            160,
+            1369.2,
+            32
+          ],
+          [
+            140,
+            320,
+            1459.9,
+            45
+          ],
+          [
+            120,
+            -120,
+            1347.6,
+            32
+          ],
+          [
+            40,
+            480,
+            1487.6,
+            45
+          ],
+          [
+            -560,
+            180,
+            1313.0,
+            45
+          ],
+          [
+            180,
+            440,
+            1475.8,
+            45
+          ],
+          [
+            80,
+            560,
+            1448.5,
+            45
+          ],
+          [
+            -40,
+            180,
+            1379.3,
+            32
+          ],
+          [
+            -240,
+            480,
+            1382.6,
+            80
+          ],
+          [
+            300,
+            540,
+            1400.4,
+            60
+          ],
+          [
+            180,
+            320,
+            1450.7,
+            32
+          ],
+          [
+            -100,
+            -200,
+            1332.3,
+            45
+          ],
+          [
+            -380,
+            380,
+            1362.3,
+            45
+          ],
+          [
+            560,
+            80,
+            1385.8,
+            45
+          ],
+          [
+            80,
+            640,
+            1405.3,
+            32
+          ],
+          [
+            -80,
+            580,
+            1414.3,
+            45
+          ],
+          [
+            100,
+            520,
+            1472.0,
+            32
+          ],
+          [
+            400,
+            260,
+            1383.5,
+            45
+          ],
+          [
+            60,
+            160,
+            1366.0,
+            32
+          ],
+          [
+            340,
+            500,
+            1397.4,
+            80
+          ],
+          [
+            500,
+            60,
+            1377.6,
+            45
+          ],
+          [
+            -320,
+            320,
+            1374.6,
+            45
+          ],
+          [
+            180,
+            240,
+            1399.7,
+            32
+          ],
+          [
+            -80,
+            380,
+            1418.5,
+            45
+          ],
+          [
+            100,
+            260,
+            1427.5,
+            45
+          ],
+          [
+            500,
+            -20,
+            1364.6,
+            45
+          ],
+          [
+            600,
+            220,
+            1381.0,
+            45
+          ],
+          [
+            -320,
+            560,
+            1362.6,
+            45
+          ],
+          [
+            240,
+            480,
+            1437.5,
+            32
+          ],
+          [
+            180,
+            200,
+            1378.5,
+            32
+          ],
+          [
+            -460,
+            220,
+            1348.4,
+            32
+          ],
+          [
+            -60,
+            480,
+            1449.4,
+            45
+          ],
+          [
+            180,
+            280,
+            1424.2,
+            32
+          ],
+          [
+            140,
+            620,
+            1410.4,
+            32
+          ],
+          [
+            -180,
+            620,
+            1386.7,
+            32
+          ],
+          [
+            -460,
+            320,
+            1347.2,
+            32
+          ],
+          [
+            -380,
+            420,
+            1361.7,
+            45
+          ],
+          [
+            -560,
+            300,
+            1318.7,
+            45
+          ],
+          [
+            60,
+            600,
+            1429.5,
+            32
+          ],
+          [
+            280,
+            520,
+            1410.8,
+            32
+          ],
+          [
+            220,
+            460,
+            1450.9,
+            32
+          ],
+          [
+            -520,
+            160,
+            1316.6,
+            32
+          ],
+          [
+            80,
+            480,
+            1493.4,
+            32
+          ],
+          [
+            -180,
+            540,
+            1398.3,
+            45
+          ],
+          [
+            -40,
+            300,
+            1403.9,
+            32
+          ],
+          [
+            -220,
+            100,
+            1335.8,
+            32
+          ],
+          [
+            100,
+            -100,
+            1351.0,
+            32
+          ],
+          [
+            40,
+            660,
+            1395.0,
+            32
+          ],
+          [
+            -460,
+            180,
+            1333.9,
+            32
+          ],
+          [
+            -100,
+            -100,
+            1351.0,
+            32
+          ],
+          [
+            140,
+            580,
+            1429.4,
+            32
+          ],
+          [
+            480,
+            440,
+            1395.5,
+            45
+          ],
+          [
+            620,
+            80,
+            1373.6,
+            45
+          ],
+          [
+            200,
+            360,
+            1453.3,
+            32
+          ],
+          [
+            -180,
+            220,
+            1357.4,
+            45
+          ],
+          [
+            220,
+            420,
+            1452.6,
+            32
+          ],
+          [
+            160,
+            180,
+            1375.3,
+            32
+          ],
+          [
+            -320,
+            460,
+            1377.5,
+            45
+          ],
+          [
+            580,
+            280,
+            1385.5,
+            45
+          ],
+          [
+            20,
+            520,
+            1469.0,
+            32
+          ],
+          [
+            120,
+            640,
+            1402.2,
+            32
+          ],
+          [
+            -160,
+            260,
+            1370.4,
+            32
+          ],
+          [
+            180,
+            480,
+            1464.7,
+            32
+          ],
+          [
+            -220,
+            40,
+            1331.2,
+            32
+          ],
+          [
+            -480,
+            360,
+            1334.9,
+            32
+          ],
+          [
+            260,
+            500,
+            1423.0,
+            32
+          ],
+          [
+            -360,
+            460,
+            1366.2,
+            32
+          ],
+          [
+            120,
+            540,
+            1454.0,
+            32
+          ],
+          [
+            -120,
+            560,
+            1410.7,
+            32
+          ],
+          [
+            -40,
+            440,
+            1443.0,
+            32
+          ],
+          [
+            260,
+            540,
+            1411.4,
+            32
+          ],
+          [
+            100,
+            40,
+            1351.0,
+            32
+          ],
+          [
+            -220,
+            300,
+            1360.3,
+            32
+          ],
+          [
+            -300,
+            540,
+            1370.9,
+            32
+          ],
+          [
+            300,
+            360,
+            1402.5,
+            32
+          ],
+          [
+            0,
+            500,
+            1464.0,
+            32
+          ],
+          [
+            300,
+            480,
+            1405.8,
+            32
+          ],
+          [
+            -100,
+            340,
+            1401.2,
+            32
+          ],
+          [
+            -220,
+            200,
+            1342.9,
+            32
+          ],
+          [
+            400,
+            220,
+            1375.9,
+            32
+          ],
+          [
+            -580,
+            220,
+            1308.8,
+            32
+          ],
+          [
+            220,
+            500,
+            1440.5,
+            32
+          ],
+          [
+            20,
+            160,
+            1366.0,
+            32
+          ],
+          [
+            440,
+            460,
+            1395.7,
+            60
+          ],
+          [
+            560,
+            220,
+            1393.2,
+            45
+          ],
+          [
+            -560,
+            260,
+            1315.0,
+            32
+          ],
+          [
+            -200,
+            420,
+            1383.9,
+            45
+          ],
+          [
+            -140,
+            -220,
+            1322.7,
+            32
+          ],
+          [
+            520,
+            80,
+            1383.7,
+            32
+          ],
+          [
+            -360,
+            540,
+            1354.7,
+            32
+          ],
+          [
+            -480,
+            240,
+            1341.9,
+            32
+          ],
+          [
+            -220,
+            340,
+            1370.7,
+            32
+          ],
+          [
+            -440,
+            200,
+            1348.6,
+            32
+          ],
+          [
+            -20,
+            -120,
+            1350.5,
+            32
+          ],
+          [
+            100,
+            300,
+            1447.0,
+            32
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          22.1737,
+          99.999
+        ],
+        "rect": [
+          440,
+          460
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the tea forest round the village"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wengji-village",
+            "phase": "thatched"
+          },
+          "caption": "tea under the big trees, and people over the pigs",
+          "top_m": 27.7,
+          "sources": [
+            "https://www.news.cn/politics/20241230/ed4a92f8a6ad4c9f8214f35a17baba33/c.html (30 December 2024: Wengji, its houses, its temple and its cypress)",
+            "https://whc.unesco.org/en/list/1665",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year; that the houses stood where today's do; the thatch"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wengji-village",
+            "phase": "now"
+          },
+          "caption": "every roof has a tea leaf at each end; the cypress is older than all of it",
+          "top_m": 27.7,
+          "sources": [
+            "https://www.news.cn/politics/20241230/ed4a92f8a6ad4c9f8214f35a17baba33/c.html (30 December 2024: Wengji, its houses, its temple and its cypress)",
+            "https://whc.unesco.org/en/list/1665",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year when tiles replaced thatch; the houses' heights; the temple's place"
+          ]
+        }
+      ]
     }
   ]
 }

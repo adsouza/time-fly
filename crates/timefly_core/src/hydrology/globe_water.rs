@@ -31,6 +31,7 @@ use super::params::APRON_RIVER_MIN_DISCHARGE_M3S;
 use super::{Down, EraHydrology, HydroGraph, hydraulic_geometry};
 use crate::cube::dir_to_texel;
 use crate::geo::RenderDir;
+use crate::work::Checkpoint;
 
 /// The level of a lattice node on no lake (m): far below any ground, and exact in `f16`.
 pub const NO_LAKE_M: f32 = -60_000.0;
@@ -63,6 +64,11 @@ pub const RIVER_MEANDER_LEVELS: u32 = 3;
 
 /// How far a meander's midpoint moves across its run, at most, as a share of the run's length.
 pub const RIVER_MEANDER_SHARE: f64 = 0.22;
+
+/// Lattice nodes, and river nodes, segments or runs, between two of [`GlobeWater::build_sliced`]'s checkpoints:
+/// a small part of a millisecond each.
+const CHECK_NODES: usize = 4096;
+const CHECK_SEGMENTS: usize = 64;
 
 /// The era's water, packed for the globe shader.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -101,14 +107,15 @@ pub fn bucket_of(dir: RenderDir, bucket_n: u32) -> u32 {
 impl GlobeWater {
     /// Packs `hydro`'s lakes and its rivers of at least [`APRON_RIVER_MIN_DISCHARGE_M3S`].
     pub fn build(hydro: &EraHydrology) -> GlobeWater {
-        Self::build_at(hydro, None)
+        futures_lite::future::block_on(Self::build_sliced(hydro, None, &mut ()))
     }
 
     /// Packs `hydro`'s lakes (including dated historical lakes when `hydro.data_lakes` and
     /// `year` is supplied) and its rivers of at least [`APRON_RIVER_MIN_DISCHARGE_M3S`].
-    pub fn build_at(
+    pub async fn build_sliced(
         hydro: &EraHydrology,
         year: Option<crate::deep_time::CalendarYear>,
+        checkpoint: &mut impl Checkpoint,
     ) -> GlobeWater {
         let lattice = hydro.lattice;
         let n = lattice.n;
@@ -121,17 +128,26 @@ impl GlobeWater {
         if hydro.data_lakes
             && let Some(year) = year
         {
+            let band = super::historical_lakes::y_band();
             for (node, slot) in lake_levels.iter_mut().enumerate() {
-                let (lat, lon) =
-                    crate::geo::geo_to_latlon(crate::geo::render_to_geo(lattice.dir(node as u32)));
+                if node.is_multiple_of(CHECK_NODES) {
+                    checkpoint.checkpoint().await;
+                }
+                let dir = lattice.dir(node as u32);
+                if !band.contains(&dir.0.normalize().y) {
+                    continue;
+                }
+                let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
                 if let Some(level_m) = super::historical_lakes::level_at(lat, lon, year) {
                     *slot = (*slot).max(level_m);
                 }
             }
         }
-        let chains = river_chains(hydro);
+        checkpoint.checkpoint().await;
+        let chains = river_chains(hydro, checkpoint).await;
         let mut points: Vec<[f32; 4]> = Vec::new();
         for chain in &chains {
+            checkpoint.checkpoint().await;
             let smooth = smooth_chain(&meander(chain), RIVER_SMOOTHING_ROUNDS);
             for (k, (dir, half)) in smooth.iter().enumerate() {
                 let last = k + 1 == smooth.len();
@@ -141,8 +157,9 @@ impl GlobeWater {
             }
         }
         let bucket_n = bucket_size(n);
-        let index = bucket_index(&points, bucket_n);
-        let runs = run_caps(&points);
+        let index = bucket_index(&points, bucket_n, checkpoint).await;
+        checkpoint.checkpoint().await;
+        let runs = run_caps(&points, checkpoint).await;
         GlobeWater {
             lake_n: n,
             lake_levels,
@@ -221,7 +238,10 @@ type ChainPoint = (DVec3, f64, bool);
 /// confluence, down to the next confluence or the water it ends in. A source at or next to a
 /// lake's exit starts on the lake (its footprint node by the exit, then the exit), so a lake's
 /// outflow leaves its shore.
-fn river_chains(hydro: &EraHydrology) -> Vec<Vec<ChainPoint>> {
+async fn river_chains(
+    hydro: &EraHydrology,
+    checkpoint: &mut impl Checkpoint,
+) -> Vec<Vec<ChainPoint>> {
     let graph = &hydro.rivers;
     let nodes = graph.nodes();
     let min_q = APRON_RIVER_MIN_DISCHARGE_M3S as f32;
@@ -260,6 +280,9 @@ fn river_chains(hydro: &EraHydrology) -> Vec<Vec<ChainPoint>> {
     };
     let mut chains = Vec::new();
     for i in 0..nodes.len() as u32 {
+        if (i as usize).is_multiple_of(CHECK_SEGMENTS) {
+            checkpoint.checkpoint().await;
+        }
         // A chain starts at every drawn node that is not the single drawn tributary's
         // continuation: a source (no drawn upstream) or a confluence (two or more). A fork's
         // side arm starts its own too: it repeats its head's lattice node right after the head,
@@ -391,41 +414,49 @@ fn smooth_chain(chain: &[(DVec3, f64)], rounds: u32) -> Vec<(DVec3, f64)> {
 }
 
 /// Each run's bounding cap ([`GlobeWater::runs`]).
-fn run_caps(points: &[[f32; 4]]) -> Vec<[f32; 4]> {
+async fn run_caps(points: &[[f32; 4]], checkpoint: &mut impl Checkpoint) -> Vec<[f32; 4]> {
+    let runs = points.len().saturating_sub(1).div_ceil(RIVER_RUN_SEGMENTS);
+    let mut caps = Vec::with_capacity(runs);
+    for r in 0..runs {
+        if r.is_multiple_of(CHECK_SEGMENTS) {
+            checkpoint.checkpoint().await;
+        }
+        caps.push(run_cap(points, r));
+    }
+    caps
+}
+
+/// Run `r`'s bounding cap.
+fn run_cap(points: &[[f32; 4]], r: usize) -> [f32; 4] {
     let radius_m = crate::geo::EARTH_RADIUS_KM * 1000.0;
-    let segments = points.len().saturating_sub(1);
-    (0..segments.div_ceil(RIVER_RUN_SEGMENTS))
-        .map(|r| {
-            let first = r * RIVER_RUN_SEGMENTS;
-            let last = (first + RIVER_RUN_SEGMENTS).min(segments);
-            // Every point a segment of the run touches: the starts, and each segment's end.
-            let touched: Vec<[f32; 4]> = (first..last)
-                .filter(|&s| points[s][3] >= 0.0)
-                .flat_map(|s| [points[s], points[s + 1]])
-                .collect();
-            if touched.is_empty() {
-                // No segment: a cap nothing is near.
-                return [0.0, 0.0, 1.0, -1.0];
-            }
-            let centre = touched
-                .iter()
-                .map(|&p| point_dir(p))
-                .sum::<DVec3>()
-                .normalize();
-            let c = centre.as_vec3();
-            // Measured from the centre as stored, with a metre to spare for the f32 rounding.
-            let stored = point_dir([c.x, c.y, c.z, 0.0]);
-            let half = touched
-                .iter()
-                .map(|p| f64::from(p[3].abs()))
-                .fold(0.0, f64::max);
-            let far = touched
-                .iter()
-                .map(|&p| (point_dir(p) - stored).length())
-                .fold(0.0, f64::max);
-            [c.x, c.y, c.z, (far * radius_m + half + 1.0) as f32]
-        })
-        .collect()
+    let first = r * RIVER_RUN_SEGMENTS;
+    let last = (first + RIVER_RUN_SEGMENTS).min(points.len().saturating_sub(1));
+    // Every point a segment of the run touches: the starts, and each segment's end.
+    let touched: Vec<[f32; 4]> = (first..last)
+        .filter(|&s| points[s][3] >= 0.0)
+        .flat_map(|s| [points[s], points[s + 1]])
+        .collect();
+    if touched.is_empty() {
+        // No segment: a cap nothing is near.
+        return [0.0, 0.0, 1.0, -1.0];
+    }
+    let centre = touched
+        .iter()
+        .map(|&p| point_dir(p))
+        .sum::<DVec3>()
+        .normalize();
+    let c = centre.as_vec3();
+    // Measured from the centre as stored, with a metre to spare for the f32 rounding.
+    let stored = point_dir([c.x, c.y, c.z, 0.0]);
+    let half = touched
+        .iter()
+        .map(|p| f64::from(p[3].abs()))
+        .fold(0.0, f64::max);
+    let far = touched
+        .iter()
+        .map(|&p| (point_dir(p) - stored).length())
+        .fold(0.0, f64::max);
+    [c.x, c.y, c.z, (far * radius_m + half + 1.0) as f32]
 }
 
 /// Where [`bucket_index`] samples round a point of a segment, in units of its reach: the point,
@@ -448,13 +479,23 @@ const REACH_OFFSETS: [(f64, f64); 9] = {
 
 /// The bucket lists: each run in every bucket a sample along one of its segments, or a sample
 /// offset by the segment's half width and [`RIVER_BUCKET_MARGIN_M`] round it, falls in.
-fn bucket_index(points: &[[f32; 4]], bucket_n: u32) -> Vec<u32> {
+async fn bucket_index(
+    points: &[[f32; 4]],
+    bucket_n: u32,
+    checkpoint: &mut impl Checkpoint,
+) -> Vec<u32> {
     let buckets = 6 * bucket_n as usize * bucket_n as usize;
     let bucket_rad = std::f64::consts::FRAC_PI_2 / f64::from(bucket_n);
     let radius_m = crate::geo::EARTH_RADIUS_KM * 1000.0;
+    // (bucket, run) in run order. A run is listed once per bucket, however many of its segments
+    // reach it: `latest` holds one past the last run each bucket took.
     let mut pairs: Vec<(u32, u32)> = Vec::new();
-    let mut seen: Vec<u32> = Vec::new();
+    let mut latest = vec![0u32; buckets];
     for s in 0..points.len().saturating_sub(1) {
+        if s.is_multiple_of(CHECK_SEGMENTS) {
+            checkpoint.checkpoint().await;
+        }
+        let run = (s / RIVER_RUN_SEGMENTS) as u32;
         let (a, b) = (points[s], points[s + 1]);
         if a[3] < 0.0 {
             continue;
@@ -463,7 +504,6 @@ fn bucket_index(points: &[[f32; 4]], bucket_n: u32) -> Vec<u32> {
         let reach = (f64::from(a[3].abs().max(b[3].abs())) + RIVER_BUCKET_MARGIN_M) / radius_m;
         let len = (pb - pa).length();
         let steps = (len / (0.25 * bucket_rad)).ceil().max(1.0) as u32;
-        seen.clear();
         for k in 0..=steps {
             let t = f64::from(k) / f64::from(steps);
             let c = (pa + (pb - pa) * t).normalize();
@@ -471,27 +511,32 @@ fn bucket_index(points: &[[f32; 4]], bucket_n: u32) -> Vec<u32> {
             for (du, dv) in REACH_OFFSETS {
                 let q = (c + (u * du + v * dv) * reach).normalize();
                 let bucket = bucket_of(RenderDir(q), bucket_n);
-                if !seen.contains(&bucket) {
-                    seen.push(bucket);
-                    pairs.push((bucket, (s / RIVER_RUN_SEGMENTS) as u32));
+                let taken = &mut latest[bucket as usize];
+                if *taken != run + 1 {
+                    *taken = run + 1;
+                    pairs.push((bucket, run));
                 }
             }
         }
     }
-    pairs.sort_unstable();
-    // A run is listed once per bucket, however many of its segments reach it.
-    pairs.dedup();
+    checkpoint.checkpoint().await;
+    // Each bucket's bounds from its count, then the runs dropped into place, which keeps every
+    // list in run order.
     let base = buckets + 1;
     let mut index = vec![0u32; base + pairs.len()];
-    let mut k = 0usize;
-    for b in 0..buckets {
-        index[b] = (base + k) as u32;
-        while k < pairs.len() && pairs[k].0 as usize == b {
-            index[base + k] = pairs[k].1;
-            k += 1;
-        }
+    for &(bucket, _) in &pairs {
+        index[bucket as usize + 1] += 1;
     }
-    index[buckets] = (base + k) as u32;
+    index[0] = base as u32;
+    for b in 0..buckets {
+        index[b + 1] += index[b];
+    }
+    let mut next = index[..buckets].to_vec();
+    for (bucket, run) in pairs {
+        let at = &mut next[bucket as usize];
+        index[*at as usize] = run;
+        *at += 1;
+    }
     index
 }
 

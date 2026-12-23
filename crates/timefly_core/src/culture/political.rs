@@ -8,7 +8,7 @@ use std::io::{self, Read};
 use std::sync::OnceLock;
 
 type Names = BTreeMap<String, String>;
-type Bounds = [f64; 4];
+pub(super) type Bounds = [f64; 4];
 pub type Ring = Vec<[i32; 2]>;
 
 #[derive(Deserialize)]
@@ -91,7 +91,7 @@ struct Area {
     owners: Vec<usize>,
 }
 
-fn invalid() -> io::Error {
+pub(super) fn invalid() -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, "invalid political survey pack")
 }
 
@@ -105,12 +105,12 @@ fn integer(bytes: &mut &[u8]) -> io::Result<u32> {
     ))
 }
 
-struct Pack<H> {
-    header: H,
-    polygons: Vec<Vec<Ring>>,
+pub(super) struct Pack<H> {
+    pub(super) header: H,
+    pub(super) polygons: Vec<Vec<Ring>>,
 }
 
-fn unpack<H: serde::de::DeserializeOwned>(bytes: &[u8]) -> io::Result<Pack<H>> {
+pub(super) fn unpack<H: serde::de::DeserializeOwned>(bytes: &[u8]) -> io::Result<Pack<H>> {
     let mut raw = Vec::new();
     ruzstd::decoding::StreamingDecoder::new(bytes)
         .map_err(io::Error::other)?
@@ -191,7 +191,7 @@ fn moscow_district(source: &str) -> Option<&'static str> {
         .map(|(_, name)| *name)
 }
 
-fn english(lang: &str) -> bool {
+pub(super) fn english(lang: &str) -> bool {
     lang.split('-')
         .next()
         .is_some_and(|tag| tag.eq_ignore_ascii_case("en"))
@@ -416,6 +416,9 @@ pub struct CaptionTile {
 pub struct LocationCaption {
     pub place: Option<String>,
     pub jurisdictions: Vec<String>,
+    /// Whether the survey names a division here below the state or province, even one the line
+    /// leaves out because the place has its name.
+    pub names_local_division: bool,
 }
 
 impl LocationCaption {
@@ -619,12 +622,14 @@ impl CaptionTile {
                 local && line.len() >= 2 && line.last().is_some_and(|c| c == "United States")
             })
             .and_then(|_| self.county(&hits, year, lang));
+        let counted = replaced_county.is_some();
         let mut jurisdictions = replacement.unwrap_or_default();
         if let Some(county) = replaced_county
             && place.as_ref() != Some(&county)
         {
             jurisdictions.insert(0, county);
         }
+        let names_local_division = names_local_division(&labels) || counted;
         append_labels(&mut jurisdictions, labels, place.as_ref(), levels.us, lang);
         let jurisdictions = super::settler::with_status(
             jurisdictions,
@@ -636,6 +641,7 @@ impl CaptionTile {
         LocationCaption {
             place,
             jurisdictions: self.with_power(jurisdictions, territory, spot, year, lang),
+            names_local_division,
         }
     }
 
@@ -1090,6 +1096,13 @@ fn district<'t>(
             }
         })
         .map(|r| r.source_id.as_str())
+}
+
+/// Whether the labels name a division below the state or province.
+fn names_local_division(labels: &[Label]) -> bool {
+    labels
+        .iter()
+        .any(|(disputed, level, _)| !disputed && level.0 > 4)
 }
 
 /// Appends the sorted labels to the caption's jurisdictions, once each.

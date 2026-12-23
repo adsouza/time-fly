@@ -220,7 +220,8 @@ fn srgb_to_linear(c: u8) -> f32 {
     }
 }
 
-fn linear_to_srgb(l: f32) -> u8 {
+/// Linear light `l` as an sRGB byte.
+pub fn linear_to_srgb(l: f32) -> u8 {
     let s = if l <= 0.003_130_8 {
         l * 12.92
     } else {

@@ -16,6 +16,7 @@ pub mod attribution;
 pub mod captions;
 mod colonies;
 mod dated;
+pub mod districts;
 pub(crate) mod empires;
 mod english_names;
 pub mod entries;

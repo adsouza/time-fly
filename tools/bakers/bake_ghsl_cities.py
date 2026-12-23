@@ -17,21 +17,23 @@ reduces it to the footprint grid the game lays (`timefly_core::settlement::city:
 2. A fine cell nearer another baked city's point belongs to that city, so neighbours share no
    ground; an anchor also leaves every recorded city's whole box to it, so the recorded
    cities' outlines are the same with or without anchors. A fine cell is built where its share is
-   BUILT_SHARE[epoch] or more; built pieces under
+   BUILT_SHARE[epoch] or more, and only where the epoch WITHIN names builds too; built pieces under
    MIN_PIECE_HA (hamlets, which the game's villages draw) are left out, and so are pieces
    that come no nearer the point than PIECE_REACH_M unless they reach BIG_PIECE_HA (another
    town, not the city's suburb).
 3. The fine cells are gathered into the game's cells (`cell_m_for`: FINE_M, or a whole multiple
    of it so no city has more than about MAX_CELLS), built where at least half their fine cells
-   are, each with a coreness from its mean share (CORE_SHARE or more is 255).
+   are, each with a coreness from its mean share (CORE_SHARE or more is 255), rounded to
+   CORE_STEP[epoch].
 
     uv run --script tools/bakers/bake_ghsl_cities.py data/culture/cities/cities.json EPOCH OUT [CACHE_DIR]
 
-EPOCH is 1990 or 2020. With GHSL_ONLY (names, comma-separated), only those cities and the
+EPOCH is 1975, 1990 or 2020. With GHSL_ONLY (names, comma-separated), only those cities and the
 cities beside them (whose ground they share, step 2) are baked again; every other city keeps
-its record from the OUT already there (a moved point, `points.json`, without fetching the
-world's tiles). Tiles (10 degrees square, 30 to 90 MB) are fetched one at a time from
-jeodpp.jrc.ec.europa.eu into CACHE_DIR (default a temporary directory) and removed once read.
+its record from the OUT already there (a moved point, `points.json`). Each epoch is one
+2.3 GB file in the JRC's public Amazon bucket (https://registry.opendata.aws/ghs-built-s/);
+only the blocks a city needs are read from it, four cities at once, or from a copy of the
+file in CACHE_DIR.
 
 Layout of the output (little-endian): b"TFG1", u16 epoch, u32 city count, u32 byte length, then
 that many bytes of zstd holding, per city: u8 name length, the name (UTF-8), f64 lat and lon
@@ -44,10 +46,7 @@ import math
 import os
 import struct
 import sys
-import tempfile
-import time
-import urllib.request
-import zipfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -74,27 +73,36 @@ MAX_CELLS = 10_000
 # about their 2020 extent (Detroit 99 %, Chicago 100 %, Birmingham 99 %, Cleveland 92 %,
 # Hamburg 91 % of the fine cells at 0.15 in 2020) and the ones that grew stay smaller
 # (Atlanta and Richmond 74 %), with under 2 % of them built at 1990 that 2020 leaves open.
-BUILT_SHARE = {1990: 0.10, 2020: 0.15}
+#
+# The 1975 layer rates that ground lower again (the median 2020-built fine cell holds 0.23 in
+# Detroit): at 0.08 the cities that barely grew keep about their 1990 extent (Chicago and
+# Detroit 98 %, Birmingham and Paris 97 %, Cleveland 91 %) where 0.10 takes a tenth of it, and
+# the ones that boomed are smaller (Shanghai 82 %, Bangkok 69 %, Nairobi 58 %).
+BUILT_SHARE = {1975: 0.08, 1990: 0.10, 2020: 0.15}
+# An epoch builds only on ground this later one builds too. With its lower cut-off 1975 would
+# otherwise reach past 1990 (Takamatsu's by a quarter), and the town shrink as years pass.
+WITHIN = {1975: 1990}
 MIN_PIECE_HA = 25
 PIECE_REACH_M = 8_000.0
 BIG_PIECE_HA = 300
 CORE_SHARE = 0.4
+# Coreness is rounded to this step, where an epoch names one: every player downloads the file
+# before play, and 1975's takes 5.6 MB in steps of 16 and 9 MB in steps of 1. The game takes
+# the mean over a district of 25 cells.
+CORE_STEP = {1975: 16}
 ANCHORS = "modern_anchors.json"
 M_PER_DEG = 111_195.0
 PIXEL_DEG = 3.0 / 3600.0
-BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A"
+BASE = "https://s3.eu-central-1.amazonaws.com/jrc-ghsl/ghs-built-s/r2023a/4326/3asec"
 
 
 @traced
-def tile_url(epoch, r, c):
-    name = f"GHS_BUILT_S_E{epoch}_GLOBE_R2023A_4326_3ss"
-    return f"{BASE}/{name}/V1-0/tiles/{name}_V1_0_R{r}_C{c}.zip"
-
-
-@traced
-def tile_of(lat, lon):
-    """The (row, column) of the 10-degree tile holding (lat, lon); rows count down from 89.1 N."""
-    return int((89.0996 - lat) // 10) + 1, int((lon + 180.0079) // 10) + 1
+def source_of(epoch, cache):
+    """What rasterio opens for `epoch`: its file in `cache` if it is there, else the JRC's."""
+    name = f"GHS_BUILT_S_E{epoch}_GLOBE_R2023A_4326_3ss_V1_0.tif"
+    if cache and (Path(cache) / name).exists():
+        return str(Path(cache) / name)
+    return f"/vsicurl/{BASE}/{epoch}/{name}"
 
 
 @traced
@@ -115,17 +123,14 @@ class City:
         self.n = int(2 * REACH_M / FINE_M)
         self.sums = None
         self.counts = None
+        # Where a later epoch builds (WITHIN), or None for anywhere.
+        self.within = None
         dlat = REACH_M / M_PER_DEG
         dlon = REACH_M / (M_PER_DEG * self.k)
         self.box = (self.lon - dlon, self.lat - dlat, self.lon + dlon, self.lat + dlat)
-        self.tiles = {
-            tile_of(la, lo)
-            for la in (self.box[1], self.box[3])
-            for lo in (self.box[0], self.box[2])
-        }
 
     def add(self, ds):
-        """Bins the part of `ds` (one tile) in its box."""
+        """Bins the part of `ds` (the world's built surface) in its box."""
         left, bottom, right, top = ds.bounds
         w, s, e, n = self.box
         w, s, e, n = max(w, left), max(s, bottom), min(e, right), min(n, top)
@@ -157,6 +162,10 @@ class City:
         np.add.at(self.sums, (jj[ok], ii[ok]), share[ok])
         np.add.at(self.counts, (jj[ok], ii[ok]), 1)
 
+    def share(self):
+        """Each fine cell's built share."""
+        return np.where(self.counts > 0, self.sums / np.maximum(self.counts, 1), 0.0)
+
     def fine_centres(self):
         """The fine cells' centres as (lat, lon) arrays."""
         c = (np.arange(self.n) - self.n / 2 + 0.5) * FINE_M
@@ -170,7 +179,7 @@ def finish(city, others, epoch):
     """The city's game cells: (cell_m, half, cells) or None if it has too little built."""
     if city.sums is None:
         return None
-    share = np.where(city.counts > 0, city.sums / np.maximum(city.counts, 1), 0.0)
+    share = city.share()
     # Fine cells nearer another city's point are that city's. Recorded cities split among
     # themselves alone; an anchor splits with the other anchors and leaves every recorded
     # city's whole box to it.
@@ -187,6 +196,8 @@ def finish(city, others, epoch):
         d = ((la - o.lat) * M_PER_DEG) ** 2 + ((lo - o.lon) * k) ** 2
         share[d < own] = 0.0
     built = share >= BUILT_SHARE[epoch]
+    if city.within is not None:
+        built &= city.within
     labels, count = ndimage.label(built, structure=np.ones((3, 3)))
     if count == 0:
         return None
@@ -230,6 +241,10 @@ def finish(city, others, epoch):
         np.clip(np.round(255 * np.minimum(mean / CORE_SHARE, 1.0)), 1, 255),
         0,
     ).astype(np.uint8)
+    step = CORE_STEP.get(epoch, 1)
+    if step > 1:
+        whole = np.clip(np.round(cells / step) * step, step, 255)
+        cells = np.where(cells > 0, whole, 0).astype(np.uint8)
     jj, ii = np.nonzero(cells)
     if len(ii) == 0:
         return None
@@ -268,6 +283,30 @@ def read_records(path, epoch):
 
 
 @traced
+def bake(job):
+    """One city's record ([`finish`]) from the epoch's file in `cache` or the bucket. A recorded
+    town too small or scattered for a WITHIN epoch's coarser satellites to see stood all the
+    same, so it takes the later outline (Siem Reap at 1975); a metro anchor, a suburb found by
+    its people today, is left out."""
+    city, others, epoch, cache = job
+    # Without this, opening a file in the bucket lists its whole directory first.
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY=8):
+        outline = None
+        later = WITHIN.get(epoch)
+        if later is not None:
+            with rasterio.open(source_of(later, cache)) as ds:
+                city.add(ds)
+            outline = None if city.anchor else finish(city, others, later)
+            if city.sums is None:
+                return None
+            city.within = city.share() >= BUILT_SHARE[later]
+            city.sums = city.counts = None
+        with rasterio.open(source_of(epoch, cache)) as ds:
+            city.add(ds)
+    return finish(city, others, epoch) or outline
+
+
+@traced
 def main(cities_path, epoch, out_path, cache=None):
     epoch = int(epoch)
     cities = [
@@ -284,8 +323,6 @@ def main(cities_path, epoch, out_path, cache=None):
     if anchors.exists():
         with open(anchors, encoding="utf-8") as f:
             cities += [City(a, anchor=True) for a in json.load(f)["anchors"]]
-    cache = cache or tempfile.mkdtemp(prefix="ghsl-")
-    os.makedirs(cache, exist_ok=True)
     neighbours = {
         id(c): [
             o
@@ -305,38 +342,14 @@ def main(cities_path, epoch, out_path, cache=None):
         baked = [c for c in cities if c in moved or any(o in moved for o in neighbours[id(c)])]
         kept = read_records(out_path, epoch)
         print(f"baking {len(baked)} cities again: {', '.join(c.name for c in baked)}", flush=True)
-    by_tile = {}
-    for c in baked:
-        for t in c.tiles:
-            by_tile.setdefault(t, []).append(c)
-    left = {id(c): len(c.tiles) for c in baked}
+    print(f"{len(baked)} cities from {source_of(epoch, cache)}", flush=True)
+    jobs = [(c, neighbours[id(c)], epoch, cache) for c in baked]
     done = {}
-    for n, (t, members) in enumerate(sorted(by_tile.items())):
-        path = os.path.join(cache, f"E{epoch}_R{t[0]}_C{t[1]}.zip")
-        for attempt in range(5):
-            if os.path.exists(path):
-                break
-            try:
-                urllib.request.urlretrieve(tile_url(epoch, *t), path + ".part")
-                os.replace(path + ".part", path)
-            except OSError as e:
-                print(f"tile R{t[0]} C{t[1]}: {e}; retrying", flush=True)
-                time.sleep(10 * (attempt + 1))
-        with zipfile.ZipFile(path) as z:
-            tif = next(m for m in z.namelist() if m.endswith(".tif"))
-        with rasterio.open(f"/vsizip/{path}/{tif}") as ds:
-            for c in members:
-                c.add(ds)
-        os.remove(path)
-        for c in members:
-            left[id(c)] -= 1
-            if left[id(c)] == 0:
-                done[c.name, c.lat, c.lon] = finish(c, neighbours[id(c)], epoch)
-                c.sums = c.counts = None
-        print(
-            f"tile {n + 1}/{len(by_tile)} R{t[0]} C{t[1]}: {len(members)} cities",
-            flush=True,
-        )
+    with ProcessPoolExecutor(4) as pool:
+        for n, (c, record) in enumerate(zip(baked, pool.map(bake, jobs, chunksize=4)), 1):
+            done[c.name, c.lat, c.lon] = record
+            if n % 100 == 0:
+                print(f"{n} of {len(baked)} cities", flush=True)
     body = bytearray()
     count = 0
     for c in cities:
