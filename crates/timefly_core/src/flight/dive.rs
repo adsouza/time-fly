@@ -447,7 +447,7 @@ pub fn murk(water: Water, depth_m: f64) -> Murk {
 }
 
 /// The depth (m) over which daylight falls to a third.
-const DAYLIGHT_DEPTH_M: f64 = 13.0;
+const DAYLIGHT_DEPTH_M: f64 = 16.0;
 
 /// The daylight left `depth_m` below the surface, over that at the surface: almost none at
 /// [`MAX_DEPTH_M`].

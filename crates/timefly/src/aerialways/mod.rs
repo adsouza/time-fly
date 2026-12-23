@@ -7,6 +7,7 @@ use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::SurveyObstacles;
+use crate::spotting::Spottable;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     camera::visibility::RenderLayers,
@@ -19,6 +20,7 @@ use std::{
     sync::{Arc, Weak},
 };
 use timefly_core::{
+    discoveries::Find,
     region::grid::RegionGrid,
     terrain::{blended_surface_m, drawn_ground_m},
     transport::aerial::{self, Line, lines},
@@ -124,6 +126,10 @@ fn sync(
                 MeshMaterial3d(material.clone()),
                 RenderLayers::layer(TERRAIN_LAYER),
                 body.clone(),
+                Spottable::new(
+                    Find::aerialway(line.tram),
+                    if line.tram { 6.0 } else { 2.5 },
+                ),
                 car,
                 crate::audio::SoundLoop {
                     voice,

@@ -1227,15 +1227,15 @@ mod tests {
         }
         for (lat, lon, berg) in [(70., -25., 6), (-67., 30., 4)] {
             g.spec.center = geo_to_render(latlon_to_geo(lat, lon));
-            let ice = ice::field(&g, IVec2::ZERO, 0.).0;
+            let ice = ice::field(&g, IVec2::ZERO, 0.);
             assert!(ice.iter().any(|i| i.shape(8) < 4));
             assert!(ice.iter().any(|i| i.shape(8) == berg));
-            assert_eq!(ice, ice::field(&g, IVec2::ZERO, 0.).0);
+            assert_eq!(ice, ice::field(&g, IVec2::ZERO, 0.));
         }
         for f in [&mut g.inner, &mut g.apron] {
             f.water_level_m_mut().fill(100.);
         }
-        assert!(ice::field(&g, IVec2::ZERO, 0.).0.is_empty());
+        assert!(ice::field(&g, IVec2::ZERO, 0.).is_empty());
     }
 
     #[test]
@@ -1248,7 +1248,7 @@ mod tests {
             f.water_level_m_mut().fill(0.);
         }
         let count = |g: &RegionGrid| {
-            let field = ice::field(g, IVec2::ZERO, 0.).0;
+            let field = ice::field(g, IVec2::ZERO, 0.);
             (
                 field.len(),
                 field.iter().filter(|i| i.shape(8) >= 4).count(),

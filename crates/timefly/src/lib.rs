@@ -22,6 +22,7 @@ pub mod clusters;
 pub mod creature;
 pub mod data;
 pub mod diagnostics;
+pub mod discoveries;
 #[cfg(not(target_arch = "wasm32"))]
 mod downloads;
 pub mod flight_input;
@@ -52,6 +53,7 @@ pub mod settings;
 pub mod settlement;
 pub mod ships;
 pub mod sky;
+mod spotting;
 pub mod storage;
 pub mod tables;
 #[cfg(not(target_arch = "wasm32"))]
@@ -529,6 +531,16 @@ pub fn app(
     }
     if let Some(store) = store {
         app.add_plugins(resume::ResumePlugin { store });
+    }
+    // What the fly sees counts for the player's tally; the benches keep none.
+    if bench.is_none() {
+        let store = resume::saves_flight(&args)
+            .then(discoveries::SightingsStore::for_this_machine)
+            .flatten();
+        app.add_plugins((
+            discoveries::DiscoveriesPlugin { store },
+            spotting::SpottingPlugin,
+        ));
     }
     // The key strip (`ui::key_strip`) is for players: the benches hide it.
     if bench.is_some() {

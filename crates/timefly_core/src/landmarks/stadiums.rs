@@ -261,6 +261,7 @@ pub fn entry(r: &Row) -> Entry {
         stages,
         part_of: None,
         precinct,
+        ruins: None,
         relief: None,
     }
 }

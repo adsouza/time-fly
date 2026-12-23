@@ -41,9 +41,9 @@ use crate::water::RegionWater;
 /// `underwater.wesl`: the surface from below and the specks.
 pub const UNDERWATER_SHADER: Handle<Shader> = uuid_handle!("0b0d7c6a-52c9-4f7e-8f43-6a2d4e5b9c10");
 
-/// The disc that stands for the surface reaches this far (m) from the eye: past the clearest
-/// water's sight, even from the deepest dive.
-pub const SURFACE_RADIUS_M: f32 = 90.0;
+/// The disc that stands for the surface reaches this far (m) from the eye: its rim lies so near
+/// the horizon, even from the deepest dive, that no hill or tower on the shore shows past it.
+pub const SURFACE_RADIUS_M: f32 = 2_500.0;
 /// Sides of the disc.
 const SURFACE_SIDES: u32 = 32;
 /// The disc lies this far (m) under the water's level, so the foam and the leaves that float on

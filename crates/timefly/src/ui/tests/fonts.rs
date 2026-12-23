@@ -112,6 +112,46 @@ fn drawn() -> Vec<Drawn> {
     add(Ui, "credits body", CREDITS_TEXT.to_string());
     add(Narrative, "credits heading", CREDITS_TITLE.to_string());
 
+    // tally.rs: the page with everything found, in many years and gone into.
+    {
+        use crate::ui::tally::{ENTERED_TEXT, Line, TALLY_TITLE, page};
+        use timefly_core::discoveries::{Sighting, Tally, kinds};
+        add(Narrative, "tally heading", TALLY_TITLE.to_string());
+        add(Ui, "tally", ENTERED_TEXT.to_string());
+        let mut tally = Tally::default();
+        for kind in kinds() {
+            for years in 0..10 {
+                tally.count(&Sighting {
+                    find: kind.id.clone(),
+                    at: String::new(),
+                    lat: 0.0,
+                    lon: 0.0,
+                    altitude_m: 0.0,
+                    age: YearsBp(f64::from(years)),
+                    entered: Some(String::new()),
+                    times: 1,
+                });
+            }
+        }
+        for line in page(&tally) {
+            match line {
+                Line::Chapter(name, found) => {
+                    add(Narrative, "tally chapter", name.to_string());
+                    add(Ui, "tally total", found);
+                }
+                Line::Section(name, found) => {
+                    add(UiBold, "tally section", name.to_string());
+                    add(Ui, "tally total", found);
+                }
+                Line::Find(find) => {
+                    if let Some(years) = find.years {
+                        add(Ui, "tally years", years);
+                    }
+                }
+            }
+        }
+    }
+
     // slider.rs: the era title over the whole slider, and the end captions.
     for age in ages() {
         let (title, year) = slider_labels(age);
@@ -467,6 +507,18 @@ fn the_readout_font_has_tabular_digits_and_the_ui_font_does_not() {
     assert!(widths(FontRole::Ui).len() > 5, "{:?}", widths(FontRole::Ui));
 }
 
+/// The tally's finds are drawn in [`name_font`].
+#[test]
+fn the_name_faces_draw_everything_there_is_to_find() {
+    let faces = NAME_FACES.map(face);
+    let lacking: BTreeSet<char> = timefly_core::discoveries::kinds()
+        .iter()
+        .flat_map(|kind| kind.name.chars())
+        .filter(|&ch| !faces.iter().any(|f| f.glyph_index(ch).is_some()))
+        .collect();
+    assert!(lacking.is_empty(), "{lacking:?}");
+}
+
 #[test]
 fn map_fallbacks_cover_local_and_historical_scripts() {
     // The font bake checks the complete multilingual ledger. Exercise the shipped faces too.
@@ -579,6 +631,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/slider.rs",
             "ui/sound_level.rs",
             "ui/status.rs",
+            "ui/tally.rs",
             "ui/throttle.rs",
         ],
         "a file now spawns (or no longer spawns) text: update `drawn()` and this list"

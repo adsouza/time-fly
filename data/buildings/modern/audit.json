@@ -22605,17 +22605,413 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-delphi": {
+      "first_pack": 3861,
+      "packs": 1,
+      "buildings": 2134,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2010,
+        "default": 121
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-olympia": {
+      "first_pack": 3862,
+      "packs": 1,
+      "buildings": 6123,
+      "heights": {
+        "reported": 0,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5736,
+        "default": 390
+      },
+      "street_fits": {
+        "large": 11,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 12
+      }
+    },
+    "model-epidaurus": {
+      "first_pack": 3863,
+      "packs": 1,
+      "buildings": 2288,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2189,
+        "default": 99
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-delos": {
+      "first_pack": 3864,
+      "packs": 1,
+      "buildings": 1580,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1551,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bassae": {
+      "first_pack": 3865,
+      "packs": 1,
+      "buildings": 868,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 756,
+        "default": 112
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-samos-heraion": {
+      "first_pack": 3866,
+      "packs": 1,
+      "buildings": 3257,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3128,
+        "default": 134
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 5,
+        "fitted": 3,
+        "wings": 11
+      }
+    },
+    "model-aigai": {
+      "first_pack": 3867,
+      "packs": 1,
+      "buildings": 2337,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2302,
+        "default": 35
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-philippi": {
+      "first_pack": 3868,
+      "packs": 1,
+      "buildings": 4352,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4211,
+        "default": 141
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-choirokoitia": {
+      "first_pack": 3869,
+      "packs": 1,
+      "buildings": 4416,
+      "heights": {
+        "reported": 1,
+        "floors": 12,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3577,
+        "default": 831
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 7
+      }
+    },
+    "model-mount-olympus": {
+      "first_pack": 3870,
+      "packs": 1,
+      "buildings": 17,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ephesus": {
+      "first_pack": 3871,
+      "packs": 1,
+      "buildings": 5121,
+      "heights": {
+        "reported": 904,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2974,
+        "default": 1250
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 9,
+        "fitted": 6,
+        "wings": 19
+      }
+    },
+    "model-pergamon": {
+      "first_pack": 3872,
+      "packs": 1,
+      "buildings": 12042,
+      "heights": {
+        "reported": 1,
+        "floors": 58,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 10838,
+        "default": 1184
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 14,
+        "fitted": 13,
+        "wings": 52
+      }
+    },
+    "model-troy": {
+      "first_pack": 3873,
+      "packs": 1,
+      "buildings": 2468,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2287,
+        "default": 181
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-nemrut-dag": {
+      "first_pack": 3874,
+      "packs": 1,
+      "buildings": 309,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 154,
+        "default": 155
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-aphrodisias": {
+      "first_pack": 3875,
+      "packs": 1,
+      "buildings": 2803,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2191,
+        "default": 612
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-sardis": {
+      "first_pack": 3876,
+      "packs": 1,
+      "buildings": 5572,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4504,
+        "default": 1079
+      },
+      "street_fits": {
+        "large": 35,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 12
+      }
+    },
+    "model-xanthos-letoon": {
+      "first_pack": 3877,
+      "packs": 1,
+      "buildings": 10630,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11246,
+        "default": 130
+      },
+      "street_fits": {
+        "large": 1738,
+        "conflicts": 248,
+        "fitted": 214,
+        "wings": 961
+      }
+    },
+    "model-gordion": {
+      "first_pack": 3878,
+      "packs": 1,
+      "buildings": 974,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 778,
+        "default": 196
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-arslantepe": {
+      "first_pack": 3879,
+      "packs": 2,
+      "buildings": 24518,
+      "heights": {
+        "reported": 36,
+        "floors": 185,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 22430,
+        "default": 1925
+      },
+      "street_fits": {
+        "large": 67,
+        "conflicts": 22,
+        "fitted": 17,
+        "wings": 75
+      }
+    },
+    "model-ani": {
+      "first_pack": 3881,
+      "packs": 1,
+      "buildings": 508,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 461,
+        "default": 47
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-goreme": {
+      "first_pack": 3882,
+      "packs": 1,
+      "buildings": 4920,
+      "heights": {
+        "reported": 6,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3551,
+        "default": 1369
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 9
+      }
+    },
+    "model-divrigi": {
+      "first_pack": 3883,
+      "packs": 1,
+      "buildings": 3799,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3313,
+        "default": 486
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 51845027,
-  "records": 52778954,
-  "bytes": 456494553,
+  "buildings": 51946063,
+  "records": 52880888,
+  "bytes": 457382138,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 303186,
-    "conflicts": 112320,
-    "fitted": 85165,
-    "wings": 398165
+    "large": 305169,
+    "conflicts": 112628,
+    "fitted": 85425,
+    "wings": 399323
   }
 }

@@ -14,6 +14,7 @@ use crate::plants::tiles::PlantAssets;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
+use crate::spotting::Spottable;
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     math::DVec3,
@@ -21,6 +22,7 @@ use bevy::{
     transform::TransformSystems,
 };
 use timefly_core::{
+    discoveries::Find,
     fauna::ranges::{PerchedAnimal, Spot, has_perched_animals},
     geo::{geo_to_latlon, render_to_geo},
     region::grid::RegionGrid,
@@ -238,6 +240,16 @@ impl Slot {
     }
 }
 
+/// The animal that `part` in slot `slot` is drawn for alone, so that seeing it is seeing one.
+fn shows(slot: usize, part: Part) -> Option<PerchedAnimal> {
+    match part {
+        Part::Body if slot < SONGBIRDS => Some(PerchedAnimal::Songbird),
+        // The two raptors share a body.
+        Part::HeadFor(animal) | Part::BodyFor(animal) => Some(animal),
+        _ => None,
+    }
+}
+
 fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -274,6 +286,14 @@ fn setup(
             ));
             if let Some(body) = &body {
                 entity.insert(body.clone());
+            }
+            if let Some(animal) = shows(i, part) {
+                let size_m = if animal == PerchedAnimal::Songbird {
+                    0.35
+                } else {
+                    0.6
+                };
+                entity.insert(Spottable::new(Find::perched(animal), size_m));
             }
         }
     };

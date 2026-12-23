@@ -21,8 +21,9 @@ use crate::application::flight::{LOOK_RADIANS_PER_PX, MAX_STEP_S};
 use crate::application::navigation::{NavPhase, Navigation};
 use crate::application::schedule::{FlySystems, GlobeFlightSystems, NavigationSystems};
 use crate::region::RegionState;
+use crate::ui::OpenScreens;
 use crate::ui::copyable::MessageFocus;
-use crate::ui::credits::{CREDITS_KEY, CreditsOpen};
+use crate::ui::credits::CREDITS_KEY;
 use crate::ui::{BlocksCamera, PointerOverUi};
 
 pub use crate::application::flight::{
@@ -213,7 +214,7 @@ struct TouchUi<'w, 's> {
     parents: Query<'w, 's, &'static ChildOf>,
     blockers: Query<'w, 's, (), With<BlocksCamera>>,
     pointer_over_ui: Option<Res<'w, PointerOverUi>>,
-    credits: Option<Res<'w, CreditsOpen>>,
+    screens: OpenScreens<'w>,
 }
 
 impl TouchUi<'_, '_> {
@@ -390,7 +391,7 @@ fn read_frame<'k>(
         state.clicks = Clicks::default();
         state.minecraft.reset();
     }
-    let modal = ui.credits.as_ref().is_some_and(|c| c.0);
+    let modal = ui.screens.any();
     // A grabbed mouse has no pointer: whatever its hidden cursor is over, it flies.
     let over_ui = (!grabbed && ui.pointer_over_ui.as_ref().is_some_and(|o| o.0)) || modal;
     let mut mouse_pressed = false;
@@ -681,7 +682,7 @@ fn combine_movement(mut held: FlightAxes, travel_s: Vec3, dt_s: f64) -> (FlightA
 }
 
 /// Grabs and frees the mouse for the Minecraft controls ([`MouseGrab`]): a left click on the
-/// world (not on the HUD, not under the credits) grabs it; `Esc` frees it, and is then spent,
+/// world (not on the HUD, not under the credits or the tally) grabs it; `Esc` frees it, and is then spent,
 /// so it does not open the credits too (Minecraft's `Esc` frees the mouse first). Losing the
 /// window's focus frees it, and so does the browser ending its pointer lock (its own `Esc`).
 /// While grabbed the cursor is hidden and locked; where the platform can only confine it
@@ -692,7 +693,7 @@ fn grab_mouse(
     keys: Option<ResMut<ButtonInput<KeyCode>>>,
     mut focus: MessageReader<WindowFocused>,
     pointer_over_ui: Option<Res<PointerOverUi>>,
-    credits: Option<Res<CreditsOpen>>,
+    screens: OpenScreens,
     mut windows: Query<(&mut Window, &mut CursorOptions), With<PrimaryWindow>>,
     real: Res<Time<Real>>,
     mut grab: ResMut<MouseGrab>,
@@ -702,7 +703,7 @@ fn grab_mouse(
         return;
     };
     let lost_focus = focus.read().any(|e| !e.focused) || !window.focused;
-    let credits_open = credits.is_some_and(|c| c.0);
+    let screen_open = screens.any();
     let mut next = grab.grabbed;
     if grab.grabbed {
         let escape = keys.as_ref().is_some_and(|k| k.just_pressed(CREDITS_KEY));
@@ -713,7 +714,7 @@ fn grab_mouse(
             }
             next = false;
         }
-        if lost_focus || credits_open {
+        if lost_focus || screen_open {
             next = false;
         }
     } else {
@@ -721,7 +722,7 @@ fn grab_mouse(
         let clicked = mouse
             .as_ref()
             .is_some_and(|m| m.just_pressed(MouseButton::Left));
-        next = clicked && !over_ui && !credits_open && !lost_focus;
+        next = clicked && !over_ui && !screen_open && !lost_focus;
     }
     if next != grab.grabbed {
         grab.grabbed = next;

@@ -29,13 +29,14 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 - `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
 - `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up.
 - `N` (for noise) turns the ambient sound of wind, water, wildlife and towns, and the music over the globe, in the clouds and on the web page's loading screen, off or on; the other sounds keep playing.
+- `T` shows or hides a tally of what you have seen: the animals, vehicles in motion, natural phenomena and landmarks, with how many of each there are left to find. Something counts once you are close enough to recognise it. For landmarks it also says which ones you went inside, and in how many different years you have visited.
 - `Esc` shows or hides the dataset credits.
 - On the desktop, `F12` or the camera button in the top-right corner saves a screenshot with a record of where you are, for bug reports.
 - In the browser, the link button in the same corner downloads a screenshot and copies a link to exactly what you are looking at. Anyone who opens the link starts at the same place, height, heading, camera angle and date. Use it to share a view you like, or to report something that looks wrong.
 
 In the browser, the target button in the top-left corner flies you to where you really are, at whatever date the slider shows. The browser asks for your permission first, and the game uses your location only to fly you there. If your device only knows roughly where you are, as many computers do, the dragonfly stops higher up. The button shows over the globe only, and only back to 5 million years ago, while the continents were still close to where they are today. A link you share after landing shows the spot, like any other shared view.
 
-The game remembers where you were flying, how high and which way, the time, and whether you were over the globe or in a region, and starts there the next time you play, on the desktop and in the browser alike. To start at the usual opening instead, launch with `--new-flight` (on the web, add `?new-flight` to the address).
+The game remembers where you were flying, how high and which way, the time, and whether you were over the globe or in a region, and starts there the next time you play, on the desktop and in the browser alike. What you have seen is kept too, in `sightings.jsonl` beside the saved flight (on the web, in the page's local storage): one line for each sighting, with the time, the place and the date in the game. To start at the usual opening instead, launch with `--new-flight` (on the web, add `?new-flight` to the address).
 
 A shared link opens on the desktop too, with `--view=` and the link in quotes. The world is generated the same way for everyone, so the land, plants and buildings match. Moving things such as animals, boats and trains run on each player's own clock, so they will be elsewhere on their paths. If the game has been updated since the link was made, it says so, as details may differ. Your own saved flight is kept until you fly on from the shared view.
 
@@ -48,7 +49,7 @@ If you are used to Minecraft, launch with `--controls=minecraft` (on the web, ad
 - `Ctrl` or `E` while flying forward, or `W` (or `↑`) tapped twice and held on the second tap, sprints at twice the speed until you let go. In a browser on Windows or Linux, use `E`: `Ctrl`+`W` closes the tab there.
 - Click the globe or terrain to grab the mouse: it then turns the dragonfly and tilts the view as it moves, with a crosshair at the centre. `Esc` frees the mouse (press it again for the credits).
 - Right-click flies toward the spot under the crosshair (or under the cursor, with the mouse free). Any key or click takes over.
-- The scroll wheel still descends and climbs, dragging with the mouse free still looks around, and `[`, `]`, `B`, `Backspace`, `?`, `M`, `-`, `=`, `N` and `F12` work as above.
+- The scroll wheel still descends and climbs, dragging with the mouse free still looks around, and `[`, `]`, `B`, `Backspace`, `?`, `T`, `M`, `-`, `=`, `N` and `F12` work as above.
 - There is no flight to switch on or off: the dragonfly always flies.
 
 ## Settings file

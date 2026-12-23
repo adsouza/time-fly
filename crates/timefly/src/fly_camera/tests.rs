@@ -3712,7 +3712,7 @@ mod chase {
         let y = app.world().resource::<FlyState>().pos_m.y;
         assert!((y + MAX_DEPTH_M).abs() < 0.5, "{y}");
         let water = app.world().resource::<DiveState>().view().unwrap();
-        assert!(water.daylight() < 0.03);
+        assert!(water.daylight() < 0.05);
     }
 
     #[test]

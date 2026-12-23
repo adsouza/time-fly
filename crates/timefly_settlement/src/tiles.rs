@@ -2037,6 +2037,9 @@ impl TileJob {
         self.inputs
             .step_modern(&basis, self.key, |b, owns, part, base, pad, tank| {
                 let f = &b.footprint;
+                if source.works.in_ruins(f.centre.into()) {
+                    return;
+                }
                 let corners = f.corners().map(DVec2::from);
                 if base == 0. {
                     // As with OHM, even across tile edges, reserve the measured outline
@@ -3684,6 +3687,23 @@ mod stream_tests {
             !hits_viaduct(&survey, &b_rect, 0.0, 4.0),
             "low structure clearly below 8 m viaduct should remain allowed"
         );
+    }
+
+    #[test]
+    fn delphi_s_dug_out_walls_are_no_houses_today() {
+        // Beside the temple of Apollo, where the treasuries came out as brick houses
+        // (2026-12-23 renders).
+        let at = [38.4818, 22.4985];
+        let mut source = crate::test_support::flat_source_at(at[0], at[1], 10.);
+        let raised = |source: &SettlementSource| {
+            let mut job = TileJob::new(source, SettlementTileKey { ix: 0, iz: 0 });
+            job.inputs = crate::survey::Inputs::with_modern_test_rows_at(at, &[(None, 60)]);
+            job.step_modern(source);
+            job.buildings.len()
+        };
+        assert_eq!(raised(&source), 0);
+        source.works = Default::default();
+        assert_eq!(raised(&source), 1);
     }
 
     #[test]

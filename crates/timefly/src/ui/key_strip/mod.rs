@@ -30,8 +30,8 @@ use bevy::ui::UiSystems;
 use bevy::window::CursorMoved;
 
 pub use self::hints::{Chip, Hint, InputKind, KeySet, World, hints};
+use super::OpenScreens;
 use super::bug_shot::ShotPending;
-use super::credits::CreditsOpen;
 use super::position::{FlyPlace, ShotWorld};
 use super::slider::{IDLE_OPACITY, SliderRoot};
 use super::throttle::{Direction, chevron};
@@ -216,7 +216,7 @@ struct StripInputs<'w, 's> {
     last: Res<'w, LastInput>,
     mac: Res<'w, MacKeys>,
     hidden: Option<Res<'w, NoKeyStrip>>,
-    credits: Option<Res<'w, CreditsOpen>>,
+    screens: OpenScreens<'w>,
     overlays: Query<'w, 's, &'static Node, OverlayFilter>,
     slider: Query<'w, 's, &'static ComputedNode, With<SliderRoot>>,
     pending: Option<Res<'w, ShotPending>>,
@@ -228,11 +228,11 @@ struct StripInputs<'w, 's> {
 
 impl StripInputs<'_, '_> {
     /// The variant to show, or `None` to hide the strip: with the HUD's readouts (the fly's
-    /// place is known), not under the credits or a full-screen overlay, not in a bench.
+    /// place is known), not under the credits, the tally or a full-screen overlay, not in a bench.
     fn variant(&self) -> Option<Variant> {
         let place = self.place.as_ref()?.0?;
-        let covered = self.credits.as_ref().is_some_and(|c| c.0)
-            || self.overlays.iter().any(|n| n.display != Display::None);
+        let covered =
+            self.screens.any() || self.overlays.iter().any(|n| n.display != Display::None);
         // Not over the scene a bug shot is about to capture.
         let shooting = match (&self.pending, &self.real) {
             (Some(pending), Some(real)) => pending.active(real.elapsed_secs_f64()),

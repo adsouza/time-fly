@@ -25,6 +25,25 @@ pub enum Ancient {
     Sail,
 }
 
+impl Ancient {
+    pub const ALL: [Ancient; 11] = {
+        use Ancient::*;
+        [
+            Browser,
+            Sleeper,
+            Bones,
+            Horned,
+            Plated,
+            Lystrosaurus,
+            Proterosuchus,
+            Procolophonid,
+            Arthropleura,
+            Meganeura,
+            Sail,
+        ]
+    };
+}
+
 /// The dinosaur stops' encounter at `age`. `north_america` is crust of the Americas north of
 /// 20° in the era frame: big horned ceratopsids lived only there (Laramidia) at the end of the
 /// Cretaceous. Sauropods of this size came after the earliest Jurassic.

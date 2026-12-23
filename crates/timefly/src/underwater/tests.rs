@@ -49,7 +49,7 @@ fn the_water_darkens_and_takes_its_own_hue_with_depth() {
     assert!(light(50.0).x < 0.3 * light(50.0).z);
     assert!(light(0.0).x > 0.6 * light(0.0).z);
     let (_, deep) = water_look(&at_depth(Water::Sea, 50.0));
-    assert!(deep.brightness < 0.1 * REGION_AMBIENT);
+    assert!(deep.brightness < 0.15 * REGION_AMBIENT);
 }
 
 /// The painterly materials never shade a surface below a share of the full sun's light: that share
@@ -99,9 +99,10 @@ fn a_silty_river_hides_what_a_clear_sea_shows() {
     ));
     let sea = reach(&at_depth(Water::Sea, 2.0));
     assert!(river < 0.3 * sea, "{river} {sea}");
-    // The disc's rim is lost in the clearest water from the deepest dive.
-    let d = SURFACE_RADIUS_M.hypot(MAX_DEPTH_M as f32) / sea;
-    assert!((-d * d).exp() < 1e-3);
+    // The disc's rim is lost in the clearest water, and within 2 degrees of the horizon from the
+    // deepest dive.
+    assert!(SURFACE_RADIUS_M > 3.0 * sea);
+    assert!((MAX_DEPTH_M as f32 / SURFACE_RADIUS_M).atan().to_degrees() < 2.0);
 }
 
 #[test]

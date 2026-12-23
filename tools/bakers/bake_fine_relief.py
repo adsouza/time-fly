@@ -121,6 +121,8 @@ BOXES = [
     ("canyonlands", "Canyonlands", 37.90, -110.25, 38.70, -109.50,
      _lane(6000, 8000, [(38.58, -109.60), (38.19, -109.89), (37.98, -110.18)],
               [(38.62, -110.15), (38.19, -109.89)])),
+    # Mount Olympus: the ring of peaks round Mytikas, the Kazania cirque and the Mavrolongos gorge.
+    ("mount-olympus", "Mount Olympus", 40.02, 22.24, 40.16, 22.48, None),
 ]
 
 

@@ -8,9 +8,9 @@ source  2c9a7b9fabebd5c746a808d8a1ef2f52e618850caad6ec4fd9f5c48f56e1c1af  https:
 source  1ebb31cf7393164f20d10c1d48406cddb5314feff8465531cf1e4ba37e9dd740  https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next-mono/154d50362016cc3e873eb21d242cd0772384c8f9/OFL.txt
 source  549fdb8f9a682bd06944298621404969f6de77c2e422ff3b8244a1dcd6a0c425  https://github.com/adobe-fonts/source-serif/releases/download/4.005R/source-serif-4.005_Desktop.zip
 
-subset  f949b24797494d19614e4038e3f4bc075c580047a43e7c20c3b4d04f87e0786d   33,308 bytes  AtkinsonHyperlegibleNext-Regular.subset.ttf
-subset  f057b52e0c53b637af81e893862385428a78ba84d5c3a391e9356cdaf737ceb8   33,840 bytes  AtkinsonHyperlegibleNext-Bold.subset.ttf
-subset  0a68bc491797e4147f5b0b3621ddc851d755a7030b5c210f39ffe2d2ce94fbf6   22,976 bytes  AtkinsonHyperlegibleMono-Regular.subset.ttf
-subset  6f1694c8b0e280ca3e779f49aa551723a4002fa2390eba8d3505e1fb15bb44c4   50,980 bytes  SourceSerif4-Regular.subset.ttf
+subset  09f56168c3a01fd1a6aaa6426bfdb6dd8d4e4bfd86ecff16fdcd62c52ed72d3d   33,380 bytes  AtkinsonHyperlegibleNext-Regular.subset.ttf
+subset  de43244e233f9c0473f3eef4a51452ab73ec3a1a44a8e21ab33a3e93c6581845   33,912 bytes  AtkinsonHyperlegibleNext-Bold.subset.ttf
+subset  f7298ea0b30806cf05ec8769c38b93a916f5e0ee589ca27eb59eec723a57e91d   23,044 bytes  AtkinsonHyperlegibleMono-Regular.subset.ttf
+subset  158b122296be7eec0bccc67953a150b367895c75c529134e40a7d977dc7bf9f4   58,092 bytes  SourceSerif4-Regular.subset.ttf
 
-glyph set: 328 code points, U+0020..007E U+00A0..017F U+02BB U+2013 U+2014 U+2018 U+2019 U+201C U+201D U+2026 U+2212
+glyph set: 418 code points, U+0020..007E U+00A0..017F U+1EA0..1EF9 U+02BB U+2013 U+2014 U+2018 U+2019 U+201C U+201D U+2026 U+2212

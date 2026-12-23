@@ -229,3 +229,42 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1194 | Chausath Yogini Temple, Hirapur, 20.225, 85.87875 | From 940 CE on, fly in at the low east door, heading 270, and round the ring close to the wall: a black goddess in every niche, each on her own animal. At 1600 to 1950 the wall is broken and overgrown, and the hall in the middle is down to its piers. From 1991 it is whole again, with round arches, a paved walk, and Mahamaya opposite the door in red cloth. |
 | 1195 | Chausath Yogini Temple, Ranipur-Jharial, 20.282844, 82.964275 | From 940 CE on, fly in at the east door, heading 270, to the pavilion of the dancing Shiva. Sixty-four dancers stand round it, some with the heads of animals. From 1857 they are weathered, two niches are empty and the south door is filled. Three small shrines stand to the east on the same bare rock. |
 | 1196 | Chausath Yogini Temple, Bhedaghat, 23.129823, 79.801395 | At 1026, fly over the ring: 81 goddesses sit before a low wall under the open sky, most on an animal or a man. From 1200 a gallery of 84 pillared bays covers them; go in by the west door, up three steps, heading 117, and round between the pillars and the goddesses. The Gauri-Shankar temple stands in the court with a curved tower. From 1600 most goddesses have lost their heads and arms and the tower its top. From 1776 the tower is stepped, the hall has a white parapet with two domes, and a white pavilion shelters a bull. At Present a rail runs round the court. |
+| 1197 | Temple of Apollo, Delphi, 38.48228, 22.501165 | At 420 BCE to 250 CE a whole temple on the slope, with the oracle's room inside. At 1026 to 1857 nothing shows. At 1929 its floor is bare; from 1950 six columns stand. |
+| 1198 | Theatre of Delphi, 38.482569, 22.500479 | At 1929 and later, seats step down to a round floor above the temple. Land on the floor and look down the valley. |
+| 1199 | Tholos of Delphi, 38.480152, 22.507869 | Three of twenty columns stand under a piece of roof beam from 1950. At 230 BCE it is whole, with a cone of tiles. |
+| 1200 | Temple of Zeus, Olympia, 37.637928, 21.63031 | At 420 BCE to 250 CE fly in between the columns and through the open door to Zeus on his throne. At Present one column stands among fallen drums. |
+| 1201 | Temple of Hera, Olympia, 37.638849, 21.629865 | At 420 BCE most columns are of oak. At 250 CE only one is. From 1929 a few stone columns stand on the floor. |
+| 1202 | Philippeion, Olympia, 37.638712, 21.629334 | At 230 BCE a round building with a bronze poppy on its roof. At Present three columns stand on the ring. |
+| 1203 | Theatre of Epidaurus, 37.595867, 23.079454 | Land on the round floor. Seats rise in two tiers, 55 rows, with stairs between the wedges. At 230 BCE there is only the lower tier. |
+| 1204 | Tholos of Epidaurus, 37.598412, 23.074049 | At 230 BCE a round building near the theatre. Later only rings of low wall are left, open like a maze. |
+| 1205 | Terrace of the Lions, Delos, 37.402296, 25.266889 | The island is land, not sea. A row of lions sits on a terrace, looking east. From 250 to 1857 CE they lie toppled. |
+| 1206 | Temple of the Delians, Delos, 37.40039, 25.26697 | At 420 BCE the columns stand without a roof. At 230 BCE it is finished. From 250 CE on only its floor is left. |
+| 1207 | Temple of Apollo Epicurius, Bassae, 37.429601, 21.900227 | At 1991 and Present a white tent on masts covers the temple. Fly in under its edge, between the columns. |
+| 1208 | Heraion of Samos, 37.67194, 26.88556 | At 420 BCE to 250 CE a field of unfinished columns. From 1026 on one tall column stands alone. |
+| 1209 | Palace of Aigai, 40.47786, 22.32237 | At 230 BCE a great house round a square court of columns. At Present floors, and columns on the south side of the court. |
+| 1210 | Great Tumulus of Aigai, 40.487458, 22.319368 | A round green mound. At 1991 it is cut open under sheds. At Present it is whole again, with two ways in. |
+| 1211 | Theatre of Philippi, 41.013114, 24.286697 | At 250 CE a stage front of three storeys faces the seats. At Present worn seats under the acropolis. |
+| 1212 | Basilica B, Philippi, 41.01192, 24.28278 | From 1026 on, great piers stand in the open, with a small church among them at 1026 and 1200. |
+| 1213 | Choirokoitia, 34.7966, 33.34432 | At 6720 and 6050 BCE round houses with flat roofs crowd behind a wall. At 1950 and 1991 only their footings show. At Present five rebuilt houses stand beside the dig. |
+| 1214 | Chapel of the Prophet Elias, Mount Olympus, 40.098005, 22.364582 | A low stone chapel in a walled yard on a bare summit. The peaks to the south-west are sharp, with a deep valley to the north-west. |
+| 1215 | Temple of Artemis, Ephesus, 37.94966, 27.36397 | At 230 BCE and 250 CE a huge temple on a tall flight of steps. At 1929 a pit of water. From 1991 one column stands in it. |
+| 1216 | Library of Celsus, Ephesus, 37.939216, 27.340829 | At 1991 and Present a front of two storeys with four statues. Fly through its doors to the roofless room behind. |
+| 1217 | Great Theatre of Ephesus, 37.94101, 27.342909 | At 250 CE three tiers of seats face a stage front of three storeys. At Present the seats are worn, and only stumps of the stage are left. |
+| 1218 | Great Altar of Pergamon, 39.130907, 27.183993 | At 250 CE a frieze of fighting figures runs right round, with wide stairs on the west. At Present a stepped base under trees. |
+| 1219 | Temple of Trajan, Pergamon, 39.132768, 27.183237 | At 250 CE a temple in a court with halls on three sides. At Present the back columns stand again. |
+| 1220 | Theatre of Pergamon, 39.13182, 27.183235 | A very steep fan of seats, best seen from the west. Land on the terrace at its foot. |
+| 1221 | Troy, 39.957316, 26.238423 | Step from 2609 to 1089 BCE: a round village, a town with a stone ramp, small houses, then great sloping walls with five gates. At Present a wide trench cuts the mound. |
+| 1222 | Wooden Horse of Troy, 39.957088, 26.240498 | At 1991 and Present a wooden horse with a hut on its back, east of the mound. |
+| 1223 | Nemrut Dağ, 37.98067, 38.740855 | A cone of gravel with a row of seated gods on the east and another on the west. At 250 CE they have heads. At Present the heads stand on the ground. |
+| 1224 | Temple of Aphrodite, Aphrodisias, 37.709833, 28.723411 | At 250 CE a temple. At 640 to 1026 a long church with the temple's columns inside. From 1991 fourteen columns stand. |
+| 1225 | Stadium of Aphrodisias, 37.712652, 28.722076 | A long stadium, round at both ends. Fly along the track. |
+| 1226 | Temple of Artemis, Sardis, 38.479183, 28.031282 | At 230 BCE a hall alone on a wide floor. At 250 CE giant columns stand round one end only. From 1929 two whole columns are left. |
+| 1227 | Marble Court, Sardis, 38.488741, 28.040194 | At 250 CE and from 1991 two storeys of columns round three sides of a court, with a gable in the middle. |
+| 1228 | Harpy Tomb, Xanthos, 36.356802, 29.317935 | Two tombs on pillars. The taller has carved figures at its top, except at 1857 to 1950. |
+| 1229 | Nereid Monument, Xanthos, 36.355302, 29.318471 | At 230 BCE and 250 CE a small temple on a tall base with two bands of figures. At Present only the base. |
+| 1230 | Temple of Leto, Letoon, 36.330773, 29.288679 | At 250 CE a temple. At 640 to 1950 its floor stands in water. At Present three columns and the walls stand again. |
+| 1231 | Midas Mound, Gordion, 39.653956, 31.998205 | At 630 BCE a steep bare cone. Later a wide, low hill. From 1991 a tunnel mouth shows on the south-west. |
+| 1232 | Arslantepe, 38.38158, 38.360684 | At 3409 BCE a temple. At 1089 BCE a gate with two lions. At Present mud walls under a wide roof. Fly in under its edge. |
+| 1233 | Cathedral of Ani, 40.506419, 43.572913 | At 1026 and 1200 a church with a pointed dome. From 1350 the dome is gone. From 1991 the north-west corner is open. |
+| 1234 | Göreme Rock Churches, 38.639394, 34.845741 | Cones of pale rock with doors and windows. The tallest has six rows of them. A dark red front with two rows of arches faces the hollow. |
+| 1235 | Great Mosque and Hospital of Divriği, 39.371312, 38.121883 | A long plain building with three tall carved doorways, two on the west and one on the north. From 1600 a thick tower holds the minaret. |

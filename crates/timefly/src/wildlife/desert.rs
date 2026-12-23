@@ -34,7 +34,7 @@ fn setup(
             ..default()
         });
         for slot in 0..SLOTS {
-            commands.spawn((
+            let mut part = commands.spawn((
                 Segment(slot, i == 1),
                 body.clone(),
                 Mesh3d(m.clone()),
@@ -48,6 +48,10 @@ fn setup(
                     use_aabb: false,
                 },
             ));
+            // The first part stands for the whole in the tally.
+            if i == 0 {
+                part.insert(Spottable::new(Find::scorpion(), 0.12));
+            }
         }
     }
 }

@@ -18,8 +18,9 @@ use crate::application::flight::look_step;
 use crate::application::placement::FlyPlacements;
 use crate::application::view::{CloudDensity, IceFloes};
 
-/// The camera behind the nymph keeps this far (m) from it, as far as a fly in the grass...
-pub const SWIM_CHASE_M: f64 = 1.3;
+/// The camera behind the nymph keeps this far (m) from it: nearer than to the fly in the air, whose
+/// wings make it broad from behind.
+pub const SWIM_CHASE_M: f64 = 0.75;
 /// ...this far off the bed...
 const EYE_BED_CLEARANCE_M: f64 = 0.15;
 /// ...and this far under the surface.

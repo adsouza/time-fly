@@ -326,7 +326,7 @@ def test_model_windows_cover_every_catalog_anchor():
         ]
 
     assigned = set()
-    for filename in ("models.json", "model-edges.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json", "waterloo.json", "pisa.json", "mines.json", "sedlec.json", "mines-2.json", "yogini.json"):
+    for filename in ("models.json", "model-edges.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json", "waterloo.json", "pisa.json", "mines.json", "sedlec.json", "mines-2.json", "yogini.json", *(p.name for p in sorted((ROOT / "data/buildings/modern").glob("heritage-*.json")))):
         path = ROOT / "data/buildings/modern" / filename
         for site in json.loads(path.read_bytes()):
             boxes = routes["model-" + site["id"]]
@@ -336,7 +336,7 @@ def test_model_windows_cover_every_catalog_anchor():
                 assigned.add(key)
                 (anchor,) = by_id[key]
                 assert covers(boxes, anchor), key
-    assert len(assigned) == 1079
+    assert len(assigned) == 1118
 
     travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
     assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
@@ -527,7 +527,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1185
+    assert len(routes) == len(audit["approaches"]) == 1207
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0
