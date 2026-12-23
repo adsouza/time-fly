@@ -1,6 +1,7 @@
 //! The recorded cities' modern footprints (city fabric step 7): their real built-up outlines
 //! from the European Commission JRC's Global Human Settlement Layer (GHS-BUILT-S R2023A,
-//! CC BY 4.0), baked by `tools/bakers/bake_ghsl_cities.py` for the epochs 1990 and 2020.
+//! CC BY 4.0), baked by `tools/bakers/bake_ghsl_cities.py` for the epochs 1975, 1990 and
+//! 2020.
 //!
 //! - **The data** (`data/culture/cities/ghsl_E<epoch>.bin`): per recorded city still recorded
 //!   from 1800 on, and per modern metro anchor (`modern_anchors.json`, from the JRC's Urban
@@ -9,8 +10,9 @@
 //!   footprint grid in its own frame (cell side, half-width, each cell's coreness), laid out as
 //!   [`super::footprint::CityFootprint`]'s cells.
 //! - **Which epoch:** from [`super::footprint::FOOTPRINTS_UNTIL_CE`] (1960), where the
-//!   population tables' footprints stop, [`epoch_for`] picks 1990 until [`LATER_EPOCH_FROM_CE`],
-//!   then 2020: the game's stops 1991 and Present draw each city as it stood.
+//!   population tables' footprints stop, [`epoch_for`] picks 1975 until [`MIDDLE_EPOCH_FROM_CE`],
+//!   1990 until [`LATER_EPOCH_FROM_CE`], then 2020: the game's stops 1974, 1991 and Present draw
+//!   each city as it stood.
 //! - **In memory:** a decoded epoch keeps each city's grid run-length packed ([`PackedCity`]):
 //!   about 95% of the cells are unbuilt, so the 2020 epoch takes about 15 MB instead of the
 //!   230 MB of its whole grids. A region unpacks only the cities that reach it.
@@ -21,6 +23,8 @@ use crate::work::Checkpoint;
 use ruzstd::decoding::{BlockDecodingStrategy, FrameDecoder};
 use std::{io::Read, sync::OnceLock};
 
+/// From this year (CE) the 1990 epoch stands; before it, the 1975 one.
+pub const MIDDLE_EPOCH_FROM_CE: f64 = 1983.0;
 /// From this year (CE) the 2020 epoch stands; before it, the 1990 one.
 pub const LATER_EPOCH_FROM_CE: f64 = 2005.0;
 
@@ -259,12 +263,18 @@ struct Source {
 
 fn source(year: YearCe) -> Option<Source> {
     static EARLY: OnceLock<Epoch> = OnceLock::new();
+    static MIDDLE: OnceLock<Epoch> = OnceLock::new();
     static LATE: OnceLock<Epoch> = OnceLock::new();
     if year < super::footprint::FOOTPRINTS_UNTIL_CE {
         None
-    } else if year < LATER_EPOCH_FROM_CE {
+    } else if year < MIDDLE_EPOCH_FROM_CE {
         Some(Source {
             cache: &EARLY,
+            bytes: crate::packed::packed_bytes!("culture/cities/ghsl_E1975.bin"),
+        })
+    } else if year < LATER_EPOCH_FROM_CE {
+        Some(Source {
+            cache: &MIDDLE,
             bytes: crate::packed::packed_bytes!("culture/cities/ghsl_E1990.bin"),
         })
     } else {
@@ -303,7 +313,7 @@ pub fn epoch_for(year: YearCe) -> Option<&'static Epoch> {
 
 /// The people living in the built cells of a baked footprint (`data/culture/cities/
 /// ghsl_people.json`, `tools/bakers/bake_ghsl_people.py`): the JRC's GHS-POP R2023A (CC BY 4.0)
-/// summed over them, the 1990 footprints at 1990 and the 2020 ones at 2025. `None` for a city
+/// summed over them, the 1975 and 1990 footprints at their own year and the 2020 ones at 2025. `None` for a city
 /// the table doesn't hold.
 pub fn people(epoch: u16, name: &str, at: [f64; 2]) -> Option<f64> {
     type Key = (u16, String, u64, u64);
@@ -346,7 +356,7 @@ mod tests {
     /// than a Western metro's 100 a hectare would give them.
     #[test]
     fn every_footprint_has_its_people() {
-        for year in [1991., 2026.] {
+        for year in [1974., 1991., 2026.] {
             let epoch = epoch_for(YearCe(year)).unwrap();
             for city in &epoch.cities {
                 assert!(
@@ -359,20 +369,47 @@ mod tests {
             let karachi = epoch.cities.iter().find(|c| c.name == "Karachi").unwrap();
             let ha = karachi.built_cells() as f64 * karachi.cell_m.powi(2) / 1e4;
             let per_ha = people(epoch.year, &karachi.name, karachi.at).unwrap() / ha;
-            assert!(per_ha > 200., "Karachi {per_ha:.0} a hectare at {year}");
+            // 4.4 million in 1975, before its densest decades.
+            let least = if year < 1983. { 130. } else { 200. };
+            assert!(per_ha > least, "Karachi {per_ha:.0} a hectare at {year}");
         }
     }
 
     #[test]
     fn the_stops_take_their_epochs() {
         assert!(epoch_for(YearCe(1929.0)).is_none());
+        assert_eq!(epoch_for(YearCe(1974.0)).map(|e| e.year), Some(1975));
         assert_eq!(epoch_for(YearCe(1991.0)).map(|e| e.year), Some(1990));
         assert_eq!(epoch_for(YearCe(2026.0)).map(|e| e.year), Some(2020));
+    }
+
+    /// The boom towns of the next fifteen years are smaller at 1974 than at 1991, and the old
+    /// industrial cities, which hardly grew, keep nearly all their ground.
+    #[test]
+    fn cities_grow_from_1974_to_1991() {
+        let early = epoch_for(YearCe(1974.)).unwrap();
+        let later = epoch_for(YearCe(1991.)).unwrap();
+        let ha = |c: &PackedCity| c.built_cells() as f64 * c.cell_m.powi(2) / 1e4;
+        let grown = |name: &str| {
+            let of = |e: &Epoch| ha(e.cities.iter().find(|c| c.name == name).unwrap());
+            of(early) / of(later)
+        };
+        for name in ["Bangkok", "Nairobi", "Atlanta", "Orlando"] {
+            assert!(grown(name) < 0.8, "{name} {:.2}", grown(name));
+        }
+        for name in ["Chicago", "Detroit", "Paris", "New York"] {
+            let share = grown(name);
+            assert!((0.94..=1.0).contains(&share), "{name} {share:.2}");
+        }
+        let total = |e: &Epoch| e.cities.iter().map(ha).sum::<f64>();
+        let share = total(early) / total(later);
+        assert!((0.75..0.95).contains(&share), "{share:.2}");
     }
 
     #[test]
     fn regional_towns_have_independently_named_satellite_grids() {
         for epoch in [
+            epoch_for(YearCe(1974.)).unwrap(),
             epoch_for(YearCe(1991.)).unwrap(),
             epoch_for(YearCe(2026.)).unwrap(),
         ] {
@@ -403,6 +440,7 @@ mod tests {
     #[test]
     fn the_shipped_epochs_parse_with_their_grids_whole() {
         for e in [
+            epoch_for(YearCe(1974.)).unwrap(),
             epoch_for(YearCe(1991.)).unwrap(),
             epoch_for(YearCe(2026.)).unwrap(),
         ] {
@@ -576,6 +614,7 @@ mod tests {
     #[test]
     fn the_decoded_epochs_are_small() {
         for e in [
+            epoch_for(YearCe(1974.)).unwrap(),
             epoch_for(YearCe(1991.)).unwrap(),
             epoch_for(YearCe(2026.)).unwrap(),
         ] {
