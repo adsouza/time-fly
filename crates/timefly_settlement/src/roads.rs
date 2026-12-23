@@ -447,6 +447,50 @@ impl Road {
         })
     }
 
+    /// Whether one of today's bridges stands at the region's date, before the Present: over
+    /// water, between two banks built by then. The others are mostly expressways raised over the
+    /// city since.
+    fn bridged_by_then(
+        &self,
+        source: &SettlementSource,
+        local: &impl Fn([i32; 2]) -> Option<DVec2>,
+    ) -> bool {
+        let bank = |p: Option<&[i32; 2]>| {
+            p.and_then(|&p| local(p))
+                .is_some_and(|p| built_by_then(source, p, BRIDGE_BANK_M))
+        };
+        let k = self.points.len() / 2;
+        let over_water = (k > 0)
+            .then(|| Some((local(self.points[k - 1])? + local(self.points[k])?) * 0.5))
+            .flatten()
+            .is_some_and(|p| drawn_water(&source.grid, p.x, p.y).is_some());
+        over_water && bank(self.points.first()) && bank(self.points.last())
+    }
+
+    /// Its sides, where they are drawn with it: a present-day street on the ground carries its
+    /// kerbs, its tagged sides by its way; an older stop's city street its era's, untagged
+    /// ([`timefly_core::settlement::city::street_detail::sidewalks_in`]).
+    fn sides_drawn(
+        &self,
+        survey: &Survey,
+        network: &Network,
+        year: YearCe,
+    ) -> Option<street_detail::Sides> {
+        let present = year == YearCe::PRESENT;
+        (survey.detail.street()
+            && (present || street_detail::sidewalks_in(year))
+            && self.path == 0
+            && self.crossing == 0
+            && !mask_modern_only(self))
+        .then(|| {
+            if present {
+                network.street_sides(self.id)
+            } else {
+                street_detail::Sides::default()
+            }
+        })
+    }
+
     pub fn project(
         &self,
         source: &SettlementSource,
@@ -481,40 +525,13 @@ impl Road {
         let hi = lo + rect.size_m;
         let colour = self.colour(source.grid.spec.snapshot.date());
         let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
-        // A present-day street on the ground carries its kerbs, its tagged sides by its way; an
-        // older stop's city street its era's, untagged
-        // ([`timefly_core::settlement::city::street_detail::sidewalks_in`]).
-        let street = (survey.detail.street()
-            && (present || street_detail::sidewalks_in(year))
-            && self.path == 0
-            && self.crossing == 0
-            && !mask_modern_only(self))
-        .then(|| {
-            if present {
-                network.street_sides(self.id)
-            } else {
-                street_detail::Sides::default()
-            }
-        });
+        let street = self.sides_drawn(survey, network, year);
         let style = network.street_style();
         // Whether the street runs through a city, at its first segment in reach: once a way, as
         // the footprints test is too dear for every segment of a dense city's streets.
         let urban = std::cell::OnceCell::new();
-        // One of today's bridges stands before the Present over water, between two banks built by
-        // then. The others are mostly expressways raised over the city since.
-        if early && self.crossing == 1 {
-            let bank = |p: Option<&[i32; 2]>| {
-                p.and_then(|&p| local(p))
-                    .is_some_and(|p| built_by_then(source, p, BRIDGE_BANK_M))
-            };
-            let k = self.points.len() / 2;
-            let over_water = (k > 0)
-                .then(|| Some((local(self.points[k - 1])? + local(self.points[k])?) * 0.5))
-                .flatten()
-                .is_some_and(|p| drawn_water(&source.grid, p.x, p.y).is_some());
-            if !over_water || !bank(self.points.first()) || !bank(self.points.last()) {
-                return;
-            }
+        if early && self.crossing == 1 && !self.bridged_by_then(source, &local) {
+            return;
         }
         let on_built = !early || self.crossing == 1;
         let mut prev = None;
