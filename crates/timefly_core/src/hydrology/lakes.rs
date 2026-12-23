@@ -131,6 +131,11 @@
 //!   playa); kept lakes follow the basin's lake in the lake list, in map id order. A basin holds
 //!   one lake by the rules above, and the Sea of Galilee, once its basin joined the Dead Sea's
 //!   (`route`'s Submerged rule), vanished; so did Titicaca above Poopó at 100 years ago.
+//! Surface lakes (2026-12-23; a past era with data lakes, after the walk): the Open lake with the
+//!   most nodes of a mapped lake (no listed reservoir), at most OPEN_LAKE_MAP_TOL_M off its
+//!   highest surface S, where at least half the mapped nodes have e ≥ their surface −
+//!   LAKE_SURFACE_TOL_M (the terrain is the lake's surface): Data, level = max(level, S),
+//!   footprint also every mapped node in no lake, off ice and ocean. The balance stays.
 //! Shore steps: 1 on a footprint node with a neighbour that is off the footprint (in the basin
 //!   or outside it); a missing neighbour (a cube corner's duplicate, a grid's edge) does not
 //!   count. Then BFS inward.
@@ -140,8 +145,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use super::params::{
     DATA_LAKE_FLAT_MAX_OUTLETS, DATA_LAKE_FLAT_MIN_NODES, DATA_LAKE_FLAT_TOL_M,
-    DATA_LAKE_MAX_BALANCE, DATA_LAKE_MIN_BALANCE, DATA_LAKE_MIN_NODES, MIN_LAKE_DEPTH_M,
-    OPEN_LAKE_MAP_TOL_M, RIVER_MIN_DISCHARGE_M3S, UNMAPPED_LAKE_MIN_NODES,
+    DATA_LAKE_MAX_BALANCE, DATA_LAKE_MIN_BALANCE, DATA_LAKE_MIN_NODES, LAKE_SURFACE_TOL_M,
+    MIN_LAKE_DEPTH_M, OPEN_LAKE_MAP_TOL_M, RIVER_MIN_DISCHARGE_M3S, UNMAPPED_LAKE_MIN_NODES,
 };
 use super::today::Today;
 use super::{HydroGraph, MappedLake, NO_BASIN, RECEIVER_EXIT, RECEIVER_NONE, Routed};
@@ -654,6 +659,32 @@ impl Flats {
 const NOT_IN: u32 = u32::MAX;
 const ABSENT: u32 = u32::MAX - 1;
 
+/// Each node's distance from the shore of the lake over `footprint`: 1 where a lattice neighbour
+/// is not in the lake, then inward.
+fn shore_steps_over(g: &impl HydroGraph, footprint: &[u32]) -> HashMap<u32, u16> {
+    let mut steps: HashMap<u32, u16> = footprint.iter().map(|&v| (v, 0)).collect();
+    let mut queue = VecDeque::new();
+    for &v in footprint {
+        if g.neighbours(v)
+            .iter()
+            .any(|j| j.is_none_or(|j| !steps.contains_key(&j)))
+        {
+            steps.insert(v, 1);
+            queue.push_back(v);
+        }
+    }
+    while let Some(v) = queue.pop_front() {
+        let next = steps[&v].saturating_add(1);
+        for j in g.neighbours(v).into_iter().flatten() {
+            if steps.get(&j) == Some(&0) {
+                steps.insert(j, next);
+                queue.push_back(j);
+            }
+        }
+    }
+    steps
+}
+
 /// Basins larger than this many nodes gather their inputs over several walk steps: resolving
 /// a 13,459-node basin at once took 2.6 ms natively (rivers and lakes Task 10, fix round 1).
 pub(crate) const GATHER_AT_ONCE: usize = 1024;
@@ -932,6 +963,7 @@ impl Accumulation {
         if walked {
             if data_lakes && !self.present {
                 self.reservoir_lakes(g, &*routed, ice);
+                self.surface_lakes(g, &*routed, ice);
             }
             self.lake_nodes.sort_unstable_by_key(|n| n.node);
             self.basin_routed.sort_unstable();
@@ -1067,33 +1099,89 @@ impl Accumulation {
                 exit: outlet,
                 surplus_m3s: 0.0,
             });
-            // Shore distance: 1 where a lattice neighbour is not in the lake, then inward.
-            let mut steps: HashMap<u32, u16> = footprint.iter().map(|&v| (v, 0)).collect();
-            let mut queue = VecDeque::new();
-            for &v in &footprint {
-                if g.neighbours(v)
-                    .iter()
-                    .any(|j| j.is_none_or(|j| !steps.contains_key(&j)))
-                {
-                    steps.insert(v, 1);
-                    queue.push_back(v);
-                }
-            }
-            while let Some(v) = queue.pop_front() {
-                let next = steps[&v].saturating_add(1);
-                for j in g.neighbours(v).into_iter().flatten() {
-                    if steps.get(&j) == Some(&0) {
-                        steps.insert(j, next);
-                        queue.push_back(j);
-                    }
-                }
-            }
+            let steps = shore_steps_over(g, &footprint);
             for v in footprint {
                 self.lake_nodes.push(LakeNode {
                     node: v,
                     lake: id,
                     shore_steps: steps[&v],
                 });
+            }
+        }
+    }
+
+    /// Past eras with data lakes, after the walk (2026-12-23): an Open lake over a mapped lake
+    /// whose terrain is the lake's own surface, not its bed, takes that lake's outline and gets a
+    /// bed as today ([`LakeKind::Data`]). Such a surface is flat but for its rounding, so the
+    /// basin's spill stood centimetres over half its nodes and the other half were dry land: Lake
+    /// Tanganyika was half a metre deep 100,000 years ago, and Victoria and Malawi as shallow
+    /// 5,000 years ago already. A lake whose bed the terrain holds (Superior, Baikal) keeps it.
+    /// Only the shape changes: the lake's water balance and the rivers' water stay the walk's.
+    fn surface_lakes(&mut self, g: &impl HydroGraph, routed: &Routed, ice: &impl Fn(u32) -> bool) {
+        let mut held: HashMap<u32, u16> = HashMap::new();
+        let mut natural: HashMap<u16, Vec<(u32, f32)>> = HashMap::new();
+        for n in &self.lake_nodes {
+            held.insert(n.node, n.lake);
+        }
+        for &(v, l) in self.mapped.iter().filter(|(_, l)| !l.reservoir) {
+            natural.entry(l.id).or_default().push((v, l.surface_m));
+        }
+        let mut ids: Vec<u16> = natural.keys().copied().collect();
+        ids.sort_unstable();
+        for id in ids {
+            let own = &natural[&id];
+            // The Open lake with the most of its nodes (ties: the first).
+            let mut on: Vec<u16> = own
+                .iter()
+                .filter_map(|(v, _)| held.get(v).copied())
+                .collect();
+            on.sort_unstable();
+            let Some(lake) = on
+                .chunk_by(|a, b| a == b)
+                .filter(|c| self.lakes[usize::from(c[0])].kind == LakeKind::Open)
+                .max_by(|a, b| a.len().cmp(&b.len()).then(b[0].cmp(&a[0])))
+                .map(|c| c[0])
+            else {
+                continue;
+            };
+            let surface = own.iter().map(|o| o.1).fold(f32::NEG_INFINITY, f32::max);
+            let level = self.lakes[usize::from(lake)].level_m;
+            let at_surface = own
+                .iter()
+                .filter(|&&(v, s)| {
+                    f64::from(routed.elevation_m[v as usize]) >= f64::from(s) - LAKE_SURFACE_TOL_M
+                })
+                .count();
+            if f64::from((level - surface).abs()) > OPEN_LAKE_MAP_TOL_M
+                || 2 * at_surface < own.len()
+            {
+                continue;
+            }
+            let more: Vec<u32> = own
+                .iter()
+                .map(|o| o.0)
+                .filter(|&v| !held.contains_key(&v) && !ice(v) && !routed.ocean[v as usize])
+                .collect();
+            let l = &mut self.lakes[usize::from(lake)];
+            l.kind = LakeKind::Data;
+            l.level_m = level.max(surface);
+            l.area_km2 += more.iter().map(|&v| g.area_m2(v) * 1e-6).sum::<f64>();
+            for v in more {
+                held.insert(v, lake);
+                self.lake_nodes.push(LakeNode {
+                    node: v,
+                    lake,
+                    shore_steps: 0,
+                });
+            }
+            let mut nodes: Vec<&mut LakeNode> = self
+                .lake_nodes
+                .iter_mut()
+                .filter(|n| n.lake == lake)
+                .collect();
+            let steps = shore_steps_over(g, &nodes.iter().map(|n| n.node).collect::<Vec<_>>());
+            for n in &mut nodes {
+                n.shore_steps = steps[&n.node];
             }
         }
     }
@@ -3530,6 +3618,56 @@ mod tests {
             assert_eq!(acc.lakes, open.lakes, "{surface}");
             assert_eq!(acc.lake_nodes, open.lake_nodes);
         }
+    }
+
+    /// 2026-12-23 (Lake Tanganyika 100,000 years ago): the survey holds the lake's surface, not
+    /// its bed, a flat rounded up and down round it. The basin's spill floods the low half by
+    /// centimetres; the lake stands over all of its mapped nodes, with a bed to be dug. With its
+    /// bed in the survey the same lake stays as the balance made it.
+    #[test]
+    fn an_open_lake_on_its_own_surface_takes_its_mapped_outline() {
+        let (g, mut elevation) = dammed_valley();
+        let own: Vec<u32> = (DAM + 1..=DAM + 10).map(|c| g.node(3, c)).collect();
+        let surface = 100.5;
+        elevation[g.node(3, DAM) as usize] = 100.0;
+        let mapped: Vec<(u32, f32)> = own.iter().map(|&v| (v, surface)).collect();
+        let run = |bed_m: f32| {
+            let mut e = elevation.clone();
+            for (k, &v) in own.iter().enumerate() {
+                let up = if k < 5 { -0.8 } else { 0.4 };
+                e[v as usize] = 100.0 + up - bed_m;
+            }
+            let mut r = route(&g, e);
+            let (acc, _, _) = accumulate_with(
+                &g,
+                &mut r,
+                |_| 1.0,
+                |_| 0.01,
+                |_| false,
+                true,
+                4,
+                &[],
+                &mapped,
+            );
+            acc
+        };
+        let acc = run(0.0);
+        assert_eq!(acc.lakes.len(), 1, "{:?}", acc.lakes);
+        let lake = &acc.lakes[0];
+        assert_eq!((lake.kind, lake.level_m), (LakeKind::Data, surface));
+        // The hazard: the balance's lake covers the low half alone.
+        assert_eq!(lake.spill_m, 100.0);
+        assert_eq!(footprint(&acc), own);
+        let area: f64 = own.iter().map(|&v| g.area_m2(v) * 1e-6).sum();
+        assert!((lake.area_km2 - area).abs() < 1e-6, "{lake:?}");
+        assert!(acc.lake_nodes.iter().all(|n| n.shore_steps == 1));
+        // The survey holds this one's bed, 30 m down.
+        let deep = run(30.0);
+        assert_eq!(deep.lakes.len(), 1, "{:?}", deep.lakes);
+        assert_eq!(
+            (deep.lakes[0].kind, deep.lakes[0].level_m),
+            (LakeKind::Open, 100.0)
+        );
     }
 
     #[test]

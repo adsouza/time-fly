@@ -3356,6 +3356,35 @@ fn past_lakes_on_the_real_overview() {
     basin_lakes(&h);
 }
 
+/// 2026-12-23 (a dragonfly that could not dive into Lake Tanganyika 100,000 years ago): the
+/// survey holds these lakes' surfaces, not their beds, and the past eras' overflowing lakes stood
+/// centimetres deep over half their nodes. Each is deep water in its middle in every era.
+#[test]
+#[ignore = "needs the real bake, climate and tiles under assets/"]
+fn unsounded_lakes_are_deep_in_past_eras() {
+    use timefly_core::terrain::{LodSettings, blended_water, drawn_ground_m};
+    let mut failures = Vec::new();
+    for ka in [5.0, 100.0] {
+        let h = past_pass(ka, true);
+        let climate = baked_region_climate(ka);
+        for (name, lat, lon) in [
+            ("Tanganyika", -5.265, 29.514),
+            ("Victoria", -1.0, 33.0),
+            ("Malawi", -12.0, 34.6),
+        ] {
+            let (grid, _, _) =
+                region_grid_with_water(lat, lon, ka * 1000.0, Some(&h), Some(&climate));
+            let water = blended_water(&grid, 0.0, 0.0);
+            let depth = water.level_m - drawn_ground_m(&grid, &LodSettings::region(), 0.0, 0.0, 0);
+            println!("{name} at {ka} ka: {depth:.1} m deep");
+            if water.thickness_m <= 0.0 || depth < 20.0 {
+                failures.push(format!("{name} at {ka} ka: {depth:.1} m"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+}
+
 /// Past eras' closed basins against today's lake map (the anchor): the Konya plain was dry by
 /// the early Holocene (Çatalhöyük stood on its alluvial fan, Roberts et al. 1999, *The
 /// Holocene* 9), the Great Salt Lake and the Lahontan lakes stayed near today's size, the Dead
