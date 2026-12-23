@@ -134900,6 +134900,2194 @@
           ]
         }
       ]
+    },
+    {
+      "id": "taman-sari",
+      "outside_city": true,
+      "rank": 1433,
+      "group": "taman-sari",
+      "name": "Taman Sari",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -7.810028,
+        110.35901
+      ],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [
+          76,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1765,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "taman-sari",
+            "phase": "royal"
+          },
+          "caption": "a sultan's swimming pools, with a tower to watch from",
+          "top_m": 15.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taman_Sari_(Yogyakarta) (begun in 1758, in use from 1765 to 1812; three pools; the sultan's tower; the round mosque reached by a tunnel; the earthquake of 1867; the bathing pools restored in the early 1970s)",
+            "https://whc.unesco.org/en/list/1671",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' heights; the roofs' colours; the flower pots"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "taman-sari",
+            "phase": "ruined"
+          },
+          "caption": "soldiers came, then an earthquake, and trees grew in the pools",
+          "top_m": 11.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taman_Sari_(Yogyakarta) (begun in 1758, in use from 1765 to 1812; three pools; the sultan's tower; the round mosque reached by a tunnel; the earthquake of 1867; the bathing pools restored in the early 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which walls fell; the trees"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "taman-sari",
+            "phase": "now"
+          },
+          "caption": "the water is back, and nobody is allowed to jump in",
+          "top_m": 15.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taman_Sari_(Yogyakarta) (begun in 1758, in use from 1765 to 1812; three pools; the sultan's tower; the round mosque reached by a tunnel; the earthquake of 1867; the bathing pools restored in the early 1970s)",
+            "https://whc.unesco.org/en/list/1671",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, for the early 1970s; the walls' heights; the colours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sumur-gumuling",
+      "outside_city": true,
+      "rank": 1434,
+      "group": "sumur-gumuling",
+      "name": "Sumur Gumuling Mosque",
+      "category": "religious sites",
+      "anchor": [
+        -7.808779,
+        110.359209
+      ],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [
+          32,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1765,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sumur-gumuling",
+            "phase": "royal"
+          },
+          "caption": "a round mosque in a lake, with a tunnel for a front door",
+          "top_m": 9.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taman_Sari_(Yogyakarta) (begun in 1758, in use from 1765 to 1812; three pools; the sultan's tower; the round mosque reached by a tunnel; the earthquake of 1867; the bathing pools restored in the early 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' heights; the arches; the lake round it is left out"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sumur-gumuling",
+            "phase": "ruined"
+          },
+          "caption": "the lake ran dry, and the roof fell in",
+          "top_m": 9.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taman_Sari_(Yogyakarta) (begun in 1758, in use from 1765 to 1812; three pools; the sultan's tower; the round mosque reached by a tunnel; the earthquake of 1867; the bathing pools restored in the early 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: what fell; the trees"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sumur-gumuling",
+            "phase": "now"
+          },
+          "caption": "four stairs that meet in the middle of the air",
+          "top_m": 9.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taman_Sari_(Yogyakarta) (begun in 1758, in use from 1765 to 1812; three pools; the sultan's tower; the round mosque reached by a tunnel; the earthquake of 1867; the bathing pools restored in the early 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, for the early 1970s; the storeys' heights; the arches"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pura-taman-ayun",
+      "outside_city": true,
+      "rank": 1435,
+      "group": "pura-taman-ayun",
+      "name": "Pura Taman Ayun",
+      "category": "religious sites",
+      "anchor": [
+        -8.541825,
+        115.172518
+      ],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [
+          106,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -8.541825,
+          115.172518
+        ],
+        "rect": [
+          220,
+          220
+        ],
+        "yaw_deg": 101,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the temple's lawns and the strip of trees round its moat"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1634,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pura-taman-ayun",
+            "phase": "first"
+          },
+          "caption": "a king's temple with water all the way round it",
+          "top_m": 18.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pura_Taman_Ayun (built in 1634 by the king of Mengwi; renovated in 1750 and 1937; a moat round the inner court; shrines of two to eleven roofs)",
+            "https://whc.unesco.org/en/list/1194",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how many shrines stood at first; every height"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pura-taman-ayun",
+            "phase": "now"
+          },
+          "caption": "black straw towers with up to eleven roofs, one on top of the other",
+          "top_m": 18.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pura_Taman_Ayun (built in 1634 by the king of Mengwi; renovated in 1750 and 1937; a moat round the inner court; shrines of two to eleven roofs)",
+            "https://whc.unesco.org/en/list/1194",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which tower has how many roofs; every height; the halls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sawahlunto-silos",
+      "outside_city": true,
+      "rank": 1436,
+      "group": "sawahlunto-silos",
+      "name": "Sawahlunto Coal Silos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -0.679943,
+        100.775625
+      ],
+      "yaw_deg": 154,
+      "footprint": {
+        "rect": [
+          60,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1920,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sawahlunto-silos",
+            "phase": "working"
+          },
+          "caption": "three giant tins full of coal, waiting for the train",
+          "top_m": 45.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/1610 (the mines are no longer in use; the company town, the railway and the port's silo)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the height; the legs, the belt and the gallery on top"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sawahlunto-silos",
+            "phase": "now"
+          },
+          "caption": "empty tins, and quiet rails",
+          "top_m": 45.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/1610 (the mines are no longer in use; the company town, the railway and the port's silo)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the coal stopped; the height; the bushes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sangiran",
+      "outside_city": true,
+      "rank": 1437,
+      "group": "sangiran",
+      "name": "Sangiran",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -7.4558,
+        110.8342
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          90,
+          70
+        ],
+        "clear_m": [
+          80,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "cut_m": 12,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -7.4558,
+          110.8342
+        ],
+        "rect": [
+          300,
+          300
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the gullied slopes round the dig"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          -7.455962,
+          110.834127
+        ],
+        "rect": [
+          220,
+          170
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outline here is the museum's whole hillside mapped as one building; the rectangle round it is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sangiran",
+            "phase": "dug"
+          },
+          "caption": "Java's first people, asleep in the mud for a million years",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sangiran (von Koenigswald's finds from 1934; the dome and its beds; the new museum of 2011)",
+            "https://whc.unesco.org/en/list/593",
+            "Builder's estimates: the pit's shape and depth; the beds' thickness; the shelter"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sangiran",
+            "phase": "now"
+          },
+          "caption": "layers like a cake, and the bottom one is the oldest",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sangiran (von Koenigswald's finds from 1934; the dome and its beds; the new museum of 2011)",
+            "https://whc.unesco.org/en/list/593",
+            "Builder's estimates: the pit's shape and depth; the beds' thickness; the walk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "melaka-dutch-square",
+      "outside_city": true,
+      "rank": 1438,
+      "group": "melaka-dutch-square",
+      "name": "Stadthuys and Christ Church, Melaka",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        2.194035,
+        102.249374
+      ],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [
+          118,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melaka-dutch-square",
+            "phase": "first"
+          },
+          "caption": "the Dutch governor's house, with very thick walls",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stadthuys (1650, for the Dutch governor)",
+            "https://whc.unesco.org/en/list/1223",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' heights; the first colour; the windows"
+          ]
+        },
+        {
+          "from": 1753,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "melaka-dutch-square",
+            "phase": "white"
+          },
+          "caption": "a church next door, with beams cut from single trees",
+          "top_m": 21.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stadthuys (1650, for the Dutch governor)",
+            "https://en.wikipedia.org/wiki/Christ_Church,_Malacca (begun in 1741, finished in 1753; 82 by 42 feet and 40 feet to the ceiling; beams each from one tree; painted red in 1911; the porch from the middle of the 19th century)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the stepped gable; the windows' places"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "melaka-dutch-square",
+            "phase": "now"
+          },
+          "caption": "somebody painted everything red",
+          "top_m": 21.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stadthuys (1650, for the Dutch governor)",
+            "https://en.wikipedia.org/wiki/Christ_Church,_Malacca (begun in 1741, finished in 1753; 82 by 42 feet and 40 feet to the ceiling; beams each from one tree; painted red in 1911; the porch from the middle of the 19th century)",
+            "https://whc.unesco.org/en/list/1223",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the clock tower's and the fountain's sizes; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khoo-kongsi",
+      "outside_city": true,
+      "rank": 1439,
+      "group": "khoo-kongsi",
+      "name": "Khoo Kongsi",
+      "category": "religious sites",
+      "anchor": [
+        5.414408,
+        100.337446
+      ],
+      "yaw_deg": 312,
+      "footprint": {
+        "rect": [
+          86,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 3,
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1851,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khoo-kongsi",
+            "phase": "house"
+          },
+          "caption": "a family with a thousand cousins buys a house",
+          "top_m": 11.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khoo_Kongsi (begun in 1851; burnt down in 1901; the smaller temple finished in 1906; the granite square and the opera stage)",
+            "https://khookongsi.com.my/the-tour/the-architectural-development-of-leong-san-tong (a bungalow at first; the temple of 1894 with a prayer pavilion, two storeys and a kitchen)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the house's size and place"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khoo-kongsi",
+            "phase": "now"
+          },
+          "caption": "dragons on the roof; the grander one before it burnt down in the night",
+          "top_m": 15.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khoo_Kongsi (begun in 1851; burnt down in 1901; the smaller temple finished in 1906; the granite square and the opera stage)",
+            "https://khookongsi.com.my/the-tour/the-architectural-development-of-leong-san-tong (a bungalow at first; the temple of 1894 with a prayer pavilion, two storeys and a kitchen)",
+            "https://whc.unesco.org/en/list/1223",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the ornaments, much simpler than the real ones; the stage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gua-gunung-runtuh",
+      "outside_city": true,
+      "rank": 1440,
+      "group": "gua-gunung-runtuh",
+      "name": "Gua Gunung Runtuh",
+      "category": "Natural wonders",
+      "anchor": [
+        5.126357,
+        100.970033
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          70,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 186,
+        "shoulder_m": 8
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            80,
+            -200,
+            319.1,
+            190
+          ],
+          [
+            240,
+            -80,
+            250.1,
+            190
+          ],
+          [
+            -220,
+            -120,
+            239.5,
+            190
+          ],
+          [
+            -20,
+            -260,
+            285.9,
+            140
+          ],
+          [
+            100,
+            -80,
+            270.1,
+            100
+          ],
+          [
+            180,
+            -180,
+            285.9,
+            140
+          ],
+          [
+            -160,
+            -260,
+            215.8,
+            140
+          ],
+          [
+            0,
+            -80,
+            230.9,
+            40
+          ],
+          [
+            -280,
+            -120,
+            252.7,
+            75
+          ],
+          [
+            -340,
+            20,
+            206.7,
+            100
+          ],
+          [
+            320,
+            20,
+            227.6,
+            75
+          ],
+          [
+            -120,
+            20,
+            208.0,
+            75
+          ],
+          [
+            60,
+            -240,
+            320.5,
+            75
+          ],
+          [
+            80,
+            -20,
+            226.1,
+            40
+          ],
+          [
+            140,
+            -220,
+            307.6,
+            75
+          ],
+          [
+            280,
+            -20,
+            254.1,
+            55
+          ],
+          [
+            -40,
+            -80,
+            207.2,
+            55
+          ],
+          [
+            40,
+            -60,
+            240.7,
+            30
+          ],
+          [
+            -320,
+            -60,
+            220.4,
+            75
+          ],
+          [
+            -160,
+            -20,
+            221.5,
+            55
+          ],
+          [
+            -100,
+            -340,
+            215.0,
+            55
+          ],
+          [
+            340,
+            80,
+            202.6,
+            75
+          ],
+          [
+            180,
+            -300,
+            231.9,
+            55
+          ],
+          [
+            100,
+            -120,
+            294.0,
+            40
+          ],
+          [
+            -240,
+            -240,
+            220.3,
+            55
+          ],
+          [
+            -40,
+            -140,
+            234.3,
+            55
+          ],
+          [
+            60,
+            -40,
+            238.7,
+            30
+          ],
+          [
+            -260,
+            -180,
+            238.7,
+            55
+          ],
+          [
+            20,
+            -80,
+            240.2,
+            30
+          ],
+          [
+            -340,
+            100,
+            197.9,
+            75
+          ],
+          [
+            -60,
+            60,
+            193.9,
+            40
+          ],
+          [
+            80,
+            20,
+            196.4,
+            30
+          ],
+          [
+            240,
+            -280,
+            208.7,
+            40
+          ],
+          [
+            280,
+            -240,
+            208.8,
+            40
+          ],
+          [
+            140,
+            -300,
+            251.3,
+            30
+          ],
+          [
+            -280,
+            -60,
+            234.9,
+            40
+          ],
+          [
+            -60,
+            -360,
+            213.7,
+            40
+          ],
+          [
+            260,
+            -60,
+            256.7,
+            55
+          ],
+          [
+            20,
+            -280,
+            301.0,
+            30
+          ],
+          [
+            300,
+            -200,
+            216.0,
+            40
+          ],
+          [
+            80,
+            -140,
+            301.6,
+            40
+          ],
+          [
+            140,
+            -340,
+            213.0,
+            30
+          ],
+          [
+            120,
+            -280,
+            281.2,
+            30
+          ],
+          [
+            -260,
+            -140,
+            254.5,
+            40
+          ],
+          [
+            0,
+            -120,
+            248.0,
+            40
+          ],
+          [
+            20,
+            -380,
+            198.9,
+            40
+          ],
+          [
+            200,
+            -60,
+            253.8,
+            40
+          ],
+          [
+            -140,
+            -320,
+            213.0,
+            55
+          ],
+          [
+            -80,
+            -40,
+            194.1,
+            55
+          ],
+          [
+            60,
+            -100,
+            273.9,
+            30
+          ],
+          [
+            120,
+            -140,
+            295.6,
+            40
+          ],
+          [
+            100,
+            -320,
+            240.1,
+            30
+          ],
+          [
+            120,
+            -240,
+            311.5,
+            30
+          ],
+          [
+            -80,
+            -140,
+            214.8,
+            40
+          ],
+          [
+            0,
+            -260,
+            297.7,
+            30
+          ],
+          [
+            -360,
+            -100,
+            206.9,
+            30
+          ],
+          [
+            -20,
+            -380,
+            200.7,
+            30
+          ],
+          [
+            60,
+            -360,
+            204.6,
+            40
+          ],
+          [
+            100,
+            -280,
+            289.0,
+            30
+          ],
+          [
+            -120,
+            -280,
+            220.4,
+            40
+          ],
+          [
+            -200,
+            -300,
+            212.5,
+            40
+          ],
+          [
+            -260,
+            -100,
+            254.4,
+            30
+          ],
+          [
+            380,
+            20,
+            199.2,
+            30
+          ],
+          [
+            320,
+            -60,
+            234.5,
+            30
+          ],
+          [
+            120,
+            -340,
+            216.2,
+            30
+          ],
+          [
+            340,
+            160,
+            191.2,
+            55
+          ],
+          [
+            -340,
+            -120,
+            217.5,
+            30
+          ],
+          [
+            -380,
+            -40,
+            199.4,
+            30
+          ],
+          [
+            -200,
+            0,
+            212.6,
+            30
+          ],
+          [
+            160,
+            -280,
+            261.0,
+            30
+          ],
+          [
+            220,
+            -320,
+            197.6,
+            30
+          ],
+          [
+            -80,
+            60,
+            197.6,
+            30
+          ],
+          [
+            -120,
+            -20,
+            211.9,
+            30
+          ],
+          [
+            160,
+            -60,
+            253.5,
+            30
+          ],
+          [
+            -260,
+            -280,
+            202.6,
+            30
+          ],
+          [
+            -180,
+            -40,
+            224.6,
+            30
+          ],
+          [
+            -300,
+            -220,
+            207.6,
+            30
+          ],
+          [
+            340,
+            -40,
+            221.3,
+            30
+          ],
+          [
+            -320,
+            -180,
+            213.9,
+            30
+          ],
+          [
+            180,
+            -80,
+            259.0,
+            30
+          ],
+          [
+            -100,
+            -320,
+            220.4,
+            30
+          ],
+          [
+            160,
+            -360,
+            194.5,
+            30
+          ],
+          [
+            -180,
+            0,
+            217.3,
+            30
+          ],
+          [
+            -240,
+            -160,
+            246.4,
+            30
+          ],
+          [
+            280,
+            40,
+            219.8,
+            30
+          ],
+          [
+            -220,
+            -280,
+            213.4,
+            40
+          ],
+          [
+            100,
+            -360,
+            200.8,
+            30
+          ],
+          [
+            220,
+            -280,
+            220.4,
+            30
+          ],
+          [
+            -100,
+            80,
+            193.4,
+            30
+          ],
+          [
+            260,
+            -240,
+            219.5,
+            30
+          ],
+          [
+            -320,
+            180,
+            190.0,
+            55
+          ],
+          [
+            -360,
+            60,
+            203.3,
+            40
+          ],
+          [
+            -120,
+            -260,
+            222.0,
+            30
+          ],
+          [
+            380,
+            40,
+            198.2,
+            30
+          ],
+          [
+            -260,
+            -120,
+            258.1,
+            30
+          ],
+          [
+            -20,
+            60,
+            189.2,
+            30
+          ],
+          [
+            20,
+            -260,
+            305.3,
+            30
+          ],
+          [
+            280,
+            -280,
+            191.5,
+            30
+          ],
+          [
+            -380,
+            -80,
+            197.2,
+            30
+          ],
+          [
+            -280,
+            -260,
+            201.5,
+            30
+          ],
+          [
+            -100,
+            60,
+            199.8,
+            30
+          ],
+          [
+            100,
+            -240,
+            316.5,
+            30
+          ],
+          [
+            280,
+            -200,
+            227.9,
+            30
+          ],
+          [
+            -40,
+            -400,
+            189.8,
+            30
+          ],
+          [
+            380,
+            0,
+            199.3,
+            30
+          ],
+          [
+            -280,
+            -220,
+            215.8,
+            30
+          ],
+          [
+            -320,
+            -80,
+            226.0,
+            30
+          ],
+          [
+            -60,
+            -340,
+            226.3,
+            30
+          ],
+          [
+            300,
+            -180,
+            220.4,
+            30
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          5.126357,
+          100.970033
+        ],
+        "rect": [
+          560,
+          560
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest on the limestone hill"
+        ]
+      },
+      "stages": [
+        {
+          "from": -8500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gua-gunung-runtuh",
+            "phase": "grave"
+          },
+          "caption": "they buried him with his knees tucked up, and shellfish for the journey",
+          "top_m": 33.6,
+          "sources": [
+            "https://heritage.gov.my/en/tapak-tapak-arkeologi-utama-di-malaysia/gua-gunung-runtuh-lenggong-perak.html (Perak Man, 10,000 to 11,000 years old, dug up in 1990 and 1991)",
+            "https://penang-traveltips.com/malaysia/perak/lenggong/gua-gunung-runtuh.htm (a surprisingly small cave behind sharp boulders; river shells in thousands)",
+            "https://whc.unesco.org/en/list/1396",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the cave's shape and size, and the way it faces; the hearth and the heaps"
+          ]
+        },
+        {
+          "from": -3000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gua-gunung-runtuh",
+            "phase": "quiet"
+          },
+          "caption": "nobody home but bats",
+          "top_m": 33.6,
+          "sources": [
+            "https://penang-traveltips.com/malaysia/perak/lenggong/gua-gunung-runtuh.htm (a surprisingly small cave behind sharp boulders; river shells in thousands)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year; the cave's shape and size"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gua-gunung-runtuh",
+            "phase": "dug"
+          },
+          "caption": "Perak Man, the oldest whole person found in Malaysia",
+          "top_m": 33.6,
+          "sources": [
+            "https://heritage.gov.my/en/tapak-tapak-arkeologi-utama-di-malaysia/gua-gunung-runtuh-lenggong-perak.html (Perak Man, 10,000 to 11,000 years old, dug up in 1990 and 1991)",
+            "https://penang-traveltips.com/malaysia/perak/lenggong/gua-gunung-runtuh.htm (a surprisingly small cave behind sharp boulders; river shells in thousands)",
+            "https://whc.unesco.org/en/list/1396",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the pit; the cave's shape and size"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gua-gunung-runtuh",
+            "phase": "now"
+          },
+          "caption": "a small cave with a very old story",
+          "top_m": 33.6,
+          "sources": [
+            "https://penang-traveltips.com/malaysia/perak/lenggong/gua-gunung-runtuh.htm (a surprisingly small cave behind sharp boulders; river shells in thousands)",
+            "https://whc.unesco.org/en/list/1396",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the walk; the cave's shape and size"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niah-west-mouth",
+      "outside_city": true,
+      "rank": 1441,
+      "group": "niah-west-mouth",
+      "name": "West Mouth, Niah",
+      "category": "Natural wonders",
+      "anchor": [
+        3.8142,
+        113.7823
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          242,
+          242
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 60,
+        "shoulder_m": 10
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            112,
+            -56,
+            141.5,
+            270
+          ],
+          [
+            -364,
+            -308,
+            196.0,
+            270
+          ],
+          [
+            112,
+            196,
+            130.0,
+            200
+          ],
+          [
+            168,
+            -196,
+            144.8,
+            270
+          ],
+          [
+            -252,
+            -476,
+            167.2,
+            200
+          ],
+          [
+            -476,
+            -224,
+            192.1,
+            150
+          ],
+          [
+            -504,
+            196,
+            112.8,
+            150
+          ],
+          [
+            28,
+            364,
+            122.7,
+            150
+          ],
+          [
+            196,
+            28,
+            139.2,
+            200
+          ],
+          [
+            196,
+            -336,
+            143.9,
+            150
+          ],
+          [
+            56,
+            -224,
+            159.4,
+            150
+          ],
+          [
+            -448,
+            -168,
+            203.3,
+            60
+          ],
+          [
+            308,
+            -280,
+            128.0,
+            110
+          ],
+          [
+            56,
+            196,
+            135.7,
+            80
+          ],
+          [
+            -588,
+            -168,
+            106.7,
+            80
+          ],
+          [
+            -504,
+            28,
+            79.2,
+            270
+          ],
+          [
+            -112,
+            -588,
+            94.1,
+            110
+          ],
+          [
+            -392,
+            -168,
+            180.0,
+            60
+          ],
+          [
+            28,
+            280,
+            128.9,
+            80
+          ],
+          [
+            -420,
+            -252,
+            211.5,
+            80
+          ],
+          [
+            308,
+            -392,
+            101.0,
+            60
+          ],
+          [
+            -28,
+            448,
+            91.0,
+            80
+          ],
+          [
+            28,
+            -616,
+            80.2,
+            110
+          ],
+          [
+            -420,
+            336,
+            74.0,
+            110
+          ],
+          [
+            -504,
+            -168,
+            176.3,
+            60
+          ],
+          [
+            84,
+            112,
+            136.3,
+            80
+          ],
+          [
+            168,
+            196,
+            128.9,
+            110
+          ],
+          [
+            -504,
+            168,
+            125.8,
+            60
+          ],
+          [
+            140,
+            -280,
+            159.3,
+            110
+          ],
+          [
+            -560,
+            168,
+            111.6,
+            60
+          ],
+          [
+            -140,
+            -532,
+            125.0,
+            60
+          ],
+          [
+            -308,
+            -420,
+            174.9,
+            80
+          ],
+          [
+            -336,
+            -168,
+            145.7,
+            60
+          ],
+          [
+            -420,
+            140,
+            102.1,
+            45
+          ],
+          [
+            -560,
+            -168,
+            127.5,
+            45
+          ],
+          [
+            -616,
+            168,
+            85.9,
+            60
+          ],
+          [
+            140,
+            308,
+            105.2,
+            60
+          ],
+          [
+            -280,
+            28,
+            75.2,
+            80
+          ],
+          [
+            -280,
+            -56,
+            75.2,
+            80
+          ],
+          [
+            -56,
+            -280,
+            90.3,
+            60
+          ],
+          [
+            -56,
+            392,
+            97.7,
+            45
+          ],
+          [
+            56,
+            252,
+            134.7,
+            80
+          ],
+          [
+            252,
+            -280,
+            141.0,
+            80
+          ],
+          [
+            392,
+            -280,
+            86.9,
+            45
+          ],
+          [
+            280,
+            -420,
+            103.4,
+            45
+          ],
+          [
+            196,
+            280,
+            103.4,
+            45
+          ],
+          [
+            -392,
+            -308,
+            210.8,
+            45
+          ],
+          [
+            -504,
+            336,
+            71.0,
+            80
+          ],
+          [
+            -476,
+            -168,
+            199.5,
+            45
+          ],
+          [
+            -616,
+            -224,
+            83.0,
+            45
+          ],
+          [
+            -336,
+            -364,
+            192.7,
+            45
+          ],
+          [
+            -420,
+            -168,
+            195.8,
+            60
+          ],
+          [
+            252,
+            -56,
+            141.3,
+            45
+          ],
+          [
+            28,
+            -168,
+            156.5,
+            45
+          ],
+          [
+            -196,
+            -588,
+            112.2,
+            45
+          ],
+          [
+            56,
+            -112,
+            147.4,
+            45
+          ],
+          [
+            364,
+            -364,
+            75.9,
+            45
+          ],
+          [
+            -336,
+            84,
+            76.4,
+            45
+          ],
+          [
+            -84,
+            -532,
+            90.7,
+            45
+          ],
+          [
+            28,
+            112,
+            117.6,
+            45
+          ],
+          [
+            -448,
+            168,
+            104.1,
+            45
+          ],
+          [
+            112,
+            280,
+            121.9,
+            45
+          ],
+          [
+            -336,
+            -28,
+            76.4,
+            110
+          ],
+          [
+            28,
+            504,
+            63.0,
+            45
+          ],
+          [
+            308,
+            -364,
+            106.7,
+            45
+          ],
+          [
+            280,
+            56,
+            125.5,
+            45
+          ],
+          [
+            -28,
+            -560,
+            78.2,
+            45
+          ],
+          [
+            -28,
+            392,
+            108.4,
+            45
+          ],
+          [
+            -168,
+            -504,
+            138.5,
+            45
+          ],
+          [
+            -28,
+            -308,
+            94.7,
+            45
+          ],
+          [
+            -308,
+            -392,
+            184.4,
+            45
+          ],
+          [
+            392,
+            -224,
+            80.8,
+            45
+          ],
+          [
+            -364,
+            112,
+            76.9,
+            45
+          ],
+          [
+            280,
+            -392,
+            107.1,
+            45
+          ],
+          [
+            -364,
+            -392,
+            180.1,
+            45
+          ],
+          [
+            -84,
+            -224,
+            78.7,
+            45
+          ],
+          [
+            84,
+            -364,
+            108.3,
+            45
+          ],
+          [
+            -588,
+            -280,
+            92.8,
+            45
+          ],
+          [
+            252,
+            -392,
+            116.9,
+            45
+          ],
+          [
+            224,
+            -28,
+            143.1,
+            60
+          ],
+          [
+            -28,
+            -616,
+            80.8,
+            60
+          ],
+          [
+            -504,
+            308,
+            76.8,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          3.8142,
+          113.7823
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the rain forest of the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "niah-west-mouth",
+            "phase": "first"
+          },
+          "caption": "a front door as tall as a church, and people living just inside",
+          "top_m": 126.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Niah_National_Park (the West Mouth 150 m wide and 75 m high; the dig of 1954 to 1966; the Deep Skull of February 1958; graves 2,500 to 5,000 years old; nests gathered from tall poles)",
+            "https://whc.unesco.org/en/list/1014",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the hall's shape behind the mouth; people came long before this date; the shelters"
+          ]
+        },
+        {
+          "from": -500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niah-west-mouth",
+            "phase": "boats"
+          },
+          "caption": "wooden boats for the dead, parked in the dark",
+          "top_m": 126.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Niah_National_Park (the West Mouth 150 m wide and 75 m high; the dig of 1954 to 1966; the Deep Skull of February 1958; graves 2,500 to 5,000 years old; nests gathered from tall poles)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the coffins' number and place"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niah-west-mouth",
+            "phase": "quiet"
+          },
+          "caption": "men climb poles as high as a tower to pick birds' nests",
+          "top_m": 126.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Niah_National_Park (the West Mouth 150 m wide and 75 m high; the dig of 1954 to 1966; the Deep Skull of February 1958; graves 2,500 to 5,000 years old; nests gathered from tall poles)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year; the poles' number"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niah-west-mouth",
+            "phase": "dug"
+          },
+          "caption": "somebody digs down and meets a 37,000-year-old teenager",
+          "top_m": 126.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Niah_National_Park (the West Mouth 150 m wide and 75 m high; the dig of 1954 to 1966; the Deep Skull of February 1958; graves 2,500 to 5,000 years old; nests gathered from tall poles)",
+            "https://whc.unesco.org/en/list/1014",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the trenches' shapes; the house"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "niah-west-mouth",
+            "phase": "now"
+          },
+          "caption": "fly in: there is room for you and half a million bats",
+          "top_m": 126.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Niah_National_Park (the West Mouth 150 m wide and 75 m high; the dig of 1954 to 1966; the Deep Skull of February 1958; graves 2,500 to 5,000 years old; nests gathered from tall poles)",
+            "https://whc.unesco.org/en/list/1014",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the walk; the hall's shape behind the mouth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frim-kepong",
+      "outside_city": true,
+      "rank": 1442,
+      "group": "frim-kepong",
+      "name": "Forest Research Institute, Kepong",
+      "category": "Natural wonders",
+      "anchor": [
+        3.235449,
+        101.63435
+      ],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [
+          152,
+          132
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          3.235719,
+          101.63489
+        ],
+        "rect": [
+          330,
+          330
+        ],
+        "yaw_deg": 106,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the planted forest round the institute"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "frim-kepong",
+            "phase": "planted"
+          },
+          "caption": "an old tin mine, a new house and a great many baby trees",
+          "top_m": 13.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Forest_Research_Institute_Malaysia (founded in 1926 on stripped tin land; the first 42 ha planted by 1928; the main building begun in 1928)",
+            "https://whc.unesco.org/en/list/1734",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the rows; the house's wings and heights"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "frim-kepong",
+            "phase": "young"
+          },
+          "caption": "the trees are taller than the house now",
+          "top_m": 20.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Forest_Research_Institute_Malaysia (founded in 1926 on stripped tin land; the first 42 ha planted by 1928; the main building begun in 1928)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the trees' height"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "frim-kepong",
+            "phase": "now"
+          },
+          "caption": "a rain forest that people planted, and the crowns never touch",
+          "top_m": 41.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Forest_Research_Institute_Malaysia (founded in 1926 on stripped tin land; the first 42 ha planted by 1928; the main building begun in 1928)",
+            "https://whc.unesco.org/en/list/1734",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the trees' height and spacing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vigan-cathedral",
+      "outside_city": true,
+      "rank": 1443,
+      "group": "vigan-cathedral",
+      "name": "Vigan Cathedral",
+      "category": "religious sites",
+      "anchor": [
+        17.574698,
+        120.388832
+      ],
+      "yaw_deg": 294,
+      "footprint": {
+        "rect": [
+          106,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1641,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vigan-cathedral",
+            "phase": "first"
+          },
+          "caption": "a straw roof, and the ground keeps shaking",
+          "top_m": 14.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vigan_Cathedral (a church of 1641; its successor burnt in 1739; the present church of 1790 to 1800; the bell tower 25 m high; the earthquake of 27 July 2022)",
+            "https://whc.unesco.org/en/list/502",
+            "Builder's estimates: the first church's size and shape"
+          ]
+        },
+        {
+          "from": 1739,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "vigan-cathedral",
+            "phase": "burnt"
+          },
+          "caption": "burnt black, and waiting for a new one",
+          "top_m": 9.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vigan_Cathedral (a church of 1641; its successor burnt in 1739; the present church of 1790 to 1800; the bell tower 25 m high; the earthquake of 27 July 2022)",
+            "Builder's estimates: what was left standing"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vigan-cathedral",
+            "phase": "now"
+          },
+          "caption": "fat legs on both sides, so an earthquake can't push it over",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vigan_Cathedral (a church of 1641; its successor burnt in 1739; the present church of 1790 to 1800; the bell tower 25 m high; the earthquake of 27 July 2022)",
+            "https://whc.unesco.org/en/list/502",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the front's details; the roofs; the inside"
+          ]
+        },
+        {
+          "from": 2022,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "vigan-cathedral",
+            "phase": "cracked"
+          },
+          "caption": "it shook again, and the tower lost some bricks",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vigan_Cathedral (a church of 1641; its successor burnt in 1739; the present church of 1790 to 1800; the bell tower 25 m high; the earthquake of 27 July 2022)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which stones fell"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "singapore-bandstand",
+      "outside_city": true,
+      "rank": 1444,
+      "group": "singapore-bandstand",
+      "name": "Bandstand, Singapore Botanic Gardens",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        1.3115,
+        103.8148
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          52,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          1.3115,
+          103.8148
+        ],
+        "rect": [
+          200,
+          200
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the lawns of the gardens round the bandstand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1866,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-bandstand",
+            "phase": "parade"
+          },
+          "caption": "a hill with its top cut off, so soldiers could play tunes",
+          "top_m": 5.0,
+          "sources": [
+            "https://www.nparks.gov.sg/sbg/our-gardens/tanglin-entrance/bandstand (built in 1930, eight-sided, ringed by yellow rain trees; the hill levelled about the 1860s)",
+            "https://whc.unesco.org/en/list/1483",
+            "Builder's estimates: the trees; the paths"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-bandstand",
+            "phase": "now"
+          },
+          "caption": "a little roof for a big band, with yellow trees all round",
+          "top_m": 10.3,
+          "sources": [
+            "https://www.nparks.gov.sg/sbg/our-gardens/tanglin-entrance/bandstand (built in 1930, eight-sided, ringed by yellow rain trees; the hill levelled about the 1860s)",
+            "https://www.ura.gov.sg/conservation/find-a-building/conservation-portal/sbg-00011/ (the bandstand and its place)",
+            "https://whc.unesco.org/en/list/1483",
+            "Builder's estimates: its size and height; its exact place, to about 30 m"
+          ]
+        }
+      ]
     }
   ]
 }

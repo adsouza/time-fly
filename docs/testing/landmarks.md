@@ -465,3 +465,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1430 | Bronze Pagoda of Yên Tử, 21.160816, 106.714895 | On the highest point of a long mountain, with no wall of earth round it. At 1728 a small bronze shrine. At 1776 to 1929 almost nothing. At 1950 and 1991 a grey one. From 2026 a bronze house with a bell and a gong. |
 | 1431 | Fighting Cocks Rocks, Hạ Long Bay, 20.890498, 107.02622 | Two rocks in the sea that lean to each other, narrow at the waterline. |
 | 1432 | Hang Sơn Đoòng, 17.456944, 106.2875 | A mountain with a very large arch at each end. Fly in: a river, tall stalagmites, and a hole in the roof with trees under it. From 2026 a row of tents on the sand. |
+| 1433 | Taman Sari, -7.810028, 110.35901 | At 1776 three blue pools between white walls, with a tower. At 1857 to 1950 broken, with trees in the pools. From 1991 whole again. |
+| 1434 | Sumur Gumuling Mosque, -7.808779, 110.359209 | At 1776 a round building of two storeys. At 1857 to 1950 without a roof. From 1991 look down into it: four stairs meet at a platform in the middle. |
+| 1435 | Pura Taman Ayun, -8.541825, 115.172518 | From 1655 a temple with black towers of many roofs. From 1776 more towers, up to eleven roofs. |
+| 1436 | Sawahlunto Coal Silos, -0.679943, 100.775625 | At 1929 to 1991 three round silos on legs, with coal. From 2026 the same silos, empty, with bushes. |
+| 1437 | Sangiran, -7.4558, 110.8342 | From 1950 a hole in the ground with bands of colour in its sides and a shelter. No gap or bare wall of earth between the hole and the fields. |
+| 1438 | Stadthuys and Christ Church, Melaka, 2.194035, 102.249374 | At 1655 to 1728 a long pale house. From 1776 a church beside it, all white. From 1929 all red, with a clock tower and a fountain. |
+| 1439 | Khoo Kongsi, 5.414408, 100.337446 | At 1857 a plain house in a court. From 1929 a temple with dragons on its roof, and a stage opposite. It stands on dry land. |
+| 1440 | Gua Gunung Runtuh, 5.126357, 100.970033 | From 7000 BC a small cave in a wooded hill. Fly in. At 1991 a pit in its floor. From 2026 a walk with a rail. |
+| 1441 | West Mouth, Niah, 3.8142, 113.7823 | From 21,000 BC a very large cave mouth in a wooded hill. Fly in. At 229 BC to 940 boats with coffins. At 1026 to 1950 tall poles. At 1991 trenches. From 2026 a plank walk. |
+| 1442 | Forest Research Institute, Kepong, 3.235449, 101.63435 | At 1929 a new house among rows of small trees. At 1950 taller trees. From 1991 a forest with gaps between the crowns. |
+| 1443 | Vigan Cathedral, 17.574698, 120.388832 | At 1655 to 1728 a church with a straw roof. At 1776 burnt walls. From 1857 a wide white church with thick buttresses, and a tower that stands apart. From 2026 a crack in the tower. |
+| 1444 | Bandstand, Singapore Botanic Gardens, 1.3115, 103.8148 | At 1929 a flat lawn with trees. From 1950 a white bandstand with eight sides, ringed by yellow trees. |
