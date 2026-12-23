@@ -91,8 +91,8 @@ bundle check without `--remote-osm`.
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../tools/bakers/bake_city_walls.py) |
 | Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../tools/bakers/bake_atlas_cities.py) |
-| Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../tools/bakers/bake_ghsl_cities.py) |
-| Modern city people (city fabric density, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
+| Modern city outlines (city fabric, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1975, 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../tools/bakers/bake_ghsl_cities.py) |
+| Modern city people (city fabric density, 1974, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1975, 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../tools/bakers/bake_modern_anchors.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Walrus haulouts | USGS [Pacific Walrus Coastal Haulout Database 1852-2016](https://doi.org/10.5066/F7RX994P) (Fischbach, Kochnev, Garlich-Miller and Jay 2016); see [Walrus haulouts](ecology/README.md#walrus-haulouts) | CC0 1.0 (`ecology/walrus_haulouts.json`) | [Haulout table](../tools/bakers/bake_walrus_haulouts.py), compiled in |
@@ -1497,6 +1497,7 @@ We have not confirmed explicit redistribution terms for derived game data.
 
 ## Modern city outlines
 
+[`culture/cities/ghsl_E1975.bin`](culture/cities/ghsl_E1975.bin),
 [`culture/cities/ghsl_E1990.bin`](culture/cities/ghsl_E1990.bin) and
 [`culture/cities/ghsl_E2020.bin`](culture/cities/ghsl_E2020.bin) hold the built-up outlines of the
 recorded cities still recorded from 1800 on, and of the modern metro anchors in
@@ -1505,15 +1506,19 @@ Centre's Global Human Settlement Layer: GHS-BUILT-S R2023A (Pesaresi, M., Politi
 GHS-BUILT-S R2023A, GHS built-up surface grid, derived from Sentinel-2 composite and Landsat,
 multitemporal (1975-2030). European Commission, Joint Research Centre,
 doi:10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA), reused under the Commission's reuse notice (CC BY 4.0) with this acknowledgement. The bake reads the 3-arcsecond
-WGS84 tiles of each epoch within 25 km of each city, bins each pixel's built share into 100 m
+WGS84 grid of each epoch within 25 km of each city, bins each pixel's built share into 100 m
 cells of the city's frame, gives each cell to the nearest city, keeps cells at least 15 %
 built (10 % in the 1990 epoch, whose layer rates the same leafy suburb lower: at 15 % Detroit's
-and St. Louis's 1990 suburbs went missing, and Atlanta's 1990 outline was a third of its 2020 one) in pieces of 25 ha or more that come within 8 km of the point (or reach 300 ha), and
+and St. Louis's 1990 suburbs went missing, and Atlanta's 1990 outline was a third of its 2020 one; 8 % in the 1975 epoch, lower again, and there
+only on ground the 1990 outline builds too, so no town shrinks as the years pass, while a recorded town that layer misses keeps its 1990 outline) in pieces of 25 ha or more that come within 8 km of the point (or reach 300 ha), and
 gathers them into the game's footprint cells (100 m, or a whole multiple for the biggest
-cities) with a coreness from their mean share. Run from the repository root (each epoch
-fetches about 2.2 GB of tiles, one at a time, from jeodpp.jrc.ec.europa.eu):
+cities) with a coreness from their mean share (1975's in steps of 16, which takes 3.5 MB off the
+file). Run from the repository root (it reads the blocks it needs of each epoch's 2.3 GB file in the
+Centre's [public Amazon bucket](https://registry.opendata.aws/ghs-built-s/), or a copy of the
+file in the folder named by a fourth argument):
 
 ```sh
+uv run --script tools/bakers/bake_ghsl_cities.py data/culture/cities/cities.json 1975 data/culture/cities/ghsl_E1975.bin
 uv run --script tools/bakers/bake_ghsl_cities.py data/culture/cities/cities.json 1990 data/culture/cities/ghsl_E1990.bin
 uv run --script tools/bakers/bake_ghsl_cities.py data/culture/cities/cities.json 2020 data/culture/cities/ghsl_E2020.bin
 ```
@@ -1522,13 +1527,13 @@ uv run --script tools/bakers/bake_ghsl_cities.py data/culture/cities/cities.json
 each footprint's built cells, from the same Layer's population grid: GHS-POP R2023A (Schiavina, M.,
 Freire, S., Carioli, A., MacManus, K. (2023): GHS-POP R2023A, GHS population grid multitemporal
 (1975-2030). European Commission, Joint Research Centre, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE),
-reused under the Commission's reuse notice (CC BY 4.0) with this acknowledgement. The 1990
-footprints take the 1990 grid and the 2020 footprints, drawn at the Present stop, the 2025 grid;
+reused under the Commission's reuse notice (CC BY 4.0) with this acknowledgement. The 1975 and
+1990 footprints take their own year's grid and the 2020 footprints, drawn at the Present stop, the 2025 grid;
 each 3-arcsecond pixel counts where its centre falls on a built cell. A footprint denser than
 its style's density takes this one (Karachi: 213 people a hectare in 1990, 462 in 2025, against
 a metro's 100), and only cities up to 105 a hectare (New York, London, Houston) lay garden
-suburbs at the Present stop. The bake reads the footprint files, so run it after them (it fetches
-about 5 GB of tiles per epoch, four at a time):
+suburbs at the Present stop. The bake reads the footprint files, so run it after them (each
+epoch's grid is one 9 GB file in the [same bucket](https://registry.opendata.aws/ghs-pop/)):
 
 ```sh
 uv run --script tools/bakers/bake_ghsl_people.py data/culture/cities data/culture/cities/ghsl_people.json
@@ -1556,8 +1561,8 @@ the bake:
 uv run --script tools/bakers/bake_modern_anchors.py GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A.gpkg data/culture/cities/cities.json data/culture/cities/modern_anchors.json
 ```
 
-The game lays the 1990 outline from 1950 (where the population tables' footprints stop) to
-2005 and the 2020 outline after (`settlement::ghsl`).
+The game lays the 1975 outline from 1960 (where the population tables' footprints stop) to
+1983, the 1990 outline to 2005 and the 2020 outline after (`settlement::ghsl`).
 
 ### Northeastern US brownstones
 

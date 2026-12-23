@@ -602,7 +602,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         let area = dated.built_cells() as f64 * city.cell_m.powi(2);
         mapped.push((area, dated.id, fp));
     }
-    // The narrower survey owns shared ground. GHSL takes precedence at its two epochs.
+    // The narrower survey owns shared ground. GHSL takes precedence from its first epoch on.
     if mapped.is_empty() && atlas.is_empty() {
         return existing;
     }
@@ -1425,12 +1425,12 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
         }
     }
     // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]). Not a
-    // garden suburb's in the 1990 epoch: that layer misses much of a leafy suburb even at its
-    // lower cut-off (`tools/bakers/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
+    // garden suburb's in the 1975 and 1990 epochs: those layers miss much of a leafy suburb even
+    // at their lower cut-offs (`tools/bakers/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
     // not parks. Taken for parks, they lost HYDE's built share and grew woods up to the cells'
     // straight edges through Sandy Springs in 1991, lawn beyond.
     let modern = super::ghsl::epoch_for(grid.spec.snapshot.date())
-        .is_some_and(|epoch| epoch.year != 1990 || !garden_suburb_region(grid));
+        .is_some_and(|epoch| epoch.year > 1990 || !garden_suburb_region(grid));
     let enclosed = if modern && footprints.iter().any(|fp| fp.built().next().is_some()) {
         let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
         let wet = |c: u32, r: u32| {
