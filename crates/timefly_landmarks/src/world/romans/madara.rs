@@ -3,8 +3,8 @@
 use super::*;
 
 const ROCK: Colour = [174, 162, 136];
-const SHADE: Colour = [158, 147, 122];
-const DEEP: Colour = [138, 128, 107];
+const SHADE: Colour = [167, 155, 130];
+const DEEP: Colour = [156, 145, 121];
 const TURF: Colour = [116, 136, 74];
 const CARVED: Colour = [210, 178, 142];
 const HALF: Vec2 = Vec2::new(60., 120.);
@@ -21,16 +21,16 @@ fn slope(x: f32) -> f32 {
 /// The cliff's rock, less than nothing inside.
 fn cliff(p: Vec3) -> f32 {
     let bulge = 3.4 * (p.z * 0.055).sin()
-        + 1.6 * (p.z * 0.17 + 0.04 * p.y).sin()
-        + 0.9 * (p.z * 0.41 - 0.06 * p.y).sin()
-        + 0.7 * (p.y * 0.3 + 0.8 * (p.z * 0.1).sin()).sin();
+        + 1.5 * (p.z * 0.13 + 1.9 * (p.z * 0.047 + 1.).sin()).sin()
+        + 0.8 * (p.z * 0.29 + 2.3 * (p.z * 0.071).sin()).sin();
     // The panel is smooth, and its surroundings close to it.
     let near = (-(Vec2::new(p.z, p.y - UP - 1.4) / Vec2::new(9., 7.)).length_squared()).exp();
     let lean = 0.09 * (p.y - UP);
     // Toward its ends the cliff bends back into the hill and comes down with it.
     let bend = ((p.z.abs() - 62.) / 50.).max(0.).powi(2);
     // Beds stand out one over another, away from the panel.
-    let beds = 1.3 * (0.21 * p.y + 0.6 * (0.04 * p.z).sin()).sin().powi(3);
+    let bed = 0.17 * p.y + 1.3 * (0.045 * p.y).sin();
+    let beds = 1.7 * (bed + 0.3 * (0.02 * p.z).sin()).sin().powi(5);
     let face = p.x - FACE - 0.6 - (bulge + beds) * (1. - near) + lean + 0.5 * near + 52. * bend;
     let top = p.y - TALL + 5. + 2.4 * (p.z * 0.06 + 1.).sin() + 1.6 * (p.z * 0.23).sin()
         - 0.03 * (p.x + HALF.x)

@@ -9,7 +9,7 @@ const LIMESTONE: Colour = [134, 130, 120];
 const CAVE: Colour = [98, 92, 84];
 const JAR: Colour = [150, 140, 124];
 /// Thin grass, in the tone of the plateau round the jars.
-const GRASS: Colour = [96, 100, 52];
+const GRASS: Colour = [84, 104, 46];
 /// Dark streaks where rain runs down the cliff.
 const STAIN: Colour = [116, 112, 104];
 /// The width of the knoll's squares, and where its rows begin.

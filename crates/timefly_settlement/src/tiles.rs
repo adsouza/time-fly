@@ -2411,11 +2411,16 @@ pub fn wall_verges(
 }
 
 /// The ground a landmark's pad takes in the paint: its cleared ground (the footprint unless the
-/// entry clears less) and its shoulder.
+/// entry clears less) and its shoulder. In a wild precinct the shoulder keeps the land's own
+/// cover: cleared, it was a pale frame of grass round the model in dark forest.
 pub fn landmark_clearing(
     l: &timefly_core::landmarks::Placed,
 ) -> timefly_core::settlement::OrientedRect {
-    let shoulder = l.entry.ground.shoulder_m;
+    let shoulder = if l.wild_precinct() {
+        0.0
+    } else {
+        l.entry.ground.shoulder_m
+    };
     area_clearing(&timefly_core::landmarks::Area {
         centre: l.centre,
         axis: l.axis,

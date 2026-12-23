@@ -112,6 +112,9 @@ pub enum Finish {
     Timber,
     /// Fired clay roof tiles (kit `Surface::RoofTile`).
     RoofTile,
+    /// Falling water: white strands that run down the part as time goes by, over darker water. On
+    /// a level face it boils, as at a fall's foot. Its colour is the white water's.
+    Falls,
 }
 
 /// What one of a model's meshes is drawn with: its colour (sRGB) and finish.
