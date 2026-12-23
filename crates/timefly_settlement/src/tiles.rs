@@ -984,7 +984,11 @@ impl Placement {
     /// courtyard house would cut a second courtyard or add a porch outside that footprint.
     fn mesh(&self, source: &SettlementSource, b: &Building, band: Band) -> u16 {
         if matches!(band, Band::Mapped | Band::StreetRow) && b.form == FORM_HOUSE {
-            crate::meshes::LOW_RISE_MESH
+            if self.style == Style::Lagoon {
+                crate::meshes::HIPPED_MESH
+            } else {
+                crate::meshes::LOW_RISE_MESH
+            }
         } else if self.carthage
             && band != Band::CityBlock
             && b.form == timefly_core::settlement::layout::FORM_COURTYARD_HOUSE
@@ -1065,7 +1069,8 @@ fn hits_viaduct(
 /// Whether `b` (seated in `band`) can't stand where it is: on a railway, a mapped roof, a
 /// surveyed block or generated-only ground (unless mapped), surveyed ground, an elevated viaduct,
 /// reserved works, a precinct, non-urban surveyed land (unless mapped), a factory on drawn water,
-/// a landmark or a canal.
+/// a landmark or a canal (its banks too, unless mapped: Venice's and Amsterdam's houses rise
+/// from the water's edge).
 fn blocked(
     source: &SettlementSource,
     survey: &crate::survey::Survey,
@@ -1091,32 +1096,84 @@ fn blocked(
             || hits_viaduct(survey, f, 0.0, b.height_m)
     };
     let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
-    let point_blocked =
-        |[x, z]: [f64; 2]| {
+    let point_blocked = |[x, z]: [f64; 2]| {
+        (if mapped {
+            source.works.reserved_ashore(x, z)
+        } else {
             source.works.reserved(x, z)
-                || (!mapped
-                    && source.grid.surveyed_land().at(x, z).is_some_and(|cover| {
-                        cover != timefly_core::region::land_cover::Cover::Urban
-                    }))
-                || source.works.in_precinct(x, z)
-                || (factory
-                    && timefly_core::maritime::harbours::drawn_water_depth(
-                        &source.grid,
-                        DVec2::new(x, z),
-                    )
-                    .1 > 0.)
-        };
+        }) || (!mapped
+            && source
+                .grid
+                .surveyed_land()
+                .at(x, z)
+                .is_some_and(|cover| cover != timefly_core::region::land_cover::Cover::Urban))
+            || source.works.in_precinct(x, z)
+            || (factory
+                && timefly_core::maritime::harbours::drawn_water_depth(
+                    &source.grid,
+                    DVec2::new(x, z),
+                )
+                .1 > 0.)
+    };
     let centre = DVec2::from(f.centre);
     let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
     let half = DVec2::from(f.half);
+    let bank_m = if mapped {
+        MAPPED_QUAY_M
+    } else {
+        timefly_core::landmarks::canals::BANK_M
+    };
     (!mapped && generated_blocked())
         || survey.ground.overlaps(f)
         || std::iter::once(f.centre)
             .chain(f.corners())
             .any(point_blocked)
         || source.works.overlaps_landmark(centre, axis, half)
-        || source.works.overlaps_canal(centre, axis, half)
+        || source.works.within_canal(centre, axis, half, bank_m)
 }
+
+/// The most of a surveyed house's side [`trim_to_quay`] takes off it.
+const QUAY_TRIM: f64 = 0.45;
+
+/// Cuts a surveyed house that reaches over a canal's drawn water back to its quay, from the side
+/// that loses least: a house bent along a canal is surveyed as a rectangle round its bend. One
+/// that would lose more than [`QUAY_TRIM`] of a side is left as it is, to be refused.
+fn trim_to_quay(
+    works: &timefly_core::works::Works,
+    f: &mut timefly_core::settlement::OrientedRect,
+) {
+    let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
+    let over = |centre: DVec2, half: DVec2| works.within_canal(centre, axis, half, MAPPED_QUAY_M);
+    let (centre, half) = (DVec2::from(f.centre), DVec2::from(f.half));
+    if !over(centre, half) {
+        return;
+    }
+    // Each side in turn, by steps of a metre: the share of the plan it costs, then the plan.
+    let cut = |k: usize, sign: f64| {
+        let side = 2.0 * half[k];
+        let across = if k == 0 { axis } else { axis.perp() };
+        (1..=(side * QUAY_TRIM) as usize).find_map(|m| {
+            let m = m as f64;
+            let mut left = half;
+            left[k] -= m / 2.0;
+            let at = centre + across * (sign * m / 2.0);
+            (!over(at, left)).then_some((m / side, at, left))
+        })
+    };
+    let best = [(0, 1.), (0, -1.), (1, 1.), (1, -1.)]
+        .into_iter()
+        .filter_map(|(k, sign)| cut(k, sign))
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    if let Some((_, at, left)) = best {
+        f.centre = at.into();
+        f.half = left.into();
+    }
+}
+
+/// How far (m) a surveyed house stands clear of a canal's drawn water: its wall rises from the
+/// quay's edge, never from the water (Tony's note on Venice's rio, 2026-12-23: two metres over
+/// it showed).
+const MAPPED_QUAY_M: f64 = 0.3;
 
 /// Small downward embed (m) so rooftop water tank legs never show a gap above the roof deck.
 const ROOF_TANK_EMBED_M: f32 = 0.05;
@@ -1131,7 +1188,7 @@ fn modern_host_style(
     x: f64,
     z: f64,
 ) -> (timefly_core::settlement::KitId, Style) {
-    use timefly_core::settlement::city::{alexandria, badgir, cairo, damascus};
+    use timefly_core::settlement::city::{alexandria, badgir, cairo, damascus, venice};
     use timefly_core::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK};
     if !matches!(material, MATERIAL_MUD_BRICK | MATERIAL_BAKED_BRICK) {
         return (default_kit, Style::Metro);
@@ -1139,7 +1196,9 @@ fn modern_host_style(
     let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
         basis.local_to_dir(x, z),
     ));
-    if material == MATERIAL_MUD_BRICK
+    if venice::on_foot(lat, lon, source.grid.spec.snapshot.date()) {
+        (source.kits.kits.for_family(venice::FAMILY), Style::Lagoon)
+    } else if material == MATERIAL_MUD_BRICK
         && (badgir::in_yazd_historic_core(lat, lon) || damascus::in_damascus_old_city(lat, lon))
     {
         (
@@ -2183,7 +2242,8 @@ impl TileJob {
         let placed_ground = &mut self.placed_modern_ground;
         let surveyed_roofs = &mut self.surveyed_roofs;
         self.inputs
-            .step_modern(&basis, self.key, |b, owns, part, base, pad, tank| {
+            .step_modern(&basis, self.key, |mut b, owns, part, base, pad, tank| {
+                trim_to_quay(&source.works, &mut b.footprint);
                 let f = &b.footprint;
                 if source.works.in_ruins(f.centre.into()) {
                     return;
@@ -2296,6 +2356,9 @@ impl TileJob {
                 let ground = Arc::make_mut(&mut survey.generated_only);
                 ground.insert([a, b, c]);
                 ground.insert([a, c, d]);
+                if host_style == Style::Lagoon {
+                    survey.pave_round(corners);
+                }
                 survey.paint_mapped_roof(
                     corners,
                     source
@@ -3844,6 +3907,46 @@ mod stream_tests {
             !hits_viaduct(&survey, &b_rect, 0.0, 4.0),
             "low structure clearly below 8 m viaduct should remain allowed"
         );
+    }
+
+    /// A surveyed house stands on a canal's quay, cut back to it where its rectangle reaches
+    /// over the water; one astride the canal stays whole, to be refused.
+    #[test]
+    fn surveyed_houses_stand_on_the_quay() {
+        use timefly_core::landmarks::canals::{Course, Courses};
+        let source = crate::test_support::flat_source_at(52.37, 4.89, 2.);
+        let spec = &source.grid.spec;
+        let basis = spec.frame().basis();
+        let at = |x: f64| {
+            let g = timefly_core::geo::render_to_geo(basis.local_to_dir(x, 0.0));
+            let (lat, lon) = timefly_core::geo::geo_to_latlon(g);
+            [lat, lon]
+        };
+        // 25 m of water along x.
+        let courses = Courses::new(vec![Course {
+            id: "amsterdam-herengracht-2".into(),
+            points: vec![at(-400.0), at(400.0)],
+        }]);
+        let works = timefly_core::works::Works::for_region(spec).with_canals(&courses, spec);
+        let trimmed = |z: f64, half: [f64; 2]| {
+            let mut f = timefly_core::settlement::OrientedRect {
+                centre: [0., z],
+                half,
+                yaw: 0.,
+            };
+            trim_to_quay(&works, &mut f);
+            (f.centre, f.half)
+        };
+        assert_eq!(trimmed(19., [6., 6.]), ([0., 19.], [6., 6.]));
+        let (centre, half) = trimmed(17., [6., 8.]);
+        assert_eq!(half[0], 6.);
+        let wall = centre[1] - half[1];
+        assert!((12.5..13.9).contains(&wall), "{wall} m from mid-canal");
+        assert!(
+            (centre[1] + half[1] - 25.).abs() < 1e-9,
+            "its far wall moved"
+        );
+        assert_eq!(trimmed(0., [6., 30.]), ([0., 0.], [6., 30.]));
     }
 
     #[test]

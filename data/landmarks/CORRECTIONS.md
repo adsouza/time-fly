@@ -1506,3 +1506,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * **Ajanta, Bawbawgyi, Rani-ki-Vav, Batasia Loop, Khao Khlang Nok, the Plain of Jars and Ban Chiang** had bright lawns with straight edges. Their ground now has the colour of the land round them.
 * **Las Médulas**: the bare earth lies round the peaks alone, and the floor of the woods has the colour of the hills outside.
 * **Dholavira**: the ground meets the city's foot at once, with no block under it.
+
+### Haew Narok Falls (rank 1445)
+
+* Only the first and tallest of the three drops is drawn. The gorge ends at a wall where the river really goes on down.
+* The gorge's shape and the pools are guesses.
+
+### Pala-U Falls (rank 1446)
+
+* Four steps are drawn out of eleven or more.
+* Their heights are guesses.
+
+### Kaas Plateau (rank 1447)
+
+* The flowers are shown at every date. They really bloom from August to early October.
+* Where each kind grows is a guess.
+
+### Kasara Durbar (rank 1448)
+
+* The year it was built, 1940, is a guess. No source we found gives one.
+* Its heights, its roof and the hunters' tents are guesses.
+
+### Shangchul Mahadev Temple (rank 1449)
+
+* Its age isn't known. It is drawn from 1800.
+* The storeys' heights and the windows are guesses.
+
+### Salt Lick, Huai Kha Khaeng (rank 1450)
+
+* The lick stands for several in the sanctuary. Its place, near the sanctuary's offices, its shape and its size are guesses.
+* The watchtower's year and height are guesses.
+
+### Giant Flowers, Kerinci Seblat (rank 1451)
+
+* One made-up glade stands for the places in these hills where the flowers bloom.
+* Both are drawn open at once, at every date. Each is really open for only a few days.
+
+### Dragon Walk, Rinca (rank 1452)
+
+* The jetty and the southern arm of the walk are left out.
+* The walk's height, about 2 m, is from press reports. The halls' heights are guesses.
+
+### Carstensz Glacier (rank 1453)
+
+* The mountain is far simpler and gentler than the real one.
+* How far this one glacier reached in 1623, 1936 and 1988 is worked out from figures for all the ice on the mountain.
+* The game's ground stands about 600 m too low there.
+
+### Pygmy Forest, Mount Hamiguitan (rank 1454)
+
+* Every tree and every pitcher plant is made up.
+* The game's ground stands about 500 m too low there.

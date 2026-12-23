@@ -1,0 +1,122 @@
+[
+  {
+    "id": "haew-narok",
+    "center": [
+      14.2897,
+      101.3882
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "haew-narok"
+    ]
+  },
+  {
+    "id": "pala-u",
+    "center": [
+      12.5368,
+      99.4591
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "pala-u"
+    ]
+  },
+  {
+    "id": "kaas",
+    "center": [
+      17.72,
+      73.8247
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kaas-plateau"
+    ]
+  },
+  {
+    "id": "kasara",
+    "center": [
+      27.5509,
+      84.3304
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kasara-durbar"
+    ]
+  },
+  {
+    "id": "shangarh",
+    "center": [
+      31.7625,
+      77.381
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "shangchul-mahadev"
+    ]
+  },
+  {
+    "id": "huai-kha-khaeng",
+    "center": [
+      15.604,
+      99.3135
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "huai-kha-khaeng-lick"
+    ]
+  },
+  {
+    "id": "tapan",
+    "center": [
+      -2.116,
+      101.213
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sako-rafflesia"
+    ]
+  },
+  {
+    "id": "carstensz",
+    "center": [
+      -4.0828,
+      137.1816
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "carstensz-glacier"
+    ]
+  },
+  {
+    "id": "hamiguitan",
+    "center": [
+      6.74,
+      126.1822
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hamiguitan"
+    ]
+  },
+  {
+    "id": "rinca",
+    "center": [
+      -8.6538,
+      119.717
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "rinca-dragon-walk"
+    ]
+  }
+]

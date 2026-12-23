@@ -186,11 +186,13 @@ pub fn at_height(mesh: u16, height_m: f32) -> u16 {
 
 const SMALL_COURT: u16 = LOW_RISE_MESH + 1;
 const LIME_TERRACE: u16 = LOW_RISE_MESH + 2;
+/// Venice's house: windows on every storey under a low hipped roof of tile.
+pub const HIPPED_MESH: u16 = LOW_RISE_MESH + 3;
 const SMALL_SHARE: f32 = 0.29;
 const LARGE_SHARE: f32 = 0.51;
 
-pub const MESHES: [&str; LIME_TERRACE as usize + 1] = {
-    let mut names = [""; LIME_TERRACE as usize + 1];
+pub const MESHES: [&str; HIPPED_MESH as usize + 1] = {
+    let mut names = [""; HIPPED_MESH as usize + 1];
     let mut i = 0;
     while i < names.len() {
         names[i] = if i < BASE_MESHES.len() {
@@ -201,6 +203,8 @@ pub const MESHES: [&str; LIME_TERRACE as usize + 1] = {
             "small_court"
         } else if i == LIME_TERRACE as usize {
             "lime_terrace"
+        } else if i == HIPPED_MESH as usize {
+            "hipped_house"
         } else {
             Design::ALL[i - BASE_MESHES.len()].name()
         };
@@ -802,6 +806,61 @@ fn stilt_house() -> Mesh {
     b.mesh()
 }
 
+/// The hipped house: a solid measured wing's walls up to [`GABLED_EAVES`], a door on its +z side
+/// and windows on every storey, under four slopes of tile up to a short ridge along x. No eaves
+/// overhang: its neighbours stand wall to wall with it.
+fn hipped_house() -> Mesh {
+    let mut b = Builder::default();
+    let v = Vec3::new;
+    let (o, e, r) = (0.5, GABLED_EAVES, HIP_RIDGE);
+    for (openings, wall) in [
+        (
+            Openings::Door,
+            [v(-o, 0., o), v(o, 0., o), v(o, e, o), v(-o, e, o)],
+        ),
+        (
+            Openings::Windows,
+            [v(o, 0., -o), v(-o, 0., -o), v(-o, e, -o), v(o, e, -o)],
+        ),
+        (
+            Openings::Windows,
+            [v(o, 0., o), v(o, 0., -o), v(o, e, -o), v(o, e, o)],
+        ),
+        (
+            Openings::Windows,
+            [v(-o, 0., -o), v(-o, 0., o), v(-o, e, o), v(-o, e, -o)],
+        ),
+    ] {
+        b.openings = openings;
+        b.polygon(&wall, Part::Wall, false);
+    }
+    b.openings = Openings::None;
+    b.polygon(
+        &[v(-o, e, o), v(o, e, o), v(r, 1., 0.), v(-r, 1., 0.)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[v(o, e, -o), v(-o, e, -o), v(-r, 1., 0.), v(r, 1., 0.)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(&[v(o, e, o), v(o, e, -o), v(r, 1., 0.)], Part::Roof, false);
+    b.polygon(
+        &[v(-o, e, -o), v(-o, e, o), v(-r, 1., 0.)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[v(-o, 0., -o), v(o, 0., -o), v(o, 0., o), v(-o, 0., o)],
+        Part::Wall,
+        false,
+    );
+    b.mesh()
+}
+
+/// Half a hipped roof's ridge, as a share of the footprint's side along x.
+const HIP_RIDGE: f32 = 0.22;
 /// How far a gable roof overhangs its walls on every side (share of the footprint's side):
 /// eaves along the long walls and verges over the gable ends, about 0.4 m on a 6 m house.
 const ROOF_OVERHANG: f32 = 0.06;
@@ -1772,6 +1831,7 @@ pub fn form_meshes() -> Vec<Mesh> {
     shapes.push(courtyard_house(SMALL_SHARE, Part::Roof));
     // The whitewash continues over the broad flat terrace.
     shapes.push(courtyard_house(LARGE_SHARE, Part::Wall));
+    shapes.push(hipped_house());
     shapes
 }
 

@@ -386,10 +386,13 @@ impl Build {
         if !active(word(8), word(10), year) {
             return None;
         }
-        let class = if TRAM {
-            class | streetcars::NETWORK
+        let (class, elevated) = if TRAM {
+            (class | streetcars::NETWORK, false)
         } else {
-            class
+            (
+                class & !traffic::ELEVATED,
+                word(8) != 0 && class & traffic::ELEVATED != 0,
+            )
         };
         let coord = |i| f64::from(word(i) as i16) * if TRAM { 5e-6 } else { 1e-5 };
         let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
@@ -415,6 +418,8 @@ impl Build {
         }
         let survey = if TRAM {
             Some(urban::Survey::GROUND)
+        } else if elevated {
+            Some(urban::Survey::ELEVATED)
         } else {
             let original = urban::Survey::decode(word(8), word(10), class);
             if year == PRESENT_YEAR_CE {
@@ -657,6 +662,7 @@ impl Build {
         walk.shared_before = st.shared.is_some();
         walk.fitted_before = st.fitted.is_some();
         walk.last = Some((here, st.elevated, delta));
+        walk.rise_before = st.rise;
     }
 
     /// What carries the track over a panel: a surveyed deck's span, a bridge span, or (for a
@@ -671,7 +677,9 @@ impl Build {
         shore_height_m: f32,
     ) {
         if matches!(profile.class, 0 | traffic::LIGHT_RAIL)
-            && plan.mapped.is_some()
+            && plan
+                .mapped
+                .is_some_and(|v| v.style != urban::Style::Elevated)
             && !plan.monorail
             && st.dist < TRAM_RADIUS + 20.
         {
@@ -688,8 +696,10 @@ impl Build {
                 b: panel.here,
                 side: panel.across,
                 style: v.style,
-                rise: [v.at((panel.index - 1) as f64 / plan.panels as f64), st.rise],
-                pier: panel.index % 3 == 1,
+                // The deck runs level over a dip, so its supports there are the taller.
+                rise: [walk.rise_before, st.rise],
+                // An early elevated railway stood on closely set columns.
+                pier: v.style == urban::Style::Elevated || panel.index % 3 == 1,
             });
         } else if span && st.shared.is_none() && !walk.shared_before {
             self.bridge_span(plan, profile, st, panel, walk, shore_height_m);
@@ -872,6 +882,8 @@ struct Walk {
     contacts: Vec<Vec3>,
     supported: bool,
     wet_before: bool,
+    /// How far the surveyed deck stood above the ground at the previous panel end.
+    rise_before: f32,
 }
 
 /// One panel between two stations.
@@ -936,7 +948,10 @@ fn station(
                 && plan.panels > 1
                 && matches!(
                     v.style,
-                    urban::Style::Concrete | urban::Style::Steel | urban::Style::Brick
+                    urban::Style::Concrete
+                        | urban::Style::Steel
+                        | urban::Style::Brick
+                        | urban::Style::Elevated
                 ) =>
         {
             let t = (s / plan.length).clamp(0., 1.) as f32;

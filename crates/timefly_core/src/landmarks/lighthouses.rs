@@ -15,6 +15,11 @@
 //! (`standing.json`, ODbL), joined to it here ([`survivors`]). No source dates the losses, so a
 //! light with none of them near it goes at [`LOST_BY`].
 //!
+//! The game's shore is coarser than the real one, by up to 3 km at a headland. A light it would put
+//! on the wrong side of the shore is moved to the nearest place on its own side. The moves are
+//! worked out ahead, in `moved.json`, since landmarks don't reach into hydrology: the
+//! `lighthouse_shores` test finds them, checks the file and rewrites it.
+//!
 //! Like the generic stadiums ([`super::stadiums`]) they are not named landmarks: they don't
 //! caption and carry no rank. A light that a named landmark covers is left to the landmark.
 
@@ -24,6 +29,7 @@ use super::stadiums::covered_by;
 use super::table::{self, Entry, Footprint, GENERIC_RANK, Ground, GroundKind, Kind, Stage, State};
 use crate::deep_time::CalendarYear;
 use serde::Deserialize;
+use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 /// The landmark group they draw in.
@@ -185,6 +191,9 @@ pub struct Standing {
     pub version: u32,
     pub licence: String,
     pub sources: Vec<String>,
+    /// The stations, less the lightships, that stand on a rock, a pier or a spit off the mapped
+    /// shore. The rest stand on land.
+    pub at_sea: Vec<String>,
     pub towers: Vec<Mapped>,
     pub vessels: Vec<Mapped>,
 }
@@ -210,6 +219,27 @@ pub fn survivors(rows: &[Row], today: &Standing) -> Vec<u8> {
         }
     }
     left
+}
+
+/// `data/landmarks/lighthouses/moved.json`: how far the lights that the game's shore would put on
+/// the wrong side are drawn from where they stand.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Moves {
+    pub version: u32,
+    pub licence: String,
+    pub sources: Vec<String>,
+    /// Metres east and north, by station.
+    pub moved: BTreeMap<String, [f64; 2]>,
+}
+
+/// The place `east` and `north` metres from `[lat, lon]`.
+pub fn offset([lat, lon]: [f64; 2], [east, north]: [f64; 2]) -> [f64; 2] {
+    let degrees = |m: f64| (m / crate::region::frame::EARTH_RADIUS_M).to_degrees();
+    [
+        lat + degrees(north),
+        lon + degrees(east) / lat.to_radians().cos(),
+    ]
 }
 
 /// The distance (m) between two `[lat, lon]` points a few kilometres apart.
@@ -398,18 +428,34 @@ pub fn shipped_standing() -> Standing {
     .expect("the shipped lights of today parse")
 }
 
+/// The shipped `moved.json`.
+pub fn shipped_moves() -> Moves {
+    serde_json::from_str(include_str!(
+        "../../../../data/landmarks/lighthouses/moved.json"
+    ))
+    .expect("the moved lights parse")
+}
+
 static SHIPPED: LazyLock<table::Table> = LazyLock::new(|| {
     let (rows, sources) = parse(shipped_text()).expect("the shipped lights validate");
     let today = shipped_standing();
     let left = survivors(&rows, &today);
     let sources = [sources, today.sources].concat();
+    let moved = shipped_moves().moved;
+    // A named landmark covers a light by where it really stands, and by where it is drawn.
+    let uncovered = |e: &Entry| !covered_by(e, table::shipped());
     table::Table {
         version: 1,
         entries: rows
             .iter()
             .zip(left)
-            .map(|(r, left)| entry(r, left, &sources))
-            .filter(|e| !covered_by(e, table::shipped()))
+            .map(|(r, left)| (r, entry(r, left, &sources)))
+            .filter(|(_, e)| uncovered(e))
+            .map(|(r, e)| Entry {
+                anchor: moved.get(&r.id).map_or(r.anchor, |&m| offset(r.anchor, m)),
+                ..e
+            })
+            .filter(uncovered)
             .collect(),
     }
 });

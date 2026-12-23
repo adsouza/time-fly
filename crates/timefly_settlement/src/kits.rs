@@ -761,6 +761,26 @@ mod tests {
         }
     }
 
+    /// Venice's surveyed houses are plastered red or ochre under hipped roofs of tile, with a
+    /// window to each room, not brick office blocks (Tony's canal shot, 2026-12-23).
+    #[test]
+    fn venices_houses_are_plastered_under_tile() {
+        use timefly_core::settlement::city::venice::FAMILY;
+        use timefly_core::settlement::layout::FORM_HOUSE;
+        let t = shipped_kits();
+        let kit = t.family(t.kits.for_family(FAMILY));
+        assert_eq!(kit.id, FAMILY);
+        let mesh = crate::meshes::MESHES[usize::from(kit.mesh(FORM_HOUSE, Climate::Warm))];
+        assert_eq!(mesh, "hipped_house");
+        for m in [MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK] {
+            let paint = kit.material(m);
+            assert_eq!(
+                (paint.wall, paint.roof, paint.facade),
+                (Surface::Whitewash, Surface::RoofTile, Facade::Windows)
+            );
+        }
+    }
+
     /// The present-day kits face an early tower in pale dressed stone, a window to each room;
     /// a kit that names none draws it as its baked brick (Tony, 2026-12-17).
     #[test]

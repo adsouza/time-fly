@@ -431,6 +431,22 @@ fn gorge_water(xz: vec2<f32>, vertex_margin: f32) -> vec4<f32> {
     return found;
 }
 
+// Whether xz lies beside a gorge's water: in its band and no more than `past` metres beyond its
+// segment's ends, where a course painted on the ground may go on.
+fn beside_gorge_water(xz: vec2<f32>, past: f32) -> bool {
+    let span = volcanic_range(xz);
+    for (var i = span.x; i < span.z; i += 2u) {
+        let shape = volcanic_features[i + 1u];
+        if shape.w != -6.0 { continue; }
+        let vent = volcanic_features[i];
+        let delta = xz - vent.xy;
+        let cs = vec2<f32>(cos(shape.x), sin(shape.x));
+        let across = dot(delta, vec2<f32>(-cs.y, cs.x));
+        if abs(dot(delta, cs)) < vent.z + past && abs(across) < shape.y { return true; }
+    }
+    return false;
+}
+
 // Mirror Crater::height so the collision surface and the mesh agree between texels. Without
 // `pads`, landmark pads are left out: the ground the light sees (`terrain_normal`).
 fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f32 {

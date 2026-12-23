@@ -117,6 +117,7 @@ mod tests {
                 b,
                 width: 6.,
                 path: false,
+                stepped: false,
                 colour: [0; 3],
                 crossing,
                 kerbs: None,

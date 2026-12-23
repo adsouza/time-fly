@@ -574,6 +574,8 @@ pub struct Survey {
     pub detail: crate::reach::TileDetail,
     pub roofs: Arc<crate::mapped_roofs::RoofPages>,
     painted_blocks: timefly_core::settlement::city::survey::MappedCoverage,
+    /// The roofs whose ground is paved however thinly they stand ([`Self::pave_round`]).
+    paved_blocks: timefly_core::settlement::city::survey::MappedCoverage,
 }
 
 impl Survey {
@@ -619,6 +621,12 @@ impl Survey {
         }
     }
 
+    /// Paves the ground round a mapped house with these corners, as Venice's is from wall to
+    /// wall: a house standing loose there stood on a pad of brown earth.
+    pub fn pave_round(&mut self, corners: [DVec2; 4]) {
+        self.paved_blocks.insert_outline(&corners);
+    }
+
     pub fn finish_roof_paint(&mut self) {
         crate::roads::freeway::check_columns(self);
         self.prune_orphan_elevated_solids();
@@ -628,6 +636,9 @@ impl Survey {
         self.blocks = Default::default();
         for (x, z) in std::mem::take(&mut self.painted_blocks).covered_cells() {
             raster.cover(x, z);
+        }
+        for (x, z) in std::mem::take(&mut self.paved_blocks).covered_cells() {
+            raster.pave(x, z);
         }
         raster.mark_paved();
         raster.mark_streets(&self.streets);
