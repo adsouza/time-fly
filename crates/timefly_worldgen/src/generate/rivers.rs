@@ -70,6 +70,10 @@
 //!   and moves across a sharply turning line overtake each other, so the channel folded back
 //!   over itself: a knot of loops, a parallel strand and blunt stubs in the Niger delta at
 //!   100 years ago (4.59 N, 7.91 E), where the mapped line makes a 4 km out-and-back spur.
+//! Mapped channel (2026-12-23): a course line that runs into a channel drawn from its mapped
+//!   banks ([`channels`]) takes steps of at most CHANNEL_SUBPOINT_M, its
+//!   levels ease to the channel's at the ends, and between them the inner field keeps its bed
+//!   and valley but draws none of its water.
 //! Wobble (a plain, 2026-11-29): a segment that may reroute (below; so neither end is on one of
 //!   today's courses) whose corridor holds no interior minimum at any sub-point takes the raw
 //!   offsets a·sin(πt)·Σ w_i sin(2π·len·t / λ_i + φ_i) / Σ w_i instead, a =
@@ -259,6 +263,8 @@ use timefly_core::hydrology::surveyed_reaches;
 use timefly_core::hydrology::{CubeLattice, Down, EraHydrology, HydroGraph, RiverNode};
 use timefly_core::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use timefly_core::region::noise::fbm;
+
+mod channels;
 
 /// Half the slope's baseline along the coarse path (m): the local slope, which decides a
 /// rapid.
@@ -1263,7 +1269,8 @@ pub fn relaxed_centreline(
         return grid.centreline(&grid.read_all(floor_at), subpoint_m);
     }
     if let Some(path) = course_line(hydro, n) {
-        return course_points(&path, subpoint_m, true, floor_at, &surveyed_reaches::holds);
+        let step_m = channels::course_step_m(&path, subpoint_m, hydro.age);
+        return course_points(&path, step_m, true, floor_at, &surveyed_reaches::holds);
     }
     let points = corridor_points(hydro, river, (p0, p1, normal), subpoint_m, floor_at);
     if may_reroute(hydro, n) {
@@ -1830,11 +1837,21 @@ struct RiverSeg {
     drawn: u32,
     /// The closing pair reaches one of the mouths of a multi-way junction.
     multi_join: bool,
+    /// The sub-segments a mapped channel draws instead ([`channels`]).
+    channel: std::ops::Range<u32>,
     /// Meandered endpoint, including any stagger at a multi-way junction.
     end_dir: DVec3,
     end_level_m: f32,
     /// The water it ends in is a lake's ([`PassPath::ends_in_lake`]).
     end_lake: bool,
+}
+
+impl RiverSeg {
+    /// Its sub-segments that draw water, by their first sub-point.
+    fn drawn_pairs(&self) -> impl Iterator<Item = u32> + use<> {
+        let channel = self.channel.clone();
+        (0..self.drawn).filter(move |j| !channel.contains(j))
+    }
 }
 
 /// Refines the rivers that can touch a region, resumably ([`step`](Self::step)). One unit of
@@ -2343,7 +2360,7 @@ impl<'a> RiverBuilder<'a> {
         {
             let points = course_points(
                 &path,
-                self.subpoint_m,
+                channels::course_step_m(&path, self.subpoint_m, self.hydro.age),
                 self.search_course,
                 floor_at,
                 &surveyed_reaches::holds,
@@ -3052,6 +3069,7 @@ impl<'a> RiverBuilder<'a> {
                     count,
                     next: Some(head),
                     drawn: count,
+                    channel: 0..0,
                     multi_join: false,
                     end_dir: head.dir,
                     end_level_m: seg.end_level_m,
@@ -3165,6 +3183,7 @@ impl<'a> RiverBuilder<'a> {
             next,
             drawn,
             multi_join: junction.is_some() && drawn == count,
+            channel: 0..0,
             end_dir,
             end_level_m: self.path.end_level(seg.river),
             end_lake: self.path.ends_in_lake(seg.river),
@@ -3350,6 +3369,8 @@ struct SubSeg {
     reach_m: f64,
     a: [f64; 2],
     b: [f64; 2],
+    /// A mapped channel draws its water ([`channels`]): it shapes the ground alone.
+    channel: bool,
 }
 
 /// A region's refined rivers, queried texel by texel.
@@ -3447,6 +3468,7 @@ impl RegionRivers {
                     reach_m: LOCAL_SLACK * valley_half_width_m(w, texel_bound) + 10.0,
                     a: [la.0, la.1],
                     b: [lb.0, lb.1],
+                    channel: seg.channel.contains(&j),
                 });
             }
         }
@@ -3525,13 +3547,13 @@ impl RegionRivers {
             + 4 * (self.start.capacity() + self.items.capacity())
     }
 
-    /// Every sub-segment's ends, by segment then `k`: consecutive sub-points, and each
+    /// Every drawn sub-segment's ends, by segment then `k`: consecutive sub-points, and each
     /// non-terminal segment's last sub-point with its receiving channel sample.
     pub fn sub_segments(&self) -> impl Iterator<Item = (&SubPoint, &SubPoint)> + '_ {
         self.segs
             .iter()
             .enumerate()
-            .flat_map(move |(si, seg)| (0..seg.drawn).map(move |j| self.pair(si, j)))
+            .flat_map(move |(si, seg)| seg.drawn_pairs().map(move |j| self.pair(si, j)))
     }
 
     /// The ends of sub-segment `j` of segment `seg`.
@@ -3633,6 +3655,9 @@ impl RegionRivers {
                 let radius = p.distance(mouth.dir) * EARTH_RADIUS_M;
                 let coverage = 1.0 - smoothstep(texel_m, 3.0 * texel_m, radius);
                 mouth_width = mouth_width.max(0.44 * texel_m * coverage);
+            }
+            if ss.channel {
+                continue;
             }
             let ribbon = half_width - d;
             let left = a.dir.cross(b.dir).dot(p) >= 0.0;

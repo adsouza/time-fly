@@ -18,6 +18,9 @@
 //! fields' (drawn over the land before the cut), stands in it. A gorge is cut from its `from`
 //! year on (its canyon's age, long before any stop the game draws it at).
 //!
+//! A water that keeps to its mapped banks along a surveyed river reach is the river itself, and
+//! the region draws none of its own there (`timefly_worldgen::generate::rivers`' mapped channels).
+//!
 //! The survey is a separate database (OpenStreetMap, ODbL; Copernicus GLO-30), joined to the
 //! region only here.
 
@@ -89,13 +92,14 @@ pub struct Water {
 }
 
 impl Water {
-    fn stands_at(&self, year: YearCe) -> bool {
+    /// Whether it stands in `year`.
+    pub fn stands_at(&self, year: YearCe) -> bool {
         self.from.is_none_or(|f| year >= f64::from(f))
             && self.until.is_none_or(|u| year < f64::from(u))
     }
 
     /// The water's level (m) at a point of floor `floor_m`.
-    fn level_at(&self, floor_m: f64) -> f64 {
+    pub fn level_at(&self, floor_m: f64) -> f64 {
         self.level_m
             .unwrap_or(floor_m + self.depth_m.unwrap_or(0.0))
     }
