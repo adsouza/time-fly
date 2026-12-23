@@ -22,6 +22,9 @@ pub enum Style {
 /// How far an early elevated railway's rails ran above the street (m). New York's 1867 charter
 /// asked for 14 ft (4.3 m) clear above the pavement, under a deck 1.7 m deep.
 const ELEVATED_RISE_M: f32 = 6.;
+/// How far the rails of an early railway's masonry arches ran above the street (m): as high as
+/// today's survey has the Berlin Stadtbahn, which still stands on them.
+const ARCHES_RISE_M: f32 = 8.;
 /// How far above the pavement (m) a road no longer counts as the street an elevated railway's
 /// columns stand in.
 const STREET_M: f32 = 1.5;
@@ -31,6 +34,8 @@ pub struct Survey {
     pub style: Style,
     rise: [f32; 2],
     clearance: super::Clearance,
+    /// A dated line's deck, which today's survey says nothing of.
+    pub early: bool,
 }
 
 impl Survey {
@@ -38,13 +43,34 @@ impl Survey {
         style: Style::Ground,
         rise: [0.; 2],
         clearance: super::Clearance::EMPTY,
+        early: false,
     };
 
-    pub const ELEVATED: Self = Self {
-        style: Style::Elevated,
-        rise: [ELEVATED_RISE_M; 2],
-        clearance: super::Clearance::EMPTY,
-    };
+    const fn early(style: Style, rise: [f32; 2]) -> Self {
+        Self {
+            style,
+            rise,
+            clearance: super::Clearance::EMPTY,
+            early: true,
+        }
+    }
+
+    /// The deck a dated edge's class marks ([`traffic::ELEVATED`](super::traffic::ELEVATED),
+    /// [`traffic::ARCHES`](super::traffic::ARCHES)), if it ran above the street.
+    pub fn dated(class: u8) -> Option<Self> {
+        if class & super::traffic::ELEVATED != 0 {
+            Some(Self::early(Style::Elevated, [ELEVATED_RISE_M; 2]))
+        } else if class & super::traffic::ARCHES != 0 {
+            Some(Self::early(Style::Brick, [ARCHES_RISE_M; 2]))
+        } else {
+            None
+        }
+    }
+
+    /// An early line's earth bank, its rails `rise` above the ground at either end (m).
+    pub fn bank(rise: [f32; 2]) -> Self {
+        Self::early(Style::Earth, rise)
+    }
 
     pub fn decode(start: u16, word: u16, class: u8) -> Option<Self> {
         if start != 0 {
@@ -63,6 +89,7 @@ impl Survey {
         Some(Self {
             style,
             clearance: super::Clearance::EMPTY,
+            early: false,
             rise: [
                 f32::from((word >> 6) & 63) * 0.5,
                 f32::from(word & 63) * 0.5,

@@ -1881,18 +1881,28 @@ Its payload has one byte per edge in tile order. Values 0 through 5 mean
 ineligible, ordinary heavy rail, high speed, freight, electric and Shinkansen.
 Values 6 through 9 mean metro, light rail (including elevated trams),
 straddling monorail and suspended monorail. Only the present-day survey
-supplies these four classes. Bit 4 (16) is set on top of the class of a dated
-edge that ran above its street, and the game stands that track on iron columns.
-The ways it marks are listed by city and line in
-[`elevated.json`](railways/elevated.json): the early elevated railways of
-Manhattan and Brooklyn, each a `bridge=yes` way of the pinned snapshot. A dated
-edge holds two years and no height, so the bit leaves every tile unchanged.
-The rails run 6 m above the ground, an estimate from the 14 feet (4.3 m) of
-clear height above the pavement in the
+supplies these four classes. Bits 4 and 5 are set on top of the class of a
+dated edge that ran above its street: 16 where it stood on iron columns, 32
+where it stood on masonry arches. The ways they mark are listed by support,
+city and line in [`elevated.json`](railways/elevated.json): the early elevated
+railways of Manhattan, Brooklyn and Chicago on columns, and the Berlin
+Stadtbahn on arches. Each is tagged as a bridge or above the ground
+(`layer=1`) in the pinned snapshot. A dated edge holds two years and no
+height, so the bits leave every tile unchanged.
+
+The rails on columns run 6 m above the ground, an estimate from the 14 feet
+(4.3 m) of clear height above the pavement in New York's
 [1867 charter](https://nycsubway.org/wiki/Chapter_06:_Elevated_Railroads) and
-the depth of the deck. The snapshot dates the Third Avenue line north of
-Fifth Street only to 1955, the year it closed, so no stop draws that part.
-Brooklyn lines tagged `disused` or `subway` are not marked.
+the depth of the deck. Those on arches run 8 m up, as in today's survey of the
+Stadtbahn. Where a marked line meets track on the ground, the game lays an
+earth bank falling 1 in 40, and it fills the short gaps between the
+Stadtbahn's bridges by Savignyplatz the same way.
+
+The snapshot dates the Third Avenue line north of Fifth Street only to 1955,
+the year it closed, so no stop draws that part. Brooklyn lines tagged
+`disused` or `subway` are not marked. Chicago's Humboldt Park Branch and the
+Logan Square Branch south of its junction have no closing date in the
+snapshot, so they stand until the present-day survey takes over.
 
 Unknown tile digests still draw track but disable traffic for that tile.
 The bake checks this file by default. Pass `--write-traffic` to regenerate
