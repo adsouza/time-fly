@@ -29,6 +29,7 @@ mod lindosa;
 mod painted;
 mod pintado;
 mod pinturas;
+mod pusharo;
 mod rock;
 mod tamgaly;
 #[cfg(test)]
@@ -56,6 +57,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "lascaux" => lascaux::lascaux(s),
         "manda-gueli" => ennedi::manda_gueli(s),
         "naquane" => camonica::naquane(s),
+        "pusharo-petroglyphs" => pusharo::wall(s),
         "qurta-aurochs" => engraved::qurta(s),
         "sefar-great-god" => painted::sefar(s),
         "tamgaly" => tamgaly::sun_gods(s),

@@ -24767,17 +24767,199 @@
         "fitted": 5,
         "wings": 15
       }
+    },
+    "model-chavin": {
+      "first_pack": 4009,
+      "packs": 1,
+      "buildings": 4143,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 4130,
+        "ghsl_2018": 9,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-chankillo": {
+      "first_pack": 4010,
+      "packs": 1,
+      "buildings": 731,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 721,
+        "ghsl_2018": 8,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-san-agustin": {
+      "first_pack": 4011,
+      "packs": 1,
+      "buildings": 8813,
+      "heights": {
+        "reported": 0,
+        "floors": 145,
+        "open_buildings_2023": 8653,
+        "ghsl_2018": 17,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-tierradentro": {
+      "first_pack": 4012,
+      "packs": 1,
+      "buildings": 4620,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 4617,
+        "ghsl_2018": 3,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-samaipata": {
+      "first_pack": 4013,
+      "packs": 1,
+      "buildings": 1246,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1241,
+        "ghsl_2018": 3,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-arica": {
+      "first_pack": 4014,
+      "packs": 3,
+      "buildings": 39946,
+      "heights": {
+        "reported": 0,
+        "floors": 236,
+        "open_buildings_2023": 39542,
+        "ghsl_2018": 174,
+        "default": 4,
+        "podium": 1,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 88,
+        "conflicts": 7,
+        "fitted": 4,
+        "wings": 15
+      }
+    },
+    "model-pajaten": {
+      "first_pack": 4017,
+      "packs": 1,
+      "buildings": 7,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 7,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tilcara": {
+      "first_pack": 4018,
+      "packs": 1,
+      "buildings": 6190,
+      "heights": {
+        "reported": 1,
+        "floors": 0,
+        "open_buildings_2023": 6176,
+        "ghsl_2018": 13,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-puyas": {
+      "first_pack": 4019,
+      "packs": 1,
+      "buildings": 21,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 21,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-pusharo": {
+      "first_pack": 4020,
+      "packs": 1,
+      "buildings": 2,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 2,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 52973336,
-  "records": 53911366,
-  "bytes": 466282232,
+  "buildings": 53039055,
+  "records": 53977102,
+  "bytes": 466857958,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 308988,
-    "conflicts": 113716,
-    "fitted": 86238,
-    "wings": 402919
+    "large": 309081,
+    "conflicts": 113725,
+    "fitted": 86243,
+    "wings": 402938
   }
 }
