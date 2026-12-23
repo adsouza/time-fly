@@ -349,6 +349,15 @@ impl Works {
         self.within(x, z, 0.0)
     }
 
+    /// [`Works::reserved`] but for canals: a surveyed house stands on a canal's very bank
+    /// ([`Works::within_canal`]).
+    pub fn reserved_ashore(&self, x: f64, z: f64) -> bool {
+        let p = DVec2::new(x, z);
+        self.candidates(p, 0.0)
+            .map(|k| &self.works[k as usize])
+            .any(|w| !matches!(w, Work::Canal(_)) && w.holds(p, 0.0))
+    }
+
     /// Whether region-local `(x, z)` lies within `margin` metres of a work's reserved ground.
     pub fn within(&self, x: f64, z: f64, margin: f64) -> bool {
         let p = DVec2::new(x, z);
@@ -444,16 +453,17 @@ impl Works {
     /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) comes onto a canal's
     /// water or its banks: a city block's box spanning a canal with no corner on it.
     pub fn overlaps_canal(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        self.within_canal(centre, axis, half, canals::BANK_M)
+    }
+
+    /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) comes within `bank_m` of a
+    /// canal's water (negative: that far into it).
+    pub fn within_canal(&self, centre: DVec2, axis: DVec2, half: DVec2, bank_m: f64) -> bool {
         let ids = self.near(centre, half.length());
         ids.iter().any(|&k| match &self.works[k as usize] {
             Work::Canal(c) => c.points.windows(2).enumerate().any(|(i, w)| {
                 let hw = c.segment_half_widths(i);
-                segment_meets_rect(
-                    w[0],
-                    w[1],
-                    (centre, axis, half),
-                    hw[0].max(hw[1]) + canals::BANK_M,
-                )
+                segment_meets_rect(w[0], w[1], (centre, axis, half), hw[0].max(hw[1]) + bank_m)
             }),
             _ => false,
         })
@@ -1021,6 +1031,23 @@ mod tests {
         assert!(works.reserved(0.0, 0.0));
         assert!(works.reserved(0.0, 12.5 + canals::BANK_M - 0.5));
         assert!(!works.reserved(0.0, 12.5 + canals::BANK_M + 0.5));
+        // A surveyed house may stand on the quay, up to the water.
+        assert!(!works.reserved_ashore(0.0, 0.0));
+        let house = |z: f64| (DVec2::new(0.0, z), DVec2::X, DVec2::splat(6.0));
+        for (z, over_m, meets) in [
+            (18.0, 0.0, true),
+            (19.0, 0.0, false),
+            (17.0, 2.0, false),
+            (16.0, 2.0, true),
+        ] {
+            let (centre, axis, half) = house(z);
+            assert!(works.overlaps_canal(centre, axis, half), "{z}");
+            assert_eq!(
+                works.within_canal(centre, axis, half, -over_m),
+                meets,
+                "{z}"
+            );
+        }
         // A city block's box spanning the canal with no corner on it.
         let block = (
             DVec2::new(0.0, 0.0),

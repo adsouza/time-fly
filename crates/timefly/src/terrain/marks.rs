@@ -246,6 +246,12 @@ pub fn mark_slots_at(marks: &[Mark], middle: DVec2) -> Vec<PatchInstance> {
     slots
 }
 
+/// Says in the section's first slot (`cells[2]`) whether its canals are a lagoon city's, which the
+/// paint draws in the lagoon's green (`LAGOON_WATER` in `terrain.wesl`).
+pub fn set_lagoon(slots: &mut [PatchInstance], lagoon: bool) {
+    slots[0].cells[2] = u32::from(lagoon);
+}
+
 /// How much `(x, z)` is marked, as the shader reads `slots` for a pixel `footprint` metres
 /// across (the tests' mirror of `ground_marks`'s paler ground).
 #[cfg(test)]
