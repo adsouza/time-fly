@@ -766,6 +766,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   normals before the light are drawn once into tiles of texels, a few tiles a frame, and
   `ground.wesl` reads those. Whatever changes the paint in a region must say where
   (`GroundChanges`), or its tiles keep their old picture.
+- **Far shadows** (`terrain/held_shadows.rs`): the sun's shadow maps past the first (2.5 km) are
+  drawn a little too wide and kept between frames. One is drawn again when the view leaves it, when
+  the sun turns, and in turn at least once every 60 frames, so far shadows of what moves or has
+  just loaded can be up to a second old.
 - **Render origin** (`render_origin.rs`): all region drawing is relative to a floating origin near
   the camera, so f32 precision holds anywhere in the 300 km field. Simulation (flight, collision,
   patch selection, placement) stays in region-local f64 metres.
