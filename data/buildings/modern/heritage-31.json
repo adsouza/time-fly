@@ -1,0 +1,134 @@
+[
+  {
+    "id": "sanaa",
+    "center": [
+      15.3549,
+      44.214
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sanaa-tower-houses"
+    ]
+  },
+  {
+    "id": "shibam",
+    "center": [
+      15.92674,
+      48.626
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "shibam"
+    ]
+  },
+  {
+    "id": "zabid",
+    "center": [
+      14.19594,
+      43.312647
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "zabid-great-mosque"
+    ]
+  },
+  {
+    "id": "marib",
+    "center": [
+      15.403183,
+      45.343111
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "barran-temple"
+    ]
+  },
+  {
+    "id": "jeddah-balad",
+    "center": [
+      21.48427,
+      39.18784
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "nasseef-house"
+    ]
+  },
+  {
+    "id": "diriyah",
+    "center": [
+      24.73384,
+      46.57567
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "salwa-palace"
+    ]
+  },
+  {
+    "id": "hegra",
+    "center": [
+      26.77399,
+      37.96121
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "qasr-al-farid"
+    ]
+  },
+  {
+    "id": "al-faw",
+    "center": [
+      19.7649,
+      45.161
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "qaryat-al-faw"
+    ]
+  },
+  {
+    "id": "hofuf",
+    "center": [
+      25.37894,
+      49.58675
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "qasr-ibrahim"
+    ]
+  },
+  {
+    "id": "jubbah",
+    "center": [
+      28.0092,
+      40.9289
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "jubbah-petroglyphs"
+    ]
+  },
+  {
+    "id": "hima",
+    "center": [
+      18.24864,
+      44.45167
+    ],
+    "half_width_m": 5000,
+    "bare": true,
+    "models": [
+      "hima-petroglyphs"
+    ]
+  }
+]

@@ -193,7 +193,7 @@ The Cistercian abbeys of [Boranbay & Guerriero's table](../../data/landmarks/mon
 
 ### Prehistoric rock art
 
-From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and Cosquer), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos, Sefar, Boqueirão da Pedra Furada and Gobustan) and the Present (all twenty-six). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
+From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and Cosquer), 11,995 (with Qurta and Jebel Misma), 6720 BCE (with Cueva de las Manos, Sefar, Boqueirão da Pedra Furada and Gobustan) and the Present (all twenty-eight). Descend on one: the square grows, starts to fade about 3 km out and is gone as the figures appear at 900 m.
 
 | Rank | Site and flight centre | Stops and flight |
 |---|---|---|
@@ -591,3 +591,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1544 | Sulaiman-Too, 40.5304, 72.786614 | A small house on a sharp rocky peak over the town. From 1526 to 1820 a low old one; from 1857 to 1974 fallen walls; from 1991 a small white-fronted one, with steps and a string of rags. |
 | 1545 | Shakpak-Ata, 44.43342, 51.13891 | At 1200 and later a deep arched door in a pale cliff. Fly in: four rooms in a cross, four pillars and a hole for light overhead. From 1991 there are carpets. |
 | 1546 | Chorsu Bazaar, 41.326776, 69.235107 | From 1991 a wide low dome with a ring of arches and small domes round it. At 2026 the dome is covered in blue and green tiles. Fly in: rows of stalls. |
+| 1547 | Old City of Sana'a, 15.3549, 44.214 | From 1600 a cluster of tall brown brick houses with white icing round every window. From 1974 there are tanks and dishes on the roofs. |
+| 1548 | Shibam, 15.926738, 48.625999 | From 1600 a wall with a white gate on the south, and behind it hundreds of close mud towers with white tops. |
+| 1549 | Great Mosque of Zabid, 14.19594, 43.312647 | At 1026 a low brown mosque round a court. From 1200 a stout minaret and domes too. From 1526 it is all white. |
+| 1550 | Barran Temple, 15.403183, 45.343111 | From 419 BCE to 390 CE a walled court, a stair and six pillars before a hall. From 640 to 1991 sand up to the pillars' waists. At 2026 the court is clear, five pillars whole and one broken. |
+| 1551 | Nasseef House, 21.484271, 39.187841 | From 1900 a tall pale house with brown wooden bays, the biggest over the door, and one tree in front. |
+| 1552 | Salwa Palace, 24.733841, 46.575671 | At 1776 a group of mud palaces with white points on the walls. From 1820 to 1991 broken walls. At 2026 some have roofs again, and a low modern building stands on the north-east. |
+| 1553 | Qasr al-Farid, 26.77399, 37.96121 | From 250 CE a lone rounded rock with a carved front, rough at the foot. Fly in by the door. |
+| 1554 | Qaryat al-Faw, 19.7649, 45.161 | At 229 BCE and 250 CE a walled market with seven towers among flat-roofed houses. From 390 to 1991 low mounds. At 2026 dug-out walls. |
+| 1555 | Qasr Ibrahim, 25.378937, 49.586751 | From 1600 a big square fort with round corner towers, and in it a white mosque with one great dome. |
+| 1556 | Rock Art of Jubbah, 28.009829, 40.929714 | Pale figures on a dark rock at the foot of a hill, looking east: a tall man with a staff, long-horned cattle, ibexes. From 419 BCE camels and letters too. From 1026 they are darker. |
+| 1557 | Rock Art of Hima, 18.24864, 44.451102 | Pale figures on a brown cliff looking east: cattle and people with raised arms. From 419 BCE riders, ostriches and lines of letters. From 1026 they are darker. |
