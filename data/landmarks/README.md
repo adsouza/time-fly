@@ -1164,3 +1164,11 @@ lick at Huai Kha Khaeng, giant flowers at Kerinci Seblat, the dragon walk on Rin
 forest of Mount Hamiguitan. The models are in
 [`world/rain_forest/`](../../crates/timefly_landmarks/src/world/rain_forest/mod.rs). Both falls are cut into the ground
 and their water moves (`Finish::Falls`). The glacier shrinks from stop to stop.
+
+**Cave temples and holy mountains of China (ranks 1455 to 1466)** is the twenty-second group: the nine-storey tower of
+the Mogao caves, the Fengxian shrine at Longmen, Cave 20 at Yungang, Great Buddha Bend at Baodingshan, two temples of
+Mount Wutai, the Golden Hall on Wudang, the South Gate to Heaven on Mount Tai, the pagoda of Songyue, the observatory at
+Gaocheng, Shaolin's Pagoda Forest and the Fish Mouth at Dujiangyan. The models are in
+[`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs); its carved figures are one shape
+(`colossus.rs`) in four poses. The Min is held on its mapped course beside the Fish Mouth
+([`surveyed_reaches.json`](../hydrology/surveyed_reaches.json)).

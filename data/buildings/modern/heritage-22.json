@@ -1,0 +1,135 @@
+[
+  {
+    "id": "mogao",
+    "center": [
+      40.0373,
+      94.8038
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "mogao-cave-96"
+    ]
+  },
+  {
+    "id": "longmen",
+    "center": [
+      34.5557,
+      112.4704
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "longmen-fengxian"
+    ]
+  },
+  {
+    "id": "yungang",
+    "center": [
+      40.1102,
+      113.1228
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "yungang-cave-20"
+    ]
+  },
+  {
+    "id": "baodingshan",
+    "center": [
+      29.7548,
+      105.7936
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "baoding-buddha-bend"
+    ]
+  },
+  {
+    "id": "wutai-tayuan",
+    "center": [
+      39.0081,
+      113.5894
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tayuan-white-pagoda"
+    ]
+  },
+  {
+    "id": "foguang",
+    "center": [
+      38.8691,
+      113.3875
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "foguang-east-hall"
+    ]
+  },
+  {
+    "id": "wudang",
+    "center": [
+      32.4008,
+      111.0043
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "wudang-golden-hall"
+    ]
+  },
+  {
+    "id": "taishan",
+    "center": [
+      36.2555,
+      117.0984
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "taishan-south-gate"
+    ]
+  },
+  {
+    "id": "songshan",
+    "center": [
+      34.503,
+      112.974
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "songyue-pagoda",
+      "shaolin-pagoda-forest"
+    ]
+  },
+  {
+    "id": "gaocheng",
+    "center": [
+      34.4024,
+      113.1407
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gaocheng-observatory"
+    ]
+  },
+  {
+    "id": "dujiangyan",
+    "center": [
+      31.008,
+      103.6052
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "dujiangyan-fish-mouth"
+    ]
+  }
+]
