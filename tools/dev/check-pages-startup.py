@@ -95,6 +95,16 @@ async def check_error(page, expected):
     await expect(page.locator("#startup")).to_have_count(0)
 
 
+async def check_failed_start(browser, url):
+    page = await browser.new_page()
+    await page.route(BINDINGS, lambda route: route.abort())
+    await page.goto(url, wait_until="domcontentloaded")
+    await expect(page.locator("#startup img")).to_be_visible()
+    await expect(page.get_by_role("status")).to_contain_text("Time Fly could not start")
+    await expect(page.locator("#startup progress")).to_have_count(0)
+    await page.close()
+
+
 async def check(url, software):
     async with async_playwright() as playwright:
         flags = ["--enable-unsafe-webgpu"]
@@ -106,6 +116,16 @@ async def check(url, software):
                 flags.extend(["--use-vulkan=swiftshader", "--enable-features=Vulkan"])
         browser = await playwright.chromium.launch(channel="chrome", args=flags)
         await check_graphics_progress(browser, url)
+        # The globe page keeps a software adapter busy for as long as it is open, which starves
+        # every other page. So these two come before it.
+        probe = await browser.new_page()
+        await probe.goto(
+            url + "?diagnostics-probe=render-error", wait_until="domcontentloaded"
+        )
+        await check_error(probe, "Time Fly diagnostics probe")
+        await probe.close()
+        await check_failed_start(browser, url)
+
         page = await browser.new_page(viewport={"width": 800, "height": 600})
         # Chrome accepts texture and sampler lets. Exercise the fallback and
         # inspect the actual WGSL passed to the device during region warm-up.
@@ -222,21 +242,6 @@ async def check(url, software):
             assert "Preparing graphics..." in messages, messages
             print(f"Verified an interactive globe on the {texture_limit}-slot adapter.")
 
-        # A separate session ensures a previous fatal error cannot supply this notice.
-        probe = await browser.new_page()
-        await probe.goto(
-            url + "?diagnostics-probe=render-error", wait_until="domcontentloaded"
-        )
-        await check_error(probe, "Time Fly diagnostics probe")
-        await probe.close()
-
-        await page.route(BINDINGS, lambda route: route.abort())
-        await page.reload(wait_until="domcontentloaded")
-        await expect(preview).to_be_visible()
-        await expect(page.get_by_role("status")).to_contain_text(
-            "Time Fly could not start"
-        )
-        await expect(page.locator("#startup progress")).to_have_count(0)
         await browser.close()
 
 

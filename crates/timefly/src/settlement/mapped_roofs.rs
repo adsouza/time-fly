@@ -51,6 +51,7 @@ pub(super) fn paint(
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut features: Option<ResMut<TerrainMappedFeatures>>,
     mut atlas: Local<SurveyAtlas>,
+    mut changes: Option<ResMut<crate::terrain::ground_tiles::GroundChanges>>,
 ) {
     let Some(scene) = scene else {
         if let Some(features) = features.as_mut() {
@@ -86,6 +87,13 @@ pub(super) fn paint(
         atlas.base = Some((weak, feature_rows(&scene.grid)));
     }
     let (ids, pages): (Vec<_>, Vec<_>) = shown.into_iter().unzip();
+    if let Some(changes) = &mut changes {
+        let areas = ids
+            .iter()
+            .map(|(_, e)| *e)
+            .zip(pages.iter().map(|p| p.area()));
+        changes.roofs(areas.collect());
+    }
     let mut rows = atlas.base.as_ref().unwrap().1.clone();
     append_atlas(&mut rows, &pages);
     let mut buffer = ShaderBuffer::new(rows, RenderAssetUsages::RENDER_WORLD);

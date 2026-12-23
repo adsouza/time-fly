@@ -474,15 +474,15 @@ fn the_plant_shader_has_variant_lines() {
     );
 }
 
-/// The terrain is checked with both of its main-pass pipelines: the one that cuts holes, and the
-/// one for ground without any (`SOLID_GROUND`), which must not be able to discard at all: a
+/// The drawn ground is checked with both of its main-pass pipelines: the one that cuts holes, and
+/// the one for ground without any (`SOLID_GROUND`), which must not be able to discard at all: a
 /// discard anywhere in it, in Bevy's code too, would cost what the variant is there to save.
 #[test]
 fn solid_ground_compiles_without_a_discard() {
     let files = app_shader_files();
     let mut discards = Vec::new();
     let (_, failures) = compile_all_collecting(bevy_shaders(), &files, &mut |name, defs, wgsl| {
-        if name == "terrain.wesl" {
+        if name == "ground.wesl" {
             let solid = defs
                 .iter()
                 .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == "SOLID_GROUND"));

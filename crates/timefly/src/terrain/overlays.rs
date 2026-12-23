@@ -1,10 +1,10 @@
-//! Overlay buffers bound into [`super::TerrainScene::material`] by sibling presentation
+//! Overlay buffers bound into [`super::TerrainScene::paint`] by sibling presentation
 //! features (`railways` cuttings and `settlement` mapped roof paint).
 //!
 //! Each sibling writes its own single-writer resource keyed by the region grid it built from.
 //! The terrain applies both handles inside `PostUpdate` (after `RenderOriginSystems`) and during
-//! `finish_replace`, so `Assets<TerrainMaterial>` stays owned by `terrain` and a staged replace
-//! never clobbers an overlay already published for the new grid.
+//! `finish_replace`, so the paint and the material that follows it stay owned by `terrain` and a
+//! staged replace never clobbers an overlay already published for the new grid.
 
 use std::sync::{Arc, Weak};
 
@@ -14,7 +14,6 @@ use timefly_core::region::grid::RegionGrid;
 
 use super::TerrainScene;
 use super::holes::HoleArea;
-use super::material::TerrainMaterial;
 
 /// A region-scoped GPU overlay buffer handle.
 #[derive(Default, Debug)]
@@ -107,87 +106,30 @@ impl TerrainMappedFeatures {
     }
 }
 
-/// Track the last overlay versions applied so idle frames never touch `Assets<TerrainMaterial>`.
-#[derive(Default)]
-pub(super) struct AppliedOverlays {
-    grid: Weak<RegionGrid>,
-    rail_version: u64,
-    features_version: u64,
-}
-
-/// Apply active overlay handles for `grid` to `material`, falling back to base handles.
-fn apply_handles(
+/// The buffers for `grid`: the overlays', falling back to the base handles.
+fn handles_for<'a>(
     grid: &Arc<RegionGrid>,
-    base_cuts: &Handle<ShaderBuffer>,
-    base_features: &Handle<ShaderBuffer>,
-    material: &mut TerrainMaterial,
+    base: [&'a Handle<ShaderBuffer>; 2],
+    rail_cuts: Option<&'a TerrainRailCuts>,
+    features: Option<&'a TerrainMappedFeatures>,
+) -> [&'a Handle<ShaderBuffer>; 2] {
+    [
+        rail_cuts.and_then(|o| o.for_grid(grid)).unwrap_or(base[0]),
+        features.and_then(|o| o.for_grid(grid)).unwrap_or(base[1]),
+    ]
+}
+
+/// Puts the active overlays on `scene`'s paint, or its own base buffers. An idle frame changes
+/// nothing.
+pub(super) fn apply_to_paint(
+    scene: &mut TerrainScene,
     rail_cuts: Option<&TerrainRailCuts>,
     features: Option<&TerrainMappedFeatures>,
 ) {
-    let want_cuts = rail_cuts
-        .and_then(|o| o.for_grid(grid))
-        .unwrap_or(base_cuts);
-    if material.extension.rail_cuts != *want_cuts {
-        material.extension.rail_cuts = want_cuts.clone();
-    }
-    let want_features = features
-        .and_then(|o| o.for_grid(grid))
-        .unwrap_or(base_features);
-    if material.extension.volcanic_features != *want_features {
-        material.extension.volcanic_features = want_features.clone();
-    }
-}
-
-/// Apply active overlay handles to `material`, falling back to `scene`'s base handles.
-pub(super) fn apply_to_material(
-    scene: &TerrainScene,
-    material: &mut TerrainMaterial,
-    rail_cuts: Option<&TerrainRailCuts>,
-    features: Option<&TerrainMappedFeatures>,
-) {
-    apply_handles(
-        &scene.grid,
-        &scene.no_rail_cuts,
-        &scene.volcanic_features,
-        material,
-        rail_cuts,
-        features,
-    );
-}
-
-/// Syncs `TerrainRailCuts` and `TerrainMappedFeatures` onto `TerrainScene::material`.
-pub(super) fn apply_material_overlays(
-    scene: Option<Res<TerrainScene>>,
-    rail_cuts: Option<Res<TerrainRailCuts>>,
-    features: Option<Res<TerrainMappedFeatures>>,
-    mut materials: ResMut<Assets<TerrainMaterial>>,
-    mut applied: Local<AppliedOverlays>,
-) {
-    let Some(scene) = scene else {
-        *applied = AppliedOverlays::default();
-        return;
-    };
-    let rail_v = rail_cuts.as_ref().map_or(0, |r| r.version());
-    let feat_v = features.as_ref().map_or(0, |f| f.0.version);
-    let weak = Arc::downgrade(&scene.grid);
-    if applied.grid.ptr_eq(&weak)
-        && applied.rail_version == rail_v
-        && applied.features_version == feat_v
-    {
-        return;
-    }
-    let Some(mut material) = materials.get_mut(&scene.material) else {
-        return;
-    };
-    apply_to_material(
-        &scene,
-        &mut material,
-        rail_cuts.as_deref(),
-        features.as_deref(),
-    );
-    applied.grid = weak;
-    applied.rail_version = rail_v;
-    applied.features_version = feat_v;
+    let base = [&scene.no_rail_cuts, &scene.volcanic_features];
+    let [cuts, features] = handles_for(&scene.grid, base, rail_cuts, features).map(Clone::clone);
+    scene.paint.rail_cuts = cuts;
+    scene.paint.volcanic_features = features;
 }
 
 #[cfg(test)]
@@ -265,64 +207,27 @@ mod tests {
         assert!(rail.areas_for(&new_grid).is_empty());
         features.set(&new_grid, new_features.clone());
 
-        let mut mat = crate::terrain::material::TerrainMaterial {
-            base: default(),
-            extension: crate::terrain::material::TerrainExtension {
-                patches: base_cuts.clone(),
-                rail_cuts: base_cuts.clone(),
-                volcanic_features: base_features.clone(),
-                inner_height: Handle::default(),
-                apron_height: Handle::default(),
-                inner_surface: Handle::default(),
-                apron_surface: Handle::default(),
-                palette: Handle::default(),
-                look: default(),
-                inner_ecology: Handle::default(),
-                apron_ecology: Handle::default(),
-                coarse_paint_noise: Handle::default(),
-                natural: default(),
-                landuse: Handle::default(),
-                inner_water: Handle::default(),
-            },
-        };
+        let base = [&base_cuts, &base_features];
 
         // For the new grid: old rail overlay falls back to base, new features overlay is kept.
-        apply_handles(
-            &new_grid,
-            &base_cuts,
-            &base_features,
-            &mut mat,
-            Some(&rail),
-            Some(&features),
+        assert_eq!(
+            handles_for(&new_grid, base, Some(&rail), Some(&features)),
+            [&base_cuts, &new_features]
         );
-        assert_eq!(mat.extension.rail_cuts, base_cuts);
-        assert_eq!(mat.extension.volcanic_features, new_features);
 
-        // Once rail cuts publish for the new grid, re-applying during finish_replace keeps both.
+        // Once rail cuts publish for the new grid, finish_replace keeps both.
         rail.set(&new_grid, new_cuts.clone(), areas);
-        apply_handles(
-            &new_grid,
-            &base_cuts,
-            &base_features,
-            &mut mat,
-            Some(&rail),
-            Some(&features),
+        assert_eq!(
+            handles_for(&new_grid, base, Some(&rail), Some(&features)),
+            [&new_cuts, &new_features]
         );
-        assert_eq!(mat.extension.rail_cuts, new_cuts);
-        assert_eq!(mat.extension.volcanic_features, new_features);
 
         // Clearing falls back cleanly to base handles.
         rail.clear();
         features.clear();
-        apply_handles(
-            &new_grid,
-            &base_cuts,
-            &base_features,
-            &mut mat,
-            Some(&rail),
-            Some(&features),
+        assert_eq!(
+            handles_for(&new_grid, base, Some(&rail), Some(&features)),
+            base
         );
-        assert_eq!(mat.extension.rail_cuts, base_cuts);
-        assert_eq!(mat.extension.volcanic_features, base_features);
     }
 }

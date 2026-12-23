@@ -758,10 +758,14 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 
 ### Drawing a region
 
-- **Terrain** (`terrain/`, `terrain_cdlod.wesl`, `terrain.wesl`): the region's fields are uploaded
+- **Terrain** (`terrain/`, `terrain_cdlod.wesl`, `ground.wesl`): the region's fields are uploaded
   as textures, and one grid mesh is drawn as pooled CDLOD patches. Patch selection is
   `timefly_core::terrain::cdlod`. The material extends Bevy's `StandardMaterial`, so terrain gets
   PBR lighting and shadows. `F2` toggles a wireframe.
+- **Ground paint** (`terrain/ground_tiles.rs`, `terrain.wesl`): the ground's colours and shading
+  normals before the light are drawn once into tiles of texels, a few tiles a frame, and
+  `ground.wesl` reads those. Whatever changes the paint in a region must say where
+  (`GroundChanges`), or its tiles keep their old picture.
 - **Render origin** (`render_origin.rs`): all region drawing is relative to a floating origin near
   the camera, so f32 precision holds anywhere in the 300 km field. Simulation (flight, collision,
   patch selection, placement) stays in region-local f64 metres.

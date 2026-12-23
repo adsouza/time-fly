@@ -43,6 +43,16 @@ impl RoofPages {
         self.pages.is_empty() && self.streets.is_empty()
     }
 
+    /// The pages' bounds (region-local x, z; m), and how far they reach: a street's a page more.
+    pub fn area(&self) -> Rect {
+        let side = PAGE as f32 * MAPPED_CELL_M as f32;
+        let pages = self.pages.keys().chain(&self.streets);
+        pages.fold(Rect::EMPTY, |r, &(x, z)| {
+            let at = Vec2::new(x as f32, z as f32) * side;
+            r.union(Rect::from_corners(at - side, at + 2.0 * side))
+        })
+    }
+
     pub fn mark_streets(&mut self, streets: &crate::frontages::StreetFrontages) {
         self.streets.extend(streets.occupied_cells().map(|p| {
             let page = (p / (PAGE as f64 * MAPPED_CELL_M)).floor().as_ivec2();

@@ -53,7 +53,7 @@ fn survey_geometry_bypasses_the_patch_buffer_in_both_terrain_passes() {
         "const SURVEY_SHORE_TAG: u32 = {SURVEY_SHORE_TAG:#x}u;"
     )));
     for shader in [
-        include_str!("../../assets/shaders/terrain.wesl"),
+        include_str!("../../assets/shaders/ground.wesl"),
         include_str!("../../assets/shaders/terrain_prepass.wesl"),
     ] {
         let (bank, _) = shader.split_once("terrain.patches[tag]").unwrap();
@@ -498,13 +498,21 @@ fn only_patches_with_holes_draw_the_holed_mesh() {
         Vec4::new(8_000.0, 0.0, -4_000.0, 3.0),
         Vec4::new(8_000.0, 0.0, -4_020.0, 5.0),
     ];
-    app.world_mut().resource_mut::<TerrainScene>().mouths = mouths;
+    app.world_mut()
+        .resource_mut::<TerrainScene>()
+        .paint
+        .look
+        .mouths = mouths;
     app.update();
     let areas = [vec![cut], holes::mouth_areas(&mouths)].concat();
     assert_eq!(areas.len(), 3);
     assert!(open(&mut app, &areas) > 1);
     app.world_mut().resource_mut::<TerrainRailCuts>().clear();
-    app.world_mut().resource_mut::<TerrainScene>().mouths = default();
+    app.world_mut()
+        .resource_mut::<TerrainScene>()
+        .paint
+        .look
+        .mouths = default();
     app.update();
     assert_eq!(open(&mut app, &[]), 0);
 }
@@ -892,6 +900,10 @@ fn the_ecology_textures_bind_for_terrain_and_prepass() {
             include_str!("../../assets/shaders/terrain.wesl"),
         ),
         (
+            "ground.wesl",
+            include_str!("../../assets/shaders/ground.wesl"),
+        ),
+        (
             "terrain_prepass.wesl",
             include_str!("../../assets/shaders/terrain_prepass.wesl"),
         ),
@@ -967,8 +979,9 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
         "let wet_bank = wet_bank_at(params, xz)",
         "* (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);",
         "albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;",
-        "mix(pbr_input.material.perceptual_roughness, WET_BANK_ROUGHNESS, wet_bank);",
-        "- in.relief + in.river_drop;",
+        "roughness = mix(roughness, WET_BANK_ROUGHNESS, wet_bank);",
+        // The ground's own height, not a vertex's with the river floors' lowering.
+        "let height = blended_height(inner_height, apron_height, params, xz);",
     ] {
         assert!(src.contains(line), "terrain.wesl lacks {line:?}");
     }
@@ -1025,11 +1038,7 @@ fn the_landuse_texture_packs_both_fields_and_binds() {
     let check = |app: &App, grid: &RegionGrid| {
         let world = app.world();
         let s = world.resource::<TerrainScene>();
-        let m = world
-            .resource::<Assets<TerrainMaterial>>()
-            .get(&s.material)
-            .unwrap();
-        assert_eq!(m.extension.landuse, s.landuse);
+        assert_eq!(s.paint.landuse, s.landuse);
         let image = world.resource::<Assets<Image>>().get(&s.landuse).unwrap();
         let (ri, ra) = (grid.inner.res(), grid.apron.res());
         let shares = ri + ra;
@@ -1227,12 +1236,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         );
         assert_eq!(images.len(), 9, "no water set at all (the stand-in aside)");
         // The terrain's wet bank reads the stand-in, never the freed water.
-        let m = app
-            .world()
-            .resource::<Assets<TerrainMaterial>>()
-            .get(&s.material)
-            .unwrap();
-        assert_eq!(m.extension.inner_water, s.no_water);
+        assert_eq!(s.paint.inner_water, s.no_water);
         assert!(images.get(&s.no_water).is_some());
     }
     // The next frame: the new water, still the old heights; then a frame that uploads nothing.
@@ -1248,13 +1252,8 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         assert_eq!(first_f32(&app, s.inner_height.id()), old_h);
         assert_eq!(s.inner_height.id(), old[0], "swap + {k}: heights untouched");
         assert_eq!(app.world().resource::<Assets<Image>>().len(), 11);
-        let m = app
-            .world()
-            .resource::<Assets<TerrainMaterial>>()
-            .get(&s.material)
-            .unwrap();
         assert_eq!(
-            m.extension.inner_water, s.no_water,
+            s.paint.inner_water, s.no_water,
             "swap + {k}: the old heights' stand-in"
         );
     }
@@ -1272,11 +1271,12 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         .get(&s.material)
         .unwrap();
     assert_eq!(m.extension.inner_height, s.inner_height);
-    assert_eq!(m.extension.apron_surface, s.apron_surface);
+    assert_eq!(s.paint.inner_height, s.inner_height);
+    assert_eq!(s.paint.apron_surface, s.apron_surface);
     assert_eq!(m.extension.inner_ecology, s.inner_ecology);
     assert_eq!(m.extension.apron_ecology, s.apron_ecology);
     assert_eq!(
-        m.extension.inner_water, s.inner_water,
+        s.paint.inner_water, s.inner_water,
         "the wet bank reads the new water"
     );
     assert_eq!(s.height_range_m, height_range_m(&s.grid));

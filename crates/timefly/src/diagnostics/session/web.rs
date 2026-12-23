@@ -199,12 +199,6 @@ pub(crate) fn record_adapter_limits(
 ) {
     if let Some(adapter) = adapter {
         let limits = adapter.limits();
-        if limits.max_sampled_textures_per_shader_stage < 20 {
-            warn!(
-                "WebGPU adapter allows {} sampled textures per shader stage; the terrain pipeline needs 20",
-                limits.max_sampled_textures_per_shader_stage
-            );
-        }
         let _ = handle.0.adapter_limits.set(format!("{limits:?}"));
     }
 }
