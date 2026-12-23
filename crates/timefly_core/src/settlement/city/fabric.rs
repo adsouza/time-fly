@@ -95,6 +95,10 @@ const CENTRE_M: f64 = 1_200.0;
 /// 1991); a real town out there is a recorded city with a footprint of its own.
 const INNER_KNOT_DISTRICTS: usize = 5;
 const INNER_KNOT_M: f64 = 3_000.0;
+/// How far (m) from its point a city with garden suburbs is built up at most ([`suburbs`]): about
+/// the pre-war city, inside the first car suburbs. GHSL's coreness runs on along works and
+/// highways: an arm of Toronto's reached 10 km out in 1991 as a slab of terraces.
+const INNER_CITY_M: f64 = 7_000.0;
 
 /// The countries whose cities grew by garden suburbs after the war, as the recorded cities name
 /// them (Prague is in "Austria" there). Everywhere else a thin modern city's outskirts are
@@ -806,7 +810,7 @@ fn port_district(
 }
 
 /// The districts of `fp` laid as garden suburbs in `year`, by their index: those that
-/// [`District::suburban`] says, and any knot of built-up districts out among them that isn't the
+/// [`District::suburban`] says, all those past [`INNER_CITY_M`], and any knot of built-up districts out among them that isn't the
 /// city's centre or close to it ([`INNER_KNOT_DISTRICTS`]). A single district just past the cut-off stood as a square of
 /// terraces a kilometre or two wide in the middle of the houses (Nairobi in 1991, 2026-12-23;
 /// 2,600 such squares round 263 cities at that stop).
@@ -824,7 +828,8 @@ fn suburbs(
     };
     let (mut suburbs, mut built_up) = (BTreeSet::new(), BTreeSet::new());
     for &(ab, district) in districts {
-        if district.suburban(fp.style, year, from_centre(ab)) {
+        let distance = from_centre(ab);
+        if distance > INNER_CITY_M || district.suburban(fp.style, year, distance) {
             suburbs.insert(ab);
         } else {
             built_up.insert(ab);
