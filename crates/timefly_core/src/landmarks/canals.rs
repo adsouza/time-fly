@@ -36,7 +36,9 @@ use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::marks::Mark;
 use crate::region::REGION_SIZE_M;
-use crate::region::grid::{Field, RegionGrid, RegionSpec, decode_river, encode_river};
+use crate::region::grid::{
+    Field, MAX_GRADED_STEP_M, RegionGrid, RegionSpec, decode_river, encode_river,
+};
 use crate::region::ground_feature::{GroundFeature, GroundShape};
 use bevy_math::DVec2;
 use serde::Deserialize;
@@ -570,7 +572,7 @@ struct Claim {
 pub fn grade(grid: &mut RegionGrid, courses: &Courses) {
     let pieces = for_region(courses, &grid.spec);
     grade_pieces(&mut grid.inner, &pieces);
-    if grid.inner.spacing_m() <= crate::works::MAX_GRADED_STEP_M {
+    if grid.inner.spacing_m() <= MAX_GRADED_STEP_M {
         grid.inner.ground_features_mut().extend(dug(&pieces));
     }
 }

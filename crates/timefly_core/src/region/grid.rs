@@ -100,6 +100,10 @@ pub fn decode_landuse_share(byte: u8) -> Option<f32> {
     (byte != LANDUSE_UNKNOWN).then(|| f32::from(byte) / SHARE_SCALE)
 }
 
+/// Coarser texels than this (m) are not graded: the globe's own grid, where a runway or a pad is
+/// smaller than a texel.
+pub const MAX_GRADED_STEP_M: f64 = 320.0;
+
 /// Water levels where a field has no water lie this far below the ground (m).
 pub const NO_WATER_DROP_M: f64 = 64.0;
 /// A river texel's ribbon distance where there is no river (m).

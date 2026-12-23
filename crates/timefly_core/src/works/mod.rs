@@ -22,13 +22,14 @@ mod clearance;
 pub mod gorges;
 pub use clearance::Clearance;
 mod rails;
+pub use crate::region::grid::MAX_GRADED_STEP_M;
 pub use rails::{
     BIN as RAIL_BIN, CROWN_SHARE, MAX_HALF_WIDTH as RAIL_MAX_HALF_WIDTH, RailClearance,
 };
 mod grade;
 pub use grade::{
-    GRID_PAD_TEXELS, MAX_GRADED_STEP_M, Pad, Wet, analytic_pads, grade, grade_pad, grade_with,
-    hill_knobs, relief_knobs, smooth_under, texel_wet,
+    GRID_PAD_TEXELS, Pad, Wet, analytic_pads, grade, grade_pad, grade_with, hill_knobs,
+    relief_knobs, smooth_under, texel_wet,
 };
 
 /// The margin (m) round a landmark's footprint that stays clear of plants and houses.
