@@ -4,7 +4,7 @@
 //! ([`super::throttle::chevron`]), since the UI font has no arrow glyphs.
 //!
 //! The variant follows the input used last ([`LastInput`]): a key or mouse event shows the keys,
-//! a touch the gestures. With the Minecraft controls (`--controls=minecraft`) the keys are theirs,
+//! a touch the gestures. With the Minecraft controls (`C`, or `--controls=minecraft`) the keys are theirs,
 //! and follow whether the mouse is grabbed ([`KeySet`]). A tap's emulated mouse events (which follow it within
 //! [`EMULATED_MOUSE_GUARD_S`]) do not flip it back. `Leave` shows only in a region.
 //!
@@ -46,7 +46,7 @@ pub const EMULATED_MOUSE_GUARD_S: f64 = 0.5;
 /// The gap (logical px) between the strip and the slider block under it.
 pub const STRIP_GAP_PX: f32 = 6.0;
 /// The gap between hints in a row, and between rows when the strip wraps.
-const HINT_GAP_PX: f32 = 16.0;
+const HINT_GAP_PX: f32 = 12.0;
 const ROW_GAP_PX: f32 = 6.0;
 /// The gap between a hint's chips, and before its word.
 const CHIP_GAP_PX: f32 = 3.0;
@@ -55,7 +55,7 @@ const WORD_GAP_PX: f32 = 6.0;
 const FONT_PX: f32 = 13.0;
 /// A chip's height, and the least width (a square keycap for one arrow).
 const CHIP_PX: f32 = 20.0;
-const CHIP_PAD_PX: f32 = 6.0;
+const CHIP_PAD_PX: f32 = 5.0;
 const CHIP_RADIUS_PX: f32 = 4.0;
 /// A drawn arrow's box, and the gap between two in one chip.
 const ARROW_PX: f32 = 6.0;

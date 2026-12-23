@@ -5,8 +5,8 @@
 //!   `%APPDATA%\Time Fly\settings.json`, Linux `$XDG_CONFIG_HOME/time-fly/settings.json` (or
 //!   `~/.config/time-fly/settings.json`) ([`resolve_config_dir`]). `TIMEFLY_LOG_DIR` moves it
 //!   with the logs, so tests and CI never touch the player's file.
-//! - **What:** `"controls": "classic" | "minecraft"` (`crate::flight_input::ControlScheme`; a
-//!   launch flag wins over the file, `--controls=`) and `"sound": {"volume": 0–10, "muted":
+//! - **What:** `"controls": "classic" | "minecraft"` (`crate::flight_input::ControlScheme`,
+//!   changed in play with `C`; a launch flag wins over the file, `--controls=`) and `"sound": {"volume": 0–10, "muted":
 //!   bool, "ambient": bool}` (`crate::audio`, changed in play with `M`, `-`, `=` and `N`;
 //!   `--ambient=on|off` overrides `"ambient"` for one launch). Keys this build does not
 //!   know are kept as they are, so an older build saving the file never drops a newer one's
@@ -16,7 +16,8 @@
 //!   theirs to fix) and the defaults apply, with a warning in the log.
 //! - **Saving** ([`SettingsStore::save`]) writes the whole object atomically: cheap enough for a
 //!   key press.
-//! - **Web:** `?controls=` is remembered in `localStorage` (a browser has no file to edit).
+//! - **Web:** `?controls=` is remembered in `localStorage` (a browser has no file to edit). `C`
+//!   takes it out of the address, so a reload keeps the newer choice.
 
 use std::path::{Path, PathBuf};
 

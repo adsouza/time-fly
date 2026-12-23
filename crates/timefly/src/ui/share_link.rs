@@ -81,9 +81,14 @@ impl PageAddress {
 
     /// The address without its shared view.
     fn without_view(&self) -> PageAddress {
+        self.without(VIEW_PARAM)
+    }
+
+    /// The address without the parameter `name`.
+    fn without(&self, name: &str) -> PageAddress {
         self.with_query(
             self.parameters()
-                .filter(|pair| pair.split('=').next() != Some(VIEW_PARAM)),
+                .filter(|pair| pair.split('=').next() != Some(name)),
         )
     }
 
@@ -106,6 +111,17 @@ impl SharePage {
         #[cfg(not(target_arch = "wasm32"))]
         {
             SharePage(None)
+        }
+    }
+
+    /// Takes the launch parameter `name` out of the address, so a reload does not bring it back.
+    pub(crate) fn forget(&mut self, name: &str) {
+        if let Some(address) = &self.0
+            && address
+                .parameters()
+                .any(|pair| pair.split('=').next() == Some(name))
+        {
+            self.show(address.without(name));
         }
     }
 
