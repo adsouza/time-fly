@@ -234,6 +234,7 @@ mod tests {
                 "turda-salt-mine",
                 "hallstatt-salt-mine",
                 "iwami-ryugenji-mabu",
+                "gonabad-qanat",
                 "old-timers-mine",
                 "st-elijah-coober-pedy"
             ]

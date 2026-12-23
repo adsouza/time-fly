@@ -14,6 +14,7 @@ mod bisotun;
 mod firuzabad;
 mod hegmataneh;
 mod kaldar;
+pub(in crate::world) mod later;
 mod pasargadae;
 mod persepolis;
 mod shahr_i_sokhta;
@@ -40,7 +41,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "shahr-i-sokhta" => shahr_i_sokhta::town(s),
         "kaldar-cave" => kaldar::cave(s),
         "bam-citadel" => bam::citadel(s),
-        _ => return None,
+        _ => return later::build(s, id),
     }
     s.m.one_finish_a_colour();
     Some(())

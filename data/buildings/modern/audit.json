@@ -27502,17 +27502,232 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-soltaniyeh": {
+      "first_pack": 4249,
+      "packs": 1,
+      "buildings": 2804,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2355,
+        "default": 450
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-ardabil": {
+      "first_pack": 4250,
+      "packs": 3,
+      "buildings": 46772,
+      "heights": {
+        "reported": 305,
+        "floors": 908,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 45377,
+        "default": 244,
+        "part_height": 19,
+        "podium": 10,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 108,
+        "conflicts": 34,
+        "fitted": 24,
+        "wings": 97
+      }
+    },
+    "model-tabriz": {
+      "first_pack": 4253,
+      "packs": 1,
+      "buildings": 2680,
+      "heights": {
+        "reported": 127,
+        "floors": 270,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2445,
+        "default": 8,
+        "podium": 2,
+        "part_height": 4
+      },
+      "street_fits": {
+        "large": 149,
+        "conflicts": 63,
+        "fitted": 43,
+        "wings": 215
+      }
+    },
+    "model-gonbad-e-qabus": {
+      "first_pack": 4254,
+      "packs": 1,
+      "buildings": 250,
+      "heights": {
+        "reported": 1,
+        "floors": 29,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 240,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 6,
+        "fitted": 5,
+        "wings": 25
+      }
+    },
+    "model-tehran-golestan": {
+      "first_pack": 4255,
+      "packs": 3,
+      "buildings": 45360,
+      "heights": {
+        "reported": 902,
+        "floors": 89,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 44634,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 424,
+        "conflicts": 104,
+        "fitted": 74,
+        "wings": 348
+      }
+    },
+    "model-saint-thaddeus": {
+      "first_pack": 4258,
+      "packs": 1,
+      "buildings": 408,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 352,
+        "default": 56
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-deyr-e-gachin": {
+      "first_pack": 4259,
+      "packs": 1,
+      "buildings": 8,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-maymand": {
+      "first_pack": 4260,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gonabad": {
+      "first_pack": 4260,
+      "packs": 2,
+      "buildings": 16627,
+      "heights": {
+        "reported": 11,
+        "floors": 36,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 15879,
+        "default": 715
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 17
+      }
+    },
+    "model-alamut": {
+      "first_pack": 4262,
+      "packs": 1,
+      "buildings": 1735,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1430,
+        "default": 304
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hawraman-takht": {
+      "first_pack": 4263,
+      "packs": 1,
+      "buildings": 14,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 11,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-veresk": {
+      "first_pack": 4264,
+      "packs": 1,
+      "buildings": 1041,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 643,
+        "default": 398
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 55332799,
-  "records": 56275990,
-  "bytes": 486608889,
+  "buildings": 55450498,
+  "records": 56394267,
+  "bytes": 487647725,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 315907,
-    "conflicts": 115285,
-    "fitted": 87387,
-    "wings": 407948
+    "large": 316645,
+    "conflicts": 115496,
+    "fitted": 87537,
+    "wings": 408652
   }
 }

@@ -1923,3 +1923,66 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The damage of 1945 and the repairs up to 1952 aren't drawn.
 * The white statue of the Virgin at the door and the old seminary are left out.
+
+### Jameh Mosque of Isfahan (rank 1521)
+
+* The mosques of 771 and 840 are known from walls found under the floors. Their pillars and heights are guesses.
+* The winter hall of 1310 and its carved mihrab are under the roof and can't be seen.
+* The two domes at the ends are closed: a fly can't go into them yet.
+
+### Dome of Soltaniyeh (rank 1522)
+
+* The minarets are drawn whole at the present, though most still end near the roof.
+* The brick and plaster patterns inside are left out. The Italian builders of Florence may or may not have known of it.
+
+### Shrine of Sheikh Safi, Ardabil (rank 1523)
+
+* The parts of the shrine are drawn in a simpler plan than the real one, and the long garden before it is cut short.
+* The niches of the House of China are inside and can't be seen.
+
+### Bazaar of Tabriz (rank 1524)
+
+* Only one block of the bazaar is modelled, about a twentieth of it. The rest is the town's surveyed streets and houses.
+* Its lanes can't be flown into yet.
+
+### Gonbad-e Qabus (rank 1525)
+
+* The town around it is much younger than the tower. The old city of Gorgan lay 3 km away.
+
+### Edifice of the Sun, Golestan Palace (rank 1526)
+
+* Only this building of the palace and a part of the garden are modelled.
+
+### Monastery of Saint Thaddeus (rank 1527)
+
+* A church stood here long before 1319, but nobody knows what it looked like, so it isn't drawn.
+* The two carved bands of beasts and saints on the white church are left out.
+
+### Deyr-e Gachin (rank 1528)
+
+* The mosque, the mill and the bath in the corners of the inn are left out.
+
+### Maymand (rank 1529)
+
+* The holes are much shorter than the real ones: only the doors are drawn.
+* People may have lived here for far longer than the first date says.
+
+### Qasabeh Qanat, Gonabad (rank 1530)
+
+* The tunnel is drawn wider and higher than the real one, so that a fly can turn round in it.
+* The real one is 33 km long and its mother well more than 200 m deep. The first 200 m or so are drawn, 25 m down.
+* The steps are moved to where a fly can find them.
+
+### Alamut (rank 1531)
+
+* The plan of the castle of 1090 is a guess, and so is where the library stood.
+* The village and the vineyards under the rock are left out.
+
+### Uraman Takht (rank 1532)
+
+* The houses are drawn in rows that are straighter than the real ones.
+
+### Veresk Bridge (rank 1533)
+
+* The slopes under the bridge are shaped to fit it.
+* The story that the engineer and his family stood under the first train is told everywhere, but isn't proven.
