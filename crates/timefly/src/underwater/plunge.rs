@@ -52,7 +52,7 @@ pub(super) fn show_canal(
     let Some(mut sign) = sign else {
         return;
     };
-    let there = region.zip(canals).filter(|(_, c)| !c.0.is_empty());
+    let there = region.zip(canals).filter(|(_, c)| !c.channels.is_empty());
     let looking = fly.spot().zip(eyes.single().ok()).zip(there);
     let Some(((spot, eye), (region, canals))) = looking.filter(|_| !dive.holds_navigation()) else {
         *shown = Shown::default();

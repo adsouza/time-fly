@@ -93,6 +93,7 @@ fn resume_app(after: u32) -> App {
     let mut app = worlds_app();
     // The dive's stand-in never finishes; the resume's job answers the request.
     app.insert_resource(FakeJob {
+        water_m: None,
         after: u32::MAX,
         ground_m: 500.0,
         pending: None,

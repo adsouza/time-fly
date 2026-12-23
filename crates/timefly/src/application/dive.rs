@@ -30,6 +30,8 @@ pub struct DiveState {
     pub on_water: bool,
     /// The water round the nymph; `None` in the air.
     pub water: Option<WaterHere>,
+    /// How long (s) the nymph has been on its way to another year, behind froth.
+    pub travel_s: Option<f64>,
 }
 
 impl DiveState {
@@ -38,9 +40,25 @@ impl DiveState {
         self.dive.submerged()
     }
 
-    /// Whether navigation waits: a hop, a climb to the globe and another year are the air's.
+    /// Whether navigation waits: a hop and a climb to the globe are the air's, and another year
+    /// waits until the fly is on one side of the surface or the other ([`DiveState::swims`]).
     pub fn holds_navigation(&self) -> bool {
         !matches!(self.dive, Dive::Dry { .. })
+    }
+
+    /// Whether the nymph swims, with no change under way that the year has to wait for.
+    pub fn swims(&self) -> bool {
+        matches!(self.dive, Dive::Under { .. })
+    }
+
+    /// How long (s) the froth over the view has risen: while the fly goes under, comes up, or
+    /// travels to another year under the water.
+    pub fn froth_s(&self) -> Option<f64> {
+        match self.dive {
+            Dive::GoingUnder { elapsed_s } | Dive::ComingUp { elapsed_s } => Some(elapsed_s),
+            Dive::Under { .. } => self.travel_s,
+            Dive::Dry { .. } => None,
+        }
     }
 
     /// The water's look for whatever draws under it.
@@ -52,6 +70,7 @@ impl DiveState {
 /// The water round the nymph.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WaterHere {
+    pub kind: Water,
     /// Its surface (m above sea level).
     pub level_m: f64,
     /// The nymph's depth below it (m).
@@ -62,6 +81,7 @@ pub struct WaterHere {
 impl WaterHere {
     pub fn new(column: Column, kind: Water, y_m: f64) -> WaterHere {
         WaterHere {
+            kind,
             level_m: column.level_m,
             depth_m: (column.level_m - y_m).max(0.0),
             murk: murk(kind, column.depth_m()),
@@ -106,7 +126,7 @@ impl<'a> Waters<'a> {
     /// With the canals the terrain only paints.
     pub fn with_canals(self, canals: Option<&'a Canals>) -> Waters<'a> {
         Waters {
-            canals: canals.map(|c| &c.0).filter(|c| !c.is_empty()),
+            canals: canals.map(|c| &c.channels).filter(|c| !c.is_empty()),
             ..self
         }
     }

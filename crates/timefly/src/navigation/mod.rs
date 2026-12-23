@@ -54,6 +54,7 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::{APPROACH_FORESIGHT_S, APPROACH_MAX_ALTITUDE_KM};
 use timefly_core::flight::globe::{GlobeFlight, predicted_dive_point};
 use timefly_core::flight::hop::{carry_pose, velocity_at_edges};
+use timefly_core::flight::years_here::YearsHere;
 use timefly_core::formats::Grid;
 use timefly_core::geo::RenderDir;
 use timefly_core::geodynamics::{Candidate, CrustModel, PlateIndex, ResolvedPosition};
@@ -69,8 +70,8 @@ pub use crate::application::navigation::Navigation;
 use crate::application::placement::{Arrival, FlyPlacements, FlyPlacer};
 pub use crate::application::schedule::NavigationSystems;
 use crate::application::view::{
-    CloudDensity, DrawnRegion, HeldCamera, NearObstacles, ObstacleSystems, PlantReadiness,
-    TerrainSceneSystems, TerrainSettings, add_cloud_density,
+    CloudDensity, DrawnRegion, HeldCamera, NearObstacles, ObstacleSystems, OpenYears,
+    PlantReadiness, TerrainSceneSystems, TerrainSettings, add_cloud_density,
 };
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
@@ -92,6 +93,9 @@ use crate::region::{
 };
 use crate::time::{GlobeTime, GlobeTimeWriter, OLDER_KEY, TimeChangeCause, YOUNGER_KEY, key_step};
 use timefly_core::flight::obstacles::clear_height_m;
+
+use water_years::Below;
+pub use water_years::WaterTables;
 
 pub use timefly_flow::navigate::{
     APPROACH_KEEP_KM, Approach, CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls,
@@ -122,6 +126,7 @@ pub struct PlacementClearance {
 /// settled for the region's grid (each obstacle it is in lifts it just over its top,
 /// [`clear_height_m`]); the placement then stops waiting.
 pub fn clear_placement(
+    dive: Option<Res<DiveState>>,
     mut clearance: ResMut<PlacementClearance>,
     tiles: Option<Res<PlantReadiness>>,
     region: Option<Res<ActiveRegion>>,
@@ -130,6 +135,11 @@ pub fn clear_placement(
     mut events: Option<ResMut<Messages<events::NavigationEvent>>>,
 ) {
     if !clearance.pending {
+        return;
+    }
+    if let Some(dive) = dive.filter(|d| d.submerged()) {
+        // A nymph is put in its water, which has no trunks to be clear of, by the dive.
+        clearance.pending = dive.travel_s.is_some();
         return;
     }
     let (Some(tiles), Some(region)) = (tiles, region) else {
@@ -450,6 +460,7 @@ impl Plugin for TimeSelectionPlugin {
 /// from the change already waiting for its end: each press is one stop, and a press back takes
 /// one off.
 fn step_time_on_keys(
+    open: Option<Res<OpenYears>>,
     keys: Option<Res<ButtonInput<KeyCode>>>,
     nav: Option<Res<Navigation>>,
     time: Res<GlobeTime>,
@@ -460,7 +471,14 @@ fn step_time_on_keys(
         .and_then(|n| n.queued_time())
         .unwrap_or_else(|| time.years());
     let (older, younger) = (keys.just_pressed(OLDER_KEY), keys.just_pressed(YOUNGER_KEY));
-    if let Some(to) = key_step(from, older, younger) {
+    let to = match open.as_deref() {
+        // Under the water the closed years are passed over.
+        Some(OpenYears(years)) if *years != YearsHere::Every => (older != younger)
+            .then(|| years.next(from, older))
+            .flatten(),
+        _ => key_step(from, older, younger),
+    };
+    if let Some(to) = to {
         let cause = TimeChangeCause::Key;
         picks.write(TimeSelectionRequested { to, cause });
     }
@@ -469,11 +487,17 @@ fn step_time_on_keys(
 /// Applies the player's time picks in order: [`select_time`] against the slider's hold.
 /// Without navigation there is no hold, so a pick sets the time.
 fn select_times(
+    open: Option<Res<OpenYears>>,
     mut picks: MessageReader<TimeSelectionRequested>,
     mut nav: Option<ResMut<Navigation>>,
     mut time: GlobeTimeWriter,
 ) {
     for pick in picks.read() {
+        if open.as_ref().is_some_and(|o| !o.0.open(pick.to)) {
+            // The nymph's water isn't there in that year.
+            time.refresh_display();
+            continue;
+        }
         let hold = nav.as_ref().map_or_else(SliderHold::default, |n| n.slider);
         match select_time(hold, time.years(), pick.to) {
             TimeSelection::Queue(hold) => {
@@ -503,6 +527,8 @@ impl Plugin for RegionNavigationPlugin {
             .init_resource::<Navigation>()
             .init_resource::<NavigationNotices>()
             .init_resource::<HopRequest>()
+            .init_resource::<OpenYears>()
+            .init_resource::<WaterTables>()
             .add_domain_event::<NavPhaseChanged>()
             .add_structured_domain_event(events::NavigationEvent::log)
             .add_message::<RegionOutcome>()
@@ -510,6 +536,7 @@ impl Plugin for RegionNavigationPlugin {
             .init_resource::<GlobeFlightState>()
             .init_resource::<GlobeLook>()
             .init_resource::<FlyState>()
+            .add_systems(Update, water_years::read_years.before(TimeSelectionSystems))
             .add_systems(
                 Update,
                 navigate
@@ -598,8 +625,8 @@ fn gather_time_change(
     time: YearsBp,
     region: Option<&ActiveRegion>,
     fly: &FlyState,
-    globe: Option<&GlobeData>,
-    frames: Option<&FrameCache>,
+    (globe, frames): (Option<&GlobeData>, Option<&FrameCache>),
+    below: Option<Below>,
     refresh: bool,
 ) -> Option<TimeChange> {
     let region = region?;
@@ -631,7 +658,8 @@ fn gather_time_change(
             agl_m: fly.pos_m.y as f32 - ground,
         });
     }
-    let carried = globe.and_then(|g| {
+    let on_crust = || {
+        let g = globe?;
         let ranker = SurfaceRanker::new(&g.timeline, &g.crust, snapshot, |slot| {
             frames.and_then(|f| f.peek(slot))
         });
@@ -646,7 +674,11 @@ fn gather_time_change(
                 .as_ref()
                 .and_then(|r| r.rank(&g.crust, c, camera_dir))
         })
-    });
+    };
+    let carried = match below {
+        Some(below) => below.carried(camera_dir, time, on_crust),
+        None => on_crust(),
+    };
     Some(TimeChange {
         to: time,
         carried,
@@ -709,6 +741,8 @@ struct NavWorld<'w> {
     provenance: Option<Res<'w, crate::region::RegionProvenance>>,
     held_camera: Option<Res<'w, HeldCamera>>,
     dive: Option<Res<'w, DiveState>>,
+    open_years: Res<'w, OpenYears>,
+    water_tables: Res<'w, WaterTables>,
     resume: Option<Res<'w, ResumeDescent>>,
     region_state: Res<'w, State<RegionState>>,
     globe: Option<Res<'w, GlobeData>>,
@@ -723,10 +757,40 @@ struct NavWorld<'w> {
 }
 
 impl NavWorld<'_> {
-    /// Whether the fly is under the water, or on its way: a hop, a climb to the globe and
-    /// another year all wait until it is back in the air.
+    /// Whether the fly is under the water, or on its way: a hop and a climb to the globe wait
+    /// until it is back in the air.
     fn diving(&self) -> bool {
         self.dive.as_ref().is_some_and(|d| d.holds_navigation())
+    }
+
+    /// Whether the time shown is held after `phase`: during a transition, and while the fly goes
+    /// under the water or comes up.
+    fn holds_time(&self, phase: &NavPhase) -> bool {
+        phase.holds_time() || self.dive.as_ref().is_some_and(|d| d.dive.crossing())
+    }
+
+    /// Whether the fly stays in the region it is in: for a held camera, and under the water but
+    /// for `change`, another year.
+    fn stays_put(&self, phase: &NavPhase, change: Option<&TimeChange>) -> bool {
+        let swims_on = self.diving() && phase.is_flying() && change.is_none();
+        self.held_camera.is_some() || swims_on
+    }
+
+    /// `slider` without a waiting year that is closed to the nymph.
+    fn only_open(&self, slider: SliderHold) -> SliderHold {
+        SliderHold {
+            queued: slider.queued.filter(|to| self.open_years.0.open(*to)),
+            ..slider
+        }
+    }
+
+    /// The nymph's water, for a time change under it.
+    fn below(&self) -> Option<Below<'_>> {
+        let swims = self.dive.as_ref().is_some_and(|d| d.swims());
+        swims.then_some(Below {
+            years: &self.open_years.0,
+            tables: &self.water_tables,
+        })
     }
 
     fn water_observation(&self, time: YearsBp) -> timefly_flow::navigate::WaterObservation {
@@ -769,6 +833,14 @@ fn generating_since(state: RegionState, since: Option<f64>, now_s: f64) -> Optio
     }
 }
 
+/// Whether the fly climbs to the globe now that the player asks for it (`leave`) or did under the
+/// water: the climb waits there until the fly is back in the air.
+fn climbs_away(nav: &mut Navigation, leave: bool, diving: bool) -> bool {
+    let leaves = leave || nav.leaves_water;
+    nav.leaves_water = leaves && nav.phase.is_flying() && diving;
+    leaves && !nav.leaves_water
+}
+
 /// Gathers input, events and the region; decides with [`step_nav`]; applies the actions and
 /// the phase's view (which camera, the cloud, the caption).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -804,11 +876,12 @@ fn navigate(
     let ground_m = shown_grid.map_or(0.0, |g| surface_m(g, p.x, p.z));
 
     // The slider waits during a transition: a change since last frame is queued and put back.
-    // It waits under the water too: the nymph comes up first, then the year changes.
-    let holding = nav.phase.holds_time() || world.diving();
-    let (held, slider) = hold_slider(holding, time.years(), nav.slider);
+    // It waits for the fly to be under the water, or back in the air, too.
+    let holding = world.holds_time(&nav.phase);
+    let waiting = world.only_open(nav.slider);
+    let (held, slider) = hold_slider(holding, time.years(), waiting);
     if let Some(trace) = trace.as_deref_mut() {
-        trace.time(holding, time.years(), nav.slider, (held, slider));
+        trace.time(holding, time.years(), waiting, (held, slider));
     }
     time.set(held, TimeChangeCause::Held);
     nav.slider = slider;
@@ -851,27 +924,30 @@ fn navigate(
     let velocity = velocity_at_edges(xz, measured, wish);
     let vertical = flies.intent.movement.move_local.y + flies.intent.scroll_climb();
     let water = world.water_observation(time.years());
-    let refresh = water.refresh(nav.phase);
+    let refresh = water.refresh(nav.phase) && !world.diving();
+    let climb_key = climbs_away(&mut nav, flies.intent.leave, world.diving());
+    let time_change = gather_time_change(
+        &nav.phase,
+        time.years(),
+        region,
+        flies.placer.fly(),
+        (world.globe.as_deref(), world.frames.as_deref()),
+        world.below(),
+        refresh,
+    );
     let inputs = NavInputs {
         now_s,
         load_s: clock.elapsed_s,
         dt_s,
         region_state: state.into(),
         time: time.years(),
-        climb_key: flies.intent.leave,
+        climb_key,
         entered,
         generated: generated.map(|g| (g.spec.center, g.spec.snapshot)),
         region_centre: region.map(|r| r.frame.center),
         region_snapshot: region.map(|r| r.grid.spec.snapshot),
-        time_change: gather_time_change(
-            &nav.phase,
-            time.years(),
-            region,
-            flies.placer.fly(),
-            world.globe.as_deref(),
-            world.frames.as_deref(),
-            refresh,
-        ),
+        held_camera: world.stays_put(&nav.phase, time_change.as_ref()),
+        time_change,
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),
         globe_heading: flight.heading,
@@ -894,7 +970,6 @@ fn navigate(
             .as_deref()
             .is_some_and(|scene| scene.holds_cloud),
         resuming: world.resume.is_some(),
-        held_camera: world.held_camera.is_some() || world.diving(),
         region_fly: shown_frame.map(|frame| {
             fly_on_globe(
                 &frame,
@@ -937,7 +1012,7 @@ fn navigate(
     }
     nav.phase = phase;
     // Entering a transition holds the time it starts at; leaving one applies a queued change.
-    let holding = phase.holds_time() || world.diving();
+    let holding = world.holds_time(&phase);
     let (shown_time, slider) = hold_slider(holding, time.years(), nav.slider);
     let hold = timefly_flow::navigate::hold_terrain(phase);
     if let Some(mut trace) = trace {
@@ -1372,3 +1447,4 @@ fn reset_fly_chase(flies: &mut Flies) {
 mod events;
 #[cfg(test)]
 mod tests;
+pub mod water_years;

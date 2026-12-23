@@ -15,6 +15,7 @@ use bevy::math::{DVec2, DVec3, IVec2};
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use timefly_core::landmarks::channels::{FINDS_TILE_M, REACH_M, Wall, finds};
+use timefly_core::region::grid::RegionSpec;
 use timefly_landmarks::models::Finish;
 
 use super::finds::FindAssets;
@@ -45,9 +46,10 @@ const ISTRIAN_FOOT: f32 = 0.55;
 const SILT: Vec3 = Vec3::new(0.060, 0.053, 0.036);
 const PALE_SILT: Vec3 = Vec3::new(0.115, 0.100, 0.068);
 
-/// A tile of a channel.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ChannelTile(IVec2);
+/// A tile of a channel, and the region it was dug in: the nymph may travel to another year
+/// without coming up.
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct ChannelTile(IVec2, RegionSpec);
 
 /// The walls' materials, by what they are built of.
 fn wall_finish(wall: Wall) -> [(Finish, [u8; 3]); 2] {
@@ -285,7 +287,8 @@ pub(super) fn dig_channels(
     mut assets: Local<ChannelAssets>,
 ) {
     let scene = dive.view().zip(fly.spot()).zip(region).zip(canals);
-    let Some((((water, spot), region), canals)) = scene.filter(|(_, c)| !c.0.is_empty()) else {
+    let Some((((water, spot), region), canals)) = scene.filter(|(_, c)| !c.channels.is_empty())
+    else {
         for (tile, _) in &laid {
             commands.entity(tile).despawn();
         }
@@ -293,11 +296,12 @@ pub(super) fn dig_channels(
     };
     let eye = DVec2::new(spot.pos_m.x, spot.pos_m.z);
     let waters = Waters::new(&region.grid, None, eye).with_canals(Some(&canals));
+    let spec = region.grid.spec;
     let mut wanted: HashMap<IVec2, f64> = tiles_near(eye, REACH_SIGHTS * water.murk.sight_m)
         .map(|tile| (tile, ((tile.as_dvec2() + 0.5) * TILE_M).distance(eye)))
         .collect();
     for (entity, tile) in &laid {
-        if wanted.remove(&tile.0).is_none() {
+        if tile.1 != spec || wanted.remove(&tile.0).is_none() {
             commands.entity(entity).despawn();
         }
     }
@@ -318,7 +322,7 @@ pub(super) fn dig_channels(
         let root = commands
             .spawn((
                 Name::new("A canal's channel"),
-                ChannelTile(tile),
+                ChannelTile(tile, spec),
                 ScatterAnchor { local_m },
                 Transform::default(),
                 Visibility::default(),
@@ -375,7 +379,7 @@ pub(super) fn dig_channels(
                 NotShadowCaster,
             ));
         }
-        for lost in finds(&canals.0, tile, year) {
+        for lost in finds(&canals.channels, tile, year) {
             let Some(bed_m) = waters.column(lost.at).map(|c| c.bed_m + bump(lost.at)) else {
                 continue;
             };

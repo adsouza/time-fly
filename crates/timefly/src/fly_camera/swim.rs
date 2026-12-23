@@ -7,8 +7,8 @@
 use bevy::ecs::system::SystemParam;
 use bevy::math::DVec2;
 use timefly_core::flight::dive::{
-    Column, DRIFT_MPS, Dive, DiveInputs, SURFACE_CLEARANCE_M, SWIM_MIN_DEPTH_M, Swap, Swim,
-    downstream, swim, swim_wish, wet_share,
+    Column, DRIFT_MPS, Dive, DiveInputs, SURFACE_CLEARANCE_M, SWIM_MIN_DEPTH_M, Swap, Swim, Water,
+    downstream, nearest_water, swim, swim_wish, wet_share,
 };
 
 use super::chase::look_up_rig;
@@ -36,6 +36,12 @@ const HOVER_MAX: f32 = 0.05;
 const AT_SURFACE_M: f64 = 0.04;
 /// The river's way is read again after this much swimming (m).
 const DRIFT_EVERY_M: f64 = 6.0;
+
+/// After a journey through time the nymph's water is looked for this far (m) from the middle of
+/// its new region...
+const ARRIVE_WITHIN_M: f64 = 140_000.0;
+/// ...and this far from where it was put if sea ice turns out to cover that.
+const CLEAR_OF_ICE_WITHIN_M: f64 = 3_000.0;
 
 /// The current that carries the nymph, read again now and then.
 #[derive(Clone, Copy, Debug, Default)]
@@ -83,6 +89,60 @@ fn pressing_down(intent: &FlightIntent) -> bool {
     intent.climb_held < 0.0 && m.x.abs() <= HOVER_MAX && m.z.abs() <= HOVER_MAX
 }
 
+/// Whether the nymph that was in `from` is in the same kind of water in `to`: a river may have
+/// been dammed since, and a lake may not have been yet.
+fn same_kind(from: Water, to: Water) -> bool {
+    match from {
+        Water::Sea => to == Water::Sea,
+        Water::Canal => to != Water::Sea,
+        Water::Lake | Water::River { .. } => matches!(to, Water::Lake | Water::River { .. }),
+    }
+}
+
+/// The nymph put into the `water` nearest where it is, at the depth it was at, if any lies within
+/// `limit_m`.
+fn put_in_water(
+    state: &DiveState,
+    fly: &mut FlyState,
+    waters: &Waters,
+    limit_m: f64,
+) -> Option<DiveState> {
+    let was = state.water?;
+    let at = nearest_water(fly.pos_m.xz(), limit_m, |q| {
+        waters.column(q).is_some_and(|c| c.divable()) && same_kind(was.kind, waters.kind(q))
+    })?;
+    let column = waters.column(at)?;
+    let y = (column.level_m - was.depth_m)
+        .min(column.ceiling_m() - SWAP_PAST_M)
+        .max(column.floor_m());
+    fly.pos_m = DVec3::new(at.x, y, at.y);
+    still(fly);
+    Some(DiveState {
+        swim: Swim::default(),
+        water: Some(WaterHere::new(column, waters.kind(at), y)),
+        ..*state
+    })
+}
+
+/// A frame of the nymph's journey to another year: it waits behind the froth, and is put into its
+/// water once the region there is drawn (`arrived`). Without any it is left in the air, where
+/// navigation put it.
+fn travel(world: &mut DiveWorld, state: &mut ResMut<DiveState>, fly: &mut FlyState, arrived: bool) {
+    let travel_s = state.travel_s.unwrap_or(0.0) + world.intent.dt_s.max(0.0);
+    let mut next = DiveState {
+        swim: Swim::default(),
+        travel_s: Some(travel_s),
+        ..**state
+    };
+    if let Some(region) = world.region.as_ref().filter(|_| arrived) {
+        let waters =
+            Waters::new(&region.grid, None, fly.pos_m.xz()).with_canals(world.canals.as_deref());
+        next = put_in_water(&next, fly, &waters, ARRIVE_WITHIN_M).unwrap_or_default();
+    }
+    world.limits.set_if_neq(ThrottleLimits::default());
+    state.set_if_neq(next);
+}
+
 /// Steps the dive and, below the surface, the nymph.
 pub(super) fn step_dive(
     mut world: DiveWorld,
@@ -93,7 +153,13 @@ pub(super) fn step_dive(
 ) {
     let placements = world.placements.as_deref().map_or(0, |p| p.count());
     let moved = std::mem::replace(&mut *placed, placements) != placements;
-    let flying = world.nav.as_ref().is_none_or(|n| n.phase.is_flying());
+    let phase = world.nav.as_ref().map(|n| n.phase);
+    if state.submerged() && matches!(phase, Some(NavPhase::ChangingSnapshot { .. })) {
+        *drift = Drift::default();
+        travel(&mut world, &mut state, &mut fly, moved);
+        return;
+    }
+    let flying = phase.is_none_or(|p| p.is_flying());
     let Some(region) = world.region.as_ref().filter(|_| flying && !moved) else {
         // Put somewhere else, or no region to be in the water of: back in the air.
         state.set_if_neq(DiveState::default());
@@ -102,7 +168,20 @@ pub(super) fn step_dive(
     let p = fly.pos_m;
     let waters = Waters::new(&region.grid, world.floes.as_deref(), p.xz())
         .with_canals(world.canals.as_deref());
-    let here = waters.column(p.xz());
+    let mut here = waters.column(p.xz());
+    // The new region's ice is only known now that it is drawn.
+    let mut frozen = false;
+    if state.travel_s.is_some() {
+        state.travel_s = None;
+        if here.is_none() {
+            match put_in_water(&state, &mut fly, &waters, CLEAR_OF_ICE_WITHIN_M) {
+                Some(next) => *state = next,
+                None => frozen = true,
+            }
+            here = waters.column(fly.pos_m.xz());
+        }
+    }
+    let p = fly.pos_m;
     let intent = &*world.intent;
     let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
     let up = f64::from(intent.movement.move_local.y + intent.scroll_climb());
@@ -114,11 +193,7 @@ pub(super) fn step_dive(
         pressing_down: on_water && pressing_down(intent),
         pressing_up: (up > 0.0 || intent.climb_held > 0.0)
             && here.is_none_or(|w| p.y >= w.ceiling_m() - AT_SURFACE_M),
-        called_up: intent.leave
-            || world
-                .nav
-                .as_ref()
-                .is_some_and(|n| n.queued_time().is_some()),
+        called_up: intent.leave || world.nav.as_ref().is_some_and(|n| n.leaves_water) || frozen,
     };
     let (dive, swap) = state.dive.step(&inputs);
     let mut next = DiveState {

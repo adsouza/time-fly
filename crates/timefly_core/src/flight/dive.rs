@@ -58,6 +58,14 @@ pub const SWIM_SUBSTEP_M: f64 = 0.1;
 /// A big river carries the nymph downstream at this speed (m/s).
 pub const DRIFT_MPS: f64 = 0.25;
 
+/// Water is looked for ([`nearest_water`]) in rings this far (m) apart...
+const SEEK_STEP_M: f64 = 25.0;
+/// ...out to here (m), and farther out in rings apart by this share of the way past it.
+const SEEK_FINE_M: f64 = 2_500.0;
+const SEEK_COARSER: f64 = 0.04;
+/// The nymph is put where it has this much room (m) round it, if there is any such place.
+const SEEK_ROOM_M: f64 = 24.0;
+
 /// The water at one point: its bed and its surface (m above sea level).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Column {
@@ -118,7 +126,8 @@ pub struct DiveInputs {
     pub pressing_down: bool,
     /// The nymph is as high as it swims and asks to climb.
     pub pressing_up: bool,
-    /// Something only the air allows was asked for (another year, the globe): come up first.
+    /// Something only the air allows was asked for (the globe), or this water has no more room for
+    /// the nymph: come up first.
     pub called_up: bool,
 }
 
@@ -278,6 +287,58 @@ pub fn swim_wish(m: DVec3, yaw: f64) -> DVec3 {
         * m.x.abs().max(m.z.abs()).min(SWIM_MAX_MULTIPLE);
     let up = m.y.clamp(-SWIM_MAX_MULTIPLE, SWIM_MAX_MULTIPLE);
     DVec3::new(level.x, up, level.y) * SWIM_MPS
+}
+
+/// The place nearest `from`, at most `limit_m` away, that `divable` tells the nymph can be in, or
+/// one beside it with more water round it; `None` if there is none. Rivers are found within
+/// [`SEEK_FINE_M`], only broad water farther out.
+pub fn nearest_water(from: DVec2, limit_m: f64, divable: impl Fn(DVec2) -> bool) -> Option<DVec2> {
+    let ring = |r: f64, step: f64| {
+        let n = (std::f64::consts::TAU * r / step).ceil().max(1.0) as usize;
+        (0..n)
+            .map(move |k| from + DVec2::from_angle(std::f64::consts::TAU * k as f64 / n as f64) * r)
+    };
+    let mut r = 0.0;
+    let found = loop {
+        let step = SEEK_STEP_M.max((r - SEEK_FINE_M) * SEEK_COARSER);
+        if let Some(p) = ring(r, step).find(|&p| divable(p)) {
+            break p;
+        }
+        r += step;
+        if r > limit_m {
+            return None;
+        }
+    };
+    // Off the shore: to where the water reaches farthest on every side.
+    let room = |p: DVec2| {
+        let mut m = 0.0;
+        while m < SEEK_ROOM_M {
+            let next = m + SEEK_ROOM_M / 6.0;
+            let open = (0..8).all(|k| {
+                let way = DVec2::from_angle(std::f64::consts::TAU * f64::from(k) / 8.0);
+                divable(p + way * next)
+            });
+            if !open {
+                break;
+            }
+            m = next;
+        }
+        m
+    };
+    let near = (0..=6).flat_map(|k| {
+        (0..12).map(move |a| {
+            let way = DVec2::from_angle(std::f64::consts::TAU * f64::from(a) / 12.0);
+            found + way * (SEEK_ROOM_M / 6.0 * f64::from(k))
+        })
+    });
+    let mut best = (room(found), found);
+    for p in near.filter(|&p| divable(p)) {
+        let m = room(p);
+        if m > best.0 {
+            best = (m, p);
+        }
+    }
+    Some(best.1)
 }
 
 /// One frame of swimming from `pos` for `dt_s`: the stroke and the speed step toward `wish`
@@ -789,5 +850,20 @@ mod tests {
         assert!(murk(Water::Sea, 2.0).sight_m < sea.sight_m);
         // Silt is brown, the open sea blue.
         assert!(river.colour[0] > river.colour[2] && sea.colour[2] > sea.colour[0]);
+    }
+
+    #[test]
+    fn the_nearest_water_is_found_off_its_shore() {
+        // Where it is already, with room all round.
+        assert_eq!(nearest_water(DVec2::ZERO, 1e3, |_| true), Some(DVec2::ZERO));
+        // A river 30 m wide, 900 m to the east: near its middle.
+        let river = |p: DVec2| (p.x - 900.0).abs() < 15.0;
+        let at = nearest_water(DVec2::ZERO, 140e3, river).expect("the river");
+        assert!((at.x - 900.0).abs() < 10.0 && at.y.abs() < 200.0, "{at}");
+        // A coast 60 km off, found a little out to sea; none nearer than asked.
+        let sea = |p: DVec2| p.y > 60_000.0;
+        let at = nearest_water(DVec2::ZERO, 140e3, sea).expect("the sea");
+        assert!((60_010.0..66_000.0).contains(&at.y), "{at}");
+        assert_eq!(nearest_water(DVec2::ZERO, 50e3, sea), None);
     }
 }

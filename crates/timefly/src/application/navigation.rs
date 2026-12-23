@@ -29,6 +29,9 @@ pub struct Navigation {
     /// A region entered during a resumed descent before the cloud closed, held until it has
     /// (its fallback flag; `navigation::resume_entry`).
     pub held_entry: Option<bool>,
+    /// The player asked for the globe under the water: the climb there begins once the nymph is
+    /// back in the air.
+    pub leaves_water: bool,
 }
 
 impl Navigation {
@@ -50,6 +53,7 @@ impl Default for Navigation {
             last_fly_m: None,
             approach: None,
             held_entry: None,
+            leaves_water: false,
         }
     }
 }

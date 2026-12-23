@@ -44,7 +44,6 @@ use bevy::shader::ShaderRef;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::chase::fly_scale;
-use timefly_core::flight::dive::Dive;
 use timefly_core::region::biome::{BiomeClass, vegetation_era};
 
 use crate::application::dive::DiveState;
@@ -371,7 +370,8 @@ struct CloudWorld<'w, 's> {
     /// The region's render origin: its camera's travel is measured in region-local space, so
     /// a recentre (`crate::render_origin`) is not motion.
     origin: Option<Res<'w, RenderOrigin>>,
-    /// While the fly goes under the water or comes up, the cloud is froth.
+    /// While the fly goes under the water or comes up, and while it travels through time down
+    /// there, the cloud is froth.
     dive: Option<Res<'w, DiveState>>,
 }
 
@@ -498,12 +498,12 @@ fn update_cloud(
         horizon: linear(horizon),
     };
     let params = match world.dive.as_deref() {
-        Some(state) if in_region => match state.dive {
-            Dive::GoingUnder { elapsed_s } | Dive::ComingUp { elapsed_s } => {
+        Some(state) if in_region => match state.froth_s() {
+            Some(elapsed_s) => {
                 let water = state.water.map(|w| Vec3::from_array(w.murk.colour));
                 in_froth(params, elapsed_s as f32, water)
             }
-            _ => params,
+            None => params,
         },
         _ => params,
     };

@@ -13,6 +13,7 @@ use bevy::prelude::*;
 use timefly_core::flight::bed::{BedStone, StoneSize, bed_ground, patch, stones, tiles_round};
 use timefly_core::flight::dive::{Water, downstream};
 use timefly_core::region::biome::BiomeClass;
+use timefly_core::region::grid::RegionSpec;
 use timefly_core::terrain::LodSettings;
 
 use super::submerged::{SubmergedMaterial, submerged_material};
@@ -110,6 +111,8 @@ pub(super) fn read_bed(
 pub struct StoneTile {
     size: StoneSize,
     tile: IVec2,
+    /// The region it was laid in: the nymph may travel to another year without coming up.
+    spec: RegionSpec,
     /// How long it has lain there (s).
     age_s: f32,
 }
@@ -267,6 +270,7 @@ pub(super) fn lay_stones(
         return;
     };
     let eye = DVec2::new(spot.pos_m.x, spot.pos_m.z);
+    let spec = region.grid.spec;
     let mut wanted: HashMap<(StoneSize, IVec2), f64> = HashMap::new();
     let waters = Waters::new(&region.grid, None, eye).with_canals(canals.as_deref());
     if in_sight_of_bed(&water, spot.pos_m.y, &waters, eye) {
@@ -278,7 +282,7 @@ pub(super) fn lay_stones(
         }
     }
     for (entity, mut tile, mut transform) in &mut laid {
-        if wanted.remove(&(tile.size, tile.tile)).is_none() {
+        if tile.spec != spec || wanted.remove(&(tile.size, tile.tile)).is_none() {
             commands.entity(entity).despawn();
         } else if tile.age_s < RISE_S {
             tile.age_s += time.delta_secs();
@@ -313,6 +317,7 @@ pub(super) fn lay_stones(
             StoneTile {
                 size,
                 tile,
+                spec,
                 age_s: 0.0,
             },
             ScatterAnchor {
