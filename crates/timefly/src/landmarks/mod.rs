@@ -249,7 +249,8 @@ struct Materials {
     afloat: HashMap<[u8; 3], Handle<StandardMaterial>>,
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
     falls: HashMap<[u8; 3], Handle<falls::FallsMaterial>>,
-    surface: HashMap<Look, Handle<surface::SurfaceMaterial>>,
+    /// Textured looks, afloat (with [`AFLOAT_DEPTH_BIAS`]) or not.
+    surface: HashMap<(Look, bool), Handle<surface::SurfaceMaterial>>,
     /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list.
     lit: HashMap<(usize, [u8; 3]), Handle<lamps::LampMaterial>>,
 }
@@ -439,8 +440,14 @@ fn spawn_meshes(
             (finish, _) => child.insert(MeshMaterial3d(
                 looks
                     .surface
-                    .entry(*look)
-                    .or_insert_with(|| surface.add(surface::material(finish, colour)))
+                    .entry((*look, dress.afloat))
+                    .or_insert_with(|| {
+                        let mut material = surface::material(finish, colour);
+                        if dress.afloat {
+                            material.base.depth_bias = AFLOAT_DEPTH_BIAS;
+                        }
+                        surface.add(material)
+                    })
                     .clone(),
             )),
         };

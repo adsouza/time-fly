@@ -1,5 +1,5 @@
 //! Textured landmark surfaces ([`Finish::Stone`], [`Finish::Brick`], [`Finish::Plaster`],
-//! [`Finish::Whitewash`], [`Finish::Timber`], [`Finish::RoofTile`]): reuses the shared
+//! [`Finish::Whitewash`], [`Finish::Timber`], [`Finish::Planking`], [`Finish::RoofTile`]): reuses the shared
 //! settlement kit texture arrays via triplanar model-space projection (`landmark_surface.wesl`),
 //! adding zero extra VRAM and no external image files.
 
@@ -25,7 +25,7 @@ pub type SurfaceMaterial = ExtendedMaterial<StandardMaterial, SurfaceExtension>;
 pub struct SurfaceLook {
     /// rgb: linear tint multiplier (`target_linear / surface_mean_linear`); w: layer index.
     pub tint: Vec4,
-    /// x: metres per texture repeat; y: normal relief strength; z: weathering amplitude;
+    /// x: metres per texture repeat, below 0 to turn the texture on its side; y: normal relief strength; z: weathering amplitude;
     /// w: shade-floor emissive scalar.
     pub params: Vec4,
 }
@@ -49,7 +49,7 @@ impl MaterialExtension for SurfaceExtension {
 }
 
 /// Maps a landmark surface [`Finish`] to its shared kit [`Surface`], repeat size (m),
-/// normal relief strength, and weathering amplitude.
+/// normal relief strength, and weathering amplitude. A repeat below 0 lies on its side.
 pub fn surface_spec(finish: Finish) -> Option<(Surface, f32, f32, f32)> {
     match finish {
         Finish::Stone => Some((Surface::Stone, 2.0, 0.85, 0.10)),
@@ -57,6 +57,7 @@ pub fn surface_spec(finish: Finish) -> Option<(Surface, f32, f32, f32)> {
         Finish::Plaster => Some((Surface::MudPlaster, 2.2, 0.50, 0.09)),
         Finish::Whitewash => Some((Surface::Whitewash, 2.2, 0.35, 0.08)),
         Finish::Timber => Some((Surface::Timber, 1.8, 0.70, 0.10)),
+        Finish::Planking => Some((Surface::Timber, -1.5, 0.80, 0.10)),
         Finish::RoofTile => Some((Surface::RoofTile, 1.6, 0.85, 0.09)),
         Finish::Matte | Finish::Glass | Finish::Falls => None,
     }
@@ -126,12 +127,14 @@ mod tests {
             Finish::Plaster,
             Finish::Whitewash,
             Finish::Timber,
+            Finish::Planking,
             Finish::RoofTile,
         ] {
             let (surface, scale, relief, weather) = surface_spec(finish).unwrap();
             let tint = linear_tint(surface, surface.palette());
             assert!((tint - Vec3::ONE).length() < 1e-4, "{finish:?}: {tint}");
-            assert!(scale > 0.0 && relief > 0.0 && weather > 0.0);
+            assert!((scale < 0.0) == (finish == Finish::Planking));
+            assert!(relief > 0.0 && weather > 0.0);
         }
         assert!(surface_spec(Finish::Matte).is_none());
         assert!(surface_spec(Finish::Glass).is_none());

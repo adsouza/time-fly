@@ -15,7 +15,8 @@ import bevy_pbr::render::pbr_functions::visibility_range_dither;
 struct SurfaceLook {
     // rgb: linear tint multiplier (target_linear / surface_mean_linear); w: array layer index.
     tint: vec4<f32>,
-    // x: metres per texture repeat; y: normal relief strength; z: weathering amplitude;
+    // x: metres per texture repeat, below 0 for a texture on its side (planks laid level);
+    // y: normal relief strength; z: weathering amplitude;
     // w: shade-floor emissive scalar (BOULDER_SHADE_FLOOR * full_sun_illumination()).
     params: vec4<f32>,
 }
@@ -43,11 +44,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let w_pow = pow(abs(local_n), vec3<f32>(6.0));
     let w = w_pow / max(w_pow.x + w_pow.y + w_pow.z, 1e-5);
 
-    let scale = max(look.params.x, 0.1);
+    let scale = max(abs(look.params.x), 0.1);
+    let level = look.params.x < 0.0;
     let layer = i32(round(look.tint.w));
-    let uv_x = vec2<f32>(p.z, -p.y) / scale;
-    let uv_y = vec2<f32>(p.x, p.z) / scale;
-    let uv_z = vec2<f32>(p.x, -p.y) / scale;
+    let uv_x = select(vec2<f32>(p.z, -p.y), vec2<f32>(-p.y, p.z), level) / scale;
+    let uv_y = select(vec2<f32>(p.x, p.z), vec2<f32>(p.z, p.x), level) / scale;
+    let uv_z = select(vec2<f32>(p.x, -p.y), vec2<f32>(-p.y, p.x), level) / scale;
 
     // Sample all three planes unconditionally in uniform control flow for Tint/WebGPU.
     let col_x = textureSample(colour_array, colour_sampler, uv_x, layer);
@@ -76,7 +78,8 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let up_ref = select(vec3<f32>(0.0, 1.0, 0.0), vec3<f32>(0.0, 0.0, 1.0), abs(n.y) > 0.92);
     let t_dir = normalize(cross(up_ref, n));
     let b_dir = cross(n, t_dir);
-    let tn = tex_nr.xyz * 2.0 - 1.0;
+    let slope = select(tex_nr.xyz, tex_nr.yxz, level);
+    let tn = slope * 2.0 - 1.0;
     pbr_input.N = normalize(n + (t_dir * tn.x + b_dir * tn.y) * strength);
 
     pbr_input.material.perceptual_roughness = clamp(0.65 + 0.32 * tex_nr.a, 0.55, 0.98);
