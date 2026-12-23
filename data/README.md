@@ -1883,7 +1883,19 @@ Its payload has one byte per edge in tile order. Values 0 through 5 mean
 ineligible, ordinary heavy rail, high speed, freight, electric and Shinkansen.
 Values 6 through 9 mean metro, light rail (including elevated trams),
 straddling monorail and suspended monorail. Only the present-day survey
-supplies these four classes.
+supplies these four classes. Bit 4 (16) is set on top of the class of a dated
+edge that ran above its street, and the game stands that track on iron columns.
+The ways it marks are listed by city and line in
+[`elevated.json`](railways/elevated.json): the early elevated railways of
+Manhattan and Brooklyn, each a `bridge=yes` way of the pinned snapshot. A dated
+edge holds two years and no height, so the bit leaves every tile unchanged.
+The rails run 6 m above the ground, an estimate from the 14 feet (4.3 m) of
+clear height above the pavement in the
+[1867 charter](https://nycsubway.org/wiki/Chapter_06:_Elevated_Railroads) and
+the depth of the deck. The snapshot dates the Third Avenue line north of
+Fifth Street only to 1955, the year it closed, so no stop draws that part.
+Brooklyn lines tagged `disused` or `subway` are not marked.
+
 Unknown tile digests still draw track but disable traffic for that tile.
 The bake checks this file by default. Pass `--write-traffic` to regenerate
 it when changing the classification rules or source snapshot.

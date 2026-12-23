@@ -2,7 +2,7 @@
 
 import pytest
 
-from bake_railways import _traffic
+from bake_railways import ELEVATED, _traffic, elevated_ways
 
 
 @pytest.mark.parametrize(
@@ -42,3 +42,12 @@ def test_exclusions_win_even_on_named_express_lines(tags):
 )
 def test_traffic_classes(name, tags, code):
     assert _traffic("rail", name, tags) == code
+
+
+def test_elevated_ways_are_listed_once_and_marked_clear_of_the_classes(tmp_path):
+    assert len(elevated_ways()) > 20
+    assert ELEVATED > max(range(10))
+    twice = tmp_path / "elevated.json"
+    twice.write_text('{"New York": {"A": [1, 2], "B": [2]}}')
+    with pytest.raises(ValueError, match="twice"):
+        elevated_ways(twice)

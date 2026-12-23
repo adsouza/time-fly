@@ -138,6 +138,47 @@ fn a_dated_line_over_rolling_ground_is_laid_as_one_strip() {
 }
 
 #[test]
+fn a_dated_elevated_line_runs_above_its_street_on_columns() {
+    let cell = centre_cell();
+    let height = |build: &Build| {
+        let near = build
+            .points
+            .iter()
+            .min_by(|a, b| a[0].hypot(a[2]).total_cmp(&b[0].hypot(b[2])));
+        near.unwrap()[1]
+    };
+    let line = |class, start| {
+        let year = if start == 0 {
+            timefly_core::deep_time::PRESENT_YEAR_CE
+        } else {
+            1900
+        };
+        let end = if start == 0 { 0 } else { 1950 };
+        build_of(
+            year,
+            |_, _| 100.,
+            &[(across(cell, start, end), class)],
+            false,
+        )
+    };
+    let ground = line(1, 1878);
+    let raised = line(1 | traffic::ELEVATED, 1878);
+    let rise = height(&raised) - height(&ground);
+    assert!((rise - 6.).abs() < 0.2, "{rise}");
+    assert!(ground.piers.is_empty());
+    let columns: usize = raised.piers.values().map(|g| g.supports_len()).sum();
+    // The 6 km line is laid in panels of at most 10 m, each with its column.
+    assert!(columns >= 600, "{columns}");
+    // The mark is not a kind of train.
+    assert_eq!(
+        raised.routes.0.keys().collect::<Vec<_>>(),
+        ground.routes.0.keys().collect::<Vec<_>>()
+    );
+    // Today's lines have surveyed decks instead.
+    assert!(line(1 | traffic::ELEVATED, 0).piers.is_empty());
+}
+
+#[test]
 fn a_line_outside_its_dates_is_not_laid() {
     let cell = centre_cell();
     let build = build_of(1929, hills, &[(across(cell, 1950, 2000), 0)], false);

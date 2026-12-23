@@ -13,7 +13,7 @@ use timefly_railways::traffic::{
     Model, Networks as InnerNetworks, TrainMotion, service,
 };
 #[cfg(test)]
-pub(super) use timefly_railways::traffic::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED};
+pub(super) use timefly_railways::traffic::{ELEVATED, LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED};
 
 use super::ScatterAnchor;
 use crate::application::flight::FlyEye;

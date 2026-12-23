@@ -8,7 +8,9 @@ use std::collections::BTreeMap;
 use bevy_math::Vec3;
 use bevy_transform::components::Transform;
 use timefly_core::deep_time::CalendarYear;
-pub use timefly_core::transport::stock::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED, classes};
+pub use timefly_core::transport::stock::{
+    ELEVATED, LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED, classes,
+};
 
 pub use models::{Car, Model};
 pub use route::{Graph, Route};

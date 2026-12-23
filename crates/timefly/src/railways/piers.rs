@@ -160,6 +160,73 @@ mod tests {
     }
 
     #[test]
+    fn elevated_columns_stand_in_their_own_street_only() {
+        let group = sample(urban::Style::Elevated);
+        // A road's first two corners run along it: `road` runs across the line, this along it.
+        let along = |y: f32| {
+            RoadDecks::new(vec![[
+                Vec3::new(390., y, -2405.),
+                Vec3::new(420., y, -2405.),
+                Vec3::new(420., y, -2395.),
+                Vec3::new(390., y, -2395.),
+            ]])
+            .unwrap()
+        };
+        let mesh = |road: &RoadDecks| group.inner.mesh(&[road.faces.as_slice()]);
+        assert!(mesh(&along(0.3)).is_some());
+        assert!(mesh(&along(4.)).is_none(), "a road above the street");
+        assert!(mesh(&road(390., 0.3)).is_none(), "a street that crosses");
+    }
+
+    #[test]
+    fn a_columns_footing_is_never_cut_by_the_streets_edge() {
+        let group = sample(urban::Style::Elevated);
+        // The column's track passes (399, -2400) over ground at 0, its street running along x.
+        let footing = |z: [f32; 2], y: f32| {
+            let street = RoadDecks::new(vec![[
+                Vec3::new(390., y, z[0]),
+                Vec3::new(420., y, z[0]),
+                Vec3::new(420., y, z[1]),
+                Vec3::new(390., y, z[1]),
+            ]])
+            .unwrap();
+            let mesh = group.inner.mesh(&[street.faces.as_slice()]).unwrap();
+            let points = mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap();
+            // The footing is the only part that goes down to half a metre under the ground.
+            let base = points.as_float3().unwrap();
+            let across = |p: &&[f32; 3]| (p[1] + 0.5).abs() < 0.01;
+            let (lo, hi) = base
+                .iter()
+                .filter(across)
+                .fold((f32::MAX, f32::MIN), |(lo, hi), p| {
+                    (lo.min(p[2]), hi.max(p[2]))
+                });
+            assert!((hi - lo - 1.2).abs() < 0.01);
+            let top = |y: f32| {
+                let corner = |p: &&[f32; 3]| {
+                    (p[1] - y).abs() < 0.01
+                        && ((p[2] - lo).abs() < 0.01 || (p[2] - hi).abs() < 0.01)
+                };
+                base.iter().filter(corner).count() >= 4
+            };
+            (lo - 2400., hi - 2400., top(y + 0.1), top(0.1))
+        };
+        for y in [0.23, 0.68] {
+            let (lo, hi, on, _) = footing([-2405., -2395.], y);
+            assert!(
+                on && (lo + hi + 4800.).abs() < 0.01,
+                "in the middle of the street"
+            );
+            let (_, hi, on, _) = footing([-2405., -2399.8], y);
+            assert!(on && hi <= -2399.8, "drawn into the street: {hi}");
+            let (lo, _, _, off) = footing([-2405., -2400.2], y);
+            assert!(off && lo >= -2400.2, "pushed out of the street: {lo}");
+            let (lo, hi, _, off) = footing([-2410., -2402.], y);
+            assert!(off && (lo + hi + 4800.).abs() < 0.01, "beside the street");
+        }
+    }
+
+    #[test]
     fn road_checks_the_actual_grade_and_full_width() {
         let group = sample(urban::Style::Steel);
         assert!(
