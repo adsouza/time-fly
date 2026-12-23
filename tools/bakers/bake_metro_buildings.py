@@ -141,6 +141,15 @@ def location(cache, window):
 
 
 @traced
+def estimated(folder):
+    """Where a window's estimates are kept. Named by the rules that make them as well, so a changed
+    rule estimates again."""
+    rules = [SEEN_M, SMALL_M2, SLENDER, NARROW_M, NARROW_SLENDER, FLOORS_M, LEAST_M2]
+    rules = hashlib.sha256(json.dumps(rules).encode()).hexdigest()[:8]
+    return folder / f"open-buildings-{open_buildings.YEAR}-{rules}.zst"
+
+
+@traced
 def inputs(cache, window):
     from bake_skyline_surveys import _footprints, _height_grid
 
@@ -149,12 +158,9 @@ def inputs(cache, window):
     cached(folder / "buildings.zst", lambda: _footprints(bbox))
     cached(folder / "heights.zst", lambda: _height_grid(bbox))
     cached(folder / "parts.zst", lambda: _footprints(bbox, "building_part"))
-    # Read last: it needs the footprints. Named by the rules that make the estimates as well, so
-    # a changed rule estimates again.
-    rules = [SEEN_M, SMALL_M2, SLENDER, NARROW_M, NARROW_SLENDER, FLOORS_M, LEAST_M2]
-    rules = hashlib.sha256(json.dumps(rules).encode()).hexdigest()[:8]
+    # Read last: it needs the footprints.
     cached(
-        folder / f"open-buildings-{open_buildings.YEAR}-{rules}.zst",
+        estimated(folder),
         lambda: estimates(cache, bbox, read(folder / "buildings.zst")),
     )
     return folder
@@ -613,7 +619,7 @@ def _prepare(window, prior, cache, street_audit=None):
     folder = inputs(cache, window)
     parts = read(folder / "parts.zst")
     buildings = read(folder / "buildings.zst")
-    mapped = read(folder / f"open-buildings-{open_buildings.YEAR}.zst")
+    mapped = read(estimated(folder))
     for row in buildings:
         row["estimate"] = mapped.get(row["id"])
     return proxies(

@@ -66,6 +66,7 @@ mod persia;
 mod registan;
 mod reichstag;
 mod rock_art;
+mod romans;
 mod salt_cathedral;
 mod sedlec;
 mod shah_mosque;
@@ -334,6 +335,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| jordan::build(s, id))
         .or_else(|| africa::build(s, id))
         .or_else(|| italy::build(s, id))
+        .or_else(|| romans::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

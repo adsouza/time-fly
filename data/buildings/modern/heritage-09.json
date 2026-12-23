@@ -1,0 +1,148 @@
+[
+  {
+    "id": "orange",
+    "center": [
+      44.1358,
+      4.8086
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "orange-theatre"
+    ]
+  },
+  {
+    "id": "nimes",
+    "center": [
+      43.8383,
+      4.3561
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "maison-carree"
+    ]
+  },
+  {
+    "id": "split",
+    "center": [
+      43.5083,
+      16.44
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "diocletians-palace"
+    ]
+  },
+  {
+    "id": "gamzigrad",
+    "center": [
+      43.8993,
+      22.186
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "gamzigrad-romuliana"
+    ]
+  },
+  {
+    "id": "pecs",
+    "center": [
+      46.0772,
+      18.2254
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "pecs-cella-septichora"
+    ]
+  },
+  {
+    "id": "butrint",
+    "center": [
+      39.7456,
+      20.0203
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "butrint-theatre",
+      "butrint-baptistery"
+    ]
+  },
+  {
+    "id": "chersonese",
+    "center": [
+      44.6117,
+      33.4933
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chersonese-1935-basilica",
+      "chersonese-st-vladimir"
+    ]
+  },
+  {
+    "id": "las-medulas",
+    "center": [
+      42.4577,
+      -6.7606
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "las-medulas"
+    ]
+  },
+  {
+    "id": "sarmizegetusa",
+    "center": [
+      45.6217,
+      23.3103
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sarmizegetusa-regia"
+    ]
+  },
+  {
+    "id": "kazanlak",
+    "center": [
+      42.6258,
+      25.3992
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kazanlak-tomb"
+    ]
+  },
+  {
+    "id": "sveshtari",
+    "center": [
+      43.745,
+      26.7664
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sveshtari-tomb"
+    ]
+  },
+  {
+    "id": "madara",
+    "center": [
+      43.2775,
+      27.1189
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "madara-rider"
+    ]
+  }
+]

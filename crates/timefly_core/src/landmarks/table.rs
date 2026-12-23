@@ -73,7 +73,8 @@ use std::sync::LazyLock;
 /// North Africa and Sudan 1289–1298.
 /// The Blue Lagoon and the power plant beside it, on four sites, take 1299.
 /// Roman and Etruscan Italy: 1300–1310.
-pub const MAX_RANK: u32 = 1310;
+/// The Romans in the west and the Balkans: 1311–1324.
+pub const MAX_RANK: u32 = 1324;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

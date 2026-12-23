@@ -789,3 +789,74 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The church stands for the seven places of the Longobards in the listing.
 * The cloister beside it is the survey's plain building.
 * The star's points are drawn by eye from the outline.
+
+### Roman Theatre of Orange (rank 1311)
+
+* Orange's triumphal arch shares the listing and is left out.
+* The year of each repair in the 19th century is not told apart: the houses go and the seats come back at once.
+* The new roof's beams are drawn by eye.
+
+### Maison Carrée, Nîmes (rank 1312)
+
+* The square's columns and the glass Carré d'Art beside it are left to the survey.
+* The dwelling, stables and church that it served as after the 16th century are not told apart from the consuls' house.
+
+### Diocletian's Palace, Split (rank 1313)
+
+* The rooms by the sea are lost above their cellars, so theirs are plain halls.
+* The town inside the walls is today's outlines at every date from 640.
+* The bell tower is drawn whole from 1550, as it was rebuilt in 1908.
+
+### Felix Romuliana, Gamzigrad (rank 1314)
+
+* The older wall inside the outer one is left out.
+* The tombs of the emperor and his mother on the hill to the east share the listing and are left out.
+
+### Cella Septichora, Pécs (rank 1315)
+
+* The painted tombs near by share the listing and are left out.
+* No walls show between 450 and 2007, though they were dug in 1938 and 1939 and buried again.
+
+### Theatre of Butrint (rank 1316)
+
+* The theatre and the baptistery stand for the whole city. Its walls, its great basilica and the Venetian castle are left out.
+
+### Baptistery of Butrint (rank 1317)
+
+* The floor of small stones is a plain colour, and from 1929 it lies under sand.
+
+### The 1935 Basilica, Chersonese (rank 1318)
+
+* The survey has no outline for it, so its place is good to about 20 m.
+* The older church and the synagogue under it are left out.
+* The city round it is left out.
+
+### St Vladimir's Cathedral, Chersonese (rank 1319)
+
+* The years of building, from 1850, are not drawn: the church stands from 1891.
+
+### Las Médulas (rank 1320)
+
+* The model is one part of a mine 3 km across, and its cliffs are made up. The game's own ground is the rest.
+* The tunnels are mouths only.
+
+### Sarmizegetusa Regia (rank 1321)
+
+* Five other forts of the Dacians share the listing and are left out.
+* The temples stood whole from about 50 BCE to 106 CE, between two stops, so the game shows only their ruins.
+* The timber halls stood on terraces. The game's stand on one level.
+
+### Thracian Tomb of Kazanlak (rank 1322)
+
+* The horses and the feast are plain bands of colour, with no people.
+* The mound has a cut from the start so that the way in can be flown.
+
+### Thracian Tomb of Sveshtari (rank 1323)
+
+* The way in is open at every date.
+* The other mounds near by are left out.
+
+### Madara Rider (rank 1324)
+
+* The cliff is a model 100 m high and 230 m long. The real one runs on for kilometres, and the game's ground may not meet it.
+* The writing round the horseman is left out.
