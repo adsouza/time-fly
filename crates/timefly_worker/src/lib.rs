@@ -3,6 +3,9 @@
 //! the same generation ([`run_region`]) and the era's pass ([`run_pass`]) on a thread of its
 //! own, from the inputs the game sends ([`timefly_worldgen::remote`]).
 //!
+//! While it has no region or pass to make, it also places the settlement tiles of the regions it
+//! made ([`timefly_settlement::remote`]), which took the page a millisecond a frame.
+//!
 //! [`Engine`] is the worker without the browser: it takes messages ([`Engine::receive`]) and
 //! works through its queue in slices ([`Engine::run_for`]), so a cancel can arrive between
 //! slices. The `wasm32` build wraps it for the worker script (`packaging/web/region-worker.js`).
@@ -18,10 +21,15 @@ use timefly_core::formats::{FormatError, read_tfplates, read_tfrot};
 use timefly_core::geodynamics::{CrustModel, CrustModelError};
 use timefly_core::hydrology::EraHydrology;
 use timefly_core::packed::{InstallError, TableBatch};
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::surface::{Timeline, TimelineError};
 use timefly_core::work::Checkpoint;
+use timefly_settlement::remote::{City, TileRequest};
+use timefly_settlement::tiles::TileJob;
 use timefly_worldgen::pass::{PassError, run_pass};
-use timefly_worldgen::remote::{FromWorker, GenerateRequest, Inputs, PassRequest, Setup, ToWorker};
+use timefly_worldgen::remote::{
+    FromWorker, GenerateRequest, Inputs, LandUseKeys, PassRequest, Setup, ToWorker,
+};
 use timefly_worldgen::run::{GenError, RegionRun, run_region};
 
 #[cfg(target_arch = "wasm32")]
@@ -87,6 +95,164 @@ struct Running {
     ms: f64,
 }
 
+/// Regions whose grids it keeps for their settlements: the one shown and one made ahead.
+const KEEP_REGIONS: usize = 2;
+
+/// The settlement tiles it places between regions and passes.
+#[derive(Default)]
+struct Settlements {
+    /// The last regions made here, oldest first.
+    regions: VecDeque<(u32, Arc<RegionGrid>)>,
+    city: Option<(u32, City)>,
+    queue: VecDeque<(u32, TileRequest)>,
+    placing: Option<Placing>,
+}
+
+struct Placing {
+    id: u32,
+    job: TileJob,
+    ms: f64,
+}
+
+/// Why a tile could not be placed here. The game reads it as text and places it itself.
+#[derive(Debug)]
+enum TileError {
+    NoRegion(u32),
+    LandUse(timefly_worldgen::remote::InputError),
+    /// The settlements it belongs to are not the ones here.
+    OtherSettlements(u32),
+    Remote(timefly_settlement::remote::RemoteError),
+}
+
+impl std::fmt::Display for TileError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            TileError::NoRegion(id) => write!(f, "region {id} is not here"),
+            TileError::LandUse(e) => write!(f, "land use: {e}"),
+            TileError::OtherSettlements(id) => write!(f, "settlements {id} are not here"),
+            TileError::Remote(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl std::error::Error for TileError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            TileError::LandUse(e) => Some(e),
+            TileError::Remote(e) => Some(e),
+            TileError::NoRegion(_) | TileError::OtherSettlements(_) => None,
+        }
+    }
+}
+
+fn tile_failed(id: u32, why: &TileError) -> Vec<u8> {
+    FromWorker::TileFailed {
+        id,
+        error: why.to_string(),
+    }
+    .to_bytes()
+}
+
+impl Settlements {
+    /// Keeps a region made here, its rivers packed as the page packs them.
+    fn keep(&mut self, id: u32, mut grid: RegionGrid) {
+        grid.inner.free_rivers();
+        grid.apron.free_rivers();
+        self.regions.push_back((id, Arc::new(grid)));
+        while self.regions.len() > KEEP_REGIONS {
+            self.regions.pop_front();
+        }
+    }
+
+    /// Leaves memory for the next region: of the regions made before it, the last alone stays
+    /// (and the one whose settlements are placed now).
+    fn make_room(&mut self) {
+        while self.regions.len() > KEEP_REGIONS - 1 {
+            self.regions.pop_front();
+        }
+    }
+
+    /// Moves to the settlements `id` of `region`. If they can't be made, their tiles' requests
+    /// find none here and fail.
+    fn settle(
+        &mut self,
+        inputs: &Inputs,
+        id: u32,
+        region: u32,
+        landuse: &LandUseKeys,
+        parts: &[u8],
+    ) -> Result<(), TileError> {
+        self.queue.clear();
+        self.placing = None;
+        self.city = None;
+        let grid = self
+            .regions
+            .iter()
+            .find(|(k, _)| *k == region)
+            .map(|(_, g)| g.clone())
+            .ok_or(TileError::NoRegion(region))?;
+        let landuse = inputs.landuse(landuse).map_err(TileError::LandUse)?;
+        let city = City::new(grid, landuse, parts).map_err(TileError::Remote)?;
+        self.city = Some((id, city));
+        Ok(())
+    }
+
+    fn ask(&mut self, id: u32, settlements: u32, request: &[u8]) -> Result<(), TileError> {
+        let city = self
+            .city
+            .as_mut()
+            .filter(|(k, _)| *k == settlements)
+            .map(|(_, c)| c)
+            .ok_or(TileError::OtherSettlements(settlements))?;
+        let request = city.take(request).map_err(TileError::Remote)?;
+        self.queue.push_back((id, request));
+        Ok(())
+    }
+
+    fn cancel(&mut self, id: u32) {
+        self.queue.retain(|(k, _)| *k != id);
+        if self.placing.as_ref().is_some_and(|p| p.id == id) {
+            self.placing = None;
+        }
+    }
+
+    fn busy(&self) -> bool {
+        self.placing.is_some() || !self.queue.is_empty()
+    }
+
+    /// One step of the tile being placed, or the start of the next; a finished tile's reply.
+    fn step(&mut self, clock: &impl Fn() -> f64) -> Option<Vec<u8>> {
+        let started = clock();
+        let (_, city) = self.city.as_mut()?;
+        let mut placing = match self.placing.take() {
+            Some(p) => p,
+            None => {
+                let (id, request) = self.queue.pop_front()?;
+                match city.start(request) {
+                    Ok(job) => Placing { id, job, ms: 0.0 },
+                    Err(e) => return Some(tile_failed(id, &TileError::Remote(e))),
+                }
+            }
+        };
+        let done = placing.job.step(city.source());
+        if !done {
+            placing.ms += clock() - started;
+            self.placing = Some(placing);
+            return None;
+        }
+        let Placing { id, job, ms } = placing;
+        let tile = timefly_settlement::remote::finish(job);
+        Some(
+            FromWorker::Tile {
+                id,
+                ms: ms + clock() - started,
+                tile,
+            }
+            .to_bytes(),
+        )
+    }
+}
+
 /// The worker's state: its inputs, its eras' passes and its queue.
 #[derive(Default)]
 pub struct Engine {
@@ -94,6 +260,9 @@ pub struct Engine {
     era: Option<(u32, Arc<EraHydrology>)>,
     queue: VecDeque<Task>,
     running: Option<Running>,
+    settlements: Settlements,
+    /// Why the last settlements asked for are not here.
+    unsettled: Option<TileError>,
     /// Tables sent one per message ahead of the setup, which publishes them.
     tables: Option<TableBatch>,
     /// What it did last, for memory reports.
@@ -167,7 +336,7 @@ impl Engine {
 
     /// Whether work is queued or running.
     pub fn busy(&self) -> bool {
-        self.running.is_some() || !self.queue.is_empty()
+        self.running.is_some() || !self.queue.is_empty() || self.settlements.busy()
     }
 
     /// Takes one message; any replies it gives at once (to a setup, or to a message it could
@@ -187,6 +356,8 @@ impl Engine {
             ToWorker::Grids { .. } => "grids",
             ToWorker::Pass(_) => "pass queued",
             ToWorker::Generate(_) => "region queued",
+            ToWorker::Settlements { .. } => "settlements",
+            ToWorker::Tile { .. } => "tile queued",
             ToWorker::Cancel { .. } => "cancel",
         };
         match message {
@@ -216,7 +387,30 @@ impl Engine {
             }
             ToWorker::Pass(p) => self.queue.push_back(Task::Pass(p)),
             ToWorker::Generate(g) => self.queue.push_back(Task::Generate(g)),
+            ToWorker::Settlements {
+                id,
+                region,
+                landuse,
+                parts,
+            } => {
+                // The tiles asked for next say why, if there are none.
+                self.unsettled = self
+                    .settlements
+                    .settle(&self.inputs, id, region, &landuse, &parts)
+                    .err();
+            }
+            ToWorker::Tile {
+                id,
+                settlements,
+                request,
+            } => {
+                if let Err(e) = self.settlements.ask(id, settlements, &request) {
+                    let why = self.unsettled.as_ref().unwrap_or(&e);
+                    return vec![tile_failed(id, why)];
+                }
+            }
             ToWorker::Cancel { id } => {
+                self.settlements.cancel(id);
                 self.queue.retain(|t| match t {
                     Task::Generate(g) => g.id != id,
                     Task::Pass(p) => p.id != id,
@@ -260,6 +454,7 @@ impl Engine {
                 })
             }
             Task::Generate(g) => {
+                self.settlements.make_room();
                 let id = g.id;
                 let era = |id| {
                     self.era
@@ -305,6 +500,11 @@ impl Engine {
                             continue;
                         }
                     },
+                    None if self.settlements.busy() => {
+                        self.last = "tile";
+                        replies.extend(self.settlements.step(clock));
+                        continue;
+                    }
                     None => break,
                 },
             };
@@ -336,17 +536,21 @@ impl Engine {
                         .to_bytes(),
                     );
                 }
-                Poll::Ready(Outcome::Region(id, result)) => replies.push(
-                    match result {
-                        Ok(run) => FromWorker::Done {
-                            id,
-                            run,
-                            ms: running.ms,
-                        },
-                        Err(e) => FromWorker::Failed {
-                            id,
-                            error: e.to_string(),
-                        },
+                Poll::Ready(Outcome::Region(id, Ok(run))) => {
+                    let done = FromWorker::Done {
+                        id,
+                        run,
+                        ms: running.ms,
+                    };
+                    replies.push(done.to_bytes());
+                    if let FromWorker::Done { run, .. } = done {
+                        self.settlements.keep(id, run.grid);
+                    }
+                }
+                Poll::Ready(Outcome::Region(id, Err(e))) => replies.push(
+                    FromWorker::Failed {
+                        id,
+                        error: e.to_string(),
                     }
                     .to_bytes(),
                 ),
@@ -499,6 +703,102 @@ mod tests {
         // The batch stays, missing that table, so the setup that follows fails too rather
         // than starting without tables.
         assert!(engine.tables.is_some());
+    }
+
+    fn settlements(
+        engine: &mut Engine,
+        id: u32,
+        region: u32,
+    ) -> timefly_settlement::tiles::SettlementSource {
+        let source = timefly_settlement::test_support::flat_source_at(40.755, -73.985, 12.0);
+        engine.receive(
+            &ToWorker::Settlements {
+                id,
+                region,
+                landuse: LandUseKeys {
+                    ages: Vec::new(),
+                    grids: Vec::new(),
+                    density_scale: 1.0,
+                },
+                parts: timefly_settlement::remote::SourceParts::of(&source).to_bytes(),
+            }
+            .to_bytes(),
+        );
+        source
+    }
+
+    fn tile(id: u32, settlements: u32, ix: i64) -> Vec<u8> {
+        let request = timefly_settlement::remote::FrameKeys::default().request(
+            timefly_settlement::tiles::SettlementTileKey { ix, iz: 0 },
+            timefly_settlement::reach::TileDetail::Far,
+            &Default::default(),
+        );
+        ToWorker::Tile {
+            id,
+            settlements,
+            request: request.to_bytes(),
+        }
+        .to_bytes()
+    }
+
+    #[test]
+    fn a_kept_regions_tiles_are_placed_after_any_region_and_cancelled_ones_never_answer() {
+        let mut engine = Engine::new();
+        let grid = timefly_settlement::test_support::flat_source_at(40.755, -73.985, 12.0).grid;
+        engine.settlements.keep(7, (*grid).clone());
+        let source = settlements(&mut engine, 20, 7);
+        for (id, ix) in [(21, 0), (22, 1), (23, 0)] {
+            assert!(engine.receive(&tile(id, 20, ix)).is_empty());
+        }
+        engine.receive(&generate(24));
+        engine.receive(&ToWorker::Cancel { id: 22 }.to_bytes());
+        let replies: Vec<_> = engine
+            .run_all()
+            .iter()
+            .map(|r| FromWorker::from_bytes(r).unwrap())
+            .collect();
+        let [
+            FromWorker::Failed { id: 24, .. },
+            FromWorker::Tile {
+                id: 21,
+                tile: first,
+                ..
+            },
+            FromWorker::Tile { id: 23, .. },
+        ] = &replies[..]
+        else {
+            panic!("{replies:?}")
+        };
+        let (layout, failures) = timefly_settlement::remote::read_tile(first).unwrap();
+        assert!(failures.is_empty());
+        let mut job = TileJob::with_detail(
+            &source,
+            timefly_settlement::tiles::SettlementTileKey { ix: 0, iz: 0 },
+            timefly_settlement::reach::TileDetail::Far,
+        );
+        job.inputs.complete(&source, job.key());
+        while !job.step(&source) {}
+        let expected = job.finish();
+        assert!(!expected.buildings.is_empty());
+        assert_eq!(layout.buildings, expected.buildings);
+    }
+
+    #[test]
+    fn tiles_of_other_settlements_and_of_dropped_regions_go_back_to_the_game() {
+        let mut engine = Engine::new();
+        let grid = timefly_settlement::test_support::flat_source_at(40.755, -73.985, 12.0).grid;
+        let why = |replies: Vec<Vec<u8>>| match FromWorker::from_bytes(&replies[0]).unwrap() {
+            FromWorker::TileFailed { error, .. } => error,
+            other => panic!("{other:?}"),
+        };
+        for region in 1..=3 {
+            engine.settlements.keep(region, (*grid).clone());
+        }
+        settlements(&mut engine, 20, 1);
+        assert!(why(engine.receive(&tile(21, 20, 0))).contains("region 1 is not here"));
+        settlements(&mut engine, 22, 3);
+        assert!(why(engine.receive(&tile(23, 20, 0))).contains("settlements 20"));
+        assert!(!engine.busy());
     }
 
     mod properties {

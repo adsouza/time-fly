@@ -41,7 +41,7 @@ impl TileRect {
 
 /// One lattice cell whose point falls in a tile: the cube face (`CubeFace as u8`), the cell's
 /// column and row on it, the point's era-frame direction and the cell's seed.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct LatticeCell {
     pub face: u8,
     pub ij: [i64; 2],

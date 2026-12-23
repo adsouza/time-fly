@@ -25,7 +25,7 @@ use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSource, Timeline};
 
 const MAGIC: &[u8; 4] = b"TFWK";
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 
 /// A grid's key: the game gives each grid it sends one, and drops it when it no longer holds
 /// the grid.
@@ -107,6 +107,22 @@ pub enum ToWorker {
     Cancel {
         id: u32,
     },
+    /// The settlements of the region the worker made as `region`, whose tiles the game asks for
+    /// next as `id`'s: their land use by key, and the rest as `timefly_settlement::remote` writes
+    /// it, which this crate does not read. They replace the last region's.
+    Settlements {
+        id: u32,
+        region: u32,
+        landuse: LandUseKeys,
+        parts: Vec<u8>,
+    },
+    /// One tile of the settlements sent as `settlements`, as `timefly_settlement::remote` writes
+    /// it. Regions and passes go first.
+    Tile {
+        id: u32,
+        settlements: u32,
+        request: Vec<u8>,
+    },
     /// One fetched table, sent before the [`ToWorker::Setup`] that installs them, so neither
     /// side holds a second copy of all of them at once.
     Table {
@@ -138,6 +154,18 @@ pub enum FromWorker {
     /// The region could not be made there (a missing grid or pass, or a generation error):
     /// the game runs it itself.
     Failed {
+        id: u32,
+        error: String,
+    },
+    /// A settlement tile, as `timefly_settlement::remote` writes it.
+    Tile {
+        id: u32,
+        /// The tile's compute in the worker.
+        ms: f64,
+        tile: Vec<u8>,
+    },
+    /// The tile could not be placed there: the game places it itself.
+    TileFailed {
         id: u32,
         error: String,
     },
@@ -455,6 +483,8 @@ const PASS: u8 = 2;
 const GENERATE: u8 = 4;
 const CANCEL: u8 = 5;
 const TABLE: u8 = 6;
+const SETTLEMENTS: u8 = 7;
+const TILE: u8 = 8;
 
 const READY: u8 = 0;
 const SETUP_FAILED: u8 = 1;
@@ -462,6 +492,8 @@ const PASS_DONE: u8 = 2;
 const DONE: u8 = 3;
 const FAILED: u8 = 4;
 const MEMORY: u8 = 5;
+const TILE_PLACED: u8 = 6;
+const TILE_FAILED: u8 = 7;
 
 /// A [`ToWorker::Table`] message from borrowed parts.
 pub fn table_bytes(path: &str, bytes: &[u8]) -> Vec<u8> {
@@ -580,12 +612,7 @@ impl ToWorker {
                 match &g.landuse {
                     Some(l) => {
                         w.u8(1);
-                        w.len(l.ages.len());
-                        for a in &l.ages {
-                            w.f64(a.0);
-                        }
-                        write_keys(&mut w, &l.grids);
-                        w.f32(l.density_scale);
+                        write_landuse(&mut w, l);
                     }
                     None => w.u8(0),
                 }
@@ -593,6 +620,29 @@ impl ToWorker {
             ToWorker::Cancel { id } => {
                 header(&mut w, CANCEL);
                 w.u32(*id);
+            }
+            ToWorker::Settlements {
+                id,
+                region,
+                landuse,
+                parts,
+            } => {
+                header(&mut w, SETTLEMENTS);
+                w.u32(*id);
+                w.u32(*region);
+                write_landuse(&mut w, landuse);
+                w.bytes(parts);
+            }
+            ToWorker::Tile {
+                id,
+                settlements,
+                request,
+            } => {
+                w.0.reserve(request.len() + 32);
+                header(&mut w, TILE);
+                w.u32(*id);
+                w.u32(*settlements);
+                w.bytes(request);
             }
             ToWorker::Table { path, bytes } => return table_bytes(path, bytes),
         }
@@ -608,6 +658,17 @@ impl ToWorker {
             PASS => ToWorker::Pass(read_pass(r)?),
             GENERATE => ToWorker::Generate(read_generate(r)?),
             CANCEL => ToWorker::Cancel { id: r.u32()? },
+            SETTLEMENTS => ToWorker::Settlements {
+                id: r.u32()?,
+                region: r.u32()?,
+                landuse: read_landuse_keys(r)?,
+                parts: r.bytes()?,
+            },
+            TILE => ToWorker::Tile {
+                id: r.u32()?,
+                settlements: r.u32()?,
+                request: r.bytes()?,
+            },
             TABLE => ToWorker::Table {
                 path: r.string()?,
                 bytes: r.bytes()?,
@@ -623,6 +684,7 @@ pub enum ReplyOwner {
     Link,
     Region(u32),
     Pass(u32),
+    Tile(u32),
 }
 
 impl FromWorker {
@@ -631,6 +693,7 @@ impl FromWorker {
         match tag {
             DONE | FAILED => Ok(ReplyOwner::Region(reader.u32()?)),
             PASS_DONE => Ok(ReplyOwner::Pass(reader.u32()?)),
+            TILE_PLACED | TILE_FAILED => Ok(ReplyOwner::Tile(reader.u32()?)),
             READY | SETUP_FAILED | MEMORY => Ok(ReplyOwner::Link),
             _ => Err(GridDecodeError::Header),
         }
@@ -688,6 +751,18 @@ impl FromWorker {
                 w.u32(*id);
                 w.str(error);
             }
+            FromWorker::Tile { id, ms, tile } => {
+                w.0.reserve(tile.len() + 64);
+                header(&mut w, TILE_PLACED);
+                w.u32(*id);
+                w.f64(*ms);
+                w.bytes(tile);
+            }
+            FromWorker::TileFailed { id, error } => {
+                header(&mut w, TILE_FAILED);
+                w.u32(*id);
+                w.str(error);
+            }
             FromWorker::Memory {
                 bytes,
                 live,
@@ -713,6 +788,15 @@ impl FromWorker {
             PASS_DONE => read_pass_done(r)?,
             DONE => read_done(r)?,
             FAILED => FromWorker::Failed {
+                id: r.u32()?,
+                error: r.string()?,
+            },
+            TILE_PLACED => FromWorker::Tile {
+                id: r.u32()?,
+                ms: r.f64()?,
+                tile: r.bytes()?,
+            },
+            TILE_FAILED => FromWorker::TileFailed {
                 id: r.u32()?,
                 error: r.string()?,
             },
@@ -794,18 +878,28 @@ fn read_climate(r: &mut Reader) -> Result<Option<ClimateKeys>, GridDecodeError> 
 }
 
 fn read_landuse(r: &mut Reader) -> Result<Option<LandUseKeys>, GridDecodeError> {
-    if !flag(r)? {
-        return Ok(None);
+    flag(r)?.then(|| read_landuse_keys(r)).transpose()
+}
+
+fn write_landuse(w: &mut Writer, l: &LandUseKeys) {
+    w.len(l.ages.len());
+    for a in &l.ages {
+        w.f64(a.0);
     }
+    write_keys(w, &l.grids);
+    w.f32(l.density_scale);
+}
+
+fn read_landuse_keys(r: &mut Reader) -> Result<LandUseKeys, GridDecodeError> {
     let n = r.len(8)?;
     let ages = (0..n)
         .map(|_| Ok(YearsBp(r.f64()?)))
         .collect::<Result<_, GridDecodeError>>()?;
-    Ok(Some(LandUseKeys {
+    Ok(LandUseKeys {
         ages,
         grids: read_keys(r)?,
         density_scale: r.f32()?,
-    }))
+    })
 }
 
 fn read_done(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
@@ -896,6 +990,19 @@ impl Inputs {
         })
     }
 
+    /// Land-use steps from their keys.
+    pub fn landuse(&self, l: &LandUseKeys) -> Result<LandUseSteps, InputError> {
+        let mut steps = LandUseSteps::new(&l.ages, l.density_scale);
+        for (age, k) in l.ages.iter().zip(&l.grids) {
+            if let Some(k) = k
+                && !steps.insert(*age, self.grid(*k)?)
+            {
+                return Err(InputError::BadGrid("a land-use step"));
+            }
+        }
+        Ok(steps)
+    }
+
     /// A region's inputs, its pass taken from `eras`.
     pub fn region(
         &self,
@@ -915,20 +1022,11 @@ impl Inputs {
             }),
             None => None,
         };
-        let landuse = match &g.landuse {
-            Some(l) => {
-                let mut steps = LandUseSteps::new(&l.ages, l.density_scale);
-                for (age, k) in l.ages.iter().zip(&l.grids) {
-                    if let Some(k) = k
-                        && !steps.insert(*age, self.grid(*k)?)
-                    {
-                        return Err(InputError::BadGrid("a land-use step"));
-                    }
-                }
-                Some(Arc::new(steps))
-            }
-            None => None,
-        };
+        let landuse = g
+            .landuse
+            .as_ref()
+            .map(|l| self.landuse(l).map(Arc::new))
+            .transpose()?;
         Ok(GenInputs {
             spec: g.spec,
             timeline,
@@ -1053,6 +1151,21 @@ mod tests {
                 }),
             }),
             ToWorker::Cancel { id: 12 },
+            ToWorker::Settlements {
+                id: 13,
+                region: 3,
+                landuse: LandUseKeys {
+                    ages: vec![YearsBp(0.0)],
+                    grids: vec![Some(9)],
+                    density_scale: 1.0,
+                },
+                parts: vec![1, 2, 3],
+            },
+            ToWorker::Tile {
+                id: 14,
+                settlements: 13,
+                request: vec![4, 5],
+            },
             ToWorker::Table {
                 path: "a/b.json".into(),
                 bytes: b"{}".to_vec(),
@@ -1137,6 +1250,15 @@ mod tests {
             FromWorker::Failed {
                 id: 2,
                 error: "grid 3 was never sent".into(),
+            },
+            FromWorker::Tile {
+                id: 5,
+                ms: 12.5,
+                tile: vec![1, 2, 3],
+            },
+            FromWorker::TileFailed {
+                id: 6,
+                error: "region 1 is not here".into(),
             },
             FromWorker::Memory {
                 bytes: 512 << 20,

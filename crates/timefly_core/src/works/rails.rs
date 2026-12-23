@@ -53,6 +53,32 @@ impl RailClearance {
         }
     }
 
+    /// The surveyed tracks' segments, each once, in no order.
+    pub fn surveyed(&self) -> Vec<[DVec2; 2]> {
+        self.bins
+            .iter()
+            .flat_map(|(key, segments)| {
+                segments
+                    .iter()
+                    .filter(|s| s.surveyed)
+                    // A segment lies in every bin its box touches: take it from the first.
+                    .filter(|s| {
+                        Self::bins_for(s.a.min(s.b), s.a.max(s.b)).next().as_ref() == Some(key)
+                    })
+                    .map(|s| [s.a, s.b])
+            })
+            .collect()
+    }
+
+    /// The clearance buildings read, from [`Self::surveyed`]'s segments.
+    pub fn of_surveyed(tracks: &[[DVec2; 2]]) -> RailClearance {
+        let mut rails = RailClearance::default();
+        for &[a, b] in tracks {
+            rails.add(a, b, true);
+        }
+        rails
+    }
+
     /// Whether a building footprint (`centre`, `half` sizes, `yaw` radians) comes within 3 m of
     /// a surveyed track.
     pub fn overlaps_footprint(&self, centre: [f64; 2], half: [f64; 2], yaw: f64) -> bool {
