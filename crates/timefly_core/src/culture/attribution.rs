@@ -12,9 +12,10 @@
 //! - **Admixtures** are the region's `Admixture` entries dated from the span's start to the age.
 
 use super::entries::{Chronology, EntryId, EntryKind};
+use super::overreach::denied;
 use super::regions::{RegionId, Regions};
 use crate::deep_time::YearsBp;
-use crate::geo::GeoDir;
+use crate::geo::{GeoDir, geo_to_latlon};
 
 /// One region's culture at an age.
 #[derive(Clone, Debug, PartialEq)]
@@ -141,16 +142,22 @@ pub fn region_culture(
 }
 
 /// The cultures at `geo` and `age`: one per region containing the point that has a covering span,
-/// smallest region first (D5).
+/// smallest region first (D5). A culture is left out where its region is wider than its lands
+/// ([`super::overreach`]).
 pub fn culture_at(
     chron: &Chronology,
     regions: &Regions,
     geo: GeoDir,
     age: YearsBp,
 ) -> Vec<Attribution> {
+    let (lat, lon) = geo_to_latlon(geo);
     regions
         .containing_by_coast(geo)
         .into_iter()
         .filter_map(|r| region_culture(chron, regions, r, age))
+        .filter(|a| {
+            let e = chron.get(a.civilization);
+            !denied(e.label.as_ref().unwrap_or(&e.name), lon, lat, age.date())
+        })
         .collect()
 }

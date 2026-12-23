@@ -490,6 +490,656 @@
     {"city": "Yining", "country": "China", "why": "The Qing built the Ili garrison towns from 1762. https://en.wikipedia.org/wiki/Yining_City", "phases": [{"years": [1762, null], "grow_from_start": true}]},
     {"city": "Yogyakarta", "country": "Indonesia", "why": "Mangkubumi founded his court here after the Treaty of Giyanti in 1755. https://en.wikipedia.org/wiki/Yogyakarta", "phases": [{"years": [1755, null], "grow_from_start": true}]},
     {"city": "New Orleans", "country": "United States of America", "why": "Bienville founded the town for the French company in the spring of 1718. The town kept to its first plan, the present French Quarter, until the Faubourg St. Mary was laid out in 1788: https://richcampanella.com/wp-content/uploads/2020/01/Campanella_Geographies-of-New-Orleans_Part2_Urban-Geographies.pdf https://en.wikipedia.org/wiki/New_Orleans About 500 people lived there in 1721 and 893 at the census of 1732 (https://www.historians.org/perspectives-article/peopling-the-sliver-by-the-river/), and about 3,000 in 1766 (https://heritage.bnf.fr/france-ameriques/en/new-orleans-1718-1769).", "add_pop": [[1721, 500], [1732, 893], [1766, 3000]], "phases": [{"years": [1718, null], "earlier_centres": [{"until": 1803, "at": [29.9572, -90.0628]}], "grow_from_start": true, "occupation": {"from": 1718, "interpolate_gaps": true}}]},
-    {"city": "Mashhad", "country": "Iran", "why": "No count falls between 1604 and Nader Shah's reign. Nader took the city in 1726 and made it his capital in 1736. Hold the figure for 1604 until he took it, as an estimate. https://en.wikipedia.org/wiki/Mashhad", "add_pop": [[1726, 20000]], "phases": [{"years": [null, null]}]}
+    {"city": "Mashhad", "country": "Iran", "why": "No count falls between 1604 and Nader Shah's reign. Nader took the city in 1726 and made it his capital in 1736. Hold the figure for 1604 until he took it, as an estimate. https://en.wikipedia.org/wiki/Mashhad", "add_pop": [[1726, 20000]], "phases": [{"years": [null, null]}]},
+    {
+      "city": "Denver",
+      "country": "United States of America",
+      "why": "The town was platted in November 1858. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Denver",
+      "add_pop": [
+        [
+          1860,
+          4749
+        ],
+        [
+          1870,
+          4759
+        ],
+        [
+          1880,
+          35629
+        ],
+        [
+          1890,
+          106713
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1858,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Omaha",
+      "country": "United States of America",
+      "why": "The town was founded in 1854. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Omaha,_Nebraska",
+      "add_pop": [
+        [
+          1860,
+          1883
+        ],
+        [
+          1870,
+          16083
+        ],
+        [
+          1880,
+          30518
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1854,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Topeka",
+      "country": "United States of America",
+      "why": "The town was laid out in 1854. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Topeka,_Kansas",
+      "add_pop": [
+        [
+          1860,
+          759
+        ],
+        [
+          1870,
+          5790
+        ],
+        [
+          1880,
+          15452
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1854,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Dallas",
+      "country": "United States of America",
+      "why": "The town was settled in 1841. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Dallas",
+      "add_pop": [
+        [
+          1860,
+          698
+        ],
+        [
+          1870,
+          3000
+        ],
+        [
+          1880,
+          10358
+        ],
+        [
+          1890,
+          38069
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1841,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Phoenix",
+      "country": "United States of America",
+      "why": "The town was settled in 1867. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Phoenix,_Arizona",
+      "add_pop": [
+        [
+          1880,
+          1708
+        ],
+        [
+          1890,
+          3152
+        ],
+        [
+          1900,
+          5544
+        ],
+        [
+          1910,
+          11314
+        ],
+        [
+          1920,
+          29053
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1867,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Sioux City",
+      "country": "United States of America",
+      "why": "The town was laid out in 1854. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Sioux_City,_Iowa",
+      "add_pop": [
+        [
+          1870,
+          3401
+        ],
+        [
+          1880,
+          7366
+        ],
+        [
+          1890,
+          37806
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1854,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Oaklahoma City",
+      "country": "United States of America",
+      "why": "The town was settled in the land run of April 1889. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Oklahoma_City",
+      "add_pop": [
+        [
+          1890,
+          4151
+        ],
+        [
+          1900,
+          10037
+        ],
+        [
+          1910,
+          64205
+        ],
+        [
+          1920,
+          91295
+        ],
+        [
+          1930,
+          185389
+        ],
+        [
+          1940,
+          204424
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1889,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Tulsa",
+      "country": "United States of America",
+      "why": "The town was a railway town from 1882; the Muscogee town of Lochapoka, there since 1836, was a scatter of farms. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Tulsa,_Oklahoma",
+      "add_pop": [
+        [
+          1900,
+          1390
+        ],
+        [
+          1910,
+          18182
+        ],
+        [
+          1920,
+          72075
+        ],
+        [
+          1930,
+          141258
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1882,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Lincoln",
+      "country": "United States of America",
+      "why": "The town was founded as the village of Lancaster in 1856. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Lincoln,_Nebraska",
+      "add_pop": [
+        [
+          1870,
+          2441
+        ],
+        [
+          1880,
+          13003
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1856,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Fort Worth",
+      "country": "United States of America",
+      "why": "The town was an army post from 1849. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Fort_Worth,_Texas",
+      "add_pop": [
+        [
+          1880,
+          6663
+        ],
+        [
+          1890,
+          23076
+        ],
+        [
+          1900,
+          26668
+        ],
+        [
+          1910,
+          73312
+        ],
+        [
+          1920,
+          106482
+        ],
+        [
+          1930,
+          163447
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1849,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Seattle",
+      "country": "United States of America",
+      "why": "The town was settled in 1851. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Seattle",
+      "add_pop": [
+        [
+          1860,
+          188
+        ],
+        [
+          1870,
+          1107
+        ],
+        [
+          1880,
+          3533
+        ],
+        [
+          1890,
+          42837
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1851,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Tacoma",
+      "country": "United States of America",
+      "why": "The town was laid out in 1868. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Tacoma,_Washington",
+      "add_pop": [
+        [
+          1880,
+          1098
+        ],
+        [
+          1890,
+          36006
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1868,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Minneapolis",
+      "country": "United States of America",
+      "why": "The town was settled across the river from Saint Anthony in 1849. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Minneapolis",
+      "add_pop": [
+        [
+          1860,
+          5809
+        ],
+        [
+          1870,
+          13066
+        ],
+        [
+          1880,
+          46887
+        ],
+        [
+          1890,
+          164738
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1849,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Vancouver",
+      "country": "Canada",
+      "why": "The town was incorporated in April 1886. The model ran it back from the first survey figure to a town of thousands before it stood. Census figures: https://en.wikipedia.org/wiki/Vancouver",
+      "add_pop": [
+        [
+          1891,
+          13709
+        ],
+        [
+          1901,
+          26133
+        ],
+        [
+          1911,
+          100000
+        ]
+      ],
+      "phases": [
+        {
+          "years": [
+            1886,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Bauchi",
+      "country": "Nigeria",
+      "why": "Yakubu founded it as his emirate's capital in 1809. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Bauchi",
+      "phases": [
+        {
+          "years": [
+            1809,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Zacatecas",
+      "country": "Mexico",
+      "why": "The silver camp dates from 1546. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Zacatecas_City",
+      "phases": [
+        {
+          "years": [
+            1546,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Caracas",
+      "country": "Venezuela",
+      "why": "Diego de Losada founded it in 1567. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Caracas",
+      "phases": [
+        {
+          "years": [
+            1567,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Khabarovsk",
+      "country": "Russian Federation",
+      "why": "A military post of 1858. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Khabarovsk",
+      "phases": [
+        {
+          "years": [
+            1858,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Vladivostok",
+      "country": "Russian Federation",
+      "why": "A naval post of 1860. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Vladivostok",
+      "phases": [
+        {
+          "years": [
+            1860,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Karaganda",
+      "country": "Kazakhstan",
+      "why": "The coal town of 1931; only a small pit before. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Karaganda",
+      "phases": [
+        {
+          "years": [
+            1931,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Maykop",
+      "country": "Russian Federation",
+      "why": "A Russian fort of 1857. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Maykop",
+      "phases": [
+        {
+          "years": [
+            1857,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Groznyj",
+      "country": "Russian Federation",
+      "why": "A Russian fort of 1818. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Grozny",
+      "phases": [
+        {
+          "years": [
+            1818,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Pyongyang",
+      "country": "Dem. People's Republic of Korea",
+      "why": "Modelski's figures from 999 to 649 BCE rest on the legend of Gija. The first attested town here is Wanggeom-seong, Wiman Joseon's capital from 194 BCE, then the Han commandery of Lelang. https://en.wikipedia.org/wiki/Wanggeom-seong",
+      "drop_years": [
+        -999,
+        -799,
+        -649
+      ],
+      "phases": [
+        {
+          "years": [
+            -194,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "city": "Johannesburg",
+      "country": "South Africa",
+      "why": "Laid out in 1886 for the Witwatersrand's gold. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Johannesburg",
+      "phases": [
+        {
+          "years": [
+            1886,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Pretoria",
+      "country": "South Africa",
+      "why": "Founded in 1855. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Pretoria",
+      "phases": [
+        {
+          "years": [
+            1855,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Harare",
+      "country": "Zimbabwe",
+      "why": "Fort Salisbury dates from September 1890. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Harare",
+      "phases": [
+        {
+          "years": [
+            1890,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Lusaka",
+      "country": "Zambia",
+      "why": "A railway siding of 1905. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Lusaka",
+      "phases": [
+        {
+          "years": [
+            1905,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Chicago",
+      "country": "United States of America",
+      "why": "Incorporated as a town of about 200 in 1833. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Chicago",
+      "phases": [
+        {
+          "years": [
+            1833,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Buffalo",
+      "country": "United States of America",
+      "why": "Ellicott laid it out in 1804. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Buffalo,_New_York",
+      "phases": [
+        {
+          "years": [
+            1804,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    }
   ]
 }

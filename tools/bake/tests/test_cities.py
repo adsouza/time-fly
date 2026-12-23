@@ -209,6 +209,15 @@ def test_a_point_move_moves_the_matching_rows_of_every_table():
     assert other[0]["lon"] == 77.47
 
 
+def test_a_point_move_to_a_namesake_takes_its_country_and_other_names():
+    table = [city("Lawrence", 38.97, -95.24, [(1900, 1)], country="USA", other=["Kansas"])]
+    namesake = {"country_to": "United States", "other_to": []}
+    moved = move("Lawrence", "USA", (38.97, -95.24), (42.71, -71.16), **namesake)
+    cities.move_points([table], [moved])
+    assert (table[0]["lat"], table[0]["lon"]) == (42.71, -71.16)
+    assert (table[0]["country"], table[0]["other"]) == ("United States", [])
+
+
 def test_a_point_move_that_matches_nothing_is_refused():
     with pytest.raises(CitiesError, match="matches no row"):
         cities.move_points(
@@ -241,7 +250,7 @@ def test_a_point_move_into_another_row_joins_them():
 
 def test_the_committed_moves_all_give_a_reason_and_put_cordoba_on_its_river():
     moves = cities.read_points(POINTS.read_text(encoding="utf-8"))
-    assert len(moves) == 29
+    assert len(moves) == 33
     rows = json.loads(COMMITTED.read_text(encoding="utf-8"))["cities"]
     cordoba = next(
         c for c in rows if c["name"] == "Cordoba" and c["country"] == "Spain"

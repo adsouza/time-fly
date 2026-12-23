@@ -56,6 +56,8 @@ pub mod temple_town;
 pub mod world_parts;
 
 #[cfg(test)]
+mod agreement_tests;
+#[cfg(test)]
 mod tests;
 
 use crate::culture::{Chronology, EntryKind, Regions};

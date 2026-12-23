@@ -1,0 +1,366 @@
+//! The tables that date cultures, rulers, plans and houses, held against each other over every
+//! listed city at every stop of the slider: a culture and a ruler nobody has checked together, a
+//! plan built of houses it never had, or a dated entry no stop shows, fails here.
+//!
+//! - **Pairs** (`agreement_pairs.tsv`): each caption's culture and the ruler its survey line names
+//!   last, where the two names differ, once someone has found them to agree: one state's two names
+//!   or a province of it (`same`), or a people under another's rule (`under`). A new pair is either a
+//!   mistake in one of the tables or a line to add; one no city shows any more is a line to drop.
+//! - **Houses** (`HOUSES`): the building families each city plan is built of.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+use super::{Style, Tier, coverage, recorded, styles};
+use crate::culture::political::{CaptionTile, cell};
+use crate::culture::{Chronology, EntryId, EntryKind, Regions, culture_at, dated_rows, span_of};
+use crate::deep_time::{StopCatalog, YearCe};
+
+const PAIRS: &str = include_str!("agreement_pairs.tsv");
+
+/// The families each plan is built of, over every listed city.
+const HOUSES: &[(Style, &[&str])] = &[
+    (
+        Style::Castrum,
+        &[
+            "european-timber",
+            "mediterranean-stone",
+            "near-east-mud-brick",
+        ],
+    ),
+    (
+        Style::Colonial,
+        &[
+            "caribbean-timber",
+            "european-timber",
+            "mediterranean-stone",
+            "pacific-colonial",
+            "pueblo",
+        ],
+    ),
+    (Style::Grid, &["indus"]),
+    (
+        Style::Hippodamian,
+        &[
+            "egyptian-mud-brick",
+            "mediterranean-stone",
+            "near-east-mud-brick",
+        ],
+    ),
+    (
+        Style::Homesteads,
+        &[
+            "african-forest",
+            "african-homestead",
+            "ethiopian-highland",
+            "mediterranean-stone",
+            "near-east-mud-brick",
+        ],
+    ),
+    (
+        Style::Kampong,
+        &[
+            "asian-stilts",
+            "chinese-earth-timber",
+            "southeast-asian-ground",
+            "southeast-asian-town",
+            "southeast-asian-town-ground",
+        ],
+    ),
+    (Style::Lagoon, &["mediterranean-stone"]),
+    (Style::Machi, &["chinese-earth-timber", "japanese-timber"]),
+    (
+        Style::Malagasy,
+        &["malagasy-highland", "malagasy-highland-brick"],
+    ),
+    (
+        Style::Medieval,
+        &[
+            "east-slavic-khata",
+            "european-timber",
+            "mediterranean-stone",
+            "russian-izba",
+        ],
+    ),
+    (
+        Style::Medina,
+        &[
+            "egyptian-mud-brick",
+            "mediterranean-stone",
+            "near-east-mud-brick",
+            "ottoman-timber",
+            "south-asian-brick",
+            "south-asian-brick-wet",
+            "south-asian-village",
+        ],
+    ),
+    (Style::Metro, &["metro"]),
+    (Style::Modern, &["modern"]),
+    (Style::Packed, &["mediterranean-stone", "pueblo"]),
+    (
+        Style::Plaza,
+        &[
+            "american-adobe-stone",
+            "eastern-woodlands",
+            "north-american",
+        ],
+    ),
+    (Style::Ring, &["african-homestead", "steppe-yurt"]),
+    (
+        Style::Tell,
+        &[
+            "egyptian-mud-brick",
+            "indus",
+            "mediterranean-stone",
+            "near-east-mud-brick",
+            "south-asian-village",
+        ],
+    ),
+    (Style::TempleTown, &["south-asian-village"]),
+    (
+        Style::Wards,
+        &["asian-stilts", "chinese-earth-timber", "steppe-yurt"],
+    ),
+];
+
+/// Entries whose culture came and went between two stops, kept for the crossfades and the flights
+/// that pass their dates, and for the entries that name them.
+const BETWEEN_STOPS: &[&str] = &[
+    "andes-monte-verde-bce12500",
+    "north-america-clovis-bce11050",
+    "north-america-folsom-bce10800",
+    "india-kot-diji-bce2800",
+    "anatolia-phrygians-bce800",
+    "mesopotamia-neo-babylonians-bce626",
+    "china-qin-bce221",
+    "china-sui-ce581",
+    "frangistan-latin-empire-ce1204",
+    "frangistan-kingdom-of-serbia-ce1217",
+    "india-kingdom-of-dambadeniya-ce1220",
+    "southeast-asia-singhasari-ce1222",
+    "mesopotamia-ilkhanate-ce1258",
+    "india-mughal-bijapur-ce1686",
+    "india-mughal-tungabhadra-ce1686",
+    "east-africa-omani-mombasa-ce1698",
+];
+
+/// Rows of the rulers' tables that fall between two stops: true, and there for a stop between
+/// them (1857, 1929 and 1950 were added so), by table, name and first year.
+const ROWS_BETWEEN_STOPS: &[(&str, i32)] = &[
+    ("asia: China", 1937),
+    ("atlantic: Anglo-Egyptian Sudan", 1898),
+    (
+        "atlantic: French Territory of the Afars and the Issas",
+        1967,
+    ),
+    ("atlantic: German South West Africa", 1884),
+    ("atlantic: Mosquito Reserve", 1860),
+    ("atlantic: Obock", 1862),
+    ("atlantic: People's Republic of Mozambique", 1975),
+    ("atlantic: Sultanate of Darfur", 1898),
+    ("dated: Araucanía · Chilean occupation", 1862),
+    ("dated: Asante · British occupation", 1896),
+    ("dated: Kingdom of Kauaʻi", 1795),
+    ("dated: Korea", 1945),
+    ("dated: Korea · Soviet administration", 1945),
+    ("dated: Korea · US military administration", 1945),
+    ("dated: Mombasa · Omani rule", 1729),
+    ("dated: Mombasa · Omani rule", 1837),
+    ("dated: Mombasa · Portuguese rule", 1728),
+    ("dated: Rhodesia · unrecognised government", 1965),
+    (
+        "dated: Rēkohu · Ngāti Mutunga and Ngāti Tama occupation",
+        1835,
+    ),
+    ("dated: Zimbabwe Rhodesia · unrecognised government", 1979),
+];
+
+/// One listed city at one stop.
+struct Shown {
+    place: String,
+    /// The first caption's culture.
+    culture: Option<String>,
+    /// The last name of the ruler's line, without its dates.
+    ruler: Option<String>,
+    style: Style,
+    family: &'static str,
+}
+
+fn shown() -> Vec<Shown> {
+    let (chron, regions) = (Chronology::shipped(), Regions::shipped());
+    let mut tiles: HashMap<(u16, u16), Option<CaptionTile>> = HashMap::new();
+    let mut out = Vec::new();
+    for stop in StopCatalog::shipped().stops() {
+        for c in recorded::shipped_cities() {
+            if c.people_at(stop.age).is_none() {
+                continue;
+            }
+            let (x, y) = cell(c.lon_deg, c.lat_deg);
+            let tile = tiles.entry((x, y)).or_insert_with(|| {
+                let path = format!(
+                    "{}/../timefly/assets/ohm-political/{x}-{y}.opm",
+                    env!("CARGO_MANIFEST_DIR")
+                );
+                let bytes = std::fs::read(path).ok()?;
+                Some(CaptionTile::decode(&bytes).expect("a caption tile"))
+            });
+            let ruler = tile.as_ref().and_then(|t| {
+                t.at(c.lon_deg, c.lat_deg, stop.age.date(), "en", false)
+                    .jurisdictions
+                    .last()
+                    .map(|line| line.split(" since ").next().unwrap_or(line).to_owned())
+            });
+            let culture = culture_at(chron, regions, c.centre, stop.age)
+                .first()
+                .map(|a| {
+                    let e = chron.get(a.civilization);
+                    e.label.as_ref().unwrap_or(&e.name).clone()
+                });
+            let style = styles::style_at(c.centre, stop.age, Tier::Town);
+            out.push(Shown {
+                place: format!("{} {:.0}", c.name, stop.age.calendar_year()),
+                culture,
+                ruler,
+                style,
+                family: coverage::family_at(c.centre, stop.age, Tier::Town, style),
+            });
+        }
+    }
+    out
+}
+
+/// Whether two names share a telling word: "Ottomans" and "Ottoman occupation" do, "Kingdom of
+/// France" and "Kingdom of England" don't.
+fn alike(a: &str, b: &str) -> bool {
+    const PLAIN: &[&str] = &[
+        "kingdom",
+        "of",
+        "the",
+        "empire",
+        "sultanate",
+        "caliphate",
+        "dynasty",
+        "occupation",
+        "state",
+        "mandala",
+        "and",
+        "khanate",
+        "emirate",
+        "republic",
+        "grand",
+        "duchy",
+        "principality",
+        "great",
+        "overlordship",
+        "rule",
+        "rulers",
+        "confederacy",
+        "culture",
+        "civilization",
+        "civilisation",
+        "crown",
+        "imamate",
+        "upper",
+        "lower",
+        "eastern",
+        "western",
+        "northern",
+        "southern",
+    ];
+    let words = |s: &str| -> BTreeSet<String> {
+        s.to_lowercase()
+            .split(|c: char| !c.is_alphabetic())
+            .filter(|w| !w.is_empty() && !PLAIN.contains(w))
+            .map(|w| w.chars().take(5).collect())
+            .collect()
+    };
+    !words(a).is_disjoint(&words(b))
+}
+
+#[test]
+fn every_city_agrees_with_itself_at_every_stop() {
+    let shown = shown();
+    assert!(shown.len() > 12_000, "{} cities seen", shown.len());
+    let known: BTreeSet<(&str, &str)> = PAIRS
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| {
+            let mut parts = l.split('\t');
+            let (culture, ruler, why) = (parts.next(), parts.next(), parts.next());
+            assert!(matches!(why, Some("same" | "under")), "{l}");
+            (culture.expect("a culture"), ruler.expect("a ruler"))
+        })
+        .collect();
+    let mut differ: BTreeMap<(&str, &str), &str> = BTreeMap::new();
+    let mut houses = Vec::new();
+    for s in &shown {
+        if let (Some(c), Some(r)) = (&s.culture, &s.ruler)
+            && !alike(c, r)
+        {
+            differ.entry((c, r)).or_insert(&s.place);
+        }
+        let built = HOUSES.iter().find(|(style, _)| *style == s.style);
+        if !built.is_some_and(|(_, families)| families.contains(&s.family)) {
+            houses.push(format!("{}: {:?} of {}", s.place, s.style, s.family));
+        }
+    }
+    let new: Vec<String> = differ
+        .iter()
+        .filter(|(pair, _)| !known.contains(*pair))
+        .map(|((c, r), place)| format!("{c}\t{r}\t({place})"))
+        .collect();
+    let gone: Vec<_> = known.iter().filter(|p| !differ.contains_key(*p)).collect();
+    assert!(houses.is_empty(), "plans of the wrong houses: {houses:#?}");
+    assert!(
+        new.is_empty() && gone.is_empty(),
+        "cultures and rulers nobody has checked together:\n{}\nno longer seen: {gone:#?}",
+        new.join("\n")
+    );
+}
+
+#[test]
+fn a_stop_shows_every_dated_entry() {
+    let stops: Vec<_> = StopCatalog::shipped()
+        .stops()
+        .iter()
+        .map(|s| s.age)
+        .collect();
+    let chron = Chronology::shipped();
+    let unseen: Vec<&str> = chron
+        .entries()
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.kind == EntryKind::Civilization)
+        .filter(|(i, _)| {
+            let span = span_of(chron, EntryId(*i));
+            !stops.iter().any(|age| span.covers(*age))
+        })
+        .map(|(_, e)| e.id.as_str())
+        .collect();
+    let new: Vec<_> = unseen
+        .iter()
+        .filter(|id| !BETWEEN_STOPS.contains(id))
+        .collect();
+    let gone: Vec<_> = BETWEEN_STOPS
+        .iter()
+        .filter(|id| !unseen.contains(id))
+        .collect();
+    assert!(
+        new.is_empty() && gone.is_empty(),
+        "unseen: {new:#?}, seen: {gone:#?}"
+    );
+
+    let years: Vec<YearCe> = stops.iter().map(|age| age.date()).collect();
+    let unseen: Vec<(String, i32)> = dated_rows()
+        .into_iter()
+        .flat_map(|(table, rows)| rows.into_iter().map(move |r| (table, r)))
+        .filter(|(_, (_, from, until))| !years.iter().any(|y| from <= y && y < until))
+        .map(|(table, (name, from, _))| (format!("{table}: {name}"), from.0.floor() as i32))
+        .collect();
+    let reviewed = |(name, from): &(String, i32)| ROWS_BETWEEN_STOPS.contains(&(name, *from));
+    let new: Vec<_> = unseen.iter().filter(|row| !reviewed(row)).collect();
+    assert!(new.is_empty(), "no stop shows {new:#?}");
+    for &(name, from) in ROWS_BETWEEN_STOPS {
+        let still = unseen.iter().any(|(n, y)| n == name && *y == from);
+        assert!(still, "a stop shows {name} {from}, or it is gone");
+    }
+}

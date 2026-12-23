@@ -1,8 +1,9 @@
 //! Which layout [`Style`] a culture builds in (the styles the owner approved on 2026-12-03).
 //!
 //! Each civilization in the shipped chronology that the archaeology ties to a style names it
-//! here; the rest, and places no civilization covers, keep [`Style::Grid`]. Camps take their
-//! own shapes whatever the culture. The references:
+//! here; the rest, and places no civilization covers, fall to [`Style::Grid`], which the
+//! coverage tests refuse for any listed city. Camps take their own shapes whatever the culture.
+//! The references:
 //!
 //! - **Packed:** Jericho's and Tell Qaramel's clustered houses; Çatalhöyük's houses entered from
 //!   the roof, wall to wall (Hodder 2006); the Kura–Araxes villages of clustered houses; the
@@ -78,8 +79,10 @@ use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-/// The cultures with a style other than [`Style::Grid`], by their chronology names.
+/// The cultures with a style of their own, by their chronology names. Only the Indus cities name
+/// [`Style::Grid`]: a culture left out has no rule here, and the region's own applies.
 pub const CULTURE_STYLES: &[(&str, Style)] = &[
+    ("Harappa", Style::Grid),
     ("Jericho", Style::Packed),
     ("Tell Qaramel", Style::Packed),
     ("Göbekli Tepe", Style::Packed),
@@ -209,6 +212,18 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Vijayanagara", Style::TempleTown),
     ("Delhi sultanate", Style::Medina),
     ("Mughals", Style::Medina),
+    ("Company Raj", Style::Medina),
+    ("Roman Africa", Style::Castrum),
+    ("Vandals", Style::Castrum),
+    ("Byzantine Africa", Style::Castrum),
+    ("Roman Cyrenaica", Style::Hippodamian),
+    ("Byzantine Cyrenaica", Style::Hippodamian),
+    ("Greek Cyrenaica", Style::Hippodamian),
+    ("Greek Sicily", Style::Hippodamian),
+    ("Corcyra", Style::Hippodamian),
+    ("Bosporan Kingdom", Style::Hippodamian),
+    ("Lelang Commandery", Style::Wards),
+    ("Shu", Style::Wards),
     ("Yuan", Style::Wards),
     ("Ming", Style::Wards),
     ("Qing", Style::Wards),
@@ -392,6 +407,11 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("east-africa", METRO_FROM, true, Style::Metro),
     ("swahili-coast", METRO_FROM, true, Style::Metro),
     ("southern-africa", METRO_FROM, true, Style::Metro),
+    ("south-africa", METRO_FROM, true, Style::Metro),
+    ("natal", METRO_FROM, true, Style::Metro),
+    ("zimbabwe", METRO_FROM, true, Style::Metro),
+    ("zambia", METRO_FROM, true, Style::Metro),
+    ("lourenco-marques", METRO_FROM, true, Style::Metro),
     ("great-lakes", METRO_FROM, true, Style::Metro),
     ("ethiopian-highlands", METRO_FROM, true, Style::Metro),
     ("central-africa", METRO_FROM, true, Style::Metro),
@@ -445,6 +465,14 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("east-africa", 61.0, true, Style::Modern),
     ("swahili-coast", 61.0, true, Style::Modern),
     ("southern-africa", 91.0, true, Style::Modern),
+    // The colonists' own towns were brick streets on a grid before the rest of the region's:
+    // Johannesburg, Harare and Lusaka from the Union and the Rhodesias, Durban from the colony.
+    ("south-africa", 116.0, true, Style::Modern),
+    ("natal", 116.0, true, Style::Modern),
+    ("natal", 183.0, true, Style::Colonial),
+    ("zimbabwe", 103.0, true, Style::Modern),
+    ("zambia", 102.0, true, Style::Modern),
+    ("lourenco-marques", 131.0, true, Style::Modern),
     ("great-lakes", 61.0, true, Style::Modern),
     ("ethiopian-highlands", 61.0, true, Style::Modern),
     ("central-africa", 61.0, true, Style::Modern),
@@ -626,12 +654,12 @@ fn region_default(
 /// built ([`super::steppe`]).
 const STEPPE_DEFAULTS: &[&str] = &["steppes", "northern-eurasia"];
 
-/// The style of the culture named `name` ([`Style::Grid`] for one not listed).
-pub fn style_for_culture(name: &str) -> Style {
+/// The style of the culture named `name`, if it has a rule.
+pub fn style_for_culture(name: &str) -> Option<Style> {
     CULTURE_STYLES
         .iter()
         .find(|(n, _)| *n == name)
-        .map_or(Style::Grid, |&(_, s)| s)
+        .map(|&(_, s)| s)
 }
 
 /// The cells (degrees of latitude and longitude) the style and kit family are read at: a site
@@ -1025,6 +1053,112 @@ pub const CAPTION_REGIONS: &[&str] = &[
     "liao",
     "qocho",
     "angkor",
+    "viking-lands",
+    "francia",
+    "carolingian-europe",
+    "east-francia",
+    "arelat",
+    "provence",
+    "avignon",
+    "geneva",
+    "alsace",
+    "lorraine",
+    "metz",
+    "franche-comte",
+    "french-flanders",
+    "liege",
+    "hispania",
+    "gallaecia",
+    "leon-kingdom",
+    "leon-city",
+    "upper-march",
+    "catalonia",
+    "imperial-italy",
+    "papal-lands",
+    "venetian-lagoon",
+    "southern-italy",
+    "campania",
+    "naples-duchy",
+    "amalfi",
+    "sicily",
+    "eastern-sicily",
+    "western-sicily",
+    "corcyra",
+    "bosporus",
+    "first-bulgaria",
+    "ottoman-danube",
+    "athens-duchy",
+    "silesia",
+    "pomerelia",
+    "smolensk",
+    "tver",
+    "crimea",
+    "budjak",
+    "israel",
+    "phoenicia",
+    "aram",
+    "syria",
+    "kuwait",
+    "ani",
+    "kura-araxes",
+    "sistan",
+    "khuzestan",
+    "seleucid-iran",
+    "afsharid-khorasan",
+    "kushanshahr",
+    "samanid-lands",
+    "khorasan",
+    "merv",
+    "ghor",
+    "tashkent",
+    "khujand",
+    "sri-lanka-north",
+    "kashmir",
+    "jammu-and-kashmir",
+    "sindh",
+    "punjab",
+    "derajat",
+    "bahawalpur",
+    "diu",
+    "bassein",
+    "haidar-mysore",
+    "tibet",
+    "hong-kong",
+    "weihai",
+    "zhanjiang",
+    "dalian",
+    "blagoveshchensk",
+    "outer-manchuria",
+    "fezzan",
+    "punic-africa",
+    "oran",
+    "bougie",
+    "tripoli",
+    "ceuta",
+    "marrakesh",
+    "soba",
+    "transcaucasia",
+    "mysore-state",
+    "aurangabad",
+    "gulbarga",
+    "delhi",
+    "chandernagore",
+    "madras",
+    "shu",
+    "lelang",
+    "gao",
+    "flanders",
+    "caffa",
+    "trieste",
+    "piedmont",
+    "south-africa",
+    "natal",
+    "zambia",
+    "lourenco-marques",
+    "roman-africa",
+    "cyrenaica",
+    "khandesh",
+    "alessandria",
 ];
 
 /// Whether `region` is one of the [`CAPTION_REGIONS`].
@@ -1124,6 +1258,10 @@ pub type PlaceStyle = (&'static str, [f64; 2], [f64; 2], [f64; 2], Style);
 ///   districts before Anatolia's 1940 modern-town rule.
 /// - Mundigak above Kandahar, a mud-brick mound town of the Helmand civilization inside the
 ///   Indus valley's outline (Casal 1961).
+/// - Pretoria (1855) and Johannesburg (1886), the Transvaal's towns, until the Union of 1910.
+/// - The Island of Mozambique, a Swahili port of coral stone, until the Portuguese.
+/// - Amida (Diyarbakır) and Edessa from Rome's loss of Nisibis to the Arab conquest: the
+///   fortress cities of the Persian frontier, walled round crossing main streets.
 /// - Alexandria from its founding (331 BCE) to the conquest: Dinocrates' grid (McKenzie 2007).
 /// - Byzantion (657 BCE–195 CE): Megarian Greek colony (Hippodamian plan instead of the default
 ///   courtyard grid).
@@ -1152,6 +1290,27 @@ pub const PLACE_STYLES: &[PlaceStyle] = &[
         [65.4, 65.6],
         [-4000.0, -1500.0],
         Style::Tell,
+    ),
+    (
+        "Pretoria and Johannesburg",
+        [-26.35, -25.6],
+        [27.85, 28.4],
+        [1855.0, 1910.0],
+        Style::Colonial,
+    ),
+    (
+        "Island of Mozambique",
+        [-15.1, -14.95],
+        [40.65, 40.8],
+        [1000.0, 1507.0],
+        Style::Medina,
+    ),
+    (
+        "Amida and Edessa",
+        [37.0, 38.1],
+        [38.6, 40.4],
+        [363.0, 639.0],
+        Style::Castrum,
     ),
     (
         "Alexandria",
@@ -1217,9 +1376,17 @@ pub fn place_style(lat: f64, lon: f64, year: YearCe) -> Option<Style> {
 /// culture of the smallest region with a covering span ([`culture_at`] in the shipped
 /// chronology), else [`Style::Grid`].
 pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
+    style_rule_at(geo, age, tier).unwrap_or(Style::Grid)
+}
+
+/// The style by the cell, the age's bits and whether it is a town.
+type StyleCache = HashMap<(i32, i32, u64, bool), Option<Style>>;
+
+/// [`style_at`]'s rule, or `None` where no table names a plan for the place and age: only empty
+/// land and foragers' camps may read that, never a recorded city (`every_recorded_city_has_a_rule`).
+pub fn style_rule_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Option<Style> {
     thread_local! {
-        static CACHE: RefCell<HashMap<(i32, i32, u64, bool), Style>> =
-            RefCell::new(HashMap::new());
+        static CACHE: RefCell<StyleCache> = RefCell::new(HashMap::new());
     }
     let town = matches!(tier, Tier::MarketTown | Tier::Town);
     let cell = style_cell(geo);
@@ -1256,18 +1423,13 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
             |a| a.style,
         )
     });
-    let style = by_region.unwrap_or_else(|| {
-        culture_at(chron, regions, centre, age)
-            .first()
-            .map_or(Style::Grid, |a| {
-                style_for_culture(&chron.get(a.civilization).name)
-            })
-    });
-    let style = if style == Style::Grid {
-        region_default(regions, &holding, lat, lon, age, town, native.is_some()).unwrap_or(style)
-    } else {
-        style
-    };
+    let style = by_region
+        .or_else(|| {
+            culture_at(chron, regions, centre, age)
+                .first()
+                .and_then(|a| style_for_culture(&chron.get(a.civilization).name))
+        })
+        .or_else(|| region_default(regions, &holding, lat, lon, age, town, native.is_some()));
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         if c.len() >= 4096 {

@@ -9,12 +9,12 @@
 //! A missing or corrupt manifest disables historical climate for the session. A grid failure
 //! only affects consumers of that file. Transient failures can retry on a later request.
 
-use crate::asset_retry::{AssetRetry, retryable_manifest_error};
+use crate::asset_retry::{AssetRetry, LoadStep, load_step, retryable_manifest_error};
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use bevy::asset::io::Reader;
-use bevy::asset::{AssetLoader, LoadContext, LoadState};
+use bevy::asset::{AssetLoader, LoadContext};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use serde::Deserialize;
@@ -30,7 +30,6 @@ use crate::clock::LoadClock;
 use crate::data::{GlobeData, describe_load_error};
 use crate::grid_load::{GridLoad, admit};
 use crate::region::frames::{CpuGrid, CpuGridSettings};
-use crate::region::{LOAD_TIMEOUT_S, load_timed_out};
 
 /// The climate manifest, relative to the asset root.
 pub const CLIMATE_MANIFEST_PATH: &str = "data/climate/manifest.json";
@@ -353,7 +352,7 @@ impl ClimateIndex {
 }
 
 /// Starts the climate manifest's load once the globe data is ready and takes it in. A failure or
-/// a timeout ([`LOAD_TIMEOUT_S`]) emits a climate warning. It loads with the pass
+/// a timeout ([`crate::grid_load::LOAD_TIMEOUT_S`]) emits a climate warning. It loads with the pass
 /// disabled too: the regions' biome reads the climate (M4 Task 4).
 pub(super) fn poll_climate_manifest(
     mut index: ResMut<ClimateIndex>,
@@ -375,38 +374,40 @@ pub(super) fn poll_climate_manifest(
                 started_s: now_s,
             };
         }
-        ManifestState::Loading { handle, started_s } => match server.load_state(handle) {
-            LoadState::Loaded => match manifests.remove(handle) {
-                Some(manifest) => {
-                    debug!(ages = manifest.ages_ka.len(), "climate manifest loaded");
-                    index.state = ManifestState::Ready(Arc::new(manifest));
+        ManifestState::Loading { handle, started_s } => {
+            match load_step(&server, handle, *started_s, now_s, None) {
+                LoadStep::Loaded => match manifests.remove(handle) {
+                    Some(manifest) => {
+                        debug!(ages = manifest.ages_ka.len(), "climate manifest loaded");
+                        index.state = ManifestState::Ready(Arc::new(manifest));
+                    }
+                    None => index.failed_load(
+                        "the manifest vanished after loading",
+                        true,
+                        now_s,
+                        &mut fallback,
+                    ),
+                },
+                LoadStep::Failed(e) => {
+                    let why = describe_load_error(CLIMATE_MANIFEST_PATH, &e);
+                    index.failed_load(
+                        why.trim_end(),
+                        retryable_manifest_error(&e, |cause| {
+                            matches!(cause, ClimateManifestLoadError::Io(_))
+                        }),
+                        now_s,
+                        &mut fallback,
+                    );
                 }
-                None => index.failed_load(
-                    "the manifest vanished after loading",
+                LoadStep::TimedOut(limit_s) => index.failed_load(
+                    &format!("the load timed out after {limit_s:.0} s"),
                     true,
                     now_s,
                     &mut fallback,
                 ),
-            },
-            LoadState::Failed(e) => {
-                let why = describe_load_error(CLIMATE_MANIFEST_PATH, &e);
-                index.failed_load(
-                    why.trim_end(),
-                    retryable_manifest_error(&e, |cause| {
-                        matches!(cause, ClimateManifestLoadError::Io(_))
-                    }),
-                    now_s,
-                    &mut fallback,
-                );
+                LoadStep::Waiting => {}
             }
-            _ if load_timed_out(*started_s, now_s, None) => index.failed_load(
-                &format!("the load timed out after {LOAD_TIMEOUT_S:.0} s"),
-                true,
-                now_s,
-                &mut fallback,
-            ),
-            _ => {}
-        },
+        }
         _ => {}
     }
 }

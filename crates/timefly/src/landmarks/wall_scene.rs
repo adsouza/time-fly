@@ -32,6 +32,7 @@ use super::models::{FULL_RANGE_M, Lod, MID_RANGE_M, Model};
 use super::walls::piece_model;
 use super::{COLLIDER_RANGE_M, material};
 use crate::application::flight::FlyEye;
+use crate::asset_retry::LateLoads;
 use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
 use crate::scene::TERRAIN_LAYER;
@@ -99,6 +100,20 @@ impl WallData<'_> {
 
 pub(super) fn load_wall(mut commands: Commands, server: Res<AssetServer>) {
     commands.insert_resource(GreatWall(server.load(WALL_PATH)));
+}
+
+/// Asks again for the wall where its load failed for a passing reason.
+pub(super) fn retry_wall(
+    wall: Option<Res<GreatWall>>,
+    server: Res<AssetServer>,
+    time: Res<Time<Real>>,
+    mut late: Local<LateLoads>,
+) {
+    late.retry(
+        &server,
+        wall.iter().map(|wall| &wall.0),
+        time.elapsed_secs_f64(),
+    );
 }
 
 /// How a cell draws at the fly's distance.

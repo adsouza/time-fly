@@ -537,7 +537,8 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
     } else {
         let style = super::contact::native_area(s.centre, age)
             .and_then(|a| a.style)
-            .unwrap_or_else(|| style_for_culture(&s.culture));
+            .or_else(|| style_for_culture(&s.culture))
+            .unwrap_or(Style::Grid);
         (style, inputs.kits.for_culture(Some(&s.culture)))
     };
     // Longhouses hold many families each: a few to the hectare, not a village's thirty houses

@@ -3205,7 +3205,7 @@ fn cultures_pick_their_styles() {
     assert_eq!(at(48.8, 30.5, 3900.0), Style::Ring);
     // Mohenjo-daro, 2260 BCE.
     assert_eq!(at(27.3, 68.1, 2260.0), Style::Grid);
-    assert_eq!(style_for_culture("Harappan"), Style::Grid);
+    assert_eq!(style_for_culture("Harappa"), Some(Style::Grid));
     // Ur, 2500 BCE.
     assert_eq!(at(30.96, 46.10, 2500.0), Style::Tell);
     // Mycenae, 1300 BCE.
@@ -6594,35 +6594,28 @@ fn a_citadel_stands_north_of_its_towns_middle() {
     }
 }
 
-/// The recorded cities of 10,000 people or more at every stop stand on their own region's or
-/// culture's plan and build its houses: only the Harappans' stand on the Harappan grid, and none
-/// is a camp (review, 2026-12-22: 174 at 1950).
+/// Every recorded city at every stop reaches a rule for its plan and one for its houses. "No rule"
+/// is its own answer ([`styles::style_rule_at`], [`coverage::row_rule`]): it used to read as the
+/// Indus grid and the foragers' camps, which drew Dhaka as Harappa.
 #[test]
-fn no_recorded_city_falls_back_to_the_harappan_grid() {
-    let (chron, regions) = (Chronology::shipped(), Regions::shipped());
+fn every_recorded_city_has_a_rule() {
     let mut wrong = Vec::new();
     let mut seen = 0;
     for stop in crate::deep_time::StopCatalog::shipped().stops() {
         for c in super::recorded::shipped_cities() {
-            if c.people_at(stop.age).is_none_or(|p| p < 10_000.0) {
+            if c.people_at(stop.age).is_none() {
                 continue;
             }
             seen += 1;
-            let style = style_at(c.centre, stop.age, Tier::Town);
-            let family = coverage::family_at(c.centre, stop.age, Tier::Town, style);
-            let harappan = crate::culture::culture_at(chron, regions, c.centre, stop.age)
-                .iter()
-                .any(|a| chron.get(a.civilization).name == "Harappa");
-            if (style == Style::Grid && !harappan) || family == "camps" {
-                wrong.push(format!(
-                    "{} {:.0} {style:?} {family}",
-                    c.name,
-                    stop.age.calendar_year()
-                ));
+            let plan = styles::style_rule_at(c.centre, stop.age, Tier::Town);
+            let row = coverage::row_rule(c.centre, stop.age);
+            if plan.is_none() || row.is_none_or(|f| f == "camps") {
+                let year = stop.age.calendar_year();
+                wrong.push(format!("{} {year:.0} {plan:?} {row:?}", c.name));
             }
         }
     }
-    assert!(seen > 5_000, "{seen}");
+    assert!(seen > 10_000, "{seen}");
     assert!(wrong.is_empty(), "{}: {wrong:#?}", wrong.len());
 }
 

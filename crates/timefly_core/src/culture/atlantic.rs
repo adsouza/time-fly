@@ -859,3 +859,16 @@ pub(super) fn own_name(country: &str, year: YearCe) -> Option<&'static str> {
         .find(|(from, _)| *from <= year)
         .map(|(_, name)| *name)
 }
+
+/// Every dated row of this module's tables, for the check that a stop shows it: name, from, until.
+#[cfg(test)]
+pub(super) fn dated_rows() -> Vec<(String, YearCe, YearCe)> {
+    let blanks = BLANKS.iter().map(|b| (b.0, b.2, b.3));
+    let renamed = RENAMED.iter().map(|r| (r.0, r.3, r.4));
+    let dropped = DROPPED.iter().map(|d| (d.0, d.2, d.3));
+    blanks
+        .chain(renamed)
+        .chain(dropped)
+        .map(|(name, from, until)| (name.to_owned(), from, until))
+        .collect()
+}
