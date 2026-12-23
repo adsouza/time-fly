@@ -48,8 +48,10 @@ pub const LANDING_VIEW_LOW_DEG: f64 = 16.0;
 /// The eye drops no lower than puts the fly this far above the view's centre (degrees)
 /// *(call)*: a third of the way up from the centre to the top edge.
 pub const LANDING_FLY_HIGH_DEG: f64 = 10.0;
-/// The lowest the eye goes, below the fly's horizon (degrees).
-pub const LANDING_MIN_ELEVATION_DEG: f64 = -30.0;
+/// The lowest the eye goes (degrees above the fly's horizon): outdoors it stays a little above
+/// the fly (owner, 2026-12-23), so with the view tilted far up the spot may sit lower than
+/// [`LANDING_VIEW_LOW_DEG`], still inside the view.
+pub const LANDING_MIN_ELEVATION_DEG: f64 = super::chase::CHASE_LOWEST_ELEVATION_DEG;
 /// The farthest the eye pulls back, as a multiple of the chase distance *(call)*: 3 heights
 /// behind the fly high up, enough to frame the ground straight under it looking at the horizon.
 pub const MAX_LANDING_PULL: f64 = 6.0;
@@ -162,7 +164,7 @@ pub struct LandingRig {
 /// already high enough that rig is kept (pull 1). Otherwise the eye first drops, in
 /// [`ELEVATION_STEP_DEG`] steps, to the first elevation that brings the spot up, no lower than
 /// puts the fly [`LANDING_FLY_HIGH_DEG`] above the view's centre (nor than
-/// [`LANDING_MIN_ELEVATION_DEG`]); if that is not enough it pulls back along that elevation to
+/// [`LANDING_MIN_ELEVATION_DEG`], still above the fly); if that is not enough it pulls back along that elevation to
 /// the least pull that is, up to [`MAX_LANDING_PULL`]. A spot behind the eye counts as far
 /// below the view.
 pub fn landing_rig(
@@ -432,19 +434,24 @@ mod tests {
         assert_eq!(rig.pull, 1.0, "{rig:?}");
         assert!(rig.elevation_deg < e && rig.elevation_deg > look - LANDING_FLY_HIGH_DEG);
         assert!(seen(fly, two, d, rig, look).0 <= LANDING_VIEW_LOW_DEG);
-        // Straight down (hovering), at the start look and looking at the horizon: a low eye
-        // well back frames both, within the cap.
+        // Straight down (hovering), at the start look: a low eye well back frames both, within
+        // the cap.
         let under = DVec3::new(0.0, 0.0, 0.0);
-        for look in [15.0, 0.0, -5.0] {
+        let rig = landing_rig(fly, under, north, d, e, look);
+        assert!(rig.pull > 2.0 && rig.pull < MAX_LANDING_PULL, "{rig:?}");
+        let (spot, fly_at) = seen(fly, under, d, rig, look);
+        assert!((spot - LANDING_VIEW_LOW_DEG).abs() < 1e-3, "{spot}");
+        assert!((fly_at + LANDING_FLY_HIGH_DEG).abs() < 1e-9, "{fly_at}");
+        // Looking at the horizon and past it the eye stays above the fly: the spot sits lower,
+        // still inside the region's 60° view, and the fly near the centre.
+        for look in [0.0, -5.0] {
             let rig = landing_rig(fly, under, north, d, e, look);
-            assert!(
-                rig.pull > 2.0 && rig.pull < MAX_LANDING_PULL,
-                "{look}: {rig:?}"
-            );
+            assert_eq!(rig.elevation_deg, LANDING_MIN_ELEVATION_DEG, "{look}");
+            assert_eq!(rig.pull, MAX_LANDING_PULL, "{look}");
             let (spot, fly_at) = seen(fly, under, d, rig, look);
-            assert!((spot - LANDING_VIEW_LOW_DEG).abs() < 1e-3, "{look}: {spot}");
+            assert!(spot < 29.0, "{look}: {spot}");
             assert!(
-                (fly_at + LANDING_FLY_HIGH_DEG).abs() < 1e-9,
+                fly_at.abs() <= LANDING_FLY_HIGH_DEG + 1e-9,
                 "{look}: {fly_at}"
             );
         }

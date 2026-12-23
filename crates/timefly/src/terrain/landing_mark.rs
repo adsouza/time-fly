@@ -347,23 +347,27 @@ mod tests {
     #[test]
     fn hovering_the_eye_drops_and_pulls_back_until_the_ring_and_the_fly_both_show() {
         use crate::fly_camera::{MAX_PITCH_DEG, START_PITCH_DEG, chase_look_pitch_deg};
-        use timefly_core::flight::landing::LANDING_VIEW_LOW_DEG;
+        use timefly_core::flight::landing::{LANDING_FLY_HIGH_DEG, LANDING_VIEW_LOW_DEG};
         let half_view = f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0;
         // At the start pitch and looking up to the horizon and past it; high up, and low down
-        // while the ring fades below the treetops: both stay in view, and the view looks where
-        // its pitch says (the eye moves, never the look).
+        // while the ring fades below the treetops: both stay in view, the fly near its centre,
+        // and the view looks where its pitch says (the eye moves, never the look). Only at the
+        // start pitch does the ring clear the HUD too: tilted higher, an eye kept above the fly
+        // can't bring it up that far.
         for pitch in [-START_PITCH_DEG, -10.0, MAX_PITCH_DEG] {
             for agl in [8_000.0, 25.0, 15.0, 11.0] {
                 let mut a = app(agl, (0.0, 0.0), (0.0, 0.0));
                 a.world_mut().resource_mut::<FlyState>().pitch = pitch.to_radians();
                 let (ring, fly, look) = seen_after(&mut a, 180);
                 let what = format!("pitch {pitch}, {agl} m");
+                let lowest = if pitch == -START_PITCH_DEG {
+                    LANDING_VIEW_LOW_DEG + 1.0
+                } else {
+                    half_view - 1.0
+                };
+                assert!(ring <= lowest, "{what}: ring {ring}° below");
                 assert!(
-                    ring <= LANDING_VIEW_LOW_DEG + 1.0,
-                    "{what}: ring {ring}° below"
-                );
-                assert!(
-                    fly.abs() < half_view - 1.0,
+                    fly.abs() <= LANDING_FLY_HIGH_DEG + 0.1,
                     "{what}: fly {fly}° off the centre"
                 );
                 let want = chase_look_pitch_deg(pitch.to_radians());

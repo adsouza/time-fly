@@ -41,7 +41,14 @@ impl Plugin for AirportsPlugin {
 
 /// A flat slab between a root and a tip edge, `thick` across `up`. Edges run
 /// back from their leading points along -X by their chords.
-fn panel(b: &mut Builder, root: Vec3, tip: Vec3, chords: (f32, f32), thick: f32, up: Vec3) {
+pub(crate) fn panel(
+    b: &mut Builder,
+    root: Vec3,
+    tip: Vec3,
+    chords: (f32, f32),
+    thick: f32,
+    up: Vec3,
+) {
     let c = [
         root,
         root - Vec3::X * chords.0,
@@ -684,11 +691,11 @@ struct Scene {
     material: Option<Handle<StandardMaterial>>,
 }
 #[derive(Component)]
-struct Propeller;
+pub(crate) struct Propeller;
 /// An aircraft on its stand: its propellers stand still.
 #[derive(Component)]
 struct Parked;
-fn propeller() -> Mesh {
+pub(crate) fn propeller() -> Mesh {
     let mut b = Builder::default();
     b.cuboid(Vec3::ZERO, Vec3::new(0.08, 2.25, 0.13), Quat::IDENTITY);
     coloured_mesh([(b, [48, 40, 34])])

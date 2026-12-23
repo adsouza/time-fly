@@ -5,11 +5,11 @@
 # ///
 """Bake how many people live in each modern city footprint (`data/culture/cities/ghsl_people.json`).
 
-The footprints (`ghsl_E1990.bin`, `ghsl_E2020.bin`, made by `tools/bakers/bake_ghsl_cities.py`)
+The footprints (`ghsl_E1975.bin`, `ghsl_E1990.bin`, `ghsl_E2020.bin`, made by `tools/bakers/bake_ghsl_cities.py`)
 give each city's built cells. This sums the European Commission JRC's Global Human Settlement
 Layer population grid (GHS-POP R2023A, WGS84 at 3 arcseconds, CC BY 4.0) over them: each 3″
 pixel's people go to the footprint cell its centre falls in, and count where that cell is
-built. The 1990 footprints take the 1990 population; the 2020 footprints, which the game
+built. The 1975 and 1990 footprints take their own year's; the 2020 footprints, which the game
 draws at the Present stop, take the 2025 population.
 
 The game divides these people by the footprint's area for its density
@@ -19,14 +19,14 @@ Houston's suburbs keep their gardens.
 
     uv run --script tools/bakers/bake_ghsl_people.py data/culture/cities OUT [CACHE_DIR]
 
-Tiles (10 degrees square, up to about 90 MB) are fetched from jeodpp.jrc.ec.europa.eu into
-CACHE_DIR/E<epoch> unless already there; four tiles are read at once. With GHSL_EPOCHS
-(footprint epochs, comma-separated, e.g. 1990), only those epochs are counted again; the others
-keep their counts from the OUT already there (a re-baked 1990 footprint file without fetching
-the 2025 population).
+Each population epoch is one 9 GB file in the JRC's public Amazon bucket
+(https://registry.opendata.aws/ghs-pop/); only the blocks a city needs are read from it, four
+cities at once, or from a copy of the file in CACHE_DIR. With GHSL_EPOCHS (footprint epochs,
+comma-separated, e.g. 1990), only those epochs are counted again; the others keep their counts
+from the OUT already there.
 
-Output: {"version", "why", "source", "epochs": {"1990": {"population": 1990, "cities":
-[[name, lat, lon, people], ...]}, "2020": {...}}}, the cities in the footprint file's order.
+Output: {"version", "why", "source", "epochs": {"1975": {"population": 1975, "cities":
+[[name, lat, lon, people], ...]}, "1990": {...}, "2020": {...}}}, the cities in the footprint file's order.
 """
 
 import json
@@ -34,8 +34,6 @@ import math
 import os
 import struct
 import sys
-import tempfile
-import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -51,9 +49,9 @@ if _BAKE not in sys.path:
 from timefly_bake.log import configure, traced
 
 M_PER_DEG = 111_195.0
-BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A"
+BASE = "https://s3.eu-central-1.amazonaws.com/jrc-ghsl/ghs-pop/r2023a/4326/3asec"
 # Footprint epoch -> population epoch.
-EPOCHS = {1990: 1990, 2020: 2025}
+EPOCHS = {1975: 1975, 1990: 1990, 2020: 2025}
 SOURCE = (
     "Schiavina M., Freire S., Carioli A., MacManus K. (2023): GHS-POP R2023A - GHS population "
     "grid multitemporal (1975-2030). European Commission, Joint Research Centre (JRC). "
@@ -62,20 +60,12 @@ SOURCE = (
 
 
 @traced
-def tile_of(lat, lon):
-    """The (row, column) of the 10-degree tile holding (lat, lon); rows count down from 89.1 N."""
-    return int((89.0996 - lat) // 10) + 1, int((lon + 180.0079) // 10) + 1
-
-
-@traced
-def tile_name(epoch, r, c):
-    return f"GHS_POP_E{epoch}_GLOBE_R2023A_4326_3ss_V1_0_R{r}_C{c}"
-
-
-@traced
-def tile_url(epoch, r, c):
-    name = f"GHS_POP_E{epoch}_GLOBE_R2023A_4326_3ss"
-    return f"{BASE}/{name}/V1-0/tiles/{tile_name(epoch, r, c)}.zip"
+def source_of(epoch, cache):
+    """What rasterio opens for `epoch`: its file in `cache` if it is there, else the JRC's."""
+    name = f"GHS_POP_E{epoch}_GLOBE_R2023A_4326_3ss_V1_0.tif"
+    if cache and (Path(cache) / name).exists():
+        return str(Path(cache) / name)
+    return f"/vsicurl/{BASE}/{epoch}/{name}"
 
 
 @traced
@@ -109,59 +99,39 @@ def box(city):
 
 
 @traced
-def fetch(epoch, tile, cache):
-    path = Path(cache) / f"E{epoch}" / f"R{tile[0]}_C{tile[1]}.zip"
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        for attempt in range(5):
-            try:
-                urllib.request.urlretrieve(tile_url(epoch, *tile), f"{path}.part")
-                os.replace(f"{path}.part", path)
-                break
-            except OSError:
-                if attempt == 4:
-                    raise
-    return path
-
-
-@traced
-def tile_people(job):
-    """The people of each city (by index) that `tile` holds within the city's built cells."""
-    epoch, tile, cities, cache = job
-    path = fetch(epoch, tile, cache)
-    out = {}
-    with rasterio.open(f"zip://{path}!/{tile_name(epoch, *tile)}.tif") as ds:
+def people_of(job):
+    """The people living in `city`'s built cells, from the population file `source`."""
+    city, source = job
+    _, lat, lon, cell_m, half, cells = city
+    # Without this, opening a file in the bucket lists its whole directory first.
+    with (
+        rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY=8),
+        rasterio.open(source) as ds,
+    ):
         left, bottom, right, top = ds.bounds
-        for index, city in cities:
-            _, lat, lon, cell_m, half, cells = city
-            w, s, e, n = box(city)
-            w, s, e, n = max(w, left), max(s, bottom), min(e, right), min(n, top)
-            if w >= e or s >= n:
-                continue
-            win = (
-                rasterio.windows.from_bounds(w, s, e, n, ds.transform)
-                .round_offsets()
-                .round_lengths()
-            )
-            data = ds.read(1, window=win).astype(np.float64)
-            if data.size == 0:
-                continue
-            data[~np.isfinite(data) | (data < 0)] = 0.0
-            t = ds.window_transform(win)
-            rows, cols = data.shape
-            lons = t.c + (np.arange(cols) + 0.5) * t.a
-            lats = t.f + (np.arange(rows) + 0.5) * t.e
-            x = (lons - lon) * math.cos(math.radians(lat)) * M_PER_DEG
-            z = -(lats - lat) * M_PER_DEG
-            i = np.floor(x / cell_m + half).astype(int)
-            j = np.floor(z / cell_m + half).astype(int)
-            side = 2 * half
-            ii, jj = np.meshgrid(i, j)
-            ok = (ii >= 0) & (jj >= 0) & (ii < side) & (jj < side)
-            built = np.zeros(data.shape, bool)
-            built[ok] = cells[jj[ok], ii[ok]] > 0
-            out[index] = out.get(index, 0.0) + float(data[built].sum())
-    return out
+        w, s, e, n = box(city)
+        w, s, e, n = max(w, left), max(s, bottom), min(e, right), min(n, top)
+        if w >= e or s >= n:
+            return 0.0
+        win = (
+            rasterio.windows.from_bounds(w, s, e, n, ds.transform).round_offsets().round_lengths()
+        )
+        data = ds.read(1, window=win).astype(np.float64)
+        t = ds.window_transform(win)
+    data[~np.isfinite(data) | (data < 0)] = 0.0
+    rows, cols = data.shape
+    lons = t.c + (np.arange(cols) + 0.5) * t.a
+    lats = t.f + (np.arange(rows) + 0.5) * t.e
+    x = (lons - lon) * math.cos(math.radians(lat)) * M_PER_DEG
+    z = -(lats - lat) * M_PER_DEG
+    i = np.floor(x / cell_m + half).astype(int)
+    j = np.floor(z / cell_m + half).astype(int)
+    side = 2 * half
+    ii, jj = np.meshgrid(i, j)
+    ok = (ii >= 0) & (jj >= 0) & (ii < side) & (jj < side)
+    built = np.zeros(data.shape, bool)
+    built[ok] = cells[jj[ok], ii[ok]] > 0
+    return float(data[built].sum())
 
 
 @traced
@@ -170,7 +140,7 @@ def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     cities_dir, out_path = Path(sys.argv[1]), Path(sys.argv[2])
-    cache = sys.argv[3] if len(sys.argv) > 3 else tempfile.mkdtemp()
+    cache = sys.argv[3] if len(sys.argv) > 3 else None
     only = os.environ.get("GHSL_EPOCHS")
     epochs = {}
     if only:
@@ -179,22 +149,14 @@ def main():
         if only and str(built) not in only.split(","):
             continue
         cities = read_footprints(cities_dir / f"ghsl_E{built}.bin")
-        tiles = {}
-        for index, city in enumerate(cities):
-            w, s, e, n = box(city)
-            for la in (s, n):
-                for lo in (w, e):
-                    tiles.setdefault(tile_of(la, lo), set()).add(index)
-        jobs = [
-            (pop, tile, [(i, cities[i]) for i in sorted(members)], cache)
-            for tile, members in sorted(tiles.items())
-        ]
-        people = [0.0] * len(cities)
+        source = source_of(pop, cache)
+        people = []
         with ProcessPoolExecutor(4) as pool:
-            for done, part in enumerate(pool.map(tile_people, jobs), 1):
-                for index, n in part.items():
-                    people[index] += n
-                print(f"E{built}: tile {done} of {len(jobs)}", file=sys.stderr)
+            jobs = [(city, source) for city in cities]
+            for n in pool.map(people_of, jobs, chunksize=4):
+                people.append(n)
+                if len(people) % 100 == 0:
+                    print(f"E{built}: {len(people)} of {len(cities)} cities", file=sys.stderr)
         epochs[str(built)] = {
             "population": pop,
             "cities": [
@@ -208,7 +170,7 @@ def main():
             "for the footprint's density. Made by tools/bakers/bake_ghsl_people.py."
         ),
         "source": SOURCE,
-        "epochs": epochs,
+        "epochs": dict(sorted(epochs.items())),
     }
     out_path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n")
 

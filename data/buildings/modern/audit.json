@@ -26950,17 +26950,569 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-namhansanseong": {
+      "first_pack": 4193,
+      "packs": 2,
+      "buildings": 25799,
+      "heights": {
+        "reported": 1862,
+        "floors": 7539,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 16418,
+        "default": 12,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 85,
+        "conflicts": 21,
+        "fitted": 14,
+        "wings": 48
+      }
+    },
+    "model-mireuksa": {
+      "first_pack": 4195,
+      "packs": 1,
+      "buildings": 2788,
+      "heights": {
+        "reported": 2,
+        "floors": 6,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2775,
+        "default": 14
+      },
+      "street_fits": {
+        "large": 90,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 11
+      }
+    },
+    "model-donggureung": {
+      "first_pack": 4196,
+      "packs": 3,
+      "buildings": 34292,
+      "heights": {
+        "reported": 2962,
+        "floors": 355,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 31143,
+        "default": 1,
+        "part_height": 21
+      },
+      "street_fits": {
+        "large": 203,
+        "conflicts": 64,
+        "fitted": 48,
+        "wings": 226
+      }
+    },
+    "model-haeinsa": {
+      "first_pack": 4199,
+      "packs": 1,
+      "buildings": 187,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 182,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-beopjusa": {
+      "first_pack": 4200,
+      "packs": 1,
+      "buildings": 227,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 216,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-hahoe": {
+      "first_pack": 4201,
+      "packs": 1,
+      "buildings": 837,
+      "heights": {
+        "reported": 0,
+        "floors": 147,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 690,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ganghwa-dolmen": {
+      "first_pack": 4202,
+      "packs": 1,
+      "buildings": 2291,
+      "heights": {
+        "reported": 0,
+        "floors": 7,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2284,
+        "default": 19
+      },
+      "street_fits": {
+        "large": 31,
+        "conflicts": 5,
+        "fitted": 5,
+        "wings": 24
+      }
+    },
+    "model-jisan-dong": {
+      "first_pack": 4203,
+      "packs": 1,
+      "buildings": 274,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 273,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 1
+      }
+    },
+    "model-tongmyong": {
+      "first_pack": 4204,
+      "packs": 1,
+      "buildings": 118,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 84,
+        "default": 34
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kaesong": {
+      "first_pack": 4205,
+      "packs": 1,
+      "buildings": 16293,
+      "heights": {
+        "reported": 0,
+        "floors": 33,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 15501,
+        "default": 773
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 17
+      }
+    },
+    "model-kuryong": {
+      "first_pack": 4206,
+      "packs": 1,
+      "buildings": 46,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17,
+        "default": 29
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-erdene-zuu": {
+      "first_pack": 4207,
+      "packs": 1,
+      "buildings": 2488,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2441,
+        "default": 47
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-uushigiin-ovor": {
+      "first_pack": 4208,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bosgo": {
+      "first_pack": 4208,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gol-mod": {
+      "first_pack": 4208,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-miyajima": {
+      "first_pack": 4208,
+      "packs": 1,
+      "buildings": 12661,
+      "heights": {
+        "reported": 8,
+        "floors": 364,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 12291,
+        "default": 12,
+        "podium": 3,
+        "part_floors": 20
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 6,
+        "fitted": 6,
+        "wings": 29
+      }
+    },
+    "model-horyuji": {
+      "first_pack": 4209,
+      "packs": 6,
+      "buildings": 85060,
+      "heights": {
+        "reported": 3064,
+        "floors": 89,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 81966,
+        "default": 15,
+        "part_height": 44
+      },
+      "street_fits": {
+        "large": 199,
+        "conflicts": 32,
+        "fitted": 25,
+        "wings": 121
+      }
+    },
+    "model-nikko": {
+      "first_pack": 4215,
+      "packs": 1,
+      "buildings": 6043,
+      "heights": {
+        "reported": 2,
+        "floors": 76,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5726,
+        "default": 249
+      },
+      "street_fits": {
+        "large": 29,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 14
+      }
+    },
+    "model-hiraizumi": {
+      "first_pack": 4216,
+      "packs": 1,
+      "buildings": 9897,
+      "heights": {
+        "reported": 0,
+        "floors": 104,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9681,
+        "default": 114
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 4
+      }
+    },
+    "model-nachi": {
+      "first_pack": 4217,
+      "packs": 1,
+      "buildings": 2647,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2629,
+        "default": 16
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-asuka": {
+      "first_pack": 4218,
+      "packs": 2,
+      "buildings": 31706,
+      "heights": {
+        "reported": 1,
+        "floors": 171,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 31539,
+        "default": 36
+      },
+      "street_fits": {
+        "large": 73,
+        "conflicts": 14,
+        "fitted": 11,
+        "wings": 52
+      }
+    },
+    "model-munakata": {
+      "first_pack": 4220,
+      "packs": 1,
+      "buildings": 8599,
+      "heights": {
+        "reported": 0,
+        "floors": 40,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 8592,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 27,
+        "conflicts": 10,
+        "fitted": 9,
+        "wings": 47
+      }
+    },
+    "model-shuri": {
+      "first_pack": 4221,
+      "packs": 6,
+      "buildings": 84292,
+      "heights": {
+        "reported": 199,
+        "floors": 7037,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 77223,
+        "default": 1,
+        "podium": 66,
+        "part_height": 5,
+        "part_floors": 79
+      },
+      "street_fits": {
+        "large": 296,
+        "conflicts": 69,
+        "fitted": 52,
+        "wings": 290
+      }
+    },
+    "model-aomori": {
+      "first_pack": 4227,
+      "packs": 4,
+      "buildings": 55329,
+      "heights": {
+        "reported": 0,
+        "floors": 37,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 55475,
+        "default": 26,
+        "part_floors": 48
+      },
+      "street_fits": {
+        "large": 194,
+        "conflicts": 62,
+        "fitted": 51,
+        "wings": 262
+      }
+    },
+    "model-hiroshima": {
+      "first_pack": 4231,
+      "packs": 7,
+      "buildings": 99113,
+      "heights": {
+        "reported": 23143,
+        "floors": 3354,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 72015,
+        "default": 0,
+        "podium": 93,
+        "part_height": 1382,
+        "part_floors": 173
+      },
+      "street_fits": {
+        "large": 339,
+        "conflicts": 56,
+        "fitted": 34,
+        "wings": 152
+      }
+    },
+    "model-shirakawa-go": {
+      "first_pack": 4238,
+      "packs": 1,
+      "buildings": 906,
+      "heights": {
+        "reported": 0,
+        "floors": 46,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 854,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-tomioka": {
+      "first_pack": 4239,
+      "packs": 3,
+      "buildings": 34493,
+      "heights": {
+        "reported": 0,
+        "floors": 301,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 34191,
+        "default": 58
+      },
+      "street_fits": {
+        "large": 101,
+        "conflicts": 20,
+        "fitted": 16,
+        "wings": 73
+      }
+    },
+    "model-nagasaki": {
+      "first_pack": 4242,
+      "packs": 4,
+      "buildings": 59604,
+      "heights": {
+        "reported": 14,
+        "floors": 241,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 59418,
+        "default": 38
+      },
+      "street_fits": {
+        "large": 145,
+        "conflicts": 35,
+        "fitted": 28,
+        "wings": 135
+      }
+    },
+    "model-iwami": {
+      "first_pack": 4246,
+      "packs": 1,
+      "buildings": 2016,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2002,
+        "default": 15
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-sado": {
+      "first_pack": 4247,
+      "packs": 1,
+      "buildings": 5879,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 5862,
+        "default": 30
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 6,
+        "fitted": 4,
+        "wings": 18
+      }
+    },
+    "model-hashima": {
+      "first_pack": 4248,
+      "packs": 1,
+      "buildings": 1850,
+      "heights": {
+        "reported": 42,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 1802,
+        "default": 6
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 54747064,
-  "records": 55687937,
-  "bytes": 481614325,
+  "buildings": 55332799,
+  "records": 56275990,
+  "bytes": 486608889,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 313946,
-    "conflicts": 114868,
-    "fitted": 87071,
-    "wings": 406420
+    "large": 315907,
+    "conflicts": 115285,
+    "fitted": 87387,
+    "wings": 407948
   }
 }

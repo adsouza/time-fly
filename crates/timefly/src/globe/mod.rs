@@ -10,6 +10,7 @@
 //! The systems gather → decide → apply: [`globe_view`], [`selection_change`] and
 //! [`next_render_status`] are the pure decisions.
 
+mod build;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod capture;
 pub mod clip;

@@ -7,7 +7,12 @@ use bevy::{
 };
 use std::{io, sync::LazyLock};
 use timefly_core::{
-    culture::political::{BorderStyle, CaptionTile, GlobeBorders, cell, has_regional_history},
+    culture::{
+        districts::{self, DistrictTile},
+        political::{
+            BorderStyle, CaptionTile, GlobeBorders, LocationCaption, cell, has_regional_history,
+        },
+    },
     deep_time::YearsBp,
     geo::{geo_to_render, latlon_to_geo},
     region::tiles::TileSet,
@@ -29,10 +34,15 @@ static CELLS: LazyLock<Vec<(u16, f64, f64)>> = LazyLock::new(|| {
 
 #[derive(Asset, TypePath)]
 pub(crate) struct Tile(CaptionTile);
+/// Today's districts in one cell, which a close caption adds where the survey has none.
+#[derive(Asset, TypePath)]
+struct Districts(DistrictTile);
 #[derive(Asset, TypePath)]
 struct Borders(GlobeBorders);
 #[derive(TypePath, Default)]
 struct TileLoader;
+#[derive(TypePath, Default)]
+struct DistrictLoader;
 #[derive(TypePath, Default)]
 struct BorderLoader;
 
@@ -53,6 +63,26 @@ impl AssetLoader for TileLoader {
     }
     fn extensions(&self) -> &[&str] {
         &["opm"]
+    }
+}
+
+impl AssetLoader for DistrictLoader {
+    type Asset = Districts;
+    type Settings = ();
+    type Error = io::Error;
+    #[tracing::instrument(level = "debug", skip_all, err)]
+    async fn load(
+        &self,
+        reader: &mut dyn Reader,
+        _: &(),
+        _: &mut LoadContext<'_>,
+    ) -> io::Result<Districts> {
+        let mut bytes = Vec::new();
+        reader.read_to_end(&mut bytes).await?;
+        Ok(Districts(DistrictTile::decode(&bytes)?))
+    }
+    fn extensions(&self) -> &[&str] {
+        &["tdp"]
     }
 }
 
@@ -81,6 +111,8 @@ pub(crate) struct PoliticalMap {
     pub(crate) language: String,
     show_borders: bool,
     tile: Option<((u16, u16), Handle<Tile>)>,
+    /// The pack of today's districts under a close view, by its number.
+    districts: Option<(usize, Handle<Districts>)>,
     globe: Option<Handle<Borders>>,
 }
 
@@ -101,26 +133,27 @@ fn update_flight_caption(
     fly: Res<FlyPlace>,
     map: Res<PoliticalMap>,
     tiles: Res<Assets<Tile>>,
+    districts: Res<Assets<Districts>>,
     time: Res<Time<Real>>,
-    mut previous: Local<Option<(f64, f64, f64, bool)>>,
-    mut last: Local<f64>,
+    mut last: Local<(Option<CaptionKey>, f64)>,
     mut caption: ResMut<FlightCaption>,
 ) {
     let current = fly.0.and_then(|p| Some((p, tile_under(&map, &tiles, p)?)));
     let Some((p, tile)) = current else {
-        if previous.take().is_some() {
+        if last.0.take().is_some() {
             *caption = FlightCaption::default();
         }
         return;
     };
-    let local = p.world == ShotWorld::Region || p.altitude_m < 2_500_000.;
-    let key = (p.lon_deg, p.lat_deg, p.era_years, local);
+    let local = close(p);
+    let today = districts_under(&map, &districts, p);
+    let detail = u8::from(local) + u8::from(today.is_some());
+    let key = (p.lon_deg, p.lat_deg, p.era_years, detail);
     let now = time.elapsed_secs_f64();
-    if caption_is_current(*previous, key, now - *last) {
+    if caption_is_current(last.0, key, now - last.1) {
         return;
     }
-    *last = now;
-    *previous = Some(key);
+    *last = (Some(key), now);
     let geo = tile.0.at(
         p.lon_deg,
         p.lat_deg,
@@ -128,6 +161,7 @@ fn update_flight_caption(
         &map.language,
         local,
     );
+    let geo = with_districts(geo, today, p);
     let (jurisdictions, history) = geo.lines();
     *caption = FlightCaption {
         place: geo.place,
@@ -143,17 +177,47 @@ fn tile_under<'a>(map: &PoliticalMap, tiles: &'a Assets<Tile>, p: Place) -> Opti
     tiles.get(h)
 }
 
-/// Whether the caption read at `previous` (longitude, latitude, era, local) still stands at
+/// Whether the fly is low enough for a caption to name local divisions.
+fn close(p: Place) -> bool {
+    p.world == ShotWorld::Region || p.altitude_m < 2_500_000.
+}
+
+/// The number of the pack of today's districts that a caption at `p` reads, if it reads one.
+fn district_pack(map: &PoliticalMap, p: Place) -> Option<usize> {
+    close(p).then_some(())?;
+    let year = YearsBp(p.era_years).date();
+    districts::pack(cell(p.lon_deg, p.lat_deg), year, &map.language)
+}
+
+/// Today's districts under `p`, once their pack has loaded.
+fn districts_under<'a>(
+    map: &PoliticalMap,
+    packs: &'a Assets<Districts>,
+    p: Place,
+) -> Option<&'a DistrictTile> {
+    let (number, h) = map.districts.as_ref()?;
+    (Some(*number) == district_pack(map, p)).then_some(())?;
+    packs.get(h).map(|d| &d.0)
+}
+
+fn with_districts(geo: LocationCaption, today: Option<&DistrictTile>, p: Place) -> LocationCaption {
+    match today {
+        Some(tile) => tile.fill(geo, p.lon_deg, p.lat_deg, YearsBp(p.era_years).date()),
+        None => geo,
+    }
+}
+
+/// Where and how a caption was read: longitude, latitude, era, and detail (0 from high up, 1
+/// close, 2 close with today's districts).
+type CaptionKey = (f64, f64, f64, u8);
+
+/// Whether the caption read at `previous` still stands at
 /// `key`: the same spot, or the same cell, era and detail read under `since_s` (s) ago.
-fn caption_is_current(
-    previous: Option<(f64, f64, f64, bool)>,
-    key: (f64, f64, f64, bool),
-    since_s: f64,
-) -> bool {
-    let (lon, lat, era, local) = key;
+fn caption_is_current(previous: Option<CaptionKey>, key: CaptionKey, since_s: f64) -> bool {
+    let (lon, lat, era, detail) = key;
     previous == Some(key)
-        || previous.is_some_and(|(x, y, age, l)| {
-            age == era && l == local && cell(x, y) == cell(lon, lat) && since_s < 0.25
+        || previous.is_some_and(|(x, y, age, d)| {
+            age == era && d == detail && cell(x, y) == cell(lon, lat) && since_s < 0.25
         })
 }
 
@@ -178,8 +242,10 @@ impl Plugin for PoliticalMapPlugin {
     #[tracing::instrument(name = "PoliticalMapPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
         app.init_asset::<Tile>()
+            .init_asset::<Districts>()
             .init_asset::<Borders>()
             .init_asset_loader::<TileLoader>()
+            .init_asset_loader::<DistrictLoader>()
             .init_asset_loader::<BorderLoader>()
             .init_resource::<PoliticalMap>()
             .init_resource::<FlightCaption>()
@@ -190,6 +256,7 @@ impl Plugin for PoliticalMapPlugin {
                 PostUpdate,
                 (
                     request_map,
+                    request_districts,
                     retry_map,
                     update_flight_caption.in_set(PoliticalCaptionUpdate),
                     build_lines,
@@ -211,12 +278,16 @@ fn toggle_borders(keys: Res<ButtonInput<Key>>, fly: Res<FlyPlace>, mut map: ResM
 }
 
 fn map_path(file: &str) -> String {
+    pack_path(&format!("ohm-political/{file}"))
+}
+
+fn pack_path(file: &str) -> String {
     let prefix = if cfg!(target_arch = "wasm32") {
         "ohm://"
     } else {
         ""
     };
-    format!("{prefix}ohm-political/{file}")
+    format!("{prefix}{file}")
 }
 
 fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<PoliticalMap>) {
@@ -239,6 +310,24 @@ fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<P
     }
 }
 
+/// Loads today's districts under a close view of a modern stop. The caption shows the survey's own
+/// line until they arrive.
+fn request_districts(
+    place: Res<FlyPlace>,
+    server: Res<AssetServer>,
+    mut map: ResMut<PoliticalMap>,
+) {
+    let place = place.0.filter(|p| !p.in_a_past_frame());
+    let wanted = place.and_then(|p| district_pack(&map, p));
+    if map.districts.as_ref().map(|(number, _)| *number) == wanted {
+        return;
+    }
+    map.districts = wanted.map(|number| {
+        let path = pack_path(&format!("today-districts/{number}.tdp"));
+        (number, server.load(path))
+    });
+}
+
 /// Asks again for a survey that failed for a passing reason: without it the borders and names stay
 /// off, and nothing else waits for it.
 fn retry_map(
@@ -249,6 +338,7 @@ fn retry_map(
 ) {
     let now_s = time.elapsed_secs_f64();
     late.retry(&server, map.tile.iter().map(|(_, tile)| tile), now_s);
+    late.retry(&server, map.districts.iter().map(|(_, pack)| pack), now_s);
     late.retry(&server, map.globe.iter(), now_s);
 }
 
@@ -610,26 +700,14 @@ mod tests {
 
     #[test]
     fn a_caption_stands_at_its_spot_and_briefly_within_its_cell() {
-        let key = (12.37, 51.34, 36., true);
+        let key = (12.37, 51.34, 36., 1);
         assert!(caption_is_current(Some(key), key, 10.));
-        let nudged = (12.38, 51.34, 36., true);
+        let nudged = (12.38, 51.34, 36., 1);
         assert!(caption_is_current(Some(key), nudged, 0.1));
         assert!(!caption_is_current(Some(key), nudged, 0.3));
-        assert!(!caption_is_current(
-            Some(key),
-            (12.38, 51.34, 136., true),
-            0.1
-        ));
-        assert!(!caption_is_current(
-            Some(key),
-            (12.38, 51.34, 36., false),
-            0.1
-        ));
-        assert!(!caption_is_current(
-            Some(key),
-            (30.0, 51.34, 36., true),
-            0.1
-        ));
+        assert!(!caption_is_current(Some(key), (12.38, 51.34, 136., 1), 0.1));
+        assert!(!caption_is_current(Some(key), (12.38, 51.34, 36., 0), 0.1));
+        assert!(!caption_is_current(Some(key), (30.0, 51.34, 36., 1), 0.1));
         assert!(!caption_is_current(None, key, 0.0));
     }
 
@@ -664,6 +742,7 @@ mod tests {
         ));
         let mut app = App::new();
         app.insert_resource(tiles)
+            .init_resource::<Assets<Districts>>()
             .init_resource::<Time<Real>>()
             .init_resource::<FlightCaption>()
             .insert_resource(PoliticalMap {
@@ -691,6 +770,59 @@ mod tests {
             (caption.place.clone(), caption.jurisdictions.as_str()),
             (None, "")
         );
+    }
+
+    #[test]
+    fn a_close_caption_opens_with_the_district_once_its_pack_loads() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+        let suzhou = Place {
+            lat_deg: 31.31,
+            lon_deg: 120.62,
+            era_years: 0.,
+            ..leipzig(ShotWorld::Region, 500.)
+        };
+        let key = cell(suzhou.lon_deg, suzhou.lat_deg);
+        let mut tiles = Assets::<Tile>::default();
+        let survey = std::fs::read(assets.join(format!("ohm-political/{}-{}.opm", key.0, key.1)))
+            .expect("fetch historical packs with packaging/fetch_historical.py");
+        let tile = tiles.add(Tile(CaptionTile::decode(&survey).unwrap()));
+        let mut map = PoliticalMap {
+            language: "en".into(),
+            tile: Some((key, tile)),
+            ..default()
+        };
+        let number = district_pack(&map, suzhou).unwrap();
+        let packs = Assets::<Districts>::default();
+        let handle = packs.reserve_handle();
+        map.districts = Some((number, handle.clone()));
+        let high = Place {
+            altitude_m: 3_000_000.,
+            ..leipzig(ShotWorld::Globe, 0.)
+        };
+        assert_eq!(district_pack(&map, high), None);
+        let mut app = App::new();
+        app.insert_resource(tiles)
+            .insert_resource(packs)
+            .init_resource::<Time<Real>>()
+            .init_resource::<FlightCaption>()
+            .insert_resource(map)
+            .insert_resource(FlyPlace(Some(suzhou)))
+            .add_systems(Update, update_flight_caption);
+        let line = |app: &App| {
+            app.world()
+                .resource::<FlightCaption>()
+                .jurisdictions
+                .clone()
+        };
+        app.update();
+        assert_eq!(line(&app), "Jiangsu · China");
+        let pack = std::fs::read(assets.join(format!("today-districts/{number}.tdp")))
+            .expect("fetch modern packs with packaging/fetch_historical.py");
+        let districts = Districts(DistrictTile::decode(&pack).unwrap());
+        let mut packs = app.world_mut().resource_mut::<Assets<Districts>>();
+        packs.insert(&handle, districts).unwrap();
+        app.update();
+        assert_eq!(line(&app), "Suzhou · Jiangsu · China");
     }
 
     #[test]

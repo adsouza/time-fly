@@ -936,6 +936,9 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                         })
                 });
             }
+            if k == 0 {
+                builder.yield_to_channels();
+            }
             self.rivers[k] = Some(builder.finish());
         }
         done

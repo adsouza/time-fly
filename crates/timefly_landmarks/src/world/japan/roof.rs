@@ -5,29 +5,32 @@ use super::*;
 use crate::geometry::Builder;
 
 /// Grey fired tiles.
-pub(super) const TILES: Colour = [94, 99, 104];
+pub(in crate::world) const TILES: Colour = [94, 99, 104];
 
 /// The weathered lattice that closes a hall's gable.
 const LATTICE: Colour = [128, 114, 96];
 
 /// What a roof is laid in.
 #[derive(Clone, Copy)]
-pub(super) struct Cover {
+pub(in crate::world) struct Cover {
     pub tile: Colour,
     /// The gable ends' faces.
     pub gable: Colour,
     /// The barge boards, ridge ends and finials.
     pub trim: Colour,
+    /// What its planes are covered with: fired tiles, or bark.
+    pub laid: Finish,
     pub lod: Lod,
 }
 
 impl Cover {
     /// A hall's: grey tiles, and gables behind a timber lattice.
-    pub(super) fn plain(lod: Lod) -> Self {
+    pub(in crate::world) fn plain(lod: Lod) -> Self {
         Cover {
             tile: TILES,
             gable: LATTICE,
             trim: PLASTER,
+            laid: Finish::RoofTile,
             lod,
         }
     }
@@ -41,7 +44,7 @@ const FLARE: f32 = 0.22;
 
 /// A roof plane's ring from `outer` (half sizes at `y`) in to `inner` at `top`, hollow in
 /// section as tiles hang, with its eaves' edge and underside.
-pub(super) fn skirt(m: &mut Model, c: Cover, outer: Vec2, y: f32, inner: Vec2, top: f32) {
+pub(in crate::world) fn skirt(m: &mut Model, c: Cover, outer: Vec2, y: f32, inner: Vec2, top: f32) {
     let lift = (outer - inner).min_element() * FLARE * 0.5;
     let mid = (outer.lerp(inner, 0.5), y + (top - y) * 0.4);
     let rings = if c.full() {
@@ -49,7 +52,7 @@ pub(super) fn skirt(m: &mut Model, c: Cover, outer: Vec2, y: f32, inner: Vec2, t
     } else {
         vec![(outer, y), (inner, top)]
     };
-    finished(m, Finish::RoofTile, |m| {
+    finished(m, c.laid, |m| {
         let part = m.part(c.tile);
         for (k, w) in rings.windows(2).enumerate() {
             let up = if k == 0 && c.full() { lift } else { 0. };
@@ -128,14 +131,21 @@ fn four(part: &mut Builder, (a, y): (Vec2, f32), (b, top): (Vec2, f32), lift: f3
 }
 
 /// A hip-and-gable roof over walls of `size`, its eaves `over` out at `y`, its ridge at `top`.
-pub(super) fn hip_and_gable(m: &mut Model, c: Cover, size: Vec2, y: f32, over: f32, top: f32) {
+pub(in crate::world) fn hip_and_gable(
+    m: &mut Model,
+    c: Cover,
+    size: Vec2,
+    y: f32,
+    over: f32,
+    top: f32,
+) {
     let half = size * 0.5;
     let outer = half + Vec2::splat(over);
     let brow = Vec2::new(half.x * 0.84, outer.y * 0.52);
     let y1 = y + (top - y) * 0.42;
     skirt(m, c, outer, y, brow, y1);
     let ridge = brow.x + over * 0.25;
-    finished(m, Finish::RoofTile, |m| {
+    finished(m, c.laid, |m| {
         let part = m.part(c.tile);
         for z in [-1., 1.] {
             let quad = [
@@ -201,7 +211,14 @@ const BOWED: [(f32, f32); 9] = [
 
 /// A dormer gable: its foot's middle at `at`, facing `turn` (radians from `+x` toward `+z`),
 /// `size` wide, high and deep.
-pub(super) fn gable(m: &mut Model, c: Cover, at: Vec3, turn: f32, size: Vec3, bowed: bool) {
+pub(in crate::world) fn gable(
+    m: &mut Model,
+    c: Cover,
+    at: Vec3,
+    turn: f32,
+    size: Vec3,
+    bowed: bool,
+) {
     let line: &[(f32, f32)] = if bowed && c.full() { &BOWED } else { &PEAK };
     let (out, side) = (Vec2::from_angle(turn), Vec2::from_angle(turn).perp());
     let place =
@@ -243,7 +260,7 @@ pub(super) fn gable(m: &mut Model, c: Cover, at: Vec3, turn: f32, size: Vec3, bo
 
 /// A row of `n` barred windows along each long side (`x`) and `k` along each short one, their
 /// middles at `y`, on walls of `size`.
-pub(super) fn windows(
+pub(in crate::world) fn windows(
     m: &mut Model,
     c: [Colour; 2],
     size: Vec2,

@@ -102,6 +102,14 @@ pub trait CoarseField: Sync {
         self.sample(era_dir)
     }
 
+    /// The field for a reader whose samples lie tens of kilometres apart (the globe's paint):
+    /// the overview's surface without the work that only close samples share. A field whose
+    /// [`sample_overview`](Self::sample_overview) prepares a finer lattice round each sample
+    /// overrides it.
+    fn sample_sparse(&self, era_dir: RenderDir) -> CoarseSample {
+        self.sample_overview(era_dir)
+    }
+
     /// Vertical displacement of today's coast relative to the era's sea level (m).
     /// Fields without modern geographic data leave ocean classification to the pass.
     fn coast_shift_m(&self, _dir: RenderDir, _anomaly_m: f64) -> Option<f64> {
@@ -245,6 +253,13 @@ impl CoarseField for CrossfadeField<'_> {
         )
     }
 
+    fn sample_sparse(&self, era_dir: RenderDir) -> CoarseSample {
+        self.blend(
+            self.recent.sample_sparse(era_dir),
+            self.deep.sample_sparse(era_dir),
+        )
+    }
+
     fn source_spacing_m(&self) -> f64 {
         if self.deep_weight < 0.5 {
             self.recent.source_spacing_m()
@@ -308,6 +323,14 @@ impl CoarseField for SnapshotField<'_> {
             SnapshotField::Recent(f) => f.sample_overview(era_dir),
             SnapshotField::Deep(f) => f.sample_overview(era_dir),
             SnapshotField::Bridge(f) => f.sample_overview(era_dir),
+        }
+    }
+
+    fn sample_sparse(&self, era_dir: RenderDir) -> CoarseSample {
+        match self {
+            SnapshotField::Recent(f) => f.sample_sparse(era_dir),
+            SnapshotField::Deep(f) => f.sample_sparse(era_dir),
+            SnapshotField::Bridge(f) => f.sample_sparse(era_dir),
         }
     }
 

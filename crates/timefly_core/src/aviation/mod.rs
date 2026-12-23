@@ -1,5 +1,6 @@
-//! Dated landing areas, the aircraft that use them and their schedules. All
-//! distances are metres.
+//! Dated landing areas, the aircraft that use them and their schedules, and the airships.
+//! All distances are metres.
+pub mod airships;
 mod fleet;
 mod schedule;
 pub use fleet::{Airframe, Engines, Fleet, Gear, Model, Region, Tail, Tier, Wake, Wing};

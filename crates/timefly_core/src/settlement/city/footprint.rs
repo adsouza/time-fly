@@ -143,6 +143,9 @@ pub struct CityFootprint {
     /// Its streets' style at the footprint's date: the side its traffic keeps to and its
     /// signals' mounting ([`super::street_detail::country_style`]).
     pub street_style: super::street_detail::Style,
+    /// Whether its country's modern cities have garden suburbs
+    /// ([`super::fabric::builds_garden_suburbs`]).
+    pub garden_suburbs: bool,
 }
 
 impl CityFootprint {
@@ -602,7 +605,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         let area = dated.built_cells() as f64 * city.cell_m.powi(2);
         mapped.push((area, dated.id, fp));
     }
-    // The narrower survey owns shared ground. GHSL takes precedence at its two epochs.
+    // The narrower survey owns shared ground. GHSL takes precedence from its first epoch on.
     if mapped.is_empty() && atlas.is_empty() {
         return existing;
     }
@@ -761,6 +764,7 @@ fn mapped_footprint(
         towers,
         atlas: [None; 2],
         street_style: street_style_near(&c.name, c.at, age.date()),
+        garden_suburbs: garden_suburbs_near(c.at),
     })
 }
 
@@ -789,6 +793,16 @@ fn street_style_near(name: &str, at: [f64; 2], year: YearCe) -> super::street_de
         .map_or_else(Default::default, |c| {
             super::street_detail::country_style(name, &c.country, year)
         })
+}
+
+/// Whether the modern cities round `at` (`[lat, lon]`) have garden suburbs: the country of the
+/// nearest recorded city, however far it is.
+fn garden_suburbs_near(at: [f64; 2]) -> bool {
+    let here = latlon_to_geo(at[0], at[1]).0;
+    crate::settlement::recorded::shipped_cities()
+        .iter()
+        .max_by(|a, b| a.centre.0.dot(here).total_cmp(&b.centre.0.dot(here)))
+        .is_some_and(|c| super::fabric::builds_garden_suburbs(&c.country))
 }
 
 /// How far (km) a baked GHSL city looks for the recorded city whose country it takes.
@@ -860,7 +874,7 @@ pub fn garden_suburb_region(grid: &RegionGrid) -> bool {
         .filter(|_| hectares > 0.0)
         .map_or(0.0, |people| (people / hectares).min(MODERN_MAX_PER_HA));
     let per_ha = real.max(density_per_ha(style));
-    super::fabric::garden_suburbs(style, year, per_ha as f32)
+    super::fabric::garden_suburbs(style, year, per_ha as f32) && garden_suburbs_near(city.at)
 }
 
 /// `placed`, then each of `next` on the ground those before it leave ([`uncovered`]).
@@ -1049,6 +1063,7 @@ pub fn footprint_of(
     }
     CityFootprint {
         street_style: super::street_detail::country_style(&city.name, &city.country, age.date()),
+        garden_suburbs: super::fabric::builds_garden_suburbs(&city.country),
         name: city.name_in(age.date()).to_owned(),
         people,
         people_per_ha,
@@ -1425,12 +1440,12 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
         }
     }
     // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]). Not a
-    // garden suburb's in the 1990 epoch: that layer misses much of a leafy suburb even at its
-    // lower cut-off (`tools/bakers/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
+    // garden suburb's in the 1975 and 1990 epochs: those layers miss much of a leafy suburb even
+    // at their lower cut-offs (`tools/bakers/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
     // not parks. Taken for parks, they lost HYDE's built share and grew woods up to the cells'
     // straight edges through Sandy Springs in 1991, lawn beyond.
     let modern = super::ghsl::epoch_for(grid.spec.snapshot.date())
-        .is_some_and(|epoch| epoch.year != 1990 || !garden_suburb_region(grid));
+        .is_some_and(|epoch| epoch.year > 1990 || !garden_suburb_region(grid));
     let enclosed = if modern && footprints.iter().any(|fp| fp.built().next().is_some()) {
         let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
         let wet = |c: u32, r: u32| {

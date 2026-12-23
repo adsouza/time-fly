@@ -10,7 +10,7 @@ use timefly_core::region::noise::hash3;
 use timefly_core::settlement::architecture::{Design, brownstone_share};
 use timefly_core::settlement::city::fabric::{District, Surface};
 use timefly_core::settlement::city::playgrounds::{self, Era, Playground};
-use timefly_core::settlement::city::survey::SurveyGround;
+use timefly_core::settlement::city::survey::{SurveyGround, TODAYS_STREETS_FROM_CE};
 use timefly_core::settlement::city::{civic, water_tower, worship};
 use timefly_core::settlement::layout::{
     FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED,
@@ -394,10 +394,12 @@ pub struct Infill {
     tile: DVec2,
     metres: f64,
     /// Whether the modern survey's own buildings stand (the Present): its tiles are left to
-    /// them. At a past stop they hold none, so the suburb lays its lanes and houses there too:
-    /// at 1991 Mississauga, inside a surveyed window, drew only houses along its few mapped
-    /// roads.
+    /// them. At a past stop they hold none, so the suburb lays its houses there too.
     survey_stands: bool,
+    /// Whether today's mapped streets stand ([`TODAYS_STREETS_FROM_CE`]): in the survey's tiles
+    /// the suburb's houses line them, and it lays no lanes of its own (Toronto 1991 renders,
+    /// 2026-12-23: two street grids lay one over the other).
+    streets_stand: bool,
     streets: std::vec::IntoIter<(DVec2, DVec2, f64)>,
     /// The mapped streets again, for the playground's park to keep off.
     mapped: Vec<(DVec2, DVec2, f64)>,
@@ -437,6 +439,7 @@ impl Infill {
             tile: tile_position(lat, lon),
             metres: 40_030_174. / 16384. * lat.to_radians().cos(),
             survey_stands: present,
+            streets_stand: present || year >= TODAYS_STREETS_FROM_CE,
             lots: Lots {
                 district: d,
                 seed: site.seed,
@@ -475,6 +478,11 @@ impl Infill {
     /// Whether district-local `p` lies in a tile the modern survey's buildings stand in.
     fn surveyed(&self, p: DVec2) -> bool {
         self.survey_stands && surveyed(self.tile + p / self.metres)
+    }
+
+    /// Whether district-local `p` lies in a tile whose streets are today's mapped ones.
+    fn mapped_streets(&self, p: DVec2) -> bool {
+        self.streets_stand && surveyed(self.tile + p / self.metres)
     }
 
     fn prepare_lanes(&mut self) {
@@ -534,7 +542,8 @@ impl Infill {
     fn civic(&mut self, plan: Plan) -> Vec<OrientedRect> {
         let mut lanes = Vec::new();
         plan.lanes(self.lots.district.side_m(), |a, b, head| {
-            if !head && self.lots.inside((a + b) * 0.5) {
+            let mid = (a + b) * 0.5;
+            if !head && self.lots.inside(mid) && !self.mapped_streets(mid) {
                 lanes.push((a, b, LANE_HALF_M));
             }
         });
@@ -688,7 +697,7 @@ impl Infill {
             turn,
             lot_seed,
         );
-        self.fits(&lot.outline, outlines).then_some(lot)
+        (self.fits(&lot.outline, outlines) && !self.mapped_streets(at)).then_some(lot)
     }
 
     /// Whether a lot's `outline` lies inside the district, off the surveyed tiles, the ground
@@ -786,7 +795,7 @@ impl Infill {
         if self.lanes.is_none() {
             self.prepare_lanes();
         }
-        let (stands, tile, metres) = (self.survey_stands, self.tile, self.metres);
+        let (stands, tile, metres) = (self.streets_stand, self.tile, self.metres);
         let covered = move |p: DVec2| stands && surveyed(tile + p / metres);
         let lanes = self.lanes.as_mut().unwrap();
         for (a, b, head) in lanes.by_ref().take(budget) {
@@ -815,7 +824,7 @@ mod tests {
     }
 
     fn scene_seeded(lat: f64, lon: f64, survey: &Survey, play: Option<Era>, seed: u32) -> Layout {
-        scene_at(lat, lon, survey, play, seed, true)
+        scene_at(lat, lon, survey, play, seed, YearCe::PRESENT)
     }
 
     fn scene_at(
@@ -824,7 +833,7 @@ mod tests {
         survey: &Survey,
         play: Option<Era>,
         seed: u32,
-        present: bool,
+        year: YearCe,
     ) -> Layout {
         let d = District {
             mask: (1 << 25) - 1,
@@ -845,6 +854,7 @@ mod tests {
             station: None,
             water_tower: false,
             homesteads: false,
+            compact: false,
             town: None,
         };
         let site = Site {
@@ -866,7 +876,15 @@ mod tests {
         }
         .basis();
         let carry = SiteCarry::new(&basis, &site).unwrap();
-        let mut job = Infill::new(d, site, &basis, &carry, survey, present, YearCe::PRESENT);
+        let mut job = Infill::new(
+            d,
+            site,
+            &basis,
+            &carry,
+            survey,
+            year == YearCe::PRESENT,
+            year,
+        );
         loop {
             if let Some(layout) = job.step(4) {
                 return layout;
@@ -896,24 +914,28 @@ mod tests {
         assert!(sides.iter().all(|&n| n > 0));
     }
 
-    /// At a past stop the modern survey's buildings don't stand, so a suburb inside a
-    /// surveyed tile lays its own lanes and houses there, not only those along the mapped
-    /// streets (Mississauga at 1991).
+    /// At a past stop the modern survey's buildings don't stand. Before today's streets are
+    /// drawn, a suburb inside a surveyed tile lays its own lanes and houses there; after, its
+    /// houses line those alone (Toronto 1991 renders, 2026-12-23: two grids of streets).
     #[test]
-    fn a_surveyed_tile_fills_with_lanes_at_a_past_stop() {
+    fn a_surveyed_tile_lays_lanes_only_before_todays_streets() {
         let mut survey = Survey::default();
         let axis = DVec2::new(3., 4.).normalize();
         Arc::make_mut(&mut survey.streets).insert(1, -axis * 110., axis * 110., 4.);
-        let now = scene_at(32.716, -117.161, &survey, None, 55, true);
-        let then = scene_at(32.716, -117.161, &survey, None, 55, false);
-        assert!(now.paths.is_empty());
-        assert!(!then.paths.is_empty());
+        let at = |year| scene_at(32.716, -117.161, &survey, None, 55, YearCe(year));
+        let (old, then, now) = (at(1950.), at(1991.), at(2026.));
+        assert!(now.paths.is_empty() && then.paths.is_empty());
+        assert!(!old.paths.is_empty());
+        assert!(then.buildings.len() >= now.buildings.len());
         assert!(
-            then.buildings.len() > 4 * now.buildings.len(),
+            old.buildings.len() > 4 * now.buildings.len(),
             "{} against {}",
-            then.buildings.len(),
+            old.buildings.len(),
             now.buildings.len()
         );
+        // Outside the survey it lays its lanes at every stop.
+        let beyond = scene_at(44.37, -100.35, &survey, None, 55, YearCe(1991.));
+        assert!(!beyond.paths.is_empty());
     }
 
     /// A suburb with a playground lays its park clear of its lanes and the mapped streets,
@@ -1307,6 +1329,7 @@ mod tests {
             station: None,
             water_tower: false,
             homesteads: false,
+            compact: false,
             town: None,
         };
         let site = Site {

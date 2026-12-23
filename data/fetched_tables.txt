@@ -17,6 +17,7 @@ aviation/fields.json
 culture/sites/pleiades.json
 culture/sites/ohm.json.zst
 culture/cities/cities.json
+culture/cities/ghsl_E1975.bin
 culture/cities/ghsl_E1990.bin
 culture/cities/ghsl_E2020.bin
 culture/regions.json

@@ -54,6 +54,7 @@ mod khmer_cham;
 mod khorsabad;
 mod knossos;
 mod konark;
+mod korea;
 mod lanka;
 mod levant;
 mod lima;
@@ -88,6 +89,7 @@ mod sistine;
 mod st_elijah;
 mod st_pancras;
 mod stations;
+mod steppe;
 mod stupas;
 mod suzhou;
 mod temples;
@@ -104,6 +106,7 @@ mod vessel;
 mod waterloo;
 mod wieliczka;
 mod xian;
+mod yamato;
 mod yazd;
 mod yogini;
 mod zhengzhou;
@@ -363,6 +366,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| hallstatt::build(s, id))
         .or_else(|| old_timers::build(s, id))
         .or_else(|| st_elijah::build(s, id))
+        .or_else(|| yamato::meiji::silver::build(s, id))
         .or_else(|| yogini::build(s, id))
         .or_else(|| greek::build(s, id))
         .or_else(|| anatolia::build(s, id))
@@ -385,6 +389,9 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| nusantara::build(s, id))
         .or_else(|| rain_forest::build(s, id))
         .or_else(|| china::build(s, id))
+        .or_else(|| korea::build(s, id))
+        .or_else(|| steppe::build(s, id))
+        .or_else(|| yamato::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }
@@ -399,6 +406,7 @@ pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
         hallstatt::ID => Some(hallstatt::mouth()),
         old_timers::ID => Some(old_timers::mouth()),
         st_elijah::ID => Some(st_elijah::mouth()),
+        yamato::meiji::silver::ID => Some(yamato::meiji::silver::mouth()),
         _ => None,
     }
 }

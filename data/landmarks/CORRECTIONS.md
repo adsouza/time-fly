@@ -1734,3 +1734,192 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 ### Kulangsu and Xiamen (rank no landmark)
 
 * The coast mask had no Kulangsu, and drew the west side of Xiamen as sea. Both now have today's shore, with today's made land, at every recent date.
+
+### Injeongjeon, Changdeokgung Palace (rank 1486)
+
+* The first hall's look isn't known. It is drawn as the hall of 1804 at every date.
+* The fire of 1803 falls between two stops, so it is only told in the caption.
+* The galleries round the court are drawn as four plain rows.
+
+### Jongmyo Shrine, Jeongjeon (rank 1487)
+
+* The hall is drawn in the middle of its terrace at each length. The real one grew from its west end.
+* The second hall, Yeongnyeongjeon, is left out.
+
+### Janganmun, Hwaseong Fortress (rank 1488)
+
+* Only the gate, its half-moon wall and a short stretch of the ramparts are drawn. The rest of the 5.7 km of wall is missing.
+* A road cuts the wall beside the gate today. The wall is drawn whole.
+
+### Sueojangdae, Namhansanseong (rank 1489)
+
+* Only the command post and the wall behind it are drawn.
+* The peak is lower and rounder than the real one.
+
+### Mireuksa Temple, Baekje (rank 1490)
+
+* The wooden pagoda's nine storeys are a guess. Only its base was found.
+* The year in which the temple stood empty, 1600, is approximate, and so is the state of the west pagoda then.
+* The east pagoda was finished in 1993. It first shows today.
+
+### Geonwolleung, Tomb of King Taejo (rank 1491)
+
+* The eight other tombs of Donggureung are left out.
+* The number and places of the stone animals are guesses.
+
+### Janggyeong Panjeon, Haeinsa Temple (rank 1492)
+
+* Sources say that the windows differ in size, without giving the sizes. They are drawn from the general pattern.
+* The temple below the library is left out.
+
+### Palsangjeon, Beopjusa Temple (rank 1493)
+
+* The seven Sansa temples are shown by this one.
+* The cement statue of 1963 came down in 1986. It is drawn until 1990.
+
+### Byeongsan Seowon (rank 1494)
+
+* The nine schools of the World Heritage listing are shown by this one.
+* The year of Mandaeru isn't recorded. It is drawn from 1614.
+* The lecture hall is the one rebuilt in 1921, at every date.
+
+### Yangjindang, Hahoe Village (rank 1495)
+
+* The house was built in the 16th century and mended after the war of the 1590s. It is drawn from 1600.
+* The thatched houses' number and places are guesses. Yangdong, the listing's other village, is left out.
+
+### Bugeun-ri Dolmen, Ganghwa (rank 1496)
+
+* The year 1000 BCE stands for a Bronze Age date between 1500 and 300 BCE.
+* The dolmen's bearing wasn't found. The end stones are a guess.
+
+### Jisan-dong Tumuli, Gaya (rank 1497)
+
+* The mounds' places on the ridge are guesses. The biggest is 27 m across, as mound 44 is.
+* The ridge is gentler than the real one.
+
+### Tomb of King Tongmyong (rank 1498)
+
+* This one tomb stands for the 63 in the World Heritage listing. Its wall paintings are left out, and so is the temple beside it.
+* The statues' number and places are guesses.
+
+### Namdaemun, Kaesong (rank 1499)
+
+* This gate stands for the twelve monuments in the World Heritage listing.
+* The bell came here after 1563. It is drawn from the start.
+* The year when the walls beside the gate went isn't known. They are drawn until 1929.
+
+### Kuryong Falls, Mount Kumgang (rank 1500)
+
+* The falls slide down a groove in the rock in the real place. They are drawn a little clear of it.
+* The pavilion's year, 1961, wasn't confirmed by a source.
+* The mountains around are lower and rounder than the real ones.
+
+### Erdene Zuu and Karakorum (rank 1501)
+
+* Most of the palace is a guess. William of Rubruck gives the plan inside, and digs gave some of the tiles.
+* Where the palace stood is argued over. It is drawn inside the monastery's wall, as the newest digs suggest. The city itself is left out.
+* The wall of stupas took from 1734 to 1806. It is drawn as finished at 1776.
+* The small temples' places are guesses, except for those that still stand.
+
+### Deer Stones, Uushigiin Ovor (rank 1502)
+
+* Only the tallest and the shortest stones' heights are known here. The others are guesses.
+* The carvings are much simpler than the real ones, and most stones have more deer.
+* Three other sites in the listing are left out.
+
+### Threshold Pass, Burkhan Khaldun (rank 1503)
+
+* The mountain's top may only be climbed by the men who worship there, so the game shows the pass where visitors stop.
+* The first heap's year is a guess.
+
+### Xiongnu Tomb, Gol Mod II (rank 1504)
+
+* The platform's height is a guess, and so are the small graves' places on their curve.
+
+### Itsukushima Shrine, Miyajima (rank 1505)
+
+* The tide is always in. In the real place the sand under the shrine dries twice a day.
+* The torii of 1875 is drawn from the start, a little smaller before 1590.
+* The five-storey pagoda and the hall of a thousand mats beside the shrine are left out.
+
+### Horyu-ji (rank 1506)
+
+* The temple of 607, a little to the south-east, burnt down in 670 and is left out.
+* The eastern precinct, with the eight-sided hall of dreams, is left out.
+* The wall paintings in the golden hall burnt in 1949. They were never drawn.
+
+### Tosho-gu, Nikko (rank 1507)
+
+* The shogun's tomb up the hill, the sleeping cat and the five-storey pagoda are left out.
+* The carvings are blocks of colour.
+* The first shrine, of 1617, was smaller. No date in the game shows it.
+
+### Golden Hall, Chuson-ji (rank 1508)
+
+* Whether the hall ever stood in the open isn't certain. It is drawn so until 1288.
+* The hall sits behind glass today. The glass is left out, so a fly can go in.
+* The wooden house of 1288 was moved nearby in 1965. It isn't drawn there.
+
+### Nachi Falls (rank 1509)
+
+* The three-storey pagoda that is in most photographs, and the temple beside it, are left out.
+* The mountains around are lower and rounder than the real ones, and all of it stands about 200 m too high.
+
+### Ishibutai Kofun, Asuka (rank 1510)
+
+* Whose grave it is isn't proved. Soga no Umako is the usual guess.
+* The hill over it is a guess.
+* When the earth went isn't known. It is drawn gone from 1200.
+
+### Hetsu-miya, Munakata (rank 1511)
+
+* The World Heritage site is Okinoshima, an island where nobody may land. The game shows the shrine on the shore instead, where its goddess is worshipped.
+
+### Shuri Castle (rank 1512)
+
+* The hall before 1660 is a guess.
+* The outer walls and most of the gates are left out.
+* From 1879 to 1945 the castle was a barracks, a school and a shrine, and fell into ruin. It is drawn whole.
+
+### Sannai-Maruyama (rank 1513)
+
+* The six posts carry three floors and no roof, as they were rebuilt. Nobody knows what stood on them.
+* The other sixteen Jomon sites in the listing are left out.
+
+### Hiroshima Peace Memorial (rank 1514)
+
+* At the 1950 stop the ruin is drawn as it was kept later, without the last broken pieces of the garden walls.
+* The steel props of 1967 inside the walls are left out.
+
+### Ogimachi, Shirakawa-go (rank 1515)
+
+* The houses stand at about the places of the real ones, but only two sizes of house are drawn.
+* The village is older than 1800. Its houses from before then aren't known well enough to draw.
+* The hanging bridge and the car park are left out.
+
+### Tomioka Silk Mill (rank 1516)
+
+* The machines inside the reeling hall are left out, and its doors stay shut.
+
+### Hashima (rank 1517)
+
+* The six fillings of the sea round the rock are drawn as two.
+* The numbered buildings are drawn from their published years and floors. The ruin of today keeps nearly all of them, though some have fallen since 2009.
+* Many of the miners between 1939 and 1945 were Koreans and Chinese made to work there. The caption for 1945 says so in short.
+
+### Ryugenji Mabu, Iwami Ginzan (rank 1518)
+
+* The passage is drawn wider and higher than the real one, so that a fly can turn round in it.
+* The real mine is nearly 600 m long. The first 190 m or so are drawn, and one shaft.
+* The new way out of 1989 is left out, so the way in is also the way out.
+
+### Doyu no Warito, Sado (rank 1519)
+
+* How deep the cut was at each date isn't known. It is drawn a third as deep in 1655 as it is now.
+* The ground around the hill is smoother than the real one, and the hill stands about 40 m too high.
+
+### Oura Cathedral, Nagasaki (rank 1520)
+
+* The damage of 1945 and the repairs up to 1952 aren't drawn.
+* The white statue of the Virgin at the door and the old seminary are left out.

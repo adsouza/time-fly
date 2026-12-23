@@ -1194,3 +1194,28 @@ Bagua Mansion on Kulangsu, Quanzhou's twin pagodas, the gate of Tangya, the impe
 terraces of Duoyishu and the village of Wengji. The models are in
 [`world/china/south/`](../../crates/timefly_landmarks/src/world/china/south/mod.rs). Kulangsu and Xiamen gain their
 shores in [`islands.json`](../hydrology/islands.json).
+
+**Korean palaces and forts (ranks 1486 to 1497)** is the twenty-fifth group: the throne hall of Changdeokgung, Jongmyo's
+main hall, the north gate of Hwaseong, the command post of Namhansanseong, the pagodas of Mireuksa, the tomb of King
+Taejo, Haeinsa's library of printing blocks, the wooden pagoda of Beopjusa, the school of Byeongsan, a house in Hahoe,
+the dolmen of Bugeun-ri and the Gaya tombs of Jisan-dong. The models are in
+[`world/korea/`](../../crates/timefly_landmarks/src/world/korea/mod.rs).
+
+**Northern Korea and Mongolia (ranks 1498 to 1504)** is the twenty-sixth group: the tomb of King Tongmyong, Kaesong's south
+gate, the Kuryong Falls, the monastery of Erdene Zuu on the site of Karakorum's palace, the deer stones of Uushigiin Ovor,
+the ovoos of the Threshold Pass and a Xiongnu tomb at Gol Mod II. The models are in
+[`world/korea/`](../../crates/timefly_landmarks/src/world/korea/mod.rs) and
+[`world/steppe/`](../../crates/timefly_landmarks/src/world/steppe/mod.rs).
+
+**Japan's shrines and temples (ranks 1505 to 1513)** is the twenty-seventh group: Itsukushima, Horyu-ji, Tosho-gu at
+Nikko, the golden hall of Chuson-ji, the Nachi Falls, the Ishibutai grave at Asuka, Hetsu-miya at Munakata, Shuri Castle
+and the Jomon village of Sannai-Maruyama. The models are in
+[`world/yamato/`](../../crates/timefly_landmarks/src/world/yamato/mod.rs), with the roofs of
+[`world/japan/`](../../crates/timefly_landmarks/src/world/japan/roof.rs). Itsukushima has a box in
+[`harbours.json`](../hydrology/harbours.json), because the strait before it was drawn as land.
+
+**Modern and rural Japan (ranks 1514 to 1520)** is the twenty-eighth group: the Hiroshima Peace Memorial, the thatched
+village of Ogimachi, the Tomioka Silk Mill, the coal island of Hashima, the Ryugenji mine at Iwami Ginzan, the split
+hill of the Sado gold mine and Oura Cathedral at Nagasaki. The models are in
+[`world/yamato/meiji/`](../../crates/timefly_landmarks/src/world/yamato/meiji/mod.rs). The mine is a real tunnel, built
+with the kit of the other mines ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)).
