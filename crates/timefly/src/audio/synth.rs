@@ -134,15 +134,24 @@ pub enum Gesture {
     /// The game starting: a gust of wind, then a dragonfly's buzz that darts away (Tony,
     /// 2026-12-14). Once per launch; on the web it waits for the first click.
     Launch,
+    /// The dragonfly going under the water: a small plunge and the bubbles it takes down.
+    Plunge,
+    /// The nymph coming up: water falling away, and drips.
+    Emerge,
+    /// One kick of the swimming nymph's legs: a soft swish.
+    Stroke,
 }
 
 impl Gesture {
-    pub const ALL: [Gesture; 5] = [
+    pub const ALL: [Gesture; 8] = [
         Gesture::Dive,
         Gesture::Climb,
         Gesture::Tick,
         Gesture::Shutter,
         Gesture::Launch,
+        Gesture::Plunge,
+        Gesture::Emerge,
+        Gesture::Stroke,
     ];
 }
 
@@ -245,6 +254,83 @@ fn dragonfly(len_s: f32, seed: u32) -> Vec<f32> {
         .collect()
 }
 
+/// A bubble: a round blip at `hz` that rises as it shrinks away.
+fn bubble(hz: f32, tau_s: f32) -> Vec<f32> {
+    let n = (tau_s * 7.0 * SAMPLE_RATE as f32) as usize;
+    let dt = 1.0 / SAMPLE_RATE as f32;
+    let mut phase = 0.0f32;
+    (0..n)
+        .map(|i| {
+            let t = i as f32 * dt;
+            phase = (phase + hz * (1.0 + 0.12 * t / tau_s) * dt).fract();
+            (std::f32::consts::TAU * phase).sin() * (-t / tau_s).exp() * (t / 0.002).min(1.0)
+        })
+        .collect()
+}
+
+/// `count` bubbles between `from_s` and `to_s`, crowded toward the start, each `hz` or up to
+/// twice that: `(when (s), its samples, its level)`.
+fn bubbles(count: u32, from_s: f32, to_s: f32, hz: f32, seed: u32) -> Vec<(f32, Vec<f32>, f32)> {
+    let mut noise = Noise::new(seed);
+    let mut share = move || 0.5 + 0.5 * noise.next();
+    (0..count)
+        .map(|_| {
+            let at = from_s + (to_s - from_s) * share().powi(2);
+            let pitch = hz * (1.0 + share());
+            // Bigger bubbles sound lower and longer.
+            (at, bubble(pitch, 9.0 / pitch), 0.3 + 0.7 * share())
+        })
+        .collect()
+}
+
+/// How long the underwater bed runs before it repeats (s).
+const UNDERWATER_S: f32 = 11.0;
+
+/// What is heard under the water all the while (mono, [`SAMPLE_RATE`], peak normalised to 0.9): a
+/// deep, slowly swelling hush and now and then a few bubbles. It loops: its end runs on into its
+/// start.
+pub fn underwater_bed() -> Vec<f32> {
+    let n = (UNDERWATER_S * SAMPLE_RATE as f32) as usize;
+    let join = SAMPLE_RATE as usize;
+    let mut noise = Noise::new(211);
+    let (mut a, mut b) = (0.0f32, 0.0f32);
+    // Two one-pole low-passes, at 160 Hz.
+    let alpha = 1.0 - (-std::f32::consts::TAU * 160.0 / SAMPLE_RATE as f32).exp();
+    let mut hush: Vec<f32> = (0..n + join)
+        .map(|i| {
+            a += alpha * (noise.next() - a);
+            b += alpha * (a - b);
+            // Whole swells in the loop, so they join up too.
+            let turn = std::f32::consts::TAU * i as f32 / n as f32;
+            b * (1.0 + 0.30 * (2.0 * turn).sin() + 0.18 * (5.0 * turn + 1.0).sin())
+        })
+        .collect();
+    // The second past the end fades out over the start.
+    let past = hush.split_off(n);
+    for (i, (s, p)) in hush.iter_mut().zip(past).enumerate() {
+        let t = std::f32::consts::FRAC_PI_2 * i as f32 / join as f32;
+        *s = *s * t.sin() + p * t.cos();
+    }
+    normalise(&mut hush, 0.6);
+    for (k, from_s) in [1.3f32, 4.6, 5.9, 9.4].into_iter().enumerate() {
+        let few = bubbles(
+            3 + k as u32 % 3,
+            from_s,
+            from_s + 0.7,
+            420.0,
+            220 + k as u32,
+        );
+        for (at_s, blip, level) in few {
+            let start = (at_s * SAMPLE_RATE as f32) as usize;
+            for (i, s) in blip.iter().enumerate() {
+                hush[(start + i) % n] += 0.10 * level * s;
+            }
+        }
+    }
+    normalise(&mut hush, 0.9);
+    hush
+}
+
 /// The samples of a gesture (mono, [`SAMPLE_RATE`], peak normalised to 0.9).
 pub fn gesture(g: Gesture) -> Vec<f32> {
     let mut out = match g {
@@ -262,6 +348,21 @@ pub fn gesture(g: Gesture) -> Vec<f32> {
             mix_in(&mut out, &dragonfly(1.4, 108), 0.95, 0.55);
             out
         }
+        Gesture::Plunge => {
+            let mut out = rush(0.7, 2200.0, 260.0, 0.12, 109);
+            for (at_s, blip, level) in bubbles(16, 0.12, 1.3, 330.0, 110) {
+                mix_in(&mut out, &blip, at_s, 0.35 * level);
+            }
+            out
+        }
+        Gesture::Emerge => {
+            let mut out = rush(0.8, 320.0, 1900.0, 0.45, 111);
+            for (at_s, drip, level) in bubbles(7, 0.45, 1.5, 1100.0, 112) {
+                mix_in(&mut out, &drip, at_s, 0.3 * level);
+            }
+            out
+        }
+        Gesture::Stroke => rush(0.55, 520.0, 240.0, 0.25, 113),
     };
     // Fade the last 10 ms, so nothing ends on a click.
     let tail = (SAMPLE_RATE as usize / 100).min(out.len());
@@ -320,6 +421,34 @@ mod tests {
         assert!(seconds(Gesture::Tick) < 0.05, "a tick is a tick");
         assert!(seconds(Gesture::Shutter) < 0.25);
         assert!((2.0..3.0).contains(&seconds(Gesture::Launch)));
+    }
+
+    #[test]
+    fn the_underwater_bed_is_low_and_joins_up() {
+        let s = underwater_bed();
+        assert_eq!(s.len(), (UNDERWATER_S * SAMPLE_RATE as f32) as usize);
+        assert!(s.iter().all(|x| x.is_finite()));
+        // Across the join it steps no more than anywhere else.
+        let step = |a: f32, b: f32| (a - b).abs();
+        let most = s.windows(2).map(|w| step(w[0], w[1])).fold(0.0, f32::max);
+        assert!(step(s[0], s[s.len() - 1]) <= most);
+        // As loud over the join as before it, and never silent.
+        let loud =
+            |part: &[f32]| (part.iter().map(|x| x * x).sum::<f32>() / part.len() as f32).sqrt();
+        let quietest = s
+            .chunks(SAMPLE_RATE as usize / 2)
+            .map(loud)
+            .fold(1.0, f32::min);
+        assert!(quietest > 0.05, "{quietest}");
+        // Far lower than the plunge.
+        let crossings = |s: &[f32]| {
+            let turns = s
+                .windows(2)
+                .filter(|w| w[0].signum() != w[1].signum())
+                .count();
+            turns as f32 / s.len() as f32
+        };
+        assert!(crossings(&s) < 0.5 * crossings(&gesture(Gesture::Plunge)));
     }
 
     /// The dive's rush falls and the climb's rises: brighter at the start of a dive than at

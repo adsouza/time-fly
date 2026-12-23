@@ -202,6 +202,19 @@ impl Dive {
         }
     }
 
+    /// How far the dragonfly's wings are folded away, 0 to 1: they shrink back toward the
+    /// nymph's pads as the froth closes, and spread again as it clears over the air.
+    pub fn fold(self) -> f32 {
+        let share = match self {
+            Dive::Dry { .. } => 0.0,
+            Dive::Under { .. } => 1.0,
+            Dive::GoingUnder { elapsed_s } => elapsed_s / COVER_S,
+            Dive::ComingUp { elapsed_s } => 1.0 - (elapsed_s - COVER_S) / CLEAR_S,
+        };
+        let s = share.clamp(0.0, 1.0);
+        (s * s * (3.0 - 2.0 * s)) as f32
+    }
+
     /// How much of the view the froth covers, 0 to 1 (opaque at the swap).
     pub fn froth(self) -> f32 {
         let (Dive::GoingUnder { elapsed_s: t } | Dive::ComingUp { elapsed_s: t }) = self else {
@@ -239,6 +252,17 @@ pub fn stroke_push(phase: f64) -> f64 {
     let glide = (GLIDE_END - 1.0) / GLIDE_END.ln();
     let mean = PUSH_SHARE * 0.5 * (1.0 + GLIDE_END) + (1.0 - PUSH_SHARE) * glide;
     raw / mean
+}
+
+/// How far the nymph's legs are swept back along its sides at `phase` of a stroke (0 to 1): they
+/// snap back with the push, trail through the glide and spread again for the next.
+pub fn leg_sweep(phase: f64) -> f64 {
+    let u = phase.rem_euclid(1.0);
+    let ease = |t: f64| {
+        let t = t.clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    ease(u / PUSH_SHARE) * (1.0 - ease((u - 0.55) / 0.45))
 }
 
 /// The velocity (m/s) a stroke averages for the controls' multiples `m` (x right, y up, z back)
@@ -690,6 +714,25 @@ mod tests {
             &[],
         );
         assert!(after.velocity_mps.x > 0.5 && after.velocity_mps.x < 1.0);
+    }
+
+    #[test]
+    fn the_legs_sweep_back_with_the_push_and_are_ready_for_the_next() {
+        assert_eq!(leg_sweep(0.0), 0.0);
+        assert!(leg_sweep(PUSH_SHARE) > 0.99 && leg_sweep(0.5) > 0.99);
+        assert!(leg_sweep(0.999) < 0.01);
+        // Back fast, forward slowly.
+        assert!(leg_sweep(PUSH_SHARE / 2.0) > 0.4 && leg_sweep(0.9) < 0.2);
+    }
+
+    #[test]
+    fn the_wings_fold_before_the_swap_and_spread_after_it() {
+        assert_eq!(Dive::default().fold(), 0.0);
+        assert_eq!(Dive::GoingUnder { elapsed_s: 0.0 }.fold(), 0.0);
+        assert_eq!(Dive::GoingUnder { elapsed_s: COVER_S }.fold(), 1.0);
+        assert_eq!(Dive::ComingUp { elapsed_s: COVER_S }.fold(), 1.0);
+        let done = COVER_S + CLEAR_S;
+        assert_eq!(Dive::ComingUp { elapsed_s: done }.fold(), 0.0);
     }
 
     #[test]
