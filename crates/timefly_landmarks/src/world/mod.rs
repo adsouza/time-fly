@@ -42,6 +42,7 @@ mod hassan_ii;
 mod hattusa;
 mod historic;
 mod holy_land;
+mod indus;
 mod isfahan;
 mod italy;
 mod japan;
@@ -342,6 +343,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| maya::build(s, id))
         .or_else(|| anahuac::build(s, id))
         .or_else(|| andes::build(s, id))
+        .or_else(|| indus::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

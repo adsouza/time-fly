@@ -1031,3 +1031,65 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The place comes from a travel map and the wall's bearing is a guess.
 * The carvings' year is not known. Estimates run from 2000 BCE to 1000 CE.
+
+### Moenjodaro (rank 1358)
+
+* Only the citadel is drawn, on one level platform. The lower town is left out.
+* What stood on the round drum, and when, is disputed. It is drawn as a small white stupa of the Kushan years.
+* The granary's wooden hall is a guess over a real brick base, and its use is disputed.
+
+### Dholavira (rank 1359)
+
+* The east wall of the outer city and most of the sixteen tanks are left out.
+* The streets follow the plan on the site's board. The houses between them are a simple pattern.
+
+### Dharmarajika Stupa, Taxila (rank 1360)
+
+* The first stupa's size is a guess, as the later one covers it.
+* The small stupas round it stand in even rows. The real ones are scattered.
+
+### Sirkap, Taxila (rank 1361)
+
+* Only the north part of the main street is drawn, about 400 m of 1,200.
+* No date on the game's timeline falls while the town was lived in, from about 180 BCE to 130 CE. It is only seen as a ruin, though both living stages are built.
+
+### Takht-i-Bahi (rank 1362)
+
+* The ruins on the ridges above the monastery are left out.
+* The chapels' domes are drawn alike. The real ones had several shapes.
+
+### Tomb of Isa Khan, Makli (rank 1363)
+
+* The carving is too fine to draw and is left out.
+* One tomb stands for a graveyard of about 10 square km. The other surveyed tombs near it are cleared away, as they would be drawn as houses.
+
+### Alamgiri Gate, Lahore Fort (rank 1364)
+
+* What stood here before 1674 is not known. A plain gate in Akbar's brick wall is drawn.
+* The rest of the fort is drawn from today's survey as ordinary buildings.
+
+### Shalimar Gardens, Lahore (rank 1365)
+
+* About a hundred fountains stand for over 400.
+* The three terraces' heights are estimates.
+* How much marble was taken, and when, is not recorded exactly.
+
+### Sohail Gate, Rohtas Fort (rank 1366)
+
+* One gate and two of the 68 bastions' stretches are drawn, out of more than 5 km of wall.
+* No date on the game's timeline falls while the fort was being built.
+
+### Jami Masjid, Champaner (rank 1367)
+
+* The carved stone windows are drawn as plain openings.
+* Which minaret was hit in 1812 is a guess.
+
+### Jama Masjid, Ahmedabad (rank 1368)
+
+* The shaking minarets' height is an estimate, from others of their time.
+* The hall has about 260 pillars. Fewer are drawn.
+
+### Rani-ki-Vav, Patan (rank 1369)
+
+* About 60 gods stand for more than 500 large carvings.
+* The well's shaft is open on the side toward the stair.
