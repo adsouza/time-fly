@@ -105946,6 +105946,1192 @@
           ]
         }
       ]
+    },
+    {
+      "id": "persepolis",
+      "outside_city": true,
+      "rank": 1236,
+      "group": "persepolis",
+      "name": "Persepolis",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        29.935223,
+        52.890412
+      ],
+      "yaw_deg": 161,
+      "footprint": {
+        "rect": [
+          446,
+          300
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          29.933017,
+          52.893212
+        ],
+        "rect": [
+          320,
+          110
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "persepolis",
+            "phase": "city"
+          },
+          "caption": "the great kings' halls on a terrace of stone",
+          "top_m": 37.2,
+          "sources": [
+            "https://www.livius.org/articles/place/persepolis/ (a terrace of about 450 by 300 m; work from about 518 BC to the 330s; the Apadana's 72 columns, of which 13 stood; the Hall of 100 Columns, 70 m square; the order the palaces went up in)",
+            "https://en.wikipedia.org/wiki/Persepolis (the great stair; the Gate of All Nations with four columns; burnt in 330 BC; 25 columns standing in 1621; dug 1930-1939; 15 columns standing today and more put up again since 1970)",
+            "https://en.wikipedia.org/wiki/Apadana (72 columns; dug from 1931 to 1939)",
+            "https://whc.unesco.org/en/list/114/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every wall's height, the platforms and the roofs. The halls went up from 518 BC on; the year is when most were done"
+          ]
+        },
+        {
+          "from": -330,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "persepolis",
+            "phase": "burnt"
+          },
+          "caption": "halls burnt by Alexander's army",
+          "top_m": 34.1,
+          "sources": [
+            "https://www.livius.org/articles/place/persepolis/ (a terrace of about 450 by 300 m; work from about 518 BC to the 330s; the Apadana's 72 columns, of which 13 stood; the Hall of 100 Columns, 70 m square; the order the palaces went up in)",
+            "https://en.wikipedia.org/wiki/Persepolis (the great stair; the Gate of All Nations with four columns; burnt in 330 BC; 25 columns standing in 1621; dug 1930-1939; 15 columns standing today and more put up again since 1970)",
+            "Builder's estimates: which columns outlasted the fire, and how high the walls stood"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "persepolis",
+            "phase": "sand"
+          },
+          "caption": "a few tall columns above the dust",
+          "top_m": 34.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Persepolis (the great stair; the Gate of All Nations with four columns; burnt in 330 BC; 25 columns standing in 1621; dug 1930-1939; 15 columns standing today and more put up again since 1970)",
+            "Builder's estimates: the year; which 25 columns stood, counted in 1621"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "persepolis",
+            "phase": "dug"
+          },
+          "caption": "carved stairs and column feet dug out of the dust",
+          "top_m": 34.1,
+          "sources": [
+            "https://www.livius.org/articles/place/persepolis/ (a terrace of about 450 by 300 m; work from about 518 BC to the 330s; the Apadana's 72 columns, of which 13 stood; the Hall of 100 Columns, 70 m square; the order the palaces went up in)",
+            "https://en.wikipedia.org/wiki/Persepolis (the great stair; the Gate of All Nations with four columns; burnt in 330 BC; 25 columns standing in 1621; dug 1930-1939; 15 columns standing today and more put up again since 1970)",
+            "https://en.wikipedia.org/wiki/Apadana (72 columns; dug from 1931 to 1939)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the standing columns are"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "persepolis",
+            "phase": "kept"
+          },
+          "caption": "carved stairs under a roof, and a few tall columns",
+          "top_m": 34.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Persepolis (the great stair; the Gate of All Nations with four columns; burnt in 330 BC; 25 columns standing in 1621; dug 1930-1939; 15 columns standing today and more put up again since 1970)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://whc.unesco.org/en/list/114/",
+            "Builder's estimates: the roof's year and height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pasargadae-cyrus-tomb",
+      "outside_city": true,
+      "rank": 1237,
+      "group": "pasargadae-cyrus-tomb",
+      "name": "Tomb of Cyrus, Pasargadae",
+      "category": "funerary",
+      "anchor": [
+        30.193953,
+        53.167188
+      ],
+      "yaw_deg": 126,
+      "footprint": {
+        "rect": [
+          78,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -530,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pasargadae-cyrus-tomb",
+            "phase": "garden"
+          },
+          "caption": "a king's small stone house in a garden",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Cyrus (a base of 13.35 by 12.3 m; six steps of 1.65, 1.05, 1.05 and three of 0.575 m; a chamber with a door 0.78 m wide; a gabled roof; about 11 m high; trees round it, says Arrian; 24 pillars and a mud wall seen in 1818; restored 1970-1971 and 2002-2009)",
+            "https://livius.org/articles/place/pasargadae/pasargadae-photos/pasargadae-tomb-of-cyrus (a porch round it made a mosque from the 13th century, with stones from Palace P; taken away in 1971)",
+            "https://whc.unesco.org/en/list/1106/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the garden's size, channels and trees"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pasargadae-cyrus-tomb",
+            "phase": "worn"
+          },
+          "caption": "a lone tomb, said to be of Solomon's mother",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Cyrus (a base of 13.35 by 12.3 m; six steps of 1.65, 1.05, 1.05 and three of 0.575 m; a chamber with a door 0.78 m wide; a gabled roof; about 11 m high; trees round it, says Arrian; 24 pillars and a mud wall seen in 1818; restored 1970-1971 and 2002-2009)",
+            "https://livius.org/articles/place/pasargadae/pasargadae-photos/pasargadae-tomb-of-cyrus (a porch round it made a mosque from the 13th century, with stones from Palace P; taken away in 1971)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pasargadae-cyrus-tomb",
+            "phase": "mosque"
+          },
+          "caption": "columns set round the tomb to make a mosque",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Cyrus (a base of 13.35 by 12.3 m; six steps of 1.65, 1.05, 1.05 and three of 0.575 m; a chamber with a door 0.78 m wide; a gabled roof; about 11 m high; trees round it, says Arrian; 24 pillars and a mud wall seen in 1818; restored 1970-1971 and 2002-2009)",
+            "https://livius.org/articles/place/pasargadae/pasargadae-photos/pasargadae-tomb-of-cyrus (a porch round it made a mosque from the 13th century, with stones from Palace P; taken away in 1971)",
+            "Builder's estimates: the year within the 13th century; the wall, and where each column stood"
+          ]
+        },
+        {
+          "from": 1971,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pasargadae-cyrus-tomb",
+            "phase": "bare"
+          },
+          "caption": "a king's tomb standing alone on its steps",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_Cyrus (a base of 13.35 by 12.3 m; six steps of 1.65, 1.05, 1.05 and three of 0.575 m; a chamber with a door 0.78 m wide; a gabled roof; about 11 m high; trees round it, says Arrian; 24 pillars and a mud wall seen in 1818; restored 1970-1971 and 2002-2009)",
+            "https://livius.org/articles/place/pasargadae/pasargadae-photos/pasargadae-tomb-of-cyrus (a porch round it made a mosque from the 13th century, with stones from Palace P; taken away in 1971)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bisotun-relief",
+      "outside_city": true,
+      "rank": 1238,
+      "group": "bisotun-relief",
+      "name": "Bisotun",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.3905,
+        47.436
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          206,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          34.389331,
+          47.436
+        ],
+        "rect": [
+          120,
+          60
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -519,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bisotun-relief",
+            "phase": "carved"
+          },
+          "caption": "a king tells his victories in three languages",
+          "top_m": 125.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Behistun_Inscription (15 m high and 25 m wide, 100 m up a cliff; the king with two servants, a rebel under his foot and nine bound figures, under a winged ring; three languages; cut in his reign, 522 to 486 BC)",
+            "https://whc.unesco.org/en/list/1222/",
+            "Builder's estimates: the crag's shape, its bearing and place, and the figures, larger than the carved ones"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bisotun-relief",
+            "phase": "worn"
+          },
+          "caption": "an old king's victories, streaked by rain",
+          "top_m": 125.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Behistun_Inscription (15 m high and 25 m wide, 100 m up a cliff; the king with two servants, a rebel under his foot and nine bound figures, under a winged ring; three languages; cut in his reign, 522 to 486 BC)",
+            "Builder's estimates: the year and the streaks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "susa-darius-palace",
+      "outside_city": true,
+      "rank": 1239,
+      "group": "susa",
+      "name": "Palace of Darius, Susa",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        32.192365,
+        48.248939
+      ],
+      "yaw_deg": 20,
+      "footprint": {
+        "rect": [
+          270,
+          278
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -515,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "susa-darius-palace",
+            "phase": "palace"
+          },
+          "caption": "a palace of glazed brick, with bulls holding up its roof",
+          "top_m": 37.3,
+          "sources": [
+            "https://www.iranicaonline.org/?p=1866 (the Apadana 109 m square with a hall 58 m square of six by six columns, porches of two rows of six on three sides; about 20 m high; begun soon after 520 BC and rebuilt by Artaxerxes II)",
+            "https://en.wikipedia.org/wiki/Palace_of_Darius_in_Susa (a palace, an audience hall and a gate on a platform about 15 m high; taken by Alexander in December 330 BC)",
+            "https://livius.org/articles/place/susa/susa-photos/susa-palace-of-darius-the-great (three courts in a row, entered from the east, the Apadana north of them)",
+            "https://whc.unesco.org/en/list/1455/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the heights, the rooms and the ramp"
+          ]
+        },
+        {
+          "from": -440,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "susa-darius-palace",
+            "phase": "ruin"
+          },
+          "caption": "the audience hall burnt out",
+          "top_m": 30.9,
+          "sources": [
+            "https://www.iranicaonline.org/?p=1866 (the Apadana 109 m square with a hall 58 m square of six by six columns, porches of two rows of six on three sides; about 20 m high; begun soon after 520 BC and rebuilt by Artaxerxes II)",
+            "https://livius.org/articles/place/susa/susa-photos/susa-palace-of-darius-the-great (three courts in a row, entered from the east, the Apadana north of them)",
+            "Builder's estimates: what the fire left"
+          ]
+        },
+        {
+          "from": -390,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "susa-darius-palace",
+            "phase": "palace"
+          },
+          "caption": "the audience hall roofed again",
+          "top_m": 37.3,
+          "sources": [
+            "https://www.iranicaonline.org/?p=1866 (the Apadana 109 m square with a hall 58 m square of six by six columns, porches of two rows of six on three sides; about 20 m high; begun soon after 520 BC and rebuilt by Artaxerxes II)",
+            "https://livius.org/articles/place/susa/susa-photos/susa-palace-of-darius-the-great (three courts in a row, entered from the east, the Apadana north of them)",
+            "Builder's estimates: the year within Artaxerxes II's reign"
+          ]
+        },
+        {
+          "from": -300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "susa-darius-palace",
+            "phase": "ruin"
+          },
+          "caption": "a palace falling down after the kings of Persia",
+          "top_m": 30.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Darius_in_Susa (a palace, an audience hall and a gate on a platform about 15 m high; taken by Alexander in December 330 BC)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 640,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "susa-darius-palace",
+            "phase": "mound"
+          },
+          "caption": "a mound beside the town",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Susa (dug from 1851, and by French teams from 1885)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1908,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "susa-darius-palace",
+            "phase": "dug"
+          },
+          "caption": "the lines of a palace, laid out on its mound",
+          "top_m": 17.8,
+          "sources": [
+            "https://www.iranicaonline.org/?p=1866 (the Apadana 109 m square with a hall 58 m square of six by six columns, porches of two rows of six on three sides; about 20 m high; begun soon after 520 BC and rebuilt by Artaxerxes II)",
+            "https://en.wikipedia.org/wiki/Susa (dug from 1851, and by French teams from 1885)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and the walls' height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "susa-french-castle",
+      "outside_city": true,
+      "rank": 1240,
+      "group": "susa",
+      "name": "Shush Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        32.190243,
+        48.247044
+      ],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [
+          106,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "susa-french-castle",
+            "phase": "castle"
+          },
+          "caption": "a castle for archaeologists, made of ancient bricks",
+          "top_m": 25.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shush_Castle (built in the late 1890s by Jacques de Morgan from bricks out of the ruins; bombed in the war with Iraq and mended since; now a museum)",
+            "https://en.wikipedia.org/wiki/Susa (dug from 1851, and by French teams from 1885)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the late 1890s; every height, the towers and the windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chogha-zanbil",
+      "outside_city": true,
+      "rank": 1241,
+      "group": "chogha-zanbil",
+      "name": "Chogha Zanbil",
+      "category": "religious sites",
+      "anchor": [
+        32.0083,
+        48.5211
+      ],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [
+          178,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chogha-zanbil",
+            "phase": "tower"
+          },
+          "caption": "a stepped tower for the god of Susa",
+          "top_m": 52.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chogha_Zanbil (105.2 m to a side and about 53 m high in five levels, 24.75 m high now; begun about 1250 BC; destroyed about 645 BC; dug 1935-1939, 1946 and 1951-1962)",
+            "https://www.worldhistory.org/Chogha_Zanbil/ (raw brick under a 2 m skin of baked brick; a temple on top; three walls round it)",
+            "https://whc.unesco.org/en/list/113/",
+            "Builder's estimates: each storey's height and width, the gates and the inner wall"
+          ]
+        },
+        {
+          "from": -645,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chogha-zanbil",
+            "phase": "sacked"
+          },
+          "caption": "a temple tower wrecked by the Assyrians",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chogha_Zanbil (105.2 m to a side and about 53 m high in five levels, 24.75 m high now; begun about 1250 BC; destroyed about 645 BC; dug 1935-1939, 1946 and 1951-1962)",
+            "Builder's estimates: how much came down"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chogha-zanbil",
+            "phase": "mound"
+          },
+          "caption": "a hill shaped like an upturned basket",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chogha_Zanbil (105.2 m to a side and about 53 m high in five levels, 24.75 m high now; begun about 1250 BC; destroyed about 645 BC; dug 1935-1939, 1946 and 1951-1962)",
+            "Builder's estimates: the year and the hill's shape"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "chogha-zanbil",
+            "phase": "dug"
+          },
+          "caption": "the best kept of all stepped temple towers",
+          "top_m": 24.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chogha_Zanbil (105.2 m to a side and about 53 m high in five levels, 24.75 m high now; begun about 1250 BC; destroyed about 645 BC; dug 1935-1939, 1946 and 1951-1962)",
+            "https://www.worldhistory.org/Chogha_Zanbil/ (raw brick under a 2 m skin of baked brick; a temple on top; three walls round it)",
+            "Builder's estimates: the storeys' edges and the wall round it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "firuzabad-ardashir-palace",
+      "outside_city": true,
+      "rank": 1242,
+      "group": "firuzabad-ardashir-palace",
+      "name": "Palace of Ardashir, Firuzabad",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        28.898034,
+        52.53919
+      ],
+      "yaw_deg": 44,
+      "footprint": {
+        "rect": [
+          114,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 224,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "firuzabad-ardashir-palace",
+            "phase": "palace"
+          },
+          "caption": "some of the first domes ever set on square rooms",
+          "top_m": 22.5,
+          "sources": [
+            "https://irangazetteer.ucla.edu/catalogue/firuzabad-shahr-e-gur-ardashir-khwarra (108 by 55 m of rubble and gypsum mortar, plastered; an open vault; three domed rooms 14 m square; a court 20 m square with two open vaults; about 224)",
+            "https://en.wikipedia.org/wiki/Palace_of_Ardashir (104 by 55 m; three domes; the great vault partly fallen)",
+            "https://whc.unesco.org/en/list/1568/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the domes' height, about 22 m, and the walls'"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "firuzabad-ardashir-palace",
+            "phase": "ruin"
+          },
+          "caption": "three old domes beside a spring",
+          "top_m": 22.5,
+          "sources": [
+            "https://irangazetteer.ucla.edu/catalogue/firuzabad-shahr-e-gur-ardashir-khwarra (108 by 55 m of rubble and gypsum mortar, plastered; an open vault; three domed rooms 14 m square; a court 20 m square with two open vaults; about 224)",
+            "https://en.wikipedia.org/wiki/Palace_of_Ardashir (104 by 55 m; three domes; the great vault partly fallen)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and what had fallen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "takht-e-soleyman",
+      "outside_city": true,
+      "rank": 1243,
+      "group": "takht-e-soleyman",
+      "name": "Takht-e Soleyman",
+      "category": "religious sites",
+      "anchor": [
+        36.60456,
+        47.234767
+      ],
+      "yaw_deg": 172,
+      "footprint": {
+        "rect": [
+          404,
+          320
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "takht-e-soleyman",
+            "phase": "temple"
+          },
+          "caption": "the fire of warriors and kings, beside a hilltop lake",
+          "top_m": 21.0,
+          "sources": [
+            "https://irangazetteer.ucla.edu/?p=46 (a stone wall with 38 towers and gates on the north and south-east; the fire's domed room 8 m wide and about 14 m high in a square of 160 m; another square round the lake; an open vault of which one pier stands; sacked in 626; the Mongol palace from 1271)",
+            "https://en.wikipedia.org/wiki/Takht-e_Soleym%C4%81n (the fire temple of the 5th century; Abaqa's palace from about 1271)",
+            "https://whc.unesco.org/en/list/1077/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the halls round the fire, and the heights. The stone wall took a century or so to finish"
+          ]
+        },
+        {
+          "from": 626,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "takht-e-soleyman",
+            "phase": "sacked"
+          },
+          "caption": "a fire temple sacked by a Roman emperor",
+          "top_m": 17.0,
+          "sources": [
+            "https://irangazetteer.ucla.edu/?p=46 (a stone wall with 38 towers and gates on the north and south-east; the fire's domed room 8 m wide and about 14 m high in a square of 160 m; another square round the lake; an open vault of which one pier stands; sacked in 626; the Mongol palace from 1271)",
+            "Builder's estimates: what was left"
+          ]
+        },
+        {
+          "from": 1275,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "takht-e-soleyman",
+            "phase": "palace"
+          },
+          "caption": "a khan's summer palace with walls of blue tiles",
+          "top_m": 21.4,
+          "sources": [
+            "https://irangazetteer.ucla.edu/?p=46 (a stone wall with 38 towers and gates on the north and south-east; the fire's domed room 8 m wide and about 14 m high in a square of 160 m; another square round the lake; an open vault of which one pier stands; sacked in 626; the Mongol palace from 1271)",
+            "https://en.wikipedia.org/wiki/Takht-e_Soleym%C4%81n (the fire temple of the 5th century; Abaqa's palace from about 1271)",
+            "Builder's estimates: the palace's halls, their heights and roofs"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "takht-e-soleyman",
+            "phase": "worn"
+          },
+          "caption": "walls round a deep blue lake",
+          "top_m": 17.6,
+          "sources": [
+            "https://irangazetteer.ucla.edu/?p=46 (a stone wall with 38 towers and gates on the north and south-east; the fire's domed room 8 m wide and about 14 m high in a square of 160 m; another square round the lake; an open vault of which one pier stands; sacked in 626; the Mongol palace from 1271)",
+            "https://en.wikipedia.org/wiki/Takht-e_Soleym%C4%81n (the fire temple of the 5th century; Abaqa's palace from about 1271)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and the walls' height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shushtar-band-e-kaisar",
+      "outside_city": true,
+      "rank": 1244,
+      "group": "shushtar",
+      "name": "Band-e Kaisar, Shushtar",
+      "category": "bridge",
+      "anchor": [
+        32.053693,
+        48.846755
+      ],
+      "yaw_deg": 167,
+      "footprint": {
+        "rect": [
+          494,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "river",
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 270,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shushtar-band-e-kaisar",
+            "phase": "bridge"
+          },
+          "caption": "a bridge and dam by captured Roman soldiers",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Band-e_Kaisar (about 500 m long on at least forty arches of 6.6 to 9 m; a wall 9 to 10 m thick, piers 5 to 6.4 m; built from about 260 to 270; broken in 1885)",
+            "https://whc.unesco.org/en/list/1315/",
+            "Builder's estimates: its winding line, and its height; pointed arches are from later repairs"
+          ]
+        },
+        {
+          "from": 1885,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shushtar-band-e-kaisar",
+            "phase": "broken"
+          },
+          "caption": "arches on either bank, the middle washed away",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Band-e_Kaisar (about 500 m long on at least forty arches of 6.6 to 9 m; a wall 9 to 10 m thick, piers 5 to 6.4 m; built from about 260 to 270; broken in 1885)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which arches stand; its place is set by the modern bridge beside it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shushtar-water-mills",
+      "rank": 1245,
+      "group": "shushtar",
+      "name": "Water Mills of Shushtar",
+      "category": "Engineering",
+      "anchor": [
+        32.044367,
+        48.858473
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          174,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "cut_m": 10,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1840,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shushtar-water-mills",
+            "phase": "busy"
+          },
+          "caption": "mills turned by water falling out of the rock",
+          "top_m": 15.8,
+          "sources": [
+            "https://new.millsarchive.org/2024/07/01/the-mills-of-shushtar (the dam put up again where the mills now are about 1840; four or five tunnels through the rock; at least 10 m of fall; left in the 1960s)",
+            "https://whc.unesco.org/en/list/1315/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the number of mills, their shapes and places, and the gorge's size. Older mills stood here before the dam of 1840"
+          ]
+        },
+        {
+          "from": 1965,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shushtar-water-mills",
+            "phase": "quiet"
+          },
+          "caption": "water still falls past the silent mills",
+          "top_m": 15.8,
+          "sources": [
+            "https://new.millsarchive.org/2024/07/01/the-mills-of-shushtar (the dam put up again where the mills now are about 1840; four or five tunnels through the rock; at least 10 m of fall; left in the 1960s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which mills have lost their roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hegmataneh",
+      "rank": 1246,
+      "group": "hegmataneh",
+      "name": "Hegmataneh",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.8066,
+        48.5162
+      ],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [
+          174,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hegmataneh",
+            "phase": "town"
+          },
+          "caption": "a town of equal houses, drawn with a ruler",
+          "top_m": 11.9,
+          "sources": [
+            "https://www.livius.org/articles/place/ecbatana-hamadan/ecbatana-2/ (houses about 17.5 m square on a grid of streets, and a wall about 9 m high; only the Parthian layer has been found on the hill)",
+            "https://www.ancient-history-sites.com/?p=133331 (a wall about 9 m high and 9 m thick with towers; streets 3.5 m wide paved with square bricks, in pairs of house rows)",
+            "https://whc.unesco.org/en/list/1716/",
+            "Builder's estimates: the year, the bearing, the houses' insides and heights. Other writers date the town to the Medes"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "hegmataneh",
+            "phase": "gone"
+          },
+          "caption": "buried under the houses of Hamadan",
+          "sources": [
+            "https://www.livius.org/articles/place/ecbatana-hamadan/ecbatana-2/ (houses about 17.5 m square on a grid of streets, and a wall about 9 m high; only the Parthian layer has been found on the hill)",
+            "https://en.wikipedia.org/wiki/Ecbatana (dug from 1983)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hegmataneh",
+            "phase": "dug"
+          },
+          "caption": "a ruled grid of streets under the modern town",
+          "top_m": 4.6,
+          "sources": [
+            "https://www.livius.org/articles/place/ecbatana-hamadan/ecbatana-2/ (houses about 17.5 m square on a grid of streets, and a wall about 9 m high; only the Parthian layer has been found on the hill)",
+            "https://www.ancient-history-sites.com/?p=133331 (a wall about 9 m high and 9 m thick with towers; streets 3.5 m wide paved with square bricks, in pairs of house rows)",
+            "https://en.wikipedia.org/wiki/Ecbatana (dug from 1983)",
+            "Builder's estimates: the year most was dug, and the walls' height"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hegmataneh",
+            "phase": "roofed"
+          },
+          "caption": "a ruled grid of streets, partly under a roof",
+          "top_m": 9.6,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=133331 (a wall about 9 m high and 9 m thick with towers; streets 3.5 m wide paved with square bricks, in pairs of house rows)",
+            "https://en.wikipedia.org/wiki/Ecbatana (dug from 1983)",
+            "Builder's estimates: the year, size and place of the roof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shahr-i-sokhta",
+      "outside_city": true,
+      "rank": 1247,
+      "group": "shahr-i-sokhta",
+      "name": "Shahr-i Sokhta",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.5947,
+        61.3258
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          100,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shahr-i-sokhta",
+            "phase": "town"
+          },
+          "caption": "a town of potters and jewellers by the Helmand",
+          "top_m": 7.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shahr-e_Sukhteh (3550 to about 2300 BC, up to 80 ha of town and more; a few people back about 2100 to 2000 BC; the Burnt Palace; dug from 1967)",
+            "https://www.ancient-history-sites.com/?p=170212 (large buildings with massive walls; the burnt building of 2600 to 2300 BC on the highest ground)",
+            "https://whc.unesco.org/en/list/1456/",
+            "Builder's estimates: every house, the large building's plan and size, and all heights"
+          ]
+        },
+        {
+          "from": -2300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shahr-i-sokhta",
+            "phase": "burnt"
+          },
+          "caption": "the burnt city, left when the river moved",
+          "top_m": 3.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shahr-e_Sukhteh (3550 to about 2300 BC, up to 80 ha of town and more; a few people back about 2100 to 2000 BC; the Burnt Palace; dug from 1967)",
+            "https://www.ancient-history-sites.com/?p=170212 (large buildings with massive walls; the burnt building of 2600 to 2300 BC on the highest ground)",
+            "Builder's estimates: what the fire left"
+          ]
+        },
+        {
+          "from": -1900,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "shahr-i-sokhta",
+            "phase": "gone"
+          },
+          "caption": "buried by salt and windblown sand",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shahr-e_Sukhteh (3550 to about 2300 BC, up to 80 ha of town and more; a few people back about 2100 to 2000 BC; the Burnt Palace; dug from 1967)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "shahr-i-sokhta",
+            "phase": "dug"
+          },
+          "caption": "rooms of the burnt city, dug out of the desert",
+          "top_m": 2.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shahr-e_Sukhteh (3550 to about 2300 BC, up to 80 ha of town and more; a few people back about 2100 to 2000 BC; the Burnt Palace; dug from 1967)",
+            "https://www.ancient-history-sites.com/?p=170212 (large buildings with massive walls; the burnt building of 2600 to 2300 BC on the highest ground)",
+            "Builder's estimates: the year, and which walls show"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaldar-cave",
+      "outside_city": true,
+      "rank": 1248,
+      "group": "kaldar-cave",
+      "name": "Kaldar Cave",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        33.55694,
+        48.29306
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -23900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaldar-cave",
+            "phase": "fires"
+          },
+          "caption": "a cave where Neanderthals, then people like us, lit fires",
+          "top_m": 21.9,
+          "sources": [
+            "https://link.springer.com/10.1038/srep43460 (33.557 N, 48.293 E; 16 m long, 17 m wide and 7 m high; layers of Neanderthals' tools under those of modern people; charcoal up to about 54,000 years old; two clay hearths)",
+            "https://whc.unesco.org/en/list/1744/",
+            "Builder's estimates: the rock's shape, which way it opens, and the hearths' places. The people lived here from about 52,000 BC; the year is the oldest the catalogue holds"
+          ]
+        },
+        {
+          "from": -21000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaldar-cave",
+            "phase": "empty"
+          },
+          "caption": "an empty cave, after 30,000 years of campfires",
+          "top_m": 21.9,
+          "sources": [
+            "https://link.springer.com/10.1038/srep43460 (33.557 N, 48.293 E; 16 m long, 17 m wide and 7 m high; layers of Neanderthals' tools under those of modern people; charcoal up to about 54,000 years old; two clay hearths)",
+            "Builder's estimates: the year, from the youngest charcoal"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaldar-cave",
+            "phase": "dug"
+          },
+          "caption": "square trenches in the floor of an old home",
+          "top_m": 21.9,
+          "sources": [
+            "https://link.springer.com/10.1038/srep43460 (33.557 N, 48.293 E; 16 m long, 17 m wide and 7 m high; layers of Neanderthals' tools under those of modern people; charcoal up to about 54,000 years old; two clay hearths)",
+            "https://sciencepress.mnhn.fr/sites/default/files/articles/pdf/comptes-rendus-palevol2014v13f6a06.pdf (test digs of 2011 to 2012)",
+            "Builder's estimates: where the trenches lie"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bam-citadel",
+      "outside_city": true,
+      "rank": 1249,
+      "group": "bam-citadel",
+      "name": "Citadel of Bam",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        29.11535,
+        58.36882
+      ],
+      "yaw_deg": 2,
+      "footprint": {
+        "rect": [
+          544,
+          436
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bam-citadel",
+            "phase": "fort"
+          },
+          "caption": "a fortress and town of mud brick at a desert's edge",
+          "top_m": 41.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arg-e_Bam (180,000 square metres; walls 6 to 7 m high and 1,815 m long with 38 towers; Sasanian walls of 224 to 637; its best days from 1502 to 1722; people left from 1900 and the garrison in 1932; the earthquake of 26 December 2003; rebuilding since)",
+            "https://whc.unesco.org/en/list/1208/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the walls drawn at their later size; the houses"
+          ]
+        },
+        {
+          "from": 1520,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bam-citadel",
+            "phase": "town"
+          },
+          "caption": "a town of domes and wind towers inside mud walls",
+          "top_m": 41.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arg-e_Bam (180,000 square metres; walls 6 to 7 m high and 1,815 m long with 38 towers; Sasanian walls of 224 to 637; its best days from 1502 to 1722; people left from 1900 and the garrison in 1932; the earthquake of 26 December 2003; rebuilding since)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every house, and the citadel's heights"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bam-citadel",
+            "phase": "empty"
+          },
+          "caption": "a mud-brick town with nobody left in it",
+          "top_m": 41.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arg-e_Bam (180,000 square metres; walls 6 to 7 m high and 1,815 m long with 38 towers; Sasanian walls of 224 to 637; its best days from 1502 to 1722; people left from 1900 and the garrison in 1932; the earthquake of 26 December 2003; rebuilding since)",
+            "Builder's estimates: which roofs had gone"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bam-citadel",
+            "phase": "fallen"
+          },
+          "caption": "a mud-brick town thrown down by an earthquake",
+          "top_m": 30.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arg-e_Bam (180,000 square metres; walls 6 to 7 m high and 1,815 m long with 38 towers; Sasanian walls of 224 to 637; its best days from 1502 to 1722; people left from 1900 and the garrison in 1932; the earthquake of 26 December 2003; rebuilding since)",
+            "Builder's estimates: what stood"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bam-citadel",
+            "phase": "mended"
+          },
+          "caption": "the governor's house and the walls, built up again",
+          "top_m": 41.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arg-e_Bam (180,000 square metres; walls 6 to 7 m high and 1,815 m long with 38 towers; Sasanian walls of 224 to 637; its best days from 1502 to 1722; people left from 1900 and the garrison in 1932; the earthquake of 26 December 2003; rebuilding since)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and how far the rebuilding had come"
+          ]
+        }
+      ]
     }
   ]
 }

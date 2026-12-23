@@ -268,3 +268,17 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1233 | Cathedral of Ani, 40.506419, 43.572913 | At 1026 and 1200 a church with a pointed dome. From 1350 the dome is gone. From 1991 the north-west corner is open. |
 | 1234 | Göreme Rock Churches, 38.639394, 34.845741 | Cones of pale rock with doors and windows. The tallest has six rows of them. A dark red front with two rows of arches faces the hollow. |
 | 1235 | Great Mosque and Hospital of Divriği, 39.371312, 38.121883 | A long plain building with three tall carved doorways, two on the west and one on the north. From 1600 a thick tower holds the minaret. |
+| 1236 | Persepolis, 29.935223, 52.890412 | At 419 BCE roofed halls on a high terrace, with a double stair and a gate with bulls. At 229 BCE burnt walls. From 640 a few tall columns. At Present a low roof covers the carved stairs. |
+| 1237 | Tomb of Cyrus, Pasargadae, 30.193953, 53.167188 | A small gabled house on six steps. At 419 BCE trees and water channels stand round it. From 1350 a wall and columns. From 1991 it stands bare. |
+| 1238 | Bisotun, 34.3905, 47.436 | A smooth panel high on a crag. A tall king faces a row of bound men, under a winged ring, with blocks of writing below. |
+| 1239 | Palace of Darius, Susa, 32.192365, 48.248939 | At 419 and 229 BCE a ruin on a platform. At 640 to 1857 a bare mound. From 1929 low walls show three courts in a row, with a square of column feet to the north. |
+| 1240 | Shush Castle, 32.190243, 48.247044 | From 1929 a brick castle with a round tower, south of the palace. |
+| 1241 | Chogha Zanbil, 32.0083, 48.5211 | At 1089 BCE five square storeys with a temple on top. At 419 and 229 BCE a broken tower. At 250 to 1950 a hill. From 1991 crisp lower storeys with a stair on each side. |
+| 1242 | Palace of Ardashir, Firuzabad, 28.898034, 52.53919 | At 250 to 940 three domes behind a tall open vault. Fly in through it. From 1026 the front half of the vault is gone. |
+| 1243 | Takht-e Soleyman, 36.60456, 47.234767 | An oval wall with towers round a lake. At 520 a domed fire hall north of the lake. At 1350 halls with blue tiles. |
+| 1244 | Band-e Kaisar, Shushtar, 32.053693, 48.846755 | At 390 to 1857 a long, bent bridge on a weir across the river. From 1929 the middle is gone. |
+| 1245 | Water Mills of Shushtar, 32.044367, 48.858473 | At 1857 to 1950 roofed mills round a pool in a gorge, with water falling from holes in the rock. From 1991 some roofs are gone, but the water still falls. |
+| 1246 | Hegmataneh, 34.8066, 48.5162 | At 250 CE a grid of equal houses inside a wall. At 1991 the same grid as low walls. At Present a wide roof covers part of it. |
+| 1247 | Shahr-i Sokhta, 30.5947, 61.3258 | At 2609 BCE flat-roofed houses round a large building. At 2259 BCE burnt walls. From 1991 low walls in the sand. |
+| 1248 | Kaldar Cave, 33.55694, 48.29306 | A wide cave mouth in a grey rock. At Present square trenches cut the floor. Fly in. |
+| 1249 | Citadel of Bam, 29.11535, 58.36882 | At 520 to 1450 a walled town below a citadel on a rock. At 1526 to 1929 domes and wind towers fill it. At 1991 most roofs are gone. At Present the citadel and walls are whole again. |

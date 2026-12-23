@@ -59,11 +59,11 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 }
 
 /// A flat roof of beams, reeds and trodden clay.
-const ROOF: Colour = [186, 166, 128];
+pub(super) const ROOF: Colour = [186, 166, 128];
 
 impl Site<'_> {
     /// A draped figure, `h` high, standing at `p` on `lo`.
-    fn figure(&mut self, c: Colour, p: Vec2, lo: f32, h: f32) {
+    pub(super) fn figure(&mut self, c: Colour, p: Vec2, lo: f32, h: f32) {
         let r = 0.15 * h;
         self.roundel(
             c,
@@ -80,13 +80,13 @@ impl Site<'_> {
     }
 
     /// A gable whose ends face `±x`, over `[x, z, l, w]`.
-    fn gable(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, rise: f32) {
+    pub(super) fn gable(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, rise: f32) {
         self.taper(c, [x, z, l, w], lo, lo + rise, [l, 0.05]);
     }
 
     /// What `f` lays about the origin, turned by `yaw` (radians, from `+x` toward `+z`) and moved
     /// to `at`.
-    fn placed(&mut self, at: Vec2, yaw: f32, f: impl FnOnce(&mut Self)) {
+    pub(super) fn placed(&mut self, at: Vec2, yaw: f32, f: impl FnOnce(&mut Self)) {
         let before = std::mem::take(&mut self.m);
         f(self);
         let laid = std::mem::replace(&mut self.m, before);
@@ -94,7 +94,7 @@ impl Site<'_> {
     }
 
     /// Solid ground up to `height` over a floor `half` each way, in columns `cell` wide.
-    fn heap(&mut self, half: Vec2, cell: f32, height: impl Fn(Vec2) -> f32) {
+    pub(super) fn heap(&mut self, half: Vec2, cell: f32, height: impl Fn(Vec2) -> f32) {
         let n = (half / cell).ceil();
         for i in 0..2 * n.x as usize {
             for k in 0..2 * n.y as usize {
@@ -108,7 +108,7 @@ impl Site<'_> {
     }
 
     /// A round mound with the given profile, radius and height, from its foot up.
-    fn mound(&mut self, c: Colour, profile: &[(f32, f32)], cell: f32) {
+    pub(super) fn mound(&mut self, c: Colour, profile: &[(f32, f32)], cell: f32) {
         let n = self.m.colliders.len();
         self.turn(c, [0., 0.], profile);
         self.m.colliders.truncate(n);
@@ -117,7 +117,7 @@ impl Site<'_> {
 
     /// `outline` (across and up, from `at`) cut out of a slab standing in a wall whose face looks
     /// along `out`, `deep` thick.
-    fn relief(&mut self, c: Colour, at: Vec3, out: Vec2, outline: &[Vec2], deep: f32) {
+    pub(super) fn relief(&mut self, c: Colour, at: Vec3, out: Vec2, outline: &[Vec2], deep: f32) {
         let across = point(out.perp(), 0.);
         let out = point(out, 0.);
         let lay = |p: Vec2, d: f32| at + across * p.x + Vec3::Y * p.y + out * d;
@@ -140,7 +140,7 @@ impl Site<'_> {
 }
 
 /// The height of a mound's `profile` at radius `r`.
-fn on(profile: &[(f32, f32)], r: f32) -> f32 {
+pub(super) fn on(profile: &[(f32, f32)], r: f32) -> f32 {
     for w in profile.windows(2) {
         let [(a, lo), (b, hi)] = [w[0], w[1]];
         if (b..=a).contains(&r) && a > b {
@@ -151,7 +151,7 @@ fn on(profile: &[(f32, f32)], r: f32) -> f32 {
 }
 
 /// An arched opening `w` wide and `h` high, round or pointed, in `n` pieces a side.
-fn arch(w: f32, h: f32, pointed: bool, n: usize) -> Vec<Vec2> {
+pub(super) fn arch(w: f32, h: f32, pointed: bool, n: usize) -> Vec<Vec2> {
     let half = 0.5 * w;
     // A pointed arch is two arcs, each centred past the middle.
     let past = if pointed { 0.45 * half } else { 0. };
