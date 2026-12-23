@@ -11,17 +11,19 @@ use std::{
     task::{Context, Poll},
     time::Duration,
 };
-/// A future that is pending once: it hands control back to whoever polls the run.
+/// A future that is pending once: it hands control back to whoever polls the run, and wakes it
+/// so that an executor (a native task pool) polls it again.
 pub(crate) struct YieldOnce(pub(crate) bool);
 
 impl Future for YieldOnce {
     type Output = ();
 
-    fn poll(mut self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {
+    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
         if self.0 {
             Poll::Ready(())
         } else {
             self.0 = true;
+            cx.waker().wake_by_ref();
             Poll::Pending
         }
     }

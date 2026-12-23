@@ -4751,6 +4751,12 @@ mod tests {
                     "{age}: {got:?} vs {want_ice}"
                 );
                 iced += u32::from(got.ice > 0.0);
+                // The globe's paint reads the surface the pass routed its water on.
+                let sparse = field.sample_sparse(d).elevation_m;
+                assert!(
+                    (sparse - want_e).abs() < 1e-3,
+                    "{age} {d:?}: {sparse} vs {want_e}"
+                );
             }
             if mode == SourceMode::Recent {
                 assert_eq!(iced, dirs.len() as u32, "the hazard: ice is read");

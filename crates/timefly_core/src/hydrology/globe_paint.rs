@@ -17,12 +17,16 @@ use crate::region::biome::{
     VegetationEra, effective_biome, snowline_raise_m, surface_biome, vegetation_era,
 };
 use crate::region::coarse::CoarseField;
+use crate::work::Checkpoint;
 
 /// A sea texel, or one the field gives no land.
 pub const NO_BIOME: u8 = 255;
 /// The distance to the coast (km) where the pass has none: far inland, as a region's own
 /// fallback reads it.
 const COAST_UNKNOWN_KM: f64 = 1.0e6;
+/// Texels between two of [`GlobeBiomes::build_sliced`]'s checkpoints: a deep era's sample takes
+/// up to about 30 µs on a slow core, so half a millisecond or so.
+const CHECK_TEXELS: u32 = 16;
 
 /// The era's biome per cube texel.
 #[derive(Clone, Debug, PartialEq)]
@@ -37,10 +41,7 @@ pub struct GlobeBiomes {
 }
 
 impl GlobeBiomes {
-    /// The biomes of the era at `age` on an `n`-per-face cube: the field's overview sample at
-    /// each texel's centre (era frame), the pass's distance to the coast, and the era's climate
-    /// where regions of that age read one (`climate`: `Some` only for ages up to
-    /// `CLIMATE_MAX_KA`, as the shell's region jobs pass it).
+    /// [`build_sliced`](Self::build_sliced) in one go.
     pub fn build(
         n: u32,
         field: &dyn CoarseField,
@@ -49,14 +50,41 @@ impl GlobeBiomes {
         age: YearsBp,
         sea_level_anomaly_m: f64,
     ) -> GlobeBiomes {
+        futures_lite::future::block_on(Self::build_sliced(
+            n,
+            field,
+            hydro,
+            climate,
+            age,
+            sea_level_anomaly_m,
+            &mut (),
+        ))
+    }
+
+    /// The biomes of the era at `age` on an `n`-per-face cube: the field's sparse sample at
+    /// each texel's centre (era frame), the pass's distance to the coast, and the era's climate
+    /// where regions of that age read one (`climate`: `Some` only for ages up to
+    /// `CLIMATE_MAX_KA`, as the shell's region jobs pass it).
+    pub async fn build_sliced(
+        n: u32,
+        field: &dyn CoarseField,
+        hydro: &EraHydrology,
+        climate: Option<&RegionClimate>,
+        age: YearsBp,
+        sea_level_anomaly_m: f64,
+        checkpoint: &mut impl Checkpoint,
+    ) -> GlobeBiomes {
         let era = vegetation_era(age);
         let coast = hydro.has_coast_distances();
         let mut biomes = Vec::with_capacity(6 * n as usize * n as usize);
         for face in CubeFace::ALL {
             for row in 0..n {
                 for col in 0..n {
+                    if col.is_multiple_of(CHECK_TEXELS) {
+                        checkpoint.checkpoint().await;
+                    }
                     let dir = texel_center_dir(face, col, row, n);
-                    let s = field.sample_overview(dir);
+                    let s = field.sample_sparse(dir);
                     if s.elevation_m <= 0.0 {
                         biomes.push(NO_BIOME);
                         continue;
