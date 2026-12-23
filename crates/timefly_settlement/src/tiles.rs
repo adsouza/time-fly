@@ -242,6 +242,24 @@ pub fn terrace_levels(b: &Building, ground_at: impl Fn([f64; 2]) -> f32) -> (f32
     (high + TERRACE_MIN_M, Some(low - BUILDING_EMBED_M))
 }
 
+/// A Franciscan friary's seat: (its base, the foot of the stone base under it, on a slope). It is
+/// far wider than a house, so at the lowest ground under it a gentle slope would bury the
+/// church's door. It is seated by the highest instead, as on level ground, and walled down to the
+/// lowest.
+fn friary_levels(b: &Building, ground_at: impl Fn([f64; 2]) -> f32) -> (f32, Option<f32>) {
+    let (terrace, foot) = terrace_levels(b, ground_at);
+    let base = terrace - TERRACE_MIN_M - BUILDING_EMBED_M;
+    (base, foot.filter(|foot| base - foot > BUILDING_EMBED_M))
+}
+
+fn is_friary(b: &Building) -> bool {
+    use timefly_core::settlement::architecture::Design;
+    matches!(
+        Design::from_form(b.form),
+        Some(Design::Friary | Design::Greyfriars)
+    )
+}
+
 impl PlacedBuilding {
     fn style_mapped_house(&mut self, source: &SettlementSource, survey: &crate::survey::Survey) {
         use timefly_core::settlement::architecture::Design;
@@ -898,14 +916,17 @@ impl Placement {
         // A raised site's buildings stand on platforms up to its flood margin, where
         // the ground under them lies below it; a Tairona house on its own terrace,
         // level with the highest ground under it, walled down to the lowest under
-        // the terrace's edge. A stone sphere rests on the ground itself.
+        // the terrace's edge. A friary on a slope has a stone base. A stone sphere rests on the
+        // ground itself.
         let (ground_m, platform_base_m) = match self.platform_top_m {
             _ if b.form == FORM_SPHERE => (base, None),
             Some(top) if top > ground => (top, Some(base)),
             _ if terrace => terrace_levels(&b, ground_at),
+            _ if is_friary(&b) => friary_levels(&b, ground_at),
             _ => (base, None),
         };
-        let stone_platform = matches!(self.style, Style::Terraces | Style::Spheres);
+        let stone_platform =
+            matches!(self.style, Style::Terraces | Style::Spheres) || is_friary(&b);
         // Drawn (and collided) at its mesh's height: a house on stilts stands taller
         // than the layout's house.
         let b = Building {
@@ -3800,6 +3821,30 @@ mod stream_tests {
             "part should seat flush onto supporting roof"
         );
         assert!((placed.ground_m + placed.building.height_m - 45.0).abs() < 0.5);
+    }
+
+    #[test]
+    fn a_friary_on_a_slope_stands_on_a_base_and_never_sinks() {
+        use timefly_core::settlement::architecture::Design;
+        let b = Building {
+            form: Design::Friary.form(),
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+            height_m: 20.0,
+            footprint: timefly_core::settlement::OrientedRect {
+                centre: [0.0, 0.0],
+                half: [18.0, 17.0],
+                yaw: 0.0,
+            },
+        };
+        assert!(is_friary(&b));
+        // One in ten, up to the east: the uphill wall is embedded no deeper than on the level.
+        let (seat, foot) = friary_levels(&b, |[x, _]| (0.1 * x) as f32);
+        assert!((seat - (1.8 - BUILDING_EMBED_M)).abs() < 1e-4, "{seat}");
+        let edge = -0.1 * (18.0 + PLATFORM_MARGIN_M as f32);
+        assert!((foot.expect("a base") - (edge - BUILDING_EMBED_M)).abs() < 1e-4);
+        // On level ground it is seated as any other building, with no base.
+        let (seat, foot) = friary_levels(&b, |_| 60.0);
+        assert!((seat - (60.0 - BUILDING_EMBED_M)).abs() < 1e-4 && foot.is_none());
     }
 
     #[test]
