@@ -62,6 +62,21 @@ impl Body {
         }
     }
 
+    /// Boxes of these half sizes, one inside another about the entity's origin.
+    pub(crate) fn boxes(halves: impl IntoIterator<Item = Vec3>) -> Self {
+        Self {
+            parts: halves
+                .into_iter()
+                .map(|half| Bounds {
+                    centre: Vec3::ZERO,
+                    half,
+                })
+                .collect(),
+            occupant: None,
+            previous: None,
+        }
+    }
+
     /// Pooled parts may be reassigned without ever going through a hidden frame.
     /// Use the encounter's fixed site, independent of the animated pose.
     pub(crate) fn assign(&mut self, site: DVec3) {

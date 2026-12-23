@@ -6,6 +6,7 @@ use timefly_core::deep_time::{StopCatalog, YearsBp};
 
 mod aerialways;
 mod airports;
+mod airships;
 pub mod application;
 pub mod args;
 pub mod art;
@@ -399,6 +400,7 @@ pub fn app(
             railways::RailwayPlugin,
             aerialways::AerialwaysPlugin,
             airports::AirportsPlugin,
+            airships::AirshipsPlugin,
             landmarks::LandmarksPlugin,
             volcano::VolcanoPlugin,
             plants::PlantPlugin,

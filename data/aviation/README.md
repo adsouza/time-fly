@@ -259,3 +259,47 @@ so a new stop in those years would have to give them rows.
   2020 to 2024 slump applied. A 1929 field keeps its 1929 rate.
 * **Looks.** Fields before 1950 keep the small 1929 buildings and stands.
   Heathrow's Terminal 4 appears from 1986 and Terminal 5 from 2008.
+
+## Airships
+
+[airships.json](airships.json) lists the airships the game flies, and
+`timefly_core::aviation::airships` reads it. An airship shows in every calendar year in which
+it flew (`from` to `until`), over its home ground, always aloft: it flies the closed round
+through its `round` points at `speed_ms`, `above_m` over the highest ground below that round.
+There are no landings, masts or sheds, and no lettering on the hulls. A region exists only at a
+slider stop, so the table holds only ships that flew in 1900, 1929, 1950, 1974, 1991 or 2026.
+
+Sources for who flew where and when:
+
+* **1900.** Santos-Dumont flew his No. 4 almost daily at Saint-Cloud that August and September
+  ([My Airships](https://www.gutenberg.org/files/42344/42344-h/42344-h.htm)). The book gives
+  39 m, but its 420 m³ and the later lengthening to 33 m fit 29 m, which the game uses.
+  [LZ 1](https://en.wikipedia.org/wiki/Zeppelin_LZ_1) flew over Lake Constance in July and October.
+* **1929.** [Graf Zeppelin](https://en.wikipedia.org/wiki/LZ_127_Graf_Zeppelin) from
+  Friedrichshafen, [USS Los Angeles](https://en.wikipedia.org/wiki/USS_Los_Angeles_(ZR-3)) over
+  New York, the Army's [TC ships](https://en.wikipedia.org/wiki/TC-class_blimp) at Scott Field,
+  and Goodyear's Pilgrim, Puritan and Volunteer at Akron, Miami and Los Angeles.
+* **1950.** The Navy's [K](https://en.wikipedia.org/wiki/K-class_blimp) and
+  [M](https://en.wikipedia.org/wiki/M-class_blimp) ships from Lakehurst, Weeksville and Key West
+  ([squadrons](https://www.naval-airships.org/post-war-cold-war)), and Goodyear's
+  [Enterprise at Watson Island](https://www.pbase.com/image/118502333), Miami.
+* **1974 and 1991.** Goodyear's Mayflower, Columbia,
+  [America](https://clui.org/projects/lighter-air-exploring-landscape-helium/blimp-hangars-usa/former-goodyear-blimp-base-spring),
+  Europa, Enterprise and Spirit of Akron, and the
+  [WDL ships](https://de.wikipedia.org/wiki/WDL_Luftschiffgesellschaft) over the Ruhr.
+* **2026.** Goodyear's three Wingfoots, the
+  [Zeppelin NTs](https://zeppelinflug.de/en/zeppelin-flights/overview) at Friedrichshafen and
+  [over the Ruhr](https://www.aerotelegraph.com/ein-neues-luftschiff-fuer-das-ruhrgebiet),
+  [Pathfinder 1](https://en.wikipedia.org/wiki/Pathfinder_1_(airship)) over San Francisco Bay
+  and the [AS700](https://en.youth.cn/RightNow/202601/t20260112_16458278.htm) at Jingmen.
+
+Goodyear's names, years and bases come from its
+[list of names and service years](https://eyeoncleveland.com/wp-content/uploads/2025/08/blimp-names-and-service-years.pdf)
+and [airships.net](https://www.airships.net/goodyear-blimp/), which also gives most sizes.
+
+Estimates: every round, height and speed; the trims' colours; the sizes of the TC, WDL 1 and
+the diameters of the L and WDL 1B; the AS700's fins. One ship stands for each Navy squadron.
+
+Not shown: the Airship Industries Skyships and other advertising blimps of 1991, and Douglas
+Leigh's of the late 1940s, whose places at those stops are not confirmed; and every airship that
+flew only between stops (the Hindenburg, the ships of the First World War).
