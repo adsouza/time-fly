@@ -46,7 +46,7 @@ const NONE: [f32; 2] = [0., 0.];
 impl Site<'_> {
     /// A wall across `x` with round arches through it, about `p` and `wide` along `z`, from `lo` to
     /// `top`. Each opening is `[along, wide, tall]`, in order.
-    fn gateway(
+    pub(super) fn gateway(
         &mut self,
         c: Colour,
         p: Vec2,
@@ -84,7 +84,7 @@ impl Site<'_> {
 
     /// A smooth column `[radius, height]` with its foot and capital in one turning, for rows of
     /// them.
-    fn smooth_column(&mut self, c: Colour, p: Vec2, lo: f32, [r, h]: [f32; 2]) {
+    pub(super) fn smooth_column(&mut self, c: Colour, p: Vec2, lo: f32, [r, h]: [f32; 2]) {
         let top = lo + h;
         let shaft = [(r, lo + 0.5 * r), (0.84 * r, top - 2.1 * r)];
         let line = if self.full() {
@@ -103,7 +103,7 @@ impl Site<'_> {
     }
 
     /// The same column broken off at `share` of its height.
-    fn stump(&mut self, c: Colour, p: Vec2, lo: f32, [r, h]: [f32; 2], share: f32) {
+    pub(super) fn stump(&mut self, c: Colour, p: Vec2, lo: f32, [r, h]: [f32; 2], share: f32) {
         let line = [
             (1.3 * r, lo),
             (r, lo + 0.5 * r),
@@ -113,7 +113,15 @@ impl Site<'_> {
     }
 
     /// `n` columns from `a` to `b`, whole or broken to some `share` of their height.
-    fn row(&mut self, c: Colour, [a, b]: [Vec2; 2], n: usize, lo: f32, size: [f32; 2], share: f32) {
+    pub(super) fn row(
+        &mut self,
+        c: Colour,
+        [a, b]: [Vec2; 2],
+        n: usize,
+        lo: f32,
+        size: [f32; 2],
+        share: f32,
+    ) {
         for i in 0..n {
             let p = a.lerp(b, i as f32 / (n - 1).max(1) as f32);
             if share >= 1. {
@@ -126,7 +134,7 @@ impl Site<'_> {
     }
 
     /// A curved wall `t` thick, `r` out from `at`, from angle `a` to `b` in `n` flat pieces.
-    fn bow(
+    pub(super) fn bow(
         &mut self,
         c: Colour,
         at: Vec2,

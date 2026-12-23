@@ -41,6 +41,7 @@ mod hattusa;
 mod historic;
 mod holy_land;
 mod isfahan;
+mod italy;
 mod japan;
 mod jordan;
 mod khewra;
@@ -332,6 +333,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| holy_land::build(s, id))
         .or_else(|| jordan::build(s, id))
         .or_else(|| africa::build(s, id))
+        .or_else(|| italy::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

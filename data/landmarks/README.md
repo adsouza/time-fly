@@ -1058,3 +1058,9 @@ heights and a Landsat scene of May 1992. Rebuild it with `fetch CACHE`, then `ba
   ground runs on over the lines between them, and a test holds them to it.
 * `steam_m` on a stage lists where steam rises, in metres along and across the footprint from its
   centre. The game draws and sounds each one as a fumarole.
+
+**Roman and Etruscan Italy (ranks 1300 to 1310)** is the eighth group: the Maritime Theatre and the Canopus
+of Hadrian's Villa, the Villa Romana del Casale, Cerveteri, Aquileia, three buildings of Ravenna, Barumini,
+Montessu and Santa Sofia at Benevento. The models are in
+[`world/italy/`](../../crates/timefly_landmarks/src/world/italy/mod.rs). `mod.rs` adds `Church`, a church
+with a high nave between two aisles, and `apse` for its round end.
