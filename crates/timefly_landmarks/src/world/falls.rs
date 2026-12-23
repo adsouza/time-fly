@@ -78,6 +78,7 @@ mod tests {
                 m: Model::default(),
                 lod,
                 phase: None,
+                founded: false,
             };
             s.waterfall(Fall {
                 lip: Vec3::new(3., 40., -2.),
