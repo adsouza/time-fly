@@ -104,6 +104,11 @@ impl RoofPages {
         *self.cell(x, z) |= MAPPED;
     }
 
+    /// Marks a cell as mapped and [`PAVED`], however few roofs stand round it.
+    pub fn pave(&mut self, x: i32, z: i32) {
+        *self.cell(x, z) |= MAPPED | PAVED;
+    }
+
     /// Marks the mapped cells set close among other roofs as [`PAVED`], once every roof is in.
     pub fn mark_paved(&mut self) {
         let n = PAGE + 2 * PAVED_REACH;
@@ -325,6 +330,9 @@ mod tests {
                 roofs.cover(x, z);
             }
         }
+        // Another, in Venice, on the paving that runs from wall to wall there.
+        rectangle(&mut roofs, -300., 300., 17., 17.);
+        roofs.pave(-25, 25);
         // Terraces 9 m deep, 3 m apart, across a page edge (x = 192 m), round a courtyard.
         for row in 0..6 {
             rectangle(&mut roofs, 150., f64::from(row) * 12., 84., 9.);
@@ -345,6 +353,7 @@ mod tests {
         };
         let paved = |x: i32, z: i32| word(x, z) & PAVED != 0;
         assert!((-26..=-24).all(|x| (-26..=-24).all(|z| !paved(x, z))));
+        assert!(paved(-25, 25), "Venice's paving");
         assert!(paved(14, 2) && paved(16, 3), "the terraces' block");
         assert_eq!(word(0, 0) & PAVED, 0, "no mapped cell, no flag");
         let shader = include_str!("../../timefly/assets/shaders/terrain.wesl");

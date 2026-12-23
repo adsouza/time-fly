@@ -62,6 +62,7 @@ fn everything_the_game_draws_has_a_kind() {
     }
     PERCHED.into_iter().map(Find::perched).for_each(drop);
     AT_SEA.into_iter().map(Find::at_sea).for_each(drop);
+    Swimmer::ALL.into_iter().map(Find::swimmer).for_each(drop);
     Livestock::ALL
         .into_iter()
         .map(Find::livestock)

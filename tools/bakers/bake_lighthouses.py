@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["openpyxl==3.1.5", "pyproj==3.7.2"]
+# dependencies = ["aiohttp", "fsspec", "openpyxl==3.1.5", "pyarrow", "pyproj==3.7.2", "requests", "shapely>=2"]
 # ///
 """Bakes the lights of England and Wales (issue #964): two files under
 ``data/landmarks/lighthouses/``, each under the licence of its own source.
@@ -12,7 +12,9 @@ https://reshare.ukdataservice.ac.uk/854522/ and give its ``HistoricalLighthouses
 
 ``standing.json`` (ODbL) holds the lighthouses and light vessels OpenStreetMap maps today near
 those stations. The game reads both to tell which of the lights of 1911 still stand. Get it from
-an Overpass server with :data:`QUERY` (``--query`` prints it).
+an Overpass server with :data:`QUERY` (``--query`` prints it). It also names the stations that
+stand off OpenStreetMap's shore (``at_sea``), read from Overture Maps' base theme: the game draws a
+coarser shore, and moves a light across it to the side it really stands on.
 
 The survey's grid coordinates are WGS84 positions put through the British National Grid's
 projection with no change of datum: read as true grid references they lie 100 m to the west and
@@ -36,6 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "bake"))
 from timefly_bake.log import traced  # noqa: E402
+from timefly_bake.overture import HOST, keys  # noqa: E402
 
 OUT = ROOT / "data" / "landmarks" / "lighthouses"
 M_PER_DEG = 111_195.0
@@ -105,6 +108,14 @@ SAME_M = 25.0
 # been laid afresh, much farther off.
 TOWER_M = 200.0
 VESSEL_M = 10_000.0
+# The Overture release the shore is read from.
+RELEASE = "2026-11-18.0"
+# The shore is looked at this far (m) round a station.
+WINDOW_M = 1_000.0
+# Land narrower than this (m) is a pier or a spit, which the terrain can't draw.
+NARROW_M = 60.0
+# An island smaller than this (m²) is a rock: the terrain's texels are 293 m apart.
+ISLAND_M2 = 500_000.0
 
 
 @traced
@@ -272,6 +283,64 @@ def standing(elements: list[dict], lights: list[dict]) -> dict[str, list[dict]]:
     return found
 
 
+@traced
+def ashore(at: Iterable[float], land: list) -> bool:
+    """Whether a station stands on land the terrain could draw: `land` holds the polygons (degrees
+    east and north) of the mapped shore near it."""
+    import shapely
+
+    lat, lon = at
+    scale = [M_PER_DEG * math.cos(math.radians(lat)), M_PER_DEG]
+    window = shapely.box(-WINDOW_M, -WINDOW_M, WINDOW_M, WINDOW_M)
+    local = [shapely.transform(g, lambda p: (p - [lon, lat]) * scale) for g in land]
+    near = shapely.unary_union([shapely.make_valid(g).intersection(window) for g in local])
+    solid = near.buffer(-NARROW_M / 2).buffer(NARROW_M / 2 + 1.0)
+    here = shapely.Point(0.0, 0.0)
+    return any(g.area >= ISLAND_M2 and g.contains(here) for g in getattr(solid, "geoms", [solid]))
+
+
+@traced
+def shores(points: list[list[float]], release: str = RELEASE) -> list[list]:
+    """The mapped land near each point, from Overture's copy of OpenStreetMap's coastline."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    import fsspec
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    import shapely
+
+    fs = fsspec.filesystem("https", client_kwargs={"trust_env": True})
+    pad = 1.5 * WINDOW_M / M_PER_DEG
+    boxes = [(lon - 2 * pad, lat - pad, lon + 2 * pad, lat + pad) for lat, lon in points]
+
+    def meets(a: tuple, b: tuple) -> bool:
+        return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+    def read(key: str) -> list:
+        file = pq.ParquetFile(fs.open(f"{HOST}/{key}", block_size=1 << 20))
+        meta = file.metadata
+        names = [meta.row_group(0).column(i).path_in_schema for i in range(meta.num_columns)]
+        column = [names.index(f"bbox.{k}") for k in ("xmin", "ymin", "xmax", "ymax")]
+        found = []
+        for g in range(meta.num_row_groups):
+            stat = [meta.row_group(g).column(i).statistics for i in column]
+            extent = (stat[0].min, stat[1].min, stat[2].max, stat[3].max)
+            if not any(meets(extent, b) for b in boxes):
+                continue
+            rows = file.read_row_group(g, columns=["class", "geometry"])
+            kept = pc.is_in(rows.column("class"), value_set=pa.array(["land", "island", "islet"]))
+            for shape in shapely.from_wkb(rows.filter(kept).column("geometry").to_pylist()):
+                if shape.geom_type in ("Polygon", "MultiPolygon"):
+                    found.append(shape)
+        return found
+
+    with ThreadPoolExecutor(8) as pool:
+        land = [g for part in pool.map(read, keys(release, "base", "land")) for g in part]
+    tree = shapely.STRtree(land)
+    return [[land[k] for k in tree.query(shapely.box(*b))] for b in boxes]
+
+
 def _dump(path: Path, head: dict, lists: dict[str, list[dict]]) -> None:
     """Writes a table with one row to a line."""
     parts = [f'  "{k}": {json.dumps(v, ensure_ascii=False)}' for k, v in head.items()]
@@ -295,6 +364,10 @@ def main() -> None:
     if not (args.survey and args.osm):
         parser.error("--survey and --osm are both needed")
     lights = [light(r) for r in corrected(rows_of(args.survey))]
+    # A lightship is afloat wherever the shore is.
+    fixed = [r for r in lights if r["style"] != "lightship"]
+    shore = shores([r["anchor"] for r in fixed])
+    afloat = [r["id"] for r, land in zip(fixed, shore, strict=True) if not ashore(r["anchor"], land)]
     mapped = standing(json.loads(args.osm.read_text(encoding="utf-8"))["elements"], lights)
     OUT.mkdir(parents=True, exist_ok=True)
     _dump(
@@ -316,10 +389,12 @@ def main() -> None:
             "version": 1,
             "licence": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
             "sources": ["© OpenStreetMap contributors (https://www.openstreetmap.org/copyright)"],
+            "at_sea": afloat,
         },
         mapped,
     )
-    print(f"{len(lights)} stations, {len(mapped['towers'])} towers and {len(mapped['vessels'])} vessels standing")
+    print(f"{len(lights)} stations, {len(afloat)} towers off the shore")
+    print(f"{len(mapped['towers'])} towers and {len(mapped['vessels'])} vessels standing")
 
 
 if __name__ == "__main__":

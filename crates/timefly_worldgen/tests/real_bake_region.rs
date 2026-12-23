@@ -1886,6 +1886,38 @@ fn serdica_stands_dry_above_the_iskar_gorge() {
     });
 }
 
+/// Venice stands on its quays, a metre or two over the lagoon. The DEM reads its islands as sea
+/// floor, and raised as a beach they stood 13 m up beside the Grand Canal's dug bed (Tony's canal
+/// shot, 2026-12-23).
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn venice_stands_low_over_its_lagoon() {
+    use timefly_core::region::frame::EARTH_RADIUS_M;
+    use timefly_core::terrain::{blended_height_m, blended_surface_m};
+    use timefly_worldgen::generate::RegionPrep;
+    let (lat, lon) = (45.4372, 12.3320);
+    with_real_region(lat, lon, YearsBp(0.0).myr(), |hydro, field, spec| {
+        let grid = RegionPrep::new(spec, field, Some(hydro), None)
+            .finish()
+            .finish();
+        let basis = grid.spec.frame().basis();
+        let mut dry = 0;
+        for i in -10..=10 {
+            for j in -10..=10 {
+                let deg = (60.0 / EARTH_RADIUS_M).to_degrees();
+                let q = latlon_to_geo(lat + f64::from(i) * deg, lon + f64::from(j) * deg * 1.42);
+                let (x, z) = basis.dir_to_local(geo_to_render(q)).unwrap();
+                let h = blended_height_m(&grid, x, z);
+                assert!(h <= 1.51, "({i}, {j}): the ground stands {h} m up");
+                // Between a quay and the water the ground slopes: count what stands well over it.
+                dry += u32::from(h > 0.5 && h + 0.01 > blended_surface_m(&grid, x, z));
+            }
+        }
+        println!("dry {dry} of 441");
+        assert!(dry > 350, "{dry} of 441 points on the islands are dry");
+    });
+}
+
 /// Both a documented coastal town and the harbour district of a recorded city
 /// produce a usable landing on Beirut's drawn shoreline.
 #[test]

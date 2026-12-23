@@ -10,6 +10,7 @@ use crate::fauna::ancient::Ancient;
 use crate::fauna::cenozoic::{self, Species};
 use crate::fauna::modern::{self, Animal};
 use crate::fauna::ranges::PerchedAnimal;
+use crate::fauna::swimmers::Swimmer;
 use crate::fauna::{Camel, Creature};
 use crate::geo::{EARTH_RADIUS_KM, RenderDir, latlon_to_geo};
 use crate::landmarks::table::{self, Entry};
@@ -165,6 +166,10 @@ impl Find {
 
     pub fn at_sea(animal: SeaAnimal) -> Find {
         Find::known(&sea_kind(animal).0)
+    }
+
+    pub fn swimmer(swimmer: Swimmer) -> Find {
+        Find::known(&swimmer_kind(swimmer).0)
     }
 
     pub fn livestock(animal: Livestock) -> Find {
@@ -411,7 +416,7 @@ fn perched_kind(perched: PerchedAnimal) -> Named {
     animal(perched, name, Living)
 }
 
-const AT_SEA: [SeaAnimal; 9] = {
+const AT_SEA: [SeaAnimal; 11] = {
     use SeaAnimal::*;
     [
         Alligator,
@@ -423,6 +428,8 @@ const AT_SEA: [SeaAnimal; 9] = {
         SouthAsianDolphin,
         Megalodon,
         Basilosaurus,
+        Plesiosaur,
+        Mosasaur,
     ]
 };
 
@@ -438,8 +445,35 @@ fn sea_kind(sea: SeaAnimal) -> Named {
         SouthAsianDolphin => ("South Asian river dolphin", Living),
         Megalodon => ("Megalodon", Extinct),
         Basilosaurus => ("Basilosaurus", Extinct),
+        Plesiosaur => ("Plesiosaur", Extinct),
+        Mosasaur => ("Mosasaur", Extinct),
     };
     animal(sea, name, section)
+}
+
+/// What swims round the nymph under the water.
+fn swimmer_kind(swimmer: Swimmer) -> Named {
+    use Swimmer::*;
+    let (name, section) = match swimmer {
+        Fry => ("Minnow", Living),
+        Tetra => ("Tetra", Living),
+        Perch => ("Perch", Living),
+        Carp => ("Carp", Living),
+        Trout => ("Trout", Living),
+        ReefFish => ("Reef fish", Living),
+        Bream => ("Sea bream", Living),
+        Ganoid => ("Ganoid fish", Extinct),
+        LobeFin => ("Lobe-finned fish", Extinct),
+        Placoderm => ("Placoderm", Extinct),
+        Jellyfish => ("Jellyfish", Living),
+        Ammonite => ("Ammonite", Extinct),
+        Trilobite => ("Trilobite", Extinct),
+        Crab => ("Crab", Living),
+        // The same animals as the ones ashore.
+        SeaTurtle => return creature_kind(Creature::Living(Animal::Turtle)),
+        Penguin => return creature_kind(Creature::Living(Animal::Penguin)),
+    };
+    animal(swimmer, name, section)
 }
 
 fn livestock_kind(beast: Livestock) -> Named {
@@ -618,6 +652,7 @@ impl Catalogue {
             .chain([(SCORPION.0.to_string(), SCORPION.1, Living)])
             .chain(PERCHED.map(perched_kind))
             .chain(AT_SEA.map(sea_kind))
+            .chain(Swimmer::ALL.map(swimmer_kind))
             .chain(Livestock::ALL.map(livestock_kind))
             .chain(fossil)
             .chain(Ancient::ALL.map(|a| creature_kind(Creature::Ancient(a))))

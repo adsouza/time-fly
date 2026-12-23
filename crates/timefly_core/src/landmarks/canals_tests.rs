@@ -180,6 +180,9 @@ fn venices_grand_canal_runs_at_sea_level() {
         .filter(|p| p.reach == "venice-canal-grande")
         .collect();
     let marks = water_marks(&grand);
+    assert!(in_lagoon(&grand));
+    let amsterdam = for_region(&courses, &spec(52.3730, 4.8930, 2026));
+    assert!(!water_marks(&amsterdam).is_empty() && !in_lagoon(&amsterdam));
     let near_rialto = marks
         .iter()
         .filter_map(|m| match m {

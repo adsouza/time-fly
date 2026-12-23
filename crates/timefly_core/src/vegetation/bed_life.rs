@@ -351,7 +351,8 @@ pub struct Habitat {
 }
 
 impl Habitat {
-    fn warmth_c(&self) -> f64 {
+    /// The water's mean warmth (°C).
+    pub fn warmth_c(&self) -> f64 {
         if self.water == Water::Sea {
             sea_warmth_c(self.age, self.lat_deg)
         } else {

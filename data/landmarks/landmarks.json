@@ -137013,6 +137013,700 @@
           ]
         }
       ]
+    },
+    {
+      "id": "haew-narok",
+      "outside_city": true,
+      "rank": 1445,
+      "group": "haew-narok",
+      "name": "Haew Narok Falls",
+      "category": "Natural wonders",
+      "anchor": [
+        14.289677,
+        101.388157
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          158,
+          188
+        ],
+        "clear_m": [
+          142,
+          172
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "cut_m": 50,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.289677,
+          101.388157
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 45,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest of the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haew-narok",
+            "phase": "old"
+          },
+          "caption": "a river falls off the edge of the forest",
+          "top_m": 71.4,
+          "sources": [
+            "https://www.world-of-waterfalls.com/waterfalls/asia-haew-narok-waterfall/ (three drops, about 150 m in all, the first 50 to 60 m)",
+            "https://whc.unesco.org/en/list/590",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the gorge's shape; the pools; only the first of the three drops is drawn"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "haew-narok",
+            "phase": "now"
+          },
+          "caption": "there is a deck now, so you can get wet without falling in",
+          "top_m": 71.4,
+          "sources": [
+            "https://www.world-of-waterfalls.com/waterfalls/asia-haew-narok-waterfall/ (three drops, about 150 m in all, the first 50 to 60 m)",
+            "https://en.wikipedia.org/wiki/Khao_Yai_National_Park (made a park in 1962)",
+            "https://whc.unesco.org/en/list/590",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the deck's year and size; the gorge's shape; the pools"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pala-u",
+      "outside_city": true,
+      "rank": 1446,
+      "group": "pala-u",
+      "name": "Pala-U Falls",
+      "category": "Natural wonders",
+      "anchor": [
+        12.536847,
+        99.459091
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          94,
+          72
+        ],
+        "clear_m": [
+          82,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3,
+        "cut_m": 7.5,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          12.536847,
+          99.459091
+        ],
+        "rect": [
+          1200,
+          1200
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest of the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pala-u",
+            "phase": "now"
+          },
+          "caption": "a waterfall that takes the stairs",
+          "top_m": 33.2,
+          "sources": [
+            "https://www.lovethailand.org/travel/en/12-Prachuap-Khiri-Khan/1502-Pa-La-U-Waterfall.html (many low steps in the forest)",
+            "https://whc.unesco.org/en/list/1461",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: four steps out of many; their heights; the boulders"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaas-plateau",
+      "outside_city": true,
+      "rank": 1447,
+      "group": "kaas-plateau",
+      "name": "Kaas Plateau",
+      "category": "Natural wonders",
+      "anchor": [
+        17.72,
+        73.8247
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          118,
+          118
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          17.72,
+          73.8247
+        ],
+        "rect": [
+          1200,
+          1200
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the open rock of the plateau, too thin of soil to plough"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaas-plateau",
+            "phase": "now"
+          },
+          "caption": "bare rock for most of the year, and then a million tiny flowers",
+          "top_m": 3.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaas_Plateau_Reserved_Forest (about 1,200 m up; thin soil over dark rock; flowers from August to early October)",
+            "https://whc.unesco.org/en/list/1342",
+            "Builder's estimates: where each kind grows; the pools; the flowers are shown at every date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kasara-durbar",
+      "outside_city": true,
+      "rank": 1448,
+      "group": "kasara-durbar",
+      "name": "Kasara Durbar",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.550947,
+        84.330383
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          66,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1940,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kasara-durbar",
+            "phase": "hunters"
+          },
+          "caption": "a lodge for people who came to shoot the tigers",
+          "top_m": 13.5,
+          "sources": [
+            "https://hamropatro.com/news/detail/2288620079297593 (Kasara Durbar, a hunting lodge of the Rana prime ministers, now with the park's offices)",
+            "https://whc.unesco.org/en/list/284",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, which we could not find; the heights, the roof and the tents"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kasara-durbar",
+            "phase": "now"
+          },
+          "caption": "an office for people who look after the tigers",
+          "top_m": 19.5,
+          "sources": [
+            "https://hamropatro.com/news/detail/2288620079297593 (Kasara Durbar, a hunting lodge of the Rana prime ministers, now with the park's offices)",
+            "https://chitwannationalpark.gov.np/ (the park of 1973 and its offices at Kasara)",
+            "https://whc.unesco.org/en/list/284",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and the colours; the garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shangchul-mahadev",
+      "outside_city": true,
+      "rank": 1449,
+      "group": "shangchul-mahadev",
+      "name": "Shangchul Mahadev Temple",
+      "category": "religious sites",
+      "anchor": [
+        31.762459,
+        77.381027
+      ],
+      "yaw_deg": 117,
+      "footprint": {
+        "rect": [
+          58,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          31.761,
+          77.381
+        ],
+        "rect": [
+          420,
+          420
+        ],
+        "yaw_deg": 27,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the temple's meadow, where nothing is built and nothing ploughed"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shangchul-mahadev",
+            "phase": "now"
+          },
+          "caption": "a wooden temple beside a meadow, where nobody may shout",
+          "top_m": 24.7,
+          "sources": [
+            "https://travelshoebum.com/2017/07/08/shangarh-in-sainj-valley-of-temples-and-meadows/ (the temple of Shangchul Mahadev beside the meadow)",
+            "https://whc.unesco.org/en/list/1406",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, because its age isn't known; the storeys' heights; the windows; the stones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huai-kha-khaeng-lick",
+      "outside_city": true,
+      "rank": 1450,
+      "group": "huai-kha-khaeng-lick",
+      "name": "Salt Lick, Huai Kha Khaeng",
+      "category": "Natural wonders",
+      "anchor": [
+        15.604,
+        99.3135
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          94,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          15.604,
+          99.3135
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest of the sanctuary"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "huai-kha-khaeng-lick",
+            "phase": "old"
+          },
+          "caption": "salty mud, and everybody in the forest wants some",
+          "top_m": 20.8,
+          "sources": [
+            "https://thainationalparks.com/huai-kha-khaeng-wildlife-sanctuary (the salt licks, the watchtower over the Thap Salao, and the beasts seen there; a sanctuary since 1972)",
+            "https://whc.unesco.org/en/list/591",
+            "Builder's estimates: its exact place, its shape and its size"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "huai-kha-khaeng-lick",
+            "phase": "now"
+          },
+          "caption": "sit in the tower, keep quiet, and see who comes to lick",
+          "top_m": 20.8,
+          "sources": [
+            "https://thainationalparks.com/huai-kha-khaeng-wildlife-sanctuary (the salt licks, the watchtower over the Thap Salao, and the beasts seen there; a sanctuary since 1972)",
+            "https://whc.unesco.org/en/list/591",
+            "Builder's estimates: its exact place, its shape and its size; the tower's year and height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sako-rafflesia",
+      "outside_city": true,
+      "rank": 1451,
+      "group": "sako-rafflesia",
+      "name": "Giant Flowers, Kerinci Seblat",
+      "category": "Natural wonders",
+      "anchor": [
+        -2.116,
+        101.213
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          54,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -2.1235,
+          101.216
+        ],
+        "rect": [
+          800,
+          800
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest of the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sako-rafflesia",
+            "phase": "now"
+          },
+          "caption": "a flower as wide as a car wheel, and it smells of old meat",
+          "top_m": 36.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rafflesia_arnoldi (the largest single flower: more than a metre across and up to 10 kg; it has no leaves and lives on a vine)",
+            "https://en.wikipedia.org/wiki/Amorphophallus_titanum (a bloom of more than 3 m; one leaf as tall as a small tree; open for a day or two)",
+            "https://voi.id/en/news/78416 (giant flowers in bloom at Sungai Gambir Sako Tapan, beside Kerinci Seblat)",
+            "https://whc.unesco.org/en/list/1167",
+            "Builder's estimates: this glade, which stands for the places in these hills where they bloom; both are shown open at once"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rinca-dragon-walk",
+      "outside_city": true,
+      "rank": 1452,
+      "group": "rinca-dragon-walk",
+      "name": "Dragon Walk, Rinca",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -8.653825,
+        119.717045
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          306,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -8.6538,
+          119.717
+        ],
+        "rect": [
+          900,
+          900
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the savanna of the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": 2022,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rinca-dragon-walk",
+            "phase": "now"
+          },
+          "caption": "people up here, dragons down there",
+          "top_m": 15.0,
+          "sources": [
+            "https://www.detik.com/bali/nusra/d-6550941/melihat-komodo-dari-jalan-jerambah (the new walks and halls at Loh Buaya, opened on 21 July 2022)",
+            "https://whc.unesco.org/en/list/609",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the walk's height, about 2 m, and its rails; the halls' heights; the pools; the jetty is left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carstensz-glacier",
+      "outside_city": true,
+      "rank": 1453,
+      "group": "carstensz-glacier",
+      "name": "Carstensz Glacier",
+      "category": "Natural wonders",
+      "anchor": [
+        -4.082786,
+        137.181577
+      ],
+      "yaw_deg": 132,
+      "footprint": {
+        "rect": [
+          842,
+          662
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 160
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          -4.0828,
+          137.1816
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 42,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: bare rock and ice"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1623,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "carstensz-glacier",
+            "phase": "first"
+          },
+          "caption": "a sailor sees snow in the hottest place he has ever been; nobody believes him",
+          "top_m": 259.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jan_Carstenszoon (saw ice near the equator in 1623, and was not believed)",
+            "https://en.wikipedia.org/wiki/Puncak_Jaya (ice of about 13 square km in 1936, about 4.3 in 1988; four remnants now)",
+            "https://whc.unesco.org/en/list/955",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how far the ice reached; the mountain's shape, simpler and gentler than the real one"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "carstensz-glacier",
+            "phase": "climbed"
+          },
+          "caption": "three people climb up to look, and measure the ice",
+          "top_m": 259.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puncak_Jaya (ice of about 13 square km in 1936, about 4.3 in 1988; four remnants now)",
+            "https://en.wikipedia.org/wiki/Carstensz_Glacier (its shrinking; 1.4 km long in 2002, 470 m in 2023)",
+            "https://whc.unesco.org/en/list/955",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how far this one glacier reached; the mountain's shape"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "carstensz-glacier",
+            "phase": "melting"
+          },
+          "caption": "a third of the ice is left",
+          "top_m": 259.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puncak_Jaya (ice of about 13 square km in 1936, about 4.3 in 1988; four remnants now)",
+            "https://en.wikipedia.org/wiki/Carstensz_Glacier (its shrinking; 1.4 km long in 2002, 470 m in 2023)",
+            "https://whc.unesco.org/en/list/955",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how far this one glacier reached; the mountain's shape"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "carstensz-glacier",
+            "phase": "now"
+          },
+          "caption": "say goodbye: it will be gone in a few years",
+          "top_m": 259.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Carstensz_Glacier (its shrinking; 1.4 km long in 2002, 470 m in 2023)",
+            "https://en.wikipedia.org/wiki/Puncak_Jaya (ice of about 13 square km in 1936, about 4.3 in 1988; four remnants now)",
+            "https://whc.unesco.org/en/list/955",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the ice's outline; the pools; the mountain's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hamiguitan",
+      "outside_city": true,
+      "rank": 1454,
+      "group": "hamiguitan",
+      "name": "Pygmy Forest, Mount Hamiguitan",
+      "category": "Natural wonders",
+      "anchor": [
+        6.74,
+        126.1822
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          70,
+          70
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          6.74,
+          126.1822
+        ],
+        "rect": [
+          1000,
+          1000
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest of the sanctuary"
+        ]
+      },
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hamiguitan",
+            "phase": "now"
+          },
+          "caption": "a hundred-year-old forest that comes up to your chest, with jugs that drown flies",
+          "top_m": 4.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Hamiguitan (the wood of tiny old trees on the ridge)",
+            "https://en.wikipedia.org/wiki/Nepenthes_peltata (lives nowhere else; jugs up to 28 cm tall and 16 cm wide)",
+            "https://whc.unesco.org/en/list/1403",
+            "Builder's estimates: each tree and jug; the bare red patches"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -24,11 +24,18 @@ pub enum Animal {
     Shark,
     Megalodon,
     Basilosaurus,
+    /// A long-necked reptile that flew through the water on four flippers.
+    Plesiosaur,
+    /// A sea lizard as long as a bus, at the end of the Cretaceous.
+    Mosasaur,
     Whale,
     Dolphin,
     Boto,
     SouthAsianDolphin,
 }
+
+/// Nothing this module knows swam at the surface before (years BP): the latest Triassic stop.
+const OLDEST: f64 = 201e6;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Encounter {
@@ -55,7 +62,7 @@ pub struct Pose {
 // Latitude and the ice field stand in for ocean temperature.
 fn choose(YearsBp(age): YearsBp, latitude: f64, depth: f64, roll: f64) -> Option<Animal> {
     let lat = latitude.abs();
-    let mut choices = [Animal::Shark; 4];
+    let mut choices = [Animal::Shark; 5];
     let mut n = 0;
     for (kind, allowed) in [
         (
@@ -65,6 +72,14 @@ fn choose(YearsBp(age): YearsBp, latitude: f64, depth: f64, roll: f64) -> Option
         (
             Animal::Basilosaurus,
             (34e6..=40e6).contains(&age) && lat <= 35. && depth >= 40.,
+        ),
+        (
+            Animal::Mosasaur,
+            (66e6..=90e6).contains(&age) && lat <= 55. && depth >= 30.,
+        ),
+        (
+            Animal::Plesiosaur,
+            (66e6..=OLDEST).contains(&age) && lat <= 70. && depth >= 20.,
         ),
         (Animal::Shark, age <= 100e6 && lat <= 40. && depth >= 18.),
         (Animal::Whale, age <= 10e6 && lat <= 72. && depth >= 80.),
@@ -229,7 +244,7 @@ fn leaders(
     keep: impl Fn(DVec2) -> bool,
 ) -> Vec<Encounter> {
     let age = grid.spec.snapshot.0;
-    if age > 100e6 {
+    if age > OLDEST {
         return Vec::new();
     }
     let basis = grid.spec.frame().basis();
@@ -388,6 +403,8 @@ impl Encounter {
             Animal::Alligator | Animal::Crocodile => (0., 6.),
             Animal::Megalodon => (2.8, 21.),
             Animal::Basilosaurus => (2., 27.),
+            Animal::Plesiosaur => (1.7, 46.),
+            Animal::Mosasaur => (2.6, 38.),
             Animal::Shark => (1.6, 17.),
             Animal::Whale => (2.3, 24.),
             Animal::Boto | Animal::SouthAsianDolphin => (2.5, 9.),
@@ -424,6 +441,20 @@ impl Encounter {
                 pose.height = -1.34 + 1.22 * phase.cos();
                 pose.pitch = -0.09 * phase.sin();
                 pose.foam = ((pose.height + 0.76) * 1.5).clamp(0., 1.);
+            }
+            // Both breathe air: up to the surface, then down out of sight.
+            Animal::Plesiosaur | Animal::Mosasaur => {
+                let phase = TAU * t / period;
+                let (up, down) = if self.animal == Animal::Mosasaur {
+                    (-0.32, 7.)
+                } else {
+                    (-0.18, 6.)
+                };
+                let deep = 0.5 - 0.5 * phase.cos();
+                pose.height = up - down * deep;
+                let climb = -down * 0.5 * TAU / period * phase.sin();
+                pose.pitch = climb.atan2(speed);
+                pose.foam = ((pose.height + 1.) * 2.).clamp(0., 1.);
             }
             Animal::Shark => {
                 pose.height = 0.08 - 1.05 * (0.5 + 0.5 * (TAU * t / period).cos()).powi(3);
@@ -476,7 +507,16 @@ mod tests {
         assert_eq!(choose(YearsBp(0.), 60., 120., 0.), Some(Animal::Whale));
         assert_eq!(choose(YearsBp(0.), 12., 12., 0.), Some(Animal::Dolphin));
         assert_eq!(choose(YearsBp(66e6), 20., 300., 0.99), Some(Animal::Shark));
-        assert_eq!(choose(YearsBp(150e6), 0., 500., 0.), None);
+        let long_necks = Some(Animal::Plesiosaur);
+        for ma in [100e6, 150e6, 200e6] {
+            assert_eq!(choose(YearsBp(ma), 0., 500., 0.), long_necks);
+        }
+        assert_eq!(choose(YearsBp(66e6), 20., 300., 0.), Some(Animal::Mosasaur));
+        assert_eq!(choose(YearsBp(66e6), 20., 300., 0.5), long_necks);
+        assert_ne!(choose(YearsBp(66e6), 20., 20., 0.), Some(Animal::Mosasaur));
+        assert_eq!(choose(YearsBp(150e6), 0., 15., 0.), None);
+        assert_eq!(choose(YearsBp(250e6), 0., 500., 0.), None);
+        assert_ne!(choose(YearsBp(50e6), 0., 500., 0.), long_necks);
         assert_eq!(choose(YearsBp(0.), 60., 60., 0.), None);
     }
     #[test]
@@ -485,6 +525,8 @@ mod tests {
             Animal::Shark,
             Animal::Megalodon,
             Animal::Basilosaurus,
+            Animal::Plesiosaur,
+            Animal::Mosasaur,
             Animal::Whale,
             Animal::Dolphin,
             Animal::Boto,

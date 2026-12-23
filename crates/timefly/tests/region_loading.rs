@@ -925,6 +925,8 @@ fn the_fallback_notice_shows_only_when_a_tile_is_missing() {
         };
         app.update();
         assert!(!shown(&mut app), "before any region");
+        // The notice's three seconds don't run while the region loads, however slow the machine.
+        frozen_load_clock(&mut app);
         request(&mut app, 0.0, 0.0, 0.0);
         run_until(&mut app, RegionState::InRegion);
         assert_eq!(generated(&app).fallback, missing);

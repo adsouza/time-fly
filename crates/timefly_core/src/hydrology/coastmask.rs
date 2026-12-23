@@ -388,11 +388,13 @@ pub mod harbours {
     }
 
     /// The boxes' settings that the game reads from `data/hydrology/harbours.json` (the rest
-    /// is the bake's): each box's bounds, its `river_mouth_m` and whether it `draws_lakes`.
+    /// is the bake's): each box's bounds, its `river_mouth_m`, whether it `draws_lakes` and its
+    /// `land_top_m`.
     struct Setting {
         bbox: [f64; 4],
         river_mouth_m: f64,
         draws_lakes: bool,
+        land_top_m: Option<f64>,
     }
 
     fn settings() -> &'static [Setting] {
@@ -407,6 +409,7 @@ pub mod harbours {
             river_mouth_m: f64,
             #[serde(default)]
             draws_lakes: bool,
+            land_top_m: Option<f64>,
         }
         static SETTINGS: OnceLock<Vec<Setting>> = OnceLock::new();
         SETTINGS.get_or_init(|| {
@@ -415,11 +418,12 @@ pub mod harbours {
             config
                 .boxes
                 .into_iter()
-                .filter(|b| b.river_mouth_m > 0.0 || b.draws_lakes)
+                .filter(|b| b.river_mouth_m > 0.0 || b.draws_lakes || b.land_top_m.is_some())
                 .map(|b| Setting {
                     bbox: b.bbox,
                     river_mouth_m: b.river_mouth_m,
                     draws_lakes: b.draws_lakes,
+                    land_top_m: b.land_top_m,
                 })
                 .collect()
         })
@@ -449,6 +453,19 @@ pub mod harbours {
     pub fn draws_lakes(lat: f64, lon: f64) -> bool {
         setting(lat, lon).is_some_and(|b| b.draws_lakes)
             && shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5)
+    }
+
+    /// `rise_m`, the height (m) given to land that the elevation grid reads as sea floor, held
+    /// under the box's `land_top_m`, fully so past the box's edge band. A beach climbs from the
+    /// shore to 13 m before it levels, which stood all of Venice on a plateau and made a gorge
+    /// with jagged walls of the Grand Canal at the Rialto (Tony's canal shot, 2026-12-23).
+    pub fn low_land_m(dir: RenderDir, rise_m: f64) -> f64 {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        let Some(top) = setting(lat, lon).and_then(|b| b.land_top_m) else {
+            return rise_m;
+        };
+        let weight = shore_m(lat, lon).map_or(0.0, |(_, weight)| weight);
+        rise_m + (rise_m.min(top) - rise_m) * weight
     }
 
     /// The distance (m, positive on land) to OpenStreetMap's shore at a point a harbour box
@@ -1790,6 +1807,23 @@ mod harbour_tests {
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
     /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
     /// Bridge, the Golden Horn and the Bosporus (landmarks, 2026-12-09).
+    /// Venice's raised land stays at its quays' height, nobody else's; toward the box's edge the
+    /// limit fades out.
+    #[test]
+    fn venices_raised_land_is_held_down_to_its_quays() {
+        use crate::geo::latlon_to_geo;
+        let rise = |lat, lon, h| harbours::low_land_m(geo_to_render(latlon_to_geo(lat, lon)), h);
+        for (lat, lon) in [(45.4372, 12.3320), (45.4340, 12.3390), (45.4850, 12.4170)] {
+            assert_eq!(rise(lat, lon, 13.0), 1.5, "{lat} {lon}");
+            assert_eq!(rise(lat, lon, 1.0), 1.0, "{lat} {lon}");
+        }
+        let edge = rise(45.4400, 12.1580, 13.0);
+        assert!(edge > 1.5 && edge < 13.0, "{edge}");
+        for (lat, lon) in [(45.4400, 12.1400), (52.3730, 4.8930), (29.9500, -90.0700)] {
+            assert_eq!(rise(lat, lon, 13.0), 13.0, "{lat} {lon}");
+        }
+    }
+
     #[test]
     fn narrow_harbours_hold_water_beside_their_landmarks() {
         let water = [

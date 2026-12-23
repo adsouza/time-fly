@@ -1157,3 +1157,10 @@ cathedral of Vigan and the bandstand of the Singapore Botanic Gardens. The model
 [`world/nusantara/`](../../crates/timefly_landmarks/src/world/nusantara/mod.rs). Raised ground shapes the hills round both
 caves, and the fly can go into each. George Town's shore is cut from the map (`penang` in
 [`islands.json`](../hydrology/islands.json)).
+
+**Forests of South and Southeast Asia (ranks 1445 to 1454)** is the twenty-first group: the falls of Haew Narok and
+Pala-U, the flowers of the Kaas plateau, Kasara Durbar at Chitwan, the temple of Shangchul Mahadev at Shangarh, a salt
+lick at Huai Kha Khaeng, giant flowers at Kerinci Seblat, the dragon walk on Rinca, the Carstensz Glacier and the pygmy
+forest of Mount Hamiguitan. The models are in
+[`world/rain_forest/`](../../crates/timefly_landmarks/src/world/rain_forest/mod.rs). Both falls are cut into the ground
+and their water moves (`Finish::Falls`). The glacier shrinks from stop to stop.

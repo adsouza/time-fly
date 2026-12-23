@@ -101,6 +101,7 @@ fn a_mapped_light_counts_for_the_nearest_station_of_its_kind() {
         version: 1,
         licence: "ODbL".into(),
         sources: vec!["s".into()],
+        at_sea: Vec::new(),
         // The second is 1.1 km from any station.
         towers: vec![mapped(50.0008), mapped(50.011)],
         vessels: vec![mapped(50.05), mapped(50.2)],
@@ -198,4 +199,17 @@ fn the_shipped_lights_are_never_captioned() {
     // The licence asks for the authors' credit, and the table for its share-alike terms.
     assert!(shipped_text().contains("CC BY-NC-SA 4.0"));
     assert!(shipped_standing().licence.contains("ODbL"));
+}
+
+#[test]
+fn a_moved_light_is_drawn_where_the_table_puts_it() {
+    let (rows, _) = parse(shipped_text()).unwrap();
+    let moves = shipped_moves().moved;
+    let known = |id: &String| rows.iter().any(|r| r.id == *id);
+    assert!(moves.keys().all(known));
+    assert!(shipped_standing().at_sea.iter().all(known));
+    let r = rows.iter().find(|r| r.id == "north-foreland").unwrap();
+    let [east, north] = moves["north-foreland"];
+    let off = distance_m(station("north-foreland").anchor, r.anchor);
+    assert!((off - east.hypot(north)).abs() < 1.0, "{off}");
 }
