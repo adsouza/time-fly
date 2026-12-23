@@ -603,9 +603,9 @@ mod tests {
                 let tile = RawTile::parse(frame).unwrap();
                 assert_eq!(tile.1.len(), (tile.0.len() - HEADER) / 12, "{name}");
                 assert!(
-                    tile.1
-                        .iter()
-                        .all(|&class| class & !traffic::ELEVATED <= traffic::SUSPENDED),
+                    tile.1.iter().all(|&class| {
+                        class & !(traffic::ELEVATED | traffic::ARCHES) <= traffic::SUSPENDED
+                    }),
                     "{name}"
                 );
                 assert!(
@@ -752,10 +752,14 @@ mod tests {
         }
         // New York's elevated lines in 1900: both tracks on Pearl Street, by the Brooklyn
         // Bridge, and the Bowery. The Long Island Rail Road's in Jamaica ran on the ground.
-        for (lat, lon, elevated) in [
-            (40.7093, -74.0022, true),
-            (40.7192, -73.9946, true),
-            (40.6995, -73.8089, false),
+        // Chicago's Loop (mapped as one line) stood on columns too, and Berlin's Stadtbahn on
+        // arches.
+        for (lat, lon, tracks, mark) in [
+            (40.7093, -74.0022, 2, traffic::ELEVATED),
+            (40.7192, -73.9946, 2, traffic::ELEVATED),
+            (40.6995, -73.8089, 2, 0),
+            (41.8832, -87.6262, 1, traffic::ELEVATED),
+            (52.5226, 13.4023, 1, traffic::ARCHES),
         ] {
             let mut marked = Vec::new();
             for c in nearby(lat, lon, 100.) {
@@ -784,12 +788,12 @@ mod tests {
                     let (a, b) = (point(0), point(4));
                     let u = (-a.dot(b - a) / (b - a).length_squared()).clamp(0., 1.);
                     if a.lerp(b, u).length() < 30. {
-                        marked.push(t.1[first + i] & traffic::ELEVATED != 0);
+                        marked.push(t.1[first + i] & (traffic::ELEVATED | traffic::ARCHES));
                     }
                 }
             }
-            assert!(marked.len() >= 2, "{lat},{lon}: {marked:?}");
-            assert!(marked.iter().all(|&m| m == elevated), "{lat},{lon}");
+            assert!(marked.len() >= tracks, "{lat},{lon}: {marked:?}");
+            assert!(marked.iter().all(|&m| m == mark), "{lat},{lon}: {marked:?}");
         }
     }
 
