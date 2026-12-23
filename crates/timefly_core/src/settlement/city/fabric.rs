@@ -17,6 +17,9 @@
 //!   houses). A house stands only on a built cell. The district keeps as many as its people
 //!   need ([`District::houses_wanted`]), the rest left open as gardens and waste ground, more
 //!   of them toward the edge; the core's houses stand taller.
+//! - **Outskirts** from 1955: a thin city in a country that built garden suburbs lays them away
+//!   from its centres ([`suburbs`]); anywhere else its districts are rows of narrow houses and
+//!   shophouses ([`District::compact`]).
 //! - **Surfaces** ([`surfaces`]): packed earth, cobbles, setts, Roman stone, macadam or lime
 //!   plaster on the main streets and on the lanes, by style and year; the terrain paint lays them
 //!   under the district's houses near the camera ([`crate::settlement::SettlementField::paved`]).
@@ -41,6 +44,8 @@
 //! Like every layout it reads no ground: the shell seats each house, and the water fit leaves
 //! out those in drawn water, never the whole district. Lattice sites already keep
 //! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
+
+use std::collections::BTreeSet;
 
 use super::footprint::{CELL_M, CityFootprint, region_footprints};
 use crate::deep_time::YearCe;
@@ -68,14 +73,57 @@ pub const SUBURB_MAX_PER_HA: f32 = 105.0;
 /// 1955, so the 1950 stop draws the compact pre-war city (Berlin-Mitte round the Reichstag drew
 /// detached houses on lawns at 1950, owner 2026-12-17).
 pub const GARDEN_SUBURBS_FROM_CE: f64 = 1955.0;
+/// The years whose cities have post-war outskirts, garden suburbs or not.
+const SUBURBAN_YEARS: std::ops::Range<f64> = GARDEN_SUBURBS_FROM_CE..2027.0;
 /// Whether a city in `style` at `per_ha` people a built hectare in calendar `year` has garden
 /// suburbs: a thin post-war Metro, Modern or Grid city ([`GARDEN_SUBURBS_FROM_CE`],
 /// [`SUBURB_MAX_PER_HA`]). Its districts away from the core are laid as them
 /// ([`District::suburban`]), and the terrain paints its far built ground as their lawns.
 pub fn garden_suburbs(style: Style, year: YearCe, per_ha: f32) -> bool {
-    (GARDEN_SUBURBS_FROM_CE..2027.0).contains(&year)
+    SUBURBAN_YEARS.contains(&year)
         && matches!(style, Style::Metro | Style::Modern | Style::Grid)
         && per_ha <= SUBURB_MAX_PER_HA.max(super::footprint::density_per_ha(style) as f32)
+}
+
+/// How near (m) its city's point a district is of the centre, which stays built up whatever its
+/// size.
+const CENTRE_M: f64 = 1_200.0;
+/// The fewest districts, side against side, that make a town centre of their own out among a
+/// city's garden suburbs ([`suburbs`]). Fewer read as a slab of city dropped among the lawns.
+const OUTLYING_CENTRE_DISTRICTS: usize = 5;
+
+/// The countries whose cities grew by garden suburbs after the war, as the recorded cities name
+/// them (Prague is in "Austria" there). Everywhere else a thin modern city's outskirts are
+/// built up along their streets ([`District::compact`]): Bangkok's shophouses, Nairobi's
+/// Eastlands, Athens's and Moscow's flats. Until 2026-12-23 density alone decided, so Bangkok
+/// (80 people a hectare in 1991) drew detached houses on lawns like Houston's.
+const GARDEN_SUBURB_COUNTRIES: [&str; 21] = [
+    "Australia",
+    "Austria",
+    "Belgium",
+    "Britain",
+    "Canada",
+    "Denmark",
+    "Finland",
+    "France",
+    "Germany",
+    "Ireland",
+    "Netherlands",
+    "New Zealand",
+    "Norway",
+    "Puerto Rico",
+    "South Africa",
+    "Sweden",
+    "Switzerland",
+    "United Kingdom",
+    "United States of America",
+    "Wales",
+    "Zimbabwe",
+];
+
+/// Whether `country`'s modern cities have garden suburbs ([`GARDEN_SUBURB_COUNTRIES`]).
+pub fn builds_garden_suburbs(country: &str) -> bool {
+    GARDEN_SUBURB_COUNTRIES.contains(&country)
 }
 
 /// The people a built hectare from which a present-day district is dense ([`District::dense`]):
@@ -96,6 +144,9 @@ pub const DISTRICT_CELLS: u32 = 5;
 /// seven a house in 1801), more in a courtyard house of the wards.
 pub const PEOPLE_PER_HOUSE: f64 = 7.0;
 pub const PEOPLE_PER_COURTYARD: f64 = 12.0;
+/// People to a building of a compact outer district ([`District::compact`]): a narrow house or
+/// shophouse whose ground floor is often a shop or a workshop, so its rows stand mostly built.
+pub const PEOPLE_PER_SHOPHOUSE: f64 = 3.0;
 /// How much taller the core's houses stand than the edge's (a share of the style's height).
 pub const CORE_RISE: f32 = 0.6;
 /// The share of medieval districts that hold a parish church.
@@ -226,6 +277,10 @@ pub struct District {
     /// Whether it is laid as homesteads, not streets of blocks
     /// ([`crate::settlement::africa::lays_compounds`]).
     pub homesteads: bool,
+    /// Whether it is a thin modern city's district in a country that built no garden suburbs
+    /// ([`GARDEN_SUBURB_COUNTRIES`]): rows of narrow houses along its streets
+    /// ([`compact_grain`]).
+    pub compact: bool,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -326,6 +381,12 @@ impl District {
         matches!(style, Style::Metro | Style::Modern) && self.per_ha >= DENSE_MIN_PER_HA
     }
 
+    /// Whether its houses are painted concrete under flat roofs ([`DENSE_FAMILY`]): a dense
+    /// district's walk-ups, a compact one's rows.
+    fn painted(&self, style: Style) -> bool {
+        self.dense(style) || self.compact
+    }
+
     /// Whether it lays garden suburbs, which leave compact centres and authored plans alone.
     /// GHSL built fraction often saturates even kilometres outside downtown,
     /// so it is combined with distance from the recorded city centre. A city whose real density
@@ -333,7 +394,7 @@ impl District {
     /// Dhaka's outskirts are as crowded as their centres.
     fn suburban(&self, style: Style, year: YearCe, distance: f64) -> bool {
         garden_suburbs(style, year, self.per_ha)
-            && (self.core < 160 || (distance > 1200. && self.core < 200))
+            && (self.core < 160 || (distance > CENTRE_M && self.core < 200))
     }
 
     /// Its side (m).
@@ -373,6 +434,8 @@ impl District {
         let core = 0.6 + 0.8 * f64::from(self.core) / 255.0;
         let per_house = if style == Style::Wards {
             PEOPLE_PER_COURTYARD
+        } else if self.compact {
+            PEOPLE_PER_SHOPHOUSE
         } else {
             PEOPLE_PER_HOUSE
         };
@@ -427,6 +490,20 @@ pub fn dense_grain() -> Grain {
         form: FORM_HOUSE,
         material: MATERIAL_BAKED_BRICK,
         rises: true,
+    }
+}
+
+/// A compact district's grain ([`District::compact`]): rows of narrow houses and shophouses of
+/// two to four storeys under flat roofs, wall to wall along their streets, yards behind them.
+pub fn compact_grain() -> Grain {
+    Grain {
+        block_m: [90.0, 50.0],
+        street_m: 8.0,
+        main_m: 16.0,
+        house_m: [6.5, 13.0],
+        fill: Fill::Rows,
+        height_m: [5.5, 12.5],
+        ..dense_grain()
     }
 }
 
@@ -687,6 +764,51 @@ fn port_district(
         .map(|(_, ab)| ab)
 }
 
+/// The districts of `fp` laid as garden suburbs in `year`, by their index: those that
+/// [`District::suburban`] says, and any small knot of built-up districts out among them
+/// ([`OUTLYING_CENTRE_DISTRICTS`]). A single district just past the cut-off stood as a square of
+/// terraces a kilometre or two wide in the middle of the houses (Nairobi in 1991, 2026-12-23;
+/// 2,600 such squares round 263 cities at that stop).
+fn suburbs(
+    fp: &CityFootprint,
+    districts: &[([i32; 2], District)],
+    year: YearCe,
+) -> BTreeSet<[i32; 2]> {
+    if !fp.garden_suburbs || !garden_suburbs(fp.style, year, fp.people_per_ha as f32) {
+        return BTreeSet::new();
+    }
+    let from_centre = |ab: [i32; 2]| {
+        let [u, v] = district_local(fp, ab);
+        u.hypot(v)
+    };
+    let (mut suburbs, mut built_up) = (BTreeSet::new(), BTreeSet::new());
+    for &(ab, district) in districts {
+        if district.suburban(fp.style, year, from_centre(ab)) {
+            suburbs.insert(ab);
+        } else {
+            built_up.insert(ab);
+        }
+    }
+    while let Some(first) = built_up.pop_first() {
+        let mut knot = vec![first];
+        let mut next = 0;
+        while let Some(&[a, b]) = knot.get(next) {
+            next += 1;
+            for beside in [[a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]] {
+                if built_up.remove(&beside) {
+                    knot.push(beside);
+                }
+            }
+        }
+        if knot.len() < OUTLYING_CENTRE_DISTRICTS
+            && knot.iter().all(|&ab| from_centre(ab) > CENTRE_M)
+        {
+            suburbs.extend(knot);
+        }
+    }
+    suburbs
+}
+
 /// The districts of the region's recorded cities whose centres lie in `tile`, as sites.
 pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<Site> {
     let fps = region_footprints(inputs.grid);
@@ -701,6 +823,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
         };
         let districts = districts(fp);
         let port = port_district(fp, inputs, basis, &districts);
+        let suburbs = suburbs(fp, &districts, age.date());
         for (ab, district) in districts {
             let centre = district_centre(fp, ab);
             let Some((x, z)) = basis.dir_to_local(centre) else {
@@ -712,7 +835,6 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             let Some(turn) = turn_at(fp, centre) else {
                 continue;
             };
-            let [u, v] = district_local(fp, ab);
             let year = age.date();
             let (lat, lon) = geo_to_latlon(render_to_geo(centre));
             let has_brownstones =
@@ -721,12 +843,17 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             let (style, main, lanes) = if let Some((ov_style, _)) = override_style {
                 let (main, lanes) = surfaces(ov_style, year);
                 (ov_style, main, lanes)
-            } else if !has_brownstones && district.suburban(fp.style, year, u.hypot(v)) {
+            } else if !has_brownstones && suburbs.contains(&ab) {
                 (Style::Metro, Surface::Garden, Surface::Garden)
             } else {
                 let (main, lanes) = surfaces(fp.style, year);
                 (fp.style, main, lanes)
             };
+            let compact = override_style.is_none()
+                && !fp.garden_suburbs
+                && matches!(style, Style::Metro | Style::Modern)
+                && SUBURBAN_YEARS.contains(&year)
+                && !district.dense(style);
             let seed = hash3([ab[0], ab[1], fp.seed as i32], SEED);
             let port = port == Some(ab);
             // A ringed temple city's districts are rings, a bazaar city's its streets, and the
@@ -762,6 +889,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                     render_to_geo(centre),
                     age,
                 ),
+                compact,
                 ..district
             };
             let family = if let Some((_, ov_family)) = override_style {
@@ -773,7 +901,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                     Tier::Town,
                     style,
                 ) {
-                    "metro" | "modern" if district.dense(style) => DENSE_FAMILY,
+                    "metro" | "modern" if district.painted(style) => DENSE_FAMILY,
                     family => family,
                 }
             };
@@ -1020,6 +1148,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     station: None,
                     water_tower: false,
                     homesteads: false,
+                    compact: false,
                 },
             ));
         }
@@ -1194,6 +1323,8 @@ type Blocks = (
 fn district_grain(d: District, site: &Site) -> Grain {
     let mut g = if d.dense(site.style) {
         dense_grain()
+    } else if d.compact {
+        compact_grain()
     } else {
         grain(site.style)
     };
@@ -1290,7 +1421,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         pitch,
         block: [pitch[0] - g.street_m, pitch[1] - g.street_m],
         rise: if g.rises { 1.0 + CORE_RISE * core } else { 1.0 },
-        dense: d.dense(site.style),
+        painted: d.painted(site.style),
         g,
         church_row,
         play,
@@ -1319,7 +1450,7 @@ struct GridLay<'s> {
     pitch: [f64; 2],
     block: [f64; 2],
     rise: f32,
-    dense: bool,
+    painted: bool,
     /// The row whose middle block still waits for its parish church.
     church_row: Option<u64>,
     /// The playground still to place: its era, row and point along the row.
@@ -1407,7 +1538,7 @@ impl GridLay<'_> {
         let brownstones = self.share > 0. && self.unit(7, k) < self.share && size[1] >= 32.;
         // A dense district's blocks differ more in height than a terrace's, and each is
         // painted as a whole, so its far box keeps both (the houses within a kilometre).
-        let scale = if self.dense {
+        let scale = if self.painted {
             self.rise * dense_block_rise(self.site.seed, k)
         } else {
             self.rise * block_rise(self.site.seed, k)
@@ -1424,7 +1555,7 @@ impl GridLay<'_> {
             index: self.out.2.len(),
             brownstones,
             scale,
-            paint: self.dense && self.unit(STREAM_PLASTER, k) < DENSE_PAINT_SHARE,
+            paint: self.painted && self.unit(STREAM_PLASTER, k) < DENSE_PAINT_SHARE,
         })
     }
 
@@ -1558,7 +1689,7 @@ impl GridLay<'_> {
         let mut form = g.form;
         let mut material = g.material;
         // Most of a dense block's walk-ups take its paint, a few the other one.
-        if self.dense && (b.paint != (self.unit(STREAM_PLASTER, h) < DENSE_ODD_PAINT_SHARE)) {
+        if self.painted && (b.paint != (self.unit(STREAM_PLASTER, h) < DENSE_ODD_PAINT_SHARE)) {
             material = MATERIAL_MUD_BRICK;
         }
         if self.d.carthage {
@@ -2099,7 +2230,7 @@ fn finish(
         blocks,
         g.form,
         g.material,
-        d.dense(site.style),
+        d.painted(site.style),
     );
     let street_blocks = street_blocks(d, &g, blocks, &block_of);
     Layout {

@@ -24,6 +24,7 @@ fn footprint_at(
     }
     CityFootprint {
         street_style: Default::default(),
+        garden_suburbs: true,
         name: "Test".into(),
         people: 500_000.0,
         people_per_ha: density_per_ha(style),
@@ -75,6 +76,7 @@ fn full(style: Style) -> District {
         station: None,
         water_tower: false,
         homesteads: false,
+        compact: false,
     }
 }
 
@@ -687,6 +689,7 @@ fn a_ringed_citys_field_squares_its_rings_on_its_temple() {
 fn vijayanagar() -> Vec<(Site, Layout)> {
     let fp = CityFootprint {
         street_style: Default::default(),
+        garden_suburbs: true,
         name: "Vijayanagar".into(),
         ..footprint_at([15.335, 76.462], Style::TempleTown, 50, |_, _| 200)
     };
@@ -2012,4 +2015,88 @@ fn brownstones_thin_toward_a_neighbourhoods_edge() {
     ] {
         assert!((north(of) - want).abs() < 1e-3, "{of}: {}", north(of));
     }
+}
+
+/// The districts `fp` lays as garden suburbs in 1991, of how many.
+fn suburbs_of(fp: &CityFootprint) -> (BTreeSet<[i32; 2]>, usize) {
+    let districts = districts(fp);
+    (suburbs(fp, &districts, YearCe(1991.)), districts.len())
+}
+
+/// A lone built-up district out among the houses joins them (Nairobi's red square, Tony,
+/// 2026-12-23); a town centre of its own, and the city's, stay built up.
+#[test]
+fn no_lone_square_of_city_stands_among_the_garden_suburbs() {
+    let n = DISTRICT_CELLS;
+    // 20 x 20 districts of 500 m: the city's centre, then `knot` out in the north-west.
+    let city = |knot: &[[u32; 2]]| {
+        let knot = knot.to_vec();
+        footprint(Style::Metro, 20 * n, move |i, j| {
+            let ab = [i / n, j / n];
+            let centre = ab.iter().all(|k| (9..=10).contains(k));
+            if centre || knot.contains(&ab) {
+                230
+            } else {
+                120
+            }
+        })
+    };
+    let (houses, all) = suburbs_of(&city(&[]));
+    assert_eq!((houses.len(), all), (396, 400));
+    for small in [&[[3, 3]][..], &[[3, 3], [4, 3], [3, 4], [4, 4]]] {
+        assert_eq!(suburbs_of(&city(small)).0, houses, "{small:?}");
+    }
+    let town = [[3, 3], [4, 3], [3, 4], [4, 4], [5, 4]];
+    let (with_town, _) = suburbs_of(&city(&town));
+    assert_eq!(with_town.len(), houses.len() - town.len());
+    assert!(!with_town.contains(&[3, 3]));
+    // No garden suburbs at all where none were built, or in a crowded city.
+    for change in [
+        |fp: &mut CityFootprint| fp.garden_suburbs = false,
+        |fp: &mut CityFootprint| fp.people_per_ha = 300.0,
+    ] {
+        let mut fp = city(&[]);
+        change(&mut fp);
+        assert!(suburbs_of(&fp).0.is_empty());
+    }
+}
+
+/// Where no garden suburbs were built, a thin city's district is rows along its streets, most of
+/// them built, painted and flat-roofed like a dense one's, and no taller than a few storeys.
+#[test]
+fn compact_districts_line_their_streets_with_narrow_houses() {
+    let compact = District {
+        compact: true,
+        ..full(Style::Metro)
+    };
+    let built = layout(compact, &site(Style::Metro, compact, 3));
+    let thin = layout(
+        full(Style::Metro),
+        &site(Style::Metro, full(Style::Metro), 3),
+    );
+    assert!(
+        built.buildings.len() > 2 * thin.buildings.len(),
+        "{} {}",
+        built.buildings.len(),
+        thin.buildings.len()
+    );
+    assert!(built.buildings.iter().all(|b| b.form == FORM_HOUSE));
+    assert!(built.buildings.iter().all(|b| b.footprint.half[0] < 4.0));
+    let painted = built
+        .buildings
+        .iter()
+        .filter(|b| b.material == MATERIAL_MUD_BRICK)
+        .count() as f64
+        / built.buildings.len() as f64;
+    assert!((0.25..0.65).contains(&painted), "{painted}");
+}
+
+/// Every country the table names is one a recorded city is in.
+#[test]
+fn the_garden_suburb_countries_are_real() {
+    let cities = crate::settlement::recorded::shipped_cities();
+    for country in GARDEN_SUBURB_COUNTRIES {
+        assert!(cities.iter().any(|c| c.country == country), "{country}");
+    }
+    assert!(!builds_garden_suburbs("Thailand") && !builds_garden_suburbs("Kenya"));
 }
