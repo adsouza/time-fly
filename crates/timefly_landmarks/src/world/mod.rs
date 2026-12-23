@@ -89,6 +89,7 @@ mod sistine;
 mod st_elijah;
 mod st_pancras;
 mod stations;
+mod steppe;
 mod stupas;
 mod suzhou;
 mod temples;
@@ -387,6 +388,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| rain_forest::build(s, id))
         .or_else(|| china::build(s, id))
         .or_else(|| korea::build(s, id))
+        .or_else(|| steppe::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }

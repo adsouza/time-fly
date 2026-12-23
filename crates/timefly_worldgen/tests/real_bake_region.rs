@@ -6277,3 +6277,93 @@ fn rivers_meet_their_reservoir_and_estuary_as_one_water() {
         );
     }
 }
+
+/// The Spree round Berlin's government quarter and the Mississippi past the Gateway Arch are
+/// drawn from their mapped banks. The region's own river ran there too, 30–100 m beside them, so
+/// Berlin had a turquoise river weaving across a grey one (2026-12-23, the owner).
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn a_river_with_mapped_banks_is_drawn_once() {
+    use bevy_math::DVec2;
+    use timefly_core::region::ground_feature::GroundFeature;
+    use timefly_core::terrain::blended_water;
+    use timefly_core::works::gorges;
+    /// How far (m) from an end's round bank the region's river joins the channel.
+    const JOIN_M: f64 = 120.0;
+    let h = past_pass(0.0, true);
+    let climate = baked_region_climate(0.0);
+    for id in ["berlin-spreebogen", "st-louis-mississippi"] {
+        let gorge = gorges::shipped().iter().find(|g| g.id == id).unwrap();
+        let mid = &gorge.points[gorge.points.len() / 2];
+        let (mut grid, frame, _) =
+            region_grid_with_water(mid.lat(), mid.lon(), 0.0, Some(&h), Some(&climate));
+        timefly_worldgen::generate::finalize_grid(&mut grid, None);
+        let line: Vec<DVec2> = gorge
+            .points
+            .iter()
+            .map(|p| {
+                let dir = geo_to_render(latlon_to_geo(p.lat(), p.lon()));
+                frame.dir_to_local(dir).unwrap().into()
+            })
+            .collect();
+        let channel_level = |p: DVec2| {
+            GroundFeature::gorge_water_at(grid.ground_features(), p.x as f32, p.y as f32)
+                .map(|(level, _)| level)
+        };
+        // The level of the region's own river at `p`.
+        let river_level = |p: DVec2| {
+            let w = blended_water(&grid, p.x, p.y);
+            (channel_level(p).is_none() && w.thickness_m > 0.0 && w.ribbon_m > 0.0)
+                .then_some(w.level_m)
+        };
+        let last = line.len() - 1;
+        let ends = [0, last].map(|i| (line[i], gorge.points[i].floor_half_m() + JOIN_M));
+        let (mut sections, mut hidden, mut doubled) = (0, 0, Vec::new());
+        for w in line.windows(2) {
+            let (along, steps) = (w[1] - w[0], (w[0].distance(w[1]) / 50.0).ceil());
+            for k in 0..steps as u32 {
+                let p = w[0] + along * (f64::from(k) / steps);
+                if ends.iter().any(|(e, near)| e.distance(p) < 3.0 * near) {
+                    continue;
+                }
+                sections += 1;
+                let level = channel_level(p).expect("the channel holds water");
+                // Far off, triangles wider than the channel show the ground without its cut.
+                let uncut = grid.inner.height_at(p.x, p.y).unwrap();
+                hidden += usize::from(uncut >= level);
+                let beside = (-50..=50).map(|k| p + along.normalize().perp() * 10.0 * f64::from(k));
+                doubled.extend(beside.filter(|&q| river_level(q).is_some()).take(1));
+            }
+        }
+        println!(
+            "{id}: of {sections} sections, a second river at {}, hidden far off at {hidden}",
+            doubled.len()
+        );
+        assert!(sections > 20, "{id}: {sections} sections");
+        assert!(doubled.is_empty(), "{id}: a second river at {doubled:?}");
+        assert!(
+            20 * hidden < sections,
+            "{id}: hidden at {hidden} of {sections}"
+        );
+        for (end, near) in ends {
+            // The two waters touch, on one level.
+            let gap = around(end, near)
+                .filter_map(|p| Some((p, river_level(p)?)))
+                .flat_map(|(p, river)| {
+                    around(p, 15.0).filter_map(move |q| Some((river - channel_level(q)?).abs()))
+                })
+                .fold(f32::INFINITY, f32::min);
+            println!("{id}: {gap} m between the two levels at {end}");
+            assert!(gap < 0.1, "{id}: a gap of {gap} m at {end}");
+        }
+    }
+}
+
+/// The points of a 5 m grid within `radius_m` of `p`.
+fn around(p: bevy_math::DVec2, radius_m: f64) -> impl Iterator<Item = bevy_math::DVec2> {
+    let n = (radius_m / 5.0) as i32;
+    (-n..=n)
+        .flat_map(move |i| (-n..=n).map(move |j| bevy_math::DVec2::new(i.into(), j.into()) * 5.0))
+        .filter(move |d| d.length() <= radius_m)
+        .map(move |d| p + d)
+}

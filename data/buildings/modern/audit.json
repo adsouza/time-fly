@@ -27096,17 +27096,125 @@
         "fitted": 1,
         "wings": 1
       }
+    },
+    "model-tongmyong": {
+      "first_pack": 4204,
+      "packs": 1,
+      "buildings": 118,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 84,
+        "default": 34
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-kaesong": {
+      "first_pack": 4205,
+      "packs": 1,
+      "buildings": 16293,
+      "heights": {
+        "reported": 0,
+        "floors": 33,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 15501,
+        "default": 773
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 17
+      }
+    },
+    "model-kuryong": {
+      "first_pack": 4206,
+      "packs": 1,
+      "buildings": 46,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 17,
+        "default": 29
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-erdene-zuu": {
+      "first_pack": 4207,
+      "packs": 1,
+      "buildings": 2488,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2441,
+        "default": 47
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-uushigiin-ovor": {
+      "first_pack": 4208,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bosgo": {
+      "first_pack": 4208,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-gol-mod": {
+      "first_pack": 4208,
+      "packs": 0,
+      "buildings": 0,
+      "heights": {},
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 54813759,
-  "records": 55754887,
-  "bytes": 482175020,
+  "buildings": 54832704,
+  "records": 55773846,
+  "bytes": 482338040,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 314377,
-    "conflicts": 114962,
-    "fitted": 87141,
-    "wings": 406730
+    "large": 314408,
+    "conflicts": 114967,
+    "fitted": 87144,
+    "wings": 406747
   }
 }

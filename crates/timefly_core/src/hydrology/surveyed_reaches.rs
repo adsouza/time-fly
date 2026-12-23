@@ -135,7 +135,7 @@ pub fn holds(d: DVec3) -> bool {
 
 /// Where `(lat, lon)` falls nearest on `points`: its segment, the fraction along it, and the
 /// distance (m), in a plane about the point (a reach is a few tens of kilometres across).
-fn locate(points: &[impl Copy + Into<[f64; 2]>], (lat, lon): (f64, f64)) -> (usize, f64, f64) {
+pub fn locate(points: &[impl Copy + Into<[f64; 2]>], (lat, lon): (f64, f64)) -> (usize, f64, f64) {
     let k = lat.to_radians().cos();
     let xy = |[a, b]: [f64; 2]| ((b - lon) * k * METRES_PER_DEG, (a - lat) * METRES_PER_DEG);
     let mut best = (0, 0.0, f64::INFINITY);
