@@ -126,6 +126,82 @@ fn count<C: Component>(app: &mut App) -> usize {
     world.query_filtered::<(), With<C>>().iter(world).count()
 }
 
+/// Every tile shown, in order, as text (a layout's maps have no order of their own).
+fn shown_layouts(app: &App) -> Vec<String> {
+    let mut tiles: Vec<_> = app
+        .world()
+        .resource::<SettlementTiles>()
+        .shown()
+        .map(|(k, t)| {
+            let l = &t.layout;
+            let mut chunks: Vec<_> = l.survey.chunks.iter().collect();
+            chunks.sort_by_key(|c| *c.0);
+            let text = format!(
+                "{:?} {:?} {:?} {chunks:?}",
+                l.sites, l.buildings, l.playgrounds
+            );
+            (*k, text)
+        })
+        .collect();
+    tiles.sort();
+    tiles
+        .into_iter()
+        .map(|(k, t)| format!("{k:?} {t}"))
+        .collect()
+}
+
+#[test]
+fn the_worker_places_the_tiles_the_page_would() {
+    use crate::region::worker;
+    let grid = worker::tests::install_with_region();
+    // The link belongs to the web's one thread.
+    let app = || {
+        let mut app = app(unbounded());
+        app.edit_schedule(PostUpdate, |s| {
+            s.set_executor(bevy::ecs::schedule::SingleThreadedExecutor::new());
+        });
+        app
+    };
+    let mut there = app();
+    look_from(&mut there, &grid, 0.0, 0.0);
+    let order = settle(&mut there, 400);
+    assert_eq!(worker::tests::tiles_placed() as usize, order.len());
+    let there = shown_layouts(&there);
+
+    // A worker lost with tiles still asked of it: the page places them.
+    let mut lost = app();
+    look_from(&mut lost, &grid, 0.0, 0.0);
+    lost.update();
+    lost.update();
+    worker::uninstall();
+    settle(&mut lost, 60);
+
+    let mut here = app();
+    look_from(&mut here, &grid, 0.0, 0.0);
+    settle(&mut here, 60);
+    let here = shown_layouts(&here);
+    assert!(here.iter().any(|t| t.contains("PlacedBuilding")));
+    assert_eq!(there.len(), here.len());
+    for ((a, b), c) in there.iter().zip(&here).zip(shown_layouts(&lost)) {
+        assert!(a == b, "the worker's tile differs: {}", &b[..60]);
+        assert!(*b == c, "the lost worker's tile differs: {}", &b[..60]);
+    }
+}
+
+#[test]
+fn a_region_the_worker_did_not_make_is_settled_by_the_page() {
+    use crate::region::worker;
+    worker::tests::install_with_region();
+    let mut app = app(unbounded());
+    app.edit_schedule(PostUpdate, |s| {
+        s.set_executor(bevy::ecs::schedule::SingleThreadedExecutor::new());
+    });
+    look_from(&mut app, &plain(), 0.0, 0.0);
+    settle(&mut app, 60);
+    assert_eq!(worker::tests::tiles_placed(), 0);
+    worker::uninstall();
+}
+
 #[test]
 fn surveyed_roads_follow_curvature_after_the_camera_flies_in() {
     let mut app = app(unbounded());

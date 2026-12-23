@@ -198,7 +198,7 @@ struct Catalogue {
     mapped: Vec<super::ohm::DatedFootprint>,
     overrides: super::ohm::Overrides,
     max_gazetteer_radius_m: f64,
-    bins: std::collections::HashMap<(i32, i32), Vec<usize>>,
+    bins: crate::cell_map::CellMap<(i32, i32), Vec<usize>>,
 }
 
 static CATALOGUE: std::sync::OnceLock<Catalogue> = std::sync::OnceLock::new();
@@ -260,7 +260,7 @@ fn catalogue() -> &'static Catalogue {
             .iter()
             .map(DocumentedSite::radius_m)
             .fold(0., f64::max);
-        let mut bins = std::collections::HashMap::<_, Vec<_>>::new();
+        let mut bins = crate::cell_map::CellMap::<_, Vec<_>>::default();
         for (i, site) in sites.iter().enumerate().skip(curated) {
             let (lat, lon) = crate::geo::geo_to_latlon(site.centre);
             bins.entry((lat.floor() as i32, (lon.floor() as i32).rem_euclid(360)))

@@ -109,7 +109,20 @@ impl SurveyPacks<'_, '_> {
         }
     }
 
+    /// Everything a tile reads to be placed here, once its packs are in.
     pub fn for_tile(
+        &mut self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        detail: super::tiles::TileDetail,
+    ) -> Option<Inputs> {
+        let mut inputs = self.frames_for(source, key, detail)?;
+        inputs.complete(source, key);
+        Some(inputs)
+    }
+
+    /// The survey frames a tile reads, once their packs are in.
+    pub fn frames_for(
         &mut self,
         source: &SettlementSource,
         key: SettlementTileKey,
@@ -124,12 +137,10 @@ impl SurveyPacks<'_, '_> {
             .tiles
             .entry(key)
             .or_insert_with(|| needed(source, key));
-        let mut inputs = Inputs::default();
+        let read =
+            |&&(layer, _): &&(Layer, usize)| layer != Layer::ModernStreets || detail.street();
         let mut waiting = false;
-        for &(layer, i) in ids.iter() {
-            if layer == Layer::ModernStreets && !detail.street() {
-                continue;
-            }
+        for &(layer, i) in ids.iter().filter(read) {
             let bundle = i / FRAMES_PER_PACK;
             let handle = cache.handles.entry((layer, bundle)).or_insert_with(|| {
                 crate::asset_retry::SceneryLoad::new(
@@ -137,19 +148,18 @@ impl SurveyPacks<'_, '_> {
                     self.clock.elapsed_s,
                 )
             });
-            if !handle.settled(server, assets, self.clock.elapsed_s) {
-                waiting = true;
-                continue;
-            }
-            if let Some(pack) = handle.get(assets) {
-                take_frames(&mut inputs, layer, i, &pack.0, (lat, lon, dy, year));
-            }
+            waiting |= !handle.settled(server, assets, self.clock.elapsed_s);
         }
         if waiting {
             return None;
         }
-        inputs.roads.collect_landings(source, key);
-        inputs.approaches = super::roads::historical::routes(source, key, year);
+        let mut inputs = Inputs::default();
+        for &(layer, i) in ids.iter().filter(read) {
+            let handle = &cache.handles[&(layer, i / FRAMES_PER_PACK)];
+            if let Some(pack) = handle.get(assets) {
+                take_frames(&mut inputs, layer, i, &pack.0, (lat, lon, dy, year));
+            }
+        }
         Some(inputs)
     }
 }

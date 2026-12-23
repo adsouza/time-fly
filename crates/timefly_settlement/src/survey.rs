@@ -8,6 +8,7 @@ use std::{
 
 use crate::prelude::*;
 use serde::Deserialize;
+use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::{YearCe, YearsBp};
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
@@ -93,7 +94,7 @@ impl Row {
 pub const FRAMES_PER_PACK: usize = 32;
 type CachedRows<T> = std::sync::OnceLock<io::Result<Vec<T>>>;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct FrameFailure {
     pub pack: Arc<str>,
     pub index: usize,
@@ -112,7 +113,44 @@ pub struct Frame {
     decoded: CachedRows<Row>,
 }
 
+/// A frame as it crosses to the worker, which decodes it itself.
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct FrameParts {
+    pack: Arc<str>,
+    index: usize,
+    bounds: Option<[f64; 6]>,
+    compressed: Vec<u8>,
+}
+
 impl Frame {
+    pub fn parts(&self) -> FrameParts {
+        FrameParts {
+            pack: self.pack.clone(),
+            index: self.index,
+            bounds: self.bounds,
+            compressed: self.compressed.clone(),
+        }
+    }
+
+    pub fn from_parts(parts: FrameParts) -> Frame {
+        let FrameParts {
+            pack,
+            index,
+            bounds,
+            compressed,
+        } = parts;
+        Frame {
+            pack,
+            index,
+            bounds,
+            compressed,
+            decoded: default(),
+            roads: default(),
+            modern: default(),
+            streets: default(),
+        }
+    }
+
     fn failure(&self, error: &io::Error) -> FrameFailure {
         FrameFailure {
             pack: self.pack.clone(),
@@ -225,16 +263,12 @@ impl Pack {
             } else {
                 (None, frame)
             };
-            frames.push(Arc::new(Frame {
+            frames.push(Arc::new(Frame::from_parts(FrameParts {
                 pack: pack.clone(),
                 index: frames.len(),
                 bounds,
                 compressed: frame.to_vec(),
-                decoded: default(),
-                roads: default(),
-                modern: default(),
-                streets: default(),
-            }));
+            })));
         }
         if !data.is_empty() {
             return Err(bad());
@@ -293,7 +327,7 @@ fn afloat(grid: &RegionGrid, form: u8, year: YearCe, outline: &Outline) -> bool 
     round().any(|p| !wet(p)) && (!river(middle) || round().any(|p| wet(p) && !river(p)))
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Layer {
     Buildings,
     Industry,
@@ -469,14 +503,14 @@ pub struct Inputs {
     // Project only after OHM, streets and existing skyline roofs are indexed.
     pub modern: Vec<Arc<Frame>>,
     next: usize,
-    styles: HashMap<u64, (u8, u8)>,
+    styles: CellMap<u64, (u8, u8)>,
     // Freeze the ground supplied by higher priority sources before adding OSM.
     prior: Option<Arc<SurveyGround>>,
     // A terminal and its deck can be projected in separate batches of a frame.
-    pier_levels: HashMap<u64, f32>,
+    pier_levels: CellMap<u64, f32>,
 }
 
-#[derive(Default, Clone, Debug)]
+#[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Survey {
     pub streets: Arc<crate::frontages::StreetFrontages>,
     pub ground: Arc<SurveyGround>,
@@ -503,7 +537,7 @@ pub struct Survey {
     // Only the rendered land triangles, never the deck or its bounding box.
     pub shore: Arc<SurveyGround<f32>>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
-    pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
+    pub chunks: Arc<CellMap<(i32, i32), Chunk>>,
     pub detail: crate::reach::TileDetail,
     pub roofs: Arc<crate::mapped_roofs::RoofPages>,
     painted_blocks: timefly_core::settlement::city::survey::MappedCoverage,
@@ -616,7 +650,7 @@ impl Survey {
     }
 }
 
-#[derive(Clone, Default, Debug)]
+#[derive(Clone, Default, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Chunk {
     pub buildings: Vec<Solid>,
     pub surfaces: Vec<crate::industry::Surface>,
@@ -626,7 +660,7 @@ pub struct Chunk {
     pub street: Vec<crate::street_detail::Piece>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Solid {
     rings: Vec<Vec<DVec2>>,
     triangles: Vec<[usize; 3]>,

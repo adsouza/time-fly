@@ -5,6 +5,7 @@ use bevy::math::DVec2;
 use bevy::prelude::*;
 use timefly_landmarks::geometry::Builder;
 
+#[cfg(test)]
 pub(super) use timefly_settlement::roads::*;
 
 pub(super) mod columns;

@@ -172,14 +172,14 @@ fn dense_block_rise(seed: u32, block: u64) -> f32 {
 }
 
 /// Block statistics for the period when this part of a city was developed.
-#[derive(Copy, Clone, Debug, PartialEq, serde::Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
 pub struct BlockSurvey {
     pub hectares: f32,
     pub grid_percent: u8,
 }
 
 /// One district of a recorded city (module docs).
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct District {
     /// Bit `jj × DISTRICT_CELLS + ii` set where cell `(ii, jj)` (east, south from its
     /// north-west corner) is built.
@@ -230,7 +230,7 @@ pub struct District {
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
 /// terrain paint under the district's houses near the camera.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Surface {
     /// Packed earth: most streets of most cities before the 1800s, and every hutong and medina
@@ -2158,7 +2158,7 @@ pub fn corner_signal(
 /// corner `k` to the next), 0 for none: wider on the main streets along the district's edges
 /// than on its lanes ([`super::street_detail::gap_sidewalk_m`]). The shell lays them from
 /// [`super::street_detail::SIDEWALKS_FROM_CE`] (Tony, 2026-12-18: older years by era).
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct StreetBlock {
     pub rect: OrientedRect,
     pub sidewalk_m: [f32; 4],

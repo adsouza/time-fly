@@ -8,8 +8,9 @@
 //!   ([`layout`]) and turned into the region's frame ([`SettlementField`]), each building seated
 //!   on the drawn ground (the lowest of its centre and corners, less [`BUILDING_EMBED_M`]).
 //!   Natively one [`AsyncComputeTaskPool`] task per tile, at most [`MAX_SETTLEMENT_TILES_IN_FLIGHT`]
-//!   at once; on the web the nearest tile is placed on the main thread while the frame's
-//!   [`WEB_SETTLEMENT_BUDGET_MS`] lasts (a tile is a few sites, so one tile is the smallest step).
+//!   at once. On the web the region worker places them ([`timefly_settlement::remote`]), at most
+//!   [`MAX_AWAITED`] asked for at once; without it the nearest tile is placed on the main thread
+//!   while the frame's [`WEB_SETTLEMENT_BUDGET_MS`] lasts, a step of its job at a time.
 //! - **Stale results.** Every placement carries the generation it was started in; clearing
 //!   (a new grid, a snapshot change, leaving the region) starts a new generation, and a result of
 //!   another generation is dropped ([`SettlementTiles::accepts`]).
@@ -45,6 +46,7 @@ use crate::region::RegionSnapshotChanged;
 use crate::scene::BUILDING_BLOCK_RANGE_M;
 use crate::scene::PlantView;
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
+use timefly_settlement::remote::{FrameKeys, MAX_AWAITED, SourceParts};
 pub use timefly_settlement::tiles::*;
 
 pub(super) fn publish_drawn(
@@ -129,6 +131,8 @@ pub struct SettlementTiles {
     /// tiles.
     pub(super) shown_revision: u64,
     placing: HashMap<SettlementTileKey, Task<(u64, TileLayout)>>,
+    /// The tiles asked of the web's worker.
+    remote: Remote,
     /// Placed but not yet drawn (time-boxed, or a task's result before the install).
     pub(super) ready: Vec<(u64, SettlementTileKey, TileLayout)>,
     /// The tile being placed a step at a time (time-boxed placement), with its generation.
@@ -226,6 +230,7 @@ impl SettlementTiles {
             }
         }
         self.placing.retain(|k, _| keep.contains(k));
+        self.remote.asked.retain(|k, _| keep.contains(k));
         self.ready.retain(|(_, k, _)| keep.contains(k));
     }
 
@@ -406,6 +411,7 @@ impl SettlementTiles {
 
     /// Despawns every tile and starts a new generation.
     pub(super) fn clear(&mut self, commands: &mut Commands) {
+        self.remote = Remote::default();
         for (_, t) in self.shown.drain() {
             commands.entity(t.entity).despawn();
         }
@@ -631,6 +637,7 @@ pub(super) fn stream_settlement_tiles(
 
     // Start or step placements, nearest first.
     match settings.budgeted {
+        Some(_) if step_remote(tiles, &mut packs, &source, &needed) => {}
         Some(budget) => step_budgeted(tiles, &mut packs, &source, &needed, &keep, budget),
         None => start_tasks(tiles, &mut packs, &source, &needed),
     }
@@ -645,6 +652,7 @@ pub(super) fn stream_settlement_tiles(
             .is_some_and(|t| t.layout.survey.detail >= wanted_detail(*d))
     }) && tiles.ready.is_empty()
         && tiles.placing.is_empty()
+        && tiles.remote.asked.is_empty()
         && tiles.job.is_none();
     if tiles.dirty {
         tiles.settled = false;
@@ -666,10 +674,14 @@ pub(super) fn stream_settlement_tiles(
 
 /// Report skipped frames at the same boundary in both execution modes.
 fn finish_tile(job: TileJob) -> TileLayout {
-    for failure in &job.inputs.failures {
+    warn_skipped(&job.inputs.failures);
+    job.finish()
+}
+
+fn warn_skipped(failures: &[timefly_settlement::survey::FrameFailure]) {
+    for failure in failures {
         warn!(pack = %failure.pack, frame = failure.index, error = %failure.reason, "skipping invalid survey frame");
     }
-    job.finish()
 }
 
 /// Lists tiles that are pending, pack-waiting, placing, or upgrading to a higher detail level.
@@ -697,10 +709,111 @@ fn pending(tiles: &SettlementTiles, k: &SettlementTileKey, wanted: TileDetail) -
         .get(k)
         .is_none_or(|t| t.layout.survey.detail < wanted)
         && !tiles.placing.contains_key(k)
+        && !tiles.remote.asked.contains_key(k)
         && !tiles
             .ready
             .iter()
             .any(|(_, r, layout)| r == k && layout.survey.detail >= wanted)
+}
+
+/// The tiles asked of the web's worker ([`crate::region::worker`]), which places them on a thread
+/// of its own where the page has a millisecond a frame for them.
+#[derive(Default)]
+struct Remote {
+    /// The settlements' id there, once they are sent.
+    settlements: Option<u32>,
+    frames: FrameKeys,
+    asked: HashMap<SettlementTileKey, crate::region::worker::TileRun>,
+    /// The worker can't place this region's tiles: the page does.
+    refused: bool,
+}
+
+impl Remote {
+    /// The settlements' id in the worker, sending them first where it has not got them.
+    fn settle(&mut self, source: &SettlementSource) -> Option<u32> {
+        if self.settlements.is_some() {
+            return self.settlements;
+        }
+        if source.loaded_walls {
+            return None;
+        }
+        self.settlements =
+            crate::region::worker::settle(&source.grid.spec, &source.landuse, || {
+                SourceParts::of(source).to_bytes()
+            });
+        self.settlements
+    }
+}
+
+/// Takes in the tiles the worker has placed, one a frame, and asks it for the nearest pending
+/// ones. False where there is no worker for them, or it could not place one: then the page
+/// places the region's tiles itself.
+fn step_remote(
+    tiles: &mut SettlementTiles,
+    packs: &mut super::survey::SurveyPacks,
+    source: &SettlementSource,
+    needed: &[(SettlementTileKey, f64)],
+) -> bool {
+    if tiles.remote.refused {
+        return false;
+    }
+    let Some(settlements) = tiles.remote.settle(source) else {
+        return false;
+    };
+    // Whatever the page had begun before the worker could take over.
+    tiles.job = None;
+    let back = tiles
+        .remote
+        .asked
+        .iter_mut()
+        .find_map(|(k, run)| Some((*k, run.poll()?)));
+    if let Some((key, tile)) = back {
+        tiles.remote.asked.remove(&key);
+        let read = tile.map_err(|e| e.to_string()).and_then(|(bytes, ms)| {
+            let (layout, failures) =
+                timefly_settlement::remote::read_tile(&bytes).map_err(|e| e.to_string())?;
+            Ok((layout, failures, ms))
+        });
+        match read {
+            Ok((layout, failures, ms)) => {
+                warn_skipped(&failures);
+                debug!(?key, ms, "settlement tile placed by the worker");
+                tiles.ready.push((tiles.generation, key, layout));
+            }
+            Err(error) => {
+                warn!(
+                    ?key,
+                    error, "the worker could not place a settlement tile: placing here"
+                );
+                tiles.remote = Remote {
+                    refused: true,
+                    ..Default::default()
+                };
+                return false;
+            }
+        }
+    }
+    for (k, d) in needed {
+        if tiles.remote.asked.len() >= MAX_AWAITED {
+            break;
+        }
+        let wanted = wanted_detail(*d);
+        if !pending(tiles, k, wanted) {
+            continue;
+        }
+        let Some(inputs) = packs.frames_for(source, *k, wanted) else {
+            continue;
+        };
+        let request = tiles
+            .remote
+            .frames
+            .request(*k, wanted, &inputs, source.rails.as_deref())
+            .to_bytes();
+        if let Some(run) = crate::region::worker::TileRun::ask(settlements, request) {
+            tiles.remote.asked.insert(*k, run);
+        }
+    }
+    true
 }
 
 /// Steps the nearest pending tile's job while `budget` lasts, stopping before a further step

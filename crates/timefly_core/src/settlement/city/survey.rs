@@ -1,7 +1,7 @@
 //! Documented roof triangles also describe occupied ground. Holes and separate wings
 //! survive the bake because no triangle spans the empty space between them.
+use crate::cell_map::CellMap;
 use crate::deep_time::YearCe;
-use std::collections::HashMap;
 
 use crate::settlement::layout::OrientedRect;
 use bevy_math::{DVec2, Vec2};
@@ -182,9 +182,9 @@ const CELL_M: f64 = 64.0;
 
 const MAX_COMPACT_GRID_CELLS: u64 = 262_144;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 enum CellIndex {
-    Dynamic(HashMap<(i32, i32), Vec<u32>>),
+    Dynamic(CellMap<(i32, i32), Vec<u32>>),
     Compact {
         min: (i32, i32),
         width: u32,
@@ -196,11 +196,11 @@ enum CellIndex {
 
 impl Default for CellIndex {
     fn default() -> Self {
-        Self::Dynamic(HashMap::new())
+        Self::Dynamic(CellMap::default())
     }
 }
 
-#[derive(Clone, Default, Debug)]
+#[derive(Clone, Default, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SurveyGround<T = ()> {
     origin: DVec2,
     index: CellIndex,
@@ -226,7 +226,7 @@ impl SurveyGround {
 }
 
 impl<T> SurveyGround<T> {
-    fn ensure_dynamic(&mut self) -> &mut HashMap<(i32, i32), Vec<u32>> {
+    fn ensure_dynamic(&mut self) -> &mut CellMap<(i32, i32), Vec<u32>> {
         if let CellIndex::Compact {
             min: (min_x, min_z),
             width,
@@ -235,7 +235,7 @@ impl<T> SurveyGround<T> {
             entries,
         } = &self.index
         {
-            let mut map = HashMap::new();
+            let mut map = CellMap::default();
             let w = *width as usize;
             let h = *height as usize;
             for dz in 0..h {
@@ -376,7 +376,7 @@ impl<T> SurveyGround<T> {
         }
         let new_origin = kept[0].0[0];
         let mut triangles = Vec::with_capacity(kept.len());
-        let mut map: HashMap<(i32, i32), Vec<u32>> = HashMap::new();
+        let mut map: CellMap<(i32, i32), Vec<u32>> = CellMap::default();
         for (world, value) in kept {
             let id = u32::try_from(triangles.len()).expect("SurveyGround triangle count fits u32");
             let local = world.map(|p| (p - new_origin).as_vec2());
@@ -495,18 +495,18 @@ fn bracketed(mask: u16) -> bool {
 
 /// Building-only coverage. Real outer rings include their own enclosed courtyards, while
 /// the physical ground/planting reservation continues to use the triangulated roof with holes.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct MappedBlocks {
     outlines: Vec<Box<[DVec2]>>,
-    outline_cells: HashMap<(i32, i32), Vec<usize>>,
+    outline_cells: CellMap<(i32, i32), Vec<usize>>,
     coverage: MappedCoverage,
 }
 
 /// Just the grid, without the geometric index used to reserve lots. The terrain
 /// can track roofs that were placed independently of rejected reservations.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct MappedCoverage {
-    support: HashMap<(i32, i32), u16>,
+    support: CellMap<(i32, i32), u16>,
 }
 
 impl MappedBlocks {

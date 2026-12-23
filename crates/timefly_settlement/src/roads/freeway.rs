@@ -57,7 +57,7 @@ pub fn read_profiles(mut bytes: &[u8], roads: &mut [Road]) -> std::io::Result<()
     Ok(())
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Span {
     pub corners: [Vec3; 4],
     pub(crate) lanes: u8,
@@ -72,7 +72,7 @@ pub struct Span {
 
 // The shaft extends to the bed, but the level used to reject columns
 // crossing a lower road is measured above the surface (including water).
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Column {
     pub top: Vec3,
     pub floor: f32,

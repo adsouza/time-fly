@@ -79,7 +79,7 @@ const SIGN_FACE: [u8; 3] = [40, 90, 160];
 const BENCH: [u8; 3] = [96, 74, 54];
 
 /// One street detail piece, region-local.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Piece {
     /// A raised strip beside the carriageway (a sidewalk or a cycle track): its kerb's foot
     /// along the carriageway's edge `edge`, its top `rise` (m) above it there, its far side

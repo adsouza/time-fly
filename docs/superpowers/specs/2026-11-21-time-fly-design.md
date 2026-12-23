@@ -407,6 +407,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 <!-- contexts: generated from tools/dev/check-architecture.py, do not edit by hand -->
 | Context | Owns | May use |
 |---|---|---|
+| `cell_map` | fast hash maps keyed by grid cells and other whole numbers | – |
 | `deep_time` | game age (`YearsBp`), slider scale, snapshots, reference year, labels | – |
 | `geo` | geographic and render frames | – |
 | `render_scale` | the region view's dynamic render scale controller | – |
@@ -427,11 +428,11 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, region, sha256 |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, packed, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
-| `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, landmarks, region, table_read |
+| `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, cell_map, landmarks, region, table_read |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region, table_read |
 | `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |
 | `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, packed, region, spatial, terrain, work |
-| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landmarks, landuse, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
+| `settlement` | where people lived at an age and what they built | shared, cell_map, culture, hydrology, landmarks, landuse, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | geo, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, cube, hydrology, landuse, packed, ranges, region, settlement, spatial, table_read, terrain, voxel |

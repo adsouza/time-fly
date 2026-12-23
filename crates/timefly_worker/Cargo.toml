@@ -11,6 +11,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 timefly_core = { path = "../timefly_core" }
+timefly_settlement = { path = "../timefly_settlement" }
 timefly_worldgen = { path = "../timefly_worldgen" }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
@@ -18,6 +19,7 @@ wasm-bindgen = "0.2"
 js-sys = "0.3"
 
 [dev-dependencies]
+timefly_settlement = { path = "../timefly_settlement", features = ["test-support"] }
 bevy_math = "0.20"
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
 proptest = "1.12"

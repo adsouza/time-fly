@@ -5,7 +5,7 @@
 //! landmarks) ride along, so every reader of the reservation keeps off them too (landmark plan
 //! D3).
 
-use std::collections::HashMap;
+use crate::cell_map::CellMap;
 
 use super::layout::{Building, Layout, OrientedRect};
 use super::outline::Outline;
@@ -68,11 +68,11 @@ pub struct SettlementField {
     surveys: Vec<std::sync::Arc<super::city::SurveyGround>>,
     surveyed_land: crate::region::land_cover::Survey,
     farms: Vec<super::FieldPatch>,
-    farm_buckets: HashMap<(i64, i64), Vec<usize>>,
+    farm_buckets: CellMap<(i64, i64), Vec<usize>>,
     buildings: Vec<Building>,
     segments: Vec<Segment>,
     /// Bucket → indices: buildings as `2k`, segments as `2k + 1`.
-    buckets: HashMap<(i64, i64), Vec<u32>>,
+    buckets: CellMap<(i64, i64), Vec<u32>>,
     /// Each town's and city's built-up ground: its buildings' bounds in its own frame, widened
     /// by [`URBAN_MARGIN_M`].
     urban: Vec<OrientedRect>,
@@ -85,7 +85,7 @@ pub struct SettlementField {
     /// How many of [`Self::clearings`], from the first, the terrain paint clears too: a
     /// skyline district's clearing keeps trees off but is paved instead ([`Self::paved`]).
     painted: Vec<bool>,
-    clearing_buckets: HashMap<(i64, i64), Vec<u32>>,
+    clearing_buckets: CellMap<(i64, i64), Vec<u32>>,
     /// The region's built works, reserved like footprints.
     works: Option<std::sync::Arc<crate::works::Works>>,
     /// Each city district's square and its streets' code ([`super::city::Surface::code`]),
@@ -106,7 +106,7 @@ pub struct SettlementField {
     /// and the buckets each covers.
     gardens: Vec<OrientedRect>,
     garden_plantings: Vec<Planting>,
-    garden_buckets: HashMap<(i64, i64), Vec<u32>>,
+    garden_buckets: CellMap<(i64, i64), Vec<u32>>,
 }
 
 /// How a town's ground is planted among its buildings, where it keeps more of its land's trees

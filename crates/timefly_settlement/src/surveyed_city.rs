@@ -5,7 +5,7 @@
 //! a packed core as Toronto's is: made-up terraces stood in the gaps between its real houses, on
 //! pale paving, though roofs cover a sixth of its ground (Tony's report, 2026-12-22). The
 //! surveyed roofs themselves tell the two apart.
-use std::collections::HashMap;
+use timefly_core::cell_map::CellMap;
 use timefly_core::deep_time::YearCe;
 
 use bevy_math::DVec2;
@@ -35,7 +35,7 @@ const CORE_ROOF_SHARE: f64 = 0.21;
 
 /// The ground area (m²) of the present-day surveyed buildings, by [`CELL_M`] cell of the region.
 #[derive(Debug, Default, Clone)]
-pub struct SurveyedRoofs(HashMap<(i32, i32), f64>);
+pub struct SurveyedRoofs(CellMap<(i32, i32), f64>);
 
 impl SurveyedRoofs {
     /// Adds the ground-level building of footprint `f`, in the cell of its centre.
