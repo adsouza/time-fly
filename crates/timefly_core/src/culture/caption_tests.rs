@@ -913,12 +913,6 @@ fn regional_histories_keep_tibet_taiwan_kashmir_and_ukraine_distinct() {
         ((22.19, 113.54), 2026., "Macao · China"),
         ((25.04, 121.56), 1526., "Indigenous peoples · Taiwan"),
         ((25.04, 121.56), 1929., "Japanese rule · Taiwan"),
-        ((25.04, 121.56), 2026., "Republic of China · Taiwan"),
-        (
-            (39.9, 116.4),
-            2026.,
-            "People's Republic · Mainland China · since 1949 CE",
-        ),
         ((39.9, 116.4), 390., "Sixteen Kingdoms · Youzhou"),
         ((39.9, 116.4), 1026., "Liao dynasty · Nanjing (Yanjing)"),
         (
@@ -938,11 +932,6 @@ fn regional_histories_keep_tibet_taiwan_kashmir_and_ukraine_distinct() {
         ),
         ((44.95, 34.1), 2026., "Crimea · Ukraine"),
         ((48.01, 37.8), 2026., "Donbas · Ukraine"),
-        (
-            (50.45, 30.52),
-            2026.,
-            "Independence · Ukraine · since 1991 CE",
-        ),
         ((34.16, 77.58), 2026., "Ladakhi communities · Ladakh"),
         ((35.1, 79.), 2026., "Aksai Chin · Kashmir"),
     ] {
@@ -1455,9 +1444,9 @@ fn hanoi_captions_replace_wrong_southeast_asian_empires() {
         (1929.0, Some("French Indochina · Tonkin (Hanoi)")),
         (1946.0, Some("Democratic Republic of Vietnam · Hanoi")),
         (1950.0, Some("French-held Hanoi")),
-        (1960.0, Some("Democratic Republic of Vietnam · Hanoi")),
-        (1991.0, Some("Socialist Republic of Vietnam · Hanoi")),
-        (2026.0, Some("Socialist Republic of Vietnam · Hanoi")),
+        (1960.0, None),
+        (1991.0, None),
+        (2026.0, None),
     ] {
         assert_eq!(
             captions::hanoi_arrival(21.03, 105.85, YearCe(year)),
@@ -1471,8 +1460,6 @@ fn hanoi_captions_replace_wrong_southeast_asian_empires() {
         (1526.0, "Later Lê · Đại Việt (Đông Kinh)"),
         (1929.0, "French Indochina · Tonkin (Hanoi)"),
         (1950.0, "French-held Hanoi"),
-        (1991.0, "Socialist Republic of Vietnam · Hanoi"),
-        (2026.0, "Socialist Republic of Vietnam · Hanoi"),
     ] {
         let lines = Fly::new((21.03, 105.85), ce(year), true).texts_over(20.);
         assert_eq!(
@@ -1515,7 +1502,6 @@ fn xian_arrival_captions_cover_banpo_through_present() {
         (1300., "Yuan dynasty · Fengyuan"),
         (1526., "Ming dynasty · Xi'an"),
         (1940., "Republic of China · Xijing"),
-        (2026., "People's Republic of China · Xi'an"),
     ] {
         assert_eq!(
             captions::xian_arrival(at.0, at.1, YearCe(year)),
@@ -1527,12 +1513,43 @@ fn xian_arrival_captions_cover_banpo_through_present() {
         (1526., "Ming dynasty · Xi'an"),
         (1776., "Qing dynasty · Xi'an"),
         (1929., "Republic of China · Xi'an"),
-        (2026., "People's Republic of China · Xi'an"),
     ] {
         let lines = Fly::new(at, ce(year), true).texts_over(24.);
         assert!(lines.iter().any(|l| l == expected), "{year}: {lines:?}");
     }
     assert_eq!(captions::xian_arrival(39.9, 116.4, YearCe(700.)), None);
+}
+
+/// From 1950 no caption names a country's government: the place line opens there, in China,
+/// Vietnam, Ukraine and Taiwan as in Monterey (2026-12-23). Peoples' lines stay.
+#[test]
+fn modern_captions_name_no_government() {
+    for (place, name) in [
+        ((31.31, 120.62), "Suzhou"),
+        ((39.9, 116.4), "Beijing"),
+        ((34.261, 108.9423), "Xi'an"),
+        ((43.82, 87.6), "Ürümqi"),
+        ((21.03, 105.85), "Hanoi"),
+        ((50.45, 30.52), "Kyiv"),
+        ((25.04, 121.56), "Taipei"),
+        ((24.43, 118.32), "Kinmen"),
+        ((36.6, -121.89), "Monterey"),
+    ] {
+        for year in [1974., 1991., 2026.] {
+            let lines = Fly::new(place, ce(year), true).texts_over(24.);
+            assert!(
+                !lines
+                    .iter()
+                    .any(|l| l.contains("Republic") || l.contains("Independence")),
+                "{name} {year}: {lines:?}"
+            );
+        }
+    }
+    let sydney = Fly::new((-33.861, 151.21), ce(2026.), true).texts_over(24.);
+    assert_eq!(
+        sydney.first().map(String::as_str),
+        Some("Gadigal · Sydney Cove")
+    );
 }
 
 /// The 1200, 1350 and 1450 CE stops name the polity that held each city then (2026-12-21).

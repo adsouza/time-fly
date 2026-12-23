@@ -377,16 +377,6 @@ pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static
             "Democratic Republic of Vietnam · Hanoi",
         ),
         (d(1946, 12, 19), d(1954, 10, 10), "French-held Hanoi"),
-        (
-            d(1954, 10, 10),
-            d(1976, 7, 2),
-            "Democratic Republic of Vietnam · Hanoi",
-        ),
-        (
-            d(1976, 7, 2),
-            f64::INFINITY,
-            "Socialist Republic of Vietnam · Hanoi",
-        ),
     ];
     eras.iter()
         .find(|&&(start, end, _)| (start..end).contains(&year))
@@ -423,7 +413,6 @@ pub(super) fn xian_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static 
         (1912.0, 1932.0, "Republic of China · Xi'an"),
         (1932.0, 1945.0, "Republic of China · Xijing"),
         (1945.0, 1949.0, "Republic of China · Xi'an"),
-        (1949.0, f64::INFINITY, "People's Republic of China · Xi'an"),
     ];
     ERAS.iter()
         .find(|&&(from, until, _)| from <= year && year < until)
@@ -598,12 +587,6 @@ fn regional_arrival(
             // in the source. The local arrivals above locate each site.
             ((700.0..1300.0).contains(&year.0) && in_region("southern-africa"))
                 .then_some("Farming and pastoral communities · Southern Africa")
-        })
-        .or_else(|| {
-            (territory.is_none()
-                && year >= super::territories::date(1949, 10, 1)
-                && in_region("china"))
-            .then_some("People's Republic · Mainland China · since 1949 CE")
         })
 }
 

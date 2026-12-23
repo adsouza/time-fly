@@ -2,7 +2,11 @@
 //! Display conventions and limits of the historical snapshots are documented
 //! in data/culture/political/README.md. These never alter globe linework.
 
-use super::dated::{At, Row, Says::Text, first, since};
+use super::dated::{
+    At, Row,
+    Says::{By, Text},
+    first, since,
+};
 use super::political::{Ring, cell, within};
 use crate::deep_time::YearCe;
 use serde::Deserialize;
@@ -466,16 +470,8 @@ const ARRIVALS: &[Row] = &[
         YearCe(super::captions::bce(3000)),
         Text("Tibetan Plateau communities · Tibet"),
     ),
-    since(
-        &[Area::Taiwan],
-        date(1945, 10, 25),
-        Text("Republic of China · Taiwan"),
-    ),
-    since(
-        &[Area::Offshore],
-        date(1949, 10, 1),
-        Text("Republic of China · Taiwan"),
-    ),
+    since(&[Area::Taiwan], date(1945, 10, 25), By(|_| None)),
+    since(&[Area::Offshore], date(1949, 10, 1), By(|_| None)),
     since(
         &[Area::Taiwan],
         date(1895, 5, 8),
@@ -534,11 +530,6 @@ const ARRIVALS: &[Row] = &[
         Text("Crimea · Ukraine"),
     ),
     since(&[Area::Donbas], date(1991, 8, 24), Text("Donbas · Ukraine")),
-    since(
-        &[Area::Ukraine],
-        date(1991, 8, 24),
-        Text("Independence · Ukraine · since 1991 CE"),
-    ),
     since(&[Area::Macao], date(1999, 12, 20), Text("Macao · China")),
     since(
         &[Area::HongKong],
