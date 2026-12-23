@@ -8,9 +8,11 @@ use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::layout::{
     FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, MATERIAL_BAKED_BRICK,
 };
+use timefly_core::settlement::sites::drawn_water;
 use timefly_core::terrain::swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m};
 use timefly_core::terrain::{blended_surface_m, blended_water, drawn_ground_m};
 
+use crate::quays::{self, DECK_M};
 use crate::reach::SHORE_HEIGHT_M;
 use crate::reach::SITE_REACH_M;
 use crate::survey::{CHUNK_M, Survey};
@@ -238,6 +240,41 @@ pub fn project(
     if form == 15 || form == PIER_SHORE {
         area.emit_perimeter_skirts(survey, rings);
     }
+    if form == 15
+        && let Some(deck) =
+            quays::landing(&rings[0], |p| drawn_water(&source.grid, p.x, p.y).is_some())
+    {
+        area.deck(survey, deck);
+    }
+}
+
+/// Lays the quay under a building outlined by `ring` that stands in the drawn water, with its
+/// landing on the shore where one is near.
+pub fn project_quay(
+    source: &SettlementSource,
+    key: SettlementTileKey,
+    survey: &mut Survey,
+    ring: &[DVec2],
+) {
+    let quay = quays::apron(ring);
+    let rect = key.rect();
+    let lo = DVec2::from(rect.min_m);
+    let area = Works {
+        source,
+        form: 15,
+        lo,
+        hi: lo + rect.size_m,
+        pier_shore: false,
+        factory_zone: false,
+        colour: works_colour(15, false),
+    };
+    if let Some(quay) = quay {
+        area.deck(survey, quay);
+    }
+    let wet = |p: DVec2| drawn_water(&source.grid, p.x, p.y).is_some();
+    if let Some(deck) = quays::landing(quay.as_ref().map_or(ring, |q| q), wet) {
+        area.deck(survey, deck);
+    }
 }
 
 /// A works area's paint: grey when disused, else by its form.
@@ -245,7 +282,8 @@ fn works_colour(form: u8, inactive: bool) -> [u8; 3] {
     match (form, inactive) {
         (_, true) => [137, 130, 116],
         (7, _) => [165, 150, 130],
-        (15, _) => [122, 98, 72],
+        // Weathered planks, near the mapped decks' concrete.
+        (15, _) => [146, 137, 122],
         _ => [145, 134, 116],
     }
 }
@@ -263,6 +301,27 @@ struct Works<'a> {
 }
 
 impl Works<'_> {
+    /// Reserves and draws the rectangular deck `corners`.
+    fn deck(&self, survey: &mut Survey, corners: [DVec2; 4]) {
+        for t in [[0, 1, 2], [0, 2, 3]] {
+            let tri = t.map(|i: usize| corners[i]);
+            self.reserve(survey, tri);
+            self.surface(survey, tri);
+        }
+        self.emit_perimeter_skirts(survey, &[corners.to_vec()]);
+    }
+
+    /// A wharf's height at `p`: over the water at the mapped decks' height, and a metre over
+    /// ground that rises above it.
+    fn wharf_y(&self, p: DVec2) -> f32 {
+        let grid = &self.source.grid;
+        let ground = drawn_ground_m(grid, &self.source.settings, p.x, p.y, 0);
+        match drawn_water(grid, p.x, p.y) {
+            Some(level) => (ground + 1.).max(level + DECK_M),
+            None => ground + 1.,
+        }
+    }
+
     /// Marks the factory zone's outline (out to the site reach) for the houses fitted beside it.
     fn bound_factory_zone(&self, survey: &mut Survey, rings: &[Vec<DVec2>]) {
         let boundary = Arc::make_mut(&mut survey.factory_zones.boundary);
@@ -450,11 +509,19 @@ impl Works<'_> {
         }
         let grid = &self.source.grid;
         let wall_colour = Some([92, 88, 82]);
-        for ring in rings {
+        for (r, ring) in rings.iter().enumerate() {
             if ring.len() < 3 {
                 continue;
             }
-            for (&ra, &rb) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+            let edges = ring.iter().zip(ring.iter().cycle().skip(1));
+            let positive = edges.clone().map(|(a, b)| a.perp_dot(*b)).sum::<f64>() > 0.;
+            for (&ra, &rb) in edges {
+                // The walls face out of the deck, and into its holes.
+                let (ra, rb) = if positive == (r == 0) {
+                    (ra, rb)
+                } else {
+                    (rb, ra)
+                };
                 let Some((a, b)) = crate::roads::clip(ra, rb, self.lo, self.hi) else {
                     continue;
                 };
@@ -468,14 +535,7 @@ impl Works<'_> {
                     let (top_u, top_v, bot_u, bot_v) = if self.form == 15 {
                         let surf_u = blended_surface_m(grid, u.x, u.y);
                         let surf_v = blended_surface_m(grid, v.x, v.y);
-                        let g_u = drawn_ground_m(grid, &self.source.settings, u.x, u.y, 0);
-                        let g_v = drawn_ground_m(grid, &self.source.settings, v.x, v.y, 0);
-                        (
-                            g_u.max(surf_u) + 1.0,
-                            g_v.max(surf_v) + 1.0,
-                            surf_u - 2.0,
-                            surf_v - 2.0,
-                        )
+                        (self.wharf_y(u), self.wharf_y(v), surf_u - 2.0, surf_v - 2.0)
                     } else {
                         let (Some(wu), Some(wv)) = (self.wash_level(u), self.wash_level(v)) else {
                             continue;
@@ -508,7 +568,7 @@ impl Works<'_> {
         }
     }
 
-    /// A works ground face, on the ground (a wharf's a metre over the water surface), unless
+    /// A works ground face, on the ground (a wharf's at its deck's height), unless
     /// it lies in water more than half a metre deep (a wharf's never does).
     fn ground_face(&self, survey: &mut Survey, face: [DVec2; 3]) {
         if !survey.detail.chunks() {
@@ -519,15 +579,17 @@ impl Works<'_> {
         if self.form != 15 && drawn_water_depth(grid, centre).1 > 0.5 {
             return;
         }
-        let face = face.map(|p| {
-            let ground = drawn_ground_m(grid, &self.source.settings, p.x, p.y, 0);
+        let mut face = face.map(|p| {
             let h = if self.form == 15 {
-                ground.max(blended_surface_m(grid, p.x, p.y)) + 1.
+                self.wharf_y(p)
             } else {
-                ground + 0.38
+                drawn_ground_m(grid, &self.source.settings, p.x, p.y, 0) + 0.38
             };
             Vec3::new(p.x as f32, h, p.y as f32)
         });
+        if self.form == 15 && (face[1] - face[0]).cross(face[2] - face[0]).y < 0. {
+            face.swap(1, 2);
+        }
         let cell = (centre / CHUNK_M).floor().as_ivec2();
         Arc::make_mut(&mut survey.chunks)
             .entry((cell.x, cell.y))
