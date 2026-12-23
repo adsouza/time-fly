@@ -11,7 +11,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 |---|---|---:|---|
 | [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 866 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
-| [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/` | 288 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
+| [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/`, `today-districts/` | 309 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
 The browser streams packs from the pinned revisions. Desktop play prefers installed
 files, then verified cache entries, then downloads. For [offline play](../README.md#run-from-source),
@@ -1148,6 +1148,8 @@ and the coastal settlements Godthåb, Neu-Herrnhut and Qeqertarsuaq in 1776.
 ## Historical jurisdictions and place names
 
 The globe and regional flight captions use the worldwide political survey for dated borders, overlapping claims and historical place names in their recorded languages. [Bake, coverage and verification](culture/political/README.md)
+
+Where that survey names no local division, today's captions take the [district from Overture Maps](culture/districts/README.md) (OpenStreetMap contributors, ODbL 1.0; geoBoundaries and Esri Community Maps, CC BY 4.0).
 
 ## Dated industrial sites and ports
 

@@ -124,6 +124,8 @@ cp "$root/data/roads/historical/audit.json" "$root/data/roads/historical/sources
 mkdir -p "$lib/assets/ohm-political"
 cp "$assets"/ohm-political/* "$lib/assets/ohm-political/"
 cp "$root"/data/culture/political/{features.jsonl.gz,credits.jsonl.gz,audit.json} "$lib/assets/ohm-political/"
+mkdir -p "$lib/assets/today-districts"
+cp "$assets"/today-districts/*.tdp "$root/data/culture/districts/audit.json" "$lib/assets/today-districts/"
 mkdir -p "$lib/assets/ohm-landuse"
 cp "$root"/data/landuse/ohm/{sources.jsonl.gz,members.jsonl.gz,skipped.jsonl.gz,audit.json} "$lib/assets/ohm-landuse/"
 mkdir -p "$lib/assets/ohm-waterways"

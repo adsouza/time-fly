@@ -564,6 +564,26 @@ fn the_map_faces_draw_every_place_name() {
     assert!(missing.is_empty(), "{} names: {missing:?}", missing.len());
 }
 
+/// The caption line's faces draw every letter of today's districts
+/// (`tools/bakers/bake_districts.py`).
+#[test]
+fn the_map_faces_draw_every_district() {
+    let faces: Vec<_> = std::iter::once(FontRole::Ui.bytes())
+        .chain(MAP_FACES.iter().map(|(_, bytes)| *bytes))
+        .map(|bytes| Face::parse(bytes, 0).unwrap())
+        .collect();
+    let packs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/today-districts");
+    let mut letters = BTreeSet::new();
+    for pack in std::fs::read_dir(packs).expect("fetch packs with packaging/fetch_historical.py") {
+        let bytes = std::fs::read(pack.unwrap().path()).unwrap();
+        let tile = timefly_core::culture::districts::DistrictTile::decode(&bytes).unwrap();
+        letters.extend(tile.names().flat_map(str::chars));
+    }
+    assert!(letters.len() > 100, "{letters:?}");
+    letters.retain(|&ch| !faces.iter().any(|f| f.glyph_index(ch).is_some()));
+    assert!(letters.is_empty(), "no glyph for {letters:?}");
+}
+
 /// The files that spawn `Text`: a new one must add its strings to [`drawn`].
 #[test]
 fn the_files_that_spawn_text_are_all_in_the_coverage_list() {

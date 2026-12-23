@@ -95,6 +95,7 @@ fn missing_buildings_use_pinned_packs_and_work_from_cache_offline() {
     for name in [
         "modern-buildings/0.ohb",
         "modern-roads/0.rds",
+        "today-districts/0.tdp",
         "modern-piers/0.ohb",
         "ohm-buildings/0.ohb",
         "historical-roads/0.rds",
@@ -148,6 +149,7 @@ fn buildings_then_offline() {
         for name in [
             "modern-buildings/0.ohb",
             "modern-roads/0.rds",
+            "today-districts/0.tdp",
             "modern-piers/0.ohb",
             "ohm-buildings/0.ohb",
             "historical-roads/0.rds",

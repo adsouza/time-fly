@@ -30,6 +30,7 @@ LAYERS = (
     ("ohm-buildings", "landmarks/ohm", "ohb", FRAMES_PER_PACK),
     ("modern-piers", "industry/modern", "ohb", FRAMES_PER_PACK),
     ("ohm-industry", "industry/ohm", "ohb", FRAMES_PER_PACK),
+    ("today-districts", "culture/districts", "tdp", 1),
 )
 
 
@@ -68,7 +69,8 @@ def check(assets, *, remote_osm=False, remote_modern=False, remote_historical=Fa
                 raise ValueError("Unexpected local packs in remote layer ohm-political")
     for directory, index_dir, extension, per_bundle in LAYERS:
         if (remote_modern and directory.startswith("modern-")) or (
-            remote_historical and directory in ("historical-roads", "ohm-buildings", "ohm-industry")
+            remote_historical
+            and directory in ("historical-roads", "ohm-buildings", "ohm-industry", "today-districts")
         ):
             if any((assets / directory).glob(f"*.{extension}")):
                 raise ValueError(f"Unexpected local packs in remote layer {directory}")
