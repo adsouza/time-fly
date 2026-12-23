@@ -138,7 +138,7 @@ fn a_dated_line_over_rolling_ground_is_laid_as_one_strip() {
 }
 
 #[test]
-fn a_dated_elevated_line_runs_above_its_street_on_columns() {
+fn a_dated_raised_line_runs_above_its_street_on_columns_or_arches() {
     let cell = centre_cell();
     let height = |build: &Build| {
         let near = build
@@ -169,6 +169,11 @@ fn a_dated_elevated_line_runs_above_its_street_on_columns() {
     let columns: usize = raised.piers.values().map(|g| g.supports_len()).sum();
     // The 6 km line is laid in panels of at most 10 m, each with its column.
     assert!(columns >= 600, "{columns}");
+    let arches = line(1 | traffic::ARCHES, 1878);
+    let rise = height(&arches) - height(&ground);
+    assert!((rise - 8.).abs() < 0.2, "{rise}");
+    assert!(!arches.piers.is_empty());
+    assert!(arches.routes.0.keys().eq(ground.routes.0.keys()));
     // The mark is not a kind of train.
     assert_eq!(
         raised.routes.0.keys().collect::<Vec<_>>(),
