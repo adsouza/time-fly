@@ -1213,3 +1213,9 @@ and the Jomon village of Sannai-Maruyama. The models are in
 [`world/yamato/`](../../crates/timefly_landmarks/src/world/yamato/mod.rs), with the roofs of
 [`world/japan/`](../../crates/timefly_landmarks/src/world/japan/roof.rs). Itsukushima has a box in
 [`harbours.json`](../hydrology/harbours.json), because the strait before it was drawn as land.
+
+**Modern and rural Japan (ranks 1514 to 1520)** is the twenty-eighth group: the Hiroshima Peace Memorial, the thatched
+village of Ogimachi, the Tomioka Silk Mill, the coal island of Hashima, the Ryugenji mine at Iwami Ginzan, the split
+hill of the Sado gold mine and Oura Cathedral at Nagasaki. The models are in
+[`world/yamato/meiji/`](../../crates/timefly_landmarks/src/world/yamato/meiji/mod.rs). The mine is a real tunnel, built
+with the kit of the other mines ([`mine.rs`](../../crates/timefly_landmarks/src/mine.rs)).

@@ -12,6 +12,7 @@ mod golden_hall;
 mod horyuji;
 mod itsukushima;
 mod jomon;
+pub(in crate::world) mod meiji;
 mod munakata;
 mod nachi;
 mod nikko;
@@ -29,7 +30,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "munakata-hetsumiya" => munakata::hetsumiya(s),
         "shuri-castle" => shuri::castle(s),
         "sannai-maruyama" => jomon::village(s),
-        _ => return None,
+        _ => return meiji::build(s, id),
     }
     s.m.one_finish_a_colour();
     Some(())

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "hiroshima",
+    "center": [
+      34.3955,
+      132.4536
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hiroshima-peace-memorial"
+    ]
+  },
+  {
+    "id": "shirakawa-go",
+    "center": [
+      36.257,
+      136.9063
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "shirakawa-go"
+    ]
+  },
+  {
+    "id": "tomioka",
+    "center": [
+      36.2553,
+      138.8877
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tomioka-silk-mill"
+    ]
+  },
+  {
+    "id": "nagasaki",
+    "center": [
+      32.7342,
+      129.8703
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "oura-cathedral"
+    ]
+  },
+  {
+    "id": "iwami",
+    "center": [
+      35.1063,
+      132.4377
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "iwami-ryugenji-mabu"
+    ]
+  },
+  {
+    "id": "sado",
+    "center": [
+      38.0418,
+      138.259
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sado-doyu-no-warito"
+    ]
+  },
+  {
+    "id": "hashima",
+    "center": [
+      32.6277,
+      129.7382
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hashima-island"
+    ]
+  }
+]

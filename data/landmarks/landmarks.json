@@ -162079,6 +162079,1388 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hiroshima-peace-memorial",
+      "outside_city": true,
+      "rank": 1514,
+      "group": "hiroshima-peace-memorial",
+      "name": "Hiroshima Peace Memorial",
+      "category": "monuments & public art",
+      "anchor": [
+        34.39547,
+        132.45359
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          70,
+          82
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          34.39547,
+          132.45359
+        ],
+        "rect": [
+          110,
+          120
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the memorial's own grounds"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hiroshima-peace-memorial",
+            "phase": "hall"
+          },
+          "caption": "a hall for showing what the province makes, with a green dome",
+          "top_m": 25.6,
+          "sources": [
+            "https://online.bunka.go.jp/suisensyo/hiroshima/MAINTEXT/3a.html (1,023 square metres; three floors, and five under the dome; 25 m high; brick faced with stone and plaster; the dome of copper on steel; the bomb at 8:15 on 6 August 1945, about 580 m up and 150 m away)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the windows; the garden; the floors' heights"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "hiroshima-peace-memorial",
+            "phase": "ruin"
+          },
+          "caption": "on 6 August 1945 one bomb destroyed the city. These walls stayed up",
+          "top_m": 24.2,
+          "sources": [
+            "https://online.bunka.go.jp/suisensyo/hiroshima/MAINTEXT/3a.html (1,023 square metres; three floors, and five under the dome; 25 m high; brick faced with stone and plaster; the dome of copper on steel; the bomb at 8:15 on 6 August 1945, about 580 m up and 150 m away)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which walls stood how high; the grass and the trees, which came later"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hiroshima-peace-memorial",
+            "phase": "ruin"
+          },
+          "caption": "kept exactly like this, so that nobody forgets",
+          "top_m": 24.2,
+          "sources": [
+            "https://online.bunka.go.jp/suisensyo/hiroshima/MAINTEXT/3a.html (1,023 square metres; three floors, and five under the dome; 25 m high; brick faced with stone and plaster; the dome of copper on steel; the bomb at 8:15 on 6 August 1945, about 580 m up and 150 m away)",
+            "https://www.city.hiroshima.lg.jp/english/peace/1029869/1010014.html (the city's decision of 1966 to keep the ruin, and the first repairs of 1967)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which walls stand how high; the rubble"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shirakawa-go",
+      "outside_city": true,
+      "rank": 1515,
+      "group": "shirakawa-go",
+      "name": "Ogimachi, Shirakawa-go",
+      "category": "Historic buildings",
+      "anchor": [
+        36.257051,
+        136.9063
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          274,
+          358
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 708,
+        "shoulder_m": 45
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          36.257051,
+          136.9063
+        ],
+        "rect": [
+          330,
+          420
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the village and its rice fields"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shirakawa-go",
+            "phase": "old"
+          },
+          "caption": "warm thatch, and people keep insects in the roof on purpose. Best house ever",
+          "top_m": 19.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Historic_Villages_of_Shirakawa-gō_and_Gokayama",
+            "https://whc.unesco.org/en/list/734",
+            "https://online.bunka.go.jp/suisensyo/shirakawago/MAINTEXT/outline5.html (houses from about 6 by 13 m to 13 by 22 m)",
+            "https://online.bunka.go.jp/heritages/detail/200029 (the Oto house from this valley, 1833: 21.1 by 12.3 m, three floors under one thatched roof)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, by which most of the houses stood; which houses had steep roofs; the fields; the ground, level here"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shirakawa-go",
+            "phase": "now"
+          },
+          "caption": "sixty steep roofs left, and the whole village comes to mend each one",
+          "top_m": 19.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Historic_Villages_of_Shirakawa-gō_and_Gokayama",
+            "https://whc.unesco.org/en/list/734",
+            "https://online.bunka.go.jp/suisensyo/shirakawago/MAINTEXT/outline5.html (houses from about 6 by 13 m to 13 by 22 m)",
+            "https://online.bunka.go.jp/heritages/detail/200029 (the Oto house from this valley, 1833: 21.1 by 12.3 m, three floors under one thatched roof)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which of the mapped houses have steep roofs; the fields; the ground, level here"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tomioka-silk-mill",
+      "outside_city": true,
+      "rank": 1516,
+      "group": "tomioka-silk-mill",
+      "name": "Tomioka Silk Mill",
+      "category": "Historic buildings",
+      "anchor": [
+        36.255369,
+        138.887619
+      ],
+      "yaw_deg": 95.5,
+      "footprint": {
+        "rect": [
+          212,
+          214
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          36.255369,
+          138.887619
+        ],
+        "rect": [
+          230,
+          230
+        ],
+        "yaw_deg": 95.5,
+        "sources": [
+          "Builder's estimate: the mill's own grounds"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1872,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tomioka-silk-mill",
+            "phase": "first"
+          },
+          "caption": "a palace for moth babies in blankets. Don't ask what happens next",
+          "top_m": 37.0,
+          "sources": [
+            "https://whc.unesco.org/archive/advisory_body_evaluation/1449.pdf (1872; the reeling hall, 140 by 12.3 m, with a raised ridge; the two warehouses, 104 m long; timber frames filled with brick; the director's house with its wide porch; the iron tank)",
+            "https://whc.unesco.org/en/list/1449",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' and roofs' heights; the first chimney's place and height"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tomioka-silk-mill",
+            "phase": "now"
+          },
+          "caption": "more sheds, more silk",
+          "top_m": 37.6,
+          "sources": [
+            "https://whc.unesco.org/archive/advisory_body_evaluation/1449.pdf (1872; the reeling hall, 140 by 12.3 m, with a raised ridge; the two warehouses, 104 m long; timber frames filled with brick; the director's house with its wide porch; the iron tank)",
+            "https://whc.unesco.org/en/list/1449",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year for all of the sheds; their heights; the concrete chimney's place and height"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tomioka-silk-mill",
+            "phase": "now"
+          },
+          "caption": "the machines stopped, and somebody kept them dusted",
+          "top_m": 37.6,
+          "sources": [
+            "https://whc.unesco.org/archive/advisory_body_evaluation/1449.pdf (1872; the reeling hall, 140 by 12.3 m, with a raised ridge; the two warehouses, 104 m long; timber frames filled with brick; the director's house with its wide porch; the iron tank)",
+            "https://whc.unesco.org/en/list/1449",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the sheds' heights; the concrete chimney's place and height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hashima-island",
+      "outside_city": true,
+      "rank": 1517,
+      "group": "hashima-island",
+      "name": "Hashima",
+      "category": "Historic buildings",
+      "anchor": [
+        32.627653,
+        129.738208
+      ],
+      "yaw_deg": 31,
+      "footprint": {
+        "rect": [
+          512,
+          186
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hashima-island",
+            "phase": "rock"
+          },
+          "caption": "a rock in the sea. Good for a rest",
+          "top_m": 35.4,
+          "sources": [
+            "https://tabi-mag.jp/ns0028/ (a rock of 320 by 120 m; six fillings of the sea round it; 1.2 km round)",
+            "Builder's estimates: the year; the rock's shape and height"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hashima-island",
+            "phase": "pit"
+          },
+          "caption": "people are digging for coal under the sea",
+          "top_m": 37.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hashima_Island (coal known from about 1810; bought by Mitsubishi in 1890; the first big building of reinforced concrete in Japan, 1916; 5,259 people in 1959; shut in January 1974 and empty on 20 April; open to visitors from 22 April 2009; Korean and Chinese people were forced to work here)",
+            "https://tabi-mag.jp/ns0028/ (a rock of 320 by 120 m; six fillings of the sea round it; 1.2 km round)",
+            "Builder's estimates: the wall; the huts; the tower over the pit and the chimney"
+          ]
+        },
+        {
+          "from": 1916,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hashima-island",
+            "phase": "blocks"
+          },
+          "caption": "houses nine floors high, because there's nowhere else to go but up",
+          "top_m": 49.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hashima_Island (coal known from about 1810; bought by Mitsubishi in 1890; the first big building of reinforced concrete in Japan, 1916; 5,259 people in 1959; shut in January 1974 and empty on 20 April; open to visitors from 22 April 2009; Korean and Chinese people were forced to work here)",
+            "https://www.cas.go.jp/jp/sangyousekaiisan/seikaiisan_houkoku/pdf/191129/siryou_jp04.pdf (the years and floors of the numbered buildings)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the shore, that of 1931; the wooden houses; the mine's buildings, from what is left of them; the rock's shape"
+          ]
+        },
+        {
+          "from": 1945,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hashima-island",
+            "phase": "crowded"
+          },
+          "caption": "a wall, a mine and a lot of people, some of them not by choice",
+          "top_m": 49.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hashima_Island (coal known from about 1810; bought by Mitsubishi in 1890; the first big building of reinforced concrete in Japan, 1916; 5,259 people in 1959; shut in January 1974 and empty on 20 April; open to visitors from 22 April 2009; Korean and Chinese people were forced to work here)",
+            "https://www.cas.go.jp/jp/sangyousekaiisan/seikaiisan_houkoku/pdf/191129/siryou_jp04.pdf (the years and floors of the numbered buildings)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the wooden houses; the mine's buildings, from what is left of them; the rock's shape; some of the buildings' years"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hashima-island",
+            "phase": "full"
+          },
+          "caption": "five thousand people on an island you can walk round in twenty minutes",
+          "top_m": 49.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hashima_Island (coal known from about 1810; bought by Mitsubishi in 1890; the first big building of reinforced concrete in Japan, 1916; 5,259 people in 1959; shut in January 1974 and empty on 20 April; open to visitors from 22 April 2009; Korean and Chinese people were forced to work here)",
+            "https://www.cas.go.jp/jp/sangyousekaiisan/seikaiisan_houkoku/pdf/191129/siryou_jp04.pdf (the years and floors of the numbered buildings)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the mine's buildings, from what is left of them; the rock's shape; some of the buildings' years and floors"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hashima-island",
+            "phase": "ruin"
+          },
+          "caption": "everyone left in three months. They forgot the televisions",
+          "top_m": 45.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hashima_Island (coal known from about 1810; bought by Mitsubishi in 1890; the first big building of reinforced concrete in Japan, 1916; 5,259 people in 1959; shut in January 1974 and empty on 20 April; open to visitors from 22 April 2009; Korean and Chinese people were forced to work here)",
+            "https://www.cas.go.jp/jp/sangyousekaiisan/seikaiisan_houkoku/pdf/191129/siryou_jp04.pdf (the years and floors of the numbered buildings)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much of the mine's walls was left; the rock's shape"
+          ]
+        },
+        {
+          "from": 2009,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hashima-island",
+            "phase": "visited"
+          },
+          "caption": "people come back for an hour, on days when the sea lets them",
+          "top_m": 45.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hashima_Island (coal known from about 1810; bought by Mitsubishi in 1890; the first big building of reinforced concrete in Japan, 1916; 5,259 people in 1959; shut in January 1974 and empty on 20 April; open to visitors from 22 April 2009; Korean and Chinese people were forced to work here)",
+            "https://www.cas.go.jp/jp/sangyousekaiisan/seikaiisan_houkoku/pdf/191129/siryou_jp04.pdf (the years and floors of the numbered buildings)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much of the mine's walls is left; the path's line; the rock's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iwami-ryugenji-mabu",
+      "outside_city": true,
+      "rank": 1518,
+      "group": "iwami-ryugenji-mabu",
+      "name": "Ryugenji Mabu, Iwami Ginzan",
+      "category": "Engineering",
+      "anchor": [
+        35.1063,
+        132.43769
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          44,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 3,
+        "shoulder_m": 4,
+        "walled": true,
+        "halls_m": 195
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -260,
+            280,
+            349.3,
+            270
+          ],
+          [
+            -420,
+            -120,
+            363.6,
+            270
+          ],
+          [
+            -100,
+            400,
+            315.8,
+            150
+          ],
+          [
+            -360,
+            100,
+            357.2,
+            150
+          ],
+          [
+            -80,
+            40,
+            274.3,
+            110
+          ],
+          [
+            -360,
+            -260,
+            362.6,
+            110
+          ],
+          [
+            -80,
+            -460,
+            313.1,
+            110
+          ],
+          [
+            -220,
+            40,
+            281.8,
+            150
+          ],
+          [
+            -60,
+            180,
+            268.5,
+            80
+          ],
+          [
+            -60,
+            520,
+            240.1,
+            80
+          ],
+          [
+            300,
+            280,
+            225.0,
+            270
+          ],
+          [
+            -300,
+            -320,
+            320.5,
+            60
+          ],
+          [
+            -160,
+            520,
+            235.9,
+            80
+          ],
+          [
+            -340,
+            240,
+            359.1,
+            80
+          ],
+          [
+            -180,
+            380,
+            344.1,
+            60
+          ],
+          [
+            -40,
+            -400,
+            318.4,
+            45
+          ],
+          [
+            -440,
+            0,
+            356.1,
+            80
+          ],
+          [
+            -40,
+            -540,
+            312.0,
+            45
+          ],
+          [
+            60,
+            420,
+            224.3,
+            150
+          ],
+          [
+            -120,
+            140,
+            282.3,
+            80
+          ],
+          [
+            -180,
+            -140,
+            283.7,
+            80
+          ],
+          [
+            -440,
+            -340,
+            298.8,
+            80
+          ],
+          [
+            -460,
+            -260,
+            343.2,
+            60
+          ],
+          [
+            -40,
+            80,
+            267.8,
+            45
+          ],
+          [
+            -500,
+            120,
+            263.5,
+            80
+          ],
+          [
+            -40,
+            300,
+            264.8,
+            60
+          ],
+          [
+            -60,
+            -580,
+            295.7,
+            60
+          ],
+          [
+            -360,
+            -360,
+            297.2,
+            60
+          ],
+          [
+            -180,
+            160,
+            315.9,
+            60
+          ],
+          [
+            -260,
+            -260,
+            302.1,
+            60
+          ],
+          [
+            -60,
+            -360,
+            290.7,
+            60
+          ],
+          [
+            -120,
+            -560,
+            291.9,
+            80
+          ],
+          [
+            -40,
+            -460,
+            336.1,
+            45
+          ],
+          [
+            -480,
+            260,
+            259.5,
+            60
+          ],
+          [
+            -440,
+            -60,
+            378.9,
+            60
+          ],
+          [
+            40,
+            280,
+            225.0,
+            150
+          ],
+          [
+            -280,
+            20,
+            318.5,
+            45
+          ],
+          [
+            -200,
+            -240,
+            278.3,
+            60
+          ],
+          [
+            420,
+            60,
+            224.5,
+            200
+          ],
+          [
+            -40,
+            420,
+            303.2,
+            45
+          ],
+          [
+            -420,
+            260,
+            301.5,
+            45
+          ],
+          [
+            -240,
+            520,
+            225.6,
+            60
+          ],
+          [
+            -40,
+            120,
+            261.1,
+            60
+          ],
+          [
+            -40,
+            -500,
+            326.9,
+            34
+          ],
+          [
+            -40,
+            340,
+            286.0,
+            45
+          ],
+          [
+            -460,
+            320,
+            262.9,
+            60
+          ],
+          [
+            -200,
+            440,
+            293.0,
+            45
+          ],
+          [
+            -180,
+            -500,
+            286.9,
+            80
+          ],
+          [
+            -500,
+            60,
+            289.1,
+            45
+          ],
+          [
+            -40,
+            220,
+            264.9,
+            45
+          ],
+          [
+            -440,
+            -220,
+            360.0,
+            60
+          ],
+          [
+            -480,
+            200,
+            253.3,
+            80
+          ],
+          [
+            -40,
+            480,
+            256.1,
+            45
+          ],
+          [
+            -400,
+            300,
+            307.3,
+            45
+          ],
+          [
+            -280,
+            -200,
+            326.5,
+            34
+          ],
+          [
+            -180,
+            -40,
+            278.6,
+            45
+          ],
+          [
+            -220,
+            120,
+            300.1,
+            60
+          ],
+          [
+            -220,
+            480,
+            251.0,
+            45
+          ],
+          [
+            180,
+            500,
+            201.6,
+            60
+          ],
+          [
+            -140,
+            480,
+            271.0,
+            45
+          ],
+          [
+            -280,
+            480,
+            247.4,
+            45
+          ],
+          [
+            -280,
+            80,
+            326.4,
+            45
+          ],
+          [
+            -220,
+            340,
+            348.8,
+            45
+          ],
+          [
+            20,
+            80,
+            225.0,
+            60
+          ],
+          [
+            240,
+            40,
+            225.0,
+            200
+          ],
+          [
+            -460,
+            -100,
+            380.1,
+            45
+          ],
+          [
+            -400,
+            -400,
+            277.6,
+            60
+          ],
+          [
+            -420,
+            220,
+            295.9,
+            34
+          ],
+          [
+            -500,
+            -300,
+            297.1,
+            45
+          ],
+          [
+            -540,
+            60,
+            267.8,
+            45
+          ],
+          [
+            -260,
+            -20,
+            296.8,
+            45
+          ],
+          [
+            -20,
+            580,
+            211.5,
+            34
+          ],
+          [
+            -40,
+            -300,
+            271.5,
+            34
+          ],
+          [
+            -80,
+            -400,
+            305.2,
+            45
+          ],
+          [
+            -280,
+            -280,
+            321.1,
+            34
+          ],
+          [
+            -160,
+            100,
+            285.5,
+            60
+          ],
+          [
+            -220,
+            -200,
+            284.7,
+            60
+          ],
+          [
+            -160,
+            440,
+            302.3,
+            34
+          ],
+          [
+            -40,
+            -420,
+            330.1,
+            34
+          ],
+          [
+            -80,
+            300,
+            284.3,
+            45
+          ],
+          [
+            -420,
+            -280,
+            348.4,
+            34
+          ],
+          [
+            -100,
+            500,
+            254.0,
+            34
+          ],
+          [
+            -180,
+            480,
+            259.4,
+            34
+          ],
+          [
+            -300,
+            520,
+            220.0,
+            34
+          ],
+          [
+            -520,
+            20,
+            295.8,
+            34
+          ],
+          [
+            -420,
+            340,
+            279.0,
+            34
+          ],
+          [
+            -220,
+            -140,
+            293.5,
+            45
+          ],
+          [
+            -20,
+            260,
+            245.6,
+            26
+          ],
+          [
+            140,
+            180,
+            225.0,
+            45
+          ],
+          [
+            -500,
+            -220,
+            332.7,
+            34
+          ],
+          [
+            -120,
+            -380,
+            279.6,
+            45
+          ],
+          [
+            -20,
+            520,
+            236.8,
+            26
+          ],
+          [
+            -280,
+            200,
+            346.1,
+            45
+          ],
+          [
+            -460,
+            160,
+            271.5,
+            34
+          ],
+          [
+            -60,
+            260,
+            259.2,
+            34
+          ],
+          [
+            -300,
+            -380,
+            275.7,
+            34
+          ],
+          [
+            140,
+            540,
+            197.7,
+            80
+          ],
+          [
+            -480,
+            100,
+            279.1,
+            34
+          ],
+          [
+            -440,
+            300,
+            280.2,
+            26
+          ],
+          [
+            -340,
+            -340,
+            311.3,
+            26
+          ],
+          [
+            -460,
+            380,
+            239.3,
+            34
+          ],
+          [
+            -300,
+            40,
+            327.9,
+            34
+          ],
+          [
+            -580,
+            80,
+            245.2,
+            45
+          ],
+          [
+            -40,
+            380,
+            295.9,
+            34
+          ],
+          [
+            -220,
+            -40,
+            285.0,
+            34
+          ],
+          [
+            40,
+            140,
+            225.0,
+            45
+          ],
+          [
+            -260,
+            460,
+            261.7,
+            26
+          ],
+          [
+            -140,
+            -60,
+            254.6,
+            60
+          ],
+          [
+            -520,
+            300,
+            233.6,
+            34
+          ],
+          [
+            -300,
+            -180,
+            332.9,
+            26
+          ],
+          [
+            -440,
+            200,
+            276.9,
+            34
+          ],
+          [
+            -280,
+            240,
+            362.2,
+            26
+          ],
+          [
+            -240,
+            440,
+            277.9,
+            34
+          ],
+          [
+            -220,
+            420,
+            301.4,
+            26
+          ],
+          [
+            -260,
+            -180,
+            308.4,
+            34
+          ],
+          [
+            -40,
+            460,
+            272.9,
+            26
+          ],
+          [
+            -60,
+            60,
+            275.0,
+            26
+          ],
+          [
+            -320,
+            180,
+            346.9,
+            45
+          ],
+          [
+            -320,
+            -360,
+            294.1,
+            26
+          ],
+          [
+            -400,
+            240,
+            314.6,
+            26
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          35.1063,
+          132.43769
+        ],
+        "rect": [
+          90,
+          80
+        ],
+        "yaw_deg": 270,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the woods round the mouth of the mine"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1715,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "iwami-ryugenji-mabu",
+            "phase": "works"
+          },
+          "caption": "a silver mine, dug as small as a man can crawl",
+          "top_m": 6.3,
+          "sources": [
+            "https://www.mlit.go.jp/tagengo-db/en/R6-00147.html (opened in 1715; nearly 600 m long; the drifts beside it; shafts 100 m deep for the water)",
+            "https://tabi-mag.jp/sm0121/ (the first 157 m in the old rock; the new way out of 116 m)",
+            "https://whc.unesco.org/en/list/1246",
+            "Builder's estimates: the passage's width and height, more than the real ones; the drifts' places; the room at the end; the yard; the way it faces"
+          ]
+        },
+        {
+          "from": 1943,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "iwami-ryugenji-mabu",
+            "phase": "works"
+          },
+          "caption": "the silver's finished and so is everybody's back",
+          "top_m": 6.3,
+          "sources": [
+            "https://www.mlit.go.jp/tagengo-db/en/R6-00147.html (opened in 1715; nearly 600 m long; the drifts beside it; shafts 100 m deep for the water)",
+            "https://tabi-mag.jp/sm0121/ (the first 157 m in the old rock; the new way out of 116 m)",
+            "https://whc.unesco.org/en/list/1246",
+            "Builder's estimates: the year, that of the last mining here; the passage's width and height, more than the real ones; the drifts' places; the yard"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "iwami-ryugenji-mabu",
+            "phase": "now"
+          },
+          "caption": "go in: it's cool, it's dark, and there are bats",
+          "top_m": 6.3,
+          "sources": [
+            "https://www.mlit.go.jp/tagengo-db/en/R6-00147.html (opened in 1715; nearly 600 m long; the drifts beside it; shafts 100 m deep for the water)",
+            "https://tabi-mag.jp/sm0121/ (the first 157 m in the old rock; the new way out of 116 m)",
+            "https://whc.unesco.org/en/list/1246",
+            "Builder's estimates: the year; the passage's width and height, more than the real ones; the drifts' places; the second way out, left out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sado-doyu-no-warito",
+      "outside_city": true,
+      "rank": 1519,
+      "group": "sado-doyu-no-warito",
+      "name": "Doyu no Warito, Sado",
+      "category": "Engineering",
+      "anchor": [
+        38.0418,
+        138.259
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          172,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 206,
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          38.0418,
+          138.259
+        ],
+        "rect": [
+          260,
+          260
+        ],
+        "yaw_deg": 60,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the woods round the split hill"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1601,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sado-doyu-no-warito",
+            "phase": "young"
+          },
+          "caption": "there's gold in this hill, so they're taking the hill",
+          "top_m": 77.4,
+          "sources": [
+            "https://www.pref.niigata.lg.jp/site/sado/iinekaccha-douyuu.html (found in 1601; the gap 30 m across and 74 m deep; the hill 255.9 m; the tunnel under it from 1899)",
+            "https://whc.unesco.org/en/list/1698",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: how deep the cut was by then; the way it runs; the hill's shape"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sado-doyu-no-warito",
+            "phase": "now"
+          },
+          "caption": "they cut it in half with hammers and went on down",
+          "top_m": 75.4,
+          "sources": [
+            "https://www.pref.niigata.lg.jp/site/sado/iinekaccha-douyuu.html (found in 1601; the gap 30 m across and 74 m deep; the hill 255.9 m; the tunnel under it from 1899)",
+            "https://whc.unesco.org/en/list/1698",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, by which the cut was about as deep as now; the way it runs; the hollow under it; the hill's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oura-cathedral",
+      "outside_city": true,
+      "rank": 1520,
+      "group": "oura-cathedral",
+      "name": "Oura Cathedral, Nagasaki",
+      "category": "religious sites",
+      "anchor": [
+        32.734146,
+        129.870161
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          58,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          32.734146,
+          129.870161
+        ],
+        "rect": [
+          80,
+          70
+        ],
+        "yaw_deg": 180,
+        "sources": [
+          "Builder's estimate: the church's own grounds"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1864,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "oura-cathedral",
+            "phase": "first"
+          },
+          "caption": "three pointed towers for some homesick sailors. The neighbours have a secret",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Oura_Church (three aisles and three eight-sided towers in 1864; the hidden Christians of Urakami came on 17 March 1865; five aisles, one tower and walls of white plaster on brick from 1879)",
+            "https://whc.unesco.org/en/list/1495",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every size; the front's shape; the houses round it, left out"
+          ]
+        },
+        {
+          "from": 1879,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "oura-cathedral",
+            "phase": "now"
+          },
+          "caption": "so many people turned up that they had to build a bigger one",
+          "top_m": 29.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Oura_Church (three aisles and three eight-sided towers in 1864; the hidden Christians of Urakami came on 17 March 1865; five aisles, one tower and walls of white plaster on brick from 1879)",
+            "https://whc.unesco.org/en/list/1495",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the heights; the houses round it, left out"
+          ]
+        }
+      ]
     }
   ]
 }
