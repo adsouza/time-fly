@@ -1143,3 +1143,11 @@ pagoda of Yên Tử, the Fighting Cocks in Hạ Long Bay and Hang Sơn Đoòng. 
 [`world/siam_viet/`](../../crates/timefly_landmarks/src/world/siam_viet/mod.rs). Raised ground shapes Yên Tử's mountain and
 the limestone hills round both caves. Hang Cả and Sơn Đoòng are caves to fly through, each in a hill that is part of its
 model.
+
+**Island Southeast Asia (ranks 1433 to 1444)** is the twentieth group: the Taman Sari pools and the round mosque Sumur
+Gumuling at Yogyakarta, Pura Taman Ayun on Bali, the coal silos of Sawahlunto, the beds of Sangiran, the Dutch square of
+Melaka, Khoo Kongsi in George Town, a cave at Lenggong, the West Mouth of Niah, the forest institute at Kepong, the
+cathedral of Vigan and the bandstand of the Singapore Botanic Gardens. The models are in
+[`world/nusantara/`](../../crates/timefly_landmarks/src/world/nusantara/mod.rs). Raised ground shapes the hills round both
+caves, and the fly can go into each. George Town's shore is cut from the map (`penang` in
+[`islands.json`](../hydrology/islands.json)).

@@ -67,6 +67,7 @@ mod mosques;
 mod mycenae;
 mod nimrud;
 mod nineveh;
+mod nusantara;
 mod old_timers;
 mod parks;
 mod persia;
@@ -362,6 +363,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| rajput::build(s, id))
         .or_else(|| khmer_cham::build(s, id))
         .or_else(|| siam_viet::build(s, id))
+        .or_else(|| nusantara::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }
