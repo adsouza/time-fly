@@ -6,6 +6,10 @@
 //!
 //! A type sails only once it has a kit ([`kit`]); the rest wait for theirs.
 
+use timefly_texgen::wood::Wood;
+
+use super::timber::Timber;
+
 /// How a hull ends.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Ends {
@@ -145,6 +149,17 @@ pub struct Paint {
     pub srgb: [f32; 3],
     pub roughness: f32,
     pub luminous: bool,
+    /// How it lies on wood, if it does.
+    pub wood: Option<Coat>,
+}
+
+/// What covers a wooden part.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Coat {
+    /// Bare, oiled, varnished or tarred: the grain shows.
+    Clear,
+    /// Paint: only the seams of the boards show.
+    Opaque,
 }
 
 /// A vessel type's kit (module docs). Colours are indices into `colours`.
@@ -154,6 +169,7 @@ pub struct VesselKit {
     pub detail: DeckDetail,
     pub colours: Vec<Paint>,
     pub hull_colour: usize,
+    pub deck_colour: usize,
     pub spar_colour: usize,
     pub sail_colour: usize,
     pub masts: Vec<Mast>,
@@ -166,6 +182,19 @@ pub struct VesselKit {
     /// Two narrow hulls joined by a deck (a double canoe).
     pub twin: bool,
     pub oars: Option<Oars>,
+    /// How a wooden hull is built up, and of what width of plank.
+    pub strakes: Timber,
+}
+
+impl VesselKit {
+    /// The timber of the decks and cabins: planks as wide as the hull's, or the log it is cut
+    /// from.
+    pub fn boards(&self) -> Timber {
+        match self.strakes.wood {
+            Wood::Grain => self.strakes,
+            _ => carvel(self.strakes.board_m),
+        }
+    }
 }
 
 const fn paint(r: f32, g: f32, b: f32, roughness: f32) -> Paint {
@@ -173,11 +202,50 @@ const fn paint(r: f32, g: f32, b: f32, roughness: f32) -> Paint {
         srgb: [r, g, b],
         roughness,
         luminous: false,
+        wood: None,
     }
 }
 
+/// Wood of this colour.
+const fn wood(r: f32, g: f32, b: f32, roughness: f32) -> Paint {
+    Paint {
+        wood: Some(Coat::Clear),
+        ..paint(r, g, b, roughness)
+    }
+}
+
+/// Wood painted this colour.
+const fn painted_wood(r: f32, g: f32, b: f32, roughness: f32) -> Paint {
+    Paint {
+        wood: Some(Coat::Opaque),
+        ..paint(r, g, b, roughness)
+    }
+}
+
+/// Planks edge to edge, `board_m` wide.
+const fn carvel(board_m: f32) -> Timber {
+    Timber {
+        wood: Wood::Planks,
+        board_m,
+    }
+}
+
+/// Lapped strakes that show `board_m` of their width.
+const fn clinker(board_m: f32) -> Timber {
+    Timber {
+        wood: Wood::Lapped,
+        board_m,
+    }
+}
+
+/// A hollowed log.
+const LOG: Timber = Timber {
+    wood: Wood::Grain,
+    board_m: 0.25,
+};
+
 /// Tarred or oiled timber.
-const DARK_WOOD: Paint = paint(0.36, 0.26, 0.17, 0.85);
+const DARK_WOOD: Paint = wood(0.36, 0.26, 0.17, 0.85);
 /// Undyed cotton or linen.
 const COTTON: Paint = paint(0.86, 0.82, 0.71, 0.9);
 
@@ -202,6 +270,7 @@ fn bare(form: HullForm, hull: Paint) -> VesselKit {
         detail: DeckDetail::Plain,
         colours: vec![hull],
         hull_colour: 0,
+        deck_colour: 0,
         spar_colour: 0,
         sail_colour: 0,
         masts: Vec::new(),
@@ -212,6 +281,7 @@ fn bare(form: HullForm, hull: Paint) -> VesselKit {
         outrigger: None,
         twin: false,
         oars: None,
+        strakes: carvel(0.24),
     }
 }
 
@@ -440,9 +510,9 @@ fn sloop(yacht: bool) -> VesselKit {
 /// Before glass fibre: a wooden hull, cream cotton on a gaff (the yacht, with a skylight and a
 /// jib) or on a small gaff and jib (the clinker dinghy).
 fn wooden_sloop(yacht: bool) -> VesselKit {
-    let varnish = paint(0.55, 0.36, 0.18, 0.45);
+    let varnish = wood(0.55, 0.36, 0.18, 0.45);
     let hull = if yacht {
-        paint(0.93, 0.92, 0.87, 0.6)
+        painted_wood(0.93, 0.92, 0.87, 0.6)
     } else {
         varnish
     };
@@ -458,8 +528,10 @@ fn wooden_sloop(yacht: bool) -> VesselKit {
         hull,
     );
     k.colours.extend([varnish, COTTON]);
+    k.deck_colour = 1;
     k.spar_colour = 1;
     k.sail_colour = 2;
+    k.strakes = if yacht { carvel(0.13) } else { clinker(0.11) };
     // The yacht's mast stands well forward with a long boom over the counter; the dinghy's is
     // a third of the way aft of the stem.
     let (at, height_m, boom_m, jib_m) = if yacht {
@@ -528,6 +600,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 colour: 1,
             }],
             steering_oar: Some(SteeringOar { length_share: 0.4 }),
+            strakes: carvel(0.22),
             ..bare(BASE_FORM, DARK_WOOD)
         },
         // Papyrus bundles, the ends curled up; paddled.
@@ -549,7 +622,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
         // oars.
         "egyptian-plank-boat" => VesselKit {
             colours: vec![
-                paint(0.5, 0.35, 0.22, 0.85),
+                wood(0.5, 0.35, 0.22, 0.85),
                 paint(0.7, 0.6, 0.42, 0.95),
                 paint(0.9, 0.87, 0.78, 0.9),
             ],
@@ -573,6 +646,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 colour: 1,
             }],
             steering_oar: Some(SteeringOar { length_share: 0.3 }),
+            strakes: carvel(0.3),
             ..bare(
                 HullForm {
                     deck_m: 0.9,
@@ -585,7 +659,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.75,
                     ..BASE_FORM
                 },
-                paint(0.5, 0.35, 0.22, 0.85),
+                wood(0.5, 0.35, 0.22, 0.85),
             )
         },
         // Bundled reeds coated in bitumen, the prow curving up high; punted.
@@ -617,8 +691,8 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
         // deckhouse aft.
         "chinese-junk" => VesselKit {
             colours: vec![
-                paint(0.3, 0.22, 0.15, 0.85),
-                paint(0.45, 0.3, 0.2, 0.9),
+                wood(0.3, 0.22, 0.15, 0.85),
+                wood(0.45, 0.3, 0.2, 0.9),
                 paint(0.55, 0.32, 0.2, 0.95),
             ],
             sail_colour: 2,
@@ -665,6 +739,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 base_m: 0.0,
                 colour: 1,
             }],
+            strakes: carvel(0.28),
             ..bare(
                 HullForm {
                     ends: Ends::Square,
@@ -678,17 +753,19 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.7,
                     ..BASE_FORM
                 },
-                paint(0.3, 0.22, 0.15, 0.85),
+                wood(0.3, 0.22, 0.15, 0.85),
             )
         },
         // A long, shallow white hull with tiers of decks, a pilot house, twin black stacks
         // forward and a red stern wheel.
         "river-paddle-steamer" => VesselKit {
             colours: vec![
-                paint(0.88, 0.88, 0.85, 0.7),
+                painted_wood(0.88, 0.88, 0.85, 0.7),
                 paint(0.08, 0.08, 0.08, 0.8),
-                paint(0.6, 0.15, 0.1, 0.8),
+                painted_wood(0.6, 0.15, 0.1, 0.8),
+                wood(0.5, 0.41, 0.3, 0.85),
             ],
+            deck_colour: 3,
             cabins: vec![
                 Cabin {
                     at: -0.05,
@@ -731,6 +808,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 width_share: 0.9,
                 colour: 2,
             }),
+            strakes: carvel(0.18),
             ..bare(
                 HullForm {
                     deck_m: 1.5,
@@ -743,29 +821,35 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.9,
                     ..BASE_FORM
                 },
-                paint(0.88, 0.88, 0.85, 0.7),
+                painted_wood(0.88, 0.88, 0.85, 0.7),
             )
         },
-        "cedar-canoe" => bare(
-            HullForm {
-                deck_m: 0.45,
-                deck_drop_m: 0.22,
-                prow_rise_m: 0.85,
-                stern_rise_m: 0.45,
-                ..BASE_FORM
-            },
-            DARK_WOOD,
-        ),
-        "taino-canoe" => bare(
-            HullForm {
-                deck_m: 0.35,
-                deck_drop_m: 0.18,
-                prow_rise_m: 0.32,
-                stern_rise_m: 0.25,
-                ..BASE_FORM
-            },
-            paint(0.42, 0.29, 0.16, 0.9),
-        ),
+        "cedar-canoe" => VesselKit {
+            strakes: LOG,
+            ..bare(
+                HullForm {
+                    deck_m: 0.45,
+                    deck_drop_m: 0.22,
+                    prow_rise_m: 0.85,
+                    stern_rise_m: 0.45,
+                    ..BASE_FORM
+                },
+                DARK_WOOD,
+            )
+        },
+        "taino-canoe" => VesselKit {
+            strakes: LOG,
+            ..bare(
+                HullForm {
+                    deck_m: 0.35,
+                    deck_drop_m: 0.18,
+                    prow_rise_m: 0.32,
+                    stern_rise_m: 0.25,
+                    ..BASE_FORM
+                },
+                wood(0.42, 0.29, 0.16, 0.9),
+            )
+        },
         "umiak" => bare(
             HullForm {
                 deck_m: 0.55,
@@ -789,7 +873,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             paint(0.50, 0.39, 0.28, 0.9),
         ),
         "balsa-raft" => VesselKit {
-            colours: vec![paint(0.62, 0.48, 0.30, 0.9), COTTON],
+            colours: vec![wood(0.62, 0.48, 0.30, 0.9), COTTON],
             sail_colour: 1,
             masts: vec![Mast {
                 at: 0.1,
@@ -801,6 +885,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     foot_m: 1.4,
                 },
             }],
+            strakes: carvel(0.45),
             ..bare(
                 HullForm {
                     ends: Ends::Square,
@@ -816,20 +901,23 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
             )
         },
         // A hollowed log, low and blunt.
-        "dugout-canoe" => bare(
-            HullForm {
-                deck_m: 0.3,
-                prow_rise_m: 0.15,
-                stern_rise_m: 0.1,
-                rise_power: 2.0,
-                fineness: 3.0,
-                end_share: 0.25,
-                flat_to: 0.75,
-                chine: 0.85,
-                ..BASE_FORM
-            },
-            paint(0.32, 0.22, 0.14, 0.9),
-        ),
+        "dugout-canoe" => VesselKit {
+            strakes: LOG,
+            ..bare(
+                HullForm {
+                    deck_m: 0.3,
+                    prow_rise_m: 0.15,
+                    stern_rise_m: 0.1,
+                    rise_power: 2.0,
+                    fineness: 3.0,
+                    end_share: 0.25,
+                    flat_to: 0.75,
+                    chine: 0.85,
+                    ..BASE_FORM
+                },
+                wood(0.32, 0.22, 0.14, 0.9),
+            )
+        },
         // Birch bark over cedar ribs, the ends swept up.
         "birchbark-canoe" => bare(
             HullForm {
@@ -850,7 +938,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
         // canopy aft (the Thera flotilla).
         "bronze-age-galley" => VesselKit {
             colours: vec![
-                paint(0.4, 0.28, 0.18, 0.85),
+                wood(0.4, 0.28, 0.18, 0.85),
                 paint(0.75, 0.62, 0.4, 0.95),
                 paint(0.88, 0.85, 0.75, 0.9),
             ],
@@ -878,6 +966,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 length_m: 4.5,
             }),
             steering_oar: Some(SteeringOar { length_share: 0.3 }),
+            strakes: carvel(0.2),
             ..bare(
                 HullForm {
                     deck_m: 1.0,
@@ -890,13 +979,13 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.7,
                     ..BASE_FORM
                 },
-                paint(0.4, 0.28, 0.18, 0.85),
+                wood(0.4, 0.28, 0.18, 0.85),
             )
         },
         // A beamy round hull with one square sail and a deck cargo of copper ingots (Uluburun).
         "bronze-age-merchant-ship" => VesselKit {
             colours: vec![
-                paint(0.42, 0.3, 0.2, 0.85),
+                wood(0.42, 0.3, 0.2, 0.85),
                 paint(0.55, 0.33, 0.2, 0.6),
                 paint(0.88, 0.85, 0.75, 0.9),
             ],
@@ -920,6 +1009,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 colour: 1,
             }],
             steering_oar: Some(SteeringOar { length_share: 0.3 }),
+            strakes: carvel(0.24),
             ..bare(
                 HullForm {
                     deck_m: 1.6,
@@ -932,12 +1022,19 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.6,
                     ..BASE_FORM
                 },
-                paint(0.42, 0.3, 0.2, 0.85),
+                wood(0.42, 0.3, 0.2, 0.85),
             )
         },
         // A long black oared warship: banks of oars, a curving stern and a square sail.
         "classical-galley" => VesselKit {
-            colours: vec![paint(0.12, 0.11, 0.1, 0.7), COTTON],
+            colours: vec![
+                wood(0.12, 0.11, 0.1, 0.7),
+                COTTON,
+                // Only the hull is pitched.
+                wood(0.46, 0.34, 0.22, 0.85),
+            ],
+            deck_colour: 2,
+            spar_colour: 2,
             sail_colour: 1,
             masts: vec![Mast {
                 at: 0.1,
@@ -954,6 +1051,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 length_m: 5.0,
             }),
             steering_oar: Some(SteeringOar { length_share: 0.25 }),
+            strakes: carvel(0.2),
             ..bare(
                 HullForm {
                     deck_m: 1.5,
@@ -966,15 +1064,15 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.7,
                     ..BASE_FORM
                 },
-                paint(0.12, 0.11, 0.1, 0.7),
+                wood(0.12, 0.11, 0.1, 0.7),
             )
         },
         // A broad round sailing ship: a big square mainsail, a small foresail forward, a
         // goose-neck stern and a cabin aft.
         "classical-merchantman" => VesselKit {
             colours: vec![
-                paint(0.45, 0.32, 0.2, 0.85),
-                paint(0.62, 0.5, 0.34, 0.9),
+                wood(0.45, 0.32, 0.2, 0.85),
+                wood(0.62, 0.5, 0.34, 0.9),
                 COTTON,
             ],
             sail_colour: 2,
@@ -1009,6 +1107,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 colour: 1,
             }],
             steering_oar: Some(SteeringOar { length_share: 0.25 }),
+            strakes: carvel(0.25),
             ..bare(
                 HullForm {
                     deck_m: 2.4,
@@ -1021,14 +1120,14 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.6,
                     ..BASE_FORM
                 },
-                paint(0.45, 0.32, 0.2, 0.85),
+                wood(0.45, 0.32, 0.2, 0.85),
             )
         },
         // A long, low galley with a spur at the bow, two lateen-rigged masts and a bank of
         // oars each side: the Byzantine dromon and the Venetian and Genoese galleys.
         "medieval-galley" => VesselKit {
             colours: vec![
-                paint(0.22, 0.15, 0.1, 0.8),
+                wood(0.22, 0.15, 0.1, 0.8),
                 paint(0.6, 0.15, 0.1, 0.8),
                 COTTON,
             ],
@@ -1067,6 +1166,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 per_side: 25,
                 length_m: 7.0,
             }),
+            strakes: carvel(0.22),
             ..bare(
                 HullForm {
                     deck_m: 1.3,
@@ -1079,7 +1179,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.7,
                     ..BASE_FORM
                 },
-                paint(0.22, 0.15, 0.1, 0.8),
+                wood(0.22, 0.15, 0.1, 0.8),
             )
         },
         // A flat-bottomed, square-ended plank barge with one mast and a square sail, steered
@@ -1098,6 +1198,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 },
             }],
             steering_oar: Some(SteeringOar { length_share: 0.25 }),
+            strakes: carvel(0.35),
             ..bare(
                 HullForm {
                     ends: Ends::Square,
@@ -1117,8 +1218,8 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
         // A raking prow and a high stern, two lateen sails and a poop aft.
         "dhow" => VesselKit {
             colours: vec![
-                paint(0.55, 0.38, 0.22, 0.8),
-                paint(0.5, 0.34, 0.2, 0.85),
+                wood(0.55, 0.38, 0.22, 0.8),
+                wood(0.5, 0.34, 0.2, 0.85),
                 COTTON,
             ],
             sail_colour: 2,
@@ -1152,6 +1253,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 base_m: 0.0,
                 colour: 1,
             }],
+            strakes: carvel(0.24),
             ..bare(
                 HullForm {
                     deck_m: 2.0,
@@ -1164,14 +1266,14 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.6,
                     ..BASE_FORM
                 },
-                paint(0.55, 0.38, 0.22, 0.8),
+                wood(0.55, 0.38, 0.22, 0.8),
             )
         },
         // A slim hull with a float on booms and a crab-claw sail (drawn as a lateen).
         "outrigger-canoe" => VesselKit {
             colours: vec![
-                paint(0.45, 0.32, 0.2, 0.85),
-                paint(0.4, 0.3, 0.2, 0.9),
+                wood(0.45, 0.32, 0.2, 0.85),
+                wood(0.4, 0.3, 0.2, 0.9),
                 paint(0.75, 0.65, 0.45, 0.95),
             ],
             sail_colour: 2,
@@ -1186,6 +1288,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     peak_m: 5.0,
                 },
             }],
+            strakes: carvel(0.3),
             ..bare(
                 HullForm {
                     deck_m: 0.5,
@@ -1198,14 +1301,14 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.8,
                     ..BASE_FORM
                 },
-                paint(0.45, 0.32, 0.2, 0.85),
+                wood(0.45, 0.32, 0.2, 0.85),
             )
         },
         // Two hulls joined by a deck with a shelter, two crab-claw sails.
         "polynesian-voyaging-canoe" => VesselKit {
             colours: vec![
-                paint(0.4, 0.28, 0.18, 0.85),
-                paint(0.55, 0.42, 0.28, 0.9),
+                wood(0.4, 0.28, 0.18, 0.85),
+                wood(0.55, 0.42, 0.28, 0.9),
                 paint(0.62, 0.52, 0.34, 0.95),
                 paint(0.75, 0.65, 0.45, 0.95),
             ],
@@ -1233,6 +1336,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 base_m: 0.2,
                 colour: 2,
             }],
+            strakes: carvel(0.3),
             ..bare(
                 HullForm {
                     deck_m: 0.9,
@@ -1245,13 +1349,13 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.8,
                     ..BASE_FORM
                 },
-                paint(0.4, 0.28, 0.18, 0.85),
+                wood(0.4, 0.28, 0.18, 0.85),
             )
         },
         // A long, low clinker hull, its stem and stern curving high, oars and a broad red
         // square sail.
         "norse-longship" => VesselKit {
-            colours: vec![paint(0.3, 0.22, 0.15, 0.85), paint(0.7, 0.25, 0.2, 0.9)],
+            colours: vec![wood(0.3, 0.22, 0.15, 0.85), paint(0.7, 0.25, 0.2, 0.9)],
             sail_colour: 1,
             masts: vec![Mast {
                 at: 0.0,
@@ -1268,6 +1372,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 length_m: 4.5,
             }),
             steering_oar: Some(SteeringOar { length_share: 0.18 }),
+            strakes: clinker(0.25),
             ..bare(
                 HullForm {
                     deck_m: 1.1,
@@ -1280,13 +1385,13 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.6,
                     ..BASE_FORM
                 },
-                paint(0.3, 0.22, 0.15, 0.85),
+                wood(0.3, 0.22, 0.15, 0.85),
             )
         },
         // A deep, broad cargo ship with an open hold of goods and a square sail.
         "norse-knarr" => VesselKit {
             colours: vec![
-                paint(0.33, 0.24, 0.16, 0.85),
+                wood(0.33, 0.24, 0.16, 0.85),
                 paint(0.5, 0.4, 0.28, 0.9),
                 paint(0.85, 0.8, 0.68, 0.9),
             ],
@@ -1310,6 +1415,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 colour: 1,
             }],
             steering_oar: Some(SteeringOar { length_share: 0.2 }),
+            strakes: clinker(0.25),
             ..bare(
                 HullForm {
                     deck_m: 1.6,
@@ -1322,15 +1428,15 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.6,
                     ..BASE_FORM
                 },
-                paint(0.33, 0.24, 0.16, 0.85),
+                wood(0.33, 0.24, 0.16, 0.85),
             )
         },
         // A tall, flat-bottomed clinker hull with a straight raked stem and sternpost (low ends,
         // little sheer), one mast with a broad square sail and a castle aft (the Bremen cog).
         "cog" => VesselKit {
             colours: vec![
-                paint(0.34, 0.25, 0.16, 0.85),
-                paint(0.45, 0.33, 0.21, 0.85),
+                wood(0.34, 0.25, 0.16, 0.85),
+                wood(0.45, 0.33, 0.21, 0.85),
                 paint(0.86, 0.82, 0.7, 0.9),
             ],
             sail_colour: 2,
@@ -1362,6 +1468,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     colour: 1,
                 },
             ],
+            strakes: clinker(0.4),
             ..bare(
                 HullForm {
                     deck_m: 3.2,
@@ -1374,12 +1481,12 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.85,
                     ..BASE_FORM
                 },
-                paint(0.34, 0.25, 0.16, 0.85),
+                wood(0.34, 0.25, 0.16, 0.85),
             )
         },
         // A light hull with a raised stern, three masts of lateen sails (the caravela latina).
         "caravel" => VesselKit {
-            colours: vec![paint(0.36, 0.26, 0.17, 0.85), COTTON],
+            colours: vec![wood(0.36, 0.26, 0.17, 0.85), COTTON],
             sail_colour: 1,
             masts: vec![
                 Mast {
@@ -1421,6 +1528,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 base_m: 0.0,
                 colour: 0,
             }],
+            strakes: carvel(0.25),
             ..bare(
                 HullForm {
                     deck_m: 2.2,
@@ -1433,13 +1541,13 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.6,
                     ..BASE_FORM
                 },
-                paint(0.36, 0.26, 0.17, 0.85),
+                wood(0.36, 0.26, 0.17, 0.85),
             )
         },
         // A full-rigged ship with castles fore and aft: square sails stacked on the fore and
         // main masts, a lateen on the mizzen.
         "european-sailing-ship" => VesselKit {
-            colours: vec![paint(0.32, 0.22, 0.14, 0.85), paint(0.88, 0.85, 0.76, 0.9)],
+            colours: vec![wood(0.32, 0.22, 0.14, 0.85), paint(0.88, 0.85, 0.76, 0.9)],
             sail_colour: 1,
             masts: vec![
                 Mast {
@@ -1493,6 +1601,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     colour: 0,
                 },
             ],
+            strakes: carvel(0.28),
             ..bare(
                 HullForm {
                     deck_m: 3.0,
@@ -1505,7 +1614,7 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     chine: 0.55,
                     ..BASE_FORM
                 },
-                paint(0.32, 0.22, 0.14, 0.85),
+                wood(0.32, 0.22, 0.14, 0.85),
             )
         },
         // A long black hull, white deckhouses and bridge, two tall funnels and two masts.

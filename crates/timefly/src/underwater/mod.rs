@@ -2,7 +2,7 @@
 //! [`DiveState::view`] says the nymph is below the surface.
 //!
 //! The region stays the region: the bed, the hulls and the rocks keep their places and their
-//! materials, and what is above the water is hidden behind it. Six things change.
+//! materials, and what is above the water is hidden behind it. Seven things change.
 //!
 //! - **The light and the murk** ([`flood_view`]). Every region material already fades into the
 //!   camera's `DistanceFog`, so the water is that fog: its colour the water's, dimmed with the
@@ -15,6 +15,8 @@
 //! - **The bed** close by ([`bed`]): what it is made of, for the ground's paint (`bed.wesl`), and
 //!   its stones, in the material of everything that is only ever seen under water
 //!   ([`submerged`]).
+//! - **What grows on it** ([`growth`]): plants, corals and sunken trunks, in the shapes of
+//!   [`growth_models`].
 //! - **The channels of a city's painted canals** ([`canal`]), with what was lost in them
 //!   ([`finds`]).
 //! - **What stands in the water** in a plain material ([`drowned`]) wears another while the nymph is
@@ -31,6 +33,8 @@ mod bed;
 mod canal;
 pub mod drowned;
 mod finds;
+mod growth;
+mod growth_models;
 mod plunge;
 pub mod submerged;
 
@@ -51,7 +55,7 @@ use timefly_core::flight::dive::MAX_DEPTH_M;
 
 use crate::application::dive::{DiveState, WaterHere};
 use crate::application::schedule::FlySystems;
-use crate::application::view::BedHere;
+use crate::application::view::{BedHere, BedObstacles};
 use crate::render_origin::RenderOrigin;
 use crate::scene::{
     REGION_AMBIENT, REGION_SUN_DIRECTION, RegionCamera, TERRAIN_LAYER, TerrainSun, UnderwaterOnly,
@@ -325,7 +329,8 @@ impl Plugin for UnderwaterPlugin {
 
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_underwater_systems(app: &mut App) {
-    app.init_resource::<BedHere>();
+    app.init_resource::<BedHere>()
+        .init_resource::<BedObstacles>();
     app.add_systems(Startup, spawn_parts).add_systems(
         Update,
         (
@@ -333,6 +338,8 @@ pub(crate) fn add_underwater_systems(app: &mut App) {
             draw_parts,
             bed::read_bed,
             bed::lay_stones,
+            growth::plant_bed,
+            growth::gather_solid,
             canal::dig_channels,
             plunge::show_canal,
             reveal,

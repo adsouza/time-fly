@@ -15,8 +15,11 @@
 //!   palette colour, with a mean of 1 over the texture, so the palette entry tints it and each
 //!   biome and era keeps its look; its alpha is the height. [`Natural::palette`] is the colour
 //!   each surface was drawn for, the factor times which is the surface's look in tests and docs.
+//! - **Ship's timber** ([`wood`]): planks, lapped strakes and bare grain for the wooden boats.
 //! - **Budget.** Every generated texture, the kit's included, fits [`GENERATED_TEXTURE_BUDGET_BYTES`]
-//!   (12 MB) with mips.
+//!   (15 MB) with mips.
+
+pub mod wood;
 
 /// A generated texture's side (texels).
 pub const TEXTURE_PX: u32 = 256;
@@ -24,9 +27,10 @@ pub const TEXTURE_PX: u32 = 256;
 pub const LAYER_TEXELS: usize = (TEXTURE_PX * TEXTURE_PX) as usize;
 /// A boxed mip-0 RGBA8 layer of exactly [`TEXTURE_PX`]² texels.
 pub type Layer = Box<[[u8; 4]; LAYER_TEXELS]>;
-/// Every generated texture together (the kit's and the natural surfaces'), mips included, stays
-/// within this many bytes (plan: `GENERATED_TEXTURE_BUDGET_MB`, 12 MB).
-pub const GENERATED_TEXTURE_BUDGET_BYTES: usize = 12 * 1024 * 1024;
+/// Every generated texture together (the kit's, the natural surfaces' and the ships' timber), mips
+/// included, stays within this many bytes. The plan's 12 MB rose to 15 for the timber: the owner
+/// allows the cap to grow as needed.
+pub const GENERATED_TEXTURE_BUDGET_BYTES: usize = 15 * 1024 * 1024;
 
 /// Converts a row-major vector of texels into a fixed-size [`Layer`].
 pub fn layer_from_vec(pixels: Vec<[u8; 4]>) -> Layer {

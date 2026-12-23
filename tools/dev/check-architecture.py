@@ -105,7 +105,7 @@ CONTEXTS = {
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
     "settlement": SHARED | {"cell_map", "culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
-    "vegetation": SHARED | {"cube", "hydrology", "landuse", "packed", "ranges", "region", "settlement", "spatial", "table_read",
+    "vegetation": SHARED | {"cube", "flight", "hydrology", "landuse", "maritime", "packed", "ranges", "region", "settlement", "spatial", "table_read",
                             "terrain", "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
 }
@@ -249,6 +249,7 @@ WRITERS = {
     "TerrainSettings": {"terrain/mod.rs", "navigation/mod.rs"},
     "CloudDensity": {"application/view.rs", "fly_camera/swim.rs", "navigation/mod.rs"},
     "NearObstacles": {"plants/obstacles.rs"},
+    "BedObstacles": {"underwater/growth.rs"},
     "GlobeRenderStatus": {"globe/mod.rs"},
     "DrawnRegion": {"terrain/mod.rs"},
     "PlantReadiness": {"plants/tiles.rs"},

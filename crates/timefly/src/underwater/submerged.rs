@@ -29,8 +29,18 @@ pub struct SubmergedExtension {
 }
 
 impl MaterialExtension for SubmergedExtension {
+    fn vertex_shader() -> ShaderRef {
+        SUBMERGED_SHADER.into()
+    }
     fn fragment_shader() -> ShaderRef {
         SUBMERGED_SHADER.into()
+    }
+    // The prepass would draw the leaves where they stand, not where the water has carried them.
+    fn enable_prepass() -> bool {
+        false
+    }
+    fn enable_shadows() -> bool {
+        false
     }
 }
 
@@ -49,6 +59,13 @@ pub fn submerged_material(roughness: f32) -> SubmergedMaterial {
             },
         },
     }
+}
+
+/// [`submerged_material`] for thin leaves, which are seen from both sides and lit alike on them.
+pub fn growth_material() -> SubmergedMaterial {
+    let mut material = submerged_material(0.75);
+    material.base.cull_mode = None;
+    material
 }
 
 /// A triangle with the vertex layout of everything in this material, for the warm-up.

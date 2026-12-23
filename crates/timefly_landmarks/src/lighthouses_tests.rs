@@ -127,4 +127,10 @@ fn a_lightship_floats_with_a_lantern_a_mast() {
     assert!(two.triangles().count() > one.triangles().count());
     let keel = one.triangles().flatten().map(|q| q.y).fold(0.0, f32::min);
     assert!((-2.0..-1.0).contains(&keel), "{keel}");
+    // Her planks run fore and aft; the grain of her masts stands upright.
+    let planked = |finish| {
+        let looks = one.looks();
+        looks.iter().filter(|(l, _)| l.finish == finish).count()
+    };
+    assert_eq!((planked(Finish::Planking), planked(Finish::Timber)), (3, 1));
 }

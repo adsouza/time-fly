@@ -16,6 +16,7 @@
 //!
 //! Task 8 builds their meshes; the shell streams tiles around the fly (`timefly::plants`).
 
+pub mod bed_life;
 pub mod continent;
 pub mod cultivated;
 pub mod forests;
