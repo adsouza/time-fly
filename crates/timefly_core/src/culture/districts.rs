@@ -1,6 +1,7 @@
 //! Today's districts, for the places where the historical survey names no local division (Tony,
 //! 23 December 2026): without them the line there opens with the country. The borders are the
-//! present's, so no earlier stop shows them (`data/culture/districts/README.md`).
+//! present's, so an earlier stop shows only the divisions known to have begun by then
+//! (`data/culture/districts/README.md`).
 
 use super::political::{Bounds, LocationCaption, Pack, Ring, english, invalid, unpack, within};
 use crate::deep_time::YearCe;
@@ -25,8 +26,20 @@ static COUNTRIES: LazyLock<BTreeMap<String, String>> = LazyLock::new(|| {
     .expect("the shipped district countries")
 });
 
+/// The divisions that earlier stops show too.
+static DATED: LazyLock<Vec<Dated>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../../data/culture/districts/dated.json"
+    ))
+    .expect("the shipped district dates")
+});
+
 /// The districts' borders are this recent.
 const SINCE: YearCe = YearCe(2020.);
+/// No dated division shows before this year.
+const FIRST: YearCe = YearCe(1950.);
+/// How far from its `near` point a dated division's middle may lie, in degrees.
+const NEAR_DEG: f64 = 2.;
 /// The union some lines end with, above the country.
 const UNION: &str = "European Union";
 /// The words for a kind of division, which don't tell two names apart.
@@ -43,7 +56,7 @@ const KINDS: [&str; 8] = [
 
 /// The pack that a close caption reads at this cell of the survey, if it reads one.
 pub fn pack((x, y): (u16, u16), year: YearCe, lang: &str) -> Option<usize> {
-    (year >= SINCE && english(lang)).then_some(())?;
+    (year >= FIRST && english(lang)).then_some(())?;
     CELLS.binary_search(&(y * 36 + x)).ok()
 }
 
@@ -53,6 +66,39 @@ struct Division {
     /// A state or province, not a district.
     region: bool,
     country: String,
+}
+
+/// A division that began before the present stop.
+#[derive(Deserialize)]
+struct Dated {
+    country: String,
+    name: String,
+    region: bool,
+    /// The year from which it covered the ground it covers today.
+    since: f64,
+    /// Its names before today's, each with its first year.
+    #[serde(default)]
+    was: Vec<(f64, String)>,
+    /// A point near its middle, where the country has a namesake.
+    near: Option<[f64; 2]>,
+}
+
+impl Dated {
+    fn is(&self, division: &Division, [w, s, e, n]: Bounds) -> bool {
+        self.name == division.name
+            && self.region == division.region
+            && self.country == division.country
+            && self.near.is_none_or(|[lon, lat]| {
+                ((w + e) / 2. - lon).abs() < NEAR_DEG && ((s + n) / 2. - lat).abs() < NEAR_DEG
+            })
+    }
+
+    /// Its name in a year, if it had begun.
+    fn name(&self, year: YearCe) -> Option<&str> {
+        (year.0 >= self.since).then_some(())?;
+        let old = self.was.iter().rfind(|(from, _)| *from <= year.0);
+        Some(old.map_or(&self.name, |(_, name)| name))
+    }
 }
 
 #[derive(Deserialize)]
@@ -84,7 +130,7 @@ impl DistrictTile {
         })
     }
 
-    /// Every name a line can show from this cell.
+    /// Every name a line can show from this cell at the present stop.
     pub fn names(&self) -> impl Iterator<Item = &str> {
         self.divisions.iter().map(|d| d.name.as_str())
     }
@@ -92,7 +138,13 @@ impl DistrictTile {
     /// The caption of a close view, with the district in front where the survey names no local
     /// division, and the state or province where it names none of those either. Land that a line
     /// calls disputed or occupied keeps its line, as does a line for another country.
-    pub fn fill(&self, mut caption: LocationCaption, lon: f64, lat: f64) -> LocationCaption {
+    pub fn fill(
+        &self,
+        mut caption: LocationCaption,
+        lon: f64,
+        lat: f64,
+        year: YearCe,
+    ) -> LocationCaption {
         let line = &caption.jurisdictions;
         // The country ends the line, but for the union some belong to. An occupier's line ends
         // with the occupation.
@@ -103,13 +155,12 @@ impl DistrictTile {
         if caption.names_local_division || line.iter().any(disputed) {
             return caption;
         }
-        let district = self.smallest(holder, lon, lat, false);
+        let at = |region| self.smallest(holder, lon, lat, region)?.name(year);
+        let district = at(false);
         let country_only = line.iter().all(|l| l == UNION || l == holder);
-        let region = country_only
-            .then(|| self.smallest(holder, lon, lat, true))
-            .flatten();
+        let region = country_only.then(|| at(true)).flatten();
         let mut front: Vec<String> = Vec::new();
-        for name in [region, district].into_iter().flatten().map(|d| &d.name) {
+        for name in [region, district].into_iter().flatten() {
             let repeats = front
                 .iter()
                 .chain(line)
@@ -117,7 +168,7 @@ impl DistrictTile {
                 .any(|l| l == name)
                 || front.iter().chain(line).any(|l| stem(l) == stem(name));
             if !repeats {
-                front.insert(0, name.clone());
+                front.insert(0, name.to_owned());
             }
         }
         caption.jurisdictions.splice(0..0, front);
@@ -125,7 +176,7 @@ impl DistrictTile {
     }
 
     /// The smallest district, or state or province, over a point in a country.
-    fn smallest(&self, country: &str, lon: f64, lat: f64, region: bool) -> Option<&Division> {
+    fn smallest(&self, country: &str, lon: f64, lat: f64, region: bool) -> Option<Found<'_>> {
         let lon = (lon + 180.).rem_euclid(360.) - 180.;
         self.areas
             .iter()
@@ -140,7 +191,29 @@ impl DistrictTile {
                     && within(rings, lon, lat)
             })
             .min_by(|(a, _), (b, _)| extent(a.bounds).total_cmp(&extent(b.bounds)))
-            .map(|(area, _)| &self.divisions[area.division])
+            .map(|(area, _)| Found {
+                division: &self.divisions[area.division],
+                bounds: area.bounds,
+            })
+    }
+}
+
+/// The division over a point.
+struct Found<'a> {
+    division: &'a Division,
+    bounds: Bounds,
+}
+
+impl<'a> Found<'a> {
+    /// The division's name in a year, if it was there.
+    fn name(&self, year: YearCe) -> Option<&'a str> {
+        if year >= SINCE {
+            return Some(&self.division.name);
+        }
+        DATED
+            .iter()
+            .find(|d| d.is(self.division, self.bounds))?
+            .name(year)
     }
 }
 
@@ -183,7 +256,7 @@ mod tests {
         let caption = match pack(at, year, "en") {
             Some(n) => DistrictTile::decode(&read(format!("today-districts/{n}.tdp")))
                 .unwrap()
-                .fill(caption, lon, lat),
+                .fill(caption, lon, lat, year),
             None => caption,
         };
         caption.lines().0
@@ -231,12 +304,63 @@ mod tests {
     }
 
     #[test]
-    fn only_todays_english_captions_read_the_districts() {
+    fn only_modern_english_captions_read_the_districts() {
         let suzhou = cell(120.62, 31.31);
         assert!(pack(suzhou, TODAY, "en-GB").is_some());
         assert!(pack(suzhou, TODAY, "zh").is_none());
-        assert!(pack(suzhou, YearCe(1991.), "en").is_none());
-        assert_eq!(line(120.62, 31.31, YearCe(1991.)), "Jiangsu · China");
+        assert!(pack(suzhou, YearCe(1929.), "en").is_none());
+    }
+
+    /// A division shows at an earlier stop only once it had begun, under its name then.
+    #[test]
+    fn earlier_lines_open_with_the_divisions_of_their_time() {
+        for (lon, lat, year, expected) in [
+            // Suzhou took over its counties in 1983; its namesake in Anhui is a city since 1998.
+            (120.62, 31.31, 1974., "Jiangsu Province · China"),
+            (120.62, 31.31, 1991., "Suzhou · Jiangsu · China"),
+            (116.98, 33.63, 1991., "Anhui · China"),
+            (135.77, 35.01, 1950., "Kyoto Prefecture · Japan"),
+            // Split from Greater Bombay in 1990.
+            (72.83, 18.94, 1974., "Maharashtra · India"),
+            (
+                72.83,
+                18.94,
+                1991.,
+                "Bombay City District · Maharashtra · India",
+            ),
+            (
+                90.41,
+                23.71,
+                1974.,
+                "Dacca District · Dacca Division · Bangladesh",
+            ),
+            // Its date has no source.
+            (121.47, 31.23, 1991., "China"),
+        ] {
+            assert_eq!(line(lon, lat, YearCe(year)), expected);
+        }
+    }
+
+    #[test]
+    fn every_dated_division_is_in_a_pack() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../timefly/assets/today-districts");
+        let mut found = vec![0; DATED.len()];
+        for n in 0..CELLS.len() {
+            let bytes = std::fs::read(folder.join(format!("{n}.tdp")))
+                .expect("fetch packs with packaging/fetch_historical.py");
+            let tile = DistrictTile::decode(&bytes).unwrap();
+            for area in &tile.areas {
+                for (dated, found) in DATED.iter().zip(&mut found) {
+                    *found += usize::from(dated.is(&tile.divisions[area.division], area.bounds));
+                }
+            }
+        }
+        let lost: Vec<_> = DATED.iter().zip(found).filter(|(_, n)| *n == 0).collect();
+        assert!(lost.is_empty(), "{:?}", lost[0].0.name);
+        for dated in DATED.iter() {
+            assert!(dated.since <= 1991. && dated.was.iter().is_sorted_by(|a, b| a.0 < b.0));
+        }
     }
 
     fn square(country: &str) -> DistrictTile {
@@ -270,7 +394,7 @@ mod tests {
             jurisdictions: line.iter().map(|l| (*l).to_owned()).collect(),
             names_local_division: local,
         };
-        square("FR").fill(caption, lon, 0.).jurisdictions
+        square("FR").fill(caption, lon, 0., TODAY).jurisdictions
     }
 
     #[test]
