@@ -6,7 +6,7 @@ Usage: stage_landuse.py SOURCE DEST [--expect-steps N]
 Copies the manifest and every step it lists, each checked against the manifest's size and
 SHA-256 and its header (a 0.25-degree lat-lon grid of four u8 channels); anything else in SOURCE
 is left out. Fails, copying nothing, when the manifest is missing or unreadable, a listed step is
-missing or differs from its entry, or the manifest lists other than N steps (default: the 33
+missing or differs from its entry, or the manifest lists other than N steps (default: the 34
 steps baked from HYDE 3.3, ruling R21). A build without them would still run with every region
 natural (`LandUse::fetch`), so this is the check that every shipped build carries them. Prints
 the number of steps staged.
