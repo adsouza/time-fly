@@ -411,8 +411,8 @@ share one kit of keeps, turrets, gates, walls, moats and bridges. Each is drawn 
 part stands:
 
 - **Osaka** from 1585: Hideyoshi's black and gold keep, the burned site of 1615, the shogunate's
-  rebuilding with its white keep of 1626, the castle without a keep from 1665, the barracks years
-  from 1868, and the concrete keep of 1931.
+  rebuilding with its white keep of 1626, the castle without a keep from 1665 (and without two of its
+  gatehouses from 1783 to 1848), the barracks years from 1868, and the concrete keep of 1931.
 - **Edo** from 1607: the three great keeps of 1607, 1623 and 1638, the castle without one after
   the fire of 1657, and from 1868 the Imperial Palace, with today's palace of 1968.
 - **Plans**: the moats, stone walls, bridges and surviving buildings are

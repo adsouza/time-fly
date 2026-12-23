@@ -51,11 +51,11 @@ fn keys_step_globe_time() {
     );
 
     tap(&mut app, OLDER_KEY);
-    assert_eq!(years(&app), 76.0);
+    assert_eq!(years(&app), 52.0);
 
     let events = tap(&mut app, YOUNGER_KEY);
     assert_eq!(years(&app), 35.0);
-    assert_eq!(events[0].from, YearsBp(76.0));
+    assert_eq!(events[0].from, YearsBp(52.0));
 
     tap(&mut app, YOUNGER_KEY);
     assert_eq!(years(&app), 0.0);
@@ -78,7 +78,7 @@ fn presses_during_a_transition_add_up() {
         ..default()
     });
     let queued = |app: &App| app.world().resource::<Navigation>().queued_time();
-    for stop in [35.0, 76.0] {
+    for stop in [35.0, 52.0] {
         assert!(tap(&mut app, OLDER_KEY).is_empty());
         assert_eq!(queued(&app), Some(YearsBp(stop)));
     }

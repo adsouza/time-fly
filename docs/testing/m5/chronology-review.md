@@ -692,7 +692,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 242 | 1540 | 1,540 CE | 486 | southern-africa | Merina kingdom | Civilization | merina | until 1,897 CE |  |
 | 375 | 1541 | 1,541 CE | 485 | frangistan | Habsburg Hungary | Civilization | hungary | until 1,850 CE |  |
 | 376 | 1541 | 1,541 CE | 485 | frangistan | Ottoman Hungary | Civilization | ottoman-hungary | until 1,699 CE |  |
-| 243 | 1542 | 1,542 CE | 484 | andes | Viceroyalty of Peru | Civilization | andes | until 1,824 CE |  |
+| 243 | 1542 | 1,542 CE | 484 | andes | Viceroyalty of Peru | Civilization | andes | until 1,810 CE |  |
 | 243 | 1542 | 1,542 CE | 484 | frangistan | Kingdom of Ireland | Civilization | ireland | until 1,800 CE |  |
 | 365 | 1547 | 1,547 CE | 479 | frangistan | Tsardom of Russia | Civilization | muscovy | until 1,721 CE |  |
 | 475 | 1549 | 1,549 CE | 477 | sahel | Wolof kingdoms | Civilization | senegambia | until 1,890 CE |  |
@@ -839,7 +839,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 662 | 1742 | 1,742 CE | 284 | frangistan | Prussian Silesia | Civilization | silesia | until 1,850 CE |  |
 | 400 | 1747 | 1,747 CE | 279 | central-asia | Durrani empire | Civilization | durrani-afghanistan | until 1,823 CE |  |
 | 695 | 1748 | 1,748 CE | 278 | india | Bahawalpur | Civilization | bahawalpur | until 1,947 CE |  |
-| 694 | 1748 | 1,748 CE | 278 | india | Durrani Derajat | Civilization | derajat | until 1,818 CE |  |
+| 694 | 1748 | 1,748 CE | 278 | india | Durrani Derajat | Civilization | derajat | until 1,821 CE |  |
 | 693 | 1748 | 1,748 CE | 278 | india | Sikh Confederacy | Civilization | punjab | until 1,849 CE |  |
 | 395 | 1749 | 1,749 CE | 277 | arabia | Al Bu Said dynasty | Civilization | oman | until 1,965 CE |  |
 | 678 | 1750 | 1,750 CE | 276 | persia | Afsharid Khorasan | Civilization | afsharid-khorasan | until 1,796 CE |  |
@@ -859,12 +859,17 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 462 | 1769 | 1,769 CE | 257 | india | Kingdom of Nepal | Civilization | nepal | until 1,960 CE |  |
 | 367 | 1772 | 1,772 CE | 254 | frangistan | Austrian Galicia | Civilization | galicia | until 1,850 CE |  |
 | 266 | 1782 | 1,782 CE | 244 | southeast-asia | Siam | Civilization | thailand | until 1,939 CE |  |
+| 748 | 1783 | 1,783 CE | 243 | india | Talpur dynasty | Civilization | sindh | until 1,843 CE |  |
 | 563 | 1797 | 1,797 CE | 229 | amazonia-and-caribbean | British Trinidad | Civilization | trinidad | until 1,955 CE |  |
 | 267 | 1800 | 1,800 CE | 226 | southeast-asia | Dutch East Indies | Civilization | indonesia | until 1,949 CE |  |
 | 731 | 1803 | 1,803 CE | 223 | india | Company Raj | Civilization | india | until 1,858 CE |  |
 | 730 | 1803 | 1,803 CE | 223 | india | Mughals of Delhi | Civilization | delhi | until 1,858 CE |  |
 | 268 | 1804 | 1,804 CE | 222 | amazonia-and-caribbean | Haiti | Civilization | western-hispaniola | until 1,955 CE |  |
 | 685 | 1809 | 1,809 CE | 217 | central-asia | Kokandi Tashkent | Civilization | tashkent | until 1,865 CE |  |
+| 747 | 1810 | 1,810 CE | 216 | andes | Viceroyalty of Peru from 1810 | Civilization | peru | until 1,824 CE |  |
+| 749 | 1814 | 1,814 CE | 212 | frangistan | Kingdom of Denmark from 1814 | Civilization | denmark | until 1,850 CE |  |
+| 750 | 1819 | 1,819 CE | 207 | india | Sikh Kashmir | Civilization | jammu-and-kashmir | until 1,846 CE |  |
+| 746 | 1819 | 1,819 CE | 207 | andes | Gran Colombia | Civilization | new-granada | until 1,831 CE |  |
 | 269 | 1821 | 1,821 CE | 205 | mesoamerica | Mexico | Civilization | mexico | until 1,945 CE |  |
 | 401 | 1823 | 1,823 CE | 203 | central-asia | Emirate of Afghanistan | Civilization | durrani-afghanistan | until 1,926 CE |  |
 | 296 | 1824 | 1,824 CE | 202 | andes | Republic of Peru | Civilization | peru | until 1,945 CE |  |

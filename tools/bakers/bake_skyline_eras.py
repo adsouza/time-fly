@@ -16,7 +16,7 @@ construction year and roof height; NYC Open Data terms of use), read as a CSV of
 Today's buildings are not the city of a past year: what stood then and has since come down is
 in no survey. So an era keeps today's cover (the city was built over by then: every cell the
 bake holds was, but those an era's `unbuilt` boxes name), and takes its heights from the
-buildings standing today that were built by the era's year, a cell's own where they cover
+buildings standing today that were built by the era's year (or its `built_by`), a cell's own where they cover
 SURVIVOR_SHARE of it or more, else theirs within NEIGHBOUR_CELLS cells round it (the street's
 other old buildings stand for the ones replaced). Each height is then today's baked one scaled
 by the era's share of today's in the footprints' own survey (`scaled_era`) and held to the era's
@@ -96,7 +96,7 @@ def bake_era(plan, era, today, rows):
     now = np.frombuffer(base64.b64decode(today["cells"]), np.uint8).reshape(nrows, cols, 4)
     year, lat, lon, h, area = rows
     plausible = h <= np.vectorize(_tallest)(year) + 5.0
-    keep = (year > 0) & (year <= era["year"]) & (h > 0) & plausible
+    keep = (year > 0) & (year <= era.get("built_by", era["year"])) & (h > 0) & plausible
     u, v = frame.uv(lat[keep], lon[keep])
     hh = np.minimum(h[keep], era["cap_m"])
     ww = area[keep]
@@ -144,7 +144,9 @@ def scaled_era(plan, era, today, rows):
     """The era's cells: today's baked cells (cover and heights) with each height scaled by the
     era's share of today's in the footprints' own survey, so the two surveys' heights (today's
     bake reads OpenStreetMap's, often unset) never disagree and no cell stands taller in a past
-    era than today, and none taller than the era's tallest (`cap_m`)."""
+    era than today, and none taller than the era's tallest (`cap_m`). With `hold_to_survey` none is
+    taller than the survey's own height either: a share of today's tower is still a tower where
+    only houses stood (the Empire State Building's block came out 118 m tall in 1900)."""
     then, n = bake_era(plan, era, today, rows)
     now, _ = bake_era(plan, {"year": 10_000, "cap_m": 1_000.0}, today, rows)
     base = np.frombuffer(base64.b64decode(today["cells"]), np.uint8).reshape(then.shape)
@@ -154,6 +156,8 @@ def scaled_era(plan, era, today, rows):
         a, b = then[..., k].astype(float), now[..., k].astype(float)
         share = np.where(b > 0, np.minimum(1.0, a / np.maximum(b, 1.0)), 1.0)
         scaled = np.minimum(np.round(base[..., k] * share), era["cap_m"] / 2.0)
+        if era.get("hold_to_survey"):
+            scaled = np.minimum(scaled, a)
         out[..., k] = np.where(out[..., 0] > 0, scaled, 0).astype(np.uint8)
     return {
         "id": f"{plan['id']}-{era['year']}",

@@ -21,6 +21,7 @@ mod english_names;
 pub mod entries;
 pub mod epochs;
 mod eras;
+mod gaps;
 mod homelands;
 mod isles;
 pub mod kites;
@@ -57,10 +58,11 @@ pub(crate) type DatedRow = (String, crate::deep_time::YearCe, crate::deep_time::
 
 /// Every dated row of the rulers' tables, by table.
 #[cfg(test)]
-pub(crate) fn dated_rows() -> [(&'static str, Vec<DatedRow>); 4] {
+pub(crate) fn dated_rows() -> [(&'static str, Vec<DatedRow>); 5] {
     [
         ("asia", asia::dated_rows()),
         ("atlantic", atlantic::dated_rows()),
+        ("gaps", gaps::dated_rows()),
         ("overreach", overreach::dated_rows()),
         ("dated", dated::dated_rows()),
     ]

@@ -3,7 +3,7 @@
 //!
 //! - back to 3000 BCE each part of the world has a piece of its own, and the Americas others while
 //!   their own peoples hold the land;
-//! - from there back to 100,000 years ago the first people have one piece, the same everywhere;
+//! - from there back to 315,000 years ago the first people have one piece, the same everywhere;
 //! - before that there is only what the animals would play.
 //!
 //! A part is told by the country of the nearest recorded city of today ([`super::recorded`]),
@@ -19,8 +19,9 @@ use super::recorded::shipped_cities;
 
 /// The first year in which each part of the world has its own music.
 const OWN_MUSIC_FROM: f64 = -3000.0;
-/// How long ago the first people's music begins (years).
-pub const FIRST_PEOPLE_YEARS: f64 = 100_000.0;
+/// How long ago the first people's music begins (years): the first *Homo sapiens*, at Jebel
+/// Irhoud, as `human_arrival.json` has Africa peopled.
+pub const FIRST_PEOPLE_YEARS: f64 = 315_000.0;
 
 /// A part of the world with a music of its own, or an age that has one everywhere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -72,7 +73,7 @@ pub enum WorldPart {
     Pacific,
     /// Antarctica, and the Arctic's islands off Europe and Siberia.
     Ice,
-    /// Anywhere before 3000 BCE, back to 100,000 years ago.
+    /// Anywhere before 3000 BCE, back to 315,000 years ago.
     FirstPeople,
     /// Anywhere before that.
     Beasts,
@@ -476,8 +477,8 @@ mod tests {
             let geo = latlon_to_geo(lat, lon);
             let at = |years| world_part(geo, YearsBp(years));
             assert_eq!(at(6_000.0), FirstPeople);
-            assert_eq!(at(100_000.0), FirstPeople);
-            assert_eq!(at(125_000.0), Beasts);
+            assert_eq!(at(300_000.0), FirstPeople);
+            assert_eq!(at(320_000.0), Beasts);
             assert_eq!(at(66e6), Beasts);
         }
         assert_eq!(part(30.0, 31.0, -3000), MiddleEast);

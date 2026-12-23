@@ -76,6 +76,12 @@
 //! the fly has been held by its boat for a few seconds (the boats come only once the region's
 //! routes are traced), or as long as the settlement wait at most.
 //!
+//! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
+//! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
+//! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
+//! at random, so no place can be named for one. The shaded shot waits as for a boat, and a
+//! `region tour camp` line logs where it is.
+//!
 //! `--stream=AGL[,HALF_WIDTH[,rapids]]`, anywhere among the arguments, holds the fly `AGL` metres
 //! over a briskly flowing river near the region's centre, no more than `HALF_WIDTH` metres
 //! from its middle to its bank (default 15), looking upstream: running water up close. With
@@ -843,6 +849,7 @@ type Skim<'w, 's> = (
     (
         Option<Res<'w, SettlementTiles>>,
         Option<Res<'w, BoatFollow>>,
+        Option<Res<'w, CampFollow>>,
     ),
 );
 
@@ -874,7 +881,7 @@ fn tour(
     skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
-    let ((near, tops), mut bumped, plants, (settlements, boat)) = skim;
+    let ((near, tops), mut bumped, plants, (settlements, boat, camp)) = skim;
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
         info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
@@ -991,7 +998,8 @@ fn tour(
                 tour.frames = 0;
             } else if now - tour.since >= SETTLE_SECS
                 && ((settlements.as_deref().is_none_or(SettlementTiles::settled)
-                    && boat.as_deref().is_none_or(|b| b.ready(now)))
+                    && boat.as_deref().is_none_or(|b| b.ready(now))
+                    && camp.as_deref().is_none_or(|c| c.ready(now)))
                     || now - tour.since >= SETTLE_SECS + SETTLEMENT_WAIT_SECS)
             {
                 shoot(&mut commands, &tour, "shaded");
@@ -2441,6 +2449,85 @@ fn follow_boat(
     }
 }
 
+/// How far (m) from the region's centre `--camp` looks for one, in turn.
+const CAMP_REACH_M: [f64; 4] = [10_000.0, 20_000.0, 40_000.0, 80_000.0];
+
+/// `--camp=D[,AZ]`: the fly held `D` metres from the camp nearest the region's centre, `AZ`
+/// degrees clockwise from north of it, facing it.
+#[derive(Resource, Clone)]
+struct CampFollow {
+    distance_m: f64,
+    azimuth_deg: f64,
+    /// The shot's region: in a batch the last shot's stays up until this one's is ready.
+    region: RegionRequested,
+    /// The fly's place and yaw once the camp is found.
+    pose: Option<(DVec3, f32)>,
+    /// When (real seconds) the fly was first held by its camp.
+    posed_at: Option<f32>,
+}
+
+impl CampFollow {
+    /// Whether the fly has been held by its camp long enough for the shaded shot.
+    fn ready(&self, now: f32) -> bool {
+        self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
+    }
+}
+
+fn follow_camp(
+    mut follow: ResMut<CampFollow>,
+    real: Res<Time<Real>>,
+    settlements: Option<Res<SettlementTiles>>,
+    fly: Option<ResMut<FlyState>>,
+) {
+    use timefly_core::settlement::{SiteTile, Tier};
+    let Some(mut fly) = fly else {
+        return;
+    };
+    if follow.pose.is_none() {
+        let ours = |spec: &RegionSpec| {
+            spec.snapshot == follow.region.snapshot
+                && spec.center.0.distance(follow.region.era_dir.0) < 1e-4
+        };
+        let Some(source) = settlements
+            .as_deref()
+            .filter(|s| s.settled())
+            .and_then(SettlementTiles::source)
+            .filter(|s| ours(&s.grid.spec))
+        else {
+            return;
+        };
+        let basis = source.grid.spec.frame().basis();
+        let near = CAMP_REACH_M.iter().find_map(|&reach| {
+            source
+                .sites_in(SiteTile {
+                    min_m: [-reach; 2],
+                    size_m: 2.0 * reach,
+                })
+                .into_iter()
+                .filter(|s| s.tier == Tier::Camp)
+                .filter_map(|s| basis.dir_to_local(s.centre).map(|(x, z)| DVec2::new(x, z)))
+                .min_by(|a, b| a.length().total_cmp(&b.length()))
+        });
+        let Some(camp) = near else {
+            return;
+        };
+        let az = follow.azimuth_deg.to_radians();
+        let out = DVec2::new(az.sin(), -az.cos());
+        let xz = camp + out * follow.distance_m;
+        let mut at = DVec3::new(xz.x, 0.0, xz.y);
+        at.y = ground_under_m(&source.grid, at) + 0.35 * follow.distance_m;
+        follow.pose = Some((at, out.x.atan2(out.y) as f32));
+        follow.posed_at = Some(real.elapsed_secs());
+        let dir = source.grid.spec.frame().local_to_dir(camp.x, camp.y);
+        let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(dir));
+        info!(lat, lon, local = ?camp, "region tour camp");
+    }
+    if let Some((at, yaw)) = follow.pose {
+        fly.pos_m = at;
+        fly.yaw = yaw;
+    }
+}
+
 /// How far (m) from the region's centre `--stream` looks for one.
 const STREAM_REACH_M: f64 = 60_000.0;
 /// The steps (m) it looks for a river's middle in.
@@ -2747,6 +2834,7 @@ struct ShotSpec {
     require_water: bool,
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
+    camp_follow: Option<CampFollow>,
     stream: Option<StreamView>,
     under: Option<UnderView>,
     macro_view: Option<Macro>,
@@ -2844,6 +2932,19 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
                 ));
             }
         }
+    }
+    let mut camp_follow = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--camp=")) {
+        let flag = argv.remove(i);
+        let raw: Vec<Option<f64>> = flag["--camp=".len()..]
+            .split(',')
+            .map(|v| v.parse().ok().filter(|v: &f64| v.is_finite()))
+            .collect();
+        camp_follow = match raw[..] {
+            [Some(d)] if d > 0.0 => Some((d, 180.0)),
+            [Some(d), Some(az)] if d > 0.0 => Some((d, az)),
+            _ => return Err(format!("bad {flag:?}: want --camp=<metres>[,<degrees>]")),
+        };
     }
     let stream = take_stream_flag(&mut argv)?;
     let under = take_under_flag(&mut argv)?.map(|under| UnderView {
@@ -3017,6 +3118,13 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
             "--require-water needs a high, shaded or timing flight with water enabled".into(),
         );
     }
+    let camp_follow = camp_follow.map(|(distance_m, azimuth_deg)| CampFollow {
+        distance_m,
+        azimuth_deg,
+        region: launch_request(&region),
+        pose: None,
+        posed_at: None,
+    });
     Ok(ShotSpec {
         settings: RunSettings {
             size,
@@ -3045,6 +3153,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         require_water: flag("--require-water"),
         pitch_deg,
         boat_follow,
+        camp_follow,
         stream,
         under,
         macro_view,
@@ -3429,6 +3538,9 @@ fn main() -> AppExit {
             follow_boat
                 .run_if(resource_exists::<BoatFollow>)
                 .before(FlySystems::Step),
+            follow_camp
+                .run_if(resource_exists::<CampFollow>)
+                .before(FlySystems::Step),
             hold_over_stream
                 .run_if(resource_exists::<StreamView>)
                 .before(FlySystems::Step),
@@ -3446,6 +3558,9 @@ fn main() -> AppExit {
         app.insert_resource(view);
     }
     if let Some(follow) = first.boat_follow.clone() {
+        app.insert_resource(follow);
+    }
+    if let Some(follow) = first.camp_follow.clone() {
         app.insert_resource(follow);
     }
     if let Some(view) = first.stream {
@@ -3625,6 +3740,7 @@ fn start_shot(
     commands.remove_resource::<EyeAgl>();
     commands.remove_resource::<Macro>();
     commands.remove_resource::<BoatFollow>();
+    commands.remove_resource::<CampFollow>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
     next.keys.release_all();
@@ -3644,6 +3760,9 @@ fn start_shot(
     }
     if let Some(view) = shot.under {
         commands.insert_resource(view);
+    }
+    if let Some(follow) = &shot.camp_follow {
+        commands.insert_resource(follow.clone());
     }
     if let Some(follow) = &shot.boat_follow {
         commands.insert_resource(BoatFollow {
@@ -3781,6 +3900,20 @@ mod tests {
         assert!(line("   # only a comment").is_empty());
         assert!(line("").is_empty());
         assert!(split_line(r#"out "unclosed"#).is_err());
+    }
+
+    #[test]
+    fn a_camp_is_looked_for_in_the_shots_own_region() {
+        let spec =
+            |flag: &str| parse_batch(&format!("out 800x600 -2,34,300000 a shaded {flag}"), &[]);
+        let camp = |flag: &str| spec(flag).unwrap()[0].1.camp_follow.clone().unwrap();
+        let near = camp("--camp=80");
+        assert_eq!((near.distance_m, near.azimuth_deg), (80.0, 180.0));
+        assert_eq!(near.region.snapshot, YearsBp(300_000.0));
+        assert_eq!(camp("--camp=40,90").azimuth_deg, 90.0);
+        for bad in ["--camp=", "--camp=0", "--camp=80,x", "--camp=80,90,1"] {
+            assert!(spec(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

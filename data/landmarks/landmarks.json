@@ -100320,6 +100320,22 @@
           ]
         },
         {
+          "from": 1783,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "gates-burned"
+          },
+          "caption": "the keep lost to lightning in 1665",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
           "from": 1848,
           "state": "altered",
           "model": "world_site",

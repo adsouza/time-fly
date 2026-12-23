@@ -116,7 +116,7 @@ pub enum SourceMode {
     /// into the present-day overview at the era's sea level.
     Bridge,
     /// A deep bracket no older than [`PRESENT_FRAME_MAX_MYR`]: the overview at the era's sea
-    /// level, without the plate model (plates move a few km in that time).
+    /// level, without the plate model (most plates move under 10 km in that time).
     PresentFrame,
     /// Older deep eras: the globe's reference surface ([`DeepField::reference_sample`]).
     ///
@@ -4647,8 +4647,9 @@ mod tests {
         assert_eq!(at(21.0), (SourceMode::Recent, 900));
         assert_eq!(at(28.0), (SourceMode::Bridge, 900));
         assert_eq!(at(50.0), (SourceMode::PresentFrame, 900));
-        assert_eq!(at(200.0), (SourceMode::PresentFrame, 900));
-        assert_eq!(at(201.0), (SourceMode::Reference, 180));
+        assert_eq!(at(300.0), (SourceMode::PresentFrame, 900));
+        assert_eq!(at(350.0), (SourceMode::PresentFrame, 900));
+        assert_eq!(at(351.0), (SourceMode::Reference, 180));
         assert_eq!(at(1000.0), (SourceMode::Reference, 180));
         assert_eq!(at(100_000.0), (SourceMode::Reference, 180));
         let small = LatticeSizes {

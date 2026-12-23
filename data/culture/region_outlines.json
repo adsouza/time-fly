@@ -764,7 +764,7 @@
     {"id": "kashmir", "name": "Kashmir", "why": "The valley. A box.", "parts": [{"box": {"lat": [33.3, 34.8], "lon": [73.8, 75.6]}}]},
     {"id": "jammu-and-kashmir", "name": "Jammu and Kashmir", "why": "The Dogras' state. A box.", "parts": [{"box": {"lat": [32.4, 35.2], "lon": [73.7, 77.9]}}]},
     {"id": "sindh", "name": "Sindh", "why": "The lower Indus.", "parts": [{"countries": ["PAK"], "clip": {"lat": [23.6, 28.5], "lon": [66.6, 71.1]}}]},
-    {"id": "punjab", "name": "Punjab", "why": "The Sikhs' land: Lahore, Amritsar and Jalandhar.", "parts": [{"box": {"lat": [30.4, 32.35], "lon": [73.2, 76.4]}}]},
+    {"id": "punjab", "name": "Punjab", "why": "The Sikhs' land: Lahore, Amritsar and Jalandhar, and north to Sialkot, Jhelum and Rawalpindi (Sikh from 1765).", "parts": [{"box": {"lat": [30.4, 32.35], "lon": [73.2, 76.4]}}, {"box": {"lat": [32.35, 33.9], "lon": [72.6, 74.75]}}]},
     {"id": "derajat", "name": "Derajat and Peshawar", "why": "The Indus's right bank under the Durranis.", "parts": [{"countries": ["PAK"], "clip": {"lat": [29.3, 34.6], "lon": [69.6, 72.3]}}]},
     {"id": "bahawalpur", "name": "Bahawalpur", "why": "The nawabs' state. A box.", "parts": [{"box": {"lat": [28.2, 29.9], "lon": [70.7, 72.8]}}]},
     {"id": "diu", "name": "Diu", "why": "The Portuguese island. A box.", "parts": [{"box": {"lat": [20.66, 20.78], "lon": [70.85, 71.05]}}]},

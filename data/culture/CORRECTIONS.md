@@ -649,7 +649,7 @@ table's Region is the sheet's column, and `mapping.json` places each entry in it
 | `mesopotamia-ottomans-ce1534` | 1918 CE | British forces held Mesopotamia by the armistice of 1918 (Rogan 2015). |
 | `southern-africa-merina-kingdom-ce1540` | 1897 CE | France deposed Queen Ranavalona III in 1897 (Campbell 2005). |
 | `frangistan-kingdom-of-ireland-ce1542` | 1800 CE | The Act of Union, 1800. |
-| `andes-viceroyalty-of-peru-ce1542` | 1824 CE | Ayacucho, 1824 (Andrien 2001). |
+| `andes-viceroyalty-of-peru-ce1542` | 1810 CE | The juntas of Santiago, Buenos Aires and Quito; the viceroy kept Peru itself until Ayacucho, 1824 (Andrien 2001), in an entry of its own (The 1820 CE stop, below). |
 | `southeast-asia-spanish-philippines-ce1565` | 1898 CE | Spain ceded the islands in 1898. |
 | `frangistan-polish-lithuanian-commonwealth-ce1569` | 1795 CE | The third partition, 1795 (Davies 2005). |
 | `frangistan-dutch-republic-ce1581` | 1795 CE | The French-backed Batavian Republic replaced it in 1795 (Israel 1995). |
@@ -1716,7 +1716,7 @@ A check of every recorded city at every stop compares its caption with the ruler
 | `india-arghun-dynasty-ce1524` | 1591 CE | Arghun dynasty: its rule there ended (https://en.wikipedia.org/wiki/Arghun_dynasty). |
 | `india-kalhora-dynasty-ce1701` | 1783 CE | Kalhora dynasty: its rule there ended (https://en.wikipedia.org/wiki/Kalhora_dynasty). |
 | `india-sikh-confederacy-ce1748` | 1849 CE | Sikh Confederacy: its rule there ended (https://en.wikipedia.org/wiki/Sikh_Confederacy). |
-| `india-durrani-derajat-ce1748` | 1818 CE | Durrani Derajat: its rule there ended (https://en.wikipedia.org/wiki/Durrani_Empire). |
+| `india-durrani-derajat-ce1748` | 1821 CE | Durrani Derajat: the Sikhs took Mankera and Dera Ismail Khan (https://en.wikipedia.org/wiki/Derajat). |
 | `india-bahawalpur-ce1748` | 1947 CE | Bahawalpur: its rule there ended (https://en.wikipedia.org/wiki/Bahawalpur_(princely_state)). |
 | `india-portuguese-diu-ce1535` | 1960 CE | Portuguese Diu: its rule there ended (https://en.wikipedia.org/wiki/Portuguese_India). |
 | `india-gujarati-thana-ce1407` | 1534 CE | Gujarati Thana: its rule there ended (https://en.wikipedia.org/wiki/Gujarat_Sultanate). |
@@ -1768,3 +1768,23 @@ A check of every recorded city at every stop compares its caption with the ruler
 | `maghreb-byzantine-cyrenaica-ce395` | 643 CE | Byzantine Cyrenaica: its rule there ended (https://en.wikipedia.org/wiki/Cyrenaica). |
 | `nilo-saharan-alodia-ce580` | 1500 CE | Alodia: its rule there ended (https://en.wikipedia.org/wiki/Alodia). |
 | `southern-africa-great-zimbabwe-ce1100` | 1220 CE | Great Zimbabwe: its rule there ended (https://en.wikipedia.org/wiki/Great_Zimbabwe). |
+
+## The 1820 CE stop (2026-12-23)
+
+At 1820 CE a neighbour's or a lost ruler's name stood over Sindh (the Company, which took it in 1843), Bogotá, Santiago and Córdoba (the Viceroyalty of Peru, ten years after their juntas) and Jammu (the Company; the Sikhs held it and, from 1819, Kashmir) and Copenhagen (Sweden). The viceroyalty's wide entry ends in 1810 and Peru itself carries on in its own.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Gran Colombia | Andes | 1819 CE | https://en.wikipedia.org/wiki/Gran_Colombia Region `new-granada`. |
+| Viceroyalty of Peru from 1810 | Andes | 1810 CE | https://en.wikipedia.org/wiki/Viceroyalty_of_Peru Captioned as Viceroyalty of Peru. Region `peru`. |
+| Talpur dynasty | India | 1783 CE | https://en.wikipedia.org/wiki/Talpur_dynasty Region `sindh`. |
+| Sikh Kashmir | India | 1819 CE | https://en.wikipedia.org/wiki/Sikh_Empire Captioned as Sikh Confederacy. Region `jammu-and-kashmir`. |
+| Kingdom of Denmark from 1814 | Frangistan | 1814 CE | https://en.wikipedia.org/wiki/Treaty_of_Kiel Captioned as Kingdom of Denmark. Region `denmark`. |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `andes-gran-colombia-ce1819` | 1831 CE | Gran Colombia: its rule there ended (https://en.wikipedia.org/wiki/Gran_Colombia). |
+| `andes-viceroyalty-of-peru-from-1810-ce1810` | 1824 CE | Ayacucho, 1824 (Andrien 2001). |
+| `india-talpur-dynasty-ce1783` | 1843 CE | Talpur dynasty: its rule there ended (https://en.wikipedia.org/wiki/Talpur_dynasty). |
+| `india-sikh-kashmir-ce1819` | 1846 CE | Sikh Kashmir: sold to Gulab Singh by the treaty of Amritsar (https://en.wikipedia.org/wiki/Treaty_of_Amritsar_(1846)). |
+| `frangistan-kingdom-of-denmark-from-1814-ce1814` | 1850 CE | Kingdom of Denmark: the industrial towns of Europe follow (https://en.wikipedia.org/wiki/Denmark). |
