@@ -144,10 +144,23 @@ fn volcanoes_and_canyons_are_landmarks_where_and_when_they_stand() {
     assert_eq!(at(36.02, -112.10, 0.0), [""; 0]);
     assert_eq!(at(36.105, -112.095, 66e6), [""; 0]);
     for b in &fine_relief::shipped().boxes {
-        assert!(
+        let mountain = MOUNTAINS.contains(&b.id.as_str());
+        assert_ne!(
             CANYONS.iter().any(|(id, _)| *id == b.id),
+            mountain,
             "{} has no name",
             b.id
         );
     }
+    // The gorges under Olympus are cut as deep as a canyon, and are none.
+    let mut deep = 0;
+    for i in 0..50 {
+        for j in 0..50 {
+            let (lat, lon) = (40.03 + 0.0024 * f64::from(i), 22.25 + 0.0044 * f64::from(j));
+            let cut = fine_relief::shipped().canyon_at(geo_to_render(latlon_to_geo(lat, lon)));
+            deep += u32::from(cut.is_some());
+            assert_eq!(at(lat, lon, 0.0), [""; 0], "{lat} {lon}");
+        }
+    }
+    assert!(deep > 0);
 }
