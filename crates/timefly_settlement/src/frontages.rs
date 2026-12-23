@@ -378,19 +378,7 @@ impl StreetFit {
             if mass {
                 self.layout.masses.push(b);
             } else {
-                // Keep lots disjoint after neighbouring blocks rotate independently.
-                // Slightly inset the ownership box so party walls may meet.
-                let guard = OrientedRect {
-                    half: fit.half.map(|h| (h - 0.05).max(0.01)),
-                    ..fit
-                };
-                let [a, bp, c, d] = guard.corners().map(DVec2::from);
-                self.occupied.insert([a, bp, c]);
-                self.occupied.insert([a, c, d]);
-                if fit != original {
-                    self.moved.insert([a, bp, c]);
-                    self.moved.insert([a, c, d]);
-                }
+                self.occupy(&fit, fit != original);
                 if self.in_row[i - self.masses.len()] {
                     self.of_rows.push(self.layout.buildings.len());
                 }
@@ -398,18 +386,41 @@ impl StreetFit {
             }
         }
         let done = self.next == self.masses.len() + self.houses.len();
-        if done && !self.of_rows.is_empty() {
-            // A house whose row the streets have broken up round it goes too.
-            let joined = joined(&self.layout.buildings);
-            let mut lone = std::mem::take(&mut self.of_rows);
-            lone.retain(|&k| !joined[k]);
-            let (mut k, mut lone) = (0, lone.into_iter().peekable());
-            self.layout.buildings.retain(|_| {
-                k += 1;
-                lone.next_if_eq(&(k - 1)).is_none()
-            });
+        if done {
+            self.drop_broken_rows();
         }
         done
+    }
+
+    /// Keeps the lot of a house at `fit` its own, `moved` there from where it was laid:
+    /// neighbouring blocks rotate independently. Slightly inset, so party walls may meet.
+    fn occupy(&mut self, fit: &OrientedRect, moved: bool) {
+        let guard = OrientedRect {
+            half: fit.half.map(|h| (h - 0.05).max(0.01)),
+            ..*fit
+        };
+        let [a, b, c, d] = guard.corners().map(DVec2::from);
+        for half in [[a, b, c], [a, c, d]] {
+            self.occupied.insert(half);
+            if moved {
+                self.moved.insert(half);
+            }
+        }
+    }
+
+    /// Drops each house whose row the streets have broken up round it.
+    fn drop_broken_rows(&mut self) {
+        let mut lone = std::mem::take(&mut self.of_rows);
+        if lone.is_empty() {
+            return;
+        }
+        let joined = joined(&self.layout.buildings);
+        lone.retain(|&k| !joined[k]);
+        let (mut k, mut lone) = (0, lone.into_iter().peekable());
+        self.layout.buildings.retain(|_| {
+            k += 1;
+            lone.next_if_eq(&(k - 1)).is_none()
+        });
     }
 }
 
