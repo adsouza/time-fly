@@ -542,3 +542,10 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1495 | Yangjindang, Hahoe Village, 36.539018, 128.516738 | From 1655 a big tiled house among thatched ones. |
 | 1496 | Bugeun-ri Dolmen, Ganghwa, 37.773649, 126.437321 | From 850 to 420 BCE a flat rock on two stone legs, closed at both ends. From 230 BCE it is open. Fly under it. |
 | 1497 | Jisan-dong Tumuli, Gaya, 35.7262, 128.256 | At 520 a line of bare round mounds along a ridge. From 750 they are green. |
+| 1498 | Tomb of King Tongmyong, 38.895033, 125.92299 | From 520 to 1991 a grassy mound on low grey steps, among pines. At 2026 the steps and the wide path are white, with two rows of statues. |
+| 1499 | Namdaemun, Kaesong, 37.971915, 126.556463 | From 1450 to 1929 a stone gate with one roof, in a wall. At 1950 only the stone part. From 1974 the roof is back and the wall has gone. A bell hangs under the roof. Fly through the arch. |
+| 1500 | Kuryong Falls, Mount Kumgang, 38.665079, 128.135563 | At every date a thin waterfall down a tall pale cliff into a green pool. From 1974 a small open pavilion stands on a rock before it. |
+| 1501 | Erdene Zuu and Karakorum, 47.2016, 102.8432 | At 1350 a hall with green roofs inside an earth wall. Fly in by the south doors to see the silver tree. At 1450 and 1526 a bare mound. At 1600 to 1728 three temples. From 1776 a white wall with stupas round them, full of temples from 1820 to 1929 and nearly empty from 1950. |
+| 1502 | Deer Stones, Uushigiin Ovor, 49.65536, 99.92833 | From 850 BCE standing stones in two rows, with pale lines cut in them. Fly close to see deer, belts and earrings. The southernmost stone has a face on its east side. |
+| 1503 | Threshold Pass, Burkhan Khaldun, 48.627973, 109.056518 | From 1350 a cone of poles on a grassy pass. At 2026 there are two, covered with blue cloth. |
+| 1504 | Xiongnu Tomb, Gol Mod II, 48.00585, 101.214319 | From 250 a low square platform with a ramp to the south and a curve of small stone rings on its east side. |

@@ -8,14 +8,17 @@ use super::*;
 
 mod dolmen;
 mod forts;
+mod gaeseong;
 mod haeinsa;
 mod hahoe;
 mod jongmyo;
+mod kuryong;
 mod mireuksa;
 mod palace;
 mod sansa;
 mod seowon;
 mod tombs;
+mod tongmyong;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
@@ -31,6 +34,9 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "hahoe-yangjindang" => hahoe::houses(s),
         "ganghwa-dolmen" => dolmen::table(s),
         "jisan-dong-tumuli" => tombs::ridge_of_mounds(s),
+        "tongmyong-tomb" => tongmyong::mound(s),
+        "kaesong-namdaemun" => gaeseong::south_gate(s),
+        "kuryong-falls" => kuryong::falls(s),
         _ => return None,
     }
     s.m.one_finish_a_colour();
