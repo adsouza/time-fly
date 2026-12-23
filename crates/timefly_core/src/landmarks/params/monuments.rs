@@ -255,6 +255,41 @@ pub enum Flame {
     Copper,
 }
 
+/// A Cistercian abbey, from the monasteries' table
+/// ([`monasteries`](crate::landmarks::monasteries)).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Monastery {
+    pub state: MonasteryState,
+    pub masonry: Masonry,
+    /// Whether its church ends in a round apse, rather than a square wall.
+    pub apse: bool,
+    /// Whether its cloister lies north of the church, rather than south.
+    pub cloister_north: bool,
+    pub seed: u32,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MonasteryState {
+    Standing,
+    Ruined,
+    /// Pulled down (the stage the region leaves out).
+    Gone,
+}
+
+/// What a monastery is built of.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Masonry {
+    /// Grey stone under slate.
+    Grey,
+    /// Pale stone under clay tiles.
+    Pale,
+    /// Red brick under red tiles.
+    Brick,
+}
+
 /// An abbey mount: island, rock, walls, woods, houses and the abbey's blocks
 /// (Mont-Saint-Michel).
 #[derive(Clone, Debug, Deserialize, PartialEq)]

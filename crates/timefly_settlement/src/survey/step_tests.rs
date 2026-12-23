@@ -401,6 +401,108 @@ fn piers_stand_at_the_water_their_deck_resolved() {
     assert!(placed.is_empty());
 }
 
+/// [`flat_source_at`] with the shore at x = 0: the sea east of it, a metre deeper every metre.
+fn shore_source() -> SettlementSource {
+    let mut source = flat_source_at(LAT, LON, -5.);
+    let grid = Arc::get_mut(&mut source.grid).unwrap();
+    for field in [&mut grid.inner, &mut grid.apron] {
+        for (i, h) in field.elevation_m_mut().iter_mut().enumerate() {
+            *h = [30_000., 0., -30_000.][i % 3];
+        }
+    }
+    source
+}
+
+/// The coloured faces of a survey's chunks, as `(west, east, low, high)`.
+fn deck_reach(survey: &Survey) -> (f32, f32, f32, f32) {
+    let mut meshes = HashMap::new();
+    let mut shore = Builder::default();
+    for chunk in survey.chunks.values() {
+        for face in &chunk.surfaces {
+            face.draw(DVec2::ZERO, &mut meshes, &mut shore);
+        }
+    }
+    let points: Vec<Vec3> = meshes.values().flat_map(|b| b.faces()).flatten().collect();
+    let of = |v: fn(&Vec3) -> f32| {
+        points
+            .iter()
+            .map(v)
+            .fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), x| {
+                (lo.min(x), hi.max(x))
+            })
+    };
+    let ((west, east), (low, high)) = (of(|p| p.x), of(|p| p.y));
+    (west, east, low, high)
+}
+
+/// Manhattan at the 1974 stop: three Hudson piers hung 50 m off the drawn shore, and Pier A's
+/// hall stood in the river beside them.
+#[test]
+fn piers_and_waterside_halls_join_the_drawn_shore() {
+    let source = shore_source();
+    let key = key_of(&source);
+    // Each 130 m by 20 m, its root 60 m off the shore.
+    let outline = |id| mapped(row(id, 60. - EAST_M, 0.), 130., 20.);
+    for (layer, form, solids_drawn) in [(Layer::Industry, 15, 0), (Layer::Buildings, 0, 1)] {
+        let inputs = Inputs {
+            frames: vec![(
+                layer,
+                frame(vec![Row {
+                    form,
+                    ..outline(500)
+                }]),
+            )],
+            ..Default::default()
+        };
+        let mut survey = Survey::default();
+        run(&source, key, inputs, &mut survey);
+        let (west, east, low, high) = deck_reach(&survey);
+        assert!(west < 1. && east > 185., "{layer:?}: {west} to {east}");
+        // The deck clears the water, and its sides reach down into it.
+        assert!(low < -1. && high >= crate::quays::DECK_M, "{low} to {high}");
+        assert!(survey.decks.near(30., -NORTH_M, 5.), "boats keep off it");
+        let solids = solids(&survey);
+        assert_eq!(solids.len(), solids_drawn, "{layer:?}");
+        for hall in solids {
+            assert_eq!(hall.ground_m, crate::quays::DECK_M);
+            assert!(hall.foundation_m < 0.);
+        }
+    }
+}
+
+/// A wharf's walls face out of the deck whichever way its outline runs: single-sided materials
+/// hid them, so the deck looked like a plank on the water.
+#[test]
+fn a_piers_sides_face_out_and_its_deck_faces_up() {
+    let source = shore_source();
+    let key = key_of(&source);
+    let forward = mapped(row(600, 60. - EAST_M, 0.), 60., 20.);
+    let mut backward = mapped(row(600, 60. - EAST_M, 0.), 60., 20.);
+    backward.polygons[0][0].reverse();
+    for mut pier in [forward, backward] {
+        pier.form = 15;
+        let inputs = Inputs {
+            frames: vec![(Layer::Industry, frame(vec![pier]))],
+            ..Default::default()
+        };
+        let mut survey = Survey::default();
+        run(&source, key, inputs, &mut survey);
+        let mut meshes = HashMap::new();
+        for face in survey.chunks.values().flat_map(|c| &c.surfaces) {
+            face.draw(DVec2::ZERO, &mut meshes, &mut Builder::default());
+        }
+        for [a, b, c] in meshes.values().flat_map(|m| m.faces().collect::<Vec<_>>()) {
+            let normal = (b - a).cross(c - a).normalize_or_zero();
+            let sea_end = [a, b, c].iter().all(|p| (p.x - 120.).abs() < 0.5);
+            if sea_end {
+                assert!(normal.x > 0.9, "the seaward side faces the land: {normal}");
+            } else {
+                assert!(normal.y > -0.01, "the deck faces down: {normal}");
+            }
+        }
+    }
+}
+
 #[test]
 fn invalid_geometry_stops_at_the_frame_boundary() {
     let valid = || mapped(row(1, 0., 0.), 10., 10.);

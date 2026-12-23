@@ -195,7 +195,11 @@ pub(super) fn round_mosque(s: &mut Site) {
     };
     let floor = 0.9;
     s.block(
-        if phase == "royal" { PATH } else { TURF },
+        if phase == "royal" {
+            PATH
+        } else {
+            [104, 112, 72]
+        },
         [0., 0., 30., 30.],
         0.,
         LOW,

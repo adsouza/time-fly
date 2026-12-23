@@ -27,6 +27,17 @@ Documented settlements
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/culture/sites
 
+Medieval monasteries
+  Boranbay, S. and Guerriero, C. (2019). A novel dataset on a culture of cooperation and
+  inclusive political institutions in 90 European historical regions observed between
+  1000 and 1600. Data in Brief 27, 104731. https://doi.org/10.1016/j.dib.2019.104731
+  Licence: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International
+  (CC BY-NC-ND 4.0), https://creativecommons.org/licenses/by-nc-nd/4.0/
+  The game ships the authors' two tables unaltered. Better positions, in a separate file:
+  Wikidata (CC0) and (c) OpenStreetMap contributors, Overture Maps Foundation, ODbL 1.0.
+  The dates friaries closed are Time Fly's own estimates by country.
+  https://github.com/adsouza/time-fly/tree/main/data/landmarks/monasteries
+
 Historical buildings and landmarks courtesy of OpenHistoricalMap contributors.
   Time Fly adapts the 2026-12-11 planet into dated footprint and point models.
   Feature IDs in each pack link to OHM and to sources.jsonl.gz for the original

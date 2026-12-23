@@ -267,6 +267,7 @@ fn setup(
         let paint = materials.add(StandardMaterial {
             base_color: colour,
             emissive: shade_floor_emissive(shade),
+            alpha_mode: crate::scene::FADES,
             perceptual_roughness: 0.9,
             ..default()
         });
