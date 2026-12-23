@@ -138,6 +138,59 @@ fn fin(b: &mut Builder, points: &[Vec3], thick: Vec3) {
     b.add(&all, &tris);
 }
 
+/// An eye of radius `r` lying on the skin at `at`, which faces `out`: a low dome with a black pupil
+/// in a ring of the colour `iris`, dark at its rim.
+fn eye(at: Vec3, out: Vec3, r: f32, iris: Vec3) -> Mesh {
+    // How far out each ring is and how high it stands, in radii. The last goes under the skin.
+    const RINGS: [[f32; 2]; 5] = [
+        [0.60, 0.19],
+        [0.68, 0.16],
+        [0.88, 0.07],
+        [1.0, 0.0],
+        [1.0, -0.6],
+    ];
+    const SIDES: usize = 14;
+    let u = out.any_orthonormal_vector();
+    let v = out.cross(u);
+    let corner = |[far, high]: [f32; 2], k: usize| {
+        let (s, c) = (TAU * k as f32 / SIDES as f32).sin_cos();
+        at + r * (far * (u * c + v * s) + high * out)
+    };
+    let mut dome = Builder::default();
+    for k in 0..SIDES {
+        let j = k + 1;
+        dome.add(
+            &[
+                at + r * 0.3 * out,
+                corner(RINGS[0], k),
+                corner(RINGS[0], j % SIDES),
+            ],
+            &[[0, 1, 2]],
+        );
+        for pair in RINGS.windows(2) {
+            dome.add(
+                &[
+                    corner(pair[0], k),
+                    corner(pair[1], k),
+                    corner(pair[1], j % SIDES),
+                    corner(pair[0], j % SIDES),
+                ],
+                &[[0, 1, 2], [0, 2, 3]],
+            );
+        }
+    }
+    painted(&dome, |p, _| {
+        let far = (p - at).reject_from(out).length() / r;
+        if far < 0.64 {
+            BLACK
+        } else if far < 0.94 {
+            iris
+        } else {
+            iris * 0.15
+        }
+    })
+}
+
 /// A fish's build.
 struct Fish {
     long: f32,
@@ -151,6 +204,8 @@ struct Fish {
     fork: f32,
     /// The height of the fin on its back over its body's.
     back_fin: f32,
+    /// The colour of its eyes round the pupil.
+    iris: Vec3,
 }
 
 /// The shape of `f`, its tail apart when it is `jointed`.
@@ -220,9 +275,17 @@ fn fish(f: &Fish, jointed: bool, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Model {
             Vec3::Y * 0.004 * f.long,
         );
     }
-    let eye = 0.09 * f.high * f.long;
-    let head = 0.88;
-    let eye_at = Vec3::new(at(head), 0.22 * h, 0.80 * w * swell(head));
+    // The eyes lie on the skin of the head, a small fish's the larger for it.
+    let (head, eye_r) = (0.82f32, (0.018 + 0.03 * f.high) * f.long);
+    let size = swell(head);
+    let (y, z) = (0.30 * h * size, 0.30f32.acos().sin() * w * size);
+    let narrows = (swell(head + 0.03) - swell(head - 0.03)) / (at(head + 0.03) - at(head - 0.03));
+    let out = Vec3::new(
+        -narrows / size,
+        y / (h * size).powi(2),
+        z / (w * size).powi(2),
+    )
+    .normalize();
     let mut tail = Builder::default();
     let (root, tip, reach) = (0.13 * h, f.tail * h, 0.38 * half);
     fin(
@@ -239,15 +302,11 @@ fn fish(f: &Fish, jointed: bool, paint: impl Fn(Vec3, Vec3) -> Vec3) -> Model {
     let mut body = scaly(painted(&body, |p, n| paint(p / half, n)), 1.0);
     let fins = painted(&fins, |p, n| paint(p / half, n));
     add(&mut body, &scaly(fins, FIN_SHIMMER));
-    let mut eyes = Builder::default();
     for side in [-1.0f32, 1.0] {
-        oval(
-            &mut eyes,
-            eye_at * Vec3::new(1.0, 1.0, side),
-            Vec3::splat(eye),
-        );
+        let side = Vec3::new(1.0, 1.0, side);
+        let on = Vec3::new(at(head), y, z) + 0.1 * eye_r * out;
+        add(&mut body, &eye(on * side, out * side, eye_r, f.iris));
     }
-    add(&mut body, &painted(&eyes, |_, _| BLACK));
     let joint = Vec3::X * from;
     let tail = scaly(
         painted(&tail, |p, n| paint((p + joint) / half, n)),
@@ -288,6 +347,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
         tail: 1.0,
         fork: 0.45,
         back_fin: 0.45,
+        iris: SILVER * 0.9,
     };
     match kind {
         Swimmer::Fry => fish(&shape(0.20, 0.11, 0.62), false, |_, n| {
@@ -307,6 +367,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
         Swimmer::Perch => fish(
             &Fish {
                 back_fin: 0.8,
+                iris: Vec3::new(0.55, 0.33, 0.06),
                 ..shape(0.33, 0.17, 0.62)
             },
             true,
@@ -323,6 +384,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
             &Fish {
                 back_fin: 0.55,
                 fork: 0.35,
+                iris: Vec3::new(0.45, 0.30, 0.10),
                 ..shape(0.33, 0.20, 0.64)
             },
             true,
@@ -331,6 +393,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
         Swimmer::Trout => fish(
             &Fish {
                 fork: 0.2,
+                iris: Vec3::new(0.50, 0.42, 0.20),
                 ..shape(0.22, 0.13, 0.62)
             },
             true,
@@ -350,6 +413,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
         Swimmer::Bream => fish(
             &Fish {
                 back_fin: 0.5,
+                iris: Vec3::new(0.48, 0.44, 0.28),
                 ..shape(0.42, 0.15, 0.64)
             },
             true,
@@ -363,6 +427,7 @@ pub(super) fn model(kind: Swimmer, coat: usize) -> Model {
             &Fish {
                 back_fin: 0.35,
                 fork: 0.3,
+                iris: Vec3::new(0.35, 0.28, 0.12),
                 ..shape(0.32, 0.17, 0.58)
             },
             true,
@@ -392,7 +457,7 @@ fn smooth(from: f32, to: f32, x: f32) -> f32 {
 
 /// Five fish of the reef: a banded one, a blue one, a yellow one, a clown and a parrot.
 fn reef_fish(coat: usize, long: f32) -> Model {
-    let deep = |high| Fish {
+    let deep = |high, iris: [f32; 3]| Fish {
         long,
         high,
         broad: 0.13,
@@ -400,26 +465,27 @@ fn reef_fish(coat: usize, long: f32) -> Model {
         tail: 0.8,
         fork: 0.3,
         back_fin: 0.55,
+        iris: Vec3::from(iris),
     };
     match coat % 5 {
-        0 => fish(&deep(0.62), true, |p, _| {
+        0 => fish(&deep(0.62, [0.55, 0.40, 0.10]), true, |p, _| {
             let bars = smooth(0.1, 0.3, (6.2 * p.x + 0.4).sin());
             let front = Vec3::new(0.70, 0.62, 0.10);
             WHITE.lerp(BLACK, bars).lerp(front, smooth(0.5, 0.8, p.x))
         }),
-        1 => fish(&deep(0.48), true, |p, _| {
+        1 => fish(&deep(0.48, [0.42, 0.36, 0.16]), true, |p, _| {
             let blue = Vec3::new(0.012, 0.07, 0.52);
             blue.lerp(Vec3::new(0.62, 0.50, 0.03), smooth(-0.55, -0.7, p.x))
         }),
-        2 => fish(&deep(0.60), true, |_, n| {
+        2 => fish(&deep(0.60, [0.50, 0.42, 0.22]), true, |_, n| {
             Vec3::new(0.72, 0.52, 0.02) * (0.85 + 0.15 * n.y)
         }),
-        3 => fish(&deep(0.40), true, |p, _| {
+        3 => fish(&deep(0.40, [0.66, 0.30, 0.04]), true, |p, _| {
             let white = [-0.55, 0.0, 0.52].map(|x: f32| bump((p.x - x) / 0.15));
             let white = smooth(0.3, 0.6, white.into_iter().fold(0.0, f32::max));
             Vec3::new(0.70, 0.17, 0.015).lerp(WHITE, white)
         }),
-        _ => fish(&deep(0.38), true, |p, n| {
+        _ => fish(&deep(0.38, [0.65, 0.25, 0.12]), true, |p, n| {
             let green = Vec3::new(0.02, 0.36, 0.27);
             let pink = Vec3::new(0.55, 0.16, 0.24);
             green.lerp(pink, 0.6 * smooth(0.0, -0.6, n.y + 2.0 * p.y))
@@ -443,6 +509,7 @@ fn lobe_fin(long: f32) -> Model {
             tail: 1.0,
             fork: -0.25,
             back_fin: 0.7,
+            iris: Vec3::new(0.34, 0.38, 0.20),
         },
         true,
         paint,
@@ -517,15 +584,17 @@ fn placoderm(long: f32) -> Model {
         let seam = seam.into_iter().fold(bump(q.z / 0.02), f32::max);
         shaded(Vec3::new(0.19, 0.11, 0.055), Vec3::new(0.40, 0.31, 0.19), n) * (1.0 - 0.6 * seam)
     });
-    let mut eyes = Builder::default();
     for side in [-1.0f32, 1.0] {
-        oval(
-            &mut eyes,
-            Vec3::new(0.80, 0.09, 0.225 * side) * half,
-            Vec3::splat(0.045 * half),
+        let (on, out) = (
+            Vec3::new(0.80, 0.09, 0.235 * side),
+            Vec3::new(0.45, 0.45, side),
+        );
+        let iris = Vec3::new(0.40, 0.30, 0.12);
+        add(
+            &mut body,
+            &eye(on * half, out.normalize(), 0.055 * half, iris),
         );
     }
-    add(&mut body, &painted(&eyes, |_, _| BLACK));
     let mut tail = Builder::default();
     profile(
         &mut tail,
@@ -1066,6 +1135,40 @@ mod tests {
             } else {
                 assert!(colours.iter().all(|c| c[3] <= 1.0), "{kind:?} shimmers");
             }
+        }
+    }
+
+    #[test]
+    fn a_fishs_eyes_lie_on_its_head_with_a_ring_round_the_pupil() {
+        let fish = Swimmer::ALL.into_iter().filter(|k| scales(*k).is_some());
+        for (kind, coat) in fish.flat_map(|k| (0..coats(k)).map(move |c| (k, c))) {
+            let body = model(kind, coat).body;
+            let (
+                Some(VertexAttributeValues::Float32x3(points)),
+                Some(VertexAttributeValues::Float32x3(normals)),
+                Some(VertexAttributeValues::Float32x4(colours)),
+            ) = (
+                body.attribute(Mesh::ATTRIBUTE_POSITION),
+                body.attribute(Mesh::ATTRIBUTE_NORMAL),
+                body.attribute(Mesh::ATTRIBUTE_COLOR),
+            )
+            else {
+                panic!("{kind:?}");
+            };
+            // Its eyes alone don't shimmer, its flanks fully.
+            let broad = |alpha: f32| {
+                let part = points.iter().zip(colours).filter(|(_, c)| c[3] == alpha);
+                part.map(|(p, _)| p[2].abs()).fold(0.0, f32::max)
+            };
+            assert!(broad(1.0) < broad(2.0), "{kind:?} {coat}'s eyes stick out");
+            let eyes = || {
+                let all = points.iter().zip(normals).zip(colours);
+                all.filter(|(_, c)| c[3] == 1.0)
+            };
+            assert!(eyes().all(|((p, n), _)| p[2] * n[2] > -1e-4 || n[2].abs() < 0.9));
+            let bright = |c: &[f32; 4]| c[0].max(c[1]).max(c[2]);
+            assert!(eyes().any(|(_, c)| bright(c) < 0.02), "{kind:?}'s pupils");
+            assert!(eyes().any(|(_, c)| bright(c) > 0.3), "{kind:?}'s rings");
         }
     }
 
