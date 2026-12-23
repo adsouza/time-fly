@@ -12,6 +12,14 @@ pub const CHASE_FLY_BELOW_CENTRE_DEG: f64 = 5.0;
 /// The chase view's look-down pitch at the region's start pitch (degrees):
 /// [`CHASE_FLY_BELOW_CENTRE_DEG`] shallower than [`CHASE_ELEVATION_DEG`].
 pub const CHASE_START_LOOK_DEG: f64 = CHASE_ELEVATION_DEG - CHASE_FLY_BELOW_CENTRE_DEG;
+/// The lowest a tilt of the view brings the region's eye outdoors (degrees above the fly's
+/// horizon): always a little above the fly, looking slightly down on it (owner, 2026-12-23).
+pub const CHASE_LOWEST_ELEVATION_DEG: f64 = 5.0;
+/// Looking up further than this (degrees above the horizontal), which only a roof allows, the
+/// region's eye sinks below the fly...
+pub const CHASE_SINK_FROM_DEG: f64 = 5.0;
+/// ...and this many degrees of tilt later it is back on the tilt's own circle round the fly.
+pub const CHASE_SINK_OVER_DEG: f64 = 20.0;
 /// The globe chase's look-down pitch at and below [`DIVE_ALTITUDE_KM`] (degrees), tuned so the
 /// ground under the fly fills at least the lower two-thirds of the frame there, landscape or
 /// portrait.
@@ -127,6 +135,30 @@ pub fn chase_pose_at(
     let look = look_pitch_deg.to_radians();
     let target = eye + fwd * reach - up * (reach * look.tan());
     ChasePose { eye, target, up }
+}
+
+/// The eye's elevation above the fly's horizon (degrees) that shows the fly
+/// [`CHASE_FLY_BELOW_CENTRE_DEG`] below the centre of a view looking `look_deg` below the
+/// horizontal: tilting the view swings the eye round the fly.
+pub fn orbit_elevation_deg(look_deg: f64) -> f64 {
+    look_deg + CHASE_FLY_BELOW_CENTRE_DEG
+}
+
+/// The region chase eye's elevation above the fly's horizon (degrees) for a view looking
+/// `look_deg` below the horizontal. The tilt moves the eye with the view
+/// ([`orbit_elevation_deg`]; [`CHASE_ELEVATION_DEG`] at the start look), so the fly keeps its
+/// place near the view's centre (owner, 2026-12-23), but outdoors the eye stays
+/// [`CHASE_LOWEST_ELEVATION_DEG`] above the fly: over the last of the tilt up the fly sinks to
+/// twice its usual distance below the centre. Only under a roof does the view tilt higher than
+/// [`CHASE_SINK_FROM_DEG`]; there the eye sinks below the fly and catches the tilt up again.
+/// Continuous, and never rising as the view tilts up.
+pub fn region_chase_elevation_deg(look_deg: f64) -> f64 {
+    // What keeps the eye up outdoors, at most what the outdoor limit of the tilt takes; past
+    // that it goes again.
+    let outdoors = look_deg.max(-CHASE_SINK_FROM_DEG);
+    let kept_up = (CHASE_LOWEST_ELEVATION_DEG - orbit_elevation_deg(outdoors)).max(0.0);
+    let sunk = ((-look_deg - CHASE_SINK_FROM_DEG) / CHASE_SINK_OVER_DEG).clamp(0.0, 1.0);
+    orbit_elevation_deg(look_deg) + kept_up * (1.0 - sunk)
 }
 
 /// How far the globe chase's framing has gone from the dive's to the top's at `altitude_km`: 0
@@ -417,6 +449,36 @@ mod tests {
             let s = region_fly_scale(chase_distance_m(agl), vfov, agl);
             assert!(s >= last, "{agl}: {s} < {last}");
             last = s;
+        }
+    }
+
+    #[test]
+    fn a_tilt_swings_the_region_eye_round_the_fly() {
+        // The start look keeps the start's eye.
+        let start = region_chase_elevation_deg(CHASE_START_LOOK_DEG);
+        assert!((start - CHASE_ELEVATION_DEG).abs() < 1e-12, "{start}");
+        let mut last = f64::INFINITY;
+        for k in 0..=1_300 {
+            let look = 55.0 - f64::from(k) * 0.1;
+            let elevation = region_chase_elevation_deg(look);
+            // The eye follows the tilt without a jump.
+            assert!(elevation <= last, "{look}: {last} -> {elevation}");
+            assert!(
+                k == 0 || last - elevation < 0.3,
+                "{look}: {last} -> {elevation}"
+            );
+            last = elevation;
+            // The fly stays near the view's centre, a little below it.
+            let below = elevation - look;
+            let most = 2.0 * CHASE_FLY_BELOW_CENTRE_DEG;
+            assert!(
+                (CHASE_FLY_BELOW_CENTRE_DEG - 1e-9..=most + 1e-9).contains(&below),
+                "{look}: {below}"
+            );
+            // Outdoors the eye never sinks to the fly's level.
+            if look >= -CHASE_SINK_FROM_DEG {
+                assert!(elevation >= CHASE_LOWEST_ELEVATION_DEG - 1e-9, "{look}");
+            }
         }
     }
 

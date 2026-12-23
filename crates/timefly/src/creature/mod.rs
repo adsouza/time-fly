@@ -889,11 +889,11 @@ mod tests {
     const MIN_VIEW_DEG: f32 = 10.0;
 
     /// Checks the wings are never edge-on to an eye in the direction `behind` from the fly (in
-    /// the fly's heading frame: `−z` forward, `+y` up), at every pitch (a full-speed descent is
-    /// the steepest, nose down `MAX_PITCH_DEG`), bank, swing of the eye to either side (the
+    /// the fly's heading frame: `−z` forward, `+y` up), at every pitch to `pitch_deg` (a full-speed
+    /// descent is the steepest, nose down `MAX_PITCH_DEG`), bank, swing of the eye to either side (the
     /// chase eye glides, so in turns it swings a little off behind) and point of the stroke.
     /// `Err` names the first failure.
-    fn wings_never_edge_on_from(behind: Vec3) -> Result<(), String> {
+    fn wings_never_edge_on_from(behind: Vec3, pitch_deg: f32) -> Result<(), String> {
         // The chase eye glides, so in turns it swings a little to either side of behind.
         const SWING_DEG: i32 = 10;
         const STROKE_SAMPLES: usize = 40;
@@ -917,7 +917,7 @@ mod tests {
                 .step_by(step)
                 .map(|d| (d as f32).to_radians())
         };
-        for pitch_rad in degrees(MAX_PITCH_DEG, 2) {
+        for pitch_rad in degrees(pitch_deg, 2) {
             for bank_rad in degrees(MAX_BANK_DEG, 4) {
                 for swing in degrees(SWING_DEG as f32, 5) {
                     let eye = Quat::from_rotation_y(swing) * behind;
@@ -982,10 +982,11 @@ mod tests {
     fn the_wings_never_lie_edge_on_to_the_chase_view() {
         use bevy::math::DVec3;
         use timefly_core::flight::altitudes::CHASE_MIN_DISTANCE_M;
-        use timefly_core::flight::chase::{CHASE_START_LOOK_DEG, chase_pose};
+        use timefly_core::flight::chase::{
+            CHASE_LOWEST_ELEVATION_DEG, CHASE_START_LOOK_DEG, chase_pose,
+        };
         // The fly heading −z from the origin; the region's chase eye behind it, raised
-        // CHASE_ELEVATION_DEG above its horizon whatever the drag (the look pitch moves only
-        // the target).
+        // CHASE_ELEVATION_DEG above its horizon at the start look.
         let chase = chase_pose(
             DVec3::ZERO,
             DVec3::NEG_Z,
@@ -994,8 +995,18 @@ mod tests {
             CHASE_START_LOOK_DEG,
             CHASE_MIN_DISTANCE_M,
         );
-        if let Err(e) = wings_never_edge_on_from(chase.eye.normalize().as_vec3()) {
+        if let Err(e) = wings_never_edge_on_from(chase.eye.normalize().as_vec3(), MAX_PITCH_DEG) {
             panic!("region: {e}");
+        }
+        // A tilt of the view moves the eye too. In level flight the wings show from all of it, the
+        // lowest eye included; only a full-speed descent seen with the view tilted up is thinner.
+        let mut elevation = CHASE_LOWEST_ELEVATION_DEG as f32;
+        while elevation <= 50.0 {
+            let (sin, cos) = elevation.to_radians().sin_cos();
+            if let Err(e) = wings_never_edge_on_from(Vec3::new(0.0, sin, cos), 0.0) {
+                panic!("region, eye {elevation}° up: {e}");
+            }
+            elevation += 5.0;
         }
     }
 
@@ -1004,8 +1015,8 @@ mod tests {
         use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
         use timefly_core::flight::chase::{globe_chase_pose, globe_look_offset_range};
         use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
-        // On the globe the drag raises and lowers the eye itself (the region's eye stays at
-        // CHASE_ELEVATION_DEG): every altitude from the floor to the top, every drag offset
+        // On the globe the drag raises and lowers the eye itself (in a
+        // region too, from CHASE_ELEVATION_DEG): every altitude from the floor to the top, every drag offset
         // across its range there and past it (the pose clamps). The eye's direction from the
         // fly depends only on its elevation, so each whole degree of it is checked once.
         let mut checked = std::collections::BTreeMap::new();
@@ -1042,7 +1053,7 @@ mod tests {
         );
         assert!(highest >= 45, "{highest}");
         for (elevation, (alt, offset, behind)) in checked {
-            if let Err(e) = wings_never_edge_on_from(behind) {
+            if let Err(e) = wings_never_edge_on_from(behind, MAX_PITCH_DEG) {
                 panic!("globe, eye {elevation}° up ({alt:.0} km, drag {offset:.1}°): {e}");
             }
         }

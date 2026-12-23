@@ -231,14 +231,15 @@ pub struct FlyInput {
     pub indoors: bool,
 }
 
-/// The chase camera's look-down pitch stays within this margin of the view's edge, so the fly
-/// (seen [`CHASE_ELEVATION_DEG`] below the horizontal) never leaves the frame.
+/// The chase camera's look-down pitch stays within this margin of what would show the fly at the
+/// view's edge from an eye [`CHASE_ELEVATION_DEG`] above it. The eye swings round the fly with the
+/// view ([`region_chase_elevation_deg`](timefly_core::flight::chase::region_chase_elevation_deg)),
+/// which keeps it near the centre; this holds it in the frame where the ground keeps the eye up.
 pub const CHASE_LOOK_MARGIN_DEG: f64 = 5.0;
-/// The shallowest chase look (degrees below the horizontal; negative looks up): the fly stays
-/// [`CHASE_LOOK_MARGIN_DEG`] inside the bottom of the frame.
+/// The shallowest chase look outdoors (degrees below the horizontal; negative looks up): 5° up.
 pub const CHASE_LOOK_MIN_DEG: f64 =
     CHASE_ELEVATION_DEG - (REGION_FOV_DEG as f64 / 2.0 - CHASE_LOOK_MARGIN_DEG);
-/// The steepest chase look: the fly stays [`CHASE_LOOK_MARGIN_DEG`] inside the top of the frame.
+/// The steepest chase look: 45° down.
 pub const CHASE_LOOK_MAX_DEG: f64 =
     CHASE_ELEVATION_DEG + (REGION_FOV_DEG as f64 / 2.0 - CHASE_LOOK_MARGIN_DEG);
 /// The shallowest chase look under a roof (Tony, 2026-12-22): 75° up, so a vault right overhead
