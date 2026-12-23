@@ -185,6 +185,7 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("chibchan", "Chibchan stone, cane and thatch"),
     ("metro", "Present-day towns"),
     ("metro-dense", "Present-day dense cities"),
+    ("venetian-plaster", "Venice's plastered houses"),
     ("malagasy-highland", "Malagasy highland earth and timber"),
     ("malagasy-highland-brick", "Malagasy highland brick"),
     ("malagasy-east", "Malagasy east coast palm on piles"),

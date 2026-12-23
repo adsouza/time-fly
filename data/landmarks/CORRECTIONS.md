@@ -1506,3 +1506,118 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * **Ajanta, Bawbawgyi, Rani-ki-Vav, Batasia Loop, Khao Khlang Nok, the Plain of Jars and Ban Chiang** had bright lawns with straight edges. Their ground now has the colour of the land round them.
 * **Las Médulas**: the bare earth lies round the peaks alone, and the floor of the woods has the colour of the hills outside.
 * **Dholavira**: the ground meets the city's foot at once, with no block under it.
+
+### Haew Narok Falls (rank 1445)
+
+* Only the first and tallest of the three drops is drawn. The gorge ends at a wall where the river really goes on down.
+* The gorge's shape and the pools are guesses.
+
+### Pala-U Falls (rank 1446)
+
+* Four steps are drawn out of eleven or more.
+* Their heights are guesses.
+
+### Kaas Plateau (rank 1447)
+
+* The flowers are shown at every date. They really bloom from August to early October.
+* Where each kind grows is a guess.
+
+### Kasara Durbar (rank 1448)
+
+* The year it was built, 1940, is a guess. No source we found gives one.
+* Its heights, its roof and the hunters' tents are guesses.
+
+### Shangchul Mahadev Temple (rank 1449)
+
+* Its age isn't known. It is drawn from 1800.
+* The storeys' heights and the windows are guesses.
+
+### Salt Lick, Huai Kha Khaeng (rank 1450)
+
+* The lick stands for several in the sanctuary. Its place, near the sanctuary's offices, its shape and its size are guesses.
+* The watchtower's year and height are guesses.
+
+### Giant Flowers, Kerinci Seblat (rank 1451)
+
+* One made-up glade stands for the places in these hills where the flowers bloom.
+* Both are drawn open at once, at every date. Each is really open for only a few days.
+
+### Dragon Walk, Rinca (rank 1452)
+
+* The jetty and the southern arm of the walk are left out.
+* The walk's height, about 2 m, is from press reports. The halls' heights are guesses.
+
+### Carstensz Glacier (rank 1453)
+
+* The mountain is far simpler and gentler than the real one.
+* How far this one glacier reached in 1623, 1936 and 1988 is worked out from figures for all the ice on the mountain.
+* The game's ground stands about 600 m too low there.
+
+### Pygmy Forest, Mount Hamiguitan (rank 1454)
+
+* Every tree and every pitcher plant is made up.
+* The game's ground stands about 500 m too low there.
+
+### Nine-Storey Tower, Mogao Caves (rank 1455)
+
+* Which caves were dug first is not known in detail. Each small cave's place is a guess.
+* The towers of four, five and seven storeys are drawn as smaller versions of today's.
+* The concrete walks of the 1960s are drawn from 1935.
+* The cliff stands on the game's ground, which is about 60 m too high there.
+
+### Fengxian Shrine, Longmen Grottoes (rank 1456)
+
+* The shrine's exact place on the hill is right only to some tens of metres.
+* The small caves and the stairs are guesses.
+
+### Cave 20, Yungang Grottoes (rank 1457)
+
+* When its front wall fell isn't known. It is drawn open from 1060.
+* The wall and the colours of the first stage are guesses. So are the small caves to the west.
+
+### Great Buddha Bend, Baodingshan (rank 1458)
+
+* About a dozen of the thirty-one scenes are drawn, in their real order.
+* The small figures are made up. The cliff is simpler than the real one.
+
+### White Pagoda, Tayuan Temple (rank 1459)
+
+* Sources disagree about its height: about 50 m, or 75 m. It is drawn 56 m high.
+* Its first shape of 1302 is drawn as today's. The rebuilding of 1582 is left out.
+
+### East Hall, Foguang Temple (rank 1460)
+
+* The rooms in front of the terrace are newer than 1137, but are drawn from then.
+* The other small halls of the temple are left out.
+
+### Golden Hall, Wudang Mountains (rank 1461)
+
+* The peak is simpler than the real one.
+* The game's ground is about 280 m too low there, so the summit stands at about 1,330 m instead of 1,612 m.
+* The wall of 1419 is drawn from 1416.
+
+### South Gate to Heaven, Mount Tai (rank 1462)
+
+* The slope and its stairs are simpler than the real ones.
+* The game's ground is about 360 m too low there.
+
+### Songyue Pagoda (rank 1463)
+
+* Its height is drawn as 37.6 m. Other sources say about 40 m.
+* The temple round it is left out.
+
+### Gaocheng Observatory (rank 1464)
+
+* The mast on the first tower and the course of the stairs are guesses.
+* The other halls are left out.
+
+### Pagoda Forest, Shaolin Temple (rank 1465)
+
+* Each tower's place, size and kind is made up. Only the number at each date is from a count.
+* Counts differ: 230, 241 and more. Towers lost since they were built are not drawn.
+
+### Fish Mouth, Dujiangyan (rank 1466)
+
+* The bank's shape is today's at every date.
+* The bridge's piers are guesses. Its steel ropes are of the 1970s, but are drawn from 1936.
+* The Flying Sand Weir and the Bottle-Neck Channel are left out.

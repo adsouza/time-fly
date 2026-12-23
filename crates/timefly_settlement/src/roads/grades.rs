@@ -16,6 +16,8 @@ pub const PATH_GRADE: f64 = 0.18;
 const HALO: f64 = 51. / GRADE + 2.;
 const ROAD_LIFT: f64 = 6.4;
 const PATH_LIFT: f64 = 3.2;
+/// A stepped footbridge's lift (m) over a street of Venice: a boat's height over the water.
+const STEPPED_LIFT: f64 = 2.0;
 const ROAD_RISE: f32 = 0.23;
 const PATH_ROAD_RISE: f32 = 0.19;
 
@@ -76,6 +78,8 @@ struct Edge {
     colour: [u8; 3],
     crossing: u8,
     path: bool,
+    /// A footway of low stepped bridges ([`super::STEPPED_PATH`]): houses stand against them.
+    stepped: bool,
     clearance: Clearance,
     /// A present-day street's kerbs (none on a path, bridge, tunnel or earlier road).
     kerbs: Option<street_detail::Kerbs>,
@@ -146,6 +150,7 @@ impl Network {
         if road.crossing != 3 {
             let lift = match (road.crossing, road.path) {
                 (1, 0) => ROAD_LIFT,
+                (1, super::STEPPED_PATH) => STEPPED_LIFT,
                 (1, _) => PATH_LIFT,
                 _ => 0.,
             };
@@ -175,6 +180,7 @@ impl Network {
             colour,
             crossing: road.crossing,
             path: road.path != 0,
+            stepped: road.path == super::STEPPED_PATH,
             clearance,
             kerbs,
             one_way,
@@ -749,7 +755,7 @@ impl Drawn<'_> {
             let levels = Arc::make_mut(&mut survey.freeway_levels);
             levels.insert_with(tri1, -lift);
             levels.insert_with(tri2, -lift);
-            if lift > 0.3 {
+            if lift > 0.3 && !self.edge.stepped {
                 let viaducts = Arc::make_mut(&mut survey.viaduct_levels);
                 viaducts.insert_with(tri1, lift);
                 viaducts.insert_with(tri2, lift);
@@ -1001,6 +1007,7 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
             colour: [159, 134, 104],
             crossing: 0,
             path: true,
+            stepped: false,
             clearance: Clearance::default(),
             kerbs: None,
             one_way: None,
@@ -1035,6 +1042,7 @@ fn level_ways_end_on_the_ground_not_on_a_deck() {
                 colour: [159, 134, 104],
                 crossing: 0,
                 path,
+                stepped: false,
                 clearance: Clearance::default(),
                 kerbs: None,
                 one_way: None,

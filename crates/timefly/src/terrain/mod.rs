@@ -334,10 +334,12 @@ struct PatchCache {
     holes: Option<(u64, [Vec4; 2 * MOUTHS])>,
     /// Whether each selected patch has a hole in it ([`holes`]).
     open: Vec<bool>,
-    /// The region's ground marks and painted canals' water, made once per region.
+    /// The region's ground marks and painted canals' water, made once per region, and whether
+    /// those canals are a lagoon city's.
     mark_list: Option<(
         timefly_core::region::grid::RegionSpec,
         Vec<timefly_core::landmarks::marks::Mark>,
+        bool,
     )>,
 }
 
@@ -361,18 +363,21 @@ fn mark_list_for(
     cached: &mut Option<(
         timefly_core::region::grid::RegionSpec,
         Vec<timefly_core::landmarks::marks::Mark>,
+        bool,
     )>,
     spec: timefly_core::region::grid::RegionSpec,
-) -> &[timefly_core::landmarks::marks::Mark] {
-    if cached.as_ref().is_none_or(|(s, _)| *s != spec) {
+) -> (&[timefly_core::landmarks::marks::Mark], bool) {
+    if cached.as_ref().is_none_or(|(s, ..)| *s != spec) {
+        use timefly_core::landmarks::canals;
         let mut list = timefly_core::landmarks::marks::for_region(&spec);
-        list.extend(timefly_core::landmarks::canals::water_marks(
-            &timefly_core::landmarks::canals::for_region(crate::region::canals::courses(), &spec),
-        ));
+        let pieces = canals::for_region(crate::region::canals::courses(), &spec);
+        list.extend(canals::water_marks(&pieces));
         list.extend(timefly_core::landmarks::waterways::for_region(&spec).marks());
-        *cached = Some((spec, list));
+        *cached = Some((spec, list, canals::in_lagoon(&pieces)));
     }
-    cached.as_ref().map_or(&[][..], |(_, l)| &l[..])
+    cached
+        .as_ref()
+        .map_or((&[][..], false), |(_, l, lagoon)| (&l[..], *lagoon))
 }
 
 /// Reports patches past the pool once.
@@ -1337,8 +1342,9 @@ fn update_patches(
             }
             if marks_changed {
                 let spec = scene.grid.spec;
-                let list = mark_list_for(&mut cached.mark_list, spec);
-                let written = marks::mark_slots_at(list, DVec2::from(mark_focus));
+                let (list, lagoon) = mark_list_for(&mut cached.mark_list, spec);
+                let mut written = marks::mark_slots_at(list, DVec2::from(mark_focus));
+                marks::set_lagoon(&mut written, lagoon);
                 data[mark_section.clone()].copy_from_slice(bytemuck::cast_slice(&written));
                 cached.marks = Some((spec, mark_focus));
                 if let Some(changes) = &mut changes {

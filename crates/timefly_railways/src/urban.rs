@@ -14,7 +14,17 @@ pub enum Style {
     Earth,
     Monorail,
     Suspended,
+    /// An early elevated railway: one row of iron columns under each track, standing in the
+    /// street it runs along.
+    Elevated,
 }
+
+/// How far an early elevated railway's rails ran above the street (m). New York's 1867 charter
+/// asked for 14 ft (4.3 m) clear above the pavement, under a deck 1.7 m deep.
+const ELEVATED_RISE_M: f32 = 6.;
+/// How far above the pavement (m) a road no longer counts as the street an elevated railway's
+/// columns stand in.
+const STREET_M: f32 = 1.5;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Survey {
@@ -27,6 +37,12 @@ impl Survey {
     pub const GROUND: Self = Self {
         style: Style::Ground,
         rise: [0.; 2],
+        clearance: super::Clearance::EMPTY,
+    };
+
+    pub const ELEVATED: Self = Self {
+        style: Style::Elevated,
+        rise: [ELEVATED_RISE_M; 2],
         clearance: super::Clearance::EMPTY,
     };
 
@@ -96,6 +112,23 @@ const IRON: [f32; 3] = [0.119, 0.092, 0.078];
 const RUST: [f32; 3] = [0.255, 0.129, 0.072];
 const CONCRETE: [f32; 3] = [0.45, 0.43, 0.38];
 const BRICK: [f32; 3] = [0.44, 0.128, 0.062];
+const GRANITE: [f32; 3] = [0.27, 0.26, 0.24];
+
+/// The width of the granite footing under an elevated railway's column, and how far it stands
+/// out of the street or the ground (m).
+const FOOTING_M: f32 = 1.2;
+const FOOTING_KERB_M: f32 = 0.1;
+/// How far a column may stand to the side of its track (m), and the steps it is tried in.
+const COLUMN_SHIFTS: i32 = 6;
+const COLUMN_SHIFT_M: f32 = 0.15;
+
+/// Where an elevated railway's column stands: how far to the side of its track, and how high
+/// the street under it is above the ground (m).
+#[derive(Clone, Copy, Default)]
+pub(super) struct Foot {
+    aside: f32,
+    street: f32,
+}
 
 #[derive(Clone, Copy)]
 pub struct Span {
@@ -219,9 +252,68 @@ impl Span {
             Style::Steel => 2.6,
             Style::Suspended => 2.4,
             Style::Monorail => 1.2,
+            // The footing's corners.
+            Style::Elevated => 0.85,
             _ => 2.2,
         }
     }
+
+    /// Whether a road face passes under this span as the street its columns stand in: along
+    /// the line, at the foot of a column under rails at `top`. A street that crosses the line
+    /// stays open. A road face's first two corners run along the road.
+    pub(super) fn street(&self, top: f32, rise: f32, face: &[Vec3; 4]) -> bool {
+        let along = |v: Vec3| v.xz().normalize_or_zero();
+        let level = (face[0].y + face[1].y + face[2].y + face[3].y) * 0.25;
+        self.style == Style::Elevated
+            && along(face[1] - face[0]).dot(along(self.b - self.a)).abs() > 0.7
+            && level < top - rise + STREET_M
+    }
+
+    /// Where the column under rails at `top` stands. A street's surface lies a little above the
+    /// ground beside it, so a footing across the street's edge would be cut by it: the column
+    /// stands far enough aside to be wholly on the street or wholly off it.
+    pub(super) fn foot(&self, top: Vec3, rise: f32, roads: &[&[[Vec3; 4]]]) -> Foot {
+        let streets: Vec<_> = roads
+            .iter()
+            .flat_map(|faces| faces.iter())
+            .filter(|face| self.street(top.y, rise, face))
+            .collect();
+        let along = (self.b - self.a).normalize_or_zero();
+        let level = |p: Vec3| {
+            let on = streets.iter().filter_map(|face| level_at(face, p));
+            on.fold(None, |high: Option<f32>, y| {
+                Some(high.map_or(y, |h| h.max(y)))
+            })
+        };
+        let stand = |aside: f32| {
+            let half = FOOTING_M * 0.5;
+            let corners = [(-1., -1.), (-1., 1.), (1., 1.), (1., -1.), (0., 0.)]
+                .map(|(u, v)| level(top + self.side * (aside + u * half) + along * (v * half)));
+            let on = corners.iter().flatten().count();
+            (on == 0 || on == corners.len()).then(|| Foot {
+                aside,
+                street: corners
+                    .iter()
+                    .flatten()
+                    .fold(0., |high, y| f32::max(high, y - (top.y - rise))),
+            })
+        };
+        (0..=COLUMN_SHIFTS)
+            .flat_map(|i| [i, -i])
+            .find_map(|i| stand(i as f32 * COLUMN_SHIFT_M))
+            .unwrap_or_default()
+    }
+}
+
+/// The height of a road face at `p` in plan, if it reaches there.
+fn level_at(&[a, b, c, d]: &[Vec3; 4], p: Vec3) -> Option<f32> {
+    [[a, b, c], [a, c, d]].into_iter().find_map(|[a, b, c]| {
+        let (u, v, w) = ((b - a).xz(), (c - a).xz(), (p - a).xz());
+        let area = u.perp_dot(v);
+        let (s, t) = (w.perp_dot(v) / area, u.perp_dot(w) / area);
+        (area.abs() > 1e-6 && s >= 0. && t >= 0. && s + t <= 1.)
+            .then_some(a.y + (b.y - a.y) * s + (c.y - a.y) * t)
+    })
 }
 
 impl Structure {
@@ -305,9 +397,9 @@ impl Structure {
             }
             return;
         }
-        let steel = style == Style::Steel;
+        let steel = matches!(style, Style::Steel | Style::Elevated);
         let color = match style {
-            Style::Steel => IRON,
+            Style::Steel | Style::Elevated => IRON,
             Style::Brick => BRICK,
             _ => CONCRETE,
         };
@@ -363,7 +455,8 @@ impl Structure {
         }
     }
 
-    pub(super) fn urban_support(&mut self, support: &Support, arch: bool) {
+    /// `foot` is where an elevated railway's column stands.
+    pub(super) fn urban_support(&mut self, support: &Support, arch: bool, foot: Foot) {
         let Span {
             a,
             b,
@@ -399,6 +492,8 @@ impl Structure {
         } else if style == Style::Monorail {
             self.beam(a - y * (ha + 2.), a - y * 1.55, side, 1.1, 1.2, CONCRETE);
             self.beam(a - y * 1.85, a - y * 1.45, side, 1.8, 1.5, CONCRETE);
+        } else if style == Style::Elevated {
+            self.street_column(a, along, side, ha, foot, near);
         } else if arch {
             self.arch(a, b, side, rise);
         } else {
@@ -438,6 +533,57 @@ impl Structure {
                 let width = if style == Style::Brick { 4.1 } else { 1.4 };
                 self.beam(foot, a - y, side, width, 1.4, color);
                 self.beam(a - y * 1.83, a - y * 0.78, side, 3.96, 1.7, color);
+            }
+        }
+    }
+
+    /// A single iron column under the track, on a square foot over a granite footing, its head
+    /// flaring out to the girders on both sides and along the track. The rails run `rise` above
+    /// the ground.
+    fn street_column(
+        &mut self,
+        top: Vec3,
+        along: Vec3,
+        side: Vec3,
+        rise: f32,
+        foot: Foot,
+        near: bool,
+    ) {
+        let y = Vec3::Y;
+        let head = top + side * foot.aside;
+        let ground = head - y * rise;
+        self.beam(ground - y * 3., head - y * 1.2, side, 0.42, 0.42, IRON);
+        self.beam(
+            top - side * 2.14 - y * 1.4,
+            top + side * 2.14 - y * 1.4,
+            along,
+            0.4,
+            0.44,
+            IRON,
+        );
+        if !near {
+            return;
+        }
+        let footing = ground + y * (foot.street + FOOTING_KERB_M);
+        self.beam(
+            ground - y * 0.5,
+            footing,
+            side,
+            FOOTING_M,
+            FOOTING_M,
+            GRANITE,
+        );
+        self.beam(footing, footing + y * 0.55, side, 0.74, 0.74, IRON);
+        let neck = head - y * 2.9;
+        for sign in [-1., 1.] {
+            for (reach, across) in [
+                (side * (1.9 - foot.aside * sign), along),
+                (along * 1.6, side),
+            ] {
+                // Two straights stand in for the bracket's curve.
+                let knee = head + reach * (sign * 0.4) - y * 2.0;
+                self.beam(neck, knee, across, 0.2, 0.24, RUST);
+                self.beam(knee, head + reach * sign - y * 1.4, across, 0.2, 0.24, RUST);
             }
         }
     }

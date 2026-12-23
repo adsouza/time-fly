@@ -94,6 +94,14 @@ island uses `footprint_blocks` with its whole shore as one `seawall` outline
 outline) stands from 1998, when the airport closed: until then the airport grades its own strip
 (`aviation`, at the 1991 stop), and the terrain drew what is left of it as two oval islets.
 
+A small island that carries buildings uses `narrow_island`: its shore, the height of its level ground
+and a sea wall or a beach. The core reads the same shore, so surveyed buildings on it stand at that
+height (`Works::island_ground_m`), and ships keep off it. Ellis Island has a stage for each time it
+was enlarged, from 3.3 acres to 27.5. Keep the ground at least 2.5 m up: the sea is drawn 1 m or more
+nearer the eye than it is, and at 1.2 m it covered part of the lawn. Such an island also needs a piece in
+`../hydrology/made_land.json` made in 9999, which keeps the terrain under it open water: otherwise
+the texels that do fall on it come up through its lawns.
+
 ## Lighthouses
 
 [`lighthouses/`](lighthouses/) holds the lights of the English and Welsh coasts from the Middle Ages
@@ -1157,3 +1165,18 @@ cathedral of Vigan and the bandstand of the Singapore Botanic Gardens. The model
 [`world/nusantara/`](../../crates/timefly_landmarks/src/world/nusantara/mod.rs). Raised ground shapes the hills round both
 caves, and the fly can go into each. George Town's shore is cut from the map (`penang` in
 [`islands.json`](../hydrology/islands.json)).
+
+**Forests of South and Southeast Asia (ranks 1445 to 1454)** is the twenty-first group: the falls of Haew Narok and
+Pala-U, the flowers of the Kaas plateau, Kasara Durbar at Chitwan, the temple of Shangchul Mahadev at Shangarh, a salt
+lick at Huai Kha Khaeng, giant flowers at Kerinci Seblat, the dragon walk on Rinca, the Carstensz Glacier and the pygmy
+forest of Mount Hamiguitan. The models are in
+[`world/rain_forest/`](../../crates/timefly_landmarks/src/world/rain_forest/mod.rs). Both falls are cut into the ground
+and their water moves (`Finish::Falls`). The glacier shrinks from stop to stop.
+
+**Cave temples and holy mountains of China (ranks 1455 to 1466)** is the twenty-second group: the nine-storey tower of
+the Mogao caves, the Fengxian shrine at Longmen, Cave 20 at Yungang, Great Buddha Bend at Baodingshan, two temples of
+Mount Wutai, the Golden Hall on Wudang, the South Gate to Heaven on Mount Tai, the pagoda of Songyue, the observatory at
+Gaocheng, Shaolin's Pagoda Forest and the Fish Mouth at Dujiangyan. The models are in
+[`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs); its carved figures are one shape
+(`colossus.rs`) in four poses. The Min is held on its mapped course beside the Fish Mouth
+([`surveyed_reaches.json`](../hydrology/surveyed_reaches.json)).

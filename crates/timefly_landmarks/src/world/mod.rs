@@ -23,6 +23,7 @@ mod cairo;
 mod campuses;
 mod caral;
 mod catalhoyuk;
+mod china;
 mod churches;
 mod city;
 mod colleges;
@@ -73,6 +74,7 @@ mod nusantara;
 mod old_timers;
 mod parks;
 mod persia;
+mod rain_forest;
 mod rajput;
 mod registan;
 mod reichstag;
@@ -381,6 +383,8 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| khmer_cham::build(s, id))
         .or_else(|| siam_viet::build(s, id))
         .or_else(|| nusantara::build(s, id))
+        .or_else(|| rain_forest::build(s, id))
+        .or_else(|| china::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }

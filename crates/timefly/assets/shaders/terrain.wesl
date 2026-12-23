@@ -37,7 +37,7 @@
 //   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
-    TAP_RIBBON_NONE_M, TerrainBuffer, TerrainLook, TerrainParams, across_span_m, blended_height,
+    TAP_RIBBON_NONE_M, TerrainBuffer, TerrainLook, TerrainParams, across_span_m, beside_gorge_water, blended_height,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, lit_height,
     origin_local, strata_datum, strata_rock, strata_terrace, strata_wander, strata_wander_gradient,
     strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares,
@@ -260,6 +260,9 @@ const TOWN_MAIN_STREET_M: f32 = 14.0;
 // Horizontal reach of the OHM solid chunks (settlement::survey).
 const SURVEY_MESH_M: f32 = 3200.0;
 const SURVEY_CHUNK_M: f32 = 400.0;
+// The distance (m) over which a pooled skyline piece's roof is painted under it: nearer, the
+// entity pool always holds the piece itself.
+const POOLED_ROOF_FADE_M: vec2<f32> = vec2<f32>(500.0, 900.0);
 const TOWN_BUILT: vec2<f32> = vec2<f32>(0.18, 0.5);
 // A mapped roof cell's paved flag (`mapped_roofs::PAVED`).
 const MAPPED_PAVED: u32 = 0x40000000u;
@@ -457,6 +460,14 @@ const MARK_STRENGTH: f32 = 0.85;
 // A painted canal's water (`timefly_core::landmarks::canals::water_marks`): the dark, faintly
 // green water of Amsterdam's grachten and Venice's rii; and its quays' stone edges.
 const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
+// A lagoon city's canals (the section's first slot, cells.z 1), which run into the lagoon's own
+// turquoise water: its jade green.
+const LAGOON_WATER: vec3<f32> = vec3<f32>(0.05, 0.30, 0.29);
+// The least half-width (m) of a painted canal that the water dug under a bridge stands for.
+const DUG_CANAL_HALF_M: f32 = 12.0;
+// How far (m) past the end of a dug stretch the paint keeps off: over its bends' outer corners,
+// but short of its rounded ends, so that the painted canal runs into it.
+const DUG_CANAL_PAST_M: f32 = 10.0;
 const CANAL_QUAY: vec3<f32> = vec3<f32>(0.30, 0.28, 0.25);
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
 // shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
@@ -1212,8 +1223,10 @@ struct Fields {
 // z its quays' stone edges (cells.y wide past the water), w exposed chalk (cells.w 3).
 // A line thinner than the pixel shows
 // as its share of it, so a figure or a canal fades rather than shimmers with range
-// (`crate::terrain::marks::covers_at` mirrors it).
-fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec4<f32> {
+// (`crate::terrain::marks::covers_at` mirrors it, but for `dug`). Where real water is `dug` for a
+// bridge, a canal as wide as it isn't painted too: it showed past the quays as a green stripe
+// (the Rialto, 2026-12-23). The narrow ones that run into it still are.
+fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> vec4<f32> {
     let head = terrain.patches[MARK_SLOT];
     if head.cells.x == 0u {
         return vec4<f32>(0.0);
@@ -1253,6 +1266,7 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec4<f32> {
             let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
             let d = length(xz - (a + e * t));
             let half = mix(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.z), t);
+            if dug && half > DUG_CANAL_HALF_M { continue; }
             let outer = half + bitcast<f32>(m.cells.y);
             let water = clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0);
             let edge = clamp((outer + aa - d) / (2.0 * aa), 0.0, 1.0) * min(outer / aa, 1.0);
@@ -2677,6 +2691,13 @@ fn paint(
         var urban = mix(smoothstep(TOWN_BUILT.x - 0.12, TOWN_BUILT.x, lu.z),
             smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z), paved);
         var substrate = mix(garden_ground, mix(TRACK, METRO_STREET, look.plants.w), paved);
+        // A district paved with stone (cobbles, setts, slabs) is paved so up to its houses' walls,
+        // not to the edge of their 12 m cells.
+        let stones = (district.street_code & 0xfu) >= 1u && (district.street_code & 0xfu) <= 3u;
+        if stones && near > 0.0 {
+            let stone_ground = city_ground(xz, district.street_code, district.paved_inside_m, district.paved_uv, footprint);
+            substrate = mix(substrate, stone_ground, near * paved);
+        }
         // Only a laid garden district: a surveyed skyline's far blocks (Manhattan from across
         // the river) keep their paved substrate in a garden-suburb region. Its close-set cells
         // too: one big roof passes the share by itself, and stood on a jagged dark patch in the
@@ -2695,7 +2716,10 @@ fn paint(
             // Pooled, mapped skyline pieces retain a footprint when their entity is capped.
             let diagonal = SURVEY_CHUNK_M * sqrt(2.0);
             let fade = smoothstep(SURVEY_MESH_M - diagonal, SURVEY_MESH_M - 0.5 * diagonal, range);
-            let far = select(fade, 1.0, (mapped & 0x20000000u) != 0u);
+            // Not where the houses themselves stand near the eye: their 3 m samples came out from
+            // under the walls as red steps on the paving (Venice, 2026-12-23).
+            let pooled = smoothstep(POOLED_ROOF_FADE_M.x, POOLED_ROOF_FADE_M.y, range);
+            let far = select(fade, max(fade, pooled), (mapped & 0x20000000u) != 0u);
             let sub = vec2<u32>(floor(fract(xz / 12.0) * 4.0));
             let roof_sample = f32((mask >> (sub.y * 4u + sub.x)) & 1u);
             let coverage = mix(roof_sample, f32(countOneBits(mask)) / 16.0, smoothstep(2.0, 12.0, footprint));
@@ -2782,7 +2806,7 @@ fn paint(
     c = c * close.factor * (1.0 - close.shade);
     // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
     // canal's still water between its quays' stone edges, over the town's roofs and streets.
-    let marks = ground_marks(xz, footprint);
+    let marks = ground_marks(xz, footprint, beside_gorge_water(xz, DUG_CANAL_PAST_M));
     let mark = marks.x * MARK_STRENGTH * (1.0 - snow);
     if mark > 0.0 {
         let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));
@@ -2793,7 +2817,8 @@ fn paint(
         // The water's sheen drifts on the scale of a few metres, darker under the far bank.
         let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);
         c = mix(c, CANAL_QUAY, marks.z);
-        c = mix(c, CANAL_WATER * sheen, marks.y);
+        let canal = select(CANAL_WATER, LAGOON_WATER, terrain.patches[MARK_SLOT].cells.z != 0u);
+        c = mix(c, canal * sheen, marks.y);
     }
     var p: Paint;
     p.albedo = max(c, vec3<f32>(0.0));

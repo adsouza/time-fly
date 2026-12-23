@@ -2375,6 +2375,74 @@
         "Eldem, S. H. (1984). Türk Evi: Osmanlı Dönemi (Turkish Houses: Ottoman Period). Türkiye Anıt Çevre Turizm Değerlerini Koruma Vakfı.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "venetian-plaster",
+      "name": "Venice's plastered houses",
+      "cultures": [],
+      "era_bce": [-1970, -2025],
+      "region": "The islands of Venice, for the houses of its present-day survey (settlement::city::venice), in place of metro",
+      "climate": "Mediterranean: warm summers, mild damp winters, salt air",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "facade": "windows",
+          "wall_tint": [0.9, 0.52, 0.4],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Brick faced with plaster coloured with ground brick, the regalzier red of the city's walls, faded to rose, under low roofs of round tile."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "facade": "windows",
+          "wall_tint": [1.0, 0.82, 0.6],
+          "roof_tint": [0.94, 0.92, 0.9],
+          "note": "The same houses painted ochre, cream or straw, under older, greyer tile."
+        },
+        "reed": {
+          "facade": "house",
+          "wall": "timber",
+          "roof": "stone",
+          "wall_tint": [0.94, 0.92, 0.9],
+          "roof_tint": [0.86, 0.88, 0.92],
+          "note": "Sheds and garages of boards under sheet roofing, drawn as grey coursed stone."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "stone",
+          "facade": "glazed",
+          "wall_tint": [0.62, 0.68, 0.78],
+          "roof_tint": [0.7, 0.7, 0.72],
+          "note": "Towers and blocks of flats: blue-grey steel and glass, flat roofs of gravel and membrane; far off, a tower's box shows its glass curtain wall and a lower block its windows."
+        },
+        "dressed_stone": {
+          "wall": "stone",
+          "roof": "stone",
+          "facade": "windows",
+          "wall_tint": [1.4, 1.37, 1.32],
+          "roof_tint": [0.7, 0.7, 0.72],
+          "note": "An early tower's dressed stone, before glass curtain walls (1958): pale limestone, granite and terracotta (the Royal York, Commerce Court North, Moscow's high-rises), about RGB 210 193 166, a window to each room; flat roofs of gravel."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A block round a yard with its well, a window to each room.",
+        "house": "A house of three to five storeys rising from the street or straight from the canal, wall to wall with its neighbours, a window to each room, under a low hipped roof of tile.",
+        "shelter": "A boathouse or shed.",
+        "stepped": "A tall modern building, drawn as elsewhere."
+      },
+      "meshes": {
+        "courtyard_house": "flats",
+        "house": "hipped_house",
+        "stepped": "tower"
+      },
+      "streets": "Calli two to four metres wide and campi, paved with trachyte from wall to wall, over low stepped bridges; no wheeled traffic.",
+      "not_yet_drawn": "Istrian stone window frames and water gates, Gothic arcades, the funnel chimneys, roof terraces (altane), shutters and bridge steps.",
+      "references": [
+        "Goy, R. J. (1989). Venetian Vernacular Architecture: Traditional Housing in the Venetian Lagoon. Cambridge University Press.",
+        "Howard, D. (2002). The Architectural History of Venice (revised ed.). Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

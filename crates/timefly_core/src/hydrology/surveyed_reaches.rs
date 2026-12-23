@@ -159,7 +159,8 @@ fn locate(points: &[impl Copy + Into<[f64; 2]>], (lat, lon): (f64, f64)) -> (usi
 /// Splices `reaches` into a course's `points` (`(lat, lon)`, upstream first) where it takes
 /// them ([module docs](self)): the course up to the segment where the reach's first end
 /// falls, the reach, then the course from the segment after the one where its last end
-/// falls. Whether any was spliced.
+/// falls. Whether that changed the course: a reach made of the course's own points only holds
+/// it in place.
 pub fn splice(points: &mut Vec<(f64, f64)>, reaches: &[Reach]) -> bool {
     let mut any = false;
     for r in reaches {
@@ -185,8 +186,11 @@ pub fn splice(points: &mut Vec<(f64, f64)>, reaches: &[Reach]) -> bool {
         out.extend_from_slice(&points[b.0 + 1..]);
         // A course vertex the reach's first point lands on is not repeated.
         out.dedup();
-        *points = out;
-        any = true;
+        // A reach on the course's own points only holds it: nothing is spliced.
+        if out != *points {
+            *points = out;
+            any = true;
+        }
     }
     any
 }
@@ -471,6 +475,22 @@ mod tests {
         // One passing near only one end takes nothing.
         let mut tributary = vec![(47.9, 2.3), (48.0, 2.11)];
         assert!(!splice(&mut tributary, &[reach()]));
+    }
+
+    #[test]
+    fn a_reach_on_the_courses_own_points_changes_nothing() {
+        let mut own = reach();
+        own.points = vec![[48.05, 2.02], [48.1, 2.1], [48.15, 2.15]];
+        let course = vec![
+            (47.9, 1.9),
+            (48.05, 2.02),
+            (48.1, 2.1),
+            (48.15, 2.15),
+            (48.4, 2.4),
+        ];
+        let mut spliced = course.clone();
+        assert!(!splice(&mut spliced, &[own]));
+        assert_eq!(spliced, course);
     }
 
     #[test]

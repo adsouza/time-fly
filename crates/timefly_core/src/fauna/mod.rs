@@ -1,7 +1,8 @@
 //! Land fauna: which animal turns up at a place and date. The tables of where and when each
 //! animal lived are in `data/ecology/animals.json` ([`ranges`]); the code here decides how
 //! often each turns up. The shell (`wildlife`) draws, places and animates them; marine
-//! wildlife is [`crate::maritime::wildlife`].
+//! wildlife is [`crate::maritime::wildlife`], and the small animals a nymph meets under the water
+//! are [`swimmers`].
 //!
 //! The stops split three ways: the Palaeozoic and dinosaur stops ([`ancient`]), fossil
 //! Cenozoic assemblages from 50 Ma ([`cenozoic`]) and living animals in the last 21,000 years
@@ -14,6 +15,7 @@ pub mod haulouts;
 pub mod modern;
 pub mod ranges;
 pub mod sightings;
+pub mod swimmers;
 
 use crate::deep_time::{LAST_GLACIAL_MAXIMUM, YearsBp};
 use crate::ranges::any;

@@ -52,6 +52,10 @@ pub struct GrowthTile {
     solid: Vec<Obstacle>,
 }
 
+/// The water round the nymph as what lives in it knows it; `None` in the air.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub(super) struct HabitatHere(pub Option<Habitat>);
+
 /// What was last read of the water round the nymph.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Read {
@@ -190,6 +194,7 @@ pub(super) fn plant_bed(
     canals: Option<Res<Canals>>,
     time: Res<Time>,
     mut planting: Local<Planting>,
+    mut habitat: ResMut<HabitatHere>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<SubmergedMaterial>>,
     mut grown: Query<(Entity, &mut GrowthTile, &mut Transform)>,
@@ -200,6 +205,7 @@ pub(super) fn plant_bed(
             commands.entity(entity).despawn();
         }
         planting.read = None;
+        habitat.set_if_neq(HabitatHere(None));
         return;
     };
     let eye = DVec2::new(spot.pos_m.x, spot.pos_m.z);
@@ -215,6 +221,7 @@ pub(super) fn plant_bed(
                 .insert(self::read(&waters, eye, &region, &sky, brisk))
         }
     };
+    habitat.set_if_neq(HabitatHere(Some(read.here)));
     let mut wanted: HashMap<(Plot, IVec2), f64> = HashMap::new();
     if in_sight_of_bed(&water, spot.pos_m.y, &waters, eye) {
         for plot in Plot::ALL {

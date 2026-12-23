@@ -145,3 +145,29 @@ fn every_strip_of_narrow_land_builds_with_its_street_ends() {
         }
     }
 }
+
+#[test]
+fn a_narrow_island_has_level_grass_behind_its_edge() {
+    let shore_m = vec![[-50., -40.], [50., -40.], [50., 40.], [-50., 40.]];
+    for edge in [IslandEdge::Wall, IslandEdge::Beach] {
+        let p = NarrowIsland {
+            shore_m: shore_m.clone(),
+            height_m: 2.,
+            edge,
+        };
+        let m = narrow_island(&p).expect("an island");
+        let ys = || m.triangles().flatten().map(|v| v.y);
+        assert!((ys().fold(f32::MIN, f32::max) - 2.).abs() < 1e-4);
+        assert!(ys().fold(f32::MAX, f32::min) <= -ISLAND_FOOT_M);
+        let turf = |x: f32| m.triangles().flatten().any(|v| v.y > 1.99 && v.x >= x);
+        assert_eq!(turf(49.), edge == IslandEdge::Wall);
+        assert!(turf(39.));
+        assert!(!m.colliders.is_empty());
+    }
+    let flat = NarrowIsland {
+        shore_m,
+        height_m: 0.,
+        edge: IslandEdge::Wall,
+    };
+    assert!(narrow_island(&flat).is_none());
+}

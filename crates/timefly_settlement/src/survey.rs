@@ -336,6 +336,16 @@ fn round_about(middle: DVec2) -> impl Iterator<Item = DVec2> {
     })
 }
 
+/// What a mapped building stands on.
+#[derive(Clone, Copy, Debug)]
+enum Footing {
+    /// The drawn ground.
+    Ground,
+    /// Level ground of its own, a quay's deck or a narrow island: its height, and how far down the
+    /// walls reach (both m above the sea).
+    Level(f32, f32),
+}
+
 /// The first stop whose buildings over the water stand on quays. Before it a house there is left
 /// out ([`afloat`]).
 const QUAYS_FROM_CE: f64 = 1900.;
@@ -573,6 +583,8 @@ pub struct Survey {
     pub detail: crate::reach::TileDetail,
     pub roofs: Arc<crate::mapped_roofs::RoofPages>,
     painted_blocks: timefly_core::settlement::city::survey::MappedCoverage,
+    /// The roofs whose ground is paved however thinly they stand ([`Self::pave_round`]).
+    paved_blocks: timefly_core::settlement::city::survey::MappedCoverage,
 }
 
 impl Survey {
@@ -618,6 +630,12 @@ impl Survey {
         }
     }
 
+    /// Paves the ground round a mapped house with these corners, as Venice's is from wall to
+    /// wall: a house standing loose there stood on a pad of brown earth.
+    pub fn pave_round(&mut self, corners: [DVec2; 4]) {
+        self.paved_blocks.insert_outline(&corners);
+    }
+
     pub fn finish_roof_paint(&mut self) {
         crate::roads::freeway::check_columns(self);
         self.prune_orphan_elevated_solids();
@@ -627,6 +645,9 @@ impl Survey {
         self.blocks = Default::default();
         for (x, z) in std::mem::take(&mut self.painted_blocks).covered_cells() {
             raster.cover(x, z);
+        }
+        for (x, z) in std::mem::take(&mut self.paved_blocks).covered_cells() {
+            raster.pave(x, z);
         }
         raster.mark_paved();
         raster.mark_streets(&self.streets);
@@ -899,8 +920,12 @@ impl Inputs {
             );
             return;
         }
+        let island_m = batch
+            .source
+            .works
+            .island_ground_m((outline.min + outline.max) * 0.5);
         if outline.on_landmark(batch.source)
-            || afloat(&batch.source.grid, form, batch.year, &outline)
+            || island_m.is_none() && afloat(&batch.source.grid, form, batch.year, &outline)
         {
             return;
         }
@@ -917,7 +942,9 @@ impl Inputs {
         }
         // In the present day, heightless generic OHM outlines fall back to 4-6 m and block real
         // Overture / mapped skyline skyscrapers underneath them (e.g. FiDi and Midtown Manhattan).
+        // Ellis Island's halls have no newer outlines, so there they stay.
         if batch.layer == Layer::Buildings
+            && island_m.is_none()
             && batch.source.grid.spec.snapshot.0 <= 0.5
             && self.has_modern()
             && form == 0
@@ -925,7 +952,7 @@ impl Inputs {
         {
             return;
         }
-        let quay_m = (!site.point)
+        let quay_m = (!site.point && island_m.is_none())
             .then(|| on_quay(&batch.source.grid, batch.year, &outline))
             .flatten();
         if quay_m.is_some()
@@ -934,6 +961,12 @@ impl Inputs {
         {
             crate::industry::project_quay(batch.source, batch.key, survey, outer);
         }
+        let footing = match (island_m, quay_m) {
+            (Some(top), _) => Footing::Level(top, top - 0.35),
+            // A quay's hall keeps its walls down into the water, deck round it or not.
+            (None, Some(level)) => Footing::Level(level + crate::quays::DECK_M, level - 1.),
+            (None, None) => Footing::Ground,
+        };
         for t in &outline.triangles {
             survey.reserve_building(t.map(|i| outline.flat[i]), site.point);
         }
@@ -950,7 +983,7 @@ impl Inputs {
         if site.factory_point {
             placed.push(batch.factory(row, site, &outline.flat));
         } else {
-            let solid = batch.solid(row, site, outline, quay_m, survey);
+            let solid = batch.solid(row, site, outline, footing, survey);
             push_solid(survey, site.anchor, solid);
         }
     }
@@ -1080,7 +1113,7 @@ impl Outline {
     }
 
     fn on_landmark(&self, source: &SettlementSource) -> bool {
-        source.works.overlaps_landmark(
+        source.works.displaces_mapped(
             (self.min + self.max) * 0.5,
             DVec2::X,
             (self.max - self.min) * 0.5,
@@ -1148,7 +1181,7 @@ impl<'a> Batch<'a> {
             || self
                 .source
                 .works
-                .overlaps_landmark(anchor, DVec2::X, DVec2::splat(0.1))
+                .displaces_mapped(anchor, DVec2::X, DVec2::splat(0.1))
             || self.source.works.in_ruins(anchor)
         {
             return None;
@@ -1244,14 +1277,13 @@ impl<'a> Batch<'a> {
         }
     }
 
-    /// The mapped solid for an owned outline, painting its roof into the survey. It stands on the
-    /// ground, or on a quay over the water at `quay_m`.
+    /// The mapped solid for an owned outline, painting its roof into the survey.
     fn solid(
         &self,
         row: &Row,
         site: &Site,
         outline: Outline,
-        quay_m: Option<f32>,
+        footing: Footing,
         survey: &mut Survey,
     ) -> Solid {
         let Outline {
@@ -1281,9 +1313,11 @@ impl<'a> Batch<'a> {
         } else {
             (top - row.min_height) * 0.25
         };
-        let sample = |p: DVec2| match quay_m {
-            Some(level) => level + crate::quays::DECK_M,
-            None => drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0),
+        let sample = |p: DVec2| match footing {
+            Footing::Level(top, _) => top,
+            Footing::Ground => {
+                drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0)
+            }
         };
         let base = sample((min + max) * 0.5);
         let (foundation_m, ground_m) = if row.min_height > 0. {
@@ -1291,8 +1325,11 @@ impl<'a> Batch<'a> {
         } else {
             let lo = flat.iter().map(|&p| sample(p)).fold(base, f32::min);
             let hi = flat.iter().map(|&p| sample(p)).fold(base, f32::max);
-            // A quay's hall keeps its walls down into the water, deck round it or not.
-            (quay_m.map_or(lo - 0.35, |level| level - 1.), hi)
+            let foot = match footing {
+                Footing::Level(_, foot) => foot,
+                Footing::Ground => lo - 0.35,
+            };
+            (foot, hi)
         };
         let wall = wall_colour(form, site.inactive, self.year, material);
         let roof = if point && form == 3 {
