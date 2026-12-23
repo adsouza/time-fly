@@ -8,6 +8,7 @@ mod arabia;
 mod ardabil;
 mod gachin;
 mod golestan;
+mod gulf;
 mod hawraman;
 mod jameh;
 mod maymand;
@@ -33,7 +34,9 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "alamut-castle" => alamut::castle(s),
         "hawraman-takht" => hawraman::village(s),
         "veresk-bridge" => veresk::bridge(s),
-        _ => arabia::build(s, id).or_else(|| oases::build(s, id))?,
+        _ => arabia::build(s, id)
+            .or_else(|| gulf::build(s, id))
+            .or_else(|| oases::build(s, id))?,
     }
     s.m.one_finish_a_colour();
     Some(())
