@@ -380,6 +380,7 @@ def _dated_towns(cities: list[dict], history: dict) -> None:
         cities.append({"other": [], "certainty": 2, **town})
 
 
+@traced
 def swings(cities: list[dict]) -> list[tuple[str, str, int]]:
     """Each figure more than ``SWING`` times above or below both its neighbours in time, as
     (name, country, year)."""
@@ -393,6 +394,7 @@ def swings(cities: list[dict]) -> list[tuple[str, str, int]]:
     return out
 
 
+@traced
 def check_swings(cities: list[dict], known: list[dict]) -> None:
     """Refuses a swing (:func:`swings`) ``corrections.json`` doesn't explain, and an
     explanation no figure needs any more."""
