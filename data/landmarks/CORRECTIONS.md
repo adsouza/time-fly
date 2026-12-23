@@ -2465,3 +2465,52 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The stronghold is moved about 500 m, on to the ridge as the game draws it.
 * The platforms' plan is a guess from the descriptions.
 * The other fifteen strongholds aren't modelled yet.
+
+### Stelae of Aksum (rank 1628)
+
+* The three great stones' sizes are real. The lie of the broken ones and every small stone are guesses.
+* The second stone's fall has no known date. The game says about 970.
+* The other graves of the site aren't modelled yet.
+
+### Stelae of Tiya (rank 1629)
+
+* There are 46 stones, as in the real field. Each one's place, height and signs are guesses.
+
+### Stelae of Tuto Fela (rank 1630)
+
+* The mound's area and the stones' number are real. Their places and faces are guesses.
+
+### Gamole, Konso Town (rank 1631)
+
+* The houses' outlines are real, and so is the number of walls. The walls' lines are smooth ovals, not the true ones.
+* The meeting houses stand in guessed places.
+* The site's other eleven towns aren't modelled yet.
+
+### Melka Kunture (rank 1632)
+
+* The four round houses and the roof stand closer together than the real ones.
+* The site's other place, Balchit, isn't modelled yet.
+
+### Lucy's Hill, Hadar (rank 1633)
+
+* The hill is one like many in the valley, not the true slope where Lucy lay. The exact spot is about a kilometre or two off.
+
+### Kibish Cliffs, Lower Omo (rank 1634)
+
+* The hill is one like many at Kibish. Its bands follow descriptions, not a survey.
+
+### Cinema Impero, Asmara (rank 1635)
+
+* The map doesn't name the cinema's outline. The likeliest one was taken.
+* The hall behind the front is a plain guess.
+
+### Jinbar Falls, Simien (rank 1636)
+
+* The falls drop more than 500 m. The model has the first 215 m; the ground below falls on without water.
+* The ledges' heights are guesses.
+* The falls stand about 750 m north of their true place, where the drawn edge is steepest.
+
+### Fincha Habera Shelter (rank 1637)
+
+* The shelter's shape and which way it opens are guesses.
+* The rest of Bale isn't modelled yet.

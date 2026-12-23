@@ -157,6 +157,8 @@ BOXES = [
     ("sukur", "Sukur", 10.66, 13.50, 10.82, 13.65, None),
     # The ridge of the Diy-Gid-Biy ruins in the Mandara Mountains.
     ("diy-gid-biy", "Diy-Gid-Biy", 10.84, 13.72, 10.97, 13.88, None),
+    # The north edge of the Simien Mountains, over a kilometre high, and the gorge of the Jinbar.
+    ("simien", "Simien Mountains", 13.20, 38.03, 13.32, 38.18, None),
 ]
 
 

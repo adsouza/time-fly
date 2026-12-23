@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 51_226
+    assert len(tiles) == len(pins) == 51_481
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -226,6 +226,10 @@ def test_model_streets_in_shipped_packs():
         "goree-island",
         "kunta-kinteh-island",
         "dioron-boumak",
+        # Bare hills, and two high edges far from any town.
+        "fincha-habera",
+        "hadar-lucy",
+        "jinbar-falls",
     }
 
 

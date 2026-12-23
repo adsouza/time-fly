@@ -673,3 +673,13 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1625 | Osun-Osogbo Sacred Grove, 7.7557, 4.5522 | From 1728 a low mud shrine and huts among tall trees. From 1974 a hall under three roofs like huge lizards, and a wall that waves. |
 | 1626 | Hidi's Palace, Sukur, 10.7344, 13.5727 | From 1600 straw houses inside rings of stone wall, with a paved way up to the gate. From 1776 more of them. |
 | 1627 | Diy-Gid-Biy, 10.9015, 13.7933 | From 1450 round stone platforms set against each other, with a great stair and straw huts on top. From 1600 grass on top and fallen stones. |
+| 1628 | Stelae of Aksum, 14.132, 38.7192 | From 390 two tall carved stones stand, a third lies broken, among many rough ones. From 1026 only the leaning one stands. From 1950 the second one is gone. Today it stands again, and the leaning one has steel props. |
+| 1629 | Stelae of Tiya, 8.4349, 38.6122 | From 1200 a line of flat stones with swords on them, and low graves. From 1600 two in three lie down. From 1991 they stand inside a fence. |
+| 1630 | Stelae of Tuto Fela, 6.30072, 38.22822 | From 1200 a low mound crowded with stones with faces. From 1526 some lie down. Today they stand inside a fence. |
+| 1631 | Gamole, Konso Town, 5.3364, 37.40734 | From 1600 a straw-roofed town inside two rings of stone wall. From 1820 a third ring, some tin roofs, and terraces outside. |
+| 1632 | Melka Kunture, 8.7038, 38.5985 | From 1974 two open digs and three tents. Today four round straw houses and a big straw roof over a dig. |
+| 1633 | Lucy's Hill, Hadar, 11.15, 40.6 | In every year a striped bare hill. In 1974 a string grid, sieves and four green tents. From 1991 only a small stone. |
+| 1634 | Kibish Cliffs, Lower Omo, 5.3128, 35.9394 | In every year a banded hill. In 1974 a string grid, sieves and five pale tents. From 1991 a heap of stones. |
+| 1635 | Cinema Impero, Asmara, 15.33684, 38.94023 | From 1950 a dark red front with three columns of round lights and CINEMA IMPERO in upright letters. |
+| 1636 | Jinbar Falls, Simien, 13.2455, 38.07384 | In every year thin white water falls down a cliff in four drops and lands on ledges. |
+| 1637 | Fincha Habera Shelter, 7.0144, 39.7241 | In every year a dark hollow under a grey cliff, with giant lobelias before it. The fly can go in. |
