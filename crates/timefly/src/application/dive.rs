@@ -2,9 +2,9 @@
 //! rules are the core's ([`timefly_core::flight::dive`]); the fly camera's systems step them and
 //! everything that draws or steers differently under water reads the result here.
 
-use bevy::math::DVec2;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use timefly_core::flight::dive::{Column, Dive, Murk, Swim, Water, daylight, murk};
+use timefly_core::flight::dive::{Bar, Column, Dive, Murk, Swim, Water, bar_ahead, daylight, murk};
 use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::landmarks::channels::{Channels, Place};
 use timefly_core::region::grid::RegionGrid;
@@ -33,6 +33,19 @@ pub struct DiveState {
     pub water: Option<WaterHere>,
     /// How long (s) the nymph has been on its way to another year, behind froth.
     pub travel_s: Option<f64>,
+    /// What keeps the nymph from going the way the player asks.
+    pub barred: Option<Barred>,
+}
+
+/// What stops the nymph, other than the walls it sees.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Barred {
+    /// A beach or a bank, where it comes up.
+    Shore,
+    /// A waterfall or a dam.
+    Fall,
+    /// Sea ice, which it never swims under.
+    Ice,
 }
 
 impl DiveState {
@@ -159,9 +172,33 @@ impl<'a> Waters<'a> {
         })
     }
 
+    /// Whether an ice floe keeps the nymph from `p`.
+    fn iced(&self, p: DVec2) -> bool {
+        self.floes
+            .iter()
+            .any(|(at, radius_m)| at.distance(p) < radius_m + ICE_MARGIN_M)
+    }
+
+    /// What bars the nymph at `p` from swimming along `wish`. The walls of painted canals are
+    /// no way out, and drawn, so they are not told.
+    pub fn barred(&self, p: DVec2, wish: DVec3) -> Option<Barred> {
+        if !self.is_open(p) {
+            return None;
+        }
+        let ice = std::cell::Cell::new(false);
+        let bar = bar_ahead(p, wish, |q| {
+            ice.set(ice.get() || self.iced(q));
+            self.column(q)
+        })?;
+        match bar {
+            Bar::Fall => Some(Barred::Fall),
+            _ if ice.get() => Some(Barred::Ice),
+            Bar::Shore => Some(Barred::Shore),
+        }
+    }
+
     fn sample(&self, p: DVec2) -> Option<WaterSample> {
-        let iced = |(at, radius_m): &(DVec2, f64)| at.distance(p) < radius_m + ICE_MARGIN_M;
-        if self.floes.iter().any(iced) {
+        if self.iced(p) {
             return None;
         }
         Some(blended_water(self.grid, p.x, p.y))

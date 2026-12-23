@@ -14,7 +14,7 @@ use timefly_core::flight::dive::{
 
 use super::chase::look_up_rig;
 use super::*;
-use crate::application::dive::{DiveState, WaterHere, Waters};
+use crate::application::dive::{Barred, DiveState, WaterHere, Waters};
 use crate::application::flight::look_step;
 use crate::application::placement::FlyPlacements;
 use crate::application::view::{BedObstacles, Canals, CloudDensity, IceFloes};
@@ -138,6 +138,7 @@ fn travel(world: &mut DiveWorld, state: &mut ResMut<DiveState>, fly: &mut FlySta
     let travel_s = state.travel_s.unwrap_or(0.0) + world.intent.dt_s.max(0.0);
     let mut next = DiveState {
         swim: Swim::default(),
+        barred: None,
         travel_s: Some(travel_s),
         ..**state
     };
@@ -198,8 +199,9 @@ pub(super) fn step_dive(
     let inputs = DiveInputs {
         dt_s,
         pressing_down: on_water && pressing_down(intent),
-        pressing_up: (up > 0.0 || intent.climb_held > 0.0)
-            && here.is_none_or(|w| p.y >= w.ceiling_m() - AT_SURFACE_M),
+        pressing_up: state.barred == Some(Barred::Shore)
+            || (up > 0.0 || intent.climb_held > 0.0)
+                && here.is_none_or(|w| p.y >= w.ceiling_m() - AT_SURFACE_M),
         called_up: intent.leave || world.nav.as_ref().is_some_and(|n| n.leaves_water) || frozen,
     };
     let (dive, swap) = state.dive.step(&inputs);
@@ -255,6 +257,7 @@ pub(super) fn step_dive(
             &obstacles,
         );
         next.swim = motion;
+        next.barred = waters.barred(at.xz(), wish);
         let swum = FlyState {
             pos_m: at,
             yaw,
@@ -273,6 +276,7 @@ pub(super) fn step_dive(
         });
     } else {
         next.water = None;
+        next.barred = None;
     }
     state.set_if_neq(next);
     if let Some(cloud) = world.cloud.as_mut()

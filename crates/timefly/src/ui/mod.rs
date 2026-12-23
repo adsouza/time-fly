@@ -30,6 +30,7 @@ mod sound_level;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod splash;
 pub mod status;
+mod swim_note;
 pub mod tally;
 pub mod throttle;
 
@@ -133,6 +134,7 @@ impl Plugin for GameUiPlugins {
             sound_level::SoundLevelPlugin,
         ))
         .add_plugins(cancel_flight::CancelFlightPlugin)
+        .add_plugins(swim_note::SwimNotePlugin)
         .add_plugins((
             controls_key::ControlsKeyPlugin,
             crosshair::CrosshairPlugin,
