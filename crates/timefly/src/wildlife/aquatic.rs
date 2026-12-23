@@ -614,6 +614,7 @@ fn setup(
             base_color: Color::WHITE,
             emissive: shade_floor_emissive(colour),
             perceptual_roughness: 0.31,
+            alpha_mode: crate::scene::FADES,
             double_sided: true,
             cull_mode: None,
             ..default()

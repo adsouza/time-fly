@@ -123,6 +123,8 @@ impl FlightIntent {
 /// [`FlightIntent`] after [`Self::Gather`] and before navigation and the fly steps read it.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FlightInputSystems {
+    /// Grabs and frees the mouse for the Minecraft controls.
+    GrabMouse,
     /// Gathers the devices into [`FlightIntent`].
     Gather,
 }
@@ -167,8 +169,13 @@ impl Plugin for FlightInputPlugin {
             .add_systems(
                 PreUpdate,
                 grab_mouse
+                    .in_set(FlightInputSystems::GrabMouse)
                     .after(InputSystems)
-                    .run_if(resource_equals(ControlScheme::Minecraft)),
+                    // Also once after a switch to the classic controls, to free a grabbed mouse.
+                    .run_if(
+                        resource_equals(ControlScheme::Minecraft)
+                            .or_else(|grab: Res<MouseGrab>| grab.grabbed),
+                    ),
             )
             .add_systems(
                 Update,
@@ -243,6 +250,8 @@ struct InputState {
     view: FlightView,
     /// Last frame's view and navigation phase, for [`controls_handed_over`].
     last: Option<(FlightView, NavPhase)>,
+    /// Whether last frame flew with the Minecraft controls.
+    last_minecraft: Option<bool>,
     mouse_look: bool,
     coast_scroll_lines: f64,
     gestures: Gestures,
@@ -260,6 +269,8 @@ struct Frame<'k> {
     phase: NavPhase,
     /// The game took the controls or the world changed since last frame.
     handed_over: bool,
+    /// The player switched the controls since last frame.
+    switched: bool,
     minecraft: bool,
     grabbed: bool,
     /// A modal (the credits) covers the world.
@@ -384,6 +395,14 @@ fn read_frame<'k>(
         .last
         .replace((view, phase))
         .is_some_and(|before| controls_handed_over(before, (view, phase)));
+    let switched = state
+        .last_minecraft
+        .replace(minecraft)
+        .is_some_and(|before| before != minecraft);
+    if switched {
+        state.clicks = Clicks::default();
+        state.minecraft.reset();
+    }
     if state.view != view {
         state.view = view;
         state.mouse_look = false;
@@ -495,6 +514,7 @@ fn read_frame<'k>(
         view,
         phase,
         handed_over,
+        switched,
         minecraft,
         grabbed,
         modal,
@@ -528,7 +548,13 @@ fn decide_intent(
     // The game took the controls or the world changed: reset held combos before the keys
     // step, so a combo held through it steps again only once pressed anew.
     let mut before = throttles;
-    if f.handed_over && view == FlightView::Region && matches!(phase, NavPhase::Hopping { .. }) {
+    if f.switched {
+        // Each scheme starts from a hover: Minecraft's keys could not slow a running throttle.
+        before.stop();
+    } else if f.handed_over
+        && view == FlightView::Region
+        && matches!(phase, NavPhase::Hopping { .. })
+    {
         before.cross_clouds();
     } else if f.handed_over {
         before.stop();
@@ -684,7 +710,8 @@ fn combine_movement(mut held: FlightAxes, travel_s: Vec3, dt_s: f64) -> (FlightA
 /// Grabs and frees the mouse for the Minecraft controls ([`MouseGrab`]): a left click on the
 /// world (not on the HUD, not under the credits or the tally) grabs it; `Esc` frees it, and is then spent,
 /// so it does not open the credits too (Minecraft's `Esc` frees the mouse first). Losing the
-/// window's focus frees it, and so does the browser ending its pointer lock (its own `Esc`).
+/// window's focus frees it, as do switching to the classic controls and the browser ending its
+/// pointer lock (its own `Esc`).
 /// While grabbed the cursor is hidden and locked; where the platform can only confine it
 /// (Windows, X11), it is put back at the centre each frame, so it never reaches the HUD.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -694,6 +721,7 @@ fn grab_mouse(
     mut focus: MessageReader<WindowFocused>,
     pointer_over_ui: Option<Res<PointerOverUi>>,
     screens: OpenScreens,
+    scheme: Res<ControlScheme>,
     mut windows: Query<(&mut Window, &mut CursorOptions), With<PrimaryWindow>>,
     real: Res<Time<Real>>,
     mut grab: ResMut<MouseGrab>,
@@ -714,7 +742,7 @@ fn grab_mouse(
             }
             next = false;
         }
-        if lost_focus || screen_open {
+        if lost_focus || screen_open || *scheme != ControlScheme::Minecraft {
             next = false;
         }
     } else {

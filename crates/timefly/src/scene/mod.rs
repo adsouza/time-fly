@@ -113,6 +113,14 @@ pub fn shade_floor_emissive(colour: Color) -> LinearRgba {
     LinearRgba::new(c.red * floor, c.green * floor, c.blue * floor, 0.0)
 }
 
+/// The alpha mode of an opaque `StandardMaterial` drawn with a fading
+/// [`VisibilityRange`](bevy::camera::visibility::VisibilityRange). Bevy leaves pixels out of a
+/// fading mesh, but an opaque material's depth prepass runs no fragment shader and writes the depth
+/// of all of them, so the ground behind the gaps is never drawn and the region camera's clear
+/// colour shows: elephants on the plains stood out as sky-blue cut-outs (render 2026-12-23). A mask
+/// that every pixel passes makes the prepass leave out the same pixels.
+pub const FADES: AlphaMode = AlphaMode::Mask(0.0);
+
 /// `noise.wesl`: the shared lattice noise (Task 2), imported as `package::noise`.
 pub const NOISE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e14");
 

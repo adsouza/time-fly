@@ -16,7 +16,7 @@ pub fn courses() -> &'static Courses {
     timefly_core::landmarks::canals::shipped_courses()
 }
 
-/// Traces the channels of a new region's canals that the nymph can dive into.
+/// Traces a new region's canals, for the nymph that dives into them.
 pub(crate) fn trace_channels(
     region: Option<Res<ActiveRegion>>,
     mut canals: ResMut<Canals>,
@@ -26,9 +26,11 @@ pub(crate) fn trace_channels(
     if *traced == spec {
         return;
     }
-    canals.0 = spec.map_or_else(Channels::default, |spec| {
-        Channels::new(&for_region(courses(), &spec))
-    });
+    let pieces = spec.map_or_else(Vec::new, |spec| for_region(courses(), &spec));
+    *canals = Canals {
+        channels: Channels::new(&pieces),
+        pieces,
+    };
     *traced = spec;
 }
 

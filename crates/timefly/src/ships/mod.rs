@@ -326,6 +326,7 @@ fn kit_material(paint: &kits::Paint, sail: bool, wood: Option<&WoodImages>) -> S
         },
         // Thin cloth: lit through from the sunny side, so its shaded face isn't black.
         diffuse_transmission: if sail { SAIL_TRANSMISSION } else { 0.0 },
+        alpha_mode: crate::scene::FADES,
         ..default()
     }
 }
@@ -374,6 +375,7 @@ pub(crate) fn load_ship_assets(
         base_color: Color::from(LinearRgba::WHITE * wood.map_or(1.0, |_| DETAIL_SCALE)),
         base_color_texture: wood.map(|w| w.shade.clone()),
         normal_map_texture: wood.map(|w| w.relief.clone()),
+        alpha_mode: crate::scene::FADES,
         ..default()
     };
     let bottoms = materials.add(bottom(None));

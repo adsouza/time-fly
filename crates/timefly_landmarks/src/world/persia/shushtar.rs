@@ -1,10 +1,10 @@
 //! Shushtar's waterworks: the weir-bridge that Roman prisoners built across the Karun,
 //! and the mills in the gorge of the Gargar.
+use super::super::falls::{Fall, WHITE_WATER};
 use super::*;
 
 const SANDSTONE: Colour = [186, 158, 116];
 const ROCK: Colour = [174, 146, 108];
-const FOAM: Colour = [206, 224, 224];
 
 const BAYS: usize = 44;
 const STEP: f32 = 11.1;
@@ -154,13 +154,21 @@ pub(super) fn mills(s: &mut Site) {
         let wide = 1.4 + 1.5 * spread(i + 33);
         s.block(ROCK, [x, z + side * 0.6, wide + 1.6, 3.4], 0., from);
         s.block(DARK, [x, z + side * 1.5, wide + 0.8, 0.5], from, from + 1.4);
-        let (a, b) = (
-            Vec3::new(x, 0.4, z - side * 3.2),
-            Vec3::new(x, from + 0.1, z - side * 1.),
-        );
-        s.loft(FOAM, a, b, Vec2::new(wide, 0.6));
-        s.block(FOAM, [x, z - side * 1., wide, 4.], from, from + 0.15);
-        s.block(FOAM, [x, z - side * 5., wide + 1.8, 4.], 0.3, 0.84);
+        s.waterfall(Fall {
+            lip: Vec3::new(x, from + 0.15, z - side * 1.),
+            out: Vec2::new(0., -side),
+            wide,
+            drop: from - 0.65,
+            throw: 2.4,
+        });
+        s.with_finish(Finish::Falls, |s| {
+            s.block(
+                WHITE_WATER,
+                [x, z + side * 0.2, wide, 2.6],
+                from,
+                from + 0.15,
+            );
+        });
         s.block(WATER, [x, z - side * 14., wide + 0.4, 16.], 0.3, 0.78);
     }
 }
@@ -210,11 +218,12 @@ fn dam(s: &mut Site) {
     for z in [-14., 0., 14.] {
         let at = Vec3::new(64., 0.7, z);
         s.relief(DARK, at, Vec2::NEG_X, &arch(3., 4.4, false, 5), 0.15);
-        s.loft(
-            FOAM,
-            Vec3::new(61.6, 0.4, z),
-            Vec3::new(63.7, 3., z),
-            Vec2::new(0.6, 2.4),
-        );
+        s.waterfall(Fall {
+            lip: Vec3::new(63.4, 3., z),
+            out: Vec2::NEG_X,
+            wide: 2.4,
+            drop: 2.5,
+            throw: 1.6,
+        });
     }
 }

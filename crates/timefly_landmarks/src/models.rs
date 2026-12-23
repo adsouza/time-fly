@@ -114,6 +114,9 @@ pub enum Finish {
     Planking,
     /// Fired clay roof tiles (kit `Surface::RoofTile`).
     RoofTile,
+    /// Falling water: white strands that run down the part as time goes by, over darker water. On
+    /// a level face it boils, as at a fall's foot. Its colour is the white water's.
+    Falls,
 }
 
 /// What one of a model's meshes is drawn with: its colour (sRGB) and finish.
@@ -479,7 +482,7 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
         P::Park(p) => super::park::park(p, lod),
         P::LondonEye(_) => Some(super::london_eye::build(lod)),
         P::LatticeTower(p) => super::lattice::lattice_tower(p, lod),
-        P::AbbeyMount(p) => super::abbey::abbey_mount(p, lod),
+        P::AbbeyMount(_) | P::Monastery(_) => abbey(params, lod),
         P::Causeway(p) => super::causeways::causeway(p, seat, lod),
         P::Dam(p) => super::dams::dam(p, lod),
         P::Mughal(p) => super::mughal::mughal(p, lod),
@@ -548,6 +551,15 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
             seat.approach_end_m,
             lod,
         )?),
+    }
+}
+
+/// A Cistercian abbey of the monasteries' table, or an abbey mount.
+fn abbey(params: &Params, lod: Lod) -> Option<Model> {
+    match params {
+        Params::Monastery(p) => super::world::abbey(p, lod),
+        Params::AbbeyMount(p) => super::abbey::abbey_mount(p, lod),
+        _ => None,
     }
 }
 

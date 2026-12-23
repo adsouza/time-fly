@@ -2141,9 +2141,54 @@ fn the_region_camera_prepasses_only_the_plants() {
             "cloud",
             <crate::cloud::CloudMaterial as Material>::enable_prepass(),
         ),
+        (
+            "coat",
+            <crate::wildlife::coat::CoatMaterial as Material>::enable_prepass(),
+        ),
     ] {
         assert!(!prepass, "{name} draws in the region camera's prepass");
     }
+}
+
+/// Bevy's own material always draws in the prepass, so each one drawn with a fading range takes
+/// the mode that keeps the two passes' pixels alike ([`crate::scene::FADES`]).
+#[test]
+fn fading_standard_materials_leave_the_same_pixels_out_of_the_prepass() {
+    fn sources(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                sources(&path, out);
+            } else if path.extension().is_some_and(|e| e == "rs") && !path.ends_with("tests.rs") {
+                out.push(path);
+            }
+        }
+    }
+    let mut files = Vec::new();
+    sources(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut files,
+    );
+    let mut fading = 0;
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        // The code, not its tests.
+        let code = text.split("#[cfg(test)]\nmod tests {").next().unwrap();
+        if !code.contains("end_margin: ") || !code.contains("(StandardMaterial {") {
+            continue;
+        }
+        fading += 1;
+        assert!(code.contains("scene::FADES"), "{}", file.display());
+        for material in code.split("(StandardMaterial {").skip(1) {
+            let body = material.split("..default()").next().unwrap();
+            assert!(
+                body.contains("alpha_mode: "),
+                "{}: a fading material without `FADES`",
+                file.display()
+            );
+        }
+    }
+    assert!(fading >= 8, "{fading} files");
 }
 
 // ---------------------------------------------------------------------------------------------

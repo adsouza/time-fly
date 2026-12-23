@@ -72,6 +72,9 @@ const LOOK: Hint = hint(&[Word("Drag")], "Look");
 const FLY_TO: Hint = hint(&[Word("2×Click")], "Fly to");
 /// What the fly has seen ([`crate::ui::tally`]).
 const TALLY: Hint = hint(&[Word("T")], "Tally");
+/// The controls that `C` switches to (`crate::ui::controls_key::SWITCH_KEY`).
+const TO_MINECRAFT: Hint = hint(&[Word("C")], "Minecraft controls");
+const TO_CLASSIC: Hint = hint(&[Word("C")], "Default controls");
 const BORDERS: Hint = hint(&[Word("B")], "Borders");
 const SCROLL: Hint = hint(&[Word("Scroll")], "Climb");
 /// `Backspace` (`crate::flight_input::LEAVE_KEY`), which Mac keyboards print `Delete`.
@@ -153,7 +156,7 @@ fn air_hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
             } else {
                 row.extend([GRAB, RIGHT_CLICK_FLY_TO, SCROLL]);
             }
-            row.extend([TALLY, last_hint(world, mac)]);
+            row.extend([TO_CLASSIC, TALLY, last_hint(world, mac)]);
             row
         }
         (InputKind::Keyboard, KeySet::Classic) => {
@@ -161,7 +164,7 @@ fn air_hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
             let mut row = vec![
                 TURN, PITCH, CRUISE, climb, STRAFE, STOP, LOOK, FLY_TO, SCROLL,
             ];
-            row.extend([TALLY, last_hint(world, mac)]);
+            row.extend([TO_MINECRAFT, TALLY, last_hint(world, mac)]);
             row
         }
     }
@@ -199,8 +202,18 @@ mod tests {
         assert_eq!(
             words(&row),
             [
-                "Turn", "Pitch", "Cruise", "Climb", "Strafe", "Stop", "Look", "Fly to", "Climb",
-                "Tally", "Borders"
+                "Turn",
+                "Pitch",
+                "Cruise",
+                "Climb",
+                "Strafe",
+                "Stop",
+                "Look",
+                "Fly to",
+                "Climb",
+                "Minecraft controls",
+                "Tally",
+                "Borders"
             ]
         );
         let chips: Vec<&[Chip]> = row.iter().map(|h| h.chips).collect();
@@ -216,6 +229,7 @@ mod tests {
                 &[Chip::Word("Drag")],
                 &[Chip::Word("2×Click")],
                 &[Chip::Word("Scroll")],
+                &[Chip::Word("C")],
                 &[Chip::Word("T")],
                 &[Chip::Word("B")],
             ]
@@ -228,30 +242,40 @@ mod tests {
         assert_eq!(
             words(&row),
             [
-                "Turn", "Pitch", "Cruise", "Climb", "Strafe", "Stop", "Look", "Fly to", "Climb",
-                "Tally", "Leave"
+                "Turn",
+                "Pitch",
+                "Cruise",
+                "Climb",
+                "Strafe",
+                "Stop",
+                "Look",
+                "Fly to",
+                "Climb",
+                "Minecraft controls",
+                "Tally",
+                "Leave"
             ]
         );
         assert_eq!(
             row[3].chips,
             [Chip::Word("Ctrl"), Chip::Arrows(&[Up, Down])]
         );
-        assert_eq!(row[10].chips, [Chip::Word("Bksp")]);
+        assert_eq!(row[11].chips, [Chip::Word("Bksp")]);
         // The last hint follows the active world.
         let globe = hints(InputKind::Keyboard, World::Globe, false, KeySet::Classic);
-        assert_eq!(globe[..10], row[..10]);
-        assert_eq!(globe[10], BORDERS);
+        assert_eq!(globe[..11], row[..11]);
+        assert_eq!(globe[11], BORDERS);
     }
 
     #[test]
     fn the_mac_region_reads_del() {
         let row = hints(InputKind::Keyboard, World::Region, true, KeySet::Classic);
-        assert_eq!(row.len(), 11);
+        assert_eq!(row.len(), 12);
         assert_eq!(row[3].chips[0], Chip::Word("Opt"));
         assert_eq!(chips_of(&row, "Leave"), [&[Chip::Word("Del")][..]]);
         assert_eq!(
-            row[..10],
-            hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic)[..10]
+            row[..11],
+            hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic)[..11]
         );
     }
 
@@ -320,6 +344,7 @@ mod tests {
 
         use crate::flight_input::LEAVE_KEY;
         use crate::flight_input::altitude_modifiers;
+        use crate::ui::controls_key::SWITCH_KEY;
         for (mac, modifier, name) in [
             (true, KeyCode::AltLeft, "Opt"),
             (false, KeyCode::ControlLeft, "Ctrl"),
@@ -328,6 +353,10 @@ mod tests {
             let row = hints(InputKind::Keyboard, World::Globe, mac, KeySet::Classic);
             assert_eq!(row[3].chips[0], Chip::Word(name), "mac {mac}");
         }
+        for switch in [TO_MINECRAFT, TO_CLASSIC] {
+            assert_eq!(switch.chips, [Chip::Word("C")]);
+        }
+        assert_eq!(SWITCH_KEY, "c");
         assert_eq!(
             LEAVE_KEY,
             KeyCode::Backspace,
@@ -377,6 +406,7 @@ mod tests {
                 "Mouse look",
                 "Fly to",
                 "Climb",
+                "Default controls",
                 "Tally",
                 "Borders"
             ]
@@ -398,6 +428,7 @@ mod tests {
                 &[Chip::Word("Click")],
                 &[Chip::Word("Right-click")],
                 &[Chip::Word("Scroll")],
+                &[Chip::Word("C")],
                 &[Chip::Word("T")],
                 &[Chip::Word("B")],
             ]
@@ -416,6 +447,7 @@ mod tests {
                 "Fly to",
                 "Climb",
                 "Free mouse",
+                "Default controls",
                 "Tally",
                 "Leave"
             ]

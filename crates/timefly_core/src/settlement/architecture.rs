@@ -104,6 +104,8 @@ designs!(
     WaterTower,
     RoofWaterTower,
     RoofBadgir,
+    Friary,
+    Greyfriars,
 );
 
 impl Design {
@@ -133,6 +135,8 @@ impl Design {
                 | Self::WaterTower
                 | Self::Hospital
                 | Self::WardHospital
+                | Self::Friary
+                | Self::Greyfriars
         )
     }
 }
@@ -488,6 +492,12 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
 
 /// Work within the existing water, vegetation and collision budgets.
 pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
+    let mut out = traditional_layout(site, age);
+    super::friaries::place(site, age, &mut out);
+    out
+}
+
+fn traditional_layout(site: &Site, age: YearsBp) -> Layout {
     if let super::SiteOrigin::Fabric(d) = site.origin
         && matches!(site.style, Style::Modern | Style::Metro)
         && age.date() >= 1840.

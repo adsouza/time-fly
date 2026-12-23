@@ -59,7 +59,7 @@ pub fn surface_spec(finish: Finish) -> Option<(Surface, f32, f32, f32)> {
         Finish::Timber => Some((Surface::Timber, 1.8, 0.70, 0.10)),
         Finish::Planking => Some((Surface::Timber, -1.5, 0.80, 0.10)),
         Finish::RoofTile => Some((Surface::RoofTile, 1.6, 0.85, 0.09)),
-        Finish::Matte | Finish::Glass => None,
+        Finish::Matte | Finish::Glass | Finish::Falls => None,
     }
 }
 
@@ -138,5 +138,6 @@ mod tests {
         }
         assert!(surface_spec(Finish::Matte).is_none());
         assert!(surface_spec(Finish::Glass).is_none());
+        assert!(surface_spec(Finish::Falls).is_none());
     }
 }
