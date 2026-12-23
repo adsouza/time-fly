@@ -70,6 +70,13 @@ pub fn bed_ground(water: Water, brisk: bool, cold: bool) -> BedGround {
                 to_m: 6.0,
             }
         }
+        // Black silt, and the rubble of the houses along it.
+        Water::Canal => BedGround {
+            shallow: [0.72, 0.16, 0.12],
+            deep: [0.80, 0.12, 0.08],
+            from_m: 1.0,
+            to_m: 3.0,
+        },
         Water::Lake => BedGround {
             shallow: [0.1, 0.6, 0.3],
             deep: [0.88, 0.1, 0.02],

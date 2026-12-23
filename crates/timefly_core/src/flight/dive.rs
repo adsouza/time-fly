@@ -430,6 +430,8 @@ pub enum Water {
     River {
         half_width_m: f64,
     },
+    /// A city's canal.
+    Canal,
 }
 
 /// How water looks from inside it.
@@ -459,6 +461,10 @@ pub fn murk(water: Water, depth_m: f64) -> Murk {
         Water::Lake => Murk {
             sight_m: 12.0,
             colour: [0.05, 0.17, 0.12],
+        },
+        Water::Canal => Murk {
+            sight_m: 6.0,
+            colour: [0.075, 0.15, 0.075],
         },
         Water::River { half_width_m } => {
             let big = ((half_width_m - 10.0) / 140.0).clamp(0.0, 1.0);

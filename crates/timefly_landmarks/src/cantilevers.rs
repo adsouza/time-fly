@@ -24,7 +24,7 @@ const GRANITE: [u8; 3] = [168, 160, 146];
 const ROAD: [u8; 3] = [74, 74, 76];
 /// How far (m) the piers and anchorages reach below the base, so that none floats over a river
 /// bed or a street lower than the model assumes.
-const FOOTING_M: f32 = 15.0;
+const FOOTING_M: f32 = crate::RIVER_FOOTING_M;
 /// The approach viaducts' depth (m) under the road, and their piers' spacing (m) and thickness
 /// along the bridge (m).
 const APPROACH_DEPTH_M: f32 = 3.0;

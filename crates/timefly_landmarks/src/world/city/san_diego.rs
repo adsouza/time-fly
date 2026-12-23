@@ -95,6 +95,7 @@ fn coronado(s: &mut Site) {
         let delta = Vec2::new(u - x, v - z);
         let length = delta.length();
         let mut span = Site {
+            founded: false,
             m: Model::default(),
             lod: s.lod,
             phase: s.phase,

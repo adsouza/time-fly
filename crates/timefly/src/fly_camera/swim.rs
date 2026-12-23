@@ -16,7 +16,7 @@ use super::*;
 use crate::application::dive::{DiveState, WaterHere, Waters};
 use crate::application::flight::look_step;
 use crate::application::placement::FlyPlacements;
-use crate::application::view::{CloudDensity, IceFloes};
+use crate::application::view::{Canals, CloudDensity, IceFloes};
 
 /// The camera behind the nymph keeps this far (m) from it: nearer than to the fly in the air, whose
 /// wings make it broad from behind.
@@ -62,15 +62,18 @@ pub(super) struct DiveWorld<'w> {
     intent: Res<'w, FlightIntent>,
     near: Option<Res<'w, NearObstacles>>,
     floes: Option<Res<'w, IceFloes>>,
+    canals: Option<Res<'w, Canals>>,
     placements: Option<Res<'w, FlyPlacements>>,
     limits: ResMut<'w, ThrottleLimits>,
     cloud: Option<ResMut<'w, CloudDensity>>,
 }
 
-/// Whether the fly at `p` is right on `water` it may dive into.
-fn on_water(p: DVec3, water: Option<Column>) -> bool {
+/// Whether the fly at `p` is right on `water` it may dive into. `surface_m` is what it flies over
+/// there: the water's level, or the ground a city's canal is painted on.
+fn on_water(p: DVec3, water: Option<Column>, surface_m: impl Fn() -> f64) -> bool {
     water.is_some_and(|w| {
-        w.divable() && p.y - w.level_m <= f64::from(FLY_CLEARANCE_M) + ON_WATER_SLACK_M
+        w.divable()
+            && p.y - w.level_m.max(surface_m()) <= f64::from(FLY_CLEARANCE_M) + ON_WATER_SLACK_M
     })
 }
 
@@ -97,12 +100,15 @@ pub(super) fn step_dive(
         return;
     };
     let p = fly.pos_m;
-    let waters = Waters::new(&region.grid, world.floes.as_deref(), p.xz());
+    let waters = Waters::new(&region.grid, world.floes.as_deref(), p.xz())
+        .with_canals(world.canals.as_deref());
     let here = waters.column(p.xz());
     let intent = &*world.intent;
     let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
     let up = f64::from(intent.movement.move_local.y + intent.scroll_climb());
-    let on_water = on_water(p, here);
+    let on_water = on_water(p, here, || {
+        flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z)
+    });
     let inputs = DiveInputs {
         dt_s,
         pressing_down: on_water && pressing_down(intent),

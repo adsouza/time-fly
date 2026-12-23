@@ -180,6 +180,7 @@ WRITERS = {
     # The sea ice as drawn, which the dive keeps clear of.
     "BedHere": {"underwater/bed.rs"},
     "IceFloes": {"boulders/ice.rs"},
+    "Canals": {"region/canals.rs"},
     "GlobeFlightState": {"application/placement.rs", "globe_flight.rs"},
     # Navigation owns its state; the slider sends `TimeSelectionRequested`.
     "Navigation": {"navigation/mod.rs"},

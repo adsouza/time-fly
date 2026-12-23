@@ -101,6 +101,9 @@ pub enum Sign {
     Eye,
     /// A black spade, for a mine (owner's request, 2026-12-22).
     Spade,
+    /// A blue eye over an arrow that points down, for a canal the fly can dive into (Tony,
+    /// 2026-12-23).
+    Water,
 }
 
 /// A building's eye this moment, or a mine's spade, in its model space.

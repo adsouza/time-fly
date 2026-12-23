@@ -8,6 +8,7 @@ import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import package::daylight::daylight_share;
+import package::growth::grown;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
@@ -64,7 +65,8 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         + 0.4 * sin(p.x * 0.91 - p.y * 0.67 + p.z * 0.79);
     let weather = 1.0 + look.params.z * wave;
     let damp = mix(0.84, 1.0, smoothstep(0.5, 3.8, p.y));
-    let colour = clamp(tex_col * look.tint.rgb * weather * damp, vec3<f32>(0.0), vec3<f32>(1.0));
+    let own = clamp(tex_col * look.tint.rgb * weather * damp, vec3<f32>(0.0), vec3<f32>(1.0));
+    let colour = grown(own, in.world_position.xyz, pbr_input.N);
 
     let pixel_m = max(fwidth(p.x), max(fwidth(p.y), fwidth(p.z)));
     let relief_fade = 1.0 - smoothstep(0.15 * scale, 1.0 * scale, pixel_m);

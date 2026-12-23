@@ -5,6 +5,7 @@
 //! footprints lie in the region frame (plan D1, D2). The shell draws them.
 
 pub mod canals;
+pub mod channels;
 pub mod dam_walls;
 pub mod hills;
 pub mod lighthouses;

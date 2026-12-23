@@ -6,11 +6,12 @@ use bevy::math::DVec2;
 use bevy::prelude::*;
 use timefly_core::flight::dive::{Column, Dive, Murk, Swim, Water, daylight, murk};
 use timefly_core::hydrology::params::RIBBON_NONE_M;
+use timefly_core::landmarks::channels::{Channels, Place};
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::terrain::{LodSettings, WaterSample, blended_water};
+use timefly_core::terrain::{LodSettings, WaterSample, blended_height_m, blended_water};
 
 use super::flight::drawn_floor_m;
-use super::view::IceFloes;
+use super::view::{Canals, IceFloes};
 
 /// A floe keeps the nymph this far (m) from its edge: there is no diving under sea ice.
 const ICE_MARGIN_M: f64 = 4.0;
@@ -83,6 +84,7 @@ pub struct Waters<'a> {
     grid: &'a RegionGrid,
     settings: LodSettings,
     floes: Vec<(DVec2, f64)>,
+    canals: Option<&'a Channels>,
 }
 
 impl<'a> Waters<'a> {
@@ -97,7 +99,43 @@ impl<'a> Waters<'a> {
                 .filter(|(at, radius_m)| at.distance(near) < radius_m + ICE_REACH_M)
                 .copied()
                 .collect(),
+            canals: None,
         }
+    }
+
+    /// With the canals the terrain only paints.
+    pub fn with_canals(self, canals: Option<&'a Canals>) -> Waters<'a> {
+        Waters {
+            canals: canals.map(|c| &c.0).filter(|c| !c.is_empty()),
+            ..self
+        }
+    }
+
+    /// The painted canal at or near `p` and its level (m), for whoever draws its channel; `None`
+    /// far from one.
+    pub fn channel(&self, p: DVec2) -> Option<(Place, f64)> {
+        let place = self.canals?.at(p)?;
+        Some((place, self.ground_m(p)))
+    }
+
+    /// The height (m) of the ground at `p`, or of what is painted on it.
+    pub fn ground_m(&self, p: DVec2) -> f64 {
+        f64::from(blended_height_m(self.grid, p.x, p.y))
+    }
+
+    /// Whether the terrain itself holds water at `p`.
+    pub fn is_open(&self, p: DVec2) -> bool {
+        self.sample(p).is_some()
+    }
+
+    /// The painted canal's water at `p`: its surface is the flat ground it is painted on.
+    fn canal(&self, p: DVec2) -> Option<Column> {
+        let depth_m = self.canals?.depth_m(p)?;
+        let level_m = self.ground_m(p);
+        Some(Column {
+            bed_m: level_m - depth_m,
+            level_m,
+        })
     }
 
     fn sample(&self, p: DVec2) -> Option<WaterSample> {
@@ -111,6 +149,11 @@ impl<'a> Waters<'a> {
 
     /// The water at `p`, from its drawn bed to its surface; `None` on dry ground and under ice.
     pub fn column(&self, p: DVec2) -> Option<Column> {
+        self.open(p).or_else(|| self.canal(p))
+    }
+
+    /// The terrain's own water at `p`.
+    fn open(&self, p: DVec2) -> Option<Column> {
         let water = self.sample(p)?;
         Some(Column {
             bed_m: drawn_floor_m(self.grid, &self.settings, p.x, p.y),
@@ -133,6 +176,7 @@ impl<'a> Waters<'a> {
                 half_width_m: f64::from(w.half_width_m),
             },
             Some(w) if w.level_m.abs() > SEA_LEVEL_SLACK_M => Water::Lake,
+            None if self.canal(p).is_some() => Water::Canal,
             _ => Water::Sea,
         }
     }

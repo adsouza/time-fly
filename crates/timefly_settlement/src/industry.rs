@@ -360,8 +360,7 @@ impl Works<'_> {
     /// Emits a vertical quay-wall bulkhead skirt down into the water along any edge whose
     /// endpoints are both wet, closing the vertical gap beneath the shore slab.
     fn emit_shore_bulkhead(&self, survey: &mut Survey, part: [DVec2; 3], top_y: f32, water_m: f32) {
-        let bottom_y = water_m - 1.0;
-        if top_y <= bottom_y {
+        if top_y <= water_m - 1.0 {
             return;
         }
         // Only emit bulkhead skirts along shore-boundary triangles that mix wet and dry vertices,
@@ -378,8 +377,12 @@ impl Works<'_> {
             let cell = (mid / CHUNK_M).floor().as_ivec2();
             let a_top = Vec3::new(a.x as f32, top_y, a.y as f32);
             let b_top = Vec3::new(b.x as f32, top_y, b.y as f32);
-            let a_bot = Vec3::new(a.x as f32, bottom_y, a.y as f32);
-            let b_bot = Vec3::new(b.x as f32, bottom_y, b.y as f32);
+            // Down into the bed, for whoever swims along it.
+            let foot = |p: DVec2| {
+                let bed = drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0);
+                Vec3::new(p.x as f32, (water_m - 1.0).min(bed - 0.5), p.y as f32)
+            };
+            let (a_bot, b_bot) = (foot(a), foot(b));
             let surfaces = &mut Arc::make_mut(&mut survey.chunks)
                 .entry((cell.x, cell.y))
                 .or_default()

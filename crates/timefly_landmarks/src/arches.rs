@@ -42,7 +42,7 @@ const CRANE: [u8; 3] = [64, 62, 60];
 
 /// How far (m) the pylons, piers and skewbacks reach below the base, so that none floats over
 /// a harbour bed or a street lower than the model assumes.
-const FOOTING_M: f32 = 15.0;
+const FOOTING_M: f32 = crate::RIVER_FOOTING_M;
 /// The approach spans' depth (m) from the road to their underside.
 const APPROACH_DEPTH_M: f32 = 6.0;
 /// The approach piers' thickness along the bridge (m).

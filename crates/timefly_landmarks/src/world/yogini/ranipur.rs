@@ -42,6 +42,7 @@ pub fn temple(s: &mut Site) {
     let old = s.phase != Some("goddesses");
     rock(s);
     let mut ring = Site {
+        founded: false,
         m: Model::default(),
         lod: s.lod,
         phase: s.phase,
@@ -59,6 +60,7 @@ pub fn temple(s: &mut Site) {
     .enumerate()
     {
         let mut one = Site {
+            founded: false,
             m: Model::default(),
             lod: s.lod,
             phase: s.phase,

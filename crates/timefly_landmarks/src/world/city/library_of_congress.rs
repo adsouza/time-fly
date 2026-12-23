@@ -895,6 +895,7 @@ mod tests {
 
     fn building() -> Model {
         let mut s = Site {
+            founded: false,
             m: Model::default(),
             lod: Lod::Full,
             phase: None,
