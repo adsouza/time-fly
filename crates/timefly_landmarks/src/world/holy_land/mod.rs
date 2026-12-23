@@ -122,7 +122,13 @@ impl Site<'_> {
 
     /// A flat-roofed block of rooms round a yard, over `[x, z, l, w]`, the rooms `deep` across,
     /// with a door on the side `+z`.
-    fn yard_house(&mut self, c: Colour, [x, z, l, w]: [f32; 4], deep: f32, [lo, hi]: [f32; 2]) {
+    pub(super) fn yard_house(
+        &mut self,
+        c: Colour,
+        [x, z, l, w]: [f32; 4],
+        deep: f32,
+        [lo, hi]: [f32; 2],
+    ) {
         for side in [-1., 1.] {
             let u = x + side * 0.5 * (l - deep);
             self.block(c, [u, z, deep, w], lo, hi);

@@ -1075,3 +1075,9 @@ draw the surveyed outlines kept in [`sites/roman-provinces.json`](sites/roman-pr
 Calakmul, Tak'alik Ab'aj, Joya de Cerén, the stone spheres of Finca 6, three buildings of Antigua Guatemala, León
 Viejo and León's cathedral. The models are in
 [`world/maya/`](../../crates/timefly_landmarks/src/world/maya/mod.rs).
+
+**Mexico (ranks 1337 to 1346)** is the eleventh group: the Pyramid of the Niches at El Tajín, the feathered serpents
+of Xochicalco, Paquimé, Mitla, Yagul, the aqueduct of Padre Tembleque, the Purrón Dam, the Hospicio Cabañas, Luis
+Barragán's house and the distillery at Tequila. The models are in
+[`world/anahuac/`](../../crates/timefly_landmarks/src/world/anahuac/mod.rs). The Wixárika Route is left out: the
+people whose sacred way it is ask that visits to it be strictly regulated.

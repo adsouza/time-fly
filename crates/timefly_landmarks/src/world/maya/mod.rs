@@ -50,21 +50,21 @@ const OVERGROWN: Colour = [92, 116, 66];
 const LIMEWASH: Colour = [236, 232, 220];
 
 /// Where a model's middle lies on its survey, and the bearing of its `+x` (degrees).
-struct Plan {
-    mid: Vec2,
-    yaw: f32,
+pub(super) struct Plan {
+    pub(super) mid: Vec2,
+    pub(super) yaw: f32,
 }
 
 impl Plan {
     /// A place `e` metres east and `n` north on the survey.
-    fn at(&self, e: f32, n: f32) -> Vec2 {
+    pub(super) fn at(&self, e: f32, n: f32) -> Vec2 {
         let (sin, cos) = self.yaw.to_radians().sin_cos();
         let d = Vec2::new(e, n) - self.mid;
         Vec2::new(d.x * sin + d.y * cos, d.x * cos - d.y * sin)
     }
 
     /// An oblong between two easts and two norths, for a model whose `+x` runs east.
-    fn span(&self, [e0, e1]: [f32; 2], [n0, n1]: [f32; 2]) -> [f32; 4] {
+    pub(super) fn span(&self, [e0, e1]: [f32; 2], [n0, n1]: [f32; 2]) -> [f32; 4] {
         let p = self.at(0.5 * (e0 + e1), 0.5 * (n0 + n1));
         [p.x, p.y, e1 - e0, n1 - n0]
     }
@@ -179,7 +179,7 @@ impl Site<'_> {
     }
 
     /// A roof of palm leaves over `[x, z, l, w]`, from its `eaves` up.
-    fn thatched(&mut self, [x, z, l, w]: [f32; 4], [eaves, rise]: [f32; 2]) {
+    pub(super) fn thatched(&mut self, [x, z, l, w]: [f32; 4], [eaves, rise]: [f32; 2]) {
         let ridge = [(l - 0.8 * w).max(0.4), (w - 0.8 * l).max(0.4)];
         self.taper(THATCH, [x, z, l, w], eaves, eaves + rise, ridge);
     }
@@ -241,7 +241,7 @@ impl Site<'_> {
     }
 
     /// `n` forest trees over `[x, z, l, w]`, on ground `lo` gives, where `keep` allows.
-    fn forest(
+    pub(super) fn forest(
         &mut self,
         [x, z, l, w]: [f32; 4],
         n: usize,

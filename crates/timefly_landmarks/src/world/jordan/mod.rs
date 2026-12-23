@@ -97,7 +97,14 @@ impl Site<'_> {
 
     /// Round-headed windows or niches along the wall face through `at`, whose outer side looks
     /// along `out`: `n` of them `gap` apart, `[wide, tall]` each.
-    fn lights(&mut self, c: Colour, at: Vec3, out: Vec2, [n, gap]: [f32; 2], size: [f32; 2]) {
+    pub(super) fn lights(
+        &mut self,
+        c: Colour,
+        at: Vec3,
+        out: Vec2,
+        [n, gap]: [f32; 2],
+        size: [f32; 2],
+    ) {
         let line = arch(size[0], size[1], false, self.steps(5, 2, 1));
         for i in 0..n as usize {
             let u = gap * (i as f32 - 0.5 * (n - 1.));

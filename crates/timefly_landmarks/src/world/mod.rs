@@ -10,6 +10,7 @@ mod finished;
 mod africa;
 mod alexandria;
 mod amarna;
+mod anahuac;
 mod anatolia;
 mod angkor;
 mod architecture;
@@ -338,6 +339,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
         .or_else(|| maya::build(s, id))
+        .or_else(|| anahuac::build(s, id))
         .or_else(|| city::build(s, id))
 }
 
