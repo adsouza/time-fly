@@ -46,15 +46,15 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     Some(())
 }
 
-const MUD: Colour = [190, 162, 120];
-const PLASTER: Colour = [220, 204, 170];
+pub(super) const MUD: Colour = [190, 162, 120];
+pub(super) const PLASTER: Colour = [220, 204, 170];
 /// The grey limestone of the Achaemenid kings.
 const LIME: Colour = [170, 164, 150];
-const LEAF: Colour = [74, 104, 58];
+pub(super) const LEAF: Colour = [74, 104, 58];
 
 impl Site<'_> {
     /// A turned solid with one box to bump into, for columns by the hundred.
-    fn post(&mut self, c: Colour, p: Vec2, profile: &[(f32, f32)], n: usize) {
+    pub(super) fn post(&mut self, c: Colour, p: Vec2, profile: &[(f32, f32)], n: usize) {
         let side = if n > 8 {
             self.m.round_part(c)
         } else {
@@ -122,7 +122,7 @@ impl Site<'_> {
 
     /// Four walls, `t` thick, round the inside of `[x, z, l, w]`, from `lo` to `hi`. `doors` are the
     /// doorways' width and height on the sides `-x`, `+x`, `-z` and `+z`; 0 leaves the wall whole.
-    fn room(
+    pub(super) fn room(
         &mut self,
         c: Colour,
         [x, z, l, w]: [f32; 4],
@@ -158,7 +158,14 @@ impl Site<'_> {
     }
 
     /// A stone doorway left standing on its own, `[wide, tall]`, across `x` or (`turned`) across `z`.
-    fn door_frame(&mut self, c: Colour, p: Vec2, turned: bool, lo: f32, [wide, tall]: [f32; 2]) {
+    pub(super) fn door_frame(
+        &mut self,
+        c: Colour,
+        p: Vec2,
+        turned: bool,
+        lo: f32,
+        [wide, tall]: [f32; 2],
+    ) {
         let t = 0.32 * wide;
         let lay = |u: f32, l: f32| {
             if turned {
@@ -174,7 +181,7 @@ impl Site<'_> {
     }
 
     /// Stepped teeth along the edge of the roof over `[x, z, l, w]`.
-    fn teeth(&mut self, c: Colour, [x, z, l, w]: [f32; 4], y: f32, gap: f32) {
+    pub(super) fn teeth(&mut self, c: Colour, [x, z, l, w]: [f32; 4], y: f32, gap: f32) {
         let k = 0.3 * gap;
         for side in [-1., 1.] {
             if !self.full() {
@@ -198,7 +205,7 @@ impl Site<'_> {
     }
 
     /// Steps climbing from `a` to `b`, `wide` across.
-    fn climb(&mut self, c: Colour, a: Vec3, b: Vec3, wide: f32, base: f32) {
+    pub(super) fn climb(&mut self, c: Colour, a: Vec3, b: Vec3, wide: f32, base: f32) {
         let mut n = self.steps(20, 10, 5);
         if a.y < 0.1 {
             // A first tread clears the ground.
@@ -224,7 +231,7 @@ impl Site<'_> {
     }
 
     /// A small round-headed tree.
-    fn tree(&mut self, p: Vec2, lo: f32, h: f32) {
+    pub(super) fn tree(&mut self, p: Vec2, lo: f32, h: f32) {
         self.post(
             TIMBER,
             p,
@@ -243,7 +250,7 @@ impl Site<'_> {
     }
 
     /// A small dome of mud brick.
-    fn cupola(&mut self, c: Colour, p: Vec2, lo: f32, r: f32, rise: f32) {
+    pub(super) fn cupola(&mut self, c: Colour, p: Vec2, lo: f32, r: f32, rise: f32) {
         let n = self.steps(10, 6, 4);
         let line = [
             (r, lo),
@@ -256,7 +263,7 @@ impl Site<'_> {
 
     /// A bay of an arched wall: `[wide, spring, crown, top]`, the wall `deep` through and running
     /// along `x` about `p`, with half a pier at each end, `pier` wide in all.
-    fn bay(
+    pub(super) fn bay(
         &mut self,
         c: Colour,
         p: Vec2,
@@ -288,7 +295,7 @@ impl Site<'_> {
     }
 
     /// `outline` (along `way` and up, from `at`), which may be hollowed by an arch, `deep` through.
-    fn pierced(&mut self, c: Colour, at: Vec3, way: Vec2, outline: &[Vec2], deep: f32) {
+    pub(super) fn pierced(&mut self, c: Colour, at: Vec3, way: Vec2, outline: &[Vec2], deep: f32) {
         let (along, out) = (point(way, 0.), point(way.perp(), 0.));
         let lay = |p: Vec2, d: f32| at + along * p.x + Vec3::Y * p.y + out * d;
         let part = self.m.part(c);

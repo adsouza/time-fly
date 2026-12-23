@@ -29,6 +29,8 @@ pub(in crate::world) struct Theatre<'a> {
     pub walk: [f32; 2],
     /// How far the earth behind the top row runs out before it meets the ground.
     pub bank: f32,
+    /// What that earth, or the earth over buried seats, looks like.
+    pub earth: Colour,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,7 +48,7 @@ impl Theatre<'_> {
         let stone = match look {
             Seats::Whole => ASHLAR,
             Seats::Worn => RUBBLE,
-            Seats::Buried => SCRUB,
+            Seats::Buried => self.earth,
         };
         let finish = if look == Seats::Buried {
             Finish::Matte
@@ -224,9 +226,9 @@ impl Theatre<'_> {
                 arc,
                 (r, out, 0.),
                 (r, lip, y),
-                SCRUB,
-                SCRUB,
-                SCRUB,
+                self.earth,
+                self.earth,
+                self.earth,
                 k == 0,
                 k + 1 == n,
                 false,

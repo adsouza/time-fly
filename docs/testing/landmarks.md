@@ -282,3 +282,19 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1247 | Shahr-i Sokhta, 30.5947, 61.3258 | At 2609 BCE flat-roofed houses round a large building. At 2259 BCE burnt walls. From 1991 low walls in the sand. |
 | 1248 | Kaldar Cave, 33.55694, 48.29306 | A wide cave mouth in a grey rock. At Present square trenches cut the floor. Fly in. |
 | 1249 | Citadel of Bam, 29.11535, 58.36882 | At 520 to 1450 a walled town below a citadel on a rock. At 1526 to 1929 domes and wind towers fill it. At 1991 most roofs are gone. At Present the citadel and walls are whole again. |
+| 1250 | Temple of Bel, Palmyra, 34.547314, 38.274072 | At 250 to 1026 a columned temple in a great walled court. At 1200 to 1929 houses fill the court. At 1950 and 1991 the temple stands alone. At Present one tall doorway stands on the platform. |
+| 1251 | Monumental Arch, Palmyra, 34.550123, 38.270532 | At 250 to 750 a three-sided arch at the end of a roofed street of columns. At 1991 the arch and rows of bare columns. At Present two broken piers. |
+| 1252 | Roman Theatre, Palmyra, 34.550631, 38.268773 | A small half-round theatre with a columned stage wall. At 1026 to 1950 sand fills it. |
+| 1253 | Roman Theatre, Bosra, 32.517746, 36.481697 | At 250 to 1200 a black stone theatre. At 1350 to 1950 a fortress with houses inside. From 1991 the seats show inside the fortress. |
+| 1254 | Citadel of Aleppo, 36.199336, 37.162918 | A steep oval hill. At 2259 BCE a temple among houses. From 1350 a walled fortress with an arched bridge climbing to a gate tower. From 1991 an open-air theatre on top. |
+| 1255 | Great Mosque of Aleppo, 36.199309, 37.156907 | A wide court west of the citadel. From 1200 a tall square minaret stands in its north-west corner. |
+| 1256 | Church of Saint Simeon, 36.334054, 36.844201 | At 520 to 940 four tiled halls in a cross, with a tall pillar in the middle. Fly in. From 1200 roofless halls and a stump. |
+| 1257 | Hatra, 35.588246, 42.717884 | At 250 a huge walled court with a row of high vaults at its west end. At 390 to 1950 a ruin. From 1991 the front stands again. |
+| 1258 | Great Ziggurat, Ashur, 35.460791, 43.262599 | At 1619 BCE to 629 BCE a stepped tower. After that a hill. From 1929 a tunnel shows near its foot. |
+| 1259 | Erbil Citadel, 36.191, 44.0091 | A round hill covered with houses. At 629 BCE a white temple stands in the middle. From 1776 tall houses make the outer wall. From 1991 a straight road runs from gate to gate. |
+| 1260 | Byblos Castle, 34.119856, 35.646459 | At 1200 a square castle with four towers round a keep. From 1600 the walls are broken and the keep stands. |
+| 1261 | Temple of the Obelisks, Byblos, 34.118876, 35.647236 | At 1619 BCE a small house in a yard of standing stones. Nothing at 1089 BCE. From 1950 about thirty small obelisks. |
+| 1262 | Anjar, 33.73232, 35.93352 | At 750 a walled square town, cut in four by two streets of columns. At 1350 a faint square of walls. From 1991 low walls, a few columns, and two tiers of arches in the south-east. |
+| 1263 | Cedars of God, 34.243509, 36.04954 | At 2609 BCE thick forest. At 1600 to 1857 a few big trees. From 1929 a wall round the grove. From 1991 the grove is full again. |
+| 1264 | Rachid Karami Fair, Tripoli, 34.439174, 35.824884 | From 1991 a low concrete dome, a tall thin arch, and seats facing a shell in a pool. Fly into the dome by its door. |
+| 1265 | Beaufort Castle, 33.324358, 35.532096 | At 1200 a long castle with a keep on a cliff. From 1857 a ruin. At Present more of it lies on the ground. |

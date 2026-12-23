@@ -67,8 +67,9 @@ use std::sync::LazyLock;
 /// Timers Mine) and 1193 (St Elijah's church, dug by miners).
 /// The yogini temples at Hirapur, Ranipur-Jharial and Bhedaghat take 1194–1196.
 /// The World Heritage groups follow: Greek sanctuaries 1197–1214, ancient Anatolia 1215–1235,
-/// the Persian empires 1236–1249.
-pub const MAX_RANK: u32 = 1249;
+/// the Persian empires 1236–1249,
+/// Syria, Iraq and Lebanon 1250–1265.
+pub const MAX_RANK: u32 = 1265;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

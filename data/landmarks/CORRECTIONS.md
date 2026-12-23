@@ -437,3 +437,83 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The walls are drawn at their 16th-century size from 400 CE on.
 * Houses are placed by guess along the main street. The bazaar, the mosque and the stables are not told apart.
 * The outer town and the underground channels are left out.
+
+### Palmyra (ranks 1250 to 1252)
+
+* The temple's court took some 70 years to build. The game shows it whole from 100 CE.
+* The gate, the porches and the roof of the temple are estimates.
+* Which columns of the street stood at each date is a guess.
+* The theatre's stage wall was blown up in 2017 and rebuilt in 2023. The slider has no stop between, so the damage is not drawn.
+* The four-column crossing, the temple of Baalshamin, the baths, the tower tombs and the castle on the hill are left out.
+
+### Roman Theatre, Bosra (rank 1253)
+
+* The start, 150 CE, stands for the 2nd century.
+* The outside's arches and the towers' heights are estimates.
+* The baths, the cathedral, the mosque and the Roman streets are left out.
+
+### Aleppo (ranks 1254 and 1255)
+
+* The hill is drawn at its later size and shape at every date.
+* Only the bases of the storm god's temple have been dug up. Its walls are estimates.
+* The Greek town's wall and houses are guesses.
+* The first mosque's look is not known. It is drawn as a plain court with a tiled hall.
+* The minaret fell in 2013 and was finished again by October 2026. The slider has no stop between, so the ruin is not drawn.
+* The covered markets, the khans and the schools are left out.
+
+### Church of Saint Simeon (rank 1256)
+
+* One church stands for the 40 or so villages on this list.
+* Writers disagree on whether the eight-sided yard had a roof. The game gives it a wooden one.
+* The pillar's height is given as 15 to 18 m. The game uses 18 m.
+* The saint lived on the pillar until 459 CE, but the slider has no stop between then and the church.
+* The monastery, the baptistery and the guest houses are left out.
+
+### Hatra (rank 1257)
+
+* The sources give the precinct's size and the front's length. The heights are estimates.
+* How much had fallen by each date is a guess.
+* The round city wall and its towers, the tombs and the houses are left out.
+
+### Great Ziggurat, Ashur (rank 1258)
+
+* The storeys are estimates. Only the lowest part is left, and it is said to have been twice as high.
+* The temple of Ashur, the palaces, the Tabira Gate and the Parthian buildings are left out.
+
+### Erbil Citadel (rank 1259)
+
+* The hill is given a lower height at the first two dates. Nobody has measured how fast it grew.
+* The temple of Ishtar is known from texts. Its place, plan and look are guesses.
+* The houses are placed by rule, not one by one.
+* The south gate is drawn with a long straight stair. The real ramps wind up the slope.
+
+### Byblos (ranks 1260 and 1261)
+
+* The castle's towers and walls have estimated heights.
+* The year of the ruin, 1600 CE, stands for a slow change.
+* The Temple of the Obelisks stands in its present place at every date. Its first place was 40 m to the west.
+* The older temples, the royal tombs, the Roman theatre and the town wall are left out.
+
+### Anjar (rank 1262)
+
+* The town was empty after 744 CE. The game shows it whole at 750, because nobody has written what still stood.
+* The houses are placed by guess in the western half.
+* The years 900 and 1300 stand for slow changes.
+
+### Cedars of God (rank 1263)
+
+* The grove stands for the whole Qadisha Valley. Its monasteries are left out.
+* Each tree but the four oldest is placed by guess.
+* The number of trees at each date is an estimate. Travellers from the 16th century on counted a few dozen or fewer.
+
+### Rachid Karami Fair, Tripoli (rank 1264)
+
+* Only the dome, the arch and the open-air theatre are shown. The long curved roof, the pavilions and the water tower are left out.
+* The heights of the arch and the dome are estimates.
+
+### Beaufort Castle (rank 1265)
+
+* One castle stands for the five Mount Amel castles on the list.
+* The lower ward is later than 1140, but the game shows both from the start.
+* The heights, and what stood at each date, are estimates. So is the damage of 2026.
+* The rock-cut ditch is left out.

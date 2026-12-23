@@ -1017,3 +1017,10 @@ Bam. The models are in [`world/persia/`](../../crates/timefly_landmarks/src/worl
 adds parts for mud-brick places that later groups can reuse: `room` for a room with doors in any wall,
 `teeth` for stepped battlements, `climb` for flights of steps, `cupola`, `bay` for deep arched niches and
 `pierced` for a wall with an opening of any outline.
+
+**Syria, Iraq and Lebanon (ranks 1250 to 1265)** are the fourth group: Palmyra, Bosra, Aleppo, Saint
+Simeon, Hatra, Ashur, Erbil, Byblos, Anjar, the Cedars of God, the fair at Tripoli and Beaufort Castle.
+The models are in [`world/levant/`](../../crates/timefly_landmarks/src/world/levant/mod.rs). `mod.rs` adds
+parts for towns on hills that later groups can reuse: `hill` for a flat-topped mound with any outline,
+`houses` for rows of flat-roofed houses with a rule for where they may stand, `strewn` for fallen blocks
+and `reach` for how far an outline lies in any direction. A theatre's bank of earth now has its own colour.
