@@ -100,7 +100,13 @@ fn cistern(s: &mut Site, full: bool) {
 
 impl Site<'_> {
     /// The four walls round `at`, `t` thick, broken off some `mean` metres up.
-    pub(super) fn rooms_broken(&mut self, c: Colour, [x, z, l, w]: [f32; 4], t: f32, mean: f32) {
+    pub(in crate::world) fn rooms_broken(
+        &mut self,
+        c: Colour,
+        [x, z, l, w]: [f32; 4],
+        t: f32,
+        mean: f32,
+    ) {
         for side in [-0.5, 0.5] {
             self.broken(c, [x, z + side * (w - t), l, t], 0., mean);
             self.broken(c, [x + side * (l - t), z, t, w - 2. * t], 0., mean);

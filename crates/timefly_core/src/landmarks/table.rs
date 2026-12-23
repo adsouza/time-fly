@@ -69,8 +69,9 @@ use std::sync::LazyLock;
 /// The World Heritage groups follow: Greek sanctuaries 1197–1214, ancient Anatolia 1215–1235,
 /// the Persian empires 1236–1249,
 /// Syria, Iraq and Lebanon 1250–1265, the Holy Land
-/// 1266–1277, Jordan, Sinai and nearby 1278–1288.
-pub const MAX_RANK: u32 = 1288;
+/// 1266–1277, Jordan, Sinai and nearby 1278–1288,
+/// North Africa and Sudan 1289–1298.
+pub const MAX_RANK: u32 = 1298;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

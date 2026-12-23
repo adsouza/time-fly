@@ -215,6 +215,11 @@
       "id": "aqaba",
       "name": "The head of the Gulf of Aqaba, whose reefs lie a stone's throw off the shore",
       "bbox": [34.88, 29.34, 35.04, 29.57]
+    },
+    {
+      "id": "kerkuane",
+      "name": "Cap Bon's east coast at Kerkuane, whose ruins stand on the shore",
+      "bbox": [11.0, 36.86, 11.18, 37.03]
     }
   ]
 }

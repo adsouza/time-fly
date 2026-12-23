@@ -658,3 +658,63 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The houses' outlines are today's. The newer ones among them are drawn like the old ones.
 * The plaza was raised in 1978, and its fountain came in 1986. The game shows both at the 1991 stop.
 * The streets round the garden are drawn as plain paving.
+
+### Arch of Trajan, Timgad (rank 1289)
+
+* One arch and a piece of its street stand for a whole planned town.
+* The statues on it are lost and are not drawn.
+* No source says how much of the arch was missing before 1900.
+
+### Severan Forum, Djémila (rank 1290)
+
+* The square slopes in reality. The game's is flat, with steps up to the temple.
+* The arch was taken down in 1839. The 1857 stop still shows it broken.
+* The older forum, the theatre and the baptistery are left out.
+
+### Royal Mausoleum of Mauretania (rank 1291)
+
+* The first height, about 40 m, is an estimate. Today's 32.4 m is published.
+* What stood on the top is unknown. The game draws an urn.
+* The gallery inside is not drawn.
+
+### Roman Theatre of Sabratha (rank 1292)
+
+* The town round the theatre is left out.
+* The number of seats and the outer arches' heights are estimates.
+* The carvings along the stage are plain figures.
+
+### Temple of Zeus, Cyrene (rank 1293)
+
+* The temple leaned and was repaired several times. The game shows only the great changes.
+* One and a half columns were put up in 1957. The game shows columns going up from the 1991 stop on.
+* The giant statue inside is not drawn.
+* The sanctuary of Apollo, the baths and the theatre are left out.
+
+### Capitol of Dougga (rank 1294)
+
+* The Capitol and its square stand for the town.
+* No date was found for the clearing of the village houses. 1910 is an estimate.
+
+### Basilica of Volubilis (rank 1295)
+
+* The basilica and the Capitol stand for the town.
+* The year when the roof fell is a guess.
+* The mosaics in the houses near by are left out.
+
+### Kerkuane (rank 1296)
+
+* Three blocks of houses and a small temple stand for the town. The plan follows the kind of house found there, not each house.
+* Only a piece of the double walls on the land side is drawn. The cemetery is left out.
+
+### Abu Mena (rank 1297)
+
+* The lengths and heights of the three churches and their exact places are estimates.
+* The baths, the hostels and the market are left out.
+* The ground is sinking as water rises under it. That is not drawn.
+
+### Gebel Barkal (rank 1298)
+
+* The hill is a model, because the game's ground is too coarse for its cliffs.
+* It is much older than its first stage. The game's stages can't start before 23,974 BCE.
+* Many temples stood under the hill. The game shows the largest.
+* The palaces and the temple of Mut cut into the rock are left out.
