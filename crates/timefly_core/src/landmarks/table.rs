@@ -291,6 +291,9 @@ pub struct Entry {
     /// plateau).
     #[serde(default)]
     pub precinct: Option<Precinct>,
+    /// Ground where the modern survey's building outlines are dug-out walls and floors.
+    #[serde(default)]
+    pub ruins: Option<Ruins>,
     /// Surveyed rock round the scene that the terrain's grid smooths away (Mount Rushmore's
     /// neighbouring granite knobs): drawn into the ground itself, at every stage.
     #[serde(default)]
@@ -328,6 +331,19 @@ pub struct Precinct {
     /// What the ground there is: cleared and open (the default), or left wild.
     #[serde(default)]
     pub ground: PrecinctGround,
+}
+
+/// A rectangle, placed as a [`Precinct`] is, where the modern survey maps the foundations of an
+/// excavated site as buildings (the workshops and guest houses of Olympia): none of them is
+/// raised, as each came out a brick house with a roof. Generated houses, fields and trees are the
+/// precinct's business, so a town may still stand on the same ground at its own dates.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Ruins {
+    pub anchor: [f64; 2],
+    pub rect: [f64; 2],
+    pub yaw_deg: f64,
+    pub sources: Vec<String>,
 }
 
 /// A precinct's ground.
@@ -453,6 +469,9 @@ impl Entry {
         if self.stages.is_empty() {
             return Err("no stages");
         }
+        if let Some(r) = &self.ruins {
+            r.check()?;
+        }
         if let Some(p) = &self.precinct {
             p.check()?;
         }
@@ -541,6 +560,21 @@ impl Precinct {
         }
         if !cited(&self.sources) {
             return Err("the precinct cites no source");
+        }
+        Ok(())
+    }
+}
+
+impl Ruins {
+    fn check(&self) -> Result<(), &'static str> {
+        if !on_globe(self.anchor) {
+            return Err("ruins anchor out of range");
+        }
+        if !positive(self.rect) {
+            return Err("ruins must have positive sizes");
+        }
+        if !cited(&self.sources) {
+            return Err("the ruins cite no source");
         }
         Ok(())
     }

@@ -101978,6 +101978,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          38.48242,
+          22.499729
+        ],
+        "rect": [
+          540,
+          220
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
       "stages": [
         {
           "from": -510,
@@ -102187,6 +102201,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          38.48015,
+          22.507985
+        ],
+        "rect": [
+          200,
+          80
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
       "stages": [
         {
           "from": -375,
@@ -102262,6 +102290,34 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          37.63814,
+          21.630237
+        ],
+        "rect": [
+          330,
+          240
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the Altis, the walled sacred grove, which held temples and altars and no houses"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          37.63805,
+          21.631373
+        ],
+        "rect": [
+          650,
+          480
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
       "stages": [
         {
           "from": -456,
@@ -102691,6 +102747,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          37.59877,
+          23.074561
+        ],
+        "rect": [
+          320,
+          470
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
       "stages": [
         {
           "from": -350,
@@ -102843,6 +102913,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          37.399586,
+          25.26676
+        ],
+        "rect": [
+          660,
+          330
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
       "stages": [
         {
           "from": -476,
@@ -103080,6 +103164,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          40.47831,
+          22.32237
+        ],
+        "rect": [
+          230,
+          220
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
       "stages": [
         {
           "from": -340,
@@ -103259,6 +103357,20 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          41.01252,
+          24.284204
+        ],
+        "rect": [
+          360,
+          270
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
       "stages": [
         {
           "from": -350,
@@ -103438,6 +103550,34 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          34.7966,
+          33.34432
+        ],
+        "rect": [
+          190,
+          150
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the hillside of the round houses, which stand alone in it"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          34.796825,
+          33.343937
+        ],
+        "rect": [
+          190,
+          170
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
       "stages": [
         {
           "from": -7000,
@@ -103540,6 +103680,21 @@
       },
       "tier": 2,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          40.098005,
+          22.364582
+        ],
+        "rect": [
+          400,
+          400
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the bare plateau round the chapel, 2,800 m up and far above the trees"
+        ]
+      },
       "stages": [
         {
           "from": 1550,

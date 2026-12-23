@@ -140,8 +140,8 @@ impl Work {
     }
 
     /// The square round the work's reach, region-local `(lo, hi)`: a landmark's takes in its
-    /// precinct too, so a plant tile out on the precinct learns of it (`Works::touches`) and
-    /// keeps its trees off.
+    /// precinct and its ruins too, so a plant tile out on the precinct learns of it
+    /// (`Works::touches`) and keeps its trees off.
     fn bounds(&self) -> (DVec2, DVec2) {
         match self {
             Work::Strip(s) => {
@@ -152,13 +152,13 @@ impl Work {
             Work::Landmark(l) => {
                 let r = DVec2::splat(l.half.length() + LANDMARK_MARGIN_M);
                 let (lo, hi) = (l.centre - r, l.centre + r);
-                match l.precinct {
-                    Some(a) => {
+                l.precinct
+                    .iter()
+                    .chain(&l.ruins)
+                    .fold((lo, hi), |(lo, hi), a| {
                         let r = DVec2::splat(a.half.length());
                         (lo.min(a.centre - r), hi.max(a.centre + r))
-                    }
-                    None => (lo, hi),
-                }
+                    })
             }
             Work::Wall(w) => w.bounds(wall_reserve_m(w.build)),
             Work::Canal(c) => {
@@ -459,6 +459,14 @@ impl Works {
     pub fn in_open_precinct(&self, x: f64, z: f64) -> bool {
         let p = DVec2::new(x, z);
         self.landmarks().any(|l| l.treeless(p)) || self.open_areas().any(|a| a.contains(p))
+    }
+
+    /// Whether region-local `p` lies on a landmark's excavated ruins, whose surveyed outlines are
+    /// no houses.
+    pub fn in_ruins(&self, p: DVec2) -> bool {
+        self.landmarks()
+            .filter_map(|l| l.ruins)
+            .any(|a| a.contains(p))
     }
 
     /// The wall pieces among the works (the Great Wall standing at the region's age).
@@ -844,6 +852,22 @@ mod tests {
         assert!(!khufu.wild_precinct());
         let west = khufu.point(-khufu.half.x - 200.0, 0.0);
         assert!(giza.in_open_precinct(west.x, west.y));
+    }
+
+    #[test]
+    fn olympia_s_dug_out_walls_are_no_houses() {
+        // The survey maps Pheidias's workshop and the guest houses round the temple as buildings,
+        // and they came out as brick houses (2026-12-22 renders). The museum, north-west of the
+        // site, is a real one.
+        let works = Works::for_region(&spec(2026, 37.637928, 21.63031));
+        let zeus = works
+            .landmarks()
+            .find(|l| l.entry.id == "olympia-zeus-temple")
+            .unwrap();
+        let at = |east, north: f64| zeus.centre + DVec2::new(east, -north);
+        assert!(works.in_ruins(at(-140.0, 40.0)));
+        assert!(works.in_ruins(at(280.0, 160.0)));
+        assert!(!works.in_ruins(at(-420.0, 340.0)));
     }
 
     #[test]

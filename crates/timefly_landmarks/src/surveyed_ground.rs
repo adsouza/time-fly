@@ -190,6 +190,7 @@ mod tests {
                 axis: DVec2::new(angle.cos(), angle.sin()),
                 half: DVec2::new(ha, hw),
                 precinct: None,
+                ruins: None,
             };
             let seated = seat_m(&grid, &settings, &placed);
             prop_assert!(seated.is_finite());

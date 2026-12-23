@@ -20,7 +20,9 @@ and OSM's river, canal and bay areas (`bake_harbours.WATER`) where the coast mas
 too. OSM's coastline crosses a river at its mouth, so the Ems below Emden, the Mississippi's
 passes and Kvarken's river mouths are land in OSM's coastline land but water in the coast mask:
 they stay water. A river the coast mask fills in stays land, for the game's rivers to draw; no
-estuary is pushed further inland than either survey draws it.
+estuary is pushed further inland than either survey draws it. A named sea's or ocean's area is
+left out of these: OSM draws the Aegean as one outline with no holes for its islands, and every
+island the coast mask had lost (Delos, 5 km long) went under it.
 
 A box with `wetland_land` counts OSM's wetland areas as land too. In the Indus delta OSM's
 coastline runs along the landward edge of the tidal mangroves, and the mangrove islands between
@@ -75,6 +77,9 @@ MIN_LAND_M = 100.0
 MAX_TILE_DEG = 1.5
 TILE_OVERLAP_DEG = 0.05
 
+
+# Water areas that hold islands without leaving them out (see above).
+OPEN_SEA = {("ocean", "ocean"), ("physical", "sea")}
 
 COAST_MASK = Path(__file__).resolve().parents[2] / "data" / "hydrology" / "coast_mask.bin"
 
@@ -188,7 +193,8 @@ def box_land(box, release, cell, cache=None):
             or (wetland and q["subtype"] == "wetland"),
         )
     )
-    areas = shapely.unary_union(polygons(water_rows, lambda q: (q["subtype"], q["class"]) in WATER))
+    inshore = WATER - OPEN_SEA
+    areas = shapely.unary_union(polygons(water_rows, lambda q: (q["subtype"], q["class"]) in inshore))
     return land, areas
 
 

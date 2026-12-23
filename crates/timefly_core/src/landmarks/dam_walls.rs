@@ -199,6 +199,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
         }],
         part_of: None,
         precinct: None,
+        ruins: None,
         relief: None,
     }
 }

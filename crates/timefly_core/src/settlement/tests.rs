@@ -622,6 +622,7 @@ fn plants_skip_works() {
         axis: bevy_math::DVec2::new(0.0, -1.0),
         half: bevy_math::DVec2::splat(115.0),
         precinct: None,
+        ruins: None,
     };
     let works = std::sync::Arc::new(crate::works::Works::of([crate::works::Work::Landmark(
         placed,

@@ -30,6 +30,7 @@ fn bourtanges_dismantled_outer_defences_return_to_fields() {
         axis: DVec2::X,
         half: DVec2::from(e.footprint.rect) / 2.,
         precinct: None,
+        ruins: None,
     };
     let outer = DVec2::new(242., 143.);
     assert!(at(1776).in_clearing(outer, 0.));
@@ -733,6 +734,7 @@ fn an_open_pits_clearing_follows_its_working_front() {
         axis,
         half: DVec2::from(e.footprint.rect) / 2.,
         precinct: None,
+        ruins: None,
     };
     let [a, b, _] = stage.pit_m().unwrap();
     let n = rays.len();

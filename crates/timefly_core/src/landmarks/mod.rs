@@ -71,6 +71,8 @@ pub struct Placed {
     pub half: DVec2,
     /// The entry's precinct in the region frame, if it has one.
     pub precinct: Option<Area>,
+    /// Where the modern survey's outlines are its excavated ruins, if it has such ground.
+    pub ruins: Option<Area>,
 }
 
 /// A rectangle in the region frame: its centre, unit length axis and half sizes (m).
@@ -293,6 +295,10 @@ pub fn sites_in(
             .precinct
             .as_ref()
             .and_then(|p| area(p.anchor, p.rect, p.yaw_deg));
+        let ruins = entry
+            .ruins
+            .as_ref()
+            .and_then(|r| area(r.anchor, r.rect, r.yaw_deg));
         out.push(Placed {
             entry,
             stage,
@@ -300,6 +306,7 @@ pub fn sites_in(
             axis: footprint.axis,
             half: footprint.half,
             precinct,
+            ruins,
         });
     }
     out.sort_by(|a, b| a.entry.id.cmp(&b.entry.id));
