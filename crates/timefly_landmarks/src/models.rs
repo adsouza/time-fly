@@ -478,6 +478,7 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
         P::Liberty(p) => super::statues::liberty(p, lod),
         P::SetbackTower(p) => super::towers::setback_tower(p, lod),
         P::FootprintBlocks(p) => super::blocks::footprint_blocks(p, lod),
+        P::NarrowIsland(p) => super::blocks::narrow_island(p),
         P::ShellHouse(p) => super::shells::shell_house(p, lod),
         P::Park(p) => super::park::park(p, lod),
         P::LondonEye(_) => Some(super::london_eye::build(lod)),

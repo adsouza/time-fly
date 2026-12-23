@@ -1,7 +1,7 @@
 use super::white_water::{SCATTER, wesl_const, wesl_fn};
 use super::*;
 
-const PLANTS: &str = include_str!("../../assets/shaders/plants.wesl");
+pub(super) const PLANTS: &str = include_str!("../../assets/shaders/plants.wesl");
 
 const SWAY_ENTRY: &str = r#"
 const TAU: f32 = 6.2831855;

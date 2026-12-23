@@ -32,6 +32,10 @@ from ohm_testbeds import is_test_feature
 from timefly_bake.log import configure, traced  # noqa: E402
 
 TRAFFIC = ROOT / "data/railways/traffic.bin"
+# Dated ways of early raised railways, by what they stood on, city and line.
+ELEVATED_WAYS = ROOT / "data/railways/elevated.json"
+# Match timefly_core::transport::stock::{ELEVATED, ARCHES}, on top of the traffic class.
+RAISED = {"columns": 16, "arches": 32}
 ASSETS = ROOT / "crates/timefly/assets/railways"
 MODERN = "https://raw.githubusercontent.com/cartobaldrica/RailGlobe/03113874fdd15e89bf1588860d6f485b0e7a3f67/data/processing/railroads.parquet"
 MODERN_SHA = "47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34"
@@ -149,6 +153,24 @@ def graded_tracks(modern, survey):
 
 
 @traced
+def elevated_ways(path=ELEVATED_WAYS):
+    """What each listed way stood on, as the mark its edges' traffic class takes."""
+    ways = {}
+    for support, cities in json.loads(path.read_text()).items():
+        for lines in cities.values():
+            for way in (way for ids in lines.values() for way in ids):
+                if way in ways:
+                    raise ValueError(f"elevated way {way} is listed twice")
+                ways[way] = RAISED[support]
+    return ways
+
+
+def _raised(tags):
+    """Whether a dated way's own tags have it above the ground."""
+    return tags.get("bridge", "no") != "no" or float(tags.get("layer", 0)) > 0
+
+
+@traced
 def bake(modern, history, out):
     import ijson
     import zstandard
@@ -186,6 +208,7 @@ def bake(modern, history, out):
     raw = zlib.decompress((survey / "survey.zlib").read_bytes())
     for x, y, u, v, code, service in struct.iter_unpack("<iiiiHB", raw):
         add([(x / 1e5, y / 1e5), (u / 1e5, v / 1e5)], 0, code, service)
+    elevated = elevated_ways()
     with history.open("rb") as f:
         for way in ijson.items(f, "elements.item", use_float=True):
             if is_test_feature(f"w{way['id']}", way["tags"]):
@@ -194,11 +217,14 @@ def bake(modern, history, out):
             if dates:
                 stats["dated_ways"] += 1
                 tags = way["tags"]
-                add(
-                    [(p["lon"], p["lat"]) for p in way["geometry"]],
-                    *dates,
-                    _traffic(tags["railway"], tags.get("name", ""), tags),
-                )
+                service = _traffic(tags["railway"], tags.get("name", ""), tags)
+                if way["id"] in elevated:
+                    if not _raised(tags):
+                        raise ValueError(f"elevated way {way['id']} is not on a bridge")
+                    service |= elevated.pop(way["id"])
+                add([(p["lon"], p["lat"]) for p in way["geometry"]], *dates, service)
+    if elevated:
+        raise ValueError(f"no dated track for elevated ways {sorted(elevated)}")
     if not stats["dated_edges"] or not stats["modern_edges"]:
         raise ValueError("missing railway data")
     out.mkdir(parents=True, exist_ok=True)

@@ -30,6 +30,7 @@ use bevy::light::NotShadowCaster;
 use bevy::math::DVec3;
 use bevy::mesh::MeshTag;
 use bevy::prelude::*;
+use std::collections::HashMap;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::settlement::layout::MATERIAL_BAKED_BRICK;
 use timefly_core::settlement::{KitId, SettlementField};
@@ -38,13 +39,14 @@ use super::finishes::Finish;
 use super::material::{SettlementMaterial, building_tag, settlement_material};
 use super::meshes::balconies;
 use super::meshes::{
-    MESHES, ROUND_BLOCK_MESHES, block_mesh, building_transform, city_block_mesh, form_meshes,
-    platform_mesh, round_block_mesh,
+    MESHES, ROUND_BLOCK_MESHES, STRETCH_MEAN, Skyline, TOWN_HOUSES, block_mesh, building_transform,
+    city_block_mesh, form_meshes, platform_mesh, regional_index, round_block_mesh, street_block,
+    town_house,
 };
 use super::textures::ensure_kit_textures;
 use super::tiles::{
-    Band, PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey,
-    SettlementTiles, ShownTile, TileLayout, tier_ranges_scaled,
+    Band, PLATFORM_MARGIN_M, PlacedBuilding, STREET_BLOCK_DETAIL_M, SettlementSettings,
+    SettlementTileKey, SettlementTiles, ShownTile, TileLayout, tier_ranges_scaled,
 };
 use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
@@ -80,6 +82,10 @@ pub struct SettlementAssets {
     pub round_block: Handle<Mesh>,
     pub detached: Handle<Mesh>,
     pub brownstone: Handle<Mesh>,
+    /// The European town houses' and their church's block tier, by their mesh's index, and
+    /// their street blocks' past the houses' own range, by [`Skyline`]: near, then distant.
+    pub town_houses: HashMap<u16, Handle<Mesh>>,
+    pub street_blocks: Vec<[Handle<Mesh>; 2]>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
     /// Each kit family's material, by [`KitId`].
@@ -112,6 +118,14 @@ pub(super) fn load_settlement_assets(
         round_block: meshes.add(round_block_mesh()),
         detached: meshes.add(super::meshes::detached_mesh()),
         brownstone: meshes.add(super::meshes::brownstone(true)),
+        town_houses: TOWN_HOUSES
+            .into_iter()
+            .map(|d| (regional_index(d), meshes.add(town_house(d, true))))
+            .collect(),
+        street_blocks: Skyline::ALL
+            .into_iter()
+            .map(|skyline| [false, true].map(|distant| meshes.add(street_block(skyline, distant))))
+            .collect(),
         platform: meshes.add(platform_mesh()),
         finishes: {
             let modern_base = kits
@@ -154,6 +168,26 @@ pub struct SettlementBuilding {
 pub(super) struct BuildingRange {
     block: bool,
     band: Band,
+}
+
+/// A street block of town houses, drawn with its distant mesh until [`detail_street_blocks`]
+/// finds it near.
+#[derive(Component, Copy, Clone, Debug, PartialEq)]
+pub(super) struct StreetBlock {
+    skyline: Skyline,
+    /// Where it stands, region-local.
+    local_m: Vec3,
+    distant: bool,
+}
+
+impl StreetBlock {
+    pub(super) fn new(skyline: Skyline, local_m: Vec3) -> Self {
+        Self {
+            skyline,
+            local_m,
+            distant: true,
+        }
+    }
 }
 
 /// A tile's entity.
@@ -204,6 +238,7 @@ pub fn spawn_building_scaled(
 ) -> Entity {
     let (full_range, block_range) = tier_ranges_scaled(b.band, lod_scale);
     let mut transform = building_transform(&b.building, b.ground_m);
+    let local_m = transform.translation;
     transform.translation -= anchor.as_vec3();
     let tagged = |material, temperate| {
         let tag = building_tag(material, b.seed, temperate);
@@ -213,10 +248,13 @@ pub fn spawn_building_scaled(
     // Avoid climbing ivy on modern restyled civic/religious buildings (e.g. Coney Island synagogue).
     let temperate = b.temperate && !(b.band == Band::Mapped && design.is_some());
     let tag = tagged(b.building.material.0, temperate);
-    let finish = design.and_then(|d| assets.finishes.get(Finish::of(d) as usize));
+    let finish = design
+        .and_then(Finish::of)
+        .and_then(|f| assets.finishes.get(f as usize));
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
     let balcony = balconies::variant(b.mesh, &b.building, block)
         .and_then(|index| assets.balconies.get(index));
+    let mut street = None;
     let (mesh, range) = if let Some(mesh) = balcony {
         // Both tiers run their two balcony stacks along the long walls.
         if transform.scale.z > transform.scale.x {
@@ -224,8 +262,15 @@ pub fn spawn_building_scaled(
             transform.rotate_local_y(std::f32::consts::FRAC_PI_2);
         }
         (mesh.clone(), if block { block_range } else { full_range })
+    } else if block && let Some((skyline, [_, mesh])) = street_block_of(assets, b.band, design) {
+        street = Some(StreetBlock::new(skyline, local_m));
+        // Its stretches of roof stand at their own heights below the instance's.
+        transform.scale.y /= STRETCH_MEAN;
+        (mesh.clone(), block_range)
     } else if block && b.band == Band::CityBlock {
         (assets.city_block.clone(), block_range)
+    } else if block && let Some(mesh) = assets.town_houses.get(&b.mesh) {
+        (mesh.clone(), block_range)
     } else if block
         && (matches!(
             design,
@@ -266,6 +311,9 @@ pub fn spawn_building_scaled(
     if block {
         building.insert(NotShadowCaster);
     }
+    if let Some(street) = street {
+        building.insert(street);
+    }
     // The platform is the building's child, so it shows and hides with it. It casts no shadow,
     // so the shadow passes keep R8's count of shadow-casting forms.
     if let Some(local) = platform_transform(b) {
@@ -294,6 +342,55 @@ pub fn spawn_building_scaled(
         ));
     }
     building.id()
+}
+
+/// The street block of town houses that a block of `design` in `band` draws with, near and
+/// distant.
+fn street_block_of(
+    assets: &SettlementAssets,
+    band: Band,
+    design: Option<Design>,
+) -> Option<(Skyline, &[Handle<Mesh>; 2])> {
+    let skyline = design
+        .filter(|_| band == Band::CityBlock)
+        .and_then(Skyline::of)?;
+    Some((skyline, assets.street_blocks.get(skyline as usize)?))
+}
+
+/// Gives the street blocks within [`STREET_BLOCK_DETAIL_M`] their near mesh and the ones past
+/// it their distant one, as they spawn and once the camera has moved [`CAP_REFRESH_M`]. Most of
+/// a city's blocks are far off: in full they doubled London's triangles.
+pub(super) fn detail_street_blocks(
+    view: Option<Res<PlantView>>,
+    assets: Option<Res<SettlementAssets>>,
+    lod_scale: Option<Res<ModelLodScale>>,
+    mut at: Local<Option<(DVec3, f32)>>,
+    mut blocks: Query<(&mut StreetBlock, &mut Mesh3d)>,
+) {
+    let (Some(view), Some(assets)) = (view, assets) else {
+        return;
+    };
+    let scale = lod_scale
+        .map_or(1.0, |scale| scale.scale())
+        .clamp(crate::scene::MODEL_LOD_MIN, 1.0);
+    let camera = view.camera_local_m;
+    let moved = at.is_none_or(|(from, s)| from.distance(camera) >= CAP_REFRESH_M || s != scale);
+    if moved {
+        *at = Some((camera, scale));
+    }
+    for (mut block, mut mesh) in &mut blocks {
+        if !moved && !block.is_added() {
+            continue;
+        }
+        // A near block keeps its mesh a little past the range, so it doesn't flicker there.
+        let keep = if block.distant { 0.0 } else { SLOT_KEEP_M };
+        let range = STREET_BLOCK_DETAIL_M * scale + keep;
+        let distant = block.local_m.distance(camera.as_vec3()) > range;
+        if distant != block.distant {
+            block.distant = distant;
+            mesh.0 = assets.street_blocks[block.skyline as usize][usize::from(distant)].clone();
+        }
+    }
 }
 
 /// Spawns `layout`'s tile entity, anchored at `anchor` (region-local), with every building in

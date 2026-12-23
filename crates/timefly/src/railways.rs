@@ -603,7 +603,9 @@ mod tests {
                 let tile = RawTile::parse(frame).unwrap();
                 assert_eq!(tile.1.len(), (tile.0.len() - HEADER) / 12, "{name}");
                 assert!(
-                    tile.1.iter().all(|&class| class <= traffic::SUSPENDED),
+                    tile.1.iter().all(|&class| {
+                        class & !(traffic::ELEVATED | traffic::ARCHES) <= traffic::SUSPENDED
+                    }),
                     "{name}"
                 );
                 assert!(
@@ -747,6 +749,51 @@ mod tests {
                 }
             }
             assert_eq!(found, [true, true], "{lat},{lon}");
+        }
+        // New York's elevated lines in 1900: both tracks on Pearl Street, by the Brooklyn
+        // Bridge, and the Bowery. The Long Island Rail Road's in Jamaica ran on the ground.
+        // Chicago's Loop (mapped as one line) stood on columns too, and Berlin's Stadtbahn on
+        // arches.
+        for (lat, lon, tracks, mark) in [
+            (40.7093, -74.0022, 2, traffic::ELEVATED),
+            (40.7192, -73.9946, 2, traffic::ELEVATED),
+            (40.6995, -73.8089, 2, 0),
+            (41.8832, -87.6262, 1, traffic::ELEVATED),
+            (52.5226, 13.4023, 1, traffic::ARCHES),
+        ] {
+            let mut marked = Vec::new();
+            for c in nearby(lat, lon, 100.) {
+                let t = tiles.entry(c.tile).or_insert_with(|| {
+                    RawTile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())
+                        .unwrap()
+                });
+                let first = t.offset(c.slot) / 12;
+                for (i, e) in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
+                    .as_chunks::<12>()
+                    .0
+                    .iter()
+                    .enumerate()
+                {
+                    let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
+                    if !active(word(8), word(10), CalendarYear(1900)) {
+                        continue;
+                    }
+                    let point = |i| {
+                        DVec2::new(
+                            (c.lon - lon + f64::from(word(i) as i16) * 1e-5)
+                                * lat.to_radians().cos(),
+                            c.lat - lat + f64::from(word(i + 2) as i16) * 1e-5,
+                        ) * 111_200.
+                    };
+                    let (a, b) = (point(0), point(4));
+                    let u = (-a.dot(b - a) / (b - a).length_squared()).clamp(0., 1.);
+                    if a.lerp(b, u).length() < 30. {
+                        marked.push(t.1[first + i] & (traffic::ELEVATED | traffic::ARCHES));
+                    }
+                }
+            }
+            assert!(marked.len() >= tracks, "{lat},{lon}: {marked:?}");
+            assert!(marked.iter().all(|&m| m == mark), "{lat},{lon}: {marked:?}");
         }
     }
 

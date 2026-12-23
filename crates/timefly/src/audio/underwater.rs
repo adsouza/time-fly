@@ -207,6 +207,44 @@ mod tests {
         assert!(muffling(&state(UNDER, 0.0)).is_some());
     }
 
+    /// The filters follow the depth in steps, not every frame, and let go in the air.
+    #[test]
+    fn the_filters_follow_the_depth_and_let_go_in_the_air() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy_kira_audio::prelude::AudioEffect;
+        use timefly_core::flight::dive::{Column, Water};
+
+        let mut world = World::new();
+        let filters = std::array::from_fn(|_| open_air().build_effect().1);
+        world.insert_resource(Muffles::new(filters));
+        let mut heard = |dive: Option<DiveState>| {
+            match dive {
+                Some(dive) => world.insert_resource(dive),
+                None => _ = world.remove_resource::<DiveState>(),
+            }
+            world.run_system_once(muffle).unwrap();
+            world.resource::<Muffles>().at_hz
+        };
+        let down = |depth_m: f64| {
+            let lake = Column {
+                bed_m: 0.0,
+                level_m: 40.0,
+            };
+            let water = crate::application::dive::WaterHere::new(lake, Water::Lake, 40.0 - depth_m);
+            Some(DiveState {
+                water: Some(water),
+                ..state(UNDER, 0.0)
+            })
+        };
+        assert_eq!(heard(None), None);
+        assert_eq!(heard(Some(DiveState::default())), None);
+        let shallow = heard(down(1.0));
+        assert_eq!(shallow, Some(muffled_hz(1.0)));
+        assert_eq!(heard(down(1.01)), shallow, "too small a step to hear");
+        assert_eq!(heard(down(6.0)), Some(muffled_hz(6.0)));
+        assert_eq!(heard(Some(DiveState::default())), None);
+    }
+
     #[test]
     fn going_in_kicking_and_coming_out_are_heard_once_each() {
         let dry = state(Dive::default(), 0.0);

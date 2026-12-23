@@ -662,6 +662,8 @@ pub fn mesh(design: Design) -> Mesh {
     let mut b = Builder::default();
     match design {
         Brownstone => return super::brownstone(false),
+        TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
+        | ParishChurch => return super::town_house(design, false),
         StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
         | WardHospital | Friary | Greyfriars | Mosque | Synagogue | FireStation | PoliceStation
         | WaterTower | RoofWaterTower | RoofBadgir => civic(design, &mut b),

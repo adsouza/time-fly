@@ -499,3 +499,34 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1452 | Dragon Walk, Rinca, -8.653825, 119.717045 | From 2026 a raised plank walk in a ring, with two halls. Nothing at 1991. |
 | 1453 | Carstensz Glacier, -4.082786, 137.181577 | At 1655 a mountainside white from top to foot. Less ice at 1950, less again at 1991, and at 2026 one small strip under the crest with pools below. |
 | 1454 | Pygmy Forest, Mount Hamiguitan, 6.74, 126.1822 | At every stop a flat ridge with crooked trees no taller than a person, and jugs hanging near the ground. |
+| 1455 | Nine-Storey Tower, Mogao Caves, 40.037295, 94.803783 | At 390 a cliff with a row of small caves. At 750 a red tower of four floors, at 940 five, at 1929 seven and from 1950 nine. Fly in at the open door: a painted Buddha fills the tower. |
+| 1456 | Fengxian Shrine, Longmen Grottoes, 34.5557, 112.4704 | At 520 a cliff with a few caves and scaffolds. From 750 an open shrine up a flight of stairs, with nine giant stone figures. |
+| 1457 | Cave 20, Yungang Grottoes, 40.110223, 113.122761 | At 520 a cliff with doors and windows, and a painted Buddha behind them. From 1200 a big stone Buddha sits in the open. Fly into the two caves beside him. |
+| 1458 | Great Buddha Bend, Baodingshan, 29.75475, 105.79359 | At 1200 bamboo scaffolds and one long carving. From 1350 painted carvings all round a valley shaped like a horseshoe, with a lying Buddha at its end and a golden figure in a hall. |
+| 1459 | White Pagoda, Tayuan Temple, 39.008057, 113.589418 | At 1350 a white pagoda shaped like a bottle, among trees. From 1450 a temple round it. |
+| 1460 | East Hall, Foguang Temple, 38.869018, 113.387465 | At 940 a long low hall on a terrace. From 1200 a second hall down in the court. Fly in at the hall's door. |
+| 1461 | Golden Hall, Wudang Mountains, 32.400776, 111.004339 | From 1450 a tiny golden house on top of a peak, with a round wall and four gates below it. |
+| 1462 | South Gate to Heaven, Mount Tai, 36.255482, 117.098356 | From 1350 a red gate at the top of a long steep flight of stairs. |
+| 1463 | Songyue Pagoda, 34.501553, 113.015862 | From 640 a tall yellow-brown pagoda with fifteen roofs close together. |
+| 1464 | Gaocheng Observatory, 34.402574, 113.140691 | At 1350 a brick tower with a mast, and a long stone ruler on the ground. From 1600 two small rooms on top. |
+| 1465 | Pagoda Forest, Shaolin Temple, 34.504869, 112.931322 | At 750 a few small pagodas among trees. More at each stop: 17 at 1200, 61 at 1350, and 241 from 1728. |
+| 1466 | Fish Mouth, Dujiangyan, 31.008, 103.6052 | At -229 a bank of stones and long baskets splits the river. At 1350 stone with an iron turtle on it. From 1857 a rope bridge. |
+| 1467 | Putuo Zongcheng Temple, Chengde, 41.012129, 117.927974 | From 1776 a white block with a red block on top, high on a wooded slope, and flat white halls down to its foot. From above, look for the golden roof inside the red block. |
+| 1468 | Palace of Yinxu, 36.121604, 114.31898 | At the stops between 1250 and 1046 BCE three long thatched halls. From 1991 one hall again, in a park, with a roof over a pit of bones and a chariot. |
+| 1469 | Palace Hill, Liangzhu, 30.39594, 119.98702 | At 3000 BCE a flat hill with rows of thatched houses. Later a green hill. At 2026 white floors with post stumps. |
+| 1470 | Muqing Pavilion, Xanadu, 42.36048, 116.18499 | At 1350 a tall pavilion with green and golden roofs on a stone mound, and a round golden house with white tents in front. From 1450 a grassy mound. |
+| 1471 | Tomb 3, Western Xia Tombs, 38.435425, 105.986801 | At 1200 a walled yard with a tower of seven green roofs. From 1350 broken earth walls and a bare cone. |
+| 1472 | Tomb of the General, Ji'an, 41.157712, 126.226299 | At 520 and 640 a stepped pyramid with a small hall on top and stones leaning on its sides. From 750 without the hall. From 1991 wooden stairs to its door. |
+| 1473 | Peking Man Cave, Zhoukoudian, 39.688459, 115.925525 | From 1929 a pit in a hill, with squares, ladders and a cable. At 2026 a shell of panels over it. Fly in under its lower edge. |
+| 1474 | Leifeng Pagoda, 30.233886, 120.145015 | At 1026 a brick pagoda with five wooden roofs, by a lake. From 1600 bare red brick with bushes on top. At 1929 a heap. At 2026 a new pagoda on a glass hall. |
+| 1475 | Deyue Pavilion, Black Dragon Pool, Lijiang, 26.887474, 100.233401 | From 1900 a pavilion with three roofs on a small island in a pond, and a white bridge with five arches. At 1950 a bare stone floor on the island. |
+| 1476 | Tianluokeng Tulou Cluster, 24.5869, 117.056 | From 1820 one square house of earth. At 1950 its broken walls among three round houses. From 1974 four round houses round a square one. Fly down into a courtyard. |
+| 1477 | Zili Village Towers, Kaiping, 22.3776, 112.5741 | At 1929 seven grey towers in rice fields. From 1950 ten, with little temples, turrets or curved gables on top. |
+| 1478 | South Lake, Hongcun, 29.90388, 117.987444 | From 1655 white houses with stepped black-topped gables by a lake with a road over it. From 1820 also a long school with a wooden gate. |
+| 1479 | Ruins of St Paul's, Macao, 22.197502, 113.54086 | At 1655 to 1820 a church with a tiled roof on a terrace. From 1857 only its front, with sky in the windows. Fly through the door. |
+| 1480 | Bagua Mansion, Kulangsu, 24.450126, 118.063234 | At 1929 a raw brick house with a dome and no columns. From 1950 a white house with a red dome of eight sides. It must stand on an island, not in the sea. |
+| 1481 | Kaiyuan Temple and its Twin Pagodas, Quanzhou, 24.9168, 118.580887 | From 940 to 1200 two wooden pagodas with seven roofs. From 1350 two stone pagodas with five, on either side of a temple with red roofs. |
+| 1482 | Tangya Archway, Tusi Sites, 29.6909, 109.005 | At 1655 and 1728 a stone gate with two small roofs, two stone horses, and wooden houses. From 1776 the gate, the horses and low walls. |
+| 1483 | Imperial Kiln, Jingdezhen, 29.298022, 117.201372 | From 1450 to 1900 four long roofs with a tall chimney at each end. At 2026 eight brick vaults, open at both ends. Fly through one. |
+| 1484 | Duoyishu Rice Terraces, Honghe Hani, 23.0918, 102.796 | From 940 a hill in steps, with water on most of them, and thatched houses on top. |
+| 1485 | Wengji Village, Jingmai Mountain, 22.1737, 99.999 | From 1026 houses on stilts with thatched roofs in a tea forest. From 1974 grey tiled roofs, and a small red temple by a tall cypress. |

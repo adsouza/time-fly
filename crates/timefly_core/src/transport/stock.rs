@@ -53,9 +53,15 @@ pub const SUBWAY: u8 = 6;
 pub const LIGHT_RAIL: u8 = 7;
 pub const STRADDLE: u8 = 8;
 pub const SUSPENDED: u8 = 9;
+/// Set on top of a dated edge's class where the line ran above the street on iron columns
+/// (`data/railways/elevated.json`). Today's lines carry their own surveyed decks.
+pub const ELEVATED: u8 = 16;
+/// As [`ELEVATED`], where the line ran on masonry arches.
+pub const ARCHES: u8 = 32;
 
-/// Each edge's service class in a rail tile, for exactly this revision of its geometry: the
-/// bake keys each frame by the raw tile's digest, so a class never lands on different track.
+/// Each edge's service class in a rail tile (with [`ELEVATED`] or [`ARCHES`] where they apply),
+/// for exactly this revision of its geometry: the bake keys each frame by the raw tile's digest,
+/// so a class never lands on different track.
 /// Empty when the tile has no classes.
 pub fn classes(raw: &[u8]) -> Vec<u8> {
     let hash = crate::sha256::sha256(raw);

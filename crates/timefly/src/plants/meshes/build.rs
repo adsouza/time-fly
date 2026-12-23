@@ -233,6 +233,12 @@ impl PlantBuilder {
         )
     }
 
+    /// `vertex` with its triangles facing `facing` instead of its normal.
+    fn face(&mut self, vertex: Vx, facing: Vec3) -> Vx {
+        self.buffers(vertex.foliage).facing[vertex.i as usize] = facing;
+        vertex
+    }
+
     /// A bark vertex of a [`PlantBuilder::tube`]: `uv` its share of the way round (0 to 1) and
     /// its length up the tube's spine (mesh units, unclamped), and `round` the tube's
     /// circumference (mesh units, in its colour's alpha). Both scale with the mesh
@@ -641,7 +647,9 @@ impl PlantBuilder {
 
     /// A grass blade through `spine` (base, bend, tip), `width` across at the base, leaning
     /// toward `lean` (horizontal), swaying `sway` at each point: two-sided (3 triangles a
-    /// side), each side lit as if facing up, so no blade turns dark from behind.
+    /// side), each side lit as if facing up, so no blade turns dark from behind. A side is wound
+    /// by the way it faces, not by that normal: the underside of a blade leaning far over would
+    /// otherwise be wound face up like its top, and be lit from below.
     pub fn blade(
         &mut self,
         part: PlantPart,
@@ -658,14 +666,10 @@ impl PlantBuilder {
             let n = Vec3::Y * 0.8 + f * 0.5;
             let mut row = |c: Vec3, w: f32, v: f32, sway: f32| -> [Vx; 2] {
                 [-1.0f32, 1.0].map(|k| {
-                    self.vertex(
-                        part,
-                        false,
-                        c + shift + side * (k * w),
-                        n,
-                        Vec2::new((k + 1.0) / 2.0, v),
-                        sway,
-                    )
+                    let uv = Vec2::new((k + 1.0) / 2.0, v);
+                    let p = c + shift + side * (k * w);
+                    let vertex = self.vertex(part, false, p, n, uv, sway);
+                    self.face(vertex, f)
                 })
             };
             let a = row(spine[0], width, 1.0, sway[0]);
@@ -678,6 +682,7 @@ impl PlantBuilder {
                 Vec2::new(0.5, 0.0),
                 sway[2],
             );
+            let tip = self.face(tip, f);
             self.quad(a[0], a[1], b[1], b[0]);
             self.triangle(b[0], b[1], tip);
         }

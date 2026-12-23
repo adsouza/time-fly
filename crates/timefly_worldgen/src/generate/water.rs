@@ -160,12 +160,18 @@ pub(super) fn historical_lake_ground(
     }
     let rise = 1.0 + (hit.shore_m * 0.04).min(4.0);
     let target = f64::from(hit.level_m) + rise;
+    // Beside a lake with low banks the ground comes down to the shore as well as up to it.
+    let near = if hit.low_banks {
+        target
+    } else {
+        h1.max(target)
+    };
     if hit.on_island {
-        return Some(h1.max(target));
+        return Some(near);
     }
     let w = (1.0 - hit.shore_m / timefly_core::hydrology::historical_lakes::SHORE_BLEND_M)
         .clamp(0.0, 1.0);
-    Some(h1 + w * (h1.max(target) - h1))
+    Some(h1 + w * (near - h1))
 }
 
 /// A lake's tap where a reservoir's or a natural lake's shore box holds surveyed water in

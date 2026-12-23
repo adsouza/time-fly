@@ -205,29 +205,44 @@ pub(super) fn hold_cascades(
     }
 }
 
+/// A camera's cascades whose layers keep what they hold: those not drawn this frame, in the
+/// shadow map `held` from the last one. A new `map` holds nothing yet. A camera without `draws`
+/// draws them all, and its map is forgotten.
+fn left_alone<T: PartialEq>(
+    draws: Option<&[bool; SHADOW_CASCADES]>,
+    map: T,
+    held: &mut Option<T>,
+) -> [bool; SHADOW_CASCADES] {
+    let known = held.as_ref() == Some(&map);
+    *held = draws.map(|_| map);
+    draws
+        .filter(|_| known)
+        .map_or([false; SHADOW_CASCADES], |draws| draws.map(|drawn| !drawn))
+}
+
+/// The cascade a shadow view is of, if it is the sun's.
+fn cascade_of(light: &LightEntity) -> Option<usize> {
+    match light {
+        LightEntity::Directional { cascade_index, .. } => Some(*cascade_index),
+        _ => None,
+    }
+}
+
 /// Without its [`ShadowView`] a cascade's pass is skipped, and its layer keeps what it holds.
 fn leave_held_layers(
     drawn: Res<DrawnCascades>,
     views: Query<(&MainEntity, &ViewLightEntities, &ViewShadowBindings)>,
     lights: Query<&LightEntity>,
-    mut last: Local<EntityHashMap<TextureId>>,
+    mut held: Local<EntityHashMap<Option<TextureId>>>,
     mut commands: Commands,
 ) {
     for (camera, view_lights, bindings) in &views {
         let camera = camera.id();
-        let Some(draws) = drawn.0.get(&camera) else {
-            last.remove(&camera);
-            continue;
-        };
-        // A new texture holds nothing yet.
-        let texture = bindings.directional_light_depth_texture.id();
-        if last.insert(camera, texture) != Some(texture) {
-            continue;
-        }
+        let map = bindings.directional_light_depth_texture.id();
+        let left = left_alone(drawn.0.get(&camera), map, held.entry(camera).or_default());
         for &light in &view_lights.lights {
-            if let Ok(LightEntity::Directional { cascade_index, .. }) = lights.get(light)
-                && !draws.get(*cascade_index).copied().unwrap_or(true)
-            {
+            let cascade = lights.get(light).ok().and_then(cascade_of);
+            if cascade.is_some_and(|i| left.get(i) == Some(&true)) {
                 commands.entity(light).remove::<ShadowView>();
             }
         }
@@ -362,6 +377,28 @@ mod tests {
                 assert!((a - b).abs().max_element() < 1e-4, "{n}: {a} {b}");
             }
         }
+    }
+
+    /// A layer is left alone only while the map it was drawn in is still the camera's.
+    #[test]
+    fn only_a_known_maps_layers_are_left_alone() {
+        const ALL_DRAWN: [bool; SHADOW_CASCADES] = [false; SHADOW_CASCADES];
+        let draws = Some(&[true, false, true, false]);
+        let mut held = None;
+        assert_eq!(left_alone(draws, 1, &mut held), ALL_DRAWN);
+        assert_eq!(left_alone(draws, 1, &mut held), [false, true, false, true]);
+        assert_eq!(left_alone(draws, 2, &mut held), ALL_DRAWN, "a new map");
+        assert_eq!(left_alone(draws, 2, &mut held), [false, true, false, true]);
+        assert_eq!(left_alone(None, 2, &mut held), ALL_DRAWN);
+        assert_eq!(held, None);
+        assert_eq!(left_alone(draws, 2, &mut held), ALL_DRAWN, "forgotten");
+        let light_entity = Entity::PLACEHOLDER;
+        let sun = LightEntity::Directional {
+            light_entity,
+            cascade_index: 2,
+        };
+        assert_eq!(cascade_of(&sun), Some(2));
+        assert_eq!(cascade_of(&LightEntity::Spot { light_entity }), None);
     }
 
     /// At rest each is drawn again in turn, never two in one frame.

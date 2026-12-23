@@ -106,6 +106,13 @@ designs!(
     RoofBadgir,
     Friary,
     Greyfriars,
+    TerraceHouse,
+    ParapetHouse,
+    GableHouse,
+    JettyHouse,
+    MansardHouse,
+    TileHouse,
+    ParishChurch,
 );
 
 impl Design {
@@ -125,6 +132,7 @@ impl Design {
         matches!(
             self,
             Self::Chapel
+                | Self::ParishChurch
                 | Self::Mosque
                 | Self::Synagogue
                 | Self::TempleHall
@@ -505,7 +513,9 @@ fn traditional_layout(site: &Site, age: YearsBp) -> Layout {
         let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
         let share = brownstone_share(lat, lon, age.date());
         if share > 0. {
-            return super::city::layout_with_brownstones(d, site, share);
+            let mut out = super::city::layout_with_brownstones(d, site, share);
+            super::europe::mix(site, age, &mut out);
+            return out;
         }
     }
     let mut out = layout(site);
@@ -517,6 +527,7 @@ fn traditional_layout(site: &Site, age: YearsBp) -> Layout {
     super::japan::mix(site, age, &mut out);
     super::pacific::mix(site, age, &mut out);
     super::caribbean::mix(site, age, &mut out);
+    super::europe::mix(site, age, &mut out);
     modern_town_civic(site, age, &mut out);
     let Some(t) = tradition(site, age) else {
         return out;

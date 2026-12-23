@@ -619,6 +619,38 @@ mod tests {
     }
 
     #[test]
+    fn a_failed_setup_says_which_part_failed() {
+        use std::error::Error;
+        let errors = [
+            (
+                SetupError::Tables(InstallError::Missing("a.bin")),
+                "missing table a.bin".to_owned(),
+            ),
+            (
+                SetupError::Plates(FormatError::BadMagic),
+                format!("plates: {}", FormatError::BadMagic),
+            ),
+            (
+                SetupError::Rotations(FormatError::Truncated),
+                format!("rotations: {}", FormatError::Truncated),
+            ),
+            (
+                SetupError::Crust(CrustModelError::Rotations("no plates")),
+                CrustModelError::Rotations("no plates").to_string(),
+            ),
+            (
+                SetupError::Timeline(TimelineError::NoFrames),
+                TimelineError::NoFrames.to_string(),
+            ),
+        ];
+        for (error, text) in errors {
+            assert_eq!(error.to_string(), text);
+            let source = error.source().expect("what failed").to_string();
+            assert!(text.ends_with(&source), "{text}: {source}");
+        }
+    }
+
+    #[test]
     fn a_region_before_the_setup_fails_back_to_the_game() {
         let mut engine = Engine::new();
         assert!(engine.receive(&generate(3)).is_empty());

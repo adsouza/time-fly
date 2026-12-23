@@ -163,6 +163,7 @@ mod tests {
             station: None,
             water_tower: true,
             homesteads: false,
+            town: None,
         }
     }
 

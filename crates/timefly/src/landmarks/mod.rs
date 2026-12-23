@@ -277,6 +277,47 @@ struct Scene {
     paintings: HashMap<(usize, Lod), paintings::Gallery>,
 }
 
+impl Scene {
+    /// Takes down what is drawn of the region it was in, and forgets that region.
+    fn leave(&mut self, commands: &mut Commands) {
+        for e in self.shown.drain(..).filter_map(|x| x.drawn.map(|d| d.1)) {
+            commands.entity(e).despawn();
+        }
+        self.meshes.clear();
+        self.moving_parts.clear();
+        self.paintings.clear();
+        self.materials.lit.clear();
+        self.grid = Weak::new();
+    }
+
+    /// Lists the landmarks of `scene`'s region, none of them drawn yet.
+    fn enter(&mut self, scene: &TerrainScene) {
+        self.grid = Arc::downgrade(&scene.grid);
+        for placed in landmarks::for_region(&scene.grid.spec) {
+            let (base_m, ends) = seat(&scene.grid, &scene.settings, &placed);
+            let seat = seat_of(&scene.grid, &scene.settings, &placed, base_m, ends);
+            let Some(full) = model_of(&placed, Lod::Full, &seat) else {
+                warn!(id = %placed.entry.id, model = %placed.stage.model(), "no generator for this landmark's model");
+                continue;
+            };
+            self.shown.push(Shown {
+                size_m: 2.0 * placed.half.max_element(),
+                base_m,
+                seat,
+                rooms: Cavity(timefly_landmarks::rooms(&placed, base_m, &full.rooms)),
+                movers: moving::movers(&placed.stage.params, &full),
+                beckoner: beckon::Beckoner::of(&full),
+                lamps: full.lamps,
+                dusk: full.dusk,
+                colliders: Arc::new(full.colliders),
+                fitted: false,
+                placed,
+                drawn: None,
+            });
+        }
+    }
+}
+
 /// How far each landmark's movers ([`moving`]) have opened, 0 closed to 1, by the landmark's place
 /// in the region's list and the mover's in the landmark's.
 #[derive(Resource, Default)]
@@ -517,44 +558,15 @@ fn sync(
     let s = &mut *state;
     let current = scene.as_ref().map(|v| Arc::downgrade(&v.grid));
     if current.as_ref().is_none_or(|g| !s.grid.ptr_eq(g)) {
-        for e in s.shown.drain(..).filter_map(|x| x.drawn.map(|d| d.1)) {
-            commands.entity(e).despawn();
-        }
-        s.meshes.clear();
-        s.moving_parts.clear();
-        s.paintings.clear();
+        s.leave(&mut commands);
         openings.0.clear();
-        s.materials.lit.clear();
         lights.0.clear();
         beckons.0.clear();
-        s.grid = Weak::new();
         underground.0.0.clear();
-        if let Some(v) = scene.as_ref() {
-            s.grid = Arc::downgrade(&v.grid);
-            for placed in landmarks::for_region(&v.grid.spec) {
-                let (base_m, ends) = seat(&v.grid, &v.settings, &placed);
-                let seat = seat_of(&v.grid, &v.settings, &placed, base_m, ends);
-                let Some(full) = model_of(&placed, Lod::Full, &seat) else {
-                    warn!(id = %placed.entry.id, model = %placed.stage.model(), "no generator for this landmark's model");
-                    continue;
-                };
-                let rooms = Cavity(timefly_landmarks::rooms(&placed, base_m, &full.rooms));
-                underground.0.0.extend_from_slice(&rooms.0);
-                s.shown.push(Shown {
-                    size_m: 2.0 * placed.half.max_element(),
-                    base_m,
-                    seat,
-                    rooms,
-                    movers: moving::movers(&placed.stage.params, &full),
-                    beckoner: beckon::Beckoner::of(&full),
-                    lamps: full.lamps,
-                    dusk: full.dusk,
-                    colliders: Arc::new(full.colliders),
-                    fitted: false,
-                    placed,
-                    drawn: None,
-                });
-            }
+        if let Some(v) = scene.as_deref() {
+            s.enter(v);
+            let rooms = s.shown.iter().flat_map(|x| &x.rooms.0);
+            underground.0.0.extend(rooms.cloned());
         }
     }
     if !obstacles_out.0.is_empty() {

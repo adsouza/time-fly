@@ -93,7 +93,8 @@ pub(crate) fn land_at(lat: f64, lon: f64) -> bool {
 
 use crate::deep_time::CalendarYear;
 
-/// The year (CE) of today's shore: every piece of made land made.
+/// The year (CE) of today's shore: every piece of made land made, but for an island drawn as
+/// narrow land (made in 9999).
 pub const TODAY_CE: CalendarYear = CalendarYear::PRESENT;
 
 /// The survey's land function in metres, positive on land: the coast mask's east-west
@@ -118,9 +119,6 @@ fn land_metres(lat: f64, lon: f64, year: CalendarYear) -> f64 {
 
 /// The land function `land` at a point, in `year` ([`dated_m`](super::made_land::dated_m)).
 fn unmade(land: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
-    if year >= TODAY_CE {
-        return land;
-    }
     super::made_land::dated_m(super::made_land::shipped(), land, lat, lon, year)
 }
 
@@ -1374,7 +1372,6 @@ mod harbour_tests {
             ("West Street in the Village", 40.7330, -74.0100, 1835.0),
             ("Avenue D at 10th Street", 40.7260, -73.9755, 1840.0),
             ("the United Nations", 40.7489, -73.9680, 1870.0),
-            ("Ellis Island's south side", 40.6980, -74.0420, 1900.0),
             ("Governors Island's south half", 40.6870, -74.0220, 1910.0),
             ("LaGuardia's terminals", 40.7740, -73.8720, 1939.0),
         ] {
@@ -1383,6 +1380,11 @@ mod harbour_tests {
                 "{place} before {made}"
             );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        // Too small for the terrain: `landmarks::narrow_land` draws it.
+        for year in [CalendarYear(1857), CalendarYear(1950), TODAY_CE] {
+            assert!(water(40.69944, -74.03972, year), "Ellis Island's station");
+            assert!(water(40.6980, -74.0420, year), "Ellis Island's south side");
         }
         for (place, lat, lon) in [
             ("Fort Jay", 40.6905, -74.0155),
@@ -2551,6 +2553,9 @@ mod harbour_tests {
             ("St Vladimir's Cathedral, Chersonese", 44.612107, 33.493309),
             // The coast mask drew the quays of George Town as sea.
             ("Khoo Kongsi, George Town", 5.4144, 100.3374),
+            // The coast mask had no Kulangsu, and drew Xiamen's west side as sea.
+            ("the Bagua Mansion, Kulangsu", 24.45013, 118.06323),
+            ("Xiamen's old waterfront", 24.4550, 118.0850),
         ];
         for (name, lat, lon) in land {
             assert!(

@@ -1175,6 +1175,59 @@ mod tests {
             assert!(!hit(0., 0.5, 0.));
         }
     }
+    /// Each kind stands under its pen with what moves on its own: a tail that swishes, or a bird's
+    /// neck and head. The small ones and the parts cast no shadow.
+    #[test]
+    fn an_animal_stands_with_its_own_moving_parts() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>();
+        let world = app.world_mut();
+        world.run_system_once(load).unwrap();
+        for kind in Livestock::ALL {
+            for r in [0, 0x101, 0x9e37_79b9] {
+                let pen = world.spawn_empty().id();
+                let pose = Transform::from_xyz(2.0, 0.5, -1.0);
+                world
+                    .run_system_once(
+                        move |mut commands: Commands, assets: Res<LivestockAssets>| {
+                            stand(&mut commands, &assets, pen, kind, r, pose);
+                        },
+                    )
+                    .unwrap();
+                let animals: Vec<Entity> = world.get::<Children>(pen).unwrap().to_vec();
+                let [animal] = animals[..] else {
+                    panic!("{kind:?}: {animals:?}");
+                };
+                assert_eq!(world.get::<Transform>(animal), Some(&pose));
+                assert_eq!(
+                    world.get::<Spottable>(animal).unwrap().find,
+                    Find::livestock(kind)
+                );
+                let small = matches!(
+                    kind,
+                    Livestock::Sheep | Livestock::Goat | Livestock::Pig | Livestock::Chicken
+                );
+                assert_eq!(world.get::<NotShadowCaster>(animal).is_some(), small);
+                let parts: Vec<Entity> = world
+                    .get::<Children>(animal)
+                    .map_or(Vec::new(), |parts| parts.to_vec());
+                let count =
+                    |has: &dyn Fn(Entity) -> bool| parts.iter().filter(|e| has(**e)).count();
+                let pecking = count(&|e| world.get::<Peck>(e).is_some());
+                let swishing = count(&|e| world.get::<Swish>(e).is_some());
+                assert_eq!(pecking, if pecks(kind) { 2 } else { 0 }, "{kind:?}");
+                let coat = r as usize % COATS;
+                let tail = usize::from(!model(kind, coat).tail.is_empty());
+                assert_eq!(swishing, tail, "{kind:?}");
+                assert_eq!(parts.len(), pecking + swishing);
+                assert!(count(&|e| world.get::<NotShadowCaster>(e).is_some()) == parts.len());
+            }
+        }
+    }
+
     #[test]
     fn animals_fit_inside_the_fence_and_apart() {
         for kind in Livestock::ALL {

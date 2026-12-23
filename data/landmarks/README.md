@@ -94,6 +94,14 @@ island uses `footprint_blocks` with its whole shore as one `seawall` outline
 outline) stands from 1998, when the airport closed: until then the airport grades its own strip
 (`aviation`, at the 1991 stop), and the terrain drew what is left of it as two oval islets.
 
+A small island that carries buildings uses `narrow_island`: its shore, the height of its level ground
+and a sea wall or a beach. The core reads the same shore, so surveyed buildings on it stand at that
+height (`Works::island_ground_m`), and ships keep off it. Ellis Island has a stage for each time it
+was enlarged, from 3.3 acres to 27.5. Keep the ground at least 2.5 m up: the sea is drawn 1 m or more
+nearer the eye than it is, and at 1.2 m it covered part of the lawn. Such an island also needs a piece in
+`../hydrology/made_land.json` made in 9999, which keeps the terrain under it open water: otherwise
+the texels that do fall on it come up through its lawns.
+
 ## Lighthouses
 
 [`lighthouses/`](lighthouses/) holds the lights of the English and Welsh coasts from the Middle Ages
@@ -1164,3 +1172,25 @@ lick at Huai Kha Khaeng, giant flowers at Kerinci Seblat, the dragon walk on Rin
 forest of Mount Hamiguitan. The models are in
 [`world/rain_forest/`](../../crates/timefly_landmarks/src/world/rain_forest/mod.rs). Both falls are cut into the ground
 and their water moves (`Finish::Falls`). The glacier shrinks from stop to stop.
+
+**Cave temples and holy mountains of China (ranks 1455 to 1466)** is the twenty-second group: the nine-storey tower of
+the Mogao caves, the Fengxian shrine at Longmen, Cave 20 at Yungang, Great Buddha Bend at Baodingshan, two temples of
+Mount Wutai, the Golden Hall on Wudang, the South Gate to Heaven on Mount Tai, the pagoda of Songyue, the observatory at
+Gaocheng, Shaolin's Pagoda Forest and the Fish Mouth at Dujiangyan. The models are in
+[`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs); its carved figures are one shape
+(`colossus.rs`) in four poses. The Min is held on its mapped course beside the Fish Mouth
+([`surveyed_reaches.json`](../hydrology/surveyed_reaches.json)).
+
+**Palaces and tombs of China (ranks 1467 to 1474)** is the twenty-third group: Putuo Zongcheng at Chengde, the palace of
+Yinxu, the palace hill of Liangzhu, the Muqing Pavilion of Xanadu, Tomb 3 of the Western Xia, the Tomb of the General at
+Ji'an, the cave of Peking Man at Zhoukoudian and the Leifeng Pagoda. The models are in
+[`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs). Hangzhou gains its West Lake
+([`historical_lakes.json`](../hydrology/historical_lakes.json)), which is too small for the lake map: Su Shi's causeway
+crosses it from 1089, and its islands rise in 1607 and 1800.
+
+**Old towns of southern China (ranks 1475 to 1485)** is the twenty-fourth group: the pavilion on Lijiang's Black Dragon
+Pool, the round houses of Tianluokeng, the towers of Zili, Hongcun's South Lake, the front of St Paul's in Macao, the
+Bagua Mansion on Kulangsu, Quanzhou's twin pagodas, the gate of Tangya, the imperial kilns of Jingdezhen, the rice
+terraces of Duoyishu and the village of Wengji. The models are in
+[`world/china/south/`](../../crates/timefly_landmarks/src/world/china/south/mod.rs). Kulangsu and Xiamen gain their
+shores in [`islands.json`](../hydrology/islands.json).

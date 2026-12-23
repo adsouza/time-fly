@@ -152,6 +152,7 @@ fn add_settlement_systems(app: &mut App) {
                 tiles::stream_settlement_tiles,
                 pools::install_settlement_tiles,
                 pools::apply_caps,
+                pools::detail_street_blocks,
                 pools::fade_blocks_at_cap,
                 tiles::publish_drawn,
             )

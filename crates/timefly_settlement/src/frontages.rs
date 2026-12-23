@@ -8,7 +8,7 @@ use timefly_core::deep_time::YearCe;
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
 use timefly_core::settlement::layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect};
-use timefly_core::settlement::{Building, Layout, Site, SiteCarry, SiteOrigin, Style};
+use timefly_core::settlement::{Building, Layout, Site, SiteCarry, SiteOrigin, Style, europe};
 
 const CELL: f64 = 64.;
 const FRONT_YARD: f64 = 19.;
@@ -256,6 +256,10 @@ pub struct StreetFit {
     carry: SiteCarry,
     masses: Vec<Building>,
     houses: Vec<Building>,
+    /// Which of `houses` were laid wall to wall with another, and those of them placed so far
+    /// (in the layout's buildings, in order).
+    in_row: Vec<bool>,
+    of_rows: Vec<usize>,
     transforms: Vec<(OrientedRect, OrientedRect)>,
     next: usize,
     occupied: SurveyGround,
@@ -289,6 +293,8 @@ impl StreetFit {
             layout,
             carry,
             masses,
+            in_row: joined(&houses),
+            of_rows: Vec::new(),
             houses,
             transforms: Vec::new(),
             next: 0,
@@ -329,11 +335,18 @@ impl StreetFit {
                         .find(|(old, _)| old.contains(original.centre[0], original.centre[1], 0.02))
                 })
                 .flatten();
+            // A town house stands wall to wall with its row: it goes with its block, or stays
+            // where it was laid. Turned to a street by itself it would show its blank sides.
+            let in_row = !mass && europe::town_house(b.form);
             let fit = match inherited {
                 Some((old, new)) if !survey.blocks.overlaps(&original) => {
                     Some(transformed(original, old, new))
                 }
                 Some(_) => None,
+                None if in_row => (!survey.ground.overlaps(&original)
+                    && !survey.blocks.overlaps(&original)
+                    && !self.occupied.overlaps(&original))
+                .then_some(original),
                 None => survey.streets.fit(original, &survey.ground, &survey.blocks),
             };
             let Some(fit) = fit else {
@@ -365,24 +378,81 @@ impl StreetFit {
             if mass {
                 self.layout.masses.push(b);
             } else {
-                // Keep lots disjoint after neighbouring blocks rotate independently.
-                // Slightly inset the ownership box so party walls may meet.
-                let guard = OrientedRect {
-                    half: fit.half.map(|h| (h - 0.05).max(0.01)),
-                    ..fit
-                };
-                let [a, bp, c, d] = guard.corners().map(DVec2::from);
-                self.occupied.insert([a, bp, c]);
-                self.occupied.insert([a, c, d]);
-                if fit != original {
-                    self.moved.insert([a, bp, c]);
-                    self.moved.insert([a, c, d]);
+                self.occupy(&fit, fit != original);
+                if self.in_row[i - self.masses.len()] {
+                    self.of_rows.push(self.layout.buildings.len());
                 }
                 self.layout.buildings.push(b);
             }
         }
-        self.next == self.masses.len() + self.houses.len()
+        let done = self.next == self.masses.len() + self.houses.len();
+        if done {
+            self.drop_broken_rows();
+        }
+        done
     }
+
+    /// Keeps the lot of a house at `fit` its own, `moved` there from where it was laid:
+    /// neighbouring blocks rotate independently. Slightly inset, so party walls may meet.
+    fn occupy(&mut self, fit: &OrientedRect, moved: bool) {
+        let guard = OrientedRect {
+            half: fit.half.map(|h| (h - 0.05).max(0.01)),
+            ..*fit
+        };
+        let [a, b, c, d] = guard.corners().map(DVec2::from);
+        for half in [[a, b, c], [a, c, d]] {
+            self.occupied.insert(half);
+            if moved {
+                self.moved.insert(half);
+            }
+        }
+    }
+
+    /// Drops each house whose row the streets have broken up round it.
+    fn drop_broken_rows(&mut self) {
+        let mut lone = std::mem::take(&mut self.of_rows);
+        if lone.is_empty() {
+            return;
+        }
+        let joined = joined(&self.layout.buildings);
+        lone.retain(|&k| !joined[k]);
+        let (mut k, mut lone) = (0, lone.into_iter().peekable());
+        self.layout.buildings.retain(|_| {
+            k += 1;
+            lone.next_if_eq(&(k - 1)).is_none()
+        });
+    }
+}
+
+/// How far (m) past a town house's side wall its neighbour in the row is looked for.
+const NEIGHBOUR_M: f64 = 1.;
+
+/// Which of `houses` are town houses with another wall to wall at one side at least.
+fn joined(houses: &[Building]) -> Vec<bool> {
+    let cell = |p: [f64; 2]| (p[0].div_euclid(CELL) as i32, p[1].div_euclid(CELL) as i32);
+    let mut cells: CellMap<(i32, i32), Vec<usize>> = CellMap::default();
+    let in_row = |b: &Building| europe::town_house(b.form);
+    for (k, b) in houses.iter().enumerate().filter(|(_, b)| in_row(b)) {
+        cells.entry(cell(b.footprint.centre)).or_default().push(k);
+    }
+    let stands = |k: usize, [x, z]: [f64; 2]| {
+        let (i, j) = cell([x, z]);
+        (i - 1..=i + 1)
+            .flat_map(|i| (j - 1..=j + 1).map(move |j| (i, j)))
+            .filter_map(|c| cells.get(&c))
+            .flatten()
+            .any(|&n| n != k && houses[n].footprint.contains(x, z, 0.))
+    };
+    let beside = |(k, b): (usize, &Building)| {
+        let f = &b.footprint;
+        let (s, c) = f.yaw.sin_cos();
+        let out = f.half[0] + NEIGHBOUR_M;
+        in_row(b)
+            && [-out, out]
+                .into_iter()
+                .any(|u| stands(k, [f.centre[0] + u * c, f.centre[1] - u * s]))
+    };
+    houses.iter().enumerate().map(beside).collect()
 }
 
 #[cfg(test)]
@@ -490,6 +560,48 @@ mod tests {
         let (mut fit, _) = street_fit(layout);
         while !fit.step(&survey, &basis, 8) {}
         assert!(fit.layout.masses.is_empty());
+    }
+
+    /// A terrace whose block has no place of its own keeps its row beside a slanted street,
+    /// party wall to party wall: no house turns by itself. Where a mapped road takes the second
+    /// of three houses, the two left on their own go with it.
+    #[test]
+    fn a_terrace_stands_in_its_row_or_not_at_all() {
+        use timefly_core::settlement::architecture::Design;
+        let form = Design::TerraceHouse.form().0;
+        let row = |from: f64, n: usize| -> Vec<Building> {
+            (0..n)
+                .map(|k| building([from + 6. * k as f64, 0.], [3., 5.], form))
+                .collect()
+        };
+        let (long, short) = (row(0., 4), row(60., 3));
+        let layout = Layout {
+            buildings: [long.clone(), short.clone()].concat(),
+            ..Layout::default()
+        };
+        assert!(joined(&layout.buildings).iter().all(|&j| j));
+        assert_eq!(joined(&row(0., 1)), [false]);
+        let (mut fit, basis) = street_fit(layout);
+        let carry = fit.carry;
+        let region = |b: &Building| carry.building(&basis, b).unwrap().footprint;
+        let mut survey = crate::survey::Survey::default();
+        let at = region(&long[0]);
+        let along = DVec2::new(at.yaw.cos(), -at.yaw.sin());
+        let slant = (along + along.perp() * 0.1).normalize();
+        let mid = DVec2::from(at.centre) + along.perp() * 14.;
+        std::sync::Arc::make_mut(&mut survey.streets).insert(
+            1,
+            mid - slant * 200.,
+            mid + slant * 200.,
+            3.,
+        );
+        let [a, b, c, d] = region(&short[1]).corners().map(DVec2::from);
+        let inset = |p: DVec2| p.lerp((a + c) / 2., 0.1);
+        let ground = std::sync::Arc::make_mut(&mut survey.ground);
+        ground.insert([inset(a), inset(b), inset(c)]);
+        ground.insert([inset(a), inset(c), inset(d)]);
+        while !fit.step(&survey, &basis, 2) {}
+        assert_eq!(fit.layout.buildings, long);
     }
 
     /// A block a mapped lane cuts across, too big to stand whole by its street, stands as

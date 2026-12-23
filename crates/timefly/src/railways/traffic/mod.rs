@@ -8,12 +8,14 @@ use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::discoveries::Find;
 use timefly_core::region::grid::RegionGrid;
+#[cfg(test)]
+pub(super) use timefly_railways::traffic::{
+    ARCHES, ELEVATED, LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED,
+};
 use timefly_railways::traffic::{
     Car::{self, *},
     Model, Networks as InnerNetworks, TrainMotion, service,
 };
-#[cfg(test)]
-pub(super) use timefly_railways::traffic::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED};
 
 use super::ScatterAnchor;
 use crate::application::flight::FlyEye;

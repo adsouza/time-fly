@@ -1557,3 +1557,180 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Every tree and every pitcher plant is made up.
 * The game's ground stands about 500 m too low there.
+
+### Nine-Storey Tower, Mogao Caves (rank 1455)
+
+* Which caves were dug first is not known in detail. Each small cave's place is a guess.
+* The towers of four, five and seven storeys are drawn as smaller versions of today's.
+* The concrete walks of the 1960s are drawn from 1935.
+* The cliff stands on the game's ground, which is about 60 m too high there.
+
+### Fengxian Shrine, Longmen Grottoes (rank 1456)
+
+* The shrine's exact place on the hill is right only to some tens of metres.
+* The small caves and the stairs are guesses.
+
+### Cave 20, Yungang Grottoes (rank 1457)
+
+* When its front wall fell isn't known. It is drawn open from 1060.
+* The wall and the colours of the first stage are guesses. So are the small caves to the west.
+
+### Great Buddha Bend, Baodingshan (rank 1458)
+
+* About a dozen of the thirty-one scenes are drawn, in their real order.
+* The small figures are made up. The cliff is simpler than the real one.
+
+### White Pagoda, Tayuan Temple (rank 1459)
+
+* Sources disagree about its height: about 50 m, or 75 m. It is drawn 56 m high.
+* Its first shape of 1302 is drawn as today's. The rebuilding of 1582 is left out.
+
+### East Hall, Foguang Temple (rank 1460)
+
+* The rooms in front of the terrace are newer than 1137, but are drawn from then.
+* The other small halls of the temple are left out.
+
+### Golden Hall, Wudang Mountains (rank 1461)
+
+* The peak is simpler than the real one.
+* The game's ground is about 280 m too low there, so the summit stands at about 1,330 m instead of 1,612 m.
+* The wall of 1419 is drawn from 1416.
+
+### South Gate to Heaven, Mount Tai (rank 1462)
+
+* The slope and its stairs are simpler than the real ones.
+* The game's ground is about 360 m too low there.
+
+### Songyue Pagoda (rank 1463)
+
+* Its height is drawn as 37.6 m. Other sources say about 40 m.
+* The temple round it is left out.
+
+### Gaocheng Observatory (rank 1464)
+
+* The mast on the first tower and the course of the stairs are guesses.
+* The other halls are left out.
+
+### Pagoda Forest, Shaolin Temple (rank 1465)
+
+* Each tower's place, size and kind is made up. Only the number at each date is from a count.
+* Counts differ: 230, 241 and more. Towers lost since they were built are not drawn.
+
+### Fish Mouth, Dujiangyan (rank 1466)
+
+* The bank's shape is today's at every date.
+* The bridge's piers are guesses. Its steel ropes are of the 1970s, but are drawn from 1936.
+* The Flying Sand Weir and the Bottle-Neck Channel are left out.
+
+### Putuo Zongcheng Temple, Chengde (rank 1467)
+
+* The small white halls are only partly at their mapped places. Their sizes and towers are guesses.
+* The gate, the stele pavilion and the glazed arch at the foot of the hill are left out.
+
+### Palace of Yinxu (rank 1468)
+
+* More than fifty floors of halls were found. Three are drawn, all at one date.
+* Nobody knows how the halls looked above their floors.
+* The year in which the ruins were gone, 600 BCE, is a guess.
+
+### Palace Hill, Liangzhu (rank 1469)
+
+* Only the higher of the palace hill's three mounds is drawn in detail. The wide platform under it is part of the ground.
+* The number and the look of the houses are guesses.
+
+### Muqing Pavilion, Xanadu (rank 1470)
+
+* The pavilion's floors, roofs and colours are guesses. Only its mound is left.
+* The palace of cane is drawn after Marco Polo's words. Its size and its place are guesses, and it may have stood outside the city.
+
+### Tomb 3, Western Xia Tombs (rank 1471)
+
+* It is probably the first emperor's, but that isn't proven.
+* The tower's roofs are a guess from the tiles found round it.
+* The ruin is drawn as it is today at every date from 1227.
+
+### Tomb of the General, Ji'an (rank 1472)
+
+* The hall on top is a guess from roof tiles and post holes.
+* The year of the wooden stairs, 1985, is a guess.
+
+### Peking Man Cave, Zhoukoudian (rank 1473)
+
+* The people who lived here did so before the game's landmarks can start. Only the digging is drawn.
+* The pit is drawn at one depth from 1927 to 2018, although it was dug down over many years.
+* The shelter's panels are fewer and larger than the real ones.
+
+### Leifeng Pagoda (rank 1474)
+
+* The first tower's roofs are guesses. The fire before 1195 and the repair after it are left out.
+* The brick core is drawn about 40 m high.
+
+### West Lake, Hangzhou (rank no landmark)
+
+* The shore is today's at every date. The lake once ran further west.
+* The causeway of 1508 on the west side is left out.
+* The hills round the lake are lowered to its banks over 200 m, because the drawn ground smooths them out over it.
+
+### Deyue Pavilion, Black Dragon Pool, Lijiang (rank 1475)
+
+* The pavilion's first year is given as 1876 or as the late Ming. The later one is used.
+* The pool's shore is simplified. The temple halls round it are left out.
+
+### Tianluokeng Tulou Cluster (rank 1476)
+
+* The year of the round Hechang house wasn't found. It is drawn from 1936.
+* The ground is one level terrace. The real houses step down the slope.
+
+### Zili Village Towers, Kaiping (rank 1477)
+
+* Which crown belongs to which tower is a guess.
+* Ten towers are drawn. The village has more towers and villas.
+* The first stage is drawn as in 1925 at each of its dates.
+
+### South Lake, Hongcun (rank 1478)
+
+* The houses north of the lake aren't at their real places.
+* The painted bridge was rebuilt in 1986. It is drawn alike at every date.
+* The Moon Pond lies outside the model.
+
+### Ruins of St Paul's, Macao (rank 1479)
+
+* The church behind the front is a guess.
+* The hill is drawn as a terrace with walls.
+
+### Bagua Mansion, Kulangsu (rank 1480)
+
+* The year in which the house was finished, 1930, is approximate.
+* The columns are fewer than the real ones.
+
+### Kaiyuan Temple and its Twin Pagodas, Quanzhou (rank 1481)
+
+* The wooden pagodas' look is a guess. The west one was built only in 917. The brick towers between the wood and the stone are left out.
+* The main hall is drawn as today's, of the late Ming, at every date.
+
+### Tangya Archway, Tusi Sites (rank 1482)
+
+* The gate's exact place wasn't found. It stands at the coordinates that UNESCO gives for the site.
+* The houses behind the gate are guesses.
+
+### Imperial Kiln, Jingdezhen (rank 1483)
+
+* The museum isn't mapped. It is placed in the open ground of the kiln park, and the vaults' order is a guess.
+* The egg-shaped kilns came late in the Ming. They are drawn from 1369.
+* The works were wrecked in the 1850s and rebuilt. That isn't drawn.
+
+### Duoyishu Rice Terraces, Honghe Hani (rank 1484)
+
+* The start in 750 follows the 1,300 years that UNESCO gives.
+* The terraces are drawn on a round spur. The real ones fill a whole valley.
+* They are drawn full of water, as in winter, at every date.
+
+### Wengji Village, Jingmai Mountain (rank 1485)
+
+* The year 1000 stands for "more than a thousand years".
+* The year in which tiles replaced thatch, 1960, is a guess.
+* The village is drawn on level ground. The real one is on a slope.
+
+### Kulangsu and Xiamen (rank no landmark)
+
+* The coast mask had no Kulangsu, and drew the west side of Xiamen as sea. Both now have today's shore, with today's made land, at every recent date.

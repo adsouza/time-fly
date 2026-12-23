@@ -122,6 +122,41 @@ const BROWNSTONE_REAR: u32 = 13u;
 const SANDSTONE: u32 = 14u;
 const IRON: u32 = 15u;
 const CORNICE: u32 = 16u;
+// The European town houses and the street blocks they stand in (meshes/town.rs).
+const SASH_FRONT: u32 = 18u;
+const SASH_REAR: u32 = 19u;
+const TIMBER_WALL: u32 = 20u;
+const CHURCH_WINDOW: u32 = 21u;
+const DORMER: u32 = 22u;
+// The kit material of a church among town houses (`MATERIAL_MONUMENT`).
+const CHURCH_STONE: u32 = 3u;
+const STREET_BLOCK: u32 = 23u;
+const STREET_YARD: u32 = 24u;
+// The share of a building's height its windows stop at is `COLOR.g` past the block flag over
+// this (`HEAD_CODE`).
+const HEAD_CODE: f32 = 0.49;
+// A street block's rows in the unit form (`ROW`), the least share of the block's height a
+// stretch of roof stands at, their mean (`STRETCH_MEAN`), and the drop (m) from a mansard's
+// ridge to its break and to its cornice.
+const STREET_ROW: f32 = 0.2;
+const STRETCH_LEAST: f32 = 0.74;
+const STRETCH_MEAN: f32 = 0.87;
+const MANSARD_DROP: vec2<f32> = vec2<f32>(0.6, 3.2);
+const MANSARD_SLOPE: f32 = 1.2;
+// The range of mews or workshops in a street block's yard: the side it is coded as, its depth
+// and its clearance from the rows (m), the share of yards with one, and its height against the
+// block's (`GridLay::back_ranges` lays the near ones).
+const YARD_RANGE: u32 = 4u;
+const RANGE_M: vec2<f32> = vec2<f32>(7.0, 4.0);
+const RANGE_SHARE: f32 = 0.6;
+const RANGE_RISE: f32 = 0.62;
+// Added to the level of a distant block's rows, each one stretch at the mean height.
+const WHOLE_ROW: u32 = 4u;
+// Linear colours: white-painted sashes, a yard's paving, its grass, and the oak of a frame.
+const SASH_PAINT: vec3<f32> = vec3<f32>(0.52, 0.50, 0.44);
+const YARD_PAVING: vec3<f32> = vec3<f32>(0.115, 0.10, 0.08);
+const YARD_GRASS: vec3<f32> = vec3<f32>(0.045, 0.062, 0.022);
+const OAK: vec3<f32> = vec3<f32>(0.05, 0.034, 0.023);
 const CONCRETE: vec3<f32> = vec3<f32>(0.62, 0.56, 0.46);
 const GUARD_GLASS: vec3<f32> = vec3<f32>(0.115, 0.22, 0.255);
 const RAIL_METAL: vec3<f32> = vec3<f32>(0.042, 0.054, 0.063);
@@ -322,6 +357,245 @@ fn brownstone(p: vec2<f32>, half: f32, height: f32, w: vec2<f32>,
     let average = mix(stone, vec3<f32>(0.062, 0.075, 0.085), 0.32);
     let fade = smoothstep(0.35, 1.3, max(w.x, w.y));
     return vec4<f32>(mix(colour, average, fade), opening * (1.0 - trim) * (1.0 - fade));
+}
+
+// How dark smoke and age have made one house of a terrace against the next.
+fn soot(seed: u32) -> f32 {
+    return mix(0.66, 1.14, unit(seed ^ 0x51ed270bu));
+}
+
+// A town house's wall `head` metres tall to its eaves, at `p` (m: across from the middle of a
+// front 2 `half` wide, and up), a pixel `w` across: storeys of sash windows in white frames,
+// each storey a little lower than the one below, a door or a shop on the ground floor of a
+// street `front`, a string course over it and a cornice under the eaves. Everything is filtered
+// over the pixel, so the windows settle into bands and then into the wall's mean. The alpha is
+// the share of glass.
+fn town_wall(p: vec2<f32>, half: f32, head: f32, w: vec2<f32>, seed: u32, front: bool,
+             wall: vec3<f32>) -> vec4<f32> {
+    let span = 2.0 * half;
+    if span < 1.6 || head < 2.4 || p.y > head {
+        return vec4<f32>(wall, 0.0);
+    }
+    let aa = max(w, vec2<f32>(0.004));
+    let floors = max(1.0, round(head / 3.05));
+    let pitch = vec2<f32>(span / max(1.0, round(span / 2.15)), head / floors);
+    let uv = vec2<f32>((p.x + half) / pitch.x, max(p.y, 0.0) / pitch.y);
+    let px = aa / pitch;
+    let level = min(floor(uv.y), floors - 1.0);
+    let bay = floor(uv.x);
+    let detail = 1.0 - smoothstep(0.1, 0.45, max(aa.x, aa.y));
+    // The tallest windows light the first floor; the top storey's are nearly square.
+    let top = select(0.86, 0.74, level > 1.5);
+    let sill = 0.27;
+    let margin = 0.5 - 0.5 * min(1.05 / pitch.x, 0.62);
+    let ground = front && uv.y < 1.0;
+    let across = filtered_band(uv.x, px.x, 1.0, margin, 1.0 - margin);
+    let up = filtered_band(uv.y, px.y, 1.0, sill, top);
+    let cover = across * up;
+    // Glass within a painted frame, a rail across its middle and a bar down it.
+    let fx = 0.09 / pitch.x;
+    let fy = 0.09 / pitch.y;
+    let panes = filtered_band(uv.x, px.x, 1.0, margin + fx, 1.0 - margin - fx)
+        * filtered_band(uv.y, px.y, 1.0, sill + fy, top - fy);
+    let rail = filtered_band(uv.y, px.y, 1.0, 0.5 * (sill + top) - 0.5 * fy, 0.5 * (sill + top) + 0.5 * fy);
+    let bar = filtered_band(uv.x, px.x, 1.0, 0.5 - 0.25 * fx, 0.5 + 0.25 * fx);
+    var glass_share = clamp(panes * (1.0 - max(rail, bar)), 0.0, 1.0);
+    let pane = unit(seed ^ (u32(bay) * 0x85ebca6bu) ^ (u32(level) * 0xc2b2ae35u));
+    var glass = GLASS * 0.8 * (1.0 + detail * (pane - 0.45) * 1.3);
+    // A brick arch over each window and a pale sill below it.
+    let arch = across * filtered_band(uv.y, px.y, 1.0, top, top + 0.07);
+    let ledge = across * filtered_band(uv.y, px.y, 1.0, sill - 0.04, sill);
+    var colour = wall * (1.0 + 0.2 * arch + 0.5 * ledge);
+    colour = mix(colour, SASH_PAINT, clamp(cover - glass_share, 0.0, 1.0));
+    colour = mix(colour, glass, glass_share);
+    if front {
+        // The string course at the first floor and the cornice.
+        let course = filtered_band(p.y - pitch.y + 0.12, aa.y, 1000.0, 0.0, 0.16)
+            + filtered_band(p.y - head + 0.3, aa.y, 1000.0, 0.0, 0.3);
+        let pale = mix(wall, vec3<f32>(0.42, 0.38, 0.31), 0.45);
+        let bands = clamp(course, 0.0, 1.0);
+        colour = mix(colour, pale, bands);
+        glass_share *= 1.0 - bands;
+    }
+    if ground {
+        let bays = round(span / pitch.x);
+        if unit(seed ^ 0x7c3a21e5u) < 0.2 {
+            // A shop: a painted front with small-paned windows and a fascia over them, its
+            // panes, bars and paint one tone once a pixel takes them all in.
+            let paint = mix(vec3<f32>(0.07, 0.10, 0.075), vec3<f32>(0.19, 0.10, 0.07),
+                unit(seed ^ 0x2f0b4a97u));
+            let lights = filtered_band(uv.x, px.x, 1.0, 0.1, 0.9)
+                * filtered_band(uv.y, px.y, 1.0, 0.28, 0.76);
+            let small_bars = filtered_band(p.x, aa.x, 0.36, 0.0, 0.05);
+            let lit = lights * (1.0 - small_bars);
+            colour = mix(mix(wall, paint, 0.5), mix(paint, glass * 1.4, lit), 0.4 + 0.6 * detail);
+            glass_share = lit;
+        } else if bay == floor(unit(seed ^ 0x1f83d9abu) * 2.0) * (bays - 1.0) {
+            // The door at one side, panelled and painted, under a fanlight.
+            let dx = abs(fract(uv.x) - 0.5) * pitch.x;
+            let door = clamp((0.5 - dx) / aa.x + 0.5, 0.0, 1.0)
+                * clamp((2.55 - p.y) / aa.y + 0.5, 0.0, 1.0);
+            let light = step(2.12, p.y);
+            let hue = mix(vec3<f32>(0.025, 0.04, 0.03), vec3<f32>(0.11, 0.028, 0.02),
+                step(0.55, unit(seed ^ 0x5be0cd19u)));
+            colour = mix(wall * (1.0 + 0.35 * step(dx, 0.66) * step(p.y, 2.75)),
+                mix(hue, glass, light), door);
+            glass_share = door * light;
+        }
+    }
+    return vec4<f32>(colour, 0.7 * glass_share * detail);
+}
+
+// A timber-framed wall `head` metres tall at `p` (as `town_wall`): posts and rails of oak, braces
+// in the end panels, casements in the middle ones, plaster between.
+fn timber_wall(p: vec2<f32>, half: f32, head: f32, w: vec2<f32>, seed: u32,
+               wall: vec3<f32>) -> vec4<f32> {
+    let aa = max(w, vec2<f32>(0.004));
+    let panels = max(2.0, round(2.0 * half / 1.25));
+    let pitch = vec2<f32>(2.0 * half / panels, 2.6);
+    let x = (p.x + half) / pitch.x;
+    let px = aa / pitch;
+    let posts = filtered_band(x + 0.08, px.x, 1.0, 0.0, 0.16);
+    let rails = filtered_band(p.y / pitch.y + 0.04, px.y, 1.0, 0.0, 0.08)
+        + filtered_band(p.y / pitch.y + 0.04, px.y, 1.0, 0.42, 0.48);
+    let detail = 1.0 - smoothstep(0.08, 0.4, max(aa.x, aa.y));
+    let panel = floor(x);
+    var brace = 0.0;
+    if panel < 1.0 || panel >= panels - 1.0 || p.y > head {
+        let slant = abs(fract(select(x, -x, panel < 1.0) - p.y / pitch.y) - 0.5) * pitch.x;
+        brace = detail * (1.0 - smoothstep(0.06, 0.06 + aa.x, slant));
+    }
+    let oak = clamp(max(posts, max(rails, brace)), 0.0, 1.0);
+    var colour = mix(wall, OAK, oak);
+    var glass_share = 0.0;
+    if panel >= 1.0 && panel < panels - 1.0 && p.y < head && u32(panel) % 2u == 1u {
+        glass_share = filtered_band(x, px.x, 1.0, 0.12, 0.88)
+            * filtered_band(p.y / pitch.y, px.y, 1.0, 0.5, 0.88);
+        let lead = filtered_band(p.x, aa.x, 0.3, 0.0, 0.05);
+        colour = mix(colour, mix(GLASS, OAK, lead), glass_share);
+    }
+    return vec4<f32>(colour, 0.5 * glass_share * detail);
+}
+
+// A church's wall `head` metres tall: tall round-headed lights between buttresses.
+fn church_wall(p: vec2<f32>, half: f32, head: f32, w: vec2<f32>, wall: vec3<f32>) -> vec4<f32> {
+    if p.y > head {
+        return vec4<f32>(wall, 0.0);
+    }
+    let aa = max(max(w.x, w.y), 0.005);
+    let bays = max(1.0, round(2.0 * half / 4.2));
+    let pitch = 2.0 * half / bays;
+    let x = (fract((p.x + half) / pitch) - 0.5) * pitch;
+    let r = min(0.85, 0.3 * pitch);
+    let spring = 0.86 * head - r;
+    // The distance inside the light's outline: a rectangle under a half round.
+    let inside = select(min(r - abs(x), p.y - 0.24 * head), r - length(vec2<f32>(x, p.y - spring)),
+        p.y > spring);
+    let light = clamp(inside / aa + 0.5, 0.0, 1.0);
+    let trim = clamp((inside + 0.22) / aa + 0.5, 0.0, 1.0);
+    let mullion = filtered_band(x + 0.05, aa, 0.55, 0.0, 0.1);
+    let glass = light * (1.0 - mullion);
+    return vec4<f32>(mix(wall * (1.0 + 0.2 * trim), GLASS * 0.7, glass), 0.6 * glass);
+}
+
+// A street block's yards from above, at `p` (m from the block's centre) in a yard `half` (m) on
+// a side behind houses `front` wide: each house's strip of paving and grass between its walls.
+fn street_yard(p: vec2<f32>, half: vec2<f32>, front: f32, seed: u32, w: vec2<f32>) -> vec3<f32> {
+    let along_x = half.x >= half.y;
+    let q = select(p.yx, p, along_x);
+    let px = select(w.yx, w, along_x);
+    let strip = floor(q.x / front);
+    let plot = pcg(seed ^ (bitcast<u32>(i32(strip)) * 73856093u) ^ select(0u, 977u, q.y > 0.0));
+    let depth = max(select(half.x, half.y, along_x), 1.0);
+    let back = abs(q.y) / depth;
+    let paved = smoothstep(0.35, 0.8, back + 0.5 * unit(plot) - 0.25);
+    let seen = 1.0 - smoothstep(0.3 * front, front, max(px.x, px.y));
+    let own = mix(YARD_GRASS, YARD_PAVING, paved) * mix(0.7, 1.3, unit(plot ^ 29u));
+    let fences = filtered_band(q.x + 0.1, max(px.x, 0.01), front, 0.0, 0.22);
+    return mix(mix(YARD_GRASS, YARD_PAVING, 0.5), own, seen) * (1.0 - 0.5 * fences);
+}
+
+// A vertex of a distant street block (`street_block` in meshes/town.rs), in metres in the
+// instance's own axes, with what the fragment reads of it.
+struct StreetVertex {
+    at: vec3<f32>,
+    normal: vec3<f32>,
+    // Along the row from the block's centre, and up a wall or in from the street over a roof.
+    face_m: vec2<f32>,
+    // The stretch's eaves (m) and its side, 8 more on the end walls, which have no windows; a
+    // yard's half sides.
+    detail: vec2<f32>,
+}
+
+fn street_block_vertex(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>, slope: f32,
+                       yard: bool, size: vec3<f32>, seed: u32) -> StreetVertex {
+    var out: StreetVertex;
+    let half = 0.5 * size.xz;
+    // The rows are as deep as their houses, or as the block has room for.
+    let row = min(vec2<f32>(max(f32(seed & 0xffu) * 0.25, 4.0)), half);
+    let open = max(half - row, vec2<f32>(0.0));
+    if yard {
+        let p = position.xz / (0.5 - STREET_ROW) * open;
+        out.at = vec3<f32>(p.x, 0.9, p.y);
+        out.normal = vec3<f32>(0.0, 1.0, 0.0);
+        out.face_m = p;
+        out.detail = open;
+        return out;
+    }
+    let stretch = u32(uv.y + 0.5) / 8u;
+    let code = u32(uv.y + 0.5) % 8u;
+    let level = code % WHOLE_ROW;
+    let side = stretch / 4u;
+    let range = side == YARD_RANGE;
+    let long = side < 2u || range;
+    let away = select(-1.0, 1.0, side % 2u == 0u);
+    let depth = select(select(row.x, row.y, long), RANGE_M.x, range);
+    var along = select(position.z / (0.5 - STREET_ROW) * open.y, position.x * size.x, long);
+    var across = away * (select(half.x, half.y, long) - uv.x * depth);
+    let share = mix(STRETCH_LEAST, 1.0, unit(seed ^ (stretch * 0x9e3779b9u)));
+    var ridge = size.y * select(share, STRETCH_MEAN, code >= WHOLE_ROW);
+    if range {
+        // Somewhere in the yard, or nowhere: a yard without one folds it up underground.
+        let roll = pcg(seed ^ 0x6a09e667u);
+        let room = 2.0 * (open - RANGE_M.y) - vec2<f32>(0.0, RANGE_M.x);
+        if room.x < 18.0 || room.y < 0.0 || unit(roll) >= RANGE_SHARE {
+            out.at = vec3<f32>(0.0, -1.0, 0.0);
+            out.normal = normal;
+            return out;
+        }
+        let length = max(room.x * mix(0.45, 1.0, unit(roll ^ 1u)), 18.0);
+        along = position.x * length + (room.x - length) * (unit(roll ^ 2u) - 0.5);
+        across = (0.5 - uv.x) * depth + room.y * (unit(roll ^ 3u) - 0.5);
+        ridge *= RANGE_RISE;
+    }
+    let mansard = slope > MANSARD_SLOPE;
+    let eaves = max(ridge - select(0.5 * slope * depth, MANSARD_DROP.y, mansard), 0.4 * ridge);
+    var y = 0.0;
+    if level == 1u {
+        y = eaves;
+    } else if level == 2u {
+        y = ridge;
+    } else if level == 3u {
+        y = ridge - MANSARD_DROP.x;
+    }
+    out.at = select(vec3<f32>(across, y, along), vec3<f32>(along, y, across), long);
+    let wall = abs(normal.y) < 0.05;
+    let end = wall && abs(select(normal.z, normal.x, long)) > 0.5;
+    out.normal = normal;
+    if !wall {
+        var rise = (ridge - eaves) / max(0.5 * depth, 0.1);
+        if mansard {
+            // The steep slope below the break, or the nearly flat one above it.
+            let steep = abs(normal.y) < 0.9;
+            rise = select(MANSARD_DROP.x / max(0.34 * depth, 0.1),
+                (MANSARD_DROP.y - MANSARD_DROP.x) / max(0.16 * depth, 0.1), steep);
+        }
+        let out_h = normalize(vec2<f32>(normal.x, normal.z));
+        out.normal = normalize(vec3<f32>(out_h.x * rise, 1.0, out_h.y * rise));
+    }
+    out.face_m = vec2<f32>(select(along, across, end), select(uv.x * depth, y, wall));
+    out.detail = vec2<f32>(eaves, f32(side) + select(0.0, 8.0, end));
+    return out;
 }
 
 // A whole number of bays fits between corners, including on short return
@@ -620,8 +894,10 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     // the fade; a dropped box collapses to one point outside the clip volume.
     let cap = select(look.cap.x, look.cap.w, (tag & 0x40000000u) != 0u);
     if in.color.g > 0.5 && cap > 0.0 {
+        let code = u32(round(in.color.b * 255.0));
+        let height = scale.y * select(1.0, STRETCH_MEAN, code == STREET_BLOCK || code == STREET_YARD);
         let rank = distance(world_from_local[3].xyz, camera)
-            * look.cap.z / max(scale.y, look.cap.z);
+            * look.cap.z / max(height, look.cap.z);
         let fade = 1.0 - smoothstep(cap * (1.0 - look.cap.y), cap, rank);
         if unit(seed ^ 0x3c6ef372u) >= fade {
             out.position = vec4<f32>(2.0, 2.0, 2.0, 1.0);
@@ -651,7 +927,31 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     if survey {
         out.part = vec2<f32>(0.0);
         out.openings = vec3<f32>(6.0, in.color.a, -in.color.g);
+        if look.means[u32(in.color.b) * 2u].w < 0.5 {
+            // A mapped block among town houses: a kit without modern facades hangs their
+            // sashes, up to the wall's own top. Only its churches are of the church's stone.
+            let church = u32(in.color.b) == CHURCH_STONE;
+            out.openings.x = f32(select(SASH_FRONT, CHURCH_WINDOW, church));
+            out.part.y = HEAD_CODE;
+        }
         out.world_tangent = cross(in.normal, face_axis_b(in.normal));
+    }
+    if u32(code) == STREET_BLOCK || u32(code) == STREET_YARD {
+        let yard = u32(code) == STREET_YARD;
+        let v = street_block_vertex(in.position, in.normal, in.uv, in.color.a, yard, scale, seed);
+        let turn = mat3x3<f32>(
+            world_from_local[0].xyz / scale.x,
+            world_from_local[1].xyz / scale.y,
+            world_from_local[2].xyz / scale.z,
+        );
+        var at = world_from_local[3].xyz + turn * v.at;
+        let far = at.xz - camera.xz;
+        at.y -= dot(far, far) / (2.0 * look.params.z);
+        out.position = position_world_to_clip(at);
+        out.world_position = vec4<f32>(at, 1.0);
+        out.world_normal = turn * v.normal;
+        out.face_m = v.face_m;
+        out.openings = vec3<f32>(code, v.detail);
     }
     @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = get_visibility_range_dither_level(
@@ -670,8 +970,10 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let seed = tag & 0xFFFFFFu;
     let face = normalize(in.world_normal);
     let block = in.part.y > 0.5;
+    let code = u32(in.openings.x);
     // The generic block box marks every face as roof, including its walls.
-    let roof = u32(in.part.x) != 0u && !(block && abs(face.y) < 0.5);
+    let town = code >= SASH_FRONT && code <= STREET_YARD;
+    let roof = u32(in.part.x) != 0u && (town || !(block && abs(face.y) < 0.5));
     let entry = material * 2u + u32(roof);
     let surface = look.surfaces[entry];
     let jitter = finish_tint(seed, roof);
@@ -687,7 +989,6 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
             + face * tangent_normal.z,
     );
     let wall = !roof && !block;
-    let code = u32(in.openings.x);
     let facade = u32(look.means[material * 2u].w + 0.5);
     let urban = facade == FACADE_WINDOWS || facade == FACADE_GLAZED;
     let house = (urban || facade == FACADE_HOUSE) && u32(in.part.x) == 0u && (code == 1u || code == 2u);
@@ -730,6 +1031,49 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
             albedo = finish.rgb;
             glazing = finish.a;
         }
+    }
+    if town && code < STREET_BLOCK && !roof {
+        let head = fract(in.part.y) / HEAD_CODE * in.openings.z;
+        let width = max(face_w, vec2<f32>(1e-3));
+        let own = albedo * soot(seed);
+        var finish = vec4<f32>(own, 0.0);
+        if code == TIMBER_WALL {
+            finish = timber_wall(in.face_m, in.openings.y, head, width, seed, albedo);
+        } else if code == CHURCH_WINDOW {
+            finish = church_wall(in.face_m, in.openings.y, head, width, albedo);
+        } else if code == DORMER {
+            finish = vec4<f32>(mix(SASH_PAINT, GLASS, 0.6), 0.4);
+        } else {
+            finish = town_wall(in.face_m, in.openings.y, head, width, seed, code == SASH_FRONT, own);
+        }
+        albedo = finish.rgb;
+        glazing = finish.a;
+    }
+    if code == STREET_BLOCK {
+        // House by house along the row: each its own brick and its own roof, the windows of a
+        // wall, and the chimney stacks' line on the party walls of a roof.
+        let front = max(f32((seed >> 8u) & 0xffu) * 0.25, 4.0);
+        let side = u32(in.openings.z) & 7u;
+        let lot = i32(floor(in.face_m.x / front));
+        let own = pcg(seed ^ (side * 2654435761u) ^ (bitcast<u32>(lot) * 73856093u));
+        let w = max(face_w, vec2<f32>(1e-3));
+        let seen = 1.0 - smoothstep(0.35 * front, 1.2 * front, w.x);
+        var tint = finish_tint(own, roof);
+        if !roof {
+            tint *= soot(own);
+        }
+        albedo = base * mix(vec3<f32>(1.0), tint, seen);
+        if roof {
+            let stacks = filtered_band(in.face_m.x + 0.45, w.x, front, 0.0, 0.9);
+            albedo *= 1.0 - 0.45 * stacks;
+        } else if in.openings.z < 7.5 {
+            let at = vec2<f32>(in.face_m.x - (f32(lot) + 0.5) * front, in.face_m.y);
+            albedo = town_wall(at, 0.5 * front, in.openings.y, w, own, true, albedo).rgb;
+        }
+    }
+    if code == STREET_YARD {
+        let front = max(f32((seed >> 8u) & 0xffu) * 0.25, 4.0);
+        albedo = street_yard(in.face_m, in.openings.yz, front, seed, face_w);
     }
     if code == IRON {
         albedo = RAIL_METAL * 0.52;

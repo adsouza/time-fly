@@ -66,6 +66,7 @@ fn digest(f: &Field) -> u64 {
 /// detail relief off their footprints (`smooth_under`: water fade bytes only). The Newark 1929
 /// grid also includes the unfinished Chrysler Building pad in Manhattan. Its 14.2 m
 /// survey correction changes this grid. Grand Central Terminal (1913) also falls inside it.
+/// Ellis Island's station lost its pad on 2026-12-23: it stands on narrow land.
 /// London and New York city pads also reach the London and Newark grids.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
@@ -74,7 +75,7 @@ const AIRPORTS: [(i32, f64, f64, u64); 6] = [
     (2026, 51.4775, -0.4614, 0x11e250cdc07c8880),
     (1991, 22.31355, 114.2055, 0x19a431d21f8891f0),
     (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
-    (1929, 40.69, -74.17, 0xedd8dffea6a3f0b3),
+    (1929, 40.69, -74.17, 0x7b2142469765a1eb),
 ];
 
 #[test]

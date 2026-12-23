@@ -18,6 +18,7 @@ use timefly_core::settlement::city::survey::{
     MAPPED_CELL_M, MAPPED_SUPPORT_M, MappedBlocks, SurveyGround, nearby_frames, nearby_road_frames,
 };
 use timefly_core::settlement::coverage::family_at;
+use timefly_core::settlement::europe;
 use timefly_core::settlement::sites::drawn_water;
 use timefly_core::settlement::styles::style_at;
 use timefly_core::terrain::{blended_water, drawn_ground_m, river_taps_near};
@@ -336,6 +337,16 @@ fn round_about(middle: DVec2) -> impl Iterator<Item = DVec2> {
     })
 }
 
+/// What a mapped building stands on.
+#[derive(Clone, Copy, Debug)]
+enum Footing {
+    /// The drawn ground.
+    Ground,
+    /// Level ground of its own, a quay's deck or a narrow island: its height, and how far down the
+    /// walls reach (both m above the sea).
+    Level(f32, f32),
+}
+
 /// The first stop whose buildings over the water stand on quays. Before it a house there is left
 /// out ([`afloat`]).
 const QUAYS_FROM_CE: f64 = 1900.;
@@ -613,7 +624,7 @@ impl Survey {
 
     pub fn paint_mapped_roof(&mut self, corners: [DVec2; 4], material: &crate::kits::KitMaterial) {
         self.painted_blocks.insert_outline(&corners);
-        let roof = tinted(material.roof.palette(), material.roof_tint);
+        let roof = tinted(material.roof, material.roof_tint);
         let raster = Arc::make_mut(&mut self.roofs);
         for tri in [[0, 1, 2], [0, 2, 3]] {
             raster.triangle(tri.map(|i| corners[i]), roof, true);
@@ -703,6 +714,18 @@ pub struct Chunk {
     pub street: Vec<crate::street_detail::Piece>,
 }
 
+/// A mapped building's windowed walls: the seed they vary by, their material, and the kit whose
+/// town houses they belong with (`None`: the metro's modern facades).
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+struct Facade {
+    seed: u32,
+    material: u16,
+    kit: Option<timefly_core::settlement::KitId>,
+}
+
+/// The windowed walls of a chunk's mapped buildings, by the kit that draws them ([`Facade`]).
+pub type Facades = HashMap<Option<timefly_core::settlement::KitId>, SurveyWalls>;
+
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Solid {
     rings: Vec<Vec<DVec2>>,
@@ -715,7 +738,7 @@ pub struct Solid {
     point: bool,
     roof_shape: u8,
     roof_rise: f32,
-    facade: Option<(u32, u16)>,
+    facade: Option<Facade>,
     wall: [u8; 3],
     roof: [u8; 3],
 }
@@ -910,8 +933,12 @@ impl Inputs {
             );
             return;
         }
+        let island_m = batch
+            .source
+            .works
+            .island_ground_m((outline.min + outline.max) * 0.5);
         if outline.on_landmark(batch.source)
-            || afloat(&batch.source.grid, form, batch.year, &outline)
+            || island_m.is_none() && afloat(&batch.source.grid, form, batch.year, &outline)
         {
             return;
         }
@@ -928,7 +955,9 @@ impl Inputs {
         }
         // In the present day, heightless generic OHM outlines fall back to 4-6 m and block real
         // Overture / mapped skyline skyscrapers underneath them (e.g. FiDi and Midtown Manhattan).
+        // Ellis Island's halls have no newer outlines, so there they stay.
         if batch.layer == Layer::Buildings
+            && island_m.is_none()
             && batch.source.grid.spec.snapshot.0 <= 0.5
             && self.has_modern()
             && form == 0
@@ -936,7 +965,7 @@ impl Inputs {
         {
             return;
         }
-        let quay_m = (!site.point)
+        let quay_m = (!site.point && island_m.is_none())
             .then(|| on_quay(&batch.source.grid, batch.year, &outline))
             .flatten();
         if quay_m.is_some()
@@ -945,6 +974,12 @@ impl Inputs {
         {
             crate::industry::project_quay(batch.source, batch.key, survey, outer);
         }
+        let footing = match (island_m, quay_m) {
+            (Some(top), _) => Footing::Level(top, top - 0.35),
+            // A quay's hall keeps its walls down into the water, deck round it or not.
+            (None, Some(level)) => Footing::Level(level + crate::quays::DECK_M, level - 1.),
+            (None, None) => Footing::Ground,
+        };
         for t in &outline.triangles {
             survey.reserve_building(t.map(|i| outline.flat[i]), site.point);
         }
@@ -961,7 +996,7 @@ impl Inputs {
         if site.factory_point {
             placed.push(batch.factory(row, site, &outline.flat));
         } else {
-            let solid = batch.solid(row, site, outline, quay_m, survey);
+            let solid = batch.solid(row, site, outline, footing, survey);
             push_solid(survey, site.anchor, solid);
         }
     }
@@ -1135,7 +1170,7 @@ impl Outline {
     }
 
     fn on_landmark(&self, source: &SettlementSource) -> bool {
-        source.works.overlaps_landmark(
+        source.works.displaces_mapped(
             (self.min + self.max) * 0.5,
             DVec2::X,
             (self.max - self.min) * 0.5,
@@ -1158,10 +1193,15 @@ impl<'a> Batch<'a> {
         let centre = lo + rect.size_m / 2.;
         let centre_geo = render_to_geo(basis.local_to_dir(centre.x, centre.y));
         let style = style_at(centre_geo, age, Tier::Village);
-        let kit = source
-            .kits
-            .kits
-            .for_family(family_at(centre_geo, age, Tier::Village, style));
+        // A mapped building in a land of town houses stands in a town of them: the farms round
+        // about are seldom mapped.
+        let family = |tier, style| family_at(centre_geo, age, tier, style);
+        let town = family(Tier::Town, style_at(centre_geo, age, Tier::Town));
+        let kit = source.kits.kits.for_family(if europe::town_family(town) {
+            town
+        } else {
+            family(Tier::Village, style)
+        });
         Batch {
             source,
             key,
@@ -1209,7 +1249,7 @@ impl<'a> Batch<'a> {
             || self
                 .source
                 .works
-                .overlaps_landmark(anchor, DVec2::X, DVec2::splat(0.1))
+                .displaces_mapped(anchor, DVec2::X, DVec2::splat(0.1))
             || self.source.works.in_ruins(anchor)
         {
             return None;
@@ -1305,14 +1345,13 @@ impl<'a> Batch<'a> {
         }
     }
 
-    /// The mapped solid for an owned outline, painting its roof into the survey. It stands on the
-    /// ground, or on a quay over the water at `quay_m`.
+    /// The mapped solid for an owned outline, painting its roof into the survey.
     fn solid(
         &self,
         row: &Row,
         site: &Site,
         outline: Outline,
-        quay_m: Option<f32>,
+        footing: Footing,
         survey: &mut Survey,
     ) -> Solid {
         let Outline {
@@ -1324,17 +1363,19 @@ impl<'a> Batch<'a> {
         } = outline;
         let (form, point) = (site.form, site.point);
         let family = self.family;
+        let town = europe::town_family(&family.id);
         let material = if matches!(form, 3 | 6) {
             family.material(timefly_core::settlement::layout::MATERIAL_STONE)
-        } else if form == 5 {
+        } else if form == 5 && !town {
             family.material(timefly_core::settlement::layout::MATERIAL_BAKED_BRICK)
-        } else if form == 4 {
+        } else if matches!(form, 4 | 5) {
             family.material(timefly_core::settlement::layout::MATERIAL_MONUMENT)
         } else {
             // The layout materials and the monument, not the early towers' dressed stone (a
-            // surveyed building's age is unknown).
-            let mixed = &family.materials[..crate::kits::MATERIAL_NAMES.len() + 1];
-            &mixed[(row.id as usize / 4) % mixed.len()]
+            // surveyed building's age is unknown). A town of town houses keeps its dressed
+            // stone for its churches.
+            let mixed = crate::kits::MATERIAL_NAMES.len() + usize::from(!town);
+            &family.materials[(row.id as usize / 4) % mixed]
         };
         let top = row.top(form);
         let roof_rise = if row.roof_height > 0. {
@@ -1342,9 +1383,11 @@ impl<'a> Batch<'a> {
         } else {
             (top - row.min_height) * 0.25
         };
-        let sample = |p: DVec2| match quay_m {
-            Some(level) => level + crate::quays::DECK_M,
-            None => drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0),
+        let sample = |p: DVec2| match footing {
+            Footing::Level(top, _) => top,
+            Footing::Ground => {
+                drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0)
+            }
         };
         let base = sample((min + max) * 0.5);
         let (foundation_m, ground_m) = if row.min_height > 0. {
@@ -1352,14 +1395,17 @@ impl<'a> Batch<'a> {
         } else {
             let lo = flat.iter().map(|&p| sample(p)).fold(base, f32::min);
             let hi = flat.iter().map(|&p| sample(p)).fold(base, f32::max);
-            // A quay's hall keeps its walls down into the water, deck round it or not.
-            (quay_m.map_or(lo - 0.35, |level| level - 1.), hi)
+            let foot = match footing {
+                Footing::Level(_, foot) => foot,
+                Footing::Ground => lo - 0.35,
+            };
+            (foot, hi)
         };
         let wall = wall_colour(form, site.inactive, self.year, material);
         let roof = if point && form == 3 {
             wall
         } else {
-            tinted(material.roof.palette(), material.roof_tint)
+            tinted(material.roof, material.roof_tint)
         };
         if !point {
             survey.painted_blocks.insert_outline(&rings[0]);
@@ -1379,7 +1425,19 @@ impl<'a> Batch<'a> {
             point,
             roof_shape: roof_shape(row.roof_shape, point, form, self.style),
             roof_rise: roof_rise.min((top - row.min_height) * 0.9),
-            facade: survey_facade(row, form, self.age, top, material.wall),
+            facade: if town
+                && (matches!(form, 0 | 5) || (form == 6 && self.year >= PALACES_FROM_CE))
+            {
+                // Among town houses, a mapped block has their storeys of sashes, and a church,
+                // alone in the kit's church stone, its tall round-headed lights.
+                Some(Facade {
+                    seed: (row.id ^ (row.id >> 32)) as u32,
+                    material: material.id.0,
+                    kit: Some(self.kit),
+                })
+            } else {
+                survey_facade(row, form, self.age, top, material.wall)
+            },
             wall,
             roof,
         }
@@ -1418,6 +1476,10 @@ fn polygon_reach(row: &Row) -> f64 {
         .fold(0., f64::max)
 }
 
+/// The calendar year from which a palace or a castle in a town has a house's windows: the
+/// Renaissance's, no longer built to be held.
+const PALACES_FROM_CE: f64 = 1600.;
+
 /// The roof drawn for a mapped `shape` (0 when unmapped) of `form`.
 fn roof_shape(shape: u8, point: bool, form: u8, style: timefly_core::settlement::Style) -> u8 {
     use timefly_core::settlement::Style;
@@ -1425,7 +1487,7 @@ fn roof_shape(shape: u8, point: bool, form: u8, style: timefly_core::settlement:
         (0, _, 9..=12 | 16) => 2,
         (0, true, 3) => 0,
         (0, true, 4) => 4,
-        (0, true, 5) => 2,
+        (0, _, 5) => 2,
         (0, _, 0) if matches!(style, Style::Medieval | Style::Colonial) => 2,
         (shape, _, _) => shape,
     }
@@ -1441,14 +1503,17 @@ fn wall_colour(
     match (form, inactive, year >= 1800.) {
         (9..=12 | 16, 1, _) => [122, 119, 110],
         (12, _, true) => [156, 98, 77],
-        _ => tinted(material.wall.palette(), material.wall_tint),
+        _ => tinted(material.wall, material.wall_tint),
     }
 }
 
 pub const CHUNK_M: f64 = 400.;
 pub const MESH_RANGE_M: f64 = 3200.;
-fn tinted(colour: [u8; 3], tint: [f32; 3]) -> [u8; 3] {
-    std::array::from_fn(|i| (f32::from(colour[i]) * tint[i]).round().clamp(0., 255.) as u8)
+/// `surface` under `tint`, as the shader multiplies them (in linear light), in sRGB.
+fn tinted(surface: crate::textures::Surface, tint: [f32; 3]) -> [u8; 3] {
+    crate::textures::mean_linear(surface, tint)
+        .to_array()
+        .map(timefly_texgen::linear_to_srgb)
 }
 
 fn convex_quad(points: &[Vec2]) -> bool {
@@ -1475,7 +1540,7 @@ fn survey_facade(
     age: YearsBp,
     top: f32,
     wall: crate::textures::Surface,
-) -> Option<(u32, u16)> {
+) -> Option<Facade> {
     use timefly_core::settlement::city::skyline::TOWER_M;
     use timefly_core::settlement::layout::{
         MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
@@ -1503,7 +1568,11 @@ fn survey_facade(
     } else {
         MATERIAL_MUD_BRICK
     };
-    Some((seed, material.0))
+    Some(Facade {
+        seed,
+        material: material.0,
+        kit: None,
+    })
 }
 
 impl Solid {
@@ -1519,10 +1588,11 @@ impl Solid {
     ) -> Self {
         let (level, freeboard) = (pier.level, pier.freeboard_m());
         let (side, top) = pier.colours();
-        let facade = (!deck).then_some((
-            (id ^ (id >> 32)) as u32,
-            timefly_core::settlement::layout::MATERIAL_MUD_BRICK.0,
-        ));
+        let facade = (!deck).then_some(Facade {
+            seed: (id ^ (id >> 32)) as u32,
+            material: timefly_core::settlement::layout::MATERIAL_MUD_BRICK.0,
+            kit: None,
+        });
         Self {
             rings,
             triangles,
@@ -1544,7 +1614,7 @@ impl Solid {
         &self,
         origin: DVec2,
         meshes: &mut HashMap<[u8; 3], Builder>,
-        facades: &mut SurveyWalls,
+        facades: &mut Facades,
         obstacles: &mut Vec<Obstacle>,
     ) {
         let flat: Vec<_> = self
@@ -1738,7 +1808,7 @@ impl SolidDraw<'_> {
     fn walls(
         &self,
         meshes: &mut HashMap<[u8; 3], Builder>,
-        facades: &mut SurveyWalls,
+        facades: &mut Facades,
         out: &mut Vec<Obstacle>,
     ) {
         let mut offset = 0;
@@ -1767,7 +1837,7 @@ impl SolidDraw<'_> {
     fn wall(
         &self,
         meshes: &mut HashMap<[u8; 3], Builder>,
-        facades: &mut SurveyWalls,
+        facades: &mut Facades,
         out: &mut Vec<Obstacle>,
         a: Vec2,
         b: Vec2,
@@ -1778,14 +1848,14 @@ impl SolidDraw<'_> {
             self.fill(out, [self.bottom(a), self.top(b), self.bottom(b)]);
         }
         if !matches!(s.form, 1 | 2)
-            && let Some((seed, material)) = s.facade
+            && let Some(facade) = s.facade
             && self.eaves - s.base >= 2.6
         {
-            facades.push(
+            facades.entry(facade.kit).or_default().push(
                 [self.bottom(a), self.top(a), self.top(b), self.bottom(b)],
                 s.ground_m + s.base,
-                seed,
-                material,
+                facade.seed,
+                facade.material,
             );
             return;
         }
@@ -1952,7 +2022,7 @@ mod tests {
             solid.draw(
                 DVec2::ZERO,
                 &mut HashMap::new(),
-                &mut SurveyWalls::default(),
+                &mut Facades::default(),
                 &mut out,
             );
             out.iter().any(|o| o.holds(at.as_dvec3(), 0.1))
@@ -1993,7 +2063,7 @@ mod tests {
             s.draw(
                 origin,
                 &mut HashMap::new(),
-                &mut SurveyWalls::default(),
+                &mut Facades::default(),
                 &mut out,
             );
             out
@@ -2036,7 +2106,7 @@ mod tests {
         solid.draw(
             DVec2::ZERO,
             &mut HashMap::new(),
-            &mut SurveyWalls::default(),
+            &mut Facades::default(),
             &mut out,
         );
         for x in [0., 3., -4., 6.] {
@@ -2075,12 +2145,17 @@ mod tests {
             "[37,1990,2027,0,0,[[[[0,0],[1,0],[0,1]]]],[[[0,1,2]]],60,0,0,0,0,0,0]",
         )
         .unwrap();
-        let facade =
-            |r: &Row| survey_facade(r, 0, YearsBp(0.), 60., Surface::BakedBrick).map(|(_, m)| m);
+        let facade = |r: &Row| {
+            survey_facade(r, 0, YearsBp(0.), 60., Surface::BakedBrick).map(|f| f.material)
+        };
         assert_eq!(facade(&row), Some(MATERIAL_MONUMENT.0));
         assert_eq!(
             survey_facade(&row, 0, YearsBp(0.), 12., Surface::Whitewash),
-            Some((37, MATERIAL_MUD_BRICK.0))
+            Some(Facade {
+                seed: 37,
+                material: MATERIAL_MUD_BRICK.0,
+                kit: None
+            })
         );
         for form in (1..=3).chain(7..=16) {
             assert_eq!(
