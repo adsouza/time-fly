@@ -39,14 +39,15 @@ use super::finishes::Finish;
 use super::material::{SettlementMaterial, building_tag, settlement_material};
 use super::meshes::balconies;
 use super::meshes::{
-    MESHES, ROUND_BLOCK_MESHES, STRETCH_MEAN, Skyline, TOWN_HOUSES, block_mesh, building_transform,
-    city_block_mesh, form_meshes, platform_mesh, regional_index, round_block_mesh, street_block,
-    town_house,
+    MESHES, ROUND_BLOCK_MESHES, Skyline, TOWN_HOUSES, aerial_meshes, block_mesh,
+    building_transform, city_block_mesh, form_meshes, platform_mesh, regional_index,
+    round_block_mesh, street_block, town_house,
 };
 use super::textures::ensure_kit_textures;
 use super::tiles::{
     Band, PLATFORM_MARGIN_M, PlacedBuilding, STREET_BLOCK_DETAIL_M, SettlementSettings,
-    SettlementTileKey, SettlementTiles, ShownTile, TileLayout, tier_ranges_scaled,
+    SettlementTileKey, SettlementTiles, ShownTile, TileLayout, city_block_packed,
+    tier_ranges_scaled,
 };
 use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
@@ -85,6 +86,8 @@ pub struct SettlementAssets {
     /// The European town houses' and their church's block tier, by their mesh's index, and
     /// their street blocks' past the houses' own range, by [`Skyline`]: near, then distant.
     pub town_houses: HashMap<u16, Handle<Mesh>>,
+    /// The other traditions' houses in a city's middle band ([`aerial_meshes`]), by their mesh.
+    pub aerial: HashMap<u16, Handle<Mesh>>,
     pub street_blocks: Vec<[Handle<Mesh>; 2]>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
@@ -121,6 +124,10 @@ pub(super) fn load_settlement_assets(
         town_houses: TOWN_HOUSES
             .into_iter()
             .map(|d| (regional_index(d), meshes.add(town_house(d, true))))
+            .collect(),
+        aerial: aerial_meshes()
+            .into_iter()
+            .map(|(form, mesh)| (form, meshes.add(mesh)))
             .collect(),
         street_blocks: Skyline::ALL
             .into_iter()
@@ -249,7 +256,7 @@ pub fn spawn_building_scaled(
     let temperate = b.temperate && !(b.band == Band::Mapped && design.is_some());
     let tag = tagged(b.building.material.0, temperate);
     let finish = design
-        .and_then(Finish::of)
+        .and_then(|d| Finish::of(d, &super::kits::shipped_kits().family(b.kit).id))
         .and_then(|f| assets.finishes.get(f as usize));
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
     let balcony = balconies::variant(b.mesh, &b.building, block)
@@ -262,23 +269,23 @@ pub fn spawn_building_scaled(
             transform.rotate_local_y(std::f32::consts::FRAC_PI_2);
         }
         (mesh.clone(), if block { block_range } else { full_range })
-    } else if block && let Some((skyline, [_, mesh])) = street_block_of(assets, b.band, design) {
+    } else if block && let Some((skyline, [_, mesh])) = street_block_of(assets, b) {
         street = Some(StreetBlock::new(skyline, local_m));
         // Its stretches of roof stand at their own heights below the instance's.
-        transform.scale.y /= STRETCH_MEAN;
+        transform.scale.y /= skyline.mean();
         (mesh.clone(), block_range)
     } else if block && b.band == Band::CityBlock {
         (assets.city_block.clone(), block_range)
     } else if block && let Some(mesh) = assets.town_houses.get(&b.mesh) {
         (mesh.clone(), block_range)
     } else if block
-        && (matches!(
-            design,
-            Some(Design::Palace | Design::Pavilion | Design::Gatehouse)
-        ) || (b.band == Band::CityHouse && design == Some(Design::ChineseHouse)))
+        && matches!(b.band, Band::CityHouse | Band::BesideWall)
+        && let Some(mesh) = assets.aerial.get(&b.mesh)
     {
-        // The halls are sparse, and individual houses only reach the city block
-        // transition. Keep the tiled eaves instead of red cubes and flat slabs.
+        (mesh.clone(), block_range)
+    } else if block && design.is_some_and(keeps_its_form) {
+        // The halls and temples are sparse: keep their tiled eaves and domes instead of red and
+        // green cubes.
         (assets.forms[usize::from(b.mesh)].clone(), block_range)
     } else if block && b.building.form == Design::Brownstone.form() {
         (assets.brownstone.clone(), block_range)
@@ -344,16 +351,31 @@ pub fn spawn_building_scaled(
     building.id()
 }
 
-/// The street block of town houses that a block of `design` in `band` draws with, near and
-/// distant.
-fn street_block_of(
-    assets: &SettlementAssets,
-    band: Band,
-    design: Option<Design>,
-) -> Option<(Skyline, &[Handle<Mesh>; 2])> {
-    let skyline = design
-        .filter(|_| band == Band::CityBlock)
-        .and_then(Skyline::of)?;
+/// Whether a building of `design` stands so seldom that its own form can be drawn afar too.
+fn keeps_its_form(design: Design) -> bool {
+    design.is_civic_landmark()
+        || matches!(
+            design,
+            Design::Palace
+                | Design::Pavilion
+                | Design::Gatehouse
+                | Design::Pagoda
+                | Design::Shrine
+                | Design::Ottoman
+                | Design::Iwan
+                | Design::Mughal
+        )
+}
+
+/// The street block that a city block `b` draws with, near and distant.
+fn street_block_of<'a>(
+    assets: &'a SettlementAssets,
+    b: &PlacedBuilding,
+) -> Option<(Skyline, &'a [Handle<Mesh>; 2])> {
+    if b.band != Band::CityBlock {
+        return None;
+    }
+    let skyline = Skyline::over(b.mesh, city_block_packed(b.seed))?;
     Some((skyline, assets.street_blocks.get(skyline as usize)?))
 }
 

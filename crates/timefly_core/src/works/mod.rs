@@ -387,6 +387,26 @@ impl Works {
             || self.overlaps_support(centre, axis, half)
     }
 
+    /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) reaches the ground a wall
+    /// keeps clear ([`wall_reserve_m`]): a city block's box can straddle a town wall with no
+    /// corner near it.
+    pub fn overlaps_wall(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        self.near(centre, half.length()).into_iter().any(|k| {
+            let Work::Wall(piece) = &self.works[k as usize] else {
+                return false;
+            };
+            piece.points.windows(2).any(|w| {
+                let along = w[1] - w[0];
+                let run = DVec2::new(along.length() / 2.0, wall_reserve_m(piece.build));
+                let middle = (w[0] + w[1]) / 2.0;
+                rects_overlap(
+                    (centre, axis, half),
+                    (middle, along.normalize_or(DVec2::X), run),
+                )
+            })
+        })
+    }
+
     fn overlaps_support(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
         self.near(centre, half.length()).into_iter().any(|k| {
             matches!(&self.works[k as usize], Work::Support(a) if {
@@ -752,6 +772,34 @@ mod tests {
                 .filter(|r| r.key == "EGLL")
                 .all(|r| r.clearance() == 800.)
         );
+    }
+
+    #[test]
+    fn a_block_straddles_a_wall_with_no_corner_on_it() {
+        use crate::landmarks::lines::{Build, Condition, Era, Look, Piece};
+        let works = Works::of([Work::Wall(Piece {
+            section: 0,
+            era: Era::City,
+            build: Build::RedStone,
+            look: Look {
+                era: Era::City,
+                condition: Condition::Standing,
+                towers: false,
+                caption: String::new(),
+            },
+            points: vec![DVec2::new(-200.0, -200.0), DVec2::new(200.0, 200.0)],
+            start_m: 0.0,
+            before: None,
+            after: None,
+            inside: None,
+        })]);
+        let half = DVec2::new(60.0, 20.0);
+        let over = |x, z| works.overlaps_wall(DVec2::new(x, z), DVec2::X, half);
+        assert!(over(20.0, 0.0) && !works.reserved(20.0, 0.0));
+        for (a, b) in [(1., 1.), (1., -1.), (-1., 1.), (-1., -1.)] {
+            assert!(!works.reserved(20.0 + a * half.x, b * half.y));
+        }
+        assert!(!over(140.0, 0.0));
     }
 
     #[test]

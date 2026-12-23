@@ -806,9 +806,16 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 || crate::settlement::coverage::family_at(geo, age, Tier::Town, style),
                 |(_, family)| family,
             );
-            // Streets of town houses where the family is theirs. A suburb has its own houses.
-            let town =
-                europe::kind_at(lat, lon, year).filter(|kind| !suburban && kind.family() == family);
+            // Streets of town houses where the family is theirs, and still in the present-day
+            // city that grew round them. A suburb has its own houses.
+            let kept = style == Style::Metro && override_style.is_none();
+            let town = if kept {
+                europe::kept_at(lat, lon, year)
+            } else {
+                europe::kind_at(lat, lon, year).filter(|kind| kind.family() == family)
+            }
+            .filter(|_| !suburban);
+            let family = town.map_or(family, europe::TownHouses::family);
             let district = District { town, ..district };
             let family = match family {
                 "metro" | "modern" if district.dense(style) => DENSE_FAMILY,

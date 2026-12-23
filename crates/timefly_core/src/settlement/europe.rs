@@ -119,6 +119,24 @@ pub fn kind_at(lat: f64, lon: f64, year: YearCe) -> Option<TownHouses> {
     Some(if year < from { Jettied } else { kind })
 }
 
+/// The kind of house that still fills the old streets of a city at (`lat`, `lon`) in degrees
+/// after [`kind_at`] ends in 1970: Europe rebuilt and kept its towns house by house, where the
+/// settlers' cities cleared theirs. The new blocks among them are [`TownHouses::look`]'s.
+/// Tony, 2026-12-23: "Berlin has a similar problem with all the buildings looking the same."
+pub fn kept_at(lat: f64, lon: f64, year: YearCe) -> Option<TownHouses> {
+    let metro = YearsBp(super::styles::METRO_FROM).date();
+    if year < metro {
+        return kind_at(lat, lon, year);
+    }
+    if settlers(lat, lon) && !british(lat, lon) {
+        return None;
+    }
+    kind_at(lat, lon, LAST_OLD_YEAR)
+}
+
+/// A year whose towns are the ones [`kept_at`] keeps.
+const LAST_OLD_YEAR: YearCe = YearCe(1950.0);
+
 /// The families [`family_for`] takes over in a town: the village's timber and thatch, the
 /// south's stone, and the modern blocks.
 const REPLACED: [&str; 3] = ["european-timber", "mediterranean-stone", "modern"];
@@ -178,7 +196,7 @@ impl TownHouses {
     /// The city grain of its streets, from `base`, its style's: narrower lots and taller houses
     /// than the style's own, and a modern city's (from 1850) wider streets kept.
     pub fn grain(self, base: Grain, style: Style) -> Grain {
-        let late = style == Style::Modern;
+        let late = matches!(style, Style::Modern | Style::Metro);
         // Block, street, main street, frontage and depth, heights before 1850 and after.
         let (block_m, street_m, main_m, house_m, early_m, late_m) = match self {
             Jettied => (
@@ -340,7 +358,27 @@ impl TownHouses {
         };
         Look { design, material }
     }
+
+    /// [`Self::look`], and among them from 1945 the flat blocks that filled the bombed and
+    /// cleared plots, in pale render: a third of the houses by 1975.
+    fn look_with_new(self, lat: f64, lon: f64, year: YearCe, design: f64, finish: f64) -> Look {
+        let new = NEW_SHARE * ((year.0 - 1945.0) / 30.0).clamp(0.0, 1.0);
+        if design < new {
+            let pale = if finish < 0.7 {
+                MATERIAL_REED
+            } else {
+                MATERIAL_BAKED_BRICK
+            };
+            return Look {
+                design: Design::ParapetHouse,
+                material: pale,
+            };
+        }
+        self.look(lat, lon, year, (design - new) / (1.0 - new), finish)
+    }
 }
+
+const NEW_SHARE: f64 = 0.34;
 
 /// The houses `site` builds at `age`: its district's, or a town's outside the recorded cities.
 fn houses_of(site: &Site, age: YearsBp) -> Option<TownHouses> {
@@ -390,28 +428,16 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     let unit = |stream: u32, k: usize| seed_unit_at(site.seed, stream, k as u64);
     let of_block = |k: usize| {
         let rolls = [STREAM_BLOCK_DESIGN, STREAM_BLOCK_FINISH].map(|s| unit(s, k));
-        kind.look(lat, lon, year, rolls[0], rolls[1])
+        kind.look_with_new(lat, lon, year, rolls[0], rolls[1])
     };
     let small = !matches!(site.origin, SiteOrigin::Fabric(_));
-    let (mut run, mut in_block) = (0, usize::MAX);
-    for (k, b) in out.buildings.iter_mut().enumerate() {
-        if !plain(b) {
+    let places = super::variety::places(out, plain, |k| unit(STREAM_RUN, k) < 1.0 / RUN_HOUSES);
+    for (b, at) in out.buildings.iter_mut().zip(places) {
+        let Some(super::variety::Place { block_key, run, .. }) = at else {
             continue;
-        }
-        // The houses follow their blocks' order, so the last house's block is tried first.
-        let [x, z] = b.footprint.centre;
-        let holds = |m: &Building| m.footprint.contains(x, z, 0.0);
-        let block = if out.masses.get(in_block).is_some_and(holds) {
-            in_block
-        } else {
-            out.masses.iter().position(holds).unwrap_or(k / 8)
         };
-        if block != in_block || unit(STREAM_RUN, k) < 1.0 / RUN_HOUSES {
-            run = k;
-        }
-        in_block = block;
-        let mut look = of_block(block);
-        let own = kind.look(
+        let mut look = of_block(block_key);
+        let own = kind.look_with_new(
             lat,
             lon,
             year,
@@ -543,6 +569,23 @@ mod tests {
     /// Tony, 2026-12-23: London in 1820 was boxes and identical blocks. No house of a district
     /// is a plain one, no design or material is all of them, and the blocks' distant forms are
     /// town houses' of more than one material and many sizes and heights.
+    /// Europe's cities keep their old houses among the new blocks after 1970; the settlers' do
+    /// not.
+    #[test]
+    fn europes_cities_keep_their_town_houses() {
+        for (lat, lon) in [(52.52, 13.4), (48.86, 2.35), (51.51, -0.12), (41.9, 12.5)] {
+            for year in [1974.0, 2026.0] {
+                let kept = kept_at(lat, lon, YearCe(year));
+                assert!(kept.is_some(), "{lat} {lon}");
+                assert_eq!(kept, kind_at(lat, lon, LAST_OLD_YEAR));
+                assert_eq!(kind_at(lat, lon, YearCe(year)), None);
+            }
+        }
+        for (lat, lon) in [(41.88, -87.63), (-33.87, 151.2), (35.68, 139.7)] {
+            assert_eq!(kept_at(lat, lon, YearCe(1974.0)), None);
+        }
+    }
+
     #[test]
     fn london_in_1820_is_terraces_of_many_kinds() {
         for seed in 0..12 {

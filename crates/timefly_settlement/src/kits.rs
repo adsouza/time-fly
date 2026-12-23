@@ -495,12 +495,9 @@ mod tests {
             (town.wall, town.roof),
             (Surface::BakedBrick, Surface::RoofTile)
         );
-        // Grey tile: the terracotta palette tinted toward blue.
-        let tile = Surface::RoofTile.palette();
-        let grey: Vec<f32> = (0..3)
-            .map(|k| f32::from(tile[k]) * town.roof_tint[k])
-            .collect();
-        assert!((grey[0] - grey[2]).abs() < 10.0, "{grey:?}");
+        // Grey tile: the terracotta tinted to grey in linear light, as the shader multiplies.
+        let grey = crate::textures::mean_linear(town.roof, town.roof_tint);
+        assert!(grey.max_element() < 1.1 * grey.min_element(), "{grey:?}");
         let village = cn.material(MATERIAL_MUD_BRICK);
         assert_eq!(
             (village.wall, village.roof),
@@ -782,7 +779,8 @@ mod tests {
     }
 
     /// The present-day kits face an early tower in pale dressed stone, a window to each room;
-    /// a kit that names none draws it as its baked brick (Tony, 2026-12-17).
+    /// a kit that names none draws it as its baked brick (Tony, 2026-12-17). The plain modern kit's
+    /// is its third wall paint, with the windows its others have.
     #[test]
     fn present_day_kits_face_early_towers_in_pale_stone() {
         use timefly_core::settlement::layout::MATERIAL_STONE;
@@ -801,12 +799,8 @@ mod tests {
             assert!(stone.wall_tint[0] >= stone.wall_tint[2], "{id}");
         }
         let modern = t.family(t.kits.for_family("modern"));
-        let (brick, stone) = (
-            modern.material(MATERIAL_BAKED_BRICK),
-            modern.material(MATERIAL_STONE),
-        );
-        assert_eq!(stone.id, MATERIAL_STONE);
-        assert_eq!((stone.wall, stone.wall_tint), (brick.wall, brick.wall_tint));
+        let stone = modern.material(MATERIAL_STONE);
+        assert_eq!((stone.id, stone.facade), (MATERIAL_STONE, Facade::Windows));
         assert!(
             t.families
                 .iter()

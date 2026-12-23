@@ -182,6 +182,9 @@ pub enum Band {
     StreetRow,
     /// A city district's house: full, then block, out to [`CITY_NEAR_RANGE_M`].
     CityHouse,
+    /// A city district's house whose street block's box would stand across a town wall: the
+    /// house itself draws out to [`BUILDING_BLOCK_RANGE_M`] in the box's place.
+    BesideWall,
     /// A city street block's box ([`Layout::masses`]): block only, from [`CITY_NEAR_RANGE_M`]
     /// out to [`BUILDING_BLOCK_RANGE_M`].
     CityBlock,
@@ -198,7 +201,7 @@ impl Band {
     pub fn block_reach_scaled(self, lod_scale: f32) -> (f32, f32) {
         let s = lod_scale.clamp(0.0, 1.0);
         match self {
-            Band::Any | Band::Mapped | Band::Detached | Band::StreetRow => {
+            Band::Any | Band::Mapped | Band::Detached | Band::StreetRow | Band::BesideWall => {
                 (BUILDING_FULL_RANGE_M * s, BUILDING_BLOCK_RANGE_M)
             }
             Band::CityHouse => (BUILDING_FULL_RANGE_M * s, CITY_NEAR_RANGE_M * s),
@@ -281,6 +284,12 @@ impl PlacedBuilding {
             self.building.form = Design::Brownstone.form();
             self.mesh = crate::meshes::regional_index(Design::Brownstone);
         }
+    }
+
+    /// The mean colour (linear) of its roof in its kit `family`.
+    fn roof_mean(&self, family: &crate::kits::KitFamily) -> bevy_math::Vec3 {
+        let flat = crate::meshes::rooftop_seat_frac(self.mesh).is_some();
+        crate::finishes::roof_mean(family.material(self.building.material), self.seed, flat)
     }
 
     /// Its colliders: a box over its footprint from its base to its top, and its platform's.
@@ -724,10 +733,20 @@ impl SettlementSource {
 
 /// A city street block's seed (its tag's low 24 bits; `settlement.wesl`'s `city_roofs`): its
 /// houses' depth and frontage in quarter metres (bits 0 to 7 and 8 to 15), whether they fill the block
-/// (bit 16), and seven bits of `seed` for its colour's jitter.
-pub fn city_block_seed(seed: u32, house_m: [f64; 2], packed: bool) -> u32 {
+/// (bit 16), whether their walls have storeys of glazed windows (bit 17), and six bits of `seed`
+/// for its colour's jitter.
+pub fn city_block_seed(seed: u32, house_m: [f64; 2], packed: bool, glazed: bool) -> u32 {
     let quarter = |m: f64| (m * 4.0).round().clamp(0.0, 255.0) as u32;
-    quarter(house_m[1]) | quarter(house_m[0]) << 8 | u32::from(packed) << 16 | (seed & 0x7F) << 17
+    quarter(house_m[1])
+        | quarter(house_m[0]) << 8
+        | u32::from(packed) << 16
+        | u32::from(glazed) << 17
+        | (seed & 0x3F) << 18
+}
+
+/// Whether the houses of the street block with `seed` ([`city_block_seed`]) fill it.
+pub fn city_block_packed(seed: u32) -> bool {
+    seed >> 16 & 1 == 1
 }
 
 /// A hash of a building's place, its seed (the texture's offset and weathering).
@@ -873,6 +892,8 @@ struct Seating {
     next: usize,
     /// Its next driveway or patio ([`Layout::hard_standing`], in its houses' order).
     next_pad: usize,
+    /// Its street blocks' boxes ([`Layout::masses`]) that a town wall runs through.
+    walled: Vec<usize>,
 }
 
 /// Common seating for site layouts and streamed, region-local metro wings.
@@ -970,7 +991,7 @@ impl Placement {
         Some(PlacedBuilding {
             building: b,
             ground_m,
-            seed: self.seed(&b, band),
+            seed: self.seed(source, &b, band),
             kit: self.kit,
             mesh,
             platform_base_m,
@@ -1004,12 +1025,15 @@ impl Placement {
     }
 
     /// `b`'s seed: a street block's box carries its houses' grain in its seed.
-    fn seed(&self, b: &Building, band: Band) -> u32 {
+    fn seed(&self, source: &SettlementSource, b: &Building, band: Band) -> u32 {
         match band {
             Band::CityBlock => {
                 let packed =
                     self.grain.fill == timefly_core::settlement::city::fabric::Fill::Packed;
-                city_block_seed(building_seed(b), self.grain.house_m, packed)
+                let walls = source.kits.family(self.kit).material(b.material);
+                let glazed = timefly_core::settlement::europe::town_house(b.form)
+                    || walls.facade != crate::kits::Facade::Plain;
+                city_block_seed(building_seed(b), self.grain.house_m, packed, glazed)
             }
             _ => building_seed(b),
         }
@@ -1592,8 +1616,25 @@ impl TileJob {
             .map_or(Climate::Temperate, |(x, z)| {
                 climate_at(&source.grid, age, x, z, pair.0.seed)
             });
+        let walled = pair
+            .1
+            .masses
+            .iter()
+            .enumerate()
+            .filter(|(_, mass)| {
+                carry.building(basis, mass).is_some_and(|b| {
+                    let f = b.footprint;
+                    let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
+                    source
+                        .works
+                        .overlaps_wall(f.centre.into(), axis, f.half.into())
+                })
+            })
+            .map(|(j, _)| j)
+            .collect();
         Stage::Seat(Seating {
             index: next,
+            walled,
             carry,
             climate,
             first: self.buildings.len(),
@@ -1671,7 +1712,17 @@ impl TileJob {
         let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
             if skyline::has_mapped_footprints(d));
         let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d, source.grid.spec.snapshot.year()));
+        let beside_wall = |b: &Building| {
+            seat.walled.iter().any(|&j| {
+                let block = &laid.masses[j].footprint;
+                let [u, v] = block.to_local(b.footprint.centre[0], b.footprint.centre[1]);
+                u.abs() <= block.half[0] && v.abs() <= block.half[1]
+            })
+        };
         let band_of = |i: usize| match i.checked_sub(houses) {
+            None if city && beside_wall(&laid.buildings[i]) => {
+                (laid.buildings[i], Band::BesideWall)
+            }
             None if detached => (laid.buildings[i], Band::Detached),
             None if city && !city_landmark(&laid.buildings[i]) => {
                 (laid.buildings[i], Band::CityHouse)
@@ -1684,6 +1735,10 @@ impl TileJob {
             Some(j) => (laid.masses[j], Band::CityBlock),
         };
         let structures: Vec<(Option<Building>, Band, [f64; 2])> = (seat.next..end)
+            .filter(|i| {
+                i.checked_sub(houses)
+                    .is_none_or(|j| !seat.walled.contains(&j))
+            })
             .map(band_of)
             .map(|(b, band)| {
                 let house = b.footprint.centre;
@@ -1761,10 +1816,9 @@ impl TileJob {
         if placed.band == Band::Mapped {
             placed.style_mapped_house(source, &self.survey);
             let family = source.kits.family(placed.kit);
-            self.survey.paint_skyline_roof(
-                &placed.building.footprint,
-                family.material(placed.building.material),
-            );
+            let roof = placed.roof_mean(family);
+            self.survey
+                .paint_skyline_roof(&placed.building.footprint, roof);
         }
         self.buildings.push(placed);
         true
@@ -2359,13 +2413,7 @@ impl TileJob {
                 if host_style == Style::Lagoon {
                     survey.pave_round(corners);
                 }
-                survey.paint_mapped_roof(
-                    corners,
-                    source
-                        .kits
-                        .family(host_kit)
-                        .material(placed.building.material),
-                );
+                survey.paint_mapped_roof(corners, placed.roof_mean(source.kits.family(host_kit)));
                 let attachments = seat_roof_attachments(&placed, host_height_m, pad, tank);
                 self.buildings.push(placed);
                 self.buildings.extend(attachments);
@@ -4022,6 +4070,55 @@ mod stream_tests {
         assert!(rows.iter().all(|b| !ground.overlaps(&b.footprint)));
         // From the housing estates on, open ground is as often meant to be open.
         assert!(on_lot(&laid(1950, Some(real))).is_empty());
+    }
+
+    #[test]
+    fn no_street_block_stands_across_delhis_wall() {
+        // The far blocks of 1820 Delhi stood on both sides of its wall and over it: only their
+        // corners were tested (Tony's report, 2026-12-23).
+        let flat = crate::test_support::flat_source_at(28.647, 77.2165, 200.);
+        let mut grid = (*flat.grid).clone();
+        grid.spec = timefly_core::region::grid::RegionSpec {
+            inner_res: 3,
+            apron_res: 3,
+            ..timefly_core::region::grid::RegionSpec::new(
+                grid.spec.center,
+                timefly_core::deep_time::YearsBp::of_year(1820),
+                1,
+            )
+        };
+        let source = SettlementSource::of(
+            Arc::new(grid),
+            LodSettings::region(),
+            Default::default(),
+            None,
+        );
+        let mut seen = [0; 2];
+        for (ix, iz) in [(-1, -1), (0, -1), (-1, 0), (0, 0)] {
+            let mut job = TileJob::new(&source, SettlementTileKey { ix, iz });
+            while !job.step(&source) {}
+            for b in job.finish().buildings {
+                let f = b.building.footprint;
+                let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
+                let on_wall = source
+                    .works
+                    .overlaps_wall(f.centre.into(), axis, f.half.into());
+                match b.band {
+                    Band::CityBlock => {
+                        seen[0] += 1;
+                        assert!(!on_wall, "{f:?}");
+                    }
+                    Band::BesideWall => seen[1] += 1,
+                    _ => {}
+                }
+            }
+        }
+        assert!(seen[0] > 50 && seen[1] > 50, "{seen:?}");
+        // The houses themselves stand in for the blocks left out, as far as those would.
+        assert_eq!(
+            Band::BesideWall.block_reach().1,
+            Band::CityBlock.block_reach().1
+        );
     }
 
     #[test]

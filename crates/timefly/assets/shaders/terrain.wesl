@@ -463,6 +463,15 @@ const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
 // A lagoon city's canals (the section's first slot, cells.z 1), which run into the lagoon's own
 // turquoise water: its jade green.
 const LAGOON_WATER: vec3<f32> = vec3<f32>(0.05, 0.30, 0.29);
+// Water painted wider than a canal is a lake's (Cairo's Birkat al-Azbakiyya), turning from the one
+// to the other over these half-widths (m).
+const POND_WATER: vec3<f32> = vec3<f32>(0.060, 0.085, 0.085);
+const POND_HALF_M: vec2<f32> = vec2<f32>(48.0, 58.0);
+// The sky in painted water, as the rivers' own surface shows it: little from overhead, most of it
+// at a low angle. A canal's houses hide half of a lake's share.
+const PAINTED_SKY: vec3<f32> = vec3<f32>(0.42, 0.44, 0.48);
+const PAINTED_SKY_LEAST: f32 = 0.15;
+const CANAL_SKY_SHARE: f32 = 0.5;
 // The least half-width (m) of a painted canal that the water dug under a bridge stands for.
 const DUG_CANAL_HALF_M: f32 = 12.0;
 // How far (m) past the end of a dug stretch the paint keeps off: over its bends' outer corners,
@@ -1226,15 +1235,22 @@ struct Fields {
 // (`crate::terrain::marks::covers_at` mirrors it, but for `dug`). Where real water is `dug` for a
 // bridge, a canal as wide as it isn't painted too: it showed past the quays as a green stripe
 // (the Rialto, 2026-12-23). The narrow ones that run into it still are.
-fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> vec4<f32> {
+struct GroundMarks {
+    cover: vec4<f32>,
+    // How far the painted water is a lake's (`POND_WATER`), not a canal's.
+    pond: f32,
+}
+
+fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> GroundMarks {
+    let none = GroundMarks(vec4<f32>(0.0), 0.0);
     let head = terrain.patches[MARK_SLOT];
     if head.cells.x == 0u {
-        return vec4<f32>(0.0);
+        return none;
     }
     let n = i32(head.morph.w);
     let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
     if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
-        return vec4<f32>(0.0);
+        return none;
     }
     let bucket = u32(b.y * n + b.x);
     var packed = terrain.patches[MARK_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
@@ -1248,7 +1264,7 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> vec4<f32> {
     }
     let count = packed & 0xffffu;
     if count == 0u {
-        return vec4<f32>(0.0);
+        return none;
     }
     let start = packed >> 16u;
     let refs = subs + MARK_SUB_SLOTS;
@@ -1256,6 +1272,7 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> vec4<f32> {
     let aa = max(0.5 * footprint, 0.05);
     var cover = vec4<f32>(0.0);
     var fill = 0.0;
+    var pond = 0.0;
     for (var k = 0u; k < count; k++) {
         let r = start + k;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
@@ -1271,6 +1288,9 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> vec4<f32> {
             let water = clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0);
             let edge = clamp((outer + aa - d) / (2.0 * aa), 0.0, 1.0) * min(outer / aa, 1.0);
             cover.y = max(cover.y, water);
+            if water > 0.0 {
+                pond = max(pond, smoothstep(POND_HALF_M.x, POND_HALF_M.y, half));
+            }
             cover.z = max(cover.z, max(edge - water, 0.0));
         } else if m.cells.w == 0u {
             let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
@@ -1304,7 +1324,7 @@ fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> vec4<f32> {
     cover.x = max(cover.x, fill);
     // A quay edge never paints over another canal's water.
     cover.z = min(cover.z, 1.0 - cover.y);
-    return cover;
+    return GroundMarks(cover, pond);
 }
 
 // The roofscape of built-over ground at xz (city fabric, far band; the land use's built share,
@@ -2806,7 +2826,8 @@ fn paint(
     c = c * close.factor * (1.0 - close.shade);
     // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
     // canal's still water between its quays' stone edges, over the town's roofs and streets.
-    let marks = ground_marks(xz, footprint, beside_gorge_water(xz, DUG_CANAL_PAST_M));
+    let ground_mark = ground_marks(xz, footprint, beside_gorge_water(xz, DUG_CANAL_PAST_M));
+    let marks = ground_mark.cover;
     let mark = marks.x * MARK_STRENGTH * (1.0 - snow);
     if mark > 0.0 {
         let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));
@@ -2817,8 +2838,15 @@ fn paint(
         // The water's sheen drifts on the scale of a few metres, darker under the far bank.
         let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);
         c = mix(c, CANAL_QUAY, marks.z);
-        let canal = select(CANAL_WATER, LAGOON_WATER, terrain.patches[MARK_SLOT].cells.z != 0u);
-        c = mix(c, canal * sheen, marks.y);
+        let lagoon = f32(terrain.patches[MARK_SLOT].cells.z);
+        let canal = mix(CANAL_WATER, LAGOON_WATER, lagoon);
+        let aside = distance(params.camera.xz, xz - origin_local(params)) / max(camera_distance, 1.0);
+        let facing = sqrt(max(1.0 - aside * aside, 0.0));
+        let open_sky = mix(PAINTED_SKY_LEAST, 1.0, (1.0 - facing) * (1.0 - facing));
+        // The lagoon's own turquoise is kept.
+        let sky = open_sky * mix(CANAL_SKY_SHARE, 1.0, ground_mark.pond) * (1.0 - lagoon);
+        let water = mix(mix(canal, POND_WATER, ground_mark.pond * (1.0 - lagoon)) * sheen, PAINTED_SKY, sky);
+        c = mix(c, water, marks.y);
     }
     var p: Paint;
     p.albedo = max(c, vec3<f32>(0.0));

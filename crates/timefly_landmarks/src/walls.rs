@@ -72,6 +72,39 @@ const PAVING: [u8; 3] = [116, 111, 103];
 const LOESS: [u8; 3] = [182, 156, 114];
 /// Eroded loess, greyer.
 const LOESS_WORN: [u8; 3] = [170, 148, 112];
+/// A town wall's stone: as kept, freshly restored, weathered, fallen, and its walkway. The
+/// walkway is the wall's own stone, so that the wall doesn't read as a dark road from the air.
+struct Stone {
+    kept: [u8; 3],
+    restored: [u8; 3],
+    weathered: [u8; 3],
+    rubble: [u8; 3],
+    walk: [u8; 3],
+}
+/// The Great Wall's grey brick.
+const GREY: Stone = Stone {
+    kept: BRICK,
+    restored: RESTORED,
+    weathered: WEATHERED,
+    rubble: RUBBLE,
+    walk: PAVING,
+};
+/// Limestone and buff sandstone.
+const PALE: Stone = Stone {
+    kept: [212, 196, 164],
+    restored: [220, 206, 176],
+    weathered: [200, 183, 150],
+    rubble: [178, 163, 135],
+    walk: [192, 177, 148],
+};
+/// Red sandstone.
+const RED: Stone = Stone {
+    kept: [216, 134, 102],
+    restored: [222, 142, 110],
+    weathered: [206, 130, 100],
+    rubble: [178, 120, 96],
+    walk: [204, 138, 110],
+};
 /// A ditch's damp floor.
 const DITCH: [u8; 3] = [96, 84, 66];
 /// Window and door openings.
@@ -121,13 +154,26 @@ pub fn profile(build: Build, condition: Condition) -> Profile {
                 )
             }
         }
-        (Build::Masonry, Condition::Standing) => masonry(7.0, 1.8, true, 1.0, 1.0, false, BRICK),
-        (Build::Masonry, Condition::Restored) => masonry(7.0, 1.8, true, 1.0, 1.0, false, RESTORED),
-        (Build::Masonry, Condition::Worn) => masonry(6.4, 1.2, false, 0.8, 0.6, false, WEATHERED),
-        (Build::Masonry, Condition::Ruin) => Profile {
-            top: RUBBLE,
-            ..masonry(4.0, 0.0, false, 0.0, 0.0, true, RUBBLE)
-        },
+        (Build::Masonry | Build::PaleStone | Build::RedStone, condition) => {
+            let stone = match build {
+                Build::PaleStone => PALE,
+                Build::RedStone => RED,
+                _ => GREY,
+            };
+            let wall = match condition {
+                Condition::Standing => masonry(7.0, 1.8, true, 1.0, 1.0, false, stone.kept),
+                Condition::Restored => masonry(7.0, 1.8, true, 1.0, 1.0, false, stone.restored),
+                Condition::Worn => masonry(6.4, 1.2, false, 0.8, 0.6, false, stone.weathered),
+                Condition::Ruin => masonry(4.0, 0.0, false, 0.0, 0.0, true, stone.rubble),
+            };
+            Profile {
+                top: match condition {
+                    Condition::Ruin => stone.rubble,
+                    _ => stone.walk,
+                },
+                ..wall
+            }
+        }
         (Build::Earth, Condition::Standing | Condition::Restored) => earth(6.0, 3.0, 1.5, LOESS),
         (Build::Earth, Condition::Worn) => earth(4.0, 3.5, 0.8, LOESS_WORN),
         (Build::Earth, Condition::Ruin) => earth(1.6, 3.5, 0.6, LOESS_WORN),
@@ -805,7 +851,12 @@ pub fn piece_model(
     if lod != Lod::Far
         && matches!(
             piece.build,
-            Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
+            Build::Masonry
+                | Build::PaleStone
+                | Build::RedStone
+                | Build::Rampart
+                | Build::RomanCurtain
+                | Build::RomanBuried
         )
     {
         let full = lod == Lod::Full;
@@ -840,7 +891,12 @@ pub fn piece_model(
     let mut boxes = Vec::new();
     if matches!(
         piece.build,
-        Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
+        Build::Masonry
+            | Build::PaleStone
+            | Build::RedStone
+            | Build::Rampart
+            | Build::RomanCurtain
+            | Build::RomanBuried
     ) {
         towers(piece, &prof, &s, lod, origin, &mut model, &mut boxes);
     }

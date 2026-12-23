@@ -55,6 +55,7 @@ pub mod southeast_asia;
 pub mod steppe;
 pub mod styles;
 pub mod temple_town;
+pub mod variety;
 pub mod world_parts;
 
 #[cfg(test)]

@@ -385,10 +385,20 @@ pub enum Skyline {
     Low,
     /// Steep below the break, nearly flat above.
     Mansard,
+    /// Flat roofs, row by row at their own heights.
+    Flat,
+    /// Houses packed over the whole block, no rows: flat roofs at their own heights.
+    Packed,
 }
 
 impl Skyline {
-    pub const ALL: [Self; 3] = [Self::Pitched, Self::Low, Self::Mansard];
+    pub const ALL: [Self; 5] = [
+        Self::Pitched,
+        Self::Low,
+        Self::Mansard,
+        Self::Flat,
+        Self::Packed,
+    ];
 
     /// The roofs over a block of `design`, `None` where it is no town house.
     pub fn of(design: Design) -> Option<Self> {
@@ -400,12 +410,51 @@ impl Skyline {
         }
     }
 
+    /// The roofs over a block of houses drawn with `mesh` (an index in
+    /// [`MESHES`](super::MESHES)), the flat ones `packed` over all of it or in rows: every tradition's block
+    /// has a roofline of its houses' heights from afar. `None` for the round and tented forms.
+    pub fn over(mesh: u16, packed: bool) -> Option<Self> {
+        let design = usize::from(mesh)
+            .checked_sub(super::regional_index(Design::ALL[0]).into())
+            .and_then(|k| Design::ALL.get(k).copied());
+        if let Some(skyline) = design.and_then(Self::of) {
+            return Some(skyline);
+        }
+        if matches!(design, Some(Design::Brownstone)) {
+            return None;
+        }
+        let name = super::MESHES[usize::from(mesh)];
+        let own = match name {
+            "gabled_house" | "thatched_house" | "porch_house" | "veranda_house" | "shelter"
+            | "hipped_house" | "stilt_house" => Self::Pitched,
+            "ChineseHouse" | "Hanok" | "Minka" | "TimberFrame" | "Turf" | "Kancha" => Self::Pitched,
+            "house" | "courtyard_house" | "low_rise" | "flats" | "small_court" | "lime_terrace"
+            | "SahelHouse" | "WindTower" => Self::Flat,
+            _ => return None,
+        };
+        // Pitched roofs crowd in rows too: only flat ones read as one mass of plots.
+        Some(if packed && own == Self::Flat {
+            Self::Packed
+        } else {
+            own
+        })
+    }
+
+    /// The mean height of its houses, as a share of its instance's: the tallest reach the top.
+    pub fn mean(self) -> f32 {
+        match self {
+            Self::Packed => PACKED_MEAN,
+            _ => STRETCH_MEAN,
+        }
+    }
+
     /// The slope (rise over run) of its roofs; the steep slope's where it breaks.
     fn slope(self) -> f32 {
         match self {
             Self::Pitched => 0.72,
             Self::Low => 0.34,
             Self::Mansard => 1.6,
+            Self::Flat | Self::Packed => 0.04,
         }
     }
 }
@@ -420,6 +469,11 @@ const ROW: f32 = 0.2;
 /// A block's stretches stand between a share of its instance's height and all of it, so their
 /// mean is this share of it: the instance is that much taller than its houses' mean.
 pub const STRETCH_MEAN: f32 = 0.87;
+/// The same for the houses of a packed block, which differ more (`settlement.wesl`).
+pub const PACKED_MEAN: f32 = 0.78;
+/// The plots a packed block is drawn as, along x and z: near, and past
+/// [`STREET_BLOCK_DETAIL_M`](crate::tiles::STREET_BLOCK_DETAIL_M).
+const PACKED_PLOTS: [[usize; 2]; 2] = [[6, 3], [3, 2]];
 /// The levels a vertex may stand at (`UV_0.y` less 8 times its stretch).
 const GROUND: u32 = 0;
 const EAVES: u32 = 1;
@@ -440,6 +494,9 @@ const BREAK_IN: f32 = 0.16;
 /// has a third of the triangles: a long side is one stretch at the mean height, and nothing
 /// stands in the yard.
 pub fn street_block(skyline: Skyline, distant: bool) -> Mesh {
+    if skyline == Skyline::Packed {
+        return packed_block(PACKED_PLOTS[usize::from(distant)]);
+    }
     let mut b = Builder::default();
     let slope = skyline.slope();
     let mut outline = vec![(0., GROUND), (0., EAVES)];
@@ -506,6 +563,42 @@ pub fn street_block(skyline: Skyline, distant: bool) -> Mesh {
     let yard = [(-half, -half), (-half, half), (half, half), (half, -half)]
         .map(|(x, z)| (Vec3::new(x, 0.05, z), [0., 0.]));
     stretch_face(&mut b, &yard, Vec3::ZERO, Roof, Openings::StreetYard, slope);
+    b.mesh()
+}
+
+/// A block packed with houses past their own range, one box a plot of `plots` (along x and z);
+/// the shader sets each to its own height. `UV_0` is (the plot's number, the place along the
+/// wall from the plot's middle), `COLOR.a` the plot's half width along the wall.
+fn packed_block(plots: [usize; 2]) -> Mesh {
+    let mut b = Builder::default();
+    let half = plots.map(|n| 0.5 / n as f32);
+    for i in 0..plots[0] {
+        for k in 0..plots[1] {
+            let mid = [i, k].map(|v| v as f32 + 0.5);
+            let (x, z) = (2. * half[0] * mid[0] - 0.5, 2. * half[1] * mid[1] - 0.5);
+            let lo = Vec3::new(x - half[0], 0., z - half[1]);
+            let hi = Vec3::new(x + half[0], 1., z + half[1]);
+            let first = b.positions.len();
+            b.lidded_walls(lo, hi, Wall, Roof, true);
+            for v in first..b.positions.len() {
+                let [px, _, pz] = b.positions[v];
+                let [nx, ny, _] = b.normals[v];
+                let (along, width) = if nx.abs() > 0.5 {
+                    (pz - z, half[1])
+                } else {
+                    (px - x, half[0])
+                };
+                let code = if ny > 0.5 {
+                    Openings::PackedRoof
+                } else {
+                    Openings::PackedWall
+                };
+                b.uvs[v] = [(i * plots[1] + k) as f32, along];
+                b.colours[v][2] = code as u8 as f32 / 255.;
+                b.colours[v][3] = width;
+            }
+        }
+    }
     b.mesh()
 }
 
@@ -623,6 +716,7 @@ mod tests {
     fn a_street_block_codes_its_rows() {
         for (skyline, distant) in Skyline::ALL
             .into_iter()
+            .filter(|&s| s != Skyline::Packed)
             .flat_map(|s| [(s, false), (s, true)])
         {
             let mesh = read(&street_block(skyline, distant));
@@ -659,6 +753,64 @@ mod tests {
         }
     }
 
+    /// A packed block fills its whole outline with plots under flat roofs, each vertex naming
+    /// its plot and the width of its wall.
+    #[test]
+    fn a_packed_block_codes_its_plots() {
+        for (distant, [nx, nz]) in [(false, PACKED_PLOTS[0]), (true, PACKED_PLOTS[1])] {
+            let mesh = read(&street_block(Skyline::Packed, distant));
+            assert!(mesh.triangles <= 10 * nx * nz, "{}", mesh.triangles);
+            let mut roofed = vec![0f32; nx * nz];
+            for (k, p) in mesh.at.iter().enumerate() {
+                let [plot, along] = mesh.uv[k];
+                let [_, tier, code, width] = mesh.colour[k];
+                assert_eq!(tier, 1., "in the block tier");
+                let i = (plot as usize / nz) as f32;
+                let j = (plot as usize % nz) as f32;
+                let mid = [(i + 0.5) / nx as f32 - 0.5, (j + 0.5) / nz as f32 - 0.5];
+                let half = [0.5 / nx as f32, 0.5 / nz as f32];
+                assert!((p.x - mid[0]).abs() < half[0] + 1e-5);
+                assert!((p.z - mid[1]).abs() < half[1] + 1e-5);
+                assert!((along.abs() - width).abs() < 1e-5, "{along} {width}");
+                if mesh.normal[k].y > 0.5 {
+                    assert_eq!((code * 255.).round(), f32::from(Openings::PackedRoof as u8));
+                    assert_eq!(p.y, 1.);
+                    // Four corners a roof.
+                    roofed[plot as usize] += half[0] * half[1];
+                } else {
+                    assert_eq!((code * 255.).round(), f32::from(Openings::PackedWall as u8));
+                }
+            }
+            assert!(roofed.iter().all(|&a| a > 0.));
+            assert!((roofed.iter().sum::<f32>() - 1.).abs() < 1e-4);
+        }
+    }
+
+    /// Every tradition's houses have a roofline from afar; only round and tented forms, and
+    /// Brooklyn's own rows, keep their plain mass.
+    #[test]
+    fn every_box_like_house_has_a_roofline() {
+        let bare = |mesh: &str| {
+            let at = super::super::MESHES.iter().position(|m| *m == mesh);
+            let at = at.expect("a mesh of that name") as u16;
+            [false, true].map(|packed| Skyline::over(at, packed))
+        };
+        for mesh in ["house", "courtyard_house", "SahelHouse"] {
+            assert_eq!(
+                bare(mesh),
+                [Some(Skyline::Flat), Some(Skyline::Packed)],
+                "{mesh}"
+            );
+        }
+        for mesh in ["porch_house", "gabled_house", "ChineseHouse"] {
+            assert_eq!(bare(mesh), [Some(Skyline::Pitched); 2], "{mesh}");
+        }
+        assert_eq!(bare("TerraceHouse"), [Some(Skyline::Pitched); 2]);
+        assert_eq!(bare("Brownstone"), [None; 2]);
+        assert_eq!(Skyline::Packed.mean(), PACKED_MEAN);
+        assert_eq!(Skyline::Flat.mean(), STRETCH_MEAN);
+    }
+
     /// The shader's constants are this module's.
     #[test]
     fn the_shader_lays_the_rows_out_as_the_mesh_codes_them() {
@@ -686,6 +838,9 @@ mod tests {
                 timefly_core::settlement::layout::MATERIAL_MONUMENT.0
             ),
             format!("const STREET_YARD: u32 = {}u;", Openings::StreetYard as u8),
+            format!("const PACKED_ROOF: u32 = {}u;", Openings::PackedRoof as u8),
+            format!("const PACKED_WALL: u32 = {}u;", Openings::PackedWall as u8),
+            format!("const PACKED_LEAST: f32 = {:.2};", 2. * PACKED_MEAN - 1.),
         ] {
             assert!(shader.contains(&line), "{line}");
         }

@@ -9,7 +9,7 @@ use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::{
     BuildingUse, alexandria, badgir, building_uses, cairo, damascus, skyline, venice, water_tower,
 };
-use timefly_core::settlement::{Building, OrientedRect};
+use timefly_core::settlement::{Building, OrientedRect, variety};
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
 // geographic north (tenths of a degree) along the first axis, top and base
@@ -144,6 +144,16 @@ fn restyle_historic_modern_building(b: &mut Building, lat: f64, lon: f64, height
         b.form = FORM_HOUSE;
     } else if b.form == FORM_HOUSE && venice::on_foot(lat, lon, YearCe::PRESENT) {
         b.material = venice::plaster(lat, lon);
+    } else if b.form == FORM_HOUSE
+        && b.material == MATERIAL_BAKED_BRICK
+        && !(badgir::in_yazd_historic_core(lat, lon)
+            || cairo::in_cairo_historic_core(lat, lon)
+            || alexandria::in_alexandria_turkish_town(lat, lon)
+            || damascus::in_damascus_old_city(lat, lon))
+    {
+        // The survey rarely tells what a building is faced with, so each takes brick, render or
+        // pale stone in its country's shares, not brick all over the world.
+        b.material = variety::mapped_wall(lat, lon);
     }
 }
 
@@ -250,6 +260,39 @@ mod tests {
         height: 120,
         base: 0,
     };
+
+    /// Each surveyed building takes a wall in its country's shares; the old cores keep theirs.
+    #[test]
+    fn surveyed_buildings_are_not_all_faced_alike() {
+        use timefly_core::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK};
+        let walls = |lat: f64, lon: f64| {
+            let mut counts = std::collections::BTreeMap::new();
+            for k in 0..400 {
+                let mut b = Building {
+                    footprint: OrientedRect {
+                        centre: [0.; 2],
+                        half: [8.; 2],
+                        yaw: 0.,
+                    },
+                    height_m: 12.,
+                    form: FORM_HOUSE,
+                    material: MATERIAL_BAKED_BRICK,
+                };
+                let at = lat + f64::from(k) * 1e-6;
+                restyle_historic_modern_building(&mut b, at, lon, 12.);
+                *counts.entry(b.material.0).or_insert(0) += 1;
+            }
+            counts
+        };
+        let berlin = walls(52.52, 13.4);
+        assert_eq!(berlin.len(), 3);
+        assert!(berlin.values().all(|&n| n < 300), "{berlin:?}");
+        let damascus = walls(33.5115, 36.307);
+        assert_eq!(
+            damascus.into_keys().collect::<Vec<_>>(),
+            [MATERIAL_MUD_BRICK.0]
+        );
+    }
 
     impl Inputs {
         pub fn with_modern_test_rows(rows: &[(Option<u16>, u16)]) -> Self {

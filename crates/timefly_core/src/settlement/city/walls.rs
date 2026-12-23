@@ -86,8 +86,8 @@ pub fn wall_rule(style: Style) -> Option<WallRule> {
     let rule = |build, from, until| Some(WallRule { build, from, until });
     match style {
         Style::Wards => rule(Build::Rampart, -1000.0, 1960.0),
-        Style::Medieval => rule(Build::Masonry, 1000.0, 1800.0),
-        Style::Castrum | Style::Hippodamian => rule(Build::Masonry, -800.0, 1800.0),
+        Style::Medieval => rule(Build::PaleStone, 1000.0, 1800.0),
+        Style::Castrum | Style::Hippodamian => rule(Build::PaleStone, -800.0, 1800.0),
         Style::Medina => rule(Build::Earth, 600.0, 1900.0),
         Style::Tell => rule(Build::Earth, -4000.0, 1950.0),
         _ => None,
@@ -108,7 +108,7 @@ fn local_build(rule: WallRule, style: Style, city: &RecordedCity) -> WallRule {
         && (w..=e).contains(&city.lon_deg);
     if stone {
         WallRule {
-            build: Build::Masonry,
+            build: Build::PaleStone,
             ..rule
         }
     } else {
@@ -337,6 +337,8 @@ fn traced_wall(w: &serde_json::Value) -> Result<TracedWall, Fault> {
         },
         build: match w["build"].as_str() {
             Some("masonry") => Build::Masonry,
+            Some("pale-stone") => Build::PaleStone,
+            Some("red-stone") => Build::RedStone,
             Some("earth") => Build::Earth,
             Some("rampart") => Build::Rampart,
             _ => return Err(Fault::Missing("build")),
