@@ -21,7 +21,7 @@ SHIPPED = ROOT / "data" / "culture" / "human_arrival.json"
 def test_the_step_list_is_exactly_d6s():
     bce = [f"{y}BC" for y in (10000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 2000, 1000)]
     ce = ["0AD"] + [f"{y}AD" for y in range(100, 1800, 100)]
-    assert landuse.STEPS == bce + ce + ["1800AD", "1850AD", "1900AD", "1950AD", "2000AD", "2023AD"]
+    assert landuse.STEPS == bce + ce + ["1800AD", "1850AD", "1900AD", "1950AD", "1990AD", "2023AD"]
     ages = [landuse.step_age_years(s) for s in landuse.STEPS]
     assert ages == sorted(ages, reverse=True), "oldest first"
     assert landuse.step_age_years("10000BC") == 12025.0
@@ -111,15 +111,15 @@ def test_output_files_are_byte_identical_across_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(landuse, "OUT_CELLS_PER_DEG", 4)
     hyde = tmp_path / "hyde"
     hyde.mkdir()
-    _write_hyde(hyde, ["1000BC", "2000AD"])
-    a = landuse.bake_landuse(hyde, tmp_path / "a", ["1000BC", "2000AD"])
-    b = landuse.bake_landuse(hyde, tmp_path / "b", ["1000BC", "2000AD"])
+    _write_hyde(hyde, ["1000BC", "1990AD"])
+    a = landuse.bake_landuse(hyde, tmp_path / "a", ["1000BC", "1990AD"])
+    b = landuse.bake_landuse(hyde, tmp_path / "b", ["1000BC", "1990AD"])
     assert a == b
     for step in a["steps"]:
         assert (tmp_path / "a" / step["file"]).read_bytes() == (
             tmp_path / "b" / step["file"]
         ).read_bytes()
-    assert [s["age_years"] for s in a["steps"]] == [3025.0, 26.0]
+    assert [s["age_years"] for s in a["steps"]] == [3025.0, 36.0]
     _, data = formats.read_tfgrid(tmp_path / "a" / "l1000BC.tfgrid")
     assert data.dtype == np.uint8 and data.shape == (2, 2, 4)
     manifest = json.loads((tmp_path / "a" / "manifest.json").read_text())
@@ -151,10 +151,10 @@ def test_grids_are_read_straight_from_hydes_zips(tmp_path, monkeypatch):
     plain, zipped = tmp_path / "plain", tmp_path / "zipped"
     plain.mkdir()
     zipped.mkdir()
-    _write_hyde(plain, ["1000BC", "2000AD"])
-    _zip_hyde(zipped, ["1000BC", "2000AD"])
-    a = landuse.bake_landuse(plain, tmp_path / "a", ["1000BC", "2000AD"])
-    b = landuse.bake_landuse(zipped, tmp_path / "b", ["1000BC", "2000AD"])
+    _write_hyde(plain, ["1000BC", "1990AD"])
+    _zip_hyde(zipped, ["1000BC", "1990AD"])
+    a = landuse.bake_landuse(plain, tmp_path / "a", ["1000BC", "1990AD"])
+    b = landuse.bake_landuse(zipped, tmp_path / "b", ["1000BC", "1990AD"])
     assert a == b
     for step in a["steps"]:
         assert (tmp_path / "a" / step["file"]).read_bytes() == (
@@ -170,14 +170,14 @@ def test_the_land_area_can_sit_in_another_folder(tmp_path, monkeypatch):
     years, general = tmp_path / "years", tmp_path / "general"
     years.mkdir()
     general.mkdir()
-    _zip_hyde(years, ["2000AD"])
+    _zip_hyde(years, ["1990AD"])
     (years / "general_files.zip").rename(general / "general_files.zip")
     with pytest.raises(HydeError, match="missing HYDE file maxln_cr.asc"):
-        landuse.bake_landuse(years, tmp_path / "a", ["2000AD"])
+        landuse.bake_landuse(years, tmp_path / "a", ["1990AD"])
     out = tmp_path / "out"
-    args = ["--hyde", str(years), "--hyde", str(general), "--out", str(out), "--steps", "2000AD"]
+    args = ["--hyde", str(years), "--hyde", str(general), "--out", str(out), "--steps", "1990AD"]
     assert landuse.landuse_main(args) == 0
-    assert (out / "l2000AD.tfgrid").is_file()
+    assert (out / "l1990AD.tfgrid").is_file()
 
 
 def test_tab_separated_lower_case_headers_parse():
@@ -200,14 +200,14 @@ def test_skip_missing_bakes_only_the_complete_steps(tmp_path, monkeypatch, caplo
     monkeypatch.setattr(landuse, "OUT_CELLS_PER_DEG", 4)
     hyde = tmp_path / "hyde"
     hyde.mkdir()
-    _zip_hyde(hyde, ["1000BC", "2000AD"])
+    _zip_hyde(hyde, ["1000BC", "1990AD"])
     with zipfile.ZipFile(hyde / "1500AD_lu.zip", "w") as z:  # its population zip never came
         z.writestr("cropland1500AD.asc", "x")
-    steps = ["1000BC", "1500AD", "2000AD"]
+    steps = ["1000BC", "1500AD", "1990AD"]
     with pytest.raises(HydeError, match="missing HYDE file"):
         landuse.bake_landuse(hyde, tmp_path / "strict", steps)
     m = landuse.bake_landuse(hyde, tmp_path / "out", steps, skip_missing=True)
-    assert [s["label"] for s in m["steps"]] == ["1000BC", "2000AD"]
+    assert [s["label"] for s in m["steps"]] == ["1000BC", "1990AD"]
     assert "skipping HYDE step 1500AD" in caplog.text
     assert not (tmp_path / "out" / "l1500AD.tfgrid").exists()
     with pytest.raises(HydeError, match="no HYDE step"):
@@ -219,13 +219,13 @@ def test_the_landuse_command_takes_steps_and_skip_missing(tmp_path, monkeypatch)
     monkeypatch.setattr(landuse, "OUT_CELLS_PER_DEG", 4)
     hyde = tmp_path / "hyde"
     hyde.mkdir()
-    _zip_hyde(hyde, ["2000AD"])
+    _zip_hyde(hyde, ["1990AD"])
     out = tmp_path / "out"
-    args = ["--hyde", str(hyde), "--out", str(out), "--steps", "1900AD, 2000AD"]
+    args = ["--hyde", str(hyde), "--out", str(out), "--steps", "1900AD, 1990AD"]
     assert landuse.landuse_main(args) == 1
     assert landuse.landuse_main(args + ["--skip-missing"]) == 0
     manifest = json.loads((out / "manifest.json").read_text())
-    assert [s["label"] for s in manifest["steps"]] == ["2000AD"]
+    assert [s["label"] for s in manifest["steps"]] == ["1990AD"]
     assert landuse.landuse_main(["--hyde", str(hyde), "--out", str(out), "--steps", "1900"]) == 1
 
 

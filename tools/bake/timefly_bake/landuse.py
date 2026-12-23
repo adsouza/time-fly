@@ -94,7 +94,7 @@ STEPS: list[str] = (
     [f"{y}BC" for y in range(10000, 0, -1000)]
     + ["0AD"]
     + [f"{y}AD" for y in range(100, 1800, 100)]
-    + ["1800AD", "1850AD", "1900AD", "1950AD", "2000AD", "2023AD"]
+    + ["1800AD", "1850AD", "1900AD", "1950AD", "1990AD", "2023AD"]
 )
 
 #: The HYDE files per step, ``{label}`` filled in, plus the per-cell land area (km²).

@@ -1646,10 +1646,9 @@ output (a few MB) is committed in `crates/timefly/assets/landuse/`; the HYDE fil
 never in the repository. `packaging/stage_landuse.py` copies the committed steps into Pages and
 the Linux packages and fails a build without all of them.
 
-**Steps.** 33: 10,000 BCE to 0 by 1,000 years, 100 to 1800 CE by 100, then 1850, 1900, 1950 and
-2023 CE. The core interpolates between the two steps round a stop: 1776 between 1700 and 1800, 1929
-between 1900 and 1950, and 1991 between 1950 and 2023. HYDE has a step at 2000 CE too, which is not
-baked: with it 1991 would follow the change from 1950 to 2000 rather than a straight line to 2023.
+**Steps.** 34: 10,000 BCE to 0 by 1,000 years, 100 to 1800 CE by 100, then 1850, 1900, 1950, 1990
+and 2023 CE. The core interpolates between the two steps round a stop: 1776 between 1700 and 1800, 1929
+between 1900 and 1950, and 1991 between 1990 and 2023, so almost wholly from 1990.
 
 **Grids.** Each step is one `.tfgrid`: lat-lon, 0.25° (1440 × 720), four `u8` channels: population
 density as `round(log10(1 + inhabitants/km²) × 40)`, then the cropland, grazing (pasture and
@@ -1723,6 +1722,12 @@ The 1700 CE step was added for the 1655 stop (owner, 2026-12-22), baked on the o
 3.3's `1700AD` zips and `general_files.zip`. Before it 1655 read a blend of 1600 and 1800, and 1776
 leaned on the same pair. It is floored with KK09 and then held between 1600 and 1900 like the 1800
 and 1850 steps.
+
+### The 1990 CE step
+
+The 1990 CE step was added for the 1991 stop (owner, 2026-12-23), baked from HYDE 3.3's `1990AD` zips
+and `general_files.zip`. Before it 1991 read a blend of 1950 and 2023, a straight line across
+seven decades. KK09 ends in 1850, so the step stays as HYDE has it.
 
 ## Ridged steps into today's courses
 
