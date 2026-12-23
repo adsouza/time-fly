@@ -121842,6 +121842,1027 @@
           ]
         }
       ]
+    },
+    {
+      "id": "khajuraho-western-temples",
+      "outside_city": true,
+      "rank": 1380,
+      "group": "khajuraho-western-temples",
+      "name": "Temples of Khajuraho",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        24.853269,
+        79.921099
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          348,
+          284
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          24.85327,
+          79.9211
+        ],
+        "rect": [
+          420,
+          360
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the park round the western temples, which was forest from the 13th century to the 19th"
+        ]
+      },
+      "stages": [
+        {
+          "from": 950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "first"
+          },
+          "caption": "a stone temple shaped like a mountain, with a small one at each corner",
+          "top_m": 30.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lakshmana_Temple,_Khajuraho (about 930 to 950; a small shrine at each corner of its platform)",
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' curves; the trees"
+          ]
+        },
+        {
+          "from": 1002,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "vishva"
+          },
+          "caption": "a second mountain of stone, and a bull with its own little house",
+          "top_m": 30.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vishvanatha_Temple,_Khajuraho (999 or 1002; 27.5 by 13.7 m; two of its four corner shrines are left)",
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' curves; the trees"
+          ]
+        },
+        {
+          "from": 1040,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "great"
+          },
+          "caption": "the tallest of all: one big spire with eighty-four little ones climbing it",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kandariya_Mahadeva_Temple (about 1030; 31 m high on a platform of 4 m, with 84 smaller spires)",
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "https://whc.unesco.org/en/list/240/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' curves, with fewer small spires; the trees"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "lost"
+          },
+          "caption": "stone mountains hidden in a real forest",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "Builder's estimates: the year in a span; every tree"
+          ]
+        },
+        {
+          "from": 1904,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "khajuraho-western-temples",
+            "phase": "now"
+          },
+          "caption": "the forest cleared, and thousands of carved people back in the sun",
+          "top_m": 37.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments (each temple's date; in use to the end of the 12th century, then overgrown; seen by T. S. Burt in 1838)",
+            "https://en.wikipedia.org/wiki/Kandariya_Mahadeva_Temple (about 1030; 31 m high on a platform of 4 m, with 84 smaller spires)",
+            "https://whc.unesco.org/en/list/240/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of repairs; the small carvings, drawn as plain blocks; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hampi-virupaksha",
+      "outside_city": true,
+      "rank": 1381,
+      "group": "hampi-virupaksha",
+      "name": "Virupaksha Temple, Hampi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        15.335018,
+        76.459162
+      ],
+      "yaw_deg": 94.9,
+      "footprint": {
+        "rect": [
+          194,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-virupaksha",
+            "phase": "early"
+          },
+          "caption": "a small stone shrine by a river, among giant boulders",
+          "top_m": 12.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Virupaksha_Temple,_Hampi (a small shrine grew into a great temple; the pillared hall of 1510; the east gate of nine storeys, 50 m; its towers mended early in the 19th century)",
+            "Builder's estimates: the year in a span; the first shrine's size and shape"
+          ]
+        },
+        {
+          "from": 1510,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-virupaksha",
+            "phase": "great"
+          },
+          "caption": "a gate as tall as a fifteen-storey house, for the temple of a great city",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Virupaksha_Temple,_Hampi (a small shrine grew into a great temple; the pillared hall of 1510; the east gate of nine storeys, 50 m; its towers mended early in the 19th century)",
+            "https://whc.unesco.org/en/list/241/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height but the great gate's; the inner halls' pillars"
+          ]
+        },
+        {
+          "from": 1565,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-virupaksha",
+            "phase": "sacked"
+          },
+          "caption": "the great city burnt down round it, and still people came to pray",
+          "top_m": 34.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hampi (the city sacked in 1565; the Vittala temple with its stone chariot and pillars that ring when tapped)",
+            "https://en.wikipedia.org/wiki/Virupaksha_Temple,_Hampi (a small shrine grew into a great temple; the pillared hall of 1510; the east gate of nine storeys, 50 m; its towers mended early in the 19th century)",
+            "Builder's estimates: how much of the towers was broken"
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-virupaksha",
+            "phase": "now"
+          },
+          "caption": "the towers mended, with monkeys climbing on them",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Virupaksha_Temple,_Hampi (a small shrine grew into a great temple; the pillared hall of 1510; the east gate of nine storeys, 50 m; its towers mended early in the 19th century)",
+            "https://whc.unesco.org/en/list/241/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height but the great gate's"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hampi-vittala",
+      "outside_city": true,
+      "rank": 1382,
+      "group": "hampi-vittala",
+      "name": "Vittala Temple, Hampi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        15.342265,
+        76.47547
+      ],
+      "yaw_deg": 88.9,
+      "footprint": {
+        "rect": [
+          160,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          15.34262,
+          76.475843
+        ],
+        "rect": [
+          300,
+          340
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the temple's court and the ruined market street before it, which bear no houses"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          15.342665,
+          76.475843
+        ],
+        "rect": [
+          280,
+          340
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1513,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-vittala",
+            "phase": "great"
+          },
+          "caption": "stone pillars that ring like bells, and a cart made of rock",
+          "top_m": 15.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hampi (the city sacked in 1565; the Vittala temple with its stone chariot and pillars that ring when tapped)",
+            "https://whc.unesco.org/en/list/241/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height; the towers of brick; the chariot's place"
+          ]
+        },
+        {
+          "from": 1565,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "hampi-vittala",
+            "phase": "now"
+          },
+          "caption": "the roof fallen in, but the stone cart still waits on its wheels",
+          "top_m": 9.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hampi (the city sacked in 1565; the Vittala temple with its stone chariot and pillars that ring when tapped)",
+            "https://whc.unesco.org/en/list/241/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height; the chariot's place; its brick tower was really taken down later"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thanjavur-brihadisvara",
+      "outside_city": true,
+      "rank": 1383,
+      "group": "thanjavur-brihadisvara",
+      "name": "Great Temple of Thanjavur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        10.782824,
+        79.132011
+      ],
+      "yaw_deg": 69.4,
+      "footprint": {
+        "rect": [
+          326,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "thanjavur-brihadisvara",
+            "phase": "new"
+          },
+          "caption": "a tower of granite thirteen steps high, in a flat land with no rock of its own",
+          "top_m": 61.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brihadisvara_Temple,_Thanjavur (built between 1003 and 1010; the tower of thirteen tiers on a square base of about 30 m; the later shrines and the bull's pavilion of the 16th and 17th centuries)",
+            "https://whc.unesco.org/en/list/250/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the gates' heights; the cloister's pillars"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "thanjavur-brihadisvara",
+            "phase": "later"
+          },
+          "caption": "a house for the great stone bull, and new shrines round the tower",
+          "top_m": 61.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brihadisvara_Temple,_Thanjavur (built between 1003 and 1010; the tower of thirteen tiers on a square base of about 30 m; the later shrines and the bull's pavilion of the 16th and 17th centuries)",
+            "https://whc.unesco.org/en/list/250/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span: the shrines came one after another; their heights; the gates' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mahabalipuram-shore-temple",
+      "outside_city": true,
+      "rank": 1384,
+      "group": "mahabalipuram-shore-temple",
+      "name": "Shore Temple, Mahabalipuram",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.616477,
+        80.19924
+      ],
+      "yaw_deg": 104.6,
+      "footprint": {
+        "rect": [
+          52,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          12.61648,
+          80.19924
+        ],
+        "rect": [
+          170,
+          130
+        ],
+        "yaw_deg": 104.6,
+        "sources": [
+          "Builder's estimate: the open beach and lawn round the temple"
+        ]
+      },
+      "stages": [
+        {
+          "from": 720,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-shore-temple",
+            "phase": "new"
+          },
+          "caption": "two towers on the beach, to show sailors the way home",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shore_Temple (about 700 to 728; a tower of 18 m on a platform of 15 m that faces the sea, a smaller one behind; what the sand and the wave of 2004 laid bare)",
+            "https://whc.unesco.org/en/list/249/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the plaster's colour; the walls' heights"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-shore-temple",
+            "phase": "old"
+          },
+          "caption": "stone bulls on the wall, worn smooth by salt and wind",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shore_Temple (about 700 to 728; a tower of 18 m on a platform of 15 m that faces the sea, a smaller one behind; what the sand and the wave of 2004 laid bare)",
+            "Builder's estimates: the year in a slow change; which bulls were lost"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-shore-temple",
+            "phase": "now"
+          },
+          "caption": "a tiny round shrine dug out of the sand beside it",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shore_Temple (about 700 to 728; a tower of 18 m on a platform of 15 m that faces the sea, a smaller one behind; what the sand and the wave of 2004 laid bare)",
+            "https://whc.unesco.org/en/list/249/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the stepped court's size and place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mahabalipuram-five-rathas",
+      "outside_city": true,
+      "rank": 1385,
+      "group": "mahabalipuram-five-rathas",
+      "name": "Five Rathas, Mahabalipuram",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.608877,
+        80.189615
+      ],
+      "yaw_deg": 32.9,
+      "footprint": {
+        "rect": [
+          74,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          12.60888,
+          80.18962
+        ],
+        "rect": [
+          140,
+          130
+        ],
+        "yaw_deg": 32.9,
+        "sources": [
+          "Builder's estimate: the fenced sand round the five rocks"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          12.60888,
+          80.18962
+        ],
+        "rect": [
+          110,
+          110
+        ],
+        "yaw_deg": 32.9,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 668,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-five-rathas",
+            "phase": "new"
+          },
+          "caption": "five little temples, each carved from one big rock, from the top down",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pancha_Rathas (five shrines each cut from one rock in the 7th century, never finished; an elephant, a lion and a bull beside them)",
+            "https://en.wikipedia.org/wiki/Bhima_Ratha (12.8 m long, 7.3 m wide and 7.6 m high under a barrel roof)",
+            "https://whc.unesco.org/en/list/249/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year a king died and the work stopped; the smaller shrines' heights"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-five-rathas",
+            "phase": "sand"
+          },
+          "caption": "up to their knees in the sand",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pancha_Rathas (five shrines each cut from one rock in the 7th century, never finished; an elephant, a lion and a bull beside them)",
+            "Builder's estimates: the year in a span; how deep the sand lay"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mahabalipuram-five-rathas",
+            "phase": "now"
+          },
+          "caption": "dug out again, with a stone elephant that never moved",
+          "top_m": 11.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pancha_Rathas (five shrines each cut from one rock in the 7th century, never finished; an elephant, a lion and a bull beside them)",
+            "https://en.wikipedia.org/wiki/Bhima_Ratha (12.8 m long, 7.3 m wide and 7.6 m high under a barrel roof)",
+            "https://whc.unesco.org/en/list/249/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the smaller shrines' heights; the animals' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pattadakal",
+      "outside_city": true,
+      "rank": 1386,
+      "group": "pattadakal",
+      "name": "Temples of Pattadakal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        15.949809,
+        75.816207
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          112,
+          164
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 745,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pattadakal",
+            "phase": "new"
+          },
+          "caption": "pointed towers from the south and round ones from the north, side by side",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pattadakal (Virupaksha of 740 to 745, Sangameshwara of 720 to 733, and temples with curved towers)",
+            "https://whc.unesco.org/en/list/239/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the smaller temples' dates and heights; the porches"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "pattadakal",
+            "phase": "now"
+          },
+          "caption": "red stone temples by a river that turns to run north",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pattadakal (Virupaksha of 740 to 745, Sangameshwara of 720 to 733, and temples with curved towers)",
+            "https://whc.unesco.org/en/list/239/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a slow change; each wall's height; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elephanta-great-cave",
+      "outside_city": true,
+      "rank": 1387,
+      "group": "elephanta-great-cave",
+      "name": "Great Cave of Elephanta",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        18.963104,
+        72.931547
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          134,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          18.9631,
+          72.93155
+        ],
+        "rect": [
+          320,
+          320
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded hill over the cave"
+        ]
+      },
+      "stages": [
+        {
+          "from": 550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elephanta-great-cave",
+            "phase": "new"
+          },
+          "caption": "a hall cut into an island's hill, with a giant of three faces inside",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elephanta_Caves (a hall of 39.6 m square with rows of six pillars, open on three sides; the three-headed Shiva of 5.45 m; damaged from 1534; mended in the 1970s)",
+            "https://whc.unesco.org/en/list/244/",
+            "Contains modified Copernicus Sentinel data 2025 (the places, from a Sentinel-2 picture)",
+            "Builder's estimates: the year in a span; the hill's shape and height; the hall's place under it; the smaller carvings"
+          ]
+        },
+        {
+          "from": 1534,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elephanta-great-cave",
+            "phase": "broken"
+          },
+          "caption": "pillars and statues broken by soldiers, but the three faces still calm",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elephanta_Caves (a hall of 39.6 m square with rows of six pillars, open on three sides; the three-headed Shiva of 5.45 m; damaged from 1534; mended in the 1970s)",
+            "Builder's estimates: the year in a span; which pillars and arms were lost"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "elephanta-great-cave",
+            "phase": "now"
+          },
+          "caption": "the pillars mended, and the giant still thinking in the dark",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elephanta_Caves (a hall of 39.6 m square with rows of six pillars, open on three sides; the three-headed Shiva of 5.45 m; damaged from 1534; mended in the 1970s)",
+            "https://whc.unesco.org/en/list/244/",
+            "Contains modified Copernicus Sentinel data 2025 (the places, from a Sentinel-2 picture)",
+            "Builder's estimates: the year in a span of repairs; the hill's shape and height; the hall's place under it"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "somanathapura-keshava",
+      "outside_city": true,
+      "rank": 1388,
+      "group": "somanathapura-keshava",
+      "name": "Keshava Temple, Somanathapura",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.275767,
+        76.881498
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          70,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1258,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "somanathapura-keshava",
+            "phase": "new"
+          },
+          "caption": "a stone star with three towers, and rows of tiny elephants marching round it",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chennakesava_Temple,_Somanathapura (1258; three towers on a star-shaped platform in a court of 64 cells; damaged in 1311 and 1326; repaired in the 16th century)",
+            "https://whc.unesco.org/en/list/1670/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the elephants round the platform"
+          ]
+        },
+        {
+          "from": 1326,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "somanathapura-keshava",
+            "phase": "hurt"
+          },
+          "caption": "one tower's top gone, and part of the court fallen",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chennakesava_Temple,_Somanathapura (1258; three towers on a star-shaped platform in a court of 64 cells; damaged in 1311 and 1326; repaired in the 16th century)",
+            "Builder's estimates: which parts were broken"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "somanathapura-keshava",
+            "phase": "now"
+          },
+          "caption": "the towers mended, and every elephant still in line",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chennakesava_Temple,_Somanathapura (1258; three towers on a star-shaped platform in a court of 64 cells; damaged in 1311 and 1326; repaired in the 16th century)",
+            "https://whc.unesco.org/en/list/1670/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ramappa-temple",
+      "outside_city": true,
+      "rank": 1389,
+      "group": "ramappa-temple",
+      "name": "Ramappa Temple",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        18.259227,
+        79.943266
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          92,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          18.25923,
+          79.94327
+        ],
+        "rect": [
+          200,
+          220
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the walled court and the garden round it"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1213,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ramappa-temple",
+            "phase": "new"
+          },
+          "caption": "a tower of bricks so light that they float on water",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ramappa_Temple (1213; a star-edged platform of 2 m; bricks that float; later overgrown; mended between 1914 and 1931)",
+            "https://whc.unesco.org/en/list/1570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the side temples"
+          ]
+        },
+        {
+          "from": 1400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ramappa-temple",
+            "phase": "lost"
+          },
+          "caption": "trees in the dancing hall, and a stone bull waiting for the music",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ramappa_Temple (1213; a star-edged platform of 2 m; bricks that float; later overgrown; mended between 1914 and 1931)",
+            "Builder's estimates: the year in a span; every tree; how much of the tower was gone"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ramappa-temple",
+            "phase": "now"
+          },
+          "caption": "black stone dancers still leaping under the roof",
+          "top_m": 16.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ramappa_Temple (1213; a star-edged platform of 2 m; bricks that float; later overgrown; mended between 1914 and 1931)",
+            "https://whc.unesco.org/en/list/1570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the broken pillars' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goa-bom-jesus",
+      "outside_city": true,
+      "rank": 1390,
+      "group": "goa-bom-jesus",
+      "name": "Basilica of Bom Jesus, Goa",
+      "category": "Historic buildings",
+      "anchor": [
+        15.500763,
+        73.911324
+      ],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [
+          122,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1605,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goa-bom-jesus",
+            "phase": "white"
+          },
+          "caption": "a tall white church with a front of dark stone, and gold inside",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Bom_Jesus (begun in 1594 and consecrated in 1605; a front of dark stone in three storeys)",
+            "https://whc.unesco.org/en/list/234/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the golden altar, which is a little later"
+          ]
+        },
+        {
+          "from": 1952,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goa-bom-jesus",
+            "phase": "bare"
+          },
+          "caption": "its white coat taken off, and red stone underneath",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Bom_Jesus (begun in 1594 and consecrated in 1605; a front of dark stone in three storeys)",
+            "https://www.sahapedia.org/ (on the Basilica of Bom Jesus: the lime plaster taken off in the 1950s)",
+            "https://whc.unesco.org/en/list/234/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in the 1950s; every height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goa-se-cathedral",
+      "outside_city": true,
+      "rank": 1391,
+      "group": "goa-se-cathedral",
+      "name": "Sé Cathedral, Goa",
+      "category": "Historic buildings",
+      "anchor": [
+        15.503784,
+        73.912187
+      ],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [
+          92,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1562,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goa-se-cathedral",
+            "phase": "begun"
+          },
+          "caption": "red walls rising, for a church that took a lifetime to build",
+          "top_m": 10.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Se_Cathedral (built from 1562 to 1619; 76 by 55 m; one of its two towers fell in 1776)",
+            "Builder's estimates: how far the walls had risen"
+          ]
+        },
+        {
+          "from": 1619,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goa-se-cathedral",
+            "phase": "towers"
+          },
+          "caption": "two bell towers, one on each side of the door",
+          "top_m": 30.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Se_Cathedral (built from 1562 to 1619; 76 by 55 m; one of its two towers fell in 1776)",
+            "https://whc.unesco.org/en/list/234/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goa-se-cathedral",
+            "phase": "now"
+          },
+          "caption": "one tower fell down, and nobody ever put it back",
+          "top_m": 30.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Se_Cathedral (built from 1562 to 1619; 76 by 55 m; one of its two towers fell in 1776)",
+            "https://whc.unesco.org/en/list/234/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height"
+          ]
+        }
+      ]
     }
   ]
 }

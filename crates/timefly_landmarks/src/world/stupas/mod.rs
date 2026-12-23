@@ -60,7 +60,7 @@ impl Site<'_> {
     }
 
     /// A seated Buddha looking along `way`, `h` high.
-    fn seated(&mut self, c: Colour, p: Vec2, way: Vec2, lo: f32, h: f32) {
+    pub(super) fn seated(&mut self, c: Colour, p: Vec2, way: Vec2, lo: f32, h: f32) {
         self.placed(p, way.to_angle(), |s| {
             s.taper(
                 c,
