@@ -1,0 +1,112 @@
+[
+  {
+    "id": "timgad",
+    "center": [
+      35.4852,
+      6.4673
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "timgad-trajan-arch"
+    ]
+  },
+  {
+    "id": "djemila",
+    "center": [
+      36.3205,
+      5.736
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "djemila-severan-forum"
+    ]
+  },
+  {
+    "id": "tipasa",
+    "center": [
+      36.57472,
+      2.55333
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "mauretanian-mausoleum"
+    ]
+  },
+  {
+    "id": "sabratha",
+    "center": [
+      32.8053,
+      12.4852
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "sabratha-theatre"
+    ]
+  },
+  {
+    "id": "cyrene",
+    "center": [
+      32.8224,
+      21.8625
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cyrene-zeus-temple"
+    ]
+  },
+  {
+    "id": "dougga",
+    "center": [
+      36.4228,
+      9.2181
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "dougga-capitol"
+    ]
+  },
+  {
+    "id": "volubilis",
+    "center": [
+      34.073,
+      -5.5546
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "volubilis-basilica"
+    ]
+  },
+  {
+    "id": "kerkuane",
+    "center": [
+      36.9465,
+      11.0992
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "kerkuane"
+    ]
+  },
+  {
+    "id": "abu-mena",
+    "center": [
+      30.8411,
+      29.6631
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "abu-mena"
+    ]
+  },
+  {
+    "id": "gebel-barkal",
+    "center": [
+      18.536,
+      31.829
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "gebel-barkal"
+    ]
+  }
+]

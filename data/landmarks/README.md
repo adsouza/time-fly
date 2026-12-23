@@ -1038,3 +1038,8 @@ of the Báb and Dizengoff Square. The models are in
 [`world/jordan/`](../../crates/timefly_landmarks/src/world/jordan/mod.rs). `mod.rs` adds `half_round` for
 vaults seen from inside and out, and `lights` for rows of round-headed windows. The reef stands on the sea
 (`fixed` at 0 m) and only its top shows, as the game's water hides what is under it.
+
+**North Africa and Sudan (ranks 1289 to 1298)** is the seventh group: Timgad, Djémila, the Royal Mausoleum
+of Mauretania, Sabratha, Cyrene, Dougga, Volubilis, Kerkuane, Abu Mena and Gebel Barkal. The models are in
+[`world/africa/`](../../crates/timefly_landmarks/src/world/africa/mod.rs). `mod.rs` adds `gateway` for arches
+through a wall, `smooth_column` and `stump` for columns whole and broken, and `bow` for curved rows.

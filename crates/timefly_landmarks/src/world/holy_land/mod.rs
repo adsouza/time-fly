@@ -52,7 +52,13 @@ impl Site<'_> {
     /// Rock rising through `rings`, outlines round the origin with the heights they stand at, from
     /// the foot up to the rim of a flat top. Each band and then the top takes its own colour.
     /// `rough` is how far, as a share, the foot of each band wanders in and out.
-    fn crag(&mut self, tones: &[Colour], rings: &[(Vec<Vec2>, f32)], cell: f32, rough: f32) {
+    pub(super) fn crag(
+        &mut self,
+        tones: &[Colour],
+        rings: &[(Vec<Vec2>, f32)],
+        cell: f32,
+        rough: f32,
+    ) {
         let n = self.steps(180, 72, 30);
         let last = rings.len() - 1;
         let out = |k: usize, way: Vec2| {
@@ -96,7 +102,7 @@ impl Site<'_> {
 
     /// The walls of a block of `[n, m]` rooms over `[x, z, l, w]`, `t` thick, broken down to some
     /// `mean` metres above `lo`.
-    fn rooms_left(
+    pub(super) fn rooms_left(
         &mut self,
         c: Colour,
         [x, z, l, w]: [f32; 4],

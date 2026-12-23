@@ -110473,6 +110473,997 @@
           ]
         }
       ]
+    },
+    {
+      "id": "timgad-trajan-arch",
+      "outside_city": true,
+      "rank": 1289,
+      "group": "timgad-trajan-arch",
+      "name": "Arch of Trajan, Timgad",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        35.48509,
+        6.46721
+      ],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [
+          60,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          35.484281,
+          6.467873
+        ],
+        "rect": [
+          460,
+          280
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "timgad-trajan-arch",
+            "phase": "arch"
+          },
+          "caption": "a great arch at the edge of a town ruled like a chessboard",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arch_of_Trajan_(Timgad) (12 m high, one wide arch and two narrow ones; from the later second century or the early third; partly restored in 1900)",
+            "https://whc.unesco.org/en/list/194/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the houses and columns of the street beside it"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "timgad-trajan-arch",
+            "phase": "ruin"
+          },
+          "caption": "an arch with a broken top, half buried in sand",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arch_of_Trajan_(Timgad) (12 m high, one wide arch and two narrow ones; from the later second century or the early third; partly restored in 1900)",
+            "https://whc.unesco.org/en/list/194/",
+            "Builder's estimates: the year; how much of the top was lost and how deep the sand lay"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "timgad-trajan-arch",
+            "phase": "restored"
+          },
+          "caption": "the arch mended, over the old wheel ruts",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arch_of_Trajan_(Timgad) (12 m high, one wide arch and two narrow ones; from the later second century or the early third; partly restored in 1900)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the stumps along the street"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "djemila-severan-forum",
+      "outside_city": true,
+      "rank": 1290,
+      "group": "djemila-severan-forum",
+      "name": "Severan Forum, Djémila",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.320536,
+        5.735911
+      ],
+      "yaw_deg": 297,
+      "footprint": {
+        "rect": [
+          70,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          36.319866,
+          5.736356
+        ],
+        "rect": [
+          320,
+          230
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 229,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "djemila-severan-forum",
+            "phase": "forum"
+          },
+          "caption": "a temple and an arch above a mountain town's square",
+          "top_m": 20.1,
+          "sources": [
+            "https://www.lonelyplanet.com/pois/1315231 (the arch, 12.5 m high; taken down in 1839 to go to Paris, left lying, and put up again in 1922; the great stair and the massive columns of the temple)",
+            "https://en.wikipedia.org/wiki/Arch_of_Caracalla_(Dj%C3%A9mila) (built in 216, 12.5 m high and 11.6 m wide)",
+            "https://whc.unesco.org/en/list/191/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the temple's height and the heights of the shops round the square"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "djemila-severan-forum",
+            "phase": "ruin"
+          },
+          "caption": "a mountain town left empty",
+          "top_m": 15.9,
+          "sources": [
+            "https://www.lonelyplanet.com/pois/1315231 (the arch, 12.5 m high; taken down in 1839 to go to Paris, left lying, and put up again in 1922; the great stair and the massive columns of the temple)",
+            "https://whc.unesco.org/en/list/191/",
+            "Builder's estimates: the year; which walls and columns stood"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "djemila-severan-forum",
+            "phase": "dug"
+          },
+          "caption": "the arch put up again beside the temple",
+          "top_m": 15.9,
+          "sources": [
+            "https://www.lonelyplanet.com/pois/1315231 (the arch, 12.5 m high; taken down in 1839 to go to Paris, left lying, and put up again in 1922; the great stair and the massive columns of the temple)",
+            "https://en.wikipedia.org/wiki/Arch_of_Caracalla_(Dj%C3%A9mila) (built in 216, 12.5 m high and 11.6 m wide)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high each column stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mauretanian-mausoleum",
+      "outside_city": true,
+      "rank": 1291,
+      "group": "mauretanian-mausoleum",
+      "name": "Royal Mausoleum of Mauretania, Tipasa",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.57496,
+        2.55279
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          78,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mauretanian-mausoleum",
+            "phase": "tomb"
+          },
+          "caption": "a stone hill for a king and for Cleopatra's daughter",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Mausoleum_of_Mauretania (built in 3 BCE by Juba II and Cleopatra Selene; the damage of 1555 and later)",
+            "https://www.livius.org/articles/place/royal-mausoleum-of-mauretania/ (61 m across, now 32.4 m high)",
+            "https://followinghadrianphotography.com/2025/01/31/royal-mausoleum-of-mauretania/ (the square base, 64 m a side; the sixty Ionic columns; the four false doors)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first height, 40 m, and what stood on the top"
+          ]
+        },
+        {
+          "from": 1555,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mauretanian-mausoleum",
+            "phase": "worn"
+          },
+          "caption": "a round stone tomb with its top knocked in",
+          "top_m": 32.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Mausoleum_of_Mauretania (built in 3 BCE by Juba II and Cleopatra Selene; the damage of 1555 and later)",
+            "https://www.livius.org/articles/place/royal-mausoleum-of-mauretania/ (61 m across, now 32.4 m high)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the loose stones lie"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sabratha-theatre",
+      "outside_city": true,
+      "rank": 1292,
+      "group": "sabratha-theatre",
+      "name": "Roman Theatre of Sabratha",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.80525,
+        12.4852
+      ],
+      "yaw_deg": 2,
+      "footprint": {
+        "rect": [
+          72,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          32.803586,
+          12.483274
+        ],
+        "rect": [
+          500,
+          230
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 190,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sabratha-theatre",
+            "phase": "theatre"
+          },
+          "caption": "a stage three storeys high beside the sea",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_of_Sabratha",
+            "https://whc.unesco.org/en/list/184/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the seats' number and the outer arches' heights"
+          ]
+        },
+        {
+          "from": 365,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sabratha-theatre",
+            "phase": "ruin"
+          },
+          "caption": "a theatre shaken down by an earthquake",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_of_Sabratha",
+            "https://whc.unesco.org/en/list/184/",
+            "Builder's estimates: how much stood, and the sand against its back"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sabratha-theatre",
+            "phase": "restored"
+          },
+          "caption": "columns put up again in three rows, the sea behind",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_of_Sabratha",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which seats are new"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyrene-zeus-temple",
+      "outside_city": true,
+      "rank": 1293,
+      "group": "cyrene-zeus-temple",
+      "name": "Temple of Zeus, Cyrene",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.822337,
+        21.862447
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          74,
+          46
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          32.8227,
+          21.859775
+        ],
+        "rect": [
+          600,
+          500
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -490,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cyrene-zeus-temple",
+            "phase": "temple"
+          },
+          "caption": "a Greek temple as large as the Parthenon, in Africa",
+          "top_m": 20.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Cyrene (the temple of about 500 to 480 BCE, thrown down in the revolt of 115, mended by 175, broken by the earthquake of 365, and put up again from 1967 to 2008)",
+            "https://whc.unesco.org/en/list/190/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof and the gable"
+          ]
+        },
+        {
+          "from": 175,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cyrene-zeus-temple",
+            "phase": "cella"
+          },
+          "caption": "the temple's hall rebuilt, its columns left lying",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Cyrene (the temple of about 500 to 480 BCE, thrown down in the revolt of 115, mended by 175, broken by the earthquake of 365, and put up again from 1967 to 2008)",
+            "Builder's estimates: the year; the hall's height"
+          ]
+        },
+        {
+          "from": 365,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cyrene-zeus-temple",
+            "phase": "ruin"
+          },
+          "caption": "drums of fallen columns after an earthquake",
+          "top_m": 5.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Cyrene (the temple of about 500 to 480 BCE, thrown down in the revolt of 115, mended by 175, broken by the earthquake of 365, and put up again from 1967 to 2008)",
+            "https://whc.unesco.org/en/list/190/",
+            "Builder's estimates: where each drum lies"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cyrene-zeus-temple",
+            "phase": "rising"
+          },
+          "caption": "columns going up again, one by one",
+          "top_m": 10.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Cyrene (the temple of about 500 to 480 BCE, thrown down in the revolt of 115, mended by 175, broken by the earthquake of 365, and put up again from 1967 to 2008)",
+            "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0263718900006336 (Libyan Studies, a note on the temple and its re-erection)",
+            "Builder's estimates: which columns stood by 1991"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cyrene-zeus-temple",
+            "phase": "now"
+          },
+          "caption": "a Greek temple standing again among pine trees",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Zeus,_Cyrene (the temple of about 500 to 480 BCE, thrown down in the revolt of 115, mended by 175, broken by the earthquake of 365, and put up again from 1967 to 2008)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the last column went up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dougga-capitol",
+      "outside_city": true,
+      "rank": 1294,
+      "group": "dougga-capitol",
+      "name": "Capitol of Dougga",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.422813,
+        9.217973
+      ],
+      "yaw_deg": 170,
+      "footprint": {
+        "rect": [
+          52,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          36.423125,
+          9.218305
+        ],
+        "rect": [
+          660,
+          590
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 167,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dougga-capitol",
+            "phase": "capitol"
+          },
+          "caption": "a temple on a hill, with an eagle in its gable",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dougga (the capitol of 166 to 167; the Byzantine fort round the forum)",
+            "https://heurist.huma-num.fr/heurist/judaism_and_rome/view/84 (the capitol: columns 8 m high, the steps, and the eagle over the emperor in the gable)",
+            "https://whc.unesco.org/en/list/794/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the square's walls"
+          ]
+        },
+        {
+          "from": 540,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dougga-capitol",
+            "phase": "fort"
+          },
+          "caption": "the temple walled into a soldiers' fort",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dougga (the capitol of 166 to 167; the Byzantine fort round the forum)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' height and the two towers'"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dougga-capitol",
+            "phase": "ruin"
+          },
+          "caption": "a tall temple front among village houses",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dougga (the capitol of 166 to 167; the Byzantine fort round the forum)",
+            "Builder's estimates: the year; the houses' places"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "dougga-capitol",
+            "phase": "now"
+          },
+          "caption": "the best kept Roman temple front in Africa",
+          "top_m": 15.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dougga (the capitol of 166 to 167; the Byzantine fort round the forum)",
+            "https://heurist.huma-num.fr/heurist/judaism_and_rome/view/84 (the capitol: columns 8 m high, the steps, and the eagle over the emperor in the gable)",
+            "https://whc.unesco.org/en/list/794/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the village houses were cleared"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "volubilis-basilica",
+      "outside_city": true,
+      "rank": 1295,
+      "group": "volubilis-basilica",
+      "name": "Basilica of Volubilis",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.072896,
+        -5.554761
+      ],
+      "yaw_deg": 353,
+      "footprint": {
+        "rect": [
+          84,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 217,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "volubilis-basilica",
+            "phase": "forum"
+          },
+          "caption": "a court hall and a temple at the far edge of Rome",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Volubilis (the basilica, 42.2 by 22.3 m; the capitol of 218 with thirteen steps; the columns put up again from 1955 to 1967)",
+            "https://whc.unesco.org/en/list/836/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the hall's roof and upper windows"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "volubilis-basilica",
+            "phase": "open"
+          },
+          "caption": "an empty hall, its arches still standing",
+          "top_m": 11.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Volubilis (the basilica, 42.2 by 22.3 m; the capitol of 218 with thirteen steps; the columns put up again from 1955 to 1967)",
+            "Builder's estimates: the year the roof fell"
+          ]
+        },
+        {
+          "from": 1755,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "volubilis-basilica",
+            "phase": "fallen"
+          },
+          "caption": "arches thrown down by the Lisbon earthquake",
+          "top_m": 5.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Volubilis (the basilica, 42.2 by 22.3 m; the capitol of 218 with thirteen steps; the columns put up again from 1955 to 1967)",
+            "https://whc.unesco.org/en/list/836/",
+            "Builder's estimates: where the stones lie"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "volubilis-basilica",
+            "phase": "now"
+          },
+          "caption": "arches raised again, with storks on the columns",
+          "top_m": 11.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Volubilis (the basilica, 42.2 by 22.3 m; the capitol of 218 with thirteen steps; the columns put up again from 1955 to 1967)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the storks' nests' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kerkuane",
+      "outside_city": true,
+      "rank": 1296,
+      "group": "kerkuane",
+      "name": "Kerkuane",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.9465,
+        11.0987
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          94,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kerkuane",
+            "phase": "town"
+          },
+          "caption": "a Punic town by the sea, with a bath in every house",
+          "top_m": 9.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kerkouane (left about 250 BCE in the first war with Rome, and never built on again; found in 1952)",
+            "https://whc.unesco.org/en/list/332/",
+            "Builder's estimates: the year; every house's plan and height; one block stands for the town"
+          ]
+        },
+        {
+          "from": -255,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kerkuane",
+            "phase": "ruin"
+          },
+          "caption": "a town burnt in a war with Rome",
+          "top_m": 2.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kerkouane (left about 250 BCE in the first war with Rome, and never built on again; found in 1952)",
+            "https://whc.unesco.org/en/list/332/",
+            "Builder's estimates: how high the walls stood"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "kerkuane",
+            "phase": "ruin"
+          },
+          "caption": "a lost town under grass and sand",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kerkouane (left about 250 BCE in the first war with Rome, and never built on again; found in 1952)",
+            "Builder's estimates: the year it was out of sight"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kerkuane",
+            "phase": "now"
+          },
+          "caption": "low walls and red baths, the only Punic town never built over",
+          "top_m": 2.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kerkouane (left about 250 BCE in the first war with Rome, and never built on again; found in 1952)",
+            "https://whc.unesco.org/en/list/332/",
+            "Builder's estimates: the walls' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abu-mena",
+      "outside_city": true,
+      "rank": 1297,
+      "group": "abu-mena",
+      "name": "Abu Mena",
+      "category": "religious sites",
+      "anchor": [
+        30.8411,
+        29.6631
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          118,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          30.8411,
+          29.663205
+        ],
+        "rect": [
+          260,
+          140
+        ],
+        "yaw_deg": 82,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 380,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "abu-mena",
+            "phase": "first"
+          },
+          "caption": "a small church over a saint's grave in the desert",
+          "top_m": 7.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Mena",
+            "https://whc.unesco.org/en/list/90/",
+            "Builder's estimates: the year; the church's size"
+          ]
+        },
+        {
+          "from": 490,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abu-mena",
+            "phase": "basilica"
+          },
+          "caption": "a great church where pilgrims filled flasks with water",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Mena",
+            "https://4care-skos.mf.no/4care-sites/49/ (the great basilica's nave, more than 14 m wide)",
+            "https://whc.unesco.org/en/list/90/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the lengths, the heights and the places of the three churches"
+          ]
+        },
+        {
+          "from": 619,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "abu-mena",
+            "phase": "ruin"
+          },
+          "caption": "a pilgrims' city burnt",
+          "top_m": 4.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Mena",
+            "Builder's estimates: which walls stood"
+          ]
+        },
+        {
+          "from": 740,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "abu-mena",
+            "phase": "small"
+          },
+          "caption": "a smaller church inside the old walls",
+          "top_m": 12.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Mena",
+            "Builder's estimates: the year; the church's height"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "abu-mena",
+            "phase": "ruin"
+          },
+          "caption": "a holy city forgotten under the sand",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Mena",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "abu-mena",
+            "phase": "now"
+          },
+          "caption": "white column stumps in the desert, sinking in wet clay",
+          "top_m": 2.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Mena",
+            "https://whc.unesco.org/en/list/90/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how high each stump stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gebel-barkal",
+      "outside_city": true,
+      "rank": 1298,
+      "group": "gebel-barkal",
+      "name": "Gebel Barkal",
+      "category": "religious sites",
+      "anchor": [
+        18.536548,
+        31.828732
+      ],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [
+          604,
+          488
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -23974,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "gebel-barkal",
+            "phase": "rock"
+          },
+          "caption": "a flat hill with a stone needle, alone by the Nile",
+          "top_m": 104.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Barkal (the hill, 104 m high; the pinnacle, 75 m)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
+            "Builder's estimates: the first year only sets when the game begins to draw it; the cliff's folds"
+          ]
+        },
+        {
+          "from": -1450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gebel-barkal",
+            "phase": "shrine"
+          },
+          "caption": "a first small temple under the holy hill",
+          "top_m": 104.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Barkal (the hill, 104 m high; the pinnacle, 75 m)",
+            "https://whc.unesco.org/en/list/1073/",
+            "Builder's estimates: the shrine's size and place"
+          ]
+        },
+        {
+          "from": -720,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gebel-barkal",
+            "phase": "temple"
+          },
+          "caption": "the temple of Amun, home of Egypt's black pharaohs",
+          "top_m": 104.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Barkal (the hill, 104 m high; the pinnacle, 75 m)",
+            "https://www.learningsites.com/GebelBarkal-2/GB-B500.php (the great temple of Amun, 156 m long, and its courts; at least 25 pyramids west of the hill)",
+            "https://whc.unesco.org/en/list/1073/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights of the gates and columns"
+          ]
+        },
+        {
+          "from": -300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gebel-barkal",
+            "phase": "pyramids"
+          },
+          "caption": "steep little pyramids beside the holy hill",
+          "top_m": 104.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Barkal (the hill, 104 m high; the pinnacle, 75 m)",
+            "https://www.learningsites.com/GebelBarkal-2/GB-B500.php (the great temple of Amun, 156 m long, and its courts; at least 25 pyramids west of the hill)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the pyramids' heights and each one's place"
+          ]
+        },
+        {
+          "from": 300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "gebel-barkal",
+            "phase": "ruin"
+          },
+          "caption": "pyramids and a broken temple under the hill",
+          "top_m": 104.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jebel_Barkal (the hill, 104 m high; the pinnacle, 75 m)",
+            "https://www.learningsites.com/GebelBarkal-2/GB-B500.php (the great temple of Amun, 156 m long, and its courts; at least 25 pyramids west of the hill)",
+            "https://whc.unesco.org/en/list/1073/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; which columns stand"
+          ]
+        }
+      ]
     }
   ]
 }
