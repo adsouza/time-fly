@@ -25928,17 +25928,181 @@
         "fitted": 57,
         "wings": 191
       }
+    },
+    "model-ayutthaya": {
+      "first_pack": 4109,
+      "packs": 4,
+      "buildings": 52600,
+      "heights": {
+        "reported": 1,
+        "floors": 22,
+        "open_buildings_2023": 52288,
+        "ghsl_2018": 329,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 44,
+        "conflicts": 12,
+        "fitted": 11,
+        "wings": 54
+      }
+    },
+    "model-sukhothai": {
+      "first_pack": 4113,
+      "packs": 1,
+      "buildings": 8907,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 8841,
+        "ghsl_2018": 62,
+        "default": 5,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "model-nakhon-si-thammarat": {
+      "first_pack": 4114,
+      "packs": 3,
+      "buildings": 36031,
+      "heights": {
+        "reported": 1,
+        "floors": 2,
+        "open_buildings_2023": 36167,
+        "ghsl_2018": 144,
+        "default": 13
+      },
+      "street_fits": {
+        "large": 203,
+        "conflicts": 97,
+        "fitted": 78,
+        "wings": 374
+      }
+    },
+    "model-ban-chiang": {
+      "first_pack": 4117,
+      "packs": 1,
+      "buildings": 9476,
+      "heights": {
+        "reported": 0,
+        "floors": 14,
+        "open_buildings_2023": 9431,
+        "ghsl_2018": 27,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-citadel-of-the-ho": {
+      "first_pack": 4118,
+      "packs": 2,
+      "buildings": 29142,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 29102,
+        "ghsl_2018": 39,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-trang-an": {
+      "first_pack": 4120,
+      "packs": 3,
+      "buildings": 35628,
+      "heights": {
+        "reported": 1,
+        "floors": 28,
+        "open_buildings_2023": 35459,
+        "ghsl_2018": 138,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 57,
+        "conflicts": 4,
+        "fitted": 2,
+        "wings": 5
+      }
+    },
+    "model-yen-tu": {
+      "first_pack": 4123,
+      "packs": 1,
+      "buildings": 1116,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1105,
+        "ghsl_2018": 11,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ha-long": {
+      "first_pack": 4124,
+      "packs": 1,
+      "buildings": 980,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 949,
+        "ghsl_2018": 30,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-son-doong": {
+      "first_pack": 4125,
+      "packs": 1,
+      "buildings": 14,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 14,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 53967249,
-  "records": 54905950,
-  "bytes": 474901234,
+  "buildings": 54141143,
+  "records": 55080192,
+  "bytes": 476411562,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 310358,
-    "conflicts": 114048,
-    "fitted": 86450,
-    "wings": 403767
+    "large": 310691,
+    "conflicts": 114162,
+    "fitted": 86542,
+    "wings": 404206
   }
 }

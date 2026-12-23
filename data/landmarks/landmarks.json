@@ -130349,6 +130349,3169 @@
           ]
         }
       ]
+    },
+    {
+      "id": "wat-phra-si-sanphet",
+      "outside_city": true,
+      "rank": 1423,
+      "group": "wat-phra-si-sanphet",
+      "name": "Wat Phra Si Sanphet",
+      "category": "religious sites",
+      "anchor": [
+        14.355929,
+        100.558446
+      ],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [
+          294,
+          144
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.355929,
+          100.558446
+        ],
+        "rect": [
+          380,
+          260
+        ],
+        "yaw_deg": 86,
+        "sources": [
+          "Builder's estimate: the lawns round the temple, inside the historical park"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          14.355929,
+          100.55852
+        ],
+        "rect": [
+          350,
+          190
+        ],
+        "yaw_deg": 86,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1492,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wat-phra-si-sanphet",
+            "phase": "royal"
+          },
+          "caption": "the king's own temple, with a golden Buddha as tall as a house",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Phra_Si_Sanphet (two chedis of 1492 and a third of 1529; the royal hall of 1499 with a gilded Buddha 16 m tall; burnt in 1767; the chedis mended in 1956)",
+            "https://whc.unesco.org/en/list/576/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' roofs and colours; the small chapels; the walls' heights; the gallery"
+          ]
+        },
+        {
+          "from": 1767,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "wat-phra-si-sanphet",
+            "phase": "burnt"
+          },
+          "caption": "a city burnt in one night, and the gold melted off the Buddha",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Phra_Si_Sanphet (two chedis of 1492 and a third of 1529; the royal hall of 1499 with a gilded Buddha 16 m tall; burnt in 1767; the chedis mended in 1956)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which walls stood; the plants on them; the trees"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "wat-phra-si-sanphet",
+            "phase": "now"
+          },
+          "caption": "three bells where three kings are kept",
+          "top_m": 37.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Phra_Si_Sanphet (two chedis of 1492 and a third of 1529; the royal hall of 1499 with a gilded Buddha 16 m tall; burnt in 1767; the chedis mended in 1956)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the stumps of columns and walls; the lawns and trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wat-chaiwatthanaram",
+      "outside_city": true,
+      "rank": 1424,
+      "group": "wat-chaiwatthanaram",
+      "name": "Wat Chaiwatthanaram",
+      "category": "religious sites",
+      "anchor": [
+        14.343004,
+        100.541984
+      ],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [
+          206,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.343004,
+          100.541984
+        ],
+        "rect": [
+          230,
+          190
+        ],
+        "yaw_deg": 70,
+        "sources": [
+          "Builder's estimate: the temple's lawns, up to its outer wall"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1630,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wat-chaiwatthanaram",
+            "phase": "royal"
+          },
+          "caption": "a king built it where his mother used to live, beside the river",
+          "top_m": 35.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Chaiwatthanaram (built in 1630; the prang 35 m high among four small ones, eight chapels on a square gallery; left in 1767; restored from 1987 to 1992)",
+            "https://www.ayutthaya-history.com/ (Wat Chai Watthanaram: the gallery about 55 m square, the ordination hall of 45 by 19 m, the outer wall of 194 by 117 m)",
+            "https://whc.unesco.org/en/list/576/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the colours; the roofs of the gallery; the little halls outside"
+          ]
+        },
+        {
+          "from": 1767,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "wat-chaiwatthanaram",
+            "phase": "burnt"
+          },
+          "caption": "trees growing on the towers, and all the Buddhas without heads",
+          "top_m": 32.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Chaiwatthanaram (built in 1630; the prang 35 m high among four small ones, eight chapels on a square gallery; left in 1767; restored from 1987 to 1992)",
+            "https://www.ayutthaya-history.com/ (Wat Chai Watthanaram: the gallery about 55 m square, the ordination hall of 45 by 19 m, the outer wall of 194 by 117 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which towers broke and how far; the trees"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "wat-chaiwatthanaram",
+            "phase": "now"
+          },
+          "caption": "the bushes pulled out, and the towers put back together",
+          "top_m": 35.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Chaiwatthanaram (built in 1630; the prang 35 m high among four small ones, eight chapels on a square gallery; left in 1767; restored from 1987 to 1992)",
+            "https://www.ayutthaya-history.com/ (Wat Chai Watthanaram: the gallery about 55 m square, the ordination hall of 45 by 19 m, the outer wall of 194 by 117 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the broken gallery walls; the seated Buddhas' number; the lawns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sukhothai-wat-mahathat",
+      "outside_city": true,
+      "rank": 1425,
+      "group": "sukhothai-wat-mahathat",
+      "name": "Wat Mahathat, Sukhothai",
+      "category": "religious sites",
+      "anchor": [
+        17.016961,
+        99.703646
+      ],
+      "yaw_deg": 80.5,
+      "footprint": {
+        "rect": [
+          210,
+          218
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          17.016961,
+          99.703646
+        ],
+        "rect": [
+          560,
+          560
+        ],
+        "yaw_deg": 80.5,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the lawns and ponds of the historical park"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1345,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sukhothai-wat-mahathat",
+            "phase": "royal"
+          },
+          "caption": "a tower like a lotus about to open, in the middle of a city",
+          "top_m": 32.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Mahathat_(Sukhothai) (founded in the 13th century; the chedi with a lotus-bud top of 1345; about 200 small chedis)",
+            "https://www.renown-travel.com/ (Wat Mahathat at Sukhothai: 168 walking monks round the base, two standing Buddhas 12 m high, the bronze Buddha of 1362 taken to Bangkok)",
+            "https://whc.unesco.org/en/list/574/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' roofs; the plaster; where each small chedi stands; the moat, drawn narrower"
+          ]
+        },
+        {
+          "from": 1583,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sukhothai-wat-mahathat",
+            "phase": "lost"
+          },
+          "caption": "everyone moved away, and the monks kept walking round the wall",
+          "top_m": 32.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Mahathat_(Sukhothai) (founded in the 13th century; the chedi with a lotus-bud top of 1345; about 200 small chedis)",
+            "https://www.renown-travel.com/ (Wat Mahathat at Sukhothai: 168 walking monks round the base, two standing Buddhas 12 m high, the bronze Buddha of 1362 taken to Bangkok)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year for a slow leaving; the scrub; which chedis fell"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sukhothai-wat-mahathat",
+            "phase": "now"
+          },
+          "caption": "lotus in the ponds, and a Buddha sitting where his roof was",
+          "top_m": 32.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Mahathat_(Sukhothai) (founded in the 13th century; the chedi with a lotus-bud top of 1345; about 200 small chedis)",
+            "https://www.renown-travel.com/ (Wat Mahathat at Sukhothai: 168 walking monks round the base, two standing Buddhas 12 m high, the bronze Buddha of 1362 taken to Bangkok)",
+            "https://whc.unesco.org/en/list/574/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the columns' heights; the lawns, ponds and trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wat-phra-mahathat-nakhon",
+      "outside_city": true,
+      "rank": 1426,
+      "group": "wat-phra-mahathat-nakhon",
+      "name": "Wat Phra Mahathat, Nakhon Si Thammarat",
+      "category": "religious sites",
+      "anchor": [
+        8.411211,
+        99.966233
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          126,
+          198
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          8.411211,
+          99.966233
+        ],
+        "rect": [
+          140,
+          210
+        ],
+        "yaw_deg": 82,
+        "sources": [
+          "Builder's estimate: the temple's own courts"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1230,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wat-phra-mahathat-nakhon",
+            "phase": "first"
+          },
+          "caption": "a great white bell, and the sea a day's walk away",
+          "top_m": 56.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Phra_Mahathat (the relic chedi in the Sri Lankan style; its base with elephants; the galleries and the 158 small chedis)",
+            "https://whc.unesco.org/en/list/1761/ (founded in the 8th century on the site of a Hindu shrine; the great reliquary with its satellite chedis; Wikipedia for the chedi finished about 1230; its repairs of 1612 to 1616, 1732 to 1758, 1895 to 1898 and later)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the height, drawn at 56 m; the first shrines round it; the wall"
+          ]
+        },
+        {
+          "from": 1616,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wat-phra-mahathat-nakhon",
+            "phase": "now"
+          },
+          "caption": "a tip of real gold, and elephants looking out from under it",
+          "top_m": 56.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Phra_Mahathat (the relic chedi in the Sri Lankan style; its base with elephants; the galleries and the 158 small chedis)",
+            "https://whc.unesco.org/en/list/1761/ (founded in the 8th century on the site of a Hindu shrine; the great reliquary with its satellite chedis; Wikipedia for the chedi finished about 1230; its repairs of 1612 to 1616, 1732 to 1758, 1895 to 1898 and later)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the height, drawn at 56 m; one year for the galleries and halls, built over five centuries; where each small chedi stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ban-chiang",
+      "outside_city": true,
+      "rank": 1427,
+      "group": "ban-chiang",
+      "name": "Ban Chiang",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.4069,
+        103.2414
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          70,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ban-chiang",
+            "phase": "stone"
+          },
+          "caption": "farmers with stone tools, burying a pot with every grandmother",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ban_Chiang (settled about 1500 BC; bronze from about 1000 BC; the youngest graves about AD 200; dug in 1974 and 1975; an open pit kept at Wat Pho Si Nai)",
+            "https://whc.unesco.org/en/list/575/",
+            "Builder's estimates: the houses, the fence and the trees; their exact places"
+          ]
+        },
+        {
+          "from": -1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ban-chiang",
+            "phase": "bronze"
+          },
+          "caption": "the first bronze spears in the village, and pots with red spirals",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ban_Chiang (settled about 1500 BC; bronze from about 1000 BC; the youngest graves about AD 200; dug in 1974 and 1975; an open pit kept at Wat Pho Si Nai)",
+            "https://whc.unesco.org/en/list/575/",
+            "Builder's estimates: the houses, the furnace and its shed; the pots' places"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ban-chiang",
+            "phase": "lost"
+          },
+          "caption": "nobody here, and all the pots waiting under the grass",
+          "top_m": 17.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ban_Chiang (settled about 1500 BC; bronze from about 1000 BC; the youngest graves about AD 200; dug in 1974 and 1975; an open pit kept at Wat Pho Si Nai)",
+            "Builder's estimates: the trees and the mound"
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ban-chiang",
+            "phase": "now"
+          },
+          "caption": "fly down into the pit: people and their pots, just as they were left",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ban_Chiang (settled about 1500 BC; bronze from about 1000 BC; the youngest graves about AD 200; dug in 1974 and 1975; an open pit kept at Wat Pho Si Nai)",
+            "https://whc.unesco.org/en/list/575/",
+            "Builder's estimates: the pit's place, size and roof; where each grave lies"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citadel-of-the-ho",
+      "outside_city": true,
+      "rank": 1428,
+      "group": "citadel-of-the-ho",
+      "name": "Citadel of the Hồ Dynasty",
+      "category": "fortress",
+      "anchor": [
+        20.078,
+        105.604474
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          906,
+          894
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1397,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "citadel-of-the-ho",
+            "phase": "held"
+          },
+          "caption": "a wall of stones as heavy as elephants, built in three months",
+          "top_m": 20.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_the_H%E1%BB%93_Dynasty (1397; 870.5 by 883.5 m; blocks of 2 by 1 by 0.7 m; the south gate 9.5 m high and 15.17 m deep)",
+            "https://whc.unesco.org/en/list/1358/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the palaces, the fields and the lanes; the towers over the gates; the moat left out"
+          ]
+        },
+        {
+          "from": 1789,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "citadel-of-the-ho",
+            "phase": "now"
+          },
+          "caption": "the palaces gone, and rice growing where the king sat",
+          "top_m": 17.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadel_of_the_H%E1%BB%93_Dynasty (1397; 870.5 by 883.5 m; blocks of 2 by 1 by 0.7 m; the south gate 9.5 m high and 15.17 m deep)",
+            "https://whc.unesco.org/en/list/1358/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year for a slow end; the fields and trees; which stones have fallen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trang-an-hang-ca",
+      "outside_city": true,
+      "rank": 1429,
+      "group": "trang-an-hang-ca",
+      "name": "Hang Cả, Trang An",
+      "category": "Natural wonders",
+      "anchor": [
+        20.22808,
+        105.93091
+      ],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [
+          198,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -90,
+            360,
+            82.4,
+            240
+          ],
+          [
+            300,
+            210,
+            74.0,
+            170
+          ],
+          [
+            480,
+            -90,
+            107.1,
+            120
+          ],
+          [
+            -300,
+            300,
+            81.8,
+            170
+          ],
+          [
+            300,
+            -300,
+            50.4,
+            170
+          ],
+          [
+            510,
+            30,
+            72.2,
+            85
+          ],
+          [
+            150,
+            210,
+            51.6,
+            170
+          ],
+          [
+            420,
+            -150,
+            75.6,
+            120
+          ],
+          [
+            -420,
+            -30,
+            39.6,
+            120
+          ],
+          [
+            0,
+            390,
+            82.8,
+            120
+          ],
+          [
+            -120,
+            -120,
+            34.5,
+            120
+          ],
+          [
+            -210,
+            270,
+            84.1,
+            85
+          ],
+          [
+            270,
+            300,
+            65.2,
+            85
+          ],
+          [
+            510,
+            -30,
+            86.6,
+            60
+          ],
+          [
+            -270,
+            450,
+            43.9,
+            85
+          ],
+          [
+            -330,
+            -60,
+            38.3,
+            85
+          ],
+          [
+            -150,
+            480,
+            61.8,
+            85
+          ],
+          [
+            0,
+            150,
+            30.1,
+            120
+          ],
+          [
+            30,
+            -120,
+            27.6,
+            85
+          ],
+          [
+            480,
+            0,
+            89.5,
+            45
+          ],
+          [
+            -240,
+            300,
+            94.9,
+            60
+          ],
+          [
+            240,
+            240,
+            76.1,
+            60
+          ],
+          [
+            60,
+            210,
+            50.8,
+            60
+          ],
+          [
+            360,
+            210,
+            75.3,
+            60
+          ],
+          [
+            -420,
+            210,
+            35.6,
+            85
+          ],
+          [
+            -180,
+            210,
+            54.2,
+            60
+          ],
+          [
+            360,
+            120,
+            48.7,
+            60
+          ],
+          [
+            -60,
+            450,
+            81.1,
+            60
+          ],
+          [
+            330,
+            270,
+            69.0,
+            60
+          ],
+          [
+            -510,
+            -150,
+            27.5,
+            85
+          ],
+          [
+            -240,
+            -90,
+            25.6,
+            85
+          ],
+          [
+            570,
+            0,
+            31.5,
+            120
+          ],
+          [
+            180,
+            90,
+            30.2,
+            85
+          ],
+          [
+            90,
+            -180,
+            21.3,
+            85
+          ],
+          [
+            450,
+            -150,
+            91.0,
+            45
+          ],
+          [
+            480,
+            -180,
+            62.9,
+            45
+          ],
+          [
+            -120,
+            210,
+            54.0,
+            45
+          ],
+          [
+            180,
+            -420,
+            19.8,
+            85
+          ],
+          [
+            510,
+            120,
+            21.2,
+            85
+          ],
+          [
+            -240,
+            210,
+            59.6,
+            45
+          ],
+          [
+            -210,
+            480,
+            51.4,
+            60
+          ],
+          [
+            240,
+            180,
+            68.1,
+            45
+          ],
+          [
+            420,
+            180,
+            34.9,
+            45
+          ],
+          [
+            -360,
+            -300,
+            24.6,
+            60
+          ],
+          [
+            240,
+            120,
+            46.4,
+            45
+          ],
+          [
+            330,
+            150,
+            63.4,
+            45
+          ],
+          [
+            -30,
+            -120,
+            28.6,
+            45
+          ],
+          [
+            360,
+            -210,
+            47.3,
+            45
+          ],
+          [
+            60,
+            240,
+            52.0,
+            45
+          ],
+          [
+            300,
+            90,
+            35.7,
+            45
+          ],
+          [
+            450,
+            30,
+            36.6,
+            45
+          ],
+          [
+            -330,
+            420,
+            40.6,
+            45
+          ],
+          [
+            -180,
+            -120,
+            34.2,
+            45
+          ],
+          [
+            -90,
+            60,
+            20.9,
+            45
+          ],
+          [
+            -30,
+            -180,
+            21.2,
+            60
+          ],
+          [
+            -60,
+            390,
+            87.3,
+            60
+          ],
+          [
+            -450,
+            300,
+            27.7,
+            60
+          ],
+          [
+            -90,
+            480,
+            68.5,
+            45
+          ],
+          [
+            330,
+            -150,
+            30.8,
+            60
+          ],
+          [
+            420,
+            210,
+            36.7,
+            45
+          ],
+          [
+            510,
+            90,
+            33.2,
+            45
+          ],
+          [
+            360,
+            60,
+            20.0,
+            45
+          ],
+          [
+            390,
+            -30,
+            20.4,
+            60
+          ],
+          [
+            90,
+            90,
+            24.9,
+            60
+          ],
+          [
+            90,
+            -90,
+            21.0,
+            60
+          ],
+          [
+            420,
+            120,
+            21.0,
+            45
+          ],
+          [
+            330,
+            -240,
+            47.1,
+            45
+          ],
+          [
+            -90,
+            0,
+            18.4,
+            45
+          ],
+          [
+            360,
+            -420,
+            21.8,
+            45
+          ],
+          [
+            90,
+            360,
+            43.3,
+            45
+          ],
+          [
+            120,
+            -510,
+            17.5,
+            60
+          ],
+          [
+            -210,
+            210,
+            59.3,
+            45
+          ],
+          [
+            -210,
+            300,
+            93.7,
+            45
+          ],
+          [
+            510,
+            -210,
+            24.6,
+            45
+          ],
+          [
+            -480,
+            0,
+            33.6,
+            45
+          ],
+          [
+            240,
+            300,
+            70.8,
+            45
+          ],
+          [
+            90,
+            240,
+            54.4,
+            45
+          ],
+          [
+            30,
+            -180,
+            23.1,
+            60
+          ],
+          [
+            -480,
+            -210,
+            23.7,
+            60
+          ],
+          [
+            -300,
+            420,
+            45.8,
+            45
+          ],
+          [
+            390,
+            -390,
+            23.1,
+            45
+          ],
+          [
+            0,
+            480,
+            57.1,
+            45
+          ],
+          [
+            -270,
+            330,
+            91.2,
+            45
+          ],
+          [
+            240,
+            210,
+            74.9,
+            45
+          ],
+          [
+            270,
+            60,
+            20.1,
+            45
+          ],
+          [
+            -150,
+            -30,
+            22.6,
+            60
+          ],
+          [
+            360,
+            150,
+            58.4,
+            45
+          ],
+          [
+            -360,
+            -60,
+            40.5,
+            45
+          ],
+          [
+            450,
+            150,
+            19.3,
+            45
+          ],
+          [
+            360,
+            300,
+            46.9,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          20.22808,
+          105.93091
+        ],
+        "rect": [
+          500,
+          500
+        ],
+        "yaw_deg": 130,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded limestone hills round the cave"
+        ]
+      },
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "trang-an-hang-ca",
+            "phase": "wild"
+          },
+          "caption": "a river that goes straight through a hill",
+          "top_m": 61.8,
+          "sources": [
+            "https://www.showcaves.com/ (Hang Ca, the first of Tam Coc's three river caves: about 127 m long, with a low roof)",
+            "https://whc.unesco.org/en/list/1438/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, after the sea had cut the caves; the hill's shape and the cave's width and height"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "trang-an-hang-ca",
+            "phase": "boats"
+          },
+          "caption": "duck! rowing boats go through here, and some rowers use their feet",
+          "top_m": 61.8,
+          "sources": [
+            "https://www.showcaves.com/ (Hang Ca, the first of Tam Coc's three river caves: about 127 m long, with a low roof)",
+            "https://whc.unesco.org/en/list/1438/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year in a span; the boats; the cave's width and height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yen-tu-bronze-pagoda",
+      "outside_city": true,
+      "rank": 1430,
+      "group": "yen-tu-bronze-pagoda",
+      "name": "Bronze Pagoda of Yên Tử",
+      "category": "religious sites",
+      "anchor": [
+        21.160816,
+        106.714895
+      ],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [
+          42,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1062,
+        "shoulder_m": 3,
+        "walled": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            180,
+            -120,
+            950.6,
+            1100
+          ],
+          [
+            1140,
+            420,
+            817.1,
+            800
+          ],
+          [
+            2100,
+            -60,
+            809.1,
+            800
+          ],
+          [
+            -960,
+            900,
+            770.1,
+            800
+          ],
+          [
+            1860,
+            720,
+            772.6,
+            600
+          ],
+          [
+            1200,
+            -240,
+            774.1,
+            600
+          ],
+          [
+            -960,
+            1620,
+            700.3,
+            600
+          ],
+          [
+            -120,
+            60,
+            973.0,
+            450
+          ],
+          [
+            -1860,
+            900,
+            578.2,
+            600
+          ],
+          [
+            -540,
+            420,
+            715.0,
+            450
+          ],
+          [
+            -300,
+            -1020,
+            602.0,
+            340
+          ],
+          [
+            780,
+            60,
+            861.0,
+            450
+          ],
+          [
+            -900,
+            240,
+            595.3,
+            600
+          ],
+          [
+            1560,
+            0,
+            764.5,
+            450
+          ],
+          [
+            2400,
+            540,
+            602.5,
+            340
+          ],
+          [
+            -240,
+            1800,
+            471.6,
+            340
+          ],
+          [
+            2280,
+            960,
+            589.4,
+            340
+          ],
+          [
+            1680,
+            780,
+            816.6,
+            250
+          ],
+          [
+            -480,
+            -1260,
+            507.2,
+            250
+          ],
+          [
+            1140,
+            -660,
+            646.1,
+            250
+          ],
+          [
+            -2280,
+            660,
+            514.6,
+            340
+          ],
+          [
+            -180,
+            -420,
+            872.4,
+            180
+          ],
+          [
+            -360,
+            300,
+            836.0,
+            180
+          ],
+          [
+            -240,
+            -720,
+            674.2,
+            250
+          ],
+          [
+            -1440,
+            240,
+            526.4,
+            250
+          ],
+          [
+            0,
+            -60,
+            1035.8,
+            130
+          ],
+          [
+            -660,
+            2100,
+            423.7,
+            250
+          ],
+          [
+            -360,
+            -1860,
+            416.2,
+            250
+          ],
+          [
+            -180,
+            660,
+            607.8,
+            340
+          ],
+          [
+            1620,
+            -600,
+            570.7,
+            250
+          ],
+          [
+            -1500,
+            720,
+            630.6,
+            180
+          ],
+          [
+            -600,
+            -1620,
+            419.4,
+            250
+          ],
+          [
+            1560,
+            540,
+            769.7,
+            250
+          ],
+          [
+            900,
+            360,
+            857.5,
+            250
+          ],
+          [
+            -960,
+            1440,
+            733.0,
+            250
+          ],
+          [
+            -720,
+            660,
+            780.2,
+            180
+          ],
+          [
+            2160,
+            360,
+            733.5,
+            250
+          ],
+          [
+            -1740,
+            1080,
+            605.8,
+            180
+          ],
+          [
+            -180,
+            180,
+            1008.6,
+            130
+          ],
+          [
+            1080,
+            -480,
+            741.7,
+            180
+          ],
+          [
+            1620,
+            1020,
+            641.8,
+            180
+          ],
+          [
+            -420,
+            1500,
+            471.6,
+            450
+          ],
+          [
+            1200,
+            -900,
+            534.6,
+            180
+          ],
+          [
+            960,
+            -240,
+            808.3,
+            180
+          ],
+          [
+            -540,
+            -600,
+            570.1,
+            180
+          ],
+          [
+            -2400,
+            960,
+            468.0,
+            250
+          ],
+          [
+            -1500,
+            1500,
+            454.3,
+            180
+          ],
+          [
+            60,
+            0,
+            1025.6,
+            130
+          ],
+          [
+            660,
+            -660,
+            681.6,
+            180
+          ],
+          [
+            -240,
+            -240,
+            913.6,
+            130
+          ],
+          [
+            300,
+            -1140,
+            495.3,
+            180
+          ],
+          [
+            660,
+            120,
+            889.8,
+            180
+          ],
+          [
+            -600,
+            -1440,
+            438.9,
+            180
+          ],
+          [
+            -300,
+            -900,
+            655.3,
+            130
+          ],
+          [
+            -1680,
+            1260,
+            521.7,
+            130
+          ],
+          [
+            -720,
+            -1020,
+            448.5,
+            180
+          ],
+          [
+            -180,
+            -600,
+            759.6,
+            90
+          ],
+          [
+            -240,
+            120,
+            1002.2,
+            130
+          ],
+          [
+            60,
+            -180,
+            989.5,
+            130
+          ],
+          [
+            -360,
+            -480,
+            715.4,
+            130
+          ],
+          [
+            2160,
+            900,
+            649.7,
+            180
+          ],
+          [
+            1620,
+            -420,
+            636.4,
+            180
+          ],
+          [
+            780,
+            -240,
+            816.4,
+            130
+          ],
+          [
+            -1320,
+            360,
+            557.1,
+            180
+          ],
+          [
+            -480,
+            1920,
+            431.1,
+            130
+          ],
+          [
+            -2220,
+            960,
+            525.2,
+            180
+          ],
+          [
+            -2580,
+            720,
+            445.9,
+            180
+          ],
+          [
+            -1560,
+            540,
+            520.6,
+            180
+          ],
+          [
+            780,
+            240,
+            883.1,
+            130
+          ],
+          [
+            -240,
+            -540,
+            784.1,
+            90
+          ],
+          [
+            600,
+            -540,
+            760.2,
+            130
+          ],
+          [
+            2400,
+            -720,
+            517.1,
+            250
+          ],
+          [
+            -840,
+            2160,
+            401.2,
+            180
+          ],
+          [
+            1380,
+            540,
+            795.7,
+            180
+          ],
+          [
+            -240,
+            540,
+            654.2,
+            180
+          ],
+          [
+            480,
+            120,
+            888.6,
+            130
+          ],
+          [
+            60,
+            900,
+            529.7,
+            130
+          ],
+          [
+            -300,
+            240,
+            893.6,
+            90
+          ],
+          [
+            -780,
+            -240,
+            527.0,
+            180
+          ],
+          [
+            2160,
+            -240,
+            826.4,
+            90
+          ],
+          [
+            -1380,
+            1560,
+            509.6,
+            130
+          ],
+          [
+            1200,
+            -1140,
+            495.7,
+            130
+          ],
+          [
+            -1380,
+            660,
+            631.6,
+            130
+          ],
+          [
+            -2520,
+            120,
+            435.1,
+            340
+          ],
+          [
+            0,
+            0,
+            1060.0,
+            65
+          ],
+          [
+            -1140,
+            1380,
+            692.2,
+            90
+          ],
+          [
+            -1080,
+            2160,
+            384.7,
+            180
+          ],
+          [
+            1500,
+            960,
+            639.5,
+            90
+          ],
+          [
+            1080,
+            540,
+            845.4,
+            90
+          ],
+          [
+            300,
+            -540,
+            841.4,
+            130
+          ],
+          [
+            1140,
+            -120,
+            800.8,
+            180
+          ],
+          [
+            1380,
+            -60,
+            787.8,
+            180
+          ],
+          [
+            2640,
+            -600,
+            502.1,
+            180
+          ],
+          [
+            -360,
+            2040,
+            404.4,
+            130
+          ],
+          [
+            180,
+            60,
+            980.0,
+            45
+          ],
+          [
+            2400,
+            360,
+            637.8,
+            130
+          ],
+          [
+            2580,
+            840,
+            487.3,
+            130
+          ],
+          [
+            -240,
+            0,
+            981.1,
+            90
+          ],
+          [
+            -1500,
+            1800,
+            406.3,
+            180
+          ],
+          [
+            600,
+            0,
+            888.4,
+            130
+          ],
+          [
+            -720,
+            -660,
+            468.8,
+            130
+          ],
+          [
+            -480,
+            -840,
+            511.4,
+            130
+          ],
+          [
+            1680,
+            -240,
+            735.9,
+            130
+          ],
+          [
+            -1440,
+            1380,
+            482.5,
+            130
+          ],
+          [
+            -840,
+            840,
+            798.8,
+            90
+          ],
+          [
+            2700,
+            -360,
+            533.0,
+            130
+          ],
+          [
+            -1680,
+            960,
+            598.7,
+            130
+          ],
+          [
+            -480,
+            1800,
+            467.9,
+            130
+          ],
+          [
+            -960,
+            420,
+            628.6,
+            180
+          ],
+          [
+            2220,
+            600,
+            635.9,
+            180
+          ],
+          [
+            -600,
+            540,
+            739.8,
+            90
+          ],
+          [
+            -600,
+            -960,
+            466.8,
+            90
+          ],
+          [
+            -540,
+            -1800,
+            397.8,
+            130
+          ],
+          [
+            -780,
+            2040,
+            450.6,
+            130
+          ],
+          [
+            2700,
+            420,
+            499.5,
+            130
+          ],
+          [
+            -240,
+            -120,
+            944.0,
+            90
+          ],
+          [
+            2160,
+            -780,
+            515.1,
+            180
+          ],
+          [
+            1200,
+            600,
+            833.7,
+            90
+          ],
+          [
+            -360,
+            660,
+            634.2,
+            130
+          ],
+          [
+            -180,
+            -1260,
+            462.1,
+            130
+          ],
+          [
+            2100,
+            1260,
+            463.8,
+            130
+          ],
+          [
+            -2580,
+            540,
+            430.6,
+            250
+          ],
+          [
+            -420,
+            -600,
+            624.8,
+            90
+          ],
+          [
+            -1800,
+            960,
+            619.5,
+            90
+          ],
+          [
+            480,
+            -540,
+            796.2,
+            130
+          ],
+          [
+            -60,
+            0,
+            1025.0,
+            65
+          ],
+          [
+            840,
+            -360,
+            743.3,
+            90
+          ],
+          [
+            1140,
+            -360,
+            787.6,
+            90
+          ],
+          [
+            -1800,
+            1560,
+            416.3,
+            130
+          ],
+          [
+            -60,
+            60,
+            1002.6,
+            65
+          ],
+          [
+            1500,
+            1140,
+            509.3,
+            90
+          ],
+          [
+            1920,
+            -240,
+            784.7,
+            90
+          ],
+          [
+            1560,
+            -360,
+            682.9,
+            90
+          ],
+          [
+            1020,
+            480,
+            848.3,
+            130
+          ],
+          [
+            -2340,
+            840,
+            502.4,
+            130
+          ],
+          [
+            -360,
+            -360,
+            743.4,
+            65
+          ],
+          [
+            1920,
+            1080,
+            616.0,
+            90
+          ],
+          [
+            -300,
+            -60,
+            936.6,
+            65
+          ],
+          [
+            2580,
+            -360,
+            586.1,
+            130
+          ],
+          [
+            2580,
+            -240,
+            621.7,
+            130
+          ],
+          [
+            -600,
+            2280,
+            374.9,
+            130
+          ],
+          [
+            -780,
+            780,
+            778.6,
+            90
+          ],
+          [
+            -1860,
+            1020,
+            605.3,
+            130
+          ],
+          [
+            1800,
+            -600,
+            574.6,
+            130
+          ],
+          [
+            -1200,
+            420,
+            598.2,
+            130
+          ],
+          [
+            960,
+            -600,
+            630.7,
+            90
+          ],
+          [
+            -300,
+            -1320,
+            452.3,
+            130
+          ],
+          [
+            -240,
+            -360,
+            873.3,
+            65
+          ],
+          [
+            -720,
+            -1560,
+            421.2,
+            90
+          ],
+          [
+            -1620,
+            1380,
+            445.7,
+            90
+          ],
+          [
+            -1380,
+            540,
+            565.7,
+            90
+          ],
+          [
+            -360,
+            180,
+            858.9,
+            65
+          ],
+          [
+            2580,
+            -540,
+            527.6,
+            130
+          ],
+          [
+            2640,
+            360,
+            528.9,
+            130
+          ],
+          [
+            1560,
+            960,
+            676.4,
+            65
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          21.160816,
+          106.714895
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded sides of the mountain"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1690,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yen-tu-bronze-pagoda",
+            "phase": "shrine"
+          },
+          "caption": "a bronze house for the Buddha, as big as a cupboard, on top of a mountain",
+          "top_m": 5.2,
+          "sources": [
+            "https://vinwonders.com/ (the Bronze Pagoda: 4.6 by 3.6 m and 3.35 m high, 70 tonnes, on the summit at 1,068 m; a small bronze shrine first, its roof blown off in a storm of 1740)",
+            "https://whc.unesco.org/document/222043 (the shrine rebuilt in concrete in 1930; the bronze one of 2007)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year in the 17th century; the shrine's shape and size"
+          ]
+        },
+        {
+          "from": 1740,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "yen-tu-bronze-pagoda",
+            "phase": "bare"
+          },
+          "caption": "a storm took the roof, and then somebody took the rest",
+          "top_m": 5.2,
+          "sources": [
+            "https://vinwonders.com/ (the Bronze Pagoda: 4.6 by 3.6 m and 3.35 m high, 70 tonnes, on the summit at 1,068 m; a small bronze shrine first, its roof blown off in a storm of 1740)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: what was left on the rock"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yen-tu-bronze-pagoda",
+            "phase": "concrete"
+          },
+          "caption": "a new one, in concrete this time, which doesn't blow away",
+          "top_m": 5.7,
+          "sources": [
+            "https://whc.unesco.org/document/222043 (the shrine rebuilt in concrete in 1930; the bronze one of 2007)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: its shape and size"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "yen-tu-bronze-pagoda",
+            "phase": "bronze"
+          },
+          "caption": "seventy tonnes of bronze, and people rub it with coins for luck",
+          "top_m": 6.5,
+          "sources": [
+            "https://vinwonders.com/ (the Bronze Pagoda: 4.6 by 3.6 m and 3.35 m high, 70 tonnes, on the summit at 1,068 m; a small bronze shrine first, its roof blown off in a storm of 1740)",
+            "https://whc.unesco.org/document/222043 (the shrine rebuilt in concrete in 1930; the bronze one of 2007)",
+            "https://whc.unesco.org/en/list/1732/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the bell, the gong and the rail; the rocks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ha-long-fighting-cocks",
+      "outside_city": true,
+      "rank": 1431,
+      "group": "ha-long-fighting-cocks",
+      "name": "Fighting Cocks Rocks, Hạ Long Bay",
+      "category": "Natural wonders",
+      "anchor": [
+        20.890498,
+        107.02622
+      ],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [
+          38,
+          12
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ha-long-fighting-cocks",
+            "phase": "now"
+          },
+          "caption": "two stone chickens having a fight, or a kiss",
+          "top_m": 12.4,
+          "sources": [
+            "https://vinwonders.com/ (the Fighting Cocks: two rocks more than 10 m high, about 5 km from Bai Chay)",
+            "https://whc.unesco.org/en/list/672/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the sea came up round them; the rocks' shapes and the gap between them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "son-doong",
+      "outside_city": true,
+      "rank": 1432,
+      "group": "son-doong",
+      "name": "Hang Sơn Đoòng",
+      "category": "Natural wonders",
+      "anchor": [
+        17.456944,
+        106.2875
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          410,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            720,
+            60,
+            674.7,
+            340
+          ],
+          [
+            540,
+            -420,
+            639.1,
+            340
+          ],
+          [
+            -660,
+            -900,
+            672.2,
+            340
+          ],
+          [
+            480,
+            180,
+            630.0,
+            340
+          ],
+          [
+            660,
+            -840,
+            590.5,
+            340
+          ],
+          [
+            -840,
+            480,
+            592.6,
+            340
+          ],
+          [
+            -480,
+            1020,
+            600.4,
+            340
+          ],
+          [
+            240,
+            480,
+            576.7,
+            340
+          ],
+          [
+            900,
+            -540,
+            572.7,
+            340
+          ],
+          [
+            -540,
+            120,
+            572.0,
+            340
+          ],
+          [
+            480,
+            -180,
+            603.9,
+            340
+          ],
+          [
+            960,
+            0,
+            609.9,
+            240
+          ],
+          [
+            -420,
+            -1020,
+            589.4,
+            340
+          ],
+          [
+            -1080,
+            -660,
+            589.1,
+            240
+          ],
+          [
+            480,
+            -1020,
+            565.1,
+            240
+          ],
+          [
+            -360,
+            -600,
+            547.0,
+            240
+          ],
+          [
+            -1020,
+            540,
+            611.1,
+            170
+          ],
+          [
+            -300,
+            -180,
+            563.4,
+            170
+          ],
+          [
+            -540,
+            480,
+            579.1,
+            170
+          ],
+          [
+            900,
+            900,
+            550.7,
+            170
+          ],
+          [
+            720,
+            180,
+            678.5,
+            170
+          ],
+          [
+            -780,
+            180,
+            574.2,
+            170
+          ],
+          [
+            780,
+            -240,
+            564.6,
+            170
+          ],
+          [
+            1020,
+            -780,
+            520.6,
+            240
+          ],
+          [
+            300,
+            780,
+            550.1,
+            170
+          ],
+          [
+            -1140,
+            -480,
+            564.6,
+            240
+          ],
+          [
+            -360,
+            1200,
+            564.0,
+            170
+          ],
+          [
+            480,
+            -780,
+            573.7,
+            170
+          ],
+          [
+            600,
+            300,
+            642.5,
+            120
+          ],
+          [
+            180,
+            240,
+            561.0,
+            170
+          ],
+          [
+            -960,
+            -780,
+            574.5,
+            240
+          ],
+          [
+            780,
+            960,
+            534.6,
+            170
+          ],
+          [
+            420,
+            -300,
+            648.0,
+            120
+          ],
+          [
+            -360,
+            300,
+            543.6,
+            170
+          ],
+          [
+            -1020,
+            720,
+            532.8,
+            170
+          ],
+          [
+            720,
+            -420,
+            600.6,
+            170
+          ],
+          [
+            840,
+            120,
+            671.5,
+            120
+          ],
+          [
+            1020,
+            840,
+            533.4,
+            120
+          ],
+          [
+            -480,
+            -420,
+            530.0,
+            170
+          ],
+          [
+            480,
+            360,
+            598.8,
+            170
+          ],
+          [
+            180,
+            720,
+            543.2,
+            170
+          ],
+          [
+            540,
+            60,
+            656.3,
+            120
+          ],
+          [
+            -360,
+            -60,
+            545.5,
+            170
+          ],
+          [
+            1200,
+            -240,
+            494.4,
+            120
+          ],
+          [
+            -720,
+            540,
+            590.9,
+            120
+          ],
+          [
+            840,
+            -900,
+            559.2,
+            120
+          ],
+          [
+            -720,
+            0,
+            552.5,
+            120
+          ],
+          [
+            -900,
+            420,
+            610.9,
+            120
+          ],
+          [
+            120,
+            360,
+            568.5,
+            120
+          ],
+          [
+            540,
+            -720,
+            592.2,
+            120
+          ],
+          [
+            -540,
+            -1200,
+            561.0,
+            120
+          ],
+          [
+            -840,
+            60,
+            537.2,
+            120
+          ],
+          [
+            240,
+            1020,
+            523.0,
+            85
+          ],
+          [
+            780,
+            -120,
+            598.9,
+            120
+          ],
+          [
+            900,
+            240,
+            545.8,
+            85
+          ],
+          [
+            -660,
+            480,
+            589.6,
+            120
+          ],
+          [
+            240,
+            120,
+            554.5,
+            85
+          ],
+          [
+            -360,
+            -300,
+            527.3,
+            170
+          ],
+          [
+            360,
+            660,
+            543.2,
+            120
+          ],
+          [
+            -600,
+            -180,
+            522.8,
+            170
+          ],
+          [
+            1080,
+            -660,
+            531.8,
+            120
+          ],
+          [
+            -240,
+            -780,
+            535.2,
+            85
+          ],
+          [
+            1200,
+            420,
+            495.0,
+            120
+          ],
+          [
+            420,
+            -660,
+            534.7,
+            120
+          ],
+          [
+            -1140,
+            600,
+            532.4,
+            85
+          ],
+          [
+            -360,
+            780,
+            525.5,
+            120
+          ],
+          [
+            900,
+            -1020,
+            488.7,
+            120
+          ],
+          [
+            1200,
+            -600,
+            478.5,
+            120
+          ],
+          [
+            840,
+            240,
+            598.2,
+            45
+          ],
+          [
+            -960,
+            -960,
+            551.6,
+            120
+          ],
+          [
+            960,
+            180,
+            543.0,
+            85
+          ],
+          [
+            720,
+            1140,
+            497.9,
+            120
+          ],
+          [
+            420,
+            -420,
+            627.8,
+            85
+          ],
+          [
+            420,
+            -1080,
+            564.8,
+            85
+          ],
+          [
+            360,
+            120,
+            607.1,
+            120
+          ],
+          [
+            -420,
+            840,
+            561.1,
+            85
+          ],
+          [
+            -840,
+            300,
+            568.9,
+            85
+          ],
+          [
+            1140,
+            -180,
+            488.2,
+            120
+          ],
+          [
+            -960,
+            420,
+            613.3,
+            85
+          ],
+          [
+            -660,
+            -1200,
+            542.1,
+            85
+          ],
+          [
+            360,
+            -840,
+            524.5,
+            45
+          ],
+          [
+            -240,
+            1200,
+            530.1,
+            45
+          ],
+          [
+            -540,
+            -360,
+            537.6,
+            85
+          ],
+          [
+            1080,
+            780,
+            511.2,
+            120
+          ],
+          [
+            -240,
+            1260,
+            510.6,
+            45
+          ],
+          [
+            -300,
+            1320,
+            496.6,
+            120
+          ],
+          [
+            1200,
+            -480,
+            475.8,
+            120
+          ],
+          [
+            -960,
+            660,
+            556.8,
+            85
+          ],
+          [
+            840,
+            1080,
+            508.5,
+            85
+          ],
+          [
+            240,
+            0,
+            520.5,
+            45
+          ],
+          [
+            -600,
+            -1140,
+            580.9,
+            85
+          ],
+          [
+            600,
+            240,
+            652.4,
+            85
+          ],
+          [
+            420,
+            -360,
+            645.3,
+            85
+          ],
+          [
+            360,
+            -600,
+            540.1,
+            45
+          ],
+          [
+            900,
+            60,
+            644.3,
+            85
+          ],
+          [
+            960,
+            -900,
+            509.7,
+            120
+          ],
+          [
+            -240,
+            -720,
+            537.7,
+            45
+          ],
+          [
+            -420,
+            60,
+            568.3,
+            85
+          ],
+          [
+            720,
+            -1140,
+            485.2,
+            120
+          ],
+          [
+            -300,
+            240,
+            542.3,
+            120
+          ],
+          [
+            -240,
+            -900,
+            550.0,
+            45
+          ],
+          [
+            1260,
+            -360,
+            471.1,
+            120
+          ],
+          [
+            600,
+            120,
+            656.4,
+            170
+          ],
+          [
+            -240,
+            -600,
+            537.0,
+            85
+          ],
+          [
+            300,
+            960,
+            508.2,
+            85
+          ],
+          [
+            -660,
+            360,
+            557.9,
+            85
+          ],
+          [
+            -540,
+            900,
+            583.0,
+            85
+          ],
+          [
+            -720,
+            1140,
+            506.8,
+            85
+          ],
+          [
+            -480,
+            360,
+            538.1,
+            120
+          ],
+          [
+            -180,
+            -480,
+            512.1,
+            85
+          ],
+          [
+            -1140,
+            540,
+            539.8,
+            85
+          ],
+          [
+            780,
+            -840,
+            585.2,
+            45
+          ],
+          [
+            840,
+            300,
+            520.7,
+            85
+          ],
+          [
+            -300,
+            1140,
+            568.3,
+            45
+          ],
+          [
+            780,
+            -900,
+            580.6,
+            45
+          ],
+          [
+            1140,
+            60,
+            506.9,
+            45
+          ],
+          [
+            -840,
+            -660,
+            542.4,
+            85
+          ],
+          [
+            -240,
+            -840,
+            536.5,
+            45
+          ],
+          [
+            -1020,
+            480,
+            615.3,
+            85
+          ],
+          [
+            840,
+            0,
+            636.1,
+            85
+          ],
+          [
+            360,
+            -540,
+            552.6,
+            45
+          ],
+          [
+            780,
+            -480,
+            594.8,
+            85
+          ],
+          [
+            -600,
+            -300,
+            524.8,
+            45
+          ],
+          [
+            1140,
+            120,
+            489.0,
+            45
+          ],
+          [
+            780,
+            1080,
+            513.4,
+            85
+          ],
+          [
+            780,
+            -1080,
+            494.6,
+            120
+          ],
+          [
+            780,
+            120,
+            687.3,
+            85
+          ],
+          [
+            720,
+            360,
+            511.1,
+            45
+          ],
+          [
+            -540,
+            960,
+            601.6,
+            85
+          ],
+          [
+            660,
+            -480,
+            611.3,
+            85
+          ],
+          [
+            -780,
+            600,
+            588.6,
+            45
+          ],
+          [
+            240,
+            180,
+            565.2,
+            85
+          ],
+          [
+            -780,
+            1080,
+            495.6,
+            85
+          ],
+          [
+            -300,
+            300,
+            556.8,
+            45
+          ],
+          [
+            360,
+            -1140,
+            512.8,
+            45
+          ],
+          [
+            -600,
+            -1080,
+            604.3,
+            45
+          ],
+          [
+            -360,
+            1140,
+            573.9,
+            120
+          ],
+          [
+            60,
+            300,
+            543.0,
+            45
+          ],
+          [
+            900,
+            1020,
+            518.3,
+            85
+          ],
+          [
+            -180,
+            -540,
+            516.2,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          17.456944,
+          106.2875
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest of the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "son-doong",
+            "phase": "wild"
+          },
+          "caption": "a cave with its own river, its own forest and its own clouds",
+          "top_m": 178.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/S%C6%A1n_%C4%90o%C3%B2ng (a passage up to 200 m high and 150 m wide; two places where the roof fell in, with forest under them; stalagmites up to 80 m; found by Ho Khanh in 1990, surveyed in 2009, visitors from 2013)",
+            "https://whc.unesco.org/en/list/951/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: one stretch of the passage drawn in a hill of its own, open at both ends; its bends; where the stalagmites stand"
+          ]
+        },
+        {
+          "from": 2013,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "son-doong",
+            "phase": "camp"
+          },
+          "caption": "tents on the sand, as small as sweets; fly up through the hole",
+          "top_m": 178.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/S%C6%A1n_%C4%90o%C3%B2ng (a passage up to 200 m high and 150 m wide; two places where the roof fell in, with forest under them; stalagmites up to 80 m; found by Ho Khanh in 1990, surveyed in 2009, visitors from 2013)",
+            "https://whc.unesco.org/en/list/951/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: one stretch of the passage drawn in a hill of its own, open at both ends; the camp"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -59,12 +59,13 @@ SERIF_ZIP = "https://github.com/adobe-fonts/source-serif/releases/download/4.005
 SERIF_DIR = "source-serif-4.005_Desktop"
 
 # What the UI can draw: U+0020..007E, U+00A0..00FF (Latin-1, with ° × ·), U+0100..017F,
-# Hawaiian ʻokina, Vietnamese letters (U+1EA0..1EF9), en and em dash, single and double quotes, ellipsis, minus.
+# Hawaiian ʻokina, Vietnamese letters (Ơ, Ư and U+1EA0..1EF9), en and em dash, single and double quotes, ellipsis, minus.
 UNICODES = (
     list(range(0x20, 0x7F))
     + list(range(0xA0, 0x100))
     + list(range(0x100, 0x180))
     + list(range(0x1EA0, 0x1EFA))
+    + [0x01A0, 0x01A1, 0x01AF, 0x01B0]
     + [0x02BB, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026, 0x2212]
 )
 
@@ -236,7 +237,7 @@ def main() -> None:
         lines.append(f"subset  {sha256(subset_bytes)}  {len(subset_bytes):>7,} bytes  {f.out}")
         print(f"wrote {f.out}: {len(subset_bytes):,} bytes")
     lines.append("")
-    lines.append(f"glyph set: {len(UNICODES)} code points, U+0020..007E U+00A0..017F U+1EA0..1EF9 U+02BB U+2013 U+2014 U+2018 U+2019 U+201C U+201D U+2026 U+2212")
+    lines.append(f"glyph set: {len(UNICODES)} code points, U+0020..007E U+00A0..017F U+01A0 U+01A1 U+01AF U+01B0 U+1EA0..1EF9 U+02BB U+2013 U+2014 U+2018 U+2019 U+201C U+201D U+2026 U+2212")
     for out, source, member in LICENCES:
         (OUT_DIR / out).write_bytes(member_bytes(got, source, member))
         print(f"wrote {out}")

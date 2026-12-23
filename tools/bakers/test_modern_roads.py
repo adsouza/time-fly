@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 45_090
+    assert len(tiles) == len(pins) == 45_351
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -186,6 +186,7 @@ def test_model_streets_in_shipped_packs():
         "manas-mathanguri",
         "adams-peak",
         "sinharaja-giant-tree",
+        "yen-tu-bronze-pagoda",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"
@@ -198,8 +199,14 @@ def test_model_streets_in_shipped_packs():
             missing.add(site["id"])
             if site["id"] in paths:
                 assert _nearby_street(index, lon, lat, path=True), site["id"]
-    # The last has no way to it but the river.
-    assert missing == paths | {"garzweiler-ii", "sefar-great-god", "pusharo-petroglyphs"}
+    # These have no mapped way to them: by river, by sea, and through the jungle.
+    assert missing == paths | {
+        "garzweiler-ii",
+        "sefar-great-god",
+        "pusharo-petroglyphs",
+        "ha-long-fighting-cocks",
+        "son-doong",
+    }
 
 
 def test_fringe_grid_needs_length_and_perpendicular_support():

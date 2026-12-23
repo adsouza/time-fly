@@ -290,7 +290,12 @@ impl Site<'_> {
     }
 
     /// Forest trees taller than the ruins under them, over `[x, z, l, w]` where `lo` gives ground.
-    fn jungle(&mut self, at: [f32; 4], n: usize, lo: impl Fn(Vec2) -> Option<f32>) {
+    pub(in crate::world) fn jungle(
+        &mut self,
+        at: [f32; 4],
+        n: usize,
+        lo: impl Fn(Vec2) -> Option<f32>,
+    ) {
         let [x, z, l, w] = at;
         let trees: Vec<_> = (0..n)
             .filter_map(|i| {
@@ -314,7 +319,14 @@ impl Site<'_> {
     }
 
     /// A flat carved gable or rail end that is seen from both sides, `deep` thick.
-    fn crest(&mut self, c: Colour, at: Vec3, out: Vec2, outline: &[Vec2], deep: f32) {
+    pub(in crate::world) fn crest(
+        &mut self,
+        c: Colour,
+        at: Vec3,
+        out: Vec2,
+        outline: &[Vec2],
+        deep: f32,
+    ) {
         self.relief(c, at, out, outline, 0.5 * deep);
         let back: Vec<_> = outline.iter().map(|p| Vec2::new(-p.x, p.y)).collect();
         self.relief(c, at, -out, &back, 0.5 * deep);

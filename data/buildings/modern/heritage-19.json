@@ -1,0 +1,111 @@
+[
+  {
+    "id": "ayutthaya",
+    "center": [
+      14.3495,
+      100.5502
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "wat-phra-si-sanphet",
+      "wat-chaiwatthanaram"
+    ]
+  },
+  {
+    "id": "sukhothai",
+    "center": [
+      17.017,
+      99.7036
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sukhothai-wat-mahathat"
+    ]
+  },
+  {
+    "id": "nakhon-si-thammarat",
+    "center": [
+      8.4112,
+      99.9662
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "wat-phra-mahathat-nakhon"
+    ]
+  },
+  {
+    "id": "ban-chiang",
+    "center": [
+      17.4069,
+      103.2414
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ban-chiang"
+    ]
+  },
+  {
+    "id": "citadel-of-the-ho",
+    "center": [
+      20.078,
+      105.6045
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "citadel-of-the-ho"
+    ]
+  },
+  {
+    "id": "trang-an",
+    "center": [
+      20.2281,
+      105.9309
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "trang-an-hang-ca"
+    ]
+  },
+  {
+    "id": "yen-tu",
+    "center": [
+      21.1608,
+      106.7149
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "yen-tu-bronze-pagoda"
+    ]
+  },
+  {
+    "id": "ha-long",
+    "center": [
+      20.8905,
+      107.0262
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ha-long-fighting-cocks"
+    ]
+  },
+  {
+    "id": "son-doong",
+    "center": [
+      17.4569,
+      106.2875
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "son-doong"
+    ]
+  }
+]

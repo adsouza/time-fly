@@ -11,6 +11,6 @@ source  549fdb8f9a682bd06944298621404969f6de77c2e422ff3b8244a1dcd6a0c425  https:
 subset  09f56168c3a01fd1a6aaa6426bfdb6dd8d4e4bfd86ecff16fdcd62c52ed72d3d   33,380 bytes  AtkinsonHyperlegibleNext-Regular.subset.ttf
 subset  de43244e233f9c0473f3eef4a51452ab73ec3a1a44a8e21ab33a3e93c6581845   33,912 bytes  AtkinsonHyperlegibleNext-Bold.subset.ttf
 subset  f7298ea0b30806cf05ec8769c38b93a916f5e0ee589ca27eb59eec723a57e91d   23,044 bytes  AtkinsonHyperlegibleMono-Regular.subset.ttf
-subset  158b122296be7eec0bccc67953a150b367895c75c529134e40a7d977dc7bf9f4   58,092 bytes  SourceSerif4-Regular.subset.ttf
+subset  b664308ed8a817b5ae1b07954cd426f7f091d165ce68f58fb370535089944af0   57,892 bytes  SourceSerif4-Regular.subset.ttf
 
-glyph set: 418 code points, U+0020..007E U+00A0..017F U+1EA0..1EF9 U+02BB U+2013 U+2014 U+2018 U+2019 U+201C U+201D U+2026 U+2212
+glyph set: 422 code points, U+0020..007E U+00A0..017F U+01A0 U+01A1 U+01AF U+01B0 U+1EA0..1EF9 U+02BB U+2013 U+2014 U+2018 U+2019 U+201C U+201D U+2026 U+2212

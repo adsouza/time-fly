@@ -1136,3 +1136,10 @@ memorial at Choeung Ek. The models are in
 [`world/khmer_cham/`](../../crates/timefly_landmarks/src/world/khmer_cham/mod.rs). Raised ground shapes Preah Vihear's
 cliff, Vat Phou's mountain and the hills round My Son. Vat Phou's hillside is part of its model. The cave at the Plain of
 Jars is a room to fly into, and out of through its roof.
+
+**Siam and Vietnam (ranks 1423 to 1432)** is the nineteenth group: two temples at Ayutthaya, Wat Mahathat at Sukhothai,
+Wat Phra Mahathat at Nakhon Si Thammarat, Ban Chiang's graves, the Citadel of the Hồ, a river cave at Trang An, the bronze
+pagoda of Yên Tử, the Fighting Cocks in Hạ Long Bay and Hang Sơn Đoòng. The models are in
+[`world/siam_viet/`](../../crates/timefly_landmarks/src/world/siam_viet/mod.rs). Raised ground shapes Yên Tử's mountain and
+the limestone hills round both caves. Hang Cả and Sơn Đoòng are caves to fly through, each in a hill that is part of its
+model.

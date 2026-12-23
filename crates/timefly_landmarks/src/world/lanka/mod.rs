@@ -49,7 +49,7 @@ const WATER: Colour = [66, 112, 108];
 
 impl Site<'_> {
     /// A Buddha standing with his arms crossed or lowered, looking along `way`.
-    fn standing(&mut self, c: Colour, p: Vec2, way: Vec2, lo: f32, h: f32) {
+    pub(in crate::world) fn standing(&mut self, c: Colour, p: Vec2, way: Vec2, lo: f32, h: f32) {
         self.placed(p, way.to_angle(), |s| {
             s.taper(
                 c,
