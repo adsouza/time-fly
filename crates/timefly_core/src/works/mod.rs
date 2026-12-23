@@ -1031,7 +1031,7 @@ mod tests {
         assert!(works.reserved(0.0, 0.0));
         assert!(works.reserved(0.0, 12.5 + canals::BANK_M - 0.5));
         assert!(!works.reserved(0.0, 12.5 + canals::BANK_M + 0.5));
-        // A surveyed house may stand on the quay, up to the water and a little over it.
+        // A surveyed house may stand on the quay, up to the water.
         assert!(!works.reserved_ashore(0.0, 0.0));
         let house = |z: f64| (DVec2::new(0.0, z), DVec2::X, DVec2::splat(6.0));
         for (z, over_m, meets) in [

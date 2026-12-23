@@ -1060,7 +1060,7 @@ fn blocked(
     let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
     let half = DVec2::from(f.half);
     let bank_m = if mapped {
-        -MAPPED_OVER_CANAL_M
+        MAPPED_QUAY_M
     } else {
         timefly_core::landmarks::canals::BANK_M
     };
@@ -1084,8 +1084,7 @@ fn trim_to_quay(
     f: &mut timefly_core::settlement::OrientedRect,
 ) {
     let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
-    let over =
-        |centre: DVec2, half: DVec2| works.within_canal(centre, axis, half, -MAPPED_OVER_CANAL_M);
+    let over = |centre: DVec2, half: DVec2| works.within_canal(centre, axis, half, MAPPED_QUAY_M);
     let (centre, half) = (DVec2::from(f.centre), DVec2::from(f.half));
     if !over(centre, half) {
         return;
@@ -1112,9 +1111,10 @@ fn trim_to_quay(
     }
 }
 
-/// How far (m) a surveyed house may reach over a canal's drawn water: its quay wall stands in
-/// the canal, and a surveyed outline boxed to a rectangle overshoots it by a little.
-const MAPPED_OVER_CANAL_M: f64 = 2.0;
+/// How far (m) a surveyed house stands clear of a canal's drawn water: its wall rises from the
+/// quay's edge, never from the water (Tony's note on Venice's rio, 2026-12-23: two metres over
+/// it showed).
+const MAPPED_QUAY_M: f64 = 0.3;
 
 /// Small downward embed (m) so rooftop water tank legs never show a gap above the roof deck.
 const ROOF_TANK_EMBED_M: f32 = 0.05;
@@ -3788,12 +3788,13 @@ mod stream_tests {
             trim_to_quay(&works, &mut f);
             (f.centre, f.half)
         };
-        assert_eq!(trimmed(18.5, [6., 6.]), ([0., 18.5], [6., 6.]));
-        let (centre, half) = trimmed(15., [6., 8.]);
+        assert_eq!(trimmed(19., [6., 6.]), ([0., 19.], [6., 6.]));
+        let (centre, half) = trimmed(17., [6., 8.]);
         assert_eq!(half[0], 6.);
-        assert!((half[1] - 6.).abs() < 0.51 && centre[1] > 16.4, "{half:?}");
+        let wall = centre[1] - half[1];
+        assert!((12.5..13.9).contains(&wall), "{wall} m from mid-canal");
         assert!(
-            (centre[1] + half[1] - 23.).abs() < 1e-9,
+            (centre[1] + half[1] - 25.).abs() < 1e-9,
             "its far wall moved"
         );
         assert_eq!(trimmed(0., [6., 30.]), ([0., 0.], [6., 30.]));

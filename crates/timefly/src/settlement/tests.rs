@@ -1830,6 +1830,13 @@ fn venices_surveyed_houses_stand_by_their_canals() {
             Band::Mapped,
             "a house made up between the real ones"
         );
+        let f = &b.building.footprint;
+        let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
+        let (centre, half) = (DVec2::from(f.centre), DVec2::from(f.half));
+        assert!(
+            !source.works.within_canal(centre, axis, half, 0.0),
+            "a house over the water at {centre}"
+        );
         real += 1;
         plastered += usize::from(source.kits.family(b.kit).id == venice::FAMILY);
     }
