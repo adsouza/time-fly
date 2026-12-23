@@ -937,32 +937,7 @@ impl Inputs {
             .source
             .works
             .island_ground_m((outline.min + outline.max) * 0.5);
-        if outline.on_landmark(batch.source)
-            || island_m.is_none() && afloat(&batch.source.grid, form, batch.year, &outline)
-        {
-            return;
-        }
-        if row.min_height < 6.0
-            && batch.source.rails.as_ref().is_some_and(|r| {
-                r.overlaps_footprint(
-                    ((outline.min + outline.max) * 0.5).to_array(),
-                    ((outline.max - outline.min) * 0.5).to_array(),
-                    0.0,
-                )
-            })
-        {
-            return;
-        }
-        // In the present day, heightless generic OHM outlines fall back to 4-6 m and block real
-        // Overture / mapped skyline skyscrapers underneath them (e.g. FiDi and Midtown Manhattan).
-        // Ellis Island's halls have no newer outlines, so there they stay.
-        if batch.layer == Layer::Buildings
-            && island_m.is_none()
-            && batch.source.grid.spec.snapshot.0 <= 0.5
-            && self.has_modern()
-            && form == 0
-            && row.height <= row.min_height
-        {
+        if self.crowded_out(batch, row, form, &outline, island_m.is_some()) {
             return;
         }
         let quay_m = (!site.point && island_m.is_none())
@@ -999,6 +974,43 @@ impl Inputs {
             let solid = batch.solid(row, site, outline, footing, survey);
             push_solid(survey, site.anchor, solid);
         }
+    }
+
+    /// Whether other things have this building's place: a landmark, open water, tracks at its
+    /// level or a newer survey's outlines. `on_island`: it stands on a made island's ground.
+    fn crowded_out(
+        &self,
+        batch: &Batch,
+        row: &Row,
+        form: u8,
+        outline: &Outline,
+        on_island: bool,
+    ) -> bool {
+        if outline.on_landmark(batch.source)
+            || !on_island && afloat(&batch.source.grid, form, batch.year, outline)
+        {
+            return true;
+        }
+        if row.min_height < 6.0
+            && batch.source.rails.as_ref().is_some_and(|r| {
+                r.overlaps_footprint(
+                    ((outline.min + outline.max) * 0.5).to_array(),
+                    ((outline.max - outline.min) * 0.5).to_array(),
+                    0.0,
+                )
+            })
+        {
+            return true;
+        }
+        // In the present day, heightless generic OHM outlines fall back to 4-6 m and block real
+        // Overture / mapped skyline skyscrapers underneath them (e.g. FiDi and Midtown Manhattan).
+        // Ellis Island's halls have no newer outlines, so there they stay.
+        batch.layer == Layer::Buildings
+            && !on_island
+            && batch.source.grid.spec.snapshot.0 <= 0.5
+            && self.has_modern()
+            && form == 0
+            && row.height <= row.min_height
     }
 
     /// Whether a street landing or an earlier source already claims this outline.
