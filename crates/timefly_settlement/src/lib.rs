@@ -5,7 +5,8 @@
 //! the surveyed buildings and roads it reads
 //! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
-//! mapped roofs it paints ([`mapped_roofs`]); how far all of it reaches ([`reach`]); and how the
+//! mapped roofs it paints ([`mapped_roofs`]); the decks that join piers and waterside buildings to
+//! the drawn shore ([`quays`]); how far all of it reaches ([`reach`]); and how the
 //! web's worker places tiles for the page ([`remote`]).
 //!
 //! Pure builders and decisions over the core's settlement layouts: no systems, resources or
@@ -19,6 +20,7 @@ pub mod kits;
 pub mod mapped_roofs;
 pub mod meshes;
 pub mod playgrounds;
+pub mod quays;
 pub mod ranking;
 pub mod reach;
 pub mod remote;

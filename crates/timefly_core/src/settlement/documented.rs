@@ -18,6 +18,8 @@ pub struct DocumentedSite {
     pub pleiades_id: Option<u32>,
     /// Stable OHM identity shared by dated versions of the same settlement.
     pub ohm_id: Option<u64>,
+    /// Which of the Franciscans' towns it is, if any ([`super::friaries`]).
+    pub friary_town: Option<u16>,
     /// Period-specific geographic names, narrowest attestation first.
     pub names: Vec<(YearsBp, YearsBp, String)>,
     /// Each occupation phase as `(start, end)`: the start the older age.
@@ -28,7 +30,7 @@ pub struct DocumentedSite {
 
 impl DocumentedSite {
     pub(super) fn gazetteer(&self) -> bool {
-        self.pleiades_id.is_some() || self.ohm_id.is_some()
+        self.pleiades_id.is_some() || self.ohm_id.is_some() || self.friary_town.is_some()
     }
 
     // Pleiades attests whole calendar years, including the last year of a period.
@@ -172,6 +174,7 @@ pub fn sites_from_json(text: &str) -> Result<Vec<DocumentedSite>, SitesError> {
             },
             pleiades_id: None,
             ohm_id: None,
+            friary_town: None,
             names: Vec::new(),
             phases,
             culture: s["culture"].as_str().unwrap_or("").to_string(),
@@ -244,6 +247,7 @@ fn catalogue() -> &'static Catalogue {
                 culture: String::new(),
                 pleiades_id: Some(s.pleiades_id),
                 ohm_id: None,
+                friary_town: None,
                 names: s
                     .names
                     .into_iter()
@@ -255,6 +259,9 @@ fn catalogue() -> &'static Catalogue {
         // Pleiades 314921 spans several broad periods. Don't put a fallback
         // village back on Byrsa between the two phases in cities/histories.json.
         overrides.entry(314921).or_default().push([-145., -28.]);
+        let mut gazetteers = sites.split_off(curated);
+        super::friaries::settle(&mut gazetteers);
+        sites.append(&mut gazetteers);
         sites[curated..].sort_by(|a, b| a.centre.0.z.total_cmp(&b.centre.0.z));
         let max_gazetteer_radius_m = sites[curated..]
             .iter()

@@ -40,6 +40,7 @@ fn setup(
         let mat = materials.add(StandardMaterial {
             base_color: color,
             emissive: shade_floor_emissive(color),
+            alpha_mode: crate::scene::FADES,
             ..default()
         });
         for index in 0..49 {

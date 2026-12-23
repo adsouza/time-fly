@@ -24,7 +24,6 @@ use timefly_core::terrain::{blended_water, drawn_ground_m, river_taps_near};
 
 use crate::industry::PIER_SHORE;
 use crate::meshes::SurveyWalls;
-use crate::reach::SHORE_HEIGHT_M;
 use crate::reach::SITE_REACH_M;
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
@@ -303,28 +302,61 @@ const SHORE_SLACK_M: f64 = 250.;
 /// it would float. A house far from any shore stands on an islet of its own, and one in a river on
 /// a bridge or a river island; both stay, but for a house in a river's mouth, with open water
 /// beside it: the Amstel's runs over the quays at the IJ. So do forts, mills, towers and works,
-/// which did stand in the water, and from 1900 on the mapped piers and quays carry their buildings.
+/// which did stand in the water. From 1900 on a building over the water gets a quay ([`on_quay`]).
 fn afloat(grid: &RegionGrid, form: u8, year: YearCe, outline: &Outline) -> bool {
     let wet = |p: DVec2| drawn_water(grid, p.x, p.y).is_some();
     let river = |p: DVec2| river_taps_near(grid, p.x, p.y);
-    if form != 0 || year >= 1900. {
+    if form != 0 || year >= QUAYS_FROM_CE {
         return false;
     }
-    let over = outline.flat.iter().filter(|&&p| wet(p)).count();
-    if over * 2 < outline.flat.len() {
+    if !mostly_wet(grid, outline) {
         return false;
     }
     let middle = (outline.min + outline.max) * 0.5;
-    let round = || {
-        (1..=5).flat_map(|ring| {
-            let r = SHORE_SLACK_M * f64::from(ring) / 5.;
-            (0..16).map(move |k| {
-                let turn = std::f64::consts::TAU * f64::from(k) / 16.;
-                middle + DVec2::from_angle(turn) * r
-            })
+    round_about(middle).any(|p| !wet(p))
+        && (!river(middle) || round_about(middle).any(|p| wet(p) && !river(p)))
+}
+
+/// Whether half of `outline`'s corners or more stand in drawn water.
+fn mostly_wet(grid: &RegionGrid, outline: &Outline) -> bool {
+    // Most outlines are ashore: stop once too many corners are dry.
+    let spare = outline.flat.len() / 2;
+    let dry = |p: &&DVec2| drawn_water(grid, p.x, p.y).is_none();
+    outline.flat.iter().filter(dry).take(spare + 1).count() <= spare
+}
+
+/// Points round `middle`, out to [`SHORE_SLACK_M`].
+fn round_about(middle: DVec2) -> impl Iterator<Item = DVec2> {
+    (1..=5).flat_map(move |ring| {
+        let r = SHORE_SLACK_M * f64::from(ring) / 5.;
+        (0..16).map(move |k| {
+            let turn = std::f64::consts::TAU * f64::from(k) / 16.;
+            middle + DVec2::from_angle(turn) * r
         })
-    };
-    round().any(|p| !wet(p)) && (!river(middle) || round().any(|p| wet(p) && !river(p)))
+    })
+}
+
+/// The first stop whose buildings over the water stand on quays. Before it a house there is left
+/// out ([`afloat`]).
+const QUAYS_FROM_CE: f64 = 1900.;
+
+/// The water level under a mapped building that needs a quay: from 1900 on, one with half its
+/// corners or more in the sea, a lake or a river's mouth. Manhattan's Pier A stands 60 m off the
+/// shore drawn for 1974, and its hall rose straight out of the Hudson. One up a river stands on a
+/// bridge or a river island and stays as it is.
+fn on_quay(grid: &RegionGrid, year: YearCe, outline: &Outline) -> Option<f32> {
+    if year < QUAYS_FROM_CE || !mostly_wet(grid, outline) {
+        return None;
+    }
+    let river = |p: DVec2| river_taps_near(grid, p.x, p.y);
+    let middle = (outline.min + outline.max) * 0.5;
+    if river(middle)
+        && !round_about(middle).any(|p| drawn_water(grid, p.x, p.y).is_some() && !river(p))
+    {
+        return None;
+    }
+    let corners = outline.flat.iter().map(|p| blended_water(grid, p.x, p.y));
+    pier_level(corners)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
@@ -893,6 +925,15 @@ impl Inputs {
         {
             return;
         }
+        let quay_m = (!site.point)
+            .then(|| on_quay(&batch.source.grid, batch.year, &outline))
+            .flatten();
+        if quay_m.is_some()
+            && row.min_height == 0.
+            && let Some(outer) = outline.rings.first()
+        {
+            crate::industry::project_quay(batch.source, batch.key, survey, outer);
+        }
         for t in &outline.triangles {
             survey.reserve_building(t.map(|i| outline.flat[i]), site.point);
         }
@@ -909,7 +950,7 @@ impl Inputs {
         if site.factory_point {
             placed.push(batch.factory(row, site, &outline.flat));
         } else {
-            let solid = batch.solid(row, site, outline, survey);
+            let solid = batch.solid(row, site, outline, quay_m, survey);
             push_solid(survey, site.anchor, solid);
         }
     }
@@ -964,7 +1005,7 @@ impl Inputs {
             let face = t.map(|i| outline.flat[i]);
             Arc::make_mut(&mut survey.ground).insert(face);
             if deck {
-                let top = level + SHORE_HEIGHT_M + 0.25;
+                let top = level + crate::quays::DECK_M;
                 Arc::make_mut(&mut survey.decks).insert(face);
                 Arc::make_mut(&mut survey.pier_decks).insert_with(face, top);
             }
@@ -1203,8 +1244,16 @@ impl<'a> Batch<'a> {
         }
     }
 
-    /// The mapped solid for an owned outline, painting its roof into the survey.
-    fn solid(&self, row: &Row, site: &Site, outline: Outline, survey: &mut Survey) -> Solid {
+    /// The mapped solid for an owned outline, painting its roof into the survey. It stands on the
+    /// ground, or on a quay over the water at `quay_m`.
+    fn solid(
+        &self,
+        row: &Row,
+        site: &Site,
+        outline: Outline,
+        quay_m: Option<f32>,
+        survey: &mut Survey,
+    ) -> Solid {
         let Outline {
             rings,
             triangles,
@@ -1232,15 +1281,18 @@ impl<'a> Batch<'a> {
         } else {
             (top - row.min_height) * 0.25
         };
-        let sample =
-            |p: DVec2| drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0);
+        let sample = |p: DVec2| match quay_m {
+            Some(level) => level + crate::quays::DECK_M,
+            None => drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0),
+        };
         let base = sample((min + max) * 0.5);
         let (foundation_m, ground_m) = if row.min_height > 0. {
             (base + row.min_height, base)
         } else {
             let lo = flat.iter().map(|&p| sample(p)).fold(base, f32::min);
             let hi = flat.iter().map(|&p| sample(p)).fold(base, f32::max);
-            (lo - 0.35, hi)
+            // A quay's hall keeps its walls down into the water, deck round it or not.
+            (quay_m.map_or(lo - 0.35, |level| level - 1.), hi)
         };
         let wall = wall_colour(form, site.inactive, self.year, material);
         let roof = if point && form == 3 {
@@ -1404,7 +1456,7 @@ impl Solid {
         height: f32,
         level: f32,
     ) -> Self {
-        let freeboard = SHORE_HEIGHT_M + 0.25;
+        let freeboard = crate::quays::DECK_M;
         let facade = (!deck).then_some((
             (id ^ (id >> 32)) as u32,
             timefly_core::settlement::layout::MATERIAL_MUD_BRICK.0,
@@ -2324,7 +2376,7 @@ mod tests {
             let deck = Solid::pier(1, vec![], vec![], true, 0., level);
             let terminal = Solid::pier(2, vec![], vec![], false, 12., level);
             assert!(deck.foundation_m < level);
-            assert!(deck.ground_m + deck.top > level + SHORE_HEIGHT_M);
+            assert!(deck.ground_m + deck.top > level + crate::reach::SHORE_HEIGHT_M);
             assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
             assert_eq!(terminal.top - terminal.base, 12.);
             assert!(deck.facade.is_none());

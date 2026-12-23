@@ -122,7 +122,7 @@ pub struct StoneTile {
 pub(super) struct StoneAssets(Option<Handle<SubmergedMaterial>>);
 
 /// The bed under a tile, read at [`FLOOR_POINTS`] squared points.
-struct TileFloor {
+pub(super) struct TileFloor {
     corner: DVec2,
     side: f64,
     /// Bed heights (m) and the level over them, `None` out of the water.
@@ -130,9 +130,8 @@ struct TileFloor {
 }
 
 impl TileFloor {
-    fn read(waters: &Waters, tile: IVec2, size: StoneSize) -> TileFloor {
-        let side = size.tile_m();
-        let corner = tile.as_dvec2() * side;
+    /// The square `side` m wide from `corner` (region-local m).
+    pub fn read(waters: &Waters, corner: DVec2, side: f64) -> TileFloor {
         let n = FLOOR_POINTS;
         let step = side / (n - 1) as f64;
         let points = (0..n * n)
@@ -149,7 +148,7 @@ impl TileFloor {
     }
 
     /// The bed's height and slope (m per m along x and z) and the level at `p` on the tile.
-    fn at(&self, p: DVec2) -> Option<(f64, DVec2, f64)> {
+    pub fn at(&self, p: DVec2) -> Option<(f64, DVec2, f64)> {
         let n = FLOOR_POINTS;
         let step = self.side / (n - 1) as f64;
         let q = ((p - self.corner) / step).clamp(DVec2::ZERO, DVec2::splat((n - 1) as f64));
@@ -168,7 +167,7 @@ impl TileFloor {
 }
 
 /// `p` (region-local m) in finest cells from the region's corner, as the ground's shader counts.
-fn cells(settings: &LodSettings, p: DVec2) -> DVec2 {
+pub(super) fn cells(settings: &LodSettings, p: DVec2) -> DVec2 {
     (p + settings.extent_m() / 2.0) / settings.finest_quad_m()
 }
 
@@ -295,7 +294,7 @@ pub(super) fn lay_stones(
         .0
         .get_or_insert_with(|| materials.add(submerged_material(0.7)));
     for ((size, tile), _) in missing.into_iter().take(TILES_PER_FRAME) {
-        let floor = TileFloor::read(&waters, tile, size);
+        let floor = TileFloor::read(&waters, tile.as_dvec2() * size.tile_m(), size.tile_m());
         let middle = (tile.as_dvec2() + 0.5) * size.tile_m();
         let salty = waters.kind(middle) == Water::Sea;
         let all: Vec<_> = stones(tile, size, salty, |p| {
@@ -338,7 +337,7 @@ pub(super) fn lay_stones(
 }
 
 /// How far a tile's stones have risen from the bed, `age_s` after it was laid.
-fn rise(age_s: f32) -> f32 {
+pub(super) fn rise(age_s: f32) -> f32 {
     let t = (age_s / RISE_S).clamp(0.02, 1.0);
     t * (2.0 - t)
 }

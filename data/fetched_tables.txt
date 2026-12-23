@@ -28,6 +28,9 @@ landmarks/sites/landscapes.json
 landmarks/stadiums.json
 landmarks/lighthouses/lights.json
 landmarks/lighthouses/standing.json
+landmarks/monasteries/cistercians.csv
+landmarks/monasteries/franciscans.csv
+landmarks/monasteries/places.json
 landmarks/ohm/index.json
 buildings/modern/grounds.bin
 buildings/modern/cemeteries.bin

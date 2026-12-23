@@ -1860,7 +1860,7 @@ pub fn site_bazaars(d: District, site: &Site) -> Vec<SiteBazaar> {
 
 /// Whether `p` (in `site`'s frame) lies on district `d`'s own ground: its square in the city's
 /// axes, half open, so neighbouring districts never both take a point.
-fn on_ground(d: District, p: [f64; 2]) -> bool {
+pub fn on_ground(d: District, p: [f64; 2]) -> bool {
     let (s, c) = f64::from(d.turn).sin_cos();
     // The inverse of the layouts' `to_site`.
     let [u, v] = [p[0] * c - p[1] * s, p[0] * s + p[1] * c];

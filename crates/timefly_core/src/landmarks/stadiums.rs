@@ -317,7 +317,7 @@ pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
 }
 
 /// The great-circle distance (m) between two `[lat, lon]` points.
-fn distance_m(a: [f64; 2], b: [f64; 2]) -> f64 {
+pub(super) fn distance_m(a: [f64; 2], b: [f64; 2]) -> f64 {
     use crate::geo::{EARTH_RADIUS_KM, latlon_to_geo};
     let cos = latlon_to_geo(a[0], a[1])
         .0

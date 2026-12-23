@@ -16,7 +16,7 @@ use super::*;
 use crate::application::dive::{DiveState, WaterHere, Waters};
 use crate::application::flight::look_step;
 use crate::application::placement::FlyPlacements;
-use crate::application::view::{Canals, CloudDensity, IceFloes};
+use crate::application::view::{BedObstacles, Canals, CloudDensity, IceFloes};
 
 /// The camera behind the nymph keeps this far (m) from it: nearer than to the fly in the air, whose
 /// wings make it broad from behind.
@@ -67,6 +67,7 @@ pub(super) struct DiveWorld<'w> {
     region: Option<Res<'w, ActiveRegion>>,
     intent: Res<'w, FlightIntent>,
     near: Option<Res<'w, NearObstacles>>,
+    on_bed: Option<Res<'w, BedObstacles>>,
     floes: Option<Res<'w, IceFloes>>,
     canals: Option<Res<'w, Canals>>,
     placements: Option<Res<'w, FlyPlacements>>,
@@ -235,7 +236,9 @@ pub(super) fn step_dive(
             swim_wish(DVec3::new(m.x, up, m.z), f64::from(yaw))
         };
         let from = fly.pos_m;
-        let obstacles = world.near.as_deref().map_or(&[][..], |n| &n.0);
+        let near = world.near.as_deref().map_or(&[][..], |n| &n.0);
+        let on_bed = world.on_bed.as_deref().map_or(&[][..], |n| &n.0);
+        let obstacles = [near, on_bed].concat();
         let (at, motion) = swim(
             from,
             next.swim,
@@ -243,7 +246,7 @@ pub(super) fn step_dive(
             drift.mps(&waters, from.xz()),
             dt_s,
             |q| waters.column(q),
-            obstacles,
+            &obstacles,
         );
         next.swim = motion;
         let swum = FlyState {

@@ -306,3 +306,65 @@ fn a_steel_bridge_needs_its_legs_and_struts_in_reach() {
             .is_none()
     );
 }
+
+/// The streets under the Manhattan approach and the length of bridge (m from its middle) each
+/// takes at its full width, from the shipped historical roads and railways: Cherry Street,
+/// Pearl Street with the Third Avenue elevated's two tracks, and Vandewater Street.
+const STREETS_UNDER_THE_APPROACH: [(&str, [f32; 2]); 3] = [
+    ("Cherry", [-575.1, -553.3]),
+    ("Pearl", [-607.0, -587.3]),
+    ("Vandewater", [-753.5, -742.1]),
+];
+
+/// The wide road under the bridge ran into a pier (Tony's report, 2026-12-23): the arches were
+/// spaced evenly, whatever ran below them.
+#[test]
+fn brooklyns_approach_opens_over_the_streets_under_it() {
+    let br = bridge();
+    let m = suspension_bridge(&brooklyn(), Lod::Full).unwrap();
+    let (end, near, street) = br.approach_runs()[0];
+    let bays = br.approach_bays(end, near, street);
+    // The bays run on from one another over the whole approach.
+    assert_eq!(bays[0].sides[0], end);
+    assert!((bays[bays.len() - 1].sides[1] - near).abs() < 0.01);
+    assert!(
+        bays.windows(2)
+            .all(|w| (w[0].sides[1] - w[1].sides[0]).abs() < 0.01)
+    );
+    for (name, [lo, hi]) in STREETS_UNDER_THE_APPROACH {
+        assert!(
+            bays.iter()
+                .filter_map(|b| b.open)
+                .any(|o| { o.edges[0] + br.shift <= lo && hi <= o.edges[1] + br.shift }),
+            "{name} Street runs into a pier"
+        );
+        // The fly follows the street through, under the arch and not through the masonry.
+        for x in [lo, (lo + hi) * 0.5, hi] {
+            for z in [-br.deck_w * 0.4, 0.0, br.deck_w * 0.4] {
+                let low = Vec3::new(x, street.min(3.0), z);
+                assert!(
+                    !m.colliders.iter().any(|c| inside(c, low)),
+                    "{name} Street is blocked at {low}"
+                );
+            }
+        }
+    }
+    // The masonry between two openings is solid still.
+    let pier = Vec3::new(-581.1, 5.0, 0.0);
+    assert!(m.colliders.iter().any(|c| inside(c, pier)));
+}
+
+#[test]
+fn a_street_opening_off_the_approaches_or_across_another_builds_nothing() {
+    let with = |openings: Value| {
+        let mut p = brooklyn();
+        p.insert("street_openings_m".into(), openings);
+        suspension_bridge(&p, Lod::Full).is_some()
+    };
+    assert!(with(serde_json::json!([])));
+    assert!(with(serde_json::json!([[700.0, 12.0]])));
+    // Over the river, past the street end, and two in one place.
+    assert!(!with(serde_json::json!([[0.0, 12.0]])));
+    assert!(!with(serde_json::json!([[-884.0, 12.0]])));
+    assert!(!with(serde_json::json!([[-629.0, 22.0], [-620.0, 12.0]])));
+}

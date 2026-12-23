@@ -391,6 +391,7 @@ fn setup(
         base_color: Color::WHITE,
         emissive: shade_floor_emissive(Color::srgb(0.48, 0.41, 0.30)),
         perceptual_roughness: 0.96,
+        alpha_mode: crate::scene::FADES,
         ..default()
     });
     let variants = [fortress_mesh(), turret_mesh(), bucket_castle_mesh()];
