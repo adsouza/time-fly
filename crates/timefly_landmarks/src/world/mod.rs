@@ -54,6 +54,7 @@ mod khmer_cham;
 mod khorsabad;
 mod knossos;
 mod konark;
+mod korea;
 mod lanka;
 mod levant;
 mod lima;
@@ -385,6 +386,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| nusantara::build(s, id))
         .or_else(|| rain_forest::build(s, id))
         .or_else(|| china::build(s, id))
+        .or_else(|| korea::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }

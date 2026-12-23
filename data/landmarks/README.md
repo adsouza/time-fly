@@ -1194,3 +1194,9 @@ Bagua Mansion on Kulangsu, Quanzhou's twin pagodas, the gate of Tangya, the impe
 terraces of Duoyishu and the village of Wengji. The models are in
 [`world/china/south/`](../../crates/timefly_landmarks/src/world/china/south/mod.rs). Kulangsu and Xiamen gain their
 shores in [`islands.json`](../hydrology/islands.json).
+
+**Korean palaces and forts (ranks 1486 to 1497)** is the twenty-fifth group: the throne hall of Changdeokgung, Jongmyo's
+main hall, the north gate of Hwaseong, the command post of Namhansanseong, the pagodas of Mireuksa, the tomb of King
+Taejo, Haeinsa's library of printing blocks, the wooden pagoda of Beopjusa, the school of Byeongsan, a house in Hahoe,
+the dolmen of Bugeun-ri and the Gaya tombs of Jisan-dong. The models are in
+[`world/korea/`](../../crates/timefly_landmarks/src/world/korea/mod.rs).
