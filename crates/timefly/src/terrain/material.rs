@@ -58,7 +58,7 @@ use bevy::render::render_resource::{
     TextureDimension, TextureFormat,
 };
 use bevy::render::storage::ShaderBuffer;
-use bevy::shader::ShaderRef;
+use bevy::shader::{ShaderDefVal, ShaderRef};
 use bytemuck::{Pod, Zeroable};
 use timefly_core::geo::RenderDir;
 use timefly_core::globe::EARTH_RADIUS_KM;
@@ -1406,7 +1406,20 @@ impl MaterialExtension for TerrainExtension {
         {
             fragment.shader_defs.push("SOLID_GROUND".into());
         }
+        drop_uvs(descriptor);
         Ok(())
+    }
+}
+
+/// Draws a mesh with UVs, such as the surveyed shores', as if it had none: the ground reads its
+/// textures by place. With UVs Bevy's material code would sample its own after the shader's early
+/// return for fog, which Chrome refuses to compile, and one refused pipeline stops all drawing.
+fn drop_uvs(descriptor: &mut RenderPipelineDescriptor) {
+    let fragment = descriptor.fragment.as_mut().map(|f| &mut f.shader_defs);
+    for defs in std::iter::once(&mut descriptor.vertex.shader_defs).chain(fragment) {
+        defs.retain(
+            |def| !matches!(def, ShaderDefVal::Bool(name, _) if name.starts_with("VERTEX_UVS")),
+        );
     }
 }
 
@@ -1497,9 +1510,39 @@ mod tests {
     use super::*;
     use crate::art::wesl_struct_fields;
     use bevy::math::DVec3;
+    use bevy::render::render_resource::{FragmentState, VertexState};
     use core::mem::{align_of, offset_of, size_of};
     use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
     use timefly_core::terrain::select_patches;
+
+    #[test]
+    fn a_mesh_with_uvs_draws_as_ground_without_them() {
+        let defs = || -> Vec<ShaderDefVal> {
+            [
+                "VERTEX_UVS",
+                "VERTEX_UVS_A",
+                "VERTEX_UVS_B",
+                "VERTEX_NORMALS",
+            ]
+            .map(Into::into)
+            .into()
+        };
+        let mut descriptor = RenderPipelineDescriptor {
+            vertex: VertexState {
+                shader_defs: defs(),
+                ..default()
+            },
+            fragment: Some(FragmentState {
+                shader_defs: defs(),
+                ..default()
+            }),
+            ..default()
+        };
+        drop_uvs(&mut descriptor);
+        let left: Vec<ShaderDefVal> = vec!["VERTEX_NORMALS".into()];
+        assert_eq!(descriptor.vertex.shader_defs, left);
+        assert_eq!(descriptor.fragment.unwrap().shader_defs, left);
+    }
 
     #[test]
     fn look_carries_snow_shade() {
