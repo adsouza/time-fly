@@ -37,7 +37,7 @@
 //   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
-    TAP_RIBBON_NONE_M, TerrainBuffer, TerrainLook, TerrainParams, across_span_m, blended_height,
+    TAP_RIBBON_NONE_M, TerrainBuffer, TerrainLook, TerrainParams, across_span_m, beside_gorge_water, blended_height,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, lit_height,
     origin_local, strata_datum, strata_rock, strata_terrace, strata_wander, strata_wander_gradient,
     strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares,
@@ -462,7 +462,12 @@ const MARK_STRENGTH: f32 = 0.85;
 const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
 // A lagoon city's canals (the section's first slot, cells.z 1), which run into the lagoon's own
 // turquoise water: its jade green.
-const LAGOON_WATER: vec3<f32> = vec3<f32>(0.07, 0.42, 0.36);
+const LAGOON_WATER: vec3<f32> = vec3<f32>(0.05, 0.30, 0.29);
+// The least half-width (m) of a painted canal that the water dug under a bridge stands for.
+const DUG_CANAL_HALF_M: f32 = 12.0;
+// How far (m) past the end of a dug stretch the paint keeps off: over its bends' outer corners,
+// but short of its rounded ends, so that the painted canal runs into it.
+const DUG_CANAL_PAST_M: f32 = 10.0;
 const CANAL_QUAY: vec3<f32> = vec3<f32>(0.30, 0.28, 0.25);
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
 // shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
@@ -1218,8 +1223,10 @@ struct Fields {
 // z its quays' stone edges (cells.y wide past the water), w exposed chalk (cells.w 3).
 // A line thinner than the pixel shows
 // as its share of it, so a figure or a canal fades rather than shimmers with range
-// (`crate::terrain::marks::covers_at` mirrors it).
-fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec4<f32> {
+// (`crate::terrain::marks::covers_at` mirrors it, but for `dug`). Where real water is `dug` for a
+// bridge, a canal as wide as it isn't painted too: it showed past the quays as a green stripe
+// (the Rialto, 2026-12-23). The narrow ones that run into it still are.
+fn ground_marks(xz: vec2<f32>, footprint: f32, dug: bool) -> vec4<f32> {
     let head = terrain.patches[MARK_SLOT];
     if head.cells.x == 0u {
         return vec4<f32>(0.0);
@@ -1259,6 +1266,7 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec4<f32> {
             let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
             let d = length(xz - (a + e * t));
             let half = mix(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.z), t);
+            if dug && half > DUG_CANAL_HALF_M { continue; }
             let outer = half + bitcast<f32>(m.cells.y);
             let water = clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0);
             let edge = clamp((outer + aa - d) / (2.0 * aa), 0.0, 1.0) * min(outer / aa, 1.0);
@@ -2798,7 +2806,7 @@ fn paint(
     c = c * close.factor * (1.0 - close.shade);
     // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
     // canal's still water between its quays' stone edges, over the town's roofs and streets.
-    let marks = ground_marks(xz, footprint);
+    let marks = ground_marks(xz, footprint, beside_gorge_water(xz, DUG_CANAL_PAST_M));
     let mark = marks.x * MARK_STRENGTH * (1.0 - snow);
     if mark > 0.0 {
         let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));
