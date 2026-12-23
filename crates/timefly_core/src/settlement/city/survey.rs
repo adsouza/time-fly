@@ -182,7 +182,7 @@ const CELL_M: f64 = 64.0;
 
 const MAX_COMPACT_GRID_CELLS: u64 = 262_144;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 enum CellIndex {
     Dynamic(CellMap<(i32, i32), Vec<u32>>),
     Compact {
@@ -200,7 +200,7 @@ impl Default for CellIndex {
     }
 }
 
-#[derive(Clone, Default, Debug)]
+#[derive(Clone, Default, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SurveyGround<T = ()> {
     origin: DVec2,
     index: CellIndex,
@@ -495,7 +495,7 @@ fn bracketed(mask: u16) -> bool {
 
 /// Building-only coverage. Real outer rings include their own enclosed courtyards, while
 /// the physical ground/planting reservation continues to use the triangulated roof with holes.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct MappedBlocks {
     outlines: Vec<Box<[DVec2]>>,
     outline_cells: CellMap<(i32, i32), Vec<usize>>,
@@ -504,7 +504,7 @@ pub struct MappedBlocks {
 
 /// Just the grid, without the geometric index used to reserve lots. The terrain
 /// can track roofs that were placed independently of rejected reservations.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct MappedCoverage {
     support: CellMap<(i32, i32), u16>,
 }

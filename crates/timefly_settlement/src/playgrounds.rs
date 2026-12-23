@@ -43,7 +43,7 @@ pub const SINK_M: f32 = 0.6;
 /// A playground placed in a tile: its park (region-local) and the drawn ground under it, at its
 /// park's corners, edges' middles and centre (park axes: `[−x, 0, +x]` along, `[−z, 0, +z]`
 /// across, row-major from `−z`).
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct PlacedPlayground {
     pub play: Playground,
     pub ground: [f32; 9],

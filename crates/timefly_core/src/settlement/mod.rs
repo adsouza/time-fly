@@ -82,7 +82,9 @@ pub use sites::{
 pub use styles::{style_at, style_for_culture};
 
 /// A settlement's size class (D7's table).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub enum Tier {
     Camp,
     Hamlet,
@@ -126,7 +128,7 @@ impl Climate {
 }
 
 /// A kit family (Task 12 fills them from `kits.json`).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct KitId(pub u16);
 
 /// The kit families: which kit a culture builds with, and the kit of each family id the
@@ -180,7 +182,7 @@ impl Kits {
 }
 
 /// Where a site comes from.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum SiteOrigin {
     Lattice(LatticeCell),
     /// The index of a documented site in [`SiteInputs::documented`].
@@ -192,7 +194,7 @@ pub enum SiteOrigin {
 }
 
 /// One settlement.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Site {
     pub origin: SiteOrigin,
     pub tier: Tier,
@@ -224,7 +226,7 @@ pub struct Site {
 
 /// How a culture lays out its settlements (the styles the owner approved on 2026-12-03;
 /// [`styles::style_for_culture`] picks one).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Style {
     /// Streets in a grid near the cardinal directions with blocks of four plots (towns, as the
@@ -307,7 +309,7 @@ pub enum Style {
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the
 /// drawn ground in the site's own tangent frame ([`sites::setting_at`]), so the layout itself
 /// still reads no ground (R18) and overlapping regions agree to their interpolation.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Setting {
     /// The yaw (radians, as [`OrientedRect`]'s) of the layout's long axis: along the shore or
     /// bank of the water nearby, else along the contour of a slope, else along a valley or a

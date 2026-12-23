@@ -83,7 +83,9 @@ pub const MAX_SETTLEMENT_TILES_IN_FLIGHT: usize = 4;
 pub const WEB_SETTLEMENT_BUDGET_MS: f64 = 1.0;
 
 /// A tile: its index on the grid of [`SETTLEMENT_TILE_M`] squares.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(
+    Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+)]
 pub struct SettlementTileKey {
     pub ix: i64,
     pub iz: i64,
@@ -145,7 +147,7 @@ pub const PLATFORM_MARGIN_M: f64 = 1.0;
 /// kit's mesh for its form in its site's climate, [`crate::kits::KitFamily::mesh`]). On a raised
 /// site ([`Site::platform_top_m`](timefly_core::settlement::Site)) it stands on a mud-brick
 /// platform from `platform_base_m` up to `ground_m`, [`PLATFORM_MARGIN_M`] wider all round.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PlacedBuilding {
     pub building: Building,
     pub ground_m: f32,
@@ -164,7 +166,7 @@ pub struct PlacedBuilding {
 }
 
 /// Which tiers draw a placed building, and how far ([`Band::block_reach`]).
-#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Band {
     /// Full, then block, out to [`BUILDING_BLOCK_RANGE_M`].
     #[default]
@@ -492,7 +494,7 @@ fn solid_box(
 }
 
 /// A placed tile: its sites and layouts (for the plants' reservation) and its buildings.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct TileLayout {
     pub survey: crate::survey::Survey,
     pub sites: Vec<(Site, Layout)>,
@@ -523,6 +525,9 @@ impl TileLayout {
 pub struct SettlementSource {
     /// The region's built works (airport strips, landmarks), which houses keep off.
     pub works: Arc<timefly_core::works::Works>,
+    /// Whether [`Self::works`] holds any of the loaded walls (the Great Wall's course, Hadrian's
+    /// Wall), which the web's worker does not have ([`crate::remote`]).
+    pub loaded_walls: bool,
     // Only these local slopes need the finer road mesh. Cache them once
     // per region rather than searching all landmarks for every road.
     pub terrace_slopes: Arc<[(DVec2, f64)]>,
@@ -556,6 +561,8 @@ impl SettlementSource {
         let centre = render_to_geo(grid.spec.center);
         // The region's city walls keep houses off their courses as the Great Wall does.
         let city_walls = timefly_core::settlement::city::walls::region_walls(&grid);
+        let loaded_walls = walls
+            .is_some_and(|w| !timefly_core::landmarks::lines::for_region(w, &grid.spec).is_empty());
         let walls: Vec<&timefly_core::landmarks::lines::Sections> =
             walls.into_iter().chain([&*city_walls]).collect();
         // Painted canals (Amsterdam's) and every other canal keep houses and plants off
@@ -580,6 +587,7 @@ impl SettlementSource {
             .collect();
         SettlementSource {
             works: Arc::new(works),
+            loaded_walls,
             terrace_slopes,
             rails: None,
             landuse,

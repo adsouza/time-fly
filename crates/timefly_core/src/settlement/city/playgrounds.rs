@@ -64,7 +64,7 @@ const STREAM_HOSTS: u32 = 1;
 const STREAM_TONE: u32 = 2;
 
 /// How a playground is built ([`era`]).
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Era {
     /// Timber posts and beams, plank seats on ropes or chains, a sand pit, a picket fence, on
     /// sand and gravel.
@@ -138,7 +138,7 @@ pub fn hosts(style: Style, year: YearCe, seed: u32) -> Option<Era> {
 }
 
 /// A playground (module docs), in its site's frame.
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Playground {
     /// The whole park: the play area and the lawn round it.
     pub park: OrientedRect,

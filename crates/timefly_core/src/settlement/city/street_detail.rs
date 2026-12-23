@@ -36,7 +36,9 @@ const SIDES_BYTES: usize = 10;
 
 /// A country's street style: the side its traffic keeps to, how its signal heads are mounted
 /// and the colour of its cycle lanes.
-#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(
+    Copy, Clone, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+)]
 pub struct Style(pub u8);
 
 /// How a country's signal heads are mounted.

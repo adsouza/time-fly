@@ -8,7 +8,9 @@ use crate::geo::{geo_to_latlon, render_to_geo};
 
 macro_rules! designs {
     ($($name:ident),+ $(,)?) => {
-        #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+        #[derive(
+            Debug, Copy, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+        )]
         #[repr(u16)]
         pub enum Design { $($name),+ }
         impl Design {

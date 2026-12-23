@@ -22,12 +22,41 @@ const PAVED_ROOF_SHARE: f64 = 0.3;
 pub type PageKey = (i32, i32);
 pub type Page = [u32; (PAGE * PAGE) as usize];
 
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RoofPages {
+    #[serde(with = "packed_pages")]
     pub pages: CellMap<PageKey, Box<Page>>,
     // Only a directory flag per 192 m page. Streets need no roof samples
     // and must not claim a roof cell or evict crops from open countryside.
     streets: CellSet<PageKey>,
+}
+
+/// [`RoofPages::pages`] as a list: serde has no arrays as long as a [`Page`].
+mod packed_pages {
+    use super::{CellMap, Page, PageKey};
+    use serde::{Deserialize, Deserializer, Serializer, de::Error};
+
+    pub fn serialize<S: Serializer>(
+        pages: &CellMap<PageKey, Box<Page>>,
+        s: S,
+    ) -> Result<S::Ok, S::Error> {
+        s.collect_seq(pages.iter().map(|(key, page)| (key, page.as_slice())))
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        d: D,
+    ) -> Result<CellMap<PageKey, Box<Page>>, D::Error> {
+        Vec::<(PageKey, Vec<u32>)>::deserialize(d)?
+            .into_iter()
+            .map(|(key, page)| {
+                let page = page
+                    .into_boxed_slice()
+                    .try_into()
+                    .map_err(|_| D::Error::custom("a roof page's length"))?;
+                Ok((key, page))
+            })
+            .collect()
+    }
 }
 
 impl RoofPages {

@@ -13,14 +13,16 @@ timefly_core = { path = "../timefly_core" }
 timefly_texgen = { path = "../timefly_texgen" }
 # Survey buildings and playgrounds build with the shared geometry crate.
 timefly_geom = { path = "../timefly_geom" }
-bevy_math = "0.20"
+bevy_math = { version = "0.20", features = ["serialize"] }
 bevy_mesh = "0.20"
 # `RenderAssetUsages` for `Mesh::new`.
 bevy_asset = "0.20"
 # `Transform` for a building's placement and posing its parts.
 bevy_transform = { version = "0.20", default-features = false }
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
+# A placed tile crosses from the web's worker to the page in this compact binary form.
+postcard = { version = "1", default-features = false, features = ["use-std"] }
 # Survey packs are zstd frames.
 ruzstd = "0.9"
 

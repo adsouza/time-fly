@@ -60,7 +60,7 @@ pub fn drawn_water_depth(grid: &RegionGrid, p: DVec2) -> (DrawnWater, f64) {
 
 /// A settlement's shore (module docs): the point and the unit direction out over the water,
 /// and whether the water there stands (the sea or a lake) or flows (a river).
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Shore {
     pub at_m: DVec2,
     pub out: DVec2,

@@ -148,8 +148,7 @@ impl SurveyPacks<'_, '_> {
         if waiting {
             return None;
         }
-        inputs.roads.collect_landings(source, key);
-        inputs.approaches = super::roads::historical::routes(source, key, year);
+        inputs.complete(source, key);
         Some(inputs)
     }
 }

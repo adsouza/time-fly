@@ -38,7 +38,19 @@ pub const STREET_LOAD_M: f64 = 1_200.0;
 pub const STREET_KEEP_M: f64 = 1_800.0;
 
 /// How much close-range survey geometry a settlement tile builds and retains.
-#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Copy,
+    Clone,
+    Debug,
+    Default,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+)]
 pub enum TileDetail {
     /// Buildings, roofs, and reservations only; no `survey.chunks`.
     Far,

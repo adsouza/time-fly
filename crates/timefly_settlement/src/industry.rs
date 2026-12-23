@@ -49,7 +49,7 @@ fn shore_face(
     }
 }
 
-#[derive(Default, Clone, Debug)]
+#[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct FactoryZones {
     pub area: Arc<SurveyGround>,
     boundary: Arc<SurveyGround>,
@@ -107,7 +107,7 @@ impl FactoryZones {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Surface {
     face: [Vec3; 3],
     // Surveyed banks use the region terrain material.

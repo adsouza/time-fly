@@ -16,7 +16,7 @@
 //! [`EraHydrology`]: timefly_core::hydrology::EraHydrology
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
@@ -24,6 +24,7 @@ use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::hydrology::EraHydrology;
+use timefly_core::landuse::LandUseSteps;
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::region::grid_codec::GridDecodeError;
 use timefly_worldgen::pass::HydroInputs;
@@ -175,7 +176,7 @@ pub enum WorkerError {
     Mismatched(&'static str),
     #[error("the worker sent no era back")]
     NoEra,
-    #[error("the worker was not asked for this pass")]
+    #[error("the worker was not asked for this")]
     NotAsked,
     /// It took too long over this stage.
     #[error("worker {0} timed out")]
@@ -224,6 +225,13 @@ fn era_outcome(era: Option<Arc<EraHydrology>>, error: Option<WorkerError>, ms: f
     }
 }
 
+/// A settlement tile the worker placed (`timefly_settlement::remote` reads it) and its compute
+/// there (ms), or why the page must place it.
+pub type TileBack = Result<(Vec<u8>, f64), WorkerError>;
+
+/// How many regions the worker keeps the grids of at most.
+const REGIONS_KEPT: usize = 2;
+
 struct RegionWork {
     seq: u64,
     spec: RegionSpec,
@@ -256,12 +264,18 @@ pub struct Link {
     finished: HashMap<u32, Result<Made, WorkerError>>,
     made: u32,
     fell_back: u32,
+    /// How many settlement tiles it placed for the page.
+    tiles_placed: u32,
     /// The worker's wasm memory as it last reported it, in bytes.
     memory: u64,
     /// The submission of each region in flight there, by id.
     in_flight: HashMap<u32, RegionWork>,
     passes: HashMap<u32, PassWork>,
     awaiting: HashMap<u32, Option<EraBack>>,
+    /// The last regions made there, oldest first: it keeps their grids for their settlements.
+    regions: VecDeque<(RegionSpec, u32)>,
+    /// Each settlement tile asked for, and its bytes once it is in.
+    tiles: HashMap<u32, Option<TileBack>>,
     events: Vec<super::RegionWorkerEvent>,
 }
 
@@ -279,10 +293,13 @@ impl Link {
             finished: HashMap::new(),
             made: 0,
             fell_back: 0,
+            tiles_placed: 0,
             memory: 0,
             in_flight: HashMap::new(),
             passes: HashMap::new(),
             awaiting: HashMap::new(),
+            regions: VecDeque::new(),
+            tiles: HashMap::new(),
             events: Vec::new(),
         }
     }
@@ -301,6 +318,7 @@ impl Link {
         self.pass = None;
         self.passes.clear();
         self.in_flight.clear();
+        self.regions.clear();
         // Completed replies still have live owners. Other owners poll the broken link.
     }
 
@@ -308,6 +326,7 @@ impl Link {
         use timefly_worldgen::remote::ReplyOwner;
         match FromWorker::owner(bytes) {
             Ok(ReplyOwner::Pass(id)) => !self.passes.contains_key(&id),
+            Ok(ReplyOwner::Tile(id)) => !self.tiles.contains_key(&id),
             Ok(ReplyOwner::Region(id)) => {
                 !self.in_flight.contains_key(&id) || self.finished.contains_key(&id)
             }
@@ -373,6 +392,19 @@ impl Link {
                 if self.in_flight.contains_key(&id) {
                     self.waiting_since = None;
                     self.finished.insert(id, Err(WorkerError::Reported(error)));
+                }
+                Ok(())
+            }
+            FromWorker::Tile { id, ms, tile } => {
+                if let Some(slot) = self.tiles.get_mut(&id) {
+                    self.tiles_placed += 1;
+                    *slot = Some(Ok((tile, ms)));
+                }
+                Ok(())
+            }
+            FromWorker::TileFailed { id, error } => {
+                if let Some(slot) = self.tiles.get_mut(&id) {
+                    *slot = Some(Err(WorkerError::Reported(error)));
                 }
                 Ok(())
             }
@@ -444,6 +476,10 @@ impl Link {
             return Err(WorkerError::Mismatched("region"));
         }
         self.waiting_since = None;
+        self.regions.push_back((expected.spec, id));
+        while self.regions.len() > REGIONS_KEPT {
+            self.regions.pop_front();
+        }
         self.finished.insert(id, Ok(Made { run, worker_ms: ms }));
         Ok(())
     }
@@ -627,11 +663,10 @@ impl Link {
             ],
             older_weight: c.older_weight,
         });
-        let landuse = inputs.landuse.as_ref().map(|l| LandUseKeys {
-            ages: l.ages().to_vec(),
-            grids: self.keys.list(l.shared_grids(), &mut put),
-            density_scale: l.density_scale(),
-        });
+        let landuse = inputs
+            .landuse
+            .as_ref()
+            .map(|l| self.landuse_keys(l, &mut put));
         let request = GenerateRequest {
             id,
             spec: inputs.spec,
@@ -690,6 +725,85 @@ impl Link {
         self.clear_idle_timer();
     }
 
+    /// Sends the settlements of the region with this `spec` (`parts` as
+    /// `timefly_settlement::remote` writes them, asked for only if they are to be sent), so that
+    /// its tiles can be asked for; `None` when the worker is not ready or did not make that
+    /// region.
+    pub fn settle(
+        &mut self,
+        spec: &RegionSpec,
+        landuse: &LandUseSteps,
+        parts: impl FnOnce() -> Vec<u8>,
+    ) -> Option<u32> {
+        self.pump();
+        if self.health != Health::Ready {
+            return None;
+        }
+        let region = self.regions.iter().rev().find(|(s, _)| s == spec)?.1;
+        // Not a submission of its own: that would age the last regions' grids.
+        let seq = self.keys.now;
+        let mut put = Vec::new();
+        let landuse = self.landuse_keys(landuse, &mut put);
+        self.send_grids(seq, put);
+        let id = self.allocate_id();
+        let message = ToWorker::Settlements {
+            id,
+            region,
+            landuse,
+            parts: parts(),
+        };
+        self.port.post(message.to_bytes());
+        Some(id)
+    }
+
+    /// Asks for a tile of `settlements`; its id.
+    pub fn ask_tile(&mut self, settlements: u32, request: Vec<u8>) -> u32 {
+        let id = self.allocate_id();
+        self.tiles.insert(id, None);
+        if self.broken().is_none() {
+            let message = ToWorker::Tile {
+                id,
+                settlements,
+                request,
+            };
+            self.port.post(message.to_bytes());
+        }
+        id
+    }
+
+    /// Tile `id`, once it is in.
+    pub fn take_tile(&mut self, id: u32) -> Option<TileBack> {
+        self.pump();
+        match self.tiles.get(&id) {
+            Some(Some(_)) => self.tiles.remove(&id).flatten(),
+            Some(None) => {
+                let why = self.broken()?.clone();
+                self.tiles.remove(&id);
+                Some(Err(why))
+            }
+            None => Some(Err(WorkerError::NotAsked)),
+        }
+    }
+
+    /// Tile `id` is no longer wanted.
+    pub fn forget_tile(&mut self, id: u32) {
+        if self.tiles.remove(&id) == Some(None) && self.broken().is_none() {
+            self.port.post(ToWorker::Cancel { id }.to_bytes());
+        }
+    }
+
+    fn landuse_keys(
+        &mut self,
+        l: &LandUseSteps,
+        put: &mut Vec<(GridKey, Arc<Grid>)>,
+    ) -> LandUseKeys {
+        LandUseKeys {
+            ages: l.ages().to_vec(),
+            grids: self.keys.list(l.shared_grids(), put),
+            density_scale: l.density_scale(),
+        }
+    }
+
     fn clear_idle_timer(&mut self) -> bool {
         let idle = self.health == Health::Ready
             && self.passes.is_empty()
@@ -733,10 +847,11 @@ impl Link {
             Health::Broken(why) => format!("broken ({why})"),
         };
         format!(
-            "worker, {state}; {} regions made there, {} back on the main thread; worker wasm \
-             memory {} MiB",
+            "worker, {state}; {} regions made there, {} back on the main thread; {} settlement \
+             tiles placed there; worker wasm memory {} MiB",
             self.made,
             self.fell_back,
+            self.tiles_placed,
             self.memory >> 20
         )
     }
@@ -795,6 +910,44 @@ pub fn forget_era(id: u32) {
             l.forget_era(id);
         }
     });
+}
+
+/// Hands the worker a region's settlements ([`Link::settle`]); `None` without a worker that can
+/// place their tiles.
+pub fn settle(
+    spec: &RegionSpec,
+    landuse: &LandUseSteps,
+    parts: impl FnOnce() -> Vec<u8>,
+) -> Option<u32> {
+    LINK.with_borrow_mut(|l| l.as_mut()?.settle(spec, landuse, parts))
+}
+
+/// A settlement tile asked of the worker ([`Link::ask_tile`]). Dropping it before it is in
+/// cancels it there.
+pub struct TileRun(u32);
+
+impl TileRun {
+    pub fn ask(settlements: u32, request: Vec<u8>) -> Option<TileRun> {
+        LINK.with_borrow_mut(|l| Some(TileRun(l.as_mut()?.ask_tile(settlements, request))))
+    }
+
+    /// The tile, once it is in ([`Link::take_tile`]).
+    pub fn poll(&mut self) -> Option<TileBack> {
+        LINK.with_borrow_mut(|l| match l.as_mut() {
+            Some(l) => l.take_tile(self.0),
+            None => Some(Err(WorkerError::NoWorker)),
+        })
+    }
+}
+
+impl Drop for TileRun {
+    fn drop(&mut self) {
+        LINK.with_borrow_mut(|l| {
+            if let Some(l) = l.as_mut() {
+                l.forget_tile(self.0);
+            }
+        });
+    }
 }
 
 /// Drains buffered worker domain events into Bevy messages so they log through
@@ -1090,7 +1243,7 @@ impl Drop for WorkerRun {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::cell::RefCell;
     use timefly_core::formats::{DType, GridKind};
@@ -1663,6 +1816,31 @@ mod tests {
             climate: None,
             landuse: None,
         }
+    }
+
+    /// Installs a link to a worker in this process and has it make a small region; its grid.
+    pub(crate) fn install_with_region() -> Arc<RegionGrid> {
+        let mut inputs = tiny_region();
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.0,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        inputs.spec.center =
+            timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(45.07, 7.69));
+        let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state)), tiny_setup(&pass));
+        let id = link.submit(&inputs, None).expect("the worker takes it");
+        let made = link.poll(id).expect("finished in-process").unwrap();
+        install(link);
+        Arc::new(made.run.grid)
+    }
+
+    /// How many settlement tiles the installed link's worker has placed.
+    pub(crate) fn tiles_placed() -> u32 {
+        LINK.with_borrow(|l| l.as_ref().map_or(0, |l| l.tiles_placed))
     }
 
     struct Silent(bool);

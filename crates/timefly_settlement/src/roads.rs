@@ -111,7 +111,7 @@ pub fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
     Ok(roads)
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Strip {
     pub corners: [Vec3; 4],
     colour: [u8; 3],

@@ -13,7 +13,7 @@ use timefly_core::settlement::{Building, Layout, Site, SiteCarry, SiteOrigin, St
 const CELL: f64 = 64.;
 const FRONT_YARD: f64 = 19.;
 const SETBACK: f64 = 1.;
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct Street {
     a: DVec2,
     b: DVec2,
@@ -21,7 +21,7 @@ struct Street {
     id: u64,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StreetFrontages {
     streets: Vec<Street>,
     cells: CellMap<(i32, i32), Vec<usize>>,
