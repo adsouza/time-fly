@@ -1462,7 +1462,7 @@ fn regional_mesh_and_finish_indices_round_trip() {
         for climate in Climate::ALL {
             assert_eq!(family.mesh(design.form(), climate), mesh);
         }
-        if let Some(finish) = Finish::of(design) {
+        if let Some(finish) = Finish::of(design, &family.id) {
             assert_eq!(Finish::ALL[finish as usize], finish);
         }
     }
@@ -1674,10 +1674,12 @@ fn a_city_blocks_box_marks_only_its_top_for_roofs() {
         }
     }
     // The seed packs depth, frontage and fill as `city_roofs` reads them.
-    let seed = super::material::city_block_seed(0xFFFF_FFFF, [8.5, 12.0], true);
+    let seed = super::material::city_block_seed(0xFFFF_FFFF, [8.5, 12.0], true, true);
     assert_eq!(seed & 0xFF, 48);
     assert_eq!(seed >> 8 & 0xFF, 34);
-    assert_eq!(seed >> 16 & 1, 1);
+    assert_eq!(seed >> 16 & 3, 3);
+    let rows = super::material::city_block_seed(0xFFFF_FFFF, [8.5, 12.0], false, false);
+    assert_eq!(rows >> 16 & 3, 0);
     assert!(seed < 1 << 24);
 }
 

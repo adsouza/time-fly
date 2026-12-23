@@ -256,6 +256,9 @@ fn a_mapped_building_among_town_houses_takes_their_walls_and_windows() {
     };
     assert_eq!(family(51.51, -0.1, 1820), "georgian-brick");
     assert_eq!(family(51.51, -0.1, 1526), "european-town");
+    // The houses mapped in 1974 are the old ones, still under their own roofs.
+    assert_eq!(family(51.51, -0.1, 1974), "georgian-brick");
+    assert_eq!(family(52.52, 13.4, 1974), "european-town");
     assert_ne!(family(51.51, -0.1, 2026), "georgian-brick");
     assert_ne!(family(LAT, LON, 2026), "georgian-brick");
 }

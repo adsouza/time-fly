@@ -116,6 +116,11 @@ pub enum Openings {
     /// A distant street block's rows and the yards within them ([`town::street_block`]).
     StreetBlock = 23,
     StreetYard = 24,
+    /// A distant packed block's roofs and walls, plot by plot.
+    PackedRoof = 25,
+    PackedWall = 26,
+    /// A house's wall at aerial distances ([`aerial_meshes`]): its windows as they read from there.
+    AerialWall = 27,
 }
 
 /// A face's part, for its surface.
@@ -537,6 +542,17 @@ impl Builder {
 
     /// An axis-aligned box from `lo` to `hi`, walls of `wall`, top and bottom of `top`.
     fn cuboid(&mut self, lo: Vec3, hi: Vec3, wall: Part, top: Part, block: bool) {
+        self.lidded_walls(lo, hi, wall, top, block);
+        let v = |x: f32, z: f32| Vec3::new(x, lo.y, z);
+        self.polygon(
+            &[v(lo.x, lo.z), v(hi.x, lo.z), v(hi.x, hi.z), v(lo.x, hi.z)],
+            top,
+            block,
+        );
+    }
+
+    /// A [`cuboid`](Self::cuboid) without its underside, for one that stands on the ground.
+    fn lidded_walls(&mut self, lo: Vec3, hi: Vec3, wall: Part, top: Part, block: bool) {
         let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
         let (x0, y0, z0, x1, y1, z1) = (lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
         // +x, −x, +z, −z walls (counter-clockwise from outside).
@@ -560,14 +576,8 @@ impl Builder {
             wall,
             block,
         );
-        // Top and bottom.
         self.polygon(
             &[v(x0, y1, z0), v(x0, y1, z1), v(x1, y1, z1), v(x1, y1, z0)],
-            top,
-            block,
-        );
-        self.polygon(
-            &[v(x0, y0, z0), v(x1, y0, z0), v(x1, y0, z1), v(x0, y0, z1)],
             top,
             block,
         );
@@ -1903,6 +1913,77 @@ pub fn detached_mesh() -> Mesh {
     b.mesh()
 }
 
+/// The most triangles a form may have and still be drawn as itself in the middle band.
+const AERIAL_TRIANGLES: usize = 50;
+
+/// The houses of a city's middle band, between the full houses and the street blocks, by their
+/// form's index in [`MESHES`]: each its own walls, roof and court, without the undersides nobody
+/// sees from above, flagged as the block tier (mean colours). A form with too much carpentry for
+/// a whole city keeps only its outline. The forms a box stands in for well have none: the round
+/// ones, the present day's flat-roofed blocks and the town houses with their own.
+///
+/// Tony, 2026-12-23, of 1820 London: "most of the buildings looking like featureless boxes".
+pub fn aerial_meshes() -> Vec<(u16, Mesh)> {
+    let forms = form_meshes();
+    let named = |name| MESHES.iter().position(|m| *m == name).unwrap_or_default();
+    let own = TOWN_HOUSES.map(regional_index);
+    (0u16..)
+        .zip(&forms)
+        .filter(|(at, _)| {
+            !own.contains(at) && !matches!(MESHES[usize::from(*at)], "flats" | "low_rise")
+        })
+        .filter_map(|(at, form)| {
+            let skyline = Skyline::over(at, false)?;
+            let triangles = form.indices().map_or(0, |i| i.len() / 3);
+            let drawn = if triangles <= AERIAL_TRIANGLES {
+                form.clone()
+            } else if skyline == Skyline::Pitched {
+                detached_mesh()
+            } else {
+                forms[named("house")].clone()
+            };
+            // The Andes' walled compounds are blank outside.
+            let blank = MESHES[usize::from(at)] == "Kancha";
+            Some((at, seen_from_above(drawn, blank)))
+        })
+        .collect()
+}
+
+/// `form` without the faces that look down, flagged as the block tier, its walls coded
+/// [`Openings::AerialWall`] unless it is `blank` outside.
+fn seen_from_above(mut form: Mesh, blank: bool) -> Mesh {
+    use bevy_mesh::VertexAttributeValues::{Float32x3, Float32x4};
+    let up: Vec<f32> = match form.attribute(Mesh::ATTRIBUTE_NORMAL) {
+        Some(Float32x3(normals)) => normals.iter().map(|n| n[1]).collect(),
+        _ => return form,
+    };
+    if let Some(indices) = form.indices() {
+        let all: Vec<u32> = indices.iter().map(|i| i as u32).collect();
+        let kept = all
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .filter(|t| up[t[0] as usize] >= -0.5)
+            .flatten()
+            .copied()
+            .collect();
+        form.insert_indices(Indices::U32(kept));
+    }
+    if let Some(Float32x4(colours)) = form.attribute_mut(Mesh::ATTRIBUTE_COLOR) {
+        for (c, up) in colours.iter_mut().zip(&up) {
+            let wall = c[0] == f32::from(Part::Wall as u8) && up.abs() < 0.5;
+            let code = if wall && !blank {
+                Openings::AerialWall
+            } else {
+                Openings::None
+            };
+            c[1] = 1.0;
+            c[2] = f32::from(code as u8) / 255.0;
+        }
+    }
+    form
+}
+
 /// The meshes whose block tier is [`round_block_mesh`], not the box: round houses and yurts.
 pub const ROUND_BLOCK_MESHES: [&str; 2] = ["round_house", "yurt"];
 
@@ -2563,6 +2644,52 @@ mod tests {
                 q.z.abs() >= 0.5 - STILT_POST_INSET - STILT_POST - 1e-6,
                 "{q:?}"
             );
+        }
+    }
+
+    /// A city's middle band draws each house with its own outline and windows, cheaply: no
+    /// tradition's houses turn to blank boxes there.
+    #[test]
+    fn the_middle_bands_houses_keep_their_outlines() {
+        let forms = form_meshes();
+        let aerial = aerial_meshes();
+        for name in [
+            "house",
+            "courtyard_house",
+            "gabled_house",
+            "ChineseHouse",
+            "SahelHouse",
+        ] {
+            let at = MESHES.iter().position(|m| *m == name).expect("a mesh") as u16;
+            assert!(aerial.iter().any(|(k, _)| *k == at), "{name}");
+        }
+        for (at, mesh) in &aerial {
+            let name = MESHES[usize::from(*at)];
+            assert!(triangles(mesh).len() <= AERIAL_TRIANGLES, "{name}");
+            let top = |m: &Mesh| {
+                let p = attribute3(m, Mesh::ATTRIBUTE_POSITION);
+                p.iter().fold(0f32, |h, p| h.max(p.y))
+            };
+            assert!(
+                (top(mesh) - top(&forms[usize::from(*at)])).abs() < 0.01,
+                "{name}"
+            );
+            let Some(VertexAttributeValues::Float32x4(colours)) =
+                mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+            else {
+                panic!("no colours");
+            };
+            let code = |c: &[f32; 4]| (c[2] * 255.0).round() as u8;
+            assert!(
+                colours.iter().all(|c| c[1] == 1.0),
+                "{name}: in the block tier"
+            );
+            let windows = colours
+                .iter()
+                .any(|c| code(c) == Openings::AerialWall as u8);
+            assert_eq!(windows, name != "Kancha", "{name}");
+            let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
+            assert!(triangles(mesh).iter().all(|t| n[t[0]].y >= -0.5), "{name}");
         }
     }
 }

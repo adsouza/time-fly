@@ -57,7 +57,14 @@ SIMPLIFY_M = 3.0
 MIN_LINE_M = 50.0
 MAX_AREA_WIDTH_M = 60.0
 ERA_CITY = 8
-BUILDS = {"masonry": 0, "earth": 1, "trench": 2, "rampart": 3}
+BUILDS = {
+    "masonry": 0,
+    "earth": 1,
+    "trench": 2,
+    "rampart": 3,
+    "pale-stone": 6,
+    "red-stone": 7,
+}
 M_PER_DEG = 111_195.0
 
 

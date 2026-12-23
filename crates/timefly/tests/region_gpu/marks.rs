@@ -1,5 +1,5 @@
 //! GPU test for `terrain.wesl`'s `ground_marks`: a canal dug under a bridge isn't painted too.
-use super::white_water::{evaluate, wesl_const, wesl_fn};
+use super::white_water::{evaluate, wesl_const, wesl_fn, wesl_struct};
 use timefly::terrain::marks::{MARK_SLOTS, mark_slots};
 use timefly_core::landmarks::marks::Mark;
 
@@ -17,7 +17,8 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let n = MARK_SLOTS + id.x;
     if n >= arrayLength(&terrain.patches) { return; }
     let q = terrain.patches[n].morph;
-    out[id.x] = ground_marks(q.xy, q.z, q.w > 0.0);
+    let marks = ground_marks(q.xy, q.z, q.w > 0.0);
+    out[id.x] = vec4<f32>(marks.pond, marks.cover.yzw);
 }
 "#;
 
@@ -31,9 +32,11 @@ fn wesl_paints_no_canal_where_it_is_dug() {
         "MARK_SUB_SLOTS",
         "MARK_REF_SLOTS",
         "DUG_CANAL_HALF_M",
+        "POND_HALF_M",
     ] {
         src += &format!("{}\n", wesl_const(TERRAIN, c));
     }
+    src += &wesl_struct(TERRAIN, "GroundMarks");
     src += &wesl_fn(TERRAIN, "ground_marks");
     src += MARKS_ENTRY;
 
@@ -46,18 +49,22 @@ fn wesl_paints_no_canal_where_it_is_dug() {
     let marks = [
         canal([-100.0, 0.0], [100.0, 0.0], 25.0),
         canal([0.0, -100.0], [0.0, 100.0], 4.0),
+        // A pond.
+        canal([300.0, 0.0], [340.0, 0.0], 70.0),
     ];
     let mut slots = mark_slots(&marks);
     assert_eq!(slots.len(), MARK_SLOTS);
     let points = [
-        // (x, z, dug), and the water and quay there.
-        ([50.0, 0.0, 0.0], [1.0, 0.0]),
-        ([50.0, 25.5, 0.0], [0.0, 1.0]),
-        ([50.0, 0.0, 1.0], [0.0, 0.0]),
-        ([50.0, 25.5, 1.0], [0.0, 0.0]),
-        ([0.0, 0.0, 1.0], [1.0, 0.0]),
-        ([0.0, 60.0, 1.0], [1.0, 0.0]),
-        ([50.0, 60.0, 1.0], [0.0, 0.0]),
+        // (x, z, dug), and the pond, water and quay there.
+        ([50.0, 0.0, 0.0], [0.0, 1.0, 0.0]),
+        ([50.0, 25.5, 0.0], [0.0, 0.0, 1.0]),
+        ([50.0, 0.0, 1.0], [0.0, 0.0, 0.0]),
+        ([50.0, 25.5, 1.0], [0.0, 0.0, 0.0]),
+        ([0.0, 0.0, 1.0], [0.0, 1.0, 0.0]),
+        ([0.0, 60.0, 1.0], [0.0, 1.0, 0.0]),
+        ([50.0, 60.0, 1.0], [0.0, 0.0, 0.0]),
+        ([320.0, 50.0, 0.0], [1.0, 1.0, 0.0]),
+        ([320.0, 100.0, 0.0], [0.0, 0.0, 0.0]),
     ];
     for ([x, z, dug], _) in points {
         slots.push(timefly::terrain::material::PatchInstance {
@@ -68,7 +75,7 @@ fn wesl_paints_no_canal_where_it_is_dug() {
     let got = evaluate(src, bytemuck::cast_slice(&slots));
     for (([x, z, dug], want), got) in points.iter().zip(&got) {
         assert!(
-            (got[1] - want[0]).abs() < 1e-3 && (got[2] - want[1]).abs() < 1e-3,
+            (0..3).all(|i| (got[i] - want[i]).abs() < 1e-3),
             "at ({x}, {z}), dug {dug}: {got:?}, not {want:?}"
         );
     }

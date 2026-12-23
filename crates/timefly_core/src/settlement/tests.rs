@@ -2951,10 +2951,23 @@ fn chinese_city_blocks_keep_their_houses_roof_finish() {
             .into_iter()
             .filter(|s| matches!(s.origin, SiteOrigin::Fabric(_)))
             .map(|s| regional_layout(&s, age));
+        // Each block takes the look of one of its own houses, the region's among them.
         let house = Design::ChineseHouse.form();
-        assert!(layouts.into_iter().any(|l| !l.masses.is_empty()
-            && l.buildings.iter().any(|b| b.form == house)
-            && l.masses.iter().all(|b| b.form == house)));
+        let (mut blocks, mut own) = (0, 0);
+        for l in layouts {
+            for m in &l.masses {
+                let looks_alike = |b: &&Building| (b.form, b.material) == (m.form, m.material);
+                let mut held = l.buildings.iter().filter(|b| {
+                    let [x, z] = b.footprint.centre;
+                    m.footprint.contains(x, z, 0.0)
+                });
+                let bare = held.clone().next().is_none();
+                assert!(bare || held.any(|b| looks_alike(&b)));
+                blocks += 1;
+                own += usize::from(m.form == house);
+            }
+        }
+        assert!(own * 10 > blocks && own < blocks, "{own} of {blocks}");
     }
 }
 

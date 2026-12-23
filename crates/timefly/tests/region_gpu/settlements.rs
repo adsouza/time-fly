@@ -218,7 +218,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     }
     // (px, pz, pixel, 0)
     let q = queries[n];
-    let c = city_roofs(q.xy, vec2<f32>(40.0, 30.0), seeds[n], vec3<f32>(0.35, 0.16, 0.12), q.z);
+    let c = city_roofs(q.xy, vec2<f32>(40.0, 30.0), seeds[n], vec3<f32>(0.35, 0.16, 0.12), q.z, 0.0);
     out[n] = vec4<f32>(c, 1.0);
 }
 "#;
@@ -304,10 +304,10 @@ fn city_roofs_cpu(p: Vec2, half: Vec2, seed: u32, roof: Vec3, pixel: f32) -> Vec
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_city_roofs_match_rust() {
     let mut src = String::new();
-    for c in ["CITY_YARD", "CITY_COURT"] {
+    for c in ["CITY_YARD", "CITY_COURT", "FLAT_ROOFS"] {
         src += &format!("{}\n", wesl_const(SETTLEMENT, c));
     }
-    for f in ["pcg", "finish_tint", "city_roofs"] {
+    for f in ["pcg", "finish_tint", "flat_roof", "city_roofs"] {
         src += &format!("{}\n", wesl_fn(SETTLEMENT, f));
     }
     src += CITY_ROOF_ENTRY;
@@ -315,10 +315,10 @@ fn wesl_city_roofs_match_rust() {
     let half = Vec2::new(40.0, 30.0);
     let roof = Vec3::new(0.35, 0.16, 0.12);
     let seeds = [
-        city_block_seed(7, [8.0, 12.0], true),
-        city_block_seed(19, [10.0, 14.0], false),
-        city_block_seed(42, [6.5, 9.5], true),
-        city_block_seed(99, [7.25, 11.75], false),
+        city_block_seed(7, [8.0, 12.0], true, false),
+        city_block_seed(19, [10.0, 14.0], false, false),
+        city_block_seed(42, [6.5, 9.5], true, false),
+        city_block_seed(99, [7.25, 11.75], false, false),
     ];
     let mut queries = Vec::new();
     let mut seed_buf = Vec::new();

@@ -501,6 +501,7 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
 /// Work within the existing water, vegetation and collision budgets.
 pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
     let mut out = traditional_layout(site, age);
+    super::variety::mix(site, age, &mut out);
     super::friaries::place(site, age, &mut out);
     out
 }
