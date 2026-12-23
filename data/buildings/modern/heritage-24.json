@@ -1,0 +1,110 @@
+[
+  {
+    "id": "lijiang",
+    "center": [
+      26.88,
+      100.233
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "deyue-pavilion"
+    ]
+  },
+  {
+    "id": "tianluokeng",
+    "center": [
+      24.5869,
+      117.056
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tianluokeng-tulou"
+    ]
+  },
+  {
+    "id": "kaiping",
+    "center": [
+      22.3776,
+      112.5741
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "zili-towers"
+    ]
+  },
+  {
+    "id": "hongcun",
+    "center": [
+      29.9039,
+      117.9874
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hongcun-south-lake"
+    ]
+  },
+  {
+    "id": "kulangsu",
+    "center": [
+      24.451,
+      118.079
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "bagua-mansion"
+    ]
+  },
+  {
+    "id": "tangya",
+    "center": [
+      29.691,
+      109.005
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tangya-archway"
+    ]
+  },
+  {
+    "id": "jingdezhen",
+    "center": [
+      29.297,
+      117.205
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "jingdezhen-imperial-kiln"
+    ]
+  },
+  {
+    "id": "duoyishu",
+    "center": [
+      23.0918,
+      102.796
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "duoyishu-terraces"
+    ]
+  },
+  {
+    "id": "wengji",
+    "center": [
+      22.1737,
+      99.999
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "wengji-village"
+    ]
+  }
+]

@@ -240,6 +240,11 @@
       "id": "penang",
       "name": "Penang and the shore across from George Town",
       "bbox": [100.17, 5.22, 100.42, 5.5]
+    },
+    {
+      "id": "xiamen",
+      "name": "Xiamen and Kulangsu, whose hills stand across the harbour from one another",
+      "bbox": [118.02, 24.4, 118.24, 24.6]
     }
   ]
 }

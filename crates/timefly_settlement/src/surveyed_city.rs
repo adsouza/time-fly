@@ -164,6 +164,7 @@ mod tests {
             water_tower: true,
             homesteads: false,
             compact: false,
+            town: None,
         }
     }
 

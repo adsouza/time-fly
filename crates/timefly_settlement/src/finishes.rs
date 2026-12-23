@@ -47,9 +47,13 @@ impl Finish {
         Self::Friary,
     ];
 
-    pub fn of(d: Design) -> Self {
+    /// The finish `d` is drawn in, or `None` where it takes its kit's own materials (the town
+    /// houses and their church).
+    pub fn of(d: Design) -> Option<Self> {
         use Design::*;
-        match d {
+        Some(match d {
+            TerraceHouse | ParapetHouse | GableHouse | JettyHouse | MansardHouse | TileHouse
+            | ParishChurch => return None,
             Hayrick | Barn | Granary | Stockyard | Minka | Longhouse | WoodlandHouse | Stave
             | Turf => Self::Timber,
             Hanok | CastleKeep | ChineseHouse | TimberFrame => Self::WhiteTile,
@@ -76,7 +80,7 @@ impl Finish {
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,
             StonePagoda | SplitGate | Borobudur | Kancha | Terrace | Theatre | Arena | Gothic
             | Romanesque | Castle | Enclosure | ConicalTower | Greyfriars => Self::Granite,
-        }
+        })
     }
 
     pub fn family(self, base: &KitFamily) -> KitFamily {
@@ -172,7 +176,7 @@ mod tests {
             meshes: [[0; 3]; FORMS.len()],
             references: vec![],
         };
-        let finish = Finish::of(Design::Synagogue);
+        let finish = Finish::of(Design::Synagogue).expect("a finish");
         assert_eq!(finish, Finish::Limestone);
         let family = finish.family(&base);
         assert_eq!(family.materials[0].wall, Surface::Whitewash);

@@ -24,6 +24,9 @@ pub const TIER_BAND_M: f32 = 40.0;
 /// middle band): the houses draw inside it, the boxes beyond, out to the block range. At 1.5 km
 /// London's 1776 houses alone (about 2,800 a km²) filled the 20,000-building cap.
 pub const CITY_NEAR_RANGE_M: f32 = 1_000.0;
+/// How far (m) a street block of town houses keeps its stretches of roof and the range in its
+/// yard; past that a pixel is over half a metre, and its rows are drawn whole.
+pub const STREET_BLOCK_DETAIL_M: f32 = 1_500.0;
 /// The houses and the block boxes crossfade over this band (m), centred on the near range.
 pub const CITY_BAND_M: f32 = 100.0;
 

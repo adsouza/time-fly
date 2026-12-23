@@ -53,6 +53,7 @@ use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
 use crate::settlement::architecture::Design;
+use crate::settlement::europe::{self, TownHouses};
 use crate::settlement::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, FormId, Layout,
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
@@ -156,6 +157,23 @@ pub const CORE_RISE: f32 = 0.6;
 pub const CHURCH_SHARE: f64 = 0.35;
 /// A parish church: length, width and ridge height (m).
 const CHURCH_M: [f64; 3] = [32.0, 13.0, 17.0];
+/// The core's share in a city of town houses, and its church: length, width, and its spire's
+/// least height and how much taller it may stand (m). The City of London had about fifty
+/// churches on 2.6 km² after Wren, and their steeples stood over every roof.
+pub const TOWN_CHURCH_SHARE: f64 = 0.95;
+const TOWN_CHURCH_M: [f64; 4] = [34.0, 15.0, 34.0, 24.0];
+/// [`CORE_RISE`] where the houses are already several storeys tall.
+pub const TOWN_CORE_RISE: f32 = 0.22;
+/// Where a town-house district's coreness passes this, alleys cut most of its blocks up
+/// ([`GridLay::cut`]): courts behind the streets.
+const COURTS_CORE: u8 = 80;
+const ALLEY_M: f64 = 4.0;
+/// The share of a town-house block's houses that stand on its emptier blocks: one long row of
+/// the four.
+const ONE_ROW_SHARE: f64 = 0.37;
+/// The least share of its lots a town-house district builds on: at the city's edge, and how
+/// much more at its centre. The people alone would leave gaps in every terrace.
+const TOWN_KEEP: [f64; 2] = [0.32, 0.68];
 /// The first year a Modern, Metro or Grid city's central districts lay a paved square
 /// ([`District::play`] [`super::playgrounds::Era::Plaza`]): the civic squares of the
 /// late-19th-century and 20th-century town.
@@ -212,6 +230,20 @@ const STREAM_HOSPITAL: u32 = 17;
 const STREAM_WORSHIP: u32 = 18;
 const STREAM_STATION: u32 = 19;
 const STREAM_WATER_TOWER: u32 = 20;
+const STREAM_COURTS: u32 = 21;
+const STREAM_ROWS: u32 = 22;
+const STREAM_BACKS: u32 = 23;
+/// The buildings behind a town-house block's streets ([`GridLay::back_ranges`]): a frontage and
+/// a depth, the least clear ground on each side of a range, and their height as a share of a
+/// house's where houses are narrow (mews and workshops) and where they are wide (tenements).
+const BACK_M: [f64; 2] = [6.0, 7.0];
+const BACK_CLEAR_M: f64 = 4.0;
+const BACK_RISE: [f32; 2] = [0.52, 0.78];
+/// The share of blocks with ranges behind, at the city's edge and how much more at its centre.
+const BACK_SHARE: [f64; 2] = [0.3, 0.6];
+/// The seed indices between a block and the parts it is cut into ([`GridLay::cut`]): past every
+/// block of a district.
+const CUT_STRIDE: u64 = 1 << 12;
 
 /// Houses along one block share a modest rise or fall. This survives averaging
 /// their heights into a single distant box, even on a densely built block.
@@ -284,6 +316,9 @@ pub struct District {
     /// ([`GARDEN_SUBURB_COUNTRIES`]): rows of narrow houses along its streets
     /// ([`compact_grain`]).
     pub compact: bool,
+    /// The town houses a European city's streets are lined with
+    /// ([`crate::settlement::europe`]).
+    pub town: Option<TownHouses>,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -381,7 +416,9 @@ impl District {
     /// concrete walk-ups under flat roofs ([`dense_grain`], [`DENSE_FAMILY`]), not the
     /// terraces of brick under dark roofs that a Metro or Modern city's thinner districts keep.
     pub fn dense(&self, style: Style) -> bool {
-        matches!(style, Style::Metro | Style::Modern) && self.per_ha >= DENSE_MIN_PER_HA
+        matches!(style, Style::Metro | Style::Modern)
+            && self.town.is_none()
+            && self.per_ha >= DENSE_MIN_PER_HA
     }
 
     /// Whether its houses are painted concrete under flat roofs ([`DENSE_FAMILY`]): a dense
@@ -897,21 +934,24 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                     render_to_geo(centre),
                     age,
                 ),
-                compact,
                 ..district
             };
-            let family = if let Some((_, ov_family)) = override_style {
-                ov_family
-            } else {
-                match crate::settlement::coverage::family_at(
-                    render_to_geo(centre),
-                    age,
-                    Tier::Town,
-                    style,
-                ) {
-                    "metro" | "modern" if district.painted(style) => DENSE_FAMILY,
-                    family => family,
-                }
+            let geo = render_to_geo(centre);
+            let family = override_style.map_or_else(
+                || crate::settlement::coverage::family_at(geo, age, Tier::Town, style),
+                |(_, family)| family,
+            );
+            // Streets of town houses where the family is theirs. A suburb has its own houses.
+            let town =
+                europe::kind_at(lat, lon, year).filter(|kind| !suburban && kind.family() == family);
+            let district = District {
+                town,
+                compact: compact && town.is_none(),
+                ..district
+            };
+            let family = match family {
+                "metro" | "modern" if district.painted(style) => DENSE_FAMILY,
+                family => family,
             };
             out.push(Site {
                 origin: SiteOrigin::Fabric(district),
@@ -1157,6 +1197,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     water_tower: false,
                     homesteads: false,
                     compact: false,
+                    town: None,
                 },
             ));
         }
@@ -1331,6 +1372,8 @@ type Blocks = (
 fn district_grain(d: District, site: &Site) -> Grain {
     let mut g = if d.dense(site.style) {
         dense_grain()
+    } else if let Some(town) = d.town {
+        town.grain(grain(site.style), site.style)
     } else if d.compact {
         compact_grain()
     } else {
@@ -1351,6 +1394,15 @@ fn district_grain(d: District, site: &Site) -> Grain {
     g
 }
 
+/// The grain of a district site's blocks as its distant forms read it: how its houses fill
+/// them, their frontage and their depth.
+pub fn site_grain(site: &Site) -> Grain {
+    match site.origin {
+        SiteOrigin::Fabric(d) => district_grain(d, site),
+        _ => grain(site.style),
+    }
+}
+
 fn grid(d: District, site: &Site, share: f64) -> Blocks {
     let g = district_grain(d, site);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
@@ -1365,9 +1417,17 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
     };
     let (nu, nv) = (count(g.block_m[0]), count(g.block_m[1]));
     let pitch = [(span + g.street_m) / nu, (span + g.street_m) / nv];
-    let church_row = (unit(STREAM_CHURCH, 0) < CHURCH_SHARE
-        && matches!(site.style, Style::Medieval | Style::Lagoon))
-    .then_some((nv / 2.0).floor() as u64);
+    let core = f32::from(d.core) / 255.0;
+    // The old parishes' churches crowd a town's core; the streets built since 1850 and the
+    // settlers' towns have fewer.
+    let church_share = match (d.town, site.style) {
+        (Some(_), Style::Medieval) => {
+            CHURCH_SHARE + (TOWN_CHURCH_SHARE - CHURCH_SHARE) * f64::from(core)
+        }
+        (Some(_), _) | (None, Style::Medieval | Style::Lagoon) => CHURCH_SHARE,
+        _ => 0.0,
+    };
+    let church_row = (unit(STREAM_CHURCH, 0) < church_share).then_some((nv / 2.0).floor() as u64);
     // The playground's park: in a block of a row the seed picks (not the church's), the one
     // holding a point the seed picks along the row ([`super::playgrounds`]).
     // A square takes the district's middle block.
@@ -1417,7 +1477,6 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         let pref = (unit(STREAM_WATER_TOWER, 1) * nv).floor() as u64;
         (Design::WaterTower, pick_row(pref, &mut used_rows))
     });
-    let core = f32::from(d.core) / 255.0;
     let mut lay = GridLay {
         d,
         site,
@@ -1428,7 +1487,11 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         span,
         pitch,
         block: [pitch[0] - g.street_m, pitch[1] - g.street_m],
-        rise: if g.rises { 1.0 + CORE_RISE * core } else { 1.0 },
+        rise: match (g.rises, d.town) {
+            (true, Some(_)) => 1.0 + TOWN_CORE_RISE * core,
+            (true, None) => 1.0 + CORE_RISE * core,
+            _ => 1.0,
+        },
         painted: d.painted(site.style),
         g,
         church_row,
@@ -1475,6 +1538,7 @@ struct GridLay<'s> {
 }
 
 /// One block of a row, in the district's axes.
+#[derive(Copy, Clone)]
 struct GridBlock {
     row: u64,
     /// The block's seed index.
@@ -1485,7 +1549,6 @@ struct GridBlock {
     yaw: f64,
     sin: f64,
     cos: f64,
-    index: usize,
     brownstones: bool,
     scale: f32,
     paint: bool,
@@ -1521,9 +1584,68 @@ impl GridLay<'_> {
             let end = (self.lo + bi as f64 * self.pitch[0] + shift + self.block[0])
                 .min(self.lo + self.span);
             if let Some(b) = self.block_at(bj, bj * 64 + (bi + 1) as u64, start..end, v) {
-                self.fill_block(&b, start..end);
+                for (b, along) in self.cut(b, start..end) {
+                    self.fill_block(&b, along);
+                }
             }
         }
+    }
+
+    /// `b` whole, or where a city of town houses is old and dense, cut by an alley across it, or
+    /// by one across and one along: smaller blocks round narrow courts. The block that waits for
+    /// the church, a square or a public building keeps its ground whole.
+    fn cut(
+        &self,
+        b: GridBlock,
+        along: std::ops::Range<f64>,
+    ) -> Vec<(GridBlock, std::ops::Range<f64>)> {
+        let waiting = [
+            self.church_row,
+            self.play.map(|(_, row, _)| row),
+            self.hospital.map(|(_, row)| row),
+            self.worship.map(|(_, row)| row),
+            self.station.map(|(_, row)| row),
+            self.water_tower.map(|(_, row)| row),
+        ];
+        let depth = self.g.house_m[1];
+        let roll = self.unit(STREAM_COURTS, b.k);
+        let parts = |axis: usize| {
+            if b.size[axis] >= 4.0 * depth + ALLEY_M {
+                2u32
+            } else {
+                1
+            }
+        };
+        if self.d.town.is_none()
+            || self.d.core < COURTS_CORE
+            || b.brownstones
+            || waiting.contains(&Some(b.row))
+            || roll < 0.3
+        {
+            return vec![(b, along)];
+        }
+        let cuts = [parts(0), if roll < 0.6 { 1 } else { parts(1) }];
+        let size = [0, 1].map(|a| {
+            let n = f64::from(cuts[a]);
+            (b.size[a] - ALLEY_M * (n - 1.0)) / n
+        });
+        let mut out = Vec::new();
+        for (i, j) in (0..cuts[1]).flat_map(|j| (0..cuts[0]).map(move |i| (i, j))) {
+            let at = [(i, 0), (j, 1)]
+                .map(|(n, a)| (f64::from(n) - f64::from(cuts[a] - 1) / 2.0) * (size[a] + ALLEY_M));
+            let centre = self.in_district(&b, at);
+            let k = b.k + CUT_STRIDE * (1 + u64::from(i) + 2 * u64::from(j));
+            let part = GridBlock {
+                k,
+                centre,
+                size,
+                scale: self.rise * block_rise(self.site.seed, k),
+                ..b
+            };
+            let half = size[0] / 2.0;
+            out.push((part, centre[0] - half..centre[0] + half));
+        }
+        out
     }
 
     /// The block between `along` on row `row` at `v`, or `None` where it is too small.
@@ -1560,7 +1682,6 @@ impl GridLay<'_> {
             yaw,
             sin: bs,
             cos: bc,
-            index: self.out.2.len(),
             brownstones,
             scale,
             paint: self.painted && self.unit(STREAM_PLASTER, k) < DENSE_PAINT_SHARE,
@@ -1582,6 +1703,7 @@ impl GridLay<'_> {
     /// Lays out one block: its frame, its playground's park, its houses and its church.
     fn fill_block(&mut self, b: &GridBlock, along: std::ops::Range<f64>) {
         let slots = self.slots(b);
+        let index = self.out.2.len();
         let frame = OrientedRect {
             centre: self.to_site(b.centre[0], b.centre[1]),
             half: [b.size[0] / 2.0, b.size[1] / 2.0],
@@ -1619,10 +1741,66 @@ impl GridLay<'_> {
                 self.house(b, &slot, [u, v], b.k * 4096 + n as u64)
             };
             self.out.0.push(house);
-            self.out.1.push(Some(b.index));
+            self.out.1.push(Some(index));
         }
         if kept_off.is_none() {
+            let held = self.out.0.len();
             self.church(b);
+            if self.out.0.len() == held {
+                self.back_ranges(b);
+            }
+        }
+    }
+
+    /// One or two rows of mews, workshops or back tenements in the yard of a block of town
+    /// houses: no two yards are alike. They belong to its block, so they stand where all of it
+    /// does; its distant form draws a range of its own in the yard.
+    fn back_ranges(&mut self, b: &GridBlock) {
+        let [front, depth] = BACK_M;
+        let yard = b.size.map(|s| s - 2.0 * (self.g.house_m[1] + BACK_CLEAR_M));
+        let share = BACK_SHARE[0] + BACK_SHARE[1] * f64::from(self.d.core) / 255.0;
+        let roll = |n: u64| self.unit(STREAM_BACKS, 8 * b.k + n);
+        if self.d.town.is_none()
+            || b.brownstones
+            || yard[0] < 3.0 * front
+            || yard[1] < depth
+            || roll(0) >= share
+        {
+            return;
+        }
+        let two = yard[1] >= 2.0 * depth + BACK_CLEAR_M && roll(1) < 0.6;
+        let ranges: Vec<(f64, f64, f64)> = (0..if two { 2 } else { 1 })
+            .map(|n| {
+                let length = (yard[0] * (0.45 + 0.55 * roll(2 + n))).max(3.0 * front);
+                let u = (yard[0] - length) * (roll(4 + n) - 0.5);
+                let room = yard[1] - depth;
+                let v = if two {
+                    room * (n as f64 - 0.5)
+                } else {
+                    room * (roll(6) - 0.5)
+                };
+                (length, u, v)
+            })
+            .collect();
+        let block = self.out.2.len() - 1;
+        let rise = BACK_RISE[usize::from(self.g.house_m[0] > 9.0)];
+        for (n, (length, u, v)) in ranges.into_iter().enumerate() {
+            let size = [length, depth];
+            let range = GridBlock {
+                centre: self.in_district(b, [u, v]),
+                size,
+                scale: b.scale * rise,
+                ..*b
+            };
+            for (k, slot) in rows(size, BACK_M).into_iter().enumerate() {
+                let at = self.in_district(&range, slot.centre);
+                if self.d.built_at(at[0], at[1]) {
+                    let h = b.k * 4096 + (1024 * (n + 2) + k) as u64;
+                    let house = self.town_house(&range, &slot, at, h);
+                    self.out.0.push(house);
+                    self.out.1.push(Some(block));
+                }
+            }
         }
     }
 
@@ -1669,13 +1847,7 @@ impl GridLay<'_> {
     }
 
     fn brownstone(&self, b: &GridBlock, slot: &Slot, [u, v]: [f64; 2]) -> Building {
-        let flip = if slot.yaw != 0. {
-            -slot.yaw
-        } else if slot.centre[1] < 0. {
-            std::f64::consts::PI
-        } else {
-            0.
-        };
+        let flip = slot.to_street();
         Building {
             footprint: OrientedRect {
                 centre: self.to_site(u, v),
@@ -1688,9 +1860,29 @@ impl GridLay<'_> {
         }
     }
 
+    /// The town house in `slot`, its front to the street and its party walls shared, its height
+    /// near its neighbours' (a terrace's builder kept one cornice line over a few houses).
+    fn town_house(&self, b: &GridBlock, slot: &Slot, [u, v]: [f64; 2], h: u64) -> Building {
+        let own = self.unit(STREAM_HEIGHT, h);
+        let terrace = self.unit(STREAM_HEIGHT, h / 4 * 4 + (1 << 40));
+        Building {
+            footprint: OrientedRect {
+                centre: self.to_site(u, v),
+                half: [slot.half[0] + PARTY_GAP_M * 0.5 - 0.01, slot.half[1]],
+                yaw: self.turn + b.yaw + slot.to_street(),
+            },
+            height_m: house_height(self.g.height_m, 0.25 * own + 0.75 * terrace) * b.scale,
+            form: self.g.form,
+            material: self.g.material,
+        }
+    }
+
     /// The house in `slot`, `h` its seed index.
     fn house(&self, b: &GridBlock, slot: &Slot, [u, v]: [f64; 2], h: u64) -> Building {
         let g = &self.g;
+        if self.d.town.is_some() {
+            return self.town_house(b, slot, [u, v], h);
+        }
         let width = 0.92 + 0.08 * self.unit(STREAM_WIDTH, h);
         let draw = self.unit(STREAM_HEIGHT, h);
         let mut height = house_height(g.height_m, draw) * b.scale;
@@ -1899,7 +2091,13 @@ impl GridLay<'_> {
 
     /// The parish church stands in the yard of the district's middle block.
     fn church(&mut self, b: &GridBlock) {
-        let [l, w, h] = CHURCH_M;
+        let (form, [l, w, h]) = if self.d.town.is_some() {
+            let [l, w, least, more] = TOWN_CHURCH_M;
+            let h = least + more * self.unit(STREAM_CHURCH, 1);
+            (Design::ParishChurch.form(), [l, w, h])
+        } else {
+            (FORM_SHELTER, CHURCH_M)
+        };
         let (g, centre, size) = (&self.g, b.centre, b.size);
         if self.church_row == Some(b.row)
             && centre[0] - 0.5 * self.pitch[0] <= 0.0
@@ -1916,7 +2114,7 @@ impl GridLay<'_> {
                     yaw: self.turn + b.yaw,
                 },
                 height_m: h as f32,
-                form: FORM_SHELTER,
+                form,
                 material: MATERIAL_MONUMENT,
             });
             self.out.1.push(None);
@@ -2211,14 +2409,34 @@ fn finish(
     let total = houses.len() as f64;
     if total > wanted {
         let keep = wanted / total;
+        // Town houses stand in unbroken terraces: a block keeps them all, or one long row with
+        // its gardens behind, more of those toward the edge.
+        let whole = d.town.map(|_| {
+            let keep = keep.max(TOWN_KEEP[0] + TOWN_KEEP[1] * f64::from(d.core) / 255.0);
+            (keep - ONE_ROW_SHARE) / (1.0 - ONE_ROW_SHARE)
+        });
+        let in_terrace = |b: &Building, block: usize, whole: f64| {
+            let r = &blocks[block];
+            let [_, v] = r.to_local(b.footprint.centre[0], b.footprint.centre[1]);
+            let side = if unit(STREAM_ROWS, 2 * block as u64) < 0.5 {
+                1.0
+            } else {
+                -1.0
+            };
+            unit(STREAM_ROWS, 2 * block as u64 + 1) < whole
+                || side * v > r.half[1] - g.house_m[1]
+                || r.half[1] < g.house_m[1]
+        };
         let kept: Vec<bool> = houses
             .iter()
             .enumerate()
             .map(|(k, b)| {
                 // Landmarks (a church, a hospital: no block of houses) always stand.
                 b.material == MATERIAL_MONUMENT
-                    || block_of[k].is_none()
-                    || unit(STREAM_KEEP, k as u64 + 1) < keep
+                    || block_of[k].is_none_or(|block| match whole {
+                        Some(whole) => in_terrace(b, block, whole),
+                        None => unit(STREAM_KEEP, k as u64 + 1) < keep,
+                    })
             })
             .collect();
         let mut i = 0;
@@ -2239,6 +2457,7 @@ fn finish(
         g.form,
         g.material,
         d.painted(site.style),
+        d.town.is_some(),
     );
     let street_blocks = street_blocks(d, &g, blocks, &block_of);
     Layout {
@@ -2367,7 +2586,8 @@ type Span = ([f64; 2], [f64; 2], f64, u32, u32, bool);
 /// The middle band's stand-ins: for each block with a house standing, one box in the block's
 /// axes over all its houses, as tall as their mean (the shell draws it as a block-tier box where
 /// the houses themselves are too far to draw), of `material`, or where `by_paint` (a dense
-/// district's painted blocks) of [`MATERIAL_MUD_BRICK`] where most of its houses are.
+/// district's painted blocks) of [`MATERIAL_MUD_BRICK`] where most of its houses are. Where
+/// the houses stand `in_rows` on the streets, those behind them don't count.
 fn masses(
     houses: &[Building],
     block_of: &[Option<usize>],
@@ -2375,6 +2595,7 @@ fn masses(
     form: FormId,
     material: MaterialId,
     by_paint: bool,
+    in_rows: bool,
 ) -> Vec<Building> {
     // Per block: its least and greatest corner in its own axes, the heights' sum and count,
     // and how many of its houses are painted.
@@ -2382,8 +2603,13 @@ fn masses(
     for (b, &of) in houses.iter().zip(block_of) {
         let Some(k) = of else { continue };
         let span = &mut spans[k];
-        for [x, z] in b.footprint.corners() {
-            let [u, v] = blocks[k].to_local(x, z);
+        let corners = b.footprint.corners().map(|[x, z]| blocks[k].to_local(x, z));
+        let half = blocks[k].half;
+        let on_street = |[u, v]: &[f64; 2]| u.abs() > half[0] - 0.5 || v.abs() > half[1] - 0.5;
+        if in_rows && !corners.iter().any(on_street) {
+            continue;
+        }
+        for [u, v] in corners {
             span.0 = [span.0[0].min(u), span.0[1].min(v)];
             span.1 = [span.1[0].max(u), span.1[1].max(v)];
         }
@@ -2431,6 +2657,19 @@ struct Slot {
     centre: [f64; 2],
     half: [f64; 2],
     yaw: f64,
+}
+
+impl Slot {
+    /// The turn that faces a house's front (+z) to the street its row stands on.
+    fn to_street(&self) -> f64 {
+        if self.yaw != 0. {
+            -self.yaw
+        } else if self.centre[1] < 0. {
+            std::f64::consts::PI
+        } else {
+            0.
+        }
+    }
 }
 
 /// Rows of houses along every side of a block `size` long and deep, wall to wall, `house`

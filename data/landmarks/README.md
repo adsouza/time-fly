@@ -1187,3 +1187,10 @@ Ji'an, the cave of Peking Man at Zhoukoudian and the Leifeng Pagoda. The models 
 [`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs). Hangzhou gains its West Lake
 ([`historical_lakes.json`](../hydrology/historical_lakes.json)), which is too small for the lake map: Su Shi's causeway
 crosses it from 1089, and its islands rise in 1607 and 1800.
+
+**Old towns of southern China (ranks 1475 to 1485)** is the twenty-fourth group: the pavilion on Lijiang's Black Dragon
+Pool, the round houses of Tianluokeng, the towers of Zili, Hongcun's South Lake, the front of St Paul's in Macao, the
+Bagua Mansion on Kulangsu, Quanzhou's twin pagodas, the gate of Tangya, the imperial kilns of Jingdezhen, the rice
+terraces of Duoyishu and the village of Wengji. The models are in
+[`world/china/south/`](../../crates/timefly_landmarks/src/world/china/south/mod.rs). Kulangsu and Xiamen gain their
+shores in [`islands.json`](../hydrology/islands.json).

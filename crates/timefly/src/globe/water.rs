@@ -1,9 +1,12 @@
 //! The era's rivers and lakes on the globe (Plan B step 4): once the continental water pass of
 //! the stop nearest the globe's time is in the [`HydroCache`] (the regions' cache, which the
-//! globe's settled era prefetches), its [`GlobeWater`] is uploaded to the plate, recent and
+//! globe's settled era prefetches), its [`GlobeWater`] is packed in
+//! the background ([`StopBuild`]) and uploaded to the plate, recent and
 //! ocean-shell (for its gap land) materials; the water draws at full strength at its stop and
 //! fades out halfway, in slider position, to the neighbouring stop, where the geography it was
 //! routed on no longer holds.
+
+use std::sync::Arc;
 
 use bevy::asset::RenderAssetUsages;
 use bevy::image::ImageSampler;
@@ -12,9 +15,12 @@ use bevy::render::render_resource::{
     Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension,
 };
 use timefly_core::deep_time::{StopCatalog, YearsBp, years_to_slider};
+use timefly_core::hydrology::EraHydrology;
 use timefly_core::hydrology::globe_water::{GlobeWater, NO_LAKE_M};
+use timefly_core::work::Checkpoint;
 
 use super::GlobeScene;
+use super::build::StopBuild;
 use super::material::{GlobeParamsMaterial, OceanMaterial, PlateMaterial, RecentGlobeMaterial};
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::time::{GlobeTime, nearest_stop};
@@ -23,7 +29,7 @@ use crate::time::{GlobeTime, nearest_stop};
 pub const DATA_TEXTURE_WIDTH: u32 = 1024;
 
 /// The water's GPU images and the stop they hold.
-#[derive(Clone, Debug, Default)]
+#[derive(Debug, Default)]
 pub struct WaterImages {
     pub lakes: Handle<Image>,
     pub river_index: Handle<Image>,
@@ -33,21 +39,41 @@ pub struct WaterImages {
     pub bucket_n: u32,
     /// Where the rivers' run caps start in the points image ([`GlobeWater::run_base`]).
     pub run_base: u32,
+    /// The build in flight.
+    build: Option<StopBuild<BuiltWater>>,
 }
+
+/// A stop's water, ready to upload.
+struct BuiltWater {
+    lakes: Image,
+    river_index: Image,
+    river_points: Image,
+    bucket_n: u32,
+    run_base: u32,
+}
+
+/// Lattice nodes converted between two checkpoints of a build.
+const CHECK_TEXELS: usize = 1 << 15;
 
 /// The lake levels (`[face][row][col]` on an `n`-per-face cube) as an `Rg16Float` cube map: the
 /// level in red (gathered), and in green 1 on a lake's footprint and 0 off it, which linear
 /// sampling turns into how far into the footprint a point lies (the shore's ramp).
 pub fn lake_image(levels: &[f32], n: u32) -> Image {
-    let data: Vec<u8> = levels
-        .iter()
-        .flat_map(|&l| {
-            let on = if l > NO_LAKE_M { 1.0 } else { 0.0 };
-            let [a, b] = half::f16::from_f32(l).to_le_bytes();
-            let [c, d] = half::f16::from_f32(on).to_le_bytes();
-            [a, b, c, d]
-        })
-        .collect();
+    lake_cube(lake_texels(levels).collect(), n)
+}
+
+/// [`lake_image`]'s texels.
+fn lake_texels(levels: &[f32]) -> impl Iterator<Item = u8> + '_ {
+    levels.iter().flat_map(|&l| {
+        let on = if l > NO_LAKE_M { 1.0 } else { 0.0 };
+        let [a, b] = half::f16::from_f32(l).to_le_bytes();
+        let [c, d] = half::f16::from_f32(on).to_le_bytes();
+        [a, b, c, d]
+    })
+}
+
+/// [`lake_image`] from its texels.
+fn lake_cube(data: Vec<u8>, n: u32) -> Image {
     let mut image = Image::new(
         Extent3d {
             width: n,
@@ -118,6 +144,7 @@ pub fn placeholder_images(mut add: impl FnMut(Image) -> Handle<Image>) -> WaterI
         stop: None,
         bucket_n: 0,
         run_base: 0,
+        build: None,
     }
 }
 
@@ -152,7 +179,7 @@ pub fn water_strength(age: YearsBp, stop: YearsBp) -> f32 {
     (1.0 - t * t * (3.0 - 2.0 * t)) as f32
 }
 
-/// Uploads the nearest stop's water once its pass is cached, and keeps the materials' water
+/// Builds the nearest stop's water once its pass is cached, uploads it when ready, and keeps the materials' water
 /// parameters in step with the time (writing only a material whose value differs; the view for
 /// the age rebuilds their parameters).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -168,11 +195,19 @@ pub(super) fn sync_water(
 ) {
     let age = time.years();
     let stop = nearest_stop(age);
+    take_built_water(&mut scene.water, &mut images);
+    // A build for another stop is dropped (which cancels it).
+    if scene.water.build.as_ref().is_some_and(|b| b.stop() != stop) {
+        scene.water.build = None;
+    }
     if scene.water.stop != Some(stop)
+        && scene.water.build.is_none()
         && let Some(cache) = cache
         && let HydroStatus::Ready(hydro) = cache.status(stop)
     {
-        upload_water(&mut scene, &mut images, stop, &hydro);
+        scene.water.build = Some(StopBuild::start(stop, |slice| {
+            build_water(hydro, stop, slice)
+        }));
     }
     let strength = shown_strength(scene.water.stop, stop, features.water, age);
     let water = (strength, scene.water.bucket_n, scene.water.run_base);
@@ -181,30 +216,22 @@ pub(super) fn sync_water(
     set_water(&mut oceans_m, &scene.ocean, water);
 }
 
-/// Writes a stop's lakes and rivers into the globe's water images.
-fn upload_water(
-    scene: &mut GlobeScene,
-    images: &mut Assets<Image>,
+/// Packs a stop's lakes and rivers and lays out their images.
+async fn build_water(
+    hydro: Arc<EraHydrology>,
     stop: YearsBp,
-    hydro: &timefly_core::hydrology::EraHydrology,
-) {
-    let water = GlobeWater::build_at(hydro, Some(stop.year()));
-    let slots = [
-        (
-            &scene.water.lakes,
-            lake_image(&water.lake_levels, water.lake_n),
-        ),
-        (&scene.water.river_index, index_image(&water.index)),
-        (
-            &scene.water.river_points,
-            points_image(&water.point_texels()),
-        ),
-    ];
-    for (handle, image) in slots {
-        if let Some(mut slot) = images.get_mut(handle) {
-            *slot = image;
-        }
+    mut checkpoint: impl Checkpoint,
+) -> BuiltWater {
+    let water = GlobeWater::build_sliced(&hydro, Some(stop.year()), &mut checkpoint).await;
+    let mut lakes = Vec::with_capacity(water.lake_levels.len() * 4);
+    for levels in water.lake_levels.chunks(CHECK_TEXELS) {
+        checkpoint.checkpoint().await;
+        lakes.extend(lake_texels(levels));
     }
+    checkpoint.checkpoint().await;
+    let river_index = index_image(&water.index);
+    checkpoint.checkpoint().await;
+    let river_points = points_image(&water.point_texels());
     info!(
         stop_years = stop.0,
         points = water.points.len(),
@@ -212,9 +239,38 @@ fn upload_water(
         bytes = water.bytes(),
         "globe draws the era's rivers and lakes"
     );
-    scene.water.stop = Some(stop);
-    scene.water.bucket_n = water.bucket_n;
-    scene.water.run_base = water.run_base();
+    BuiltWater {
+        lakes: lake_cube(lakes, water.lake_n),
+        river_index,
+        river_points,
+        bucket_n: water.bucket_n,
+        run_base: water.run_base(),
+    }
+}
+
+/// Writes a finished build into the globe's water images.
+fn take_built_water(water: &mut WaterImages, images: &mut Assets<Image>) {
+    let Some(build) = &mut water.build else {
+        return;
+    };
+    let stop = build.stop();
+    let Some(built) = build.poll() else {
+        return;
+    };
+    water.build = None;
+    let slots = [
+        (&water.lakes, built.lakes),
+        (&water.river_index, built.river_index),
+        (&water.river_points, built.river_points),
+    ];
+    for (handle, image) in slots {
+        if let Some(mut slot) = images.get_mut(handle) {
+            *slot = image;
+        }
+    }
+    water.stop = Some(stop);
+    water.bucket_n = built.bucket_n;
+    water.run_base = built.run_base;
 }
 
 /// How strongly the globe draws water: only the uploaded stop's, while water is on.

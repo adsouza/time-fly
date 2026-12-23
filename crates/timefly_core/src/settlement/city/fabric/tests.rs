@@ -77,6 +77,7 @@ fn full(style: Style) -> District {
         water_tower: false,
         homesteads: false,
         compact: false,
+        town: None,
     }
 }
 

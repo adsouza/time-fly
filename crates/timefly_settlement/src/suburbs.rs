@@ -846,6 +846,7 @@ mod tests {
             water_tower: false,
             homesteads: false,
             compact: false,
+            town: None,
         };
         let site = Site {
             origin: SiteOrigin::Fabric(d),
@@ -1308,6 +1309,7 @@ mod tests {
             water_tower: false,
             homesteads: false,
             compact: false,
+            town: None,
         };
         let site = Site {
             origin: SiteOrigin::Fabric(d),

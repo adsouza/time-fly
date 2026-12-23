@@ -37,7 +37,9 @@
 pub mod balconies;
 mod brownstone;
 mod regional;
+mod town;
 pub use regional::Solid;
+pub use town::{STRETCH_MEAN, Skyline, TOWN_HOUSES, street_block, town_house};
 
 /// Lower faces of the two sloping stones forming each arch, in mesh coordinates.
 pub fn arch_soffits() -> impl Iterator<Item = [Vec3; 4]> {
@@ -102,6 +104,18 @@ pub enum Openings {
     Cornice = 16,
     /// Tall nave windows set below a chapel's roofline (`settlement.wesl`).
     Chapel = 17,
+    /// A town house's street front: storeys of sash windows and a door or a shop, and its back.
+    SashFront = 18,
+    SashRear = 19,
+    /// Timber framing with plaster between and casements in it.
+    TimberWall = 20,
+    /// Tall round-headed lights, below the wall's top.
+    ChurchWindow = 21,
+    /// A mansard's dormer: one window, framed.
+    Dormer = 22,
+    /// A distant street block's rows and the yards within them ([`town::street_block`]).
+    StreetBlock = 23,
+    StreetYard = 24,
 }
 
 /// A face's part, for its surface.
@@ -483,7 +497,14 @@ struct Builder {
     indices: Vec<u32>,
     /// The openings drawn on the polygons added next ([`Openings`]).
     openings: Openings,
+    /// How high on their building (a share of its height) the windows of those polygons may
+    /// reach: `COLOR.g` past the block flag, [`HEAD_CODE`] of it.
+    head: f32,
 }
+
+/// A wall's window height is coded in `COLOR.g` as this share of it, under the half that would
+/// read as the block tier's flag.
+pub const HEAD_CODE: f32 = 0.49;
 
 impl Builder {
     /// A planar polygon (convex, counter-clockwise seen from outside) as a fan.
@@ -501,7 +522,7 @@ impl Builder {
             self.uvs.push([c[a], c[b]]);
             self.colours.push([
                 part as u8 as f32 / 255.0,
-                f32::from(u8::from(block)),
+                f32::from(u8::from(block)) + HEAD_CODE * self.head,
                 self.openings as u8 as f32 / 255.0,
                 half,
             ]);

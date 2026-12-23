@@ -327,6 +327,27 @@ impl<'a> DeepField<'a> {
         self.sample_with(era_dir, SourceLevel::Overview)
     }
 
+    /// Today's overview at the era's sea level, without the plate model: up to
+    /// [`PRESENT_FRAME_MAX_MYR`](super::PRESENT_FRAME_MAX_MYR) most plates move under 10 km, and
+    /// the continental water pass reads those eras the same way. `None` for an older era or
+    /// without an overview.
+    fn present_sample(&self, era_dir: RenderDir) -> Option<CoarseSample> {
+        if self.sampling.age_myr > super::PRESENT_FRAME_MAX_MYR {
+            return None;
+        }
+        let (lat, lon) = lat_lon(era_dir);
+        let (h, code) = self.tiles.sample_overview(lat, lon)?;
+        // The bracket's anomalies by weight (`snapshot_sea_level_anomaly_m`), as the pass takes.
+        let [young, old] = self.sampling.anomalies_m();
+        let anomaly_m = young + (old - young) * self.sampling.older_weight;
+        Some(CoarseSample {
+            elevation_m: f64::from(h) - anomaly_m,
+            ice: 0.0,
+            koppen: koppen_code(code),
+            lattice: LatticeKey::Geographic(era_dir.0.normalize()),
+        })
+    }
+
     pub(super) fn sample_with(&self, era_dir: RenderDir, level: SourceLevel) -> CoarseSample {
         let era = era_dir.0.normalize();
         // The globe's input as given, so the result is bit-identical to the globe's.
@@ -402,6 +423,14 @@ impl CoarseField for DeepField<'_> {
         } else {
             self.sample_with(era_dir, SourceLevel::Overview)
         }
+    }
+
+    /// Never the two-level path: its support lattice (27.75 km) costs four reference samples or
+    /// more for each sparse one, 14 to 21 s for the web's paint cube against 0.04 s for
+    /// [`present_sample`](DeepField::present_sample).
+    fn sample_sparse(&self, era_dir: RenderDir) -> CoarseSample {
+        self.present_sample(era_dir)
+            .unwrap_or_else(|| self.reference_sample(era_dir))
     }
 
     fn tiles_needed_with_margin(&self, frame: &RegionFrame, margin_m: f64) -> Vec<(u8, u8)> {
@@ -600,6 +629,29 @@ mod tests {
             ))
             .unwrap();
         (crust, fr, tiles)
+    }
+
+    #[test]
+    fn sparse_samples_leave_the_support_lattice_alone() {
+        let (crust, fr, tiles) = modern_fixture();
+        for age in [0.05, 0.3, 1.0] {
+            let f = deep_at(&crust, &fr, &tiles, age);
+            assert!(f.is_modern(), "{age}: the costly path's band");
+            for k in 0..60 {
+                f.sample_sparse(dir(-80.0 + 2.7 * f64::from(k), 6.1 * f64::from(k)));
+            }
+            assert_eq!(format!("{:?}", f.support), "SupportCache(0 nodes)", "{age}");
+        }
+        // Up to 0.35 Ma it carries today's Köppen code (`pass`'s tests hold its elevation).
+        let d = dir(20.0, 30.0);
+        let f = deep_at(&crust, &fr, &tiles, 0.3);
+        assert_eq!(f.sample_sparse(d).koppen, Some(26));
+        // Older, and with no overview at all, the globe's reference.
+        let empty = TileSet::new();
+        for (age, tiles) in [(1.0, &tiles), (0.3, &empty)] {
+            let f = deep_at(&crust, &fr, tiles, age);
+            assert_eq!(f.sample_sparse(d), f.reference_sample(d));
+        }
     }
 
     #[test]

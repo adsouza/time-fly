@@ -1,4 +1,4 @@
-"""Stage pinned OpenHistoricalMap packs for offline play, packaging and tests."""
+"""Stage pinned OpenHistoricalMap packs, and today's districts beside them, for offline play, packaging and tests."""
 
 import sys as _sys
 from pathlib import Path as _Path
@@ -23,7 +23,7 @@ INPUTS = SOURCE / "political-inputs.json"
 LAYERS_OHM = [
     row
     for row in LAYERS
-    if row[0] in ("historical-roads", "ohm-buildings", "ohm-industry")
+    if row[0] in ("historical-roads", "ohm-buildings", "ohm-industry", "today-districts")
 ]
 
 

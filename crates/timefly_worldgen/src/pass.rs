@@ -153,18 +153,27 @@ impl HydroInputs {
     /// ([`GlobeBiomes`]), from these inputs and their pass `hydro`: the field and climate the
     /// era's regions read (the climate only up to [`CLIMATE_MAX_KA`], as region jobs take it).
     /// `None` when the field cannot be built.
-    pub fn globe_biomes(&self, hydro: &EraHydrology, n: u32) -> Option<GlobeBiomes> {
+    pub async fn globe_biomes(
+        &self,
+        hydro: &EraHydrology,
+        n: u32,
+        checkpoint: &mut impl Checkpoint,
+    ) -> Option<GlobeBiomes> {
         let field = self.field().ok()?;
         let climate = self.region_climate();
         let anomaly = snapshot_sea_level_anomaly_m(&self.timeline, self.age.myr());
-        Some(GlobeBiomes::build(
-            n,
-            &field,
-            hydro,
-            climate.as_ref(),
-            self.age,
-            anomaly,
-        ))
+        Some(
+            GlobeBiomes::build_sliced(
+                n,
+                &field,
+                hydro,
+                climate.as_ref(),
+                self.age,
+                anomaly,
+                checkpoint,
+            )
+            .await,
+        )
     }
 }
 

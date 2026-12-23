@@ -46,9 +46,10 @@ fn asset_url(name: &str) -> String {
         Some("modern-buildings" | "modern-roads" | "modern-piers" | "modern-streets") => {
             crate::modern_assets()
         }
-        Some("historical-roads" | "ohm-buildings" | "ohm-industry" | "ohm-political") => {
-            crate::ohm_assets()
-        }
+        Some(
+            "historical-roads" | "ohm-buildings" | "ohm-industry" | "ohm-political"
+            | "today-districts",
+        ) => crate::ohm_assets(),
         _ => return format!("{PAGES}{name}"),
     };
     format!("{base}/{name}")

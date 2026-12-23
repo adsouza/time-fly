@@ -293,7 +293,7 @@ fn a_fork_draws_both_arms() {
         .0
     {}
     let hydro = EraHydrology::with_rivers(LAT, vec![], build.finish());
-    let chains = river_chains(&hydro);
+    let chains = futures_lite::future::block_on(river_chains(&hydro, &mut ()));
     let has = |chain: &[ChainPoint], v: u32| {
         let p = LAT.dir(v).0.normalize();
         chain.iter().any(|c| (c.0 - p).length() < 1e-6)

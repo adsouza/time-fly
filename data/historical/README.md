@@ -1,8 +1,8 @@
 # OpenHistoricalMap surveys
 
-[Time Fly Data](https://github.com/adsouza/time-fly-data/tree/c54ea090228a561df132ed09d73288d1353a52c7/sources/historical) stores geometry for [roads](../roads/historical/), [buildings](../landmarks/ohm/), [industry](../industry/ohm/) and [political boundaries and names](../culture/political/). The game keeps the indexes, attribution and [pack checksums](packs.json). [revision.txt](revision.txt) pins the data commit independently of modern and dated OpenStreetMap surveys.
+[Time Fly Data](https://github.com/adsouza/time-fly-data/tree/467bae37a801fec2fd83d17031321c9545673e7e/sources/historical) stores geometry for [roads](../roads/historical/), [buildings](../landmarks/ohm/), [industry](../industry/ohm/) and [political boundaries and names](../culture/political/). [Today's districts](../culture/districts/), from Overture Maps under their own licences, travel with them because the same caption line reads both. The game keeps the indexes, attribution and [pack checksums](packs.json). [revision.txt](revision.txt) pins the data commit independently of modern and dated OpenStreetMap surveys.
 
-Web players stream the packs as needed. Desktop players use installed files first, then verified cached copies, then the pinned data repository when online. The full Linux package includes all four layers. The slim package downloads building packs on demand.
+Web players stream the packs as needed. Desktop players use installed files first, then verified cached copies, then the pinned data repository when online. The full Linux package includes every layer. The slim package downloads building packs on demand.
 
 ## Offline play and tests
 

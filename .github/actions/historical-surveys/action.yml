@@ -15,6 +15,7 @@ runs:
           crates/timefly/assets/ohm-industry
           crates/timefly/assets/ohm-political
           crates/timefly/assets/historical-roads
+          crates/timefly/assets/today-districts
           data/culture/political/areas-*.bin
         key: historical-surveys-${{ inputs.with-inputs }}-${{ hashFiles('data/historical/*.json', 'data/historical/revision.txt') }}
     - shell: bash
