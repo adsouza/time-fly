@@ -101,7 +101,7 @@ CONTEXTS = {
     "spatial": {"cube", "geo", "region", "terrain"},
     "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
     "discoveries": SHARED | {"aviation", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},
-    "fauna": SHARED | {"ranges", "region", "table_read", "terrain", "vegetation"},
+    "fauna": SHARED | {"flight", "ranges", "region", "table_read", "terrain", "vegetation"},
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
     "settlement": SHARED | {"cell_map", "culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},

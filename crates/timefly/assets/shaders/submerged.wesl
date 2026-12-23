@@ -1,6 +1,7 @@
 // What lies, grows and swims under water (`underwater/submerged.rs`): the plain painted surface,
 // under the net of light the ripples cast. What is soft gives way to the water: a vertex sways by
-// up to as many metres as its colour's alpha falls short of 1 (`Shapes::push`).
+// up to as many metres as its colour's alpha falls short of 1 (`Shapes::push`). A fish has scales
+// that shimmer where its colour's alpha is over 1 (`scaly`).
 
 import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::forward_io::Vertex;
@@ -8,13 +9,28 @@ import bevy_pbr::render::mesh_view_bindings::globals;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
+import bevy_pbr::render::pbr_types;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import package::daylight::{caustics, daylight_share};
 
 struct SubmergedLook {
     // x: the least light a surface shows, over the full sun's (`BOULDER_SHADE_FLOOR`); y: how much
-    // of the net of light it takes; z, w: unused.
+    // of the net of light it takes; z: a fish's scales to the metre; w: how much they shimmer.
     light: vec4<f32>,
+}
+
+struct SubmergedVertexOutput {
+    @builtin(position) position: vec4<f32>,
+    @location(0) world_position: vec4<f32>,
+    @location(1) world_normal: vec3<f32>,
+    @location(2) color: vec4<f32>,
+    // Where on the body it is, as it was modelled (`+x` ahead, `+y` up)...
+    @location(3) local: vec2<f32>,
+    // ...the way the body's `+x` points, and how much of its shimmer it has there.
+    @location(4) ahead: vec3<f32>,
+    @location(5) shimmer: f32,
+@if(VERTEX_OUTPUT_INSTANCE_INDEX)
+    @location(6) @interpolate(flat) instance_index: u32,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> look: SubmergedLook;
@@ -29,8 +45,8 @@ fn sway(p: vec3<f32>, t: f32) -> vec2<f32> {
 }
 
 @vertex
-fn vertex(in: Vertex) -> VertexOutput {
-    var out: VertexOutput;
+fn vertex(in: Vertex) -> SubmergedVertexOutput {
+    var out: SubmergedVertexOutput;
     let world_from_local = mesh_functions::get_world_from_local(in.instance_index);
     var world = mesh_functions::mesh_position_local_to_world(
         world_from_local, vec4<f32>(in.position, 1.0),
@@ -47,14 +63,99 @@ fn vertex(in: Vertex) -> VertexOutput {
     out.position = position_world_to_clip(world.xyz);
     out.world_normal = mesh_functions::mesh_normal_local_to_world(in.normal, in.instance_index);
     out.color = vec4<f32>(in.color.rgb, 1.0);
+    out.local = in.position.xy;
+    out.ahead = world_from_local[0].xyz;
+    out.shimmer = max(in.color.a - 1.0, 0.0);
 @if(VERTEX_OUTPUT_INSTANCE_INDEX)
     out.instance_index = in.instance_index;
     return out;
 }
 
+// How far a scale reaches from its middle, in scales. They stand in columns half a scale apart, each
+// half a scale higher or lower than the last.
+const SCALE_REACH: f32 = 0.72;
+
+// The middle of the scale of `column` that is level with `q` (both in scales, x ahead, y up).
+fn scale_middle(column: f32, q: vec2<f32>) -> vec2<f32> {
+    let lift = 0.5 * (column - 2.0 * floor(0.5 * column));
+    return vec2<f32>(0.5 * column, floor(q.y - lift) + lift + 0.5);
+}
+
+// The middle of the scale seen at `q`: each lies over the ones behind it, so it is the foremost of
+// those that reach so far. The column just ahead always does.
+fn scale_over(q: vec2<f32>) -> vec2<f32> {
+    let column = floor(2.0 * q.x);
+    let foremost = scale_middle(column + 2.0, q);
+    if distance(foremost, q) < SCALE_REACH {
+        return foremost;
+    }
+    return scale_middle(column + 1.0, q);
+}
+
+// The colour thin layers throw back, which goes from teal through green, gold and pink to violet as
+// `turn` goes from 0 (seen straight on) to 1 (from the side).
+fn film(turn: f32) -> vec3<f32> {
+    let hue = cos(6.2831853 * (0.55 + 0.8 * turn + vec3<f32>(0.0, 0.33, 0.67)));
+    return 0.60 + 0.27 * hue;
+}
+
+// Gives a fish its scales: rows of small plates, each tilted a little its own way, that mirror the
+// light from above in colours that change as the fish turns. `size` is how many scales a pixel
+// spans; from where they can't be told apart only the sheen is left.
+fn scaled(
+    lit: pbr_types::PbrInput, q: vec2<f32>, size: f32, ahead: vec3<f32>, shimmer: f32,
+) -> pbr_types::PbrInput {
+    var fish = lit;
+    // The fins shimmer too, less, and have none.
+    let flank = 1.0 - smoothstep(0.75, 0.95, abs(lit.N.y));
+    let plain = 1.0 - smoothstep(0.12, 0.35, size);
+    let shown = plain * flank * step(0.7, shimmer);
+    let middle = scale_over(q);
+    let own = fract(sin(vec2<f32>(
+        dot(middle, vec2<f32>(12.99, 78.23)), dot(middle, vec2<f32>(39.35, 11.14)),
+    )) * 4375.85) - 0.5;
+    let along = normalize(ahead - lit.N * dot(ahead, lit.N) + vec3<f32>(1e-5, 0.0, 0.0));
+    var up = cross(lit.N, along);
+    up *= select(-1.0, 1.0, up.y >= 0.0);
+    // Its face bulges about the middle of the part that shows.
+    let bulge = 0.55 * (q - middle + vec2<f32>(0.45, 0.0)) + 0.30 * own;
+    fish.N = normalize(lit.N + shown * (along * bulge.x + up * bulge.y));
+    let turn = 1.0 - clamp(dot(fish.N, lit.V), 0.0, 1.0);
+    let above = smoothstep(-0.3, 0.9, reflect(-lit.V, fish.N).y);
+    let paint = lit.material.base_color.rgb;
+    let most = max(max(paint.r, paint.g), paint.b);
+    // Dark bars and spots stay dark, and the fish keeps a tinge of its own colour.
+    let share = look.light.w * shimmer * (0.30 + 0.60 * above)
+        * mix(0.35, 1.0, smoothstep(0.03, 0.22, most));
+    let tinge = mix(vec3<f32>(1.0), paint / max(most, 0.01), 0.3);
+    let rim = smoothstep(0.52, SCALE_REACH, distance(q, middle));
+    let shine = film(turn + 0.25 * shown * own.x) * tinge;
+    fish.material.base_color = vec4<f32>(
+        mix(paint, shine, share) * (1.0 - 0.28 * shown * rim), lit.material.base_color.a,
+    );
+    fish.material.perceptual_roughness =
+        mix(lit.material.perceptual_roughness, 0.28, look.light.w * shimmer);
+    fish.material.metallic = 0.3 * share;
+    return fish;
+}
+
 @fragment
-fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
-    var pbr_input = pbr_input_from_standard_material(in, is_front);
+fn fragment(
+    in: SubmergedVertexOutput, @builtin(front_facing) is_front: bool,
+) -> FragmentOutput {
+    var surface: VertexOutput;
+    surface.position = in.position;
+    surface.world_position = in.world_position;
+    surface.world_normal = in.world_normal;
+    surface.color = in.color;
+@if(VERTEX_OUTPUT_INSTANCE_INDEX)
+    surface.instance_index = in.instance_index;
+    var pbr_input = pbr_input_from_standard_material(surface, is_front);
+    let q = in.local * look.light.z;
+    let steps = fwidth(q);
+    if in.shimmer * look.light.w > 0.0 {
+        pbr_input = scaled(pbr_input, q, max(steps.x, steps.y), in.ahead, in.shimmer);
+    }
     let albedo = pbr_input.material.base_color.rgb;
     var color = apply_pbr_lighting(pbr_input);
     let net = mix(1.0, caustics(in.world_position.xyz, pbr_input.N), look.light.y);

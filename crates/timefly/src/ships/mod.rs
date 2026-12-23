@@ -1083,7 +1083,10 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
                         NotShadowCaster,
                     )
                 };
-                b.spawn(under(&below.hull, Transform::IDENTITY));
+                b.spawn((
+                    Name::new("HullBelow"),
+                    under(&below.hull, Transform::IDENTITY),
+                ));
                 if let Some((mesh, places)) = &below.screw {
                     for &shaft in places {
                         let stroke = ShipStroke::Screw { shaft };

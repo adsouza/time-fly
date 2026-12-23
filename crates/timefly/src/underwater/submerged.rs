@@ -18,7 +18,8 @@ pub type SubmergedMaterial = ExtendedMaterial<StandardMaterial, SubmergedExtensi
 /// `SubmergedLook` in `submerged.wesl`.
 #[derive(ShaderType, Copy, Clone, Debug, Default, PartialEq, Reflect)]
 pub struct SubmergedLook {
-    /// x: the least light a surface shows; y: how much of the net of light it takes.
+    /// x: the least light a surface shows; y: how much of the net of light it takes; z: a fish's
+    /// scales to the metre; w: how much they shimmer, 0 to 1.
     pub light: Vec4,
 }
 
