@@ -822,6 +822,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default()))
             .init_asset::<Mesh>()
+            .init_asset::<Image>()
             .init_asset::<StandardMaterial>()
             .add_plugins(crate::ships::ShipsPlugin);
         install(&mut app);

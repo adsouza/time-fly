@@ -856,7 +856,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Generated textures** (`textures.rs`, owner ruling O16): every surface texture is made in
   code, a pure function of its surface that tiles seamlessly. The natural surfaces (soil, sand,
   rock, grass, bark, leaves) are detail layers that multiply the biome palette; the settlement
-  kits have their own arrays (`settlement::textures`). All of it fits a 12 MB budget.
+  kits have their own arrays (`settlement::textures`), and the wooden boats four woods
+  (`timefly_texgen::wood`: caulked planks, lapped strakes, bare grain, painted boards). All of
+  it fits a 15 MB budget.
 - **Farmland** (`terrain.wesl`): where land use says people farmed, the terrain paints field
   parcels, cropland and grazing at HYDE's shares, matching `landuse::parcels` on the CPU.
   Fields gather round village sites with field tracks out to them; the crop and livestock in
@@ -895,6 +897,7 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   age gets a route; the part entering the region is traced along every stretch of the drawn
   river the hull fits (`maritime::drawn::trace_all`) and on out through its estuary, offshore
   along the drawn coast, or round a lake, and boats travel it as a function of the clock, with a wake.
+  Wooden hulls carry their planks along the sheer, and spars their grain (`ships::timber`).
   Settlements at water moor the craft of the nearest route (`ships::harbour`). A date or region
   change despawns every boat before the new world shows, and `world_consistency.rs` tests that
   settlements and boats always follow the grid on screen.

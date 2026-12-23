@@ -21,7 +21,7 @@
 //!   scatter and plant plugins each add both ([`add_natural_textures`]), the first one building
 //!   the array.
 //! - **Budget.** Every generated texture, the kit's included, fits [`GENERATED_TEXTURE_BUDGET_BYTES`]
-//!   (12 MB) with mips.
+//!   (15 MB) with mips.
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
@@ -159,7 +159,7 @@ mod tests {
         assert_eq!(natural_texture_array().data, natural_texture_array().data);
     }
 
-    /// Every generated texture, the kit's included, fits the 12 MB budget with mips.
+    /// Every generated texture, the kit's included, fits the budget with mips.
     #[test]
     fn all_generated_textures_fit_the_budget() {
         let natural = natural_texture_array();
@@ -171,7 +171,9 @@ mod tests {
         let natural_bytes = natural.data.unwrap().len();
         assert_eq!(natural_bytes, layer_bytes() * 2 * Natural::ALL.len());
         let (colour, normal) = crate::settlement::textures::kit_texture_arrays();
-        let total = natural_bytes + colour.data.unwrap().len() + normal.data.unwrap().len();
+        let wood_bytes = 2 * layer_bytes() * wood::Wood::ALL.len();
+        let total =
+            natural_bytes + wood_bytes + colour.data.unwrap().len() + normal.data.unwrap().len();
         assert!(total <= GENERATED_TEXTURE_BUDGET_BYTES, "{total}");
     }
 
