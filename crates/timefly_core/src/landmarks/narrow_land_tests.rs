@@ -225,3 +225,65 @@ fn tenochtitlans_causeways_reach_the_drawn_land_and_bridge_their_cuts_over_water
         }
     }
 }
+
+/// The narrow land and landmarks of a region centred on Ellis Island at `year`.
+fn ellis(year: i32) -> (Placed, Vec<Placed>) {
+    let [lat, lon] = entry("ellis-island").anchor;
+    let centre = crate::geo::geo_to_render(crate::geo::latlon_to_geo(lat, lon));
+    let spec = crate::region::grid::RegionSpec::new(centre, YearsBp::of_year(year), 0);
+    let all = crate::landmarks::for_region(&spec);
+    let island = all.iter().find(|l| l.entry.id == "ellis-island").unwrap();
+    (island.clone(), all)
+}
+
+fn acres(island: &Placed) -> f32 {
+    let Params::NarrowIsland(p) = &island.stage.params else {
+        panic!("an island");
+    };
+    let s = &p.shore_m;
+    let twice: f32 = (0..s.len())
+        .map(|i| (s[i], s[(i + 1) % s.len()]))
+        .map(|(a, b)| a[0] * b[1] - b[0] * a[1])
+        .sum();
+    twice.abs() / 2. / 4046.86
+}
+
+#[test]
+fn ellis_island_grows_to_its_recorded_size() {
+    for (year, want) in [
+        (1526, 3.3),
+        (1857, 3.3),
+        (1900, 16.5),
+        (1929, 25.6),
+        (1950, 27.5),
+        (2026, 27.5),
+    ] {
+        let got = acres(&ellis(year).0);
+        assert!((got - want).abs() < 0.3, "{year}: {got} acres, not {want}");
+    }
+}
+
+#[test]
+fn ellis_islands_ferry_slip_is_water_and_its_station_stands_on_its_ground() {
+    let (island, all) = ellis(1950);
+    let ground = |x: f64, z: f64| {
+        let at = island.centre + island.axis * x + island.axis.perp() * z;
+        island_ground_m(&island, at)
+    };
+    assert_eq!(ground(0., -120.), Some(3.5));
+    assert_eq!(ground(0., 120.), Some(3.5));
+    assert_eq!(ground(60., 0.), None, "the ferry slip");
+    assert_eq!(ground(400., 0.), None, "the harbour");
+    let station = all
+        .iter()
+        .find(|l| l.entry.id == "newyorkcity-ellis-island-national-museum-of-immigration")
+        .unwrap();
+    assert!(!is_island(station) && island_ground_m(station, station.centre).is_none());
+    for [x, z] in [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]] {
+        let corner = station.centre
+            + station.axis * (x * station.half.x)
+            + station.axis.perp() * (z * station.half.y);
+        assert_eq!(island_ground_m(&island, corner), Some(3.5));
+    }
+    assert_eq!(station.ground().1, Some(3.5));
+}

@@ -26442,17 +26442,217 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "model-mogao": {
+      "first_pack": 4158,
+      "packs": 1,
+      "buildings": 29,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 23,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-longmen": {
+      "first_pack": 4159,
+      "packs": 1,
+      "buildings": 14094,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14054,
+        "default": 84,
+        "podium": 1,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 140,
+        "conflicts": 12,
+        "fitted": 11,
+        "wings": 58
+      }
+    },
+    "model-yungang": {
+      "first_pack": 4160,
+      "packs": 1,
+      "buildings": 10912,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6608,
+        "default": 4304
+      },
+      "street_fits": {
+        "large": 55,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-baodingshan": {
+      "first_pack": 4161,
+      "packs": 1,
+      "buildings": 5350,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 2889,
+        "default": 2483
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 26
+      }
+    },
+    "model-wutai-tayuan": {
+      "first_pack": 4162,
+      "packs": 1,
+      "buildings": 3484,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 3230,
+        "default": 268
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 16
+      }
+    },
+    "model-foguang": {
+      "first_pack": 4163,
+      "packs": 1,
+      "buildings": 6512,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 6197,
+        "default": 315
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-wudang": {
+      "first_pack": 4164,
+      "packs": 1,
+      "buildings": 412,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 154,
+        "default": 258
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-taishan": {
+      "first_pack": 4165,
+      "packs": 1,
+      "buildings": 4912,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 4435,
+        "default": 497
+      },
+      "street_fits": {
+        "large": 21,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 27
+      }
+    },
+    "model-songshan": {
+      "first_pack": 4166,
+      "packs": 1,
+      "buildings": 9998,
+      "heights": {
+        "reported": 10,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 9643,
+        "default": 358
+      },
+      "street_fits": {
+        "large": 131,
+        "conflicts": 8,
+        "fitted": 3,
+        "wings": 16
+      }
+    },
+    "model-gaocheng": {
+      "first_pack": 4167,
+      "packs": 2,
+      "buildings": 22290,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 22097,
+        "default": 212
+      },
+      "street_fits": {
+        "large": 244,
+        "conflicts": 6,
+        "fitted": 3,
+        "wings": 22
+      }
+    },
+    "model-dujiangyan": {
+      "first_pack": 4169,
+      "packs": 1,
+      "buildings": 15246,
+      "heights": {
+        "reported": 1,
+        "floors": 360,
+        "open_buildings_2023": 0,
+        "ghsl_2018": 14334,
+        "default": 561
+      },
+      "street_fits": {
+        "large": 91,
+        "conflicts": 5,
+        "fitted": 3,
+        "wings": 13
+      }
     }
   },
-  "buildings": 54447373,
-  "records": 55387573,
-  "bytes": 479022726,
+  "buildings": 54540612,
+  "records": 55480965,
+  "bytes": 479819562,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 311678,
-    "conflicts": 114625,
-    "fitted": 86892,
-    "wings": 405575
+    "large": 312405,
+    "conflicts": 114669,
+    "fitted": 86923,
+    "wings": 405753
   }
 }

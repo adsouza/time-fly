@@ -51,6 +51,22 @@ pub struct Profile {
     pub(super) connected_wet_end: bool,
 }
 impl Profile {
+    /// Dry, level ground from `a` to `b`, in one panel.
+    #[cfg(test)]
+    pub(super) fn flat(a: DVec2, b: DVec2) -> Self {
+        Self {
+            survey: None,
+            class: 0,
+            a,
+            b,
+            samples: vec![None; 2],
+            ground: vec![0.; 2],
+            grade: vec![0.; 2],
+            step: a.distance(b) as f32,
+            connected_wet_end: false,
+        }
+    }
+
     pub fn sample(
         grid: &RegionGrid,
         center: DVec2,

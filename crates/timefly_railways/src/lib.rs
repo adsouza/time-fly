@@ -11,6 +11,7 @@ pub mod cable;
 pub mod historical;
 pub mod mountain;
 pub mod piers;
+mod ramps;
 pub mod streetcars;
 pub mod traffic;
 pub mod urban;
@@ -386,13 +387,11 @@ impl Build {
         if !active(word(8), word(10), year) {
             return None;
         }
-        let (class, elevated) = if TRAM {
-            (class | streetcars::NETWORK, false)
+        let (class, raised) = if TRAM {
+            (class | streetcars::NETWORK, None)
         } else {
-            (
-                class & !traffic::ELEVATED,
-                word(8) != 0 && class & traffic::ELEVATED != 0,
-            )
+            let dated = urban::Survey::dated(class).filter(|_| word(8) != 0);
+            (class & !(traffic::ELEVATED | traffic::ARCHES), dated)
         };
         let coord = |i| f64::from(word(i) as i16) * if TRAM { 5e-6 } else { 1e-5 };
         let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
@@ -418,8 +417,8 @@ impl Build {
         }
         let survey = if TRAM {
             Some(urban::Survey::GROUND)
-        } else if elevated {
-            Some(urban::Survey::ELEVATED)
+        } else if raised.is_some() {
+            raised
         } else {
             let original = urban::Survey::decode(word(8), word(10), class);
             if year == PRESENT_YEAR_CE {
@@ -510,6 +509,7 @@ impl Build {
                     return false;
                 }
             }
+            ramps::bank(&mut self.profiles);
             bridge::connect(&mut self.profiles);
             mountain::grade(&mut self.profiles);
             // Profiles are popped from the end. Build surveyed decks before
@@ -677,9 +677,7 @@ impl Build {
         shore_height_m: f32,
     ) {
         if matches!(profile.class, 0 | traffic::LIGHT_RAIL)
-            && plan
-                .mapped
-                .is_some_and(|v| v.style != urban::Style::Elevated)
+            && plan.mapped.is_some_and(|v| !v.early)
             && !plan.monorail
             && st.dist < TRAM_RADIUS + 20.
         {

@@ -499,3 +499,15 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1452 | Dragon Walk, Rinca, -8.653825, 119.717045 | From 2026 a raised plank walk in a ring, with two halls. Nothing at 1991. |
 | 1453 | Carstensz Glacier, -4.082786, 137.181577 | At 1655 a mountainside white from top to foot. Less ice at 1950, less again at 1991, and at 2026 one small strip under the crest with pools below. |
 | 1454 | Pygmy Forest, Mount Hamiguitan, 6.74, 126.1822 | At every stop a flat ridge with crooked trees no taller than a person, and jugs hanging near the ground. |
+| 1455 | Nine-Storey Tower, Mogao Caves, 40.037295, 94.803783 | At 390 a cliff with a row of small caves. At 750 a red tower of four floors, at 940 five, at 1929 seven and from 1950 nine. Fly in at the open door: a painted Buddha fills the tower. |
+| 1456 | Fengxian Shrine, Longmen Grottoes, 34.5557, 112.4704 | At 520 a cliff with a few caves and scaffolds. From 750 an open shrine up a flight of stairs, with nine giant stone figures. |
+| 1457 | Cave 20, Yungang Grottoes, 40.110223, 113.122761 | At 520 a cliff with doors and windows, and a painted Buddha behind them. From 1200 a big stone Buddha sits in the open. Fly into the two caves beside him. |
+| 1458 | Great Buddha Bend, Baodingshan, 29.75475, 105.79359 | At 1200 bamboo scaffolds and one long carving. From 1350 painted carvings all round a valley shaped like a horseshoe, with a lying Buddha at its end and a golden figure in a hall. |
+| 1459 | White Pagoda, Tayuan Temple, 39.008057, 113.589418 | At 1350 a white pagoda shaped like a bottle, among trees. From 1450 a temple round it. |
+| 1460 | East Hall, Foguang Temple, 38.869018, 113.387465 | At 940 a long low hall on a terrace. From 1200 a second hall down in the court. Fly in at the hall's door. |
+| 1461 | Golden Hall, Wudang Mountains, 32.400776, 111.004339 | From 1450 a tiny golden house on top of a peak, with a round wall and four gates below it. |
+| 1462 | South Gate to Heaven, Mount Tai, 36.255482, 117.098356 | From 1350 a red gate at the top of a long steep flight of stairs. |
+| 1463 | Songyue Pagoda, 34.501553, 113.015862 | From 640 a tall yellow-brown pagoda with fifteen roofs close together. |
+| 1464 | Gaocheng Observatory, 34.402574, 113.140691 | At 1350 a brick tower with a mast, and a long stone ruler on the ground. From 1600 two small rooms on top. |
+| 1465 | Pagoda Forest, Shaolin Temple, 34.504869, 112.931322 | At 750 a few small pagodas among trees. More at each stop: 17 at 1200, 61 at 1350, and 241 from 1728. |
+| 1466 | Fish Mouth, Dujiangyan, 31.008, 103.6052 | At -229 a bank of stones and long baskets splits the river. At 1350 stone with an iron turtle on it. From 1857 a rope bridge. |

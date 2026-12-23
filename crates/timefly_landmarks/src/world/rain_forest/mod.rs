@@ -58,7 +58,7 @@ fn eased(a: f32, b: f32, x: f32) -> f32 {
 impl Site<'_> {
     /// Ground of `height`, in `cells` squares a side at full detail, coloured by `tone` where it
     /// is given (nothing is laid where it isn't), down to the pad at its edges.
-    fn land(
+    pub(in crate::world) fn land(
         &mut self,
         half: Vec2,
         cells: [usize; 2],

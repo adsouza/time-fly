@@ -906,6 +906,18 @@
         [20.98724, 105.90838],
         [20.98074, 105.91011]
       ]
+    },
+    {
+      "id": "dujiangyan",
+      "name": "The Min past the Fish Mouth at Dujiangyan, held on its mapped course",
+      "bbox": [103.565, 30.955, 103.63, 31.045],
+      "source": "HydroRIVERS v1 (HydroSHEDS, Lehner & Grill 2013): the course's own points, about 140 m from the Fish Mouth. Nothing is spliced; the reach only keeps the region from seating the river on the coarse valley floor 450 m south-west of the weir",
+      "points": [
+        [31.04, 103.573],
+        [31.019, 103.585],
+        [31.006, 103.606],
+        [30.96, 103.623]
+      ]
     }
   ]
 }

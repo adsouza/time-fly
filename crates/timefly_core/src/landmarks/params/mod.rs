@@ -118,6 +118,8 @@ pub enum Params {
     MonksMound(sites::Phase),
     #[serde(rename = "mughal")]
     Mughal(mughal::Complex),
+    #[serde(rename = "narrow_island")]
+    NarrowIsland(sites::NarrowIsland),
     #[serde(rename = "national_mall")]
     NationalMall(phases::MallFeature),
     #[serde(rename = "neuschwanstein")]
@@ -259,6 +261,7 @@ impl Params {
             Params::MoaiRow(_) => "moai_row",
             Params::MonksMound(_) => "monks_mound",
             Params::Mughal(_) => "mughal",
+            Params::NarrowIsland(_) => "narrow_island",
             Params::NationalMall(_) => "national_mall",
             Params::Neuschwanstein(_) => "neuschwanstein",
             Params::NubianCemetery(_) => "nubian_cemetery",
