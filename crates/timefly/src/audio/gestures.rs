@@ -1,7 +1,7 @@
 //! The game's own moments (sound plan, PR 6), with sounds made in code ([`synth::Gesture`]):
 //! a gust and a dragonfly darting off as the game starts, a falling rush of air on a dive, a
 //! rising one on a climb, a soft tick as the time slider passes a stop, and a shutter for a bug
-//! shot. Light and short, as D4 asked.
+//! shot. Light and short, as D4 asked. The nymph's ([`super::underwater`]) are played there.
 use std::collections::HashMap;
 
 use bevy::prelude::*;
@@ -39,12 +39,15 @@ pub fn level_db(g: Gesture) -> f32 {
         Gesture::Dive | Gesture::Climb => -9.0,
         Gesture::Shutter => -10.0,
         Gesture::Tick => -16.0,
+        Gesture::Plunge => -7.0,
+        Gesture::Emerge => -9.0,
+        Gesture::Stroke => -17.0,
     }
 }
 
-fn play(effects: &AudioChannel<Effects>, bank: &GestureBank, g: Gesture) {
+pub(super) fn play<C: Resource>(channel: &AudioChannel<C>, bank: &GestureBank, g: Gesture) {
     if let Some(sound) = bank.get(g) {
-        effects.play(sound).with_volume(level_db(g));
+        channel.play(sound).with_volume(level_db(g));
     }
 }
 
@@ -210,7 +213,7 @@ mod tests {
     }
 
     #[test]
-    fn the_launch_is_the_loudest_and_ticks_the_quietest() {
+    fn the_launch_is_the_loudest_and_the_nymphs_strokes_the_quietest() {
         let loudest = Gesture::ALL
             .into_iter()
             .max_by(|a, b| level_db(*a).total_cmp(&level_db(*b)));
@@ -218,6 +221,6 @@ mod tests {
             .into_iter()
             .min_by(|a, b| level_db(*a).total_cmp(&level_db(*b)));
         assert_eq!(loudest, Some(Gesture::Launch));
-        assert_eq!(quietest, Some(Gesture::Tick));
+        assert_eq!(quietest, Some(Gesture::Stroke));
     }
 }

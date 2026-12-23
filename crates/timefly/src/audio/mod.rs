@@ -22,6 +22,8 @@
 //! - **The game's own moments** ([`gestures`], made in code): a gust and a dragonfly darting
 //!   off at launch, a rush of air on a dive or a climb, a tick as the time slider passes a
 //!   stop, a shutter for a bug shot.
+//! - **Under the water** ([`underwater`]): everything above is muffled, a deep hush with a few
+//!   bubbles takes over, and the nymph is heard going in, kicking and coming out.
 //! - **Quiet runs.** The benches, the headless tools and the capture tours make no sound
 //!   ([`plays_sound`]); they don't even open the audio device.
 //! - **Web.** Browsers start audio only after a click or a key press; `web_startup.js` resumes
@@ -38,6 +40,7 @@ pub mod place;
 pub mod retry;
 pub mod streets;
 pub mod synth;
+pub mod underwater;
 
 use bevy::prelude::*;
 use bevy_kira_audio::prelude::{
@@ -86,23 +89,35 @@ impl Plugin for SoundPlugin {
         // volume: a bus, so each sound keeps its own level under it.
         let bus = || {
             let mut track = AudioTrack::new();
+            let muffle = track.add_effect(underwater::open_air());
             let volume = track.add_effect(VolumeControlBuilder::new(Decibels(mix::SILENCE_DB)));
-            (track, volume)
+            (track, muffle, volume)
         };
-        let (effects, effects_volume) = bus();
-        let (ambience, ambience_volume) = bus();
+        let (effects, effects_muffle, effects_volume) = bus();
+        let (ambience, ambience_muffle, ambience_volume) = bus();
+        // Heard in the water, so never muffled by it.
+        let mut water = AudioTrack::new();
+        let water_volume = water.add_effect(VolumeControlBuilder::new(Decibels(mix::SILENCE_DB)));
         // The performer makes the music on its track; no sound is played there.
         let mut music = AudioTrack::new();
         let stand = music.add_effect(music::Performer::new());
+        let music_muffle = music.add_effect(underwater::open_air());
         let music_volume = music.add_effect(VolumeControlBuilder::new(Decibels(mix::SILENCE_DB)));
         app.add_plugins(bevy_kira_audio::AudioPlugin)
             .add_audio_channel_with_track::<Effects>(effects)
             .add_audio_channel_with_track::<Ambience>(ambience)
             .add_audio_channel_with_track::<music::Music>(music)
+            .add_audio_channel_with_track::<underwater::InWater>(water)
+            .insert_resource(underwater::Muffles::new([
+                effects_muffle,
+                ambience_muffle,
+                music_muffle,
+            ]))
             .insert_resource(Buses {
                 effects: effects_volume,
                 ambience: ambience_volume,
                 music: music_volume,
+                water: water_volume,
                 ambience_open: false,
             })
             .insert_resource(AmbientFlag(self.ambient))
@@ -148,6 +163,7 @@ impl Plugin for SoundPlugin {
                     gestures::navigation,
                     gestures::slider_ticks,
                     gestures::shutter,
+                    (underwater::muffle, underwater::hush, underwater::moments).chain(),
                 )
                     .chain(),
             );
@@ -285,6 +301,7 @@ struct Buses {
     effects: VolumeControlHandle,
     ambience: VolumeControlHandle,
     music: VolumeControlHandle,
+    water: VolumeControlHandle,
     ambience_open: bool,
 }
 
@@ -293,6 +310,7 @@ fn apply_volume(settings: Res<SoundSettings>, mut buses: ResMut<Buses>) {
     let tween = AudioTween::linear(Duration::from_millis(60));
     buses.effects.set_volume(Decibels(db), tween);
     buses.music.set_volume(Decibels(db), tween);
+    buses.water.set_volume(Decibels(db), tween);
     if buses.ambience_open {
         buses.ambience.set_volume(Decibels(db), tween);
     }
