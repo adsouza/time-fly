@@ -803,6 +803,15 @@ pub fn water_marks(pieces: &[Piece]) -> Vec<Mark> {
         .collect()
 }
 
+/// Whether `pieces` are the canals of a city in a lagoon, Venice, whose tide fills them with the
+/// lagoon's green water, not the dark still water of a town's grachten.
+pub fn in_lagoon(pieces: &[Piece]) -> bool {
+    pieces.iter().any(|p| {
+        let canal = table().reach(&p.reach).map(|(canal, _)| canal);
+        p.look.painted && canal.is_some_and(|c| c.id == "venice-canals")
+    })
+}
+
 /// The speed (m/s) a canal's texels flow at along the course: slow enough to read as a canal's
 /// silty water, and a speed no river texel has (rivers run at `LOWLAND_SPEED_MS`'s 0.3 m/s or
 /// more, standing water at none), so the terrain's paint knows a canal's tap by it
