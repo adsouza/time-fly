@@ -2,8 +2,9 @@
 // (crates/timefly_worker). The game posts each message as one ArrayBuffer; replies go back the
 // same way. Work runs in short slices with a turn of the event loop between them, so a cancel
 // from the game is read while a region is in flight. `{ loading }` gives the engine's size in
-// bytes as its download starts, and `{ working }` comes about once a second while it is busy. Anything that goes wrong is posted as
-// `{ error }`, and the game then makes its regions itself.
+// bytes as its download starts, and `{ working }` comes about once a second while it is busy.
+// Anything that goes wrong is posted as `{ error }`: the game then ends this worker, makes its
+// regions itself and starts another worker after a while.
 
 // The page starts this script with its build's tag (`?v=<commit>`, index.html); the engine's
 // files are asked for with the same tag, so a cached file from another deploy is never mixed in.

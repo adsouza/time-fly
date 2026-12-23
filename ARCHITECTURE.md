@@ -1042,6 +1042,9 @@ The same code builds for both targets. The main differences are:
   waiting. While it is busy the worker says so about once a second. A broken link, or 20 seconds
   on the load clock without a sign of work, retires the worker; its start may take as long as any
   download of its engine's size. Outstanding jobs can then restart through the page's sliced runners.
+  Another worker takes the place of one that died or fell silent, after the waits of
+  `asset_retry::PATIENT_DELAYS_S`, which start over once a worker has finished a pass or a region.
+  The page does the work until the new worker is ready.
   The worker keeps the grids of its last regions and places their settlement tiles
   (`timefly_settlement::remote`): the page sends the survey frames a tile reads and awaits at
   most two tiles, nearest first, and region work goes ahead of them. A region the worker did not
