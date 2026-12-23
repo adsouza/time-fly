@@ -23,7 +23,7 @@ use crate::prelude::*;
 use timefly_core::landmarks::params::modern::{Outline, Park};
 
 use super::models::{Lod, Model, jitter};
-use super::parts::{prism, within};
+use super::parts::{crown, prism, unit_of, within};
 use crate::geometry::Builder;
 
 /// Lake and reservoir water, dark and a little green.
@@ -94,43 +94,6 @@ fn band(b: &mut Builder, ring: &[Vec2], y0: f32, y1: f32) {
             &[[0, 2, 1], [0, 3, 2]],
         );
     }
-}
-
-/// A tree's crown: an octahedron of radius `r` at `c`, flattened a little.
-fn crown(b: &mut Builder, c: Vec3, r: f32) {
-    let h = 0.8 * r;
-    let p = [
-        c + Vec3::new(r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, r),
-        c + Vec3::new(-r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, -r),
-        c + Vec3::new(0.0, h, 0.0),
-        c + Vec3::new(0.0, -h, 0.0),
-    ];
-    b.add(
-        &p,
-        &[
-            [0, 4, 1],
-            [1, 4, 2],
-            [2, 4, 3],
-            [3, 4, 0],
-            [0, 1, 5],
-            [1, 2, 5],
-            [2, 3, 5],
-            [3, 0, 5],
-        ],
-    );
-}
-
-/// A hash of `k` under `seed` in [0, 1).
-fn unit(seed: u32, k: u32) -> f32 {
-    let mut h = seed ^ k.wrapping_mul(0x9E37_79B9);
-    h ^= h >> 16;
-    h = h.wrapping_mul(0x7feb_352d);
-    h ^= h >> 15;
-    h = h.wrapping_mul(0x846c_a68b);
-    h ^= h >> 16;
-    (h >> 8) as f32 / 16_777_216.0
 }
 
 /// The outlines of at least three points: each one's ring and whether it has a rim.
@@ -214,7 +177,7 @@ pub fn tree_placements(params: &Park) -> Vec<ParkTree> {
         .enumerate()
         .filter_map(|(k, p)| {
             let k = k as u32;
-            let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit(params.seed ^ 0x51ed, k) - 1.0));
+            let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit_of(params.seed ^ 0x51ed, k) - 1.0));
             (dry(p, &wet, &shores) && p.x.abs() <= half.x - r && p.y.abs() <= half.y - r).then_some(
                 ParkTree {
                     local_xz: p,
@@ -248,7 +211,7 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
         let spots = tree_spots(params, &meadows, lod);
         for (k, p) in spots.into_iter().enumerate() {
             let k = k as u32;
-            let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit(params.seed ^ 0x51ed, k) - 1.0));
+            let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit_of(params.seed ^ 0x51ed, k) - 1.0));
             if !dry(p, &wet, &shores) || p.x.abs() > half.x - r || p.y.abs() > half.y - r {
                 continue;
             }
@@ -304,8 +267,8 @@ fn tree_spots(params: &Park, meadows: &[(Vec<Vec2>, bool)], lod: Lod) -> Vec<Vec
     for (i, &[x, z, l, w, n]) in params.woods.iter().enumerate() {
         for k in (0..n as u32).step_by(keep) {
             let key = (i as u32) << 16 | k;
-            let r = unit(seed, 2 * key).sqrt();
-            let a = std::f32::consts::TAU * unit(seed, 2 * key + 1);
+            let r = unit_of(seed, 2 * key).sqrt();
+            let a = std::f32::consts::TAU * unit_of(seed, 2 * key + 1);
             spots.push(Vec2::new(
                 x + 0.5 * l * r * a.cos(),
                 z + 0.5 * w * r * a.sin(),
@@ -324,8 +287,8 @@ fn tree_spots(params: &Park, meadows: &[(Vec<Vec2>, bool)], lod: Lod) -> Vec<Vec
     for k in (0..params.scatter).step_by(keep) {
         let key = 0x00ff_0000 | k;
         let p = Vec2::new(
-            (2.0 * unit(seed, 2 * key) - 1.0) * half.x,
-            (2.0 * unit(seed, 2 * key + 1) - 1.0) * half.y,
+            (2.0 * unit_of(seed, 2 * key) - 1.0) * half.x,
+            (2.0 * unit_of(seed, 2 * key + 1) - 1.0) * half.y,
         );
         if open(p) {
             spots.push(p);
@@ -359,7 +322,12 @@ fn edge_rows(spots: &mut Vec<Vec2>, half: Vec2, step: f32) {
 /// A tree at `p` with crown radius `r` (`seed` shades it), its trunk at full detail.
 fn tree(m: &mut Model, p: Vec2, r: f32, seed: u32, lod: Lod) {
     let colour = jitter(CROWN, seed, 10);
-    crown(m.part(colour), Vec3::new(p.x, TRUNK_M + 0.8 * r, p.y), r);
+    crown(
+        m.part(colour),
+        Vec3::new(p.x, TRUNK_M + 0.8 * r, p.y),
+        r,
+        0.8,
+    );
     if lod == Lod::Full {
         let top = TRUNK_M + 0.3 * r;
         m.part(TRUNK).cuboid(

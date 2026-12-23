@@ -48,31 +48,7 @@ fn finish_of(c: Colour) -> Finish {
     }
 }
 
-fn block_t(s: &mut Site, c: Colour, rect: [f32; 4], lo: f32, hi: f32) {
-    s.with_finish(finish_of(c), |s| s.block(c, rect, lo, hi));
-}
-
-fn taper_t(s: &mut Site, c: Colour, rect: [f32; 4], lo: f32, hi: f32, cap: [f32; 2]) {
-    s.with_finish(finish_of(c), |s| s.taper(c, rect, lo, hi, cap));
-}
-
-fn round_t(s: &mut Site, c: Colour, centre: [f32; 2], profile: &[(f32, f32)], sides: usize) {
-    s.with_finish(finish_of(c), |s| {
-        castles::round(&mut s.m, c, centre.into(), profile, sides);
-    });
-}
-
-fn turn_t(s: &mut Site, c: Colour, centre: [f32; 2], profile: &[(f32, f32)]) {
-    s.with_finish(finish_of(c), |s| s.turn(c, centre, profile));
-}
-
-fn ring_t(s: &mut Site, c: Colour, centre: [f32; 2], radii: [f32; 2], lo: f32, hi: f32) {
-    s.with_finish(finish_of(c), |s| s.ring(c, centre.into(), radii, lo, hi));
-}
-
-fn beam_t(s: &mut Site, c: Colour, a: Vec3, b: Vec3, r: f32) {
-    s.with_finish(finish_of(c), |s| s.beam(c, a, b, r));
-}
+finished!(finish_of: block_t taper_t round_t turn_t ring_t beam_t);
 
 /// Draw a small Persian cypress tree with a slender trunk and tapered conical crown.
 fn cypress(s: &mut Site, [x, z]: [f32; 2], y: f32, h: f32) {

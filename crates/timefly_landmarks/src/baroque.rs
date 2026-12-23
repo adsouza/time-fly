@@ -27,7 +27,7 @@ use serde::Deserialize;
 use timefly_core::deep_time::CalendarYear;
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
-use super::parts::{block, face, triangulate};
+use super::parts::{block, crown, face, triangulate, unit};
 use crate::geometry::Builder;
 use timefly_core::landmarks::params::sites::{FormalGarden, Trees};
 
@@ -260,15 +260,6 @@ impl Site {
 
 fn outline(ring: &[[f32; 2]]) -> Vec<Vec2> {
     ring.iter().map(|&[x, z]| Vec2::new(x, z)).collect()
-}
-
-/// A hash in `[0, 1)`.
-fn unit(seed: u32, k: u32) -> f32 {
-    let mut h = seed.wrapping_mul(0x9E37_79B9) ^ k.wrapping_mul(0x85EB_CA6B);
-    h ^= h >> 15;
-    h = h.wrapping_mul(0x2C1B_3C6D);
-    h ^= h >> 12;
-    (h & 0x00FF_FFFF) as f32 / 16_777_216.0
 }
 
 /// A simple polygon laid flat at `y`, facing up.
@@ -636,7 +627,7 @@ fn tree(p: &mut Parts, at: Vec2, size: (f32, f32), k: u32, seed: u32, lod: Lod) 
     let r = size.0 * (0.8 + 0.4 * unit(seed ^ 0x51, k));
     let top = size.1 * (0.85 + 0.3 * unit(seed ^ 0x77, k));
     let c = Vec3::new(at.x, LAWN_Y + top - 0.8 * r, at.y);
-    crown(&mut p.crowns[(k % 3) as usize], c, r);
+    crown(&mut p.crowns[(k % 3) as usize], c, r, 0.8);
     if lod == Lod::Full {
         let t = 0.15 + 0.04 * r;
         block(
@@ -645,32 +636,6 @@ fn tree(p: &mut Parts, at: Vec2, size: (f32, f32), k: u32, seed: u32, lod: Lod) 
             Vec3::new(at.x + t, c.y - 0.5 * r, at.y + t),
         );
     }
-}
-
-/// A tree crown: an octahedron, flattened a little.
-fn crown(b: &mut Builder, c: Vec3, r: f32) {
-    let h = 0.8 * r;
-    let p = [
-        c + Vec3::new(r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, r),
-        c + Vec3::new(-r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, -r),
-        c + Vec3::new(0.0, h, 0.0),
-        c + Vec3::new(0.0, -h, 0.0),
-    ];
-    b.add(
-        &p,
-        &[
-            [0, 4, 1],
-            [1, 4, 2],
-            [2, 4, 3],
-            [3, 4, 0],
-            [1, 5, 0],
-            [2, 5, 1],
-            [3, 5, 2],
-            [0, 5, 3],
-        ],
-    );
 }
 
 /// The crowns over a grove, on a jittered lattice inside its outline.

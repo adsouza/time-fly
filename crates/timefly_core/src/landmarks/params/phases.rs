@@ -53,6 +53,8 @@ phases!(
         Stronghold,
         Rotunda,
         Romanesque,
+        /// The earthen rampart gave way to stone walls and towers from 1135.
+        StoneWalls,
         GothicBegun,
         GothicChoir,
         VladislavHall,

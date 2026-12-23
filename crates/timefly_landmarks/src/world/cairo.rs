@@ -37,27 +37,7 @@ fn finish_of(c: Colour) -> Finish {
     }
 }
 
-fn block_t(s: &mut Site, c: Colour, rect: [f32; 4], lo: f32, hi: f32) {
-    s.with_finish(finish_of(c), |s| s.block(c, rect, lo, hi));
-}
-
-fn taper_t(s: &mut Site, c: Colour, rect: [f32; 4], lo: f32, hi: f32, cap: [f32; 2]) {
-    s.with_finish(finish_of(c), |s| s.taper(c, rect, lo, hi, cap));
-}
-
-fn round_t(s: &mut Site, c: Colour, centre: [f32; 2], profile: &[(f32, f32)], sides: usize) {
-    s.with_finish(finish_of(c), |s| {
-        castles::round(&mut s.m, c, centre.into(), profile, sides);
-    });
-}
-
-fn turn_t(s: &mut Site, c: Colour, centre: [f32; 2], profile: &[(f32, f32)]) {
-    s.with_finish(finish_of(c), |s| s.turn(c, centre, profile));
-}
-
-fn ring_t(s: &mut Site, c: Colour, centre: [f32; 2], radii: [f32; 2], lo: f32, hi: f32) {
-    s.with_finish(finish_of(c), |s| s.ring(c, centre.into(), radii, lo, hi));
-}
+finished!(finish_of: block_t taper_t round_t turn_t ring_t);
 
 /// Striped Cairene *ablaq* masonry wall (alternating ochre/cream limestone bands).
 fn ablaq_wall(s: &mut Site, rect: [f32; 4], lo: f32, hi: f32, bands: usize) {

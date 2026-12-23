@@ -5,6 +5,53 @@ use crate::prelude::*;
 
 use crate::geometry::Builder;
 
+/// A hash of `k` under `seed` in `[0, 1)`.
+pub(super) fn unit(seed: u32, k: u32) -> f32 {
+    let mut h = seed.wrapping_mul(0x9E37_79B9) ^ k.wrapping_mul(0x85EB_CA6B);
+    h ^= h >> 15;
+    h = h.wrapping_mul(0x2C1B_3C6D);
+    h ^= h >> 12;
+    (h & 0x00FF_FFFF) as f32 / 16_777_216.0
+}
+
+/// Another hash of `k` under `seed` in `[0, 1)`: the park's and Machu Picchu's, whose trees and
+/// walls stand where it put them.
+pub(super) fn unit_of(seed: u32, k: u32) -> f32 {
+    let mut h = seed ^ k.wrapping_mul(0x9E37_79B9);
+    h ^= h >> 16;
+    h = h.wrapping_mul(0x7feb_352d);
+    h ^= h >> 15;
+    h = h.wrapping_mul(0x846c_a68b);
+    h ^= h >> 16;
+    (h >> 8) as f32 / 16_777_216.0
+}
+
+/// A tree's crown: an octahedron of radius `r` at `c`, `tall` times as high as it is wide.
+pub(super) fn crown(b: &mut Builder, c: Vec3, r: f32, tall: f32) {
+    let h = tall * r;
+    let p = [
+        c + Vec3::new(r, 0.0, 0.0),
+        c + Vec3::new(0.0, 0.0, r),
+        c + Vec3::new(-r, 0.0, 0.0),
+        c + Vec3::new(0.0, 0.0, -r),
+        c + Vec3::new(0.0, h, 0.0),
+        c + Vec3::new(0.0, -h, 0.0),
+    ];
+    b.add(
+        &p,
+        &[
+            [0, 4, 1],
+            [1, 4, 2],
+            [2, 4, 3],
+            [3, 4, 0],
+            [0, 1, 5],
+            [1, 2, 5],
+            [2, 3, 5],
+            [3, 0, 5],
+        ],
+    );
+}
+
 /// A convex polygon facing `out`, whichever way its points run and though some of them coincide.
 pub(super) fn face(b: &mut Builder, pts: &[Vec3], out: Vec3) {
     let n: Vec3 = pts[1..]
