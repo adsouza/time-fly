@@ -62,6 +62,7 @@ fn setup(
             base_color: color,
             emissive: shade_floor_emissive(color),
             perceptual_roughness: 0.94,
+            alpha_mode: crate::scene::FADES,
             ..default()
         }),
     ));

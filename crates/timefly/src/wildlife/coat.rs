@@ -50,6 +50,12 @@ impl MaterialExtension for CoatExtension {
     fn fragment_shader() -> ShaderRef {
         COAT_SHADER.into()
     }
+
+    // The animals fade in with distance, and an opaque prepass would write the depth of the pixels
+    // the fade leaves out ([`crate::scene::FADES`]). The region camera's prepass is the plants'.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// A part's material: `colour` with `coat` painted over it, on a model `height_m` tall (0 for

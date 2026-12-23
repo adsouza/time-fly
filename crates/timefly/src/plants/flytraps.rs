@@ -162,11 +162,13 @@ fn setup(
         green: materials.add(StandardMaterial {
             base_color: green,
             emissive: shade_floor_emissive(green),
+            alpha_mode: crate::scene::FADES,
             ..default()
         }),
         coloured: materials.add(StandardMaterial {
             double_sided: true,
             cull_mode: None,
+            alpha_mode: crate::scene::FADES,
             ..default()
         }),
     });

@@ -209,6 +209,7 @@ pub(super) fn load(
         hide: materials.add(StandardMaterial {
             perceptual_roughness: 0.9,
             emissive: crate::scene::shade_floor_emissive(Color::srgb(0.45, 0.4, 0.35)),
+            alpha_mode: crate::scene::FADES,
             ..default()
         }),
     });

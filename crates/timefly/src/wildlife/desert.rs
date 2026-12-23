@@ -31,6 +31,7 @@ fn setup(
         let paint = materials.add(StandardMaterial {
             base_color: color,
             emissive: crate::scene::shade_floor_emissive(color),
+            alpha_mode: crate::scene::FADES,
             ..default()
         });
         for slot in 0..SLOTS {
