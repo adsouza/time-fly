@@ -46,6 +46,13 @@ pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usiz
     frames_in(&ROADS, lat, lon, dy, year)
 }
 
+/// The year from which a stop's cities take today's mapped streets, on the ground their outline
+/// shows built by then: the first that a satellite outline serves. Streets seldom move once a
+/// district is built, so today's map is nearer to the truth than a made-up grid (Tony,
+/// 2026-12-23: "Don't we have real street layout data for it?", of Bangkok in 1991). A few
+/// newer roads stand too early.
+pub const TODAYS_STREETS_FROM_CE: f64 = 1960.0;
+
 /// Dated OSM data fills gaps in the historical surveys. At Present the
 /// contemporary metro surveys have their own coverage and precedence rules.
 pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> (Vec<usize>, Vec<usize>) {
@@ -69,14 +76,15 @@ pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: YearCe) -> (Vec<usize
 }
 
 pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: YearCe) -> Vec<usize> {
-    if !(2026.0..2027.0).contains(&year) {
+    if !(TODAYS_STREETS_FROM_CE..2027.0).contains(&year) {
         return vec![];
     }
     static INDEX: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("roads/modern/index.json"))
             .expect("modern street index")
     });
-    frames_in(&INDEX, lat, lon, dy, year)
+    // The index dates them all at the Present.
+    frames_in(&INDEX, lat, lon, dy, year.max(YearCe::PRESENT))
 }
 
 /// Present-day Overture building bundles. Earlier snapshots need neither the

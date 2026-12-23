@@ -1125,6 +1125,7 @@ fn blocked(
     };
     (!mapped && generated_blocked())
         || survey.ground.overlaps(f)
+        || (band != Band::CityBlock && survey.lanes.overlaps(f))
         || std::iter::once(f.centre)
             .chain(f.corners())
             .any(point_blocked)
@@ -2030,7 +2031,10 @@ impl TileJob {
                 half: block.rect.half.map(|h| h + f64::from(reach)),
                 yaw: block.rect.yaw + seat.carry.turn,
             };
-            if self.survey.ground.overlaps(&outer) || self.survey.blocks.overlaps(&outer) {
+            if self.survey.ground.overlaps(&outer)
+                || self.survey.lanes.overlaps(&outer)
+                || self.survey.blocks.overlaps(&outer)
+            {
                 continue;
             }
             let corners = block
@@ -2049,6 +2053,7 @@ impl TileJob {
         if let Some((at, dirs, half)) = fabric::corner_signal(d, site, year)
             && let Some((x, z)) = seat.carry.point(basis, at)
             && !self.survey.ground.near(x, z, 1.0)
+            && !self.survey.lanes.near(x, z, 1.0)
             && !self
                 .survey
                 .blocks
@@ -2467,6 +2472,7 @@ impl TileJob {
         let hi = DVec2::from(rect.min_m) + rect.size_m + 64.0;
         for ground in [
             &mut self.survey.ground,
+            &mut self.survey.lanes,
             &mut self.survey.generated_only,
             &mut self.survey.factory_zones.area,
             &mut self.survey.decks,
@@ -3293,6 +3299,27 @@ mod mapped_neighbour_tests {
                 assert!(job.replacements.is_empty());
             }
         }
+    }
+
+    /// Cut at every lane, a city's distant blocks fell into about eight pieces each and used up
+    /// the drawn blocks a kilometre out (Bangkok 1991 renders, 2026-12-23).
+    #[test]
+    fn a_distant_block_stands_over_a_lane_its_houses_keep_off() {
+        let source = dry_source(0., 0.);
+        let mut job = modern_job(&source, 0, None);
+        job.step(&source);
+        let b = job.buildings[0].building;
+        let [p, q, r, _] = b.footprint.corners().map(DVec2::from);
+        let mut survey = crate::survey::Survey::default();
+        Arc::make_mut(&mut survey.lanes).insert([p, q, r]);
+        let stopped = |survey: &crate::survey::Survey, band| {
+            blocked(&source, survey, &SurveyGround::default(), &b, band)
+        };
+        assert!(!stopped(&survey, Band::CityBlock));
+        assert!(stopped(&survey, Band::CityHouse));
+        assert!(survey.reservations().any(|g| g.overlaps(&b.footprint)));
+        survey.ground = std::mem::take(&mut survey.lanes);
+        assert!(stopped(&survey, Band::CityBlock));
     }
 
     #[test]
