@@ -468,6 +468,7 @@ pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
         P::MoaiRow(p) => super::moai::moai_row(p, lod),
         P::SummitHeads(p) => super::carvings::summit_heads(p, lod),
         P::RockTemple(p) => super::temples::rock_temple(p, lod),
+        P::Lighthouse(p) => super::lighthouses::lighthouse(p, seat, lod),
         P::LockFlight(p) => super::locks::lock_flight(p, lod),
         P::Liberty(p) => super::statues::liberty(p, lod),
         P::SetbackTower(p) => super::towers::setback_tower(p, lod),

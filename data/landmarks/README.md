@@ -94,6 +94,14 @@ island uses `footprint_blocks` with its whole shore as one `seawall` outline
 outline) stands from 1998, when the airport closed: until then the airport grades its own strip
 (`aviation`, at the 1991 stop), and the terrain drew what is left of it as two oval islets.
 
+## Lighthouses
+
+[`lighthouses/`](lighthouses/) holds the lights of the English and Welsh coasts from the Middle Ages
+to 1911, and which of them stand today. Its two tables have licences of their own (CC BY-NC-SA 4.0
+and ODbL 1.0). `timefly_core::landmarks::lighthouses` compiles each light into a rank 0 landmark in
+group `lighthouses` that never captions. The generic model stands on whatever the terrain draws
+there: a tower on land, a rock or a pier in the sea.
+
 ## Stadiums
 
 `timefly_core::landmarks::stadiums` compiles each row of `stadiums.json` into a rank 0

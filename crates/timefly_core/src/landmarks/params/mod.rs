@@ -98,6 +98,8 @@ pub enum Params {
     LatticeTower(modern::LatticeTower),
     #[serde(rename = "liberty")]
     Liberty(monuments::Liberty),
+    #[serde(rename = "lighthouse")]
+    Lighthouse(modern::Lighthouse),
     #[serde(rename = "lock_flight")]
     LockFlight(bridges::LockFlight),
     #[serde(rename = "london-eye")]
@@ -246,6 +248,7 @@ impl Params {
             Params::Kofun(_) => "kofun",
             Params::LatticeTower(_) => "lattice_tower",
             Params::Liberty(_) => "liberty",
+            Params::Lighthouse(_) => "lighthouse",
             Params::LockFlight(_) => "lock_flight",
             Params::LondonEye(_) => "london-eye",
             Params::LujiazuiTower(_) => "lujiazui-tower",
@@ -326,6 +329,7 @@ impl Params {
             Params::StoneMonument(p) => p.ground_step_m,
             Params::SteppedEarthwork(p) => p.ground_step_m,
             Params::TempleField(p) => p.ground_step_m,
+            Params::Lighthouse(_) => Some(modern::LIGHTHOUSE_GROUND_STEP_M),
             _ => None,
         }
     }

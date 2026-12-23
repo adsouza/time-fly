@@ -60,6 +60,7 @@ pub mod kofun;
 mod lalibela;
 pub mod landscapes;
 pub mod lattice;
+pub mod lighthouses;
 mod lincoln;
 pub mod locks;
 pub mod london_eye;

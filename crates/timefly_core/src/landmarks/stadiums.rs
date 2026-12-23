@@ -268,7 +268,7 @@ pub fn entry(r: &Row) -> Entry {
 }
 
 /// A stable seed from a row's id (FNV-1a), for the model's ruin.
-fn seed_of(id: &str) -> u32 {
+pub(super) fn seed_of(id: &str) -> u32 {
     id.bytes().fold(0x811C_9DC5u32, |h, b| {
         (h ^ u32::from(b)).wrapping_mul(0x0100_0193)
     })
