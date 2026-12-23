@@ -6,6 +6,7 @@ use crate::application::flight::FlyEye;
 use crate::fly_camera::FlySystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
+use crate::spotting::Spottable;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     asset::RenderAssetUsages, camera::visibility::RenderLayers, light::NotShadowCaster,
@@ -13,6 +14,7 @@ use bevy::{
 };
 use std::sync::{Arc, Weak};
 use timefly_core::{
+    discoveries::{Find, kinds::Phenomenon},
     region::{
         grid::RegionGrid,
         volcano::{ActiveVent, ActivityKind, activity},
@@ -62,6 +64,8 @@ struct Spray {
     /// Whether the fly was in range on the last update, and whether it had just come in.
     near: bool,
     arrived: bool,
+    /// What it counts as while it is drawn, if it is something to see by itself.
+    shows: Option<Spottable>,
     /// The mesh while the cycle has something to draw: nothing during a quiet interval, nor in
     /// a burst's first moments.
     drawing: Option<(Entity, Handle<Mesh>)>,
@@ -76,6 +80,7 @@ impl Spray {
             elapsed_s: 0.,
             near: false,
             arrived: false,
+            shows: None,
             drawing: None,
         }
     }
@@ -152,6 +157,9 @@ impl Spray {
                     anchor,
                 ))
                 .id();
+            if let Some(shows) = self.shows {
+                commands.entity(entity).insert(shows);
+            }
             self.drawing = Some((entity, handle));
         }
     }
@@ -537,6 +545,18 @@ impl VentLook {
     }
 }
 
+impl VentLook {
+    /// What seeing the vent counts as: a lake or a flame down in its crater, a plume over it.
+    fn spottable(&self, v: &ActiveVent) -> Spottable {
+        let find = Find::phenomenon(Phenomenon::Vent(v.kind));
+        match self.pool {
+            Some(radius) => Spottable::flat(find, 2. * radius),
+            None if self.sulfur => Spottable::flat(find, 20.),
+            None => Spottable::new(find, plume_size(v.kind).0),
+        }
+    }
+}
+
 /// Spawns the vents the region draws, each as its [`VentLook`], with its sound and light.
 fn spawn_vents(
     scene: &TerrainScene,
@@ -570,6 +590,7 @@ fn spawn_vents(
         let entity = commands
             .spawn((
                 Mesh3d(mesh),
+                look.spottable(v),
                 MeshMaterial3d(material.clone()),
                 NotShadowCaster,
                 RenderLayers::layer(TERRAIN_LAYER),

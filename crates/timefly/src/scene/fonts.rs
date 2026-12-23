@@ -73,6 +73,19 @@ pub(crate) const MAP_FACES: [(Handle<Font>, &[u8]); 6] = [
     ),
 ];
 
+/// For the names of landmarks and other things: the UI face, and the narrative face for the
+/// letters it lacks (`ō`, the Hawaiian ʻokina, Vietnamese).
+pub(crate) fn name_font(size: f32) -> TextFont {
+    let faces = NAME_FACES.map(|role| FontSource::Handle(role.handle()));
+    TextFont {
+        font: FontSource::List(faces.into()),
+        ..TextFont::from_font_size(size)
+    }
+}
+
+/// The faces of [`name_font`], first to last.
+pub(crate) const NAME_FACES: [FontRole; 2] = [FontRole::Ui, FontRole::Narrative];
+
 /// Use the UI face first and the survey's script coverage for remaining glyphs.
 pub(crate) fn map_font(size: f32) -> TextFont {
     let fonts = std::iter::once(FontRole::Ui.handle())

@@ -436,6 +436,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | geo, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, cube, hydrology, landuse, packed, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, ranges, region, table_read, terrain, vegetation |
+| `discoveries` | what there is to find, when it counts as seen, the record of sightings and its tally | shared, aviation, fauna, landmarks, maritime, region, settlement, transport, voxel |
 <!-- /contexts -->
 
 Outside the core:

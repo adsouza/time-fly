@@ -50,6 +50,7 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::discoveries::Find;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::RenderDir;
 use timefly_core::geo::render_to_geo;
@@ -78,6 +79,7 @@ use crate::scene::RegionCamera;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
 use crate::scene::shade_floor_emissive;
+use crate::spotting::Spottable;
 use crate::water::water_pull_m;
 
 /// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]).
@@ -740,6 +742,10 @@ fn stream_ships(
                 phase_m: v.starting_phase_m(slot, count, shown.path.length_m()),
                 wake,
             });
+            if let Some(find) = Find::boat(&v.type_id) {
+                let spottable = Spottable::new(find, v.hull.length_m as f32);
+                commands.entity(root).insert(spottable);
+            }
             if let Some(voice) = kits::kit(&v.type_id).and_then(|k| boat_voice(&k, v.hull.length_m))
             {
                 commands.entity(root).insert((

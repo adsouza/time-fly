@@ -22,7 +22,7 @@ use bevy::ui_widgets::{
 };
 use timefly_core::deep_time::{YearsBp, format_years_bp, slider_to_years, years_to_slider};
 
-use super::credits::CreditsOpen;
+use super::OpenScreens;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::navigation::{TimeSelectionRequested, TimeSelectionSystems, slider_snaps};
@@ -187,7 +187,7 @@ impl Plugin for SliderUiPlugin {
                 Update,
                 (
                     track_idle,
-                    hide_under_credits,
+                    hide_under_screens,
                     (
                         track_slider_drags,
                         apply_snapped_slider.before(TimeSelectionSystems),
@@ -542,15 +542,12 @@ fn track_idle(
     }
 }
 
-/// Hides the slider UI while the credits overlay is open, so it doesn't show through.
-fn hide_under_credits(
-    credits: Option<Res<CreditsOpen>>,
-    mut roots: Query<&mut Node, With<SliderRoot>>,
-) {
-    let Some(credits) = credits.filter(|c| c.is_changed()) else {
+/// Hides the slider UI while the credits or the tally is open, so it doesn't show through.
+fn hide_under_screens(screens: OpenScreens, mut roots: Query<&mut Node, With<SliderRoot>>) {
+    if !screens.changed() {
         return;
-    };
-    let display = if credits.0 {
+    }
+    let display = if screens.any() {
         Display::None
     } else {
         Display::Flex
@@ -929,6 +926,7 @@ mod tests {
 
     #[test]
     fn hidden_while_credits_are_open() {
+        use crate::ui::credits::CreditsOpen;
         let mut app = app();
         app.init_resource::<CreditsOpen>();
         let display = |app: &mut App| {

@@ -2,6 +2,7 @@
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
+use crate::spotting::Spottable;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     camera::visibility::RenderLayers,
@@ -17,6 +18,7 @@ use timefly_core::{
         self, Airframe, Airport, DAY, DaySchedule, Engines, Flight, Gear, Model, Strip, Tail, Wake,
         Wing,
     },
+    discoveries::Find,
     flight::obstacles::Obstacle,
     region::grid::RegionGrid,
     terrain::curvature_drop_m,
@@ -937,10 +939,13 @@ impl Scene {
         // Planes on the move (not parked at a stand) sound their engines: full in the air,
         // quieter taxiing with the gear down.
         if moving(f.slot) {
-            out.commands.entity(id).insert(crate::audio::SoundLoop {
-                voice: engine_voice(&frame, f.gear),
-                at_m: f.position,
-            });
+            out.commands.entity(id).insert((
+                crate::audio::SoundLoop {
+                    voice: engine_voice(&frame, f.gear),
+                    at_m: f.position,
+                },
+                Spottable::new(Find::aircraft(f.model), frame.length as f32),
+            ));
         }
         self.planes.insert(key, id);
     }

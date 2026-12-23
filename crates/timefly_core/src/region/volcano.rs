@@ -127,7 +127,7 @@ struct Eruption {
     text: String,
 }
 
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Hash, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum ActivityKind {
     Plume,
@@ -410,6 +410,25 @@ fn nearby(dir: RenderDir) -> impl Iterator<Item = &'static Vent> {
         .iter()
         .copied()
         .filter(move |v| v.contains(dir))
+}
+
+/// Every named volcano's id and name, in catalog order.
+pub fn named() -> impl Iterator<Item = (&'static str, &'static str)> {
+    VENTS
+        .iter()
+        .map(|v| (v.site.id.as_str(), v.site.name.as_str()))
+}
+
+/// The ids of the named volcanoes a point stands on at `age`: within the edifice, once it had
+/// formed.
+pub fn standing_on(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = &'static str> {
+    nearby(dir)
+        .filter(move |v| {
+            let edifice = v.site.edifice_m.unwrap_or(v.site.radius_m) / EARTH_RADIUS_M;
+            v.state(age).is_some_and(|s| s.form != Form::Plain)
+                && (dir.0 - v.frame.center.0).length_squared() <= edifice.powi(2)
+        })
+        .map(|v| v.site.id.as_str())
 }
 
 /// One stop can contain several events at the same volcano.

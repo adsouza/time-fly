@@ -5,7 +5,7 @@ use timefly_flow::RestoreStage;
 
 use super::*;
 use crate::region::REGION_SEED;
-use crate::ui::credits::CreditsPlugin;
+use crate::ui::credits::{CreditsOpen, CreditsPlugin};
 use timefly_core::geo::RenderDir;
 use timefly_core::region::grid::RegionSpec;
 

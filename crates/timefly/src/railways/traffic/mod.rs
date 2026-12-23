@@ -6,6 +6,7 @@ use std::{
 
 use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::discoveries::Find;
 use timefly_core::region::grid::RegionGrid;
 use timefly_railways::traffic::{
     Car::{self, *},
@@ -18,6 +19,7 @@ use super::ScatterAnchor;
 use crate::application::flight::FlyEye;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::TrackOrigin;
+use crate::spotting::Spottable;
 use crate::terrain::TerrainScene;
 
 fn car_body(car: Car, mesh: &Mesh) -> crate::scene::obstacles::mobile::Body {
@@ -134,6 +136,11 @@ impl Run {
                     ))
                     .id(),
             );
+        }
+        if let Some(find) = Find::train(engine) {
+            // Seen from its side, a train is known by its engine.
+            let spottable = Spottable::new(find, engine.length());
+            commands.entity(self.cars[0]).insert(spottable);
         }
         if let Some((mesh, radius)) = engine.rods() {
             let id = commands

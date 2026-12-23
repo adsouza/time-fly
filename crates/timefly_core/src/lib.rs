@@ -4,6 +4,7 @@ pub mod aviation;
 pub mod cube;
 pub mod culture;
 pub mod deep_time;
+pub mod discoveries;
 pub mod fauna;
 pub mod flight;
 pub mod formats;

@@ -14,6 +14,7 @@ pub mod params;
 pub mod stadiums;
 pub mod surveyed_mound;
 pub mod table;
+pub mod types;
 pub mod waterways;
 
 pub use table::{

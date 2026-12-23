@@ -62,8 +62,12 @@ impl Fountain {
             .fold(0_u32, |n, c| n.wrapping_mul(31).wrapping_add(u32::from(c)));
         let phase = (seed % 1000) as f32 * 0.001;
         let period = duration + 2. * (2. * height / G).sqrt() + 3. + phase * 4.;
+        let mut spray = Spray::new(point, if lake { 2500. } else { 5000. }, period);
+        // A lake's spatter is part of the lake.
+        spray.shows =
+            (!lake).then(|| Spottable::new(Find::phenomenon(Phenomenon::LavaFountain), height));
         Some(Self {
-            spray: Spray::new(point, if lake { 2500. } else { 5000. }, period),
+            spray,
             burst: Burst {
                 height,
                 spread,

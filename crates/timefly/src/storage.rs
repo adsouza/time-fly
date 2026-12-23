@@ -44,6 +44,29 @@ pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
     Err(io::ErrorKind::Unsupported.into())
 }
 
+/// Adds `text` to the end of a file, making the file (and its folder) if there is none. One write,
+/// so two games adding whole lines at once never mix them.
+#[tracing::instrument(level = "debug", skip(text), fields(len = text.len()))]
+pub(crate) fn append(path: &Path, text: &str) -> io::Result<()> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use std::io::Write;
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(path)?;
+        file.write_all(text.as_bytes())
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = (path, text);
+        Err(io::ErrorKind::Unsupported.into())
+    }
+}
+
 #[cfg(all(test, not(target_arch = "wasm32")))]
 #[test]
 fn concurrent_replacements_publish_only_complete_records() {

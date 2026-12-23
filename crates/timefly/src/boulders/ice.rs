@@ -3,7 +3,10 @@
 use super::*;
 use crate::application::flight::FlyEye;
 use crate::scene::BOULDER_SHADE_FLOOR;
-use bevy::math::DVec2;
+use crate::spotting::{Sight, Sights};
+use bevy::math::{DVec2, DVec3};
+use timefly_core::discoveries::Find;
+use timefly_core::discoveries::kinds::Phenomenon;
 use timefly_core::maritime::sea_ice::{self, Floe, LIMIT, STEP, hash, region_has_ice, rise_m};
 
 #[derive(Component)]
@@ -28,6 +31,7 @@ pub(super) fn spawn(
     commands.spawn((
         Name::new("Polar ice"),
         Ice,
+        Sights::default(),
         ScatterSet::empty(ScatterKind::Ice),
         ScatterAnchor::default(),
         ScatterPool::new(shapes, material, ScatterRange::Abrupt(8000.)),
@@ -83,19 +87,34 @@ pub(crate) fn instance(floe: &Floe) -> ScatterInstance {
 }
 
 /// The drawn floes in the 57 × 57 cells round `cell`.
+#[cfg(test)]
 pub(crate) fn field(g: &RegionGrid, cell: IVec2, rise: f64) -> Arc<[ScatterInstance]> {
     sea_ice::field(g, cell, rise).iter().map(instance).collect()
+}
+
+/// What seeing `floe` counts as.
+fn sight(floe: &Floe) -> Sight {
+    let what = if floe.variant < 4 {
+        Phenomenon::PackIce
+    } else {
+        Phenomenon::Iceberg
+    };
+    Sight {
+        find: Find::phenomenon(what),
+        at_m: DVec3::new(floe.at.x, 0.0, floe.at.y),
+        size_m: 2.0 * floe.radius as f32,
+    }
 }
 
 pub(super) fn sync(
     scene: Option<Res<TerrainScene>>,
     globe: Option<Res<crate::data::GlobeData>>,
     fly: FlyEye,
-    mut sets: Query<&mut ScatterSet, With<Ice>>,
+    mut sets: Query<(&mut ScatterSet, &mut Sights), With<Ice>>,
     mut last: Local<Option<(Arc<RegionGrid>, IVec2)>>,
 ) {
     let fly = fly.spot();
-    let Ok(mut set) = sets.single_mut() else {
+    let Ok((mut set, mut sights)) = sets.single_mut() else {
         return;
     };
     let Some(g) = scene
@@ -104,7 +123,8 @@ pub(super) fn sync(
         .filter(|g| region_has_ice(g))
     else {
         if last.take().is_some() {
-            *set = ScatterSet::empty(ScatterKind::Ice)
+            *set = ScatterSet::empty(ScatterKind::Ice);
+            sights.0.clear();
         }
         return;
     };
@@ -124,6 +144,8 @@ pub(super) fn sync(
         .map_or(0., |data| {
             rise_m(g.spec.snapshot, |t| data.timeline.sea_level_anomaly_m(t))
         });
-    set.instances = field(g, cell, rise);
+    let floes = sea_ice::field(g, cell, rise);
+    set.instances = floes.iter().map(instance).collect();
+    sights.0 = floes.iter().map(sight).collect();
     *last = Some((g.clone(), cell));
 }

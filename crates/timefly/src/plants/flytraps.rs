@@ -5,6 +5,7 @@ use crate::application::flight::FlyEye;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
+use crate::spotting::Spottable;
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     math::DVec3,
@@ -12,6 +13,7 @@ use bevy::{
     transform::TransformSystems,
 };
 use timefly_core::{
+    discoveries::{Find, kinds::Phenomenon},
     geo::{geo_to_latlon, render_to_geo},
     region::biome::BiomeClass,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
@@ -254,6 +256,7 @@ fn attach(
                 },
                 Mesh3d(art.leaves.clone()),
                 MeshMaterial3d(art.green.clone()),
+                Spottable::new(Find::phenomenon(Phenomenon::VenusFlytrap), 0.4),
                 Transform::from_rotation(Quat::from_rotation_y(p.yaw)),
                 RenderLayers::layer(TERRAIN_LAYER),
                 visibility(),
