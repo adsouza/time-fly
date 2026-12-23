@@ -5,7 +5,8 @@ use super::*;
 const RED: Colour = [206, 122, 66];
 const PALE: Colour = [222, 156, 98];
 const DEEP: Colour = [158, 84, 50];
-const WOOD: Colour = [104, 128, 62];
+/// The floor of the chestnut woods round the peaks, in the tone of the hills outside.
+const FLOOR: Colour = [88, 90, 46];
 const HALF: Vec2 = Vec2::new(170., 200.);
 
 /// The mapped peaks: where each stands, how high and how broad it is.
@@ -46,8 +47,16 @@ fn ground(p: Vec2) -> f32 {
         let high = 0.6 * PEAKS[i][2].min(PEAKS[j][2]) * (0.85 + 0.15 * (t * 19.).sin());
         h = h.max(high * steep(far));
     }
-    let edge = (p.abs() / (HALF - 3.)).max_element();
-    let keep = ((1. - edge) / 0.08).clamp(0., 1.);
+    // The washed ground lies round the peaks' feet alone, in a ragged outline: the land's own
+    // ground shows past it.
+    let foot = |[x, z, _, broad]: [f32; 4]| {
+        let d = p - Vec2::new(x, z);
+        let ragged = 1. + 0.12 * (3. * d.to_angle() + x).sin() + 0.06 * (7. * d.to_angle()).sin();
+        1.5 * broad * ragged - d.length()
+    };
+    let inside = PEAKS.into_iter().map(foot).fold(f32::MIN, f32::max);
+    let edge = ((HALF - 3.) - p.abs()).min_element();
+    let keep = (inside.min(edge) / 28.).clamp(0., 1.);
     h * keep - 2. * (1. - keep)
 }
 
@@ -59,7 +68,8 @@ pub(super) fn cliffs(s: &mut Site) {
         Vec3::new(-HALF.x, -cell, -HALF.y),
         Vec3::new(HALF.x, 50., HALF.y),
     );
-    let turf = now.then_some((-1., WOOD));
+    s.block(FLOOR, [0., 0., 2. * HALF.x, 2. * HALF.y - 8.], 0., 0.62);
+    let turf = now.then_some((-1., FLOOR));
     s.rock_skin(rock, [lo, hi], cell, [DEEP, RED, PALE], turf);
     s.solid_rock(HALF, 48., 9., rock);
     // Mouths of the galleries that the water burst out of.
@@ -77,11 +87,11 @@ pub(super) fn cliffs(s: &mut Site) {
     }
     if now {
         // Old chestnut trees, brought by the Romans to feed the miners.
-        for i in 0..s.steps(150, 80, 30) {
+        for i in 0..s.steps(230, 120, 46) {
             let p = Vec2::new(spread(i * 3 + 1) - 0.5, spread(i * 5 + 2) - 0.5) * 1.8 * HALF;
             let y = ground(p);
             if y < 6. {
-                s.tree(p, y - 0.4, 7. + 6. * spread(i));
+                s.tree(p, y.max(0.) - 0.4, 7. + 6. * spread(i));
             }
         }
     } else {
@@ -91,7 +101,7 @@ pub(super) fn cliffs(s: &mut Site) {
             for k in 0..14 {
                 let p = Vec2::new(-150. + 21. * k as f32, z + 9. * (k as f32 * 0.8).sin());
                 let y = ground(p);
-                if y < 5. {
+                if (0.3..5.).contains(&y) {
                     s.block(
                         MUDDY,
                         [p.x, p.y, 20., 2.4],

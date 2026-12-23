@@ -237,6 +237,13 @@ fn heart(s: &mut Site, share: f32) {
         roof,
         h - 0.02,
     );
+    // Light that finds its way down the shafts to the stone.
+    let (lo, hi) = (
+        Vec3::new(rear, FLOOR, z - wide),
+        Vec3::new(front, roof, z + wide),
+    );
+    let shaft = Vec3::new(0.46, 0.40, 0.31);
+    s.m.light_in(shaft, Vec3::new(mouth + 1.6, FLOOR + 1.9, z), 6., [lo, hi]);
     // Thin courses on the outside.
     if s.near() {
         for i in 0..4 {

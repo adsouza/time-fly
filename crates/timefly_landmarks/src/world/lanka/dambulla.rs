@@ -10,7 +10,7 @@ const FRONT: f32 = 4.5;
 const BROW: f32 = 13.;
 /// The rock's flat bedding just over the deepest cave.
 const ROOF: f32 = 8.8;
-const ROCK: Colour = [128, 116, 104];
+const ROCK: Colour = [138, 110, 78];
 /// The painted ceilings, red and ochre, and the walls below them.
 const PAINT: Colour = [170, 82, 54];
 const OCHRE: Colour = [206, 156, 84];
@@ -85,8 +85,17 @@ const EARTH: Colour = [158, 126, 92];
 fn hill(x: f32, z: f32) -> f32 {
     let back = (FRONT + 1.5 - z).max(0.);
     let lean = 1. - 0.12 * x / HALF.x;
-    BROW + back * (0.92 + 0.04 * (0.11 * x).sin()) * lean
+    let brow = BROW + 0.7 * (0.13 * x + 1.).sin() + 0.4 * (0.31 * x).sin();
+    // Rain has worn broad gutters down the slope.
+    let worn = (0.05 * back).min(1.) * (0.16 * x + 0.05 * back).sin();
+    let whole = brow + back * (0.92 + 0.04 * (0.11 * x).sin()) * lean + worn;
+    // It rounds off to the terrace beyond the first cave.
+    let end = ((HALF.x - x) / (HALF.x - END + 0.9 * back)).clamp(0., 1.);
+    whole * (1. - (1. - end).powi(3))
 }
+
+/// Where the rock begins to round off, just past the first cave.
+const END: f32 = 62.;
 
 fn hillside(s: &mut Site) {
     let brow = FRONT + 1.5;
@@ -99,7 +108,11 @@ fn hillside(s: &mut Site) {
     s.shell(ROCK, n, m, slope);
     let brow_at = |u: f32, y: f32| Vec3::new(HALF.x * (2. * u - 1.), y, brow);
     // The brow juts out over the caves, with a drip ledge cut along it.
-    s.shell(ROCK, n, 1, |u, v| brow_at(u, ROOF + (BROW - ROOF) * v));
+    s.shell(ROCK, n, 1, |u, v| {
+        let x = HALF.x * (2. * u - 1.);
+        let lo = if x > END { 0. } else { ROOF };
+        brow_at(u, lo + (hill(x, brow) - lo).max(0.) * v)
+    });
     s.block(DRIP, [0., brow - 0.1, 124., 0.5], 10., 10.3);
     for side in [-1., 1.] {
         s.shell(ROCK, m, 1, |u, v| {
@@ -119,18 +132,26 @@ fn hillside(s: &mut Site) {
             let x = cell * (i as f32 + 0.5) - HALF.x;
             let z = brow - cell * (k as f32 + 0.5);
             let top = hill(x, z);
-            let size = Vec3::new(cell, top - ROOF, cell);
-            s.m.collide(Vec3::new(x, 0.5 * (ROOF + top), z), size);
+            let lo = if x > END { 0. } else { ROOF };
+            let size = Vec3::new(cell, top - lo, cell);
+            if size.y > 0. {
+                s.m.collide(Vec3::new(x, 0.5 * (lo + top), z), size);
+            }
         }
     }
     s.block(
         ROCK,
-        [0., 0.5 * (brow - HALF.y), 148., brow + HALF.y],
+        [
+            0.5 * (END - HALF.x),
+            0.5 * (brow - HALF.y),
+            END + HALF.x,
+            brow + HALF.y,
+        ],
         ROOF - 0.1,
         ROOF,
     );
     // Rock beside each cave and behind it.
-    let mut edge = HALF.x;
+    let mut edge = END;
     for cave in &CAVES {
         let [a, b] = cave.x;
         s.block(
@@ -170,7 +191,7 @@ fn hillside(s: &mut Site) {
 }
 
 /// The wet black line where rain leaves the rock.
-const DRIP: Colour = [84, 74, 68];
+const DRIP: Colour = [90, 72, 56];
 
 /// The inside of one cave: a floor, a ceiling that comes down to meet it at the back, and the
 /// wall that closes its mouth.

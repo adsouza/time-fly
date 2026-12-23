@@ -5,6 +5,8 @@ use crate::sculpt::{carve, melt};
 
 const ROCK: Colour = [190, 180, 158];
 const SHADE: Colour = [152, 142, 122];
+/// The hollows of the open cliff, which run across it in a net: a tone near the rock's own.
+const FOLD: Colour = [186, 175, 153];
 const DEEP: Colour = [94, 86, 74];
 const TURF: Colour = [164, 150, 112];
 const HALF: Vec2 = Vec2::new(58., 36.);
@@ -23,9 +25,9 @@ fn hollow(p: Vec3, [x, wide, high]: [f32; 3], [face, deep]: [f32; 2], floor: f32
 }
 
 fn rock(p: Vec3) -> f32 {
-    let ragged = 1.2 * (p.x * 0.17 + 1.3 * (p.y * 0.2 + 0.4).sin()).sin()
-        + 0.5 * (p.y * 0.8 + p.x * 0.31).sin()
-        + 0.3 * (p.x * 0.77 - p.y * 0.5 + p.z * 0.4).sin();
+    // Broad bays, and beds of rock lying nearly level in them. Waves that cross make a net.
+    let ragged = 1.3 * (p.x * 0.13 + 0.5 * (p.y * 0.2 + 0.4).sin()).sin()
+        + 0.35 * (p.y * 1.1 + 0.8 * (p.x * 0.07).sin()).sin();
     let front = p.z - 4. - ragged + 0.16 * p.y;
     let ridge = 24. - 0.0045 * p.x * p.x - 0.14 * (0. - p.z).max(0.)
         + 1.2 * (p.x * 0.21 + 1.).sin()
@@ -56,7 +58,7 @@ pub(super) fn cliff(s: &mut Site) {
         Lod::Far => 3.4,
     };
     let (lo, hi) = (point(-HALF, -2.), point(HALF, 29.));
-    s.rock_skin(rock, [lo, hi], cell, [DEEP, SHADE, ROCK], Some((0., TURF)));
+    s.rock_skin(rock, [lo, hi], cell, [DEEP, FOLD, ROCK], Some((0., TURF)));
     s.solid_rock(HALF, 28., 2., rock);
     // Oak and carob scrub along the top.
     for i in 0..s.steps(46, 24, 9) {
