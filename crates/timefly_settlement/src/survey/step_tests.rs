@@ -472,6 +472,41 @@ fn piers_and_waterside_halls_join_the_drawn_shore() {
 
 /// A wharf's walls face out of the deck whichever way its outline runs: single-sided materials
 /// hid them, so the deck looked like a plank on the water.
+/// Ellis Island's halls stood on decks of their own in the harbour, whose terrain has no node on
+/// the island.
+#[test]
+fn a_mapped_hall_stands_on_an_island_the_terrain_leaves_out() {
+    let (lat, lon) = (40.6994, -74.041_57);
+    let source = flat_source_at(lat, lon, -8.);
+    // Its south-west corner `north` metres north of a hall of the island's.
+    let hall = |id, north| {
+        let mut hall = mapped(row(id, 0., 0.), 10., 10.);
+        (hall.lat, hall.lon) = (e7(lat) + lat_units(north), e7(lon) + lon_units(5.));
+        hall
+    };
+    let inputs = Inputs {
+        frames: vec![(
+            Layer::Buildings,
+            frame(vec![hall(500, 5.), hall(501, 200.)]),
+        )],
+        ..Default::default()
+    };
+    let mut survey = Survey::default();
+    let key = SettlementTileKey { ix: 0, iz: -1 };
+    run(&source, key, inputs, &mut survey);
+    let mut ground: Vec<f32> = solids(&survey).iter().map(|h| h.ground_m).collect();
+    ground.sort_by(f32::total_cmp);
+    assert_eq!(ground, [crate::quays::DECK_M, 2.5]);
+    assert!(
+        survey.decks.near(11., -205., 5.),
+        "the harbour's hall is on a quay"
+    );
+    assert!(
+        !survey.decks.near(11., -10., 5.),
+        "the island's hall needs none"
+    );
+}
+
 #[test]
 fn a_piers_sides_face_out_and_its_deck_faces_up() {
     let source = shore_source();

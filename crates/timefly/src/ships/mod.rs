@@ -530,9 +530,13 @@ async fn trace_routes_sliced(
         return Vec::new();
     }
     let chart = ice::Chart::new(grid);
-    let water = timefly_core::landmarks::waterways::for_region(&grid.spec);
+    use timefly_core::landmarks;
     use timefly_core::works::{Work, Works};
+    let water = landmarks::waterways::for_region(&grid.spec);
     let barriers = Works::of(water.boat_barriers().cloned().map(Work::Canal));
+    // The terrain is open water under an island drawn as narrow land.
+    let mut islands = landmarks::for_region_in(landmarks::narrow_land::shipped(), &grid.spec);
+    islands.retain(landmarks::narrow_land::is_island);
     let mut shown = Vec::new();
     for (k, result) in &routes.routes {
         checkpoint.checkpoint().await;
@@ -550,6 +554,9 @@ async fn trace_routes_sliced(
         };
         let depth = |p| {
             let d = standing_depth_at(grid, p)?;
+            if islands.iter().any(|l| l.contains(p, v.hull.beam_m)) {
+                return None;
+            }
             chart
                 .clear(p, v.hull, side + timefly_core::maritime::drawn::RESAMPLE_M)
                 .then_some(d)

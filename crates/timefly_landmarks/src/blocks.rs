@@ -16,10 +16,10 @@
 
 use crate::prelude::*;
 use serde_json::{Map, Value};
-use timefly_core::landmarks::params::sites::FootprintBlocks;
+use timefly_core::landmarks::params::sites::{FootprintBlocks, IslandEdge, NarrowIsland};
 
 use super::models::{Lod, Model};
-use super::parts::{outline_colliders, prism};
+use super::parts::{face, outline_colliders, prism};
 
 /// Pale poured concrete, a little weathered.
 const CONCRETE: [u8; 3] = [176, 170, 158];
@@ -32,6 +32,13 @@ const ROOF: [u8; 3] = [96, 96, 92];
 /// Level ground behind a sea wall (`"material": "seawall"`): the wall's stone and the grass
 /// on top, for an island too narrow for the terrain to draw ([`timefly_core::landmarks::narrow_land`]).
 const LAWN: [u8; 3] = [104, 122, 72];
+/// A natural island's beach.
+const SAND: [u8; 3] = [186, 166, 124];
+/// How far (m) a narrow island's sides reach below the entry's ground.
+const ISLAND_FOOT_M: f32 = 6.0;
+/// How far in from its shore a beach climbs to the island's level ground, as a share of the way to
+/// its middle.
+const BEACH_SHARE: f32 = 0.2;
 /// How deep (m) the roof slab is drawn in its own colour.
 const ROOF_SLAB_M: f32 = 0.4;
 /// The surveyed sites, by name.
@@ -156,6 +163,47 @@ pub fn footprint_blocks(params: &FootprintBlocks, lod: Lod) -> Option<Model> {
     for b in &all {
         outline_colliders(&mut m, &b.outline, -sink, b.top);
     }
+    Some(m)
+}
+
+/// A small island whole: level grass behind a sea wall, or ringed by a beach.
+pub fn narrow_island(params: &NarrowIsland) -> Option<Model> {
+    let shore: Vec<Vec2> = params.shore_m.iter().map(|&p| Vec2::from(p)).collect();
+    let top = params.height_m;
+    if shore.len() < 3
+        || !shore.iter().all(|p| p.is_finite())
+        || area(&shore) <= 1.0
+        || top <= ROOF_SLAB_M
+    {
+        return None;
+    }
+    let mut m = Model::default();
+    let turf = top - ROOF_SLAB_M;
+    match params.edge {
+        IslandEdge::Wall => {
+            prism(m.part(STONE), &shore, -ISLAND_FOOT_M, turf, false);
+            prism(m.part(LAWN), &shore, turf, top, false);
+        }
+        IslandEdge::Beach => {
+            let middle = shore.iter().sum::<Vec2>() / shore.len() as f32;
+            let lawn: Vec<Vec2> = shore.iter().map(|p| p.lerp(middle, BEACH_SHARE)).collect();
+            let sand = m.part(SAND);
+            prism(sand, &shore, -ISLAND_FOOT_M, 0.0, false);
+            for i in 0..shore.len() {
+                let j = (i + 1) % shore.len();
+                let at = |p: Vec2, y: f32| Vec3::new(p.x, y, p.y);
+                let slope = [
+                    at(shore[i], 0.0),
+                    at(shore[j], 0.0),
+                    at(lawn[j], top),
+                    at(lawn[i], top),
+                ];
+                face(sand, &slope, Vec3::Y);
+            }
+            prism(m.part(LAWN), &lawn, turf, top, false);
+        }
+    }
+    outline_colliders(&mut m, &shore, -ISLAND_FOOT_M, top);
     Some(m)
 }
 

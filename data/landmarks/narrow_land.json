@@ -93,6 +93,254 @@
       ]
     },
     {
+      "id": "ellis-island",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Ellis Island",
+      "category": "park",
+      "anchor": [40.698687, -74.040703],
+      "yaw_deg": 136.6,
+      "footprint": {
+        "rect": [340.0, 466.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "narrow_island",
+          "params": {
+            "shore_m": [
+              [-101.8, -113.8],
+              [-100.2, -118.0],
+              [-75.4, -128.2],
+              [-63.2, -140.0],
+              [-48.1, -141.7],
+              [-35.6, -148.8],
+              [-10.9, -151.4],
+              [5.8, -157.4],
+              [27.1, -171.7],
+              [53.9, -160.1],
+              [77.6, -160.7],
+              [98.9, -144.5],
+              [117.4, -136.4],
+              [104.1, -130.8],
+              [105.7, -125.0],
+              [101.4, -115.6],
+              [82.1, -89.8],
+              [64.2, -89.3],
+              [46.4, -78.6],
+              [46.1, -51.0],
+              [14.5, -50.6],
+              [14.7, -64.0],
+              [26.4, -69.1],
+              [29.9, -76.5],
+              [24.4, -84.1],
+              [-8.3, -78.1],
+              [-19.1, -83.1],
+              [-33.8, -78.7],
+              [-46.9, -86.6],
+              [-67.3, -91.8]
+            ],
+            "height_m": 1.2,
+            "edge": "beach"
+          },
+          "caption": "before its landfill",
+          "sources": [
+            "https://home.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm (the original island was 3.3 acres)",
+            "OpenHistoricalMap way 199373949 (CC0), read 2026-12-23: the island's shore before the fill, drawn at 3.3 acres",
+            "Builder's estimates (to cite): 1.2 m above the water"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "narrow_island",
+          "params": {
+            "shore_m": [
+              [-133.7, -114.8],
+              [-130.7, -31.3],
+              [-100.8, -31.3],
+              [125.0, -39.1],
+              [124.1, -79.4],
+              [169.1, -126.8],
+              [122.6, -186.3],
+              [120.5, -232.5],
+              [19.0, -228.8],
+              [-77.3, -224.8],
+              [-76.9, -216.8],
+              [-134.1, -214.8]
+            ],
+            "height_m": 2.5,
+            "edge": "wall"
+          },
+          "caption": "filled out for the first immigration station",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ellis_Island (14 acres by 1896)",
+            "https://commons.wikimedia.org/wiki/File:Ellis_Island_1890_-_1935_NPS_map.jpg (National Park Service, 1965, public domain: the plan of each piece of fill and its date, not to scale)",
+            "OpenHistoricalMap way 27459262 (CC0), read 2026-12-23: the island's shore from 1935, 27.5 acres",
+            "Placed by hand on the 1935 shore after the National Park Service's plan: without the strip added along the west side in 1933-34"
+          ]
+        },
+        {
+          "from": 1899,
+          "state": "altered",
+          "model": "narrow_island",
+          "params": {
+            "shore_m": [
+              [-133.7, -114.8],
+              [-126.7, 81.7],
+              [124.1, 81.7],
+              [124.2, 27.1],
+              [-98.4, 29.7],
+              [-100.8, -31.3],
+              [125.0, -39.1],
+              [124.1, -79.4],
+              [169.1, -126.8],
+              [122.6, -186.3],
+              [120.5, -232.5],
+              [19.0, -228.8],
+              [-77.3, -224.8],
+              [-76.9, -216.8],
+              [-134.1, -214.8]
+            ],
+            "height_m": 2.5,
+            "edge": "wall"
+          },
+          "caption": "with Island 2 across the ferry slip",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ellis_Island (island 2, 3.33 acres, finished in December 1898)",
+            "https://commons.wikimedia.org/wiki/File:Ellis_Island_1890_-_1935_NPS_map.jpg (National Park Service, 1965, public domain: the plan of each piece of fill and its date, not to scale)",
+            "OpenHistoricalMap way 27459262 (CC0), read 2026-12-23: the island's shore from 1935, 27.5 acres",
+            "Placed by hand on the 1935 shore after the National Park Service's plan: Island 2 at its published area"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "altered",
+          "model": "narrow_island",
+          "params": {
+            "shore_m": [
+              [-133.7, -114.8],
+              [-125.6, 114.4],
+              [-122.2, 227.8],
+              [-119.9, 227.9],
+              [-119.8, 232.5],
+              [123.7, 229.4],
+              [124.1, 150.9],
+              [-112.5, 150.9],
+              [-112.5, 81.7],
+              [124.1, 81.7],
+              [124.2, 27.1],
+              [-98.4, 29.7],
+              [-100.8, -31.3],
+              [125.0, -39.1],
+              [124.1, -79.4],
+              [169.1, -126.8],
+              [122.6, -186.3],
+              [120.5, -232.5],
+              [19.0, -228.8],
+              [-77.3, -224.8],
+              [-76.9, -216.8],
+              [-134.1, -214.8]
+            ],
+            "height_m": 2.5,
+            "edge": "wall"
+          },
+          "caption": "with Islands 2 and 3",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ellis_Island (island 3, 4.75 acres, finished in 1906; the crib walk joining the three along the west)",
+            "https://commons.wikimedia.org/wiki/File:Ellis_Island_1890_-_1935_NPS_map.jpg (National Park Service, 1965, public domain: the plan of each piece of fill and its date, not to scale)",
+            "OpenHistoricalMap way 27459262 (CC0), read 2026-12-23: the island's shore from 1935, 27.5 acres",
+            "Placed by hand on the 1935 shore after the National Park Service's plan: Island 3 at its published area, a 10 m walk along the head of the basin"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "narrow_island",
+          "params": {
+            "shore_m": [
+              [-133.7, -114.8],
+              [-125.6, 114.4],
+              [-122.2, 227.8],
+              [-119.9, 227.9],
+              [-119.8, 232.5],
+              [123.7, 229.4],
+              [124.6, 182.3],
+              [122.8, 104.2],
+              [124.2, 27.1],
+              [-98.4, 29.7],
+              [-100.8, -31.3],
+              [125.0, -39.1],
+              [124.1, -79.4],
+              [169.1, -126.8],
+              [122.6, -186.3],
+              [120.5, -232.5],
+              [19.0, -228.8],
+              [-77.3, -224.8],
+              [-76.9, -216.8],
+              [-134.1, -214.8]
+            ],
+            "height_m": 2.5,
+            "edge": "wall"
+          },
+          "caption": "with the basin between Islands 2 and 3 filled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ellis_Island (the basin between islands 2 and 3 filled in the 1920s; the year is approximate)",
+            "https://commons.wikimedia.org/wiki/File:Ellis_Island_1890_-_1935_NPS_map.jpg (National Park Service, 1965, public domain: the plan of each piece of fill and its date, not to scale)",
+            "OpenHistoricalMap way 27459262 (CC0), read 2026-12-23: the island's shore from 1935, 27.5 acres"
+          ]
+        },
+        {
+          "from": 1934,
+          "state": "altered",
+          "model": "narrow_island",
+          "params": {
+            "shore_m": [
+              [-119.8, 232.5],
+              [123.7, 229.4],
+              [124.6, 182.3],
+              [122.8, 104.2],
+              [124.2, 27.1],
+              [-98.4, 29.7],
+              [-100.8, -31.3],
+              [125.0, -39.1],
+              [124.1, -79.4],
+              [169.1, -126.8],
+              [122.6, -186.3],
+              [120.5, -232.5],
+              [19.0, -228.8],
+              [-77.3, -224.8],
+              [-76.9, -216.8],
+              [-134.1, -214.8],
+              [-133.7, -114.8],
+              [-169.0, -113.1],
+              [-156.4, 116.3],
+              [-125.6, 114.4],
+              [-122.2, 227.8],
+              [-119.9, 227.9]
+            ],
+            "height_m": 2.5,
+            "edge": "wall"
+          },
+          "caption": "at its full 27.5 acres",
+          "sources": [
+            "https://home.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm (its present 27.5 acres from 1934)",
+            "https://commons.wikimedia.org/wiki/File:Ellis_Island_1890_-_1935_NPS_map.jpg (National Park Service, 1965, public domain: the plan of each piece of fill and its date, not to scale)",
+            "OpenHistoricalMap way 27459262 (CC0), read 2026-12-23: the island's shore from 1935, 27.5 acres",
+            "Builder's estimates (to cite): the lawns 2.5 m above the water"
+          ]
+        }
+      ]
+    },
+    {
       "id": "kai-tak-runway",
       "rank": 0,
       "group": "narrow-land",

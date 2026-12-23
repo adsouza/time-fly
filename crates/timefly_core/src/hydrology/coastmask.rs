@@ -1357,7 +1357,6 @@ mod harbour_tests {
             ("West Street in the Village", 40.7330, -74.0100, 1835.0),
             ("Avenue D at 10th Street", 40.7260, -73.9755, 1840.0),
             ("the United Nations", 40.7489, -73.9680, 1870.0),
-            ("Ellis Island's south side", 40.6980, -74.0420, 1900.0),
             ("Governors Island's south half", 40.6870, -74.0220, 1910.0),
             ("LaGuardia's terminals", 40.7740, -73.8720, 1939.0),
         ] {
@@ -1366,6 +1365,10 @@ mod harbour_tests {
                 "{place} before {made}"
             );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        // Too small for the terrain: `landmarks::narrow_land` draws it.
+        for year in [CalendarYear(1857), CalendarYear(1950), TODAY_CE] {
+            assert!(water(40.6990, -74.0400, year), "Ellis Island");
         }
         for (place, lat, lon) in [
             ("Fort Jay", 40.6905, -74.0155),
