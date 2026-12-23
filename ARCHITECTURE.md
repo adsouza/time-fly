@@ -785,7 +785,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   into the current terrain grid. A line owns its structures and cabins under one floating-origin
   anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
 - **Railways** (`railways.rs`, `railways/bridge.rs`) load [5-degree tiles](data/README.md#railway-tracks)
-  for the current region. The tree and canopy streams share an index of active tracks.
+  for the current region. A rebuild reads the tracks round the fly for 3 ms a frame
+  (`railways/gather.rs`), then lays them in slices of its own. The tree and canopy streams
+  share an index of active tracks.
   In the present day, settlement placement also uses the surveyed segments of that
   index to keep generated buildings clear. Mapped footprints keep priority. The
   survey covers the building stream's outer ring, tile diagonal and site reach.
