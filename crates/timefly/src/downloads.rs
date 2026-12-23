@@ -162,8 +162,16 @@ impl TileReader {
         let agent = self.agent.clone();
         let pin = pin.clone();
         let name = canonical.to_str().expect("ASCII asset path").to_owned();
-        // Never occupy a Bevy I/O thread waiting on a blocking HTTPS request.
+        // Files on the disk don't wait behind slow downloads for a slot.
+        let held = {
+            let (cache, pin) = (cache.clone(), pin.clone());
+            blocking::unblock(move || cached(cache.as_deref(), &pin)).await
+        };
+        if let Some(bytes) = held {
+            return Ok(bytes);
+        }
         let _slot = self.slots.acquire().await;
+        // Never occupy a Bevy I/O thread waiting on a blocking HTTPS request.
         blocking::unblock(move || {
             cached_or_fetch(cache.as_deref(), &pin, || {
                 let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.clone().into()))?;
@@ -175,23 +183,30 @@ impl TileReader {
     }
 }
 
+fn valid(bytes: &[u8], pin: &FileEntry) -> bool {
+    bytes.len() as u64 == pin.bytes && sha256_hex(bytes) == pin.sha256
+}
+
+/// The pinned file as the disk holds it at `cache`, if it does and it is whole.
+#[tracing::instrument(level = "trace", skip_all, fields(cache = ?cache, bytes = pin.bytes))]
+fn cached(cache: Option<&Path>, pin: &FileEntry) -> Option<Vec<u8>> {
+    let file = std::fs::File::open(cache?).ok()?;
+    let mut bytes = Vec::with_capacity(pin.bytes as usize + 1);
+    file.take(pin.bytes + 1).read_to_end(&mut bytes).ok()?;
+    valid(&bytes, pin).then_some(bytes)
+}
+
 #[tracing::instrument(level = "debug", skip_all, fields(cache = ?cache, bytes = pin.bytes), err(level = "warn"))]
 pub(crate) fn cached_or_fetch(
     cache: Option<&Path>,
     pin: &FileEntry,
     download: impl FnOnce() -> Result<Vec<u8>, AssetReaderError>,
 ) -> Result<Vec<u8>, AssetReaderError> {
-    let valid = |bytes: &[u8]| bytes.len() as u64 == pin.bytes && sha256_hex(bytes) == pin.sha256;
-    if let Some(path) = cache
-        && let Ok(file) = std::fs::File::open(path)
-    {
-        let mut bytes = Vec::with_capacity(pin.bytes as usize + 1);
-        if file.take(pin.bytes + 1).read_to_end(&mut bytes).is_ok() && valid(&bytes) {
-            return Ok(bytes);
-        }
+    if let Some(bytes) = cached(cache, pin) {
+        return Ok(bytes);
     }
     let bytes = download()?;
-    if !valid(&bytes) {
+    if !valid(&bytes, pin) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "download differs from pinned bake",
