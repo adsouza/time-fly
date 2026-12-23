@@ -25313,17 +25313,181 @@
         "fitted": 1,
         "wings": 1
       }
+    },
+    "model-khajuraho": {
+      "first_pack": 4059,
+      "packs": 1,
+      "buildings": 9317,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9270,
+        "ghsl_2018": 42,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 10,
+        "conflicts": 4,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-hampi": {
+      "first_pack": 4060,
+      "packs": 1,
+      "buildings": 7620,
+      "heights": {
+        "reported": 476,
+        "floors": 2,
+        "open_buildings_2023": 7077,
+        "ghsl_2018": 64,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-thanjavur": {
+      "first_pack": 4061,
+      "packs": 4,
+      "buildings": 62673,
+      "heights": {
+        "reported": 1118,
+        "floors": 43,
+        "open_buildings_2023": 61402,
+        "ghsl_2018": 112,
+        "default": 0,
+        "part_height": 12,
+        "podium": 4
+      },
+      "street_fits": {
+        "large": 40,
+        "conflicts": 15,
+        "fitted": 9,
+        "wings": 16
+      }
+    },
+    "model-mahabalipuram": {
+      "first_pack": 4065,
+      "packs": 1,
+      "buildings": 7870,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 7829,
+        "ghsl_2018": 22,
+        "default": 29
+      },
+      "street_fits": {
+        "large": 27,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 12
+      }
+    },
+    "model-pattadakal": {
+      "first_pack": 4066,
+      "packs": 1,
+      "buildings": 3761,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3755,
+        "ghsl_2018": 6,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-elephanta": {
+      "first_pack": 4067,
+      "packs": 1,
+      "buildings": 2887,
+      "heights": {
+        "reported": 1,
+        "floors": 12,
+        "open_buildings_2023": 2806,
+        "ghsl_2018": 60,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 22,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-somanathapura": {
+      "first_pack": 4068,
+      "packs": 1,
+      "buildings": 9376,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9313,
+        "ghsl_2018": 60,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ramappa": {
+      "first_pack": 4069,
+      "packs": 1,
+      "buildings": 4778,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 4768,
+        "ghsl_2018": 9,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-old-goa": {
+      "first_pack": 4070,
+      "packs": 1,
+      "buildings": 14817,
+      "heights": {
+        "reported": 1,
+        "floors": 22,
+        "open_buildings_2023": 14746,
+        "ghsl_2018": 60,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 17,
+        "conflicts": 4,
+        "fitted": 4,
+        "wings": 23
+      }
     }
   },
-  "buildings": 53486217,
-  "records": 54424566,
-  "bytes": 470693609,
+  "buildings": 53609316,
+  "records": 54547715,
+  "bytes": 471744880,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 309553,
-    "conflicts": 113860,
-    "fitted": 86334,
-    "wings": 403317
+    "large": 309675,
+    "conflicts": 113886,
+    "fitted": 86350,
+    "wings": 403372
   }
 }

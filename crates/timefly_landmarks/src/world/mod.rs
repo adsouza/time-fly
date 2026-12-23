@@ -55,6 +55,7 @@ mod levant;
 mod lima;
 mod linzi;
 mod lotus;
+mod mandirs;
 mod mari;
 mod maya;
 mod medieval;
@@ -346,6 +347,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| andes::build(s, id))
         .or_else(|| indus::build(s, id))
         .or_else(|| stupas::build(s, id))
+        .or_else(|| mandirs::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

@@ -1100,3 +1100,10 @@ Temple, Sarnath, Nalanda, the Ajanta Caves, Lumbini and Paharpur, and three late
 Moidams of Charaideo, the glass hall of Santiniketan and the Sixty Dome Mosque. The models are in
 [`world/stupas/`](../../crates/timefly_landmarks/src/world/stupas/mod.rs). Ajanta's gorge stands in a walled cut
 (`cut_m`), and its larger caves are real rooms behind their doors.
+
+**Hindu temples of India, and Goa (ranks 1380 to 1391)** is the fifteenth group: Khajuraho, two temples at Hampi, the
+Great Temple of Thanjavur, the Shore Temple and Five Rathas of Mahabalipuram, Pattadakal, the great cave of Elephanta,
+Somanathapura, Ramappa, and Old Goa's Bom Jesus and Sé Cathedral. The models are in
+[`world/mandirs/`](../../crates/timefly_landmarks/src/world/mandirs/mod.rs). Elephanta's cave is one room under a hill
+of its own, open on three sides. Mahabalipuram's beach has a shore box in `islands.json`, as the coarse coast put the
+Shore Temple in the sea.

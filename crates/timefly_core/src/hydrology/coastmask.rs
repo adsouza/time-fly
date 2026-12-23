@@ -2505,6 +2505,10 @@ mod harbour_tests {
             ("the Terrace of the Lions, Delos", 37.402296, 25.266889),
             // The coast mask's shore ran 1 km inland here.
             ("Kerkuane, Cap Bon", 36.9465, 11.0987),
+            // The coast mask's shore ran inland of it.
+            ("the Shore Temple, Mahabalipuram", 12.6164, 80.1992),
+            ("the Five Rathas, Mahabalipuram", 12.6088, 80.1896),
+            ("Elephanta's great cave", 18.9631, 72.9315),
         ];
         for (name, lat, lon) in land {
             assert!(
