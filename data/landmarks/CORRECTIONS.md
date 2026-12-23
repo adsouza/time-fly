@@ -1207,3 +1207,55 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The heights are estimates.
 * How far the walls had risen at each date is a guess.
+
+### Great Mosque of Fatehpur Sikri (rank 1392)
+
+* The ground is flat, so the Gate of Victory has fewer than its 42 steps.
+* The heights inside the court are estimates.
+
+### Palace of Fatehpur Sikri (rank 1393)
+
+* The Panch Mahal has 176 columns, on an even grid.
+* What stood in 1571 is not known in detail. The finished palace is drawn from its first year.
+* The outer mint, baths and long city walls are left out.
+
+### Hawa Mahal, Jaipur (rank 1394)
+
+* Not every one of the 953 windows is drawn.
+* The courts behind are simplified.
+
+### Jantar Mantar, Jaipur (rank 1395)
+
+* The instruments' sizes are from the nomination file. Most of their places were worked out from the lawns and paths.
+* How worn they were before 1901 is a guess.
+
+### Sindhudurg Fort (rank 1396)
+
+* The islet's height is an estimate, and the shore rocks are simple blocks.
+* Which houses stood inside in 1667 is not known.
+* Raigad and the other forts of the same World Heritage site are left out.
+
+### Batasia Loop, Darjeeling (rank 1397)
+
+* The memorial's shape is simplified.
+* The hill beyond the bridge is a plain block.
+
+### Arched Bridge at Kanoh (rank 1398)
+
+* The four rows have 5, 8, 10 and 11 arches. Only the total of 34 is on record.
+* The Nilgiri railway is left out.
+
+### Keoladeo Bird Sanctuary (rank 1399)
+
+* The water's edge is drawn at one level all year.
+* The birds in the trees are still figures.
+
+### Kaziranga (rank 1400)
+
+* The high ground's place is an example, not a surveyed one.
+* The game's rhino has two horns. The Indian one has one.
+
+### Mathanguri Lodge, Manas (rank 1401)
+
+* The harm done to this house in the fighting is a guess.
+* The lodge's height and roof are estimates.

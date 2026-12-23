@@ -80,7 +80,8 @@ use std::sync::LazyLock;
 /// The Indus and Gujarat: 1358–1369.
 /// Buddhist India and Nepal: 1370–1379.
 /// Hindu temples of India, and Goa: 1380–1391.
-pub const MAX_RANK: u32 = 1391;
+/// Rajasthan, Assam and India's hill railways: 1392–1401.
+pub const MAX_RANK: u32 = 1401;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

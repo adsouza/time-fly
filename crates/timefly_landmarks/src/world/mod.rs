@@ -68,6 +68,7 @@ mod nineveh;
 mod old_timers;
 mod parks;
 mod persia;
+mod rajput;
 mod registan;
 mod reichstag;
 mod rock_art;
@@ -348,6 +349,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| indus::build(s, id))
         .or_else(|| stupas::build(s, id))
         .or_else(|| mandirs::build(s, id))
+        .or_else(|| rajput::build(s, id))
         .or_else(|| city::build(s, id))
 }
 
@@ -365,12 +367,12 @@ pub(super) fn mouth(site: &str) -> Option<super::Mouth> {
     }
 }
 
-/// Whether the mapped railway edge from `a` to `b` (latitude, longitude) lies in a mine or across
-/// its yard, where the model has its own rails.
+/// Whether the mapped railway edge from `a` to `b` (latitude, longitude) lies in a mine, across its
+/// yard or on a mountain railway's model, which have their own rails.
 pub(super) fn replaces_track(a: [f64; 2], b: [f64; 2]) -> bool {
     let mut key = [a, b].map(|p| [p[1], p[0]].map(|v| (v * 1e5).round() as i32));
     key.sort_unstable();
-    hallstatt::TRACKS.contains(&key)
+    hallstatt::TRACKS.contains(&key) || rajput::TRACKS.contains(&key)
 }
 
 fn point(p: Vec2, y: f32) -> Vec3 {

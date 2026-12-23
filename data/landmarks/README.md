@@ -1107,3 +1107,10 @@ Somanathapura, Ramappa, and Old Goa's Bom Jesus and Sé Cathedral. The models ar
 [`world/mandirs/`](../../crates/timefly_landmarks/src/world/mandirs/mod.rs). Elephanta's cave is one room under a hill
 of its own, open on three sides. Mahabalipuram's beach has a shore box in `islands.json`, as the coarse coast put the
 Shore Temple in the sea.
+
+**Rajasthan, Assam and India's hill railways (ranks 1392 to 1401)** is the sixteenth group: the mosque and palace of
+Fatehpur Sikri, Jaipur's Hawa Mahal and Jantar Mantar, Sindhudurg's sea fort, the Batasia Loop, the bridge at Kanoh, and
+the parks of Keoladeo, Kaziranga and Manas. The models are in
+[`world/rajput/`](../../crates/timefly_landmarks/src/world/rajput/mod.rs). Sindhudurg draws its whole islet, as Alcatraz
+does. The Batasia Loop and the bridge at Kanoh draw their own rails, so the surveyed track there is left out
+(`rajput::TRACKS`). Raised ground shapes the ravine under the bridge and the hill at Manas.

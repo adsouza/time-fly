@@ -424,3 +424,13 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1389 | Ramappa Temple, 18.259227, 79.943266 | At 1350 a stepped pale tower on a star-edged platform. At 1450 to 1929 trees all round it. From 1950 cleared, with a black bull on a roofless platform. |
 | 1390 | Basilica of Bom Jesus, Goa, 15.500763, 73.911324 | At 1655 to 1950 a white church with dark stone lines on its front. From 1991 red-brown. Fly in at the west doors to the golden altar. |
 | 1391 | Sé Cathedral, Goa, 15.503784, 73.912187 | At 1600 unfinished red walls. At 1655 to 1728 a white church with two towers. From 1776 only the south one. Fly in at the east doors. |
+| 1392 | Great Mosque of Fatehpur Sikri, 27.094679, 77.662835 | At 1600 to now a walled red court with a small white tomb in it and a very tall gate on the south, with steps down from it. |
+| 1393 | Palace of Fatehpur Sikri, 27.097078, 77.665711 | At 1600 to 1857 red pavilions in bare courts, with a tower of five shrinking storeys on columns and a dry pool. From 1929 the pool is full and there are lawns. |
+| 1394 | Hawa Mahal, Jaipur, 26.923856, 75.826705 | From 1857 a tall pink screen of little bay windows, on the street side of two small courts. |
+| 1395 | Jantar Mantar, Jaipur, 26.924727, 75.824509 | At 1776 a yard of stone instruments round one very tall triangle with stairs up its slope. At 1857 its top kiosk gone. From 1929 whole, with lawns. |
+| 1396 | Sindhudurg Fort, 16.04232, 73.459448 | From 1728 an islet ringed by a wavy grey wall, with sea all round. Houses and palms inside. From 1857 gaps in the wall. |
+| 1397 | Batasia Loop, Darjeeling, 27.016637, 88.247171 | From 1929 a narrow railway that loops round a hollow and crosses over itself on a short bridge. From 2026 a grey pillar and flower beds in the middle. No second track beside it. |
+| 1398 | Arched Bridge at Kanoh, 30.991725, 77.1176 | From 1929 a curved stone bridge of four rows of arches in a ravine. The rails run on to the ground at both ends with no gap or drop. |
+| 1399 | Keoladeo Bird Sanctuary, 27.165347, 77.525539 | At 1929 and 1950 shallow pools between earth banks, with a small white temple. At 1991 white birds in the trees and tall cranes. Today no cranes, and a lookout. |
+| 1400 | Kaziranga, 26.61, 93.4 | At 1950 and 1991 tall grass with a timber lookout. Today a long earth mound and a concrete tower. Look for a rhino. |
+| 1401 | Mathanguri Lodge, Manas, 26.7826, 90.9579 | At 1950 a lodge on a wooded hill above a river on its west. At 1991 burnt and roofless in part. Today mended. The hill has no cliffs or holes. |

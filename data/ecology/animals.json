@@ -198,6 +198,15 @@
       ]
     },
     {
+      "animals": ["Rhino"],
+      "continents": ["Eurasia"],
+      "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna"],
+      "areas": [
+        {"lat": [26.4, 27], "lon": [92, 94], "note": "Kaziranga and Orang, Assam; drawn as the African rhino, with one horn too many"},
+        {"lat": [26.6, 26.9], "lon": [90.8, 91.3], "since": 18, "note": "Manas, Assam: the last were killed in the 1990s, and new ones were brought from 2008"}
+      ]
+    },
+    {
       "animals": ["Elephant"],
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe"],
