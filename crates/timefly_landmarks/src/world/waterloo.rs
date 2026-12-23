@@ -98,22 +98,41 @@ static SURVEY: LazyLock<Survey> = LazyLock::new(|| {
 });
 
 /// One stretch of wall in the open air.
-struct Wall {
+pub(super) struct Wall {
     a: Vec2,
     along: Vec2,
     out: Vec2,
-    length: f32,
+    pub(super) length: f32,
     lo: f32,
-    hi: f32,
+    pub(super) hi: f32,
 }
 
 impl Wall {
+    /// The walls between `lo` and `hi` round a block's `outline`, all in the open air.
+    pub(super) fn round(outline: &[Vec2], lo: f32, hi: f32) -> Vec<Wall> {
+        let block = Block {
+            lo,
+            hi,
+            at: outline.iter().map(|p| [p.x, p.y, lo]).collect(),
+            plant: None,
+            from: None,
+            facade: None,
+        };
+        block.walls(outline)
+    }
     /// The point `u` metres along the wall at height `y`, `off` metres in front of it.
     fn at(&self, u: f32, y: f32, off: f32) -> Vec3 {
         point(self.a + self.along * u + self.out * off, y)
     }
     /// A panel over `[u0, u1]` and `[y0, y1]`, `off` metres in front of the wall.
-    fn panel(&self, s: &mut Site, c: Colour, [u0, u1]: [f32; 2], [y0, y1]: [f32; 2], off: f32) {
+    pub(super) fn panel(
+        &self,
+        s: &mut Site,
+        c: Colour,
+        [u0, u1]: [f32; 2],
+        [y0, y1]: [f32; 2],
+        off: f32,
+    ) {
         let corners = [
             self.at(u0, y0, off),
             self.at(u1, y0, off),
@@ -153,7 +172,7 @@ impl Wall {
     }
     /// One window a bay and storey, `fill` of the bay wide, between the shares `sill` of the
     /// storey's height.
-    fn windows(&self, s: &mut Site, storey: f32, width: f32, fill: f32, sill: [f32; 2]) {
+    pub(super) fn windows(&self, s: &mut Site, storey: f32, width: f32, fill: f32, sill: [f32; 2]) {
         let (n, rows) = (self.bays(s, width), self.storeys(storey));
         let (du, dy) = (self.length / n as f32, (self.hi - self.lo) / rows as f32);
         for i in 0..n {
@@ -172,7 +191,7 @@ impl Wall {
         }
     }
     /// Piers between the bays, the wall's full height.
-    fn piers(&self, s: &mut Site, c: Colour, width: f32, thick: f32, deep: f32) {
+    pub(super) fn piers(&self, s: &mut Site, c: Colour, width: f32, thick: f32, deep: f32) {
         if !s.full() {
             return;
         }

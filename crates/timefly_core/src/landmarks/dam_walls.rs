@@ -195,6 +195,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
             spots_m: None,
             caption: "built".into(),
             top_m: None,
+            steam_m: Vec::new(),
             sources: sources.to_vec(),
         }],
         part_of: None,

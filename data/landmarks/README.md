@@ -988,3 +988,18 @@ round a court open to the sky, with a goddess in every niche or bay of the inner
 * `ranipur.rs` also has the pavilion of the dancing Shiva and the three small shrines on the rock.
 * `bhedaghat.rs` also has the pillared gallery of 84 bays, and the Gauri-Shankar temple with its
   curved first tower and its stepped later one.
+
+**The Blue Lagoon (rank 1299)** is four adjoining sites on one level: the lagoon with its spa and
+hotels, the Svartsengi power plant, and the north and west stretches of the earth barrier with the
+new lava behind it. [`tools/bakers/bake_blue_lagoon.py`](../../tools/bakers/bake_blue_lagoon.py)
+bakes `sites/blue-lagoon.json` from OpenStreetMap through Overture Maps, the Copernicus 30 m
+heights and a Landsat scene of May 1992. Rebuild it with `fetch CACHE`, then `bake CACHE`.
+
+* `world/blue_lagoon/ground.rs` draws lava, silica and water on one 5 m lattice. The survey holds
+  each corner's distance to the shore, and the triangles are cut along it, so the shoreline is
+  smooth. The white silica and the water's depth bands are cut in the same way.
+* `works.rs` has the low dark buildings, the pale power halls, pipes, footpaths and boardwalks.
+* A stage's `phase` names its ground: `1987` or `today`. All sites are cut from one lattice, so the
+  ground runs on over the lines between them, and a test holds them to it.
+* `steam_m` on a stage lists where steam rises, in metres along and across the footprint from its
+  centre. The game draws and sounds each one as a fumarole.

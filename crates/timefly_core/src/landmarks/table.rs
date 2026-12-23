@@ -66,7 +66,9 @@ use std::sync::LazyLock;
 /// The mines after the first two take 1189 (Khewra), 1190 (Turda), 1191 (Hallstatt), 1192 (the Old
 /// Timers Mine) and 1193 (St Elijah's church, dug by miners).
 /// The yogini temples at Hirapur, Ranipur-Jharial and Bhedaghat take 1194–1196.
-pub const MAX_RANK: u32 = 1196;
+/// The Blue Lagoon and the power plant beside it, on four sites, take 1299; the ranks before it
+/// are held for the World Heritage sites.
+pub const MAX_RANK: u32 = 1299;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -207,6 +209,9 @@ pub struct Stage {
     /// The structure's highest point above its ground (m), given where it stands much taller
     /// than its footprint is wide: a tower captions from farther out (plan D7).
     pub top_m: Option<f64>,
+    /// Where steam rises all day, in metres along and across the footprint from its centre (a
+    /// geothermal power plant's separators and coolers).
+    pub steam_m: Vec<[f64; 2]>,
     pub sources: Vec<String>,
 }
 
@@ -224,6 +229,8 @@ struct RawStage {
     caption: String,
     #[serde(default)]
     top_m: Option<f64>,
+    #[serde(default)]
+    steam_m: Vec<[f64; 2]>,
     sources: Vec<String>,
 }
 
@@ -238,6 +245,7 @@ impl TryFrom<RawStage> for Stage {
             spots_m: raw.spots_m,
             caption: raw.caption,
             top_m: raw.top_m,
+            steam_m: raw.steam_m,
             sources: raw.sources,
         })
     }

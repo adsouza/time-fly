@@ -137,6 +137,15 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Floors are 4 m high in teaching buildings and 3.1 m in residences. Facades follow each building's kind, not its drawings. The colours are the builder's.
 * All five sites stand on one level, 343 m above the sea, the middle of the game's own ground there (341 m at East Campus to 345 m at Student Village 1). The real ground falls about 8 m from the Ring Road to the creek.
 
+
+### Blue Lagoon (rank 1299)
+
+* The game has stops at 1991 and at Present, so there are two stages: the lagoon of 1987, when the first changing rooms opened, and today's. The bathing that began in 1981, the move to the present site in 1999, and the lagoon before the Retreat opened in 2018 fall between stops and are left out.
+* The old lagoon lay where the two newest power halls stand. Its shore, the silica flats and the western pools follow a 30 m satellite picture of May 1992, so the shape is right to about 15 m. The first changing room is known only as a simple wooden shed. Its size and place on the shore are guesses.
+* All four sites stand on one level, 34 m above the sea, the middle of the game's own ground there (26 m in the west to 41 m in the east). The real lagoon lies about 23 m up.
+* No survey gives the buildings' heights. They are read from photographs, and so are the plant's halls, coolers, separators and flues. Which halls stood in 1991 follows the plant's published dates and the satellite picture.
+* The barrier follows satellite pictures of 2025 and 2026. It stands 9 m over the lagoon in the game, and the lava behind it 3 to 8 m. Both are estimates, and only the stretch beside the lagoon is drawn.
+* The car parks, one of which the lava of November 2024 covered, are left out.
 ### Salt Cathedral of Zipaquirá (rank 1183)
 
 * The cathedral lies about 180 m under the real ridge. The game's hill is smoother, so the naves have about 60 m of rock over them.

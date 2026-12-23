@@ -14,7 +14,7 @@ use bevy::{
 use std::sync::{Arc, Weak};
 use timefly_core::{
     region::{
-        grid::RegionGrid,
+        grid::{RegionGrid, RegionSpec},
         volcano::{ActiveVent, ActivityKind, activity},
         wind::wind_axis,
     },
@@ -525,6 +525,20 @@ impl VentLook {
     }
 }
 
+/// The steam over a landmark's works (Svartsengi's coolers and separators), drawn and heard as a
+/// fumarole's.
+fn works_steam(spec: RegionSpec) -> impl Iterator<Item = ActiveVent> {
+    let rising = timefly_core::landmarks::steam(&spec);
+    rising.into_iter().map(|(id, at)| ActiveVent {
+        id,
+        kind: ActivityKind::Fumarole,
+        ash: false,
+        x: at.x,
+        z: at.y,
+        radius: 15.,
+    })
+}
+
 /// Spawns the vents the region draws, each as its [`VentLook`], with its sound and light.
 fn spawn_vents(
     scene: &TerrainScene,
@@ -533,7 +547,8 @@ fn spawn_vents(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Effect> {
-    let active = activity(scene.grid.spec);
+    let mut active = activity(scene.grid.spec);
+    active.extend(works_steam(scene.grid.spec));
     let mut vents = Vec::new();
     for v in drawn(&active).into_iter().map(|i| &active[i]) {
         let look = VentLook::of(v);

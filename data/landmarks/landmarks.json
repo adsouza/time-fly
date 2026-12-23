@@ -101953,6 +101953,259 @@
           ]
         }
       ]
+    },
+    {
+      "id": "blue-lagoon",
+      "outside_city": true,
+      "rank": 1299,
+      "group": "blue-lagoon",
+      "name": "Blue Lagoon",
+      "category": "parks & attractions",
+      "anchor": [
+        63.880625,
+        -22.446235
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          740,
+          620
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 60,
+        "height_m": 34
+      },
+      "precinct": {
+        "anchor": [
+          63.8806,
+          -22.4433
+        ],
+        "rect": [
+          1700,
+          1250
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Schematic: the four footprints with about 150 m round them. The lava of 1226 to 2025 carries moss, and no field, tree or house"
+        ]
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "blue-lagoon",
+            "phase": "1987"
+          },
+          "caption": "pale pools and white silica flats beside the Svartsengi power plant",
+          "sources": [
+            "https://www.bluelagoon.com/30years/timeline (bathing from 1981; changing rooms and regulated bathing 1987; the spa and the lagoon at their present site 1999; the clinic's hotel 2005; the lagoon enlarged 2016; the Retreat 2018)",
+            "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2 (Landsat 5, 7 August 1987 to 9 May 1992: the old lagoon, the silica flats and the western pools)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30: the lava's relief)",
+            "Builder's estimates: the heights of all buildings; the hummocks finer than 30 m; the green of the western pools' southern end"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "blue-lagoon",
+            "phase": "today"
+          },
+          "caption": "milky spa waters in black lava, behind a new lava barrier",
+          "sources": [
+            "https://www.bluelagoon.com/30years/timeline (bathing from 1981; changing rooms and regulated bathing 1987; the spa and the lagoon at their present site 1999; the clinic's hotel 2005; the lagoon enlarged 2016; the Retreat 2018)",
+            "https://en.wikipedia.org/wiki/Blue_Lagoon_(geothermal_spa) (37 to 39 °C, blue from its silica, over white silica mud; the lava of 22 November 2024 stopped at the barrier beside it)",
+            "https://www.bluelagoon.com/stories/architecture-vision (the spa and the Retreat set low in and on the lava)",
+            "https://www.openstreetmap.org/#map=16/63.8804/-22.4460 (shores, islands, buildings, paths and pipes, through Overture Maps 2026-12-16.0)",
+            "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a (Sentinel-2, 2023 to 2026: the barrier, the new lava and the water's colours)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30: the lava's relief)",
+            "https://commons.wikimedia.org/wiki/File:2014-04-27_10-35-52_Iceland_-_Grindav%C3%ADk_Grindav%C3%ADk_(cropped).jpg (the whole site from the air) and File:Blue_Lagoon_Iceland_hdsr_2019_10_19_9999_318.jpg, _332.jpg, File:Blue_Lagoon_Bath_-_2013.08_-_panoramio.jpg (walls, roofs, halls and flues)",
+            "Builder's estimates: the heights of all buildings; the hummocks finer than 30 m; the green of the western pools' southern end"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "svartsengi",
+      "rank": 1299,
+      "group": "blue-lagoon",
+      "name": "Svartsengi power plant",
+      "category": "Engineering",
+      "anchor": [
+        63.878918,
+        -22.433788
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          480,
+          520
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 60,
+        "height_m": 34
+      },
+      "part_of": "blue-lagoon",
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "svartsengi",
+            "phase": "1987"
+          },
+          "caption": "the first power halls and the pool where people began to bathe",
+          "steam_m": [
+            [
+              -28,
+              70
+            ],
+            [
+              36,
+              95
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svartsengi_power_station (plants 1 to 6, from 1977 to 2008; the barriers of 2023 and 2024)",
+            "https://www.bluelagoon.com/30years/timeline (bathing from 1981; changing rooms and regulated bathing 1987; the spa and the lagoon at their present site 1999; the clinic's hotel 2005; the lagoon enlarged 2016; the Retreat 2018)",
+            "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2 (Landsat 5, 7 August 1987 to 9 May 1992: the old lagoon, the silica flats and the western pools)",
+            "https://grapevine.is/mag/2025/07/22/now-then-the-blue-lagoon/ ( the changing room of the early 1990s was a simple wooden shed)",
+            "https://www.openstreetmap.org/#map=16/63.8804/-22.4460 (shores, islands, buildings, paths and pipes, through Overture Maps 2026-12-16.0)",
+            "Builder's estimates: the heights of all buildings; the hummocks finer than 30 m; the green of the western pools' southern end"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "svartsengi",
+            "phase": "today"
+          },
+          "caption": "steaming halls over the site of the first lagoon",
+          "steam_m": [
+            [
+              -30,
+              -20
+            ],
+            [
+              60,
+              -15
+            ],
+            [
+              25,
+              60
+            ]
+          ],
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svartsengi_power_station (plants 1 to 6, from 1977 to 2008; the barriers of 2023 and 2024)",
+            "https://www.openstreetmap.org/#map=16/63.8804/-22.4460 (shores, islands, buildings, paths and pipes, through Overture Maps 2026-12-16.0)",
+            "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a (Sentinel-2, 2023 to 2026: the barrier, the new lava and the water's colours)",
+            "https://commons.wikimedia.org/wiki/File:2014-04-27_10-35-52_Iceland_-_Grindav%C3%ADk_Grindav%C3%ADk_(cropped).jpg (the whole site from the air) and File:Blue_Lagoon_Iceland_hdsr_2019_10_19_9999_318.jpg, _332.jpg, File:Blue_Lagoon_Bath_-_2013.08_-_panoramio.jpg (walls, roofs, halls and flues)",
+            "Builder's estimates: the heights of all buildings; the hummocks finer than 30 m; the green of the western pools' southern end"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blue-lagoon-north-barrier",
+      "rank": 1299,
+      "group": "blue-lagoon",
+      "name": "Blue Lagoon · north barrier",
+      "category": "Engineering",
+      "anchor": [
+        63.884308,
+        -22.450112
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          720,
+          200
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 60,
+        "height_m": 34
+      },
+      "part_of": "blue-lagoon",
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2024,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "blue-lagoon-north-barrier",
+            "phase": "today"
+          },
+          "caption": "lava of 2023 to 2025 halted against an earth barrier",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svartsengi_power_station (plants 1 to 6, from 1977 to 2008; the barriers of 2023 and 2024)",
+            "https://en.wikipedia.org/wiki/Blue_Lagoon_(geothermal_spa) (37 to 39 °C, blue from its silica, over white silica mud; the lava of 22 November 2024 stopped at the barrier beside it)",
+            "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a (Sentinel-2, 2023 to 2026: the barrier, the new lava and the water's colours)",
+            "Builder's estimates: the heights of the barrier and of the new lava"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blue-lagoon-west-barrier",
+      "rank": 1299,
+      "group": "blue-lagoon",
+      "name": "Blue Lagoon · west barrier",
+      "category": "Engineering",
+      "anchor": [
+        63.880175,
+        -22.455621
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          180,
+          720
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 60,
+        "height_m": 34
+      },
+      "part_of": "blue-lagoon",
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2024,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "blue-lagoon-west-barrier",
+            "phase": "today"
+          },
+          "caption": "lava of 2023 to 2025 halted against an earth barrier",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Svartsengi_power_station (plants 1 to 6, from 1977 to 2008; the barriers of 2023 and 2024)",
+            "https://en.wikipedia.org/wiki/Blue_Lagoon_(geothermal_spa) (37 to 39 °C, blue from its silica, over white silica mud; the lava of 22 November 2024 stopped at the barrier beside it)",
+            "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a (Sentinel-2, 2023 to 2026: the barrier, the new lava and the water's colours)",
+            "Builder's estimates: the heights of the barrier and of the new lava"
+          ]
+        }
+      ]
     }
   ]
 }
