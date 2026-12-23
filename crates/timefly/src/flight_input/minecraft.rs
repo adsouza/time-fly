@@ -1,4 +1,4 @@
-//! The Minecraft-style keys (`--controls=minecraft`, web `?controls=minecraft`): held keys move
+//! The Minecraft-style keys (`C`, `--controls=minecraft`, web `?controls=minecraft`): held keys move
 //! the fly while held, as in Minecraft's creative flight, instead of stepping the throttles.
 //!
 //! - `W` / `S` fly forward and back, `A` / `D` sideways, and the arrows do the same (`↑` / `↓`

@@ -7,6 +7,7 @@ fn frame<'k>(keys: &'k ButtonInput<KeyCode>, view: FlightView) -> Frame<'k> {
         view,
         phase: NavPhase::Globe,
         handed_over: false,
+        switched: false,
         minecraft: false,
         grabbed: false,
         modal: false,

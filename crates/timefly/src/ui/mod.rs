@@ -10,6 +10,7 @@ pub mod altitude;
 pub mod bug_shot;
 pub mod cancel_flight;
 pub mod caption;
+pub(crate) mod controls_key;
 pub mod copyable;
 pub mod crash_notice;
 pub mod credits;
@@ -132,7 +133,11 @@ impl Plugin for GameUiPlugins {
             sound_level::SoundLevelPlugin,
         ))
         .add_plugins(cancel_flight::CancelFlightPlugin)
-        .add_plugins((crosshair::CrosshairPlugin, tally::TallyPlugin))
+        .add_plugins((
+            controls_key::ControlsKeyPlugin,
+            crosshair::CrosshairPlugin,
+            tally::TallyPlugin,
+        ))
         .add_plugins(share_link::ShareLinkPlugin {
             button: cfg!(target_arch = "wasm32"),
         })
