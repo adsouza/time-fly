@@ -11,6 +11,7 @@ use timefly_landmarks::geometry::Builder;
 
 use super::kits::{Ends, HullForm};
 use super::meshes::{bottom_m, half_beam_share, sheer_m};
+use super::timber::{Part, Timber};
 
 /// What a ship's bottom is made of.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -81,6 +82,8 @@ pub fn gear(type_id: &str) -> Option<Gear> {
 #[derive(Clone)]
 pub struct Below {
     pub hull: Mesh,
+    /// The timber the hull is laid on, where it is of wood.
+    pub timber: Option<Timber>,
     /// One propeller about its shaft (along `x` at the origin), and where each turns.
     pub screw: Option<(Mesh, Vec<Vec3>)>,
 }
@@ -147,7 +150,7 @@ fn section(h: &Hull, form: &HullForm, u: f32) -> [Vec2; ROUND + 1] {
 
 /// A thin upright plate between the heights `low` and `high` along `xs`, `thick` wide, about the
 /// plane `z`.
-fn plate(b: &mut Builder, xs: &[f32], z: f32, thick: f32, span: impl Fn(f32) -> [f32; 2]) {
+fn plate(b: &mut Part, xs: &[f32], z: f32, thick: f32, span: impl Fn(f32) -> [f32; 2]) {
     let t = thick / 2.0;
     let points: Vec<Vec3> = xs
         .iter()
@@ -172,7 +175,7 @@ fn plate(b: &mut Builder, xs: &[f32], z: f32, thick: f32, span: impl Fn(f32) -> 
     let end = 4 * (xs.len() - 1);
     tris.extend([[0, 2, 1], [0, 3, 2]]);
     tris.extend([[end, end + 1, end + 2], [end, end + 2, end + 3]]);
-    b.add(&points, &tris);
+    b.boarded(&points, &tris);
 }
 
 /// `n` numbers from `a` to `b`, both ends in.
@@ -182,17 +185,23 @@ fn steps(a: f32, b: f32, n: usize) -> Vec<f32> {
         .collect()
 }
 
-/// The skin of the bottom.
-fn skin(h: &Hull, form: &HullForm) -> Builder {
+/// The skin of the bottom, its planks counted from the waterline down to the keel.
+fn skin(h: &Hull, form: &HullForm) -> Part {
     let half_l = h.length_m as f32 / 2.0;
     let ring = 2 * ROUND + 1;
     let mut points = Vec::new();
+    let mut down = Vec::new();
     for u in steps(-1.0, 1.0, STATIONS) {
         let half = section(h, form, u);
         let at = |p: Vec2, side: f32| Vec3::new(u * half_l, p.y, side * p.x);
         // Port waterline, down to the keel, and up to starboard.
         points.extend(half.iter().rev().map(|p| at(*p, -1.0)));
         points.extend(half[1..].iter().map(|p| at(*p, 1.0)));
+        let mut depth = [0.0; ROUND + 1];
+        for i in (0..ROUND).rev() {
+            depth[i] = depth[i + 1] + half[i].distance(half[i + 1]);
+        }
+        down.extend(depth.iter().rev().chain(&depth[1..]).copied());
     }
     let mut tris = Vec::new();
     for k in 0..STATIONS - 1 {
@@ -201,9 +210,11 @@ fn skin(h: &Hull, form: &HullForm) -> Builder {
             tris.extend([[a, c, c + 1], [a, c + 1, a + 1]]);
         }
     }
-    let mut b = Builder::default();
-    b.add(&points, &tris);
-    b
+    let on = |i: usize| Vec2::new(points[i].x, down[i]);
+    let laid: Vec<[Vec2; 3]> = tris.iter().map(|t: &[usize; 3]| t.map(on)).collect();
+    let mut part = Part::default();
+    part.add(&points, &tris, &laid);
+    part
 }
 
 /// What drives and steers a ship, under its counter.
@@ -290,8 +301,8 @@ fn screw(radius: f32, blades: u32) -> Builder {
 }
 
 /// The keel, the deadwood that carries it aft under the rising stern, the rudders and the shafts.
-fn fittings(h: &Hull, form: &HullForm, gear: &Gear, stern: &Stern) -> Builder {
-    let mut b = Builder::default();
+fn fittings(h: &Hull, form: &HullForm, gear: &Gear, stern: &Stern) -> Part {
+    let mut b = Part::default();
     let (draft, half_l) = (h.draft_m as f32, h.length_m as f32 / 2.0);
     let low = -draft * (1.0 + ROUNDING) - PROUD_M;
     let foot = low - gear.keel_m;
@@ -329,7 +340,7 @@ fn fittings(h: &Hull, form: &HullForm, gear: &Gear, stern: &Stern) -> Builder {
         plate(&mut b, &xs, z, 0.13 * chord, |_| {
             [-0.96 * draft, bottom(x).max(-0.5 * draft)]
         });
-        b.prism(
+        b.spar(
             Vec3::new(x, -0.5 * draft, z),
             Vec3::new(x, 0.1, z),
             0.07 * chord,
@@ -340,11 +351,11 @@ fn fittings(h: &Hull, form: &HullForm, gear: &Gear, stern: &Stern) -> Builder {
         // The shaft runs forward and up a little until it is inside the hull.
         let run = 0.10 * h.length_m as f32;
         let end = at + Vec3::new(run, 0.12 * draft, 0.0);
-        b.prism(at, end, 0.10 * radius);
+        b.spar(at, end, 0.10 * radius);
         if gear.screws > 1 {
             // A bracket holds it up.
             let top = Vec3::new(at.x + 0.9 * radius, 0.0, 0.7 * at.z);
-            b.prism(at + Vec3::X * (0.9 * radius), top, 0.07 * radius);
+            b.spar(at + Vec3::X * (0.9 * radius), top, 0.07 * radius);
         }
     }
     b
@@ -368,7 +379,7 @@ fn hull_colour(make: Make, draft: f32, p: Vec3) -> Vec3 {
             let boot = ((p.y + 0.06 * draft) / (0.04 * draft)).clamp(0.0, 1.0);
             paint.lerp(BOOT_TOP, boot)
         }
-        Make::Timber => TARRED.lerp(OILED, 0.8 * course),
+        Make::Timber => TARRED.lerp(OILED, 0.3 + 0.4 * course),
         Make::Painted => YACHT * (0.95 + 0.1 * course),
     }
 }
@@ -387,20 +398,29 @@ fn painted(b: &Builder, colour: impl Fn(Vec3) -> Vec3) -> Mesh {
     mesh.with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
 }
 
-/// The parts under the water of a ship of `type_id` with this hull; `None` without any.
-pub fn below(type_id: &str, h: &Hull, form: &HullForm) -> Option<Below> {
+/// The parts under the water of a ship of `type_id` with this hull, built up of `strakes` if it is
+/// a wooden one; `None` without any.
+pub fn below(type_id: &str, h: &Hull, form: &HullForm, strakes: Timber) -> Option<Below> {
     let gear = gear(type_id).filter(|_| form.ends != Ends::Round)?;
     let draft = h.draft_m as f32;
-    let mut hull = painted(&skin(h, form), |p| hull_colour(gear.make, draft, p));
+    let timber = (gear.make == Make::Timber).then_some(strakes);
+    let mesh = |part: &Part, colour: &dyn Fn(Vec3) -> Vec3| {
+        let mesh = painted(part.shape(), colour);
+        match timber {
+            Some(timber) => part.on_timber(mesh, timber),
+            None => mesh,
+        }
+    };
+    let mut hull = mesh(&skin(h, form), &|p| hull_colour(gear.make, draft, p));
     let stern = Stern::new(h, form, &gear);
     let fittings = fittings(h, form, &gear, &stern);
-    if !fittings.is_empty() {
+    if !fittings.shape().is_empty() {
         let colour = match gear.make {
             Make::Steel => ZINC,
             Make::Timber => TARRED,
             Make::Painted => YACHT,
         };
-        hull.merge(&painted(&fittings, |_| colour))
+        hull.merge(&mesh(&fittings, &|_| colour))
             .expect("the parts share their attributes");
     }
     let screw = (!stern.screws.is_empty()).then(|| {
@@ -408,7 +428,11 @@ pub fn below(type_id: &str, h: &Hull, form: &HullForm) -> Option<Below> {
         let one = painted(&screw(stern.radius, blades), |_| BRONZE);
         (one, stern.screws)
     });
-    Some(Below { hull, screw })
+    Some(Below {
+        hull,
+        timber,
+        screw,
+    })
 }
 
 #[cfg(test)]
@@ -430,8 +454,9 @@ mod tests {
 
     fn ships() -> impl Iterator<Item = (&'static str, Hull, HullForm, Below)> {
         types().iter().filter_map(|t| {
-            let form = kit(&t.id)?.form;
-            Some((t.id.as_str(), t.hull, form, below(&t.id, &t.hull, &form)?))
+            let kit = kit(&t.id)?;
+            let below = below(&t.id, &t.hull, &kit.form, kit.strakes)?;
+            Some((t.id.as_str(), t.hull, kit.form, below))
         })
     }
 
@@ -453,6 +478,20 @@ mod tests {
             assert!(lowest < -d, "{id}: {lowest}");
         }
         assert!(seen > 20, "{seen}");
+    }
+
+    /// A wooden bottom is planked as its sides are, and no other.
+    #[test]
+    fn wooden_bottoms_are_planked() {
+        for (id, _, _, below) in ships() {
+            let wooden = gear(id).unwrap().make == Make::Timber;
+            assert_eq!(below.timber.is_some(), wooden, "{id}");
+            let relief = below.hull.attribute(Mesh::ATTRIBUTE_TANGENT);
+            assert_eq!(relief.is_some(), wooden, "{id}");
+            if wooden {
+                assert!(kit(id).unwrap().colours[0].wood.is_some(), "{id}");
+            }
+        }
     }
 
     #[test]

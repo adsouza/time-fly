@@ -108,8 +108,10 @@ pub enum Finish {
     Plaster,
     /// Bright limewash plaster (kit `Surface::Whitewash`).
     Whitewash,
-    /// Timber planks and framing (kit `Surface::Timber`).
+    /// Timber planks and framing (kit `Surface::Timber`), the grain upright.
     Timber,
+    /// The same timber laid level, its grain along `x`: a ship's sides and deck.
+    Planking,
     /// Fired clay roof tiles (kit `Surface::RoofTile`).
     RoofTile,
 }
