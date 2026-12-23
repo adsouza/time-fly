@@ -203,7 +203,7 @@ The Beussingue portal cut and its hillside use IGN RGE ALTI, sampled on an 8 m g
 
 **Castel dell’Ovo, Prague Castle and the Brandenburg Gate (132–134).** The Megaride rock, the castle footprint, the three causeway segments and the Prague castle perimeter follow the OpenStreetMap contributors' ways identified in the stage sources (ODbL). Naples has a separate harbour distance grid for the water beside its islet. The Angevin and Aragonese stages, Prague's successive churches and palaces, and Berlin's gate, Quadriga and border barriers are schematic. Prague's 1929 stop shows the completed, consecrated cathedral. Berlin's 1776 stop shows its earlier customs gate and 1991 shows the reopened roadway.
 
-At St Louis the surveyed Mississippi replaces the Natural Earth line through downtown. In Berlin the Spree’s mapped bends replace the HydroRIVERS chord north of the Brandenburg Gate. The corresponding water levels and shore widths are recorded in `data/hydrology/gorges.json` and the course joins in `data/hydrology/surveyed_reaches.json`.
+At St Louis the surveyed Mississippi replaces the Natural Earth line through downtown. In Berlin the Spree’s mapped bends replace the HydroRIVERS chord north of the Brandenburg Gate. Berlin Cathedral and the Pergamon Museum stand on their mapped outlines beside it (Overture Maps 2026-12-16). The corresponding water levels and shore widths are recorded in `data/hydrology/gorges.json` and the course joins in `data/hydrology/surveyed_reaches.json`.
 
 ## World architecture
 

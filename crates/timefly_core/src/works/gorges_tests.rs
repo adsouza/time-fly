@@ -243,3 +243,40 @@ fn surveyed_city_water_reaches_the_real_banks_and_leaves_the_old_channels_dry() 
         assert_eq!(ground(&cuts, [x, z], expected + 10.), expected + 10.);
     }
 }
+
+/// Berlin Cathedral and the Pergamon Museum stood in the Spree (2026-12-23, the owner): the one
+/// turned round, the other 40 m west of its place, and the river cutting past both.
+#[test]
+fn no_landmark_stands_in_a_mapped_city_river() {
+    use crate::landmarks::{for_region, table::GroundKind};
+    let mut checked = Vec::new();
+    for (real, year) in [
+        ([52.51936, 13.378293], 1900),
+        ([52.51936, 13.378293], 1974),
+        ([52.51936, 13.378293], 2026),
+        ([38.62469, -90.180195], 2026),
+    ] {
+        let s = spec(real[0], real[1], year);
+        let cuts = records(&s);
+        // A bridge, a quay or a boat may stand over the water; a building on its pad may not.
+        for site in for_region(&s) {
+            if site.ground().0 != GroundKind::Pad {
+                continue;
+            }
+            checked.push(site.entry.id.as_str());
+            for (i, j) in (0..=20).flat_map(|i| (0..=20).map(move |j| (i, j))) {
+                let part = |n: i32| f64::from(n) / 10.0 - 1.0;
+                let p = site.point(part(i) * site.half.x, part(j) * site.half.y);
+                let wet = GroundFeature::gorge_water_at(&cuts, p.x as f32, p.y as f32);
+                assert!(
+                    wet.is_none(),
+                    "{} stands in the river in {year}",
+                    site.entry.id
+                );
+            }
+        }
+    }
+    for id in ["berlin-berlin-cathedral", "berlin-pergamon-museum"] {
+        assert!(checked.contains(&id), "{id} is checked");
+    }
+}

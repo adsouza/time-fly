@@ -17,8 +17,9 @@ fn the_spree_and_the_mississippi_keep_to_their_mapped_banks() {
         // North of the Reichstag, and under the Gateway Arch.
         assert!(channel(52.5210, 13.3763, year).is_some(), "{year}");
         assert!(channel(38.6246, -90.1802, year).is_some(), "{year}");
-        // By the cathedral, upstream of the surveyed banks.
-        assert!(channel(52.5201, 13.4009, year).is_none(), "{year}");
+        // By the cathedral, and upstream of the surveyed banks.
+        assert!(channel(52.5201, 13.4009, year).is_some(), "{year}");
+        assert!(channel(52.5133, 13.4120, year).is_none(), "{year}");
     }
     assert!(
         channel(52.5210, 13.3763, -20_000.0).is_none(),
@@ -37,8 +38,8 @@ fn a_dams_lake_and_a_castles_moat_are_no_rivers_channel() {
 fn a_river_eases_to_its_channels_level_at_either_end() {
     let spree = channel(52.5210, 13.3763, 2026.0).unwrap();
     let [head, foot] = spree.ends();
-    // The water falls 6 cm between them.
-    for (end, other, level) in [(head, foot, 30.82), (foot, head, 30.76)] {
+    // The water falls 10 cm between them.
+    for (end, other, level) in [(head, foot, 30.86), (foot, head, 30.76)] {
         let out = |m: f64| (end + (end - other).normalize() * (m / EARTH_RADIUS_M)).normalize();
         let at = |m: f64| spree.level_m(out(m), 33.0);
         // Level to the end of its water, 22 m or more past its last point.
