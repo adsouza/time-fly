@@ -409,12 +409,12 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 710);
+    assert_eq!(c.entries().len(), 739);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 338);
+    assert_eq!(r.all().len(), 363);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),
@@ -627,7 +627,7 @@ fn the_later_centuries_caption_their_cultures_at_the_stops() {
         (48.85, 2.35, 1526.0, "Kingdom of France"),
         (50.94, 6.96, 1776.0, "Holy Roman Empire"),
         (51.51, -0.13, 1776.0, "Great Britain"),
-        (39.93, 32.85, 1526.0, "Ottomans"),
+        (39.93, 32.85, 1526.0, "Ottoman Anatolia"),
         (30.05, 31.25, 1026.0, "Fatimids"),
         (28.61, 77.21, 1776.0, "Mughals"),
         (28.61, 77.21, 1929.0, "British Raj"),
@@ -671,7 +671,7 @@ fn harbour_cities_caption_their_culture_across_the_coastal_slack() {
             .unwrap_or_default()
     };
     for (lat, lon, year, culture) in [
-        (41.01, 28.98, 1526.0, "Ottomans"),
+        (41.01, 28.98, 1526.0, "Ottoman Anatolia"),
         (45.44, 12.33, 1526.0, "Italian city-states"),
         (13.08, 80.27, 1776.0, "Carnatic sultanate"),
         (-36.85, 174.76, 1776.0, "Māori"),

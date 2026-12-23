@@ -16,13 +16,15 @@
         {
           "animals": ["Llama", "Llama", "Sheep", "Cattle", "Horse", "Chicken"],
           "since_ce": 1550,
+          "settlers": true,
           "areas": [{"lat": [-25, -5], "lon": [-80, -63], "note": "Central Andes"}],
           "note": "Andean herders kept their llamas and alpacas beside the Spanish animals"
         },
         {
           "animals": ["Cattle", "Cattle", "Sheep", "Horse", "Pig", "Goat", "Chicken"],
           "since_ce": 1550,
-          "note": "Spanish and Portuguese colonial ranching; horses, pigs, goats and chickens came with the cattle and sheep"
+          "settlers": true,
+          "note": "Colonial farms and ranches, area by area as settlers came; horses, pigs, goats and chickens came with the cattle and sheep"
         },
         {
           "animals": ["Llama"],

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numba","numpy","scipy","pyarrow","fsspec","aiohttp","requests","shapely==2.2.0","zstandard==0.25.0"]
+# dependencies = ["numba","numpy","scipy","pyarrow","fsspec","aiohttp","shapely==2.2.0","zstandard==0.25.0"]
 # ///
 """Plazas for the mapped parking lots of city centres (`data/buildings/modern/grounds.bin`, kind 6).
 
@@ -50,6 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bake_metro_cemeteries as cemeteries  # noqa: E402
 import bake_metro_grounds as grounds  # noqa: E402
 
+from timefly_bake import overture  # noqa: E402
 from timefly_bake.log import traced  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,8 +87,8 @@ def decode(data):
 
 @traced
 def encode(rows):
-    """`rows` as a `TGR1` table, sorted as `bake_metro_grounds.encode` sorts them."""
-    rows = sorted(rows)
+    """`rows` as a `TGR1` table, sorted and each once as in `bake_metro_grounds.encode`."""
+    rows = sorted(set(rows))
     body = b"".join(grounds.ROW.pack(*r) for r in rows)
     return grounds.MAGIC + struct.pack("<I", len(rows)) + zstandard.ZstdCompressor(level=19).compress(body)
 
@@ -136,15 +137,11 @@ def places(cache):
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
-    import re
-    import requests
 
-    prefix = f"release/{grounds.RELEASE}/theme=divisions/type=division/"
-    listing = requests.get(f"{grounds.HOST}/", params={"list-type": "2", "prefix": prefix}, timeout=60)
     fs = fsspec.filesystem("https", client_kwargs={"trust_env": True})
     out = []
-    for key in re.findall(r"<Key>([^<]*[.]parquet)</Key>", listing.text):
-        f = pq.ParquetFile(fs.open(f"{grounds.HOST}/{key}", block_size=8 << 20))
+    for key in overture.keys(grounds.RELEASE, "divisions", "division"):
+        f = pq.ParquetFile(fs.open(f"{overture.HOST}/{key}", block_size=8 << 20))
         for g in range(f.metadata.num_row_groups):
             t = f.read_row_group(g, columns=["class", "bbox"])
             t = t.filter(pc.is_in(t["class"], value_set=pa.array(sorted(CENTRE_M))))
@@ -240,7 +237,8 @@ def lots(cache):
     mostly in a larger one."""
     found = {}
     for path in sorted(cache.glob("*.json")):
-        if path.name != "places.json":
+        # The places and the ball field bake's own files share the directory.
+        if path.name != "places.json" and not path.name.startswith("ball-"):
             found.update({k: wkb for k, (kind, wkb) in json.loads(path.read_text()).items() if kind == CAR_PARK})
     shapes = shapely.from_wkb([bytes.fromhex(found[k]) for k in sorted(found)])
     parts = shapely.get_parts(shapes)

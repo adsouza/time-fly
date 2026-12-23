@@ -1392,3 +1392,71 @@ End dates. An entry ends when its rule there ended, or where the column’s next
 | `amazonia-and-caribbean-mato-grosso-and-goias-ce1719` | 1822 CE | Mato Grosso and Goiás: its rule there ended (https://en.wikipedia.org/wiki/Captaincy_of_Mato_Grosso). |
 | `amazonia-and-caribbean-portuguese-colonia-ce1680` | 1777 CE | Portuguese Colônia: its rule there ended (https://en.wikipedia.org/wiki/Colonia_del_Sacramento). |
 | `amazonia-and-caribbean-spanish-montevideo-ce1726` | 1814 CE | Spanish Montevideo: its rule there ended (https://en.wikipedia.org/wiki/Montevideo). |
+
+## Wide realms at the 640 to 1450 CE stops (2026-12-22)
+
+Four entries named their polity over a whole modern region: the Khmer Empire over Luzon, Borneo and Sulawesi, the Song over Kashgar, Ürümqi and Kunming, the Seljuks over Trabzon and İzmir, and the Ottomans of 1299 over Konya, Trabzon and Van. Each keeps its dates and takes the ground it held: `southeast-asia-khmer-empire-ce802` `angkor`, `china-song-ce960` `song-china`, `anatolia-seljuks-ce1077` `seljuk-anatolia` and `anatolia-ottomans-ce1299` `bithynia`, with the Ottomans' later Anatolia in two entries of its own. The polities that held the rest then:
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Arab Upper Mesopotamia | Anatolia | 639 CE | https://en.wikipedia.org/wiki/History_of_Urfa Captioned as Caliphate. Region `al-jazira`. |
+| Arab Cilicia | Anatolia | 703 CE | https://en.wikipedia.org/wiki/Al-Awasim Captioned as Caliphate. Region `arab-cilicia`. |
+| Principality of Antioch | Anatolia | 1098 CE | https://en.wikipedia.org/wiki/Principality_of_Antioch Region `antioch`. |
+| Ayyubid Edessa | Anatolia | 1182 CE | https://en.wikipedia.org/wiki/History_of_Urfa Captioned as Ayyubids. Region `edessa`. |
+| Byzantine Thrace | Anatolia | 1261 CE | https://en.wikipedia.org/wiki/Ottoman_conquest_of_Adrianople Captioned as Byzantines. Region `thrace`. |
+| Byzantine Anatolia | Anatolia | 1071 CE | https://en.wikipedia.org/wiki/Byzantine_Anatolia Captioned as Byzantines. Region `byzantine-anatolia`. |
+| Saltukids | Anatolia | 1071 CE | https://en.wikipedia.org/wiki/Saltukids Region `erzurum`. |
+| Cilician Armenia | Anatolia | 1080 CE | https://en.wikipedia.org/wiki/Armenian_Kingdom_of_Cilicia Region `cilicia`. |
+| Artuqids | Anatolia | 1102 CE | https://en.wikipedia.org/wiki/Artuqids Region `diyar-bakr`. |
+| Shah-Armens | Anatolia | 1100 CE | https://en.wikipedia.org/wiki/Shah-Armens Region `lake-van`. |
+| Empire of Trebizond | Anatolia | 1204 CE | https://en.wikipedia.org/wiki/Empire_of_Trebizond Region `trebizond`. |
+| Karamanids | Anatolia | 1250 CE | https://en.wikipedia.org/wiki/Karamanids Region `karaman`. |
+| Anatolian beyliks | Anatolia | 1300 CE | https://en.wikipedia.org/wiki/Anatolian_beyliks Region `western-anatolia`. |
+| Eretnids | Anatolia | 1335 CE | https://en.wikipedia.org/wiki/Eretnid_dynasty Region `eretna`. |
+| Ramadanids | Anatolia | 1375 CE | https://en.wikipedia.org/wiki/Ramadanid_Emirate Region `cilicia`. |
+| Qara Qoyunlu | Anatolia | 1375 CE | https://en.wikipedia.org/wiki/Qara_Qoyunlu Region `lake-van`. |
+| Aq Qoyunlu | Anatolia | 1378 CE | https://en.wikipedia.org/wiki/Aq_Qoyunlu Region `aq-qoyunlu`. |
+| Ottoman Anatolia | Anatolia | 1425 CE | https://en.wikipedia.org/wiki/Anatolia_Eyalet Captioned as Ottomans. Region `ottoman-anatolia`. |
+| Ottoman eastern Anatolia | Anatolia | 1514 CE | https://en.wikipedia.org/wiki/Battle_of_Chaldiran Captioned as Ottomans. Region `ottoman-east`. |
+| Nanzhao | China | 738 CE | https://en.wikipedia.org/wiki/Nanzhao Region `yunnan`. |
+| Kingdom of Qocho | China | 843 CE | https://en.wikipedia.org/wiki/Qocho Region `qocho`. |
+| Liao dynasty | China | 916 CE | https://en.wikipedia.org/wiki/Liao_dynasty Region `liao`. |
+| Dali Kingdom | China | 937 CE | https://en.wikipedia.org/wiki/Dali_Kingdom Region `yunnan`. |
+| Kara-Khanids | China | 1006 CE | https://en.wikipedia.org/wiki/Kara-Khanid_Khanate Region `altishahr`. |
+| Qara Khitai | China | 1137 CE | https://en.wikipedia.org/wiki/Qara_Khitai Region `altishahr`. |
+| Qara Khitai of Balasaghun | Central Asia | 1134 CE | https://en.wikipedia.org/wiki/Balasagun Captioned as Qara Khitai. Region `zhetysu`. |
+| Hariphunchai | Southeast Asia | 750 CE | https://en.wikipedia.org/wiki/Hariphunchai Region `lan-na`. |
+| Tondo | Southeast Asia | 900 CE | https://en.wikipedia.org/wiki/Tondo_(historical_polity) Region `manila-bay`. |
+| Po-ni | Southeast Asia | 977 CE | https://en.wikipedia.org/wiki/Po-ni Region `brunei`. |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `anatolia-arab-upper-mesopotamia-ce639` | 990 CE | Arab Upper Mesopotamia: its rule there ended (https://en.wikipedia.org/wiki/History_of_Urfa). |
+| `anatolia-arab-cilicia-ce703` | 965 CE | Arab Cilicia: its rule there ended (https://en.wikipedia.org/wiki/Al-Awasim). |
+| `anatolia-principality-of-antioch-ce1098` | 1268 CE | Principality of Antioch: its rule there ended (https://en.wikipedia.org/wiki/Principality_of_Antioch). |
+| `anatolia-ayyubid-edessa-ce1182` | 1260 CE | Ayyubid Edessa: its rule there ended (https://en.wikipedia.org/wiki/History_of_Urfa). |
+| `anatolia-byzantine-thrace-ce1261` | 1369 CE | Byzantine Thrace: its rule there ended (https://en.wikipedia.org/wiki/Ottoman_conquest_of_Adrianople). |
+| `anatolia-byzantine-anatolia-ce1071` | 1304 CE | Byzantine Anatolia: its rule there ended (https://en.wikipedia.org/wiki/Byzantine_Anatolia). |
+| `anatolia-saltukids-ce1071` | 1202 CE | Saltukids: its rule there ended (https://en.wikipedia.org/wiki/Saltukids). |
+| `anatolia-cilician-armenia-ce1080` | 1375 CE | Cilician Armenia: its rule there ended (https://en.wikipedia.org/wiki/Armenian_Kingdom_of_Cilicia). |
+| `anatolia-artuqids-ce1102` | 1409 CE | Artuqids: its rule there ended (https://en.wikipedia.org/wiki/Artuqids). |
+| `anatolia-shah-armens-ce1100` | 1207 CE | Shah-Armens: its rule there ended (https://en.wikipedia.org/wiki/Shah-Armens). |
+| `anatolia-empire-of-trebizond-ce1204` | 1461 CE | Empire of Trebizond: its rule there ended (https://en.wikipedia.org/wiki/Empire_of_Trebizond). |
+| `anatolia-karamanids-ce1250` | 1487 CE | Karamanids: its rule there ended (https://en.wikipedia.org/wiki/Karamanids). |
+| `anatolia-anatolian-beyliks-ce1300` | 1425 CE | Anatolian beyliks: its rule there ended (https://en.wikipedia.org/wiki/Anatolian_beyliks). |
+| `anatolia-eretnids-ce1335` | 1381 CE | Eretnids: its rule there ended (https://en.wikipedia.org/wiki/Eretnid_dynasty). |
+| `anatolia-ramadanids-ce1375` | 1516 CE | Ramadanids: its rule there ended (https://en.wikipedia.org/wiki/Ramadanid_Emirate). |
+| `anatolia-qara-qoyunlu-ce1375` | 1468 CE | Qara Qoyunlu: its rule there ended (https://en.wikipedia.org/wiki/Qara_Qoyunlu). |
+| `anatolia-aq-qoyunlu-ce1378` | 1508 CE | Aq Qoyunlu: its rule there ended (https://en.wikipedia.org/wiki/Aq_Qoyunlu). |
+| `anatolia-ottoman-anatolia-ce1425` | 1922 CE | Ottoman Anatolia: its rule there ended (https://en.wikipedia.org/wiki/Anatolia_Eyalet). |
+| `anatolia-ottoman-eastern-anatolia-ce1514` | 1922 CE | Ottoman eastern Anatolia: its rule there ended (https://en.wikipedia.org/wiki/Battle_of_Chaldiran). |
+| `china-nanzhao-ce738` | 902 CE | Nanzhao: its rule there ended (https://en.wikipedia.org/wiki/Nanzhao). |
+| `china-kingdom-of-qocho-ce843` | 1335 CE | Kingdom of Qocho: its rule there ended (https://en.wikipedia.org/wiki/Qocho). |
+| `china-liao-dynasty-ce916` | 1125 CE | Liao dynasty: its rule there ended (https://en.wikipedia.org/wiki/Liao_dynasty). |
+| `china-dali-kingdom-ce937` | 1253 CE | Dali Kingdom: its rule there ended (https://en.wikipedia.org/wiki/Dali_Kingdom). |
+| `china-kara-khanids-ce1006` | 1137 CE | Kara-Khanids: its rule there ended (https://en.wikipedia.org/wiki/Kara-Khanid_Khanate). |
+| `china-qara-khitai-ce1137` | 1218 CE | Qara Khitai: its rule there ended (https://en.wikipedia.org/wiki/Qara_Khitai). |
+| `central-asia-qara-khitai-of-balasaghun-ce1134` | 1218 CE | Qara Khitai of Balasaghun: its rule there ended (https://en.wikipedia.org/wiki/Balasagun). |
+| `southeast-asia-hariphunchai-ce750` | 1292 CE | Hariphunchai: its rule there ended (https://en.wikipedia.org/wiki/Hariphunchai). |
+| `southeast-asia-tondo-ce900` | 1500 CE | Tondo: its rule there ended (https://en.wikipedia.org/wiki/Tondo_(historical_polity)). |
+| `southeast-asia-po-ni-ce977` | 1368 CE | Po-ni: its rule there ended (https://en.wikipedia.org/wiki/Po-ni). |

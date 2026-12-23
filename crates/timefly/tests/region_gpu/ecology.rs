@@ -3,7 +3,7 @@ use super::white_water::wesl_fn;
 use super::*;
 
 // ---------------------------------------------------------------------------------------------
-// The ecology texture (M4 Task 3), as the terrain's fragment reads its riparian byte
+// The ecology texture (M4 Task 3), as the terrain's fragment reads its two tints
 
 const TERRAIN: &str = include_str!("../../assets/shaders/terrain.wesl");
 
@@ -11,7 +11,7 @@ const ECOLOGY_ENTRY: &str = r#"
 @group(0) @binding(0) var ecology: texture_2d<f32>;
 @group(0) @binding(1) var<storage, read> field: vec4<f32>;          // (size, spacing, res, 0)
 @group(0) @binding(2) var<storage, read> queries: array<vec4<f32>>;  // (local x, z, 0, 0)
-@group(0) @binding(3) var<storage, read_write> out: array<f32>;
+@group(0) @binding(3) var<storage, read_write> out: array<vec2<f32>>;
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
@@ -19,34 +19,34 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     if (n >= arrayLength(&queries)) {
         return;
     }
-    out[n] = field_riparian(ecology, field, queries[n].xy);
+    out[n] = field_tints(ecology, field, queries[n].xy);
 }
 "#;
 
-/// `terrain.wesl`'s `field_riparian`, cut from the shipped shader, reads the shell's
-/// `ecology_image` (`Rgba8Unorm`, `textureLoad`) as the Rust bilinear of byte 0 / 255 at random
-/// points over the field and past its edges (clamped like the surface codes).
+/// `terrain.wesl`'s `field_tints`, cut from the shipped shader, reads the shell's `ecology_image`
+/// (`Rgba8Unorm`, `textureLoad`) as the Rust bilinear of the riparian weight (byte 0 / 255) and
+/// the mangrove share (`ecology_mangrove`) at random points over the field and past its edges
+/// (clamped like the surface codes).
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
-fn wesl_riparian_matches_rust() {
+fn wesl_ecology_tints_match_rust() {
     use timefly::terrain::material::ecology_image;
+    use timefly_core::region::grid::ecology_mangrove;
     let res = 41u32;
     let size_m = REGION_SIZE_M;
     let mut field = rough_field(res, size_m, 3);
     let mut rng = SplitMix(17);
     for e in field.ecology_mut().iter_mut() {
-        *e = [(rng.unit() * 255.0) as u8, 2, (rng.unit() * 255.0) as u8, 9];
+        *e = [0; 4].map(|_| (rng.unit() * 255.0) as u8);
     }
     let spacing = size_m / f64::from(res - 1);
-    let rust = |x: f32, z: f32| -> f32 {
+    let rust = |x: f32, z: f32, tint: fn([u8; 4]) -> f32| -> f32 {
         let last = (res - 1) as f32;
         let u = ((x + size_m as f32 * 0.5) / spacing as f32).clamp(0.0, last);
         let v = ((z + size_m as f32 * 0.5) / spacing as f32).clamp(0.0, last);
         let (c0, r0) = (u.floor().min(last - 1.0), v.floor().min(last - 1.0));
         let (fu, fv) = (u - c0, v - r0);
-        let at = |r: f32, c: f32| {
-            f32::from(field.ecology()[(r as u32 * res + c as u32) as usize][0]) / 255.0
-        };
+        let at = |r: f32, c: f32| tint(field.ecology()[(r as u32 * res + c as u32) as usize]);
         let top = at(r0, c0) + (at(r0, c0 + 1.0) - at(r0, c0)) * fu;
         let bottom = at(r0 + 1.0, c0) + (at(r0 + 1.0, c0 + 1.0) - at(r0 + 1.0, c0)) * fu;
         top + (bottom - top) * fv
@@ -94,13 +94,17 @@ fn wesl_riparian_matches_rust() {
         image.data.as_ref().expect("image data"),
     );
     let view = texture.create_view(&Default::default());
-    let src = format!("{}\n{ECOLOGY_ENTRY}", wesl_fn(TERRAIN, "field_riparian"));
+    let src = format!(
+        "{}\n{}\n{ECOLOGY_ENTRY}",
+        wesl_fn(TERRAIN, "ecology_tints"),
+        wesl_fn(TERRAIN, "field_tints")
+    );
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("riparian"),
+        label: Some("ecology tints"),
         source: wgpu::ShaderSource::Wgsl(src.into()),
     });
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-        label: Some("riparian"),
+        label: Some("ecology tints"),
         layout: None,
         module: &module,
         entry_point: Some("main"),
@@ -117,7 +121,7 @@ fn wesl_riparian_matches_rust() {
         contents: bytemuck::cast_slice(&queries),
         usage: wgpu::BufferUsages::STORAGE,
     });
-    let bytes = (queries.len() * 4) as u64;
+    let bytes = (queries.len() * 8) as u64;
     let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("out"),
         size: bytes,
@@ -167,19 +171,24 @@ fn wesl_riparian_matches_rust() {
     device
         .poll(wgpu::PollType::wait_indefinitely())
         .expect("poll");
-    let got: Vec<f32> =
+    let got: Vec<[f32; 2]> =
         bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
             .to_vec();
     let mut worst = 0.0f32;
     for (q, g) in queries.iter().zip(&got) {
-        let want = rust(q[0], q[1]);
-        worst = worst.max((g - want).abs());
-        assert!(
-            (g - want).abs() <= 1e-5,
-            "({}, {}): gpu {g}, rust {want}",
-            q[0],
-            q[1]
-        );
+        let want = [
+            rust(q[0], q[1], |e| f32::from(e[0]) / 255.0),
+            rust(q[0], q[1], |e| ecology_mangrove(e[1])),
+        ];
+        for (g, want) in g.iter().zip(want) {
+            worst = worst.max((g - want).abs());
+            assert!(
+                (g - want).abs() <= 1e-5,
+                "({}, {}): gpu {g}, rust {want}",
+                q[0],
+                q[1]
+            );
+        }
     }
-    println!("{} riparian reads match, worst {worst:e}", queries.len());
+    println!("{} ecology reads match, worst {worst:e}", queries.len());
 }

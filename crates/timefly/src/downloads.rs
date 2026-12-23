@@ -54,15 +54,33 @@ fn asset_url(name: &str) -> String {
     format!("{base}/{name}")
 }
 
-pub(crate) fn https_agent() -> ureq::Agent {
+/// The client for the game's tiles and packs, which a region waits for only so long: a request
+/// gives up after 25 s in all.
+fn https_agent() -> ureq::Agent {
+    agent_config()
+        .timeout_global(Some(Duration::from_secs(25)))
+        .build()
+        .into()
+}
+
+/// The client for the world tables, which the game can't start without: a request takes as long
+/// as its bytes keep coming, and gives up when none have for [`STALL_LIMIT`].
+pub(crate) fn table_agent() -> ureq::Agent {
+    agent_config()
+        .timeout_per_read(Some(STALL_LIMIT))
+        .build()
+        .into()
+}
+
+/// How long a table's download may stand still.
+const STALL_LIMIT: Duration = Duration::from_secs(25);
+
+fn agent_config() -> ureq::config::ConfigBuilder<ureq::typestate::AgentScope> {
     ureq::Agent::config_builder()
         .https_only(true)
         .max_redirects(0)
         .http_status_as_error(false)
         .timeout_connect(Some(Duration::from_secs(5)))
-        .timeout_global(Some(Duration::from_secs(25)))
-        .build()
-        .into()
 }
 
 pub(crate) fn offline() -> bool {
@@ -150,7 +168,7 @@ impl TileReader {
             cached_or_fetch(cache.as_deref(), &pin, || {
                 let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.clone().into()))?;
                 let url = asset_url(&name);
-                fetch(&agent, &url, pin.bytes)
+                fetch(&agent, &url, pin.bytes, |_| Ok(()))
             })
         })
         .await
@@ -187,15 +205,21 @@ pub(crate) fn cached_or_fetch(
     Ok(bytes)
 }
 
-#[tracing::instrument(level = "debug", skip(agent), err(level = "warn"))]
+/// The `size` bytes at `url`. `received` hears of each piece as it arrives and can stop the
+/// download with an error.
+#[tracing::instrument(level = "debug", skip(agent, received), err(level = "warn"))]
 pub(crate) fn fetch(
     agent: &ureq::Agent,
     url: &str,
     size: u64,
+    received: impl FnMut(u64) -> io::Result<()>,
 ) -> Result<Vec<u8>, AssetReaderError> {
     let response = agent.get(url).call().map_err(io::Error::other)?;
-    read_response(response, url, size)
+    read_response(response, url, size, received)
 }
+
+/// How much of a body is read between two calls of `received`.
+const PIECE_BYTES: u64 = 256 * 1024;
 
 /// The body of `url`'s `response`, read up to one byte past its expected `size` (so a longer
 /// body shows as a mismatch), or why there is none.
@@ -203,14 +227,20 @@ fn read_response(
     mut response: ureq::http::Response<ureq::Body>,
     url: &str,
     size: u64,
+    mut received: impl FnMut(u64) -> io::Result<()>,
 ) -> Result<Vec<u8>, AssetReaderError> {
     match response.status().as_u16() {
-        200 => Ok(response
-            .body_mut()
-            .with_config()
-            .limit(size + 1)
-            .read_to_vec()
-            .map_err(io::Error::other)?),
+        200 => {
+            let mut body = response.body_mut().as_reader().take(size + 1);
+            let mut bytes = Vec::with_capacity(size as usize + 1);
+            loop {
+                let got = body.by_ref().take(PIECE_BYTES).read_to_end(&mut bytes)?;
+                if got == 0 {
+                    return Ok(bytes);
+                }
+                received(got as u64)?;
+            }
+        }
         404 => Err(AssetReaderError::NotFound(url.into())),
         status => Err(AssetReaderError::HttpError(status)),
     }

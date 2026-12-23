@@ -5,7 +5,7 @@
 # ///
 """Place the modern metro anchors (`data/culture/cities/modern_anchors.json`) for the GHSL bake.
 
-The city fabric's modern outlines (`packaging/bake_ghsl_cities.py`) are cut round points: the
+The city fabric's modern outlines (`tools/bakers/bake_ghsl_cities.py`) are cut round points: the
 recorded cities of `cities.json` still recorded from 1800 on, each reading GHSL's built-up
 surface within 25 km. Metros that grew after the population tables stop (San Jose, Las
 Vegas, Dubai, Lagos's satellites) or that spread far past their historic city's 25 km (Tokyo,
@@ -20,7 +20,7 @@ the centre's own middle first (unless a covering point lies within GAP_M of it),
 wherever covers the most uncovered samples, keeping GAP_M from the other points where it can. An anchor
 takes the centre's name; a second or later one adds its compass side ("San Francisco SE").
 
-    uv run --script packaging/bake_modern_anchors.py UCDB_GPKG data/culture/cities/cities.json data/culture/cities/modern_anchors.json
+    uv run --script tools/bakers/bake_modern_anchors.py UCDB_GPKG data/culture/cities/cities.json data/culture/cities/modern_anchors.json
 
 UCDB_GPKG is GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A.gpkg from the V1-2 zip at
 https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_UCDB_GLOBE_R2024A/GHS_UCDB_THEME_GLOBE_R2024A/GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A/V1-2/
@@ -170,11 +170,11 @@ def main(gpkg, cities_path, out_path):
     doc = {
         "version": 1,
         "why": (
-            "Anchors for the city fabric's modern outlines (packaging/bake_ghsl_cities.py) "
+            "Anchors for the city fabric's modern outlines (tools/bakers/bake_ghsl_cities.py) "
             "beside the recorded cities: every urban centre of the JRC's GHS-UCDB R2024A "
             f"(V1-2, 2025 population {MIN_PEOPLE:,} or more) is covered by recorded cities "
             f"and anchors no more than {COVER_M / 1000:.0f} km from any of its points. "
-            "Made by packaging/bake_modern_anchors.py; uc is the centre's ID_UC_G0."
+            "Made by tools/bakers/bake_modern_anchors.py; uc is the centre's ID_UC_G0."
         ),
         "source": (
             "Mari Rivero, I., Melchiorri, M., Florio, P., Schiavina, M., Goch, K., Politis, P., "

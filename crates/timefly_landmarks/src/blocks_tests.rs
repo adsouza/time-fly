@@ -49,7 +49,8 @@ fn the_rikers_site_holds_its_jails_inside_the_footprint() {
 fn each_building_stands_from_below_the_ground_to_its_roof_and_bounces_the_fly() {
     let all = buildings("rikers-island").unwrap();
     let m = footprint_blocks(&rikers(), Lod::Full).expect("the model");
-    assert_eq!(m.colliders.len(), all.len());
+    // Its 123 buildings follow their wings, courts and bays in rows of boxes.
+    assert!(m.colliders.len() < 1_700, "{} boxes", m.colliders.len());
     let (lo, hi) = m
         .triangles()
         .flatten()
@@ -60,6 +61,37 @@ fn each_building_stands_from_below_the_ground_to_its_roof_and_bounces_the_fly() 
     // Walls in the buildings' colours and the roofs in their own.
     let colours: Vec<[u8; 3]> = m.meshes().iter().map(|(c, _)| *c).collect();
     assert!(colours.contains(&CONCRETE) && colours.contains(&ROOF));
+}
+
+/// The boxes cover what is built and leave its courts, bays and shores open: until 2026-12-22
+/// each outline had one box round it, and the fly hit nothing it could see over the yards of
+/// Rikers and the river beside Roosevelt Island.
+#[test]
+fn the_boxes_follow_the_outlines() {
+    for site in ["rikers-island", "roosevelt-island", "kai-tak-runway"] {
+        let all = buildings(site).unwrap();
+        let p = params(json!({"site": site, "sink_m": 12.0}));
+        let m = footprint_blocks(&p, Lod::Full).unwrap();
+        let built: f32 = all.iter().map(|b| area(&b.outline)).sum();
+        let boxed: f32 = m.colliders.iter().map(|c| 4.0 * c.half.x * c.half.z).sum();
+        assert!(
+            (0.97..1.03).contains(&(boxed / built)),
+            "{site}: {boxed} of {built} m²"
+        );
+        // Every box stands on something built, and what is built has a box over its middle rows.
+        let inside = |p: Vec2| {
+            all.iter()
+                .any(|b| super::super::parts::within(&b.outline, p))
+        };
+        let over = m
+            .colliders
+            .iter()
+            .filter(|c| inside(Vec2::new(c.centre.x, c.centre.z)));
+        assert!(
+            over.count() as f32 >= 0.97 * m.colliders.len() as f32,
+            "{site}"
+        );
+    }
 }
 
 #[test]

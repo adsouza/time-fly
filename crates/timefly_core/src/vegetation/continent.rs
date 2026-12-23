@@ -104,6 +104,21 @@ pub fn conifers_native(lat_deg: f64, lon_deg: f64, height_m: f64) -> bool {
     }
 }
 
+/// The longitude (°E) east of which the Australian box holds islands of the Pacific: New
+/// Zealand, New Caledonia, Vanuatu and Fiji, whose floras never had Australia's eucalypts.
+pub const PACIFIC_ISLANDS_FROM_LON: f64 = 160.0;
+
+/// The continent whose plants grow today at `dir`, on `continent`'s box: Australia's own but for
+/// the Pacific islands in it, which take the plain mix of their climate.
+pub fn flora(continent: Continent, dir: RenderDir) -> Continent {
+    let pacific = || geo_to_latlon(render_to_geo(dir)).1 >= PACIFIC_ISLANDS_FROM_LON;
+    if continent == Continent::Australia && pacific() {
+        Continent::Unknown
+    } else {
+        continent
+    }
+}
+
 /// The continent of a texel's crust, from its lattice key (module docs).
 pub fn continent_of_key(key: &LatticeKey) -> Continent {
     let present = match *key {
@@ -218,5 +233,26 @@ mod tests {
             assert_eq!(Continent::from_u8(c as u8), Some(c));
         }
         assert_eq!(Continent::from_u8(6), None);
+    }
+
+    /// Eucalypts are Australia's and Tasmania's, not New Zealand's, New Caledonia's or Fiji's,
+    /// which the same box holds.
+    #[test]
+    fn the_pacific_islands_keep_australias_plants_out() {
+        let at = |lat, lon| {
+            let dir = crate::geo::geo_to_render(crate::geo::latlon_to_geo(lat, lon));
+            flora(continent_of_present(lat, lon), dir)
+        };
+        for (place, lat, lon) in [("Yarra Ranges", -37.7, 145.7), ("Hobart", -42.9, 147.3)] {
+            assert_eq!(at(lat, lon), Continent::Australia, "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Central Otago", -45.0, 169.4),
+            ("Nouméa", -22.3, 166.4),
+            ("Nadi", -17.8, 177.4),
+        ] {
+            assert_eq!(at(lat, lon), Continent::Unknown, "{place}");
+        }
+        assert_eq!(at(48.9, 2.35), Continent::Eurasia);
     }
 }

@@ -6,6 +6,7 @@ graph. This check catches common aliases and grouped imports without resolving R
 import ast
 from graphlib import TopologicalSorter, CycleError
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -1075,6 +1076,32 @@ def packaging_bake_violations(
                 yield f"{label}: public function `{node.name}` needs @traced (spec §20)"
 
 
+# A script of `packaging/` or `tools/` named by its path from the repository root, or by a link up to it.
+SCRIPT_PATH = re.compile(r"(?<![\w/.-])(?:\.\./)*((?:packaging|tools)/[\w./-]*\w\.(?:py|sh|mjs))\b")
+
+
+def script_path_violations(repo_root=ROOT.parent):
+    """Every script a README, a script or a source comment names must exist, so that the commands
+    the documents give still run after a script moves. docs/ is left out: its plans and reports
+    describe the repository as it was."""
+    files = [repo_root / "README.md", repo_root / "ARCHITECTURE.md"]
+    for folder, suffixes in (
+        ("data", {".md"}), ("packaging", {".md", ".py", ".sh"}), ("tools", {".md", ".py", ".sh", ".mjs"}),
+        ("crates", {".md", ".rs"}),
+    ):
+        for directory, below, names in os.walk(repo_root / folder):
+            below[:] = sorted(d for d in below if d not in {"node_modules", "__pycache__", "target", "assets", ".venv", "raw"})
+            files.extend(Path(directory) / name for name in sorted(names) if Path(name).suffix in suffixes)
+    for path in files:
+        # This file's own examples name scripts that don't exist.
+        if not path.is_file() or path.resolve() == Path(__file__).resolve():
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            for named in SCRIPT_PATH.findall(line):
+                if not (repo_root / named).is_file():
+                    yield f"{path.relative_to(repo_root).as_posix()}:{number}: names {named}, which doesn't exist"
+
+
 def spec_violations(spec=SPEC, contexts=CONTEXTS, owns=OWNS):
     for name in sorted(contexts.keys() - owns.keys()):
         yield f"context {name} has no OWNS entry for the spec §19 table"
@@ -1392,6 +1419,13 @@ def check_negative_examples():
         }
         if pkg_got != pkg_expected:
             sys.exit(f"Architecture check fixture mismatch (packaging): {pkg_got ^ pkg_expected}")
+        (Path(temp) / "README.md").write_text(
+            "Run `python3 packaging/bake_demo.py`, then `tools/dev/moved.sh`.\n"
+            "See [the baker](../tools/bakers/helper.py) and https://example.com/tools/elsewhere.py.\n"
+        )
+        named = list(script_path_violations(Path(temp)))
+        if named != ["README.md:1: names tools/dev/moved.sh, which doesn't exist"]:
+            sys.exit(f"Architecture check fixture mismatch (script paths): {named}")
         spec = Path(temp) / "spec.md"
         small, owns = {"geo": set(), "region": {"geo"}}, {"geo": "frames", "region": "kernel"}
         spec.write_text(f"x\n{TABLE_BEGIN}\n| stale |\n{TABLE_END}\n")
@@ -1455,7 +1489,8 @@ if __name__ == "__main__":
     if "--write-context-table" in sys.argv:
         write_context_table()
     errors = (list(violations()) + list(spec_violations()) + list(architecture_violations())
-              + list(packaging_bake_violations()) + list(proptest_regression_violations()))
+              + list(packaging_bake_violations()) + list(script_path_violations())
+              + list(proptest_regression_violations()))
     if errors:
         sys.exit("\n".join(errors))
     check_negative_examples()

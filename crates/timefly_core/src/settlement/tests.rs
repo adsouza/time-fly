@@ -6593,3 +6593,122 @@ fn a_citadel_stands_north_of_its_towns_middle() {
         assert!(middle.abs() < 1e-6, "{middle}");
     }
 }
+
+/// The recorded cities of 10,000 people or more at every stop stand on their own region's or
+/// culture's plan and build its houses: only the Harappans' stand on the Harappan grid, and none
+/// is a camp (review, 2026-12-22: 174 at 1950).
+#[test]
+fn no_recorded_city_falls_back_to_the_harappan_grid() {
+    let (chron, regions) = (Chronology::shipped(), Regions::shipped());
+    let mut wrong = Vec::new();
+    let mut seen = 0;
+    for stop in crate::deep_time::StopCatalog::shipped().stops() {
+        for c in super::recorded::shipped_cities() {
+            if c.people_at(stop.age).is_none_or(|p| p < 10_000.0) {
+                continue;
+            }
+            seen += 1;
+            let style = style_at(c.centre, stop.age, Tier::Town);
+            let family = coverage::family_at(c.centre, stop.age, Tier::Town, style);
+            let harappan = crate::culture::culture_at(chron, regions, c.centre, stop.age)
+                .iter()
+                .any(|a| chron.get(a.civilization).name == "Harappa");
+            if (style == Style::Grid && !harappan) || family == "camps" {
+                wrong.push(format!(
+                    "{} {:.0} {style:?} {family}",
+                    c.name,
+                    stop.age.calendar_year()
+                ));
+            }
+        }
+    }
+    assert!(seen > 5_000, "{seen}");
+    assert!(wrong.is_empty(), "{}: {wrong:#?}", wrong.len());
+}
+
+/// The empires' borders and the chronology agree on who held each recorded city at each stop:
+/// where a city's own culture names an empire that has borders, the borders give no other.
+#[test]
+fn no_city_reads_two_empires_at_once() {
+    // Babur ruled Kabul as a Timurid until he took Delhi, in the year of the 1526 stop.
+    const SAME: &[(&str, &str)] = &[("Mughals", "Timurid")];
+    let empires = [
+        "Ottoman",
+        "Seljuk",
+        "Mughal",
+        "Safavid",
+        "Timurid",
+        "Mamluk",
+        "Delhi Sultanate",
+        "Abbasid",
+        "Fatimid",
+        "Byzantine",
+    ];
+    let (chron, regions) = (Chronology::shipped(), Regions::shipped());
+    let mut wrong = Vec::new();
+    let mut seen = 0;
+    for stop in crate::deep_time::StopCatalog::shipped().stops() {
+        let year = 2026. - stop.age.0;
+        if !(600. ..1900.).contains(&year) {
+            continue;
+        }
+        for c in super::recorded::shipped_cities() {
+            if c.people_at(stop.age).is_none_or(|p| p < 10_000.0) {
+                continue;
+            }
+            let year = crate::deep_time::YearCe(year);
+            let Some((holder, _)) = crate::culture::empires::holder(c.lon_deg, c.lat_deg, year)
+            else {
+                continue;
+            };
+            let first = crate::culture::culture_at(chron, regions, c.centre, stop.age)
+                .first()
+                .map(|a| chron.get(a.civilization).name.as_str());
+            let Some(first) = first else { continue };
+            seen += 1;
+            if empires.iter().any(|&e| first.contains(e) && e != holder)
+                && !SAME.contains(&(first, holder))
+            {
+                wrong.push(format!("{} {}: {first}, {holder}", c.name, year.0));
+            }
+        }
+    }
+    assert!(seen > 300, "{seen}");
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Towns the chronology names no plan for, and ones past every region's outline.
+#[test]
+fn the_dated_defaults_and_the_nearest_region_place_towns() {
+    let at =
+        |lat, lon, year: i32| style_at(latlon_to_geo(lat, lon), YearsBp::of_year(year), Tier::Town);
+    // Madras, Lahore and Colombo in 1950, Calicut under the Raj; Gwalior's hills in 500 BCE.
+    for (lat, lon) in [(13.09, 80.28), (31.55, 74.34), (6.93, 79.84)] {
+        assert_eq!(at(lat, lon, 1950), Style::Medina, "{lat} {lon}");
+        assert_eq!(at(lat, lon, 1991), Style::Metro, "{lat} {lon}");
+    }
+    assert_eq!(at(11.25, 75.78, 1929), Style::Medina);
+    assert_eq!(at(26.22, 78.18, -500), Style::Tell);
+    // Tainan as the Dutch, the Qing and today's Taiwan built it.
+    assert_eq!(at(22.99, 120.2, 1655), Style::Kampong);
+    assert_eq!(at(22.99, 120.2, 1776), Style::Wards);
+    assert_eq!(at(22.99, 120.2, 2026), Style::Metro);
+    // Livorno and Patras, past Europe's outline.
+    assert_eq!(at(43.55, 10.31, 1776), Style::Medieval);
+    assert_eq!(at(38.25, 21.73, 1929), Style::Modern);
+    // Alexandria, Antioch and Quebec.
+    assert_eq!(at(31.2, 29.91, 26), Style::Hippodamian);
+    assert_eq!(at(36.2, 36.16, 26), Style::Hippodamian);
+    assert_eq!(at(46.81, -71.21, 1776), Style::Colonial);
+    // Majorca, Odense, Las Palmas and Port Louis in 1857, and the houses of Palma.
+    assert_eq!(at(39.57, 2.65, 1450), Style::Medieval);
+    assert_eq!(at(55.4, 10.39, 1857), Style::Modern);
+    assert_eq!(at(28.15, -15.42, 1857), Style::Modern);
+    assert_eq!(at(-20.16, 57.5, 1857), Style::Colonial);
+    let family = |lat, lon| {
+        let age = YearsBp::of_year(1450);
+        coverage::family_at(latlon_to_geo(lat, lon), age, Tier::Town, Style::Medieval)
+    };
+    assert_eq!(family(39.57, 2.65), family(39.47, -0.38), "as Valencia's");
+    assert_ne!(family(39.57, 2.65), "camps");
+}

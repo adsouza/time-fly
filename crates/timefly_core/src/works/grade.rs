@@ -11,6 +11,8 @@
 use super::{Work, Works};
 use crate::aviation;
 use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::landmarks::hills::HILLS_MAX_YEARS;
+use crate::landmarks::table::{RELIEF_REACH_M, Relief};
 use crate::landmarks::{GroundKind, Placed};
 use crate::region::grid::{Field, RegionGrid, RegionSpec};
 use crate::region::ground_feature::GroundFeature;
@@ -43,7 +45,7 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     let works = Works::for_region(&grid.spec);
     grade_with(&mut grid.inner, &works);
     let pads = analytic_pads(&grid.inner, &works, wet);
-    let knobs = relief_knobs(&grid.inner, &works, wet);
+    let knobs = relief_knobs(&grid.inner, &grid.spec, wet);
     grid.inner.ground_features_mut().extend(knobs);
     let hills = hill_knobs(&grid.inner, &grid.spec, wet);
     grid.inner.ground_features_mut().extend(hills);
@@ -174,24 +176,66 @@ fn reflector_basin(c: DVec2, basin: [f32; 4], built: bool) -> GroundFeature {
 }
 
 /// The landmarks' relief ([`crate::landmarks::table::Relief`]) as knob records
-/// ([`GroundFeature::knob`]), in the region frame. A knob whose inner half reaches a river or open
-/// water is left out, so no rock rises over the water the pass drew.
-pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
-    if step_m(f) > MAX_GRADED_STEP_M {
+/// ([`GroundFeature::knob`]), in the region frame. The rock is older than what was built on it,
+/// so it stands at every date drawn from today's terrain ([`HILLS_MAX_YEARS`]), before the
+/// landmark's first stage too. A knob whose inner half reaches a river or open water is left
+/// out, so no rock rises over the water the pass drew.
+pub fn relief_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<GroundFeature> {
+    if step_m(f) > MAX_GRADED_STEP_M || spec.snapshot.0 > HILLS_MAX_YEARS {
         return Vec::new();
     }
-    works
-        .landmarks()
-        .filter_map(|l| Some((l, l.entry.relief.as_ref()?)))
-        .flat_map(|(l, relief)| {
-            let north = l.north();
-            let east = north.perp();
-            relief
-                .knobs_m
-                .iter()
-                .map(move |&[e, n, top, radius]| (l.centre + east * e + north * n, top, radius))
+    static SITES: std::sync::OnceLock<Vec<(&'static crate::landmarks::Entry, &'static Relief)>> =
+        std::sync::OnceLock::new();
+    let sites = SITES.get_or_init(|| {
+        (crate::landmarks::table::shipped().entries.iter())
+            .filter_map(|e| Some((e, e.relief.as_ref()?)))
+            .collect()
+    });
+    sites
+        .iter()
+        .filter_map(|&(e, relief)| {
+            Some(surveyed_knobs(
+                f,
+                frame_at(f, spec, e.anchor)?,
+                &relief.knobs_m,
+                wet,
+            ))
         })
-        .filter_map(|(at, top, radius)| {
+        .flatten()
+        .collect()
+}
+
+/// The region-local place of `anchor` (lat, lon) and the unit direction of north there, if its
+/// surveyed knobs can reach the field ([`RELIEF_REACH_M`]).
+fn frame_at(f: &Field, spec: &RegionSpec, [lat, lon]: [f64; 2]) -> Option<(DVec2, DVec2)> {
+    let basis = spec.frame().basis();
+    let local = |lat: f64| {
+        basis
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .map(|(x, z)| DVec2::new(x, z))
+    };
+    let centre = local(lat)?;
+    if centre.abs().max_element() > f.size_m / 2.0 + RELIEF_REACH_M {
+        return None;
+    }
+    // A point 100 m north of it.
+    let north = (local(lat + 100.0 / 111_195.0)? - centre).normalize();
+    Some((centre, north))
+}
+
+/// `knobs_m` (`[east, north, top, radius]` from `centre`) as knob records, each kept off the
+/// water ([`dry_radius`]); those off the field are left out.
+fn surveyed_knobs(
+    f: &Field,
+    (centre, north): (DVec2, DVec2),
+    knobs_m: &[[f64; 4]],
+    wet: Wet,
+) -> Vec<GroundFeature> {
+    let east = north.perp();
+    knobs_m
+        .iter()
+        .filter_map(|&[e, n, top, radius]| {
+            let at = centre + east * e + north * n;
             let radius = dry_radius(f, at, radius, wet)?;
             Some(GroundFeature::knob(
                 [at.x as f32, at.y as f32],
@@ -203,55 +247,28 @@ pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
 }
 
 /// The surveyed hills' knobs ([`crate::landmarks::hills`]) in the region frame: in regions drawn
-/// from today's terrain ([`crate::landmarks::hills::HILLS_MAX_YEARS`]), for each hill not under
+/// from today's terrain ([`HILLS_MAX_YEARS`]), for each hill not under
 /// an ice cap, each knob kept off rivers and lakes as a landmark's relief is ([`dry_radius`]).
 /// The sea does not drop a knob ([`inland_wet`]): the fit keeps each hill's knobs off the
 /// surveyed sea already, and the one-minute coast drowns the shore of a hill on a narrow
 /// headland (Sugarloaf and Urca, whose summit knobs went: 2026-12-11 renders). Knobs off the
 /// inner field are left out.
 pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<GroundFeature> {
-    use crate::landmarks::hills::{self, HILLS_MAX_YEARS};
-    use crate::landmarks::table::RELIEF_REACH_M;
     use crate::region::biome::BiomeClass;
     if step_m(f) > MAX_GRADED_STEP_M || spec.snapshot.0 > HILLS_MAX_YEARS {
         return Vec::new();
     }
-    let basis = spec.frame().basis();
-    let local = |lat: f64, lon: f64| {
-        basis
-            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
-            .map(|(x, z)| DVec2::new(x, z))
-    };
+    let inland = |f: &Field, p: DVec2| inland_wet(f, p, wet);
     let mut out = Vec::new();
-    for h in &hills::shipped().hills {
-        let [lat, lon] = h.anchor;
-        let Some(centre) = local(lat, lon) else {
+    for h in &crate::landmarks::hills::shipped().hills {
+        let Some(at) = frame_at(f, spec, h.anchor) else {
             continue;
         };
-        if centre.abs().max_element() > f.size_m / 2.0 + RELIEF_REACH_M {
-            continue;
-        }
-        let iced = texel(f, centre)
+        let iced = texel(f, at.0)
             .is_some_and(|i| BiomeClass::from_u8(f.surface()[i][0]) == Some(BiomeClass::IceCap));
-        // North at the anchor, in the region frame: a point 100 m north of it.
-        let Some(north) = local(lat + 100.0 / 111_195.0, lon).map(|n| (n - centre).normalize())
-        else {
-            continue;
-        };
-        if iced {
-            continue;
+        if !iced {
+            out.extend(surveyed_knobs(f, at, &h.knobs_m, &inland));
         }
-        let east = north.perp();
-        let inland = |f: &Field, p: DVec2| inland_wet(f, p, wet);
-        out.extend(h.knobs_m.iter().filter_map(|&[e, n, top, radius]| {
-            let at = centre + east * e + north * n;
-            let radius = dry_radius(f, at, radius, &inland)?;
-            Some(GroundFeature::knob(
-                [at.x as f32, at.y as f32],
-                radius as f32,
-                top as f32,
-            ))
-        }));
     }
     out
 }

@@ -28,6 +28,8 @@ pub const MAX_BYTES: usize = 2 * 1024 * 1024;
 pub struct Recorder {
     events: VecDeque<String>,
     bytes: usize,
+    /// Events ever added, the dropped ones included.
+    added: u64,
     max_events: usize,
     max_bytes: usize,
 }
@@ -43,6 +45,7 @@ impl Recorder {
         Self {
             events: VecDeque::new(),
             bytes: 0,
+            added: 0,
             max_events: max_events.max(1),
             max_bytes: max_bytes.max(1),
         }
@@ -65,12 +68,25 @@ impl Recorder {
             }
         }
         self.bytes += event.len();
+        self.added += 1;
         self.events.push_back(event);
     }
 
     /// The events, oldest first.
     pub fn snapshot(&self) -> Vec<String> {
         self.events.iter().cloned().collect()
+    }
+
+    /// Events ever added, the dropped ones included.
+    pub fn added(&self) -> u64 {
+        self.added
+    }
+
+    /// The events still held that were added after the first `seen`, oldest first.
+    pub fn since(&self, seen: u64) -> Vec<String> {
+        let new = usize::try_from(self.added.saturating_sub(seen)).unwrap_or(usize::MAX);
+        let skip = self.events.len().saturating_sub(new);
+        self.events.iter().skip(skip).cloned().collect()
     }
 
     pub fn len(&self) -> usize {
@@ -87,9 +103,9 @@ impl Recorder {
     }
 }
 
-/// Marker written before the recorder's contents in the session log.
+/// Marker written before the recorder's new events in the session log.
 pub const CONTEXT_MARKER: &str = "--- context before error ---";
-/// After the first error, the recorder is copied to the session log at most this often.
+/// After the first error, the recorder's new events are copied to the session log at most this often.
 const DUMP_INTERVAL: Duration = Duration::from_secs(60);
 
 thread_local! {
@@ -141,11 +157,19 @@ impl Visit for FieldText {
     }
 }
 
-/// Fills the [`Recorder`] and, on native, copies it into the session log at the first error
-/// and then at most once a minute.
+/// Fills the [`Recorder`] and, on native, copies it into the session log at the first error,
+/// then at most once a minute the events that came since the last copy.
 pub(crate) struct RecorderLayer {
     shared: Arc<Shared>,
-    last_dump: Mutex<Option<Instant>>,
+    last_dump: Mutex<Option<Dump>>,
+}
+
+/// A copy of the recorder into the session log.
+#[derive(Clone, Copy)]
+struct Dump {
+    at: Instant,
+    /// [`Recorder::added`] at the copy.
+    added: u64,
 }
 
 impl RecorderLayer {
@@ -156,13 +180,19 @@ impl RecorderLayer {
         }
     }
 
-    fn dump_due(&self) -> bool {
+    /// The events to copy into the session log now: those the last copy didn't have, or `None`
+    /// while it is too recent.
+    fn take_dump(&self, recorder: &Recorder) -> Option<Vec<String>> {
         let mut last = lock(&self.last_dump);
-        let due = last.is_none_or(|t| t.elapsed() >= DUMP_INTERVAL);
-        if due {
-            *last = Some(Instant::now());
+        if last.is_some_and(|dump| dump.at.elapsed() < DUMP_INTERVAL) {
+            return None;
         }
-        due
+        let seen = last.map_or(0, |dump| dump.added);
+        *last = Some(Dump {
+            at: Instant::now(),
+            added: recorder.added(),
+        });
+        Some(recorder.since(seen))
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -197,7 +227,7 @@ impl RecorderLayer {
         let dump = {
             let mut recorder = lock(&self.shared.recorder);
             recorder.push(line);
-            (is_error && self.dump_due()).then(|| recorder.snapshot())
+            is_error.then(|| self.take_dump(&recorder)).flatten()
         };
         IN_RECORDER.with(|f| f.set(false));
         if let Some(events) = dump {
@@ -263,6 +293,33 @@ mod tests {
             1
         );
         assert!(!lines.iter().any(|s| s.contains("draw_frame")));
+    }
+
+    #[test]
+    fn a_later_copy_holds_only_the_events_since_the_last() {
+        let layer = RecorderLayer::new(crate::diagnostics::tests::test_shared());
+        let mut r = Recorder::with_caps(4, MAX_BYTES);
+        r.push("a".into());
+        r.push("b".into());
+        assert_eq!(layer.take_dump(&r), Some(vec!["a".into(), "b".into()]));
+        r.push("c".into());
+        assert_eq!(layer.take_dump(&r), None, "a minute has not passed");
+        let age = |layer: &RecorderLayer| {
+            if let Some(dump) = lock(&layer.last_dump).as_mut() {
+                dump.at = Instant::now().checked_sub(DUMP_INTERVAL).unwrap();
+            }
+        };
+        age(&layer);
+        assert_eq!(layer.take_dump(&r), Some(vec!["c".into()]));
+        // More new events than the ring holds: all that is left of them, once.
+        for i in 0..6 {
+            r.push(format!("e{i}"));
+        }
+        age(&layer);
+        assert_eq!(
+            layer.take_dump(&r),
+            Some(vec!["e2".into(), "e3".into(), "e4".into(), "e5".into()])
+        );
     }
 
     #[test]

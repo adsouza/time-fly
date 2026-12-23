@@ -62,7 +62,7 @@ jobs:
 
       # Same runner, profile and workspace features as ci.yml. Only its check
       # job writes these caches. A cold runner still builds everything it needs.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: check
           save-if: false
@@ -152,7 +152,7 @@ jobs:
 
       # Keyed on Cargo.lock, the toolchain file and RUST*/CARGO* env; TIMEFLY_GIT_SHA is not
       # part of the key and only reruns the timefly build script.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-on-failure: true
           save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
@@ -203,7 +203,7 @@ jobs:
           path: crates/timefly/assets/data/climate
           key: ${{ steps.keys.outputs.climate }}
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock

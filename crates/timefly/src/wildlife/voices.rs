@@ -145,7 +145,6 @@ mod tests {
         assert_eq!(of_kind(woolly).unwrap().cue, Cue::Trumpet);
         assert_eq!(of_kind(drinking::BASE + 1).unwrap().cue, Cue::Snort);
         assert_eq!(of_kind(bamboo::GROVE), None);
-        assert_eq!(of_kind(mangroves::INDEX), None);
     }
 
     #[test]

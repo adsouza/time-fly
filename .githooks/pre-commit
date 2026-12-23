@@ -1,19 +1,52 @@
 #!/usr/bin/env bash
-# Runs the water shader's source tests when a .wesl shader is staged.
+# Runs the shader tests a staged change can break.
 #
-# water.rs checks bindings, constants and shader wiring, so editing a shader can break a Rust test
-# without touching any Rust file. Enable once per checkout with:
+# - A staged .wesl shader: water.rs's source tests, which check bindings, constants and shader
+#   wiring, so editing a shader can break a Rust test without touching any Rust file.
+# - A staged shader, or the Rust half of what the shaders draw (GROUND below), on a Mac: every
+#   test in tests/region_gpu on its GPU (the drawn ground against the ground the fly collides
+#   with). CI runs them on Mesa's software Vulkan, all but the frame timer's, which needs a GPU.
+#
+# Enable once per checkout with:
 #   git config core.hooksPath .githooks
 # Skip for one commit with `git commit --no-verify`.
 set -euo pipefail
 
-staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.wesl')
-[ -z "$staged" ] && exit 0
+# The Rust sources region_gpu compares the shaders with, and its own.
+GROUND=(
+    'crates/timefly/tests/region_gpu*'
+    'crates/timefly/src/terrain/*'
+    'crates/timefly/src/water*'
+    'crates/timefly/src/plants/material.rs'
+    'crates/timefly_core/src/terrain/*'
+    'crates/timefly_core/src/region/*'
+    'crates/timefly_core/src/landuse/parcels.rs'
+)
+staged() { git diff --cached --name-only --diff-filter=ACMR -- "$@"; }
 
-echo "pre-commit: shader staged, running water:: tests"
-printf '  %s\n' $staged
+shaders=$(staged '*.wesl')
+ground=$(staged '*.wesl' "${GROUND[@]}")
+[ -z "$ground" ] && exit 0
+
+# A worktree builds into the main checkout's target/, or every new one would compile Bevy again.
+export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$(cd "$(git rev-parse --git-common-dir)/.." && pwd)/target}
+
 # Tests read the working tree, so unstaged edits to these files are tested too.
-if ! cargo test -p timefly --lib water:: --quiet; then
-    echo "pre-commit: water:: tests failed; commit aborted (--no-verify to skip)" >&2
-    exit 1
+run() {
+    local what=$1
+    shift
+    echo "pre-commit: running $what"
+    if ! "$@"; then
+        echo "pre-commit: $what failed; commit aborted (--no-verify to skip)" >&2
+        exit 1
+    fi
+}
+
+printf 'pre-commit: staged\n'
+printf '  %s\n' $ground
+if [ -n "$shaders" ]; then
+    run 'the water:: tests' cargo test -p timefly --lib water:: --quiet
+fi
+if [ "$(uname)" = Darwin ]; then
+    run 'the GPU tests' cargo test -p timefly --test region_gpu --quiet -- --ignored --test-threads=1
 fi

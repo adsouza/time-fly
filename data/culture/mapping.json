@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits; the Indus Valley, Korea, the Western Sahel, the Swahili Coast, the Great Lakes, the Ethiopian Highlands and labels the 2026-12-04 label fixes; the cultures from 960 CE to the modern towns, with their regions, the 2026-12-09 fill-in. The 1200, 1350 and 1450 CE stops' gap fills and their regions are the 2026-12-21 pass. The 1600 and 1655 CE stops' gap fills and their regions are the 2026-12-22 pass. The 1728 CE stop's gap fills and their regions are the second 2026-12-22 pass.",
+  "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits; the Indus Valley, Korea, the Western Sahel, the Swahili Coast, the Great Lakes, the Ethiopian Highlands and labels the 2026-12-04 label fixes; the cultures from 960 CE to the modern towns, with their regions, the 2026-12-09 fill-in. The 1200, 1350 and 1450 CE stops' gap fills and their regions are the 2026-12-21 pass. The 1600 and 1655 CE stops' gap fills and their regions are the 2026-12-22 pass. The 1728 CE stop's gap fills and their regions are the second 2026-12-22 pass. The narrower realms of the 640 to 1450 CE stops are the third.",
   "conventions": [
     {
       "rows": [
@@ -12,7 +12,7 @@
     {
       "rows": [
         132,
-        567
+        596
       ],
       "convention": "ce"
     }
@@ -488,7 +488,40 @@
     "amazonia-and-caribbean-danish-west-indies-ce1672": "danish-west-indies",
     "amazonia-and-caribbean-mato-grosso-and-goias-ce1719": "central-brazil",
     "amazonia-and-caribbean-portuguese-colonia-ce1680": "colonia",
-    "amazonia-and-caribbean-spanish-montevideo-ce1726": "montevideo"
+    "amazonia-and-caribbean-spanish-montevideo-ce1726": "montevideo",
+    "southeast-asia-khmer-empire-ce802": "angkor",
+    "china-song-ce960": "song-china",
+    "anatolia-seljuks-ce1077": "seljuk-anatolia",
+    "anatolia-ottomans-ce1299": "bithynia",
+    "anatolia-arab-upper-mesopotamia-ce639": "al-jazira",
+    "anatolia-arab-cilicia-ce703": "arab-cilicia",
+    "anatolia-principality-of-antioch-ce1098": "antioch",
+    "anatolia-ayyubid-edessa-ce1182": "edessa",
+    "anatolia-byzantine-thrace-ce1261": "thrace",
+    "anatolia-byzantine-anatolia-ce1071": "byzantine-anatolia",
+    "anatolia-saltukids-ce1071": "erzurum",
+    "anatolia-cilician-armenia-ce1080": "cilicia",
+    "anatolia-artuqids-ce1102": "diyar-bakr",
+    "anatolia-shah-armens-ce1100": "lake-van",
+    "anatolia-empire-of-trebizond-ce1204": "trebizond",
+    "anatolia-karamanids-ce1250": "karaman",
+    "anatolia-anatolian-beyliks-ce1300": "western-anatolia",
+    "anatolia-eretnids-ce1335": "eretna",
+    "anatolia-ramadanids-ce1375": "cilicia",
+    "anatolia-qara-qoyunlu-ce1375": "lake-van",
+    "anatolia-aq-qoyunlu-ce1378": "aq-qoyunlu",
+    "anatolia-ottoman-anatolia-ce1425": "ottoman-anatolia",
+    "anatolia-ottoman-eastern-anatolia-ce1514": "ottoman-east",
+    "china-nanzhao-ce738": "yunnan",
+    "china-kingdom-of-qocho-ce843": "qocho",
+    "china-liao-dynasty-ce916": "liao",
+    "china-dali-kingdom-ce937": "yunnan",
+    "china-kara-khanids-ce1006": "altishahr",
+    "china-qara-khitai-ce1137": "altishahr",
+    "central-asia-qara-khitai-of-balasaghun-ce1134": "zhetysu",
+    "southeast-asia-hariphunchai-ce750": "lan-na",
+    "southeast-asia-tondo-ce900": "manila-bay",
+    "southeast-asia-po-ni-ce977": "brunei"
   },
   "replaces": {
     "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
@@ -1057,7 +1090,36 @@
     "amazonia-and-caribbean-danish-west-indies-ce1672": "1917 CE",
     "amazonia-and-caribbean-mato-grosso-and-goias-ce1719": "1822 CE",
     "amazonia-and-caribbean-portuguese-colonia-ce1680": "1777 CE",
-    "amazonia-and-caribbean-spanish-montevideo-ce1726": "1814 CE"
+    "amazonia-and-caribbean-spanish-montevideo-ce1726": "1814 CE",
+    "anatolia-arab-upper-mesopotamia-ce639": "990 CE",
+    "anatolia-arab-cilicia-ce703": "965 CE",
+    "anatolia-principality-of-antioch-ce1098": "1268 CE",
+    "anatolia-ayyubid-edessa-ce1182": "1260 CE",
+    "anatolia-byzantine-thrace-ce1261": "1369 CE",
+    "anatolia-byzantine-anatolia-ce1071": "1304 CE",
+    "anatolia-saltukids-ce1071": "1202 CE",
+    "anatolia-cilician-armenia-ce1080": "1375 CE",
+    "anatolia-artuqids-ce1102": "1409 CE",
+    "anatolia-shah-armens-ce1100": "1207 CE",
+    "anatolia-empire-of-trebizond-ce1204": "1461 CE",
+    "anatolia-karamanids-ce1250": "1487 CE",
+    "anatolia-anatolian-beyliks-ce1300": "1425 CE",
+    "anatolia-eretnids-ce1335": "1381 CE",
+    "anatolia-ramadanids-ce1375": "1516 CE",
+    "anatolia-qara-qoyunlu-ce1375": "1468 CE",
+    "anatolia-aq-qoyunlu-ce1378": "1508 CE",
+    "anatolia-ottoman-anatolia-ce1425": "1922 CE",
+    "anatolia-ottoman-eastern-anatolia-ce1514": "1922 CE",
+    "china-nanzhao-ce738": "902 CE",
+    "china-kingdom-of-qocho-ce843": "1335 CE",
+    "china-liao-dynasty-ce916": "1125 CE",
+    "china-dali-kingdom-ce937": "1253 CE",
+    "china-kara-khanids-ce1006": "1137 CE",
+    "china-qara-khitai-ce1137": "1218 CE",
+    "central-asia-qara-khitai-of-balasaghun-ce1134": "1218 CE",
+    "southeast-asia-hariphunchai-ce750": "1292 CE",
+    "southeast-asia-tondo-ce900": "1500 CE",
+    "southeast-asia-po-ni-ce977": "1368 CE"
   },
   "labels": {
     "india-harappa-bce2610": "Harappan civilization",
@@ -1097,7 +1159,15 @@
     "east-africa-omani-mombasa-ce1698": "Yarubids",
     "east-africa-portuguese-mombasa-retaken-ce1728": "Portuguese Mombasa",
     "amazonia-and-caribbean-mato-grosso-and-goias-ce1719": "Colonial Brazil",
-    "amazonia-and-caribbean-spanish-montevideo-ce1726": "Spanish Río de la Plata"
+    "amazonia-and-caribbean-spanish-montevideo-ce1726": "Spanish Río de la Plata",
+    "anatolia-arab-upper-mesopotamia-ce639": "Caliphate",
+    "anatolia-arab-cilicia-ce703": "Caliphate",
+    "anatolia-ayyubid-edessa-ce1182": "Ayyubids",
+    "anatolia-byzantine-thrace-ce1261": "Byzantines",
+    "anatolia-byzantine-anatolia-ce1071": "Byzantines",
+    "anatolia-ottoman-anatolia-ce1425": "Ottomans",
+    "anatolia-ottoman-eastern-anatolia-ce1514": "Ottomans",
+    "central-asia-qara-khitai-of-balasaghun-ce1134": "Qara Khitai"
   },
   "attested_by": [
     "north-america-massachusett-ce1500",

@@ -25,6 +25,11 @@ impl Builder {
             .extend(triangles.iter().map(|t| t.map(|i| base + i)));
     }
 
+    /// Every triangle's corners.
+    pub fn faces(&self) -> impl Iterator<Item = [Vec3; 3]> + '_ {
+        self.triangles.iter().map(|t| t.map(|i| self.positions[i]))
+    }
+
     /// A box of `size` centred at `centre`, turned by `rotation`.
     pub fn cuboid(&mut self, centre: Vec3, size: Vec3, rotation: Quat) {
         let h = size / 2.0;

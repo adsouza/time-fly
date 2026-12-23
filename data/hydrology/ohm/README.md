@@ -1,6 +1,6 @@
 # OpenHistoricalMap surface waterways
 
-Time Fly reads the December 11, 2026 worldwide OHM planet. The 3,624,855-byte water table ships with the native game and is fetched once at web startup. The 739 geographic frames decompress independently when a region and its calendar year intersect them. [Planet snapshot](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Import script](../../../packaging/bake_ohm_waterways.py) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
+Time Fly reads the December 11, 2026 worldwide OHM planet. The 3,624,855-byte water table ships with the native game and is fetched once at web startup. The 739 geographic frames decompress independently when a region and its calendar year intersect them. [Planet snapshot](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Import script](../../../tools/bakers/bake_ohm_waterways.py) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 
 ## Worldwide audit
 
@@ -47,7 +47,7 @@ Install uv and the osmium CLI. The baker verifies the planet SHA-256 before extr
 
 ```sh
 curl --fail --location --remote-name https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf
-uv run packaging/bake_ohm_waterways.py planet-261211_0000.osm.pbf
+uv run tools/bakers/bake_ohm_waterways.py planet-261211_0000.osm.pbf
 uv run --with osmium==4.4.0 --with shapely==2.2.0 --with numpy==2.5.5 --with zstandard==0.25.0 \
   python -m unittest discover -s packaging -p test_bake_ohm_waterways.py
 cargo test -p timefly_core --lib waterways

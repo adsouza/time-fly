@@ -34,10 +34,12 @@ use timefly_core::surface::Timeline;
 use timefly_core::work::Checkpoint;
 
 /// Lattice units per [`RegionPrep::step`] in a time-boxed slice. The largest measured step is
-/// about 0.45 ms on an M4 (Task 4).
+/// about 0.45 ms on an M4 (Task 4). A lake's flood and a headwater's grid count a unit a node, so
+/// they stop between steps too.
 pub const WEB_PREP_STEP: u32 = 256;
 /// Rows of the ecology post-pass per step in a time-boxed slice (M4 Task 3): a strip of the
-/// chamfer's sweeps or of the bytes, a few integer or float operations a texel, against a
+/// chamfer's sweeps or of the bytes, a few integer or float operations a texel (and, at a wide
+/// river's texels, a line of them across it), against a
 /// generated row's full texel sampling, so a strip costs no more than the one-row steps the
 /// rows already take.
 pub const WEB_ECOLOGY_ROWS: u32 = 16;

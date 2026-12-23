@@ -35,7 +35,7 @@ At 46.800977° N, 17.184540° E in Hungary, the Alsó cser woodland ends and Kö
 Run from the repository root with osmium CLI and uv installed. The importer verifies SHA-256 `4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793` before processing the planet.
 
 ```sh
-uv run packaging/bake_ohm_landuse.py planet-261211_0000.osm.pbf
+uv run tools/bakers/bake_ohm_landuse.py planet-261211_0000.osm.pbf
 ```
 
 Land-use boundaries and source metadata are courtesy of OpenHistoricalMap contributors. The database is CC0 by default. Feature-specific terms, including CC BY, CC BY-SA, ODbL and dl-de/by-2-0, and original credits travel with the derived data. Includes National Library of Scotland material reproduced with its permission. Time Fly selects dated uses, reconciles duplicates, simplifies, quantizes and triangulates boundaries. [OHM copyright and contributors](https://www.openhistoricalmap.org/copyright) · [In-game credits](../../../crates/timefly/assets/credits.txt)

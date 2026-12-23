@@ -24,7 +24,7 @@ name in `roads` instead: their segments (Overture's transportation theme) are wi
 `width_m`, wide enough to merge a dual carriageway's two ways, and reduced to one centre line
 the same way.
 
-    uv run --script packaging/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl [CACHE_DIR]
+    uv run --script tools/bakers/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl [CACHE_DIR]
 
 Output: the TFL1 layout `timefly_core::landmarks::lines::Sections::parse` reads, every section
 of era City (8) with the wall's build and its year built. The game matches sections to entries

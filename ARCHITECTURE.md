@@ -1111,9 +1111,8 @@ with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests
   needed). Tint enforces rules `naga` skips (fragment-stage uniformity for derivatives, f32 literal
   range), and one shader it rejects leaves the web build black.
 - **GPU tests** (`region_gpu`, the globe fixture's render test) are `#[ignore]`d and need an
-  adapter. CI selects the drawn ground, noise, parcel, settlement (mapped roofs and city roofs),
-  water, white-water and globe reference comparisons on Mesa Vulkan and checks that all ten
-  comparisons ran and passed.
+  adapter. CI runs them all on Mesa Vulkan but `the_gpu_frame_time_is_measured_on_this_gpu`, which
+  needs a real GPU's timestamps.
 - **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
   keeps the list of which ones CI runs, and CI's `real-data` job bakes (with caching) and runs them:
   the core suite in two shards balanced by the script's cost table (tests that build the same
@@ -1128,7 +1127,8 @@ with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests
 
 CI (`ci.yml`) runs formatting, Clippy, the test suite, the browser shader check, a wasm build
 check, the benches headless and the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
-runs the water shader's tests when a `.wesl` file is staged (`git config core.hooksPath .githooks`).
+(`git config core.hooksPath .githooks`) runs the water shader's tests when a `.wesl` file is
+staged and, on a Mac, every GPU test when a shader or the ground it draws changes.
 
 ## Where to start
 

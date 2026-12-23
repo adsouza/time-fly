@@ -97,9 +97,6 @@ struct PlantLook {
     // The far colour: albedo and normal blend toward the flat canopy colour over x..y (m), z at
     // the far end (0 for none).
     far: vec4<f32>,
-    // The view capsule (ruling R7-1, view_capsule.wesl): xyz the fly (render space), w how far
-    // short of it the capsule ends (negative: none). Its radii are fade.zw.
-    view: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var palette: texture_2d<f32>;
@@ -107,6 +104,9 @@ struct PlantLook {
 // The natural surfaces' generated textures (M5 Task 12a, `textures.rs`).
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var natural_textures: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var natural_sampler: sampler;
+// The view capsule (ruling R7-1, view_capsule.wesl): xyz the fly (render space), w how far
+// short of it the capsule ends (negative: none). Its radii are look.fade.zw. `PLANT_VIEW_BUFFER`.
+@group(constants::MATERIAL_BIND_GROUP) @binding(104) var<storage, read> plant_view: vec4<f32>;
 
 // Moss, bark and leaf in the shared array (`Natural::detail_layer` in textures.rs).
 const NATURAL_MOSS: u32 = 10u;
@@ -392,7 +392,7 @@ fn coverage_mask(in: PlantVertexOutput) -> u32 {
     return plant_samples(
         in.part, in.card, in.uv, seed, in.fade, in.world_position.xyz,
         view.world_position, in.position.xy, card_near_band(look.fade, in.card, in.local.w),
-        look.view,
+        plant_view,
     );
 }
 

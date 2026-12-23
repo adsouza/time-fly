@@ -3875,6 +3875,23 @@
    "end_game_age": 61.0
   },
   {
+   "id": "anatolia-arab-upper-mesopotamia-ce639",
+   "region": "anatolia",
+   "name": "Arab Upper Mesopotamia",
+   "kind": "Civilization",
+   "source_row": 568,
+   "source_text": "639",
+   "convention": "ce",
+   "year": 639,
+   "game_age": 1387.0,
+   "uncertain": false,
+   "polygon": "al-jazira",
+   "label": "Caliphate",
+   "end_year": 990,
+   "end_convention": "ce",
+   "end_game_age": 1036.0
+  },
+  {
    "id": "andes-wari-coast-ce650",
    "region": "andes",
    "name": "Wari Coast",
@@ -3949,6 +3966,23 @@
    "end_game_age": 726.0
   },
   {
+   "id": "anatolia-arab-cilicia-ce703",
+   "region": "anatolia",
+   "name": "Arab Cilicia",
+   "kind": "Civilization",
+   "source_row": 569,
+   "source_text": "703",
+   "convention": "ce",
+   "year": 703,
+   "game_age": 1323.0,
+   "uncertain": false,
+   "polygon": "arab-cilicia",
+   "label": "Caliphate",
+   "end_year": 965,
+   "end_convention": "ce",
+   "end_game_age": 1061.0
+  },
+  {
    "id": "frangistan-al-andalus-ce711",
    "region": "frangistan",
    "name": "Al-Andalus",
@@ -3963,6 +3997,22 @@
    "end_year": 1085,
    "end_convention": "ce",
    "end_game_age": 941.0
+  },
+  {
+   "id": "china-nanzhao-ce738",
+   "region": "china",
+   "name": "Nanzhao",
+   "kind": "Civilization",
+   "source_row": 587,
+   "source_text": "738",
+   "convention": "ce",
+   "year": 738,
+   "game_age": 1288.0,
+   "uncertain": false,
+   "polygon": "yunnan",
+   "end_year": 902,
+   "end_convention": "ce",
+   "end_game_age": 1124.0
   },
   {
    "id": "sahel-ghana-empire-ce750",
@@ -3995,6 +4045,22 @@
    "end_year": 1375,
    "end_convention": "ce",
    "end_game_age": 651.0
+  },
+  {
+   "id": "southeast-asia-hariphunchai-ce750",
+   "region": "southeast-asia",
+   "name": "Hariphunchai",
+   "kind": "Civilization",
+   "source_row": 594,
+   "source_text": "750",
+   "convention": "ce",
+   "year": 750,
+   "game_age": 1276.0,
+   "uncertain": false,
+   "polygon": "lan-na",
+   "end_year": 1292,
+   "end_convention": "ce",
+   "end_game_age": 734.0
   },
   {
    "id": "frangistan-vikings-ce793",
@@ -4117,7 +4183,7 @@
    "year": 802,
    "game_age": 1224.0,
    "uncertain": false,
-   "polygon": "southeast-asia",
+   "polygon": "angkor",
    "end_year": 1431,
    "end_convention": "ce",
    "end_game_age": 595.0
@@ -4137,6 +4203,22 @@
    "end_year": 1212,
    "end_convention": "ce",
    "end_game_age": 814.0
+  },
+  {
+   "id": "china-kingdom-of-qocho-ce843",
+   "region": "china",
+   "name": "Kingdom of Qocho",
+   "kind": "Civilization",
+   "source_row": 588,
+   "source_text": "843",
+   "convention": "ce",
+   "year": 843,
+   "game_age": 1183.0,
+   "uncertain": false,
+   "polygon": "qocho",
+   "end_year": 1335,
+   "end_convention": "ce",
+   "end_game_age": 691.0
   },
   {
    "id": "frangistan-scotland-ce843",
@@ -4345,6 +4427,22 @@
    "end_game_age": 556.0
   },
   {
+   "id": "southeast-asia-tondo-ce900",
+   "region": "southeast-asia",
+   "name": "Tondo",
+   "kind": "Civilization",
+   "source_row": 595,
+   "source_text": "900",
+   "convention": "ce",
+   "year": 900,
+   "game_age": 1126.0,
+   "uncertain": false,
+   "polygon": "manila-bay",
+   "end_year": 1500,
+   "end_convention": "ce",
+   "end_game_age": 526.0
+  },
+  {
    "id": "amazonia-and-caribbean-tairona-ce900",
    "region": "amazonia-and-caribbean",
    "name": "Tairona",
@@ -4375,6 +4473,22 @@
    "end_year": 1908,
    "end_convention": "ce",
    "end_game_age": 118.0
+  },
+  {
+   "id": "china-liao-dynasty-ce916",
+   "region": "china",
+   "name": "Liao dynasty",
+   "kind": "Civilization",
+   "source_row": 589,
+   "source_text": "916",
+   "convention": "ce",
+   "year": 916,
+   "game_age": 1110.0,
+   "uncertain": false,
+   "polygon": "liao",
+   "end_year": 1125,
+   "end_convention": "ce",
+   "end_game_age": 901.0
   },
   {
    "id": "japan-and-korea-goryeo-ce918",
@@ -4423,6 +4537,22 @@
    "end_year": 1062,
    "end_convention": "ce",
    "end_game_age": 964.0
+  },
+  {
+   "id": "china-dali-kingdom-ce937",
+   "region": "china",
+   "name": "Dali Kingdom",
+   "kind": "Civilization",
+   "source_row": 590,
+   "source_text": "937",
+   "convention": "ce",
+   "year": 937,
+   "game_age": 1089.0,
+   "uncertain": false,
+   "polygon": "yunnan",
+   "end_year": 1253,
+   "end_convention": "ce",
+   "end_game_age": 773.0
   },
   {
    "id": "mesopotamia-buyids-ce945",
@@ -4499,7 +4629,7 @@
    "year": 960,
    "game_age": 1066.0,
    "uncertain": false,
-   "polygon": "china",
+   "polygon": "song-china",
    "end_year": 1279,
    "end_convention": "ce",
    "end_game_age": 747.0
@@ -4567,6 +4697,22 @@
    "end_year": 1148,
    "end_convention": "ce",
    "end_game_age": 878.0
+  },
+  {
+   "id": "southeast-asia-po-ni-ce977",
+   "region": "southeast-asia",
+   "name": "Po-ni",
+   "kind": "Civilization",
+   "source_row": 596,
+   "source_text": "977",
+   "convention": "ce",
+   "year": 977,
+   "game_age": 1049.0,
+   "uncertain": false,
+   "polygon": "brunei",
+   "end_year": 1368,
+   "end_convention": "ce",
+   "end_game_age": 658.0
   },
   {
    "id": "frangistan-kingdom-of-france-ce987",
@@ -4780,6 +4926,22 @@
    "end_game_age": 485.0
   },
   {
+   "id": "china-kara-khanids-ce1006",
+   "region": "china",
+   "name": "Kara-Khanids",
+   "kind": "Civilization",
+   "source_row": 591,
+   "source_text": "1006",
+   "convention": "ce",
+   "year": 1006,
+   "game_age": 1020.0,
+   "uncertain": false,
+   "polygon": "altishahr",
+   "end_year": 1137,
+   "end_convention": "ce",
+   "end_game_age": 889.0
+  },
+  {
    "id": "persia-kingdom-of-georgia-ce1008",
    "region": "persia",
    "name": "Kingdom of Georgia",
@@ -4988,6 +5150,39 @@
    "end_game_age": 794.0
   },
   {
+   "id": "anatolia-byzantine-anatolia-ce1071",
+   "region": "anatolia",
+   "name": "Byzantine Anatolia",
+   "kind": "Civilization",
+   "source_row": 573,
+   "source_text": "1071",
+   "convention": "ce",
+   "year": 1071,
+   "game_age": 955.0,
+   "uncertain": false,
+   "polygon": "byzantine-anatolia",
+   "label": "Byzantines",
+   "end_year": 1304,
+   "end_convention": "ce",
+   "end_game_age": 722.0
+  },
+  {
+   "id": "anatolia-saltukids-ce1071",
+   "region": "anatolia",
+   "name": "Saltukids",
+   "kind": "Civilization",
+   "source_row": 574,
+   "source_text": "1071",
+   "convention": "ce",
+   "year": 1071,
+   "game_age": 955.0,
+   "uncertain": false,
+   "polygon": "erzurum",
+   "end_year": 1202,
+   "end_convention": "ce",
+   "end_game_age": 824.0
+  },
+  {
    "id": "anatolia-seljuks-ce1077",
    "region": "anatolia",
    "name": "Seljuks",
@@ -4998,7 +5193,7 @@
    "year": 1077,
    "game_age": 949.0,
    "uncertain": false,
-   "polygon": "anatolia",
+   "polygon": "seljuk-anatolia",
    "end_year": 1308,
    "end_convention": "ce",
    "end_game_age": 718.0
@@ -5018,6 +5213,38 @@
    "end_year": 1231,
    "end_convention": "ce",
    "end_game_age": 795.0
+  },
+  {
+   "id": "anatolia-cilician-armenia-ce1080",
+   "region": "anatolia",
+   "name": "Cilician Armenia",
+   "kind": "Civilization",
+   "source_row": 575,
+   "source_text": "1080",
+   "convention": "ce",
+   "year": 1080,
+   "game_age": 946.0,
+   "uncertain": false,
+   "polygon": "cilicia",
+   "end_year": 1375,
+   "end_convention": "ce",
+   "end_game_age": 651.0
+  },
+  {
+   "id": "anatolia-principality-of-antioch-ce1098",
+   "region": "anatolia",
+   "name": "Principality of Antioch",
+   "kind": "Civilization",
+   "source_row": 570,
+   "source_text": "1098",
+   "convention": "ce",
+   "year": 1098,
+   "game_age": 928.0,
+   "uncertain": false,
+   "polygon": "antioch",
+   "end_year": 1268,
+   "end_convention": "ce",
+   "end_game_age": 758.0
   },
   {
    "id": "levant-crusader-states-ce1099",
@@ -5050,6 +5277,22 @@
    "end_year": 1420,
    "end_convention": "ce",
    "end_game_age": 606.0
+  },
+  {
+   "id": "anatolia-shah-armens-ce1100",
+   "region": "anatolia",
+   "name": "Shah-Armens",
+   "kind": "Civilization",
+   "source_row": 577,
+   "source_text": "1100",
+   "convention": "ce",
+   "year": 1100,
+   "game_age": 926.0,
+   "uncertain": false,
+   "polygon": "lake-van",
+   "end_year": 1207,
+   "end_convention": "ce",
+   "end_game_age": 819.0
   },
   {
    "id": "andes-mapuche-ce1100",
@@ -5098,6 +5341,22 @@
    "end_year": 1729,
    "end_convention": "ce",
    "end_game_age": 297.0
+  },
+  {
+   "id": "anatolia-artuqids-ce1102",
+   "region": "anatolia",
+   "name": "Artuqids",
+   "kind": "Civilization",
+   "source_row": 576,
+   "source_text": "1102",
+   "convention": "ce",
+   "year": 1102,
+   "game_age": 924.0,
+   "uncertain": false,
+   "polygon": "diyar-bakr",
+   "end_year": 1409,
+   "end_convention": "ce",
+   "end_game_age": 617.0
   },
   {
    "id": "india-manipur-ce1110",
@@ -5181,6 +5440,23 @@
    "end_game_age": 820.0
   },
   {
+   "id": "central-asia-qara-khitai-of-balasaghun-ce1134",
+   "region": "central-asia",
+   "name": "Qara Khitai of Balasaghun",
+   "kind": "Civilization",
+   "source_row": 593,
+   "source_text": "1134",
+   "convention": "ce",
+   "year": 1134,
+   "game_age": 892.0,
+   "uncertain": false,
+   "polygon": "zhetysu",
+   "label": "Qara Khitai",
+   "end_year": 1218,
+   "end_convention": "ce",
+   "end_game_age": 808.0
+  },
+  {
    "id": "persia-eldiguzids-ce1136",
    "region": "persia",
    "name": "Eldiguzids",
@@ -5211,6 +5487,22 @@
    "end_year": 1478,
    "end_convention": "ce",
    "end_game_age": 548.0
+  },
+  {
+   "id": "china-qara-khitai-ce1137",
+   "region": "china",
+   "name": "Qara Khitai",
+   "kind": "Civilization",
+   "source_row": 592,
+   "source_text": "1137",
+   "convention": "ce",
+   "year": 1137,
+   "game_age": 889.0,
+   "uncertain": false,
+   "polygon": "altishahr",
+   "end_year": 1218,
+   "end_convention": "ce",
+   "end_game_age": 808.0
   },
   {
    "id": "east-africa-zagwe-dynasty-ce1137",
@@ -5421,6 +5713,23 @@
    "end_game_age": 129.0
   },
   {
+   "id": "anatolia-ayyubid-edessa-ce1182",
+   "region": "anatolia",
+   "name": "Ayyubid Edessa",
+   "kind": "Civilization",
+   "source_row": 571,
+   "source_text": "1182",
+   "convention": "ce",
+   "year": 1182,
+   "game_age": 844.0,
+   "uncertain": false,
+   "polygon": "edessa",
+   "label": "Ayyubids",
+   "end_year": 1260,
+   "end_convention": "ce",
+   "end_game_age": 766.0
+  },
+  {
    "id": "frangistan-second-bulgarian-empire-ce1185",
    "region": "frangistan",
    "name": "Second Bulgarian Empire",
@@ -5597,6 +5906,22 @@
    "end_year": 1769,
    "end_convention": "ce",
    "end_game_age": 257.0
+  },
+  {
+   "id": "anatolia-empire-of-trebizond-ce1204",
+   "region": "anatolia",
+   "name": "Empire of Trebizond",
+   "kind": "Civilization",
+   "source_row": 578,
+   "source_text": "1204",
+   "convention": "ce",
+   "year": 1204,
+   "game_age": 822.0,
+   "uncertain": false,
+   "polygon": "trebizond",
+   "end_year": 1461,
+   "end_convention": "ce",
+   "end_game_age": 565.0
   },
   {
    "id": "frangistan-latin-empire-ce1204",
@@ -6015,6 +6340,22 @@
    "end_game_age": 509.0
   },
   {
+   "id": "anatolia-karamanids-ce1250",
+   "region": "anatolia",
+   "name": "Karamanids",
+   "kind": "Civilization",
+   "source_row": 579,
+   "source_text": "1250",
+   "convention": "ce",
+   "year": 1250,
+   "game_age": 776.0,
+   "uncertain": false,
+   "polygon": "karaman",
+   "end_year": 1487,
+   "end_convention": "ce",
+   "end_game_age": 539.0
+  },
+  {
    "id": "amazonia-and-caribbean-upper-xingu-villages-ce1250",
    "region": "amazonia-and-caribbean",
    "name": "Upper Xingu villages",
@@ -6094,6 +6435,23 @@
    "end_year": 1453,
    "end_convention": "ce",
    "end_game_age": 573.0
+  },
+  {
+   "id": "anatolia-byzantine-thrace-ce1261",
+   "region": "anatolia",
+   "name": "Byzantine Thrace",
+   "kind": "Civilization",
+   "source_row": 572,
+   "source_text": "1261",
+   "convention": "ce",
+   "year": 1261,
+   "game_age": 765.0,
+   "uncertain": false,
+   "polygon": "thrace",
+   "label": "Byzantines",
+   "end_year": 1369,
+   "end_convention": "ce",
+   "end_game_age": 657.0
   },
   {
    "id": "east-africa-ethiopian-empire-ce1270",
@@ -6266,10 +6624,26 @@
    "year": 1299,
    "game_age": 727.0,
    "uncertain": false,
-   "polygon": "anatolia",
+   "polygon": "bithynia",
    "end_year": 1922,
    "end_convention": "ce",
    "end_game_age": 104.0
+  },
+  {
+   "id": "anatolia-anatolian-beyliks-ce1300",
+   "region": "anatolia",
+   "name": "Anatolian beyliks",
+   "kind": "Civilization",
+   "source_row": 580,
+   "source_text": "1300",
+   "convention": "ce",
+   "year": 1300,
+   "game_age": 726.0,
+   "uncertain": false,
+   "polygon": "western-anatolia",
+   "end_year": 1425,
+   "end_convention": "ce",
+   "end_game_age": 601.0
   },
   {
    "id": "north-america-pueblo-peoples-ce1300",
@@ -6384,6 +6758,22 @@
    "end_year": 1850,
    "end_convention": "ce",
    "end_game_age": 176.0
+  },
+  {
+   "id": "anatolia-eretnids-ce1335",
+   "region": "anatolia",
+   "name": "Eretnids",
+   "kind": "Civilization",
+   "source_row": 581,
+   "source_text": "1335",
+   "convention": "ce",
+   "year": 1335,
+   "game_age": 691.0,
+   "uncertain": false,
+   "polygon": "eretna",
+   "end_year": 1381,
+   "end_convention": "ce",
+   "end_game_age": 645.0
   },
   {
    "id": "india-vijayanagara-ce1336",
@@ -6756,6 +7146,54 @@
    "end_game_age": 519.0
   },
   {
+   "id": "anatolia-qara-qoyunlu-ce1375",
+   "region": "anatolia",
+   "name": "Qara Qoyunlu",
+   "kind": "Civilization",
+   "source_row": 583,
+   "source_text": "1375",
+   "convention": "ce",
+   "year": 1375,
+   "game_age": 651.0,
+   "uncertain": false,
+   "polygon": "lake-van",
+   "end_year": 1468,
+   "end_convention": "ce",
+   "end_game_age": 558.0
+  },
+  {
+   "id": "anatolia-ramadanids-ce1375",
+   "region": "anatolia",
+   "name": "Ramadanids",
+   "kind": "Civilization",
+   "source_row": 582,
+   "source_text": "1375",
+   "convention": "ce",
+   "year": 1375,
+   "game_age": 651.0,
+   "uncertain": false,
+   "polygon": "cilicia",
+   "end_year": 1516,
+   "end_convention": "ce",
+   "end_game_age": 510.0
+  },
+  {
+   "id": "anatolia-aq-qoyunlu-ce1378",
+   "region": "anatolia",
+   "name": "Aq Qoyunlu",
+   "kind": "Civilization",
+   "source_row": 584,
+   "source_text": "1378",
+   "convention": "ce",
+   "year": 1378,
+   "game_age": 648.0,
+   "uncertain": false,
+   "polygon": "aq-qoyunlu",
+   "end_year": 1508,
+   "end_convention": "ce",
+   "end_game_age": 518.0
+  },
+  {
    "id": "sahel-bornu-ce1380",
    "region": "sahel",
    "name": "Bornu",
@@ -7044,6 +7482,23 @@
    "end_year": 1683,
    "end_convention": "ce",
    "end_game_age": 343.0
+  },
+  {
+   "id": "anatolia-ottoman-anatolia-ce1425",
+   "region": "anatolia",
+   "name": "Ottoman Anatolia",
+   "kind": "Civilization",
+   "source_row": 585,
+   "source_text": "1425",
+   "convention": "ce",
+   "year": 1425,
+   "game_age": 601.0,
+   "uncertain": false,
+   "polygon": "ottoman-anatolia",
+   "label": "Ottomans",
+   "end_year": 1922,
+   "end_convention": "ce",
+   "end_game_age": 104.0
   },
   {
    "id": "southeast-asia-mrauk-u-ce1429",
@@ -7896,6 +8351,23 @@
    "end_year": 1705,
    "end_convention": "ce",
    "end_game_age": 321.0
+  },
+  {
+   "id": "anatolia-ottoman-eastern-anatolia-ce1514",
+   "region": "anatolia",
+   "name": "Ottoman eastern Anatolia",
+   "kind": "Civilization",
+   "source_row": 586,
+   "source_text": "1514",
+   "convention": "ce",
+   "year": 1514,
+   "game_age": 512.0,
+   "uncertain": false,
+   "polygon": "ottoman-east",
+   "label": "Ottomans",
+   "end_year": 1922,
+   "end_convention": "ce",
+   "end_game_age": 104.0
   },
   {
    "id": "southern-africa-ndongo-ce1515",

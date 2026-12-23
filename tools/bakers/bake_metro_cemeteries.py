@@ -30,7 +30,7 @@ the windows of `bake_metro_grounds.py`.
   `b"TBU1"`, `u32` count, then the zstd-compressed rows sorted by latitude then longitude, 9
   bytes each: `i32` latitude and `i32` longitude (1e-7 degree), `u8` the kind.
 
-    uv run --script packaging/bake_metro_cemeteries.py data/buildings/modern CACHE_DIR PACKS_DIR \
+    uv run --script tools/bakers/bake_metro_cemeteries.py data/buildings/modern CACHE_DIR PACKS_DIR \
         --hospitals HOSPITAL_CACHE --helipads HELIPAD_CACHE
 
 `PACKS_DIR` holds the pinned `modern-buildings/N.ohb` packs (`fetch_modern.py`). The map data is

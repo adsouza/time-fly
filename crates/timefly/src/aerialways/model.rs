@@ -1,6 +1,14 @@
 use super::Line;
 use crate::landmarks::parts::wire;
-use bevy::{math::DVec2, prelude::*};
+use crate::scene::obstacles::mobile::Body;
+use bevy::{
+    math::{DVec2, DVec3},
+    prelude::*,
+};
+use timefly_core::{
+    flight::obstacles::Obstacle,
+    transport::aerial::{STATION_HALF_M, heading},
+};
 use timefly_landmarks::geometry::{Builder, coloured_mesh};
 
 const STEEL: [u8; 3] = [117, 131, 139];
@@ -29,9 +37,7 @@ fn fit(line: Line, points: &[DVec2], ground: impl Fn(DVec2) -> f32) -> Vec<Suppo
         .iter()
         .enumerate()
         .map(|(i, &p)| {
-            let prev = points[i.saturating_sub(1)];
-            let next = points[(i + 1).min(points.len() - 1)];
-            let dir = (p - prev).normalize_or_zero() + (next - p).normalize_or_zero();
+            let dir = heading(points, i);
             let yaw = Quat::from_rotation_y(dir.x.atan2(dir.y) as f32);
             let foot = ground(p);
             let height = line.points[i][8];
@@ -40,7 +46,7 @@ fn fit(line: Line, points: &[DVec2], ground: impl Fn(DVec2) -> f32) -> Vec<Suppo
             Support {
                 top: Vec3::new(q.x, foot + h, q.y),
                 foot,
-                station: height == 0,
+                station: line.station(i),
                 yaw,
             }
         })
@@ -67,9 +73,22 @@ struct Structure {
     rope: Builder,
     concrete: Builder,
     paint: Builder,
+    /// The line's first point (region-local), which the drawn parts are placed from.
+    origin: DVec2,
+    /// What the fly hits (region-local).
+    solids: Vec<Obstacle>,
 }
 
 impl Structure {
+    /// A solid `size` across, centred `middle` from the line's first point.
+    fn solid(&mut self, middle: Vec3, size: Vec3, turn: Quat) {
+        self.solids.push(Obstacle::OrientedBox {
+            centre_m: middle.as_dvec3() + DVec3::new(self.origin.x, 0., self.origin.y),
+            half_m: size * 0.5,
+            yaw: turn.to_euler(EulerRot::YXZ).0,
+        });
+    }
+
     fn support(&mut self, s: &Support, half: f32) {
         let q = s.yaw;
         let top = s.top;
@@ -78,25 +97,27 @@ impl Structure {
         let width = 2. * half + 5.;
         if s.station {
             // Open-ended platform with a deep fascia and an overhanging roof.
+            let length = 2. * STATION_HALF_M as f32;
             self.concrete
                 .cuboid(at(0., -5.8, 0.), Vec3::new(width, 1., 18.), q);
+            self.solid(at(0., -5.8, 0.), Vec3::new(width, 1., 18.), q);
             self.steel
-                .cuboid(at(0., 1.5, 0.), Vec3::new(width + 1., 0.7, 19.), q);
+                .cuboid(at(0., 1.5, 0.), Vec3::new(width + 1., 0.7, length), q);
+            self.solid(at(0., 1.24, 0.), Vec3::new(width + 1., 1.22, length), q);
             self.paint
                 .cuboid(at(0., 0.9, 0.), Vec3::new(width + 0.8, 0.55, 18.8), q);
             for side in [-1., 1.] {
                 for z in [-6., 0., 6.] {
-                    let x = side * (half + 1.9);
-                    self.concrete.cuboid(
-                        at(x, -height * 0.5, z),
-                        Vec3::new(0.8, height + 4., 0.8),
-                        q,
-                    );
+                    let post = at(side * (half + 1.9), -height * 0.5, z);
+                    let size = Vec3::new(0.8, height + 4., 0.8);
+                    self.concrete.cuboid(post, size, q);
+                    self.solid(post, size, q);
                 }
             }
         } else {
             self.concrete
                 .cuboid(at(0., -height, 0.), Vec3::new(3., 4., 3.), q);
+            self.solid(at(0., -height, 0.), Vec3::new(3., 4., 3.), q);
             if height > 36. {
                 // Tapered, cross-braced legs on high towers.
                 let panels = (height / 6.).ceil() as usize;
@@ -110,11 +131,23 @@ impl Structure {
                         self.steel.prism(leg(i, side), leg(i + 1, -side), 0.15);
                     }
                 }
+                // The bracing leaves no gap the fly fits through: one box a panel, as wide as
+                // the legs stand there.
+                for i in 0..panels {
+                    let (top, foot) = (leg(i, 1.), leg(i + 1, 1.));
+                    let out = foot - s.top;
+                    let wide = 2. * (out.xz().length() + 0.38);
+                    let mid = Vec3::new(s.top.x, (top.y + foot.y) * 0.5, s.top.z);
+                    self.solid(mid, Vec3::new(wide, top.y - foot.y, 0.76), q);
+                }
             } else {
                 self.steel.prism(at(0., -height, 0.), at(0., 0.5, 0.), 0.65);
+                let mast = Vec3::new(1.3, height + 0.5, 1.3);
+                self.solid(at(0., 0.25 - height * 0.5, 0.), mast, q);
             }
             self.steel
                 .cuboid(at(0., 0.55, 0.), Vec3::new(half * 2. + 2., 0.65, 1.), q);
+            self.solid(at(0., 0.55, 0.), Vec3::new(half * 2. + 2., 0.65, 1.), q);
             for x in [-half, half] {
                 self.steel
                     .prism(at(0., -2., 0.), at(x * 0.8, 0.5, 0.), 0.18);
@@ -125,14 +158,21 @@ impl Structure {
     }
 }
 
-pub(super) fn build(
-    line: Line,
-    points: &[DVec2],
-    ground: impl Fn(DVec2) -> f32,
-) -> (Mesh, Vec<[Vec3; 2]>) {
+/// A line's fixed parts, from its first point: its supports' and ropes' mesh, the supports as
+/// the fly hits them (region-local; the thin ropes it passes), and the two runs the cabins hang from.
+pub(super) struct Built {
+    pub(super) mesh: Mesh,
+    pub(super) solids: Vec<Obstacle>,
+    pub(super) wires: Vec<[Vec3; 2]>,
+}
+
+pub(super) fn build(line: Line, points: &[DVec2], ground: impl Fn(DVec2) -> f32) -> Built {
     let supports = fit(line, points, ground);
-    let half = if line.tram { 4. } else { 2.85 };
-    let mut m = Structure::default();
+    let half = line.half_gauge_m() as f32;
+    let mut m = Structure {
+        origin: points[0],
+        ..default()
+    };
     let mut wires: Vec<[Vec3; 2]> = Vec::new();
     for (i, s) in supports.iter().enumerate() {
         m.support(s, half);
@@ -155,16 +195,25 @@ pub(super) fn build(
             wires.push(next);
         }
     }
-    (
-        coloured_mesh([
+    Built {
+        mesh: coloured_mesh([
             (m.steel, STEEL),
             (m.rope, DARK),
             (m.concrete, [188, 182, 165]),
             (m.paint, line.colour),
         ]),
+        solids: m.solids,
         wires,
-    )
+    }
 }
+
+/// A cabin as the fly hits it: the slim hanger, and the body under it.
+pub(super) fn cabin_body(cabin: &Mesh) -> Body {
+    Body::grouped::<2>(cabin, |p| usize::from(p.y < CABIN_TOP_M))
+}
+
+/// A cabin's roof is just under this (m below its grip).
+const CABIN_TOP_M: f32 = -1.78;
 
 // The local origin is the grip. Keep the body vertical even on steep spans.
 pub(super) fn cabin(line: Line) -> Mesh {

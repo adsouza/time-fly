@@ -39,6 +39,8 @@ struct Survey {
     present_only: bool,
     past_only: bool,
     arms: Vec<(f32, Vec<u32>)>,
+    /// Where the head's own channel goes on to, when the terrain would send it elsewhere.
+    main: Option<u32>,
     /// A node that must drain into the head where the fork applies (`Offtake::above`).
     above: Option<u32>,
 }
@@ -112,6 +114,11 @@ fn surveys() -> &'static [Survey] {
                 Survey {
                     head,
                     arms,
+                    main: f.get("main").map(|p| {
+                        let to = node(p);
+                        assert!(lattice.neighbours(head).contains(&Some(to)));
+                        to
+                    }),
                     past_only: f["past_only"].as_bool().unwrap_or(false),
                     present_only: f["present_only"].as_bool().unwrap_or(false),
                     above: None,
@@ -132,6 +139,7 @@ fn era_surveys(lattice: &CubeLattice, age: YearsBp) -> Vec<Survey> {
             present_only: false,
             past_only: true,
             arms: vec![(o.share, vec![o.arm]), (1.0 - o.share, vec![o.parent])],
+            main: None,
             above: o.above,
         })
         .collect()
@@ -175,7 +183,8 @@ impl Deltas {
     }
 
     /// One survey's fork, where its head is open land ([`open_head`]) that drains somewhere:
-    /// each arm that leaves the head's own channel and doesn't run back to it, then the river
+    /// the head's own channel led where the survey has it ([`Self::lead_main`]), each arm that
+    /// leaves that channel and doesn't run back to it, then the river
     /// above an era's offtake ([`Self::hold_above`]).
     fn add_survey(
         &mut self,
@@ -193,6 +202,9 @@ impl Deltas {
         let Some(primary) = receiver_of(g, routed, h) else {
             return;
         };
+        let primary = self
+            .lead_main(g, routed, survey, available)
+            .unwrap_or(primary);
         for (share, course) in &survey.arms {
             if self.takes_arm(g, routed, h, primary, course, available) {
                 self.connectors
@@ -206,6 +218,24 @@ impl Deltas {
             }
         }
         self.hold_above(g, routed, survey, primary);
+    }
+
+    /// Leads the head's own channel to the survey's `main` node, unless that is off the open land
+    /// or its water would come back to the head. Returns the node when it does.
+    fn lead_main(
+        &mut self,
+        g: &impl HydroGraph,
+        routed: &Routed,
+        survey: &Survey,
+        available: &impl Fn(u32) -> bool,
+    ) -> Option<u32> {
+        let (h, to) = (survey.head, survey.main?);
+        let open = !routed.ocean[to as usize] && available(to);
+        if !open || self.reaches(g, routed, vec![to], |v| v == h, |_| false) {
+            return None;
+        }
+        self.connectors.push((h, to));
+        Some(to)
     }
 
     /// Whether an arm along `course` leaves head `h` by a channel of its own over open land, and
@@ -551,6 +581,7 @@ mod tests {
             present_only: false,
             past_only: false,
             arms: vec![(0.25, course)],
+            main: None,
             above,
         }
     }
@@ -603,6 +634,27 @@ mod tests {
         // In a past closed basin the present-day fork still applies.
         d.add_survey(&grid, &basin, &survey(6, vec![3], None), true, &yes, &yes);
         assert!(d.forks.contains_key(&6));
+    }
+
+    #[test]
+    fn a_survey_leads_the_heads_own_channel() {
+        let (grid, routed) = rows_to_the_sea();
+        let yes = |_| true;
+        let led = |main: u32, available: &dyn Fn(u32) -> bool| {
+            let mut d = Deltas::default();
+            let mut s = survey(3, vec![6], None);
+            s.main = Some(main);
+            d.add_survey(&grid, &routed, &s, true, &available, &yes);
+            d
+        };
+        // 3 drains east to 4; its own channel is led to 0, whose row runs to the sea, and the
+        // arm to 6 still leaves it.
+        let d = led(0, &yes);
+        assert_eq!(d.connectors, [(3, 0)]);
+        assert_eq!(d.forks[&3].iter().map(|a| a.to).collect::<Vec<_>>(), [6]);
+        // Over unreached land the channel keeps its own way.
+        let d = led(0, &|v| v != 0);
+        assert!(d.connectors.is_empty() && d.forks.contains_key(&3));
     }
 
     #[test]

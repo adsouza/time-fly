@@ -19,7 +19,7 @@
 //! - **Present-day buildings:** each surveyed source polygon contributes oriented, inscribed
 //!   building pieces at its recorded location and height. Holes stay open, including the
 //!   courtyards of the Eixample. Earlier years retain the period layouts described below.
-//! - **Historical heights** come from the bake (`packaging/bake_skylines.py`): each 100 m cell's share
+//! - **Historical heights** come from the bake (`tools/bakers/bake_skylines.py`): each 100 m cell's share
 //!   under buildings and its footprint-weighted median, 90th-percentile and highest height. A
 //!   lot draws its height between the median and the 90th percentile, now and then up to the
 //!   highest. A lot in a cell buildings barely cover (the water, piers, parks, highways) stays

@@ -37,7 +37,7 @@ most of its height. For each hill of HILLS below this:
 
     cargo test --release -p timefly_worldgen --test real_bake_region hill_base_dump -- --ignored
         (with TIMEFLY_REAL_DATA and HILL_DUMP_OUT=BASE_DIR)
-    uv run --script packaging/fit_hills.py data/landmarks/hills.json [CACHE_DIR [BASE_DIR]]
+    uv run --script tools/bakers/fit_hills.py data/landmarks/hills.json [CACHE_DIR [BASE_DIR]]
 
 CACHE_DIR (default a new temporary directory) keeps the GLO-30 tiles (about 30 MB each) and the
 ETOPO reads between runs. FIT_ONLY (ids, comma-separated) fits only those hills, and writes
@@ -92,7 +92,7 @@ GLO_CREDIT = (
     "Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) "
     "Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and "
     "ESA; all rights reserved), tile {tiles}, read 2026-12-11: knobs fitted to its surface over "
-    "ETOPO 2022 60″ by packaging/fit_hills.py; the hill's ground within {after} m RMS of "
+    "ETOPO 2022 60″ by tools/bakers/fit_hills.py; the hill's ground within {after} m RMS of "
     "the survey (ETOPO alone {before} m)"
 )
 TO_CITE = "Summit {top} m: builder's figure (to cite), the hill's commonly given height"
@@ -367,7 +367,7 @@ WHY = (
     "of their height away (owner question 2026-12-11, Mount Royal). Each hill's knobs ([east, "
     "north, top, radius], metres from its anchor) raise the ground back toward Copernicus GLO-30 "
     "in regions drawn from today's terrain (timefly_core::landmarks::hills). Fitted by "
-    "packaging/fit_hills.py."
+    "tools/bakers/fit_hills.py."
 )
 
 

@@ -455,6 +455,53 @@ mod apps {
         );
         assert!(app.world().get_resource::<HeldCamera>().is_none());
     }
+
+    /// A shared link whose region never comes leaves the fly over the globe. The player's own
+    /// flight stays saved until they touch the controls there.
+    #[test]
+    fn a_link_that_fails_keeps_the_saved_flight_until_the_player_flies_on() {
+        let path = temp_file();
+        let store = ResumeStore::File(path.clone());
+        let own = globe_pose();
+        store.write(&serde_json::to_string(&own).unwrap()).unwrap();
+        let mut app = globe_app(Some(store));
+        app.init_resource::<ButtonInput<KeyCode>>()
+            .insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
+            .insert_resource(ShotRestore::shared(SharedView {
+                pose: region_pose(),
+                ground: None,
+            }))
+            .insert_resource(State::new(RegionState::Globe));
+        app.update();
+        let id = app.world().resource::<ShotRestore>().pending.id.unwrap();
+        app.world_mut().write_message(crate::region::RegionOutcome {
+            id,
+            purpose: crate::region::RequestPurpose::Enter,
+            result: crate::region::RegionResult::Rejected(
+                crate::region::RegionJobError::InvalidDirection,
+            ),
+        });
+        for _ in 0..200 {
+            app.update();
+        }
+        let stage = app.world().resource::<ShotRestore>().stage;
+        assert_eq!(stage, RestoreStage::GaveUp);
+        assert_eq!(saved(&path).unwrap(), own, "saved over with no input");
+        // Copying the address is not flying; `W` is.
+        for (key, kept) in [(KeyCode::ControlLeft, true), (KeyCode::KeyW, false)] {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(key);
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .clear();
+            for _ in 0..200 {
+                app.update();
+            }
+            assert_eq!(saved(&path).unwrap() == own, kept, "{key:?}");
+        }
+    }
 }
 
 mod regions {

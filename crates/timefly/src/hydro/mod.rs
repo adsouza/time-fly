@@ -468,7 +468,10 @@ pub struct HydroWait {
     pub(crate) missing: MissingInputs,
     /// When the wait began (wall clock, and [`LoadClock`] seconds for its bound).
     since: Option<(Instant, f64)>,
+    /// The era's pass is asked for and has not been seen gone again.
     requested: bool,
+    /// The era's pass was seen in flight.
+    running: bool,
     waited: Duration,
     waited_s: f64,
 }
@@ -515,7 +518,8 @@ pub struct HydroGate<'w> {
 impl HydroGate<'_> {
     /// `Some(hydro)` once the job may generate: the era's result, or `None` when the pass is
     /// disabled, failed, or took longer than [`HYDRO_WAIT_MAX_S`] (`now_s` on the
-    /// [`LoadClock`]). `None` while it waits; an absent era is asked for once. A pass kept stale
+    /// [`LoadClock`]). `None` while it waits; an absent era is asked for once, and again if its pass
+    /// was dropped before the job read it. A pass kept stale
     /// for the shown region's neighbours is theirs (`shown_neighbour`): any other job drops it
     /// and waits for the pass to run again.
     pub fn wait(
@@ -546,6 +550,14 @@ impl HydroGate<'_> {
             }
             status => {
                 let (_, since_s) = *wait.since.get_or_insert((Instant::now(), now_s));
+                if status == HydroStatus::Running {
+                    wait.running = true;
+                } else if wait.running && cache.running().is_none() {
+                    // It finished and was dropped before this job read it (an input it did
+                    // without had loaded: `drop_passes_with_recovered_inputs`): ask again,
+                    // unless another era's pass took its place.
+                    (wait.running, wait.requested) = (false, false);
+                }
                 if status == HydroStatus::Absent
                     && !wait.requested
                     && let Some(requests) = self.requests.as_mut()
@@ -838,6 +850,42 @@ pub(crate) mod tests {
         cache.drop_recovered(Some(shown), |_, _| true);
         assert!(cache.drop_stale(shown));
         assert_eq!(cache.status(shown), HydroStatus::Absent);
+    }
+
+    /// A region whose era's pass finishes and is dropped before it reads it asks again (its
+    /// climate manifest came in while the pass ran without it), and never over another era's
+    /// pass. Until 2026-12-22 it waited out its limit and appeared without rivers.
+    #[test]
+    fn a_region_asks_again_for_a_pass_dropped_before_it_read_it() {
+        use bevy::ecs::system::SystemState;
+        let mut world = World::new();
+        world.insert_resource(HydroSettings {
+            enabled: true,
+            ..default()
+        });
+        world.init_resource::<HydroCache>();
+        world.init_resource::<Messages<HydroRequested>>();
+        let mut state: SystemState<HydroGate> = SystemState::new(&mut world);
+        let mut wait = HydroWait::default();
+        let age = YearsBp(21.0e3);
+        let mut asks = |running: Option<YearsBp>, now_s: f64| {
+            world.resource_mut::<HydroCache>().running = running.map(|age| RunningPass {
+                age,
+                purpose: HydroPurpose::Region,
+            });
+            let mut gate = state.get_mut(&mut world).expect("the gate's resources");
+            assert_eq!(gate.wait(age, &mut wait, now_s, false), None);
+            world
+                .resource_mut::<Messages<HydroRequested>>()
+                .drain()
+                .count()
+        };
+        assert_eq!(asks(None, 0.0), 1, "an absent era is asked for");
+        assert_eq!(asks(None, 0.1), 0, "once");
+        assert_eq!(asks(Some(age), 0.2), 0, "its pass runs");
+        assert_eq!(asks(Some(YearsBp(0.0)), 1.0), 0, "another era's took over");
+        assert_eq!(asks(None, 2.0), 1, "gone: asked for again");
+        assert_eq!(asks(None, 2.1), 0, "once");
     }
 
     #[test]

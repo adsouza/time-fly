@@ -28,10 +28,10 @@
 //! ([`undug_m`]). Dubai's Water Canal (2016) and the Business Bay reach of the Creek (2007)
 //! are dug pieces.
 //!
-//! The outlines are traced from the sources each names (`packaging/trace_made_land.py` for
-//! harbour fill, `packaging/trace_polders.py` for the polders, `packaging/trace_canals.py` for
-//! dug water, `packaging/trace_amsterdam.py` for Amsterdam's IJ, the lakes drained round it and
-//! its dug canals, `packaging/trace_new_orleans.py` for New Orleans' lakefront and the canals
+//! The outlines are traced from the sources each names (`tools/bakers/trace_made_land.py` for
+//! harbour fill, `tools/bakers/trace_polders.py` for the polders, `tools/bakers/trace_canals.py` for
+//! dug water, `tools/bakers/trace_amsterdam.py` for Amsterdam's IJ, the lakes drained round it and
+//! its dug canals, `tools/bakers/trace_new_orleans.py` for New Orleans' lakefront and the canals
 //! dug east and south of it).
 
 use std::sync::OnceLock;

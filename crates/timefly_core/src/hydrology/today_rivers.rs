@@ -2770,33 +2770,35 @@ mod tests {
 
     /// Until 1758 the Indus left today's course below Hala for the Nasarpur course, east of
     /// Hyderabad, past Nasarpur to the delta's apex by Tando Muhammad Khan and back west to
-    /// today's at Jherruck: at 1526 its course runs on unbroken past both towns and today's river
-    /// by Kotri is dry; at 1776 today's course is back.
+    /// today's at Jherruck: at each stop from 1200 to 1526 its course runs on unbroken past both
+    /// towns and today's river by Kotri is dry; at 1776 today's course is back.
     #[test]
     fn the_indus_ran_past_nasarpur() {
         let near =
             |pts: &[(f64, f64)], at: (f64, f64), km: f64| pts.iter().any(|&p| patch_km(at, p) < km);
         let kotri = (25.395, 68.31);
-        let courses = era_courses(bce_to_bp(-1525.0));
-        let indus: Vec<&TodayRiver> = courses
-            .iter()
-            .filter(|r| r.name == "Indus" && r.points.first() == Some(&(34.086, 72.707)))
-            .collect();
-        assert_eq!(indus.len(), 1, "one course runs from Attock");
-        let pts = &indus[0].points;
-        for (town, at) in [
-            ("Nasarpur", (25.52, 68.62)),
-            ("Tando Muhammad Khan", (25.12, 68.54)),
-            ("Thatta", (24.747, 67.924)),
-        ] {
-            assert!(near(pts, at, 9.0), "1526: {town}");
+        for year in [1200.0, 1350.0, 1450.0, 1526.0] {
+            let courses = era_courses(bce_to_bp(1.0 - year));
+            let indus: Vec<&TodayRiver> = courses
+                .iter()
+                .filter(|r| r.name == "Indus" && r.points.first() == Some(&(34.086, 72.707)))
+                .collect();
+            assert_eq!(indus.len(), 1, "{year}: one course runs from Attock");
+            let pts = &indus[0].points;
+            for (town, at) in [
+                ("Nasarpur", (25.52, 68.62)),
+                ("Tando Muhammad Khan", (25.12, 68.54)),
+                ("Thatta", (24.747, 67.924)),
+            ] {
+                assert!(near(pts, at, 9.0), "{year}: {town}");
+            }
+            assert!(near(pts, (25.52, 68.62), 3.0), "{year}: by Nasarpur");
+            let all: Vec<(f64, f64)> = courses.iter().flat_map(|r| r.points.clone()).collect();
+            assert!(
+                !near(&all, kotri, 3.0),
+                "{year}: today's river by Kotri is dry"
+            );
         }
-        assert!(near(pts, (25.52, 68.62), 3.0), "1526: by Nasarpur");
-        let all: Vec<(f64, f64)> = courses.iter().flat_map(|r| r.points.clone()).collect();
-        assert!(
-            !near(&all, kotri, 3.0),
-            "1526: today's river by Kotri is dry"
-        );
         let later: Vec<(f64, f64)> = era_courses(bce_to_bp(-1775.0))
             .iter()
             .flat_map(|r| r.points.clone())
@@ -2865,7 +2867,7 @@ mod tests {
     /// Before about 1800 the Brahmaputra ran east of the Madhupur Tract, past Jamalpur,
     /// Mymensingh and Toke to the Meghna at Bhairab Bazar (which the curated table lacks, so a
     /// course of the Meghna joins it there), and the Jamuna below its offtake was dry; in 1776 the Tista ran south from Jalpaiguri down the Karatoya, its lower course to
-    /// Chilmari dry. Both tables (1526, 1776); 1857 has today's courses.
+    /// Chilmari dry. Both tables (1200 to 1526, and 1776); 1857 has today's courses.
     #[test]
     fn the_brahmaputra_ran_east_of_the_madhupur_tract() {
         let near =
@@ -2876,7 +2878,7 @@ mod tests {
         let dibrugarh = (27.48, 94.91);
         let jamuna = (24.55, 89.768);
         let lower_tista = (25.674, 89.538);
-        for year in [1526.0, 1776.0] {
+        for year in [1200.0, 1350.0, 1450.0, 1526.0, 1776.0] {
             let courses = era_courses(bce_to_bp(1.0 - year));
             let old: Vec<&TodayRiver> = courses
                 .iter()
@@ -2900,7 +2902,7 @@ mod tests {
             let meghna: Vec<&TodayRiver> = courses.iter().filter(|r| r.name == "Meghna").collect();
             assert_eq!(
                 meghna.len(),
-                usize::from(year == 1526.0),
+                usize::from(year < 1776.0),
                 "{year}: the Meghna"
             );
             if let Some(meghna) = meghna.first() {
@@ -2928,7 +2930,7 @@ mod tests {
             }
             assert_eq!(
                 near(&all(&courses), lower_tista, 2.0),
-                year == 1526.0,
+                year < 1776.0,
                 "{year}: the Tista to Chilmari"
             );
         }

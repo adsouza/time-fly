@@ -65,15 +65,15 @@ work="$(mktemp -d)"
 (
   cd "$work"
   g++ -O3 -std=c++17 "$root/packaging/extract_dated_osm.cpp" -lz -pthread -o extract_dated_osm
-  OSMIUM_POOL_THREADS=4 python3 "$root/packaging/stream_dated_osm.py"
+  OSMIUM_POOL_THREADS=4 python3 "$root/tools/bakers/stream_dated_osm.py"
   osmium cat nodes.osm.pbf ways.osm.pbf relations.osm.pbf -o dated.osm.pbf
 )
-uv run --project tools/bake --locked --with orjson python packaging/select_dated_osm.py "$work/dated.osm.pbf" "$work/selected"
+uv run --project tools/bake --locked --with orjson python tools/bakers/select_dated_osm.py "$work/dated.osm.pbf" "$work/selected"
 for layer in buildings roads; do
-  uv run --project tools/bake --locked --with orjson python packaging/bake_osm_history.py "$layer" "$work/selected" "$work/baked" "$work"
+  uv run --project tools/bake --locked --with orjson python tools/bakers/bake_osm_history.py "$layer" "$work/selected" "$work/baked" "$work"
 done
 curl -fsSL https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson -o "$work/countries.json"
-uv run --project tools/bake --locked python packaging/osm_coverage.py "$work/countries.json" "$work"
+uv run --project tools/bake --locked python tools/bakers/osm_coverage.py "$work/countries.json" "$work"
 ```
 
-The scratch directory contains the two CSVs and a baked tree with the packs, date ledgers, audits and indexes. The [focused tests](../../../packaging/test_bake_osm_history.py) exercise both streams and boundary selection.
+The scratch directory contains the two CSVs and a baked tree with the packs, date ledgers, audits and indexes. The [focused tests](../../../tools/bakers/test_bake_osm_history.py) exercise both streams and boundary selection.

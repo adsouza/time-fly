@@ -1,5 +1,5 @@
 //! Cable railways (funiculars and San Francisco's cable cars): the line table and when each
-//! line runs. `data/railways/cable.bin`, baked by `packaging/bake_cable_rail.py`.
+//! line runs. `data/railways/cable.bin`, baked by `tools/bakers/bake_cable_rail.py`.
 use crate::deep_time::CalendarYear;
 
 const DATA: &[u8] = include_bytes!("../../../../data/railways/cable.bin");

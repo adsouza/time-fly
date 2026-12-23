@@ -11,7 +11,7 @@ The tile coordinates and SHA-256 hashes pin the source extracts from November 22
 Map data © OpenStreetMap contributors, ODbL. Tiles are provided by OpenFreeMap using the OpenMapTiles schema. The derived road database is available under ODbL. [OpenStreetMap attribution](https://www.openstreetmap.org/copyright) · [OpenFreeMap](https://openfreemap.org/) · [OpenMapTiles](https://openmaptiles.org/) · [Pinned tile checksums](tiles.json) · [Class counts](audit.json)
 
 ```sh
-uv run packaging/bake_metro_roads.py /tmp/timefly-metro-road-tiles
+uv run tools/bakers/bake_metro_roads.py /tmp/timefly-metro-road-tiles
 ```
 
 ## Modern road frames
@@ -53,11 +53,11 @@ uv run docs/testing/metros/streets/audit.py --districts docs/testing/metros/stre
 
 In 2026, generated suburban houses face mapped streets. Beyond mapped coverage, the nearest qualifying edge tile within 15 km suggests a grid when at least 60% of street length follows the axes and at least 15% follows the weaker axis. Elsewhere the game uses winding roads and short branches. Those roads and lots are visual estimates. They are excluded from the source street index.
 
-Regenerate after changing the present-day street packs with `uv run packaging/bake_suburban_streets.py`.
+Regenerate after changing the present-day street packs with `uv run tools/bakers/bake_suburban_streets.py`.
 
 ## Road and rail clearance
 
-After updating the surveys, run `uv run --script packaging/bake_crossings.py crates/timefly/assets` from the repository root with the pinned modern roads, historical roads and unpacked railway tiles installed. Run `uv run --script packaging/test_crossings.py` for the synthetic network tests.
+After updating the surveys, run `uv run --script tools/bakers/bake_crossings.py crates/timefly/assets` from the repository root with the pinned modern roads, historical roads and unpacked railway tiles installed. Run `uv run --script tools/bakers/test_crossings.py` for the synthetic network tests.
 
 The Present bake finds exposed centreline crossings at angles of at least 15°. It leaves level crossings and shared street alignments alone. A raised road or path goes over a solid railway approach or cable railway. Where an open rail deck crosses a raised road, a road already at least 2 m above the track keeps priority. Otherwise the railway passes over the road. These are estimates where the surveys lack vertical ordering. The road solve runs first, so an open viaduct can pass over a road that is itself crossing a lower railway.
 
@@ -74,8 +74,8 @@ Each frame payload starts with `MS1`. It lists the `sidewalk`, `cycleway` and `o
 Byte layouts are in the bake script's docstring. Rebake from the repository root:
 
 ```sh
-uv run --script packaging/bake_street_detail.py fetch CACHE_DIR
-uv run --script packaging/bake_street_detail.py bake crates/timefly/assets ne_10m_admin_0_countries.zip CACHE_DIR [CACHE_DIR ...]
+uv run --script tools/bakers/bake_street_detail.py fetch CACHE_DIR
+uv run --script tools/bakers/bake_street_detail.py bake crates/timefly/assets ne_10m_admin_0_countries.zip CACHE_DIR [CACHE_DIR ...]
 ```
 
 The fetch resumes from its cache and takes the blocks holding the surveyed city centres first. Overpass admits busy-server queries only with a short timeout, so a full fetch of all 2,203 blocks takes about a day at two at a time.

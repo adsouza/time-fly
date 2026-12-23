@@ -45,6 +45,7 @@ fn an_opened_view_is_followed_until_the_flight_is_the_players_own() {
         (Underway, Placed, true, true, (Held, Some(UPDATED_TEXT))),
         (Underway, Placed, false, true, (Over, Some(CHANGED_TEXT))),
         (Underway, GaveUp, false, false, (Over, Some(FAILED_TEXT))),
+        (Underway, Cancelled, false, false, (Over, None)),
         (Held, Placed, true, true, (Held, None)),
         (Held, Placed, false, true, (Over, None)),
         (Over, Placed, false, true, (Over, None)),

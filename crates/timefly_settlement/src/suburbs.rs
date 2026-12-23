@@ -62,7 +62,7 @@ pub fn district(site: &Site) -> Option<District> {
 }
 
 // z14 x, y, bearing modulo 90°, aligned street length %, weaker axis %.
-// See packaging/bake_suburban_streets.py. Never use downtown streets to
+// See tools/bakers/bake_suburban_streets.py. Never use downtown streets to
 // extrapolate a grid past a differently aligned fringe.
 static FRINGE: LazyLock<Vec<[u16; 5]>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../data/roads/modern/fringe.json")).unwrap()

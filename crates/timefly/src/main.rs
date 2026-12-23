@@ -18,6 +18,10 @@ fn launch_args() -> LaunchArgs {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> AppExit {
+    // The window that shows the first launch's download is this program again.
+    if std::env::args().nth(1).as_deref() == Some(timefly::tables::native::progress::WINDOW_FLAG) {
+        return timefly::tables::native::progress::run_window();
+    }
     // Diagnostics start before the App exists, so a crash during startup is still recorded.
     let session = diagnostics::start(launch_args());
     if let Some(mode) = session.probe().filter(|m| m.is_headless()) {
@@ -28,7 +32,7 @@ fn main() -> AppExit {
     }
     // Data checks above only inspect a globe and its tiles. All other native
     // entry points can read world tables, including the headless tools.
-    if let Err(error) = timefly::tables::native::prepare(session.args()) {
+    if let Err(error) = timefly::tables::native::prepare(&session) {
         return timefly::tables::native::stop(session, &error);
     }
     if let Some(check) = session.args().hydro_check.clone() {

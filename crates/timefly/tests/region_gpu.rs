@@ -36,9 +36,9 @@
 //!   sampler, with its crossing guard) against `timefly_core::terrain::blended_water`, over
 //!   random water fields with rivers read through the shell's own `water_image` textures, the
 //!   region's from three render origins through `to_local`.
-//! - `wesl_riparian_matches_rust` runs `terrain.wesl`'s `field_riparian` (the riparian byte
-//!   of the ecology texture, bilinear and clamped) against a Rust bilinear of the field's
-//!   `ecology` bytes, read through the shell's own `ecology_image` (M4 Task 3).
+//! - `wesl_ecology_tints_match_rust` runs `terrain.wesl`'s `field_tints` (the riparian weight and
+//!   the mangrove share of the ecology texture, bilinear and clamped) against a Rust bilinear of
+//!   the field's `ecology` bytes, read through the shell's own `ecology_image`.
 //! - `the_cloud_veils_geometry_nearer_than_its_plane` draws `cloud.wesl` (its Bevy and package
 //!   imports stood in for) over an opaque quad nearer than 1.2 × the eye-to-fly distance, with
 //!   the game's blend and reverse-Z depth test, and checks the quad comes out veiled exactly as

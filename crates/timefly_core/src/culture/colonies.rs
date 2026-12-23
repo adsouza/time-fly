@@ -792,6 +792,7 @@ const COLONIES: &[Colony] = &[
         [39.55, -4.15, 39.75, -3.95],
         &[
             ("Portuguese", y(1593), date(1698, 12, 13)),
+            ("Portuguese", date(1728, 3, 12), date(1729, 11, 26)),
             ("British", date(1888, 9, 3), date(1963, 12, 12)),
         ],
     ),

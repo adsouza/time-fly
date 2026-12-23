@@ -16,7 +16,7 @@ pub mod attribution;
 pub mod captions;
 mod colonies;
 mod dated;
-mod empires;
+pub(crate) mod empires;
 mod english_names;
 pub mod entries;
 pub mod epochs;
@@ -48,6 +48,7 @@ pub use captions::{
 pub use entries::{Chronology, ChronologyError, Convention, Entry, EntryId, EntryKind};
 pub use epochs::{EPOCHS, Epoch, epoch_at, epoch_caption};
 pub use regions::{Region, RegionError, RegionId, Regions, SphericalPolygon};
+pub use territories::province_names;
 
 /// A year with a thousands separator from five digits up, as the sheet writes it (`8000`,
 /// `18,000`).

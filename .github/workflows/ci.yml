@@ -175,7 +175,7 @@ jobs:
       - name: Complexity ratchet
         run: python3 tools/dev/crap.py complexity
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-on-failure: true
@@ -212,7 +212,7 @@ jobs:
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-on-failure: true
@@ -265,16 +265,12 @@ jobs:
           XDG_RUNTIME_DIR: ${{ runner.temp }}
         run: |
           set -o pipefail
+          # Every GPU test, so a new one runs without a workflow edit, but the frame timer's:
+          # it needs a real GPU's timestamps.
           cargo test --locked --profile ci-test --workspace --test region_gpu -- \
-            --ignored --exact --test-threads=1 ground::wesl_drawn_ground_matches_rust \
-            noise::wesl_noise_matches_golden noise::wesl_noise2_matches_golden \
-            parcels::wesl_fields_at_matches_rust \
-            settlements::wesl_mapped_roofs_match_rust settlements::wesl_city_roofs_match_rust \
-            water::wesl_water_matches_rust \
-            white_water::wesl_white_water_matches_rust white_water::wesl_shallows_match_rust \
-            white_water::wesl_streams_match_rust \
+            --ignored --test-threads=1 --skip timings::the_gpu_frame_time_is_measured_on_this_gpu \
             | tee "$RUNNER_TEMP/region-result"
-          grep -Fq 'test result: ok. 10 passed; 0 failed;' "$RUNNER_TEMP/region-result"
+          grep -Eq 'test result: ok\. [1-9][0-9]+ passed; 0 failed;' "$RUNNER_TEMP/region-result"
           cargo test --locked --profile ci-test --workspace --test globe_fixture -- \
             --ignored --exact --test-threads=1 shader_matches_the_cpu_reference_on_the_two_plate_fixture \
             | tee "$RUNNER_TEMP/globe-result"
@@ -363,7 +359,7 @@ jobs:
       # copy. `core` keeps a small cache of its own, saved from main: built without the timefly
       # crate, the core's dependencies resolve other features than in `check`'s --workspace build
       # (about 30 crates, from libc to proptest, rebuilt in a 2-minute build on 2026-12-11).
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: ${{ matrix.group == 'core' && 'test-core' || 'check' }}
           save-if: ${{ matrix.group == 'core' && github.ref == 'refs/heads/main' }}
@@ -393,7 +389,7 @@ jobs:
       # job it compiled that binary from scratch (about 3 minutes, 2026-12-15) to run 16 s.
       # It runs after the tests, as it did there, so on a railway-cache miss the concurrent
       # Pages build has had time to bake and save the tiles first.
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         if: matrix.railways
         with:
           enable-cache: true
@@ -460,7 +456,7 @@ jobs:
         run: rustup toolchain install && rustc --version
 
       # Restores `check`'s cache (same key); never saves, so the quota holds one copy.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: check
           save-if: false
@@ -648,7 +644,7 @@ jobs:
                   path.unlink()
 
       # Only the bakes need uv here (the railway check moved to `test (world)`).
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         if: steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true' || steps.climate.outputs.cache-hit != 'true'
         with:
           enable-cache: true
@@ -741,7 +737,7 @@ jobs:
       # The standalone core runners build only timefly_core, timefly_worldgen and their optimized
       # dependencies (core-1 saves their cache on main).
       # Game and combined runners restore the workspace ci-test build from `check`.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: ${{ startsWith(matrix.suite, 'core') && 'real-data-core' || 'check' }}
           save-if: ${{ matrix.suite == 'core-1' && github.ref == 'refs/heads/main' }}

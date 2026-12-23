@@ -442,7 +442,7 @@ fn invalid_geometry_stops_at_the_frame_boundary() {
     assert!(!survey.ground.is_empty());
 }
 
-/// A street detail pack as `packaging/bake_street_detail.py` writes it: one bounded frame whose
+/// A street detail pack as `tools/bakers/bake_street_detail.py` writes it: one bounded frame whose
 /// `MS1` payload holds a way's sides and a signal. The tile reads it before its streets, so the
 /// network has the way's sides and the signal when they are projected.
 #[test]

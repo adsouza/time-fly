@@ -27,7 +27,7 @@ use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::params::sites::SiteYear;
 
 use super::models::{Lod, Model};
-use super::parts::{face, lathe, prism};
+use super::parts::{face, lathe, outline_colliders, prism, round_colliders};
 
 /// The surveyed sites, by name.
 const SITES: &[(&str, &str)] = &[
@@ -270,6 +270,7 @@ pub(super) fn part(m: &mut Model, p: &Part, colour: [u8; 3], lod: Lod) {
     let c = outline.iter().copied().sum::<Vec2>() / outline.len() as f32;
     let r = outline.iter().map(|q| q.distance(c)).sum::<f32>() / outline.len() as f32;
     let sides = if lod == Lod::Far { SIDES / 3 } else { SIDES };
+    outline_colliders(m, &outline, p.base_m, eaves);
     match p.roof {
         Roof::Flat => {}
         Roof::Dome => {
@@ -281,20 +282,19 @@ pub(super) fn part(m: &mut Model, p: &Part, colour: [u8; 3], lod: Lod) {
                 })
                 .collect();
             lathe(m.part(LEAD), c, &profile, sides, 0.0);
+            round_colliders(m, c, &profile);
         }
         Roof::Cone => {
-            lathe(m.part(LEAD), c, &[(r, eaves), (0.0, p.top_m)], sides, 0.0);
+            let profile = [
+                (r, eaves),
+                (r / 2.0, eaves + p.roof_m / 2.0),
+                (0.0, p.top_m),
+            ];
+            lathe(m.part(LEAD), c, &profile, sides, 0.0);
+            round_colliders(m, c, &profile);
         }
         Roof::Gable => gable(m, &outline, eaves, p.top_m, colour),
     }
-    let [x0, z0, x1, z1] = outline.iter().fold(
-        [f32::MAX, f32::MAX, f32::MIN, f32::MIN],
-        |[a, b, c, d], q| [a.min(q.x), b.min(q.y), c.max(q.x), d.max(q.y)],
-    );
-    m.collide(
-        Vec3::new((x0 + x1) / 2.0, (p.base_m + p.top_m) / 2.0, (z0 + z1) / 2.0),
-        Vec3::new(x1 - x0, p.top_m - p.base_m, z1 - z0),
-    );
 }
 
 /// A gabled roof over a four-cornered outline from `eaves` to its ridge at `top`, the ridge
@@ -324,6 +324,17 @@ fn gable(m: &mut Model, q: &[Vec2], eaves: f32, top: f32, colour: [u8; 3]) {
         &[at(c, eaves), at(d, eaves), at(r1, top), at(r2, top)],
         out((c + d) / 2.0, 1.0),
     );
+    // The roof in two courses, each as wide as the slopes halfway up it.
+    for (lo, hi, inset) in [(0.0, 0.5, 0.25), (0.5, 1.0, 0.75)] {
+        let ring = [
+            a.lerp(r1, inset),
+            b.lerp(r2, inset),
+            c.lerp(r2, inset),
+            d.lerp(r1, inset),
+        ];
+        let rise = top - eaves;
+        outline_colliders(m, &ring, eaves + lo * rise, eaves + hi * rise);
+    }
     let ends = m.part(colour);
     face(
         ends,

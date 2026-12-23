@@ -858,7 +858,6 @@ mod tests {
                 assert!(t.model.fits(s.length, s.surface), "{key} {:?}", t.model);
             }
             requested += day.requested;
-
             dropped += day.suppressed.values().sum::<u32>() + day.untyped;
             if day.shortfall > 0 {
                 short.push((key.as_str(), day.shortfall));
@@ -976,6 +975,23 @@ mod tests {
                 g.inner.elevation_m()[i] > g.inner.water_level_m()[i],
                 offset == 0.
             );
+        }
+    }
+    /// A strip on made land opened after the land was: Haneda's 1997 runway stands on fill made
+    /// by 2000, so its 1991 row holds the 1988 one, and East Boston's 1923 airfield has its own
+    /// fill.
+    #[test]
+    fn no_strip_lies_on_land_not_yet_made() {
+        use crate::hydrology::made_land::{shipped, unmade_m};
+        for Record(year, key, _, strips, _) in catalog() {
+            for [lat0, lon0, lat1, lon1, ..] in strips {
+                for k in 0..=20 {
+                    let t = f64::from(k) / 20.;
+                    let (lat, lon) = (lat0 + (lat1 - lat0) * t, lon0 + (lon1 - lon0) * t);
+                    let inside = unmade_m(shipped(), lat, lon, CalendarYear(*year));
+                    assert_eq!(inside, None, "{key} {year} at {lat:.4}, {lon:.4}");
+                }
+            }
         }
     }
     fn keys(year: i32, lat: f64, lon: f64) -> Vec<&'static str> {

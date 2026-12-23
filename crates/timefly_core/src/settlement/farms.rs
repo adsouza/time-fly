@@ -74,6 +74,9 @@ struct Herd {
     since_ce: Option<f64>,
     #[serde(default)]
     until_ce: Option<f64>,
+    /// Kept only once settlers farm the place (`landuse::frontier::settled`).
+    #[serde(default)]
+    settlers: bool,
     /// Limits the herd to part of its region.
     #[serde(default)]
     areas: Vec<Area>,
@@ -113,6 +116,7 @@ static HERDING: LazyLock<Herding> = LazyLock::new(|| {
 /// `age`; empty where none were herded yet. The
 /// regions and dates are in `data/ecology/livestock.json`.
 pub fn herded(lat: f64, lon: f64, age: YearsBp) -> &'static [Livestock] {
+    let settled = || crate::landuse::frontier::settled(lat, lon, age.date());
     let Some(region) = HERDING
         .regions
         .iter()
@@ -123,7 +127,7 @@ pub fn herded(lat: f64, lon: f64, age: YearsBp) -> &'static [Livestock] {
     region
         .herds
         .iter()
-        .find(|h| h.kept(age, lat, lon))
+        .find(|h| h.kept(age, lat, lon) && (!h.settlers || settled()))
         .map_or(&[], |h| h.animals.as_slice())
 }
 
@@ -558,6 +562,14 @@ mod tests {
         let ranch = herded(40., -90., YearsBp(97.));
         assert!(ranch.contains(&Cattle) && ranch.contains(&Horse));
         assert!(herded(-13.5, -72., YearsBp(97.)).contains(&Llama));
+        // The Ohio valley's farms keep none until its settlers come (1790).
+        for year in [1600, 1655, 1728, 1776] {
+            assert!(
+                herded(40., -83., YearsBp::of_year(year)).is_empty(),
+                "{year}"
+            );
+        }
+        assert!(herded(40., -83., YearsBp::of_year(1857)).contains(&Cattle));
         // Australia from 1800.
         assert!(herded(-33., 150., YearsBp(500.)).is_empty());
         assert!(herded(-33., 150., YearsBp(97.)).contains(&Sheep));
