@@ -13,8 +13,10 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::ui_widgets::SliderDragState;
 use bevy::window::{CursorMoved, ExitCondition, PrimaryWindow, WindowEvent, WindowResolution};
+use timefly_core::flight::dive::Dive;
 
 use super::*;
+use crate::application::dive::DiveState;
 use crate::flight_input::{FlightInputPlugin, FlightIntent};
 use crate::scene::fonts::UiFontsPlugin;
 use crate::ui::bug_shot::{ShotPending, ShotToast, ToastText, ToastUiPlugin};
@@ -30,7 +32,7 @@ fn place(world: World) -> Place {
     Place {
         world: match world {
             World::Globe => ShotWorld::Globe,
-            World::Region => ShotWorld::Region,
+            World::Region | World::OnWater | World::Underwater => ShotWorld::Region,
         },
         lat_deg: 46.5,
         lon_deg: 10.0,
@@ -145,6 +147,15 @@ impl Fixture {
         self.app.insert_resource(LastInput(kind));
         self.app.insert_resource(MacKeys(mac));
         self.app.insert_resource(FlyPlace(Some(place(world))));
+        self.app.insert_resource(DiveState {
+            dive: if world == World::Underwater {
+                Dive::Under { held_s: 0.0 }
+            } else {
+                Dive::default()
+            },
+            on_water: world == World::OnWater,
+            ..default()
+        });
         self.settle();
     }
 
@@ -300,7 +311,12 @@ impl Fixture {
 fn variants() -> Vec<(InputKind, World, bool)> {
     let mut all = Vec::new();
     for kind in [InputKind::Keyboard, InputKind::Touch] {
-        for world in [World::Globe, World::Region] {
+        for world in [
+            World::Globe,
+            World::Region,
+            World::OnWater,
+            World::Underwater,
+        ] {
             for mac in [false, true] {
                 all.push((kind, world, mac));
             }
@@ -309,8 +325,8 @@ fn variants() -> Vec<(InputKind, World, bool)> {
     all
 }
 
-/// The longest variant: the keys off a Mac (`Ctrl`, `Bksp`) in a region.
-const LONGEST: (InputKind, World, bool) = (InputKind::Keyboard, World::Region, false);
+/// The longest variant: the keys off a Mac (`Ctrl`, `Bksp`) in a region, on the water.
+const LONGEST: (InputKind, World, bool) = (InputKind::Keyboard, World::OnWater, false);
 
 #[test]
 fn the_strip_sits_above_the_slider_in_one_row_at_1280() {

@@ -45,6 +45,10 @@ pub enum KeySet {
 pub enum World {
     Globe,
     Region,
+    /// Right on water deep enough to dive into.
+    OnWater,
+    /// Under it, as a nymph.
+    Underwater,
 }
 
 use Chip::{Arrow, Arrows, Word, WordArrows};
@@ -115,8 +119,28 @@ const TOUCH: [Hint; 6] = [
 ];
 
 /// The strip's hints, in order, for the input kind, the world, whether this is a Mac
-/// (`crate::flight_input::platform_is_mac`) and the key set. `Leave` shows only in a region.
+/// (`crate::flight_input::platform_is_mac`) and the key set. `Leave` shows only in a region. On
+/// and under the water the keys that dive and come up say so.
 pub fn hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint> {
+    let mut row = air_hints(kind, world, mac, keys);
+    if world == World::Underwater {
+        // Nothing to fly to from down there.
+        row.retain(|h| h.word != FLY_TO.word);
+    }
+    for hint in &mut row {
+        hint.word = match (world, hint.word) {
+            (World::OnWater, "Climb") => "Climb/dive",
+            (World::OnWater, "Down") => "Dive",
+            (World::Underwater, "Climb") => "Rise/sink",
+            (World::Underwater, "Leave") => "Surface",
+            (_, word) => word,
+        };
+    }
+    row
+}
+
+/// The hints as they read in the air.
+fn air_hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint> {
     match (kind, keys) {
         (InputKind::Touch, _) => TOUCH.to_vec(),
         (InputKind::Keyboard, KeySet::Minecraft { mouse_grabbed }) => {
@@ -144,9 +168,9 @@ pub fn hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
 /// The world's own key: `Leave` in a region, `Borders` on the globe.
 fn last_hint(world: World, mac: bool) -> Hint {
     match (world, mac) {
-        (World::Region, true) => LEAVE_MAC,
-        (World::Region, false) => LEAVE_OTHER,
         (World::Globe, _) => BORDERS,
+        (_, true) => LEAVE_MAC,
+        (_, false) => LEAVE_OTHER,
     }
 }
 
@@ -226,6 +250,30 @@ mod tests {
             row[..9],
             hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic)[..9]
         );
+    }
+
+    #[test]
+    fn the_rows_on_and_under_the_water_name_the_dive() {
+        let row = |world, keys| words(&hints(InputKind::Keyboard, world, false, keys));
+        let classic = row(World::OnWater, KeySet::Classic);
+        assert_eq!(classic.iter().filter(|w| **w == "Climb/dive").count(), 2);
+        let grabbed = KeySet::Minecraft {
+            mouse_grabbed: true,
+        };
+        assert!(row(World::OnWater, grabbed).contains(&"Dive"));
+        for keys in [KeySet::Classic, grabbed] {
+            let under = row(World::Underwater, keys);
+            assert!(!under.contains(&"Fly to") && !under.contains(&"Climb"));
+            assert!(under.contains(&"Rise/sink"));
+            assert_eq!(under.last(), Some(&"Surface"));
+        }
+        let touch = words(&hints(
+            InputKind::Touch,
+            World::OnWater,
+            false,
+            KeySet::Classic,
+        ));
+        assert!(touch.contains(&"Climb/dive"));
     }
 
     #[test]

@@ -16,6 +16,7 @@ use bevy::prelude::*;
 use bevy::ui::{CalculatedClip, UiGlobalTransform};
 use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow, WindowFocused};
 
+use crate::application::dive::DiveState;
 use crate::application::flight::{LOOK_RADIANS_PER_PX, MAX_STEP_S};
 use crate::application::navigation::{NavPhase, Navigation};
 use crate::application::schedule::{FlySystems, GlobeFlightSystems, NavigationSystems};
@@ -100,6 +101,10 @@ pub struct FlightIntent {
     pub look_delta: Vec2,
     pub scroll_lines: f64,
     pub leave: bool,
+    /// Which way the climb is being asked for right now, by any control: 1 up, −1 down, 0 not.
+    /// Unlike the climb itself, which a throttle keeps after its keys are let go and a floor
+    /// stops while they are still held.
+    pub climb_held: f32,
 }
 
 impl FlightIntent {
@@ -288,9 +293,18 @@ struct Asked {
     look_delta: Vec2,
     scroll_lines: f64,
     leave: bool,
+    /// [`FlightIntent::climb_held`].
+    climb_held: f32,
     /// Where to pick a flight to a place, if anywhere.
     pick_at: Option<Vec2>,
 }
+
+/// What decides which keys and drags steer, and whether a nymph is steered.
+type Steering<'w> = (
+    Option<Res<'w, ControlScheme>>,
+    Option<Res<'w, MouseGrab>>,
+    Option<Res<'w, DiveState>>,
+);
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn gather_intent(
@@ -304,7 +318,7 @@ fn gather_intent(
     mut state: Local<InputState>,
     mut throttles: ResMut<Throttles>,
     limits: Res<ThrottleLimits>,
-    (scheme, grab): (Option<Res<ControlScheme>>, Option<Res<MouseGrab>>),
+    (scheme, grab, dive): Steering,
     mut output: ResMut<FlightIntent>,
 ) {
     let no_keys = ButtonInput::<KeyCode>::default();
@@ -319,6 +333,11 @@ fn gather_intent(
         &no_keys,
     );
     let mut asked = decide_intent(&mut state, &frame, *throttles, *limits);
+    // Under the water there is no flight to a place: what is on screen lies in the murk.
+    if dive.is_some_and(|d| d.holds_navigation()) {
+        state.destination = None;
+        asked.pick_at = None;
+    }
     if let Some(position) = asked.pick_at {
         state.destination = target_world.pick(frame.view, position);
         if state.destination.is_some() {
@@ -574,6 +593,10 @@ fn decide_intent(
         look_delta,
         scroll_lines,
         leave,
+        climb_held: [keys_active.climb, travel_s.y, -scroll_lines as f32]
+            .into_iter()
+            .find(|c| *c != 0.0)
+            .map_or(0.0, f32::signum),
         pick_at: (can_target && !interrupted)
             .then(|| f.touch.double_tap.or(f.double_click))
             .flatten(),
@@ -594,6 +617,7 @@ fn finish_intent(
         look_delta,
         scroll_lines,
         leave,
+        climb_held,
         ..
     } = asked;
     if f.minecraft {
@@ -618,6 +642,7 @@ fn finish_intent(
             look_delta,
             scroll_lines,
             leave,
+            climb_held,
         },
     )
 }

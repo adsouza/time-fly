@@ -170,7 +170,11 @@ CORE_LOG = re.compile(r"\b(?:(?:tracing|log|bevy::log)::)?(?:trace|debug|info|wa
 WRITERS = {
     "FlyPlacements": {"application/placement.rs"},
     "GlobeTime": {"time.rs"},
-    "FlyState": {"application/placement.rs", "fly_camera/mod.rs"},
+    "FlyState": {"application/placement.rs", "fly_camera/mod.rs", "fly_camera/swim.rs"},
+    # The dive under the water and back, stepped before the fly's own step.
+    "DiveState": {"fly_camera/swim.rs"},
+    # The sea ice as drawn, which the dive keeps clear of.
+    "IceFloes": {"boulders/ice.rs"},
     "GlobeFlightState": {"application/placement.rs", "globe_flight.rs"},
     # Navigation owns its state; the slider sends `TimeSelectionRequested`.
     "Navigation": {"navigation/mod.rs"},
@@ -208,7 +212,7 @@ WRITERS = {
     "HydroCache": {"hydro/job.rs", "hydro/mod.rs"},
     "ClimateGridCache": {"hydro/climate.rs", "hydro/job.rs"},
     # Each world updates throttle bounds while it flies the creature.
-    "ThrottleLimits": {"fly_camera/mod.rs", "globe_flight.rs"},
+    "ThrottleLimits": {"fly_camera/mod.rs", "fly_camera/swim.rs", "globe_flight.rs"},
     # Headless replay and simulation traces.
     "ReplayTrace": {"session/snapshot.rs", "region/job.rs"},
     "SimulationTrace": {"fly_camera/mod.rs", "globe_flight.rs", "navigation/mod.rs"},
@@ -228,9 +232,9 @@ WRITERS = {
     # The keys and pointer set the fly's intent; navigation clears it across a swap; the journey
     # bench scripts it.
     "FlightIntent": {"flight_input/mod.rs", "navigation/mod.rs", "bench/journey/mod.rs"},
-    # Navigation switches views and raises cloud cover during a swap.
+    # Navigation switches views and raises cloud cover during a swap; the dive raises it as froth.
     "TerrainSettings": {"terrain/mod.rs", "navigation/mod.rs"},
-    "CloudDensity": {"application/view.rs", "navigation/mod.rs"},
+    "CloudDensity": {"application/view.rs", "fly_camera/swim.rs", "navigation/mod.rs"},
     "NearObstacles": {"plants/obstacles.rs"},
     "GlobeRenderStatus": {"globe/mod.rs"},
     "DrawnRegion": {"terrain/mod.rs"},
@@ -266,7 +270,7 @@ ADAPTERS = ("asset_retry", "data", "downloads", "geolocation", "grid_load", "hyd
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature",
                 "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "terrain",
-                "textures", "ui", "volcano", "voxel", "warmup", "water", "wildlife")
+                "textures", "ui", "underwater", "volcano", "voxel", "warmup", "water", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)

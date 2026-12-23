@@ -147,9 +147,9 @@ const HIND_WING: WingShape = WingShape {
     ],
 };
 
-/// One part of the dragonfly, as plain vertex arrays.
+/// One part of the dragonfly or its nymph, as plain vertex arrays.
 #[derive(Default)]
-struct Part {
+pub(super) struct Part {
     positions: Vec<[f32; 3]>,
     normals: Vec<[f32; 3]>,
     uvs: Vec<[f32; 2]>,
@@ -159,8 +159,13 @@ struct Part {
 }
 
 impl Part {
+    /// How many vertices it has.
+    pub(super) fn len(&self) -> u32 {
+        self.positions.len() as u32
+    }
+
     /// Adds a body vertex.
-    fn body_vertex(&mut self, position: Vec3, normal: Vec3, color: Vec3) -> u32 {
+    pub(super) fn body_vertex(&mut self, position: Vec3, normal: Vec3, color: Vec3) -> u32 {
         let index = self.positions.len() as u32;
         self.positions.push(position.into());
         self.normals.push(normal.normalize_or(Vec3::Y).into());
@@ -184,7 +189,38 @@ impl Part {
         }
     }
 
-    fn mesh(self) -> Mesh {
+    /// A tube ([`Part::tube`]) with a fan over its first and last rings.
+    pub(super) fn closed_tube(&mut self, first: u32, rings: u32, sides: u32) {
+        self.tube(first, rings, sides);
+        let at = |ring: u32, k: u32| first + ring * sides + k;
+        let last = rings - 1;
+        for k in 1..sides - 1 {
+            self.indices.extend([at(0, 0), at(0, k + 1), at(0, k)]);
+            self.indices
+                .extend([at(last, 0), at(last, k), at(last, k + 1)]);
+        }
+    }
+
+    /// An ellipsoid of `radii` at `centre`, coloured by its normal. Its rings run pole to pole
+    /// along `z` (the poles' triangles have no area).
+    pub(super) fn ellipsoid(&mut self, centre: Vec3, radii: Vec3, colour: impl Fn(Vec3) -> Vec3) {
+        let first = self.len();
+        // Rings from the front pole (−z) to the back one, so the tube's winding faces out.
+        for ring in 0..=EYE_RINGS {
+            let polar = ring as f32 / EYE_RINGS as f32 * core::f32::consts::PI;
+            let (sp, cp) = polar.sin_cos();
+            for k in 0..EYE_SEGMENTS {
+                let a = k as f32 / EYE_SEGMENTS as f32 * core::f32::consts::TAU;
+                let (s, c) = a.sin_cos();
+                let on = Vec3::new(sp * c, sp * s, -cp);
+                let n = (on / radii).normalize();
+                self.body_vertex(centre + on * radii, n, colour(n));
+            }
+        }
+        self.tube(first, EYE_RINGS + 1, EYE_SEGMENTS);
+    }
+
+    pub(super) fn mesh(self) -> Mesh {
         Mesh::new(
             PrimitiveTopology::TriangleList,
             RenderAssetUsages::default(),
@@ -255,42 +291,27 @@ fn trunk(part: &mut Part) {
             );
         }
     }
-    let n = rings.len() as u32;
-    part.tube(first, n, BODY_SIDES);
-    // Caps: a fan over the head's and the tail's rings.
-    let at = |ring: u32, k: u32| first + ring * BODY_SIDES + k;
-    for k in 1..BODY_SIDES - 1 {
-        part.indices.extend([at(0, 0), at(0, k + 1), at(0, k)]);
-        part.indices
-            .extend([at(n - 1, 0), at(n - 1, k), at(n - 1, k + 1)]);
-    }
+    part.closed_tube(first, rings.len() as u32, BODY_SIDES);
 }
 
 /// A compound eye: a sphere of [`EYE_RADIUS`] at `centre`, deep blue-green, a little paler on
-/// top. Its rings run pole to pole along `z` (the poles' triangles have no area).
+/// top.
 fn eye(part: &mut Part, centre: Vec3) {
-    let first = part.positions.len() as u32;
     let colour = Vec3::new(0.04, 0.30, 0.38);
-    // Rings from the front pole (−z) to the back one, so the tube's winding faces out.
-    for ring in 0..=EYE_RINGS {
-        let polar = ring as f32 / EYE_RINGS as f32 * core::f32::consts::PI;
-        let (sp, cp) = polar.sin_cos();
-        for k in 0..EYE_SEGMENTS {
-            let a = k as f32 / EYE_SEGMENTS as f32 * core::f32::consts::TAU;
-            let (s, c) = a.sin_cos();
-            let n = Vec3::new(sp * c, sp * s, -cp);
-            part.body_vertex(centre + n * EYE_RADIUS, n, colour * (0.85 + 0.15 * n.y));
-        }
-    }
-    part.tube(first, EYE_RINGS + 1, EYE_SEGMENTS);
+    part.ellipsoid(centre, Vec3::splat(EYE_RADIUS), |n| {
+        colour * (0.85 + 0.15 * n.y)
+    });
 }
 
-/// A leg: a three-sided tube through `points` (hip, knee, foot) with [`LEG_RADII`], dark, its
-/// ends capped.
+/// A dragonfly's leg: a dark [`limb`] through the hip, the knee and the foot.
 fn leg(part: &mut Part, points: [Vec3; 3]) {
+    limb(part, points, LEG_RADII, Vec3::new(0.02, 0.018, 0.012));
+}
+
+/// A three-sided tube through `points`, `radii` thick at each, its ends capped.
+pub(super) fn limb(part: &mut Part, points: [Vec3; 3], radii: [f32; 3], colour: Vec3) {
     const SIDES: u32 = 3;
-    let first = part.positions.len() as u32;
-    let colour = Vec3::new(0.02, 0.018, 0.012);
+    let first = part.len();
     for (i, &p) in points.iter().enumerate() {
         let along = match i {
             0 => points[1] - points[0],
@@ -306,13 +327,10 @@ fn leg(part: &mut Part, points: [Vec3; 3]) {
             let a = k as f32 / SIDES as f32 * core::f32::consts::TAU;
             let (s, c) = a.sin_cos();
             let n = side * c + up * s;
-            part.body_vertex(p + n * LEG_RADII[i], n, colour);
+            part.body_vertex(p + n * radii[i], n, colour);
         }
     }
-    part.tube(first, 3, SIDES);
-    let last = first + 2 * SIDES;
-    part.indices.extend([first, first + 2, first + 1]);
-    part.indices.extend([last, last + 1, last + 2]);
+    part.closed_tube(first, 3, SIDES);
 }
 
 /// The body: the trunk, the eyes and the legs, each its own piece.

@@ -126,6 +126,19 @@ pub fn add_noise_shader(shaders: &mut Assets<Shader>) {
     let _ = shaders.insert(NOISE_SHADER.id(), noise);
 }
 
+/// The WESL module a lit material reads the camera's daylight from (`package::daylight`).
+pub const DAYLIGHT_SHADER: Handle<Shader> = uuid_handle!("b3a4e0d2-5a0c-4a52-9f0e-7c61d2a85e37");
+
+/// Adds the shared daylight module (`daylight.wesl`), which every material with a shade floor
+/// imports. Idempotent, like [`add_noise_shader`].
+pub fn add_daylight_shader(shaders: &mut Assets<Shader>) {
+    let daylight = Shader::from_wesl(
+        include_str!("../../assets/shaders/daylight.wesl"),
+        "embedded://timefly/daylight.wesl",
+    );
+    let _ = shaders.insert(DAYLIGHT_SHADER.id(), daylight);
+}
+
 /// A full-screen triangle in clip space, for the bridge composite.
 pub fn fullscreen_triangle() -> Mesh {
     Mesh::new(

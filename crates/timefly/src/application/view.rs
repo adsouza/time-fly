@@ -2,7 +2,7 @@
 //! to show. The active region can change before the drawn region does.
 use std::sync::Arc;
 
-use bevy::math::DVec3;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use timefly_core::flight::obstacles::Obstacle;
@@ -79,6 +79,11 @@ impl Underground {
         this.is_some_and(|u| u.0.contains(p))
     }
 }
+
+/// The sea ice drawn round the fly, each floe's middle (region-local, m) and radius (m): the
+/// nymph never goes under it.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct IceFloes(pub Vec<(DVec2, f64)>);
 
 /// The system that rebuilds [`NearObstacles`]: after navigation has placed the fly, before
 /// the fly steps.

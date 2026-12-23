@@ -31,6 +31,8 @@
 //! - **The cloud.** The transition cloud (`crate::cloud`) draws in the region camera too, at
 //!   density 0 here (it outputs nothing), so a snapshot change never waits on its pipeline
 //!   while the views must be covered.
+//! - **Under the water.** The surface seen from below and the specks (`crate::underwater`) are
+//!   first drawn as the froth of a dive opens, so both of their pipelines are warmed too.
 //! - **The dragonfly.** The region camera draws the fly (`crate::creature`), so a stand-in fly
 //!   (one `dragonfly_mesh`, drawn with the body's opaque material and the wings' blended one)
 //!   warms both of its pipelines; in Chrome they would otherwise compile through Tint on the
@@ -91,6 +93,7 @@ use crate::terrain::view::{REGION_SKY, region_camera_parts, region_sun, region_s
 use crate::terrain::{
     TerrainOptions, grid_mesh, ground_paint, look_for, patch_buffer, upload_fields,
 };
+use crate::underwater::{UnderwaterMaterial, UnderwaterPart, surface_mesh};
 use crate::water::{WaterMaterial, water_look, water_material};
 use tracing::instrument;
 
@@ -240,6 +243,7 @@ struct WarmupAssets<'w> {
     water: ResMut<'w, Assets<WaterMaterial>>,
     sky: ResMut<'w, Assets<SkyMaterial>>,
     cloud: ResMut<'w, Assets<CloudMaterial>>,
+    underwater: ResMut<'w, Assets<UnderwaterMaterial>>,
     fly: ResMut<'w, Assets<DragonflyMaterial>>,
     scatter: ResMut<'w, Assets<ScatterMaterial>>,
     plant: ResMut<'w, Assets<PlantMaterial>>,
@@ -313,6 +317,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         water: water_m,
         sky: sky_m,
         cloud: cloud_m,
+        underwater: underwater_m,
         fly: fly_m,
         scatter: scatter_m,
         plant: plant_m,
@@ -372,6 +377,23 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
             ..default()
         },
     });
+    // The parts under the water share a layout, not a pipeline: one is opaque, one blended.
+    let under_mesh = meshes.add(surface_mesh());
+    let mut under = |name: &'static str, part: UnderwaterPart| {
+        (
+            Name::new(name),
+            Mesh3d(under_mesh.clone()),
+            MeshMaterial3d(underwater_m.add(UnderwaterMaterial::unseen(part))),
+            Transform::IDENTITY,
+            NoFrustumCulling,
+            NotShadowCaster,
+            layer.clone(),
+        )
+    };
+    let under = [
+        under("Warm-up water from below", UnderwaterPart::Surface),
+        under("Warm-up specks in the water", UnderwaterPart::Specks),
+    ];
     // The fly's vertex layout (with the wing attribute) for both of its materials.
     let fly_mesh = meshes.add(dragonfly_mesh());
     let fly = |name: &'static str, material: Handle<DragonflyMaterial>| {
@@ -512,6 +534,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         commands.spawn(field_boulder).id(),
         commands.spawn(collar).id(),
     ];
+    entities.extend(under.map(|p| commands.spawn(p).id()));
     entities.extend(plants.map(|p| commands.spawn(p).id()));
     entities.extend([camera, sun]);
     RegionWarmup {
@@ -615,6 +638,7 @@ mod tests {
             .init_asset::<WaterMaterial>()
             .init_asset::<SkyMaterial>()
             .init_asset::<CloudMaterial>()
+            .init_asset::<UnderwaterMaterial>()
             .init_asset::<DragonflyMaterial>()
             .init_asset::<ScatterMaterial>()
             .init_asset::<PlantMaterial>()
@@ -623,7 +647,7 @@ mod tests {
         app
     }
 
-    fn asset_counts(app: &App) -> [usize; 10] {
+    fn asset_counts(app: &App) -> [usize; 11] {
         let w = app.world();
         [
             w.resource::<Assets<Image>>().len(),
@@ -633,6 +657,7 @@ mod tests {
             w.resource::<Assets<WaterMaterial>>().len(),
             w.resource::<Assets<SkyMaterial>>().len(),
             w.resource::<Assets<CloudMaterial>>().len(),
+            w.resource::<Assets<UnderwaterMaterial>>().len(),
             w.resource::<Assets<DragonflyMaterial>>().len(),
             w.resource::<Assets<ScatterMaterial>>().len(),
             w.resource::<Assets<PlantMaterial>>().len(),
@@ -645,23 +670,23 @@ mod tests {
         let mut app = warmup_app();
         app.update();
         assert!(app.world().get_resource::<RegionWarmup>().is_none());
-        assert_eq!(asset_counts(&app), [0; 10]);
+        assert_eq!(asset_counts(&app), [0; 11]);
 
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 14);
+        assert_eq!(entities.len(), 16);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
         // Fourteen textures (six height, surface and ecology fields, the land use, the two water
-        // fields the sea binds, the palette, the ground's three saved ones, the 1 x 1 target), seven meshes (the quad, the terrain's quad
-        // without holes, the dragonfly, a boulder, a fine field boulder, a foam collar and a plant card), three buffers
+        // fields the sea binds, the palette, the ground's three saved ones, the 1 x 1 target), eight meshes (the quad, the terrain's quad
+        // without holes, the water's surface from below, the dragonfly, a boulder, a fine field boulder, a foam collar and a plant card), three buffers
         // (patches, railway cuts and volcanic features), one of
-        // each material, the transition cloud's included (M3 Task 5), the dragonfly's body and
+        // each material, the transition cloud's included (M3 Task 5), the two under the water, the dragonfly's body and
         // wing materials (final review), the boulders', the field boulders' and the collars'
         // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
         // 7), over the same palette.
-        assert_eq!(asset_counts(&app), [14, 7, 3, 1, 1, 1, 1, 2, 3, 2]);
+        assert_eq!(asset_counts(&app), [14, 8, 3, 1, 1, 1, 1, 2, 2, 3, 2]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.
@@ -725,7 +750,7 @@ mod tests {
         for e in entities {
             assert!(app.world().get_entity(e).is_err());
         }
-        assert_eq!(asset_counts(&app), [0; 10]);
+        assert_eq!(asset_counts(&app), [0; 11]);
         // Never again.
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();

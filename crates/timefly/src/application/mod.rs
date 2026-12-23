@@ -1,6 +1,7 @@
 //! Application state and operations shared by flight, navigation, persistence and presentation.
 //! It is the bottom of the state layer: regions, input, the flights, navigation and the session
 //! import it, and it imports none of them.
+pub mod dive;
 pub mod flight;
 pub mod navigation;
 pub mod placement;

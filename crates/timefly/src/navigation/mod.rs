@@ -64,6 +64,7 @@ use timefly_core::globe::{
 use timefly_core::surface::{FrameSelection, Timeline};
 use tracing::instrument;
 
+use crate::application::dive::DiveState;
 pub use crate::application::navigation::Navigation;
 use crate::application::placement::{Arrival, FlyPlacements, FlyPlacer};
 pub use crate::application::schedule::NavigationSystems;
@@ -707,6 +708,7 @@ struct NavWorld<'w> {
     hydro_settings: Option<Res<'w, crate::hydro::HydroSettings>>,
     provenance: Option<Res<'w, crate::region::RegionProvenance>>,
     held_camera: Option<Res<'w, HeldCamera>>,
+    dive: Option<Res<'w, DiveState>>,
     resume: Option<Res<'w, ResumeDescent>>,
     region_state: Res<'w, State<RegionState>>,
     globe: Option<Res<'w, GlobeData>>,
@@ -721,6 +723,12 @@ struct NavWorld<'w> {
 }
 
 impl NavWorld<'_> {
+    /// Whether the fly is under the water, or on its way: a hop, a climb to the globe and
+    /// another year all wait until it is back in the air.
+    fn diving(&self) -> bool {
+        self.dive.as_ref().is_some_and(|d| d.holds_navigation())
+    }
+
     fn water_observation(&self, time: YearsBp) -> timefly_flow::navigate::WaterObservation {
         let generated = self
             .provenance
@@ -796,14 +804,11 @@ fn navigate(
     let ground_m = shown_grid.map_or(0.0, |g| surface_m(g, p.x, p.z));
 
     // The slider waits during a transition: a change since last frame is queued and put back.
-    let (held, slider) = hold_slider(nav.phase.holds_time(), time.years(), nav.slider);
+    // It waits under the water too: the nymph comes up first, then the year changes.
+    let holding = nav.phase.holds_time() || world.diving();
+    let (held, slider) = hold_slider(holding, time.years(), nav.slider);
     if let Some(trace) = trace.as_deref_mut() {
-        trace.time(
-            nav.phase.holds_time(),
-            time.years(),
-            nav.slider,
-            (held, slider),
-        );
+        trace.time(holding, time.years(), nav.slider, (held, slider));
     }
     time.set(held, TimeChangeCause::Held);
     nav.slider = slider;
@@ -889,7 +894,7 @@ fn navigate(
             .as_deref()
             .is_some_and(|scene| scene.holds_cloud),
         resuming: world.resume.is_some(),
-        held_camera: world.held_camera.is_some(),
+        held_camera: world.held_camera.is_some() || world.diving(),
         region_fly: shown_frame.map(|frame| {
             fly_on_globe(
                 &frame,
@@ -932,16 +937,12 @@ fn navigate(
     }
     nav.phase = phase;
     // Entering a transition holds the time it starts at; leaving one applies a queued change.
-    let (shown_time, slider) = hold_slider(phase.holds_time(), time.years(), nav.slider);
+    let holding = phase.holds_time() || world.diving();
+    let (shown_time, slider) = hold_slider(holding, time.years(), nav.slider);
     let hold = timefly_flow::navigate::hold_terrain(phase);
     if let Some(mut trace) = trace {
         trace.terrain(before, water, refresh, phase, hold);
-        trace.time(
-            phase.holds_time(),
-            time.years(),
-            nav.slider,
-            (shown_time, slider),
-        );
+        trace.time(holding, time.years(), nav.slider, (shown_time, slider));
     }
     time.set(shown_time, TimeChangeCause::Held);
     nav.slider = slider;

@@ -1,6 +1,10 @@
 //! Camera pose, spring arm, smoothing and presentation of the flying creature.
 
+use super::swim::{SWIM_CHASE_M, keep_eye_in_water, water_chase_pose};
 use super::*;
+use crate::application::dive::Waters;
+use crate::application::view::IceFloes;
+use timefly_core::flight::dive::SWIM_MPS;
 use timefly_core::flight::landing::{LandingRig, landing_rig};
 use timefly_core::flight::obstacles::sweep_share;
 
@@ -162,7 +166,7 @@ pub fn region_chase_pose_rigged(
 /// `room(reach)` is how far (m) the eye
 /// may sink below the fly, looked for as far as `reach`: the eye first comes nearer to keep to it
 /// (to [`INDOOR_NEAREST_M`]), then stays higher.
-fn look_up_rig(
+pub(super) fn look_up_rig(
     look_deg: f64,
     far: f64,
     elevation_deg: f64,
@@ -325,6 +329,8 @@ pub(crate) struct FlyChase {
     flourish: FlyFlourish,
     /// The eased eye placement for the landing spot (`None` until it first moves).
     rig: Option<LandingRig>,
+    /// Whether it follows the nymph under the water.
+    under: bool,
 }
 
 impl FlyChase {
@@ -334,6 +340,108 @@ impl FlyChase {
         *self = FlyChase::default();
     }
 }
+
+/// The camera's pose this frame and what the fly's drawn motion is measured against.
+struct Followed {
+    shown: ChasePose,
+    /// The fly's height over what is under it (m), for its drawn size.
+    agl: f64,
+    /// The speed (m/s) the climb controls moved it at last frame.
+    climb_mps: f32,
+}
+
+impl FlyChase {
+    /// Follows the fly over `ground`: smoothed, cut in where a trunk or a boulder stands between,
+    /// and clear of the ground.
+    fn follow_fly(
+        &mut self,
+        fly: &FlyState,
+        ground: impl Fn(f64, f64) -> f64,
+        landing: Option<&LandingSpot>,
+        obstacles: &[Obstacle],
+        dt: f64,
+    ) -> Followed {
+        let wanted = wanted_landing_rig(fly, landing, &ground);
+        let ease = 1.0 - (-dt / LANDING_RIG_EASE_S).exp();
+        let rig = self.rig.map_or(wanted, |held| LandingRig {
+            elevation_deg: held.elevation_deg + (wanted.elevation_deg - held.elevation_deg) * ease,
+            pull: held.pull + (wanted.pull - held.pull) * ease,
+        });
+        self.rig = Some(rig);
+        let want = region_chase_pose_rigged(fly, &ground, Some(rig), obstacles);
+
+        // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders
+        // from between the camera and the fly (ruling R11-1), and the result is lifted again, so
+        // the glide never dips into the ground (cut again if the lift put a trunk in the way).
+        let fly_m = fly.pos_m;
+        let agl = fly_m.y - ground(fly_m.x, fly_m.z);
+        let (eye, target) =
+            self.glide
+                .follow(fly_m, &want, chase_distance_m(agl), DQuat::IDENTITY, dt);
+        let (eye, target) = self.arm.follow(fly_m, eye, target, obstacles, dt);
+        let lifted = lift_above_ground(
+            ChasePose {
+                eye,
+                target,
+                up: DVec3::Y,
+            },
+            |e| ground(e.x, e.z),
+            CHASE_CLEARANCE_M,
+        );
+        let (eye, target) = self.arm.cut(fly_m, lifted.eye, lifted.target, obstacles);
+        Followed {
+            shown: ChasePose {
+                eye,
+                target,
+                up: DVec3::Y,
+            },
+            agl,
+            // Against the speed the climb keys flew at from last frame's height.
+            climb_mps: fly_speed(self.last.map_or(agl, |last| {
+                last.pos_m.y - ground(last.pos_m.x, last.pos_m.z)
+            }) as f32),
+        }
+    }
+
+    /// Follows the nymph through `waters`, the same way, between the bed and the surface.
+    fn follow_nymph(
+        &mut self,
+        fly: &FlyState,
+        waters: &Waters,
+        obstacles: &[Obstacle],
+        dt: f64,
+    ) -> Followed {
+        let fly_m = fly.pos_m;
+        let want = water_chase_pose(fly, waters);
+        let (eye, target) = self
+            .glide
+            .follow(fly_m, &want, SWIM_CHASE_M, DQuat::IDENTITY, dt);
+        let (eye, target) = self.arm.follow(fly_m, eye, target, obstacles, dt);
+        let pose = ChasePose {
+            eye,
+            target,
+            up: DVec3::Y,
+        };
+        Followed {
+            shown: keep_eye_in_water(fly_m, pose, waters),
+            agl: 0.0,
+            climb_mps: SWIM_MPS as f32,
+        }
+    }
+}
+
+/// Whether a region's fly writes this altitude.
+fn regions(altitude: Altitude) -> bool {
+    matches!(altitude, Altitude::Metres(_) | Altitude::Depth(_))
+}
+
+/// What keeps the camera clear of things: what is near, a mine's roof, the water and its ice.
+type Surroundings<'w> = (
+    Option<Res<'w, NearObstacles>>,
+    Option<Res<'w, Underground>>,
+    Option<Res<'w, DiveState>>,
+    Option<Res<'w, IceFloes>>,
+);
 
 /// Places the region camera behind and above [`FlyState`] (smoothed, and always clear of the
 /// ground) and writes the dragonfly's [`FlyPose`] and the overlay's [`FlyAltitude`]. The pose is
@@ -348,7 +456,7 @@ pub(crate) fn apply_fly(
     mut chase: ResMut<FlyChase>,
     mut pose: ResMut<FlyPose>,
     mut altitude: ResMut<FlyAltitude>,
-    (near, underground): (Option<Res<NearObstacles>>, Option<Res<Underground>>),
+    (near, underground, dive, floes): Surroundings,
     landing: Option<Res<LandingSpot>>,
     mut cameras: Query<(&mut Transform, &Camera, Option<&mut Projection>)>,
 ) {
@@ -360,51 +468,35 @@ pub(crate) fn apply_fly(
         chase.arm = ChaseArm::default();
         chase.last = None;
         chase.rig = None;
-        if matches!(altitude.0, Some(Altitude::Metres(_))) {
+        if altitude.0.is_some_and(regions) {
             altitude.0 = None;
         }
         return;
     };
     let grid = &scene.grid;
-    let settings = scene.settings;
-    let ground = Underground::floor_from(underground.as_deref(), fly.pos_m, |x, z| {
-        flight_surface_m(grid, &settings, x, z)
-    });
     let dt = time.delta_secs_f64();
-    let wanted = wanted_landing_rig(&fly, landing.as_deref(), &ground);
-    let ease = 1.0 - (-dt / LANDING_RIG_EASE_S).exp();
-    let rig = chase.rig.map_or(wanted, |held| LandingRig {
-        elevation_deg: held.elevation_deg + (wanted.elevation_deg - held.elevation_deg) * ease,
-        pull: held.pull + (wanted.pull - held.pull) * ease,
-    });
-    chase.rig = Some(rig);
-    let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
-    let want = region_chase_pose_rigged(&fly, &ground, Some(rig), obstacles);
-
-    // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders
-    // from between the camera and the fly (ruling R11-1), and the result is lifted again, so
-    // the glide never dips into the ground (cut again if the lift put a trunk in the way).
     let fly_m = fly.pos_m;
-    let agl = fly_m.y - ground(fly_m.x, fly_m.z);
-    let (eye, target) =
-        chase
-            .glide
-            .follow(fly_m, &want, chase_distance_m(agl), DQuat::IDENTITY, dt);
-    let (eye, target) = chase.arm.follow(fly_m, eye, target, obstacles, dt);
-    let lifted = lift_above_ground(
-        ChasePose {
-            eye,
-            target,
-            up: DVec3::Y,
-        },
-        |e| ground(e.x, e.z),
-        CHASE_CLEARANCE_M,
-    );
-    let (eye, target) = chase.arm.cut(fly_m, lifted.eye, lifted.target, obstacles);
-    let shown = ChasePose {
-        eye,
-        target,
-        up: DVec3::Y,
+    let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
+    let under = dive.as_deref().and_then(DiveState::view);
+    if chase.under != under.is_some() {
+        // Through the surface, under the froth: the camera starts afresh on the other side.
+        *chase = FlyChase {
+            under: under.is_some(),
+            ..default()
+        };
+    }
+    let Followed {
+        shown,
+        agl,
+        climb_mps,
+    } = if under.is_some() {
+        let waters = Waters::new(grid, floes.as_deref(), fly_m.xz());
+        chase.follow_nymph(&fly, &waters, obstacles, dt)
+    } else {
+        let ground = Underground::floor_from(underground.as_deref(), fly_m, |x, z| {
+            flight_surface_m(grid, &scene.settings, x, z)
+        });
+        chase.follow_fly(&fly, &ground, landing.as_deref(), obstacles, dt)
     };
     // The near plane follows the eye's distance to the fly (reverse-Z makes a small one cheap).
     let near_m = region_near_m((shown.eye - fly_m).length());
@@ -435,15 +527,11 @@ pub(crate) fn apply_fly(
     // `FlyState`).
     let dt_s = time.delta_secs();
     let turn = match chase.last {
-        Some(last) if dt_s > 0.0 => {
-            // Against the speed the climb keys flew at from last frame's height.
-            let full = fly_speed((last.pos_m.y - ground(last.pos_m.x, last.pos_m.z)) as f32);
-            FlyTurn {
-                yaw_rate: (fly.yaw - last.yaw) / dt_s,
-                climb: (fly.pos_m.y - last.pos_m.y) as f32 / dt_s / full,
-                idle: last == *fly,
-            }
-        }
+        Some(last) if dt_s > 0.0 => FlyTurn {
+            yaw_rate: (fly.yaw - last.yaw) / dt_s,
+            climb: (fly.pos_m.y - last.pos_m.y) as f32 / dt_s / climb_mps,
+            idle: last == *fly,
+        },
         Some(last) => FlyTurn {
             idle: last == *fly,
             ..default()
@@ -476,8 +564,10 @@ pub(crate) fn apply_fly(
 
     // The overlay shows the fly's altitude while the region is on screen.
     let reading = if camera_settings.is_active {
-        Some(Altitude::Metres(fly.pos_m.y as f32))
-    } else if matches!(altitude.0, Some(Altitude::Metres(_))) {
+        Some(under.map_or(Altitude::Metres(fly.pos_m.y as f32), |w| {
+            Altitude::Depth(w.depth_m as f32)
+        }))
+    } else if altitude.0.is_some_and(regions) {
         None
     } else {
         altitude.0

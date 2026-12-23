@@ -562,10 +562,9 @@ impl Plugin for ScatterPlugin {
             include_str!("../assets/shaders/scatter.wesl"),
             "embedded://timefly/scatter.wesl",
         );
-        let _ = app
-            .world_mut()
-            .resource_mut::<Assets<Shader>>()
-            .insert(SCATTER_SHADER.id(), shader);
+        let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
+        crate::scene::add_daylight_shader(&mut shaders);
+        let _ = shaders.insert(SCATTER_SHADER.id(), shader);
         crate::textures::add_natural_textures(app);
         app.add_plugins(MaterialPlugin::<ScatterMaterial>::default());
         add_scatter_systems(app);
@@ -1468,10 +1467,9 @@ mod tests {
             ]
         );
         // The shade floor applies after the lighting, to the jittered and wet-darkened colour.
-        assert!(
-            SCATTER_WESL
-                .contains("color = vec4<f32>(max(color.rgb, albedo * look.light.x), color.a);")
-        );
+        assert!(SCATTER_WESL.contains(
+            "color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), color.a);"
+        ));
     }
 
     #[test]

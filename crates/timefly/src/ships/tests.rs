@@ -734,7 +734,7 @@ fn polar_ice_detour_rejoins_lane_and_dense_pack_closes_it() {
         apron: field(APRON_SIZE_M),
         boulders: vec![],
     };
-    let rendered = crate::boulders::ice::field(&grid, IVec2::ZERO, 0.);
+    let (rendered, _) = crate::boulders::ice::field(&grid, IVec2::ZERO, 0.);
     let berg = rendered
         .iter()
         .filter(|i| i.shape(8) >= 4)

@@ -36,6 +36,7 @@ use super::position::{FlyPlace, ShotWorld};
 use super::slider::{IDLE_OPACITY, SliderRoot};
 use super::throttle::{Direction, chevron};
 use super::{FullScreenOverlay, GUTTER_PX, TEXT_COLOR};
+use crate::application::dive::DiveState;
 use crate::flight_input::{ControlScheme, MouseGrab};
 use crate::scene::fonts::FontRole;
 
@@ -222,6 +223,7 @@ struct StripInputs<'w, 's> {
     real: Option<Res<'w, Time<Real>>>,
     scheme: Option<Res<'w, ControlScheme>>,
     grab: Option<Res<'w, MouseGrab>>,
+    dive: Option<Res<'w, DiveState>>,
 }
 
 impl StripInputs<'_, '_> {
@@ -241,7 +243,11 @@ impl StripInputs<'_, '_> {
         }
         let world = match place.world {
             ShotWorld::Globe => World::Globe,
-            ShotWorld::Region => World::Region,
+            ShotWorld::Region => match self.dive.as_deref() {
+                Some(d) if d.submerged() => World::Underwater,
+                Some(d) if d.on_water => World::OnWater,
+                _ => World::Region,
+            },
         };
         let keys = match self.scheme.as_deref() {
             Some(ControlScheme::Minecraft) => KeySet::Minecraft {

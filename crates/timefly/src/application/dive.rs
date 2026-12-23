@@ -1,0 +1,144 @@
+//! Whether the fly is under the water, as a nymph ([`DiveState`]), and the water round it. The
+//! rules are the core's ([`timefly_core::flight::dive`]); the fly camera's systems step them and
+//! everything that draws or steers differently under water reads the result here.
+
+use bevy::math::DVec2;
+use bevy::prelude::*;
+use timefly_core::flight::dive::{Column, Dive, Murk, Swim, Water, daylight, murk};
+use timefly_core::hydrology::params::RIBBON_NONE_M;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::terrain::{LodSettings, WaterSample, blended_water};
+
+use super::flight::drawn_floor_m;
+use super::view::IceFloes;
+
+/// A floe keeps the nymph this far (m) from its edge: there is no diving under sea ice.
+const ICE_MARGIN_M: f64 = 4.0;
+/// Floes farther than this (m) from the fly are not looked at.
+const ICE_REACH_M: f64 = 60.0;
+/// The sea's surface is within this (m) of zero; a lake's is not.
+const SEA_LEVEL_SLACK_M: f32 = 0.05;
+
+/// The fly's side of the water's surface and, below it, its swimming and the water it is in.
+/// Written by the fly camera's dive step alone.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct DiveState {
+    pub dive: Dive,
+    pub swim: Swim,
+    /// Whether the fly is right on water it may dive into.
+    pub on_water: bool,
+    /// The water round the nymph; `None` in the air.
+    pub water: Option<WaterHere>,
+}
+
+impl DiveState {
+    /// Whether the world under the water is the one drawn and swum in.
+    pub fn submerged(&self) -> bool {
+        self.dive.submerged()
+    }
+
+    /// Whether navigation waits: a hop, a climb to the globe and another year are the air's.
+    pub fn holds_navigation(&self) -> bool {
+        !matches!(self.dive, Dive::Dry { .. })
+    }
+
+    /// The water's look for whatever draws under it.
+    pub fn view(&self) -> Option<WaterHere> {
+        self.water.filter(|_| self.submerged())
+    }
+}
+
+/// The water round the nymph.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WaterHere {
+    /// Its surface (m above sea level).
+    pub level_m: f64,
+    /// The nymph's depth below it (m).
+    pub depth_m: f64,
+    pub murk: Murk,
+}
+
+impl WaterHere {
+    pub fn new(column: Column, kind: Water, y_m: f64) -> WaterHere {
+        WaterHere {
+            level_m: column.level_m,
+            depth_m: (column.level_m - y_m).max(0.0),
+            murk: murk(kind, column.depth_m()),
+        }
+    }
+
+    /// The daylight that reaches the nymph, over that at the surface.
+    pub fn daylight(&self) -> f32 {
+        daylight(self.depth_m) as f32
+    }
+
+    /// The colour the water fades to in the distance (linear RGB).
+    pub fn fog_colour(&self) -> Vec3 {
+        Vec3::from_array(self.murk.colour) * self.daylight()
+    }
+}
+
+/// The water of a region the nymph can swim in, near the fly.
+pub struct Waters<'a> {
+    grid: &'a RegionGrid,
+    settings: LodSettings,
+    floes: Vec<(DVec2, f64)>,
+}
+
+impl<'a> Waters<'a> {
+    /// The region's water, but for the ice `floes` within reach of `near`.
+    pub fn new(grid: &'a RegionGrid, floes: Option<&IceFloes>, near: DVec2) -> Waters<'a> {
+        let floes = floes.map_or(&[][..], |f| &f.0);
+        Waters {
+            grid,
+            settings: LodSettings::region(),
+            floes: floes
+                .iter()
+                .filter(|(at, radius_m)| at.distance(near) < radius_m + ICE_REACH_M)
+                .copied()
+                .collect(),
+        }
+    }
+
+    fn sample(&self, p: DVec2) -> Option<WaterSample> {
+        let iced = |(at, radius_m): &(DVec2, f64)| at.distance(p) < radius_m + ICE_MARGIN_M;
+        if self.floes.iter().any(iced) {
+            return None;
+        }
+        Some(blended_water(self.grid, p.x, p.y))
+            .filter(|w| w.ribbon_m >= 0.0 && w.thickness_m > 0.0)
+    }
+
+    /// The water at `p`, from its drawn bed to its surface; `None` on dry ground and under ice.
+    pub fn column(&self, p: DVec2) -> Option<Column> {
+        let water = self.sample(p)?;
+        Some(Column {
+            bed_m: drawn_floor_m(self.grid, &self.settings, p.x, p.y),
+            level_m: f64::from(water.level_m),
+        })
+        .filter(|c| c.depth_m() > 0.0)
+    }
+
+    /// The level of the river whose channel holds `p`; `None` elsewhere.
+    pub fn river_level_m(&self, p: DVec2) -> Option<f64> {
+        self.sample(p)
+            .filter(|w| w.ribbon_m < river_ribbon_max_m())
+            .map(|w| f64::from(w.level_m))
+    }
+
+    /// The kind of water at `p` (the sea where there is none).
+    pub fn kind(&self, p: DVec2) -> Water {
+        match self.sample(p) {
+            Some(w) if w.ribbon_m < river_ribbon_max_m() => Water::River {
+                half_width_m: f64::from(w.half_width_m),
+            },
+            Some(w) if w.level_m.abs() > SEA_LEVEL_SLACK_M => Water::Lake,
+            _ => Water::Sea,
+        }
+    }
+}
+
+/// A ribbon at least this wide is standing water's "no river", as `maritime::drawn` reads it.
+fn river_ribbon_max_m() -> f32 {
+    (RIBBON_NONE_M / 2.0) as f32
+}

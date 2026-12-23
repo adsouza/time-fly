@@ -67,6 +67,8 @@ import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_ligh
 @if(!PREPASS_PIPELINE)
 import bevy_pbr::render::forward_io::VertexOutput;
 @if(!PREPASS_PIPELINE)
+import package::daylight::daylight_share;
+@if(!PREPASS_PIPELINE)
 import package::natural::{
     NaturalDetail, natural_fade, natural_lod, natural_planar, natural_tangent_normal,
     natural_texels,
@@ -574,7 +576,7 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     pbr_input.N = normalize(mix(pbr_input.N, vec3<f32>(0.0, 1.0, 0.0), far));
     pbr_input.world_normal = normalize(mix(pbr_input.world_normal, vec3<f32>(0.0, 1.0, 0.0), far));
     var color = apply_pbr_lighting(pbr_input);
-    color = vec4<f32>(max(color.rgb, albedo * look.light.x), color.a);
+    color = vec4<f32>(max(color.rgb, albedo * look.light.x * daylight_share()), color.a);
     var out: PlantFragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
     @if(!PLANT_PREPASSED)

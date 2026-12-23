@@ -24,6 +24,7 @@ import package::terrain_cdlod::{
     SURVEY_SHORE_TAG, TerrainBuffer, TerrainLook, TerrainParams, cdlod_vertex, fog_position,
     grid_index_of, origin_cells, to_local,
 };
+import package::daylight::{daylight_share, under_water};
 import package::natural::{
     NaturalDetail, natural_fade, natural_lod, natural_mix, natural_planar, natural_triplanar,
 };
@@ -236,8 +237,11 @@ fn ramp(l: f32, floor_level: f32, lift: f32) -> f32 {
 // Repaints PBR light: the ramp on the illumination, then a hue shift of shadowed light.
 // Snow (0..1) lifts the ramp's shade floor to look.relief.z (the half-light and full-light bands stay put) and takes
 // look.relief.w of the shadow hue.
+// Under water the light is measured against the daylight that reaches there
+// (`daylight::daylight_share`), and the shade keeps the water's hue, not the sky's.
 fn paint_light(lit: vec3<f32>, albedo: vec3<f32>, snow: f32) -> vec3<f32> {
-    let l = dot(lit, LUMA) / max(dot(albedo, LUMA), 1e-4) / max(look.light.x, 1e-6);
+    let full = look.light.x * daylight_share();
+    let l = dot(lit, LUMA) / max(dot(albedo, LUMA), 1e-4) / max(full, 1e-6);
     let lift = mix(0.31, 0.58 - look.relief.z, snow);
     let min_shade = mix(0.20, look.relief.z, snow);
     let ramp_level = max(ramp(l, mix(0.27, look.relief.z, snow), lift), min_shade);
@@ -246,8 +250,11 @@ fn paint_light(lit: vec3<f32>, albedo: vec3<f32>, snow: f32) -> vec3<f32> {
     // from the albedo in full-sun light instead, at the same luminance; at and above 0.15 it is
     // the scaled `lit` exactly.
     let scaled = lit * (ramp_level / max(l, 1e-4));
-    let in_sun_colour = albedo * (look.light.x * ramp_level);
+    let in_sun_colour = albedo * (full * ramp_level);
     var c = mix(in_sun_colour, scaled, smoothstep(0.05, 0.15, l));
+    if under_water() {
+        return scaled;
+    }
     let shade = 1.0 - smoothstep(0.12, 0.6, l);
     c = c * mix(vec3<f32>(1.0), look.shadow.rgb, shade * look.shadow.a * mix(1.0, look.relief.w, snow));
     return c;

@@ -3570,6 +3570,213 @@ mod chase {
         app.update();
         assert_eq!(app.world().resource::<FlyAltitude>().0, globe);
     }
+
+    // Diving under the water and swimming there ([`super::super::swim`]).
+
+    use crate::application::dive::DiveState;
+    use crate::application::view::{CloudDensity, IceFloes, add_cloud_density};
+    use crate::navigation::NavPhase;
+    use timefly_core::flight::dive::{Dive, MAX_DEPTH_M};
+
+    /// A sea `depth_m` deep over the whole region, its surface at zero.
+    fn sea(depth_m: f32) -> Arc<RegionGrid> {
+        let mut grid = grid(|_, _| 0.0);
+        let g = Arc::get_mut(&mut grid).unwrap();
+        g.inner = field(257, REGION_SIZE_M, |_, _| -depth_m);
+        g.apron = field(257, APRON_SIZE_M, |_, _| -depth_m);
+        g.inner.water_level_m_mut().fill(0.0);
+        g.apron.water_level_m_mut().fill(0.0);
+        grid
+    }
+
+    /// What the player holds this frame: along, and up or down.
+    #[derive(Resource, Copy, Clone, Default)]
+    struct Hold {
+        cruise: f32,
+        climb: f32,
+    }
+
+    /// Each frame's end: whether it drew the world under the water, how opaque the froth was,
+    /// and where the fly was.
+    #[derive(Resource, Default)]
+    struct Frames(Vec<(bool, f32, DVec3)>);
+
+    /// The fly right on `grid`'s water, with the player's hold and a record of every frame.
+    fn dive_app(grid: &Arc<RegionGrid>) -> App {
+        use crate::flight_input::FlightInputSystems;
+
+        let mut start = FlyState::start(grid);
+        start.pos_m = DVec3::new(0.0, f64::from(FLY_CLEARANCE_M), 0.0);
+        let mut app = app(grid, start);
+        add_cloud_density(&mut app);
+        app.init_resource::<Navigation>();
+        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Flying;
+        app.init_resource::<Hold>()
+            .init_resource::<Frames>()
+            .add_systems(
+                Update,
+                (|mut intent: ResMut<FlightIntent>, hold: Res<Hold>| {
+                    intent.movement = FlightAxes {
+                        move_local: Vec3::new(0.0, hold.climb, -hold.cruise),
+                        ..default()
+                    };
+                    intent.climb_held = hold.climb;
+                    intent.dt_s = STEP.as_secs_f64();
+                })
+                .after(FlightInputSystems::Gather)
+                .before(FlySystems::Step),
+            )
+            .add_systems(
+                Last,
+                |dive: Res<DiveState>,
+                 cloud: Res<CloudDensity>,
+                 fly: Res<FlyState>,
+                 mut frames: ResMut<Frames>| {
+                    frames.0.push((dive.submerged(), cloud.0, fly.pos_m));
+                },
+            );
+        app.update();
+        app
+    }
+
+    /// Holds `hold` for `seconds`; returns the frames.
+    fn hold(app: &mut App, hold: Hold, seconds: f64) -> Vec<(bool, f32, DVec3)> {
+        *app.world_mut().resource_mut::<Hold>() = hold;
+        app.world_mut().resource_mut::<Frames>().0.clear();
+        for _ in 0..(seconds / STEP.as_secs_f64()).ceil() as u32 {
+            app.update();
+        }
+        std::mem::take(&mut app.world_mut().resource_mut::<Frames>().0)
+    }
+
+    const DOWN: Hold = Hold {
+        cruise: 0.0,
+        climb: -1.0,
+    };
+    const UP: Hold = Hold {
+        cruise: 0.0,
+        climb: 1.0,
+    };
+
+    fn dive_of(app: &App) -> Dive {
+        app.world().resource::<DiveState>().dive
+    }
+
+    /// Every frame that changes the world drawn is under opaque froth.
+    fn assert_swaps_hidden(frames: &[(bool, f32, DVec3)]) {
+        for pair in frames.windows(2) {
+            if pair[0].0 != pair[1].0 {
+                assert_eq!(pair[1].1, 1.0, "a swap in sight");
+            }
+        }
+    }
+
+    #[test]
+    fn holding_down_on_the_sea_dives_and_rising_flies_out_again() {
+        let mut app = dive_app(&sea(30.0));
+        assert!(app.world().resource::<DiveState>().on_water);
+        let down = hold(&mut app, DOWN, 0.4);
+        assert!(down.iter().all(|f| !f.0 && f.1 == 0.0), "too soon");
+        let down = hold(&mut app, DOWN, 2.0);
+        assert_swaps_hidden(&down);
+        assert!(matches!(dive_of(&app), Dive::Under { .. }));
+        assert_eq!(down.last().unwrap().1, 0.0, "the froth has cleared");
+        // On down to the bed and no further, slowly.
+        let sinking = hold(&mut app, DOWN, 40.0);
+        let bottom = sinking.last().unwrap().2.y;
+        assert!((-30.0..-29.0).contains(&bottom), "{bottom}");
+        for pair in sinking.windows(2) {
+            assert!((pair[1].2 - pair[0].2).length() < 6.0 * STEP.as_secs_f64());
+        }
+        assert!(
+            app.world().resource::<ThrottleLimits>().at_floor,
+            "a held descent stops at the bed"
+        );
+        match app.world().resource::<FlyAltitude>().0 {
+            Some(Altitude::Depth(d)) => assert!((f64::from(d) + bottom).abs() < 0.01),
+            other => panic!("{other:?}"),
+        }
+        // Up through the surface.
+        let rising = hold(&mut app, UP, 40.0);
+        assert_swaps_hidden(&rising);
+        assert_eq!(dive_of(&app), Dive::Dry { held_s: 0.0 });
+        let up = rising.last().unwrap().2;
+        assert!(up.y > 1.0, "{up}");
+        assert!(!app.world().resource::<DiveState>().submerged());
+    }
+
+    #[test]
+    fn deep_water_is_dark_and_ends_at_the_limit() {
+        let mut app = dive_app(&sea(400.0));
+        hold(&mut app, DOWN, 80.0);
+        let y = app.world().resource::<FlyState>().pos_m.y;
+        assert!((y + MAX_DEPTH_M).abs() < 0.5, "{y}");
+        let water = app.world().resource::<DiveState>().view().unwrap();
+        assert!(water.daylight() < 0.03);
+    }
+
+    #[test]
+    fn skimming_shallows_and_ice_never_dive() {
+        let skim = Hold {
+            cruise: 1.0,
+            climb: -1.0,
+        };
+        let mut app = dive_app(&sea(30.0));
+        assert!(hold(&mut app, skim, 3.0).iter().all(|f| !f.0 && f.1 == 0.0));
+        let mut app = dive_app(&sea(1.2));
+        assert!(!app.world().resource::<DiveState>().on_water);
+        assert!(hold(&mut app, DOWN, 3.0).iter().all(|f| !f.0));
+        let mut app = dive_app(&sea(30.0));
+        app.insert_resource(IceFloes(vec![(bevy::math::DVec2::new(3.0, 0.0), 20.0)]));
+        assert!(hold(&mut app, DOWN, 3.0).iter().all(|f| !f.0));
+    }
+
+    #[test]
+    fn the_nymph_and_its_camera_stay_between_the_bed_and_the_surface() {
+        // A bed that rises to a beach at x = 3,000, over several of the grid's texels.
+        let mut shore = sea(10.0);
+        {
+            let g = Arc::get_mut(&mut shore).unwrap();
+            let slope = |x: f64, _: f64| ((x - 3_000.0) / 600.0).clamp(-10.0, 6.0) as f32;
+            g.inner = field(257, REGION_SIZE_M, slope);
+            g.inner.water_level_m_mut().fill(0.0);
+        }
+        let mut app = dive_app(&shore);
+        app.world_mut().resource_mut::<FlyState>().pos_m.x = 1_800.0;
+        hold(&mut app, DOWN, 3.0);
+        assert!(app.world().resource::<DiveState>().submerged());
+        // Toward the beach.
+        app.world_mut().resource_mut::<FlyState>().yaw = -std::f32::consts::FRAC_PI_2;
+        let settings = LodSettings::region();
+        let along = Hold {
+            cruise: 4.0,
+            climb: 0.0,
+        };
+        for _ in 0..260 {
+            hold(&mut app, along, 1.0);
+            let eye = camera(&mut app).translation.as_dvec3();
+            let bed = |p: DVec3| {
+                f64::from(timefly_core::terrain::drawn_ground_m(
+                    &shore, &settings, p.x, p.z, 0,
+                ))
+            };
+            let fly = app.world().resource::<FlyState>().pos_m;
+            assert!(app.world().resource::<DiveState>().submerged());
+            assert!(
+                eye.y < -0.1 && eye.y > bed(eye),
+                "eye {eye}, bed {}",
+                bed(eye)
+            );
+            assert!(
+                fly.y < -0.2 && fly.y > bed(fly),
+                "fly {fly}, bed {}",
+                bed(fly)
+            );
+        }
+        // It swam in until the water was too shallow, and stopped there.
+        let x = app.world().resource::<FlyState>().pos_m.x;
+        assert!((2_300.0..2_420.0).contains(&x), "{x}");
+    }
 }
 
 #[test]

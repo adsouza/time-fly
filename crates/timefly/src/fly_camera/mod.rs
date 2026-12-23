@@ -10,6 +10,9 @@
 //! the pitch never tilts the flight path). The model takes the speeds as multiples of
 //! [`fly_speed`] ([`FlyInput::move_local`]).
 //!
+//! Under the water ([`swim`]) the fly is a nymph: its own step waits, the nymph swims, and the
+//! camera keeps between the bed and the surface.
+//!
 //! The step itself and its rules are pure: [`fly_step`] (`application::flight::step`).
 //!
 //! (The clearance and ceiling hold the fly; the chase camera keeps its own clearance,
@@ -48,6 +51,7 @@ mod chase;
 mod indoors;
 mod landing;
 mod path;
+mod swim;
 
 use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
@@ -66,6 +70,7 @@ use timefly_core::flight::chase::{
 pub use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::terrain::LodSettings;
 
+use crate::application::dive::DiveState;
 pub use crate::application::flight::{
     BOUNCE_COOLDOWN_S, BOUNCE_DECAY_S, BOUNCE_MIN_MPS, BOUNCE_RESTITUTION, BumpSurface,
     CAMERA_CEILING_M, CEILING_EASE_M, CEILING_MIN_EASE, CHASE_LOOK_MARGIN_DEG, CHASE_LOOK_MAX_DEG,
@@ -102,6 +107,7 @@ impl Plugin for FlyCameraPlugin {
             .init_resource::<FlyPose>()
             .init_resource::<FlyAltitude>()
             .init_resource::<LandingSpot>()
+            .init_resource::<DiveState>()
             .add_domain_event::<FlyBumped>()
             .configure_sets(
                 Update,
@@ -114,7 +120,7 @@ impl Plugin for FlyCameraPlugin {
             .configure_sets(Update, FlySystems::Apply.after(RegionViewSystems))
             .add_systems(
                 Update,
-                (step_fly, landing::find_landing_spot)
+                (swim::step_dive, step_fly, landing::find_landing_spot)
                     .chain()
                     .in_set(FlySystems::Step),
             )
@@ -131,7 +137,7 @@ fn step_fly(
     intent: Res<FlightIntent>,
     mut fly: ResMut<FlyState>,
     near: Option<Res<NearObstacles>>,
-    (path, indoors): (path::FlightPath, indoors::Indoors),
+    (path, indoors, dive): (path::FlightPath, indoors::Indoors, Res<DiveState>),
     mut bumps: MessageWriter<FlyBumped>,
     mut throttles: ThrottleControl,
     mut limits: ResMut<ThrottleLimits>,
@@ -141,6 +147,9 @@ fn step_fly(
     let (Some(controls), Some(region)) = (controls, region) else {
         return;
     };
+    if swim::holds_fly(dive.dive) {
+        return;
+    }
     let m = intent.movement.move_local;
     let grid = &region.grid;
     let settings = LodSettings::region();

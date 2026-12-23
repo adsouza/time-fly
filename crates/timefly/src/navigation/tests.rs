@@ -4018,3 +4018,53 @@ fn generation_is_timed_from_its_first_frame() {
         None
     );
 }
+
+/// Under the water another year waits: the nymph comes up first, then the year changes.
+#[test]
+fn a_year_picked_under_the_water_changes_after_the_nymph_comes_up() {
+    use crate::application::dive::DiveState;
+    use timefly_core::flight::dive::Dive;
+
+    let mut app = worlds_app();
+    let mut sea = grid(RenderDir(ON_PLATE), YearsBp(0.0), -40.0);
+    {
+        let g = Arc::get_mut(&mut sea).unwrap();
+        g.inner.water_level_m_mut().fill(0.0);
+        g.apron.water_level_m_mut().fill(0.0);
+    }
+    enter(&mut app, &sea);
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, 0.3, 0.0);
+    app.add_systems(
+        Update,
+        (|mut intent: ResMut<FlightIntent>, dive: Res<DiveState>| {
+            if matches!(dive.dive, Dive::Dry { .. }) && dive.on_water {
+                intent.climb_held = -1.0;
+            }
+        })
+        .after(crate::flight_input::FlightInputSystems::Gather)
+        .before(NavigationSystems),
+    );
+    let submerged = |app: &App| app.world().resource::<DiveState>().submerged();
+    for _ in 0..600 {
+        app.update();
+        if matches!(app.world().resource::<DiveState>().dive, Dive::Under { .. }) {
+            break;
+        }
+    }
+    assert!(submerged(&app), "never dived");
+    set_time(&mut app, 10_000.0);
+    let mut frames = 0;
+    while app.world().resource::<DiveState>().holds_navigation() {
+        app.update();
+        assert!(phase(&app).is_flying(), "{:?} in the water", phase(&app));
+        frames += 1;
+        assert!(frames < 600, "never came up");
+    }
+    for _ in 0..600 {
+        app.update();
+        if !phase(&app).is_flying() {
+            return;
+        }
+    }
+    panic!("the year never changed: {:?}", years(&app));
+}

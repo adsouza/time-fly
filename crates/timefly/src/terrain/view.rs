@@ -26,6 +26,7 @@ use timefly_core::terrain::blended_surface_m;
 
 use super::events::RegionViewSwitched;
 use super::{TerrainScene, TerrainSettings};
+use crate::application::dive::DiveState;
 use crate::application::flight::CAMERA_START_ALTITUDE_M;
 use crate::application::flight::FlyEye;
 use crate::scene::CLOUD_LAYER;
@@ -144,21 +145,30 @@ pub fn region_cascades(ranges: &ViewRanges) -> CascadeShadowConfig {
     .build()
 }
 
+/// The region camera's far plane (m) while the nymph is under water it sees `sight_m` through:
+/// past the last thing the murk lets show, so what stands beyond is not drawn at all.
+pub fn under_far_m(sight_m: f64) -> f32 {
+    (4.0 * sight_m) as f32
+}
+
 /// Sets the region camera's far plane and the region sun's cascades from the fly's height
-/// ([`view_ranges`]), touching each only when it changes. The fog's start and scale ride in
+/// ([`view_ranges`]; [`under_far_m`] below the water), touching each only when it changes. The fog's start and scale ride in
 /// the terrain's buffer (`update_patches`).
 pub(super) fn apply_view_ranges(
     fly: FlyEye,
+    dive: Option<Res<DiveState>>,
     mut cameras: Query<&mut Projection, With<RegionCamera>>,
     mut suns: Query<&mut CascadeShadowConfig, With<TerrainSun>>,
     mut cached: Local<Option<(f32, CascadeShadowConfig)>>,
 ) {
     let fly = fly.spot();
     let ranges = fly_view_ranges(fly.as_ref());
+    let water = dive.and_then(|d| d.view());
+    let far_m = water.map_or(ranges.far_m, |w| under_far_m(w.murk.sight_m));
     for mut projection in &mut cameras {
-        let stale = matches!(&*projection, Projection::Perspective(p) if p.far != ranges.far_m);
+        let stale = matches!(&*projection, Projection::Perspective(p) if p.far != far_m);
         if stale && let Projection::Perspective(p) = &mut *projection {
-            p.far = ranges.far_m;
+            p.far = far_m;
         }
     }
     if suns.is_empty() {

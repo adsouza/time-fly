@@ -67,6 +67,7 @@ pub(super) fn spawn_altitude(mut commands: Commands) {
 pub fn altitude_label(altitude: Altitude) -> String {
     match altitude {
         Altitude::Metres(m) => format!("Altitude {m:.0} m"),
+        Altitude::Depth(m) => format!("Depth {m:.0} m"),
         Altitude::Kilometres(km) => format!("Altitude {km:.0} km"),
     }
 }

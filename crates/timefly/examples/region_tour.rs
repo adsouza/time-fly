@@ -81,6 +81,11 @@
 //! from its middle to its bank (default 15), looking upstream: running water up close. With
 //! `rapids`, the river is one at a rapid's boulder. A `region tour stream` line logs where.
 //!
+//! `--under=DEPTH[,FROTH_S]`, anywhere among the arguments, holds the fly `DEPTH` metres under the
+//! nearest water to the region's centre deep enough for it, as the nymph (`fly_camera::swim`),
+//! heading as `--heading` says. With `FROTH_S` the dive is caught that many seconds in, still
+//! under the froth. A `region tour under` line logs where.
+//!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
 //! shot's log line also names the scale at its capture frame, the bug shot's sidecar records it,
@@ -268,6 +273,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::{PresentMode, PrimaryWindow};
+use timefly::application::dive::{DiveState, WaterHere, Waters};
 use timefly::application::flight::CAMERA_START_ALTITUDE_M;
 use timefly::args::{
     LaunchArgs, NoiseMode, RenderScaleArg, parse_launch_args, parse_region, parse_window_size,
@@ -318,6 +324,7 @@ use timefly::ui::bug_shot::{
 use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
+use timefly_core::flight::dive::{Column, Dive};
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
 use timefly_core::geo::RenderDir;
 use timefly_core::region::frame::RegionFrame;
@@ -2567,6 +2574,104 @@ fn hold_over_stream(
     }
 }
 
+/// `--under=DEPTH[,FROTH_S]`: the fly held under the water as the nymph.
+#[derive(Resource, Copy, Clone, Debug, PartialEq)]
+struct UnderView {
+    depth_m: f64,
+    froth_s: Option<f64>,
+}
+
+/// `--under`'s flag, taken out of the arguments.
+fn take_under_flag(argv: &mut Vec<String>) -> Result<Option<UnderView>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--under=")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let raw: Vec<Option<f64>> = flag["--under=".len()..]
+        .split(',')
+        .map(|v| v.parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0))
+        .collect();
+    match raw[..] {
+        [Some(depth_m)] => Ok(Some(UnderView {
+            depth_m,
+            froth_s: None,
+        })),
+        [Some(depth_m), Some(froth_s)] => Ok(Some(UnderView {
+            depth_m,
+            froth_s: Some(froth_s),
+        })),
+        _ => Err(format!(
+            "bad {flag:?}: want --under=<metres>[,<seconds into the dive>]"
+        )),
+    }
+}
+
+/// How far (m) from the region's centre `--under` looks for water, and between its looks.
+const UNDER_REACH_M: f64 = 40_000.0;
+const UNDER_STEP_M: f64 = 25.0;
+/// The water `--under` keeps below the nymph (m).
+const UNDER_BED_M: f64 = 0.8;
+
+/// The water nearest the centre with room for `depth_m` and a little below it.
+fn find_water(waters: &Waters, depth_m: f64) -> Option<(DVec2, Column)> {
+    let rings = (UNDER_REACH_M / UNDER_STEP_M) as u32;
+    (0..rings).find_map(|ring| {
+        let r = f64::from(ring) * UNDER_STEP_M;
+        let looks = (8 * ring).clamp(1, 720);
+        (0..looks).find_map(|k| {
+            let at = DVec2::from_angle(f64::from(k) * TAU / f64::from(looks)) * r;
+            waters
+                .column(at)
+                .filter(|c| c.divable() && c.depth_m() >= depth_m + UNDER_BED_M)
+                .map(|c| (at, c))
+        })
+    })
+}
+
+/// The view and the region water was looked for in, and where the nymph goes, if there is any.
+type FoundWater = (UnderView, RegionSpec, Option<(DVec3, DiveState)>);
+
+fn hold_under(
+    view: Res<UnderView>,
+    scene: Option<Res<TerrainScene>>,
+    fly: Option<ResMut<FlyState>>,
+    dive: Option<ResMut<DiveState>>,
+    mut found: Local<Option<FoundWater>>,
+) {
+    let (Some(scene), Some(mut fly), Some(mut dive)) = (scene, fly, dive) else {
+        return;
+    };
+    let spec = scene.grid.spec;
+    if found
+        .as_ref()
+        .is_none_or(|(v, at, _)| *v != *view || *at != spec)
+    {
+        let waters = Waters::new(&scene.grid, None, DVec2::ZERO);
+        let held = find_water(&waters, view.depth_m).map(|(at, column)| {
+            let y = column.level_m - view.depth_m;
+            let kind = waters.kind(at);
+            info!(local = ?at, ?column, ?kind, "region tour under");
+            let state = DiveState {
+                dive: match view.froth_s {
+                    Some(elapsed_s) => Dive::GoingUnder { elapsed_s },
+                    None => Dive::Under { held_s: 0.0 },
+                },
+                water: Some(WaterHere::new(column, kind, y)),
+                ..default()
+            };
+            (DVec3::new(at.x, y, at.y), state)
+        });
+        if held.is_none() {
+            warn!(view = ?*view, "region tour under: no water near the region's centre");
+        }
+        *found = Some((*view, spec, held));
+    }
+    if let Some((_, _, Some((at, state)))) = *found {
+        fly.pos_m = at;
+        dive.set_if_neq(state);
+    }
+}
+
 /// `time` mode: vsync off, as `--region-bench` sets it, so frame times show the real cost.
 fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
     for mut window in &mut windows {
@@ -2612,6 +2717,7 @@ struct ShotSpec {
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
     stream: Option<StreamView>,
+    under: Option<UnderView>,
     macro_view: Option<Macro>,
     low_shots: (f32, f32),
     from_shot: Option<String>,
@@ -2619,7 +2725,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window]";
 
@@ -2709,6 +2815,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         }
     }
     let stream = take_stream_flag(&mut argv)?;
+    let under = take_under_flag(&mut argv)?;
     let noise = take_noise_flag(&mut argv);
     let mut web_plants = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--web-plants")) {
@@ -2905,6 +3012,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         pitch_deg,
         boat_follow,
         stream,
+        under,
         macro_view,
         low_shots,
         from_shot,
@@ -3290,6 +3398,11 @@ fn main() -> AppExit {
             hold_over_stream
                 .run_if(resource_exists::<StreamView>)
                 .before(FlySystems::Step),
+            // After the dive's own step, which it overrides.
+            hold_under
+                .run_if(resource_exists::<UnderView>)
+                .after(FlySystems::Step)
+                .before(FlySystems::Apply),
         ),
     );
     if let Some(eye) = first.eye_agl {
@@ -3302,6 +3415,9 @@ fn main() -> AppExit {
         app.insert_resource(follow);
     }
     if let Some(view) = first.stream {
+        app.insert_resource(view);
+    }
+    if let Some(view) = first.under {
         app.insert_resource(view);
     }
     if matches!(mode, Mode::Bug { .. }) {
@@ -3476,6 +3592,7 @@ fn start_shot(
     commands.remove_resource::<Macro>();
     commands.remove_resource::<BoatFollow>();
     commands.remove_resource::<StreamView>();
+    commands.remove_resource::<UnderView>();
     next.keys.release_all();
     *next.drive = Drive::default();
     *next.last_shot = LastShot::default();
@@ -3489,6 +3606,9 @@ fn start_shot(
         commands.insert_resource(view);
     }
     if let Some(view) = shot.stream {
+        commands.insert_resource(view);
+    }
+    if let Some(view) = shot.under {
         commands.insert_resource(view);
     }
     if let Some(follow) = &shot.boat_follow {
@@ -3659,6 +3779,20 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         // The batch command line's `--show-window` goes to every line.
         let shown = parse_batch(text, &["--show-window".into()]).unwrap();
         assert!(shown.iter().all(|(_, s)| s.settings.show_window));
+    }
+
+    #[test]
+    fn the_under_flag_reads_its_depth_and_froth() {
+        let take = |arg: &str| {
+            let mut argv = vec!["out".to_string(), arg.to_string()];
+            take_under_flag(&mut argv).map(|v| v.map(|v| (v.depth_m, v.froth_s)))
+        };
+        assert_eq!(take("--under=6"), Ok(Some((6.0, None))));
+        assert_eq!(take("--under=6,0.3"), Ok(Some((6.0, Some(0.3)))));
+        for bad in ["--under=", "--under=-1", "--under=2,x", "--under=1,2,3"] {
+            assert!(take(bad).is_err(), "{bad}");
+        }
+        assert_eq!(take_under_flag(&mut vec!["out".into()]), Ok(None));
     }
 
     #[test]

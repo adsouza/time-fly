@@ -2,6 +2,7 @@
 //! drawn as scatter instances round the fly.
 use super::*;
 use crate::application::flight::FlyEye;
+use crate::application::view::IceFloes;
 use crate::scene::BOULDER_SHADE_FLOOR;
 use bevy::math::DVec2;
 use timefly_core::maritime::sea_ice::{self, Floe, LIMIT, STEP, hash, region_has_ice, rise_m};
@@ -83,8 +84,12 @@ pub(crate) fn instance(floe: &Floe) -> ScatterInstance {
 }
 
 /// The drawn floes in the 57 × 57 cells round `cell`.
-pub(crate) fn field(g: &RegionGrid, cell: IVec2, rise: f64) -> Arc<[ScatterInstance]> {
-    sea_ice::field(g, cell, rise).iter().map(instance).collect()
+pub(crate) fn field(g: &RegionGrid, cell: IVec2, rise: f64) -> (Arc<[ScatterInstance]>, IceFloes) {
+    let floes = sea_ice::field(g, cell, rise);
+    (
+        floes.iter().map(instance).collect(),
+        IceFloes(floes.iter().map(|f| (f.at, f.radius)).collect()),
+    )
 }
 
 pub(super) fn sync(
@@ -93,6 +98,7 @@ pub(super) fn sync(
     fly: FlyEye,
     mut sets: Query<&mut ScatterSet, With<Ice>>,
     mut last: Local<Option<(Arc<RegionGrid>, IVec2)>>,
+    mut commands: Commands,
 ) {
     let fly = fly.spot();
     let Ok(mut set) = sets.single_mut() else {
@@ -104,7 +110,8 @@ pub(super) fn sync(
         .filter(|g| region_has_ice(g))
     else {
         if last.take().is_some() {
-            *set = ScatterSet::empty(ScatterKind::Ice)
+            *set = ScatterSet::empty(ScatterKind::Ice);
+            commands.remove_resource::<IceFloes>();
         }
         return;
     };
@@ -124,6 +131,8 @@ pub(super) fn sync(
         .map_or(0., |data| {
             rise_m(g.spec.snapshot, |t| data.timeline.sea_level_anomaly_m(t))
         });
-    set.instances = field(g, cell, rise);
+    let (instances, floes) = field(g, cell, rise);
+    set.instances = instances;
+    commands.insert_resource(floes);
     *last = Some((g.clone(), cell));
 }

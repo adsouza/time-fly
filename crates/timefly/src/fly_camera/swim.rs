@@ -1,0 +1,235 @@
+//! Diving under the water and swimming there as a nymph: the shell of
+//! [`timefly_core::flight::dive`]. [`step_dive`] runs before the fly's own step. It reads the
+//! water under the fly, decides whether it goes under or comes up, puts the fly on the other side
+//! of the surface in the frame the froth hides everything, and swims it while it is below.
+//! [`water_chase_pose`] places the camera down there, between the bed and the surface.
+
+use bevy::ecs::system::SystemParam;
+use bevy::math::DVec2;
+use timefly_core::flight::dive::{
+    Column, DRIFT_MPS, Dive, DiveInputs, SURFACE_CLEARANCE_M, SWIM_MIN_DEPTH_M, Swap, Swim,
+    downstream, swim, swim_wish, wet_share,
+};
+
+use super::chase::look_up_rig;
+use super::*;
+use crate::application::dive::{DiveState, WaterHere, Waters};
+use crate::application::flight::look_step;
+use crate::application::placement::FlyPlacements;
+use crate::application::view::{CloudDensity, IceFloes};
+
+/// The camera behind the nymph keeps this far (m) from it, as far as a fly in the grass...
+pub const SWIM_CHASE_M: f64 = 1.3;
+/// ...this far off the bed...
+const EYE_BED_CLEARANCE_M: f64 = 0.15;
+/// ...and this far under the surface.
+const EYE_SURFACE_CLEARANCE_M: f64 = 0.12;
+/// How far under the surface the nymph starts (m), and how far over it the fly comes out, past
+/// the clearance each keeps.
+const SWAP_PAST_M: f64 = 0.4;
+/// The fly counts as hovering on the water within this (m) of its lowest over it.
+const ON_WATER_SLACK_M: f64 = 0.06;
+/// A level control past this share flies the fly along: it is skimming, not hovering.
+const HOVER_MAX: f32 = 0.05;
+/// The nymph this close (m) under its ceiling is at the surface.
+const AT_SURFACE_M: f64 = 0.04;
+/// The river's way is read again after this much swimming (m).
+const DRIFT_EVERY_M: f64 = 6.0;
+
+/// The current that carries the nymph, read again now and then.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct Drift {
+    read_at: Option<DVec2>,
+    way: DVec2,
+}
+
+impl Drift {
+    fn mps(&mut self, waters: &Waters, p: DVec2) -> DVec2 {
+        if self.read_at.is_none_or(|at| at.distance(p) > DRIFT_EVERY_M) {
+            self.read_at = Some(p);
+            self.way = downstream(p, |q| waters.river_level_m(q)).unwrap_or_default();
+        }
+        self.way * DRIFT_MPS
+    }
+}
+
+/// What the dive reads of the world and what it may change besides the fly.
+#[derive(SystemParam)]
+pub(super) struct DiveWorld<'w> {
+    nav: Option<Res<'w, Navigation>>,
+    region: Option<Res<'w, ActiveRegion>>,
+    intent: Res<'w, FlightIntent>,
+    near: Option<Res<'w, NearObstacles>>,
+    floes: Option<Res<'w, IceFloes>>,
+    placements: Option<Res<'w, FlyPlacements>>,
+    limits: ResMut<'w, ThrottleLimits>,
+    cloud: Option<ResMut<'w, CloudDensity>>,
+}
+
+/// Whether the fly at `p` is right on `water` it may dive into.
+fn on_water(p: DVec3, water: Option<Column>) -> bool {
+    water.is_some_and(|w| {
+        w.divable() && p.y - w.level_m <= f64::from(FLY_CLEARANCE_M) + ON_WATER_SLACK_M
+    })
+}
+
+/// Whether the player asks down while hovering: a fly on its way only skims.
+fn pressing_down(intent: &FlightIntent) -> bool {
+    let m = intent.movement.move_local;
+    intent.climb_held < 0.0 && m.x.abs() <= HOVER_MAX && m.z.abs() <= HOVER_MAX
+}
+
+/// Steps the dive and, below the surface, the nymph.
+pub(super) fn step_dive(
+    mut world: DiveWorld,
+    mut state: ResMut<DiveState>,
+    mut fly: ResMut<FlyState>,
+    mut drift: Local<Drift>,
+    mut placed: Local<u32>,
+) {
+    let placements = world.placements.as_deref().map_or(0, |p| p.count());
+    let moved = std::mem::replace(&mut *placed, placements) != placements;
+    let flying = world.nav.as_ref().is_none_or(|n| n.phase.is_flying());
+    let Some(region) = world.region.as_ref().filter(|_| flying && !moved) else {
+        // Put somewhere else, or no region to be in the water of: back in the air.
+        state.set_if_neq(DiveState::default());
+        return;
+    };
+    let p = fly.pos_m;
+    let waters = Waters::new(&region.grid, world.floes.as_deref(), p.xz());
+    let here = waters.column(p.xz());
+    let intent = &*world.intent;
+    let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
+    let up = f64::from(intent.movement.move_local.y + intent.scroll_climb());
+    let on_water = on_water(p, here);
+    let inputs = DiveInputs {
+        dt_s,
+        pressing_down: on_water && pressing_down(intent),
+        pressing_up: (up > 0.0 || intent.climb_held > 0.0)
+            && here.is_none_or(|w| p.y >= w.ceiling_m() - AT_SURFACE_M),
+        called_up: intent.leave
+            || world
+                .nav
+                .as_ref()
+                .is_some_and(|n| n.queued_time().is_some()),
+    };
+    let (dive, swap) = state.dive.step(&inputs);
+    let mut next = DiveState {
+        dive,
+        on_water: on_water && !dive.submerged(),
+        ..*state
+    };
+    match swap {
+        Some(Swap::ToWater) => {
+            *drift = Drift::default();
+            next.swim = Swim::default();
+            if let Some(w) = here {
+                fly.pos_m.y = (w.ceiling_m() - SWAP_PAST_M).max(w.floor_m());
+            }
+            still(&mut fly);
+        }
+        Some(Swap::ToAir) => {
+            let surface = flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z);
+            fly.pos_m.y = surface + f64::from(FLY_CLEARANCE_M) + SWAP_PAST_M;
+            still(&mut fly);
+        }
+        None => {}
+    }
+    if dive.submerged() {
+        let input = FlyInput {
+            look_delta: intent.look_delta,
+            turn: intent.movement.turn,
+            dt_s: dt_s as f32,
+            // The view may tilt far up, to the surface, as under a roof.
+            indoors: true,
+            ..default()
+        };
+        let (yaw, pitch) = look_step(&fly, &input, true);
+        let m = intent.movement.move_local.as_dvec3();
+        // The nymph waits while the froth closes over it.
+        let wish = if dive.closing() {
+            DVec3::ZERO
+        } else {
+            swim_wish(DVec3::new(m.x, up, m.z), f64::from(yaw))
+        };
+        let from = fly.pos_m;
+        let obstacles = world.near.as_deref().map_or(&[][..], |n| &n.0);
+        let (at, motion) = swim(
+            from,
+            next.swim,
+            wish,
+            drift.mps(&waters, from.xz()),
+            dt_s,
+            |q| waters.column(q),
+            obstacles,
+        );
+        next.swim = motion;
+        let swum = FlyState {
+            pos_m: at,
+            yaw,
+            pitch,
+            ..*fly
+        };
+        fly.set_if_neq(swum);
+        // Outside the water only if it froze or drained round it: the last look holds.
+        if let Some(w) = waters.column(at.xz()) {
+            next.water = Some(WaterHere::new(w, waters.kind(at.xz()), at.y));
+        }
+        // A throttle that dives on stops at the bed; one that climbs goes on, out of the water.
+        world.limits.set_if_neq(ThrottleLimits {
+            at_floor: up < 0.0 && dt_s > 0.0 && at.y >= from.y - FLOOR_TOLERANCE_M,
+            ..default()
+        });
+    } else {
+        next.water = None;
+    }
+    state.set_if_neq(next);
+    if let Some(cloud) = world.cloud.as_mut()
+        && dive.crossing()
+    {
+        cloud.raise(dive.froth());
+    }
+}
+
+/// Leaves the bounce and the push of the world left behind.
+fn still(fly: &mut FlyState) {
+    fly.bounce = Vec3::ZERO;
+    fly.pushing = None;
+}
+
+/// The chase pose for the nymph `fly` in `waters`, [`SWIM_CHASE_M`] behind and a little above it.
+/// Looking up, the eye swings down round the nymph, over the bed.
+pub(super) fn water_chase_pose(fly: &FlyState, waters: &Waters) -> ChasePose {
+    let p = fly.pos_m;
+    let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
+    let look = chase_look_pitch_deg(fly.pitch);
+    let bed = waters.column(p.xz()).map_or(p.y, |w| w.bed_m);
+    let room = |_: f64| p.y - bed - EYE_BED_CLEARANCE_M;
+    let (distance, elevation) = look_up_rig(look, SWIM_CHASE_M, CHASE_ELEVATION_DEG, room);
+    chase_pose_at(p, forward, DVec3::Y, distance, elevation, look)
+}
+
+/// `pose` for the nymph at `fly`, its eye drawn in until it is over water again and kept between
+/// the bed and the surface there. The view keeps its direction.
+pub(super) fn keep_eye_in_water(fly: DVec3, pose: ChasePose, waters: &Waters) -> ChasePose {
+    let deep = EYE_BED_CLEARANCE_M + EYE_SURFACE_CLEARANCE_M + 0.1;
+    let deep = deep.max(0.5 * SWIM_MIN_DEPTH_M);
+    let share = wet_share(fly.xz(), pose.eye.xz(), deep, |q| waters.column(q));
+    let mut eye = fly + (pose.eye - fly) * share;
+    if let Some(w) = waters.column(eye.xz()) {
+        let top = w.level_m - EYE_SURFACE_CLEARANCE_M;
+        eye.y = eye.y.min(top).max((w.bed_m + EYE_BED_CLEARANCE_M).min(top));
+    }
+    ChasePose {
+        eye,
+        target: eye + (pose.target - pose.eye),
+        up: pose.up,
+    }
+}
+
+const _: () = assert!(EYE_SURFACE_CLEARANCE_M < SURFACE_CLEARANCE_M);
+
+/// Whether the fly waits for the swap or swims: its own step then does not run.
+pub(super) fn holds_fly(dive: Dive) -> bool {
+    dive.submerged() || dive.closing()
+}

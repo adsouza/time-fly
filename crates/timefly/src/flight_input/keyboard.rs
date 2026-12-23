@@ -196,6 +196,8 @@ pub struct KeyActivity {
     pub any_held: bool,
     /// The climb combo (the altitude modifier with `↑` or `↓`) is held.
     pub climb_combo_held: bool,
+    /// Which way it goes: 1 up, −1 down, 0 with neither held (or both).
+    pub climb: f32,
 }
 
 /// Which throttle combos the keys hold: cruise up, cruise down, climb up, climb down.
@@ -290,6 +292,7 @@ pub fn throttle_step(
     let activity = KeyActivity {
         any_held: modifier || shift || up || down || left || right || space,
         climb_combo_held: climbing && (up || down),
+        climb: if climbing { axis(up, down) } else { 0.0 },
     };
     (throttles, axes, activity)
 }

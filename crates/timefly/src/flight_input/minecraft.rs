@@ -103,6 +103,7 @@ impl MinecraftKeys {
             any_held: forward || back || left || right || up || down || sprint || alt,
             // Climbing on the keys: the wheel waits, as for the throttle keys' climb combo.
             climb_combo_held: up || down,
+            climb: axis(up, down),
         };
         (axes, activity)
     }

@@ -311,6 +311,18 @@ fn view_pitch(state: &FlyState, input: &FlyInput, moving: bool) -> f32 {
     (wanted.min(state.pitch) - back).max(highest)
 }
 
+/// The heading and view pitch (radians) after `input`'s turn and drag, for a fly that something
+/// other than [`fly_step`] moves (the nymph under the water); `moving` as [`view_pitch`] takes it.
+pub fn look_step(state: &FlyState, input: &FlyInput, moving: bool) -> (f32, f32) {
+    (turned_yaw(state, input), view_pitch(state, input, moving))
+}
+
+/// The heading (radians) after a step's turn and drag.
+fn turned_yaw(state: &FlyState, input: &FlyInput) -> f32 {
+    let turn = input.turn.clamp(-1.0, 1.0) * TURN_DEG_PER_S.to_radians() * step_dt(input);
+    state.yaw - input.look_delta.x * LOOK_RADIANS_PER_PX - turn
+}
+
 /// What a step's keys and drag ask for, before any contact: the new heading, the velocity
 /// (region-local m/s) and the height above the surface it was reckoned at.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -326,9 +338,7 @@ pub fn fly_wish(
     input: &FlyInput,
     surface_m: &impl Fn(f64, f64) -> f64,
 ) -> FlyWish {
-    let dt = step_dt(input);
-    let turn = input.turn.clamp(-1.0, 1.0) * TURN_DEG_PER_S.to_radians() * dt;
-    let yaw = state.yaw - input.look_delta.x * LOOK_RADIANS_PER_PX - turn;
+    let yaw = turned_yaw(state, input);
     let p = state.pos_m;
     // The direction asked for, in world axes: forward along the heading and strafing, both
     // level (the pitch tilts only the chase view, M3 design §5.2); climbing straight up or down.
