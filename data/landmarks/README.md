@@ -976,3 +976,15 @@ slope, the portal, doors, rails, stairs, crystals and lamps.
   terrain's material).
 
 A hall at least 30 m high and wide is carved in cells of 2 m, which keeps the great ones cheap.
+
+**The yogini temples (ranks 1194 to 1196)** at Hirapur, Ranipur-Jharial and Bhedaghat are ring walls
+round a court open to the sky, with a goddess in every niche or bay of the inner face. They share
+[`world/yogini/`](../../crates/timefly_landmarks/src/world/yogini/mod.rs):
+
+* `laid.rs` lays a wall block by block on any face and sweeps a ring of slabs with one section.
+* `figure.rs` carves a goddess from her stance, head, number of arms and mount, whole or broken. The
+  tables in `hirapur.rs` and `bhedaghat.rs` give these for each of Hirapur's sixty and Bhedaghat's
+  eighty-one, from the published descriptions.
+* `ranipur.rs` also has the pavilion of the dancing Shiva and the three small shrines on the rock.
+* `bhedaghat.rs` also has the pillared gallery of 84 bays, and the Gauri-Shankar temple with its
+  curved first tower and its stepped later one.

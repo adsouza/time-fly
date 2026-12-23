@@ -87,6 +87,7 @@ def windows(*, include_models=True):
                 ("mines.json", "model-"),
                 ("sedlec.json", "model-"),
                 ("mines-2.json", "model-"),
+                ("yogini.json", "model-"),
             ]
         )
     for filename, prefix in files:

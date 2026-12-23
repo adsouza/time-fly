@@ -120,6 +120,20 @@ impl Builder {
         self.add(&moved, &other.triangles);
     }
 
+    /// The triangles whose normal's cosine with `way` (a unit vector) is `least` or more: a
+    /// relief's front, without the back that lies in its slab.
+    pub fn facing(&self, way: Vec3, least: f32) -> Builder {
+        let mut front = Builder::default();
+        for t in &self.triangles {
+            let p = t.map(|i| self.positions[i]);
+            let normal = (p[1] - p[0]).cross(p[2] - p[0]).normalize_or_zero();
+            if normal != Vec3::ZERO && normal.dot(way) >= least {
+                front.add(&p, &[[0, 1, 2]]);
+            }
+        }
+        front
+    }
+
     pub fn is_empty(&self) -> bool {
         self.triangles.is_empty()
     }

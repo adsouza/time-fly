@@ -101688,6 +101688,271 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hirapur-yogini-temple",
+      "outside_city": true,
+      "rank": 1194,
+      "group": "hirapur-yogini-temple",
+      "name": "Chausath Yogini Temple, Hirapur",
+      "category": "temple",
+      "anchor": [20.225, 85.87875],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [17, 17]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "lawn": true
+      },
+      "precinct": {
+        "anchor": [20.225, 85.87875],
+        "rect": [64, 38],
+        "yaw_deg": 90,
+        "sources": [
+          "https://ignca.gov.in/asi_reports/orkhurda040.pdf (the compound, 64 by 38.1 m)",
+          "Builder's estimate: how the compound lies round the temple"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hirapur-yogini-temple",
+            "phase": "goddesses"
+          },
+          "caption": "sixty-four goddesses in a ring open to the sky",
+          "sources": [
+            "https://ignca.gov.in/asi_reports/orkhurda040.pdf (Archaeological Survey of India report: 10.50 by 10.50 m and 2.10 m high; a circle with a projection on the east; sandstone on laterite, images of black chlorite inside and yellowish sandstone outside; early 10th century, under the Bhaumakaras)",
+            "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Hirapur",
+            "https://whc.unesco.org/en/tentativelists/6804/",
+            "https://indianvagabond.com/2021/03/12/chausath-yogini-temple-hirapur/ (the yoginis one by one, clockwise from the left of the door, with the animals they stand on; the nine Katyayanis, the bhairavas and the guardians; found in 1953)",
+            "https://sites.google.com/view/somoyerkaragare/the-64-yoginis (each yogini's arms, stance and mount)",
+            "Builder's estimates: the year within the early 10th century; the beams over the middle hall's openings; which arms and jewels each goddess has"
+          ]
+        },
+        {
+          "from": 1568,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "hirapur-yogini-temple",
+            "phase": "forgotten"
+          },
+          "caption": "black stone goddesses in a broken, overgrown ring",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Hirapur",
+            "https://indianvagabond.com/2021/03/12/chausath-yogini-temple-hirapur/ (the yoginis one by one, clockwise from the left of the door, with the animals they stand on; the nine Katyayanis, the bhairavas and the guardians; found in 1953)",
+            "Builder's estimates: how much had fallen. The tradition that the general Kalapahad broke the temple gives the year"
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hirapur-yogini-temple",
+            "phase": "restored"
+          },
+          "caption": "the ring of goddesses found again and rebuilt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Hirapur",
+            "https://ignca.gov.in/asi_reports/orkhurda040.pdf (Archaeological Survey of India report: 10.50 by 10.50 m and 2.10 m high; a circle with a projection on the east; sandstone on laterite, images of black chlorite inside and yellowish sandstone outside; early 10th century, under the Bhaumakaras)",
+            "https://whc.unesco.org/en/tentativelists/6804/",
+            "https://en.wikipedia.org/wiki/Yogini_temples",
+            "Builder's estimates: the paving; the cloth and flowers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ranipur-jharial-yogini-temple",
+      "outside_city": true,
+      "rank": 1195,
+      "group": "ranipur-jharial-yogini-temple",
+      "name": "Chausath Yogini Temple, Ranipur-Jharial",
+      "category": "temple",
+      "anchor": [20.282844, 82.964275],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [56, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "precinct": {
+        "anchor": [20.282844, 82.964275],
+        "rect": [160, 160],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the bare outcrop round the temple, which bears no fields or houses"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ranipur-jharial-yogini-temple",
+            "phase": "goddesses"
+          },
+          "caption": "sixty-four dancing goddesses round the dancing Shiva",
+          "sources": [
+            "https://ignca.gov.in/asi_reports/orbolangir001.pdf (Archaeological Survey of India report: 16.60 m across outside and 13.60 m inside; dry granite blocks; the main opening on the east and a second on the south, later filled with stones; the pavilion of four pillars with the dancing three-faced Shiva; early 10th century, Somavamsi)",
+            "https://ignca.gov.in/asi_reports/orbolangir005.pdf (one of the reports on the lesser shrines, with their plans, heights and platforms)",
+            "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Ranipur_Jharial",
+            "https://en.wikipedia.org/wiki/Yogini_temples",
+            "Builder's estimates: the wall's height; the arms and heads of each dancer; which measured shrine stands where"
+          ]
+        },
+        {
+          "from": 1853,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ranipur-jharial-yogini-temple",
+            "phase": "weathered"
+          },
+          "caption": "weathered dancers in a ring of rough stone",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Ranipur_Jharial (described by John Campbell in 1853, the first yogini temple to be found; 62 of the 64 remain)",
+            "https://ignca.gov.in/asi_reports/orbolangir001.pdf (Archaeological Survey of India report: 16.60 m across outside and 13.60 m inside; dry granite blocks; the main opening on the east and a second on the south, later filled with stones; the pavilion of four pillars with the dancing three-faced Shiva; early 10th century, Somavamsi)",
+            "Builder's estimates: when the south door was filled; which two dancers are lost; which shrine lost its top"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bhedaghat-yogini-temple",
+      "outside_city": true,
+      "rank": 1196,
+      "group": "bhedaghat-yogini-temple",
+      "name": "Chausath Yogini Temple, Bhedaghat",
+      "category": "temple",
+      "anchor": [
+        23.129823,
+        79.801395
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          44,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "precinct": {
+        "anchor": [
+          23.129823,
+          79.801395
+        ],
+        "rect": [
+          70,
+          70
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the cleared hilltop round the ring, from the satellite picture"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bhedaghat-yogini-temple",
+            "phase": "goddesses"
+          },
+          "caption": "eighty-one goddesses in a ring open to the sky",
+          "sources": [
+            "https://www.puratattva.in/bhedaghat-the-secret-world-of-the-yoginis/ (open to the sky at first; the back wall raised and the roof added in the 12th century; the works of Cunningham, Banerji, Sharma and Dehejia compared; most scholars date the ring to 975 to 1000 or 975 to 1025)",
+            "https://www.devata.org/?p=3053 (the 84 places as the Archaeological Survey's Cunningham listed them in 1873 to 1875: 116 ft 2 in across inside and 130 ft 9 in outside; a gallery 4 ft 9 in wide and 5 ft 3 1/2 in high under the eaves; 84 square pillars; each statue's name, mount, arms and head; the places found empty; the ways in on the west and the south-east)",
+            "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Bhedaghat",
+            "https://www.openstreetmap.org/relation/5798202 (the ring and its place)",
+            "Builder's estimates: the year between 975 and 1025; the first wall's height; the first temple in the court; how each goddess holds her arms, and the six that are lost"
+          ]
+        },
+        {
+          "from": 1155,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bhedaghat-yogini-temple",
+            "phase": "gallery"
+          },
+          "caption": "a pillared gallery of goddesses round a new temple of Shiva",
+          "sources": [
+            "https://asijabalpur.gov.in/monuments-detail/temple-of-gauri-shankar-ancient-circular-colonnade-supported-by-pillars-carved-with-images-of-various-deities-56/index.html (Archaeological Survey of India: the Gauri-Shankar temple of queen Alhanadevi, 1155)",
+            "https://www.puratattva.in/bhedaghat-the-secret-world-of-the-yoginis/ (open to the sky at first; the back wall raised and the roof added in the 12th century; the works of Cunningham, Banerji, Sharma and Dehejia compared; most scholars date the ring to 975 to 1000 or 975 to 1025)",
+            "https://www.devata.org/?p=3053 (the 84 places as the Archaeological Survey's Cunningham listed them in 1873 to 1875: 116 ft 2 in across inside and 130 ft 9 in outside; a gallery 4 ft 9 in wide and 5 ft 3 1/2 in high under the eaves; 84 square pillars; each statue's name, mount, arms and head; the places found empty; the ways in on the west and the south-east)",
+            "https://commons.wikimedia.org/wiki/File:0010322_Chausath_Yogini_Temple_and_Gowri_Shankar_Temple,_Bhedaghat_Madhya_Pradesh_054.jpg (one of a set of photographs of 2022)",
+            "Builder's estimates: that the gallery's roof and the temple came in one year; the tower's curved shape, after the Kalachuris' other temples; the heights of the temple and its hall"
+          ]
+        },
+        {
+          "from": 1564,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bhedaghat-yogini-temple",
+            "phase": "broken"
+          },
+          "caption": "goddesses with their heads and arms struck off",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Bhedaghat",
+            "https://en.wikipedia.org/wiki/Mughal_conquest_of_Garha",
+            "https://www.devata.org/?p=3053 (the 84 places as the Archaeological Survey's Cunningham listed them in 1873 to 1875: 116 ft 2 in across inside and 130 ft 9 in outside; a gallery 4 ft 9 in wide and 5 ft 3 1/2 in high under the eaves; 84 square pillars; each statue's name, mount, arms and head; the places found empty; the ways in on the west and the south-east)",
+            "Builder's estimates: the year, that of the Mughal conquest of Garha, as sources tell only of breakers from Muhammad of Ghor to the Mughals; how each goddess is broken, where no source says; the fallen tower"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bhedaghat-yogini-temple",
+            "phase": "renewed"
+          },
+          "caption": "broken goddesses round a temple with a new stepped tower",
+          "sources": [
+            "https://wikiwand.com/de/Chausath-Yogini-Tempel_(Bhedaghat) (renewed in the 18th century, when the hall's flat roof got its parapet and domed kiosks; the statues are about 1.10 m high)",
+            "https://commons.wikimedia.org/wiki/File:0010322_Chausath_Yogini_Temple_and_Gowri_Shankar_Temple,_Bhedaghat_Madhya_Pradesh_054.jpg (one of a set of photographs of 2022)",
+            "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Bhedaghat",
+            "Builder's estimates: the year within the 18th century; that the bull's pavilion is of the same time"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bhedaghat-yogini-temple",
+            "phase": "kept"
+          },
+          "caption": "broken goddesses behind a rail, round a newly paved court",
+          "sources": [
+            "https://commons.wikimedia.org/wiki/File:0010322_Chausath_Yogini_Temple_and_Gowri_Shankar_Temple,_Bhedaghat_Madhya_Pradesh_054.jpg (one of a set of photographs of 2022)",
+            "https://asijabalpur.gov.in/monuments-detail/temple-of-gauri-shankar-ancient-circular-colonnade-supported-by-pillars-carved-with-images-of-various-deities-56/index.html (Archaeological Survey of India: the Gauri-Shankar temple of queen Alhanadevi, 1155)",
+            "Builder's estimate: the year of the rail and the paving, which the photographs of 2022 show"
+          ]
+        }
+      ]
     }
   ]
 }
