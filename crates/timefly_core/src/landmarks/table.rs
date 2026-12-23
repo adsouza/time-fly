@@ -91,7 +91,8 @@ use std::sync::LazyLock;
 /// Old towns of southern China: 1475–1485.
 /// Korean palaces and forts: 1486–1497.
 /// Northern Korea and Mongolia: 1498–1504.
-pub const MAX_RANK: u32 = 1504;
+/// Japan's shrines and temples: 1505–1513.
+pub const MAX_RANK: u32 = 1513;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

@@ -106,6 +106,7 @@ mod vessel;
 mod waterloo;
 mod wieliczka;
 mod xian;
+mod yamato;
 mod yazd;
 mod yogini;
 mod zhengzhou;
@@ -389,6 +390,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| china::build(s, id))
         .or_else(|| korea::build(s, id))
         .or_else(|| steppe::build(s, id))
+        .or_else(|| yamato::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }

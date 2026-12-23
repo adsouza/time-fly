@@ -1,0 +1,110 @@
+[
+  {
+    "id": "miyajima",
+    "center": [
+      34.2965,
+      132.3191
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "itsukushima-shrine"
+    ]
+  },
+  {
+    "id": "horyuji",
+    "center": [
+      34.6143,
+      135.7343
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "horyuji"
+    ]
+  },
+  {
+    "id": "nikko",
+    "center": [
+      36.7578,
+      139.5988
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "nikko-toshogu"
+    ]
+  },
+  {
+    "id": "hiraizumi",
+    "center": [
+      39.0014,
+      141.0999
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chusonji-konjikido"
+    ]
+  },
+  {
+    "id": "nachi",
+    "center": [
+      33.6753,
+      135.8876
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "nachi-falls"
+    ]
+  },
+  {
+    "id": "asuka",
+    "center": [
+      34.4668,
+      135.8262
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ishibutai-kofun"
+    ]
+  },
+  {
+    "id": "munakata",
+    "center": [
+      33.8311,
+      130.5144
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "munakata-hetsumiya"
+    ]
+  },
+  {
+    "id": "shuri",
+    "center": [
+      26.217,
+      127.7191
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "shuri-castle"
+    ]
+  },
+  {
+    "id": "aomori",
+    "center": [
+      40.8117,
+      140.6972
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sannai-maruyama"
+    ]
+  }
+]

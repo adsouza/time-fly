@@ -1206,3 +1206,10 @@ gate, the Kuryong Falls, the monastery of Erdene Zuu on the site of Karakorum's 
 the ovoos of the Threshold Pass and a Xiongnu tomb at Gol Mod II. The models are in
 [`world/korea/`](../../crates/timefly_landmarks/src/world/korea/mod.rs) and
 [`world/steppe/`](../../crates/timefly_landmarks/src/world/steppe/mod.rs).
+
+**Japan's shrines and temples (ranks 1505 to 1513)** is the twenty-seventh group: Itsukushima, Horyu-ji, Tosho-gu at
+Nikko, the golden hall of Chuson-ji, the Nachi Falls, the Ishibutai grave at Asuka, Hetsu-miya at Munakata, Shuri Castle
+and the Jomon village of Sannai-Maruyama. The models are in
+[`world/yamato/`](../../crates/timefly_landmarks/src/world/yamato/mod.rs), with the roofs of
+[`world/japan/`](../../crates/timefly_landmarks/src/world/japan/roof.rs). Itsukushima has a box in
+[`harbours.json`](../hydrology/harbours.json), because the strait before it was drawn as land.

@@ -1836,3 +1836,53 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 ### Xiongnu Tomb, Gol Mod II (rank 1504)
 
 * The platform's height is a guess, and so are the small graves' places on their curve.
+
+### Itsukushima Shrine, Miyajima (rank 1505)
+
+* The tide is always in. In the real place the sand under the shrine dries twice a day.
+* The torii of 1875 is drawn from the start, a little smaller before 1590.
+* The five-storey pagoda and the hall of a thousand mats beside the shrine are left out.
+
+### Horyu-ji (rank 1506)
+
+* The temple of 607, a little to the south-east, burnt down in 670 and is left out.
+* The eastern precinct, with the eight-sided hall of dreams, is left out.
+* The wall paintings in the golden hall burnt in 1949. They were never drawn.
+
+### Tosho-gu, Nikko (rank 1507)
+
+* The shogun's tomb up the hill, the sleeping cat and the five-storey pagoda are left out.
+* The carvings are blocks of colour.
+* The first shrine, of 1617, was smaller. No date in the game shows it.
+
+### Golden Hall, Chuson-ji (rank 1508)
+
+* Whether the hall ever stood in the open isn't certain. It is drawn so until 1288.
+* The hall sits behind glass today. The glass is left out, so a fly can go in.
+* The wooden house of 1288 was moved nearby in 1965. It isn't drawn there.
+
+### Nachi Falls (rank 1509)
+
+* The three-storey pagoda that is in most photographs, and the temple beside it, are left out.
+* The mountains around are lower and rounder than the real ones, and all of it stands about 200 m too high.
+
+### Ishibutai Kofun, Asuka (rank 1510)
+
+* Whose grave it is isn't proved. Soga no Umako is the usual guess.
+* The hill over it is a guess.
+* When the earth went isn't known. It is drawn gone from 1200.
+
+### Hetsu-miya, Munakata (rank 1511)
+
+* The World Heritage site is Okinoshima, an island where nobody may land. The game shows the shrine on the shore instead, where its goddess is worshipped.
+
+### Shuri Castle (rank 1512)
+
+* The hall before 1660 is a guess.
+* The outer walls and most of the gates are left out.
+* From 1879 to 1945 the castle was a barracks, a school and a shrine, and fell into ruin. It is drawn whole.
+
+### Sannai-Maruyama (rank 1513)
+
+* The six posts carry three floors and no roof, as they were rebuilt. Nobody knows what stood on them.
+* The other sixteen Jomon sites in the listing are left out.
