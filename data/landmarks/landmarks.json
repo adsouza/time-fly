@@ -73469,8 +73469,8 @@
       "group": "berlin-berlin-cathedral",
       "name": "Berlin Cathedral",
       "category": "religious sites",
-      "anchor": [52.51917, 13.40111],
-      "yaw_deg": 356,
+      "anchor": [52.519094, 13.401057],
+      "yaw_deg": 150.5,
       "footprint": {
         "rect": [71, 69]
       },
@@ -73755,7 +73755,7 @@
       "group": "berlin-pergamon-museum",
       "name": "Pergamon Museum",
       "category": "museums & galleries",
-      "anchor": [52.521, 13.396],
+      "anchor": [52.520964, 13.396579],
       "yaw_deg": 140,
       "footprint": {
         "rect": [131, 117]

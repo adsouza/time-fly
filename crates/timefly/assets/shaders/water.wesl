@@ -594,9 +594,11 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     let vertex_margin = select(0.0, sqrt(2.0) * spacing, w.thickness <= 0.0);
     let gorge = gorge_water(local, vertex_margin);
     if gorge.x > 0.5 {
-        // Dry in a gorge: at the gorge's level, under the walls that hide it, so the surface
-        // between a wet vertex and this one stays level.
-        bounded = min(level, gorge.y);
+        // Dry in or beside a gorge: at the gorge's level, so the surface between a wet vertex and
+        // this one stays level. Walls hide it where they stand higher. Where the ground is lower
+        // than the water (Berlin's banks at a distance), a vertex kept under that ground drew
+        // the water below the land and left the Spree in patches; the band clips it there.
+        bounded = gorge.y;
     } else if w.thickness <= 0.0 {
         bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);
         if m.k > 0.0 {
