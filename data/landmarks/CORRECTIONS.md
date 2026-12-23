@@ -1315,3 +1315,59 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The giant tree is an example, not a known tree.
 * The birds are still figures.
+
+### Preah Vihear (rank 1413)
+
+* The ground is shaped from today's heights, at about 100 m between points, so the cliff is less sheer than it is.
+* The holy tower's first shape is a guess, since only its blocks are left.
+* The fourth gate, the long avenue, the reservoir and the great stairs are left out.
+
+### First Gate of Preah Vihear (rank 1414)
+
+* Which pillars and gables have fallen is a guess.
+* The gate stands on a knoll about 40 m higher than the real one, because the drawn ridge is simpler.
+
+### Sambor Prei Kuk (rank 1415)
+
+* Only the southern temple is drawn. Prasat Sambor and Prasat Tao, with its lions, are left out.
+* The outer wall and the causeway are left out.
+* The heights of the eight-sided towers are guesses.
+
+### Koh Ker (rank 1416)
+
+* The shrine on top of the pyramid is lost. Its shape is a guess.
+* The many smaller temples round the great reservoir are left out.
+
+### Vat Phou (rank 1417)
+
+* The model lies about 100 m higher than the real temple, because the game's plain is too high here. The slope is the real one.
+* The two reservoirs on the plain, the old city and the road to Angkor are left out.
+* The mountain's natural stone post is not drawn.
+
+### My Son (rank 1418)
+
+* Groups E, F, G, H and K are left out.
+* The temples of group B, C and D were built over four centuries, but they all stand from the first date.
+* The places of the small temples are simplified.
+
+### Khao Khlang Nok, Si Thep (rank 1419)
+
+* The bell and spire on top are guesses. Only a heap of brick is left.
+* The city of Si Thep itself, with its moat, and the cave of Thamorrat are left out.
+
+### Hor Nang U-sa, Phu Phrabat (rank 1420)
+
+* The rock's outline is made from its written sizes.
+* The park's other shelters and the paintings are left out.
+
+### Plain of Jars (rank 1421)
+
+* About 90 of the jars at Site 1 are drawn, each in a place of its own choosing. The other sites are left out.
+* The cave's size is a guess.
+* The jars are drawn from 660 BC, the end of the range of dates.
+
+### Memorial at Choeung Ek (rank 1422)
+
+* Only today's memorial is drawn, and nothing from the years of the crimes. What the stupa holds is not drawn.
+* Its height is a guess. One source gives 62 m, which looks too tall for its base.
+* The memorials at Tuol Sleng and M-13 are left out.
