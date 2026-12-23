@@ -8,6 +8,7 @@ use timefly_core::flight::dive::{Column, Dive, Murk, Swim, Water, daylight, murk
 use timefly_core::hydrology::params::RIBBON_NONE_M;
 use timefly_core::landmarks::channels::{Channels, Place};
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::region::ground_feature::GroundFeature;
 use timefly_core::terrain::{LodSettings, WaterSample, blended_height_m, blended_water};
 
 use super::flight::drawn_floor_m;
@@ -189,9 +190,18 @@ impl<'a> Waters<'a> {
             .map(|w| f64::from(w.level_m))
     }
 
+    /// Whether `p` lies in a canal's water dug into the ground (Venice's Grand Canal).
+    fn is_dug_canal(&self, p: DVec2) -> bool {
+        let (x, z) = (p.x as f32, p.y as f32);
+        self.canals.is_some_and(|c| c.depth_m(p).is_some())
+            && GroundFeature::gorge_water_at(self.grid.ground_features(), x, z).is_some()
+    }
+
     /// The kind of water at `p` (the sea where there is none).
     pub fn kind(&self, p: DVec2) -> Water {
         match self.sample(p) {
+            // A dug canal's own water, as the painted ones' that open into it.
+            Some(_) if self.is_dug_canal(p) => Water::Canal,
             Some(w) if w.ribbon_m < river_ribbon_max_m() => Water::River {
                 half_width_m: f64::from(w.half_width_m),
             },

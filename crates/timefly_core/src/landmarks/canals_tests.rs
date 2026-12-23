@@ -205,6 +205,97 @@ fn venices_grand_canal_runs_at_sea_level() {
     assert!((far_from_rialto - 30.0).abs() < 0.5, "{far_from_rialto}");
 }
 
+/// The Grand Canal is dug at its true width from the lagoon to the lagoon, as real water between
+/// its quays (2026-12-23: only the Rialto's stretch was, and it met the paint in a hard line).
+#[test]
+fn the_grand_canal_is_dug_from_end_to_end() {
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let pieces = for_region(&courses, &spec(45.438036, 12.3359744, 2026));
+    let records = dug(&pieces);
+    const QUAY_M: f32 = 1.5;
+    let ground = |p: DVec2| {
+        records
+            .iter()
+            .fold(QUAY_M, |h, r| r.height(p.x as f32, p.y as f32, h))
+    };
+    let level = |p: DVec2| {
+        GroundFeature::gorge_water_at(&records, p.x as f32, p.y as f32).map(|(level, _)| level)
+    };
+    let grand: Vec<_> = pieces
+        .iter()
+        .filter(|p| p.reach == "venice-canal-grande")
+        .collect();
+    let mut walked_m = 0.0;
+    for piece in &grand {
+        for (i, w) in piece.points.windows(2).enumerate() {
+            walked_m += w[0].distance(w[1]);
+            let [from, to] = piece.segment_half_widths(i);
+            let (middle, half) = (w[0].lerp(w[1], 0.5), (from + to) * 0.5);
+            assert_eq!(level(middle), Some(0.0), "no water at {middle}");
+            assert!((ground(middle) + 3.0).abs() < 0.01, "{}", ground(middle));
+            // Across it the water ends at the quays, but for a side that a bend opens.
+            let side = (w[1] - w[0]).normalize().perp();
+            let shut = [-1.0, 1.0].into_iter().filter(|s| {
+                let at = |out: f64| ground(middle + side * (*s * (half + out)));
+                at(-3.5) < 0.0 && at(3.0) > QUAY_M - 0.01
+            });
+            assert!(shut.count() >= 1, "no quay at {middle}, {half} m out");
+        }
+    }
+    assert!(walked_m > 3_500.0, "{walked_m} m");
+    // Nothing else is dug, and nothing at a year without it.
+    let rii: Vec<_> = pieces
+        .iter()
+        .filter(|p| p.reach != "venice-canal-grande")
+        .cloned()
+        .collect();
+    assert!(!rii.is_empty() && dug(&rii).is_empty());
+}
+
+/// The painted rii run down into the dug Grand Canal, with no bank left between them.
+#[test]
+fn the_rii_open_into_the_dug_grand_canal() {
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let pieces = for_region(&courses, &spec(45.438036, 12.3359744, 2026));
+    let (records, marks) = (dug(&pieces), water_marks(&pieces));
+    let ground = |p: DVec2| {
+        records
+            .iter()
+            .fold(1.5, |h: f32, r| r.height(p.x as f32, p.y as f32, h))
+    };
+    let painted = |p: DVec2| {
+        marks.iter().any(|m| match m {
+            Mark::Water { a, b, half } => {
+                let along = *b - *a;
+                let t = (p - *a).dot(along) / along.length_squared().max(1e-9);
+                p.distance(*a + along * t.clamp(0.0, 1.0)) < half[0].min(half[1])
+            }
+            _ => false,
+        })
+    };
+    let mouths = mouths(&pieces);
+    assert!(mouths.len() > 30, "{} mouths", mouths.len());
+    let mut whole = 0;
+    for mouth in &mouths {
+        assert!(ground(mouth.at(0.0)) < -0.3, "{}", ground(mouth.at(0.0)));
+        let mut last = ground(mouth.at(0.0));
+        for m in 1..=30 {
+            let p = mouth.at(f64::from(m));
+            assert!(painted(p) || ground(p) < 0.0, "a bank at {p}");
+            let h = ground(p);
+            // Over the water it is a slope, not a weir.
+            let step = h.max(0.0) - last.max(0.0);
+            assert!(step.abs() < 0.45, "a step from {last} to {h} at {p}");
+            last = h;
+        }
+        whole += usize::from(last > 1.45);
+    }
+    // All but a few reach the quays' level; those end at another water first.
+    assert!(whole * 10 > mouths.len() * 7, "{whole} of {}", mouths.len());
+}
+
 /// Venice's rii are painted from their survey and dated: open since de' Barbari's view of 1500
 /// unless dug later, and the rii terà gone from the year they were filled.
 #[test]

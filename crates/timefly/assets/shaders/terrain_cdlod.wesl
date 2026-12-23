@@ -95,6 +95,10 @@ struct TerrainLook {
     // to each: xyz, its floor at the mouth and where the hill has closed over it (local m); w,
     // half its width and its height (m). Zeros where there are fewer.
     mouths: array<vec4<f32>, 4>,
+    // The region's sky as its water reflects it (`WaterLook`): rgb, the zenith's colour; w, the
+    // reflectance straight down. Then rgb, the horizon's colour.
+    sky_zenith: vec4<f32>,
+    sky_horizon: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(115) var<storage, read> volcanic_features: array<vec4<f32>>;

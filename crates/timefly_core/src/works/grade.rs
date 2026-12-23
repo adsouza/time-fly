@@ -14,15 +14,12 @@ use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::hills::HILLS_MAX_YEARS;
 use crate::landmarks::table::{RELIEF_REACH_M, Relief};
 use crate::landmarks::{GroundKind, Placed};
-use crate::region::grid::{Field, RegionGrid, RegionSpec};
+use crate::region::grid::{Field, MAX_GRADED_STEP_M, RegionGrid, RegionSpec};
 use crate::region::ground_feature::GroundFeature;
 use bevy_math::DVec2;
 
 mod terraces;
 
-/// Coarser texels than this (m) are not graded: the globe's own grid, where a runway or a pad is
-/// smaller than a texel.
-pub const MAX_GRADED_STEP_M: f64 = 320.0;
 /// The fewest texels a pad spans on its shorter side to be graded into the grid; smaller pads
 /// are the analytic ground features' (D4).
 pub const GRID_PAD_TEXELS: f64 = 2.0;

@@ -222,6 +222,12 @@ pub struct TerrainLook {
     /// out, two to each: `xyz`, its floor at the mouth and where the hill has closed over it
     /// (region-local m); `w`, half its width and its height (m). Zeros where there are fewer.
     pub mouths: [Vec4; 2 * MOUTHS],
+    /// The region's sky as its water reflects it (the `WaterLook`'s), for the canals
+    /// painted on the ground: the zenith's colour (linear) and
+    /// [`WATER_F0`](crate::scene::WATER_F0).
+    pub sky_zenith: Vec4,
+    /// The horizon's colour (linear); `w`: 0.
+    pub sky_horizon: Vec4,
 }
 
 impl Default for TerrainLook {
@@ -288,6 +294,8 @@ pub fn terrain_look(
             ))
         }),
         mouths: [Vec4::ZERO; 2 * MOUTHS],
+        sky_zenith: zenith.extend(crate::scene::WATER_F0),
+        sky_horizon: zenith.extend(0.0),
         plants: {
             let (range, band) =
                 crate::scene::canopy_floor_range(crate::scene::PlantTier::current());
@@ -1663,7 +1671,9 @@ mod tests {
                 "sun",
                 "plants",
                 "dune_waves",
-                "mouths"
+                "mouths",
+                "sky_zenith",
+                "sky_horizon"
             ]
         );
     }

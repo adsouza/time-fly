@@ -70,7 +70,7 @@ import package::terrain_cdlod::{
 import package::noise::{gradient_noise2, gradient_noise3, hash3};
 import package::waves::{
     TAU, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, swash_amplitude_m, swash_level_m, swash_reach_factor,
-    wave_phase, swell_spacing_weight,
+    reflected_sky, sky_share, wave_phase, swell_spacing_weight,
 };
 import package::stream::{
     CHOP_SCALE_M, HALF_GRAVITY_MPS2, flow_jitter, froth_cover, froth_weights, riffle_at, splash_path, splash_rise,
@@ -1070,11 +1070,8 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
 
     // Schlick Fresnel toward the sky along the reflected ray (no foam reflection).
     let v = normalize(view.world_position - in.world_position.xyz);
-    let cos_theta = clamp(dot(normal, v), 0.0, 1.0);
-    let f0 = look.sky_zenith.w;
-    let fresnel = f0 + (1.0 - f0) * pow(1.0 - cos_theta, 5.0);
-    let r = reflect(-v, normal);
-    let sky = mix(look.sky_horizon.rgb, look.sky_zenith.rgb, 1.0 - pow(1.0 - clamp(r.y, 0.0, 1.0), 3.0));
+    let fresnel = sky_share(normal, v, look.sky_zenith.w);
+    let sky = reflected_sky(normal, v, look.sky_zenith.rgb, look.sky_horizon.rgb);
     let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));
     let reflection = max(mix(fresnel, 1.0, current), sheen);
     color = vec4<f32>(mix(color.rgb, sky, reflection * (1.0 - foam)), 1.0);

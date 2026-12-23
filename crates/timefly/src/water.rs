@@ -86,7 +86,7 @@ pub use timefly_core::terrain::swash::{
 };
 
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::scene::TERRAIN_LAYER;
+use crate::scene::{TERRAIN_LAYER, WATER_F0};
 use crate::scene::{region_look, sky_tint};
 use crate::terrain::{TerrainPatch, TerrainPatchSystems, TerrainScene, TerrainSceneSystems};
 
@@ -131,8 +131,8 @@ pub const SWASH_LINE_WIDTH_M: f32 = 2.0;
 pub const SWASH_LINE_PIXELS: f32 = 2.0;
 /// The thinnest water (m) the line ever ends at, so a flat floor still has one.
 pub const SWASH_LINE_MIN_DEPTH_M: f32 = 0.005;
-/// Schlick's reflectance at normal incidence for water.
-pub const WATER_F0: f32 = 0.02;
+/// How rough calm water is to the light; `ground.wesl` has it too, for a painted canal.
+pub const WATER_ROUGHNESS: f32 = 0.12;
 /// Where the water's thickness is below `−DRY_SINK_M` (dry ground), the mesh sits this far (m)
 /// under the ground and isn't pulled toward the camera, so the terrain hides it there and its
 /// fragments are rejected before they shade. Elsewhere it sits at the water's level, or at
@@ -661,7 +661,7 @@ pub fn water_material(
     WaterMaterial {
         base: StandardMaterial {
             base_color: Color::WHITE,
-            perceptual_roughness: 0.12,
+            perceptual_roughness: WATER_ROUGHNESS,
             // f0 = 0.16 × reflectance² = 0.02 (WATER_F0).
             reflectance: (WATER_F0 / 0.16).sqrt(),
             // Drawn after the opaque terrain (the alpha-mask phase; no fragment's alpha is under
@@ -1482,6 +1482,25 @@ mod tests {
             .map(|c| c.trim().parse().unwrap())
             .collect();
         Vec3::from_slice(&v)
+    }
+
+    #[test]
+    fn a_lagoon_citys_painted_canals_look_like_the_water_they_run_into() {
+        const TERRAIN_WESL: &str = include_str!("../assets/shaders/terrain.wesl");
+        const GROUND_WESL: &str = include_str!("../assets/shaders/ground.wesl");
+        // Venice's dug Grand Canal is 3 m deep.
+        let real = Vec3::from_slice(&water_tint(3.0).to_linear().to_f32_array()[..3]);
+        let painted = wesl_const_vec3(TERRAIN_WESL, "LAGOON_WATER");
+        assert!(
+            (real - painted).abs().max_element() < 2e-3,
+            "{real} {painted}"
+        );
+        assert_eq!(
+            wesl_const_f32(GROUND_WESL, "WATER_ROUGHNESS"),
+            WATER_ROUGHNESS
+        );
+        let reflectance = wesl_const_f32(GROUND_WESL, "WATER_REFLECTANCE");
+        assert!((reflectance - (WATER_F0 / 0.16).sqrt()).abs() < 1e-4);
     }
 
     #[test]

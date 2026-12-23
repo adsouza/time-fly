@@ -193,6 +193,9 @@ const SMALL_COURT: u16 = LOW_RISE_MESH + 1;
 const LIME_TERRACE: u16 = LOW_RISE_MESH + 2;
 /// Venice's house: windows on every storey under a low hipped roof of tile.
 pub const HIPPED_MESH: u16 = LOW_RISE_MESH + 3;
+/// The least (m) a hipped house is drawn tall: a floor with its door and windows under the eaves.
+/// Lower ones (sheds, and heights the survey guessed) seemed roofs without walls.
+pub const HIPPED_LEAST_M: f32 = 3.6;
 const SMALL_SHARE: f32 = 0.29;
 const LARGE_SHARE: f32 = 0.51;
 

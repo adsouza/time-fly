@@ -462,6 +462,51 @@ fn piers_stand_at_the_water_their_deck_resolved() {
     assert!(placed.is_empty());
 }
 
+/// Venice's landing stages for its water buses and gondolas are low wooden pontoons (they stood
+/// in the Grand Canal as blocks of stone 2.5 m tall, 2026-12-23); its port's quays, and piers
+/// elsewhere, are stone decks.
+#[test]
+fn a_canal_citys_landing_stages_float_low() {
+    let deck = |[lat, lon]: [f64; 2], [w, l]: [f64; 2]| {
+        let source = flat_source_at(lat, lon, -5.);
+        let pier = |id, form| {
+            let at = Row {
+                // 100 m south-east of the region's middle, well inside the tile.
+                lat: e7(lat) - lat_units(100.),
+                lon: e7(lon) + lon_units(100.),
+                form,
+                height: 3.,
+                ..row(id, 0., 0.)
+            };
+            mapped(at, w, l)
+        };
+        let shelter = Row {
+            group: 700,
+            ..pier(701, 1)
+        };
+        let inputs = Inputs {
+            frames: vec![(Layer::ModernPiers, frame(vec![pier(700, 15), shelter]))],
+            ..Default::default()
+        };
+        let mut survey = Survey::default();
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        run(&source, key, inputs, &mut survey);
+        let solids = solids(&survey);
+        let deck = solids.iter().find(|s| s.form == 15).expect("a deck");
+        let shelter = solids.iter().find(|s| s.form == 0).expect("a shelter");
+        assert_eq!(shelter.foundation_m, deck.ground_m + deck.top);
+        let walked = survey.pier_decks.height_near(105., 95., 5.);
+        assert_eq!(walked, Some(deck.ground_m + deck.top));
+        (deck.top, deck.roof)
+    };
+    let venice = [45.4371, 12.3349];
+    let (stage, wood) = deck(venice, [20., 8.]);
+    let (quay, stone) = deck(venice, [60., 40.]);
+    assert_eq!((stage, quay), (STAGE_FREEBOARD_M, crate::quays::DECK_M));
+    assert_ne!(wood, stone);
+    assert_eq!(deck([43., 5.], [20., 8.]), (quay, stone));
+}
+
 /// [`flat_source_at`] with the shore at x = 0: the sea east of it, a metre deeper every metre.
 fn shore_source() -> SettlementSource {
     let mut source = flat_source_at(LAT, LON, -5.);
