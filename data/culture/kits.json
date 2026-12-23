@@ -2443,6 +2443,185 @@
         "Howard, D. (2002). The Architectural History of Venice (revised ed.). Yale University Press.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "georgian-brick",
+      "name": "Brick terraces of Britain and its settlers",
+      "cultures": [],
+      "era_bce": [-1667, -1970],
+      "region": "Britain and Ireland's towns from 1667, North America's and Australia's from their founding (settlement::europe)",
+      "climate": "temperate: cool wet winters; coal smoke",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [0.81, 1.31, 1.34],
+          "roof_tint": [0.29, 1.07, 2.54],
+          "note": "London stock brick, yellow-grey and darkened by coal smoke, under Welsh slate: most of London built from the 1730s."
+        },
+        "mud_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [0.64, 0.67, 0.71],
+          "roof_tint": [0.37, 0.79, 1.2],
+          "note": "Red and brown brick under plain clay tile: the rebuilding after 1666, the provinces' towns, Boston and Philadelphia."
+        },
+        "reed": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.85, 0.8, 0.7],
+          "roof_tint": [0.29, 1.07, 2.54],
+          "note": "Brick rendered in stucco and painted stone colour under slate: Nash's terraces and the seaside towns."
+        },
+        "monument": {
+          "wall": "stone",
+          "roof": "stone",
+          "wall_tint": [1.81, 1.93, 2.08],
+          "roof_tint": [0.45, 0.52, 0.62],
+          "note": "Portland stone under lead: the parish churches of Wren, Hawksmoor and Gibbs."
+        },
+        "dressed_stone": {
+          "wall": "stone",
+          "roof": "roof_tile",
+          "wall_tint": [1.12, 1.11, 1.03],
+          "roof_tint": [0.29, 1.07, 2.54],
+          "note": "Coursed sandstone and limestone under slate: Edinburgh's New Town, Glasgow, Bath."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A block of rooms round a yard, under a flat roof (a barrack, a mill, a warehouse).",
+        "house": "A brick house wall to wall with its neighbours, three or four storeys over a cellar: sash windows, a panelled door, chimney stacks on the party walls, its roof along the street or hidden behind a parapet.",
+        "shelter": "A workshop or stable under a tiled gable.",
+        "stepped": "A public building drawn as tiers."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house"
+      },
+      "streets": "Terraces round long blocks, a garden or a yard behind each house, courts and mews behind the main streets.",
+      "not_yet_drawn": "Area railings and front steps, bay windows, garden squares, mews arches, chimney smoke.",
+      "references": [
+        "Summerson, J. (1945). Georgian London. Pleiades Books.",
+        "Cruickshank, D. & Burton, N. (1990). Life in the Georgian City. Viking.",
+        "Muthesius, S. (1982). The English Terraced House. Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "canal-brick",
+      "name": "Gabled brick of the Low Countries and the Baltic",
+      "cultures": [],
+      "era_bce": [-1501, -1970],
+      "region": "The Low Countries and the ports of the North Sea and the Baltic from 1501 (settlement::europe)",
+      "climate": "temperate: cool, wet and windy",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [0.52, 0.6, 0.7],
+          "roof_tint": [0.82, 0.95, 1.0],
+          "note": "Dark red-brown brick with stone dressings under orange pantiles."
+        },
+        "mud_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [1.32, 2.3, 2.47],
+          "roof_tint": [0.37, 0.79, 1.2],
+          "note": "Yellow and grey brick of the river clays under dark tile."
+        },
+        "reed": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.83, 0.76, 0.67],
+          "roof_tint": [0.82, 0.95, 1.0],
+          "note": "A front plastered and painted, under pantiles: more of them from the 18th century."
+        },
+        "monument": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [0.86, 0.64, 0.63],
+          "roof_tint": [0.29, 1.07, 2.54],
+          "note": "The brick churches of the north under slate and copper."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A block of rooms round a yard, under a flat roof (a barrack, a mill, a warehouse).",
+        "house": "A tall narrow house, two or three windows wide and deep behind them, its gable to the street in steps.",
+        "shelter": "A workshop or stable under a tiled gable.",
+        "stepped": "A public building drawn as tiers."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house"
+      },
+      "streets": "Rows along canals and streets, deep lots with gardens behind.",
+      "not_yet_drawn": "Bell and neck gables, hoist beams, stoops, warehouses' shutters.",
+      "references": [
+        "Meischke, R. et al. (1995). Huizen in Nederland: Amsterdam. Waanders.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "european-town",
+      "name": "European town houses of stone, render and timber",
+      "cultures": [],
+      "era_bce": [-1501, -1970],
+      "region": "The continent's towns outside the Low Countries, and Britain's before 1667 (settlement::europe)",
+      "climate": "temperate to Mediterranean",
+      "materials": {
+        "baked_brick": {
+          "wall": "stone",
+          "roof": "roof_tile",
+          "wall_tint": [1.94, 1.93, 1.83],
+          "roof_tint": [0.39, 1.42, 3.27],
+          "note": "Pale limestone, or plaster coloured like it, under slate and zinc: Paris and the French towns."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.83, 0.61, 0.33],
+          "roof_tint": [0.9, 0.83, 0.83],
+          "note": "Render in ochre and yellow under red tile: Vienna, Prague, Rome, Lisbon."
+        },
+        "reed": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.83, 0.76, 0.67],
+          "roof_tint": [0.52, 0.72, 0.88],
+          "note": "Oak frames filled with plaster under dark clay tile: the towns of the 16th and 17th centuries."
+        },
+        "monument": {
+          "wall": "stone",
+          "roof": "roof_tile",
+          "wall_tint": [1.6, 1.62, 1.62],
+          "roof_tint": [0.29, 1.07, 2.54],
+          "note": "Dressed stone under slate: the parish churches."
+        },
+        "dressed_stone": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.98, 0.87, 0.81],
+          "roof_tint": [1.0, 0.92, 0.9],
+          "note": "Render in white, cream and pink under red tile."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A block of rooms round a yard, under a flat roof (a barrack, a mill, a warehouse).",
+        "house": "A house of three to six storeys wall to wall with its neighbours: a mansard in France, a steep tiled roof in central Europe, a low one in the south, and before them a jettied timber house with its gable to the street.",
+        "shelter": "A workshop or stable under a tiled gable.",
+        "stepped": "A public building drawn as tiers."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house"
+      },
+      "streets": "Rows round blocks with yards behind, courts cut into the oldest of them.",
+      "not_yet_drawn": "Shutters, balconies, archways into the yards, carved timber.",
+      "references": [
+        "Loyer, F. (1988). Paris Nineteenth Century: Architecture and Urbanism. Abbeville Press.",
+        "Schofield, J. (1995). Medieval London Houses. Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

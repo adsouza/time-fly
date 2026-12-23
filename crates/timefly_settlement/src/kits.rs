@@ -128,11 +128,12 @@ fn tint(m: &serde_json::Value, key: &'static str) -> Result<[f32; 3], Fault> {
     let [r, g, b] = list(m, key)? else {
         return Err(Fault::rule(format!("{key}: not three numbers")));
     };
+    // Slate drawn with the clay tile's layer takes its blue past 3.
     let part = |x: &serde_json::Value| {
         x.as_f64()
-            .filter(|x| (0.0..=2.0).contains(x))
+            .filter(|x| (0.0..=4.0).contains(x))
             .map(|x| x as f32)
-            .ok_or_else(|| Fault::rule(format!("{key}: a tint out of 0–2")))
+            .ok_or_else(|| Fault::rule(format!("{key}: a tint out of 0–4")))
     };
     Ok([part(r)?, part(g)?, part(b)?])
 }
@@ -811,6 +812,18 @@ mod tests {
                 .iter()
                 .all(|f| f.materials.len() == MAX_KIT_MATERIALS)
         );
+    }
+
+    /// The town-house kits name no modern facade: the shader hangs sash windows on a mapped
+    /// block's walls where its kit has none (`settlement.wesl`).
+    #[test]
+    fn the_town_house_kits_leave_their_walls_to_sashes() {
+        use timefly_core::settlement::europe::town_family;
+        let t = shipped_kits();
+        let kits: Vec<_> = t.families.iter().filter(|f| town_family(&f.id)).collect();
+        assert_eq!(kits.len(), 3);
+        let mut walls = kits.iter().flat_map(|f| &f.materials);
+        assert!(walls.all(|m| m.facade == Facade::Plain));
     }
 
     /// Far off, the present-day towers show their glass and the lower blocks their brick and
