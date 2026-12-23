@@ -171,7 +171,7 @@ fn cloud_wgsl() -> String {
     );
     let imports = [
         "import bevy_pbr::render::mesh_view_bindings::view;",
-        "import package::noise::gradient_noise3;",
+        "import package::noise::{gradient_noise2, gradient_noise3, hash2};",
     ];
     for import in imports {
         assert_eq!(
