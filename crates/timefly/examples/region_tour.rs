@@ -90,8 +90,13 @@
 //! `--under=DEPTH[,FROTH_S]`, anywhere among the arguments, holds the fly `DEPTH` metres under the
 //! nearest water to the region's centre deep enough for it, a painted canal too, as the nymph
 //! (`fly_camera::swim`), heading as `--heading` says, else along the water. With `FROTH_S` the
-//! dive is caught that many seconds in, still under the froth. A `region tour under` line logs
-//! where.
+//! dive is caught that many seconds in, still under the froth. A `DEPTH` below 0 holds the fly in
+//! the air, that many metres over the water. A `region tour under` line logs where.
+//!
+//! `--beside=ANIMAL,M`, with `--under`, takes the nymph from there to `M` metres off the side of
+//! the nearest animal of that name (`SeaTurtle`, `Mosasaur`: what `Swimmer` and `Animal` call
+//! them), or ship's hull (`HullBelow`), once one has come in, and keeps it there, facing it. With
+//! none at hand it looks further and further round. A `region tour beside` line logs where.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -274,6 +279,7 @@ use std::f64::consts::TAU;
 use std::path::PathBuf;
 
 use bevy::camera::RenderTarget;
+use bevy::camera::primitives::Aabb;
 use bevy::math::{DVec2, DVec3};
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
@@ -850,6 +856,7 @@ type Skim<'w, 's> = (
         Option<Res<'w, SettlementTiles>>,
         Option<Res<'w, BoatFollow>>,
         Option<Res<'w, CampFollow>>,
+        Option<Res<'w, UnderView>>,
     ),
 );
 
@@ -881,7 +888,7 @@ fn tour(
     skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
-    let ((near, tops), mut bumped, plants, (settlements, boat, camp)) = skim;
+    let ((near, tops), mut bumped, plants, (settlements, boat, camp, under)) = skim;
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
         info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
@@ -925,7 +932,10 @@ fn tour(
                 fail(&mut tour, &mut exit);
                 return;
             }
-            fly.pos_m = DVec3::new(0.0, f64::from(surface + tour.agl_m), 0.0);
+            // A nymph stays in the water it is held in, which tells the years open to it.
+            if under.is_none_or(|view| view.depth_m <= 0.0) {
+                fly.pos_m = DVec3::new(0.0, f64::from(surface + tour.agl_m), 0.0);
+            }
             if tour.mode == (Mode::Bug { globe: false }) {
                 // Yaw is positive to the west.
                 fly.yaw = -(BUG_HEADING_DEG.to_radians() as f32);
@@ -2680,7 +2690,7 @@ fn take_under_flag(argv: &mut Vec<String>) -> Result<Option<UnderView>, String> 
     let flag = argv.remove(i);
     let raw: Vec<Option<f64>> = flag["--under=".len()..]
         .split(',')
-        .map(|v| v.parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0))
+        .map(|v| v.parse::<f64>().ok().filter(|v| v.is_finite() && *v != 0.0))
         .collect();
     match raw[..] {
         [Some(depth_m)] => Ok(Some(UnderView {
@@ -2688,7 +2698,7 @@ fn take_under_flag(argv: &mut Vec<String>) -> Result<Option<UnderView>, String> 
             froth_s: None,
             look_along: false,
         })),
-        [Some(depth_m), Some(froth_s)] => Ok(Some(UnderView {
+        [Some(depth_m), Some(froth_s)] if depth_m > 0.0 && froth_s > 0.0 => Ok(Some(UnderView {
             depth_m,
             froth_s: Some(froth_s),
             look_along: false,
@@ -2697,6 +2707,109 @@ fn take_under_flag(argv: &mut Vec<String>) -> Result<Option<UnderView>, String> 
             "bad {flag:?}: want --under=<metres>[,<seconds into the dive>]"
         )),
     }
+}
+
+/// `--beside=ANIMAL,M`: the nymph kept beside an animal under the water.
+#[derive(Resource, Clone, Debug, PartialEq)]
+struct Beside {
+    animal: String,
+    away_m: f64,
+}
+
+/// `--beside`'s flag, taken out of the arguments.
+fn take_beside_flag(argv: &mut Vec<String>) -> Result<Option<Beside>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--beside=")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let bad = || format!("bad {flag:?}: want --beside=<animal>,<metres>");
+    let (animal, away) = flag["--beside=".len()..].split_once(',').ok_or_else(bad)?;
+    let away_m = away.parse::<f64>().ok().filter(|m| *m > 0.0 && *m < 1e3);
+    Ok(Some(Beside {
+        animal: animal.to_owned(),
+        away_m: away_m.ok_or_else(bad)?,
+    }))
+}
+
+/// Takes the nymph [`hold_under`] has put under the water to the animal `--beside` names.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+fn keep_beside(
+    beside: Res<Beside>,
+    under: Res<UnderView>,
+    scene: Option<Res<TerrainScene>>,
+    canals: Option<Res<Canals>>,
+    origin: Option<Res<RenderOrigin>>,
+    fly: Option<ResMut<FlyState>>,
+    dive: Option<ResMut<DiveState>>,
+    animals: Query<(&Name, &GlobalTransform, &InheritedVisibility, Option<&Aabb>)>,
+    // Where the one it is with was last: the animals change places in their pool of entities.
+    mut chosen: Local<Option<DVec3>>,
+    mut looked: Local<u32>,
+) {
+    /// How many frames it waits at a place for an animal to come in, and how far (m) the places
+    /// it looks at wind out from the first.
+    const WAIT: u32 = 12;
+    const WIND_M: f64 = 25.0;
+    const PLACES: u32 = 40;
+    // Another shot of the batch looks afresh.
+    if beside.is_changed() {
+        (*chosen, *looked) = (None, 0);
+    }
+    let (Some(scene), Some(mut fly), Some(mut dive)) = (scene, fly, dive) else {
+        return;
+    };
+    let origin = origin.as_deref().copied().unwrap_or_default();
+    let place = *looked / WAIT;
+    let turn = DVec2::from_angle(2.4 * f64::from(place)) * WIND_M * f64::from(place).sqrt();
+    let held = fly.pos_m + DVec3::new(turn.x, 0.0, turn.y);
+    let seen = animals
+        .iter()
+        .filter(|(name, _, shown, _)| name.as_str() == beside.animal && shown.get())
+        .map(|(_, at, _, shape)| {
+            // Half its beam (m).
+            let beam = shape.map_or(0.0, |s| s.half_extents.z * at.scale().z);
+            (at, f64::from(beam), origin.to_local(at.translation()))
+        });
+    // The one it is with already, else the nearest.
+    let near = chosen.unwrap_or(held);
+    let away = |at: &DVec3| at.distance_squared(near);
+    let found = seen.min_by(|(_, _, a), (_, _, b)| away(a).total_cmp(&away(b)));
+    let Some((turned, beam_m, at)) = found else {
+        // One that was here comes back while the nymph waits for it.
+        if chosen.is_some() && *looked < 20 * WAIT {
+            *looked += 1;
+            return;
+        }
+        *chosen = None;
+        *looked += 1;
+        if place < PLACES {
+            fly.pos_m = held;
+        }
+        return;
+    };
+    // Off its flank and a little ahead, looking at it past the nymph's own side.
+    let ahead = turned.right().as_dvec3().with_y(0.0).normalize_or(DVec3::X);
+    let flank = DVec3::new(-ahead.z, 0.0, ahead.x);
+    let to = at + flank * (beam_m + 0.94 * beside.away_m) + ahead * 0.34 * beside.away_m;
+    let waters = Waters::new(&scene.grid, None, to.xz()).with_canals(canals.as_deref());
+    let Some(column) = waters.column(to.xz()) else {
+        return;
+    };
+    let deep = at.y.min(column.level_m - under.depth_m);
+    let y = deep.max(column.bed_m + 0.1);
+    let look = (at - to).normalize_or(DVec3::NEG_Z);
+    if chosen.is_none() {
+        info!(animal = beside.animal, local = ?at, ?column, "region tour beside");
+        *looked = 0;
+    }
+    *chosen = Some(at);
+    fly.pos_m = DVec3::new(to.x, y, to.z);
+    fly.yaw = (-look.x).atan2(-look.z) as f32 + 0.12;
+    dive.set_if_neq(DiveState {
+        dive: Dive::Under { held_s: 0.0 },
+        water: Some(WaterHere::new(column, waters.kind(to.xz()), y)),
+        ..default()
+    });
 }
 
 /// How far (m) from the region's centre `--under` looks for water, and between its looks.
@@ -2758,11 +2871,11 @@ fn hold_under(
         .is_none_or(|(v, at, canals, _)| *v != *view || *at != spec || *canals != has_canals)
     {
         let waters = Waters::new(&scene.grid, None, DVec2::ZERO).with_canals(canals.as_deref());
-        let held = find_water(&waters, view.depth_m).map(|(at, column)| {
+        let held = find_water(&waters, view.depth_m.max(0.0)).map(|(at, column)| {
             let y = column.level_m - view.depth_m;
             let kind = waters.kind(at);
             info!(local = ?at, ?column, ?kind, "region tour under");
-            let state = DiveState {
+            let under = DiveState {
                 dive: match view.froth_s {
                     Some(elapsed_s) => Dive::GoingUnder { elapsed_s },
                     None => Dive::Under { held_s: 0.0 },
@@ -2770,9 +2883,11 @@ fn hold_under(
                 water: Some(WaterHere::new(column, kind, y)),
                 ..default()
             };
+            // Over the water it still flies.
+            let state = if view.depth_m > 0.0 { under } else { default() };
             (
                 DVec3::new(at.x, y, at.y),
-                along_water(&waters, at, view.depth_m),
+                along_water(&waters, at, view.depth_m.max(0.5)),
                 state,
             )
         });
@@ -2837,6 +2952,7 @@ struct ShotSpec {
     camp_follow: Option<CampFollow>,
     stream: Option<StreamView>,
     under: Option<UnderView>,
+    beside: Option<Beside>,
     macro_view: Option<Macro>,
     low_shots: (f32, f32),
     from_shot: Option<String>,
@@ -2844,7 +2960,7 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--eye-agl=M] [--stream=AGL[,HALF_WIDTH[,rapids]]] [--under=DEPTH[,FROTH_S]] [--beside=ANIMAL,M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window]";
 
@@ -2951,6 +3067,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         look_along: heading_deg.is_none(),
         ..under
     });
+    let beside = take_beside_flag(&mut argv)?;
     let noise = take_noise_flag(&mut argv);
     let mut web_plants = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--web-plants")) {
@@ -3156,6 +3273,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         camp_follow,
         stream,
         under,
+        beside,
         macro_view,
         low_shots,
         from_shot,
@@ -3549,6 +3667,11 @@ fn main() -> AppExit {
                 .run_if(resource_exists::<UnderView>)
                 .after(FlySystems::Step)
                 .before(FlySystems::Apply),
+            keep_beside
+                .run_if(resource_exists::<Beside>)
+                .run_if(resource_exists::<UnderView>)
+                .after(hold_under)
+                .before(FlySystems::Apply),
         ),
     );
     if let Some(eye) = first.eye_agl {
@@ -3568,6 +3691,9 @@ fn main() -> AppExit {
     }
     if let Some(view) = first.under {
         app.insert_resource(view);
+    }
+    if let Some(beside) = first.beside.clone() {
+        app.insert_resource(beside);
     }
     if matches!(mode, Mode::Bug { .. }) {
         // The game's shots go to the tour's folder.
@@ -3743,6 +3869,7 @@ fn start_shot(
     commands.remove_resource::<CampFollow>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
+    commands.remove_resource::<Beside>();
     next.keys.release_all();
     *next.drive = Drive::default();
     *next.last_shot = LastShot::default();
@@ -3763,6 +3890,9 @@ fn start_shot(
     }
     if let Some(follow) = &shot.camp_follow {
         commands.insert_resource(follow.clone());
+    }
+    if let Some(beside) = &shot.beside {
+        commands.insert_resource(beside.clone());
     }
     if let Some(follow) = &shot.boat_follow {
         commands.insert_resource(BoatFollow {
@@ -3949,6 +4079,20 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
     }
 
     #[test]
+    fn the_beside_flag_reads_an_animal_and_a_distance() {
+        let take = |flag: &str| take_beside_flag(&mut vec!["out".to_owned(), flag.to_owned()]);
+        let want = Beside {
+            animal: "SeaTurtle".into(),
+            away_m: 2.5,
+        };
+        assert_eq!(take("--beside=SeaTurtle,2.5"), Ok(Some(want)));
+        assert_eq!(take("--under=3"), Ok(None));
+        for bad in ["--beside=SeaTurtle", "--beside=Crab,x", "--beside=Crab,0"] {
+            assert!(take(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn the_under_flag_reads_its_depth_and_froth() {
         let take = |arg: &str| {
             let mut argv = vec!["out".to_string(), arg.to_string()];
@@ -3956,7 +4100,14 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         };
         assert_eq!(take("--under=6"), Ok(Some((6.0, None))));
         assert_eq!(take("--under=6,0.3"), Ok(Some((6.0, Some(0.3)))));
-        for bad in ["--under=", "--under=-1", "--under=2,x", "--under=1,2,3"] {
+        assert_eq!(take("--under=-9"), Ok(Some((-9.0, None))));
+        for bad in [
+            "--under=",
+            "--under=0",
+            "--under=-1,0.3",
+            "--under=2,x",
+            "--under=1,2,3",
+        ] {
             assert!(take(bad).is_err(), "{bad}");
         }
         assert_eq!(take_under_flag(&mut vec!["out".into()]), Ok(None));

@@ -2,7 +2,7 @@
 //! [`DiveState::view`] says the nymph is below the surface.
 //!
 //! The region stays the region: the bed, the hulls and the rocks keep their places and their
-//! materials, and what is above the water is hidden behind it. Seven things change.
+//! materials, and what is above the water is hidden behind it. Eight things change.
 //!
 //! - **The light and the murk** ([`flood_view`]). Every region material already fades into the
 //!   camera's `DistanceFog`, so the water is that fog: its colour the water's, dimmed with the
@@ -17,6 +17,8 @@
 //!   ([`submerged`]).
 //! - **What grows on it** ([`growth`]): plants, corals and sunken trunks, in the shapes of
 //!   [`growth_models`].
+//! - **What swims there** ([`animals`]): fish, crabs, a turtle, penguins by their colony, and what
+//!   lived in older seas.
 //! - **The channels of a city's painted canals** ([`canal`]), with what was lost in them
 //!   ([`finds`]).
 //! - **What stands in the water** in a plain material ([`drowned`]) wears another while the nymph is
@@ -29,6 +31,8 @@
 //! The surface and the specks share one material and shader (`underwater.wesl`). The froth that
 //! hides the change is the cloud's (`crate::cloud`).
 
+mod animal_models;
+mod animals;
 mod bed;
 mod canal;
 pub mod drowned;
@@ -330,7 +334,8 @@ impl Plugin for UnderwaterPlugin {
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_underwater_systems(app: &mut App) {
     app.init_resource::<BedHere>()
-        .init_resource::<BedObstacles>();
+        .init_resource::<BedObstacles>()
+        .init_resource::<growth::HabitatHere>();
     app.add_systems(Startup, spawn_parts).add_systems(
         Update,
         (
@@ -340,6 +345,8 @@ pub(crate) fn add_underwater_systems(app: &mut App) {
             bed::lay_stones,
             growth::plant_bed,
             growth::gather_solid,
+            animals::stock,
+            animals::swim_about,
             canal::dig_channels,
             plunge::show_canal,
             reveal,

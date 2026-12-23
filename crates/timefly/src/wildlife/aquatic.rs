@@ -50,6 +50,8 @@ enum Part {
     Body(Animal),
     /// The tail behind its joint, swinging ([`tail`]).
     Tail(Animal),
+    /// One of a plesiosaur's four flippers, beating ([`flipper_turn`]).
+    Flipper(usize),
     Spray,
     Foam,
 }
@@ -71,6 +73,8 @@ fn tail(animal: Animal) -> (f32, Swing, f32, f32) {
         Animal::Alligator | Animal::Crocodile => (-0.7, Swing::Sweep, 0.12, 3.2),
         Animal::Shark | Animal::Megalodon => (-0.75, Swing::Sweep, 0.2, 1.7),
         Animal::Basilosaurus => (-3.0, Swing::Flukes, 0.1, 3.4),
+        Animal::Plesiosaur => (-1.5, Swing::Sweep, 0.07, 3.6),
+        Animal::Mosasaur => (-2.2, Swing::Sweep, 0.24, 2.6),
         Animal::Whale => (-3.0, Swing::Flukes, 0.13, 4.0),
         Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => {
             (-0.5, Swing::Flukes, 0.2, 1.1)
@@ -88,6 +92,54 @@ fn tail_turn(animal: Animal, index: usize, t: f64) -> Quat {
         Swing::Flukes => Quat::from_rotation_z(angle),
         Swing::Sweep => Quat::from_rotation_y(angle),
     }
+}
+
+/// Where a plesiosaur's flippers join it: the front pair, then the back, right (+z) then left.
+const FLIPPER_ROOTS: [Vec3; 4] = [
+    Vec3::new(1.05, -0.22, 0.52),
+    Vec3::new(1.05, -0.22, -0.52),
+    Vec3::new(-1.0, -0.20, 0.46),
+    Vec3::new(-1.0, -0.20, -0.46),
+];
+/// One beat of its flippers (s), how far it takes them up and down (radians), and how much
+/// their blades tilt with it.
+const FLIPPER_BEAT: (f64, f32, f32) = (2.4, 0.55, 0.35);
+
+/// Flipper `k`'s turn about its root at time `t` (s): the front pair and the back beat in turn,
+/// the way they flew through the water.
+fn flipper_turn(k: usize, index: usize, t: f64) -> Quat {
+    let (period, reach, tilt) = FLIPPER_BEAT;
+    let pair = k / 2;
+    let side = if k.is_multiple_of(2) { 1. } else { -1. };
+    let phase = std::f64::consts::TAU * t / period + 1.7 * index as f64 - 1.9 * pair as f64;
+    let (s, c) = phase.sin_cos();
+    Quat::from_rotation_x(-side * reach * s as f32) * Quat::from_rotation_z(tilt * c as f32)
+}
+
+/// A plesiosaur's flipper `k` about its root: a long tapering blade swept back.
+fn flipper(k: usize) -> Builder {
+    let side = if k.is_multiple_of(2) { 1. } else { -1. };
+    let long = if k < 2 { 1.75 } else { 1.5 };
+    let mut b = Builder::default();
+    // Rings of a flattened blade from the root out.
+    let rings = [
+        [0., 0.22, 0.10],
+        [0.3, 0.27, 0.08],
+        [0.65, 0.19, 0.05],
+        [0.92, 0.09, 0.025],
+        [1.0, 0.02, 0.01],
+    ];
+    let at = |[out, half, thick]: [f32; 3], turn: f32| {
+        let (s, c) = turn.sin_cos();
+        let back = -0.75 * out * out * long;
+        Vec3::new(back + half * c, thick * s, side * out * long)
+    };
+    let last = rings.len() - 1;
+    b.sheet(last, 8, |around, along| {
+        let turn = -side * std::f32::consts::TAU * around;
+        at(rings[(along * last as f32).round() as usize], turn)
+    });
+    b
 }
 
 /// A body being built in two pieces split at the tail's joint: what lies ahead of it and the
@@ -125,6 +177,8 @@ fn length_m(animal: Animal) -> f32 {
         Animal::Shark => 3.7,
         Animal::Megalodon => 15.0,
         Animal::Basilosaurus => 17.0,
+        Animal::Plesiosaur => 8.5,
+        Animal::Mosasaur => 13.0,
         Animal::Whale => 13.0,
         Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 2.8,
     }
@@ -175,6 +229,38 @@ fn body_parts(animal: Animal) -> [Builder; 2] {
             [6.4, 0.03, 0.64, 0.58],
             [7., -0.13, 0.33, 0.35],
             [8.5, -0.16, 0.13, 0.165],
+        ],
+        // A barrel of a body, a small head on a neck longer than it, a short tail.
+        Animal::Plesiosaur => &[
+            [-3.0, -0.02, 0.04, 0.04],
+            [-2.2, -0.02, 0.17, 0.16],
+            [-1.4, -0.03, 0.42, 0.50],
+            [-0.3, -0.03, 0.62, 0.82],
+            [0.8, -0.02, 0.55, 0.72],
+            [1.5, 0.03, 0.30, 0.34],
+            [2.1, 0.10, 0.18, 0.18],
+            [3.4, 0.24, 0.125, 0.12],
+            [4.6, 0.30, 0.10, 0.095],
+            [4.85, 0.31, 0.125, 0.13],
+            [5.15, 0.29, 0.10, 0.115],
+            [5.5, 0.27, 0.035, 0.05],
+        ],
+        // Thirteen metres of sea lizard: a long flat-sided tail and a great pair of jaws.
+        Animal::Mosasaur => &[
+            [-6.9, -0.95, 0.07, 0.04],
+            [-6.0, -0.48, 0.19, 0.09],
+            [-5.1, -0.18, 0.27, 0.12],
+            [-3.6, -0.06, 0.38, 0.20],
+            [-1.8, -0.02, 0.55, 0.42],
+            [0.2, -0.04, 0.70, 0.62],
+            [1.8, -0.04, 0.70, 0.64],
+            [3.0, 0.0, 0.47, 0.43],
+            [3.7, 0.05, 0.34, 0.33],
+            [4.4, 0.07, 0.38, 0.43],
+            [5.0, 0.04, 0.32, 0.35],
+            [5.8, -0.02, 0.20, 0.21],
+            [6.4, -0.05, 0.13, 0.14],
+            [6.7, -0.06, 0.06, 0.07],
         ],
         Animal::Shark | Animal::Megalodon => &[
             [-1.7, -0.45, 0.06, 0.04],
@@ -243,6 +329,37 @@ fn body_parts(animal: Animal) -> [Builder; 2] {
                     [3.75, -0.1, 0.52 * side],
                     [3., -0.52, 1.56 * side],
                     [4., -0.43, 0.54 * side],
+                ]);
+            }
+        }
+        // Its flippers are parts of their own ([`flipper`]).
+        Animal::Plesiosaur => {}
+        Animal::Mosasaur => {
+            // The tail bends down into the lower lobe of its fluke, a softer lobe over it.
+            b.fin([
+                [-4.9, 0.05, 0.],
+                [-5.8, -0.2, 0.06],
+                [-6.35, 0.75, 0.],
+                [-5.8, -0.2, -0.06],
+            ]);
+            b.fin([
+                [-5.2, -0.35, 0.],
+                [-6.2, -0.45, 0.06],
+                [-7.3, -1.55, 0.],
+                [-6.2, -0.45, -0.06],
+            ]);
+            for side in [-1., 1.] {
+                b.fin([
+                    [2.7, -0.3, 0.4 * side],
+                    [1.5, -0.25, 0.55 * side],
+                    [0.6, -1.0, 2.2 * side],
+                    [2.0, -0.45, 0.45 * side],
+                ]);
+                b.fin([
+                    [-0.9, -0.3, 0.35 * side],
+                    [-1.8, -0.25, 0.32 * side],
+                    [-2.5, -0.85, 1.5 * side],
+                    [-1.4, -0.4, 0.3 * side],
                 ]);
             }
         }
@@ -404,11 +521,13 @@ fn countershaded(b: &Builder, colour: Color, belly: f32) -> Mesh {
     mesh
 }
 
-const ANIMALS: [Animal; 9] = [
+const ANIMALS: [Animal; 11] = [
     Animal::Crocodile,
     Animal::Alligator,
     Animal::Megalodon,
     Animal::Basilosaurus,
+    Animal::Plesiosaur,
+    Animal::Mosasaur,
     Animal::Shark,
     Animal::Whale,
     Animal::Boto,
@@ -423,6 +542,9 @@ fn colour(animal: Animal) -> Srgba {
         Animal::Alligator => Srgba::rgb(0.20, 0.25, 0.14),
         Animal::Megalodon => Srgba::rgb(0.19, 0.26, 0.31),
         Animal::Basilosaurus => Srgba::rgb(0.32, 0.37, 0.38),
+        Animal::Plesiosaur => Srgba::rgb(0.30, 0.31, 0.24),
+        // Its skin was dark all over (Lindgren et al. 2014).
+        Animal::Mosasaur => Srgba::rgb(0.15, 0.17, 0.20),
         Animal::Shark => Srgba::rgb(0.17, 0.21, 0.24),
         Animal::Whale => Srgba::rgb(0.17, 0.23, 0.28),
         Animal::Boto => Srgba::rgb(0.76, 0.50, 0.49),
@@ -440,6 +562,8 @@ pub fn look(animal: Animal) -> marks::Look {
         Animal::Shark => (1.7, 0.29),
         Animal::Megalodon => (1.7 * 4.2, 0.29 * 4.2),
         Animal::Basilosaurus => (8.5, 0.73),
+        Animal::Plesiosaur => (4.2, 0.82),
+        Animal::Mosasaur => (6.8, 0.74),
         Animal::Whale => (6.1, 1.38),
         Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => (1.33, 0.25),
     };
@@ -483,6 +607,8 @@ pub fn submerged(animal: Animal, height: f64) -> f64 {
         Animal::Shark => -0.04,
         Animal::Megalodon => -0.04 * 4.2,
         Animal::Basilosaurus => 0.84,
+        Animal::Plesiosaur => 0.59,
+        Animal::Mosasaur => 0.66,
         Animal::Whale => 1.09,
         Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.285,
     };
@@ -603,7 +729,10 @@ fn setup(
                 entity.insert(body.clone());
             }
             if let Part::Body(animal) = part {
-                entity.insert(Spottable::new(Find::at_sea(animal), length_m(animal)));
+                entity.insert((
+                    Name::new(format!("{animal:?}")),
+                    Spottable::new(Find::at_sea(animal), length_m(animal)),
+                ));
             }
         }
     };
@@ -620,7 +749,11 @@ fn setup(
             ..default()
         });
         let [front, rear] = body_parts(animal);
-        for (part, model) in [(Part::Body(animal), front), (Part::Tail(animal), rear)] {
+        let mut parts = vec![(Part::Body(animal), front), (Part::Tail(animal), rear)];
+        if animal == Animal::Plesiosaur {
+            parts.extend((0..4).map(|k| (Part::Flipper(k), flipper(k))));
+        }
+        for (part, model) in parts {
             let mesh = countershaded(&model, colour, belly(animal));
             let body = crate::scene::obstacles::mobile::animal_body(&mesh);
             spawn(part, meshes.add(mesh), material.clone(), Some(body));
@@ -668,6 +801,13 @@ fn transform(
             (&at, camera, yaw),
             (index, t),
         )),
+        Part::Flipper(_) if animal == Animal::Plesiosaur => Some(body_transform(
+            part,
+            animal,
+            &p,
+            (&at, camera, yaw),
+            (index, t),
+        )),
         Part::Foam if p.foam > 0.01 => foam_transform(animal, &p, (&at, camera, yaw)),
         Part::Spray => spray_transform(animal, &p, &at, camera),
         _ => None,
@@ -678,7 +818,7 @@ fn transform(
 /// in render space, the camera and the heading's turn: what the parts place themselves by.
 type Placing<'a> = (&'a dyn Fn(DVec2, f64) -> Vec3, Vec3, Quat);
 
-/// The body, or the tail turned about its joint in the body's own frame.
+/// The body, or the tail or a flipper turned about its joint in the body's own frame.
 fn body_transform(
     part: Part,
     animal: Animal,
@@ -695,21 +835,28 @@ fn body_transform(
     let body = Transform::from_translation(point)
         .with_rotation(yaw * Quat::from_rotation_z(p.pitch as f32))
         .with_scale(Vec3::splat(scale));
-    if matches!(part, Part::Body(_)) {
-        return body;
+    match part {
+        Part::Tail(_) => {
+            let joint = Vec3::X * tail(animal).0;
+            let swing = Transform::from_translation(joint)
+                * Transform::from_rotation(tail_turn(animal, index, t))
+                * Transform::from_translation(-joint);
+            body * swing
+        }
+        Part::Flipper(k) => {
+            body * Transform::from_translation(FLIPPER_ROOTS[k])
+                .with_rotation(flipper_turn(k, index, t))
+        }
+        _ => body,
     }
-    let joint = Vec3::X * tail(animal).0;
-    let swing = Transform::from_translation(joint)
-        * Transform::from_rotation(tail_turn(animal, index, t))
-        * Transform::from_translation(-joint);
-    body * swing
 }
 
 /// The foam an animal breaking the surface stirs, by its size; none round a crocodilian.
 fn foam_transform(animal: Animal, p: &Pose, (at, camera, yaw): Placing) -> Option<Transform> {
     let size = match animal {
         Animal::Alligator | Animal::Crocodile => return None,
-        Animal::Whale | Animal::Basilosaurus | Animal::Megalodon => 0.5,
+        Animal::Whale | Animal::Basilosaurus | Animal::Megalodon | Animal::Mosasaur => 0.5,
+        Animal::Plesiosaur => 0.3,
         Animal::Shark => 0.23,
         Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.14,
     } * p.foam as f32;
@@ -829,13 +976,14 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
-        assert_eq!(q.iter(world).count(), 20 * CAP);
+        // Eleven bodies with their tails, a plesiosaur's flippers, the spray and the foam.
+        assert_eq!(q.iter(world).count(), 28 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
         let mut parts = world.query::<(&Slot, Option<&super::super::Body>)>();
         for (slot, body) in parts.iter(world) {
             assert_eq!(
                 body.is_some(),
-                matches!(slot.part, Part::Body(_) | Part::Tail(_))
+                matches!(slot.part, Part::Body(_) | Part::Tail(_) | Part::Flipper(_))
             );
         }
     }
@@ -901,6 +1049,8 @@ mod tests {
             Animal::Shark,
             Animal::Megalodon,
             Animal::Basilosaurus,
+            Animal::Plesiosaur,
+            Animal::Mosasaur,
             Animal::Whale,
             Animal::Dolphin,
             Animal::Boto,
@@ -975,6 +1125,8 @@ mod tests {
             (Animal::Shark, 0),
             (Animal::Megalodon, 0),
             (Animal::Basilosaurus, 0),
+            (Animal::Plesiosaur, 0),
+            (Animal::Mosasaur, 0),
             (Animal::Whale, 0),
             (Animal::Dolphin, 0),
             (Animal::Dolphin, 7),
@@ -992,7 +1144,7 @@ mod tests {
             };
             let mut visible = false;
             let mut submerged = false;
-            for i in 0..250 {
+            for i in 0..500 {
                 let p = e.pose(i as f64 / 10.);
                 let t = transform(
                     Part::Body(animal),
