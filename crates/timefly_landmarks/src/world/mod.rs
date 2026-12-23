@@ -111,10 +111,16 @@ const GRASS: Colour = [114, 146, 76];
 const WATER: Colour = [52, 117, 131];
 const BRICK: Colour = [165, 89, 57];
 
+/// A crossing's part whose foot is this low (m) or lower is one of its foundations.
+const FOUNDED_BELOW_M: f32 = -3.0;
+
 struct Site<'a> {
     m: Model,
     lod: Lod,
     phase: Option<&'a str>,
+    /// Whether it stands in a river: what is founded under the water's level goes on down to the
+    /// bed ([`crate::RIVER_FOOTING_M`]), where the nymph swims round it.
+    founded: bool,
 }
 pub(super) fn build(
     id: &str,
@@ -126,6 +132,7 @@ pub(super) fn build(
         m: Model::default(),
         lod,
         phase,
+        founded: id.starts_with("crossing-"),
     };
     match id {
         "goryokaku" => forts::goryokaku(&mut s),
@@ -299,6 +306,7 @@ pub(super) fn abbey(
         m: Model::default(),
         lod,
         phase: None,
+        founded: false,
     };
     monastery::draw(&mut s, p)?;
     Some(s.m)
@@ -423,9 +431,23 @@ impl Site<'_> {
         }
     }
     fn block(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
+        let lo = self.foot(lo);
         castles::block(&mut self.m, c, Vec2::new(x, z), lo, hi, Vec2::new(l, w));
     }
+    /// How far down a straight-sided part whose foot is at `lo` goes.
+    fn foot(&self, lo: f32) -> f32 {
+        if self.founded && lo <= FOUNDED_BELOW_M {
+            -crate::RIVER_FOOTING_M
+        } else {
+            lo
+        }
+    }
     fn taper(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32, cap: [f32; 2]) {
+        let foot = self.foot(lo);
+        if foot < lo {
+            // Straight down from where the batter ends, so nothing above changes.
+            self.block(c, [x, z, l, w], foot, lo);
+        }
         castles::taper(
             &mut self.m,
             c,
@@ -441,6 +463,7 @@ impl Site<'_> {
         castles::round(&mut self.m, c, p.into(), profile, n)
     }
     fn polygon(&mut self, c: Colour, outline: &[Vec2], lo: f32, hi: f32) {
+        let lo = self.foot(lo);
         prism(self.m.part(c), outline, lo, hi, true);
         prism_colliders(&mut self.m, outline, lo, hi);
     }

@@ -84,6 +84,13 @@ pub const UNMAPPED_LAKE_MIN_NODES: usize = 4;
 /// 67,000 km² until irrigation took the Amu Darya and Syr Darya from 1960; the map's 10 m
 /// outline holds about 8,000 km² of it (Micklin 2007, *Annu. Rev. Earth Planet. Sci.* 35).
 pub const UNANCHORED_LAKES: [(&str, f64, f64); 1] = [("Aral Sea", 45.0, 59.5)];
+/// Closed lakes whose past high stands are on record, where the balance raises them higher: name,
+/// latitude, longitude of a point in the basin, the year the record starts, and the highest
+/// surface since (m). The Dead Sea stood between 390 and 415 m below the sea throughout the late
+/// Holocene (Bookman et al. 2004, *GSA Bulletin* 116); the balance drew it at -371 m in 640,
+/// over the Baptism Site.
+pub const RECORDED_HIGHS: [(&str, f64, f64, i32, f64); 1] =
+    [("Dead Sea", 31.5, 35.5, -1500, -390.0)];
 /// Where the terrain is today's, an open lake whose level stands more than this above the
 /// surface of the present-day mapped lake it overlaps drops to that surface (Task 8b): the
 /// lattice dammed it above the real lake.

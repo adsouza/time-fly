@@ -104,7 +104,10 @@ const HOUSES: &[(Style, &[&str])] = &[
             "north-american",
         ],
     ),
-    (Style::Ring, &["african-homestead", "steppe-yurt"]),
+    (
+        Style::Ring,
+        &["african-homestead", "pacific-islands", "steppe-yurt"],
+    ),
     (
         Style::Tell,
         &[
@@ -147,18 +150,10 @@ const BETWEEN_STOPS: &[&str] = &[
 /// them (1857, 1929 and 1950 were added so), by table, name and first year.
 const ROWS_BETWEEN_STOPS: &[(&str, i32)] = &[
     ("asia: China", 1937),
-    ("atlantic: Anglo-Egyptian Sudan", 1898),
-    (
-        "atlantic: French Territory of the Afars and the Issas",
-        1967,
-    ),
-    ("atlantic: German South West Africa", 1884),
     ("atlantic: Mosquito Reserve", 1860),
     ("atlantic: Obock", 1862),
     ("atlantic: People's Republic of Mozambique", 1975),
-    ("atlantic: Sultanate of Darfur", 1898),
     ("dated: Araucanía · Chilean occupation", 1862),
-    ("dated: Asante · British occupation", 1896),
     ("dated: Kingdom of Kauaʻi", 1795),
     ("dated: Korea", 1945),
     ("dated: Korea · Soviet administration", 1945),
@@ -166,7 +161,6 @@ const ROWS_BETWEEN_STOPS: &[(&str, i32)] = &[
     ("dated: Mombasa · Omani rule", 1729),
     ("dated: Mombasa · Omani rule", 1837),
     ("dated: Mombasa · Portuguese rule", 1728),
-    ("dated: Rhodesia · unrecognised government", 1965),
     (
         "dated: Rēkohu · Ngāti Mutunga and Ngāti Tama occupation",
         1835,

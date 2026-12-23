@@ -109,7 +109,7 @@ pub fn register(app: &mut App) {
         "embedded://timefly/landmark_surface.wesl",
     );
     let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
-    crate::scene::add_daylight_shader(&mut shaders);
+    crate::scene::add_growth_shader(&mut shaders);
     let _ = shaders.insert(SURFACE_SHADER.id(), shader);
     app.add_plugins(MaterialPlugin::<SurfaceMaterial>::default());
 }

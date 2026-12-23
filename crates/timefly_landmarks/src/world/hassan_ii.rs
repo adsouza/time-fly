@@ -116,6 +116,7 @@ pub(super) fn hassan_ii(s: &mut Site) {
     }
     facades(s);
     let mut tower = Site {
+        founded: false,
         m: Model::default(),
         lod: s.lod,
         phase: None,
@@ -582,6 +583,7 @@ mod tests {
 
     fn mosque() -> Model {
         let mut s = Site {
+            founded: false,
             m: Model::default(),
             lod: Lod::Full,
             phase: None,

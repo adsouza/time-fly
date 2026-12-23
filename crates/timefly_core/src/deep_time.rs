@@ -461,7 +461,10 @@ pub const CULTURAL_STOP_INTERVALS: u32 = 31;
 /// The oldest cultural stop's age (years BP).
 pub const CULTURAL_STOP_MAX_AGE: f64 = 12_000.0;
 /// The most cultural stops a catalog may hold.
-pub const MAX_CULTURAL_STOPS: usize = 40;
+pub const MAX_CULTURAL_STOPS: usize = 50;
+/// The stop for the first people: the round date nearest the first known *Homo sapiens* (Jebel
+/// Irhoud, Morocco, 315 ± 34 ka), about half way between the 100 ka and 1 Ma snapshots.
+pub const FIRST_PEOPLE: YearsBp = YearsBp(300_000.0);
 
 /// Whether a stop is a baked snapshot or one of the cultural stops between them (M5 D4).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -552,10 +555,13 @@ impl StopCatalog {
         static CATALOG: OnceLock<StopCatalog> = OnceLock::new();
         CATALOG.get_or_init(|| {
             // The modern and medieval dates sit outside the evenly spaced ancient grid.
-            let mut cultural = [1991, 1950, 1857, 1776, 1728, 1655, 1600, 1450, 1350, 1200]
-                .map(|year| YearsBp(f64::from(PRESENT_YEAR_CE - year)))
-                .to_vec();
+            let mut cultural = [
+                1991, 1974, 1950, 1900, 1857, 1820, 1776, 1728, 1655, 1600, 1450, 1350, 1200,
+            ]
+            .map(|year| YearsBp(f64::from(PRESENT_YEAR_CE - year)))
+            .to_vec();
             cultural.extend(cultural_stop_grid());
+            cultural.push(FIRST_PEOPLE);
             StopCatalog::new(&STANDARD_SNAPSHOTS, &cultural).expect("the shipped stop catalog")
         })
     }
@@ -886,25 +892,29 @@ mod tests {
     fn stop_stepping() {
         let c = catalog();
         let recent = [
-            0., 35., 76., 97., 169., 250., 298., 371., 426., 500., 576., 676., 826., 1000.,
+            0., 35., 52., 76., 97., 126., 169., 206., 250., 298., 371., 426., 500., 576., 676.,
+            826., 1000.,
         ];
         for pair in recent.windows(2) {
             assert_eq!(c.next(YearsBp(pair[0])).0, pair[1]);
             assert_eq!(c.prev(YearsBp(pair[1])).0, pair[0]);
         }
         assert_eq!(c.next(YearsBp(150.0)).0, 169.0);
-        assert_eq!(c.prev(YearsBp(150.0)).0, 97.0);
-        assert_eq!(c.next(YearsBp(200.0)).0, 250.0);
-        assert_eq!(c.prev(YearsBp(200.0)).0, 169.0);
+        assert_eq!(c.prev(YearsBp(150.0)).0, 126.0);
+        assert_eq!(c.next(YearsBp(180.0)).0, 206.0);
+        assert_eq!(c.prev(YearsBp(180.0)).0, 169.0);
         assert_eq!(c.prev(YearsBp(0.0)).0, 0.0);
         assert_eq!(c.next(YearsBp(540.0e6)).0, 540.0e6);
         assert_eq!(c.prev(YearsBp(540.0e6)).0, 400.0e6);
-        // 1 ka steps to 940 CE, then 850 CE; the last cultural stop steps to 21 ka.
+        // 1 ka steps to 940 CE, then 850 CE; the grid's last stop steps to 21 ka, and the first
+        // people stand alone between 100 ka and 1 Ma.
         assert_eq!(c.next(YearsBp(1.0e3)).0, 1086.0);
         assert_eq!(c.next(YearsBp(1086.0)).0, 1176.0);
         assert_eq!(c.prev(YearsBp(1086.0)).0, 1.0e3);
         assert_eq!(c.next(YearsBp(11995.0)).0, 2.1e4);
         assert_eq!(c.prev(YearsBp(2.1e4)).0, 11995.0);
+        assert_eq!(c.next(YearsBp(1.0e5)), FIRST_PEOPLE);
+        assert_eq!(c.next(FIRST_PEOPLE).0, 1.0e6);
     }
 
     #[test]
@@ -927,10 +937,13 @@ mod tests {
     #[test]
     fn modern_and_ancient_cultural_stops() {
         assert_eq!(
-            cultural()[..10],
-            [35., 76., 169., 250., 298., 371., 426., 576., 676., 826.]
+            cultural()[..13],
+            [
+                35., 52., 76., 126., 169., 206., 250., 298., 371., 426., 576., 676., 826.
+            ]
         );
-        assert_eq!(cultural()[10..], APPENDIX_A);
+        assert_eq!(cultural()[13..40], APPENDIX_A);
+        assert_eq!(cultural()[40..], [FIRST_PEOPLE.0]);
         assert_eq!(cultural_stop_grid().len(), 27);
         assert!(cultural().len() <= MAX_CULTURAL_STOPS);
     }
@@ -944,7 +957,7 @@ mod tests {
             / f64::from(CULTURAL_STOP_INTERVALS);
         assert!((step - 0.00486).abs() < 1e-5, "{step}");
         let mut taken = Vec::new();
-        for &age in &cultural()[10..] {
+        for &age in &cultural()[13..40] {
             let k = (log_position(YearsBp(age)) - from) / step;
             assert!((k - k.round()).abs() < 0.1, "{age} is {k} steps from 1 ka");
             taken.push(k.round() as u32);

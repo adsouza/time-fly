@@ -8,7 +8,8 @@ const LIMESTONE: Colour = [134, 130, 120];
 /// The rock inside the cave, away from the sun.
 const CAVE: Colour = [98, 92, 84];
 const JAR: Colour = [150, 140, 124];
-const GRASS: Colour = [142, 144, 84];
+/// Thin grass, in the tone of the plateau round the jars.
+const GRASS: Colour = [96, 100, 52];
 /// Dark streaks where rain runs down the cliff.
 const STAIN: Colour = [116, 112, 104];
 /// The width of the knoll's squares, and where its rows begin.
@@ -189,7 +190,7 @@ fn knoll(s: &mut Site, time: Time) {
             let c = if steep || spread(i * 13 + k * 29) < 0.3 {
                 LIMESTONE
             } else {
-                TURF
+                GRASS
             };
             if !hole {
                 for t in [[0, 1, 2], [0, 2, 3]] {
@@ -214,7 +215,7 @@ fn knoll(s: &mut Site, time: Time) {
         face(s.m.part(c), &west, Vec3::NEG_X);
         let i = COLUMNS;
         let east = [foot(i, k), foot(i, k + 1), ground(i, k + 1), ground(i, k)];
-        face(s.m.part(TURF), &east, Vec3::X);
+        face(s.m.part(GRASS), &east, Vec3::X);
     }
     for i in 0..COLUMNS {
         for (k, out) in [(0, Vec3::NEG_Z), (ROWS, Vec3::Z)] {

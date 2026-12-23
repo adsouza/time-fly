@@ -1431,3 +1431,18 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * It lies in a hill of its own, so that the fly can find it.
 * The Great Wall of Vietnam and the second hole are left out.
 * A cave this old was there long before 9974 BC. That date is the start of today's climate.
+
+## Mended after the first pictures of the World Heritage groups
+
+* **Chersonese** stood in the sea. The real shore of Sevastopol and its headland is now drawn there.
+* **The Baptism Site** lay under the Dead Sea at 640. The lake now never stands above -390 m at any stop after 1500 BC, its highest level on record (Bookman et al. 2004, Late Holocene lake levels of the Dead Sea, GSA Bulletin 116).
+* **Butrint** had houses on its theatre. The historical map keeps a town there with no end. It now ends in 1572, when Venice left the place for the fort across the channel.
+* **Madara Rider**: the cliff stood alone. The plateau behind it is now drawn from Copernicus GLO-30 heights, and the cliff's foot is at 288 m.
+* **Dambulla**: the rock's east end was a sheer cut. It now rounds off, which is simpler than the real rock.
+* **Elephanta**: four faint lights stand in for the daylight that comes in from three sides.
+* **Mount Carmel**: the mountain behind the cliff is drawn from Copernicus GLO-30 heights, moved up by about 42 m to sit on the game's ground.
+* **Rani-ki-Vav**: the ground now meets the top of the stepwell with no gap.
+* **Chavín de Huántar and Hang Cả**: faint lights stand in for the daylight that comes in by shafts and mouths.
+* **Ajanta, Bawbawgyi, Rani-ki-Vav, Batasia Loop, Khao Khlang Nok, the Plain of Jars and Ban Chiang** had bright lawns with straight edges. Their ground now has the colour of the land round them.
+* **Las Médulas**: the bare earth lies round the peaks alone, and the floor of the woods has the colour of the hills outside.
+* **Dholavira**: the ground meets the city's foot at once, with no block under it.

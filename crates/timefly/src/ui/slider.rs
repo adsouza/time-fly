@@ -665,9 +665,12 @@ mod tests {
         let mut app = app();
         for (age, title, year) in [
             (35., "A few decades ago", "1991 CE"),
+            (52., "About 50 years ago", "1974 CE"),
             (76., "About 75 years ago", "1950 CE"),
             (97., "About a century ago", "1929 CE"),
+            (126., "About 125 years ago", "1900 CE"),
             (169., "About 170 years ago", "1857 CE"),
+            (206., "About 200 years ago", "1820 CE"),
             (250., "250 years ago", "1776 CE"),
             (298., "About 300 years ago", "1728 CE"),
             (500., "500 years ago", "1526 CE"),
@@ -677,6 +680,7 @@ mod tests {
             (826., "About 825 years ago", "1200 CE"),
             (1000., "1,000 years ago", "1026 CE"),
             (21000., "21 thousand years ago", ""),
+            (300_000., "300 thousand years ago", ""),
             (0., "Present", "2026 CE"),
         ] {
             drag_to(&mut app, widget_value_for(YearsBp(age)) as f32);

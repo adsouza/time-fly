@@ -38,6 +38,7 @@ import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import package::daylight::daylight_share;
+import package::growth::grown;
 
 // `SettlementLook` in settlement/material.rs.
 struct SettlementLook {
@@ -812,10 +813,11 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     mesh.visibility_range_dither = in.visibility_range_dither;
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
-    pbr_input.material.base_color = vec4<f32>(albedo, 1.0);
+    let finished = grown(albedo, in.world_position.xyz, pbr_input.N);
+    pbr_input.material.base_color = vec4<f32>(finished, 1.0);
     pbr_input.material.perceptual_roughness = roughness;
     var color = apply_pbr_lighting(pbr_input);
-    color = vec4<f32>(max(color.rgb, albedo * look.params.y * daylight_share()), 1.0);
+    color = vec4<f32>(max(color.rgb, finished * look.params.y * daylight_share()), 1.0);
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
     return out;

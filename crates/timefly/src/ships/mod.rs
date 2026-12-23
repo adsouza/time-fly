@@ -26,6 +26,7 @@
 //! [`ShipsPlugin`] is all of it; [`add_headless_ship_systems`] the same without assets that need
 //! the renderer's material plugin, for tests.
 
+pub mod below;
 pub mod harbour;
 mod ice;
 pub mod kits;
@@ -78,6 +79,7 @@ use crate::render_origin::RenderOrigin;
 use crate::scene::PlantView;
 use crate::scene::RegionCamera;
 use crate::scene::TERRAIN_LAYER;
+use crate::scene::UnderwaterOnly;
 use crate::scene::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
 use crate::scene::shade_floor_emissive;
 use crate::spotting::Spottable;
@@ -235,6 +237,15 @@ pub struct KitAssets {
     pub oars: Option<OarAssets>,
     /// The stern wheel and its axle's centre.
     pub wheel: Option<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
+    /// What of it is under the water ([`below`]), and its propeller with where each turns.
+    below: Option<BelowAssets>,
+}
+
+#[derive(Clone)]
+struct BelowAssets {
+    hull: Handle<Mesh>,
+    screw: Option<(Handle<Mesh>, Vec<Vec3>)>,
+    paint: Handle<StandardMaterial>,
 }
 
 /// A kitted vessel's heights, for its colliders.
@@ -304,6 +315,13 @@ pub(crate) fn load_ship_assets(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // The bottoms are painted by their vertex colours.
+    let bottoms = materials.add(StandardMaterial {
+        perceptual_roughness: 0.8,
+        double_sided: true,
+        cull_mode: None,
+        ..default()
+    });
     // One material per distinct paint (and per sail paint), shared by every kit.
     let mut made: Vec<(kits::Paint, bool, Handle<StandardMaterial>)> = Vec::new();
     let mut material = |paint: &kits::Paint, sail: bool| {
@@ -321,6 +339,11 @@ pub(crate) fn load_ship_assets(
             let geometry = meshes::kit_geometry(&kit, &v.hull);
             Some(KitAssets {
                 exhaust: exhausts(&kit, v.hull.length_m as f32),
+                below: below::below(&v.type_id, &v.hull, &kit.form).map(|parts| BelowAssets {
+                    hull: meshes.add(parts.hull),
+                    screw: parts.screw.map(|(mesh, at)| (meshes.add(mesh), at)),
+                    paint: bottoms.clone(),
+                }),
                 body: geometry
                     .body
                     .iter()
@@ -793,11 +816,13 @@ pub fn boat_voice(kit: &kits::VesselKit, length_m: f64) -> Option<crate::audio::
 pub struct ShipSail;
 
 /// A part that moves while its boat is under way, a child of its boat: an oar at its thole
-/// (on its side, −1 port or 1 starboard) or the stern wheel at its axle.
+/// (on its side, −1 port or 1 starboard), the stern wheel at its axle, or a propeller on its
+/// shaft.
 #[derive(Component, Copy, Clone, Debug)]
 pub enum ShipStroke {
     Oar { thole: Vec3, side: f32 },
     Wheel { axle: Vec3 },
+    Screw { shaft: Vec3 },
 }
 
 /// One stroke of the oars (s): about 26 a minute, a cruising galley's rate.
@@ -808,6 +833,8 @@ const OAR_SWEEP: f32 = 0.38;
 const OAR_LIFT: f32 = 0.16;
 /// A stern wheel's turn rate (radians a second): about 20 turns a minute.
 const WHEEL_RATE: f32 = 2.1;
+/// A propeller's (radians a second): about 75 turns a minute, a big ship's.
+const SCREW_RATE: f32 = 7.9;
 
 impl ShipStroke {
     /// Its pose `t` seconds into the voyage: an oar sweeps aft through the water, lifts and
@@ -831,6 +858,9 @@ impl ShipStroke {
             }
             Self::Wheel { axle } => Transform::from_translation(axle)
                 .with_rotation(Quat::from_rotation_z(-WHEEL_RATE * t)),
+            Self::Screw { shaft } => Transform::from_translation(shaft).with_rotation(
+                Quat::from_rotation_x((SCREW_RATE * t) % std::f32::consts::TAU),
+            ),
         }
     }
 }
@@ -979,6 +1009,26 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
             for (mesh, material, axle) in kit.iter().flat_map(|k| &k.wheel) {
                 let stroke = ShipStroke::Wheel { axle: *axle };
                 b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
+            }
+            for below in kit.iter().flat_map(|k| &k.below) {
+                let under = |mesh: &Handle<Mesh>, t: Transform| {
+                    (
+                        UnderwaterOnly,
+                        Mesh3d(mesh.clone()),
+                        MeshMaterial3d(below.paint.clone()),
+                        t,
+                        Visibility::Hidden,
+                        layer.clone(),
+                        NotShadowCaster,
+                    )
+                };
+                b.spawn(under(&below.hull, Transform::IDENTITY));
+                if let Some((mesh, places)) = &below.screw {
+                    for &shaft in places {
+                        let stroke = ShipStroke::Screw { shaft };
+                        b.spawn((stroke, under(mesh, stroke.pose(0.0))));
+                    }
+                }
             }
             for (mesh, material, foot) in kit.iter().flat_map(|k| &k.sails) {
                 let mut sail = part(mesh, material, Transform::from_translation(*foot));

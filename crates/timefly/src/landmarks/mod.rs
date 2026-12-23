@@ -68,6 +68,7 @@ impl Plugin for LandmarksPlugin {
             .init_resource::<Openings>()
             .init_resource::<Lights>()
             .init_resource::<Beckons>()
+            .init_resource::<eyes::WaterBeckon>()
             .init_resource::<AtLandmarks>()
             .init_asset::<wall_scene::WallAsset>()
             .init_asset_loader::<wall_scene::WallLoader>()

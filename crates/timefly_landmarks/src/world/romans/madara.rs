@@ -2,9 +2,9 @@
 //! him and a lion under his horse. `+x` looks out from the cliff, to the west.
 use super::*;
 
-const ROCK: Colour = [196, 182, 152];
-const SHADE: Colour = [162, 150, 126];
-const DEEP: Colour = [134, 122, 102];
+const ROCK: Colour = [174, 162, 136];
+const SHADE: Colour = [158, 147, 122];
+const DEEP: Colour = [138, 128, 107];
 const TURF: Colour = [116, 136, 74];
 const CARVED: Colour = [210, 178, 142];
 const HALF: Vec2 = Vec2::new(60., 120.);
@@ -27,10 +27,15 @@ fn cliff(p: Vec3) -> f32 {
     // The panel is smooth, and its surroundings close to it.
     let near = (-(Vec2::new(p.z, p.y - UP - 1.4) / Vec2::new(9., 7.)).length_squared()).exp();
     let lean = 0.09 * (p.y - UP);
-    let face = p.x - FACE - 0.6 - bulge * (1. - near) + lean + 0.5 * near;
+    // Toward its ends the cliff bends back into the hill and comes down with it.
+    let bend = ((p.z.abs() - 62.) / 50.).max(0.).powi(2);
+    // Beds stand out one over another, away from the panel.
+    let beds = 1.3 * (0.21 * p.y + 0.6 * (0.04 * p.z).sin()).sin().powi(3);
+    let face = p.x - FACE - 0.6 - (bulge + beds) * (1. - near) + lean + 0.5 * near + 52. * bend;
     let top = p.y - TALL + 5. + 2.4 * (p.z * 0.06 + 1.).sin() + 1.6 * (p.z * 0.23).sin()
-        - 0.03 * (p.x + HALF.x);
-    let end = p.z.abs() - HALF.y + 4. + 0.1 * p.y + 1.5 * (p.y * 0.2).sin();
+        - 0.03 * (p.x + HALF.x)
+        + 16. * bend;
+    let end = p.z.abs() - HALF.y + 4. + 0.25 * p.y.max(0.) + 1.5 * (p.y * 0.2).sin();
     // Fallen rock along the foot.
     let foot = 0.75 * (p.y - slope(p.x));
     face.max(top).min(foot).max(end).max(-p.x - HALF.x + 1.)

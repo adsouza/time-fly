@@ -18,7 +18,7 @@ use timefly_core::terrain::LodSettings;
 use super::submerged::{SubmergedMaterial, submerged_material};
 use crate::application::dive::{DiveState, WaterHere, Waters};
 use crate::application::flight::FlyEye;
-use crate::application::view::{BedHere, BedView, DrawnRegion};
+use crate::application::view::{BedHere, BedView, Canals, DrawnRegion};
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::sky::RegionSky;
@@ -58,17 +58,20 @@ fn algae(water: Water) -> f32 {
     match water {
         Water::Sea => 0.35,
         Water::Lake => 0.9,
+        Water::Canal => 0.8,
         Water::River { .. } => 0.7,
     }
 }
 
 /// Reads what the bed round the nymph is made of.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn read_bed(
     dive: Res<DiveState>,
     fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
     terrain: Option<Res<TerrainScene>>,
     sky: Option<Res<RegionSky>>,
+    canals: Option<Res<Canals>>,
     time: Res<Time>,
     mut bed: ResMut<BedHere>,
 ) {
@@ -78,7 +81,7 @@ pub(super) fn read_bed(
         return;
     };
     let p = DVec2::new(spot.pos_m.x, spot.pos_m.z);
-    let waters = Waters::new(&region.grid, None, p);
+    let waters = Waters::new(&region.grid, None, p).with_canals(canals.as_deref());
     let water = waters.kind(p);
     let brisk = terrain.is_some_and(|t| t.brisk.at(&t.grid.inner, p.x, p.y));
     let ground = bed_ground(water, brisk, sky.is_some_and(|s| cold(s.biome)));
@@ -249,6 +252,7 @@ pub(super) fn lay_stones(
     bed: Res<BedHere>,
     fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
+    canals: Option<Res<Canals>>,
     time: Res<Time>,
     mut assets: Local<StoneAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -264,7 +268,8 @@ pub(super) fn lay_stones(
     };
     let eye = DVec2::new(spot.pos_m.x, spot.pos_m.z);
     let mut wanted: HashMap<(StoneSize, IVec2), f64> = HashMap::new();
-    if in_sight_of_bed(&water, spot.pos_m.y, &region, eye) {
+    let waters = Waters::new(&region.grid, None, eye).with_canals(canals.as_deref());
+    if in_sight_of_bed(&water, spot.pos_m.y, &waters, eye) {
         for size in StoneSize::ALL {
             for tile in tiles_round(eye, size, water.murk.sight_m) {
                 let middle = (tile.as_dvec2() + 0.5) * size.tile_m();
@@ -282,7 +287,6 @@ pub(super) fn lay_stones(
     }
     let mut missing: Vec<_> = wanted.into_iter().collect();
     missing.sort_by(|a, b| a.1.total_cmp(&b.1));
-    let waters = Waters::new(&region.grid, None, eye);
     let material = assets
         .0
         .get_or_insert_with(|| materials.add(submerged_material(0.7)));
@@ -335,8 +339,8 @@ fn rise(age_s: f32) -> f32 {
 }
 
 /// Whether the nymph at height `y_m` can make out the bed at all.
-fn in_sight_of_bed(water: &WaterHere, y_m: f64, region: &DrawnRegion, eye: DVec2) -> bool {
-    Waters::new(&region.grid, None, eye)
+pub(super) fn in_sight_of_bed(water: &WaterHere, y_m: f64, waters: &Waters, eye: DVec2) -> bool {
+    waters
         .column(eye)
         .is_none_or(|c| y_m - c.bed_m < water.murk.sight_m * 1.2)
 }

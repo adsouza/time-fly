@@ -1,6 +1,7 @@
 //! The purple eyes that beckon the fly into the buildings it may enter, each with its bouncing
 //! arrow (`landmark_eyes.wesl`): one entity a building of the region, where
-//! [`timefly_landmarks::beckon`] puts its eye. A mine has a black spade in place of the eye. They
+//! [`timefly_landmarks::beckon`] puts its eye. A mine has a black spade in place of the eye, and
+//! the canal ahead that the fly can dive into has a blue eye, its arrow pointing down. They
 //! stand in regions only: from the globe a city's own marker leads the way, or a spade among the
 //! landmarks' markers.
 
@@ -84,9 +85,16 @@ pub struct Beckon {
 #[derive(Resource, Default)]
 pub struct Beckons(pub HashMap<usize, Beckon>);
 
-/// The eye of the building at this place in the region's list.
+/// The eye over the canal ahead that the fly can dive into.
+#[derive(Resource, Default)]
+pub struct WaterBeckon(pub Option<Beckon>);
+
+/// The eye of the building at this place in the region's list, or [`CANAL`]'s.
 #[derive(Component)]
 pub struct BeckoningEye(usize);
+
+/// In place of a building's number, for [`WaterBeckon`]'s eye.
+const CANAL: usize = usize::MAX;
 
 /// The mesh and material every eye draws with.
 #[derive(Default)]
@@ -116,13 +124,18 @@ fn look(shows: f32) -> EyeLook {
 
 fn tag(b: &Beckon) -> MeshTag {
     let byte = |x: f32| (x.clamp(0.0, 1.0) * 255.0).round() as u32;
-    MeshTag::new(byte(b.shows) | (byte(b.arrow) << 8) | (u32::from(b.sign == Sign::Spade) << 16))
+    let sign = match b.sign {
+        Sign::Eye => 0,
+        Sign::Spade => 1,
+        Sign::Water => 2,
+    };
+    MeshTag::new(byte(b.shows) | (byte(b.arrow) << 8) | (sign << 16))
 }
 
-/// Draws [`Beckons`]: an eye gliding to where each building's is, fading as the clouds close.
+/// Draws [`Beckons`] and [`WaterBeckon`]: an eye gliding to where each building's is, fading as the clouds close.
 pub fn sync(
     mut commands: Commands,
-    beckons: Res<Beckons>,
+    (beckons, water): (Res<Beckons>, Option<Res<WaterBeckon>>),
     (cloud, dive): (Option<Res<CloudDensity>>, Option<Res<DiveState>>),
     time: Res<Time<Virtual>>,
     mut assets: Local<EyeAssets>,
@@ -146,7 +159,13 @@ pub fn sync(
     let mut waiting = if under {
         HashMap::new()
     } else {
-        beckons.0.clone()
+        let canal = water.and_then(|w| w.0).map(|b| (CANAL, b));
+        beckons
+            .0
+            .iter()
+            .map(|(k, b)| (*k, *b))
+            .chain(canal)
+            .collect()
     };
     for (entity, eye, mut anchor, mut shown) in &mut eyes {
         let Some(b) = waiting.remove(&eye.0) else {
@@ -218,6 +237,8 @@ mod tests {
         assert_eq!(tag(&Beckon { shows: 0.0, ..b }).value & 255, 0);
         let sign = Sign::Spade;
         assert_eq!(tag(&Beckon { sign, ..b }).value, tag(&b).value | (1 << 16));
+        let sign = Sign::Water;
+        assert_eq!(tag(&Beckon { sign, ..b }).value, tag(&b).value | (2 << 16));
     }
 
     #[test]

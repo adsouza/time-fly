@@ -2,7 +2,7 @@
 //! of their own for ranges of years, longer ranges the further back, played when the slider is
 //! changed over the globe). [`super::music`] performs them.
 //!
-//! - **Which.** One for each stretch of years since the first people, 100,000 years ago. Before
+//! - **Which.** One for each stretch of years since the first people, 315,000 years ago. Before
 //!   them "Deep Time" plays, as it does at Present, where the game opens (owner, 2026-12-22).
 //! - **When.** Once the slider has rested in a stretch for a moment, so that a drag across the
 //!   ages is not a scramble of them ([`Watch`]).
@@ -101,8 +101,8 @@ mod tests {
         assert!(FROM.windows(2).all(|w| w[0].0 < w[1].0));
         for (age, name) in [
             (YearsBp(66.0e6), None),
-            (YearsBp(100_001.0), None),
-            (YearsBp(100_000.0), Some("stone")),
+            (YearsBp(315_001.0), None),
+            (YearsBp(315_000.0), Some("stone")),
             (bce_age(3001.0), Some("stone")),
             (bce_age(3000.0), Some("bronze")),
             (bce_age(500.0), Some("classical_world")),

@@ -1,7 +1,8 @@
 // The purple eye that beckons the fly into a building it may enter, and the arrow bouncing
 // beneath it, a solid one that points up and forward (landmarks/eyes.rs): two billboards of a
 // steady size on screen, turned to the viewer. The mesh's tag says how strongly each shows. A mine
-// has a black spade for its eye, and the arrow bounces over it, pointing down.
+// has a black spade for its eye, and the arrow bounces over it, pointing down. A canal to dive into
+// has a blue eye, and its arrow points down at the water.
 
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag};
 import bevy_pbr::render::mesh_view_bindings::{view, globals};
@@ -32,6 +33,8 @@ struct Billboard {
     @location(2) @interpolate(flat) shows: f32,
     // 1 for a mine's spade and its arrow, 0 for an eye and its own.
     @location(3) @interpolate(flat) spade: f32,
+    // 1 for the eye over a canal and its arrow.
+    @location(4) @interpolate(flat) water: f32,
 }
 
 @vertex
@@ -40,10 +43,11 @@ fn vertex(v: Vertex) -> Billboard {
     let eye_shows = f32(tag & 255u) / 255.0;
     let arrow_shows = f32((tag >> 8u) & 255u) / 255.0;
     let spade = f32((tag >> 16u) & 1u);
+    let water = f32((tag >> 17u) & 1u);
     let is_arrow = v.corner.z > 0.5;
     let shows = look.pace.z * select(eye_shows, eye_shows * arrow_shows, is_arrow);
     if shows <= 0.002 {
-        return Billboard(vec4<f32>(0.0, 0.0, -1.0, 1.0), v.corner.xy, v.corner.z, 0.0, spade);
+        return Billboard(vec4<f32>(0.0, 0.0, -1.0, 1.0), v.corner.xy, v.corner.z, 0.0, spade, water);
     }
     var p = get_world_from_local(v.instance)[3].xyz;
     let range_m = distance(p, view.world_position);
@@ -57,7 +61,8 @@ fn vertex(v: Vertex) -> Billboard {
     let radius = mix(look.size.x, look.size.y, grown) * pixel;
     // The eye rises as its arrow comes, to leave it room above the ground. A spade stands on its
     // tip, and its arrow comes over it.
-    let lift = mix(2.35 * arrow_shows, 1.0, spade);
+    // An arrow over water stands on its tip.
+    let lift = mix(2.35 * arrow_shows, 1.0, spade) + 1.2 * water;
     var offset = v.corner.xy * radius + vec2<f32>(0.0, radius * lift);
     if is_arrow {
         // Falling and rebounding, like a ball: quick at the foot, slow at the top, just short
@@ -67,7 +72,7 @@ fn vertex(v: Vertex) -> Billboard {
         offset = v.corner.xy * radius * 1.1 + vec2<f32>(0.0, radius * (lift + foot + 0.7 * bounce));
     }
     let at = clip.xy + 2.0 * clip.w * offset / viewport;
-    return Billboard(vec4<f32>(at, clip.zw), v.corner.xy, v.corner.z, shows, spade);
+    return Billboard(vec4<f32>(at, clip.zw), v.corner.xy, v.corner.z, shows, spade, water);
 }
 
 // A colour of the spectrum, `turn` of the way round it (linear).
@@ -150,7 +155,8 @@ fn fragment(in: Billboard) -> @location(0) vec4<f32> {
     let border = max(0.12, 1.4 * px);
 
     if in.arrow > 0.5 {
-        let a = draw_arrow(p, px, border, spectrum(globals.time * look.pace.y), 1.0 - 2.0 * in.spade);
+        let up = 1.0 - 2.0 * max(in.spade, in.water);
+        let a = draw_arrow(p, px, border, spectrum(globals.time * look.pace.y), up);
         return vec4<f32>(a.rgb, in.shows * a.a);
     }
 
@@ -159,7 +165,8 @@ fn fragment(in: Billboard) -> @location(0) vec4<f32> {
         return vec4<f32>(s.rgb, in.shows * s.a);
     }
 
-    // The eye: a white almond edged in dark purple, with a purple iris and its pupil and glint.
+    // The eye: a white almond edged in dark purple, with a purple iris and its pupil and glint. Over
+    // water it is blue.
     let e = almond(p);
     let e_ink = 1.0 - smoothstep(-px, 0.0, e);
     let e_fill = 1.0 - smoothstep(-border - 0.5 * px, -border + 0.5 * px, e);
@@ -167,10 +174,13 @@ fn fragment(in: Billboard) -> @location(0) vec4<f32> {
     let iris = 1.0 - smoothstep(0.40 - 0.5 * px, 0.40 + 0.5 * px, r);
     let pupil = 1.0 - smoothstep(0.17 - 0.5 * px, 0.17 + 0.5 * px, r);
     let glint = 1.0 - smoothstep(0.09 - 0.5 * px, 0.09 + 0.5 * px, length(p - vec2<f32>(0.14, 0.14)));
-    var e_colour = mix(vec3<f32>(0.89, 0.83, 1.0), vec3<f32>(0.32, 0.035, 0.78), iris);
+    let white = mix(vec3<f32>(0.89, 0.83, 1.0), vec3<f32>(0.83, 0.93, 1.0), in.water);
+    let hue = mix(vec3<f32>(0.32, 0.035, 0.78), vec3<f32>(0.01, 0.23, 0.85), in.water);
+    let edge = mix(vec3<f32>(0.11, 0.008, 0.29), vec3<f32>(0.004, 0.05, 0.26), in.water);
+    var e_colour = mix(white, hue, iris);
     e_colour = mix(e_colour, vec3<f32>(0.012, 0.0, 0.03), pupil);
     e_colour = mix(e_colour, vec3<f32>(1.0), glint);
-    e_colour = mix(vec3<f32>(0.11, 0.008, 0.29), e_colour, e_fill);
+    e_colour = mix(edge, e_colour, e_fill);
 
     return vec4<f32>(e_colour, in.shows * e_ink);
 }

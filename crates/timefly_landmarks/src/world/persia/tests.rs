@@ -82,6 +82,7 @@ fn a_doorway_leaves_its_opening() {
         m: Model::default(),
         lod: Lod::Full,
         phase: None,
+        founded: false,
     };
     let none = [0., 0.];
     s.room(

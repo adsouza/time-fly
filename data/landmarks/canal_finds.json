@@ -1,0 +1,48 @@
+{
+  "comment": "What lies on the bottom of the canals the nymph can dive into (nymph mode): each city's lost and thrown-away things, from the calendar year they first turn up there until the last year they are likely to lie in view (null: still). The dates are the things' own; how many lie in 100 m2 of bottom is the game's choice. Years are negative BCE.",
+  "cities": [
+    {
+      "reaches": "amsterdam-",
+      "wall": "brick",
+      "finds": [
+        { "thing": "jar", "from": 1300, "until": 1900, "per_100_m2": 1.2, "source": "Below the Surface (belowthesurface.amsterdam; https://www.smithsonianmag.com/smart-news/New-website-amsterdam-history-artifacts-180969497/): the North/South line digs in the bed of the Amstel at Damrak and Rokin brought up 700,000 finds, household pottery among them" },
+        { "thing": "bottle", "from": 1650, "until": null, "per_100_m2": 1.4, "source": "Below the Surface: glass among the finds; the start is the game's choice" },
+        { "thing": "bricks", "from": 1500, "until": null, "per_100_m2": 0.9, "source": "Below the Surface: building material among the finds; the start is the game's choice" },
+        { "thing": "plank", "from": 1270, "until": null, "per_100_m2": 0.8, "source": "The game's choice: piles and boat timbers, from the dam's building on" },
+        { "thing": "bicycle", "from": 1890, "until": null, "per_100_m2": 2.0, "source": "https://www.nhnieuws.nl/nieuws/321686 (10,000 to 15,000 bicycles a year are fished out of Amsterdam's canals); https://guinnessworldrecords.com/world-records/637317-most-bicycles-recovered-from-waterways-city; from when bicycles became common" },
+        { "thing": "tyre", "from": 1930, "until": null, "per_100_m2": 0.6, "source": "The game's choice: car tyres, also hung as boats' fenders" },
+        { "thing": "trolley", "from": 1965, "until": null, "per_100_m2": 0.4, "source": "The game's choice: supermarket trolleys, from the first Dutch supermarkets' spread in the 1960s" },
+        { "thing": "anchor", "from": 1300, "until": null, "per_100_m2": 0.2, "source": "The game's choice: lost by the barges and ships that moored in the canals" },
+        { "thing": "cone", "from": 1960, "until": null, "per_100_m2": 0.5, "source": "The game's choice: traffic cones thrown in from the quay" },
+        { "thing": "safe", "from": 1900, "until": null, "per_100_m2": 0.2, "source": "The game's choice: safes burglars emptied and sank" }
+      ]
+    },
+    {
+      "reaches": "venice-",
+      "wall": "istrian",
+      "finds": [
+        { "thing": "amphora", "from": -200, "until": 1100, "per_100_m2": 1.5, "source": "The game's choice: jars of the Roman and early medieval trade through the lagoon (its archaeology: https://edizionicafoscari.unive.it/en/edizioni4/libri/978-88-6969-204-8/)" },
+        { "thing": "jar", "from": 1200, "until": 1900, "per_100_m2": 1.4, "source": "The game's choice: household pottery thrown from the houses along the rii" },
+        { "thing": "bottle", "from": 1450, "until": null, "per_100_m2": 1.2, "source": "The game's choice: glass, made at Murano from 1291" },
+        { "thing": "bricks", "from": 900, "until": null, "per_100_m2": 1.0, "source": "The game's choice: bricks and roof tiles fallen from the houses' walls" },
+        { "thing": "capital", "from": 1000, "until": null, "per_100_m2": 0.25, "source": "The game's choice: a carved stone lost from a palace" },
+        { "thing": "plank", "from": 800, "until": null, "per_100_m2": 1.0, "source": "The game's choice: old mooring poles and piles" },
+        { "thing": "tyre", "from": 1950, "until": null, "per_100_m2": 0.7, "source": "The game's choice: motorboats' fenders" },
+        { "thing": "anchor", "from": -200, "until": null, "per_100_m2": 0.25, "source": "The game's choice: lost by the lagoon's boats" }
+      ]
+    },
+    {
+      "reaches": "suzhou-",
+      "wall": "granite",
+      "finds": [
+        { "thing": "jar", "from": -514, "until": 1950, "per_100_m2": 1.4, "source": "The game's choice: household jars, from the walled city's founding in 514 BCE" },
+        { "thing": "bowl", "from": 300, "until": null, "per_100_m2": 1.8, "source": "The game's choice: celadon of the Yue kilns from the 3rd century, blue-and-white from the 14th" },
+        { "thing": "bricks", "from": -200, "until": null, "per_100_m2": 1.0, "source": "The game's choice: grey bricks and roof tiles from the houses over the water" },
+        { "thing": "slab", "from": 900, "until": null, "per_100_m2": 0.5, "source": "The game's choice: stones from the quays and the city's old bridges, mapped on the Pingjiang Tu of 1229" },
+        { "thing": "plank", "from": -514, "until": null, "per_100_m2": 0.8, "source": "The game's choice: boat timbers and poles" },
+        { "thing": "bottle", "from": 1920, "until": null, "per_100_m2": 1.0, "source": "The game's choice: glass bottles" },
+        { "thing": "bicycle", "from": 1950, "until": null, "per_100_m2": 0.8, "source": "The game's choice: bicycles, common in China's cities from the 1950s" }
+      ]
+    }
+  ]
+}

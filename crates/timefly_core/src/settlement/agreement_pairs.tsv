@@ -1,5 +1,6 @@
 # culture (caption)	ruler (survey)	why they agree: same (two names, or a province or vassal of it), under (a people under its rule)
 Abdalis	Sadozai Sultanate of Herat	same
+Aceh sultanate	Dutch occupation	under
 Ahmadnagar sultanate	Sultanate of Bijapur	same
 Al Bu Said dynasty	Omani Empire	same
 Al Bu Said dynasty	Sultanate of Muscat and Oman	same
@@ -17,17 +18,23 @@ Arghun dynasty	Sind Sultanate	same
 Asaf Jahis	British occupation	under
 Asaf Jahis	Princely State of Hyderabad	same
 Ashanti empire	Asante Kingdom	same
+Ashanti empire	British occupation	under
+Austrian Galicia	Bukowiner Kreis	same
 Austrian Netherlands	Holy Roman Empire	same
+Awadh	British occupation	under
 Awadh	Mughal Empire	same
 Awadh	Mughal occupation	under
 Aztecs	Mexico-Tenochtitlan	same
 Aztecs	Tetzcoco	same
 Aztecs	Tlacopan	same
 Azuchi–Momoyama	Nankaido	same
+Aïr sultanate	French occupation	under
 Aïr sultanate	Songhai Empire	same
 Bagratid Armenia	Abbasid Caliphate	same
 Bahawalpur	British occupation	under
 Banten sultanate	Dutch occupation	under
+Bantu farmers	British occupation	under
+Bantu farmers	South African Republic	under
 Bengal Presidency	British occupation	under
 Bengal Presidency	Mughal Empire	same
 Buganda	British occupation	under
@@ -50,12 +57,14 @@ Carolingians	Middle Francia	same
 Carolingians	West Francia	same
 Catalan counties	West Francia	same
 Chagatai Khanate	Mongol occupation	under
+Charrúa	Portuguese occupation	under
 Chimú	Chimu	same
 Colonial Brazil	Portuguese occupation	under
 Colony of Jamaica	British occupation	under
 Colony of Natal	British occupation	under
 Company Raj	British occupation	under
 Company Raj	Punjab Province	same
+Company Raj	Satara state	same
 County of Flanders	Kingdom of France	same
 County of Provence	Holy Roman Empire	same
 County of Provence	Kingdom of Burgundy	same
@@ -68,6 +77,7 @@ Duchy of Lorraine	Holy Roman Empire	same
 Duchy of Pomerania	Upper Saxon Circle	same
 Duchy of Prussia	Poland-Lithuania	same
 Durrani empire	Afghan rule	under
+Durrani empire	Sikh Empire	under
 Dutch Republic	Republic of the Seven United Netherlands	under
 East Francia	Duchy of Lotharingia	same
 East Francia	Duchy of Swabia	same
@@ -85,6 +95,7 @@ Genoese Gazaria	Republic of Genoa	same
 Golden Horde	Mongol occupation	under
 Goryeo	Mongol occupation	under
 Gowa	Dutch occupation	under
+Gran Colombia	Spanish occupation	under
 Grand Duchy of Moscow	Mongol occupation	under
 Great Britain	British occupation	under
 Greek Cyrenaica	Achaemenid occupation	under
@@ -95,6 +106,7 @@ Greek classical	Achaemenid occupation	under
 Greek classical	Attica	same
 Greek classical	Macedonian occupation	under
 Greek classical	Seleucid occupation	under
+Habsburg Banat	Kingdom of Hungary	same
 Habsburg Hungary	Circulus Trans-Danubianus	same
 Habsburg Hungary	Pest-Pilis-Solt county	same
 Habsburg Netherlands	County of Artois	same
@@ -158,12 +170,17 @@ Italian city-states	State of Milan	same
 Jammu and Kashmir	British Raj	under
 Jammu and Kashmir	British occupation	under
 Jammu and Kashmir	Company Raj	under
+Johor sultanate	British occupation	under
 Judeans	Achaemenid occupation	under
 Judeans	Ptolemaic occupation	under
 Kalhora dynasty	Mughal occupation	under
 Kalhora dynasty	Sind Sultanate	same
 Kara-Khanids	Qara Khitai	same
+Kazakh khanate	Orenburg Governorate	under
 Keladi Nayaks	Vijayanagara Empire	same
+Khanate of Bukhara	Khanate of Kokand	under
+Khanate of Bukhara	Russian occupation	under
+Khanate of Khiva	Syr-Darya Oblast	under
 Khandesh sultanate	Kandesh Sultanate	same
 Khwarazmians	Qara Khitai	same
 Kievan Rus'	Novgorod	same
@@ -191,6 +208,7 @@ Kingdom of Ireland	British occupation	under
 Kingdom of Ireland	English Empire	same
 Kingdom of Ireland	English occupation	under
 Kingdom of Italy	March of Verona	same
+Kingdom of Kongo	Belgian occupation	under
 Kingdom of Kutch	British occupation	under
 Kingdom of Kutch	Mughal occupation	under
 Kingdom of Luang Prabang	Rattanakosin Kingdom Mandala	same
@@ -201,12 +219,15 @@ Kingdom of Poland	Kraków Voivodeship	same
 Kingdom of Poland	Masovian Voivodeship	same
 Kingdom of Poland	Poznań Voivodeship	same
 Kingdom of Poland	Royal Prussia	same
+Kingdom of Prussia	German Confederation	same
 Kingdom of Qocho	Qara Khitai	same
 Kingdom of Sicily	Spain	same
+Kingdom of Sweden	Russian occupation	under
 Kingdom of Sweden	Swedish Empire	same
 Kingdom of Valencia	Crown of Aragon	same
 Knights of Malta	Hospitaller occupation	under
 Konbaung	British occupation	under
+Konbaung	Burmese occupation	same
 Lan Na	Ayutthaya Kingdom	same
 Lan Na	Mueang Chiang Mai	same
 Lenape	Native nations’ lands	under
@@ -225,6 +246,8 @@ Mughals	British occupation	under
 Mughals	Timurid occupation	under
 Muslims	Abbasid Caliphate	same
 Muslims	British occupation	under
+Muslims	Emirate of Jabal Shammar	under
+Muslims	Emirate of Nejd	under
 Muslims	Fatimid occupation	under
 Muslims	Imamate of Yemen	same
 Muslims	Kingdom of Nejd and Hejaz	same
@@ -243,10 +266,13 @@ Nguyen lords	Cochinchina	same
 Northern Rhodesia	British occupation	under
 Northern Yuan	Mongol occupation	under
 Ottomans	Regency of Algiers	same
+Ottomans	Slavonian Military Frontier	same
+Pagaruyung	Dutch occupation	under
 Pahlavi Iran	Persia	same
 Pahlavi Iran	Persian occupation	under
 Phoenicians	Achaemenid occupation	under
 Phoenicians	Assyrian occupation	under
+Plains peoples	Spanish Empire	under
 Polish–Lithuanian Commonwealth	Kraków Voivodeship	same
 Polish–Lithuanian Commonwealth	Masovian Voivodeship	same
 Polish–Lithuanian Commonwealth	Pomeranian Voivodeship	same
@@ -263,18 +289,29 @@ Postclassic Maya	Tutul-Xiu	same
 Prince-Bishopric of Liège	Holy Roman Empire	same
 Principality of Kiev	Mongol occupation	under
 Principality of Moldavia	Ottoman overlordship	under
+Principality of Moldavia	Russian occupation	under
 Principality of Wallachia	Ottoman overlordship	under
 Pueblo peoples	Captaincy General of the Inner Provinces	same
 Pueblo peoples	Native nations’ lands	under
 Pueblo peoples	Spanish Empire	same
 Qasimids	Imamate of Yemen	same
+Qasimids	Ottoman Empire	under
+Qasimids	Sultanate of Lahej	under
+Qing	German occupation	under
+Qing	Russian occupation	under
 Rajput kingdoms	British occupation	under
 Rajput kingdoms	Mughal occupation	under
 Republic of China	Chinese occupation	under
 Republic of Turkey	Turkish occupation	under
+Russian Empire	Bessarabia	same
+Russian Empire	Kaluga Governorate	same
+Russian Empire	Minsky Uyezd	same
+Russian Empire	Mogilev Governorate	same
 Russian Empire	Moscow Governorate	same
 Russian Empire	Nizhny Novgorod Governorate	same
 Russian Empire	Novgorod	same
+Russian Empire	Pskowsky Uyezd	same
+Russian Empire	Tula Governorate	same
 Saint-Domingue	French occupation	under
 Samanids	Abbasid Caliphate	same
 Samanids	Abbasid occupation	under
@@ -283,6 +320,7 @@ Sassanids	Sasanian occupation	under
 Second Bulgarian Empire	Eastern Roman Empire	same
 Sheikhdom of Kuwait	British occupation	under
 Siam	Rattanakosin Kingdom Mandala	same
+Sikh Confederacy	British occupation	under
 Sogdians	Achaemenid occupation	under
 Southern Rhodesia	British occupation	under
 Spain	Spanish occupation	under
@@ -294,7 +332,11 @@ Sumer	Akkadian Empire	same
 Sumer	Akkadian occupation	under
 Surakarta and Yogyakarta	Dutch occupation	under
 Swahili towns	British occupation	under
+Swahili towns	German occupation	under
+Swahili towns	Omani Empire	under
 Swahili towns	Sultanate of Zanzibar	same
+Talpur dynasty	Sind Sultanate	same
+Thanjavur Marathas	British occupation	under
 Thanjavur Marathas	Carnatic Sultanate	same
 Thanjavur Nayaks	Vijayanagara Empire	same
 Thirteen Colonies	Native nations’ lands	under

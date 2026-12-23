@@ -13,7 +13,7 @@ pub(super) fn bawbawgyi(s: &mut Site) {
     let phase = s.phase.unwrap_or("now");
     let c = if phase == "new" { LIME } else { BRICK };
     s.block(
-        if phase == "new" { SAND } else { TURF },
+        if phase == "new" { SAND } else { DRY },
         [0., 0., 70., 70.],
         0.,
         0.62,
@@ -135,4 +135,6 @@ fn drum(s: &mut Site, c: Colour) {
     }
 }
 
+/// Dry grass, as on the fields round it.
+const DRY: Colour = [164, 144, 92];
 const IRON: Colour = [112, 88, 70];

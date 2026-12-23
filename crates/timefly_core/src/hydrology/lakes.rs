@@ -328,6 +328,9 @@ pub(crate) struct Accumulation {
     /// Basins left to the balance alone though anchored, sorted
     /// ([`UNANCHORED_LAKES`](super::params::UNANCHORED_LAKES)).
     unanchored: Vec<u32>,
+    /// The highest surface on record (m) of anchored basins' lakes
+    /// ([`RECORDED_HIGHS`](super::params::RECORDED_HIGHS)).
+    recorded_highs: Vec<(u32, f64)>,
 }
 
 /// Each land node's own area (km²), as [`Accumulation::init_step`] sets it before the walk
@@ -726,6 +729,7 @@ impl Accumulation {
             shadow: Vec::new(),
             mapped_today_cap: Vec::new(),
             unanchored: Vec::new(),
+            recorded_highs: Vec::new(),
             q: vec![0.0; len as usize],
             area_km2: vec![0.0; len as usize],
             lakes: Vec::new(),
@@ -786,6 +790,17 @@ impl Accumulation {
         unanchored.sort_unstable();
         unanchored.dedup();
         self.unanchored = unanchored;
+    }
+
+    /// Keeps each listed basin's anchored lake at or below its highest surface on record (m).
+    pub fn set_recorded_highs(&mut self, highs: Vec<(u32, f64)>) {
+        self.recorded_highs = highs;
+    }
+
+    /// The level (m) an anchored lake of basin `b` never stands above.
+    fn recorded_high(&self, b: u32) -> f64 {
+        let high = self.recorded_highs.iter().find(|h| h.0 == b);
+        high.map_or(f64::INFINITY, |h| h.1)
     }
 
     /// Whether the closed basins are anchored to today's map.
@@ -1167,7 +1182,8 @@ impl Accumulation {
     ) -> u32 {
         debug_assert!(inputs.complete(routed));
         let b = inputs.b;
-        let anchored = self.anchored() && self.unanchored.binary_search(&(b as u32)).is_err();
+        let anchor = (self.anchored() && self.unanchored.binary_search(&(b as u32)).is_err())
+            .then(|| self.recorded_high(b as u32));
         let Routed {
             ocean,
             receiver,
@@ -1190,7 +1206,7 @@ impl Accumulation {
         );
         let m = s.m;
         let lake_id = self.lakes.len();
-        let outcome = self.outcome(&s, anchored);
+        let outcome = self.outcome(&s, anchor);
         // Sources: a spilling basin's footprint and exit, or a terminal basin's sinks. Every
         // other node routes to the neighbour one BFS step closer to them, lowest e first.
         let (mut lake, sources, spill, sink_evaporation, through) = outcome.sources(s.exit_k, m);
@@ -1273,7 +1289,7 @@ impl Accumulation {
 
     /// What the basin holds: the table's lake, the present-day map's, a reservoir, the data's
     /// flat or own lake, or else its balance.
-    fn outcome(&self, s: &Shape, anchored: bool) -> Outcome {
+    fn outcome(&self, s: &Shape, anchor: Option<f64>) -> Outcome {
         let b = s.i.b as u32;
         // The lake level table: this basin's lake stands at the table's level.
         let table_level = (!s.is_flat)
@@ -1296,7 +1312,7 @@ impl Accumulation {
         } else if let Some((level, flat)) = s.data_surface() {
             s.data_outcome(level, &flat)
         } else {
-            s.balance_outcome(anchored, main_lake)
+            s.balance_outcome(anchor, main_lake)
         }
     }
 
@@ -1858,16 +1874,18 @@ impl<'a> Shape<'a> {
     /// That added change can take a lake whose modelled inflow far exceeds its real one dry in
     /// an era a little drier than today (Van at 8.5 ka), so the lake keeps at least today's
     /// real inflow scaled by the era's ratio to today's.
+    ///
+    /// `anchor` is the highest surface on record of an anchored basin's lake, else none.
     fn balance_outcome(
         &self,
-        anchored: bool,
+        anchor: Option<f64>,
         main_lake: Option<(f32, Vec<bool>, bool)>,
     ) -> Outcome {
         let i = self.i;
         let (e, cap, q_in) = (&i.e, &i.cap, i.q_in);
         let mut bal = balance(e, cap, self.spill, q_in);
         let mut q_lake = q_in;
-        if anchored && bal.kind != LakeKind::Open {
+        if anchor.is_some() && bal.kind != LakeKind::Open {
             let added = q_in - i.today_q_in + i.today_mapped_cap;
             let scaled = if i.today_q_in > 0.0 {
                 i.today_mapped_cap * q_in / i.today_q_in
@@ -1898,11 +1916,10 @@ impl<'a> Shape<'a> {
             }
             (_, None) => self.terminal_outcome(&bal, bal.level_m, q_lake, true),
             (_, Some((surface, own, _))) => {
-                let level = if anchored {
-                    self.sounded_level(bal.level_m, q_lake, surface, &own)
-                } else {
-                    bal.level_m
-                };
+                let level = anchor.map_or(bal.level_m, |high| {
+                    let sounded = self.sounded_level(bal.level_m, q_lake, surface, &own);
+                    sounded.min(high)
+                });
                 self.terminal_outcome(&bal, level, q_lake, false)
             }
         }
@@ -2274,6 +2291,7 @@ mod tests {
             .filter(|_| data_lakes && !present)
             .map(|(today, unanchored)| {
                 acc.set_anchored(unanchored.to_vec());
+                acc.set_recorded_highs(HIGHS.with_borrow(Clone::clone));
                 today
             });
         let today = |i: u32, _| today.map_or((0.0, 0.0), |t| t(i));
@@ -2297,6 +2315,8 @@ mod tests {
     }
 
     thread_local! {
+        /// The highs on record that [`accumulate_anchor`] sets.
+        static HIGHS: std::cell::RefCell<Vec<(u32, f64)>> = const { std::cell::RefCell::new(Vec::new()) };
         /// Whether [`mapped_lakes`] marks its lakes as listed reservoirs.
         static RESERVOIRS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     }
@@ -3657,6 +3677,22 @@ mod tests {
         );
         // Drier: lower.
         assert!(level(2.0, &deep).0 < today);
+    }
+
+    #[test]
+    fn a_past_lake_never_stands_above_its_highest_level_on_record() {
+        let (g, _) = dammed_valley();
+        let mapped = small_mapped_lake(&g);
+        let free = anchored_valley(20.0, 0.5, 20.0, &mapped, &[]);
+        let level = f64::from(free.lakes[0].level_m);
+        let under = |high: f64| {
+            HIGHS.set(vec![(0, high)]);
+            let acc = anchored_valley(20.0, 0.5, 20.0, &mapped, &[]);
+            HIGHS.set(Vec::new());
+            f64::from(acc.lakes[0].level_m)
+        };
+        assert!((under(level - 5.0) - (level - 5.0)).abs() < 0.01);
+        assert!((under(level + 5.0) - level).abs() < 0.01);
     }
 
     #[test]

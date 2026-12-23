@@ -13,6 +13,12 @@
 // pair (wing 1) by `look.flap.z` cycles (`HIND_WING_PHASE`, `wing_flap_phase`), and each wing's
 // alpha falls with its stroke's speed, a blur mid-stroke (`wing_alpha`).
 
+//
+// The nymph (creature/nymph.rs) shares the vertex layout and this shader. Its legs (`wing` 3, 4 and
+// 5, front to back) sweep back about their hips with each stroke (`look.swim.x`), its abdomen (`wing`
+// 6) rises and falls behind them, and the dragonfly's wings fold away toward a nymph's pads as the
+// froth closes over it (`look.swim.w`).
+
 import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::mesh_view_bindings::globals;
@@ -32,6 +38,9 @@ struct DragonflyLook {
     rim_shape: vec4<f32>,
     // x: the blurred over the resting wing alpha; z: the veins' opacity over the membrane's.
     wing: vec4<f32>,
+    // x: how far the nymph's legs are swept back (0 to 1); y: its abdomen's beat (cycles); z: that
+    // beat's strength (0 to 1); w: how far the dragonfly's wings are folded away (0 to 1).
+    swim: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> look: DragonflyLook;
@@ -44,7 +53,8 @@ struct DragonflyVertex {
     // body: (-1, -1), outside the wings' square.
     @location(2) uv: vec2<f32>,
     @location(5) color: vec4<f32>,
-    // 0 on the body, 1 on a fore wing, 2 on a hind wing.
+    // 0 on the body, 1 on a fore wing, 2 on a hind wing; 3, 4 and 5 on the nymph's fore, middle
+    // and hind legs, and 6 on its abdomen.
     @location(8) wing: f32,
 }
 
@@ -61,17 +71,54 @@ fn about_z(v: vec3<f32>, angle: f32) -> vec3<f32> {
     return vec3<f32>(v.x * c - v.y * s, v.x * s + v.y * c, v.z);
 }
 
+// The nymph's hips (nymph.rs `LEGS`): how far out and how far along they are.
+const HIP_X: f32 = 0.055;
+const HIP_Z: vec3<f32> = vec3<f32>(-0.345, -0.280, -0.215);
+// How far each pair turns back about its hips at a full sweep (radians): the front legs most.
+const SWEEP: vec3<f32> = vec3<f32>(1.9, 1.25, 0.75);
+// Where the nymph's abdomen begins, and how far its tail beats (model units).
+const ABDOMEN_Z: f32 = -0.15;
+const TAIL_BEAT: f32 = 0.05;
+// How much shorter a folded wing is, and how far back its tip lies.
+const FOLD_SHORT: f32 = 0.78;
+const FOLD_BACK: f32 = 0.30;
+
+// Rotates `v` about the y axis by `angle`.
+fn about_y(v: vec3<f32>, angle: f32) -> vec3<f32> {
+    let c = cos(angle);
+    let s = sin(angle);
+    return vec3<f32>(v.x * c + v.z * s, v.y, v.z * c - v.x * s);
+}
+
 @vertex
 fn vertex(v: DragonflyVertex) -> VertexOutput {
-    let on_wing = select(0.0, 1.0, v.wing > 0.5);
+    let on_wing = select(0.0, 1.0, v.wing > 0.5 && v.wing < 2.5);
     let lag = select(0.0, look.flap.z, v.wing > 1.5);
     let phase = fract(flap_phase() - lag);
     // Positive angles raise the right wing; the left wing mirrors it, so both rise together.
     let side = select(-1.0, 1.0, v.position.x >= 0.0);
-    let angle = sin(TAU * phase) * look.flap.y * on_wing * side;
+    let folded = look.swim.w * on_wing;
+    let angle = sin(TAU * phase) * look.flap.y * on_wing * side * (1.0 - folded);
     let hinge = vec3<f32>(0.0, look.flap.w, 0.0);
-    let position = about_z(v.position - hinge, angle) + hinge;
-    let normal = about_z(v.normal, angle);
+    let flat = vec3<f32>(
+        v.position.x * (1.0 - FOLD_SHORT * folded),
+        v.position.y,
+        v.position.z + FOLD_BACK * folded * abs(v.position.x),
+    );
+    var position = about_z(flat - hinge, angle) + hinge;
+    var normal = about_z(v.normal, angle);
+    if v.wing > 2.5 && v.wing < 5.5 {
+        // A leg turns back about its hip and in under the body.
+        let leg = u32(round(v.wing)) - 3u;
+        let hip = vec3<f32>(HIP_X * side, 0.0, HIP_Z[leg]);
+        let turn = -side * SWEEP[leg] * look.swim.x;
+        position = about_y(position - hip, turn) + hip;
+        normal = about_y(normal, turn);
+    } else if v.wing > 5.5 {
+        let along = max(v.position.z - ABDOMEN_Z, 0.0);
+        let beat = sin(TAU * look.swim.y - 5.0 * along) * look.swim.z;
+        position.y += TAIL_BEAT * beat * along * along / 0.42;
+    }
     // The stroke's speed, 0 where it turns at either end and 1 mid-stroke: the wing blurs.
     let speed = abs(cos(TAU * phase)) * on_wing;
 

@@ -127,6 +127,7 @@ Bay to the Beaufort Sea. Correct a row in the script, which keeps the reasons, a
 - `herd` is the largest herd reported there: `few` (no count, or under ten), `tens`, `hundreds`,
   `thousands` or `tens_of_thousands`. It sets how many groups of 5 to 12 walruses gather on the
   shore nearest the charted place (within 12 km), and how many brown dashes mark them from the air.
+  They lie on the beach there, and on higher ground only where there is no beach.
   The largest get 28 groups, far fewer animals than were counted.
 - Haulouts are shown from 6,000 years ago: the database notes that walrus
   hunting at Round Island goes back almost that far (Schaaf 2015). Until then the `walrus` boxes of

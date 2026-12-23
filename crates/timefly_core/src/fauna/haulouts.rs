@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 use bevy_math::{DVec2, DVec3, Vec3Swizzles};
 use serde::Deserialize;
 
-use super::colonies::{colony_ground, nearest_ground, searchable};
+use super::colonies::{beach_ground, colony_ground, first_outward, nearest_ground, searchable};
 use crate::deep_time::YearsBp;
 use crate::region::grid::RegionGrid;
 use crate::terrain::LodSettings;
@@ -24,6 +24,9 @@ pub const SHOWN_SINCE: YearsBp = YearsBp(6_000.);
 /// How far from a haulout's charted place its walruses may lie (m): farther than penguins, for
 /// spits and islets the drawn coast lacks beside a shore it has.
 pub const HAULOUT_SEARCH_M: f64 = 12_000.0;
+/// How far from that shore a beach may lie (m), and the step of the search for it.
+pub const BEACH_SEARCH_M: f64 = 400.0;
+const BEACH_STEP_M: f64 = 10.0;
 /// The least distance between two groups' leaders (m).
 pub const GROUP_GAP_M: f64 = 13.0;
 
@@ -119,9 +122,10 @@ pub fn charted(grid: &RegionGrid, haulout: &Haulout) -> bool {
         && searchable(grid, (haulout.lat, haulout.lon), HAULOUT_SEARCH_M).is_some()
 }
 
-/// Where `haulout`'s walruses lie in the region of `grid`, on ground no higher than `top_m`:
-/// groups on the nearest suitable shore and along it, nearest the spot first. `None` when it is
-/// out of use at the region's date, outside the region, or has no such shore near enough.
+/// Where `haulout`'s walruses lie in the region of `grid`: groups on the beach by the nearest
+/// suitable shore and along it, nearest the spot first. Where there is no beach, or too little,
+/// they lie on other shore ground, no higher than `top_m`. `None` when the haulout is out of use
+/// at the region's date, outside the region, or has no such shore near enough.
 pub fn hauled_out(
     grid: &RegionGrid,
     settings: &LodSettings,
@@ -131,35 +135,49 @@ pub fn hauled_out(
     if !charted(grid, haulout) {
         return None;
     }
-    let spot = nearest_ground(
+    let shore = nearest_ground(
         grid,
         settings,
         (haulout.lat, haulout.lon),
         HAULOUT_SEARCH_M,
         top_m,
     )?;
+    let beach = |p: DVec2| beach_ground(grid, settings, p.x, p.y);
+    let spot = first_outward(shore.xz(), BEACH_SEARCH_M, |_| BEACH_STEP_M, beach).unwrap_or(shore);
     let mut groups = vec![spot];
+    gather(&mut groups, haulout.herd, beach);
+    gather(&mut groups, haulout.herd, |p| {
+        colony_ground(grid, settings, p.x, p.y, top_m)
+    });
+    Some(HauledOut {
+        herd: haulout.herd,
+        groups,
+    })
+}
+
+/// Adds groups on the ground `ground` gives a height for, ring by ring round the first group,
+/// until `herd` has all of its groups or its reach is searched.
+fn gather(groups: &mut Vec<DVec3>, herd: Herd, ground: impl Fn(DVec2) -> Option<f32>) {
+    let spot = groups[0].xz();
     let mut r = GROUP_GAP_M;
-    while r <= haulout.herd.reach_m() && groups.len() < haulout.herd.groups() {
+    while r <= herd.reach_m() {
         let n = (std::f64::consts::TAU * r / GROUP_GAP_M).floor() as u32;
         for k in 0..n {
+            if groups.len() >= herd.groups() {
+                return;
+            }
             let turn = f64::from(k) / f64::from(n) * std::f64::consts::TAU;
-            let p = spot.xz() + DVec2::from_angle(turn) * r;
-            if groups.len() < haulout.herd.groups()
-                && groups
-                    .iter()
-                    .all(|g| g.xz().distance(p) >= GROUP_GAP_M - 1e-6)
-                && let Some(h) = colony_ground(grid, settings, p.x, p.y, top_m)
+            let p = spot + DVec2::from_angle(turn) * r;
+            if groups
+                .iter()
+                .all(|g| g.xz().distance(p) >= GROUP_GAP_M - 1e-6)
+                && let Some(h) = ground(p)
             {
                 groups.push(DVec3::new(p.x, f64::from(h), p.y));
             }
         }
         r += GROUP_GAP_M;
     }
-    Some(HauledOut {
-        herd: haulout.herd,
-        groups,
-    })
 }
 
 #[cfg(test)]
@@ -217,6 +235,28 @@ mod tests {
         assert!(boxed(10_000.) && !boxed(SHOWN_SINCE.0) && !boxed(0.));
         // The Atlantic's walruses still turn up on any shore in their box.
         assert!(any(&RANGES.walrus, YearsBp(0.), 78., 15.));
+    }
+
+    #[test]
+    fn groups_fill_the_beach_before_other_ground() {
+        let mut groups = vec![DVec3::ZERO];
+        // A beach 30 m wide along x, with room for more than the herd.
+        gather(&mut groups, Herd::Hundreds, |p| {
+            (p.y.abs() < 15.).then_some(1.)
+        });
+        assert_eq!(groups.len(), Herd::Hundreds.groups());
+        assert!(groups.iter().all(|g| g.z.abs() < 15.));
+        // A full herd takes no more, and one short of its groups takes what is left.
+        gather(&mut groups, Herd::Hundreds, |_| Some(9.));
+        assert_eq!(groups.len(), Herd::Hundreds.groups());
+        gather(&mut groups, Herd::Thousands, |_| Some(9.));
+        assert_eq!(groups.len(), Herd::Thousands.groups());
+        for (i, a) in groups.iter().enumerate() {
+            assert!(a.xz().length() <= Herd::Thousands.reach_m());
+            for b in &groups[..i] {
+                assert!(a.xz().distance(b.xz()) >= GROUP_GAP_M - 1e-6);
+            }
+        }
     }
 
     #[test]

@@ -8,6 +8,8 @@ const PLAN: Plan = Plan {
 };
 const HALF: Vec2 = Vec2::new(240., 148.);
 const ROCK: Colour = [126, 110, 94];
+/// The grass on the plateau is dry for most of the year.
+const DRY: Colour = [165, 145, 93];
 const CUT: Colour = [160, 140, 116];
 const SCREE: Colour = [142, 128, 98];
 /// Painted plaster, when it was new and as it is left.
@@ -155,7 +157,7 @@ fn on(line: &[Vec2], mut along: f32) -> Vec2 {
 /// Rock from `lo` up to the grass on the cliff's top.
 fn rock(s: &mut Site, at: [f32; 4], lo: f32) {
     s.block(ROCK, at, lo, TOP - 1.);
-    s.block(TURF, at, TOP - 1., TOP);
+    s.block(DRY, at, TOP - 1., TOP);
 }
 
 /// The rock between the caves, and all of it behind them.
@@ -172,7 +174,7 @@ fn cliffs(s: &mut Site, ends: &[(Vec2, Option<Vec2>)]) {
         s.placed(a, turn.to_angle(), |s| {
             let quad = quad.map(|p| Vec2::from_angle(-turn.to_angle()).rotate(p - a));
             s.polygon(ROCK, &quad, 0., TOP - 1.);
-            s.polygon(TURF, &quad, TOP - 1., TOP);
+            s.polygon(DRY, &quad, TOP - 1., TOP);
         });
         back.extend([quad[1], quad[2]]);
     }
@@ -186,7 +188,7 @@ fn cliffs(s: &mut Site, ends: &[(Vec2, Option<Vec2>)]) {
         Vec2::new(back[0].x, HALF.y),
     ]);
     back.dedup_by(|a, b| a.distance(*b) < 0.5);
-    for (c, lo, hi) in [(ROCK, 0., TOP - 1.), (TURF, TOP - 1., TOP)] {
+    for (c, lo, hi) in [(ROCK, 0., TOP - 1.), (DRY, TOP - 1., TOP)] {
         prism(s.m.part(c), &back, lo, hi, false);
     }
     crate::parts::outline_colliders(&mut s.m, &back, 0., TOP);
