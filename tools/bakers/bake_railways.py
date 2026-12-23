@@ -152,6 +152,7 @@ def graded_tracks(modern, survey):
         raise ValueError("unused railway grades")
 
 
+@traced
 def elevated_ways(path=ELEVATED_WAYS):
     cities = json.loads(path.read_text())
     ways = [way for lines in cities.values() for ids in lines.values() for way in ids]
