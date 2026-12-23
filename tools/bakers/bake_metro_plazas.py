@@ -47,6 +47,7 @@ import zstandard
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bake"))
 import bake_metro_cemeteries as cemeteries  # noqa: E402
 import bake_metro_grounds as grounds  # noqa: E402
 

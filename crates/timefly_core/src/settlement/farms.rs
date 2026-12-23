@@ -589,6 +589,29 @@ mod tests {
         // Pigs leave the Near East after the Islamic conquests.
         assert!(herded(33., 44., YearsBp(2000.)).contains(&Pig));
         assert!(!herded(33., 44., YearsBp(500.)).contains(&Pig));
+        // And the Maghreb and Libya, but not the Christian shores across the water.
+        for (lat, lon) in [(34.06, -4.98), (35.68, 10.1), (32.89, 13.19), (36.75, 3.06)] {
+            assert!(
+                herded(lat, lon, YearsBp(2000.)).contains(&Pig),
+                "{lat}, {lon}"
+            );
+            assert!(
+                !herded(lat, lon, YearsBp(500.)).contains(&Pig),
+                "{lat}, {lon}"
+            );
+        }
+        for (lat, lon) in [
+            (36.7, -4.4),
+            (37.1, 15.1),
+            (35.9, 14.4),
+            (35.3, 24.5),
+            (36.9, 22.0),
+        ] {
+            assert!(
+                herded(lat, lon, YearsBp(100.)).contains(&Pig),
+                "{lat}, {lon}"
+            );
+        }
         // Every kind is kept somewhere today.
         let places = [
             (48., 2.),

@@ -109,13 +109,14 @@ def test_fails_on_a_grid_of_the_wrong_shape(tmp_path):
 
 def test_the_committed_bake_stages(tmp_path):
     """The bake in the repository passes the packaging check, and holds the steps the stops need:
-    the D6 steps less those no stop reads."""
+    all the baker knows but 2000 CE. The 1991 stop would read 1950 and 2000; it reads 1950 and 2023
+    until HYDE's 2000 files (which only a browser can fetch) are baked."""
     out = stage(SHIPPED, tmp_path / "landuse")
     assert out.returncode == 0, out.stderr
     manifest = json.loads((SHIPPED / "manifest.json").read_text())
     labels = [s["label"] for s in manifest["steps"]]
-    unread = {"2000AD"}
-    assert labels == [s for s in landuse.STEPS if s not in unread]
+    missing = {"2000AD"}
+    assert labels == [s for s in landuse.STEPS if s not in missing]
 
 
 def test_the_committed_bake_carries_the_kk09_floor():

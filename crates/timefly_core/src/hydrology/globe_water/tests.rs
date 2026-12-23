@@ -4,6 +4,20 @@ use crate::geo::EARTH_RADIUS_KM;
 use crate::hydrology::{CubeLattice, Lake, LakeKind};
 use crate::testkit::{RiverChain, lattice_walk, river_hydro};
 
+/// The fraction along chord `a`→`b` nearest unit `p`, and the angle from `p` to that point
+/// (radians, chord approximation), as the shader measures it.
+fn segment_distance(p: DVec3, a: DVec3, b: DVec3) -> (f64, f64) {
+    let ab = b - a;
+    let len2 = ab.length_squared();
+    let t = if len2 > 0.0 {
+        ((p - a).dot(ab) / len2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let q = (a + ab * t).normalize();
+    (t, (p - q).length())
+}
+
 const LAT: CubeLattice = CubeLattice { n: 128 };
 const R_M: f64 = EARTH_RADIUS_KM * 1000.0;
 

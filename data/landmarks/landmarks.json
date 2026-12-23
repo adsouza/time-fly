@@ -2389,6 +2389,22 @@
           "from": 1060
         },
         {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "phase": "stone-walls",
+            "ground_step_m": 20
+          },
+          "caption": "Romanesque walls of stone, from 1135",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1135
+        },
+        {
           "state": "begun",
           "model": "european_monument",
           "params": {
@@ -33740,6 +33756,28 @@
           ]
         },
         {
+          "from": 1771,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1771,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the Royal Opera, 1770; Gabriel rebuilding the court",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew",
+            "https://en.wikipedia.org/wiki/Royal_Opera_of_Versailles (Gabriel, 1763–1770, inaugurated 16 May 1770 at the north wing's end)"
+          ]
+        },
+        {
           "from": 1780,
           "state": "altered",
           "model": "formal_garden",
@@ -33994,6 +34032,23 @@
             "site": "versailles",
             "pad": "groves",
             "year": 1700,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1704,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "groves",
+            "year": 1704,
             "trees": "mature",
             "seed": 39
           },
@@ -49199,6 +49254,25 @@
           ]
         },
         {
+          "from": -1380,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -1380,
+            "raised": [
+              "thutmose-obelisk",
+              "hatshepsut-obelisk"
+            ]
+          },
+          "caption": "Akhmenu and the Sacred Lake",
+          "top_m": 29.5,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
           "from": -1270,
           "state": "built",
           "model": "surveyed_landscape",
@@ -49248,6 +49322,27 @@
           "params": {
             "site": "karnak",
             "phase": -360,
+            "raised": [
+              "thutmose-obelisk",
+              "hatshepsut-obelisk",
+              "hypostyle-hall",
+              "clerestory"
+            ]
+          },
+          "caption": "unfinished first pylon",
+          "top_m": 32,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": -300,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -300,
             "raised": [
               "thutmose-obelisk",
               "hatshepsut-obelisk",
@@ -53314,6 +53409,19 @@
           "params": {
             "site": "mecca",
             "year": 785
+          },
+          "caption": "Abbasid courtyard completed around 785",
+          "sources": [
+            "https://next.archnet.org/sites/3792 (Makkah, the cloisters, Ottoman and modern enlargements). https://saudipedia.com/en/grand-mosque (courtyard and third expansion). Gallery dimensions and roof bays are schematic."
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "altered",
+          "model": "historic_precinct",
+          "params": {
+            "site": "mecca",
+            "year": 1250
           },
           "caption": "Abbasid courtyard completed around 785",
           "sources": [
@@ -100212,6 +100320,22 @@
           ]
         },
         {
+          "from": 1848,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "gatehouses"
+          },
+          "caption": "the keep lost to lightning in 1665",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
           "from": 1868,
           "state": "altered",
           "model": "world_site",
@@ -100228,12 +100352,60 @@
           ]
         },
         {
+          "from": 1887,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "headquarters"
+          },
+          "caption": "burned in 1868, then an army ground",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
           "from": 1931,
           "state": "restored",
           "model": "world_site",
           "params": {
             "site": "osaka-castle",
             "phase": "keep"
+          },
+          "caption": "the keep rebuilt in concrete in 1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
+          "from": 1947,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "cleared"
+          },
+          "caption": "the keep rebuilt in concrete in 1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osaka_Castle (begun by Hideyoshi in 1583; the outer moat filled after the winter siege of 1614-15 and the castle burned that summer; rebuilt by the shogunate from 1620; the keep burned by lightning in 1665; most of the rest in 1868; the concrete keep of 1931, 55 m)",
+            "https://www.osakacastle.net/english/ (the museum in the keep; the castle's history)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats; Hideyoshi's keep's place, size and look, after the painted screens of the siege, on today's walls, which are the shogunate's and lie over his; the lost turrets, one at each corner of the walls; the palace's halls, a schematic"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "osaka-castle",
+            "phase": "park"
           },
           "caption": "the keep rebuilt in concrete in 1931",
           "sources": [
@@ -100383,6 +100555,22 @@
           ]
         },
         {
+          "from": 1906,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "avenue"
+          },
+          "caption": "the Meiji palace of 1888",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
           "from": 1945,
           "state": "altered",
           "model": "world_site",
@@ -100405,6 +100593,22 @@
           "params": {
             "site": "edo-castle",
             "phase": "today"
+          },
+          "caption": "the Imperial Palace, its halls finished in 1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Edo_Castle (the keeps of 1607, 1623 and 1638, the last 51 m over its base and burned in 1657; the main palace not rebuilt after 1863)",
+            "https://en.wikipedia.org/wiki/Tokyo_Imperial_Palace (the Meiji palace of 1888, burned in May 1945; today's halls, finished in 1968; the Nijubashi bridges)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-12-16.0, surveyed 2026-12-22: the moats, retaining walls, turrets, gates and present buildings",
+            "Builder's estimates (to cite): the wards' levels over the moats, which are drawn at one level though the western ones lie higher; the places of the first two keeps; the lost turrets, one at each corner of the walls; the palaces' halls, a schematic"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "edo-castle",
+            "phase": "museum"
           },
           "caption": "the Imperial Palace, its halls finished in 1968",
           "sources": [

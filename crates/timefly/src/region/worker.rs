@@ -186,6 +186,10 @@ pub enum WorkerError {
 #[derive(Debug)]
 pub enum Incoming {
     Message(Vec<u8>),
+    /// Its engine, this many bytes, is downloading.
+    Loading(u64),
+    /// It is still at its work (about once a second while busy).
+    Working,
     Broken(WorkerError),
 }
 
@@ -250,7 +254,11 @@ pub struct Link {
     port: Box<dyn Port>,
     keys: GridKeys,
     health: Health,
+    /// Since when the game has waited without a sign of work, on the load clock.
     waiting_since: Option<f64>,
+    /// The worker engine's size, once it has said so: its start may take as long as any other
+    /// download of that size.
+    engine_bytes: Option<u64>,
     next_id: u32,
     pass: Option<PassRequest>,
     finished: HashMap<u32, Result<Made, WorkerError>>,
@@ -274,6 +282,7 @@ impl Link {
             keys: GridKeys::default(),
             health: Health::Starting,
             waiting_since: None,
+            engine_bytes: None,
             next_id: 1,
             pass: None,
             finished: HashMap::new(),
@@ -323,6 +332,15 @@ impl Link {
         for incoming in self.port.take() {
             let bytes = match incoming {
                 Incoming::Message(bytes) => bytes,
+                Incoming::Loading(bytes) => {
+                    self.engine_bytes = Some(bytes);
+                    self.waiting_since = None;
+                    continue;
+                }
+                Incoming::Working => {
+                    self.waiting_since = None;
+                    continue;
+                }
                 Incoming::Broken(why) => {
                     self.events
                         .push(super::RegionWorkerEvent::Broke { error: why.clone() });
@@ -710,9 +728,10 @@ impl Link {
             return;
         }
         let starting = self.health == Health::Starting;
-        // Count running frames, allowing a fresh window after setup and each completed job.
+        // Count running frames, allowing a fresh window after setup, each completed job and
+        // each sign of work.
         let since = *self.waiting_since.get_or_insert(now_s);
-        if crate::grid_load::load_timed_out(since, now_s, None) {
+        if crate::grid_load::load_timed_out(since, now_s, self.engine_bytes.filter(|_| starting)) {
             let stage = if starting { "setup" } else { "generation" };
             self.events
                 .push(super::RegionWorkerEvent::TimedOut { stage });
@@ -853,6 +872,26 @@ mod web {
         _on_error: Closure<dyn FnMut(web_sys::ErrorEvent)>,
     }
 
+    /// What the script itself says, beside the engine's own replies.
+    fn note(data: &wasm_bindgen::JsValue) -> Incoming {
+        let field = |name: &str| {
+            js_sys::Reflect::get(data, &name.into())
+                .ok()
+                .filter(|v| !v.is_undefined())
+        };
+        if let Some(bytes) = field("loading").and_then(|b| b.as_f64()) {
+            return Incoming::Loading(bytes as u64);
+        }
+        if field("working").is_some() {
+            return Incoming::Working;
+        }
+        Incoming::Broken(WorkerError::Browser(
+            field("error")
+                .and_then(|e| e.as_string())
+                .unwrap_or_else(|| "the worker sent something unexpected".into()),
+        ))
+    }
+
     impl WebPort {
         pub fn start() -> Result<WebPort, WorkerError> {
             let options = web_sys::WorkerOptions::new();
@@ -871,12 +910,7 @@ mod web {
                 let data = event.data();
                 let incoming = match data.dyn_ref::<js_sys::ArrayBuffer>() {
                     Some(buffer) => Incoming::Message(js_sys::Uint8Array::new(buffer).to_vec()),
-                    None => Incoming::Broken(WorkerError::Browser(
-                        js_sys::Reflect::get(&data, &"error".into())
-                            .ok()
-                            .and_then(|e| e.as_string())
-                            .unwrap_or_else(|| "the worker sent something unexpected".into()),
-                    )),
+                    None => note(&data),
                 };
                 messages.borrow_mut().push(incoming);
             });
@@ -1728,6 +1762,41 @@ mod tests {
         link.cancel(first);
         link.tick(timeout);
         assert!(link.broken().is_some());
+    }
+
+    /// A slow job that says it is working, and a big engine still downloading, are given time;
+    /// silence is not.
+    #[test]
+    fn signs_of_work_keep_a_slow_worker() {
+        struct Says(std::rc::Rc<RefCell<Vec<Incoming>>>);
+        impl Port for Says {
+            fn post(&mut self, _: Vec<u8>) {}
+            fn take(&mut self) -> Vec<Incoming> {
+                std::mem::take(&mut *self.0.borrow_mut())
+            }
+        }
+        let timeout = crate::grid_load::LOAD_TIMEOUT_S;
+        let said = std::rc::Rc::new(RefCell::new(Vec::new()));
+        let mut link = Link::new(Box::new(Says(said.clone())), vec![]);
+        let bytes = (3. * timeout * crate::grid_load::MIN_LOAD_RATE_BYTES_PER_S) as u64;
+        said.borrow_mut().push(Incoming::Loading(bytes));
+        link.tick(0.);
+        link.tick(2. * timeout);
+        assert!(link.broken().is_none(), "the engine is still downloading");
+        said.borrow_mut()
+            .push(Incoming::Message(FromWorker::Ready.to_bytes()));
+        link.tick(2.5 * timeout);
+        let id = link.submit(&tiny_region(), None).unwrap();
+        for k in 0..50 {
+            said.borrow_mut().push(Incoming::Working);
+            link.tick(3. * timeout + f64::from(k));
+        }
+        assert!(link.poll(id).is_none(), "slow, but working");
+        link.tick(3. * timeout + 49. + timeout);
+        assert!(
+            link.poll(id).unwrap().is_err(),
+            "silent for the whole limit"
+        );
     }
 
     #[test]

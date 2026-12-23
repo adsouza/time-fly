@@ -440,7 +440,7 @@ fn check_shared_edges(
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(256))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(256)))]
 
     #[test]
     fn shared_edges_match_after_morph(cam in camera()) {
@@ -486,7 +486,7 @@ proptest! {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(300))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(300)))]
 
     /// M4 Task 2: a camera 0.5–20 m above the ground anywhere in the inner field, the render
     /// origin recentred near it (so render space is far from the region centre), selects the
@@ -513,7 +513,7 @@ proptest! {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(256))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(256)))]
 
     /// Every selected vertex at or beyond its LOD's range is fully morphed, so it lies on the
     /// coarser LOD's grid where that LOD takes over.

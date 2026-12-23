@@ -793,12 +793,13 @@ fn fail(
 fn queue_tiles(
     server: &AssetServer,
     index: &TileIndex,
-    cache: &TileCache,
+    cache: &mut TileCache,
     tiles: &[(u8, u8)],
     now_s: f64,
     fallbacks: &mut TileFallbacks,
     commands: &mut Commands,
 ) -> Vec<PendingTile> {
+    cache.touch(tiles);
     let mut pending = Vec::new();
     let Some(manifest) = index.manifest() else {
         fallbacks.extend(
@@ -841,7 +842,7 @@ pub(super) fn advance_frames(
     mut frame_cache: ResMut<FrameCache>,
     globe: Option<Res<GlobeData>>,
     index: Res<TileIndex>,
-    cache: Res<TileCache>,
+    mut cache: ResMut<TileCache>,
     mut next: ResMut<NextState<RegionState>>,
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
     clock: Res<LoadClock>,
@@ -907,7 +908,7 @@ pub(super) fn advance_frames(
     let pending = queue_tiles(
         &server,
         &index,
-        &cache,
+        &mut cache,
         &needed,
         now_s,
         &mut tile_fallbacks,
@@ -1155,7 +1156,7 @@ pub(super) fn advance_tiles(
                         *pending = queue_tiles(
                             &server,
                             &index,
-                            &cache,
+                            &mut cache,
                             &new,
                             now_s,
                             tile_fallbacks,
@@ -1759,7 +1760,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(256))]
+        #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(256)))]
 
         /// Over any frames, a tile stage's loads (any size, finishing at any time or never,
         /// loaded or failed) are each taken the first frame after they finish or time out and

@@ -56,16 +56,22 @@ fn setup(
 struct Patch {
     grid: Weak<RegionGrid>,
     cell: IVec2,
+    /// Whether the settlements round every spot were placed when it was gathered.
+    settled: bool,
     spots: Vec<(DVec3, Quat, f32)>,
 }
 impl Patch {
     fn refresh(&mut self, v: &PlantView, settlements: Option<&crate::settlement::SettlementTiles>) {
         let cell = (v.camera_local_m.xz() / 9.).floor().as_ivec2();
-        if cell == self.cell && std::ptr::eq(self.grid.as_ptr(), Arc::as_ptr(&v.grid)) {
+        if self.settled
+            && cell == self.cell
+            && std::ptr::eq(self.grid.as_ptr(), Arc::as_ptr(&v.grid))
+        {
             return;
         }
         self.cell = cell;
         self.grid = Arc::downgrade(&v.grid);
+        self.settled = true;
         self.spots.clear();
         for j in -1..=1 {
             for i in -1..=1 {
@@ -85,9 +91,12 @@ impl Patch {
                     min_m: [p.x - 0.2, p.y - 0.2],
                     size_m: 0.4,
                 };
-                // Leave the spot empty while its settlements are not placed.
+                // Leave the spot empty while its settlements are not placed, and look again.
                 match settlements.map(|t| t.field_for(rect, &v.grid)) {
-                    Some(None) => continue,
+                    Some(None) => {
+                        self.settled = false;
+                        continue;
+                    }
                     Some(Some(Some(f))) if f.cleared(p.x, p.y) => continue,
                     _ => {}
                 }

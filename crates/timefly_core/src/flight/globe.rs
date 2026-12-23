@@ -68,8 +68,6 @@ fn rotate(v: DVec3, axis: DVec3, angle: f64) -> DVec3 {
     v * c + axis.cross(v) * s + axis * (axis.dot(v) * (1.0 - c))
 }
 
-/// Advances the fly one frame: turn about up, then travel along the great circle toward the
-/// input direction, carrying the heading with it and re-orthonormalising it.
 /// The globe's flight speed (km/s) at `altitude_km` at `multiple` times the plain speed:
 /// [`SPEED_PER_ALTITUDE`] × the altitude × `multiple`, with the ground track's angular speed
 /// capped at `GLOBE_MAX_TURN_DEG_PER_S`.
@@ -85,6 +83,8 @@ pub fn globe_max_cruise_multiple(altitude_km: f64) -> f64 {
         / (SPEED_PER_ALTITUDE * altitude_km)
 }
 
+/// Advances the fly one frame: turn about up, then travel along the great circle toward the
+/// input direction, carrying the heading with it and re-orthonormalising it.
 pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
     let dir = state.dir.normalize();
     let up = dir;

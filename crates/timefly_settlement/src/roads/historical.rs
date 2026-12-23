@@ -11,54 +11,71 @@ static ROUTES: LazyLock<HashMap<String, Vec<Road>>> = LazyLock::new(|| {
     .expect("dated bridge approaches")
 });
 
-struct IndexedRoad {
-    bounds: [i32; 4], // [min_lon_1e7, min_lat_1e7, max_lon_1e7, max_lat_1e7]
-    road: Road,
+/// Longitudes and latitudes in 1e-7 degrees: `[min_lon, min_lat, max_lon, max_lat]`.
+type Bounds = [i32; 4];
+
+const NOWHERE: Bounds = [i32::MAX, i32::MAX, i32::MIN, i32::MIN];
+
+fn union(a: Bounds, b: Bounds) -> Bounds {
+    [
+        a[0].min(b[0]),
+        a[1].min(b[1]),
+        a[2].max(b[2]),
+        a[3].max(b[3]),
+    ]
 }
 
-static BEIJING_ROADS: LazyLock<Vec<IndexedRoad>> = LazyLock::new(|| {
-    let raw: Vec<Road> = serde_json::from_str(include_str!(
-        "../../../../data/roads/historical/beijing.json"
-    ))
-    .expect("Beijing historical street geometry");
-    raw.into_iter()
-        .map(|road| {
-            let (mut min_x, mut min_y) = (i32::MAX, i32::MAX);
-            let (mut max_x, mut max_y) = (i32::MIN, i32::MIN);
-            for &[x, y] in &road.points {
-                min_x = min_x.min(x);
-                min_y = min_y.min(y);
-                max_x = max_x.max(x);
-                max_y = max_y.max(y);
-            }
-            IndexedRoad {
-                bounds: [min_x, min_y, max_x, max_y],
-                road,
-            }
-        })
-        .collect()
-});
+fn meet(a: Bounds, b: Bounds) -> bool {
+    a[2] >= b[0] && a[0] <= b[2] && a[3] >= b[1] && a[1] <= b[3]
+}
 
-static HANOI_ROADS: LazyLock<Vec<IndexedRoad>> = LazyLock::new(|| {
-    let raw: Vec<Road> =
-        serde_json::from_str(include_str!("../../../../data/roads/historical/hanoi.json"))
-            .expect("Hanoi historical street geometry");
-    raw.into_iter()
-        .map(|road| {
-            let (mut min_x, mut min_y) = (i32::MAX, i32::MAX);
-            let (mut max_x, mut max_y) = (i32::MIN, i32::MIN);
-            for &[x, y] in &road.points {
-                min_x = min_x.min(x);
-                max_x = max_x.max(x);
-                min_y = min_y.min(y);
-                max_y = max_y.max(y);
-            }
-            IndexedRoad {
-                bounds: [min_x, min_y, max_x, max_y],
-                road,
-            }
-        })
-        .collect()
+/// A city's surveyed old streets.
+struct CityRoads {
+    bounds: Bounds,
+    roads: Vec<(Bounds, Road)>,
+}
+
+impl CityRoads {
+    fn read(name: &str, json: &str) -> CityRoads {
+        let raw: Vec<Road> = serde_json::from_str(json)
+            .unwrap_or_else(|e| panic!("data/roads/historical/{name}: {e}"));
+        let roads: Vec<(Bounds, Road)> = raw
+            .into_iter()
+            .map(|road| {
+                let bounds = road
+                    .points
+                    .iter()
+                    .fold(NOWHERE, |b, &[x, y]| union(b, [x, y, x, y]));
+                (bounds, road)
+            })
+            .collect();
+        CityRoads {
+            bounds: roads.iter().fold(NOWHERE, |all, (b, _)| union(all, *b)),
+            roads,
+        }
+    }
+
+    /// Its streets of `year` that come within `tile`.
+    fn within(&self, tile: Bounds, year: YearCe) -> impl Iterator<Item = &Road> {
+        let near = meet(self.bounds, tile);
+        self.roads
+            .iter()
+            .filter(move |(b, r)| near && meet(*b, tile) && r.start <= year && year < r.end)
+            .map(|(_, road)| road)
+    }
+}
+
+static CITIES: LazyLock<[CityRoads; 2]> = LazyLock::new(|| {
+    [
+        CityRoads::read(
+            "beijing.json",
+            include_str!("../../../../data/roads/historical/beijing.json"),
+        ),
+        CityRoads::read(
+            "hanoi.json",
+            include_str!("../../../../data/roads/historical/hanoi.json"),
+        ),
+    ]
 });
 
 pub fn routes(
@@ -79,44 +96,14 @@ pub fn routes(
         .filter(|road| road.start <= year && year < road.end)
         .collect();
     let (lat, lon, dy, _) = crate::survey::neighbourhood(source, key);
-    if (39.85..=39.97).contains(&lat) && (116.32..=116.46).contains(&lon) {
-        let dx = dy / lat.to_radians().cos().max(0.1);
-        let min_x = ((lon - dx) * 1e7).floor() as i32;
-        let max_x = ((lon + dx) * 1e7).ceil() as i32;
-        let min_y = ((lat - dy) * 1e7).floor() as i32;
-        let max_y = ((lat + dy) * 1e7).ceil() as i32;
-        for entry in BEIJING_ROADS.iter() {
-            let [bx0, by0, bx1, by1] = entry.bounds;
-            if bx1 >= min_x
-                && bx0 <= max_x
-                && by1 >= min_y
-                && by0 <= max_y
-                && entry.road.start <= year
-                && year < entry.road.end
-            {
-                out.push(&entry.road);
-            }
-        }
-    }
-    if (20.99..=21.07).contains(&lat) && (105.80..=105.89).contains(&lon) {
-        let dx = dy / lat.to_radians().cos().max(0.1);
-        let min_x = ((lon - dx) * 1e7).floor() as i32;
-        let max_x = ((lon + dx) * 1e7).ceil() as i32;
-        let min_y = ((lat - dy) * 1e7).floor() as i32;
-        let max_y = ((lat + dy) * 1e7).ceil() as i32;
-        for entry in HANOI_ROADS.iter() {
-            let [bx0, by0, bx1, by1] = entry.bounds;
-            if bx1 >= min_x
-                && bx0 <= max_x
-                && by1 >= min_y
-                && by0 <= max_y
-                && entry.road.start <= year
-                && year < entry.road.end
-            {
-                out.push(&entry.road);
-            }
-        }
-    }
+    let dx = dy / lat.to_radians().cos().max(0.1);
+    let tile = [
+        ((lon - dx) * 1e7).floor() as i32,
+        ((lat - dy) * 1e7).floor() as i32,
+        ((lon + dx) * 1e7).ceil() as i32,
+        ((lat + dy) * 1e7).ceil() as i32,
+    ];
+    out.extend(CITIES.iter().flat_map(|city| city.within(tile, year)));
     out
 }
 
@@ -176,8 +163,7 @@ mod tests {
         use crate::test_support::flat_source_at;
         let mut ids: std::collections::HashSet<u64> =
             ROUTES.values().flatten().map(|r| r.id).collect();
-        for entry in BEIJING_ROADS.iter() {
-            let r = &entry.road;
+        for (_, r) in &CITIES[0].roads {
             assert!(ids.insert(r.id), "duplicate road id {}", r.id);
             assert!(r.start < r.end && r.end <= 2026.);
             assert!(r.width > 0. && r.crossing == 0 && r.conjectural == 0);
@@ -209,13 +195,31 @@ mod tests {
         assert_eq!(ring2_in(YearCe(2026.)), 0);
     }
 
+    /// A tile whose centre lies past a city's last street still draws the streets it reaches.
+    #[test]
+    fn tiles_past_the_last_street_keep_the_streets_they_reach() {
+        use crate::test_support::flat_source_at;
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        for city in CITIES.iter() {
+            // The easternmost street, from a tile centred 1.5 km east of it.
+            let (b, road) = city.roads.iter().max_by_key(|(b, _)| b[2]).unwrap();
+            let lat = f64::from(b[1] / 2 + b[3] / 2) * 1e-7;
+            let lon = f64::from(b[2]) * 1e-7 + 1500. / (111_320. * lat.to_radians().cos());
+            let found = routes(
+                &flat_source_at(lat, lon, 10.),
+                key,
+                YearCe(road.start.max(1776.)),
+            );
+            assert!(found.iter().any(|r| r.id == road.id), "road {}", road.id);
+        }
+    }
+
     #[test]
     fn hanoi_historical_streets_distinguish_old_quarter_and_french_quarter() {
         use crate::test_support::flat_source_at;
         let mut ids: std::collections::HashSet<u64> =
             ROUTES.values().flatten().map(|r| r.id).collect();
-        for entry in HANOI_ROADS.iter() {
-            let r = &entry.road;
+        for (_, r) in &CITIES[1].roads {
             assert!(ids.insert(r.id), "duplicate road id {}", r.id);
             assert!(r.start < r.end && r.end <= 2026.);
             assert!(r.width > 0. && r.crossing == 0 && r.conjectural == 0);

@@ -255,3 +255,18 @@ fn a_download_reports_its_pieces_and_can_be_stopped() {
         Err(AssetReaderError::HttpError(503))
     ));
 }
+
+/// Six slow downloads hold every slot; a file already on the disk is read all the same.
+#[test]
+fn cached_files_do_not_wait_behind_downloads() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let mut reader = TileReader::new(FileAssetReader::new(root), Some(root.into()), false);
+    let rail = "railways/525.rail";
+    reader.pins.insert(rail.into(), pin(b"cached"));
+    fs::write(root.join(sha256_hex(b"cached")), b"cached").unwrap();
+    let _slots: Vec<_> = (0..6)
+        .map(|_| reader.slots.try_acquire().expect("a free slot"))
+        .collect();
+    assert_eq!(read(&reader, rail).unwrap(), b"cached");
+}

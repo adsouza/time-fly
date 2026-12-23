@@ -186,7 +186,9 @@ fn sync(
     let eye = fly.pos_m.xz();
     let loaded = settled_tiles(st, &server, &tiles, clock.elapsed_s);
     let first = st.grid.strong_count() == 0;
-    if rebuild_due(first, eye, st.center, loaded, st.loaded) {
+    // A build under way is shown before the next starts: a fast fly is 400 m on again before a
+    // dense city's is laid.
+    if st.pending.is_none() && rebuild_due(first, eye, st.center, loaded, st.loaded) {
         start_build(
             st,
             scene,

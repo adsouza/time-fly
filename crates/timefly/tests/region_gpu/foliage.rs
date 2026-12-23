@@ -339,6 +339,14 @@ fn render_cards(passes: CardPasses, scene: &[f32], cards: &[[f32; 4]], size: u32
             CardPasses::Prepass { .. } => draw_cards(&shaded, &mut pass),
         }
     }
+    // Drawn to the end before the compute pass reads it: the software Vulkan of Ubuntu 22.04
+    // (Mesa 23.2's llvmpipe), which CI runs on, starts a compute pass on a target its threads are
+    // still drawing, and the test then found 64-pixel tiles without some of their cards.
+    queue.submit([encoder.finish()]);
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    let mut encoder = device.create_command_encoder(&Default::default());
     // Every sample, by a compute pass.
     let read_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("card readback"),

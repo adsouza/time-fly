@@ -1265,7 +1265,7 @@ pub struct Fleet {
 }
 impl Fleet {
     /// The field's fleet in `year`: the tables of the nearest table years either side
-    /// (1929, 1950, 1965, 1991, 2026), weighted by how close each is, without the types not
+    /// (1929, 1950, 1965, 1975, 1991, 2026), weighted by how close each is, without the types not
     /// in service that year. At a table year it is that year's table.
     pub fn of(
         key: &str,

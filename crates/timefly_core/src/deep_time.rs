@@ -12,9 +12,9 @@ pub struct YearsBp(pub f64);
 /// animals; before it, fossil assemblages. The one name for the cutoff ([`YearsBp::is_recent`]).
 pub const LAST_GLACIAL_MAXIMUM: YearsBp = YearsBp(21_000.0);
 
-/// The game age of a year BCE (`n` BCE is `2026 + n − 1` years ago).
+/// The game age of a year BCE (`n` BCE is [`PRESENT_YEAR_CE`]` + n − 1` years ago).
 pub fn bce_age(year_bce: f64) -> YearsBp {
-    YearsBp(2026.0 + year_bce - 1.0)
+    YearsBp(f64::from(PRESENT_YEAR_CE) + year_bce - 1.0)
 }
 
 impl YearsBp {
@@ -419,18 +419,6 @@ pub const STANDARD_SNAPSHOTS: [f64; 24] = [
     0.0, 97.0, 500.0, 1e3, 2e3, 5e3, 1e4, 2.1e4, 5e4, 1e5, 1e6, 5e6, 1e7, 2e7, 3.5e7, 5e7, 6.6e7,
     1e8, 1.5e8, 2e8, 2.5e8, 3e8, 4e8, 5.4e8,
 ];
-
-/// The next snapshot strictly older than `y`; stays at the oldest snapshot.
-#[deprecated(note = "use StopCatalog::shipped().next, which includes the cultural stops")]
-pub fn next_snapshot(y: YearsBp) -> YearsBp {
-    StopCatalog::shipped().next(y)
-}
-
-/// The next snapshot strictly younger than `y`; stays at the present.
-#[deprecated(note = "use StopCatalog::shipped().prev, which includes the cultural stops")]
-pub fn prev_snapshot(y: YearsBp) -> YearsBp {
-    StopCatalog::shipped().prev(y)
-}
 
 /// The closest two stops may sit on the slider (about 43 years at 1 ka, 407 at 10 ka).
 pub const MIN_STOP_GAP_S: f64 = 0.0025;
@@ -845,12 +833,6 @@ mod tests {
         assert_eq!(c.prev(YearsBp(1086.0)).0, 1.0e3);
         assert_eq!(c.next(YearsBp(11995.0)).0, 2.1e4);
         assert_eq!(c.prev(YearsBp(2.1e4)).0, 11995.0);
-        // The deprecated wrappers follow the catalog.
-        #[allow(deprecated)]
-        {
-            assert_eq!(next_snapshot(YearsBp(1.0e3)).0, 1086.0);
-            assert_eq!(prev_snapshot(YearsBp(1086.0)).0, 1.0e3);
-        }
     }
 
     #[test]

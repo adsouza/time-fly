@@ -775,26 +775,6 @@ pub mod lake_shores {
         boxes.iter().filter(move |b| b.shore.holds(lat, lon))
     }
 
-    /// The box's distance `d` (m, positive on land) at a point in `year`: no more than minus
-    /// the distance into a filled piece not yet made, and no less than the distance into a dug
-    /// piece not yet dug.
-    fn dated(
-        b: &ShoreBox,
-        d: f64,
-        lat: f64,
-        lon: f64,
-        year: crate::deep_time::CalendarYear,
-    ) -> f64 {
-        let d = match made_land::unmade_m(&b.pieces, lat, lon, year) {
-            Some(inside) => d.min(-inside),
-            None => d,
-        };
-        match made_land::undug_m(&b.pieces, lat, lon, year) {
-            Some(inside) => d.max(inside),
-            None => d,
-        }
-    }
-
     /// The distance (m, positive on land) to the surveyed shore in `year` of a lake whose
     /// level stands within [`LEVEL_TOL_M`] of `level_m`, at a point one of its boxes holds, with
     /// the box's weight: 0 on its edge, 1 from the harbours' blend inside it on. Where boxes
@@ -814,7 +794,7 @@ pub mod lake_shores {
             .filter(|b| (b.level_m - level_m).abs() <= LEVEL_TOL_M && b.shore.holds(lat, lon))
             .filter_map(|b| {
                 let (d, weight) = b.shore.at(lat, lon)?;
-                Some((dated(b, d, lat, lon, year), weight))
+                Some((made_land::dated_m(&b.pieces, d, lat, lon, year), weight))
             })
             .max_by(|a, b| a.1.total_cmp(&b.1))
     }

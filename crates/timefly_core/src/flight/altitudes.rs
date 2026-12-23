@@ -65,4 +65,3 @@ pub const FLY_SCREEN_FRACTION: f64 = 0.05;
 pub const CLOUD_GATHER_S: f64 = 0.6;
 pub const CLOUD_CLEAR_S: f64 = 1.2;
 pub const EMERGE_S: f64 = 2.0;
-pub const WEB_FLIGHT_GEN_BUDGET_MS: f64 = 3.0;

@@ -640,6 +640,7 @@
       },
       {
         "kind": "lava_lake",
+        "lake_radius_m": 128,
         "from": 2008,
         "to": 2018,
         "source": "https://pubs.usgs.gov/publication/pp1867",
@@ -648,6 +649,7 @@
       },
       {
         "kind": "lava_lake",
+        "lake_radius_m": 128,
         "from": 2020,
         "to": 2023,
         "source": "https://www.usgs.gov/volcanoes/kilauea/science/december-2020-september-2023-kilauea-summit-eruptions",
@@ -1582,18 +1584,21 @@
     "activity": [
       {
         "kind": "lava_lake",
+        "lake_radius_m": 140,
         "from": 1928,
         "to": 1977,
         "source": "https://volcano.si.edu/volcano.cfm?vn=223030"
       },
       {
         "kind": "lava_lake",
+        "lake_radius_m": 140,
         "from": 2002,
         "to": 2021,
         "source": "https://volcano.si.edu/volcano.cfm?vn=223030"
       },
       {
         "kind": "lava_lake",
+        "lake_radius_m": 140,
         "from": 2021,
         "to": 2024,
         "source": "https://volcano.si.edu/volcano.cfm?vn=223030"
@@ -1631,6 +1636,7 @@
     "activity": [
       {
         "kind": "lava_lake",
+        "lake_radius_m": 64,
         "from": 1967,
         "to": 2016,
         "source": "https://volcano.si.edu/volcano.cfm?vn=221080"
@@ -1789,6 +1795,7 @@
     "activity": [
       {
         "kind": "lava_lake",
+        "lake_radius_m": 32,
         "from": 1972,
         "to": 2026,
         "source": "https://volcano.si.edu/volcano.cfm?vn=390020"
@@ -3605,6 +3612,7 @@
     "activity": [
       {
         "kind": "lava_lake",
+        "lake_radius_m": 28,
         "source": "https://volcano.si.edu/volcano.cfm?vn=344100",
         "from": 2015,
         "to": 2024
@@ -3668,6 +3676,7 @@
     "activity": [
       {
         "kind": "lava_lake",
+        "lake_radius_m": 54,
         "source": "https://volcano.si.edu/volcano.cfm?vn=257040",
         "from": 2002,
         "to": 2018,
@@ -3676,6 +3685,7 @@
       },
       {
         "kind": "lava_lake",
+        "lake_radius_m": 54,
         "source": "https://volcano.si.edu/volcano.cfm?vn=257040",
         "from": 2004,
         "to": 2018,

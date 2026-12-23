@@ -22,7 +22,7 @@ use crate::prelude::*;
 use serde::Deserialize;
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
-use super::parts::{face, prism};
+use super::parts::{crown, face, prism};
 use crate::geometry::Builder;
 use timefly_core::landmarks::params::sites::PalaceHalls;
 
@@ -269,31 +269,6 @@ fn wall(walls: &mut Builder, coping: &mut Builder, p: Vec2, q: Vec2) {
     hexa(coping, quad(t + 0.4, WALL_M), quad(0.05, WALL_M + COPING_M));
 }
 
-fn crown(b: &mut Builder, c: Vec3, r: f32) {
-    let h = 1.1 * r;
-    let p = [
-        c + Vec3::new(r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, r),
-        c + Vec3::new(-r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, -r),
-        c + Vec3::new(0.0, h, 0.0),
-        c + Vec3::new(0.0, -h, 0.0),
-    ];
-    b.add(
-        &p,
-        &[
-            [0, 4, 1],
-            [1, 4, 2],
-            [2, 4, 3],
-            [3, 4, 0],
-            [0, 1, 5],
-            [1, 2, 5],
-            [2, 3, 5],
-            [3, 0, 5],
-        ],
-    );
-}
-
 /// The Forbidden City from its surveyed site.
 pub fn palace_halls(st: &PalaceHalls, lod: Lod) -> Option<Model> {
     let site = Site::named(&st.site)?;
@@ -367,7 +342,7 @@ pub fn palace_halls(st: &PalaceHalls, lod: Lod) -> Option<Model> {
         m.part(YELLOW).append_shifted(&coping, Vec3::ZERO);
         let mut trees = Builder::default();
         for [x, z, r] in &site.trees_m {
-            crown(&mut trees, Vec3::new(*x, 2.5 + 1.1 * r, *z), *r);
+            crown(&mut trees, Vec3::new(*x, 2.5 + 1.1 * r, *z), *r, 1.1);
         }
         m.part(CROWN).append_shifted(&trees, Vec3::ZERO);
     }

@@ -16,13 +16,11 @@
 use super::params::Params;
 use super::params::bridges::{Dam, DamFinish, DamStyle};
 use super::stadiums::covered_by;
-use super::table::{self, Entry, Footprint, Ground, GroundKind, Kind, Stage, State};
+use super::table::{self, Entry, Footprint, GENERIC_RANK, Ground, GroundKind, Kind, Stage, State};
 use crate::deep_time::CalendarYear;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
-/// The rank every wall carries: below the catalog's 1..=131.
-pub const GENERIC_RANK: u32 = 0;
 /// The landmark group they draw in.
 pub const GROUP: &str = "dams";
 /// The crest's width (m): a road along an embankment, a walkway on a concrete wall.

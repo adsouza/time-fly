@@ -1260,7 +1260,7 @@ fn print_profile<F: CoarseField>(label: &str, spec: RegionSpec, make: impl Fn() 
 }
 
 /// Single-threaded generation of a full deep region on a 150-plate synthetic bake. Run with
-/// `cargo test --release -p timefly_core generation_timing -- --ignored --nocapture`.
+/// `cargo test --release -p timefly_worldgen generation_timing -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing; run in release"]
 fn generation_timing() {
@@ -4214,7 +4214,7 @@ mod water {
 
     /// The generation time and memory rivers add on Task 5's river-dense region (the wet
     /// continent at n = 900, the densest 300 km square). Run with
-    /// `cargo test --release -p timefly_core --lib water_generation_timing -- --ignored --nocapture`.
+    /// `cargo test --release -p timefly_worldgen --lib water_generation_timing -- --ignored --nocapture`.
     #[test]
     #[ignore = "timing; run in release"]
     fn water_generation_timing() {

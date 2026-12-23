@@ -989,7 +989,7 @@ mod tests {
     }
 
     proptest::proptest! {
-        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(256))]
+        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(crate::testkit::proptest_cases(256)))]
 
         /// A sweep's first touch is a touch, and nothing before it overlaps the box.
         #[test]

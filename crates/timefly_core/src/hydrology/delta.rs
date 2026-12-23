@@ -9,6 +9,7 @@ use super::today_rivers::era_offtakes;
 use super::{CubeLattice, HydroGraph, NO_BASIN, Routed, receiver_of};
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::table_read::{flag, only_fields};
 
 #[derive(Clone, Debug)]
 pub(crate) struct Arm {
@@ -67,6 +68,19 @@ pub(crate) fn surveyed_heads(present: bool) -> Vec<u32> {
         .collect()
 }
 
+/// A fork's fields in the delta arm table.
+const FORK_FIELDS: [&str; 9] = [
+    "name",
+    "head",
+    "main",
+    "arms",
+    "past_only",
+    "present_only",
+    "basis",
+    "source",
+    "geometry_source",
+];
+
 fn surveys() -> &'static [Survey] {
     static DATA: OnceLock<Vec<Survey>> = OnceLock::new();
     DATA.get_or_init(|| {
@@ -88,6 +102,7 @@ fn surveys() -> &'static [Survey] {
             .unwrap()
             .iter()
             .map(|f| {
+                only_fields(f, &FORK_FIELDS).expect("a delta fork's fields");
                 let head = node(&f["head"]);
                 let arms: Vec<_> = f["arms"]
                     .as_array()
@@ -119,8 +134,8 @@ fn surveys() -> &'static [Survey] {
                         assert!(lattice.neighbours(head).contains(&Some(to)));
                         to
                     }),
-                    past_only: f["past_only"].as_bool().unwrap_or(false),
-                    present_only: f["present_only"].as_bool().unwrap_or(false),
+                    past_only: flag(f, "past_only").expect("a delta fork's flag"),
+                    present_only: flag(f, "present_only").expect("a delta fork's flag"),
                     above: None,
                 }
             })
