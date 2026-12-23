@@ -1621,3 +1621,52 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The bank's shape is today's at every date.
 * The bridge's piers are guesses. Its steel ropes are of the 1970s, but are drawn from 1936.
 * The Flying Sand Weir and the Bottle-Neck Channel are left out.
+
+### Putuo Zongcheng Temple, Chengde (rank 1467)
+
+* The small white halls are only partly at their mapped places. Their sizes and towers are guesses.
+* The gate, the stele pavilion and the glazed arch at the foot of the hill are left out.
+
+### Palace of Yinxu (rank 1468)
+
+* More than fifty floors of halls were found. Three are drawn, all at one date.
+* Nobody knows how the halls looked above their floors.
+* The year in which the ruins were gone, 600 BCE, is a guess.
+
+### Palace Hill, Liangzhu (rank 1469)
+
+* Only the higher of the palace hill's three mounds is drawn in detail. The wide platform under it is part of the ground.
+* The number and the look of the houses are guesses.
+
+### Muqing Pavilion, Xanadu (rank 1470)
+
+* The pavilion's floors, roofs and colours are guesses. Only its mound is left.
+* The palace of cane is drawn after Marco Polo's words. Its size and its place are guesses, and it may have stood outside the city.
+
+### Tomb 3, Western Xia Tombs (rank 1471)
+
+* It is probably the first emperor's, but that isn't proven.
+* The tower's roofs are a guess from the tiles found round it.
+* The ruin is drawn as it is today at every date from 1227.
+
+### Tomb of the General, Ji'an (rank 1472)
+
+* The hall on top is a guess from roof tiles and post holes.
+* The year of the wooden stairs, 1985, is a guess.
+
+### Peking Man Cave, Zhoukoudian (rank 1473)
+
+* The people who lived here did so before the game's landmarks can start. Only the digging is drawn.
+* The pit is drawn at one depth from 1927 to 2018, although it was dug down over many years.
+* The shelter's panels are fewer and larger than the real ones.
+
+### Leifeng Pagoda (rank 1474)
+
+* The first tower's roofs are guesses. The fire before 1195 and the repair after it are left out.
+* The brick core is drawn about 40 m high.
+
+### West Lake, Hangzhou (rank no landmark)
+
+* The shore is today's at every date. The lake once ran further west.
+* The causeway of 1508 on the west side is left out.
+* The hills round the lake are lowered to its banks over 200 m, because the drawn ground smooths them out over it.

@@ -1,6 +1,7 @@
 //! China's cave temples and holy mountains: painted caves in a desert cliff, Buddhas as tall as
 //! houses, the oldest halls and pagodas still standing, a tower that measured the year, and a
-//! weir that has watered a plain since before there was an emperor.
+//! weir that has watered a plain since before there was an emperor. Then its palaces and tombs,
+//! from a cave with the ash of the first fires to a pagoda with moving stairs.
 use super::greek::TIMBER;
 use super::greek::order::spread;
 use super::*;
@@ -8,12 +9,20 @@ use super::*;
 mod baoding;
 mod colossus;
 mod forest;
+mod general;
 mod halls;
+mod leifeng;
+mod liangzhu;
 mod longmen;
 mod mogao;
+mod peking_man;
+mod putuo;
 mod summit;
 mod tower;
 mod weir;
+mod xanadu;
+mod xixia;
+mod yinxu;
 mod yungang;
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
@@ -30,6 +39,14 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "gaocheng-observatory" => tower::observatory(s),
         "shaolin-pagoda-forest" => forest::pagodas(s),
         "dujiangyan-fish-mouth" => weir::fish_mouth(s),
+        "putuo-zongcheng" => putuo::red_platform(s),
+        "yinxu-palace" => yinxu::palace(s),
+        "liangzhu-palace-hill" => liangzhu::palace_hill(s),
+        "xanadu-muqing-pavilion" => xanadu::pavilion(s),
+        "western-xia-tomb-3" => xixia::tomb(s),
+        "tomb-of-the-general" => general::tomb(s),
+        "peking-man-cave" => peking_man::dragon_bone_hill(s),
+        "leifeng-pagoda" => leifeng::pagoda(s),
         _ => return None,
     }
     s.m.one_finish_a_colour();
