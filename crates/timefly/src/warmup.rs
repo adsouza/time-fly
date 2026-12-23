@@ -94,7 +94,9 @@ use crate::terrain::view::{REGION_SKY, region_camera_parts, region_sun, region_s
 use crate::terrain::{
     TerrainOptions, grid_mesh, ground_paint, look_for, patch_buffer, upload_fields,
 };
-use crate::underwater::submerged::{SubmergedMaterial, stand_in_mesh, submerged_material};
+use crate::underwater::submerged::{
+    SubmergedMaterial, growth_material, stand_in_mesh, submerged_material,
+};
 use crate::underwater::{UnderwaterMaterial, UnderwaterPart, surface_mesh};
 use crate::water::{WaterMaterial, water_look, water_material};
 use tracing::instrument;
@@ -398,15 +400,22 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         under("Warm-up water from below", UnderwaterPart::Surface),
         under("Warm-up specks in the water", UnderwaterPart::Specks),
     ];
-    let submerged = (
-        Name::new("Warm-up stone on the bed"),
-        Mesh3d(meshes.add(stand_in_mesh())),
-        MeshMaterial3d(submerged_m.add(submerged_material(0.7))),
-        Transform::IDENTITY,
-        NoFrustumCulling,
-        NotShadowCaster,
-        layer.clone(),
-    );
+    let bed_mesh = meshes.add(stand_in_mesh());
+    let submerged = [
+        ("Warm-up stone on the bed", submerged_material(0.7)),
+        ("Warm-up growth on the bed", growth_material()),
+    ]
+    .map(|(name, material)| {
+        (
+            Name::new(name),
+            Mesh3d(bed_mesh.clone()),
+            MeshMaterial3d(submerged_m.add(material)),
+            Transform::IDENTITY,
+            NoFrustumCulling,
+            NotShadowCaster,
+            layer.clone(),
+        )
+    });
     // The fly's vertex layout (with the wing attribute) for both of its materials.
     let fly_mesh = meshes.add(dragonfly_mesh());
     let fly = |name: &'static str, material: Handle<DragonflyMaterial>| {
@@ -548,7 +557,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         commands.spawn(collar).id(),
     ];
     entities.extend(under.map(|p| commands.spawn(p).id()));
-    entities.push(commands.spawn(submerged).id());
+    entities.extend(submerged.map(|part| commands.spawn(part).id()));
     entities.extend(plants.map(|p| commands.spawn(p).id()));
     entities.extend([camera, sun]);
     RegionWarmup {
@@ -691,18 +700,18 @@ mod tests {
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 17);
+        assert_eq!(entities.len(), 18);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
         // Fourteen textures (six height, surface and ecology fields, the land use, the two water
         // fields the sea binds, the palette, the ground's three saved ones, the 1 x 1 target), nine meshes (a stone on the bed's, the quad, the terrain's quad
         // without holes, the water's surface from below, the dragonfly, a boulder, a fine field boulder, a foam collar and a plant card), three buffers
         // (patches, railway cuts and volcanic features), one of
-        // each material, the transition cloud's included (M3 Task 5), the two of the water from below, the stones' on its bed, the dragonfly's body and
+        // each material, the transition cloud's included (M3 Task 5), the two of the water from below, the stones' and the plants' on its bed, the dragonfly's body and
         // wing materials (final review), the boulders', the field boulders' and the collars'
         // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
         // 7), over the same palette.
-        assert_eq!(asset_counts(&app), [14, 9, 3, 1, 1, 1, 1, 2, 1, 2, 3, 2]);
+        assert_eq!(asset_counts(&app), [14, 9, 3, 1, 1, 1, 1, 2, 2, 2, 3, 2]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.

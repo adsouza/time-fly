@@ -437,7 +437,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `settlement` | where people lived at an age and what they built | shared, cell_map, culture, hydrology, landmarks, landuse, maritime, packed, ranges, region, spatial, table_read, terrain, work, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
-| `vegetation` | what grows where and when, cultivated plants included | shared, cube, hydrology, landuse, packed, ranges, region, settlement, spatial, table_read, terrain, voxel |
+| `vegetation` | what grows where and when, cultivated plants included | shared, cube, flight, hydrology, landuse, maritime, packed, ranges, region, settlement, spatial, table_read, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, ranges, region, table_read, terrain, vegetation |
 | `discoveries` | what there is to find, when it counts as seen, the record of sightings and its tally | shared, aviation, fauna, landmarks, maritime, region, settlement, transport, voxel |
 <!-- /contexts -->

@@ -37,6 +37,12 @@ pub struct Floe {
     pub pack: f64,
 }
 
+/// The world's mean surface temperature (°C) at `age`, from PhanDA's reconstruction (today's before
+/// its youngest and its oldest beyond its end).
+pub fn global_temperature_c(age: YearsBp) -> f64 {
+    phanda::temperature(age.myr())
+}
+
 /// A deterministic integer hash.
 pub fn hash(mut n: u32) -> u32 {
     n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
