@@ -1070,3 +1070,8 @@ Maison Carrée, Diocletian's Palace, Gamzigrad, Pécs, two buildings of Butrint,
 Sarmizegetusa Regia, the tombs of Kazanlak and Sveshtari and the Madara Rider. The models are in
 [`world/romans/`](../../crates/timefly_landmarks/src/world/romans/mod.rs). Split, Gamzigrad and Sarmizegetusa
 draw the surveyed outlines kept in [`sites/roman-provinces.json`](sites/roman-provinces.json).
+
+**The Maya and Central America (ranks 1325 to 1336)** is the tenth group: Copán, Quiriguá, Structures I and II of
+Calakmul, Tak'alik Ab'aj, Joya de Cerén, the stone spheres of Finca 6, three buildings of Antigua Guatemala, León
+Viejo and León's cathedral. The models are in
+[`world/maya/`](../../crates/timefly_landmarks/src/world/maya/mod.rs).

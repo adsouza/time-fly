@@ -74,7 +74,8 @@ use std::sync::LazyLock;
 /// The Blue Lagoon and the power plant beside it, on four sites, take 1299.
 /// Roman and Etruscan Italy: 1300–1310.
 /// The Romans in the west and the Balkans: 1311–1324.
-pub const MAX_RANK: u32 = 1324;
+/// The Maya and Central America: 1325–1336.
+pub const MAX_RANK: u32 = 1336;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

@@ -113783,6 +113783,1236 @@
           ]
         }
       ]
+    },
+    {
+      "id": "copan",
+      "outside_city": true,
+      "rank": 1325,
+      "group": "copan",
+      "name": "Copán",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        14.838089,
+        -89.141732
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          242,
+          568
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.838086,
+          -89.141733
+        ],
+        "rect": [
+          360,
+          700
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the courts and the square of the old city, which were forest from the 13th century to the 19th"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          14.838086,
+          -89.141733
+        ],
+        "rect": [
+          560,
+          640
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 427,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copan",
+            "phase": "early"
+          },
+          "caption": "a small red temple for a king with a macaw's name",
+          "top_m": 9.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cop%C3%A1n (the first king in 427; Rosalila of 571; the ball court of 738; the stair of 62 steps, 10 m wide and 21 m long, of 710 and 755; the river's cut)",
+            "https://whc.unesco.org/en/list/129/",
+            "Builder's estimates: the temple's shape and the huts about it"
+          ]
+        },
+        {
+          "from": 571,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "copan",
+            "phase": "rosalila"
+          },
+          "caption": "a rose-red temple with the sun's face on its walls",
+          "top_m": 25.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cop%C3%A1n (the first king in 427; Rosalila of 571; the ball court of 738; the stair of 62 steps, 10 m wide and 21 m long, of 710 and 755; the river's cut)",
+            "https://whc.unesco.org/en/list/129/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much of the hill stood by then; every height"
+          ]
+        },
+        {
+          "from": 738,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "copan",
+            "phase": "court"
+          },
+          "caption": "a ball court with stone macaws, and stones carved as kings",
+          "top_m": 33.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cop%C3%A1n (the first king in 427; Rosalila of 571; the ball court of 738; the stair of 62 steps, 10 m wide and 21 m long, of 710 and 755; the river's cut)",
+            "https://mayaruins.com/copan/a1_1079.html (the ball court and its sixteen macaws)",
+            "https://whc.unesco.org/en/list/129/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the kings' stones are painted red"
+          ]
+        },
+        {
+          "from": 822,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "copan",
+            "phase": "bare"
+          },
+          "caption": "temples falling in, and nobody to carve the next stone",
+          "top_m": 31.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cop%C3%A1n (the first king in 427; Rosalila of 571; the ball court of 738; the stair of 62 steps, 10 m wide and 21 m long, of 710 and 755; the river's cut)",
+            "https://whc.unesco.org/en/list/129/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year, that of the last carved date; which stones fell"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "copan",
+            "phase": "wild"
+          },
+          "caption": "green hills under the trees, with stone faces looking out",
+          "top_m": 36.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cop%C3%A1n (the first king in 427; Rosalila of 571; the ball court of 738; the stair of 62 steps, 10 m wide and 21 m long, of 710 and 755; the river's cut)",
+            "Builder's estimates: the year the forest closed; every tree"
+          ]
+        },
+        {
+          "from": 1893,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "copan",
+            "phase": "now"
+          },
+          "caption": "the longest writing of the Maya, dug out step by step",
+          "top_m": 31.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cop%C3%A1n (the first king in 427; Rosalila of 571; the ball court of 738; the stair of 62 steps, 10 m wide and 21 m long, of 710 and 755; the river's cut)",
+            "https://whc.unesco.org/en/list/129/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height; the cloth roof over the stair, which came later"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quirigua",
+      "outside_city": true,
+      "rank": 1326,
+      "group": "quirigua",
+      "name": "Quiriguá",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        15.270514,
+        -89.04037
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          236,
+          546
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          15.270511,
+          -89.040365
+        ],
+        "rect": [
+          360,
+          680
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the park of forest round the plaza, with banana farms outside it"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          15.270511,
+          -89.040365
+        ],
+        "rect": [
+          560,
+          300
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "quirigua",
+            "phase": "early"
+          },
+          "caption": "a small court beside a river",
+          "top_m": 10.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quirigu%C3%A1 (the plaza of 325 m; the acropolis from about 550; Stela E of 771, 10.6 m long with 3 m in the ground; Stela F of 761, 7.3 m; the last writing in 810)",
+            "https://whc.unesco.org/en/list/149/",
+            "Builder's estimates: the court's size then"
+          ]
+        },
+        {
+          "from": 740,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "quirigua",
+            "phase": "court"
+          },
+          "caption": "a proud new plaza, after its king caught the king of Copán",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quirigu%C3%A1 (the plaza of 325 m; the acropolis from about 550; Stela E of 771, 10.6 m long with 3 m in the ground; Stela F of 761, 7.3 m; the last writing in 810)",
+            "https://whc.unesco.org/en/list/149/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a reign; every height"
+          ]
+        },
+        {
+          "from": 810,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "quirigua",
+            "phase": "bare"
+          },
+          "caption": "the tallest carved stones of the Maya, in an empty plaza",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quirigu%C3%A1 (the plaza of 325 m; the acropolis from about 550; Stela E of 771, 10.6 m long with 3 m in the ground; Stela F of 761, 7.3 m; the last writing in 810)",
+            "https://whc.unesco.org/en/list/149/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which stone stands where in each group"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "quirigua",
+            "phase": "wild"
+          },
+          "caption": "stone kings leaning in the forest",
+          "top_m": 26.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quirigu%C3%A1 (the plaza of 325 m; the acropolis from about 550; Stela E of 771, 10.6 m long with 3 m in the ground; Stela F of 761, 7.3 m; the last writing in 810)",
+            "Builder's estimates: the year the forest closed; which stone leaned"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "quirigua",
+            "phase": "dug"
+          },
+          "caption": "the forest cut back from the stone kings",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quirigu%C3%A1 (the plaza of 325 m; the acropolis from about 550; Stela E of 771, 10.6 m long with 3 m in the ground; Stela F of 761, 7.3 m; the last writing in 810)",
+            "https://whc.unesco.org/en/list/149/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year the plaza was cleared"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "quirigua",
+            "phase": "roofs"
+          },
+          "caption": "stone kings under roofs of palm leaves, to keep the rain off",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quirigu%C3%A1 (the plaza of 325 m; the acropolis from about 550; Stela E of 771, 10.6 m long with 3 m in the ground; Stela F of 761, 7.3 m; the last writing in 810)",
+            "https://whc.unesco.org/en/list/149/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the roofs and their shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calakmul-structure-ii",
+      "outside_city": true,
+      "rank": 1327,
+      "group": "calakmul-structure-ii",
+      "name": "Structure II, Calakmul",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        18.105905,
+        -89.810073
+      ],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [
+          258,
+          348
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          18.1056,
+          -89.8103
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the middle of the old city, which is forest today"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          18.1056,
+          -89.8103
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-ii",
+            "phase": "first"
+          },
+          "caption": "a red platform with giants' faces beside its stair",
+          "top_m": 27.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Structure_II_of_Calakmul (the first platform of about 400 BCE, 15 m high, with masks of 4 m; seven building phases over 1,200 years)",
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "https://whc.unesco.org/en/list/1061/",
+            "Builder's estimates: the platform's width; the small temples on it"
+          ]
+        },
+        {
+          "from": 636,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-ii",
+            "phase": "whole"
+          },
+          "caption": "a mountain of steps for the kings of the snake",
+          "top_m": 55.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "https://en.wikipedia.org/wiki/Structure_II_of_Calakmul (the first platform of about 400 BCE, 15 m high, with masks of 4 m; seven building phases over 1,200 years)",
+            "https://whc.unesco.org/en/list/1061/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every tier; the temples on top; the plaza's buildings"
+          ]
+        },
+        {
+          "from": 910,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-ii",
+            "phase": "bare"
+          },
+          "caption": "the snake kings gone, and their stones left in rows",
+          "top_m": 44.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "https://en.wikipedia.org/wiki/Structure_II_of_Calakmul (the first platform of about 400 BCE, 15 m high, with masks of 4 m; seven building phases over 1,200 years)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; how much stood; which stones fell"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-ii",
+            "phase": "wild"
+          },
+          "caption": "a hill in the forest that no one remembers building",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "Builder's estimates: the year the forest closed; every tree"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-ii",
+            "phase": "now"
+          },
+          "caption": "the pyramid's front cleared, with the forest still all round",
+          "top_m": 44.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "https://en.wikipedia.org/wiki/Structure_II_of_Calakmul (the first platform of about 400 BCE, 15 m high, with masks of 4 m; seven building phases over 1,200 years)",
+            "https://whc.unesco.org/en/list/1061/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of works; which trees stand in the plaza"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calakmul-structure-i",
+      "outside_city": true,
+      "rank": 1328,
+      "group": "calakmul-structure-i",
+      "name": "Structure I, Calakmul",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        18.103184,
+        -89.808476
+      ],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [
+          116,
+          102
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 731,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-i",
+            "phase": "whole"
+          },
+          "caption": "a lone pyramid twice as high as the trees",
+          "top_m": 54.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "https://whc.unesco.org/en/list/1061/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the width; the temple on top"
+          ]
+        },
+        {
+          "from": 910,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-i",
+            "phase": "bare"
+          },
+          "caption": "a lone pyramid with its temple fallen in",
+          "top_m": 47.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-i",
+            "phase": "wild"
+          },
+          "caption": "a steep green hill over the treetops",
+          "top_m": 47.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "Builder's estimates: the year the forest closed"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "calakmul-structure-i",
+            "phase": "now"
+          },
+          "caption": "steps cleared again, with a view over nothing but trees",
+          "top_m": 47.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Calakmul (117 stelae; Structure I, 50 m high; Structure II, 120 m square and over 45 m high; the kings of the snake; found again on 29 December 1931)",
+            "https://whc.unesco.org/en/list/1061/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of works"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "takalik-abaj",
+      "outside_city": true,
+      "rank": 1329,
+      "group": "takalik-abaj",
+      "name": "Tak'alik Ab'aj",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        14.6363,
+        -91.7334
+      ],
+      "yaw_deg": 111,
+      "footprint": {
+        "rect": [
+          120,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.6363,
+          -91.7334
+        ],
+        "rect": [
+          220,
+          200
+        ],
+        "yaw_deg": 111,
+        "sources": [
+          "Builder's estimate: the terrace of the pyramid and its row of stones"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          14.634681,
+          -91.733679
+        ],
+        "rect": [
+          90,
+          70
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "takalik-abaj",
+            "phase": "first"
+          },
+          "caption": "platforms of red clay, where two peoples met to trade",
+          "top_m": 10.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Takalik_Abaj (nine terraces; Structure 12 in three tiers with stairs on the east and west; river stones bound with clay; the digs from 1976 and 1987)",
+            "https://whc.unesco.org/document/186517 (Tak'alik Ab'aj's nomination: seven monuments seven metres apart before Structure 12; plazas laid 21 degrees east of north; Stela 5 of 126)",
+            "https://whc.unesco.org/en/list/1663/",
+            "Builder's estimates: the year in a span; the platforms' size; the temples on them"
+          ]
+        },
+        {
+          "from": 126,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "takalik-abaj",
+            "phase": "whole"
+          },
+          "caption": "a pyramid faced with river stones, and a row of carved ones",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Takalik_Abaj (nine terraces; Structure 12 in three tiers with stairs on the east and west; river stones bound with clay; the digs from 1976 and 1987)",
+            "https://whc.unesco.org/document/186517 (Tak'alik Ab'aj's nomination: seven monuments seven metres apart before Structure 12; plazas laid 21 degrees east of north; Stela 5 of 126)",
+            "https://whc.unesco.org/en/list/1663/",
+            "Builder's estimates: the pyramid's length, width, height and place; the temple of posts on top"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "takalik-abaj",
+            "phase": "bare"
+          },
+          "caption": "a row of carved stones before an empty pyramid",
+          "top_m": 5.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Takalik_Abaj (nine terraces; Structure 12 in three tiers with stairs on the east and west; river stones bound with clay; the digs from 1976 and 1987)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "takalik-abaj",
+            "phase": "wild"
+          },
+          "caption": "carved stones lost under the trees",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Takalik_Abaj (nine terraces; Structure 12 in three tiers with stairs on the east and west; river stones bound with clay; the digs from 1976 and 1987)",
+            "Builder's estimates: the year the forest closed; which stones fell"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "takalik-abaj",
+            "phase": "now"
+          },
+          "caption": "grass on the pyramid, and a little roof over each stone",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Takalik_Abaj (nine terraces; Structure 12 in three tiers with stairs on the east and west; river stones bound with clay; the digs from 1976 and 1987)",
+            "https://whc.unesco.org/document/186517 (Tak'alik Ab'aj's nomination: seven monuments seven metres apart before Structure 12; plazas laid 21 degrees east of north; Stela 5 of 126)",
+            "https://whc.unesco.org/en/list/1663/",
+            "Builder's estimates: the roofs' shape and number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joya-de-ceren",
+      "outside_city": true,
+      "rank": 1330,
+      "group": "joya-de-ceren",
+      "name": "Joya de Cerén",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        13.8275,
+        -89.3562
+      ],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [
+          124,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "joya-de-ceren",
+            "phase": "village"
+          },
+          "caption": "thatched houses, a steam bath, and maize up to the doors",
+          "top_m": 6.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Joya_de_Cer%C3%A9n (buried about 600 under metres of ash; found in 1976)",
+            "https://www.colorado.edu/anthropology/sites/default/files/attached-files/joya_sheets_23_oct_2013.pdf (Sheets on each building at Cerén, the maize bent over in August, and everything laid 30 degrees east of north)",
+            "https://www.mesoweb.com/Simposio/pdf/10/McKee.1997.pdf (McKee on the sweat bath: 3.8 m square, a dome 73 cm high and a roof of thatch)",
+            "https://whc.unesco.org/en/list/675/",
+            "Builder's estimates: the year; each building's place and size; the fields' size"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "joya-de-ceren",
+            "phase": "village"
+          },
+          "caption": "a village under the ash, with supper still in the pots",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Joya_de_Cer%C3%A9n (buried about 600 under metres of ash; found in 1976)",
+            "https://www.colorado.edu/anthropology/sites/default/files/attached-files/joya_sheets_23_oct_2013.pdf (Sheets on each building at Cerén, the maize bent over in August, and everything laid 30 degrees east of north)",
+            "Builder's estimates: the year in a span"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "joya-de-ceren",
+            "phase": "now"
+          },
+          "caption": "tin roofs over the village the ash kept",
+          "top_m": 9.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Joya_de_Cer%C3%A9n (buried about 600 under metres of ash; found in 1976)",
+            "https://whc.unesco.org/en/list/675/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the roofs; the pits, which are five metres deep, are drawn as banks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diquis-finca-6",
+      "outside_city": true,
+      "rank": 1331,
+      "group": "diquis-finca-6",
+      "name": "Stone Spheres of Finca 6",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        8.912388,
+        -83.477727
+      ],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [
+          136,
+          156
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          8.912389,
+          -83.477726
+        ],
+        "rect": [
+          200,
+          200
+        ],
+        "yaw_deg": 97,
+        "sources": [
+          "Builder's estimate: the fenced part of the farm with the mounds and the line of spheres"
+        ]
+      },
+      "stages": [
+        {
+          "from": 800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "diquis-finca-6",
+            "phase": "village"
+          },
+          "caption": "great stone balls in a line before a chief's house",
+          "top_m": 17.9,
+          "sources": [
+            "https://www.museocostarica.go.cr/wp-content/uploads/Investigaciones/Arqueolog%C3%ADa/Diquis/Articulos-descarga/asentamientos-precolombinos-con-esferas-2015.pdf (Finca 6: mounds 30 m and 25 m across with paved ramps; three spheres in 77 m and two 11 m apart; 1.41 m to 1.92 m wide; dates from 750 to 1450)",
+            "https://en.wikipedia.org/wiki/Stone_spheres_of_Costa_Rica (found in the 1930s when a fruit company cleared the forest)",
+            "https://whc.unesco.org/en/list/1453/",
+            "Builder's estimates: the year in a span; the place on the farm; the houses' height and number"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "diquis-finca-6",
+            "phase": "wild"
+          },
+          "caption": "stone balls half sunk among the trees",
+          "top_m": 24.9,
+          "sources": [
+            "https://www.museocostarica.go.cr/wp-content/uploads/Investigaciones/Arqueolog%C3%ADa/Diquis/Articulos-descarga/asentamientos-precolombinos-con-esferas-2015.pdf (Finca 6: mounds 30 m and 25 m across with paved ramps; three spheres in 77 m and two 11 m apart; 1.41 m to 1.92 m wide; dates from 750 to 1450)",
+            "https://en.wikipedia.org/wiki/Stone_spheres_of_Costa_Rica (found in the 1930s when a fruit company cleared the forest)",
+            "Builder's estimates: the year; every tree"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "diquis-finca-6",
+            "phase": "now"
+          },
+          "caption": "stone balls still in line, where bananas grew round them",
+          "top_m": 14.4,
+          "sources": [
+            "https://www.museocostarica.go.cr/wp-content/uploads/Investigaciones/Arqueolog%C3%ADa/Diquis/Articulos-descarga/asentamientos-precolombinos-con-esferas-2015.pdf (Finca 6: mounds 30 m and 25 m across with paved ramps; three spheres in 77 m and two 11 m apart; 1.41 m to 1.92 m wide; dates from 750 to 1450)",
+            "https://en.wikipedia.org/wiki/Stone_spheres_of_Costa_Rica (found in the 1930s when a fruit company cleared the forest)",
+            "https://whc.unesco.org/en/list/1453/",
+            "Builder's estimates: the year; how the gathered spheres are laid out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antigua-santa-catalina",
+      "outside_city": true,
+      "rank": 1332,
+      "group": "antigua-santa-catalina",
+      "name": "Santa Catalina Arch, Antigua Guatemala",
+      "category": "religious sites",
+      "anchor": [
+        14.559586,
+        -90.734248
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          12,
+          8
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1693,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "antigua-santa-catalina",
+            "phase": "plain"
+          },
+          "caption": "a bridge for nuns to cross the street without being seen",
+          "top_m": 11.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arco_de_Santa_Catalina (built in 1693 for the nuns to cross unseen; the clock of the 1830s)",
+            "https://whc.unesco.org/en/list/65/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the colour"
+          ]
+        },
+        {
+          "from": 1835,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "antigua-santa-catalina",
+            "phase": "clock"
+          },
+          "caption": "the nuns' bridge, painted yellow, with a clock on top",
+          "top_m": 19.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arco_de_Santa_Catalina (built in 1693 for the nuns to cross unseen; the clock of the 1830s)",
+            "https://whc.unesco.org/en/list/65/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a decade; every height; the paint, which is later"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antigua-la-merced",
+      "outside_city": true,
+      "rank": 1333,
+      "group": "antigua-la-merced",
+      "name": "La Merced, Antigua Guatemala",
+      "category": "religious sites",
+      "anchor": [
+        14.561237,
+        -90.734395
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          70,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1767,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "antigua-la-merced",
+            "phase": "church"
+          },
+          "caption": "a low thick church that no earthquake has knocked down",
+          "top_m": 24.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Iglesia_de_La_Merced,_Antigua_Guatemala (begun in 1749 or 1751, hallowed in 1767; it stood through the earthquake of 1773)",
+            "https://en.wikipedia.org/wiki/Antigua_Guatemala (the earthquakes of 1773, and the capital's move in 1776)",
+            "https://whc.unesco.org/en/list/65/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the domes' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antigua-cathedral",
+      "outside_city": true,
+      "rank": 1334,
+      "group": "antigua-cathedral",
+      "name": "Cathedral of Santiago, Antigua Guatemala",
+      "category": "religious sites",
+      "anchor": [
+        14.556635,
+        -90.732654
+      ],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [
+          94,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1680,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "antigua-cathedral",
+            "phase": "whole"
+          },
+          "caption": "a cathedral with a dome over every bay",
+          "top_m": 31.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Antigua_Guatemala_Cathedral (the church of 1680; broken in 1773; a parish church in its front from 1832; the bell towers lost)",
+            "https://en.wikipedia.org/wiki/Antigua_Guatemala (the earthquakes of 1773, and the capital's move in 1776)",
+            "https://whc.unesco.org/en/list/65/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the domes' number; the towers' shape"
+          ]
+        },
+        {
+          "from": 1773,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "antigua-cathedral",
+            "phase": "broken"
+          },
+          "caption": "arches with only the sky above them, after the earthquake",
+          "top_m": 16.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Antigua_Guatemala_Cathedral (the church of 1680; broken in 1773; a parish church in its front from 1832; the bell towers lost)",
+            "https://en.wikipedia.org/wiki/Antigua_Guatemala (the earthquakes of 1773, and the capital's move in 1776)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which arches stood"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "antigua-cathedral",
+            "phase": "parish"
+          },
+          "caption": "a small church in the front of a great broken one",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Antigua_Guatemala_Cathedral (the church of 1680; broken in 1773; a parish church in its front from 1832; the bell towers lost)",
+            "https://whc.unesco.org/en/list/65/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how far back the small church goes; its height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leon-viejo",
+      "outside_city": true,
+      "rank": 1335,
+      "group": "leon-viejo",
+      "name": "León Viejo",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.39991,
+        -86.617478
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          274,
+          402
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          12.39991,
+          -86.617479
+        ],
+        "rect": [
+          290,
+          420
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the fenced park of the ruins, with the plaza and the streets round it"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          12.39991,
+          -86.617479
+        ],
+        "rect": [
+          290,
+          420
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1524,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "leon-viejo",
+            "phase": "camp"
+          },
+          "caption": "straw huts and a wooden cross by a lake",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Le%C3%B3n_Viejo (founded in 1524; left in 1610 after an earthquake; found in 1967 and dug from 1968)",
+            "https://whc.unesco.org/en/list/613/ (17 buildings found; walls of rammed earth)",
+            "Builder's estimates: the huts' number and places"
+          ]
+        },
+        {
+          "from": 1540,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "leon-viejo",
+            "phase": "town"
+          },
+          "caption": "earth walls and red roofs, under a smoking volcano",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Le%C3%B3n_Viejo (founded in 1524; left in 1610 after an earthquake; found in 1967 and dug from 1968)",
+            "https://whc.unesco.org/en/list/613/ (17 buildings found; walls of rammed earth)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the houses between the ones dug out"
+          ]
+        },
+        {
+          "from": 1610,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "leon-viejo",
+            "phase": "town"
+          },
+          "caption": "a town left to the volcano's ash",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Le%C3%B3n_Viejo (founded in 1524; left in 1610 after an earthquake; found in 1967 and dug from 1968)",
+            "https://whc.unesco.org/en/list/613/ (17 buildings found; walls of rammed earth)"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "leon-viejo",
+            "phase": "now"
+          },
+          "caption": "low brick walls dug out of the ash",
+          "top_m": 12.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Le%C3%B3n_Viejo (founded in 1524; left in 1610 after an earthquake; found in 1967 and dug from 1968)",
+            "https://whc.unesco.org/en/list/613/ (17 buildings found; walls of rammed earth)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leon-cathedral",
+      "outside_city": true,
+      "rank": 1336,
+      "group": "leon-cathedral",
+      "name": "León Cathedral",
+      "category": "religious sites",
+      "anchor": [
+        12.434982,
+        -86.87798
+      ],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [
+          110,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1747,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "leon-cathedral",
+            "phase": "begun"
+          },
+          "caption": "thick walls going up, slowly, for sixty-seven years",
+          "top_m": 11.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Le%C3%B3n_Cathedral,_Nicaragua (1747 to 1814; five aisles of ten bays; 34 domes; two towers; the Virgin and the giants of the early 20th century)",
+            "https://whc.unesco.org/en/list/1236/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how far the walls had come by each year"
+          ]
+        },
+        {
+          "from": 1814,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "leon-cathedral",
+            "phase": "white"
+          },
+          "caption": "a wide white church with a walk among the domes on its roof",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Le%C3%B3n_Cathedral,_Nicaragua (1747 to 1814; five aisles of ten bays; 34 domes; two towers; the Virgin and the giants of the early 20th century)",
+            "https://whc.unesco.org/en/list/1236/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the paint, which was not always white"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "leon-cathedral",
+            "phase": "figures"
+          },
+          "caption": "stone giants holding up the front of the white church",
+          "top_m": 26.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Le%C3%B3n_Cathedral,_Nicaragua (1747 to 1814; five aisles of ten bays; 34 domes; two towers; the Virgin and the giants of the early 20th century)",
+            "https://whc.unesco.org/en/list/1236/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the giants' size"
+          ]
+        }
+      ]
     }
   ]
 }

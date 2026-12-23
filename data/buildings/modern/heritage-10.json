@@ -1,0 +1,113 @@
+[
+  {
+    "id": "copan",
+    "center": [
+      14.8381,
+      -89.1417
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "copan"
+    ]
+  },
+  {
+    "id": "quirigua",
+    "center": [
+      15.2705,
+      -89.0404
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "quirigua"
+    ]
+  },
+  {
+    "id": "calakmul",
+    "center": [
+      18.1056,
+      -89.8103
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "calakmul-structure-ii",
+      "calakmul-structure-i"
+    ]
+  },
+  {
+    "id": "takalik",
+    "center": [
+      14.6363,
+      -91.7334
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "takalik-abaj"
+    ]
+  },
+  {
+    "id": "ceren",
+    "center": [
+      13.8275,
+      -89.3562
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "joya-de-ceren"
+    ]
+  },
+  {
+    "id": "diquis",
+    "center": [
+      8.9124,
+      -83.4777
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "diquis-finca-6"
+    ]
+  },
+  {
+    "id": "antigua",
+    "center": [
+      14.5585,
+      -90.7335
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "antigua-santa-catalina",
+      "antigua-la-merced",
+      "antigua-cathedral"
+    ]
+  },
+  {
+    "id": "leon-viejo",
+    "center": [
+      12.4,
+      -86.617
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "leon-viejo"
+    ]
+  },
+  {
+    "id": "leon",
+    "center": [
+      12.435,
+      -86.8781
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "leon-cathedral"
+    ]
+  }
+]

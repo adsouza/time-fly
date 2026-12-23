@@ -860,3 +860,66 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The cliff is a model 100 m high and 230 m long. The real one runs on for kilometres, and the game's ground may not meet it.
 * The writing round the horseman is left out.
+
+### Copán (rank 1325)
+
+* The heights of the courts, the temples and the hill under them are estimates.
+* The river ate the east side of the hill until the 1930s. The cut is not drawn.
+* Temples 11, 16 and 22 were new between 738 and 822, and no stop of the slider falls there.
+* The Rosalila temple is buried whole inside the hill. It is drawn only while it stood in the open.
+* Las Sepulturas and the other quarters are left out.
+
+### Quiriguá (rank 1326)
+
+* Which stone stands where inside each group is drawn by eye.
+* The stones' carving is plain bands and a face.
+
+### Structure II, Calakmul (rank 1327)
+
+* The tiers and the temples on top are estimates, and the plaza's other buildings are simplified.
+* The painted walls of the Chiik Nahb quarter, the reservoirs and the other 6,000 buildings are left out.
+* The forest of the listing is the game's own.
+
+### Structure I, Calakmul (rank 1328)
+
+* Its width and the temple on top are estimates.
+
+### Tak'alik Ab'aj (rank 1329)
+
+* Only Structure 12 with its row of stones is drawn, with one pyramid near it. Structures 5 and 7, which are far larger, are left out.
+* Its place is good to about 50 m, as no survey shows it.
+
+### Joya de Cerén (rank 1330)
+
+* The pits are five metres deep. A model can't go below the ground, so banks stand round them.
+* The maize fields are drawn at every season as if in August.
+
+### Stone Spheres of Finca 6 (rank 1331)
+
+* Where the mounds lie on the farm is an estimate, good to about 100 m.
+* The three other places in the listing (Batambal, El Silencio and Grijalba-2) are left out.
+
+### Santa Catalina Arch, Antigua Guatemala (rank 1332)
+
+* The arch, La Merced and the cathedral stand for the whole town, whose streets and houses are the survey's.
+* The nuns' convent beside it is left to the survey.
+
+### La Merced, Antigua Guatemala (rank 1333)
+
+* The plaster vines on its front are left out.
+* The church is drawn from 1767, though the friars had others there from 1548.
+* The ruined cloister with the great fountain is left to the survey.
+
+### Cathedral of Santiago, Antigua Guatemala (rank 1334)
+
+* The older cathedral of 1541 is left out.
+* How many domes it had is told differently by different writers.
+
+### León Viejo (rank 1335)
+
+* Only the buildings that have been dug out are placed from the survey. The houses between them are made up.
+
+### León Cathedral (rank 1336)
+
+* Its two older churches are left out.
+* The towers were being finished for some years after 1814.

@@ -53,6 +53,7 @@ mod lima;
 mod linzi;
 mod lotus;
 mod mari;
+mod maya;
 mod medieval;
 mod mexico;
 mod mining;
@@ -336,6 +337,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| africa::build(s, id))
         .or_else(|| italy::build(s, id))
         .or_else(|| romans::build(s, id))
+        .or_else(|| maya::build(s, id))
         .or_else(|| city::build(s, id))
 }
 
