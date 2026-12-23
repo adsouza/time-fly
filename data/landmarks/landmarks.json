@@ -64712,7 +64712,7 @@
       "id": "newyorkcity-ellis-island-national-museum-of-immigration",
       "rank": 349,
       "group": "newyorkcity-ellis-island-national-museum-of-immigration",
-      "name": "Ellis Island National Museum of Immigration",
+      "name": "Ellis Island",
       "category": "museums & galleries",
       "anchor": [40.69944, -74.03972],
       "yaw_deg": 124,
@@ -64720,22 +64720,62 @@
         "rect": [91, 50]
       },
       "ground": {
-        "kind": "pad",
-        "shoulder_m": 3
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 3.5
       },
       "tier": 2,
       "kind": "schematic",
       "stages": [
         {
           "from": 1900,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-ellis-island-national-museum-of-immigration"
+          },
+          "caption": "New Main Immigration Building opened December 1900",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ellis_Island (the main building opened on 17 December 1900)"
+          ],
+          "top_m": 38.0
+        },
+        {
+          "from": 1901,
           "state": "built",
           "model": "world_site",
           "params": {
             "site": "newyorkcity-ellis-island-national-museum-of-immigration"
           },
-          "caption": "New York City, 1900",
+          "caption": "immigration station, 1892–1954",
           "sources": [
-            "https://en.wikipedia.org/wiki/Ellis_Island"
+            "https://home.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm (the first station opened on 1 January 1892 and burned in June 1897; this building opened on 17 December 1900; the last detained people left on 12 November 1954)"
+          ],
+          "top_m": 38.0
+        },
+        {
+          "from": 1955,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-ellis-island-national-museum-of-immigration"
+          },
+          "caption": "immigration station, closed 1954",
+          "sources": [
+            "https://home.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm (left vacant from 29 November 1954)"
+          ],
+          "top_m": 38.0
+        },
+        {
+          "from": 1990,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-ellis-island-national-museum-of-immigration"
+          },
+          "caption": "immigration museum since 1990",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ellis_Island (the main building opened as a museum on 10 September 1990)"
           ],
           "top_m": 38.0
         }

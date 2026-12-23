@@ -384,11 +384,32 @@ impl Works {
     /// tower, which is smaller than most houses.
     pub fn overlaps_landmark(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
         self.overlaps_landmark_where(centre, axis, half, |_| true)
-            || self.near(centre, half.length()).into_iter().any(|k| {
-                matches!(&self.works[k as usize], Work::Support(a) if {
-                    let a = widened(a, SUPPORT_MARGIN_M);
-                    rects_overlap((centre, axis, half), (a.centre, a.axis, a.half))
-                })
+            || self.overlaps_support(centre, axis, half)
+    }
+
+    fn overlaps_support(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        self.near(centre, half.length()).into_iter().any(|k| {
+            matches!(&self.works[k as usize], Work::Support(a) if {
+                let a = widened(a, SUPPORT_MARGIN_M);
+                rects_overlap((centre, axis, half), (a.centre, a.axis, a.half))
+            })
+        })
+    }
+
+    /// [`Works::overlaps_landmark`] for a mapped building: an island drawn as narrow land
+    /// ([`landmarks::narrow_land`]) carries it rather than displacing it.
+    pub fn displaces_mapped(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        self.overlaps_landmark_where(centre, axis, half, |l| {
+            !landmarks::narrow_land::is_island(l)
+        }) || self.overlaps_support(centre, axis, half)
+    }
+
+    /// The height (m above the sea) of the narrow island at region-local `p`, if one is there.
+    pub fn island_ground_m(&self, p: DVec2) -> Option<f32> {
+        self.candidates(p, 0.)
+            .find_map(|k| match &self.works[k as usize] {
+                Work::Landmark(l) => landmarks::narrow_land::island_ground_m(l, p),
+                _ => None,
             })
     }
 
@@ -552,6 +573,22 @@ mod tests {
             YearsBp::of_year(year),
             7,
         )
+    }
+
+    /// Ellis Island in 1950: its mapped halls stand on it, and no made-up house does.
+    #[test]
+    fn an_island_carries_mapped_buildings_and_displaces_generated_ones() {
+        let works = Works::for_region(&spec(1950, 40.698_687, -74.040_703));
+        let island = works
+            .landmarks()
+            .find(|l| landmarks::narrow_land::is_island(l))
+            .unwrap();
+        let at = island.centre + island.axis.perp() * 120.;
+        let half = DVec2::splat(10.);
+        assert!(works.overlaps_landmark(at, DVec2::X, half));
+        assert!(!works.displaces_mapped(at, DVec2::X, half));
+        assert_eq!(works.island_ground_m(at), Some(3.5));
+        assert_eq!(works.island_ground_m(island.centre), None, "the ferry slip");
     }
 
     /// No plant or house stands on a ropeway's tower, nor a house over it.

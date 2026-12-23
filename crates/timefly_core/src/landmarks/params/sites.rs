@@ -226,6 +226,27 @@ pub struct FootprintBlocks {
     pub sink_m: f32,
 }
 
+/// A small island drawn whole, for land the terrain's texels miss (`narrow_island`).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct NarrowIsland {
+    /// Its shore, `[x, z]` points, not closed.
+    pub shore_m: Vec<[f32; 2]>,
+    /// Its level ground above the entry's fixed height.
+    pub height_m: f32,
+    pub edge: IslandEdge,
+}
+
+/// How an island meets the water.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum IslandEdge {
+    /// A sheer stone sea wall.
+    Wall,
+    /// A sand beach sloping into the water.
+    Beach,
+}
+
 /// One of the Pudong waterfront's buildings (`pudong_waterfront`).
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
