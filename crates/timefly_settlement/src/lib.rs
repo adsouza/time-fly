@@ -4,7 +4,8 @@
 //! its placement a step at a time ([`tiles`]), the surveyed buildings and roads it reads
 //! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
-//! mapped roofs it paints ([`mapped_roofs`]); and how far all of it reaches ([`reach`]).
+//! mapped roofs it paints ([`mapped_roofs`]); how far all of it reaches ([`reach`]); and which
+//! of its buildings draw ([`ranking`]).
 //!
 //! Pure builders and decisions over the core's settlement layouts: no systems, resources or
 //! entities. The shell's `settlement` module streams the tiles, loads the survey packs and
@@ -17,6 +18,7 @@ pub mod kits;
 pub mod mapped_roofs;
 pub mod meshes;
 pub mod playgrounds;
+pub mod ranking;
 pub mod reach;
 pub mod roads;
 pub mod street_detail;

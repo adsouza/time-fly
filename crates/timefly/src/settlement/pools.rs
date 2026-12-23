@@ -46,14 +46,15 @@ use super::tiles::{
     Band, PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey,
     SettlementTiles, ShownTile, TileLayout, tier_ranges_scaled,
 };
-use super::{BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
 use crate::scatter::ScatterAnchor;
-use crate::scene::BUILDING_BLOCK_RANGE_M;
 use crate::scene::ModelLodScale;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::BoxObstacles;
 use timefly_core::settlement::architecture::Design;
+use timefly_settlement::ranking::{
+    self, CAP_HEIGHT_M, Change, Last, MAPPED_REACH_FACTOR, Ranking, Ranks,
+};
 
 /// Tiles installed per frame at most (each spawns its buildings' entities).
 pub const TILES_INSTALLED_PER_FRAME: usize = 2;
@@ -407,6 +408,7 @@ pub(super) fn install_settlement_tiles(
                 kite_roofs,
                 pens,
                 obstacles: layout_obstacles(&layout.buildings),
+                ranking: Ranking::of(&layout.buildings, anchor),
                 layout: Arc::new(layout),
                 field: Arc::new(field),
                 entity,
@@ -426,32 +428,6 @@ pub(super) fn install_settlement_tiles(
         // never every building's boxes (a dense region rebuilt a list of ~100,000 boxes, about
         // 10 MB, at every install, and macOS kept each freed list's pages dirty; M5 Task 22).
         boxes.0 = Arc::new(tiles.shown.values().map(|t| t.obstacles.clone()).collect());
-    }
-}
-
-/// How the block tier's cap ranks a building `d` metres away and `height_m` tall: by its
-/// apparent size, its distance scaled by [`CAP_HEIGHT_M`] over its height, so a far tower
-/// outranks a nearer house. Buildings up to [`CAP_HEIGHT_M`] rank by distance alone. From
-/// 2,500 m over Harlem the 20,000 nearest boxes were the low blocks round it, and Midtown's
-/// towers were hidden.
-pub fn block_rank(d: f32, height_m: f32) -> f32 {
-    d * CAP_HEIGHT_M / height_m.max(CAP_HEIGHT_M)
-}
-
-/// The height (m) up to which the block cap ranks buildings by distance alone ([`block_rank`]).
-pub const CAP_HEIGHT_M: f32 = 12.0;
-
-/// A mapped roof can be 25% farther away than equally tall infill and still compete.
-/// Making this preference absolute hides even the largest towers when a survey fills
-/// the entire block budget with small roofs.
-const MAPPED_REACH_FACTOR: f32 = 1.25;
-
-fn block_priority(band: Band, distance: f32, height_m: f32) -> f32 {
-    let rank = block_rank(distance, height_m);
-    if band == Band::Mapped {
-        rank / MAPPED_REACH_FACTOR
-    } else {
-        rank
     }
 }
 
@@ -520,44 +496,15 @@ fn layout_obstacles(buildings: &[PlacedBuilding]) -> Arc<[Obstacle]> {
         .collect()
 }
 
-/// The distance (m) within which the `cap` nearest of `distances` lie: the cap'th smallest, or
-/// infinity while there are no more than `cap`.
-pub fn cap_distance(distances: &mut [f32], cap: usize) -> f32 {
-    if distances.len() <= cap {
-        return f32::INFINITY;
-    }
-    let (_, nth, _) = distances.select_nth_unstable_by(cap, f32::total_cmp);
-    *nth
-}
-
-/// Full meshes always go to mapped buildings first, then to the nearest infill.
-#[derive(Default)]
-struct FullDistances {
-    mapped: Vec<f32>,
-    generated: Vec<f32>,
-}
-impl FullDistances {
-    fn clear(&mut self) {
-        self.mapped.clear();
-        self.generated.clear();
-    }
-    fn push(&mut self, band: Band, rank: f32) {
-        if band == Band::Mapped {
-            self.mapped.push(rank);
-        } else {
-            self.generated.push(rank);
-        }
-    }
-    fn limits(&mut self, budget: usize) -> [f32; 2] {
-        let remaining = budget.saturating_sub(self.mapped.len());
-        [
-            cap_distance(&mut self.generated, remaining),
-            cap_distance(&mut self.mapped, budget),
-        ]
-    }
-    fn len(&self) -> usize {
-        self.mapped.len() + self.generated.len()
-    }
+/// A building that wants its entity in a tier.
+struct Spawn {
+    /// Infill's full meshes go last, then the lowest rank first.
+    order: (bool, f32),
+    tile: SettlementTileKey,
+    building: usize,
+    block: bool,
+    /// Where [`Ranking::hold`] finds it.
+    at: usize,
 }
 
 /// Where the caps were last applied, and whether they have warned in this region.
@@ -570,11 +517,10 @@ pub(super) struct CapState {
     revision: u64,
     /// More building entities wait to be spawned ([`SLOTS_SPAWNED_PER_FRAME`]).
     pending: bool,
-    /// Scratch lists kept between frames: the buildings' distances in each tier's band and the
+    /// Scratch lists kept between frames: the buildings' ranks in each tier's reach and the
     /// spawns wanted.
-    full_d: FullDistances,
-    block_d: Vec<f32>,
-    spawns: Vec<(bool, f32, SettlementTileKey, usize, bool)>,
+    ranks: Ranks,
+    spawns: Vec<Spawn>,
     /// The warnings logged so far (tests).
     pub(super) warnings: u32,
     /// The ranking passes made in this generation (tests).
@@ -583,156 +529,6 @@ pub(super) struct CapState {
     pub(super) block_cap: Option<f32>,
     /// The model-LOD scale last applied to spawned buildings' ranges.
     lod_scale: Option<f32>,
-}
-
-/// A building's distance (m) from the camera, at its footprint's centre on its ground.
-fn distance(b: &PlacedBuilding, camera: DVec3) -> f32 {
-    let c = b.building.footprint.centre;
-    DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32
-}
-
-/// The full tier's reach (m): its range and half its crossfade, scaled by `lod_scale`.
-fn full_reach_m(lod_scale: f32) -> f32 {
-    let s = lod_scale.clamp(crate::scene::MODEL_LOD_MIN, 1.0);
-    (BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0) * s
-}
-
-/// The block tier's reach for each band: from its start crossfade's near edge to its end.
-fn block_reach(band: Band, lod_scale: f32) -> (f32, f32) {
-    let s = lod_scale.clamp(crate::scene::MODEL_LOD_MIN, 1.0);
-    let (start, end) = band.block_reach_scaled(s);
-    let edge = if start == BUILDING_FULL_RANGE_M * s {
-        (TIER_BAND_M * s) / 2.0
-    } else {
-        (CITY_BAND_M * s) / 2.0
-    };
-    let end = if end == BUILDING_BLOCK_RANGE_M {
-        end
-    } else {
-        end + (CITY_BAND_M * s) / 2.0
-    };
-    (start - edge, end)
-}
-
-/// The caps this frame: the full tier's rank limit for infill and for mapped buildings, and
-/// the block tier's (infinite while a cap does not bind).
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct Caps {
-    full: [f32; 2],
-    block: f32,
-}
-
-impl Caps {
-    fn bind(self) -> bool {
-        self.block.is_finite() || self.full.into_iter().any(f32::is_finite)
-    }
-
-    /// The two tiers a building of `band` may be drawn in: the full tier within its reach,
-    /// the block tier within the band's; a tier that never draws the band has no reach.
-    fn tiers(self, band: Band, lod_scale: f32) -> [Tier; 2] {
-        let (inner, outer) = block_reach(band, lod_scale);
-        let full_outer = if band.full() {
-            full_reach_m(lod_scale)
-        } else {
-            0.0
-        };
-        let source = usize::from(band == Band::Mapped);
-        [
-            Tier {
-                block: false,
-                inner: 0.0,
-                outer: full_outer,
-                cap: self.full[source],
-            },
-            Tier {
-                block: true,
-                inner,
-                outer,
-                cap: self.block,
-            },
-        ]
-    }
-}
-
-/// One tier's reach and cap for a building.
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct Tier {
-    block: bool,
-    inner: f32,
-    outer: f32,
-    cap: f32,
-}
-
-/// What a building's slot in a tier should hold.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Slot {
-    /// Within the reach and the cap: an entity, spawned if missing.
-    Wanted,
-    /// Within the cap and [`SLOT_KEEP_M`] of the reach: an entity there stays shown, but none
-    /// is spawned.
-    Shown,
-    /// Past the cap by less than [`SLOT_KEEP_M`]: an entity there is hidden.
-    Hidden,
-    /// Past the keep margins: an entity there is despawned.
-    Dropped,
-}
-
-impl Tier {
-    /// The building's rank in the tier: the full tier ranks by distance, the block tier by
-    /// apparent size.
-    fn rank(self, b: &PlacedBuilding, d: f32) -> f32 {
-        if self.block {
-            block_priority(b.band, d, b.building.height_m)
-        } else {
-            d
-        }
-    }
-
-    /// Wanted within the reach and the cap; kept up to [`SLOT_KEEP_M`] past either (hidden
-    /// past the cap); dropped beyond.
-    fn slot(self, d: f32, rank: f32) -> Slot {
-        let kept = d > self.inner - SLOT_KEEP_M
-            && d < self.outer + SLOT_KEEP_M
-            && rank < self.cap + SLOT_KEEP_M;
-        if !kept {
-            Slot::Dropped
-        } else if rank >= self.cap {
-            Slot::Hidden
-        } else if d > self.inner && d < self.outer {
-            Slot::Wanted
-        } else {
-            Slot::Shown
-        }
-    }
-}
-
-/// The caps of the buildings shown, ranked within each tier's reach of `camera`; `full_d` and
-/// `block_d` are scratch lists, left holding the ranks.
-fn measure_caps<'a>(
-    buildings: impl Iterator<Item = &'a PlacedBuilding>,
-    camera: DVec3,
-    full_d: &mut FullDistances,
-    block_d: &mut Vec<f32>,
-    settings: &SettlementSettings,
-    lod_scale: f32,
-) -> Caps {
-    let full_reach = full_reach_m(lod_scale);
-    full_d.clear();
-    block_d.clear();
-    for b in buildings {
-        let d = distance(b, camera);
-        if d < full_reach && b.band.full() {
-            full_d.push(b.band, d);
-        }
-        let (inner, outer) = block_reach(b.band, lod_scale);
-        if d < outer && d > inner {
-            block_d.push(block_priority(b.band, d, b.building.height_m));
-        }
-    }
-    Caps {
-        full: full_d.limits(settings.full_cap),
-        block: cap_distance(block_d, settings.block_cap),
-    }
 }
 
 fn update_building_ranges(
@@ -784,81 +580,99 @@ pub(super) fn apply_caps(
     if !moved && !state.pending && !scale_changed && state.revision == tiles.shown_revision {
         return;
     }
+    // A tile that left took its ranks out of the cap's count, so the last cap proves nothing.
+    let last = state
+        .at
+        .zip(state.block_cap)
+        .filter(|_| state.revision == tiles.shown_revision)
+        .map(|(camera, block)| Last { block, camera });
     state.at = Some(camera);
     state.revision = tiles.shown_revision;
     state.passes += 1;
+    let scale = scale.clamp(crate::scene::MODEL_LOD_MIN, 1.0);
     // The scratch lists live in the state, so a frame reuses the last one's memory (M5 Task 22).
-    let mut full_d = std::mem::take(&mut state.full_d);
-    let mut block_d = std::mem::take(&mut state.block_d);
-    let caps = measure_caps(
-        tiles.shown.values().flat_map(|t| &t.layout.buildings),
+    let mut ranks = std::mem::take(&mut state.ranks);
+    let caps = ranking::measure(
+        tiles.shown.values().map(|t| &t.ranking),
         camera,
-        &mut full_d,
-        &mut block_d,
-        &settings,
         scale,
+        [settings.full_cap, settings.block_cap],
+        last,
+        &mut ranks,
     );
     state.block_cap = caps.block.is_finite().then_some(caps.block);
     if !state.warned && caps.bind() {
         state.warned = true;
         state.warnings += 1;
         warn!(
-            full = full_d.len(),
-            blocks = block_d.len(),
+            full = ranks.full_len(),
+            blocks = ranks.block_len(),
             full_cap = settings.full_cap,
             block_cap = settings.block_cap,
             "settlement caps bind: blocks ranked by apparent size with a mapped preference"
         );
     }
+    state.ranks = ranks;
     // Bevy's change detection would see the entity bookkeeping as a change of the tiles.
     let tiles = tiles.bypass_change_detection();
     let mut spawns = std::mem::take(&mut state.spawns);
     spawns.clear();
-    for (key, t) in tiles.shown.iter_mut() {
-        for (k, b) in t.layout.buildings.iter().enumerate() {
-            let d = distance(b, camera);
-            for tier in caps.tiers(b.band, scale) {
-                let slot = if tier.block {
-                    &mut t.block[k]
+    for (&key, t) in tiles.shown.iter_mut() {
+        let (full, block) = (&mut t.full, &mut t.block);
+        let (occupied, draw_dirty) = (&mut t.occupied_slots, &mut tiles.draw_dirty);
+        t.ranking.apply(
+            camera,
+            caps,
+            scale,
+            SLOT_KEEP_M,
+            |building, band, in_block, change| {
+                let slot = if in_block {
+                    &mut block[building]
                 } else {
-                    &mut t.full[k]
+                    &mut full[building]
                 };
-                let rank = tier.rank(b, d);
-                match (tier.slot(d, rank), *slot) {
-                    (Slot::Dropped, Some(entity)) => {
+                match (change, *slot) {
+                    (Change::Spawn { rank, at }, _) => spawns.push(Spawn {
+                        order: (!in_block && band != Band::Mapped, rank),
+                        tile: key,
+                        building,
+                        block: in_block,
+                        at,
+                    }),
+                    (Change::Despawn, Some(entity)) => {
                         commands.entity(entity).despawn();
                         *slot = None;
-                        t.occupied_slots -= 1;
-                        tiles.draw_dirty |= t.occupied_slots == 0;
+                        *occupied -= 1;
+                        *draw_dirty |= *occupied == 0;
                     }
-                    (wanted, Some(entity)) => {
-                        let want = if wanted == Slot::Hidden {
-                            Visibility::Hidden
-                        } else {
-                            Visibility::Inherited
-                        };
-                        if let Ok(mut v) = visibility.get_mut(entity)
-                            && *v != want
-                        {
-                            *v = want;
+                    (Change::Show | Change::Hide, Some(entity)) => {
+                        if let Ok(mut v) = visibility.get_mut(entity) {
+                            *v = if change == Change::Hide {
+                                Visibility::Hidden
+                            } else {
+                                Visibility::Inherited
+                            };
                         }
                     }
-                    (Slot::Wanted, None) => spawns.push((
-                        !tier.block && b.band != Band::Mapped,
-                        rank,
-                        *key,
-                        k,
-                        tier.block,
-                    )),
-                    _ => {}
+                    (_, None) => {}
                 }
-            }
-        }
+            },
+        );
     }
-    spawns.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+    spawns.sort_by(|a, b| {
+        let ((a_last, a_rank), (b_last, b_rank)) = (a.order, b.order);
+        a_last.cmp(&b_last).then_with(|| a_rank.total_cmp(&b_rank))
+    });
     state.pending = spawns.len() > SLOTS_SPAWNED_PER_FRAME;
     spawns.truncate(SLOTS_SPAWNED_PER_FRAME);
-    for &(_, _, key, k, block) in &spawns {
+    for &Spawn {
+        tile: key,
+        building: k,
+        block,
+        at,
+        ..
+    } in &spawns
+    {
         let Some(t) = tiles.shown.get_mut(&key) else {
             continue;
         };
@@ -877,6 +691,7 @@ pub(super) fn apply_caps(
         );
         tiles.draw_dirty |= t.occupied_slots == 0;
         t.occupied_slots += 1;
+        t.ranking.hold(at, block);
         if block {
             t.block[k] = Some(entity);
         } else {
@@ -892,8 +707,6 @@ pub(super) fn apply_caps(
             }
         }
     }
-    state.full_d = full_d;
-    state.block_d = block_d;
     state.spawns = spawns;
 }
 
@@ -902,87 +715,14 @@ mod cap_tests {
     use super::*;
 
     #[test]
-    fn a_slot_is_wanted_in_reach_kept_at_the_margins_and_dropped_beyond() {
-        let tier = Tier {
-            block: true,
-            inner: 400.,
-            outer: 2_000.,
-            cap: 900.,
-        };
-        assert_eq!(tier.slot(1_000., 100.), Slot::Wanted);
-        // Just outside the reach, within the keep margin: an entity stays, none is spawned.
-        assert_eq!(tier.slot(390., 100.), Slot::Shown);
-        assert_eq!(tier.slot(2_010., 100.), Slot::Shown);
-        // Past the cap but within its margin: hidden, wherever it is.
-        assert_eq!(tier.slot(1_000., 905.), Slot::Hidden);
-        // Past either margin: dropped.
-        assert_eq!(tier.slot(1_000., 900. + SLOT_KEEP_M + 1.), Slot::Dropped);
-        assert_eq!(tier.slot(400. - SLOT_KEEP_M - 1., 100.), Slot::Dropped);
-        assert_eq!(tier.slot(2_000. + SLOT_KEEP_M + 1., 100.), Slot::Dropped);
-    }
-
-    #[test]
-    fn bands_that_never_draw_full_meshes_have_no_full_reach() {
-        let caps = Caps {
-            full: [100., 200.],
-            block: f32::INFINITY,
-        };
-        let [full, block] = caps.tiers(Band::Mapped, 1.0);
-        assert!(!full.block && block.block);
-        assert_eq!(full.cap, 200.);
-        for band in [Band::Any, Band::Mapped, Band::CityBlock] {
-            let [full, _] = caps.tiers(band, 1.0);
-            assert_eq!(full.outer > 0.0, band.full());
-        }
-        assert!(caps.bind());
-    }
-
-    #[test]
-    fn full_meshes_admit_mapped_buildings_before_nearer_infill() {
-        let mut distances = FullDistances::default();
-        for rank in [1., 2., 3.] {
-            distances.push(Band::Any, rank);
-        }
-        for rank in [200., 300.] {
-            distances.push(Band::Mapped, rank);
-        }
-        assert_eq!(distances.limits(3), [2., f32::INFINITY]);
-        assert_eq!(distances.limits(1), [1., 300.]);
-        assert_eq!(distances.limits(0), [1., 200.]);
-    }
-
-    #[test]
-    fn saturated_survey_keeps_prominent_infill_and_prefers_comparable_mapped_roofs() {
-        let tower = block_priority(Band::Any, 6_000., 90.);
-        let mapped = block_priority(Band::Mapped, 1_100., 8.);
-        let infill = block_priority(Band::Any, 1_000., 8.);
-        let distant = block_priority(Band::Mapped, 4_000., 8.);
-        let mut ranks = [distant, mapped, infill, tower];
-        let cap = cap_distance(&mut ranks, 2);
-        assert!(tower < cap && mapped < cap);
-        assert!(infill >= cap && distant >= cap);
-        let fade = cap_look(Some(cap));
-        assert_eq!(fade.x, block_rank(1_000., 8.));
-        assert_eq!(fade.w, block_rank(1_250., 8.));
-        assert!(cap_distance(&mut ranks, 4).is_infinite());
-    }
-
-    #[test]
-    fn the_block_cap_keeps_far_towers_before_near_houses() {
-        // A 200 m tower 8 km off looks bigger than an 8 m house 1 km off.
-        assert!(block_rank(8_000.0, 200.0) < block_rank(1_000.0, 8.0));
-        // Low buildings rank by distance alone.
-        assert_eq!(block_rank(1_500.0, 6.0), 1_500.0);
-        assert_eq!(block_rank(1_500.0, CAP_HEIGHT_M), 1_500.0);
-    }
-
-    #[test]
     fn the_cap_fade_is_written_when_the_cap_binds_moves_or_lets_go() {
         assert_eq!(cap_look(None), Vec4::ZERO);
         let look = cap_look(Some(4_000.0));
         assert_eq!(look.x, 4_000.0);
         assert!(look.y > 0.0 && look.y < 1.0);
         assert_eq!(look.z, CAP_HEIGHT_M);
+        // The shader compares ranks without the mapped preference.
+        assert_eq!(look.w, 4_000.0 * MAPPED_REACH_FACTOR);
         assert!(!cap_fade_moved(None, None));
         assert!(cap_fade_moved(None, Some(4_000.0)));
         assert!(cap_fade_moved(Some(4_000.0), None));
