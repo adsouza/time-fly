@@ -1093,3 +1093,55 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * About 60 gods stand for more than 500 large carvings.
 * The well's shaft is open on the side toward the stair.
+
+### Great Stupa of Sanchi (rank 1370)
+
+* The first stupa's height is a guess, as the later one covers it.
+* The gates' carvings are too fine to draw and are left out.
+* Stupa 2, farther down the hill, is left out.
+
+### Mahabodhi Temple, Bodh Gaya (rank 1371)
+
+* The temple of about 500 is drawn like the restored one. How it looked then is partly known from small copies only.
+* The hundreds of small stupas are drawn as two rows.
+
+### Dhamek Stupa, Sarnath (rank 1372)
+
+* The Dharmarajika stupa, the great shrine and the pillar stand at estimated places.
+* The great shrine's height follows a traveller's account of about 200 feet only loosely.
+
+### Nalanda (rank 1373)
+
+* The living halls are drawn with two storeys. Their real height is not known.
+* The temples' towers are guesses over real bases.
+* What lies unexcavated round the ruins is not drawn.
+
+### Ajanta Caves (rank 1374)
+
+* The cliff is about 75 m high. 50 m is drawn.
+* The caves stand in their right order round the bend, but evenly spaced and on one level. Really they climb up and down.
+* Eight of the caves can be flown into. The others are porches with dark doors.
+* The paintings are drawn as plain coloured walls.
+
+### Maya Devi Temple, Lumbini (rank 1375)
+
+* The pillar and the pool stand at estimated places.
+* The horse on the pillar is known only from a traveller's account.
+
+### Somapura Mahavihara, Paharpur (rank 1376)
+
+* How the temple was topped is not known. A brick tower is drawn.
+* The clay plaques are drawn as a band.
+
+### Moidams of Charaideo (rank 1377)
+
+* Five mounds stand for about ninety. Two are at places seen from space. The rest are estimates.
+
+### Glass Hall, Santiniketan (rank 1378)
+
+* The hall's height and the order of its colours are estimates.
+
+### Sixty Dome Mosque, Bagerhat (rank 1379)
+
+* The curved roofs over the middle aisle are drawn simply.
+* Which domes fell before the repairs is a guess.

@@ -25131,17 +25131,199 @@
         "fitted": 2,
         "wings": 16
       }
+    },
+    "model-sanchi": {
+      "first_pack": 4043,
+      "packs": 1,
+      "buildings": 6111,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 6084,
+        "ghsl_2018": 27,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bodh-gaya": {
+      "first_pack": 4044,
+      "packs": 2,
+      "buildings": 18536,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 18510,
+        "ghsl_2018": 53,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 27,
+        "conflicts": 11,
+        "fitted": 10,
+        "wings": 42
+      }
+    },
+    "model-sarnath": {
+      "first_pack": 4046,
+      "packs": 3,
+      "buildings": 42587,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 42499,
+        "ghsl_2018": 93,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 12,
+        "conflicts": 4,
+        "fitted": 2,
+        "wings": 9
+      }
+    },
+    "model-nalanda": {
+      "first_pack": 4049,
+      "packs": 1,
+      "buildings": 11133,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 11104,
+        "ghsl_2018": 28,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 13,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-ajanta": {
+      "first_pack": 4050,
+      "packs": 1,
+      "buildings": 4112,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 4107,
+        "ghsl_2018": 3,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-lumbini": {
+      "first_pack": 4051,
+      "packs": 1,
+      "buildings": 14218,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "open_buildings_2023": 14144,
+        "ghsl_2018": 66,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 10,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-paharpur": {
+      "first_pack": 4052,
+      "packs": 2,
+      "buildings": 23274,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 23199,
+        "ghsl_2018": 71,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-charaideo": {
+      "first_pack": 4054,
+      "packs": 1,
+      "buildings": 9807,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 9785,
+        "ghsl_2018": 22,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-santiniketan": {
+      "first_pack": 4055,
+      "packs": 3,
+      "buildings": 36696,
+      "heights": {
+        "reported": 0,
+        "floors": 21,
+        "open_buildings_2023": 36606,
+        "ghsl_2018": 60,
+        "default": 6,
+        "part_floors": 13,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 7,
+        "conflicts": 3,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-bagerhat": {
+      "first_pack": 4058,
+      "packs": 1,
+      "buildings": 15354,
+      "heights": {
+        "reported": 4,
+        "floors": 19,
+        "open_buildings_2023": 15024,
+        "ghsl_2018": 299,
+        "default": 8
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 1
+      }
     }
   },
-  "buildings": 53304389,
-  "records": 54242687,
-  "bytes": 469155545,
+  "buildings": 53486217,
+  "records": 54424566,
+  "bytes": 470693609,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 309465,
-    "conflicts": 113839,
-    "fitted": 86320,
-    "wings": 403263
+    "large": 309553,
+    "conflicts": 113860,
+    "fitted": 86334,
+    "wings": 403317
   }
 }
