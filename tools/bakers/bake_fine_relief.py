@@ -159,6 +159,14 @@ BOXES = [
     ("diy-gid-biy", "Diy-Gid-Biy", 10.84, 13.72, 10.97, 13.88, None),
     # The north edge of the Simien Mountains, over a kilometre high, and the gorge of the Jinbar.
     ("simien", "Simien Mountains", 13.20, 38.03, 13.32, 38.18, None),
+    # The twelve hills round Antananarivo stand up from a plain: this is Ambohimanga, the blue one.
+    ("ambohimanga", "Ambohimanga", -18.81, 47.51, -18.71, 47.62, None),
+    # Le Morne Brabant, a block of basalt 556 m high on a spit of sand.
+    ("le-morne", "Le Morne", -20.51, 57.27, -20.40, 57.38, None),
+    # Port Louis between its hills and its harbour.
+    ("port-louis", "Port Louis", -20.21, 57.45, -20.12, 57.55, None),
+    # Moroni's shore under Karthala, which the coarse ground lifts 100 m.
+    ("moroni", "Moroni", -11.76, 43.21, -11.65, 43.32, None),
 ]
 
 

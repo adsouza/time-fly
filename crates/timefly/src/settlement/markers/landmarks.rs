@@ -283,7 +283,7 @@ mod tests {
             ]
         );
         // Cerro Pintado, cut about 100 CE, is the last to come.
-        for (age, count) in [(8_745., 10), (3_645., 23), (0., 28)] {
+        for (age, count) in [(8_745., 10), (3_645., 24), (0., 29)] {
             assert_eq!(squares(YearsBp(age)).len(), count, "{age}");
         }
     }

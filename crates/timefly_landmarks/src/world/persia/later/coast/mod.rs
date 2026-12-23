@@ -50,7 +50,7 @@ const BARK: Colour = [146, 130, 120];
 const SHADE: Colour = [48, 40, 36];
 
 /// A baobab `h` high whose trunk is `r` thick at the foot, with a crown of leaves or bare.
-fn baobab(s: &mut Site, foot: Vec3, h: f32, r: f32, leaves: bool) {
+pub(super) fn baobab(s: &mut Site, foot: Vec3, h: f32, r: f32, leaves: bool) {
     let (p, y) = (foot.xz(), foot.y);
     let line = [
         (1.25 * r, y),
@@ -91,7 +91,7 @@ fn baobab(s: &mut Site, foot: Vec3, h: f32, r: f32, leaves: bool) {
 }
 
 /// A palm `h` high.
-fn palm(s: &mut Site, p: Vec2, h: f32) {
+pub(super) fn palm(s: &mut Site, p: Vec2, h: f32) {
     let top = point(p + Vec2::new(0.06 * h, 0.03 * h), h);
     s.rod(BARK, point(p, 0.), top, 0.18);
     let n = s.steps(10, 7, 5);

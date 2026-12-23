@@ -683,3 +683,13 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1635 | Cinema Impero, Asmara, 15.33684, 38.94023 | From 1950 a dark red front with three columns of round lights and CINEMA IMPERO in upright letters. |
 | 1636 | Jinbar Falls, Simien, 13.2455, 38.07384 | In every year thin white water falls down a cliff in four drops and lands on ledges. |
 | 1637 | Fincha Habera Shelter, 7.0144, 39.7241 | In every year a dark hollow under a grey cliff, with giant lobelias before it. The fly can go in. |
+| 1638 | Gedi, -3.3099, 40.0171 | From 1450 white houses, a mosque and a palace inside a wall. From 1655 broken walls with trees on them. From 1974 the same walls, tidied, and big trees. |
+| 1639 | Kaya Kinondo, -4.395, 39.5453 | From 1600 straw houses in a clearing inside a thick wood. From 1900 no houses. Today a few benches at the edge. |
+| 1640 | Thimlich Ohinga, -0.8911, 34.3254 | From 1450 a ring of dry stone with round houses and cattle pens inside. From 1991 only the walls and rings of stones, with tall candle-shaped trees. |
+| 1641 | Kasubi Tombs, 0.32913, 32.5533 | From 1900 a huge straw dome with a door on its east side, in a court with a reed fence. Today brick houses with iron roofs join the straw ones. |
+| 1642 | Kigali Genocide Memorial, -1.9312, 30.0606 | Only today: a brick house of round halls, pale grave slabs, a dark wall of names, a small flame in a round pool, and a green amphitheatre. |
+| 1643 | Kolo Painted Shelter, -4.7245, 35.8339 | From about 3000 BCE a leaning rock with thin red figures on the flat wall under it. From 520 a few white rings too. |
+| 1644 | Old Friday Mosque, Moroni, -11.70373, 43.25157 | From 1450 a small white house by the harbour. From 1929 two rows of white arches and a minaret with a green top. |
+| 1645 | Royal City of Ambohimanga, -18.76045, 47.5623 | From 1820 a tall black house with crossed horns inside a wooden fence. From 1857 a stone wall. From 1900 two pavilions with glass windows. Today four small tomb houses too. |
+| 1646 | Aapravasi Ghat, -20.1586, 57.503 | From 1857 sheds by the quay. From 1900 a stone gateway and steps. From 1950 ruins. Today the steps again, and a white roof over the old floors. |
+| 1647 | Le Morne and the Slave Route Monument, -20.4523, 57.3143 | Only today: stone sculptures in a ring near the beach, with the great square mountain behind them. |

@@ -1320,3 +1320,10 @@ shelter of Fincha Habera. The models are in
 ground as the region draws it: its ground kind is `fixed`, and the model holds the drawn heights under it (a `Lie`).
 The edge of the Simien Mountains has a box in [`fine_relief.bin`](../terrain/fine_relief.bin), and the model carves the
 upper 215 m of the falls. Hadar and Kibish bring their own hill, because the region draws both places flat.
+
+**East Africa and the Indian Ocean (ranks 1638 to 1647)** is the thirty-ninth group: Gedi, Kaya Kinondo, Thimlich
+Ohinga, the Kasubi Tombs, the Kigali Genocide Memorial, the Kolo painted shelter, Moroni's Old Friday Mosque, the Royal
+City of Ambohimanga, Aapravasi Ghat, and Le Morne with its Slave Route Monument. The models are in
+[`world/persia/later/zanj/`](../../crates/timefly_landmarks/src/world/persia/later/zanj/mod.rs). Ambohimanga, Le Morne,
+Port Louis and Moroni have boxes in [`fine_relief.bin`](../terrain/fine_relief.bin), and the last three have shores in
+[`islands.json`](../hydrology/islands.json). The memorial in Kigali is shown only as it stands today.

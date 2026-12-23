@@ -2514,3 +2514,51 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The shelter's shape and which way it opens are guesses.
 * The rest of Bale isn't modelled yet.
+
+### Gedi (rank 1638)
+
+* The mosque, the palace and the houses stand closer together than the real ones. Their plans are simpler than the dug ones.
+
+### Kaya Kinondo (rank 1639)
+
+* The clearing's place in the wood and the two paths are guesses.
+* The graves are left out on purpose. The site's other kayas aren't modelled.
+
+### Thimlich Ohinga (rank 1640)
+
+* The outer wall follows the map. The rings and houses inside are guesses.
+* The site's other walls (Kochieng, Kakuku and Koketch) aren't modelled.
+
+### Kasubi Tombs (rank 1641)
+
+* The fire of 2010 falls between two of the game's dates, so it isn't shown.
+* The fence's line is a guess.
+
+### Kigali Genocide Memorial (rank 1642)
+
+* The gardens are simpler than the real ones, and the flame's place is a guess.
+* The site's other memorials (Nyamata, Murambi and Bisesero) aren't modelled.
+
+### Kolo Painted Shelter (rank 1643)
+
+* The rock's shape and size are guesses. The figures are in the style of Kolo's, not copies.
+* The year of the first red figures isn't known. The game says 3000 BCE.
+
+### Old Friday Mosque, Moroni (rank 1644)
+
+* The first mosque is a plain guess. The arcades may be older than the minaret of 1921.
+* The other medinas of the site aren't modelled.
+
+### Royal City of Ambohimanga (rank 1645)
+
+* The map doesn't say which outline is which pavilion. The likeliest ones were taken.
+* The seven older gates down the hill aren't modelled, except the one by the court.
+
+### Aapravasi Ghat (rank 1646)
+
+* Only the gateway, the steps and the hospital block follow real outlines. The sheds are guesses.
+
+### Le Morne and the Slave Route Monument (rank 1647)
+
+* The sculptures' shapes and number are guesses.
+* Nobody has found the runaways' camps on the top, so none is drawn.

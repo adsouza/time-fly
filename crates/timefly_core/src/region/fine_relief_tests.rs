@@ -161,15 +161,33 @@ fn the_simien_box_drops_the_ground_below_the_edge() {
     assert!(foot < edge - 100.0, "Jinbar: {foot} m under {edge} m");
 }
 
+#[test]
+fn the_indian_ocean_boxes_raise_their_hills() {
+    let r = shipped();
+    let le_morne = r.residual_m(-20.4545, 57.3235);
+    assert!(le_morne > 60.0, "Le Morne Brabant: {le_morne} m");
+    let rova = r.residual_m(-18.7605, 47.5623);
+    assert!(rova > 60.0, "Ambohimanga: {rova} m");
+}
+
 /// Boxes for a spur or a cliff in low country, where the coarse ground is out by less.
-const LOW_HILLS: [&str; 4] = ["derbent", "bandiagara", "cidade-velha", "sukur"];
+const LOW_HILLS: [&str; 8] = [
+    "derbent",
+    "bandiagara",
+    "cidade-velha",
+    "sukur",
+    "ambohimanga",
+    "le-morne",
+    "port-louis",
+    "moroni",
+];
 
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
 /// ground on its edge: its corners take nothing, so no box shows as a step.
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 30);
+    assert_eq!(r.boxes.len(), 34);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
         let least = if LOW_HILLS.contains(&b.id.as_str()) {
