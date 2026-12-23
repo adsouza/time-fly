@@ -107,6 +107,7 @@ pub(super) fn keep(m: &mut Model, lod: Lod, b: &Building) {
         tile: st.tile,
         gable: st.walls,
         trim: st.trim,
+        laid: Finish::RoofTile,
         lod,
     };
     let rise = b.height - st.base;

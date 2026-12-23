@@ -11,7 +11,7 @@ use timefly_core::deep_time::CalendarYear;
 mod crossings;
 mod ground;
 mod keep;
-mod roof;
+pub(super) mod roof;
 #[cfg(test)]
 mod tests;
 mod works;
