@@ -30,7 +30,8 @@ mod web;
 /// Milliseconds on a clock that only goes forward, for the run's own timings.
 #[cfg(target_arch = "wasm32")]
 pub fn now_ms() -> f64 {
-    js_sys::Date::now()
+    // `Date.now()` steps back when the system clock is set back.
+    web::performance_now()
 }
 
 /// Milliseconds on a clock that only goes forward, for the run's own timings.

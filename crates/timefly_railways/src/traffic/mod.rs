@@ -59,8 +59,9 @@ impl TrainMotion {
     pub fn advance(&mut self, dt: f32) {
         let here = self.route.heading(self.nose);
         let turn = (self.route.heading(self.nose + self.speed * 2.) - here).length();
-        // Slow on tight bends and brake at the end of the visible line.
-        let bend_limit = (2.6 * self.speed / turn.max(0.001)).sqrt();
+        // Slow on tight bends and brake at the end of the visible line. The look ahead shrinks
+        // with the speed, so a standing train takes its bend at a walk's pace, not at nothing.
+        let bend_limit = (2.6 * self.speed / turn.max(0.001)).sqrt().max(2.);
         let stop_limit = (4. * (self.route.length() - self.nose).max(0.))
             .sqrt()
             .max(2.);
@@ -294,6 +295,7 @@ mod tests {
                     cruise,
                     stock: &[Pacific],
                 };
+                // From a stand, it starts.
                 for dt in dts {
                     let prev_nose = motion.nose;
                     motion.advance(dt);
@@ -306,6 +308,7 @@ mod tests {
                         prop_assert!(pose.rotation.is_finite());
                     }
                 }
+                prop_assert!(motion.nose > 0.0 && motion.speed > 0.0);
             }
 
             #[test]

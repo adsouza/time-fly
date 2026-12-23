@@ -378,6 +378,8 @@ pub fn seat_of(
 }
 
 #[cfg(test)]
+mod dated_parts_tests;
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::prelude::*;

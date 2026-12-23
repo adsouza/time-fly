@@ -7,7 +7,7 @@ pub use landscape::mark_landscapes;
 mod relief;
 use super::frame::{EARTH_RADIUS_M, RegionFrame};
 use super::grid::RegionSpec;
-use crate::deep_time::{CalendarYear, YearsBp};
+use crate::deep_time::{CalendarYear, PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use serde::Deserialize;
 use std::sync::LazyLock;
@@ -148,6 +148,8 @@ struct Activity {
     source: String,
     lat: Option<f64>,
     lon: Option<f64>,
+    /// A lava lake's outer mesh radius ([`ActiveVent::lake_radius_m`]).
+    lake_radius_m: Option<f32>,
 }
 
 pub struct ActiveVent {
@@ -157,26 +159,13 @@ pub struct ActiveVent {
     pub x: f64,
     pub z: f64,
     pub radius: f32,
+    /// A lava lake's outer mesh radius, from the catalogue. The irregular shoreline averages
+    /// 87% of this distance. The source of spatter ([`radius`](Self::radius)) is independent
+    /// of it.
+    pub lake_radius_m: Option<f32>,
 }
 
 impl ActiveVent {
-    /// Outer mesh radius. The irregular shoreline averages 87% of this
-    /// distance. Keep the source of spatter independent of the pool area.
-    pub fn lake_radius_m(&self) -> Option<f32> {
-        if self.kind != ActivityKind::LavaLake {
-            return None;
-        }
-        Some(match self.id {
-            "nyiragongo" => 140.,
-            "kilauea" => 128.,
-            "erta-ale" => 64.,
-            "ambrym" => 54.,
-            "erebus" => 32.,
-            "masaya" => 28.,
-            _ => self.radius,
-        })
-    }
-
     pub fn emits_lava(&self) -> bool {
         matches!(self.kind, ActivityKind::Plume | ActivityKind::LavaLake)
     }
@@ -190,7 +179,8 @@ const ACTIVE_YEARS: f64 = 6.;
 /// one kind at one vent add up, so a lake that drained and refilled counts
 /// both spells.
 pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
-    let end = (2026. - spec.snapshot.0 + 5.).min(2026.);
+    let present = f64::from(PRESENT_YEAR_CE);
+    let end = (present - spec.snapshot.0 + 5.).min(present);
     let frame = spec.frame();
     let mut active = Vec::new();
     for vent in VENTS.iter() {
@@ -229,6 +219,7 @@ pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
                     x,
                     z,
                     radius: (state.radius_m as f32 * 0.18).clamp(15., 90.),
+                    lake_radius_m: interval.lake_radius_m,
                 });
             }
         }
@@ -1126,7 +1117,7 @@ pub fn ground_features(
     // Use a zero-depth circular profile after the cone so flight and the GPU
     // agree on its bed. The shoulder blends back into the original wall.
     for vent in activity(spec) {
-        let Some(radius) = vent.lake_radius_m() else {
+        let Some(radius) = vent.lake_radius_m else {
             continue;
         };
         let Some(bed) = floor(frame.local_to_dir(vent.x, vent.z)) else {
@@ -1342,6 +1333,18 @@ mod tests {
                 assert!((h - target).abs() < 3., "{} {h} vs {target}", site.id);
             }
             assert!(site.sources.iter().all(|url| url.starts_with("https://")));
+            for a in &site.activity {
+                assert_eq!(
+                    a.lake_radius_m.is_some(),
+                    a.kind == ActivityKind::LavaLake,
+                    "{}: every lava lake, and nothing else, has its radius",
+                    site.id
+                );
+                // A vent's spells add up to one lake ([`activity`]).
+                assert!(site.activity.iter().all(|b| b.kind != a.kind
+                    || (b.lat, b.lon) != (a.lat, a.lon)
+                    || b.lake_radius_m == a.lake_radius_m));
+            }
             assert!(
                 site.states
                     .windows(2)
@@ -1471,7 +1474,7 @@ mod tests {
                 .collect();
             assert_eq!(pools.len(), expected, "{id} {year}");
             for v in activity(scene).iter().filter(|v| v.id == id) {
-                let Some(radius) = v.lake_radius_m() else {
+                let Some(radius) = v.lake_radius_m else {
                     continue;
                 };
                 let pool = pools

@@ -218,9 +218,12 @@ direction, dimensions and elevation are proxies.
 ## Years between the stops
 
 Regions only open at the slider's stops today, but the airports are keyed to
-the year so a new stop needs no airport work. At 1929, 1991 and the present
+the year so a new stop needs little airport work. At 1929, 1991 and the present
 the game draws exactly the rows of that stop, as before. At 1950 a site draws
-its 1950 rows where it has them, else the rows of the stops either side.
+its 1950 rows where it has them, else the rows of the stops either side. A few
+fields have rows for 1929 or 1950 and the present but none for 1991 (St Paul,
+Le Bourget): they stay closed from 1960 to 2008, or until 2008 after a 1950 row,
+so a new stop in those years would have to give them rows.
 
 * **Sites.** Rows with the same ID are one site. A 1929 field within about
   5 km of a later row is the same site; the later airport is its successor

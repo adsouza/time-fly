@@ -1038,8 +1038,9 @@ The same code builds for both targets. The main differences are:
   inputs match. A pass has a page waiter, one or more regions waiting on its replica, or both.
   Cancelling the last owner stops the pass and releases its input keys for eviction.
   The page discards retired replies by header before decoding their grid or era. The page keeps the generation inputs while
-  waiting. A broken link or 20 seconds on the load clock without setup or work completing
-  retires the worker. Outstanding jobs can then restart through the page's sliced runners.
+  waiting. While it is busy the worker says so about once a second. A broken link, or 20 seconds
+  on the load clock without a sign of work, retires the worker; its start may take as long as any
+  download of its engine's size. Outstanding jobs can then restart through the page's sliced runners.
 - **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.
   On the web those spans would leak browser memory, and CI checks the wasm build has none.
 - **Storage and files.** Native builds use the platform's log, data and pictures folders and

@@ -104,8 +104,8 @@ CONTEXTS = {
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
     "settlement": SHARED | {"culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
-    "vegetation": SHARED | {"cube", "hydrology", "landuse", "packed", "ranges", "region", "settlement", "spatial", "terrain",
-                            "voxel"},
+    "vegetation": SHARED | {"cube", "hydrology", "landuse", "packed", "ranges", "region", "settlement", "spatial", "table_read",
+                            "terrain", "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
 }
 # What each core context owns, for the bounded-context table in spec §19. The table between the

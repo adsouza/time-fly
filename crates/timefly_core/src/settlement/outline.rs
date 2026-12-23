@@ -4,7 +4,7 @@
 //! cleared those corners of fields and trees, so the town stood on a pale lawn of a rectangle
 //! (the Malagasy highlands' render, 2026-12-16).
 
-use super::layout::{Building, OrientedRect};
+use super::layout::Building;
 
 /// The outline's radii, evenly round it from region-local +x towards +z
 /// (`atan2(z, x)`; the terrain shader's `OUTLINE_SECTORS`).
@@ -50,15 +50,6 @@ impl Outline {
             centre,
             radii: fit(&need).map(|r| (r + FIT_SLACK_M) as f32),
         })
-    }
-
-    /// The outline round a rect's corners (a site laid out without houses' footprints, a test).
-    pub fn of_rect(rect: &OrientedRect) -> Outline {
-        let r = rect.half[0].hypot(rect.half[1]) as f32;
-        Outline {
-            centre: rect.centre,
-            radii: [r; OUTLINE_SECTORS],
-        }
     }
 
     /// Its radius (m) toward region-local `(x, z)`: the straight reading between the two
@@ -214,6 +205,7 @@ fn turn_between(a: f64, b: f64) -> f64 {
 
 #[cfg(test)]
 mod tests {
+    use super::super::layout::OrientedRect;
     use super::*;
 
     fn house(x: f64, z: f64, yaw: f64) -> Building {

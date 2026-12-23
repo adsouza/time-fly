@@ -2504,7 +2504,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(256))]
+        #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(256)))]
 
         #[test]
         fn lakes_conserve_the_water_balance(

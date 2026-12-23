@@ -1,7 +1,8 @@
 //! What the presentation features share (architecture review 3, F5): the render layers, the
 //! cameras and suns, the region's light and air, the globe's readiness, the shade floor, the
 //! shared noise shader and fonts, the plants' view, ranges and tag, the obstacles the fly
-//! collides with, the settlement tile grid, and the geyser clearings.
+//! collides with, the settlement tile grid, the geyser clearings, and whether a message has the
+//! keyboard.
 //!
 //! A feature (terrain, plants, settlements, ships, wildlife, the cloud, the globe…) imports
 //! what it shares from here rather than from another feature, so no two features import each
@@ -10,6 +11,7 @@
 mod atmosphere;
 pub mod fonts;
 mod geyser;
+mod message_focus;
 mod model_lod;
 pub mod obstacles;
 pub(crate) mod peck;
@@ -21,6 +23,8 @@ mod towns;
 
 pub use atmosphere::*;
 pub(crate) use geyser::GeyserClearings;
+pub use message_focus::CopyableMessage;
+pub(crate) use message_focus::MessageFocus;
 pub use model_lod::*;
 pub use plant_ranges::*;
 pub use plant_view::*;

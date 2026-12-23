@@ -212,7 +212,8 @@ mod tests {
     use crate::diagnostics::session::store;
     use crate::diagnostics::tests::{a_pending_notice, test_shared};
     use crate::diagnostics::{DiagnosticsPlugin, lock};
-    use crate::ui::copyable::{CopyButton, CopyableMessage, TestClipboard};
+    use crate::scene::CopyableMessage;
+    use crate::ui::copyable::{CopyButton, TestClipboard};
     use bevy::text::EditableText;
     use bevy::ui_widgets::{Activate, Button};
 

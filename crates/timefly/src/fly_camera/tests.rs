@@ -60,7 +60,7 @@ fn terrain(a: f32, b: f32, k: f32, cliff: f32) -> impl Fn(f64, f64) -> f64 {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(400))]
+    #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(400)))]
 
     /// After every step, the camera is at least the clearance above the surface and at
     /// most at the ceiling, at boost speed and frame times up to 0.5 s, over steep terrain.
@@ -876,7 +876,7 @@ fn the_fly_never_ends_inside_a_building() {
     let bounced = std::sync::atomic::AtomicUsize::new(0);
     let mut runner = TestRunner::new(Config {
         source_file: Some(file!()),
-        ..Config::with_cases(300)
+        ..Config::with_cases(timefly_core::testkit::proptest_cases(300))
     });
     runner
         .run(&strategy, |(terrain, trunks, boxes, steps)| {
@@ -1498,7 +1498,7 @@ fn the_fly_never_ends_inside_an_obstacle() {
     // `source_file` so a failing case's seed is saved to `proptest-regressions` and replayed.
     let mut runner = TestRunner::new(Config {
         source_file: Some(file!()),
-        ..Config::with_cases(400)
+        ..Config::with_cases(timefly_core::testkit::proptest_cases(400))
     });
     runner
         .run(&strategy, |(terrain, trunks, rocks, steps)| {
@@ -1556,7 +1556,7 @@ fn a_scroll_burst_never_puts_the_fly_inside_an_obstacle() {
     let touching = std::sync::atomic::AtomicUsize::new(0);
     let mut runner = TestRunner::new(Config {
         source_file: Some(file!()),
-        ..Config::with_cases(400)
+        ..Config::with_cases(timefly_core::testkit::proptest_cases(400))
     });
     runner
         .run(&strategy, |(terrain, trunks, rocks, steps)| {

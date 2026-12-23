@@ -91,39 +91,6 @@ pub fn collar_wake_radii(speed_mps: f32) -> f64 {
         .min(COLLAR_WAKE_MAX_RADII)
 }
 
-/// The points a collar's footprint is checked at, in local metres, for a rock of radius
-/// `radius_m` at `(x, z)` whose flow runs along `down`: its ring ([`COLLAR_RING_RADII`] out,
-/// every 30°) and, given a flow and a wake, its V wake: `wake_radii` downstream in four steps,
-/// at each three points across its width: its flow line and `±(COLLAR_WAKE_HALF_RADII +
-/// COLLAR_WAKE_SPREAD × y)`.
-pub fn collar_footprint(
-    x_m: f64,
-    z_m: f64,
-    radius_m: f32,
-    down: Option<DVec2>,
-    wake_radii: f64,
-) -> Vec<DVec2> {
-    let r = f64::from(radius_m);
-    let c = DVec2::new(x_m, z_m);
-    let mut points: Vec<DVec2> = (0..12)
-        .map(|k| {
-            let a = std::f64::consts::TAU * f64::from(k) / 12.0;
-            c + DVec2::new(a.cos(), a.sin()) * COLLAR_RING_RADII * r
-        })
-        .collect();
-    if let Some(d) = down.filter(|_| wake_radii > 0.0) {
-        let across = DVec2::new(-d.y, d.x);
-        for k in 1..=4 {
-            let y = wake_radii * f64::from(k) / 4.0;
-            let half = COLLAR_WAKE_HALF_RADII + COLLAR_WAKE_SPREAD * y;
-            for s in [-1.0, 0.0, 1.0] {
-                points.push(c + (d * y + across * (s * half)) * r);
-            }
-        }
-    }
-    points
-}
-
 /// Whether the water at local `(x, z)` is drawn from the inner field's texels alone: outside
 /// the band at the inner field's edge where it blends toward the apron's (whose rivers carry
 /// only the largest, so a smaller river fades out across the band).

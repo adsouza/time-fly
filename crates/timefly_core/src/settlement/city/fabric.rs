@@ -318,11 +318,6 @@ impl Surface {
 pub const STREET_OVER: u32 = 1 << 16;
 
 impl District {
-    /// In the Present snapshot, leave compact centres and authored plans alone.
-    /// GHSL built fraction often saturates even kilometres outside downtown,
-    /// so combine it with distance from the recorded city centre. A city whose real density
-    /// raised it past its style's and past [`SUBURB_MAX_PER_HA`] lays none: Karachi's and
-    /// Dhaka's outskirts are as crowded as their centres.
     /// Whether it is a crowded present-day district ([`DENSE_MIN_PER_HA`] people a hectare or
     /// more, as GHS-POP counts Karachi, Mumbai, Dhaka or Delhi): packed plots of rendered
     /// concrete walk-ups under flat roofs ([`dense_grain`], [`DENSE_FAMILY`]), not the
@@ -331,6 +326,11 @@ impl District {
         matches!(style, Style::Metro | Style::Modern) && self.per_ha >= DENSE_MIN_PER_HA
     }
 
+    /// Whether it lays garden suburbs, which leave compact centres and authored plans alone.
+    /// GHSL built fraction often saturates even kilometres outside downtown,
+    /// so it is combined with distance from the recorded city centre. A city whose real density
+    /// raised it past its style's and past [`SUBURB_MAX_PER_HA`] lays none: Karachi's and
+    /// Dhaka's outskirts are as crowded as their centres.
     fn suburban(&self, style: Style, year: YearCe, distance: f64) -> bool {
         garden_suburbs(style, year, self.per_ha)
             && (self.core < 160 || (distance > 1200. && self.core < 200))

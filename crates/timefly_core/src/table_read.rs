@@ -109,6 +109,28 @@ pub fn number(v: &Value, key: &'static str) -> Result<f64, Fault> {
         .ok_or(Fault::Missing(key))
 }
 
+/// The flag `key` of the object `v`: `false` where it is left out, a fault where it holds
+/// anything but `true` or `false`.
+pub fn flag(v: &Value, key: &'static str) -> Result<bool, Fault> {
+    match v.get(key) {
+        None => Ok(false),
+        Some(b) => b.as_bool().ok_or(Fault::Missing(key)),
+    }
+}
+
+/// Refuses an object with a field none of `fields` names: a misspelt optional field would
+/// otherwise read as left out.
+pub fn only_fields(v: &Value, fields: &[&str]) -> Result<(), Fault> {
+    let mut found = v.as_object().into_iter().flat_map(|o| o.keys());
+    match found.find(|k| !fields.contains(&k.as_str())) {
+        Some(name) => Err(Fault::Unknown {
+            field: "field",
+            name: name.clone(),
+        }),
+        None => Ok(()),
+    }
+}
+
 /// The list field `key` of the object `v`.
 pub fn list<'a>(v: &'a Value, key: &'static str) -> Result<&'a [Value], Fault> {
     v[key]

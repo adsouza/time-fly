@@ -358,11 +358,6 @@ impl ScaledView {
         self.image.is_some()
     }
 
-    /// The scaled image's size, while scaled.
-    pub fn image_size(&self) -> Option<UVec2> {
-        self.image.as_ref().map(|_| self.size)
-    }
-
     /// The scaled image, while scaled.
     pub fn image(&self) -> Option<&Handle<Image>> {
         self.image.as_ref()

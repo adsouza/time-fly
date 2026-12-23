@@ -616,15 +616,6 @@ impl ToWorker {
         };
         finish(r, message)
     }
-
-    /// The id a [`ToWorker::Cancel`] message names, read without decoding anything else (the
-    /// worker reads it as the message arrives, while a run is in flight).
-    pub fn cancel_id(bytes: &[u8]) -> Option<u32> {
-        match ToWorker::from_bytes(bytes) {
-            Ok(ToWorker::Cancel { id }) if bytes.len() < 32 => Some(id),
-            _ => None,
-        }
-    }
 }
 
 /// Routing information that fits in a reply header, before any grid or era bytes.
@@ -1074,10 +1065,6 @@ mod tests {
         for m in requests() {
             let bytes = m.to_bytes();
             assert_eq!(ToWorker::from_bytes(&bytes).unwrap(), m);
-            assert_eq!(
-                ToWorker::cancel_id(&bytes),
-                matches!(m, ToWorker::Cancel { .. }).then_some(12)
-            );
         }
     }
 

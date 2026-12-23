@@ -377,23 +377,65 @@ fn nothing_stands_on_ice_or_in_a_river_or_lake() {
 fn features_near_finds_every_feature_over_a_tile() {
     let g = grid(&Ground::default(), coast(45.0));
     let field = RockField::new(&g, LodSettings::region());
-    let t = tile(-128.0, -512.0, 64.0);
-    let near = features_near(&field, t);
     let all = place(&g, tile(-512.0, -900.0, 1_000.0));
-    for f in &all {
-        let over = (0..=8).any(|i| {
-            (0..=8).any(|j| {
-                f.covers(
-                    -128.0 + 8.0 * f64::from(i),
-                    -512.0 + 8.0 * f64::from(j),
-                    0.0,
-                )
-            })
-        });
-        if over {
-            assert!(near.contains(f), "{:?} at {} missed", f.kind, f.seat_m);
+    for (size, count) in [(64.0, 8), (16.0, 24)] {
+        for (a, b) in (0..count).flat_map(|a| (0..count).map(move |b| (a, b))) {
+            let min = DVec2::new(-256.0, -640.0) + size * DVec2::new(f64::from(a), f64::from(b));
+            let near = features_near(&field, tile(min.x, min.y, size));
+            for f in all.iter().filter(|f| reaches_into(f, min, size)) {
+                assert!(near.contains(f), "{:?} at {} missed", f.kind, f.seat_m);
+            }
         }
     }
+}
+
+/// Whether any of a square's 33 × 33 points lies under `f`.
+fn reaches_into(f: &RockFeature, min: DVec2, size: f64) -> bool {
+    (0..=32).any(|i| {
+        (0..=32).any(|j| {
+            let at = min + size / 32.0 * DVec2::new(f64::from(i), f64::from(j));
+            f.covers(at.x, at.y, 0.0)
+        })
+    })
+}
+
+/// A long rock turned across a tile's corner reaches into it though the tile's point nearest its
+/// seat is clear of it: those rocks were left out of the tile.
+#[test]
+fn a_rock_turned_across_a_corner_is_over_the_square() {
+    let mut turned = 0;
+    for f in crate::voxel::testkit::every_kind() {
+        let seat = DVec2::new(f.seat_m.x, f.seat_m.z);
+        for (a, b) in (-20..20).flat_map(|a| (-20..20).map(move |b| (a, b))) {
+            let (min, size) = (seat + 2.0 * DVec2::new(f64::from(a), f64::from(b)), 16.0);
+            if reaches_into(&f, min, size) {
+                assert!(f.over_square(min, size, 0.5), "{:?} from {min}", f.kind);
+                turned += usize::from(f.ground_distance_m(seat.clamp(min, min + size)) > 0.5);
+            }
+        }
+        let far = seat + super::super::MAX_FEATURE_REACH_M + 1.0;
+        assert!(!f.over_square(far, 16.0, 0.5), "{:?}", f.kind);
+    }
+    assert!(turned > 0, "no rock is turned across a corner");
+}
+
+/// No rock stands in a lava lake or on ground an active vent buries.
+#[test]
+fn no_rock_stands_on_active_volcanic_ground() {
+    use crate::region::volcano::{Deposit, VolcanicSurface};
+    let desert = Ground {
+        biome: BiomeClass::HotDesert,
+        roughness: 220,
+        water_m: None,
+        ..Ground::default()
+    };
+    let mut g = grid(&desert, |_, _| 900.0);
+    let t = tile(-2_000.0, -2_000.0, 4_000.0);
+    assert!(!place(&g, t).is_empty());
+    let active = VolcanicSurface(32 | Deposit::Ash as u8);
+    assert!(active.excluded());
+    g.inner.volcanic.fill(active);
+    assert!(place(&g, t).is_empty());
 }
 
 /// Spec §15 (M5 Task 22): overlapping regions place the same rock. Two regions 2 km apart, both

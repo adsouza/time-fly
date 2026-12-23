@@ -42,6 +42,7 @@ import shapely
 from shapely import affinity
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bake"))
 import bake_metro_grounds as grounds  # noqa: E402
 import bake_metro_plazas as plazas  # noqa: E402
 

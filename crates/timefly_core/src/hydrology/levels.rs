@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
-use crate::table_read::{Fault, ReadError, list, number, rows, text};
+use crate::table_read::{Fault, ReadError, flag, list, number, only_fields, rows, text};
 
 /// The shipped table's JSON.
 pub const LAKE_LEVELS_JSON: &str = include_str!("../../../../data/hydrology/lake_levels.json");
@@ -36,13 +36,27 @@ pub fn parse_lake_levels(json: &str) -> Result<Vec<LakeLevel>, ReadError> {
     rows("lake", list(&v, "lakes")?, lake_level)
 }
 
+/// A lake's fields.
+const FIELDS: [&str; 9] = [
+    "name",
+    "lat",
+    "lon",
+    "level_m",
+    "overview_m",
+    "source",
+    "note",
+    "endorheic",
+    "endorheic_source",
+];
+
 /// One lake of the table.
 fn lake_level(l: &Value) -> Result<LakeLevel, Fault> {
+    only_fields(l, &FIELDS)?;
     let (lat, lon) = (number(l, "lat")?, number(l, "lon")?);
     if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
         return Err(Fault::Place(format!("lat {lat}, lon {lon}")));
     }
-    let endorheic = l["endorheic"].as_bool().unwrap_or(false);
+    let endorheic = flag(l, "endorheic")?;
     if endorheic {
         text(l, "endorheic_source")?;
     }
@@ -68,6 +82,23 @@ pub fn shipped_lake_levels() -> &'static [LakeLevel] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A misspelt or non-boolean flag is refused, never read as "false".
+    #[test]
+    fn a_lakes_flag_and_field_names_are_checked() {
+        let lake = |extra: &str| {
+            parse_lake_levels(&format!(
+                r#"{{"lakes": [{{"name": "L", "lat": 1.0, "lon": 2.0, "level_m": 3.0,
+                    "source": "s", "note": "n"{extra}}}]}}"#
+            ))
+        };
+        assert!(!lake("").unwrap()[0].endorheic);
+        let cited = r#", "endorheic": true, "endorheic_source": "s""#;
+        assert!(lake(cited).unwrap()[0].endorheic);
+        for wrong in [r#", "endorheic": "yes""#, r#", "endorhiec": true"#] {
+            assert!(lake(wrong).is_err(), "{wrong}");
+        }
+    }
 
     #[test]
     fn the_shipped_lake_levels_parse_and_lie_above_the_overview() {

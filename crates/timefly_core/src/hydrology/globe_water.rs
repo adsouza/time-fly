@@ -182,23 +182,6 @@ impl GlobeWater {
         self.points.len() as u32
     }
 
-    /// The river at `dir` (era frame): the widest channel whose capsule holds it, as its half
-    /// width (m), for a sphere of radius `radius_m`. The CPU twin of the shader's test, at a
-    /// zero pixel width.
-    pub fn river_half_width_at(&self, dir: RenderDir, radius_m: f64) -> Option<f64> {
-        let p = dir.0.normalize();
-        let mut best: Option<f64> = None;
-        for (a, b) in self.segments_near(dir) {
-            let (pa, pb) = (point_dir(a), point_dir(b));
-            let (t, dist) = segment_distance(p, pa, pb);
-            let half = f64::from(a[3].abs()) * (1.0 - t) + f64::from(b[3].abs()) * t;
-            if dist * radius_m <= half {
-                best = Some(best.map_or(half, |w: f64| w.max(half)));
-            }
-        }
-        best
-    }
-
     /// The lake level at `dir` (era frame): the highest of the four bilinear taps' levels, as
     /// the shader gathers them, or `None` where every tap is off the lakes.
     pub fn lake_level_at(&self, hydro: &EraHydrology, dir: RenderDir) -> Option<f32> {
@@ -228,20 +211,6 @@ fn tangent_frame(p: DVec3) -> (DVec3, DVec3) {
 
 fn point_dir(p: [f32; 4]) -> DVec3 {
     DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]))
-}
-
-/// The fraction along chord `a`→`b` nearest unit `p`, and the angle from `p` to that point
-/// (radians, chord approximation), as the shader measures it.
-fn segment_distance(p: DVec3, a: DVec3, b: DVec3) -> (f64, f64) {
-    let ab = b - a;
-    let len2 = ab.length_squared();
-    let t = if len2 > 0.0 {
-        ((p - a).dot(ab) / len2).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    let q = (a + ab * t).normalize();
-    (t, (p - q).length())
 }
 
 /// A chain point: direction, half width (m) and whether it sits on an anchor (today's mapped

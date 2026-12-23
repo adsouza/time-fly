@@ -617,7 +617,7 @@ const RIVER_RUN_SEGMENTS: u32 = 16u;
 
 // How much of the pixel at era direction `d` a river covers (0..1), `dpx` and `dpy` the
 // direction's change per screen pixel: each segment of the runs listed in the pixel's bucket as
-// a capsule of its channel's half width (GlobeWater::river_half_width_at), drawn wider and
+// a capsule of its channel's half width drawn wider and
 // fainter from orbit by its size, with a pixel-wide soft edge. Widths count in pixels across
 // the river, measured along its own normal, so a river seen edge-on toward the horizon stays a
 // pixel-wide line. A run whose cap (GlobeWater::runs, after the points from params.water.w) lies

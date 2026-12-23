@@ -121,6 +121,11 @@ terrain samples can meet at a single low point, hiding most of the lake.
 The irregular mesh has a mean diameter of 1.74 times its outer radius.
 A lake uses a representative size throughout its activity intervals, so
 a historical view is an illustration, even when the site has modern survey data.
+Each lake's outer radius is its `lake_radius_m` in the catalogue.
+
+Kīlauea's and Ambrym's lakes show at no stop today: they lay between the 1991 and Present
+stops, and filled too few years of either one's decade (Kīlauea five of 2016–2026, Ambrym
+two). They stay in the catalogue for a stop that may fall in their time.
 
 | Site | Approximate model diameter | Reference for scale |
 | --- | ---: | --- |

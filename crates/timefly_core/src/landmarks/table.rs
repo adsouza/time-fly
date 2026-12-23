@@ -475,7 +475,7 @@ impl Entry {
         }
         let expected_tier = if detailed_rank(self.rank) { 1 } else { 2 };
         if self.tier != expected_tier {
-            return Err("tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)");
+            return Err("tier must be 1 for ranks 1-83 and 96-103 and 2 otherwise (ruling L1)");
         }
         Ok(())
     }

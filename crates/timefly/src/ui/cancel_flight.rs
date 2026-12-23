@@ -6,9 +6,10 @@ use bevy::input_focus::InputFocusSystems;
 use bevy::prelude::*;
 
 use super::OpenScreens;
-use super::copyable::{EscapeTaken, MessageFocus, record_escape_taken};
+use super::copyable::{EscapeTaken, record_escape_taken};
 use super::credits::CREDITS_KEY;
 use crate::flight_input::LEAVE_KEY;
+use crate::scene::MessageFocus;
 use crate::session::snapshot::ShotRestore;
 
 pub struct CancelFlightPlugin;
