@@ -54,6 +54,10 @@ struct TerrainParams {
     // terrain/view.rs, see `fog_position`); w: the first shadow cascade's far bound (m), which
     // tells the prepass which cascade it draws (`terrain_prepass.wesl`, M4 Task 5).
     shading: vec4<f32>,
+    // What the bed is made of while the camera is under water (`bed.wesl`).
+    bed_shallow: vec4<f32>,
+    bed_deep: vec4<f32>,
+    bed_depths: vec4<f32>,
 }
 
 struct TerrainLook {

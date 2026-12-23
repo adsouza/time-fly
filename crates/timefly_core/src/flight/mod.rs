@@ -3,6 +3,7 @@
 //! (pure logic).
 
 pub mod altitudes;
+pub mod bed;
 pub mod chase;
 pub mod cloud;
 pub mod dive;

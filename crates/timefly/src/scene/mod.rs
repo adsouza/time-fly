@@ -132,6 +132,8 @@ pub const DAYLIGHT_SHADER: Handle<Shader> = uuid_handle!("b3a4e0d2-5a0c-4a52-9f0
 /// Adds the shared daylight module (`daylight.wesl`), which every material with a shade floor
 /// imports. Idempotent, like [`add_noise_shader`].
 pub fn add_daylight_shader(shaders: &mut Assets<Shader>) {
+    // It imports the shared noise.
+    add_noise_shader(shaders);
     let daylight = Shader::from_wesl(
         include_str!("../../assets/shaders/daylight.wesl"),
         "embedded://timefly/daylight.wesl",

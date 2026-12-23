@@ -64,7 +64,7 @@ use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, drawn_ground_m, sel
 use tracing::instrument;
 
 use crate::application::flight::FlyEye;
-use crate::application::view::DrawnRegion;
+use crate::application::view::{BedHere, DrawnRegion};
 pub use crate::application::view::{RegionViewSystems, TerrainSceneSystems, TerrainSettings};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::ActiveRegion;
@@ -1246,6 +1246,7 @@ fn update_patches(
     rail_cuts: Option<Res<TerrainRailCuts>>,
     mut changes: Option<ResMut<ground_tiles::GroundChanges>>,
     mut parts: Option<ResMut<patch_upload::ChangedParts>>,
+    bed: Option<Res<BedHere>>,
 ) {
     let fly = fly.spot();
     let Some(mut scene) = scene else {
@@ -1272,7 +1273,8 @@ fn update_patches(
         .with_ground(ground_m as f32)
         .with_wireframe(settings.wireframe)
         .with_fog(&fly_view_ranges(fly.as_ref()))
-        .with_noise_reduction(noise_quality.reduction());
+        .with_noise_reduction(noise_quality.reduction())
+        .with_bed(bed.as_ref().and_then(|b| b.0.as_ref()));
     let header_changed = cached.header != Some(params);
     let visibility_changed = cached.visible != Some(settings.visible);
     let clearings_version = clearings.as_ref().map_or(0, |c| c.version);

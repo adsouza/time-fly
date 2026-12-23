@@ -178,6 +178,7 @@ WRITERS = {
     # The dive under the water and back, stepped before the fly's own step.
     "DiveState": {"fly_camera/swim.rs"},
     # The sea ice as drawn, which the dive keeps clear of.
+    "BedHere": {"underwater/bed.rs"},
     "IceFloes": {"boulders/ice.rs"},
     "GlobeFlightState": {"application/placement.rs", "globe_flight.rs"},
     # Navigation owns its state; the slider sends `TimeSelectionRequested`.
