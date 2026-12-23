@@ -2553,6 +2553,9 @@ mod harbour_tests {
             ("St Vladimir's Cathedral, Chersonese", 44.612107, 33.493309),
             // The coast mask drew the quays of George Town as sea.
             ("Khoo Kongsi, George Town", 5.4144, 100.3374),
+            // The coast mask had no Kulangsu, and drew Xiamen's west side as sea.
+            ("the Bagua Mansion, Kulangsu", 24.45013, 118.06323),
+            ("Xiamen's old waterfront", 24.4550, 118.0850),
         ];
         for (name, lat, lon) in land {
             assert!(

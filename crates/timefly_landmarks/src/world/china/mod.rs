@@ -1,7 +1,8 @@
 //! China's cave temples and holy mountains: painted caves in a desert cliff, Buddhas as tall as
 //! houses, the oldest halls and pagodas still standing, a tower that measured the year, and a
 //! weir that has watered a plain since before there was an emperor. Then its palaces and tombs,
-//! from a cave with the ash of the first fires to a pagoda with moving stairs.
+//! from a cave with the ash of the first fires to a pagoda with moving stairs. Its old towns are in
+//! `south`.
 use super::greek::TIMBER;
 use super::greek::order::spread;
 use super::*;
@@ -17,6 +18,7 @@ mod longmen;
 mod mogao;
 mod peking_man;
 mod putuo;
+mod south;
 mod summit;
 mod tower;
 mod weir;
@@ -47,7 +49,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "tomb-of-the-general" => general::tomb(s),
         "peking-man-cave" => peking_man::dragon_bone_hill(s),
         "leifeng-pagoda" => leifeng::pagoda(s),
-        _ => return None,
+        _ => south::build(s, id)?,
     }
     s.m.one_finish_a_colour();
     Some(())
@@ -68,10 +70,10 @@ const LOW: f32 = 0.66;
 
 /// What a timber hall is made of.
 #[derive(Clone, Copy)]
-struct Look {
-    post: Colour,
-    wall: Colour,
-    tile: Colour,
+pub(super) struct Look {
+    pub(super) post: Colour,
+    pub(super) wall: Colour,
+    pub(super) tile: Colour,
 }
 
 /// The painted halls most temples have had since the Ming.
@@ -82,7 +84,7 @@ const TEMPLE: Look = Look {
 };
 
 /// 0 at `a`, 1 at `b`, with no corner at either.
-fn eased(a: f32, b: f32, x: f32) -> f32 {
+pub(super) fn eased(a: f32, b: f32, x: f32) -> f32 {
     let t = ((x - a) / (b - a)).clamp(0., 1.);
     t * t * (3. - 2. * t)
 }
@@ -90,7 +92,14 @@ fn eased(a: f32, b: f32, x: f32) -> f32 {
 impl Site<'_> {
     /// A hipped roof that sags like cloth and turns up at its corners: `half` its eaves' half
     /// sizes, `ridge` the half length of its ridge along `x` (0 for a pyramid).
-    fn swept_roof(&mut self, c: Colour, p: Vec2, half: Vec2, ridge: f32, [eaves, rise]: [f32; 2]) {
+    pub(super) fn swept_roof(
+        &mut self,
+        c: Colour,
+        p: Vec2,
+        half: Vec2,
+        ridge: f32,
+        [eaves, rise]: [f32; 2],
+    ) {
         let (rows, cols) = (self.steps(5, 3, 2), self.steps(8, 4, 2));
         let lift = 0.09 * half.min_element() + 0.12;
         let top = Vec2::new(ridge, 0.);
@@ -142,7 +151,7 @@ impl Site<'_> {
     }
 
     /// The ridge of a roof `half` long each way, with a horned beast's tail at either end.
-    fn ridge(&mut self, c: Colour, p: Vec2, half: f32, y: f32, size: f32) {
+    pub(super) fn ridge(&mut self, c: Colour, p: Vec2, half: f32, y: f32, size: f32) {
         self.block(
             c,
             [p.x, p.y, 2. * half, 0.6 * size],
@@ -163,7 +172,14 @@ impl Site<'_> {
 
     /// A timber hall over `[x, z, l, w]`, its front to `+z`: `bays` across, posts to `tall`, then
     /// brackets as deep as a third of that, then the roof. Its middle door stands open.
-    fn hall(&mut self, look: Look, [x, z, l, w]: [f32; 4], lo: f32, bays: usize, size: [f32; 2]) {
+    pub(super) fn hall(
+        &mut self,
+        look: Look,
+        [x, z, l, w]: [f32; 4],
+        lo: f32,
+        bays: usize,
+        size: [f32; 2],
+    ) {
         let [tall, rise] = size;
         let top = lo + tall;
         let bay = l / bays as f32;
@@ -271,7 +287,7 @@ impl Site<'_> {
     }
 
     /// An old pine: a leaning trunk, and flat shelves of needles.
-    fn old_pine(&mut self, p: Vec2, lo: f32, h: f32, seed: usize) {
+    pub(super) fn old_pine(&mut self, p: Vec2, lo: f32, h: f32, seed: usize) {
         let n = self.steps(7, 5, 4);
         self.post(BARK, p, &[(0.04 * h, lo), (0.02 * h, lo + 0.85 * h)], n);
         for k in 0..self.steps(4, 3, 2) {
@@ -285,7 +301,7 @@ impl Site<'_> {
 
     /// `n` pines `[low, high]` tall over `half`, where `lo` gives them ground. The highest stands
     /// at every distance.
-    fn pines(
+    pub(super) fn pines(
         &mut self,
         half: Vec2,
         n: usize,
