@@ -6,7 +6,7 @@ script marks the cells of a 0.1 degree grid by the years their centre lay
 inside one of the empire's polities, merges touching ranges, and run-length
 encodes the grid row by row.
 
-    python3 tools/dev/bake_empires.py cliopatria.geojson \
+    python3 tools/bakers/bake_empires.py cliopatria.geojson \
         data/culture/political/empires.json
 
 Get cliopatria.geojson from cliopatria.geojson.zip at

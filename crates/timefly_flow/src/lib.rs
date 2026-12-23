@@ -113,6 +113,8 @@ pub enum RestoreStage {
     Requested,
     Placed,
     GaveUp,
+    /// The player called the flight off.
+    Cancelled,
 }
 pub const RESTORE_GIVE_UP_S: f64 = 120.0;
 
@@ -123,6 +125,8 @@ pub enum RestoreAction {
     PlaceGlobe,
     PlaceRegion,
     GiveUp,
+    /// Stop where the flight has got to, over the globe.
+    Cancel,
 }
 
 #[derive(Default, Copy, Clone, Debug, Serialize, Deserialize)]
@@ -133,6 +137,8 @@ pub struct Observation {
     pub entered: bool,
     pub flying: bool,
     pub failed: bool,
+    /// The player asked to stop, before the region was in.
+    pub cancelled: bool,
     pub waited_s: f64,
 }
 
@@ -146,6 +152,7 @@ pub fn restore_step(stage: RestoreStage, input: Observation) -> RestoreAction {
                 PlaceGlobe
             }
         }
+        RestoreStage::Requested if input.cancelled => Cancel,
         RestoreStage::Requested if input.failed => GiveUp,
         RestoreStage::Requested if input.entered && input.flying => PlaceRegion,
         RestoreStage::Requested if input.waited_s > RESTORE_GIVE_UP_S => GiveUp,
@@ -213,6 +220,7 @@ impl RestoreAction {
             Self::RequestRegion => RestoreStage::Requested,
             Self::PlaceGlobe | Self::PlaceRegion => RestoreStage::Placed,
             Self::GiveUp => RestoreStage::GaveUp,
+            Self::Cancel => RestoreStage::Cancelled,
         }
     }
 }

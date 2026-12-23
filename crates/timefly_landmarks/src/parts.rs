@@ -5,6 +5,53 @@ use crate::prelude::*;
 
 use crate::geometry::Builder;
 
+/// A hash of `k` under `seed` in `[0, 1)`.
+pub(super) fn unit(seed: u32, k: u32) -> f32 {
+    let mut h = seed.wrapping_mul(0x9E37_79B9) ^ k.wrapping_mul(0x85EB_CA6B);
+    h ^= h >> 15;
+    h = h.wrapping_mul(0x2C1B_3C6D);
+    h ^= h >> 12;
+    (h & 0x00FF_FFFF) as f32 / 16_777_216.0
+}
+
+/// Another hash of `k` under `seed` in `[0, 1)`: the park's and Machu Picchu's, whose trees and
+/// walls stand where it put them.
+pub(super) fn unit_of(seed: u32, k: u32) -> f32 {
+    let mut h = seed ^ k.wrapping_mul(0x9E37_79B9);
+    h ^= h >> 16;
+    h = h.wrapping_mul(0x7feb_352d);
+    h ^= h >> 15;
+    h = h.wrapping_mul(0x846c_a68b);
+    h ^= h >> 16;
+    (h >> 8) as f32 / 16_777_216.0
+}
+
+/// A tree's crown: an octahedron of radius `r` at `c`, `tall` times as high as it is wide.
+pub(super) fn crown(b: &mut Builder, c: Vec3, r: f32, tall: f32) {
+    let h = tall * r;
+    let p = [
+        c + Vec3::new(r, 0.0, 0.0),
+        c + Vec3::new(0.0, 0.0, r),
+        c + Vec3::new(-r, 0.0, 0.0),
+        c + Vec3::new(0.0, 0.0, -r),
+        c + Vec3::new(0.0, h, 0.0),
+        c + Vec3::new(0.0, -h, 0.0),
+    ];
+    b.add(
+        &p,
+        &[
+            [0, 4, 1],
+            [1, 4, 2],
+            [2, 4, 3],
+            [3, 4, 0],
+            [0, 1, 5],
+            [1, 2, 5],
+            [2, 3, 5],
+            [3, 0, 5],
+        ],
+    );
+}
+
 /// A convex polygon facing `out`, whichever way its points run and though some of them coincide.
 pub(super) fn face(b: &mut Builder, pts: &[Vec3], out: Vec3) {
     let n: Vec3 = pts[1..]
@@ -146,6 +193,88 @@ pub(super) fn prism(b: &mut Builder, outline: &[Vec2], y0: f32, y1: f32, bottom:
     }
 }
 
+/// The most rows an outline is cut into for its boxes, the least depth (m) of one, and the
+/// difference (m) in where neighbouring rows begin and end that still makes one box of them.
+const OUTLINE_ROWS: f32 = 32.0;
+const OUTLINE_ROW_M: f32 = 5.0;
+const OUTLINE_SLACK_M: f32 = 2.5;
+
+/// Whether `p` lies inside `ring`.
+pub(crate) fn within(ring: &[Vec2], p: Vec2) -> bool {
+    let n = ring.len();
+    let mut inside = false;
+    for i in 0..n {
+        let (a, b) = (ring[i], ring[(i + n - 1) % n]);
+        if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y) {
+            inside = !inside;
+        }
+    }
+    inside
+}
+
+/// Boxes that fill `ring` from `bottom` to `top` and leave its courts and bays open: rows along
+/// its longest side, those that begin and end alike joined. A rectangle at any bearing is one box.
+pub(super) fn outline_colliders(
+    m: &mut super::models::Model,
+    ring: &[Vec2],
+    bottom: f32,
+    top: f32,
+) {
+    let sides = ring.iter().zip(ring.iter().cycle().skip(1));
+    let along = sides
+        .map(|(&a, &b)| b - a)
+        .max_by(|a, b| a.length_squared().total_cmp(&b.length_squared()))
+        .unwrap_or(Vec2::X)
+        .normalize_or(Vec2::X);
+    let back = Vec2::new(along.x, -along.y);
+    let turned: Vec<Vec2> = ring.iter().map(|p| back.rotate(*p)).collect();
+    let min = turned.iter().map(|p| p.y).fold(f32::INFINITY, f32::min);
+    let max = turned.iter().map(|p| p.y).fold(f32::NEG_INFINITY, f32::max);
+    let rows = ((max - min) / OUTLINE_ROW_M)
+        .ceil()
+        .clamp(1.0, OUTLINE_ROWS);
+    let depth = (max - min) / rows;
+    // Each run of rows alike: its first and past-last row, and where each of its boxes lies.
+    let mut runs: Vec<(usize, usize, Vec<[f32; 2]>)> = Vec::new();
+    for row in 0..rows as usize {
+        let cuts = row_cuts(&turned, min + (row as f32 + 0.5) * depth);
+        if let Some((_, end, spans)) = runs.last_mut()
+            && spans.len() == cuts.len()
+            && spans.iter().zip(&cuts).all(|(a, b)| {
+                (a[0] - b[0]).abs() <= OUTLINE_SLACK_M && (a[1] - b[1]).abs() <= OUTLINE_SLACK_M
+            })
+        {
+            *end = row + 1;
+            continue;
+        }
+        runs.push((row, row + 1, cuts));
+    }
+    for (start, end, spans) in runs {
+        let z = min + (start + end) as f32 / 2.0 * depth;
+        for [lo, hi] in spans {
+            let c = along.rotate(Vec2::new((lo + hi) / 2.0, z));
+            m.colliders.push(super::models::Collider {
+                // The model's +x toward +z is negative yaw about Bevy's +Y.
+                yaw: -along.to_angle(),
+                centre: Vec3::new(c.x, (bottom + top) / 2.0, c.y),
+                half: Vec3::new(hi - lo, top - bottom, (end - start) as f32 * depth) / 2.0,
+            });
+        }
+    }
+}
+
+/// Where the row at `z` runs inside `ring`: each stretch's two ends along x.
+fn row_cuts(ring: &[Vec2], z: f32) -> Vec<[f32; 2]> {
+    let mut cuts = Vec::new();
+    for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+        if (a.y > z) != (b.y > z) {
+            cuts.push(a.x + (b.x - a.x) * ((z - a.y) / (b.y - a.y)));
+        }
+    }
+    cuts.sort_by(f32::total_cmp);
+    cuts.as_chunks::<2>().0.to_vec()
+}
+
 /// Boxes follow the polygon's intersections with a row, preserving space at its corners.
 pub(super) fn prism_colliders(m: &mut super::models::Model, ring: &[Vec2], bottom: f32, top: f32) {
     prism_colliders_in_rows(m, ring, bottom, top, 8);
@@ -163,17 +292,30 @@ pub(super) fn prism_colliders_in_rows(
     let depth = (max - min) / rows as f32;
     for row in 0..rows {
         let z = min + (row as f32 + 0.5) * depth;
-        let mut cuts = Vec::new();
-        for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
-            if (a.y > z) != (b.y > z) {
-                cuts.push(a.x + (b.x - a.x) * ((z - a.y) / (b.y - a.y)));
-            }
-        }
-        cuts.sort_by(f32::total_cmp);
-        for &[lo, hi] in cuts.as_chunks::<2>().0 {
+        for [lo, hi] in row_cuts(ring, z) {
             m.collide(
                 Vec3::new((lo + hi) * 0.5, (bottom + top) * 0.5, z),
                 Vec3::new(hi - lo, top - bottom, depth),
+            );
+        }
+    }
+}
+
+/// Boxes that fill a round solid about the vertical through `c`, from a profile of
+/// `(radius, height)` pairs climbing from its foot.
+pub(super) fn round_colliders(m: &mut super::models::Model, c: Vec2, profile: &[(f32, f32)]) {
+    for band in profile.windows(2) {
+        let [(a, lo), (b, hi)] = [band[0], band[1]];
+        if hi <= lo {
+            continue;
+        }
+        let r = (a + b) * 0.5;
+        for strip in 0..5 {
+            let offset = (strip as f32 - 2.) * 0.4 * r;
+            let half = (r * r - offset * offset).max(0.).sqrt();
+            m.collide(
+                Vec3::new(c.x + offset, (hi + lo) * 0.5, c.y),
+                Vec3::new(0.4 * r, hi - lo, 2. * half),
             );
         }
     }

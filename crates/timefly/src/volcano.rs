@@ -6,6 +6,7 @@ use crate::application::flight::FlyEye;
 use crate::fly_camera::FlySystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
+use crate::spotting::Spottable;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     asset::RenderAssetUsages, camera::visibility::RenderLayers, light::NotShadowCaster,
@@ -13,6 +14,7 @@ use bevy::{
 };
 use std::sync::{Arc, Weak};
 use timefly_core::{
+    discoveries::{Find, kinds::Phenomenon},
     region::{
         grid::{RegionGrid, RegionSpec},
         volcano::{ActiveVent, ActivityKind, activity},
@@ -59,6 +61,13 @@ struct Spray {
     range_m: f64,
     period_s: f32,
     elapsed_s: f32,
+    /// Whether the fly was in range on the last update, and whether it had just come in.
+    near: bool,
+    arrived: bool,
+    /// What it counts as while it is drawn, if it is something to see by itself.
+    shows: Option<Spottable>,
+    /// The mesh while the cycle has something to draw: nothing during a quiet interval, nor in
+    /// a burst's first moments.
     drawing: Option<(Entity, Handle<Mesh>)>,
 }
 
@@ -69,16 +78,22 @@ impl Spray {
             range_m,
             period_s,
             elapsed_s: 0.,
+            near: false,
+            arrived: false,
+            shows: None,
             drawing: None,
         }
     }
 
     /// Whether the cycle passed `mark_s` (seconds into it) on the last update, while the fly
-    /// was in range: `before_s` is the cycle time before that update.
+    /// was in range: `before_s` is the cycle time before that update. A cycle starts as the fly
+    /// arrives, so a mark at its very start passes then.
     fn passed(&self, before_s: f32, mark_s: f32) -> bool {
         let (after, mark) = (self.elapsed_s, mark_s.rem_euclid(self.period_s));
-        self.drawing.is_some()
-            && if after >= before_s {
+        self.near
+            && if self.arrived {
+                mark <= after
+            } else if after >= before_s {
                 before_s < mark && mark <= after
             } else {
                 mark > before_s || mark <= after
@@ -105,9 +120,11 @@ impl Spray {
             .filter(|d| d.length_squared() < self.range_m * self.range_m)
         else {
             self.elapsed_s = 0.;
+            (self.near, self.arrived) = (false, false);
             self.remove(commands);
             return;
         };
+        self.arrived = !std::mem::replace(&mut self.near, true);
         let fade = (4. * (1. - offset.length() / self.range_m)).min(1.) as f32;
         self.elapsed_s = (self.elapsed_s + dt) % self.period_s;
         let Some(mesh) = build(self.elapsed_s, fade) else {
@@ -140,6 +157,9 @@ impl Spray {
                     anchor,
                 ))
                 .id();
+            if let Some(shows) = self.shows {
+                commands.entity(entity).insert(shows);
+            }
             self.drawing = Some((entity, handle));
         }
     }
@@ -492,7 +512,7 @@ struct VentLook {
 impl VentLook {
     fn of(v: &ActiveVent) -> VentLook {
         let sulfur = v.kind == ActivityKind::Sulfur;
-        let pool = v.lake_radius_m();
+        let pool = v.lake_radius_m;
         let lake = pool.is_some() || sulfur;
         VentLook {
             sulfur,
@@ -525,8 +545,20 @@ impl VentLook {
     }
 }
 
+impl VentLook {
+    /// What seeing the vent counts as: a lake or a flame down in its crater, a plume over it.
+    fn spottable(&self, v: &ActiveVent) -> Spottable {
+        let find = Find::phenomenon(Phenomenon::Vent(v.kind));
+        match self.pool {
+            Some(radius) => Spottable::flat(find, 2. * radius),
+            None if self.sulfur => Spottable::flat(find, 20.),
+            None => Spottable::new(find, plume_size(v.kind).0),
+        }
+    }
+}
+
 /// The steam over a landmark's works (Svartsengi's coolers and separators), drawn and heard as a
-/// fumarole's.
+/// fumarole's. It counts as no sighting: a power plant is no fumarole.
 fn works_steam(spec: RegionSpec) -> impl Iterator<Item = ActiveVent> {
     let rising = timefly_core::landmarks::steam(&spec);
     rising.into_iter().map(|(id, at)| ActiveVent {
@@ -536,6 +568,7 @@ fn works_steam(spec: RegionSpec) -> impl Iterator<Item = ActiveVent> {
         x: at.x,
         z: at.y,
         radius: 15.,
+        lake_radius_m: None,
     })
 }
 
@@ -548,9 +581,11 @@ fn spawn_vents(
     materials: &mut Assets<StandardMaterial>,
 ) -> Vec<Effect> {
     let mut active = activity(scene.grid.spec);
+    let natural = active.len();
     active.extend(works_steam(scene.grid.spec));
     let mut vents = Vec::new();
-    for v in drawn(&active).into_iter().map(|i| &active[i]) {
+    for i in drawn(&active) {
+        let v = &active[i];
         let look = VentLook::of(v);
         let bed = drawn_ground_m(&scene.grid, &scene.settings, v.x, v.z, 0);
         let point = DVec3::new(v.x, f64::from(bed) + 0.5, v.z);
@@ -583,6 +618,9 @@ fn spawn_vents(
                 },
             ))
             .id();
+        if i < natural {
+            commands.entity(entity).insert(look.spottable(v));
+        }
         let light = look.light.map(|(color, range)| {
             commands
                 .spawn((
@@ -708,6 +746,7 @@ fn volcano_fumaroles_stay_low_and_plumes_are_capped_nearest_first() {
         x,
         z: 0.,
         radius: 30.,
+        lake_radius_m: None,
     };
     let mut vents: Vec<_> = (0..12)
         .map(|i| vent(ActivityKind::Plume, 1000. * (12 - i) as f64))
@@ -776,6 +815,55 @@ mod tests {
             app.update();
         }
         assert_eq!(anchored(&mut app), 0);
+    }
+
+    /// Every burst of a fountain booms once, the first as the fly arrives included, at any
+    /// frame rate: until 2026-12-22 a boom needed fragments already in the air on the very
+    /// frame the burst began, so fast screens heard none.
+    #[test]
+    fn each_burst_booms_at_any_frame_rate() {
+        use crate::audio::{Cue, SoundAt};
+        use crate::fly_camera::FlyState;
+        use crate::terrain::tests::scene::{region, scene_app};
+        use bevy::time::TimeUpdateStrategy;
+        let stromboli = region(38.789, 15.213, 2026, |_, _| 900.);
+        let vents = activity(stromboli.spec);
+        let crater = vents.iter().find(|v| v.id == "stromboli").unwrap();
+        let near = DVec3::new(crater.x, 1300., crater.z);
+        // A boom's distinctive pitch tells it from the plume's own belches.
+        let booms = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Messages<SoundAt>>()
+                .drain()
+                .filter(|s| s.voice.cue == Cue::VolcanoBlast && s.at_m.y < 1050.)
+                .count()
+        };
+        let counts = [10, 30, 144].map(|fps| {
+            let mut app = scene_app(&stromboli);
+            app.init_resource::<FlyState>()
+                .init_resource::<Messages<SoundAt>>()
+                .insert_resource(TimeUpdateStrategy::ManualDuration(
+                    std::time::Duration::from_secs_f64(1. / f64::from(fps)),
+                ))
+                .add_systems(Update, sync);
+            app.update();
+            app.world_mut().resource_mut::<FlyState>().pos_m = near;
+            let first: usize = (0..2)
+                .map(|_| {
+                    app.update();
+                    booms(&mut app)
+                })
+                .sum();
+            assert_eq!(first, 1, "{fps} fps: the burst on arrival");
+            (0..60 * fps)
+                .map(|_| {
+                    app.update();
+                    booms(&mut app)
+                })
+                .sum::<usize>()
+        });
+        assert!(counts[0] >= 1, "{counts:?}");
+        assert!(counts.iter().all(|&n| n == counts[0]), "{counts:?}");
     }
 
     #[test]

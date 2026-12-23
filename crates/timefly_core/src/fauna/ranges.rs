@@ -260,7 +260,7 @@ mod tests {
             (Raptor, 20e6, 62., 27.),
             (Raptor, 10e6, -2., 35.),
             (BaldEagle, 125000., 29., -82.),
-            (BaldEagle, 10000., 60., -134.),
+            (BaldEagle, 12000., 60., -134.),
         ] {
             assert!(at(bird, since, lat, lon), "{bird:?} at {lat}, {lon}");
             assert!(
@@ -314,6 +314,93 @@ mod tests {
                 ..spot
             }));
         }
+    }
+
+    /// The koalas of Victoria's wet forests, whose climate is a temperate rainforest's.
+    #[test]
+    fn koalas_live_in_the_wet_forests_too() {
+        assert!(PerchedAnimal::Koala.occurs(Spot {
+            age: YearsBp(0.),
+            lat: -37.7,
+            lon: 145.7,
+            biome: BiomeClass::TemperateRainforest,
+            continent: Continent::Australia,
+            elevation: 300.,
+        }));
+    }
+
+    /// Between the 10,000 and 21,000-year snapshots the slider also stops at 11,085 and 11,995:
+    /// no animal shows before and after them in a place and is missing at them.
+    #[test]
+    fn no_animal_vanishes_and_returns_between_the_recent_stops() {
+        let stops = crate::deep_time::StopCatalog::shipped().stops();
+        let ages: Vec<YearsBp> = (stops.iter().map(|s| s.age))
+            .filter(|a| a.0 <= crate::fauna::RECENT_MAX_YEARS)
+            .collect();
+        assert!(
+            ages.iter()
+                .filter(|a| (10_001.0..20_999.0).contains(&a.0))
+                .count()
+                >= 2
+        );
+        fn gaps<K: PartialEq + std::fmt::Debug>(rows: &[Rule<K>], ages: &[YearsBp]) {
+            for animal in rows.iter().flat_map(|r| &r.animals) {
+                let own: Vec<_> = rows.iter().filter(|r| r.animals.contains(animal)).collect();
+                for area in own.iter().flat_map(|r| &r.areas) {
+                    let (lat, lon) = (
+                        0.5 * (area.lat[0] + area.lat[1]),
+                        0.5 * (area.lon[0] + area.lon[1]),
+                    );
+                    let there: Vec<bool> = ages
+                        .iter()
+                        .map(|&age| own.iter().any(|r| ranges::any(&r.areas, age, lat, lon)))
+                        .collect();
+                    let changes = there.windows(2).filter(|w| w[0] != w[1]).count();
+                    let ends =
+                        usize::from(*there.first().unwrap()) + usize::from(*there.last().unwrap());
+                    assert!(
+                        changes + ends <= 2,
+                        "{animal:?} at {lat}, {lon} comes and goes: {there:?}"
+                    );
+                }
+            }
+        }
+        gaps(&RANGES.perched, &ages);
+        gaps(&RANGES.modern, &ages);
+        gaps(&RANGES.cenozoic, &ages);
+    }
+
+    #[test]
+    fn ice_age_animals_keep_their_dates_at_the_stops_before_ten_thousand_years() {
+        use BiomeClass::*;
+        let held = |animal: Species, years: f64, lat: f64, lon: f64, biome| {
+            let spot = Spot {
+                age: YearsBp(years),
+                lat,
+                lon,
+                biome,
+                continent: crate::vegetation::continent::continent_of_present(lat, lon),
+                elevation: 300.,
+            };
+            (RANGES.cenozoic.iter().find(|r| r.holds(spot)))
+                .is_some_and(|r| r.animals.contains(&animal))
+        };
+        for years in [10_000., 11_085., 11_995.] {
+            // The plains' bison, and the last mammoths of the Siberian coast.
+            assert!(held(Species::Bison, years, 40., -100., Steppe), "{years}");
+            assert!(held(Species::Woolly, years, 73., 120., Tundra), "{years}");
+            // North America's mammoths and mastodons are gone.
+            assert!(!held(
+                Species::Mastodon,
+                years,
+                40.,
+                -80.,
+                TemperateBroadleaf
+            ));
+        }
+        // South America's ground sloths outlast them a little.
+        assert!(held(Species::GroundSloth, 11_995., -36., -61., Steppe));
+        assert!(!held(Species::GroundSloth, 11_085., -36., -61., Steppe));
     }
 
     #[test]

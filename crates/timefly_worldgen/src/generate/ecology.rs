@@ -234,7 +234,18 @@ impl EcologyPass {
     /// A wide source can win again beyond a narrower source, where propagating only
     /// the local winner would lose it. Visit its finite band using the sweep's metric.
     /// Minimum-width sources cannot regain a lead along a path after losing it.
-    fn seed_band(&mut self, r: usize, c: usize, d0: u32, band: u32, level: f32) {
+    ///
+    /// `beside(dr, dc)` is the source next to it there, if it is one: the texels on a side whose
+    /// neighbour wins them all ([`Self::outdone`]) are left to it. A river's texel thus seeds
+    /// little more than the line across its river, where every one seeding its whole disc (81
+    /// texels wide) took a row of a wide river 15 ms.
+    fn seed_band(
+        &mut self,
+        (r, c): (usize, usize),
+        (d0, band): (u32, u32),
+        level: f32,
+        beside: impl Fn(isize, isize) -> Option<(u32, u32)>,
+    ) {
         let n = self.res as usize;
         self.relax_reach(r * n + c, d0, band, level);
         if band <= (2.0 * RIPARIAN_MIN_BAND_M * UNITS_PER_M) as u32 || d0 >= band {
@@ -244,9 +255,24 @@ impl EcologyPass {
             .checked_div(self.straight)
             .map_or(n, |v| v as usize)
             .min(n);
+        // One step nearer along a row or a column is worth at least a diagonal step less a
+        // straight one; one nearer along both, a diagonal step.
+        let (across, corner) = (self.diagonal - self.straight, self.diagonal);
+        let lost = |dr: isize, dc: isize| {
+            let gain = if dr != 0 && dc != 0 { corner } else { across };
+            beside(dr, dc).is_some_and(|other| Self::outdone((d0, band), other, gain))
+        };
+        let sides = [-1isize, 0, 1].map(|dr| [-1isize, 1].map(|dc| lost(0, dc) || lost(dr, dc)));
+        let (above, below) = (lost(-1, 0), lost(1, 0));
         for row in r.saturating_sub(radius)..=(r + radius).min(n - 1) {
+            if (row < r && above) || (row > r && below) {
+                continue;
+            }
             let dy = r.abs_diff(row) as u64;
-            for col in c.saturating_sub(radius)..=(c + radius).min(n - 1) {
+            let [west, east] = sides[1 + usize::from(row > r) - usize::from(row < r)];
+            let from = if west { c } else { c.saturating_sub(radius) };
+            let to = if east { c } else { (c + radius).min(n - 1) };
+            for col in from..=to {
                 let dx = c.abs_diff(col) as u64;
                 let distance = u64::from(d0)
                     + dx.min(dy) * u64::from(self.diagonal)
@@ -256,6 +282,15 @@ impl EcologyPass {
                 }
             }
         }
+    }
+
+    /// Whether the source `(d0, band)` (cm) loses every texel of its band that lies at least
+    /// `gain` (cm) nearer to `other`: that one's normalised distance is less at all of them. With
+    /// `e` the gain less what `other` starts behind, a texel `d` away has `(d − e) / band₂` against
+    /// `d / band`, and `d < band`, so `band₂ > band − e` is enough.
+    fn outdone((d0, band): (u32, u32), other: (u32, u32), gain: u32) -> bool {
+        let e = i64::from(gain) + i64::from(d0) - i64::from(other.0);
+        e > 0 && i64::from(other.1) > i64::from(band) - e
     }
 
     /// Relaxes texel `i` from its neighbour `j`, a step of `w` away, in both transforms.
@@ -281,11 +316,14 @@ impl EcologyPass {
         for c in 0..n {
             let i = r * n + c;
             if let Some(src) = source(field, i) {
-                let d0 = (src.d0_m * UNITS_PER_M).round() as u32;
-                self.relax(i, d0);
-                if let Some(band_m) = src.band_m {
-                    let band = (band_m * UNITS_PER_M).round() as u32;
-                    self.seed_band(r, c, d0, band, field.water_level_m()[i]);
+                self.relax(i, src.d0());
+                if let Some(label) = src.label() {
+                    let beside = |dr: isize, dc: isize| {
+                        let row = r.checked_add_signed(dr).filter(|&row| row < n)?;
+                        let col = c.checked_add_signed(dc).filter(|&col| col < n)?;
+                        source(field, row * n + col)?.label()
+                    };
+                    self.seed_band((r, c), label, field.water_level_m()[i], beside);
                 }
             }
         }
@@ -549,6 +587,19 @@ struct Source {
     d0_m: f64,
     /// Its floodplain band `B` (m), `None` for the sea (ruling R3-1).
     band_m: Option<f64>,
+}
+
+impl Source {
+    /// Its distance to the water's edge (cm).
+    fn d0(&self) -> u32 {
+        (self.d0_m * UNITS_PER_M).round() as u32
+    }
+
+    /// Its riparian label, distance and band (cm); `None` for the sea.
+    fn label(&self) -> Option<(u32, u32)> {
+        let band_m = self.band_m?;
+        Some((self.d0(), (band_m * UNITS_PER_M).round() as u32))
+    }
 }
 
 /// Texel `i`'s water source, if it is one.
@@ -964,6 +1015,54 @@ mod tests {
 
     /// Where two rivers' banks are equally near, the wider river's band applies, whichever side
     /// it is on (the sweeps bring the west river first, the east one later).
+    /// The sides a source leaves to its neighbours are ones they win: with and without them the
+    /// labels are the same bits, over winding rivers of changing width, forks and a lake.
+    #[test]
+    fn a_source_leaves_its_neighbours_only_what_they_win() {
+        let n = 129usize;
+        let size_m = 293.0 * (n - 1) as f64;
+        let field = Field::dry(n as u32, size_m, vec![0.0; n * n], vec![[0; 4]; n * n]);
+        for seed in 0..24u32 {
+            let turn = f64::from(seed) * 0.26;
+            let wide = [80.0, 290.0, 330.0, 600.0][seed as usize % 4];
+            let mut sources = std::collections::BTreeMap::new();
+            for arm in 0..2 {
+                let (mut x, mut z) = (64.0f64, 64.0f64);
+                for k in 0..400 {
+                    let s = f64::from(k);
+                    let way = turn + 2.4 * f64::from(arm) + 0.7 * (0.05 * s).sin();
+                    x += 0.3 * way.cos();
+                    z += 0.3 * way.sin();
+                    let (c, r) = (x.round(), z.round());
+                    if !(0.0..n as f64).contains(&c) || !(0.0..n as f64).contains(&r) {
+                        break;
+                    }
+                    let width = wide * (1.0 + 0.3 * (0.03 * s).sin()) + 9.0 * (1.9 * s).sin();
+                    let band = (40.0 * width).clamp(600.0, 12_000.0);
+                    let off = (293.0 * (x - c).hypot(z - r) - width / 2.0).max(0.0);
+                    let label = ((off * 100.0).round() as u32, (band * 100.0).round() as u32);
+                    sources.insert((r as usize, c as usize), (label, 50.0 - 0.1 * s as f32));
+                }
+            }
+            for r in 20..26 {
+                for c in 90..99 {
+                    sources.insert((r, c), ((0, 60_000), 7.0));
+                }
+            }
+            let seeded = |pruned: bool| {
+                let mut pass = EcologyPass::new(&field);
+                for (&at, &(label, level)) in &sources {
+                    pass.seed_band(at, label, level, |dr, dc| {
+                        let near = (at.0.checked_add_signed(dr)?, at.1.checked_add_signed(dc)?);
+                        sources.get(&near).filter(|_| pruned).map(|s| s.0)
+                    });
+                }
+                (pass.reach, pass.band, pass.level)
+            };
+            assert!(seeded(true) == seeded(false), "seed {seed}");
+        }
+    }
+
     #[test]
     fn ties_go_to_the_wider_river() {
         // A 20 m river centred at x = −960 m and a 100 m one at x = +1,000 m: both banks are
@@ -1218,7 +1317,7 @@ mod tests {
     /// The web's slice bound (fix round 1, finding 5): the longest step of 16 rows (the shell's
     /// `WEB_ECOLOGY_ROWS`) over a full-resolution inner field (1,025-texel rows) with a river, a
     /// lake and the sea, per phase. Timing only; run it optimised:
-    /// `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p timefly_core --lib -- --ignored ecology_strip_timing --nocapture`.
+    /// `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p timefly_worldgen --lib -- --ignored ecology_strip_timing --nocapture`.
     #[test]
     #[ignore = "timing; run optimised with --nocapture"]
     fn ecology_strip_timing() {

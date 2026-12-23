@@ -5,7 +5,6 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use bevy::asset::LoadState;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
@@ -40,12 +39,12 @@ use super::{
     RegionOutcome, RegionProvenance, RegionResult, RequestId, TileFallback, TileFallbacks,
 };
 use crate::application::ReplayTrace;
-use crate::asset_retry::{AssetRetry, retryable_manifest_error};
+use crate::asset_retry::{AssetRetry, LoadStep, WaitedLoad, load_step, retryable_manifest_error};
 use crate::clock::LoadClock;
 #[cfg(test)]
 use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, advance_load_clock};
 use crate::data::{GlobeData, describe_load_error};
-use crate::grid_load::{GridLoad, load_checked, load_timed_out, load_timeout_s};
+use crate::grid_load::{GridLoad, classify_grid_load_error, load_checked, load_timeout_s};
 use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
 use crate::landuse::{LandUseGate, LandUseWait};
@@ -56,6 +55,9 @@ use timefly_flow::{ClimateStep, Fallback, Input, climate_step};
 // ---- The job's policy: pure decisions over what its systems gather each frame. ----
 
 use timefly_flow::{Announce, Finish, TileLoad, TileStep, finish_step};
+
+/// The step for a tile that never failed, by its times alone.
+#[cfg(test)]
 pub(crate) fn tile_step(
     purpose: RequestPurpose,
     load: TileLoad,
@@ -63,7 +65,8 @@ pub(crate) fn tile_step(
     bytes: u64,
     now_s: f64,
 ) -> TileStep {
-    timefly_flow::decide_tile(purpose, load, load_timed_out(started_s, now_s, Some(bytes)))
+    let late = crate::grid_load::load_timed_out(started_s, now_s, Some(bytes));
+    timefly_flow::decide_tile(purpose, load, late)
 }
 
 /// A load in flight: its handle and when it started ([`LoadClock`] seconds).
@@ -152,8 +155,9 @@ struct PendingTile {
     key: (u8, u8),
     path: String,
     bytes: u64,
+    settings: crate::grid_load::CpuGridSettings,
     handle: Handle<CpuGrid>,
-    started_s: f64,
+    load: WaitedLoad,
 }
 
 enum Running {
@@ -646,8 +650,8 @@ pub(super) fn poll_tile_manifest(
     let ManifestState::Loading(Loading { handle, started_s }) = &index.manifest else {
         return;
     };
-    index.manifest = match server.load_state(handle) {
-        LoadState::Loaded => match manifests.remove(handle) {
+    index.manifest = match load_step(&server, handle, *started_s, clock.elapsed_s, None) {
+        LoadStep::Loaded => match manifests.remove(handle) {
             Some(manifest) => {
                 debug!(
                     tiles = manifest.tiles.len(),
@@ -666,7 +670,7 @@ pub(super) fn poll_tile_manifest(
                 ManifestState::Failed
             }
         },
-        LoadState::Failed(e) => {
+        LoadStep::Failed(e) => {
             index.manifest_retry.record(
                 retryable_manifest_error(&e, |cause| {
                     matches!(cause, super::tiles::TileManifestError::Io(_))
@@ -678,12 +682,12 @@ pub(super) fn poll_tile_manifest(
             });
             ManifestState::Failed
         }
-        _ if load_timed_out(*started_s, clock.elapsed_s, None) => {
+        LoadStep::TimedOut(_) => {
             index.manifest_retry.record(true, clock.elapsed_s);
             fallbacks.write(RegionDataFallback::ManifestTimedOut);
             ManifestState::Failed
         }
-        _ => return,
+        LoadStep::Waiting => return,
     };
 }
 
@@ -789,12 +793,13 @@ fn fail(
 fn queue_tiles(
     server: &AssetServer,
     index: &TileIndex,
-    cache: &TileCache,
+    cache: &mut TileCache,
     tiles: &[(u8, u8)],
     now_s: f64,
     fallbacks: &mut TileFallbacks,
     commands: &mut Commands,
 ) -> Vec<PendingTile> {
+    cache.touch(tiles);
     let mut pending = Vec::new();
     let Some(manifest) = index.manifest() else {
         fallbacks.extend(
@@ -815,8 +820,9 @@ fn queue_tiles(
                 key: (row, col),
                 handle: load_checked(server, &path, entry.settings()),
                 path,
+                settings: entry.settings(),
                 bytes: entry.bytes,
-                started_s: now_s,
+                load: WaitedLoad::new(now_s, Some(entry.bytes)),
             }),
             None => {
                 fallbacks.insert((row, col), TileFallback::Unlisted);
@@ -836,7 +842,7 @@ pub(super) fn advance_frames(
     mut frame_cache: ResMut<FrameCache>,
     globe: Option<Res<GlobeData>>,
     index: Res<TileIndex>,
-    cache: Res<TileCache>,
+    mut cache: ResMut<TileCache>,
     mut next: ResMut<NextState<RegionState>>,
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
     clock: Res<LoadClock>,
@@ -902,7 +908,7 @@ pub(super) fn advance_frames(
     let pending = queue_tiles(
         &server,
         &index,
-        &cache,
+        &mut cache,
         &needed,
         now_s,
         &mut tile_fallbacks,
@@ -954,17 +960,14 @@ impl ReceiveTileError {
 #[instrument(level = "debug", skip_all, fields(path = %tile.path), err)]
 fn receive_tile(
     tile: &PendingTile,
-    state: LoadState,
-    timed_out: bool,
+    state: LoadStep,
     grids: &mut Assets<CpuGrid>,
     cache: &mut TileCache,
     needed: &[(u8, u8)],
 ) -> Result<(), ReceiveTileError> {
-    if timed_out {
-        return Err(ReceiveTileError::TimedOut(load_timeout_s(Some(tile.bytes))));
-    }
     match state {
-        LoadState::Loaded => {
+        LoadStep::TimedOut(limit_s) => Err(ReceiveTileError::TimedOut(limit_s)),
+        LoadStep::Loaded => {
             match take_grid(grids, &tile.handle) {
                 Some(grid) => Ok(cache.insert(tile.key, grid, needed)?),
                 // The globe's tile stream loaded the same file and took it first.
@@ -972,11 +975,11 @@ fn receive_tile(
                 None => Err(ReceiveTileError::Vanished),
             }
         }
-        LoadState::Failed(source) => Err(ReceiveTileError::Asset {
+        LoadStep::Failed(source) => Err(ReceiveTileError::Asset {
             path: tile.path.clone(),
             source,
         }),
-        _ => unreachable!("called only for finished or timed-out loads"),
+        LoadStep::Waiting => unreachable!("called only for finished or timed-out loads"),
     }
 }
 
@@ -1026,21 +1029,33 @@ pub(super) fn advance_tiles(
     let _ = climate_gate.region_climate(spec.snapshot, climate, &server, &mut grids, now_s);
     let _ = landuse_gate.region_landuse(spec.snapshot, landuse, &server, &mut grids, now_s);
     let mut failure = None;
-    pending.retain(|tile| {
-        let state = server.load_state(&tile.handle);
+    pending.retain_mut(|tile| {
+        let path = tile.handle.path().cloned();
+        let settings = tile.settings.clone();
+        let state = tile.load.step(
+            &server,
+            &mut tile.handle,
+            now_s,
+            |e| classify_grid_load_error(e).retryable,
+            || match path {
+                Some(path) => load_checked(&server, &path.to_string(), settings),
+                None => Handle::default(),
+            },
+        );
         let load = match state {
-            LoadState::Loaded => TileLoad::Loaded,
-            LoadState::Failed(_) => TileLoad::Failed,
-            _ => TileLoad::Loading,
+            LoadStep::Loaded => TileLoad::Loaded,
+            LoadStep::Failed(_) => TileLoad::Failed,
+            LoadStep::Waiting | LoadStep::TimedOut(_) => TileLoad::Loading,
         };
-        let step = tile_step(purpose, load, tile.started_s, tile.bytes, now_s);
+        let timed_out = matches!(state, LoadStep::TimedOut(_));
+        let step = timefly_flow::decide_tile(purpose, load, timed_out);
         if step != TileStep::Wait
             && let Some(trace) = trace.as_deref_mut()
         {
             trace.record(ReplayEvent::Tile {
                 purpose,
                 load,
-                timed_out: load_timed_out(tile.started_s, now_s, Some(tile.bytes)),
+                timed_out,
             });
         }
         match step {
@@ -1051,10 +1066,8 @@ pub(super) fn advance_tiles(
                     timeout_s: load_timeout_s(Some(tile.bytes)),
                 });
             }
-            TileStep::Take { timed_out } => {
-                if let Err(error) =
-                    receive_tile(tile, state, timed_out, &mut grids, &mut cache, needed)
-                {
+            TileStep::Take { .. } => {
+                if let Err(error) = receive_tile(tile, state, &mut grids, &mut cache, needed) {
                     tile_fallbacks.insert(tile.key, error.fallback());
                     commands.write_message(RegionDataFallback::TileUnavailable {
                         tile: tile.path.clone(),
@@ -1143,7 +1156,7 @@ pub(super) fn advance_tiles(
                         *pending = queue_tiles(
                             &server,
                             &index,
-                            &cache,
+                            &mut cache,
                             &new,
                             now_s,
                             tile_fallbacks,
@@ -1634,7 +1647,7 @@ pub(super) fn poll_generation(
 
 #[cfg(test)]
 mod tests {
-    use crate::grid_load::LOAD_TIMEOUT_S;
+    use crate::grid_load::{LOAD_TIMEOUT_S, load_timed_out};
     use bevy::math::DVec3;
     use proptest::prelude::*;
     use timefly_core::surface::{FrameMeta, FrameSource};
@@ -1747,7 +1760,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(256))]
+        #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(256)))]
 
         /// Over any frames, a tile stage's loads (any size, finishing at any time or never,
         /// loaded or failed) are each taken the first frame after they finish or time out and

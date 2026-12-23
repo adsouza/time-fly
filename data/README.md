@@ -85,7 +85,7 @@ bundle check without `--remote-osm`.
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
-| Fine relief boxes (canyon terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (14 canyons, the tiles the bake lists, read 2026-12-11) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
+| Fine relief boxes (canyon and Olympus terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (14 canyons, read 2026-12-11, and Mount Olympus, read 2026-12-22; the tiles the bake lists) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../tools/bakers/bake_city_walls.py) |
@@ -1300,8 +1300,8 @@ courses lie on other points and mostly carry no name. So a detour's end may lie 
 today's course rather than on a point of it: each table fits it its own way, the course running to
 its point nearest the end (of the detour's name, or else of an unnamed course). The regions draw
 a river along the era's courses, past ones included (`hydrology::course_lines::course_lines_at`).
-The Brahmaputra's old course (owner, 2026-12-15, R50) ran 1500–1800 CE east of the Madhupur
-Tract, from today's river north of Bahadurabad past Jamalpur, Mymensingh and Toke to the Meghna
+The Brahmaputra's old course (owner, 2026-12-15, R50) ran until 1800 CE east of the Madhupur
+Tract (drawn from 1200 CE; its oldest record is 16th-century, owner 2026-12-22), from today's river north of Bahadurabad past Jamalpur, Mymensingh and Toke to the Meghna
 at Bhairab Bazar, a detour to its own mouth that leaves the Jamuna dry; the curated table has no
 Meghna, so a whole course of it (today's, as mapped) carries the water from Bhairab Bazar to its
 estuary at the stops before 1776. The Tista ran south from Jalpaiguri down the Karatoya to the
@@ -1326,7 +1326,8 @@ detour to its own mouth: from today's river below Guangwu (Xingyang) past Hua, D
 Gaotang and Dezhou to the Bohai east of Huanghua. No map of its bed is published as coordinates,
 so its waypoints are the towns its sources name (Ge Jianxiong after Tan Qixiang; Wikipedia;
 Zhang Xinbin 2021), placed from Overture Maps divisions (OpenStreetMap, ODbL), joined straight.
-The Indus's Nasarpur course (owner, 2026-12-15, R54), 1500–1758 CE, is a third `Indus` detour:
+The Indus's Nasarpur course (owner, 2026-12-15, R54), to 1758 CE, is a third `Indus` detour
+(drawn from 1200 CE; its oldest record is of about 1519, owner 2026-12-22):
 from today's river below Hala past the north side of Nasarpur to the delta's apex by Tando
 Muhammad Khan, and back west to today's river at Jherruck (Syvitski et al. 2014 after Holmes
 1968; Wilhelmy 1968). Its waypoints are those places, joined over the low ground.
@@ -1645,10 +1646,10 @@ output (a few MB) is committed in `crates/timefly/assets/landuse/`; the HYDE fil
 never in the repository. `packaging/stage_landuse.py` copies the committed steps into Pages and
 the Linux packages and fails a build without all of them.
 
-**Steps.** 27 of D6's 33: 10,000 BCE to 0 by 1,000 years, 100 to 1100 CE by 100, then 1500, 1600,
-1900, 1950 and 2023 CE. The original bake omitted 1200–1400, 1700, 1800 and 2000 CE.
-The core interpolates 1776 between 1600 and 1900, 1929 between 1900 and 1950, and
-1991 between 1950 and 2023.
+**Steps.** 33: 10,000 BCE to 0 by 1,000 years, 100 to 1800 CE by 100, then 1850, 1900, 1950 and
+2023 CE. The core interpolates between the two steps round a stop: 1776 between 1700 and 1800, 1929
+between 1900 and 1950, and 1991 between 1950 and 2023. HYDE has a step at 2000 CE too, which is not
+baked: with it 1991 would follow the change from 1950 to 2000 rather than a straight line to 2023.
 
 **Grids.** Each step is one `.tfgrid`: lat-lon, 0.25° (1440 × 720), four `u8` channels: population
 density as `round(log10(1 + inhabitants/km²) × 40)`, then the cropland, grazing (pasture and

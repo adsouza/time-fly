@@ -21,8 +21,8 @@
 //!
 //! From [`COLONIAL_FROM`] square and rectangular houses of mud brick or wattle and daub spread
 //! among the round ones, more each decade, and corrugated iron came onto them; from 1960 a few
-//! houses of concrete block. Towns are modern from 1950 and present-day from 1970
-//! ([`super::styles::REGION_ERA_STYLES`]).
+//! houses of concrete block. [`super::styles::REGION_ERA_STYLES`] dates the modern
+//! and present-day towns.
 
 use super::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK,

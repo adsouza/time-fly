@@ -28,16 +28,17 @@
 //! ([`undug_m`]). Dubai's Water Canal (2016) and the Business Bay reach of the Creek (2007)
 //! are dug pieces.
 //!
-//! The outlines are traced from the sources each names (`packaging/trace_made_land.py` for
-//! harbour fill, `packaging/trace_polders.py` for the polders, `packaging/trace_canals.py` for
-//! dug water, `packaging/trace_amsterdam.py` for Amsterdam's IJ, the lakes drained round it and
-//! its dug canals, `packaging/trace_new_orleans.py` for New Orleans' lakefront and the canals
+//! The outlines are traced from the sources each names (`tools/bakers/trace_made_land.py` for
+//! harbour fill, `tools/bakers/trace_polders.py` for the polders, `tools/bakers/trace_canals.py` for
+//! dug water, `tools/bakers/trace_amsterdam.py` for Amsterdam's IJ, the lakes drained round it and
+//! its dug canals, `tools/bakers/trace_new_orleans.py` for New Orleans' lakefront and the canals
 //! dug east and south of it).
 
 use std::sync::OnceLock;
 
 use serde::Deserialize;
 
+use super::rings::inside_and_edge_m;
 use crate::deep_time::CalendarYear;
 use crate::table_read::{Fault, ReadError};
 
@@ -45,8 +46,6 @@ use crate::table_read::{Fault, ReadError};
 pub fn made_land_json() -> &'static str {
     crate::packed::packed_text!("hydrology/made_land.json")
 }
-
-const METRES_PER_DEG: f64 = 111_195.0;
 
 /// One piece of made land.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -87,27 +86,10 @@ impl Piece {
         if !((w..=e).contains(&lon) && (s..=n).contains(&lat)) {
             return None;
         }
-        // Local metres about the point: x east, y north.
-        let k = lat.to_radians().cos() * METRES_PER_DEG;
-        let at = |[a, b]: [f64; 2]| ((b - lon) * k, (a - lat) * METRES_PER_DEG);
-        // Even-odd over the outline and its holes: inside a hole is outside the piece.
-        let mut inside = false;
-        let mut nearest = f64::INFINITY;
-        for ring in std::iter::once(&self.ring).chain(&self.holes) {
-            let n = ring.len();
-            for i in 0..n {
-                let (x0, y0) = at(ring[i]);
-                let (x1, y1) = at(ring[(i + 1) % n]);
-                if (y0 > 0.0) != (y1 > 0.0) && x0 + (0.0 - y0) * (x1 - x0) / (y1 - y0) > 0.0 {
-                    inside = !inside;
-                }
-                let (dx, dy) = (x1 - x0, y1 - y0);
-                let t =
-                    (-(x0 * dx + y0 * dy) / (dx * dx + dy * dy).max(f64::EPSILON)).clamp(0.0, 1.0);
-                nearest = nearest.min((x0 + dx * t).hypot(y0 + dy * t));
-            }
-        }
-        inside.then_some(nearest)
+        // Inside a hole is outside the piece.
+        let rings = std::iter::once(&self.ring).chain(&self.holes);
+        let (inside, edge_m) = inside_and_edge_m(rings, lat, lon);
+        inside.then_some(edge_m)
     }
 
     fn check(&mut self) -> Result<(), Fault> {
@@ -173,6 +155,20 @@ pub fn unmade_m(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear) -> Opt
 /// every such piece holding it), or `None` where none holds it.
 pub fn undug_m(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear) -> Option<f64> {
     pending(pieces, lat, lon, year, true)
+}
+
+/// The land function `land_m` (m, positive on land) at a point in `year`: no more than minus the
+/// distance into made land not yet made there, and no less than the distance into water not yet
+/// dug.
+pub fn dated_m(pieces: &[Piece], land_m: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
+    let land_m = match unmade_m(pieces, lat, lon, year) {
+        Some(inside) => land_m.min(-inside),
+        None => land_m,
+    };
+    match undug_m(pieces, lat, lon, year) {
+        Some(inside) => land_m.max(inside),
+        None => land_m,
+    }
 }
 
 fn pending(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear, dug: bool) -> Option<f64> {

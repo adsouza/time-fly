@@ -5,6 +5,7 @@ use crate::deep_time::{YearCe, day_date};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read};
+use std::sync::OnceLock;
 
 type Names = BTreeMap<String, String>;
 type Bounds = [f64; 4];
@@ -437,6 +438,49 @@ impl LocationCaption {
     }
 }
 
+/// A point and what lies round it whatever the year, found once: dating an occupation reads the
+/// caption at up to hundreds of earlier years ([`since`](super::since)).
+struct Spot {
+    /// Degrees, −180..180.
+    lon: f64,
+    lat: f64,
+    /// The areas that hold it.
+    areas: Vec<usize>,
+    /// The places whose settlement radius reaches it, nearest first.
+    places: Vec<usize>,
+    /// The areas that hold each of the tile's places, read at the first year that asks.
+    over_places: Vec<OnceLock<Vec<usize>>>,
+}
+
+impl Spot {
+    fn new(tile: &CaptionTile, lon: f64, lat: f64) -> Spot {
+        let lon = (lon + 180.).rem_euclid(360.) - 180.;
+        let mut near: Vec<(f64, usize)> = tile
+            .places
+            .iter()
+            .enumerate()
+            .filter_map(|(k, p)| {
+                let dx = ((p.lon - lon + 180.).rem_euclid(360.) - 180.) * lat.to_radians().cos();
+                let km = dx.hypot(p.lat - lat) * 111.195;
+                (km <= p.radius_km).then_some((km, k))
+            })
+            .collect();
+        near.sort_by(|(a, _), (b, _)| a.total_cmp(b));
+        Spot {
+            lon,
+            lat,
+            areas: tile.areas_over(lon, lat),
+            places: near.into_iter().map(|(_, k)| k).collect(),
+            over_places: vec![OnceLock::new(); tile.places.len()],
+        }
+    }
+
+    fn areas_over_place(&self, tile: &CaptionTile, k: usize) -> &[usize] {
+        let p = &tile.places[k];
+        self.over_places[k].get_or_init(|| tile.areas_over(p.lon, p.lat))
+    }
+}
+
 impl CaptionTile {
     pub fn decode(bytes: &[u8]) -> io::Result<Self> {
         let Pack {
@@ -468,7 +512,8 @@ impl CaptionTile {
     /// sovereign observations and explicit competing claims; show a local division
     /// when close. An occupation line names the year it began.
     pub fn at(&self, lon: f64, lat: f64, year: YearCe, lang: &str, local: bool) -> LocationCaption {
-        let caption = self.undated(lon, lat, year, lang, local);
+        let spot = Spot::new(self, lon, lat);
+        let caption = self.undated(&spot, year, lang, local);
         if !english(lang) {
             return caption;
         }
@@ -476,7 +521,7 @@ impl CaptionTile {
             jurisdictions: super::since::dated(
                 caption.jurisdictions,
                 year,
-                |y| self.undated(lon, lat, y, lang, local).jurisdictions,
+                |y| self.undated(&spot, y, lang, local).jurisdictions,
                 |who, y| {
                     (!super::eras::covers(lon, lat, y))
                         .then(|| super::empires::began(who, lon, lat, y))
@@ -489,58 +534,39 @@ impl CaptionTile {
 
     /// The present-day country at a point, by the survey's latest level 2
     /// record (some countries' records end a few years before the present).
-    fn country_now(&self, lon: f64, lat: f64) -> Option<&str> {
+    fn country_now(&self, spot: &Spot) -> Option<&str> {
         let now = super::colonies::NOW;
         const LATEST: f64 = 1990.;
-        self.areas
+        spot.areas
             .iter()
-            .zip(&self.polygons)
-            .filter(|(area, _)| {
-                let [w, s, e, n] = area.bounds;
-                w <= lon && lon <= e && s <= lat && lat <= n
-            })
-            .flat_map(|(area, rings)| area.owners.iter().map(move |&i| (i, rings)))
-            .map(|(i, rings)| (&self.jurisdictions[i], rings))
-            .filter(|(r, _)| r.level == 2 && !r.disputed && r.start <= now && r.end > LATEST)
-            .filter(|(_, rings)| within(rings, lon, lat))
-            .max_by(|(a, _), (b, _)| a.end.total_cmp(b.end).then(a.start.total_cmp(b.start)))
-            .and_then(|(r, _)| r.name_at(YearCe(r.end.min(now).0 - 0.01), "en"))
+            .flat_map(|&k| &self.areas[k].owners)
+            .map(|&i| &self.jurisdictions[i])
+            .filter(|r| r.level == 2 && !r.disputed && r.start <= now && r.end > LATEST)
+            .max_by(|a, b| a.end.total_cmp(b.end).then(a.start.total_cmp(b.start)))
+            .and_then(|r| r.name_at(YearCe(r.end.min(now).0 - 0.01), "en"))
             .map(|(n, _)| n)
     }
 
     /// Whether a colonial survey record covered the point at some time
     /// between `from` and `year`.
-    fn colonial_record(&self, lon: f64, lat: f64, from: f64, year: YearCe) -> bool {
-        self.areas
+    fn colonial_record(&self, spot: &Spot, from: f64, year: YearCe) -> bool {
+        spot.areas
             .iter()
-            .zip(&self.polygons)
-            .filter(|(area, _)| {
-                let [w, s, e, n] = area.bounds;
-                w <= lon && lon <= e && s <= lat && lat <= n
-            })
-            .any(|(area, rings)| {
-                area.owners.iter().any(|&i| {
-                    let r = &self.jurisdictions[i];
-                    !r.disputed
-                        && r.start <= year
-                        && r.end > from
-                        && r.name_at(r.start.max(YearCe(from)), "en")
-                            .is_some_and(|(n, _)| super::colonies::colonial(n))
-                }) && within(rings, lon, lat)
+            .flat_map(|&k| &self.areas[k].owners)
+            .any(|&i| {
+                let r = &self.jurisdictions[i];
+                !r.disputed
+                    && r.start <= year
+                    && r.end > from
+                    && r.name_at(r.start.max(YearCe(from)), "en")
+                        .is_some_and(|(n, _)| super::colonies::colonial(n))
             })
     }
 
-    fn undated(
-        &self,
-        lon: f64,
-        lat: f64,
-        year: YearCe,
-        lang: &str,
-        local: bool,
-    ) -> LocationCaption {
-        let lon = (lon + 180.).rem_euclid(360.) - 180.;
+    fn undated(&self, spot: &Spot, year: YearCe, lang: &str, local: bool) -> LocationCaption {
+        let (lon, lat) = (spot.lon, spot.lat);
         let frontier = regional::frontier(lon, lat, year);
-        let (hits, in_siberia) = self.hits(lon, lat, year, frontier.is_some());
+        let (hits, in_siberia) = self.hits(&spot.areas, year, frontier.is_some());
         let frontier = frontier.filter(|_| in_siberia);
         let regional_label = frontier.and_then(|f| f.jurisdiction(year));
         let region = super::palestine::area(lon, lat);
@@ -585,7 +611,7 @@ impl CaptionTile {
             let land = regional::land(lon, lat, year);
             insert_regional_line(&mut labels, line, foreign, local, land);
         }
-        let place = self.place((lon, lat, year), lang, in_siberia, &hits, levels.us);
+        let place = self.place(spot, year, lang, in_siberia, &hits, levels.us);
         let replaced_county = replacement
             .as_ref()
             .filter(|line| {
@@ -608,7 +634,7 @@ impl CaptionTile {
         );
         LocationCaption {
             place,
-            jurisdictions: self.with_power(jurisdictions, territory, (lon, lat, year), lang),
+            jurisdictions: self.with_power(jurisdictions, territory, spot, year, lang),
         }
     }
 
@@ -617,12 +643,14 @@ impl CaptionTile {
         &self,
         jurisdictions: Vec<String>,
         territory: Option<super::territories::Area>,
-        (lon, lat, year): (f64, f64, YearCe),
+        spot: &Spot,
+        year: YearCe,
         lang: &str,
     ) -> Vec<String> {
         if !english(lang) {
             return jurisdictions;
         }
+        let (lon, lat) = (spot.lon, spot.lat);
         let at = (lon, lat, year);
         if super::eras::covers(lon, lat, year) {
             return super::eras::with_occupier(jurisdictions, at);
@@ -630,10 +658,10 @@ impl CaptionTile {
         let filled = super::parts::fill(super::isles::fill(jurisdictions, at), at);
         let jurisdictions = super::colonies::with_power(
             super::atlantic::fill(super::asia::fill(filled, at), at),
-            || self.country_now(lon, lat),
+            || self.country_now(spot),
             territory,
             (lon, lat, year),
-            |from| self.colonial_record(lon, lat, from, year),
+            |from| self.colonial_record(spot, from, year),
         );
         super::empires::with_empire(jurisdictions, (lon, lat, year))
             .into_iter()
@@ -641,36 +669,37 @@ impl CaptionTile {
             .collect()
     }
 
-    /// The records live here in `year`, and whether the place lies in the editorial Siberian
-    /// overlay (`mask`: a frontier applies here).
-    fn hits(&self, lon: f64, lat: f64, year: YearCe, mask: bool) -> (BTreeSet<usize>, bool) {
+    /// The areas that hold a point, whatever their years.
+    fn areas_over(&self, lon: f64, lat: f64) -> Vec<usize> {
+        self.areas
+            .iter()
+            .zip(&self.polygons)
+            .enumerate()
+            .filter(|(_, (area, rings))| {
+                let [w, s, e, n] = area.bounds;
+                w <= lon && lon <= e && s <= lat && lat <= n && within(rings, lon, lat)
+            })
+            .map(|(k, _)| k)
+            .collect()
+    }
+
+    /// The records of `areas` live in `year`, and whether one of the areas lies in the editorial
+    /// Siberian overlay (`mask`: a frontier applies here).
+    fn hits(&self, areas: &[usize], year: YearCe, mask: bool) -> (BTreeSet<usize>, bool) {
         let mut in_siberia = false;
         let mut hits = BTreeSet::new();
-        for (area, rings) in self.areas.iter().zip(&self.polygons) {
-            let [w, s, e, n] = area.bounds;
-            if w > lon || lon > e || s > lat || lat > n {
-                continue;
-            }
-            let mut live = area
-                .owners
-                .iter()
-                .copied()
-                .filter(|&i| {
-                    let r = &self.jurisdictions[i];
-                    r.start <= year && year < r.end
-                })
-                .peekable();
+        for area in areas.iter().map(|&k| &self.areas[k]) {
             // Clip the editorial overlay at the present-day coastline and
             // international boundary, including both sides of the date line.
-            let mask = mask
+            in_siberia |= mask
                 && area
                     .owners
                     .iter()
                     .any(|&i| self.jurisdictions[i].source_id == "r2890065");
-            if (live.peek().is_some() || mask) && within(rings, lon, lat) {
-                in_siberia |= mask;
-                hits.extend(live);
-            }
+            hits.extend(area.owners.iter().copied().filter(|&i| {
+                let r = &self.jurisdictions[i];
+                r.start <= year && year < r.end
+            }));
         }
         (hits, in_siberia)
     }
@@ -687,7 +716,8 @@ impl CaptionTile {
     /// place inside it when no place radius reaches the spot (e.g. uptown NYC).
     fn place(
         &self,
-        (lon, lat, year): (f64, f64, YearCe),
+        spot: &Spot,
+        year: YearCe,
         lang: &str,
         in_siberia: bool,
         here: &BTreeSet<usize>,
@@ -722,20 +752,12 @@ impl CaptionTile {
             let n = place_name(name(&p.names, lang)?, in_siberia, lang);
             Some(labelled(&n, false))
         };
-        let mut candidates: Vec<(f64, &PlaceName)> = self
-            .places
-            .iter()
-            .filter(|p| p.start <= year && year < p.end)
-            .filter_map(|p| {
-                let dx = ((p.lon - lon + 180.).rem_euclid(360.) - 180.) * lat.to_radians().cos();
-                let km = dx.hypot(p.lat - lat) * 111.195;
-                (km <= p.radius_km).then_some((km, p))
-            })
-            .collect();
-        candidates.sort_by(|(a, _), (b, _)| a.total_cmp(b));
-        for (_, p) in candidates {
-            let (cand_hits, _) = self.hits(p.lon, p.lat, year, false);
-            if same_jurisdiction(&cand_hits) {
+        let live = |p: &PlaceName| p.start <= year && year < p.end;
+        for &k in &spot.places {
+            let p = &self.places[k];
+            if live(p)
+                && same_jurisdiction(&self.hits(spot.areas_over_place(self, k), year, false).0)
+            {
                 return format_place(p);
             }
         }
@@ -758,13 +780,16 @@ impl CaptionTile {
                 continue;
             };
             let jbase = labelled(jname, false);
-            if let Some(p) = self.places.iter().find(|p| {
-                p.start <= year
-                    && year < p.end
+            let seat = self.places.iter().enumerate().find(|&(k, p)| {
+                live(p)
                     && p.radius_km >= 4.0
                     && format_place(p).as_deref() == Some(jbase.as_str())
-                    && self.hits(p.lon, p.lat, year, false).0.contains(&ji)
-            }) {
+                    && self
+                        .hits(spot.areas_over_place(self, k), year, false)
+                        .0
+                        .contains(&ji)
+            });
+            if let Some((_, p)) = seat {
                 return format_place(p);
             }
         }
@@ -835,6 +860,9 @@ impl Naming<'_> {
                     Some("Qing" | "Outer Mongolia" | "Kazakh Khanate" | "Dzungar Khanate")
                 ))
             || (self.new_hampshire && r.source_id == "r2861369")
+            || r.name_at(self.year, "en").is_some_and(|(n, _)| {
+                super::overreach::denied(n, self.lon, self.lat, self.year)
+            })
             // The survey groups the US with its territories as a
             // level 1 "United States Empire". The country leads instead.
             || (r.level < 2

@@ -23,13 +23,13 @@ needleleaved share of the trees and their deciduous share, each in SHARE_STEPS s
 bits. Tiles where neither year
 has a tree are left out.
 
-    uv run --script packaging/bake_forests.py data/vegetation/forests.bin PFT_1992.nc PFT_2020.nc
+    uv run --script tools/bakers/bake_forests.py data/vegetation/forests.bin PFT_1992.nc PFT_2020.nc
 
 Short of disk, bake one year at a time into its cells (233 MB each) and join them; each
 argument of the join may be a year's NetCDF or its cells:
 
-    uv run --script packaging/bake_forests.py --cells PFT_1992.nc cells_1992.npy
-    uv run --script packaging/bake_forests.py data/vegetation/forests.bin cells_1992.npy cells_2020.npy
+    uv run --script tools/bakers/bake_forests.py --cells PFT_1992.nc cells_1992.npy
+    uv run --script tools/bakers/bake_forests.py data/vegetation/forests.bin cells_1992.npy cells_2020.npy
 
 Layout of `forests.bin` (little-endian): the magic b"TFF1", u32 cell (arcseconds), u32 year
 count, that many i32 calendar years (the maps' years, oldest first), u32 tile count, then per

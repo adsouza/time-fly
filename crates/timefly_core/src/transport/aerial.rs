@@ -1,7 +1,10 @@
 //! Passenger ropeways (aerial trams and gondolas): the line table, when each line runs and
 //! which lines pass near a point. `data/aerialways/lines.bin`, baked by
-//! `packaging/bake_aerialways.py`.
-use crate::{deep_time::CalendarYear, region::frame::FrameBasis};
+//! `tools/bakers/bake_aerialways.py`.
+use crate::{
+    deep_time::CalendarYear,
+    region::{REGION_SIZE_M, frame::FrameBasis, grid::RegionSpec},
+};
 use bevy_math::DVec2;
 
 const DATABASE: &[u8] = include_bytes!("../../../../data/aerialways/lines.bin");
@@ -10,6 +13,22 @@ const DATABASE: &[u8] = include_bytes!("../../../../data/aerialways/lines.bin");
 pub const FIRST_YEAR: CalendarYear = CalendarYear(1912);
 /// How near the eye (m) a line's path comes for the region to draw it.
 pub const RANGE: f64 = 3200.;
+/// Longer than any line's path in the table, bends included (m).
+const LONGEST_M: f64 = 15_000.;
+/// A station's platform reaches this far (m) either side of its middle along the line.
+pub const STATION_HALF_M: f64 = 9.5;
+/// The ground a tower takes, half across the line and half along it (m): the feet of a high
+/// tower's splayed legs and its concrete base.
+const TOWER_HALF_M: DVec2 = DVec2::new(2.5, 1.5);
+
+/// The ground a support takes, in the region's frame: a rectangle's centre, the unit direction
+/// of its first side (across the line) and its half sizes (m).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Footprint {
+    pub centre: DVec2,
+    pub axis: DVec2,
+    pub half: DVec2,
+}
 
 /// One line, its path as table points (latitude and longitude in 1e-7 degrees, then the
 /// support height in metres; [`super::local`] places them).
@@ -53,17 +72,40 @@ impl Line {
         super::open(self.opened, year)
     }
 
+    /// How far (m) either side of the line's middle its two runs hang.
+    pub fn half_gauge_m(self) -> f64 {
+        if self.tram { 4. } else { 2.85 }
+    }
+
+    /// Whether the support at `points[i]` is a station (the table gives those no height).
+    pub fn station(self, i: usize) -> bool {
+        self.points[i][8] == 0
+    }
+
+    /// The ground each support takes, its first side across the line. `points` is the line's
+    /// path in the region's frame.
+    pub fn footprints(self, points: &[DVec2]) -> impl Iterator<Item = Footprint> {
+        (0..points.len()).map(move |i| Footprint {
+            centre: points[i],
+            axis: -heading(points, i).perp(),
+            half: if self.station(i) {
+                DVec2::new(self.half_gauge_m() + 3., STATION_HALF_M)
+            } else {
+                TOWER_HALF_M
+            },
+        })
+    }
+
+    fn path(self, basis: &FrameBasis) -> Option<Vec<DVec2>> {
+        self.points.iter().map(|p| super::local(basis, p)).collect()
+    }
+
     /// The line's path in the region's frame, if it passes within [`RANGE`] of `eye`.
     pub fn nearby(self, basis: &FrameBasis, eye: DVec2) -> Option<Vec<DVec2>> {
-        // Longest path in this bake is under 14 km, including bends.
-        if super::local(basis, &self.points[0])?.distance(eye) > RANGE + 15000. {
+        if super::local(basis, &self.points[0])?.distance(eye) > RANGE + LONGEST_M {
             return None;
         }
-        let points: Vec<_> = self
-            .points
-            .iter()
-            .map(|p| super::local(basis, p))
-            .collect::<Option<_>>()?;
+        let points = self.path(basis)?;
         points
             .windows(2)
             .any(|p| {
@@ -73,6 +115,33 @@ impl Line {
             })
             .then_some(points)
     }
+}
+
+/// The unit direction a line passes `points[i]` in: halfway between the spans it joins.
+pub fn heading(points: &[DVec2], i: usize) -> DVec2 {
+    let before = points[i] - points[i.saturating_sub(1)];
+    let after = points[(i + 1).min(points.len() - 1)] - points[i];
+    (before.normalize_or_zero() + after.normalize_or_zero())
+        .try_normalize()
+        .unwrap_or(DVec2::Y)
+}
+
+/// The ground the stations and towers standing in the region take.
+pub fn supports(spec: &RegionSpec) -> Vec<Footprint> {
+    let year = spec.snapshot.year();
+    if year < FIRST_YEAR {
+        return Vec::new();
+    }
+    let basis = spec.frame().basis();
+    let half = REGION_SIZE_M / 2.;
+    let near = |p: DVec2, reach: f64| p.abs().max_element() < half + reach;
+    lines()
+        .filter(|l| l.runs(year))
+        .filter(|l| super::local(&basis, &l.points[0]).is_some_and(|p| near(p, LONGEST_M)))
+        .filter_map(|l| Some((l, l.path(&basis)?)))
+        .flat_map(|(l, points)| l.footprints(&points).collect::<Vec<_>>())
+        .filter(|a| near(a.centre, STATION_HALF_M))
+        .collect()
 }
 
 #[cfg(test)]
@@ -116,7 +185,7 @@ mod tests {
                 assert!(d > 1.);
                 length += d;
             }
-            assert!(length < 15000., "way {} beyond search margin", l.id);
+            assert!(length < LONGEST_M, "way {} beyond search margin", l.id);
         }
         assert_eq!(ids.len(), 3141);
         assert!(!ids.contains(&1383312630)); // under construction

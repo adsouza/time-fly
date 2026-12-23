@@ -59,7 +59,7 @@ impl Default for Settings {
 /// The player's volume and mute, as the settings keep them (`crate::audio::SoundSettings` plays
 /// them): on at 7 of 10 until changed (sound plan D6), with the ambient beds (wind, water, the
 /// land's life, towns) on. A missing key takes its default.
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct SoundLevel {
     /// 0 (silent) to 10 (full).
@@ -67,6 +67,9 @@ pub struct SoundLevel {
     pub muted: bool,
     /// Whether the ambient beds and the music play (`N` in play); the other sounds play either way.
     pub ambient: bool,
+    /// Sound settings this build does not know, kept as they are.
+    #[serde(flatten)]
+    pub other: serde_json::Map<String, serde_json::Value>,
 }
 
 impl Default for SoundLevel {
@@ -75,6 +78,7 @@ impl Default for SoundLevel {
             volume: 7,
             muted: false,
             ambient: true,
+            other: serde_json::Map::new(),
         }
     }
 }
@@ -228,6 +232,15 @@ pub struct Startup {
     pub problem: Option<String>,
 }
 
+impl Startup {
+    /// The store this launch may write its changes to: none when the saved settings could not
+    /// be read, so the sound keys change the level for the session and leave the player's file,
+    /// with its mistake, as it is.
+    pub fn writable(&self, store: SettingsStore) -> Option<SettingsStore> {
+        self.problem.is_none().then_some(store)
+    }
+}
+
 /// The settings a launch starts with, from what `load` found: the saved ones, or the defaults
 /// when none are saved or they cannot be read. A play launch (`play`) with none saves the
 /// defaults, so the file is there to edit; one that cannot read them leaves them alone. With
@@ -294,14 +307,14 @@ mod tests {
 
     #[test]
     fn unknown_keys_survive_a_save() {
-        let text = r#"{"controls": "minecraft", "sound": {"volume": 3}, "zoom": {"fov": 70}}"#;
+        let text = r#"{"controls": "minecraft", "sound": {"volume": 3, "radio": "on"}, "zoom": {"fov": 70}}"#;
         let mut s = Settings::parse(text).unwrap();
         assert_eq!(
             s.sound,
             SoundLevel {
                 volume: 3,
-                muted: false,
-                ambient: true
+                other: [("radio".to_string(), "on".into())].into_iter().collect(),
+                ..default()
             },
             "a missing sound key takes its default"
         );
@@ -313,7 +326,7 @@ mod tests {
             saved,
             serde_json::json!({
                 "controls": "classic",
-                "sound": {"volume": 3, "muted": true, "ambient": false},
+                "sound": {"volume": 3, "muted": true, "ambient": false, "radio": "on"},
                 "zoom": {"fov": 70}
             })
         );
@@ -406,6 +419,11 @@ mod tests {
         assert_eq!(start.settings, Settings::default());
         assert!(!start.save, "the player's file is theirs to fix");
         assert!(start.problem.is_some());
+        // Nor may a key press later in the session write over it.
+        assert_eq!(start.writable(SettingsStore::File("s.json".into())), None);
+        let good = startup_settings(Ok(None), None, true, false);
+        let store = SettingsStore::File("s.json".into());
+        assert_eq!(good.writable(store.clone()), Some(store));
     }
 
     #[test]

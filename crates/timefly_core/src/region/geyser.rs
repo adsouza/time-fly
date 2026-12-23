@@ -1,5 +1,5 @@
 //! Local elevation and cover surveys shared by terrain generation and the renderer.
-//! See packaging/bake_geyser_basins.py for sampling and class definitions.
+//! See tools/bakers/bake_geyser_basins.py for sampling and class definitions.
 
 use super::{REGION_SIZE_M, grid::RegionSpec};
 use crate::geo::{geo_to_render, latlon_to_geo};

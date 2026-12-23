@@ -273,6 +273,35 @@ pub fn save_log_periodically(
     }
 }
 
+/// Marks this running session's stored record clean while the page is away (`away`), as the
+/// browser may discard it without another word, and running again when it comes back.
+fn mark_away(shared: &Shared, away: bool) {
+    let Ok(record) = shared.record.try_lock() else {
+        return;
+    };
+    if record.status != SessionStatus::Running {
+        return;
+    }
+    let id = record.id.clone();
+    drop(record);
+    let mut stored = match read_record(&id) {
+        Ok(Some(stored)) => stored,
+        Ok(None) => return,
+        Err(e) => return shared.problem(e.to_string()),
+    };
+    let (from, to) = if away {
+        (SessionStatus::Running, SessionStatus::Clean)
+    } else {
+        (SessionStatus::Clean, SessionStatus::Running)
+    };
+    if stored.status == from {
+        stored.status = to;
+        if let Err(e) = save_record(&stored) {
+            shared.problem(e.to_string());
+        }
+    }
+}
+
 /// A page in the back/forward cache may be discarded without another event. Mark it
 /// clean when hidden and restore its running status only if it actually resumes.
 pub fn install_page_lifecycle(shared: Arc<Shared>) {
@@ -291,30 +320,7 @@ pub fn install_page_lifecycle(shared: Arc<Shared>) {
                 return;
             }
 
-            let Ok(record) = shared.record.try_lock() else {
-                return;
-            };
-            if record.status != SessionStatus::Running {
-                return;
-            }
-            let id = record.id.clone();
-            drop(record);
-            let mut stored = match read_record(&id) {
-                Ok(Some(stored)) => stored,
-                Ok(None) => return,
-                Err(e) => return shared.problem(e.to_string()),
-            };
-            let (from, to) = if hiding {
-                (SessionStatus::Running, SessionStatus::Clean)
-            } else {
-                (SessionStatus::Clean, SessionStatus::Running)
-            };
-            if stored.status == from {
-                stored.status = to;
-                if let Err(e) = save_record(&stored) {
-                    shared.problem(e.to_string());
-                }
-            }
+            mark_away(&shared, hiding);
         },
     );
     for event in ["pagehide", "pageshow"] {
@@ -323,8 +329,8 @@ pub fn install_page_lifecycle(shared: Arc<Shared>) {
     callback.forget();
 
     // iOS Safari often discards a background tab without a `pagehide`, so also save the log
-    // when the page is hidden, with a line saying so: a log that ends there was not a crash
-    // in the game (#516).
+    // when the page is hidden, with a line saying so, and mark the record clean until the page
+    // shows again: a log that ends there was not a crash in the game (#516).
     let Some(document) = window.document() else {
         return;
     };
@@ -332,6 +338,7 @@ pub fn install_page_lifecycle(shared: Arc<Shared>) {
     let on_visibility = Closure::<dyn FnMut()>::new(move || {
         let state = if doc.hidden() { "hidden" } else { "visible" };
         visibility_shared.note_and_save("timefly::page", &format!("page {state}"));
+        mark_away(&visibility_shared, doc.hidden());
     });
     let _ = document.add_event_listener_with_callback(
         "visibilitychange",

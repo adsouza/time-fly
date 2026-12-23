@@ -5,12 +5,14 @@ use super::tiles::PlacedBuilding;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::Body;
 use crate::scene::obstacles::mobile::animal_body;
+use crate::spotting::Spottable;
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     light::NotShadowCaster,
     prelude::*,
 };
 use timefly_core::{
+    discoveries::Find,
     geo::{geo_to_latlon, render_to_geo},
     region::grid::RegionGrid,
     settlement::{
@@ -1039,6 +1041,7 @@ fn stand(
         Mesh3d(mesh.clone()),
         body.clone(),
         MeshMaterial3d(assets.hide.clone()),
+        Spottable::new(Find::livestock(kind), if pecks(kind) { 0.5 } else { 1.8 }),
         pose,
         ChildOf(pivot),
         RenderLayers::layer(TERRAIN_LAYER),

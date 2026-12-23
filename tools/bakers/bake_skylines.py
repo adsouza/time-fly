@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "rasterio"]
+# dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "rasterio"]
 # ///
 """Bake the building heights of the chosen skylines (`data/culture/skylines/<id>.json`).
 
@@ -14,7 +14,7 @@ largest piece, so Liberty and Ellis Islands stay out), and sums them on the plan
 own generic blocks and towers on the street grid and reads their heights from these cells, so
 towers stand where Manhattan's do and lower blocks between.
 
-    uv run --script packaging/bake_skylines.py data/culture/skylines.json data/culture/skylines [CACHE_DIR] [IDS]
+    uv run --script tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines [CACHE_DIR] [IDS]
 
 The plan's frame is the tangent plane at its origin (azimuthal equidistant, as a region's frame
 in `timefly_core::region::frame`), turned `yaw_deg` east of north: v along the avenues, u across
@@ -46,7 +46,7 @@ A plan may also give:
 - eras with `from_today`: drawn from today's cells, heights held to the era's `cap_m`, and, with
   `within` (a division as `division` names one), only the cells inside it (Barcelona's 1929
   grid within today's Eixample district: Sant Martí's part of the grid was still factories).
-  Written as `<id>-<year>.json` beside today's; packaging/bake_skyline_eras.py bakes the rest.
+  Written as `<id>-<year>.json` beside today's; tools/bakers/bake_skyline_eras.py bakes the rest.
 
 CACHE_DIR, if given, keeps the fetched buildings between runs; IDS, if given, bakes only those
 plans (comma-separated). With --footprints-only, use the existing mask and cached building
@@ -57,7 +57,6 @@ import base64
 import json
 import math
 import pathlib
-import re
 import sys
 
 import numpy as np
@@ -66,9 +65,9 @@ import shapely
 _BAKE = str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
+from timefly_bake import overture
 from timefly_bake.log import configure, traced
 
-HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 RELEASE = "2026-11-18.0"
 EARTH_RADIUS_M = 6_371_000.0
 FLOORS_M = 3.6
@@ -77,19 +76,8 @@ DEFAULT_HEIGHT_M = 12.0
 
 @traced
 def keys(theme, kind):
-    import requests
 
-    out, token = [], None
-    while True:
-        params = {"list-type": "2", "prefix": f"release/{RELEASE}/theme={theme}/type={kind}/"}
-        if token:
-            params["continuation-token"] = token
-        text = requests.get(f"{HOST}/", params=params, timeout=60).text
-        out += re.findall(r"<Key>([^<]*)</Key>", text)
-        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
-        if not m:
-            return out
-        token = m.group(1)
+    return overture.keys(RELEASE, theme, kind)
 
 
 @traced
@@ -107,7 +95,7 @@ def fetch(theme, kind, bbox, columns, files=None):
     fs = fsspec.filesystem("https", client_kwargs={"trust_env": True})
 
     def one(key):
-        f = pq.ParquetFile(fs.open(f"{HOST}/{key}", block_size=4 << 20))
+        f = pq.ParquetFile(fs.open(f"{overture.HOST}/{key}", block_size=4 << 20))
         md = f.metadata
         names = [md.row_group(0).column(i).path_in_schema for i in range(md.num_columns)]
         ix = {k: names.index(f"bbox.{k}") for k in ("xmin", "xmax", "ymin", "ymax")}

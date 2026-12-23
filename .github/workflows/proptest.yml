@@ -57,7 +57,7 @@ jobs:
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: test-core
           save-if: false
@@ -87,17 +87,24 @@ jobs:
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: check
           save-if: false
 
       - name: Deep property tests (timefly shell modules)
         run: |
-          cargo test --locked --profile ci-test -p timefly --lib -- \
-            args:: fly_camera:: hydro:: region::job:: navigation:: \
-            terrain::material:: ui::bug_shot:: ui::measured_speed:: \
-            ui::throttle:: world_consistency::
+          cargo test --locked --profile ci-test -p timefly --lib
+
+      # The tests no pull request runs: a first launch's downloads from the live site, then play
+      # offline, and a bench that needs the machine to itself.
+      - name: First launch, then offline
+        run: |
+          cargo test --locked --profile ci-test -p timefly --lib -- --ignored --exact \
+            tables::native::tests::cold_start_then_offline \
+            downloads::tests::pages_then_offline
+          cargo test --locked --profile ci-test -p timefly --test region_bench -- --ignored --exact \
+            the_plants_line_survives_a_busy_compute_pool
 
   python:
     runs-on: ubuntu-22.04
@@ -105,7 +112,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock

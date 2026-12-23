@@ -1,7 +1,7 @@
 //! Simple dam walls (M6 landmarks plan D8, Task 21: "listed dams are modelled; the others get
 //! simple walls"): one wall across the river at each of the reservoir table's canyon dams
 //! (`data/landmarks/dam_walls.json`, generated from Global Dam Watch and Copernicus GLO-90 by
-//! `packaging/bake_dam_gorges.py`), from the reservoir's fill year, drawn by the `dam` model as an
+//! `tools/bakers/bake_dam_gorges.py`), from the reservoir's fill year, drawn by the `dam` model as an
 //! embankment or a concrete wall. Each stands on the floor of its gorge
 //! (`data/hydrology/gorges.json`, cut by [`crate::works::gorges`]): the 1' terrain can't hold
 //! the canyons these dams close, so without the gorge the wall would stand on ground drawn tens
@@ -16,13 +16,11 @@
 use super::params::Params;
 use super::params::bridges::{Dam, DamFinish, DamStyle};
 use super::stadiums::covered_by;
-use super::table::{self, Entry, Footprint, Ground, GroundKind, Kind, Stage, State};
+use super::table::{self, Entry, Footprint, GENERIC_RANK, Ground, GroundKind, Kind, Stage, State};
 use crate::deep_time::CalendarYear;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
-/// The rank every wall carries: below the catalog's 1..=131.
-pub const GENERIC_RANK: u32 = 0;
 /// The landmark group they draw in.
 pub const GROUP: &str = "dams";
 /// The crest's width (m): a road along an embankment, a walkway on a concrete wall.
@@ -200,6 +198,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
         }],
         part_of: None,
         precinct: None,
+        ruins: None,
         relief: None,
     }
 }

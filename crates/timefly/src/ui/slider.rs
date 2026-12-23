@@ -22,7 +22,7 @@ use bevy::ui_widgets::{
 };
 use timefly_core::deep_time::{YearsBp, format_years_bp, slider_to_years, years_to_slider};
 
-use super::credits::CreditsOpen;
+use super::OpenScreens;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::navigation::{TimeSelectionRequested, TimeSelectionSystems, slider_snaps};
@@ -187,7 +187,7 @@ impl Plugin for SliderUiPlugin {
                 Update,
                 (
                     track_idle,
-                    hide_under_credits,
+                    hide_under_screens,
                     (
                         track_slider_drags,
                         apply_snapped_slider.before(TimeSelectionSystems),
@@ -436,13 +436,14 @@ fn on_slider_change(
     picks.write(TimeSelectionRequested { to, cause });
 }
 
-/// While the slider snaps: once the pointer is released (no drag, no button held), picks the
+/// While the slider snaps: once the pointer is released (no drag, no button held, no finger down), picks the
 /// stop nearest the pending value. If that is the stop already shown, navigation puts the
 /// thumb and label back.
 fn apply_snapped_slider(
     mut drag: ResMut<SliderDrag>,
     region: Option<Res<State<RegionState>>>,
     mouse: Option<Res<ButtonInput<MouseButton>>>,
+    touches: Option<Res<Touches>>,
     sliders: Query<&SliderDragState, With<TimeSlider>>,
     mut picks: MessageWriter<TimeSelectionRequested>,
 ) {
@@ -453,8 +454,11 @@ fn apply_snapped_slider(
         drag.pending = None;
         return;
     }
-    let held =
-        sliders.iter().any(|d| d.dragging) || mouse.is_some_and(|m| m.pressed(MouseButton::Left));
+    // A press on the track moves the thumb before any drag starts, and a finger never presses
+    // the mouse button.
+    let held = sliders.iter().any(|d| d.dragging)
+        || mouse.is_some_and(|m| m.pressed(MouseButton::Left))
+        || touching(touches.as_deref());
     if held {
         return;
     }
@@ -463,6 +467,11 @@ fn apply_snapped_slider(
         to: nearest_stop(years_for(f64::from(value))),
         cause: TimeChangeCause::SliderSnap,
     });
+}
+
+/// Whether a finger is on the screen.
+fn touching(touches: Option<&Touches>) -> bool {
+    touches.is_some_and(|t| t.iter().next().is_some())
 }
 
 /// Moves the thumb and the label when the time changes from elsewhere (keys, the bench).
@@ -504,6 +513,7 @@ fn track_idle(
     keys: Option<Res<ButtonInput<KeyCode>>>,
     mouse: Option<Res<ButtonInput<MouseButton>>>,
     scroll: Option<Res<AccumulatedMouseScroll>>,
+    touches: Option<Res<Touches>>,
     sliders: Query<&SliderDragState, With<TimeSlider>>,
     roots: Query<&Hovered, With<SliderRoot>>,
     mut idle: ResMut<UiIdle>,
@@ -518,7 +528,7 @@ fn track_idle(
     let scrolled = scroll.is_some_and(|s| s.delta != Vec2::ZERO);
     // The root's `Hovered` covers the label, track and captions (it includes descendants).
     let slider = sliders.iter().any(|drag| drag.dragging) || roots.iter().any(Hovered::get);
-    let next = if key || button || scrolled || slider {
+    let next = if key || button || scrolled || slider || touching(touches.as_deref()) {
         0.0
     } else {
         idle.idle_secs + time.delta_secs()
@@ -532,15 +542,12 @@ fn track_idle(
     }
 }
 
-/// Hides the slider UI while the credits overlay is open, so it doesn't show through.
-fn hide_under_credits(
-    credits: Option<Res<CreditsOpen>>,
-    mut roots: Query<&mut Node, With<SliderRoot>>,
-) {
-    let Some(credits) = credits.filter(|c| c.is_changed()) else {
+/// Hides the slider UI while the credits or the tally is open, so it doesn't show through.
+fn hide_under_screens(screens: OpenScreens, mut roots: Query<&mut Node, With<SliderRoot>>) {
+    if !screens.changed() {
         return;
-    };
-    let display = if credits.0 {
+    }
+    let display = if screens.any() {
         Display::None
     } else {
         Display::Flex
@@ -749,6 +756,7 @@ mod tests {
     /// will land on, and the time changes once, to that stop, on release.
     #[test]
     fn slider_snaps_on_release_inside_a_region() {
+        use bevy::input::touch::{TouchInput, TouchPhase, touch_screen_input_system};
         use bevy::state::app::StatesPlugin;
 
         use crate::region::RegionState;
@@ -759,6 +767,9 @@ mod tests {
             .init_state::<RegionState>()
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Seen>()
+            .init_resource::<Touches>()
+            .add_message::<TouchInput>()
+            .add_systems(PreUpdate, touch_screen_input_system)
             .add_plugins((TimePlugin, SliderUiPlugin, TimeSelectionPlugin))
             .add_systems(
                 Last,
@@ -831,6 +842,28 @@ mod tests {
             "{v}"
         );
 
+        // A finger pressed on the track moves the thumb before a drag begins: the time waits for
+        // it to lift.
+        let finger = |app: &mut App, phase| {
+            app.world_mut().write_message(TouchInput {
+                phase,
+                position: Vec2::ZERO,
+                window: Entity::PLACEHOLDER,
+                force: None,
+                id: 1,
+            });
+        };
+        finger(&mut app, TouchPhase::Started);
+        drag_to(&mut app, 0.7);
+        app.update();
+        assert_eq!(years(&app), 100e3);
+        assert!(changes(&mut app).is_empty());
+        finger(&mut app, TouchPhase::Ended);
+        app.update();
+        let landed = nearest_stop(years_for(0.7));
+        assert_eq!(years(&app), landed.0);
+        assert_eq!(changes(&mut app).len(), 1);
+
         // Back on the globe the slider is continuous again.
         app.world_mut()
             .resource_mut::<NextState<RegionState>>()
@@ -893,6 +926,7 @@ mod tests {
 
     #[test]
     fn hidden_while_credits_are_open() {
+        use crate::ui::credits::CreditsOpen;
         let mut app = app();
         app.init_resource::<CreditsOpen>();
         let display = |app: &mut App| {

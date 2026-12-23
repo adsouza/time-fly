@@ -16,8 +16,8 @@
 //!   whitewashed, under thatch; from 1900 more under iron. Ukraine, the Don, the lower Volga
 //!   and, from 1900, the settled villages of the Kazakh steppe.
 //!
-//! Towns of the steppe are modern from 1950 and present-day from 1970
-//! ([`super::styles::REGION_ERA_STYLES`]). Mongolia's herders keep their yurts.
+//! Towns of the steppe turn modern and then present-day at the dates of
+//! [`super::styles::REGION_ERA_STYLES`]. Mongolia's herders keep their yurts.
 
 use super::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_SHELTER, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT,
@@ -91,8 +91,36 @@ pub fn settled_from(lat: f64, lon: f64) -> Option<(Zone, f64)> {
     }
 }
 
+/// Russian forts and towns on ground whose villages were other peoples', or came later: name,
+/// latitude, longitude, the year the town stood, and its houses.
+const TOWNS: [(&str, f64, f64, i32, Zone); 6] = [
+    ("Astrakhan", 46.37, 48.08, 1558, Zone::Khata),
+    ("Grozny", 43.30, 45.67, 1818, Zone::Khata),
+    ("Almaty (Verny)", 43.28, 76.90, 1854, Zone::Khata),
+    ("Maykop", 44.60, 40.08, 1857, Zone::Khata),
+    ("Khabarovsk", 48.48, 135.08, 1858, Zone::Izba),
+    ("Vladivostok", 43.11, 131.87, 1860, Zone::Izba),
+];
+/// How far from its centre (degrees) such a town's houses reach.
+const TOWN_REACH_DEG: f64 = 0.2;
+
+fn town(lat: f64, lon: f64, age: YearsBp) -> Option<Zone> {
+    TOWNS
+        .iter()
+        .find(|&&(_, la, lo, year, _)| {
+            (lat - la).abs() <= TOWN_REACH_DEG
+                && (lon - lo).abs() <= TOWN_REACH_DEG
+                && age.0 <= YearsBp::of_year(year).0
+        })
+        .map(|&(.., zone)| zone)
+}
+
 /// The zone where (`lat`, `lon`) had villages of houses by `age`.
 fn settled(lat: f64, lon: f64, age: YearsBp) -> Option<Zone> {
+    town(lat, lon, age).or_else(|| village(lat, lon, age))
+}
+
+fn village(lat: f64, lon: f64, age: YearsBp) -> Option<Zone> {
     settled_from(lat, lon).and_then(|(zone, from)| (age.0 <= from).then_some(zone))
 }
 
@@ -110,10 +138,13 @@ pub fn style_for(style: Style, lat: f64, lon: f64, age: YearsBp) -> Style {
 /// The family the coverage row `row` gives a site at `geo` and `age`: for the yurt or the
 /// timber family where houses were built by `age`, the zone's; else the row's.
 pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
-    if row != YURT_FAMILY && row != TIMBER_FAMILY {
+    let (lat, lon) = geo_to_latlon(geo);
+    // The Volga and Oka's Rus towns stand in the taiga's own row before 1500 (Vladimir, Nizhny
+    // Novgorod); its sod houses belong to the Arctic coast.
+    let rus = row == "northern-arctic" && lon < 50.0 && lat < 60.0;
+    if row != YURT_FAMILY && row != TIMBER_FAMILY && !rus {
         return row;
     }
-    let (lat, lon) = geo_to_latlon(geo);
     match settled(lat, lon, age) {
         Some(Zone::Izba) => IZBA_FAMILY,
         Some(Zone::Khata) => KHATA_FAMILY,
@@ -226,10 +257,13 @@ mod tests {
             assert_eq!(at(lat, lon, 1526), None, "{lat},{lon}");
             assert_eq!(at(lat, lon, 1776), Some(Zone::Izba), "{lat},{lon}");
         }
-        // Astana and Almaty: yurts until 1900; Ulaanbaatar's always.
+        // Astana: yurts until 1900. Almaty was a Russian fort town of 1854 among them;
+        // Ulaanbaatar's yurts stood always.
         assert_eq!(at(51.17, 71.4, 1857), None);
         assert_eq!(at(51.17, 71.4, 1929), Some(Zone::Khata));
-        assert_eq!(at(43.25, 76.9, 1929), None);
+        assert_eq!(at(43.25, 76.9, 1776), None);
+        assert_eq!(at(43.25, 76.9, 1929), Some(Zone::Khata));
+        assert_eq!(at(43.9, 77.6, 1929), None);
         assert_eq!(at(47.9, 106.9, 2026), None);
         // Not Warsaw, not the Caucasus.
         assert_eq!(at(52.23, 21.0, 2026), None);

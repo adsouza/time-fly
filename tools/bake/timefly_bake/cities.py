@@ -22,7 +22,9 @@ A few rows put their city far from where it stood (a lost minus sign, a namesake
 hand-written ``data/culture/cities/points.json`` moves each such row, matched by name, country and
 point, to the city's historic centre before the tables are joined (``move_points``); a move with
 ``into`` joins the row into its own table's row of that name (one city listed twice). A move that
-matches no row is refused, so the list can't go stale.
+matches no row is refused, so the list can't go stale. ``corrections.json`` mends figures and
+rows after the join, and explains every sudden swing in a city's figures that stands
+(``check_swings``).
 """
 
 from __future__ import annotations
@@ -57,6 +59,8 @@ POINT_MATCH_DEG = 0.01
 SAME_CITY_KM = 15.0
 # Rows of two tables this close (km) are one city whatever their names.
 SAME_POINT_KM = 1.0
+# A figure this many times above or below both its neighbours is a slip or a disaster.
+SWING = 4.0
 EARTH_RADIUS_KM = 6371.0
 
 
@@ -175,7 +179,7 @@ def read_points(text: str) -> list[dict]:
 @traced
 def move_points(tables: list[list[dict]], moves: list[dict]) -> None:
     """Moves each row a point move matches (every table's) to its ``to``; refuses a move that
-    matches no row."""
+    matches no row. A namesake's country and other names go with it (``country_to``, ``other_to``)."""
     for m in moves:
         hits = 0
         for table in tables:
@@ -190,6 +194,8 @@ def move_points(tables: list[list[dict]], moves: list[dict]) -> None:
                         round(m["to"][0], 5),
                         round(m["to"][1], 5),
                     )
+                    city["country"] = m.get("country_to", city["country"])
+                    city["other"] = m.get("other_to", city["other"])
                     hits += 1
                     if m.get("into"):
                         _join_into(table, city, m["into"])
@@ -339,13 +345,25 @@ def _dated_towns(cities: list[dict], history: dict) -> None:
     """Apply dated archaeological estimates after the source tables have been joined.
 
     A historic centre can stand close to a later namesake. Keep its independent dates
-    and point. Revisions to a continuous series instead identify its existing source row.
+    and point. Revisions to a continuous series instead identify its existing source row
+    (``at`` its point where two rows share a name); ``drop`` takes the row out.
     """
     for revision in history["revisions"]:
-        matches = [c for c in cities if [c["name"], c["country"]] == revision["match"]]
+        at = revision.get("at")
+        matches = [
+            c
+            for c in cities
+            if [c["name"], c["country"]] == revision["match"]
+            and (at is None or [c["lat"], c["lon"]] == at)
+        ]
         if len(matches) != 1:
             raise CitiesError(f"expected one city for {revision['match']}")
+        if not (revision.get("source") or revision.get("why")):
+            raise CitiesError(f"{revision['match']}: no source or reason")
         city = matches[0]
+        if revision.get("drop"):
+            cities.remove(city)
+            continue
         for point in revision.get("remove_pop", []):
             if point not in city["pop"]:
                 raise CitiesError(f"{city['name']} has no population record {point}")
@@ -354,7 +372,7 @@ def _dated_towns(cities: list[dict], history: dict) -> None:
         if len({y for y, _ in city["pop"]}) != len(city["pop"]):
             raise CitiesError(f"{city['name']} has overlapping population records")
         city.update(revision.get("set", {}))
-        city["source"].extend(revision["source"])
+        city["source"].extend(revision.get("source", []))
     for town in history["towns"]:
         if any(
             c["name"] == town["name"] and c["country"] == town["country"]
@@ -362,6 +380,33 @@ def _dated_towns(cities: list[dict], history: dict) -> None:
         ):
             raise CitiesError(f"duplicate city {town['name']}")
         cities.append({"other": [], "certainty": 2, **town})
+
+
+@traced
+def swings(cities: list[dict]) -> list[tuple[str, str, int]]:
+    """Each figure more than ``SWING`` times above or below both its neighbours in time, as
+    (name, country, year)."""
+    out = []
+    for city in cities:
+        for (_, a), (year, b), (_, c) in zip(
+            city["pop"], city["pop"][1:], city["pop"][2:]
+        ):
+            if min(a, b, c) > 0 and (b > SWING * max(a, c) or b * SWING < min(a, c)):
+                out.append((city["name"], city["country"], year))
+    return out
+
+
+@traced
+def check_swings(cities: list[dict], known: list[dict]) -> None:
+    """Refuses a swing (:func:`swings`) ``corrections.json`` doesn't explain, and an
+    explanation no figure needs any more."""
+    found = set(swings(cities))
+    listed = {(k["city"], k["country"], k["year"]) for k in known if k.get("why")}
+    if found != listed:
+        raise CitiesError(
+            f"population swings: unexplained {sorted(found - listed)}, "
+            f"explained but absent {sorted(listed - found)}"
+        )
 
 
 @traced
@@ -392,10 +437,13 @@ def bake_cities(raw: Path, out: Path, points: Path | None = None) -> list[dict]:
     history = points.with_name("early_london.json")
     if history.exists():
         _early_london(cities, json.loads(history.read_text(encoding="utf-8")))
-    for name in ("ancient_towns.json", "historical_towns.json"):
+    for name in ("ancient_towns.json", "historical_towns.json", "corrections.json"):
         towns = points.with_name(name)
         if towns.exists():
             _dated_towns(cities, json.loads(towns.read_text(encoding="utf-8")))
+    corrections = points.with_name("corrections.json")
+    if corrections.exists():
+        check_swings(cities, json.loads(corrections.read_text("utf-8"))["swings"])
     cities.sort(key=lambda c: (c["name"], c["lat"], c["lon"]))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(cities_json(cities), encoding="utf-8")

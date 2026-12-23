@@ -136,12 +136,6 @@ impl RockFeature {
         shape::bounds(self)
     }
 
-    /// The radius (m) of a sphere about its seat that holds all of it.
-    pub fn bounding_radius_m(&self) -> f64 {
-        let (lo, hi) = self.local_bounds();
-        f64::from(lo.abs().max(hi.abs()).length())
-    }
-
     /// The height of its top (m, region-local).
     pub fn top_m(&self) -> f64 {
         self.seat_m.y + f64::from(self.local_bounds().1.y)
@@ -157,6 +151,34 @@ impl RockFeature {
             && l.x <= hi.x + margin_m
             && l.z >= lo.z - margin_m
             && l.z <= hi.z + margin_m
+    }
+
+    /// Whether its footprint (its bounding box seen from above) comes within `margin_m` of the
+    /// region-local square of side `size_m` from `min`: neither the square's axes nor the
+    /// footprint's part the two boxes.
+    pub fn over_square(&self, min: DVec2, size_m: f64, margin_m: f64) -> bool {
+        let (lo, hi) = self.local_bounds();
+        let corners = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)];
+        let apart = |of: [DVec2; 4], lo: DVec2, hi: DVec2| {
+            let least = of.into_iter().reduce(DVec2::min).unwrap_or_default();
+            let most = of.into_iter().reduce(DVec2::max).unwrap_or_default();
+            (least - hi).max_element().max((lo - most).max_element()) > margin_m
+        };
+        let seat = DVec2::new(self.seat_m.x, self.seat_m.z);
+        let own = corners.map(|(u, v)| {
+            let d = self.dir_to_region(lo + (hi - lo) * Vec3::new(u, 0.0, v));
+            seat + DVec2::new(d.x, d.z)
+        });
+        let square = corners.map(|(u, v)| {
+            let l = self.to_local(DVec3::new(
+                min.x + size_m * f64::from(u),
+                self.seat_m.y,
+                min.y + size_m * f64::from(v),
+            ));
+            DVec2::new(f64::from(l.x), f64::from(l.z))
+        });
+        let flat = |v: Vec3| DVec2::new(f64::from(v.x), f64::from(v.z));
+        !apart(own, min, min + size_m) && !apart(square, flat(lo), flat(hi))
     }
 
     /// Its horizontal distance from region-local `(x, z)` to its footprint (m; 0 over it).

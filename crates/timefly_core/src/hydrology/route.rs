@@ -1449,7 +1449,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(128))]
+        #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(128)))]
 
         #[test]
         fn no_node_drains_uphill_on_the_filled_surface(

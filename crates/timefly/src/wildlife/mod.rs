@@ -21,18 +21,20 @@ use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::{Body, animal_body};
 use crate::scene::tail;
 use crate::scene::{PlantTileSystems, PlantView};
+use crate::spotting::Spottable;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
-use timefly_core::fauna::Creature;
+use timefly_core::discoveries::Find;
+use timefly_core::discoveries::kinds::Phenomenon;
+use timefly_core::fauna::ancient::Ancient;
+use timefly_core::fauna::{Camel, Creature};
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::{kinds::SizeClass, place::class_tile_m};
 use timefly_wildlife::*;
-use timefly_wildlife::{
-    bamboo, boughs, cenozoic, drinking, early, grazers, herds, mangroves, modern, survey,
-};
+use timefly_wildlife::{bamboo, boughs, cenozoic, drinking, early, grazers, herds, modern, survey};
 
 /// The animals as they stand on the plant view's ground, browsing the plant meshes' leaves.
 pub(crate) fn land(view: &PlantView) -> Land<'_> {
@@ -79,6 +81,9 @@ pub(super) fn install(app: &mut App) {
             .before(TransformSystems::Propagate),
     );
 }
+
+/// About how wide (m) a drawn grove of bamboo is.
+const GROVE_M: f32 = 5.0;
 
 #[derive(Component)]
 struct Surveyed;
@@ -213,7 +218,6 @@ fn setup(
     assert_eq!(parts.len(), bamboo::GROVE);
     parts.push(build(bamboo::grove(), Some(0.)));
     parts.push(build(modern::lioness(), None));
-    parts.push(build(mangroves::model(), Some(0.)));
     parts.push(build(desert::camel(false), None));
     parts.push(build(desert::camel(true), None));
     assert_eq!(parts.len(), bears::CLAWING);
@@ -222,7 +226,7 @@ fn setup(
     parts.push(build(modern::draped_leopard(), None));
     let mut land_marks = Vec::with_capacity(drinking::BASE);
     for (kind, model) in parts.iter_mut().enumerate() {
-        let size = if matches!(kind, bamboo::GROVE | mangroves::INDEX) {
+        let size = if kind == bamboo::GROVE {
             Size::Plant
         } else {
             let (lo, hi) = model
@@ -356,7 +360,7 @@ fn populate(
                     &mut commands,
                     tile.entity,
                     &models.parts[kind],
-                    voices::of_kind(kind),
+                    kind,
                     at,
                     yaw,
                     1.,
@@ -408,7 +412,7 @@ fn spawn(
         commands,
         parent,
         &models.parts[kind],
-        voices::of_kind(kind),
+        kind,
         at,
         yaw,
         scale,
@@ -416,22 +420,51 @@ fn spawn(
         0.,
     );
 }
+/// What seeing the model `kind` counts as.
+fn find_of(kind: usize) -> Find {
+    use modern::Animal::*;
+    let living = |a| Find::creature(Creature::Living(a));
+    match kind {
+        herds::LIONESS => living(Lion),
+        bears::CLAWING => living(Grizzly),
+        boughs::DRAPED => living(Leopard),
+        bamboo::GROVE => Find::phenomenon(Phenomenon::BambooGrove),
+        k if k == drinking::BASE => living(Elephant),
+        k if k == drinking::BASE + 1 => living(Zebra),
+        k if k == desert::BASE => Find::camel(Camel::Dromedary),
+        k if k == desert::BASE + 1 => Find::camel(Camel::Bactrian),
+        k if k >= modern::BASE => living(modern::ALL[k - modern::BASE]),
+        k if k >= cenozoic::BASE => {
+            Find::creature(Creature::Fossil(cenozoic::ALL[k - cenozoic::BASE]))
+        }
+        k => Find::creature(Creature::Ancient(Ancient::ALL[k])),
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn spawn_parts(
     commands: &mut Commands,
     parent: Entity,
     parts: &[Part],
-    voice: Option<crate::audio::Voice>,
+    kind: usize,
     at: DVec3,
     yaw: f32,
     scale: f32,
     seed: u32,
     dip: f32,
 ) {
-    let watcher = Attention::new(parts, at, yaw, scale, voice)
+    let watcher = Attention::new(parts, at, yaw, scale, voices::of_kind(kind))
         .map(|a| commands.spawn((ChildOf(parent), a)).id());
     let size = parts.first().map_or(Size::Body(0.), |p| p.size);
     let (fade, end) = size.fade(scale);
+    // The first part drawn stands for the whole in the tally.
+    let mut spottable = Some(Spottable::new(
+        find_of(kind),
+        match size {
+            Size::Body(m) => m * scale,
+            Size::Plant => GROVE_M,
+        },
+    ));
     let breathes = parts.iter().any(|p| matches!(p.motion, Motion::Breathe));
     for part in parts {
         if matches!(part.motion, Motion::Spit) {
@@ -484,6 +517,9 @@ fn spawn_parts(
                 },
             },
         ));
+        if let Some(spottable) = spottable.take() {
+            entity.insert(spottable);
+        }
         if matches!(size, Size::Body(_)) {
             entity.insert(part.body.clone());
         }

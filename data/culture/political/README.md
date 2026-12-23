@@ -65,7 +65,7 @@ The high globe view drops the local division. Modern editorial labels support En
 
 [palestine.json](palestine.json) contains four sets of rings with implicit closing edges in the tile coordinate format. The [Mandate outline](https://www.openhistoricalmap.org/relation/2848316) limits the scope of local history without asserting ancient borders. The [Gaza Strip](https://www.openhistoricalmap.org/relation/2734967) and [West Bank](https://www.openhistoricalmap.org/relation/2734973) footprints apply across changes of administration. East Jerusalem is an approximation. The baker takes the part of the [1967 district](https://www.openhistoricalmap.org/relation/2744261) outside the [earlier district](https://www.openhistoricalmap.org/relation/2744262) that lay within [prewar Jordan](https://www.openhistoricalmap.org/relation/2744318), keeping the connected component containing the Old City. This avoids including disconnected slivers along the simplified district edges.
 
-After fetching the survey with `--with-inputs`, rebuild the footprints with `PYTHONPATH=tools/bake uv run packaging/bake_palestine_captions.py`. The game embeds this small file so cultural arrivals work even before a political tile loads. The downloaded survey packs need no changes.
+After fetching the survey with `--with-inputs`, rebuild the footprints with `PYTHONPATH=tools/bake uv run tools/bakers/bake_palestine_captions.py`. The game embeds this small file so cultural arrivals work even before a political tile loads. The downloaded survey packs need no changes.
 
 ## Verification cases
 
@@ -78,15 +78,15 @@ After fetching the survey with `--with-inputs`, rebuild the footprints with `PYT
 
 ## Reproduction
 
-To regenerate the tiles from the published polygons, [fetch the inputs](../../historical/README.md#offline-play-and-tests) and run `uv run packaging/bake_political_map.py`. Follow the [publication steps](../../historical/README.md#publishing-new-geometry) after changing the geometry.
+To regenerate the tiles from the published polygons, [fetch the inputs](../../historical/README.md#offline-play-and-tests) and run `uv run tools/bakers/bake_political_map.py`. Follow the [publication steps](../../historical/README.md#publishing-new-geometry) after changing the geometry.
 
 For a full rebuild from the planet, run from the repository root with the osmium CLI and uv installed. The baker checks the planet SHA-256 before extraction. The tests open the resulting files and query the German reunification, the Leningrad rename, the overlapping Mexico–Texas claim and an uncovered ocean location.
 
 ```sh
-uv run packaging/bake_ohm_political.py planet-261211_0000.osm.pbf
-uv run packaging/bake_political_map.py
+uv run tools/bakers/bake_ohm_political.py planet-261211_0000.osm.pbf
+uv run tools/bakers/bake_political_map.py
 uv run tools/fonts/subset_map_names.py
-uv run --with osmium==4.4.0 --with shapely==2.2.0 --with numpy==2.5.5 --with zstandard==0.25.0 python packaging/test_bake_ohm_political.py
+uv run --with osmium==4.4.0 --with shapely==2.2.0 --with numpy==2.5.5 --with zstandard==0.25.0 python tools/bakers/test_bake_ohm_political.py
 ```
 
 Boundary geometry, historical names and original metadata are courtesy of OpenHistoricalMap contributors. Feature tags and associated credits retain the source-specific licences and attributions. Time Fly filters dates, assembles and simplifies polygons and chooses interior label points. [OpenHistoricalMap attribution and copyright](https://www.openhistoricalmap.org/copyright)
@@ -244,7 +244,7 @@ Local benchmarks include [Mariupol](https://documents.un.org/doc/undoc/gen/g24/0
 
 ### Rebuilding the regional outlines
 
-First [fetch the OHM caption tiles](../../historical/README.md#offline-play-and-tests) and install the `zstd` CLI. Download Natural Earth 5.1.2's public domain [administrative divisions](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson) and [disputed areas](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_disputed_areas.geojson) into one directory and run `PYTHONPATH=tools/bake uv run packaging/bake_regional_captions.py /path/to/geojson`. The script verifies the SHA-256 hashes of both files and the OHM tile, simplifies polygons and writes [the embedded outlines](regional-outlines.json). It adds small neighbourhoods for the missing Matsu islands and expands mainland Ukraine by 0.009° to bridge narrow river channels. Local outlines take precedence over broader overlapping ones.
+First [fetch the OHM caption tiles](../../historical/README.md#offline-play-and-tests) and install the `zstd` CLI. Download Natural Earth 5.1.2's public domain [administrative divisions](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson) and [disputed areas](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_disputed_areas.geojson) into one directory and run `PYTHONPATH=tools/bake uv run tools/bakers/bake_regional_captions.py /path/to/geojson`. The script verifies the SHA-256 hashes of both files and the OHM tile, simplifies polygons and writes [the embedded outlines](regional-outlines.json). It adds small neighbourhoods for the missing Matsu islands and expands mainland Ukraine by 0.009° to bridge narrow river channels. Local outlines take precedence over broader overlapping ones.
 
 ## Living communities and historical occupations
 
@@ -252,7 +252,7 @@ The [cultural selector](../../../crates/timefly_core/src/culture/homelands.rs) k
 
 ### Community coverage
 
-[Local examples](homelands.json) use hand-drawn neighbourhoods in longitude, latitude order. Each `from` year marks when a caption becomes eligible in the game. It does not date the origin of a people. The game allows overlap and reads matching entries in file order. Regional examples use simplified land outlines from [the baker](../../../packaging/bake_regional_captions.py). They are approximate geographic references. They cannot establish exclusive land rights, settlement density or precise historical frontiers.
+[Local examples](homelands.json) use hand-drawn neighbourhoods in longitude, latitude order. Each `from` year marks when a caption becomes eligible in the game. It does not date the origin of a people. The game allows overlap and reads matching entries in file order. Regional examples use simplified land outlines from [the baker](../../../tools/bakers/bake_regional_captions.py). They are approximate geographic references. They cannot establish exclusive land rights, settlement density or precise historical frontiers.
 
 | Area | In flight |
 | --- | --- |
@@ -777,7 +777,7 @@ Sources: B. Isaac, *The Limits of Empire: The Roman Army in the East* (rev. ed.,
 
 Tony, 16 December 2026 ("every conquest, every era"): every land an empire conquered reads **<empire> occupation since <year>** from the conquest until the empire's rule there ended, in every era. The empire's homeland never reads occupation, as Moscow and European Russia do not in the Siberian lines.
 
-- **Borders.** [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) (Seshat Global History Databank, [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/); described in [Scientific Data, 2025](https://doi.org/10.1038/s41597-025-04516-9)) gives each polity's borders for ranges of years. [bake_empires.py](../../../tools/dev/bake_empires.py) marks a 0.1° grid with the years each cell's centre lay inside an empire and writes [empires.json](empires.json). Changed from the source: polities are grouped under one caption word (Roman Republic, Empire, Western and Eastern Roman Empire read **Roman**; the Mongol Empire, Yuan, Golden Horde, Chagatai Khanate, Ilkhanate and Northern Yuan read **Mongol**), and Cliopatria's "Ptolemaic Kingdom" rows for 331–324 BCE, which draw Alexander's conquests, count as **Macedonian**.
+- **Borders.** [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) (Seshat Global History Databank, [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/); described in [Scientific Data, 2025](https://doi.org/10.1038/s41597-025-04516-9)) gives each polity's borders for ranges of years. [bake_empires.py](../../../tools/bakers/bake_empires.py) marks a 0.1° grid with the years each cell's centre lay inside an empire and writes [empires.json](empires.json). Changed from the source: polities are grouped under one caption word (Roman Republic, Empire, Western and Eastern Roman Empire read **Roman**; the Mongol Empire, Yuan, Golden Horde, Chagatai Khanate, Ilkhanate and Northern Yuan read **Mongol**), and Cliopatria's "Ptolemaic Kingdom" rows for 331–324 BCE, which draw Alexander's conquests, count as **Macedonian**.
 - **Empires.** Akkadian, Assyrian, Carthaginian, Achaemenid, Macedonian, Seleucid, Ptolemaic, Mauryan, Parthian, Roman, Sasanian, Rashidun, Umayyad, Abbasid, Fatimid, Seljuk, Mongol, Delhi Sultanate, Mamluk, Timurid, Ottoman, Safavid, Mughal, Qing, Aztec and Inca.
 - **Homelands.** The ruling people's own lands, drawn coarsely in [empires.rs](../../../crates/timefly_core/src/culture/empires.rs): Akkad, Assyria, Carthage's hinterland, Persis (Achaemenid, Sasanian), Macedonia, Magadha, Parthia, Italy (Rome until 476), Greece, Thrace and Anatolia (Rome from 395), Arabia (the Rashidun, Umayyad and Abbasid caliphates), Ifriqiya (Fatimid), Syria, Iraq below the Kurdish hills, Egypt and the Maghreb north of the Sahara (all four caliphates), Mongolia, China proper (the Yuan from 1271), Egypt (Mamluk), Transoxiana (Timurid), Anatolia (Ottoman), the Iranian plateau (Safavid), Kabul (Mughal), Manchuria with the Amur and Ussuri lands and China proper (Qing), the Valley of Mexico (Aztec) and the Cusco valley (Inca). The Seleucids and Ptolemies (Macedonian dynasties), the Seljuks and the Delhi Sultanate came from outside every land they held, so all of it reads occupation. China proper is the eighteen provinces inside the Great Wall with Hainan; the Republic and the People's Republic both count the Yuan and the Qing as Chinese dynasties, so only the lands beyond it (Tibet, Xinjiang, Mongol lands, Manchuria under the Yuan, Taiwan) read their occupation (owner's ruling, 16 December 2026). The survey has no Yuan line, so China proper reads **Great Yuan** from 1271 where it would otherwise be blank; the Mongol conquest of the north before 1271 reads occupation.
 - **Dates.** The year comes from the borders, at Cliopatria's sampling (a few years to a few decades), and BCE years read **BCE**: **Gallia Lugdunensis · Roman occupation since 50 BCE**, **Province of Egypt · Roman occupation since 27 BCE (Achaemenid since 337 BCE)**, **Viceroyalty of Peru · Spanish occupation since 1534 (Inca since 1475)**. A town whose cell centre lies at sea takes a neighbouring cell's years.

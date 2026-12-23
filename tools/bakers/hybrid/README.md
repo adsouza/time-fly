@@ -1,6 +1,6 @@
 # Hybrid modern rivers
 
-Run `bash tools/dev/hybrid/run.sh` from the checkout root with the
+Run `bash tools/bakers/hybrid/run.sh` from the checkout root with the
 baked tiles, cached Cargo dependencies, Brotli CLI, Python with numpy, scipy, pyshp 3 and shapely 2.2 and the HydroRIVERS v1
 af, sa, eu, as, si and au shapefile ZIPs in ~/Data. Add `--install` to replace
 the three routing assets and update the estuary overlay. The script prints its scratch
@@ -29,7 +29,7 @@ ridge tables must be generated against the same bytes.
 Lehner & Grill (2013), supplies both the new courses and the comparison reference.
 
 The offline estuaries.json.br maps terminal IDs to longitude/latitude lines.
-Distribute with estuaries-attribution.txt. Run `python3 tools/dev/hybrid/estuaries.py` from the checkout root to
+Distribute with estuaries-attribution.txt. Run `python3 tools/bakers/hybrid/estuaries.py` from the checkout root to
 regenerate the game's separate ODbL asset `data/hydrology/estuaries.json`
 from the same approved IDs, adding discharge for visual width. The regional
 water shader blends sediment into standing sea at 0 years BP, and the same lines carry a

@@ -1,13 +1,10 @@
 //! Checked grid transport and bounded residency. Domain owners choose shape and fallback.
 use crate::{
-    asset_retry::{AssetRetry, FailurePolicy, transport_failure},
+    asset_retry::{AssetRetry, FailurePolicy, LoadStep, load_step, transport_failure},
     data::describe_load_error,
 };
 use bevy::asset::{AssetLoader, LoadContext, io::Reader};
-use bevy::{
-    asset::{AssetLoadError, LoadState},
-    prelude::*,
-};
+use bevy::{asset::AssetLoadError, prelude::*};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::sync::Arc;
@@ -283,19 +280,17 @@ impl<K> GridLoad<K> {
         grids: &mut Assets<CpuGrid>,
         now: f64,
     ) -> Result<Option<Arc<Grid>>, GridFailure> {
-        match server.load_state(&self.handle) {
-            LoadState::Loaded => match take_grid(grids, &self.handle) {
+        match load_step(server, &self.handle, self.started_s, now, self.bytes) {
+            LoadStep::Loaded => match take_grid(grids, &self.handle) {
                 Some(grid) => Ok(Some(grid)),
                 None => Err(GridFailure::Vanished),
             },
-            LoadState::Failed(source) => Err(GridFailure::Asset {
+            LoadStep::Failed(source) => Err(GridFailure::Asset {
                 path: self.path.clone(),
                 source,
             }),
-            _ if load_timed_out(self.started_s, now, self.bytes) => {
-                Err(GridFailure::Timeout(load_timeout_s(self.bytes)))
-            }
-            _ => Ok(None),
+            LoadStep::TimedOut(limit_s) => Err(GridFailure::Timeout(limit_s)),
+            LoadStep::Waiting => Ok(None),
         }
     }
 }

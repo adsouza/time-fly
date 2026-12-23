@@ -1,0 +1,120 @@
+[
+  {
+    "id": "delphi",
+    "center": [
+      38.4811,
+      22.5043
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "delphi-apollo-temple",
+      "delphi-theatre",
+      "delphi-tholos"
+    ]
+  },
+  {
+    "id": "olympia",
+    "center": [
+      37.6384,
+      21.6298
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "olympia-zeus-temple",
+      "olympia-hera-temple",
+      "olympia-philippeion"
+    ]
+  },
+  {
+    "id": "epidaurus",
+    "center": [
+      37.5971,
+      23.0767
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "epidaurus-theatre",
+      "epidaurus-tholos"
+    ]
+  },
+  {
+    "id": "delos",
+    "center": [
+      37.4013,
+      25.2669
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "delos-lions",
+      "delos-delians-temple"
+    ]
+  },
+  {
+    "id": "bassae",
+    "center": [
+      37.4296,
+      21.9002
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "bassae-apollo-temple"
+    ]
+  },
+  {
+    "id": "samos-heraion",
+    "center": [
+      37.6719,
+      26.8856
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "samos-heraion"
+    ]
+  },
+  {
+    "id": "aigai",
+    "center": [
+      40.4826,
+      22.3208
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "aigai-palace",
+      "aigai-great-tumulus"
+    ]
+  },
+  {
+    "id": "philippi",
+    "center": [
+      41.0124,
+      24.2856
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "philippi-theatre",
+      "philippi-basilica-b"
+    ]
+  },
+  {
+    "id": "choirokoitia",
+    "center": [
+      34.7965,
+      33.3445
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "choirokoitia"
+    ]
+  },
+  {
+    "id": "mount-olympus",
+    "center": [
+      40.098,
+      22.3646
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "olympus-prophet-elias"
+    ]
+  }
+]

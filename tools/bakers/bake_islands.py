@@ -20,14 +20,16 @@ and OSM's river, canal and bay areas (`bake_harbours.WATER`) where the coast mas
 too. OSM's coastline crosses a river at its mouth, so the Ems below Emden, the Mississippi's
 passes and Kvarken's river mouths are land in OSM's coastline land but water in the coast mask:
 they stay water. A river the coast mask fills in stays land, for the game's rivers to draw; no
-estuary is pushed further inland than either survey draws it.
+estuary is pushed further inland than either survey draws it. A named sea's or ocean's area is
+left out of these: OSM draws the Aegean as one outline with no holes for its islands, and every
+island the coast mask had lost (Delos, 5 km long) went under it.
 
 A box with `wetland_land` counts OSM's wetland areas as land too. In the Indus delta OSM's
 coastline runs along the landward edge of the tidal mangroves, and the mangrove islands between
 the creeks are mapped outside it as natural=wetland: as water they flooded the delta tens of
 kilometres inland, and as land they leave the creeks between them open.
 
-    uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
+    uv run --script tools/bakers/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
 
 Water narrower than MIN_WATER_M (or the box's `min_water_m`: a mangrove creek) is left out, and
 land narrower than MIN_LAND_M (or the box's `min_land_m`): the region's texels are about 293 m
@@ -43,7 +45,7 @@ rasters stay a few hundred megabytes and the game's blend across a tile's edge f
 neighbour (where boxes overlap, the game takes the one a point lies deepest inside). The box's
 features are fetched once.
 
-Layout of `islands.bin`: the harbour shores' layout (`packaging/bake_harbours.py`) under the
+Layout of `islands.bin`: the harbour shores' layout (`tools/bakers/bake_harbours.py`) under the
 magic b"TFI1", each box with its own cell.
 """
 
@@ -75,6 +77,9 @@ MIN_LAND_M = 100.0
 MAX_TILE_DEG = 1.5
 TILE_OVERLAP_DEG = 0.05
 
+
+# Water areas that hold islands without leaving them out (see above).
+OPEN_SEA = {("ocean", "ocean"), ("physical", "sea")}
 
 COAST_MASK = Path(__file__).resolve().parents[2] / "data" / "hydrology" / "coast_mask.bin"
 
@@ -188,7 +193,8 @@ def box_land(box, release, cell, cache=None):
             or (wetland and q["subtype"] == "wetland"),
         )
     )
-    areas = shapely.unary_union(polygons(water_rows, lambda q: (q["subtype"], q["class"]) in WATER))
+    inshore = WATER - OPEN_SEA
+    areas = shapely.unary_union(polygons(water_rows, lambda q: (q["subtype"], q["class"]) in inshore))
     return land, areas
 
 

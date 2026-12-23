@@ -654,6 +654,16 @@ mod tables {
                         ]
                     }
                 }
+                // The mountain ash and alpine ash forests of Victoria, Tasmania and the high
+                // country of New South Wales, over myrtle beech and other broadleaves.
+                TemperateRainforest if continent == Continent::Australia => {
+                    const {
+                        &[
+                            e(Eucalyptus, 0.75, 30., 60.),
+                            e(BroadleafTree, 0.25, 10., 30.),
+                        ]
+                    }
+                }
                 MonsoonSavanna => {
                     const { &[e(BroadleafTree, 0.85, 4.0, 14.0), e(Palm, 0.15, 6.0, 15.0)] }
                 }
@@ -1173,6 +1183,7 @@ mod tests {
             (Acacia, Africa, Steppe),
             (Baobab, Africa, MonsoonSavanna),
             (Eucalyptus, Australia, TemperateBroadleaf),
+            (Eucalyptus, Australia, TemperateRainforest),
             (VineTree, Americas, TropicalRainforest),
         ] {
             let share = |ma, c, b| share_of(&mix(ma, b, c, SizeClass::Tree), kind);

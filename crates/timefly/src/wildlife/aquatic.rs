@@ -7,6 +7,7 @@ use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::shade_floor_emissive;
 use crate::ships::{ShipAssets, ShipSystems, Ships, dropped, load_ship_assets, wake_placement};
+use crate::spotting::Spottable;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::color::Mix;
 use bevy::light::NotShadowCaster;
@@ -15,6 +16,7 @@ use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use std::collections::HashMap;
 use std::sync::{Arc, Weak};
+use timefly_core::discoveries::Find;
 use timefly_core::maritime::wildlife::{
     Animal, CAP, Encounter, Pose, RANGE, SIGHT_REACH_M, nearby, sighted,
 };
@@ -113,6 +115,18 @@ impl Split {
             &p.map(Vec3::from),
             &[[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]],
         );
+    }
+}
+
+/// About how long (m) the drawn animal is.
+fn length_m(animal: Animal) -> f32 {
+    match animal {
+        Animal::Alligator | Animal::Crocodile => 2.7,
+        Animal::Shark => 3.7,
+        Animal::Megalodon => 15.0,
+        Animal::Basilosaurus => 17.0,
+        Animal::Whale => 13.0,
+        Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 2.8,
     }
 }
 
@@ -587,6 +601,9 @@ fn setup(
             ));
             if let Some(body) = &body {
                 entity.insert(body.clone());
+            }
+            if let Part::Body(animal) = part {
+                entity.insert(Spottable::new(Find::at_sea(animal), length_m(animal)));
             }
         }
     };

@@ -2,6 +2,7 @@
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
+use crate::spotting::Spottable;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     camera::visibility::RenderLayers,
@@ -17,6 +18,7 @@ use timefly_core::{
         self, Airframe, Airport, DAY, DaySchedule, Engines, Flight, Gear, Model, Strip, Tail, Wake,
         Wing,
     },
+    discoveries::Find,
     flight::obstacles::Obstacle,
     region::grid::RegionGrid,
     terrain::curvature_drop_m,
@@ -30,8 +32,10 @@ pub struct AirportsPlugin;
 impl Plugin for AirportsPlugin {
     #[tracing::instrument(name = "AirportsPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
-        app.init_resource::<AirportObstacles>()
-            .add_systems(Update, sync.after(TerrainSceneSystems));
+        app.init_resource::<AirportObstacles>().add_systems(
+            Update,
+            (spin_propellers, sync.after(TerrainSceneSystems)).chain(),
+        );
     }
 }
 
@@ -97,7 +101,6 @@ fn wing_at(a: &Airframe, f: f32, side: f32) -> Vec3 {
     let dihedral = if is_jet(a) { 0.05 } else { 0.02 };
     Vec3::new(x - back, y + dihedral * half * f, side * half * f)
 }
-/// Propeller hubs, in model space.
 /// How a moving aircraft sounds: jets roar and propellers drone, the bigger the lower; on the
 /// ground (`gear` down) taxiing at part power.
 fn engine_voice(a: &Airframe, gear: f64) -> crate::audio::Voice {
@@ -112,6 +115,7 @@ fn engine_voice(a: &Airframe, gear: f64) -> crate::audio::Voice {
     Voice::pitched(cue, rate).at(level)
 }
 
+/// Propeller hubs, in model space.
 fn propellers(a: &Airframe) -> Vec<Vec3> {
     let (l, h) = (a.length as f32, axis_height(a));
     let nose = Vec3::new(0.5 * l + 0.25, h, 0.);
@@ -681,6 +685,9 @@ struct Scene {
 }
 #[derive(Component)]
 struct Propeller;
+/// An aircraft on its stand: its propellers stand still.
+#[derive(Component)]
+struct Parked;
 fn propeller() -> Mesh {
     let mut b = Builder::default();
     b.cuboid(Vec3::ZERO, Vec3::new(0.08, 2.25, 0.13), Quat::IDENTITY);
@@ -708,6 +715,7 @@ fn stands(airport: &Airport, r: &Strip) -> Vec<Flight> {
             pitch: 0.,
             bank: 0.,
             gear: 1.,
+            parked: true,
         });
     };
     if r.heathrow_central() {
@@ -738,6 +746,19 @@ fn stands(airport: &Airport, r: &Strip) -> Vec<Flight> {
     planes
 }
 
+/// Turns the propellers of the planes that are not parked.
+fn spin_propellers(
+    time: Res<Time<Virtual>>,
+    mut props: Query<(&mut Transform, &ChildOf), With<Propeller>>,
+    parked: Query<(), With<Parked>>,
+) {
+    for (mut t, plane) in &mut props {
+        if !parked.contains(plane.parent()) {
+            t.rotation = Quat::from_rotation_x((time.elapsed_secs_f64() * 42.) as f32);
+        }
+    }
+}
+
 fn sync(
     mut commands: Commands,
     (scene, fly): (Option<Res<TerrainScene>>, FlyEye),
@@ -745,12 +766,8 @@ fn sync(
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut state: Local<Scene>,
     mut obstacles: ResMut<AirportObstacles>,
-    mut props: Query<&mut Transform, With<Propeller>>,
 ) {
     let fly = fly.spot();
-    for mut t in &mut props {
-        t.rotation = Quat::from_rotation_x((time.elapsed_secs_f64() * 42.) as f32);
-    }
     obstacles.0.clear();
     let s = &mut *state;
     if scene
@@ -809,11 +826,6 @@ struct Out<'a, 'w, 's> {
     material: Handle<StandardMaterial>,
     obstacles: &'a mut Vec<Obstacle>,
     eye: DVec2,
-}
-
-/// Whether a flight is on the move: stands use the lowest slots.
-fn moving(slot: i64) -> bool {
-    slot > i64::MIN + 100
 }
 
 impl Scene {
@@ -922,7 +934,7 @@ impl Scene {
             .clone();
         let id = match old.remove(&key) {
             Some(id) => id,
-            None => self.spawn_plane(f, &frame, out),
+            None => self.spawn_plane(&frame, out),
         };
         let rot = Quat::from_rotation_y(f.yaw as f32)
             * Quat::from_rotation_z(f.pitch as f32)
@@ -934,26 +946,36 @@ impl Scene {
             },
             Transform::from_rotation(rot),
         ));
-        // Planes on the move (not parked at a stand) sound their engines: full in the air,
-        // quieter taxiing with the gear down.
-        if moving(f.slot) {
-            out.commands.entity(id).insert(crate::audio::SoundLoop {
-                voice: engine_voice(&frame, f.gear),
-                at_m: f.position,
-            });
+        // Planes on the move sound their engines: full in the air, quieter taxiing with the gear
+        // down. On their stands they shut them off.
+        let mut plane = out.commands.entity(id);
+        if f.parked {
+            plane
+                .insert(Parked)
+                .remove::<(crate::audio::SoundLoop, Spottable)>();
+        } else {
+            plane
+                .insert((
+                    crate::audio::SoundLoop {
+                        voice: engine_voice(&frame, f.gear),
+                        at_m: f.position,
+                    },
+                    Spottable::new(Find::aircraft(f.model), frame.length as f32),
+                ))
+                .remove::<Parked>();
         }
         self.planes.insert(key, id);
     }
 
-    /// A new plane, with turning propellers when it flies on them.
-    fn spawn_plane(&mut self, f: &Flight, frame: &Airframe, out: &mut Out) -> Entity {
+    /// A new plane, with its propellers when it has them.
+    fn spawn_plane(&mut self, frame: &Airframe, out: &mut Out) -> Entity {
         let material = out.material.clone();
         let mut plane = out.commands.spawn((
             MeshMaterial3d(material.clone()),
             RenderLayers::layer(TERRAIN_LAYER),
         ));
         let hubs = propellers(frame);
-        if moving(f.slot) && !hubs.is_empty() {
+        if !hubs.is_empty() {
             let rotor = self
                 .rotor
                 .get_or_insert_with(|| out.meshes.add(propeller()))

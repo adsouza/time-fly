@@ -60,6 +60,17 @@ impl Geyser {
                     fade,
                 ))
             });
+        if let Some((entity, _)) = self.spray.drawing {
+            let burst_s = self.spray.elapsed_s - self.site.delay_s;
+            // Between eruptions only a wisp marks the spring.
+            if (0.5..BURST_S).contains(&burst_s) {
+                let geyser = Find::phenomenon(Phenomenon::Geyser);
+                let spottable = Spottable::new(geyser, self.site.height_m);
+                commands.entity(entity).insert(spottable);
+            } else {
+                commands.entity(entity).remove::<Spottable>();
+            }
+        }
         if self.spray.passed(before, self.site.delay_s) {
             crate::audio::play_at(
                 commands,

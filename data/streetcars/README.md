@@ -27,7 +27,7 @@ way[railway=tram][start_date];out tags geom qt;
 ```
 
 From the repository root run
-`uv run --script packaging/bake_streetcars.py osm ohm.json`.
+`uv run --script tools/bakers/bake_streetcars.py osm ohm.json`.
 The modern queries read live data, so new exports can differ. The game embeds
 the checked-in file and decompresses nearby cells on demand.
 

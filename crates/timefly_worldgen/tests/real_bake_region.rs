@@ -1725,6 +1725,15 @@ fn jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis() {
         let h = past_pass(ka, true);
         let climate = baked_region_climate(ka);
         let (grid, frame, _) = region_grid_with_water(lat, lon, age.0, Some(&h), Some(&climate));
+        // The plain by the Jordan, east of the town, at its own depth and dry.
+        let plain = geo_to_render(latlon_to_geo(31.8374, 35.5501));
+        let (x, z) = frame.basis().dir_to_local(plain).unwrap();
+        let ground = timefly_core::terrain::blended_height_m(&grid, x, z);
+        assert!((-400.0..-300.0).contains(&ground), "{ka} ka: {ground}");
+        assert!(
+            !timefly_core::terrain::drawn::drawn_wet(&grid, x, z),
+            "{ka} ka"
+        );
         if ka == 0. {
             let fps = footprint::region_footprints(&grid);
             let city = fps
@@ -2729,10 +2738,11 @@ fn shot_rivers_dump() {
 /// on a side about the region's centre, read cold, then again through the era's cache, then by
 /// a second region 100 km east that shares the cache. The owner's Hudson bug shots at 2,000
 /// years ago (region centre and seed from the sidecars). Tiles missing from this checkout fall
-/// back to the overview. Prints the time per node and the blocks cached.
+/// back to the overview. The three reads agree bit for bit. Prints the time per node and the
+/// blocks cached.
 #[test]
-#[ignore = "reads the real bake; bench, run in release"]
-fn fine_ground_bench() {
+#[ignore = "reads the real bake"]
+fn fine_ground_reads_the_same_cold_cached_and_from_a_neighbour() {
     use std::time::Instant;
     use timefly_core::hydrology::climate::ZonalClimate;
     use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
@@ -2833,11 +2843,14 @@ fn fine_ground_bench() {
     assert_eq!(cold, warm);
     let g2 = RegionGenerator::new(spec(east), &field, Some(&h));
     let shared = time("second region", &g2, &nodes);
+    let mut both = 0;
     for (a, b) in cold.iter().zip(&shared) {
         if let (Some(a), Some(b)) = (a, b) {
             assert_eq!(a.to_bits(), b.to_bits());
+            both += 1;
         }
     }
+    assert!(both > 0, "the regions share no fine ground");
 }
 
 /// The real bake's era at `age` (Myr) with its hydrology, and a region at `lat`, `lon` with
@@ -2915,11 +2928,12 @@ fn with_real_region<R>(
 
 /// Water-fit Task 3 on the real bake: the lakes a region at `LAKE_LAT`, `LAKE_LON` checks
 /// against the fine ground at `LAKE_AGE_YEARS` (default: the false lake near Dushanbe at 6,895
-/// years ago), with the tiles under them loaded as the shell loads them. Prints each lake's
-/// planned level, kind, area and fit. Diagnosis only.
+/// years ago), with the tiles under them loaded as the shell loads them. A region prepared again
+/// fits them the same, with the era's cache and without it. Prints each lake's planned level,
+/// kind, area and fit.
 #[test]
-#[ignore = "reads the real bake and climate; diagnosis"]
-fn lake_fit_replay() {
+#[ignore = "reads the real bake and climate"]
+fn lakes_fit_the_same_with_the_eras_cache_and_without() {
     use std::time::Instant;
     let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
     let (lat, lon) = (
@@ -3376,6 +3390,70 @@ fn weishan_lake_holds_water_from_the_canal_on() {
     );
 }
 
+/// The mouths of the Lena's four arms (Natural Earth's ends) and each arm's share of the river
+/// (`data/hydrology/delta_arms.json`), from the west.
+const LENA_ARMS: [(&str, (f64, f64), f64); 4] = [
+    ("Olenekskaya", (72.827, 122.732), 0.068),
+    ("Tumatskaya", (73.233, 126.565), 0.064),
+    ("Trofimovskaya", (73.272, 128.239), 0.615),
+    ("Bykovskaya", (72.430, 127.666), 0.253),
+];
+
+/// The Lena parts into its four arms, each reaching its own mouth with its share of the river,
+/// and no two reaches of the delta cross. Until 2026-12-22 the Olenekskaya ran one node and
+/// turned back into the river, and the Bykovskaya left west of the Trofimovskaya and crossed it.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn the_lenas_arms_part_without_crossing() {
+    use timefly_core::hydrology::Down;
+    let h = past_pass(0.25, true);
+    let nodes = h.rivers.nodes();
+    let at = |i: usize| {
+        let n = nodes[i].node;
+        let dir = h.anchor(n).unwrap_or(h.lattice.dir(n).0).normalize();
+        geo_to_latlon(render_to_geo(RenderDir(dir)))
+    };
+    let delta = |(la, lo): (f64, f64)| (72.0..73.6).contains(&la) && (122.0..129.5).contains(&lo);
+    let reaches: Vec<_> = (0..nodes.len())
+        .filter(|&i| nodes[i].discharge_m3s >= 200.0 && delta(at(i)))
+        .filter_map(|i| match nodes[i].down {
+            Down::River(j) => Some((at(i), at(j as usize), nodes[i].discharge_m3s)),
+            _ => None,
+        })
+        .collect();
+    let whole = (reaches.iter().map(|r| f64::from(r.2))).fold(0.0, f64::max);
+    for (name, mouth, share) in LENA_ARMS {
+        let centre = geo_to_render(latlon_to_geo(mouth.0, mouth.1)).0;
+        let (km, q) = (reaches.iter())
+            .map(|r| {
+                let d = geo_to_render(latlon_to_geo(r.1.0, r.1.1)).0;
+                (d.angle_between(centre) * 6_371.0, f64::from(r.2))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .unwrap();
+        println!("{name}: {km:.1} km from its mouth, {q:.0} of {whole:.0} m3/s");
+        assert!(km < 15.0, "{name} ends {km:.1} km from its mouth");
+        assert!(
+            (q / whole - share).abs() < 0.03,
+            "{name} carries {q:.0} of {whole:.0} m3/s"
+        );
+    }
+    // Which side of the line a-b the point p lies on.
+    let side = |a: (f64, f64), b: (f64, f64), p: (f64, f64)| {
+        (b.1 - a.1) * (p.0 - a.0) - (b.0 - a.0) * (p.1 - a.1)
+    };
+    for (k, &(a, b, _)) in reaches.iter().enumerate() {
+        for &(c, d, _) in &reaches[..k] {
+            if a == c || a == d || b == c || b == d {
+                continue;
+            }
+            let crossed =
+                side(a, b, c) * side(a, b, d) < 0.0 && side(c, d, a) * side(c, d, b) < 0.0;
+            assert!(!crossed, "{a:?}-{b:?} crosses {c:?}-{d:?}");
+        }
+    }
+}
+
 /// The Harappan towns this check measures, with the farthest the drawn water may lie from each
 /// (km): every one stood on a river or a flood channel (`data/hydrology/rivers_past.json`).
 const HARAPPAN_RIVER_TOWNS: [(&str, f64); 5] = [
@@ -3648,7 +3726,7 @@ fn the_yellow_river_ran_past_xuzhou_to_the_yellow_sea() {
     let b = bake(&globe);
     let climate = baked_region_climate(0.0);
     let mut failed = Vec::new();
-    for year in [1526.0, 1776.0] {
+    for year in [1200.0, 1526.0, 1776.0] {
         let age = bce_age(1.0 - year);
         let h = past_pass(age.0 / 1000.0, true);
         let myr = age.0 / 1e6;
@@ -3744,7 +3822,7 @@ const OLD_BRAHMAPUTRA_PROBES: [(&str, (f64, f64)); 4] = [
 ];
 
 /// The Brahmaputra's old course (asked for 2026-12-15 with the other shifted rivers): at the
-/// 1526 stop (the curated table) and the 1776 stop (the modern hybrid) each of
+/// 1200 and 1526 stops (the curated table) and the 1776 stop (the modern hybrid) each of
 /// [`OLD_BRAHMAPUTRA_TOWNS`] has drawn river water within its reach, and the pass's river by
 /// Mymensingh carries the Brahmaputra (over 2,000 m³/s; about 13,000 with the Meghna's 18,000 at
 /// Bhairab), and the Atrai carries the Tista (over 300 m³/s) in 1776 only. Prints each place's
@@ -3764,7 +3842,7 @@ fn the_brahmaputra_ran_past_mymensingh() {
             .map(|&(n, at)| (n, at, f64::INFINITY)),
     );
     let places: Vec<_> = places.collect();
-    for year in [1526.0, 1776.0] {
+    for year in [1200.0, 1526.0, 1776.0] {
         let age = bce_age(1.0 - year);
         let h = past_pass(age.0 / 1000.0, true);
         let myr = age.0 / 1e6;
@@ -4092,7 +4170,7 @@ fn the_yellow_river_ran_north_past_dezhou() {
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
 
-/// Towns by the Indus's Nasarpur course of 1500-1758 CE, with the reach (km) within which a
+/// Towns by the Indus's Nasarpur course (to 1758 CE), with the reach (km) within which a
 /// region centred on each draws river water while it runs.
 const NASARPUR_COURSE_TOWNS: [(&str, (f64, f64), f64); 2] = [
     ("Nasarpur", (25.52, 68.62), 3.0),
@@ -4104,8 +4182,8 @@ const NASARPUR_COURSE_TOWNS: [(&str, (f64, f64), f64); 2] = [
 const NASARPUR_COURSE_PROBES: [(&str, (f64, f64)); 2] =
     [("Hyderabad", (25.39, 68.37)), ("Thatta", (24.747, 67.924))];
 
-/// The Indus's Nasarpur course (asked for 2026-12-15 with the other shifted rivers): at the 1526
-/// stop each of [`NASARPUR_COURSE_TOWNS`] has drawn river water within its reach, and the pass's
+/// The Indus's Nasarpur course (asked for 2026-12-15 with the other shifted rivers): at the 1200
+/// and 1526 stops each of [`NASARPUR_COURSE_TOWNS`] has drawn river water within its reach, and the pass's
 /// river by Nasarpur carries the Indus (over 300 m³/s); at 1776, after the shift west of
 /// Hyderabad, it does not. Prints each place's distance and the discharge of the pass's nearest
 /// river node.
@@ -5715,13 +5793,13 @@ fn governors_island_stands_above_harbour_swash() {
 }
 
 /// The ground under each surveyed hill (`data/landmarks/hills.json`) without its knobs, as
-/// `packaging/fit_hills.py` fits them to: a Present region centred on the hill's anchor,
+/// `tools/bakers/fit_hills.py` fits them to: a Present region centred on the hill's anchor,
 /// finalised, its hill knobs taken out, read with `blended_height_m` every 30 m over 273 x 273
 /// points east and north of the anchor (row 0 the north edge), f32 little-endian, one
 /// `<HILL_DUMP_OUT>/<id>.f32` per hill (`HILL_DUMP_ONLY`: ids, comma-separated). About 5 s a
 /// hill.
 #[test]
-#[ignore = "tool: dumps the surveyed hills' base ground for packaging/fit_hills.py; reads the real bake"]
+#[ignore = "tool: dumps the surveyed hills' base ground for tools/bakers/fit_hills.py; reads the real bake"]
 fn hill_base_dump() {
     use timefly_core::terrain::blended_height_m;
     let out = std::path::PathBuf::from(std::env::var("HILL_DUMP_OUT").unwrap());

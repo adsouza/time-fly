@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "tifffile", "imagecodecs", "h5py", "netCDF4", "zstandard", "shapely>=2"]
 # ///
-"""Run with uv run packaging/bake_geyser_basins.py. See data/volcanoes/README.md."""
+"""Run with uv run tools/bakers/bake_geyser_basins.py. See data/volcanoes/README.md."""
 import math
 from pathlib import Path
 

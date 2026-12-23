@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
+# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "zstandard"]
 # ///
 """Bake fine shores for harbours and straits (`data/hydrology/harbours.bin`).
 
@@ -22,7 +22,7 @@ box's water and leave the river below it undrawn. The box's `exclude_clear_m` le
 water within that distance of the excluded areas too: canals that meet the river (the Harvey and
 Algiers canals) drew the region's course of the Mississippi down them.
 
-    uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin [CACHE_DIR]
+    uv run --script tools/bakers/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin [CACHE_DIR]
 
 Water narrower than MIN_WIDTH_M, and land narrower (a pier, a breakwater, an islet), are left
 out: the region's texels are about 293 m apart, and a creek a texel never lands on would only
@@ -31,11 +31,11 @@ wide (the Thames through London, 250 to 300 m) is widened toward it about its mi
 WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. Set
 `widen_channels` to false to retain the surveyed banks beside dense waterfront buildings. A
 box's `min_water_m` leaves out more of its narrow water: Venice's canals (the Grand Canal 30 to
-90 m) are drawn at their true width as canals (`packaging/bake_venice.py`), not widened into a
+90 m) are drawn at their true width as canals (`tools/bakers/bake_venice.py`), not widened into a
 string of round pools over the islands. A box's `painted_canals` (a reach id prefix) leaves out
 the water along those canal reaches in `data/landmarks/canal_sources`, out
 to PAINTED_CLEAR_M past their banks, where it is narrower than PAINTED_WIDE_M: the terrain paints
-them at their true width (Amsterdam's canals and the Amstel, `packaging/bake_amsterdam.py`), and
+them at their true width (Amsterdam's canals and the Amstel, `tools/bakers/bake_amsterdam.py`), and
 the grid drew the Amstel three times too wide. CACHE_DIR, if given, keeps each box's Overture
 features between runs.
 
@@ -48,7 +48,6 @@ zstd holding columns x rows i8, rows south to north, each west to east: the sign
 
 import json
 import math
-import re
 import struct
 import sys
 from pathlib import Path
@@ -60,6 +59,7 @@ from scipy import ndimage
 _BAKE = str(Path(__file__).resolve().parents[2] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
+from timefly_bake import overture  # noqa: E402
 from timefly_bake.log import configure, traced  # noqa: E402
 
 STEP_M = 8.0
@@ -79,7 +79,6 @@ MARGIN_CELLS = 60
 # Raster cells per grid cell: the shore is traced this much finer than the grid stores it.
 SUPER = 4
 EARTH_RADIUS_M = 6_371_000.0
-HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 
 LAND_CLASSES = {"land", "island", "islet"}
 # Water areas that may join the sea. Lakes, reservoirs, ponds and pools never do.
@@ -100,12 +99,7 @@ WATER = {
 
 @traced
 def files(release, kind):
-    import requests
-
-    listing = requests.get(
-        f"{HOST}/?list-type=2&prefix=release/{release}/theme=base/type={kind}/", timeout=60
-    ).text
-    return [f"{HOST}/{k}" for k in re.findall(r"<Key>([^<]*)</Key>", listing)]
+    return [f"{overture.HOST}/{k}" for k in overture.keys(release, "base", kind)]
 
 
 @traced
@@ -196,6 +190,8 @@ def features_for(box_id, release, w, s, e, n, cache):
     if path and os.path.exists(path):
         return pickle.load(open(path, "rb"))
     got = fetch(release, "land", w, s, e, n), fetch(release, "water", w, s, e, n)
+    if not any(got):
+        raise ValueError(f"{box_id}: Overture {release} has neither land nor water in the box")
     if path:
         os.makedirs(cache, exist_ok=True)
         pickle.dump(got, open(path, "wb"))

@@ -112,6 +112,46 @@ fn drawn() -> Vec<Drawn> {
     add(Ui, "credits body", CREDITS_TEXT.to_string());
     add(Narrative, "credits heading", CREDITS_TITLE.to_string());
 
+    // tally.rs: the page with everything found, in many years and gone into.
+    {
+        use crate::ui::tally::{ENTERED_TEXT, Line, TALLY_TITLE, page};
+        use timefly_core::discoveries::{Sighting, Tally, kinds};
+        add(Narrative, "tally heading", TALLY_TITLE.to_string());
+        add(Ui, "tally", ENTERED_TEXT.to_string());
+        let mut tally = Tally::default();
+        for kind in kinds() {
+            for years in 0..10 {
+                tally.count(&Sighting {
+                    find: kind.id.clone(),
+                    at: String::new(),
+                    lat: 0.0,
+                    lon: 0.0,
+                    altitude_m: 0.0,
+                    age: YearsBp(f64::from(years)),
+                    entered: Some(String::new()),
+                    times: 1,
+                });
+            }
+        }
+        for line in page(&tally) {
+            match line {
+                Line::Chapter(name, found) => {
+                    add(Narrative, "tally chapter", name.to_string());
+                    add(Ui, "tally total", found);
+                }
+                Line::Section(name, found) => {
+                    add(UiBold, "tally section", name.to_string());
+                    add(Ui, "tally total", found);
+                }
+                Line::Find(find) => {
+                    if let Some(years) = find.years {
+                        add(Ui, "tally years", years);
+                    }
+                }
+            }
+        }
+    }
+
     // slider.rs: the era title over the whole slider, and the end captions.
     for age in ages() {
         let (title, year) = slider_labels(age);
@@ -467,6 +507,18 @@ fn the_readout_font_has_tabular_digits_and_the_ui_font_does_not() {
     assert!(widths(FontRole::Ui).len() > 5, "{:?}", widths(FontRole::Ui));
 }
 
+/// The tally's finds are drawn in [`name_font`].
+#[test]
+fn the_name_faces_draw_everything_there_is_to_find() {
+    let faces = NAME_FACES.map(face);
+    let lacking: BTreeSet<char> = timefly_core::discoveries::kinds()
+        .iter()
+        .flat_map(|kind| kind.name.chars())
+        .filter(|&ch| !faces.iter().any(|f| f.glyph_index(ch).is_some()))
+        .collect();
+    assert!(lacking.is_empty(), "{lacking:?}");
+}
+
 #[test]
 fn map_fallbacks_cover_local_and_historical_scripts() {
     // The font bake checks the complete multilingual ledger. Exercise the shipped faces too.
@@ -477,6 +529,39 @@ fn map_fallbacks_cover_local_and_historical_scripts() {
     for ch in "Ленинград東京بغداد𒆠𓊖𗂧𨷶".chars() {
         assert!(faces.iter().any(|f| f.glyph_index(ch).is_some()), "{ch}");
     }
+}
+
+/// The place names the readout and the globe draw: settlements at any date, cities and Chinese
+/// provinces (`tools/fonts/subset_map_names.py` collects the same tables).
+#[test]
+fn the_map_faces_draw_every_place_name() {
+    let faces: Vec<_> = std::iter::once(FontRole::Ui.bytes())
+        .chain(MAP_FACES.iter().map(|(_, bytes)| *bytes))
+        .map(|bytes| Face::parse(bytes, 0).unwrap())
+        .collect();
+    let mut names: BTreeSet<&str> = BTreeSet::new();
+    for site in timefly_core::settlement::documented::shipped_sites() {
+        names.insert(&site.name);
+        names.extend(site.names.iter().map(|(.., name)| name.as_str()));
+    }
+    names.extend(
+        timefly_core::settlement::recorded::shipped_cities()
+            .iter()
+            .map(|city| city.name.as_str()),
+    );
+    names.extend(timefly_core::culture::province_names());
+    assert!(names.len() > 10_000, "{} names", names.len());
+    let missing: Vec<_> = names
+        .iter()
+        .filter_map(|name| {
+            let lacking: String = name
+                .chars()
+                .filter(|&ch| !faces.iter().any(|f| f.glyph_index(ch).is_some()))
+                .collect();
+            (!lacking.is_empty()).then_some((name, lacking))
+        })
+        .collect();
+    assert!(missing.is_empty(), "{} names: {missing:?}", missing.len());
 }
 
 /// The files that spawn `Text`: a new one must add its strings to [`drawn`].
@@ -524,6 +609,8 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
                 .to_string()
         })
         .filter(|p| p != "scene/fonts.rs" && p != "ui/tests/fonts.rs")
+        // The download's own window has two plain English lines, in Bevy's font.
+        .filter(|p| p != "tables/native/progress.rs")
         .collect();
     found.sort();
     assert_eq!(
@@ -544,6 +631,7 @@ fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
             "ui/slider.rs",
             "ui/sound_level.rs",
             "ui/status.rs",
+            "ui/tally.rs",
             "ui/throttle.rs",
         ],
         "a file now spawns (or no longer spawns) text: update `drawn()` and this list"

@@ -325,8 +325,8 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'stat
     match year.0 {
         220.0..265.0 => Some("Cao Wei · Youzhou"),
         265.0..317.0 => Some("Western Jin · Youzhou"),
-        317.0..386.0 => Some("Sixteen Kingdoms · Youzhou"),
-        386.0..534.0 => Some("Northern Wei · Youzhou"),
+        317.0..397.0 => Some("Sixteen Kingdoms · Youzhou"),
+        397.0..534.0 => Some("Northern Wei · Youzhou"),
         534.0..550.0 => Some("Eastern Wei · Youzhou"),
         550.0..577.0 => Some("Northern Qi · Youzhou"),
         577.0..581.0 => Some("Northern Zhou · Youzhou"),
@@ -340,15 +340,20 @@ pub(super) fn beijing_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'stat
     }
 }
 
+/// Year `n` BCE as [`YearCe`] counts it (0 is 1 BCE).
+pub(super) const fn bce(n: i32) -> f64 {
+    (1 - n) as f64
+}
+
 pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static str> {
     if !(20.4..=21.6).contains(&lat) || !(105.2..=106.5).contains(&lon) {
         return None;
     }
     let d = |y, m, day| super::territories::date(y, m, day).0;
     let eras: &[(f64, f64, &str)] = &[
-        (-257.0, -179.0, "Âu Lạc · Cổ Loa"),
-        (-179.0, -111.0, "Nanyue · Cổ Loa"),
-        (-111.0, 40.0, "Han dynasty · Giao Chỉ"),
+        (bce(257), bce(179), "Âu Lạc · Cổ Loa"),
+        (bce(179), bce(111), "Nanyue · Cổ Loa"),
+        (bce(111), 40.0, "Han dynasty · Giao Chỉ"),
         (40.0, 43.0, "Trưng Sisters · Mê Linh"),
         (43.0, 544.0, "Chinese domination · Giao Chỉ (Long Biên)"),
         (544.0, 602.0, "Early Lý (Vạn Xuân) · Long Biên"),
@@ -371,11 +376,7 @@ pub(super) fn hanoi_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static
             d(1946, 12, 19),
             "Democratic Republic of Vietnam · Hanoi",
         ),
-        (
-            d(1946, 12, 19),
-            d(1954, 10, 10),
-            "First Indochina War · French-held Hanoi",
-        ),
+        (d(1946, 12, 19), d(1954, 10, 10), "French-held Hanoi"),
         (
             d(1954, 10, 10),
             d(1976, 7, 2),
@@ -397,15 +398,17 @@ pub(super) fn xian_arrival(lat: f64, lon: f64, year: YearCe) -> Option<&'static 
         return None;
     }
     const ERAS: &[(f64, f64, &str)] = &[
-        (-4800.0, -3600.0, "Yangshao culture · Banpo"),
-        (-1046.0, -771.0, "Western Zhou · Feng-Hao"),
-        (-350.0, -221.0, "State of Qin · Xianyang"),
-        (-221.0, -202.0, "Qin dynasty · Xianyang"),
-        (-202.0, 9.0, "Western Han · Chang'an"),
+        (bce(4800), bce(3600), "Yangshao culture · Banpo"),
+        (bce(1046), bce(771), "Western Zhou · Feng-Hao"),
+        (bce(350), bce(221), "State of Qin · Xianyang"),
+        (bce(221), bce(202), "Qin dynasty · Xianyang"),
+        (bce(202), 9.0, "Western Han · Chang'an"),
         (9.0, 25.0, "Xin dynasty · Chang'an"),
         (25.0, 220.0, "Eastern Han · Chang'an"),
+        (220.0, 265.0, "Cao Wei · Chang'an"),
+        (265.0, 316.0, "Western Jin · Chang'an"),
         (
-            220.0,
+            316.0,
             582.0,
             "Sixteen Kingdoms & Northern Dynasties · Chang'an",
         ),

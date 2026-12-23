@@ -10,7 +10,7 @@ use timefly_core::{
     vegetation::place::desert_floor,
 };
 
-pub const BASE: usize = mangroves::INDEX + 1;
+pub const BASE: usize = herds::LIONESS + 1;
 use timefly_core::fauna::{Camel, camel_range};
 
 pub fn sand(g: &RegionGrid, p: DVec2) -> bool {

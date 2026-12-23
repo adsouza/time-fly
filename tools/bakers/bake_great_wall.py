@@ -8,8 +8,8 @@ Input: either an Overpass JSON answer with way geometry (`out tags geom`, as
 great_wall_survey.py fetches) or an OPL file (`.opl`) of a filtered extract, with the ways'
 nodes and the relations (data/README.md gives the osmium commands).
 
-    python3 packaging/bake_great_wall.py ~/Data/great-wall/osm.json
-    python3 packaging/bake_great_wall.py ~/Data/great-wall/wall.opl --out /tmp/wall.tfl
+    python3 tools/bakers/bake_great_wall.py ~/Data/great-wall/osm.json
+    python3 tools/bakers/bake_great_wall.py ~/Data/great-wall/wall.opl --out /tmp/wall.tfl
 
 Output: the TFL1 layout that `timefly_core::landmarks::lines::Sections::parse` reads:
 "TFL1", u32 section count, then per section u8 era, u8 build, i16 year built, u32 point

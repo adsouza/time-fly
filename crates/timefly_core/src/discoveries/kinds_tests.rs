@@ -1,0 +1,166 @@
+use super::*;
+use std::collections::HashSet;
+
+/// Saved sightings refer to these: an id must never change.
+#[test]
+fn saved_ids_still_name_their_kinds() {
+    for (id, name) in [
+        ("animal/snowleopard", "Snow leopard"),
+        ("animal/fossil/smilodon", "Smilodon"),
+        ("animal/ancient/browser", "Sauropod"),
+        ("animal/farm/buffalo", "Water buffalo"),
+        ("animal/dromedary", "Dromedary"),
+        ("animal/scorpion", "Scorpion"),
+        ("animal/scarletmacaw", "Scarlet macaw"),
+        ("animal/boto", "Amazon river dolphin"),
+        ("boat/chinese-junk", "Chinese junk"),
+        ("train/bullet", "Bullet train"),
+        ("train/pcc", "PCC streetcar"),
+        ("cable/funicular", "Funicular"),
+        ("plane/b747", "Boeing 747-400"),
+        ("nature/geyser", "Erupting geyser"),
+        ("landmark/stonehenge", "Stonehenge"),
+    ] {
+        let find = Find::by_id(id).unwrap_or_else(|| panic!("{id} is gone"));
+        assert_eq!(find.kind().name, name);
+        assert_eq!(find.kind().id, id);
+    }
+    assert_eq!(Find::by_id("animal/unicorn"), None);
+}
+
+#[test]
+fn every_kind_stands_once_in_one_section_and_every_section_has_some() {
+    let ids: HashSet<_> = kinds().iter().map(|k| &k.id).collect();
+    assert_eq!(ids.len(), kinds().len());
+    let sections: Vec<Section> = Chapter::ALL
+        .into_iter()
+        .flat_map(Chapter::sections)
+        .collect();
+    for section in &sections {
+        let names: Vec<_> = kinds()
+            .iter()
+            .filter(|k| k.section == *section)
+            .map(|k| &k.name)
+            .collect();
+        println!("{:4} {}", names.len(), section.name());
+        assert!(!names.is_empty(), "{section:?}");
+        if !matches!(section, Section::Landmarks(_)) {
+            let unique: HashSet<_> = names.iter().collect();
+            assert_eq!(unique.len(), names.len(), "{section:?} repeats a name");
+        }
+    }
+    assert!(kinds().iter().all(|k| sections.contains(&k.section)));
+}
+
+#[test]
+fn everything_the_game_draws_has_a_kind() {
+    for &a in modern::ALL {
+        Find::creature(Creature::Living(a));
+    }
+    for &s in cenozoic::ALL {
+        Find::creature(Creature::Fossil(s));
+    }
+    PERCHED.into_iter().map(Find::perched).for_each(drop);
+    AT_SEA.into_iter().map(Find::at_sea).for_each(drop);
+    Livestock::ALL
+        .into_iter()
+        .map(Find::livestock)
+        .for_each(drop);
+    PHENOMENA.into_iter().map(Find::phenomenon).for_each(drop);
+    Model::ALL.into_iter().map(Find::aircraft).for_each(drop);
+    [true, false]
+        .into_iter()
+        .map(Find::aerialway)
+        .for_each(drop);
+    Find::scorpion();
+    Find::camel(Camel::Bactrian);
+    Find::cable_car(cable::Kind::Hyde);
+    for vessel in &shipped_table().types {
+        assert!(Find::boat(&vessel.id).is_some(), "{}", vessel.id);
+    }
+    // A farm's llamas are the llamas of the Andes.
+    let llama = Find::creature(Creature::Living(Animal::Llama));
+    assert_eq!(Find::livestock(Livestock::Llama), llama);
+}
+
+/// Every service that runs is led by a car with a name.
+#[test]
+fn every_train_that_runs_has_a_kind() {
+    use crate::deep_time::CalendarYear;
+    use crate::transport::stock::service;
+    let places = [
+        (41.88, -87.63),
+        (40.75, -73.98),
+        (49.28, -123.12),
+        (51.5, -0.1),
+    ];
+    for year in 1830..=2026 {
+        let year = CalendarYear::from_chronology(year).unwrap();
+        for class in 0..=12 {
+            for (tram, freight) in [(false, false), (false, true), (true, false)] {
+                for place in places {
+                    let engine = service(tram, year, class, freight, place).engine();
+                    assert!(Find::train(engine).is_some(), "{engine:?}");
+                }
+            }
+        }
+    }
+    assert_eq!(Find::train(Car::Coach), None);
+}
+
+#[test]
+fn a_part_counts_for_its_whole_and_a_moved_landmark_for_one() {
+    let entry = |id: &str| {
+        let mut all = table::shipped().entries.iter();
+        all.find(|e| e.id == id).expect("a shipped landmark")
+    };
+    let find = |id: &str| Find::landmark(entry(id));
+    assert_eq!(find("st-basil"), find("kremlin-dormition"));
+    assert_eq!(find("abu-simbel-original"), find("abu-simbel"));
+    // Two cathedrals of one name stand in two cities.
+    assert_ne!(
+        find("st-pauls-cathedral"),
+        find("melbourne-st-pauls-cathedral")
+    );
+    let stadium = &crate::landmarks::stadiums::shipped().entries[0];
+    assert_eq!(Find::landmark(stadium), None);
+}
+
+#[test]
+fn volcanoes_and_canyons_are_landmarks_where_and_when_they_stand() {
+    use crate::geo::geo_to_render;
+    let at = |lat, lon, age| {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        natural_landmarks(dir, YearsBp(age))
+            .map(|f| f.kind().name.as_str())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(at(35.361, 138.728, 0.0), ["Fuji"]);
+    assert_eq!(at(19.493, -102.251, 0.0), ["Par\u{ed}cutin"]);
+    // Par\u{ed}cutin rose from a cornfield in 1943.
+    assert_eq!(at(19.493, -102.251, 500.0), [""; 0]);
+    // Phantom Ranch is down in the canyon; the South Rim's village is not.
+    assert_eq!(at(36.105, -112.095, 0.0), ["Grand Canyon"]);
+    assert_eq!(at(36.02, -112.10, 0.0), [""; 0]);
+    assert_eq!(at(36.105, -112.095, 66e6), [""; 0]);
+    for b in &fine_relief::shipped().boxes {
+        let mountain = MOUNTAINS.contains(&b.id.as_str());
+        assert_ne!(
+            CANYONS.iter().any(|(id, _)| *id == b.id),
+            mountain,
+            "{} has no name",
+            b.id
+        );
+    }
+    // The gorges under Olympus are cut as deep as a canyon, and are none.
+    let mut deep = 0;
+    for i in 0..50 {
+        for j in 0..50 {
+            let (lat, lon) = (40.03 + 0.0024 * f64::from(i), 22.25 + 0.0044 * f64::from(j));
+            let cut = fine_relief::shipped().canyon_at(geo_to_render(latlon_to_geo(lat, lon)));
+            deep += u32::from(cut.is_some());
+            assert_eq!(at(lat, lon, 0.0), [""; 0], "{lat} {lon}");
+        }
+    }
+    assert!(deep > 0);
+}

@@ -22,7 +22,7 @@ use crate::prelude::*;
 use serde::Deserialize;
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
-use super::parts::prism;
+use super::parts::{crown, prism, unit};
 use crate::geometry::Builder;
 
 /// The surveyed sites, by name.
@@ -81,15 +81,6 @@ impl Site {
 
 fn outline(ring: &[[f32; 2]]) -> Vec<Vec2> {
     ring.iter().map(|&[x, z]| Vec2::new(x, z)).collect()
-}
-
-/// A hash in `[0, 1)`.
-fn unit(seed: u32, k: u32) -> f32 {
-    let mut h = seed.wrapping_mul(0x9E37_79B9) ^ k.wrapping_mul(0x85EB_CA6B);
-    h ^= h >> 15;
-    h = h.wrapping_mul(0x2C1B_3C6D);
-    h ^= h >> 12;
-    (h & 0x00FF_FFFF) as f32 / 16_777_216.0
 }
 
 /// The mound: the grid's cells, every `every`th sample, each in its finish's colour for a slope
@@ -166,39 +157,18 @@ fn forest(m: &mut Model, g: &Grid, st: &Kofun, lod: Lod) {
         }
         let r = CROWN_M * grow * (0.8 + 0.4 * unit(st.seed ^ 0x51, k));
         let top = ground + TREE_M * (0.8 + 0.4 * unit(st.seed ^ 0x77, k));
-        crown(&mut parts[(k % 3) as usize], Vec3::new(p.x, top, p.y), r);
+        crown(
+            &mut parts[(k % 3) as usize],
+            Vec3::new(p.x, top, p.y),
+            r,
+            0.8,
+        );
     }
     for (c, b) in colours.into_iter().zip(parts) {
         if !b.is_empty() {
             m.part(c).append_shifted(&b, Vec3::ZERO);
         }
     }
-}
-
-/// A tree crown: an octahedron, flattened a little.
-fn crown(b: &mut Builder, c: Vec3, r: f32) {
-    let h = 0.8 * r;
-    let p = [
-        c + Vec3::new(r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, r),
-        c + Vec3::new(-r, 0.0, 0.0),
-        c + Vec3::new(0.0, 0.0, -r),
-        c + Vec3::new(0.0, h, 0.0),
-        c + Vec3::new(0.0, -h, 0.0),
-    ];
-    b.add(
-        &p,
-        &[
-            [0, 4, 1],
-            [1, 4, 2],
-            [2, 4, 3],
-            [3, 4, 0],
-            [1, 5, 0],
-            [2, 5, 1],
-            [3, 5, 2],
-            [0, 5, 3],
-        ],
-    );
 }
 
 /// Colliders over the mound: a box per block of cells, as high as its highest corner.

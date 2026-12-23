@@ -51,12 +51,16 @@
       ],
       "arms": [
         {
-          "name": "Trofimovskaya",
-          "share": 0.615,
+          "name": "Bykovskaya",
+          "share": 0.253,
           "course": [
             [
               72.38243,
               126.74961
+            ],
+            [
+              72.475,
+              126.99086
             ]
           ]
         },
@@ -67,12 +71,24 @@
             [
               72.35817,
               126.18927
+            ],
+            [
+              72.4262,
+              125.86481
+            ],
+            [
+              72.49376,
+              125.53768
+            ],
+            [
+              72.56082,
+              125.20785
             ]
           ]
         }
       ],
       "source": "https://epic.awi.de/id/eprint/26354/1/BerPolarforsch1995176.pdf#page=165",
-      "basis": "Trofimovskaya 61.5%, Bykovskaya 25.3%, Tumatskaya 6.4%, Olenekskaya 6.8%."
+      "basis": "Trofimovskaya 61.5%, Bykovskaya 25.3%, Tumatskaya 6.4%, Olenekskaya 6.8%. The arms leave the apex in their order on the ground, from the west: Olenekskaya, Tumatskaya, Trofimovskaya, Bykovskaya. The Trofimovskaya and Tumatskaya leave together and part a node further on."
     },
     {
       "name": "Lena at the Tumatskaya offtake",
@@ -80,10 +96,14 @@
         72.45139,
         126.427
       ],
+      "main": [
+        72.54443,
+        126.66744
+      ],
       "arms": [
         {
           "name": "Tumatskaya",
-          "share": 0.20189274447949526,
+          "share": 0.09425625920471281,
           "course": [
             [
               72.51989,
@@ -93,7 +113,7 @@
         }
       ],
       "source": "https://epic.awi.de/id/eprint/26354/1/BerPolarforsch1995176.pdf#page=165",
-      "basis": "Tumatskaya receives 6.4 of the 31.7 percentage points remaining after the upper split."
+      "basis": "Tumatskaya receives 6.4 of the 67.9 percentage points left after the upper split. The rest runs on as the Trofimovskaya (main), where the terrain alone would send it across that arm to the Bykovskaya."
     },
     {
       "name": "Mississippi Head of Passes",

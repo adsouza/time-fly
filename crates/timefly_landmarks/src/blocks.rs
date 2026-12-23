@@ -19,7 +19,7 @@ use serde_json::{Map, Value};
 use timefly_core::landmarks::params::sites::FootprintBlocks;
 
 use super::models::{Lod, Model};
-use super::parts::prism;
+use super::parts::{outline_colliders, prism};
 
 /// Pale poured concrete, a little weathered.
 const CONCRETE: [u8; 3] = [176, 170, 158];
@@ -154,15 +154,7 @@ pub fn footprint_blocks(params: &FootprintBlocks, lod: Lod) -> Option<Model> {
         }
     }
     for b in &all {
-        let (lo, hi) = b.outline.iter().fold(
-            (Vec2::splat(f32::INFINITY), Vec2::splat(f32::NEG_INFINITY)),
-            |(lo, hi), p| (lo.min(*p), hi.max(*p)),
-        );
-        let mid = (lo + hi) / 2.0;
-        m.collide(
-            Vec3::new(mid.x, (b.top - sink) / 2.0, mid.y),
-            Vec3::new(hi.x - lo.x, b.top + sink, hi.y - lo.y),
-        );
+        outline_colliders(&mut m, &b.outline, -sink, b.top);
     }
     Some(m)
 }

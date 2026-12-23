@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pyarrow","fsspec","aiohttp","requests","shapely==2.2.0","zstandard==0.25.0"]
+# dependencies = ["pyarrow","fsspec","aiohttp","shapely==2.2.0","zstandard==0.25.0"]
 # ///
 """Mapped car parks, sports pitches and schoolyards for the present-day metro surveys
 (`data/buildings/modern/grounds.bin`).
@@ -16,40 +16,43 @@ Each area becomes up to `MAX_PIECES` rectangles. The first is its minimum rotate
 shrunk about its centre until at least `INSIDE` of it lies inside the area; each next one is
 the same fit to the largest piece of the area the rectangles so far leave, while that piece holds
 at least `PIECE_SHARE` of the area. So an L-shaped car park is two rectangles, not one box over
-the lawn beside it. Pieces under their kind's least area or narrower than `MIN_SIDE_M` are left
-out, and halves are capped at their kind's largest.
+the lawn beside it. A piece whose box's middle lies outside it (a ring round a building, a U) is
+cut into quarters, and those are fitted. Pieces under their kind's least area or narrower than
+`MIN_SIDE_M` are left out, and halves are capped at their kind's largest. An area the source maps
+twice gives its rectangles once.
 
 Layout (little-endian): `b"TGR1"`, `u32` count, then the zstd-compressed rows sorted by latitude,
 15 bytes each: `i32` latitude and `i32` longitude (1e-7 degree) of the rectangle's centre,
 `u16` half length and `u16` half width (cm), `u16` the long side's bearing counter-clockwise
 from east, in 1/65536 of a half turn, and `u8` the kind (1 car park, 2 pitch, 3 schoolyard).
 
-    uv run --script packaging/bake_metro_grounds.py data/buildings/modern/grounds.bin CACHE_DIR
+    uv run --script tools/bakers/bake_metro_grounds.py data/buildings/modern/grounds.bin CACHE_DIR
 
 The map data is © OpenStreetMap contributors (ODbL 1.0), via Overture Maps.
 """
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 from pathlib import Path
-import re
 import struct
+import sys
 import threading
 import time
 
-import requests
 import shapely
 import zstandard
 from shapely import affinity
 
-from timefly_bake.log import traced
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bake"))
+from timefly_bake import overture  # noqa: E402
+from timefly_bake.log import traced  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "docs/testing/metros"
 TABLES = ROOT / "data/buildings/modern"
-HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 RELEASE = "2026-11-18.0"
 MARGIN_M = 2500
 METRES = math.pi * 6371000 / 180
@@ -64,6 +67,8 @@ MIN_SIDE_M = 5.0
 INSIDE = 0.9
 MAX_PIECES = 3
 PIECE_SHARE = 0.2
+# The most times one area is cut into quarters for its rectangles to fit.
+MAX_CUTS = 2
 MAGIC = b"TGR1"
 ROW = struct.Struct("<iiHHHB")
 
@@ -83,7 +88,7 @@ def windows():
                 dx = dy / math.cos(math.radians(abs(lat) + dy))
                 boxes.append((lon - dx, lat - dy, lon + dx, lat + dy))
             yield f"{metro['id']}-{i}", boxes
-    for filename in ("districts.json", "models.json", "model-edges.json", "travel.json", "natural.json", "neighbourhoods.json", "city-gaps.json", "historic-cities.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json", "waterloo.json", "pisa.json", "mines.json", "sedlec.json", "mines-2.json", "yogini.json"):
+    for filename in ("districts.json", "models.json", "model-edges.json", "travel.json", "natural.json", "neighbourhoods.json", "city-gaps.json", "historic-cities.json", "model-additions.json", "rock-art.json", "rock-art-2.json", "rock-art-3.json", "rock-art-4.json", "waterloo.json", "pisa.json", "mines.json", "sedlec.json", "mines-2.json", "yogini.json", *(p.name for p in sorted(TABLES.glob("heritage-*.json")))):
         for district in json.loads((TABLES / filename).read_bytes()):
             lat, lon = district["center"]
             dy = district["half_width_m"] / METRES
@@ -93,17 +98,7 @@ def windows():
 
 @traced
 def keys(kind):
-    out, token = [], None
-    while True:
-        params = {"list-type": "2", "prefix": f"release/{RELEASE}/theme=base/type={kind}/"}
-        if token:
-            params["continuation-token"] = token
-        text = requests.get(f"{HOST}/", params=params, timeout=60).text
-        out += re.findall(r"<Key>([^<]*)</Key>", text)
-        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
-        if not m:
-            return sorted(k for k in out if k.endswith(".parquet"))
-        token = m.group(1)
+    return overture.keys(RELEASE, "base", kind)
 
 
 class Source:
@@ -123,7 +118,7 @@ class Source:
         import pyarrow.parquet as pq
 
         theme_type, key = typed
-        md = pq.ParquetFile(self.fs.open(f"{HOST}/{key}", block_size=1 << 20)).metadata
+        md = pq.ParquetFile(self.fs.open(f"{overture.HOST}/{key}", block_size=1 << 20)).metadata
         names = [md.row_group(0).column(i).path_in_schema for i in range(md.num_columns)]
         ix = {k: names.index(f"bbox.{k}") for k in ("xmin", "xmax", "ymin", "ymax")}
         groups = []
@@ -146,7 +141,7 @@ class Source:
             hit = [g for g, x0, y0, x1, y1 in groups if x0 < e and x1 > w and y0 < n and y1 > s]
             if not hit:
                 continue
-            f = pq.ParquetFile(self.fs.open(f"{HOST}/{key}", block_size=4 << 20))
+            f = pq.ParquetFile(self.fs.open(f"{overture.HOST}/{key}", block_size=4 << 20))
             for g in hit:
                 t = f.read_row_group(g, columns=["class", "bbox"])
                 b = t.column("bbox")
@@ -188,6 +183,27 @@ def cached(cache, name, boxes, source):
 
 
 @traced
+def inside_scale(box, area):
+    """How far to shrink `box` about its centre, down to half, for `INSIDE` of it to lie inside
+    `area`; None where that is not enough (its middle is a hole or a bay of the area)."""
+    for step in range(11):
+        scale = 1.0 - 0.05 * step
+        r = affinity.scale(box, scale, scale, origin=box.centroid)
+        if r.intersection(area).area >= INSIDE * r.area:
+            return scale
+    return None
+
+
+@traced
+def quarter_cuts(piece):
+    """Two strips a metre wide through the middle of `piece`'s box along x and z: taken from it,
+    they leave its quarters."""
+    x0, y0, x1, y1 = piece.bounds
+    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+    return shapely.union(shapely.box(x - 0.5, y0, x + 0.5, y1), shapely.box(x0, y - 0.5, x1, y + 0.5))
+
+
+@traced
 def fit(local, kind):
     """The rectangle of one area in local metres: `(box, x, y, half_long, half_short, bearing)`
     with its bearing counter-clockwise from east, or None."""
@@ -203,13 +219,9 @@ def fit(local, kind):
     else:
         bearing, long_m, short_m = math.atan2(y2 - y1, x2 - x1), b, a
     centre = box.centroid
-    # Shrink until most of it lies inside the area.
-    scale, r = 1.0, box
-    while scale > 0.5:
-        r = affinity.scale(box, scale, scale, origin=centre)
-        if r.intersection(local).area >= INSIDE * r.area:
-            break
-        scale -= 0.05
+    scale = inside_scale(box, local)
+    if scale is None:
+        return None
     long_m, short_m = long_m * scale, short_m * scale
     if short_m < MIN_SIDE_M or long_m * short_m < MIN_AREA_M2[kind]:
         return None
@@ -230,8 +242,8 @@ def rects(part, kind):
     whole = local.area
     if whole < MIN_AREA_M2[kind]:
         return []
-    out, left = [], local
-    for _ in range(MAX_PIECES):
+    out, left, cuts = [], local, 0
+    while len(out) < MAX_PIECES:
         pieces = [p for p in shapely.get_parts(left) if p.geom_type == "Polygon"]
         if not pieces:
             break
@@ -240,7 +252,11 @@ def rects(part, kind):
             break
         got = fit(piece, kind)
         if got is None:
-            break
+            if cuts == MAX_CUTS or piece.area < MIN_AREA_M2[kind]:
+                break
+            left = shapely.make_valid(left.difference(quarter_cuts(piece)))
+            cuts += 1
+            continue
         r, x, y, hl, hs, bearing = got
         out.append((lat0 + y / METRES, lon0 + x / sx, hl, hs, bearing, kind))
         left = shapely.make_valid(left.difference(r.buffer(1.0)))
@@ -248,19 +264,27 @@ def rects(part, kind):
 
 
 @traced
-def encode(rows):
-    rows = sorted(rows)
-    body = b"".join(
-        ROW.pack(
-            round(lat * 1e7),
-            round(lon * 1e7),
-            round(hl * 100),
-            round(hs * 100),
-            round(bearing / math.pi * 65536) % 65536,
-            kind,
+def packed(rows):
+    """`rows` packed and sorted, each once: the source maps some areas twice."""
+    return list(
+        dict.fromkeys(
+            ROW.pack(
+                round(lat * 1e7),
+                round(lon * 1e7),
+                round(hl * 100),
+                round(hs * 100),
+                round(bearing / math.pi * 65536) % 65536,
+                kind,
+            )
+            for lat, lon, hl, hs, bearing, kind in sorted(rows)
         )
-        for lat, lon, hl, hs, bearing, kind in rows
     )
+
+
+@traced
+def encode(rows):
+    rows = packed(rows)
+    body = b"".join(rows)
     return MAGIC + struct.pack("<I", len(rows)) + zstandard.ZstdCompressor(level=19).compress(body)
 
 
@@ -281,7 +305,7 @@ def main():
                 print(f"{k + 1}/{len(every)} windows, {len(found)} grounds", flush=True)
     boxes = [shapely.box(*b) for _, bs in every for b in bs]
     inside = shapely.STRtree(boxes)
-    rows, kinds = [], {}
+    rows = []
     for gid in sorted(found):
         kind, wkb = found[gid]
         geometry = shapely.from_wkb(bytes.fromhex(wkb))
@@ -290,13 +314,11 @@ def main():
                 continue
             if not len(inside.query(part.centroid, predicate="within")):
                 continue
-            got = rects(part, kind)
-            rows += got
-            for r in got:
-                kinds[r[5]] = kinds.get(r[5], 0) + 1
+            rows += rects(part, kind)
     data = encode(rows)
+    kinds = Counter(ROW.unpack(r)[5] for r in packed(rows))
     args.out.write_bytes(data)
-    print(f"{len(found)} areas, {len(rows)} rectangles {dict(sorted(kinds.items()))}, {len(data):,} bytes")
+    print(f"{len(found)} areas, {kinds.total()} rectangles {dict(sorted(kinds.items()))}, {len(data):,} bytes")
 
 
 if __name__ == "__main__":

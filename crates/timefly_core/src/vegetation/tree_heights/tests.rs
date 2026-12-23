@@ -32,7 +32,7 @@ fn the_lookup_blends_only_cells_with_trees() {
     let mut found = None;
     'search: for j in j0..j0 + m.per_deg as i64 {
         for i in i0..i0 + m.per_deg as i64 {
-            if m.cell(i, j) > 0 && m.cell(i + 1, j) == 0 {
+            if m.byte(0, i, j) > 0 && m.byte(0, i + 1, j) == 0 {
                 found = Some((i, j));
                 break 'search;
             }
@@ -43,6 +43,6 @@ fn the_lookup_blends_only_cells_with_trees() {
     let lat = (j as f64 + 0.5) / n - 90.0;
     // Half way between the two cells' centres: the treed cell's height alone.
     let h = at(lat, lon).expect("edge");
-    assert!((h - f32::from(m.cell(i, j))).abs() < 1e-3, "{h}");
+    assert!((h - f32::from(m.byte(0, i, j))).abs() < 1e-3, "{h}");
     assert_eq!(at(lat, lon + 360.0), Some(h));
 }

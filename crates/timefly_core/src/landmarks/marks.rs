@@ -1,6 +1,6 @@
 //! Ground marks (landmark plan Task 12, D4's `line` kind): geoglyphs drawn as paler ground, with
 //! no height: the Nazca lines (rank 7), from `data/landmarks/nazca.json` (baked by
-//! `packaging/bake_nazca.py`: the figures and cleared fields from OpenStreetMap, the long lines
+//! `tools/bakers/bake_nazca.py`: the figures and cleared fields from OpenStreetMap, the long lines
 //! and most trapezoids drawn by rule); and footpaths, from the hand-written
 //! `data/landmarks/marks.json`: the Wickquasgeck Trail down Manhattan (Tony, 2026-12-09) and the
 //! Lenape paths off it and across the harbour (traced from Bolton's 1922 map), each a trodden

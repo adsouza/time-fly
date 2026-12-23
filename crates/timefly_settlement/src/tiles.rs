@@ -536,11 +536,12 @@ pub struct SettlementSource {
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
     /// The region's mapped playgrounds ([`timefly_core::settlement::city::mapped_playgrounds`]), read
-    /// when a tile first streams present-day buildings.
-    mapped_playgrounds: std::sync::OnceLock<Vec<Playground>>,
+    /// when a tile first streams present-day buildings. Shared by the source's clones, one a
+    /// tile job, so the region projects them once.
+    mapped_playgrounds: Arc<std::sync::OnceLock<Vec<Playground>>>,
     /// The region's mapped grounds ([`timefly_core::settlement::city::mapped_grounds`]), read
     /// with its mapped playgrounds.
-    mapped_grounds: std::sync::OnceLock<Vec<Ground>>,
+    mapped_grounds: Arc<std::sync::OnceLock<Vec<Ground>>>,
 }
 
 impl SettlementSource {
@@ -559,10 +560,19 @@ impl SettlementSource {
             walls.into_iter().chain([&*city_walls]).collect();
         // Painted canals (Amsterdam's) and every other canal keep houses and plants off
         // their water and banks.
-        let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls).with_canals(
-            timefly_core::landmarks::canals::shipped_courses(),
-            &grid.spec,
-        );
+        let supports = timefly_core::transport::aerial::supports(&grid.spec)
+            .into_iter()
+            .map(|f| timefly_core::landmarks::Area {
+                centre: f.centre,
+                axis: f.axis,
+                half: f.half,
+            });
+        let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls)
+            .with_canals(
+                timefly_core::landmarks::canals::shipped_courses(),
+                &grid.spec,
+            )
+            .with_supports(supports);
         let terrace_slopes = works
             .landmarks()
             .filter(|p| matches!(p.stage.params, Params::TerracedWater(_)))
@@ -580,8 +590,8 @@ impl SettlementSource {
             settings,
             kits: shipped_kits(),
             documented: shipped_sites(),
-            mapped_playgrounds: std::sync::OnceLock::new(),
-            mapped_grounds: std::sync::OnceLock::new(),
+            mapped_playgrounds: Default::default(),
+            mapped_grounds: Default::default(),
         }
     }
 
@@ -2027,6 +2037,9 @@ impl TileJob {
         self.inputs
             .step_modern(&basis, self.key, |b, owns, part, base, pad, tank| {
                 let f = &b.footprint;
+                if source.works.in_ruins(f.centre.into()) {
+                    return;
+                }
                 let corners = f.corners().map(DVec2::from);
                 if base == 0. {
                     // As with OHM, even across tile edges, reserve the measured outline
@@ -2527,6 +2540,21 @@ mod mapped_neighbour_tests {
     use super::*;
     use crate::test_support::{flat_source_at, road_obstacles};
     use std::collections::HashMap;
+
+    /// Each tile job has its own clone of the region's source. Projecting a region's mapped
+    /// grounds reads the whole table, so the clones must share the first one's work.
+    #[test]
+    fn a_sources_clones_share_its_mapped_places() {
+        let source = flat_source_at(40.75, -73.98, 10.);
+        let job = source.clone();
+        assert!(!job.mapped_grounds().is_empty());
+        assert!(!job.mapped_playgrounds().is_empty());
+        assert!(std::ptr::eq(source.mapped_grounds(), job.mapped_grounds()));
+        assert!(std::ptr::eq(
+            source.mapped_playgrounds(),
+            job.mapped_playgrounds()
+        ));
+    }
 
     /// The fly passes under a house's eaves to its walls, between a porch's posts, between a
     /// fence's rails, under a raised granary, between a temple's columns and into an arena's
@@ -3232,6 +3260,24 @@ mod stream_tests {
         }
     }
 
+    /// La Paz's cable cars stand over the city: no house or plant on a station or tower once
+    /// the lines opened, and nothing kept clear before.
+    #[test]
+    fn a_ropeways_towers_stand_on_kept_ground() {
+        use timefly_core::transport::aerial::supports;
+        let source = crate::test_support::flat_source_at(-16.50, -68.14, 3_600.);
+        let feet = supports(&source.grid.spec);
+        assert!(feet.len() > 100, "{}", feet.len());
+        for f in &feet {
+            assert!(source.works.reserved(f.centre.x, f.centre.y), "{f:?}");
+        }
+        for year in [1850, 2010] {
+            let mut before = source.grid.spec;
+            before.snapshot = timefly_core::deep_time::YearsBp::of_year(year);
+            assert!(supports(&before).is_empty(), "{year}");
+        }
+    }
+
     /// The Sedlec Ossuary stands among its graves; a cemetery it is only at the edge of, or a
     /// car park all round it, is not painted under it.
     #[test]
@@ -3641,6 +3687,23 @@ mod stream_tests {
             !hits_viaduct(&survey, &b_rect, 0.0, 4.0),
             "low structure clearly below 8 m viaduct should remain allowed"
         );
+    }
+
+    #[test]
+    fn delphi_s_dug_out_walls_are_no_houses_today() {
+        // Beside the temple of Apollo, where the treasuries came out as brick houses
+        // (2026-12-23 renders).
+        let at = [38.4818, 22.4985];
+        let mut source = crate::test_support::flat_source_at(at[0], at[1], 10.);
+        let raised = |source: &SettlementSource| {
+            let mut job = TileJob::new(source, SettlementTileKey { ix: 0, iz: 0 });
+            job.inputs = crate::survey::Inputs::with_modern_test_rows_at(at, &[(None, 60)]);
+            job.step_modern(source);
+            job.buildings.len()
+        };
+        assert_eq!(raised(&source), 0);
+        source.works = Default::default();
+        assert_eq!(raised(&source), 1);
     }
 
     #[test]

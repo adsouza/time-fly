@@ -256,8 +256,8 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 | Layer | Modules |
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
-| Adapters | `asset_retry`, `data`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
+| Adapters | `asset_retry`, `data`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
+| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -483,6 +483,11 @@ tables and answers that depend only on the place and the age.
   Real penguin colonies (`colonies`) and the rare animals worth marking from the air
   (`sightings`) are fauna rules too. Marine wildlife (`maritime::wildlife`) seeds ocean encounters on the drawn water,
   near the camera for the pool and tile by tile ahead of it for the marks.
+- **Discoveries** (`timefly_core::discoveries`): every kind of thing the player can find, made
+  from the other tables (animals, vessels, aircraft, rolling stock, volcanoes, landmarks), how
+  near counts as seen, where one encounter ends and the next begins, and the saved record with
+  the tally made from it. The shell's `spotting` says what is in view, its `discoveries` keeps
+  the record, and `ui::tally` shows it.
 - **Crops and farms** (`landuse::crops`, `settlement::farms`): which crop a field grows
   (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
   (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
@@ -1033,15 +1038,17 @@ The same code builds for both targets. The main differences are:
   inputs match. A pass has a page waiter, one or more regions waiting on its replica, or both.
   Cancelling the last owner stops the pass and releases its input keys for eviction.
   The page discards retired replies by header before decoding their grid or era. The page keeps the generation inputs while
-  waiting. A broken link or 20 seconds on the load clock without setup or work completing
-  retires the worker. Outstanding jobs can then restart through the page's sliced runners.
+  waiting. While it is busy the worker says so about once a second. A broken link, or 20 seconds
+  on the load clock without a sign of work, retires the worker; its start may take as long as any
+  download of its engine's size. Outstanding jobs can then restart through the page's sliced runners.
 - **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.
   On the web those spans would leak browser memory, and CI checks the wasm build has none.
 - **Storage and files.** Native builds use the platform's log, data and pictures folders and
   remember window geometry. The web uses `localStorage` and browser downloads. Both save the
   flight as it goes (`resume`: a bug shot's sidecar in the state folder's `resume.json`, or
   `localStorage`'s `timefly.resume`) and restore it at the next plain launch through the
-  bug-shot repro's steps. A shared link (`?view=`) opens through them too, and leaves the
+  bug-shot repro's steps. What the fly has seen is kept the same way (`discoveries`: a line of JSON for each
+  sighting, added to `sightings.jsonl` or `timefly.sightings`). A shared link (`?view=`) opens through them too, and leaves the
   address at the player's first input, so that a reload resumes their own flight.
 - **Build.** `cargo run --profile web-release --target wasm32-unknown-unknown -p timefly` from
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
@@ -1111,9 +1118,8 @@ with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests
   needed). Tint enforces rules `naga` skips (fragment-stage uniformity for derivatives, f32 literal
   range), and one shader it rejects leaves the web build black.
 - **GPU tests** (`region_gpu`, the globe fixture's render test) are `#[ignore]`d and need an
-  adapter. CI selects the drawn ground, noise, parcel, settlement (mapped roofs and city roofs),
-  water, white-water and globe reference comparisons on Mesa Vulkan and checks that all ten
-  comparisons ran and passed.
+  adapter. CI runs them all on Mesa Vulkan but `the_gpu_frame_time_is_measured_on_this_gpu`, which
+  needs a real GPU's timestamps.
 - **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
   keeps the list of which ones CI runs, and CI's `real-data` job bakes (with caching) and runs them:
   the core suite in two shards balanced by the script's cost table (tests that build the same
@@ -1128,7 +1134,8 @@ with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests
 
 CI (`ci.yml`) runs formatting, Clippy, the test suite, the browser shader check, a wasm build
 check, the benches headless and the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
-runs the water shader's tests when a `.wesl` file is staged (`git config core.hooksPath .githooks`).
+(`git config core.hooksPath .githooks`) runs the water shader's tests when a `.wesl` file is
+staged and, on a Mac, every GPU test when a shader or the ground it draws changes.
 
 ## Where to start
 

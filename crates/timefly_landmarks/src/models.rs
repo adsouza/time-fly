@@ -19,6 +19,7 @@ use crate::geometry::Builder;
 use super::beckon::WayIn;
 use super::doors::{Door, Lamp};
 use super::paintings::Painting;
+use super::parts::face;
 
 /// A level of detail (plan D5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -333,20 +334,7 @@ impl Model {
 
     /// Every part's triangles, in model space, for checks.
     pub fn triangles(&self) -> impl Iterator<Item = [Vec3; 3]> + '_ {
-        // The flat mesh lists each triangle's three corners in order; the builder's own
-        // positions are shared, indexed vertices.
-        self.parts.iter().flat_map(|(b, _, _)| {
-            let mesh = b.mesh();
-            match mesh.attribute(Mesh::ATTRIBUTE_POSITION) {
-                Some(bevy_mesh::VertexAttributeValues::Float32x3(p)) => p
-                    .as_chunks::<3>()
-                    .0
-                    .iter()
-                    .map(|c| c.map(Vec3::from))
-                    .collect::<Vec<_>>(),
-                _ => Vec::new(),
-            }
-        })
+        self.parts.iter().flat_map(|(b, _, _)| b.faces())
     }
 
     /// The parts as meshes, flat shaded unless made smooth, one per look (colour and finish), in
@@ -656,6 +644,24 @@ fn pyramid(p: &Pyramid, lod: Lod) -> Option<Model> {
             };
             let b = m.part(colour);
             ring(b, y, next, s, s);
+            if gash && y >= 0.07 * height && next <= 0.57 * height {
+                // Al-Aziz Uthman's 1196 cut: a scar down the north (-x) face, dark on each
+                // course's riser and tread.
+                let b = m.part([124, 102, 74]);
+                let (out, back, w) = (s.x + 0.05, s_next.x.min(s.x) + 0.05, base * 0.06);
+                let quad = |x0: f32, y0: f32, x1: f32, y1: f32| {
+                    [
+                        Vec3::new(-x0, y0, -w),
+                        Vec3::new(-x0, y0, w),
+                        Vec3::new(-x1, y1, w),
+                        Vec3::new(-x1, y1, -w),
+                    ]
+                };
+                let lip = next + 0.05;
+                face(b, &quad(out, y, out, lip), Vec3::NEG_X);
+                face(b, &quad(out, lip, back, lip), Vec3::Y);
+            }
+            let b = m.part(colour);
             if next < cap_from - 1e-3 || casing != Casing::Cap {
                 ring(b, next, next, s, s_next.min(s));
             }
@@ -680,16 +686,6 @@ fn pyramid(p: &Pyramid, lod: Lod) -> Option<Model> {
                 cap_from,
                 Vec2::splat((size_at(cap_from) - inset).max(0.5)),
                 true,
-            );
-        }
-        if gash {
-            // Al-Aziz Uthman's 1196 cut: a vertical scar down the north (-x) face.
-            let b = m.part([168, 140, 100]);
-            let depth = 6.0;
-            b.cuboid(
-                Vec3::new(-half * 0.55, height * 0.32, 0.0),
-                Vec3::new(depth, height * 0.5, base * 0.12),
-                Quat::IDENTITY,
             );
         }
     }
@@ -982,8 +978,9 @@ mod tests {
                     if m.rooms.is_empty() {
                         assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
                     }
-                    // A surveyed turf mesh supplies its own triangle-interpolated flight floor.
-                    if s.model() != "surveyed_mound" {
+                    // A surveyed turf mesh supplies its own triangle-interpolated flight floor, and
+                    // a park's trees stand on trunks the shell plants.
+                    if !matches!(s.model(), "surveyed_mound" | "park") {
                         assert!(!m.colliders.is_empty(), "{} {} {lod:?}", e.id, s.from);
                     }
                     let meshes = m.meshes();

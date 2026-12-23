@@ -51,7 +51,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::altitudes::APPROACH_MAX_ALTITUDE_KM;
+use timefly_core::flight::altitudes::{APPROACH_FORESIGHT_S, APPROACH_MAX_ALTITUDE_KM};
 use timefly_core::flight::globe::{GlobeFlight, predicted_dive_point};
 use timefly_core::flight::hop::{carry_pose, velocity_at_edges};
 use timefly_core::formats::Grid;
@@ -89,7 +89,7 @@ use crate::region::{
     RegionResult, RegionSnapshotChanged, RegionState, RegionSwapRequested, RegionSwapSystems,
     RegionSystems, RequestId, RequestPurpose,
 };
-use crate::time::{GlobeTimeWriter, TimeChangeCause};
+use crate::time::{GlobeTime, GlobeTimeWriter, OLDER_KEY, TimeChangeCause, YOUNGER_KEY, key_step};
 use timefly_core::flight::obstacles::clear_height_m;
 
 pub use timefly_flow::navigate::{
@@ -411,8 +411,8 @@ pub fn fallback_notice_shown(since_s: Option<f64>, now_s: f64, region_up: bool) 
 // ---------------------------------------------------------------------------------------------
 // The shell
 
-/// Command: the player picked a time on the slider (a drag frame, a click, a key on the focused
-/// slider, or the stop a snapping slider settles on). Navigation decides what it does
+/// Command: the player picked a time: `[` or `]`, or on the slider (a drag frame, a click, a key
+/// on the focused slider, or the stop a snapping slider settles on). Navigation decides what it does
 /// ([`select_time`]): queued while a transition holds the slider, set otherwise. The resulting
 /// `TimeChanged` is the logged event.
 #[derive(Message, Copy, Clone, Debug, PartialEq)]
@@ -435,10 +435,33 @@ impl Plugin for TimeSelectionPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<TimeSelectionRequested>().add_systems(
             Update,
-            select_times
-                .in_set(TimeSelectionSystems)
-                .before(NavigationSystems),
+            (
+                step_time_on_keys.before(TimeSelectionSystems),
+                select_times
+                    .in_set(TimeSelectionSystems)
+                    .before(NavigationSystems),
+            ),
         );
+    }
+}
+
+/// `[` and `]` pick the next stop. During a transition, which holds the time shown, they go on
+/// from the change already waiting for its end: each press is one stop, and a press back takes
+/// one off.
+fn step_time_on_keys(
+    keys: Option<Res<ButtonInput<KeyCode>>>,
+    nav: Option<Res<Navigation>>,
+    time: Res<GlobeTime>,
+    mut picks: MessageWriter<TimeSelectionRequested>,
+) {
+    let Some(keys) = keys else { return };
+    let from = nav
+        .and_then(|n| n.queued_time())
+        .unwrap_or_else(|| time.years());
+    let (older, younger) = (keys.just_pressed(OLDER_KEY), keys.just_pressed(YOUNGER_KEY));
+    if let Some(to) = key_step(from, older, younger) {
+        let cause = TimeChangeCause::Key;
+        picks.write(TimeSelectionRequested { to, cause });
     }
 }
 
@@ -1059,8 +1082,14 @@ fn globe_dive(
         intent.scroll_lines,
         intent.dt_s,
     );
-    predicted_dive_point(*flight, input.forward, input.strafe, input.climb)
-        .map(|(dir, s)| (RenderDir(dir), s))
+    predicted_dive_point(
+        *flight,
+        input.forward,
+        input.strafe,
+        input.climb,
+        APPROACH_FORESIGHT_S,
+    )
+    .map(|(dir, s)| (RenderDir(dir), s))
 }
 
 /// The approach the shell keeps after `action`: an approach request starts or moves it, any

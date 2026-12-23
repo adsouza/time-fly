@@ -1260,7 +1260,7 @@ fn print_profile<F: CoarseField>(label: &str, spec: RegionSpec, make: impl Fn() 
 }
 
 /// Single-threaded generation of a full deep region on a 150-plate synthetic bake. Run with
-/// `cargo test --release -p timefly_core generation_timing -- --ignored --nocapture`.
+/// `cargo test --release -p timefly_worldgen generation_timing -- --ignored --nocapture`.
 #[test]
 #[ignore = "timing; run in release"]
 fn generation_timing() {
@@ -4214,7 +4214,7 @@ mod water {
 
     /// The generation time and memory rivers add on Task 5's river-dense region (the wet
     /// continent at n = 900, the densest 300 km square). Run with
-    /// `cargo test --release -p timefly_core --lib water_generation_timing -- --ignored --nocapture`.
+    /// `cargo test --release -p timefly_worldgen --lib water_generation_timing -- --ignored --nocapture`.
     #[test]
     #[ignore = "timing; run in release"]
     fn water_generation_timing() {
@@ -5364,6 +5364,26 @@ fn raised_beach_height_has_shore_rise_symmetry_cap_and_blend() {
     // Smooth blend back to interior by 2.0 * SURVEY_RAMP_M on both sides.
     assert!((raised_beach_height(2.0 * SURVEY_RAMP_M, 1.0) - 1.0).abs() < 1e-12);
     assert!((raised_beach_height(-2.0 * SURVEY_RAMP_M, -50.0) - (-50.0)).abs() < 1e-12);
+}
+
+/// The Dead Sea's valley read as a plain at the sea's level, 370 m too high (2026-12-23).
+#[test]
+fn a_deep_inland_hollow_keeps_its_ground_and_a_polder_is_raised() {
+    for h0 in [5.0, -0.5, -4.0, -10.0] {
+        assert_eq!(inland_floor_m(1.0, h0), 1.0, "{h0}");
+    }
+    for h0 in [-30.0, -100.0, -370.0] {
+        assert_eq!(inland_floor_m(1.0, h0), h0);
+    }
+    // No step between the two: the ground falls all the way.
+    let floors: Vec<f64> = (-40..0)
+        .map(|h| inland_floor_m(1.0, f64::from(h)))
+        .collect();
+    assert!(
+        floors
+            .windows(2)
+            .all(|w| (0.0..3.5).contains(&(w[1] - w[0])))
+    );
 }
 
 /// Today's survey: every piece of made land made.

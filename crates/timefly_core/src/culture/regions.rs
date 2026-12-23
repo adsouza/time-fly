@@ -345,9 +345,9 @@ impl Regions {
     /// The regions containing `geo`, smallest first, then those holding it within
     /// [`COAST_SLACK_KM`] of their coast (module notes): the nearest coasts first, and among
     /// coasts within [`COAST_TIE_KM`] of the nearest the smallest region first. A region that
-    /// holds the point outranks a nearby coast across a strait (Calais stays French).
+    /// holds the point outranks a nearby coast across a strait (Calais stays French), and a region
+    /// under twice the slack across reaches only half its own width.
     pub fn containing_by_coast(&self, geo: GeoDir) -> Vec<RegionId> {
-        let slack = COAST_SLACK_KM / EARTH_RADIUS_KM;
         let mut held = Vec::new();
         let mut coasts: Vec<(RegionId, f64)> = Vec::new();
         for (i, region) in self.regions.iter().enumerate() {
@@ -356,6 +356,10 @@ impl Regions {
                 held.push(r);
                 continue;
             }
+            // A region the size of a town keeps its slack within its own width: Pondicherry's
+            // box is exact, and must not name Cuddalore 17 km down the coast.
+            let slack_km = COAST_SLACK_KM.min(0.5 * region.area_km2.sqrt());
+            let slack = slack_km / EARTH_RADIUS_KM;
             let near = region
                 .polygons
                 .iter()

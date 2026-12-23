@@ -161,7 +161,7 @@ fn load_settings(
     flag: Res<AmbientFlag>,
     mut commands: Commands,
 ) {
-    let level = settings.map(|s| s.sound).unwrap_or_default();
+    let level = settings.map(|s| s.sound.clone()).unwrap_or_default();
     let mut sound = SoundSettings::from(level);
     if let Some(ambient) = flag.0 {
         sound.ambient = ambient;
@@ -221,8 +221,19 @@ const KEYS: [(KeyCode, SoundKey); 6] = [
     (KeyCode::KeyN, SoundKey::ToggleAmbient),
 ];
 
+/// Held, these make a key a shortcut of the browser's or the system's (Ctrl and `-` zooms a page).
+const SHORTCUT_KEYS: [KeyCode; 6] = [
+    KeyCode::ControlLeft,
+    KeyCode::ControlRight,
+    KeyCode::SuperLeft,
+    KeyCode::SuperRight,
+    KeyCode::AltLeft,
+    KeyCode::AltRight,
+];
+
 fn sound_keys(
     keys: Option<Res<ButtonInput<KeyCode>>>,
+    focus: crate::scene::MessageFocus,
     settings: Option<ResMut<SoundSettings>>,
     file: Option<ResMut<crate::settings::Settings>>,
     store: Option<Res<crate::settings::SettingsStore>>,
@@ -230,6 +241,9 @@ fn sound_keys(
     let (Some(keys), Some(mut settings)) = (keys, settings) else {
         return;
     };
+    if keys.any_pressed(SHORTCUT_KEYS) || focus.shown_message_has_focus() {
+        return;
+    }
     let pressed: Vec<SoundKey> = KEYS
         .into_iter()
         .filter(|(code, _)| keys.just_pressed(*code))
@@ -397,11 +411,28 @@ mod tests {
         let saved = store.load().unwrap().unwrap();
         assert!(saved.sound.muted && saved.sound.volume == 7);
         assert!(saved.sound.ambient);
+        // With Ctrl or Cmd it is somebody else's shortcut.
+        for key in [KeyCode::ControlLeft, KeyCode::SuperRight] {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(key);
+            hold(&mut app, KeyCode::Minus);
+            assert_eq!(app.world().resource::<SoundSettings>().volume, 7);
+        }
         // N turns the beds off and is remembered too.
         tap(&mut app, KeyCode::KeyN);
         assert!(!app.world().resource::<SoundSettings>().ambient);
         let saved = store.load().unwrap().unwrap();
         assert!(!saved.sound.ambient && saved.sound.muted);
+    }
+
+    /// Presses `key` beside whatever is held.
+    fn hold(app: &mut App, key: KeyCode) {
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(key);
+        keys.clear();
+        keys.press(key);
+        app.update();
     }
 
     fn tap(app: &mut App, key: KeyCode) {

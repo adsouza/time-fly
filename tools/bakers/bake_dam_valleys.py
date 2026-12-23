@@ -5,7 +5,7 @@
 # ///
 """Bake the small GLO-30 and ESA WorldCover valley surveys around landmark dams.
 
-Run with `uv run packaging/bake_dam_valleys.py`. Only TIFF blocks containing the samples are
+Run with `uv run tools/bakers/bake_dam_valleys.py`. Only TIFF blocks containing the samples are
 fetched. Each square grid is row-major from the southwest, east/north tangent metres
 about the landmark anchor, int16 metres above sea level, complemented on permanent water.
 Neuschwanstein retains its finer Bavarian DGM1 elevations and receives the same water mask.

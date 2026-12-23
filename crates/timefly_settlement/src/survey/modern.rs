@@ -251,6 +251,11 @@ mod tests {
 
     impl Inputs {
         pub fn with_modern_test_rows(rows: &[(Option<u16>, u16)]) -> Self {
+            Self::with_modern_test_rows_at([0., 0.], rows)
+        }
+
+        /// The rows stand a metre south-east of `at`, a latitude and longitude in degrees.
+        pub fn with_modern_test_rows_at([lat, lon]: [f64; 2], rows: &[(Option<u16>, u16)]) -> Self {
             Self {
                 modern: vec![std::sync::Arc::new(Frame {
                     bounds: None,
@@ -259,8 +264,8 @@ mod tests {
                     modern: Ok(rows
                         .iter()
                         .map(|&(part_base, height)| Wing {
-                            lon: 100,
-                            lat: -100,
+                            lon: (lon * 1e7) as i32 + 100,
+                            lat: (lat * 1e7) as i32 - 100,
                             height,
                             base: part_base.map_or(0, |v| v | PART),
                             ..ROW

@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use bevy::ui_widgets::ScrollArea;
 
-use super::copyable::EscapeTakenByText;
+use super::copyable::EscapeTaken;
 use super::{BlocksCamera, GUTTER_PX, TEXT_COLOR};
 use crate::scene::fonts::FontRole;
 
@@ -92,10 +92,11 @@ fn spawn_credits(mut commands: Commands) {
         });
 }
 
-fn toggle_credits(
+pub(super) fn toggle_credits(
     keys: Option<Res<ButtonInput<KeyCode>>>,
-    // An `Esc` that dropped the focus from a copyable message is not a credits toggle.
-    taken: Option<Res<EscapeTakenByText>>,
+    // An `Esc` that dropped the focus from a copyable message, or called off a flight to a
+    // place, is not a credits toggle.
+    taken: Option<Res<EscapeTaken>>,
     mut open: ResMut<CreditsOpen>,
 ) {
     if taken.is_some_and(|t| t.0) {

@@ -52,9 +52,9 @@ def simple_mapping(last_bce_row, last_row, **extra):
 # --- Reading the sheet -------------------------------------------------------------------------
 
 
-def test_reads_292_rows_and_26_regions(shipped):
+def test_reads_every_row_and_26_regions(shipped):
     columns, data = chron.read_sheet(CSV_TEXT)
-    assert len(data) == 566
+    assert len(data) == 744
     assert len(columns) == 26
     assert shipped["regions"][0] == "nilo-saharan"
     assert "frangistan" in shipped["regions"] and "japan-and-korea" in shipped["regions"]
@@ -404,7 +404,7 @@ def test_overrides_apply(shipped):
 
 def test_ids_are_unique_and_stable(shipped):
     ids = [e["id"] for e in shipped["entries"]]
-    assert len(ids) == len(set(ids)) == 710
+    assert len(ids) == len(set(ids)) == 888
     for e in shipped["entries"]:
         assert e["id"] == f"{e['region']}-{chron.slug(e['name'])}-{e['convention']}{e['year']}"
     assert chron.slug("Çatalhöyük") == "catalhoyuk"
@@ -451,13 +451,15 @@ def test_the_cli_writes_both_files(tmp_path):
 @given(st.randoms(use_true_random=False))
 def test_any_shuffled_row_order_gives_the_same_json(rng):
     header, *rows = CSV_TEXT.splitlines()
-    bce, ce = rows[:130], rows[130:]
-    # Shuffle within each convention run, keeping each run's rows in place.
-    shuffled = bce[:]
-    rng.shuffle(shuffled)
-    shuffled_ce = ce[:]
-    rng.shuffle(shuffled_ce)
-    text = "\n".join([header] + shuffled + shuffled_ce)
+    # Shuffle within each convention run, keeping each run's rows in place (row 1 is the header).
+    shuffled = []
+    for run in MAPPING["conventions"]:
+        first, last = run["rows"]
+        part = rows[first - 2:last - 1]
+        rng.shuffle(part)
+        shuffled += part
+    assert len(shuffled) == len(rows)
+    text = "\n".join([header] + shuffled)
     a = chron.build(CSV_TEXT, MAPPING)
     b = chron.build(text, MAPPING)
     strip = lambda c: [{k: v for k, v in e.items() if k != "source_row"} for e in c["entries"]]

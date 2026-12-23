@@ -300,7 +300,7 @@ pub fn canal_lake_year(id: u16) -> Option<CalendarYear> {
 }
 
 /// The harbour boxes (`data/hydrology/harbours.json`, baked into the harbour shores by
-/// `packaging/bake_harbours.py`): the game reads each box's `river_mouth_m` and `draws_lakes`
+/// `tools/bakers/bake_harbours.py`): the game reads each box's `river_mouth_m` and `draws_lakes`
 /// ([`super::coastmask`]).
 pub const HARBOURS_JSON: &str = include_str!("../../../../data/hydrology/harbours.json");
 
@@ -637,7 +637,7 @@ pub fn shipped_outline_nodes(lattice: CubeLattice, id: u16) -> &'static [u32] {
 pub const LAKE_SHORES_JSON: &str = include_str!("../../../../data/hydrology/lake_shores.json");
 
 /// Fine shores for natural lakes and the rivers leaving them (`data/hydrology/lake_shores.bin`,
-/// baked from OpenStreetMap by `packaging/bake_lake_shores.py`; ODbL 1.0, see
+/// baked from OpenStreetMap by `tools/bakers/bake_lake_shores.py`; ODbL 1.0, see
 /// `data/README.md`): the boxes of [`LAKE_SHORES_JSON`], in the harbour shores' layout
 /// ([`super::coastmask`]). The lake map's cells lie three arc-minutes (about 5.5 km) apart and
 /// ETOPO smooths a low island under its lake, so the islands in a lake cannot show: the St
@@ -775,26 +775,6 @@ pub mod lake_shores {
         boxes.iter().filter(move |b| b.shore.holds(lat, lon))
     }
 
-    /// The box's distance `d` (m, positive on land) at a point in `year`: no more than minus
-    /// the distance into a filled piece not yet made, and no less than the distance into a dug
-    /// piece not yet dug.
-    fn dated(
-        b: &ShoreBox,
-        d: f64,
-        lat: f64,
-        lon: f64,
-        year: crate::deep_time::CalendarYear,
-    ) -> f64 {
-        let d = match made_land::unmade_m(&b.pieces, lat, lon, year) {
-            Some(inside) => d.min(-inside),
-            None => d,
-        };
-        match made_land::undug_m(&b.pieces, lat, lon, year) {
-            Some(inside) => d.max(inside),
-            None => d,
-        }
-    }
-
     /// The distance (m, positive on land) to the surveyed shore in `year` of a lake whose
     /// level stands within [`LEVEL_TOL_M`] of `level_m`, at a point one of its boxes holds, with
     /// the box's weight: 0 on its edge, 1 from the harbours' blend inside it on. Where boxes
@@ -814,7 +794,7 @@ pub mod lake_shores {
             .filter(|b| (b.level_m - level_m).abs() <= LEVEL_TOL_M && b.shore.holds(lat, lon))
             .filter_map(|b| {
                 let (d, weight) = b.shore.at(lat, lon)?;
-                Some((dated(b, d, lat, lon, year), weight))
+                Some((made_land::dated_m(&b.pieces, d, lat, lon, year), weight))
             })
             .max_by(|a, b| a.1.total_cmp(&b.1))
     }

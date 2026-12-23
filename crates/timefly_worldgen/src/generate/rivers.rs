@@ -643,45 +643,71 @@ fn headwater_len_m(area_km2: f32) -> f64 {
     (HACK_KM * 1_000.0 * f64::from(area_km2).max(0.0).powf(HACK_EXPONENT)).min(HEADWATER_MAX_M)
 }
 
-/// A headwater's course up the valley that drains to `head` (module docs, Headwaters), on a
+/// A headwater being traced up the valley that drains to `head` (module docs, Headwaters), on a
 /// grid of `cell_m` squares laid along `up` (unit, tangent at `head`): from
 /// [`HEADWATER_BACK_M`] below the head to `max_m` plus that above it, and
-/// max(`max_m`/3, [`HEADWATER_SIDE_MIN_M`]) to either side, its ground raised by `rough` (so
+/// max(`max_m`/3, [`HEADWATER_SIDE_MIN_M`]) to either side, its ground raised by a roughness (so
 /// flats do not drain in straight grid lines). Each cell drains to the neighbour
 /// a priority flood from the grid's rim first reaches it from (so pits and flats drain too),
-/// and counts the cells draining through it. The course starts at the cell within
-/// [`HEADWATER_START_M`] of the head, not below it, that most drains through, then climbs to
-/// the neighbour draining into it that most drains through (ties: the lower cell index) while
-/// that drains at least [`HEADWATER_CHANNEL_AREA_M2`], for at most `max_m`, ending on the
-/// first point `stop` holds (a lake or the sea). Cell centres above the head, from the head
-/// up; empty where nothing drains there.
-fn trace_headwater(
+/// and counts the cells draining through it. The course ([`Self::course`]) starts at the cell
+/// within [`HEADWATER_START_M`] of the head, not below it, that most drains through, then climbs
+/// to the neighbour draining into it that most drains through (ties: the lower cell index) while
+/// that drains at least [`HEADWATER_CHANNEL_AREA_M2`], for at most `max_m`.
+///
+/// A long one has 18,000 cells, so [`Self::step`] reads and floods them a few at a time.
+#[derive(Clone)]
+struct HeadwaterGrid {
     head: DVec3,
     up: DVec3,
+    side: DVec3,
     cell_m: f64,
     max_m: f64,
-    ground: &mut impl FnMut(DVec3) -> f64,
-    rough: &impl Fn(DVec3) -> f64,
-    stop: &impl Fn(DVec3) -> bool,
-) -> Vec<DVec3> {
-    let side = head.cross(up).normalize_or_zero();
-    let back = (HEADWATER_BACK_M / cell_m).ceil() as usize;
-    let half = ((max_m / 3.0).max(HEADWATER_SIDE_MIN_M) / cell_m).ceil() as usize;
-    let rows = back + (max_m / cell_m).ceil() as usize + back + 1;
-    let cols = 2 * half + 1;
-    let at = |k: usize| {
-        let a = (k / cols) as f64 - back as f64;
-        let s = (k % cols) as f64 - half as f64;
-        (head + (up * a + side * s) * (cell_m / EARTH_RADIUS_M)).normalize()
-    };
-    let n = rows * cols;
-    let height: Vec<f64> = (0..n)
-        .map(|k| {
-            let p = at(k);
-            clean(ground(p)) + rough(p)
-        })
-        .collect();
-    let neighbours = |k: usize| {
+    /// Rows below the head, and columns to either side of it.
+    back: usize,
+    half: usize,
+    rows: usize,
+    cols: usize,
+    height: Vec<f64>,
+    down: Vec<u32>,
+    seen: Vec<bool>,
+    order: Vec<u32>,
+    queue: std::collections::BinaryHeap<Lowest>,
+}
+
+impl HeadwaterGrid {
+    fn new(head: DVec3, up: DVec3, cell_m: f64, max_m: f64) -> Self {
+        let back = (HEADWATER_BACK_M / cell_m).ceil() as usize;
+        let half = ((max_m / 3.0).max(HEADWATER_SIDE_MIN_M) / cell_m).ceil() as usize;
+        let rows = back + (max_m / cell_m).ceil() as usize + back + 1;
+        let cols = 2 * half + 1;
+        let n = rows * cols;
+        HeadwaterGrid {
+            head,
+            up,
+            side: head.cross(up).normalize_or_zero(),
+            cell_m,
+            max_m,
+            back,
+            half,
+            rows,
+            cols,
+            height: Vec::with_capacity(n),
+            down: vec![u32::MAX; n],
+            seen: vec![false; n],
+            order: Vec::with_capacity(n),
+            queue: std::collections::BinaryHeap::new(),
+        }
+    }
+
+    /// The centre of cell `k`.
+    fn at(&self, k: usize) -> DVec3 {
+        let a = (k / self.cols) as f64 - self.back as f64;
+        let s = (k % self.cols) as f64 - self.half as f64;
+        (self.head + (self.up * a + self.side * s) * (self.cell_m / EARTH_RADIUS_M)).normalize()
+    }
+
+    fn neighbours(&self, k: usize) -> impl Iterator<Item = usize> + use<> {
+        let (rows, cols) = (self.rows, self.cols);
         let (r, c) = ((k / cols) as isize, (k % cols) as isize);
         (-1isize..=1)
             .flat_map(move |dr| (-1isize..=1).map(move |dc| (r + dr, c + dc)))
@@ -689,86 +715,115 @@ fn trace_headwater(
                 (y, x) != (r, c) && y >= 0 && x >= 0 && (y as usize) < rows && (x as usize) < cols
             })
             .map(move |(y, x)| y as usize * cols + x as usize)
-    };
-    // Priority flood from the rim, lowest first: each cell drains to the one it is reached from.
-    let mut down = vec![u32::MAX; n];
-    let mut seen = vec![false; n];
-    let mut order: Vec<u32> = Vec::with_capacity(n);
-    let mut queue = std::collections::BinaryHeap::new();
-    for k in 0..n {
-        let (r, c) = (k / cols, k % cols);
-        if r == 0 || c == 0 || r + 1 == rows || c + 1 == cols {
-            seen[k] = true;
-            queue.push(Lowest(height[k], k as u32));
-        }
     }
-    while let Some(Lowest(h, k)) = queue.pop() {
-        order.push(k);
-        for j in neighbours(k as usize) {
-            if !seen[j] {
-                seen[j] = true;
-                down[j] = k;
-                queue.push(Lowest(height[j].max(h + HEADWATER_FILL_M), j as u32));
+
+    /// Reads or floods at most `budget` cells, one unit each, taken from it; true once every
+    /// cell is drained.
+    fn step(
+        &mut self,
+        ground: &mut impl FnMut(DVec3) -> f64,
+        rough: &impl Fn(DVec3) -> f64,
+        budget: &mut u32,
+    ) -> bool {
+        let (rows, cols) = (self.rows, self.cols);
+        let n = rows * cols;
+        while *budget > 0 && self.height.len() < n {
+            let k = self.height.len();
+            let p = self.at(k);
+            self.height.push(clean(ground(p)) + rough(p));
+            let (r, c) = (k / cols, k % cols);
+            if r == 0 || c == 0 || r + 1 == rows || c + 1 == cols {
+                self.seen[k] = true;
+                self.queue.push(Lowest(self.height[k], k as u32));
+            }
+            *budget -= 1;
+        }
+        if self.height.len() < n {
+            return false;
+        }
+        // Priority flood from the rim, lowest first: each cell drains to the one it is reached
+        // from.
+        while *budget > 0 {
+            let Some(Lowest(h, k)) = self.queue.pop() else {
+                break;
+            };
+            self.order.push(k);
+            for j in self.neighbours(k as usize) {
+                if !self.seen[j] {
+                    self.seen[j] = true;
+                    self.down[j] = k;
+                    let water = self.height[j].max(h + HEADWATER_FILL_M);
+                    self.queue.push(Lowest(water, j as u32));
+                }
+            }
+            *budget -= 1;
+        }
+        self.queue.is_empty()
+    }
+
+    /// The course of a drained grid, ending on the first point `stop` holds (a lake or the
+    /// sea): cell centres above the head, from the head up; empty where nothing drains there.
+    fn course(&self, stop: &impl Fn(DVec3) -> bool) -> Vec<DVec3> {
+        let (cell_m, back, half, cols) = (self.cell_m, self.back, self.half, self.cols);
+        let n = self.rows * cols;
+        let mut drains = vec![1u32; n];
+        for &k in self.order.iter().rev() {
+            if let Some(&d) = self.down.get(k as usize).filter(|&&d| d != u32::MAX) {
+                drains[d as usize] += drains[k as usize];
             }
         }
-    }
-    let mut drains = vec![1u32; n];
-    for &k in order.iter().rev() {
-        if let Some(&d) = down.get(k as usize).filter(|&&d| d != u32::MAX) {
-            drains[d as usize] += drains[k as usize];
+        // Each cell's largest inflow.
+        let mut inflow = vec![u32::MAX; n];
+        for (k, &d) in self.down.iter().enumerate() {
+            if d == u32::MAX {
+                continue;
+            }
+            let best = &mut inflow[d as usize];
+            if *best == u32::MAX || drains[k] > drains[*best as usize] {
+                *best = k as u32;
+            }
         }
-    }
-    // Each cell's largest inflow.
-    let mut inflow = vec![u32::MAX; n];
-    for k in 0..n {
-        let d = down[k];
-        if d == u32::MAX {
-            continue;
-        }
-        let best = &mut inflow[d as usize];
-        if *best == u32::MAX || drains[k] > drains[*best as usize] {
-            *best = k as u32;
-        }
-    }
-    let channel = (HEADWATER_CHANNEL_AREA_M2 / (cell_m * cell_m)).ceil() as u32;
-    let head_k = back * cols + half;
-    let reach = (HEADWATER_START_M / cell_m).floor() as usize;
-    let Some(start) = (back..=(back + reach).min(rows - 1))
-        .flat_map(|r| {
-            (half.saturating_sub(reach)..=(half + reach).min(cols - 1)).map(move |c| r * cols + c)
-        })
-        .filter(|&k| at(k).distance(head) * EARTH_RADIUS_M <= HEADWATER_START_M)
-        .max_by(|&a, &b| drains[a].cmp(&drains[b]).then(b.cmp(&a)))
-    else {
-        return Vec::new();
-    };
-    let mut course = Vec::new();
-    let (mut k, mut length) = (start, 0.0);
-    let mut last = head;
-    loop {
-        if k != head_k {
-            let p = at(k);
-            length += last.distance(p) * EARTH_RADIUS_M;
-            if length > max_m * (1.0 + 1e-9) {
+        let channel = (HEADWATER_CHANNEL_AREA_M2 / (cell_m * cell_m)).ceil() as u32;
+        let head_k = back * cols + half;
+        let reach = (HEADWATER_START_M / cell_m).floor() as usize;
+        let Some(start) = (back..=(back + reach).min(self.rows - 1))
+            .flat_map(|r| {
+                (half.saturating_sub(reach)..=(half + reach).min(cols - 1))
+                    .map(move |c| r * cols + c)
+            })
+            .filter(|&k| self.at(k).distance(self.head) * EARTH_RADIUS_M <= HEADWATER_START_M)
+            .max_by(|&a, &b| drains[a].cmp(&drains[b]).then(b.cmp(&a)))
+        else {
+            return Vec::new();
+        };
+        let mut course = Vec::new();
+        let (mut k, mut length) = (start, 0.0);
+        let mut last = self.head;
+        loop {
+            if k != head_k {
+                let p = self.at(k);
+                length += last.distance(p) * EARTH_RADIUS_M;
+                if length > self.max_m * (1.0 + 1e-9) {
+                    break;
+                }
+                course.push(p);
+                last = p;
+                if stop(p) {
+                    break;
+                }
+            }
+            let next = inflow[k];
+            if next == u32::MAX || drains[next as usize] < channel {
                 break;
             }
-            course.push(p);
-            last = p;
-            if stop(p) {
-                break;
-            }
+            k = next as usize;
         }
-        let next = inflow[k];
-        if next == u32::MAX || drains[next as usize] < channel {
-            break;
-        }
-        k = next as usize;
+        course
     }
-    course
 }
 
 /// A grid cell in a priority flood: the lowest height pops first, then the lower index.
-#[derive(PartialEq)]
+#[derive(Clone, PartialEq)]
 struct Lowest(f64, u32);
 
 impl Eq for Lowest {}
@@ -1822,6 +1877,8 @@ pub struct RiverBuilder<'a> {
     heads: Vec<(usize, usize)>,
     /// Each of `heads`' headwater sub-points, top first, once traced.
     headwaters: Vec<Vec<SubPoint>>,
+    /// The one being traced.
+    tracing: Option<HeadwaterGrid>,
     /// Work units done so far.
     units: u64,
 }
@@ -2078,6 +2135,7 @@ impl<'a> RiverBuilder<'a> {
             out: Vec::new(),
             heads: Vec::new(),
             headwaters: Vec::new(),
+            tracing: None,
             units: 0,
         }
     }
@@ -2202,8 +2260,12 @@ impl<'a> RiverBuilder<'a> {
                         self.phase = Phase::Done;
                         continue;
                     }
-                    used = used.saturating_add(self.trace_head(i, floor_at, key_at, fine_at));
-                    self.phase = Phase::Headwaters(i + 1);
+                    let left = budget.saturating_sub(used).max(1);
+                    let (units, done) = self.trace_head(i, floor_at, key_at, fine_at, left);
+                    used = used.saturating_add(units);
+                    if done {
+                        self.phase = Phase::Headwaters(i + 1);
+                    }
                 }
                 Phase::Done => {
                     self.units += u64::from(used);
@@ -2822,14 +2884,16 @@ impl<'a> RiverBuilder<'a> {
 
     /// Traces the headwater above `heads[i]`'s head (module docs, Headwaters) into
     /// `headwaters[i]`: empty where the river leaves a lake or the sea. One unit per ground
-    /// read, at least one.
+    /// read or cell flooded, at least one: about `budget` of them, going on from there at the
+    /// next call. The units used, and whether it is done.
     fn trace_head(
         &mut self,
         i: usize,
         floor_at: &impl Fn(RenderDir) -> f64,
         key_at: &impl Fn(RenderDir) -> (DVec3, u32),
         fine_at: &mut impl FnMut(RenderDir) -> Option<f64>,
-    ) -> u32 {
+        mut budget: u32,
+    ) -> (u32, bool) {
         let (o, s) = self.heads[i];
         let hydro = self.hydro;
         let stop = |p: DVec3| {
@@ -2849,13 +2913,11 @@ impl<'a> RiverBuilder<'a> {
         // A river leaving a lake starts at its shore, full width.
         let Some(up) = up.filter(|_| !stop(head.dir)) else {
             self.headwaters.push(Vec::new());
-            return 1;
+            return (1, true);
         };
-        let mut reads = 0u32;
-        let mut ground = |d: DVec3| {
-            reads += 1;
-            clean(fine_at(RenderDir(d)).unwrap_or_else(|| floor_at(RenderDir(d))))
-        };
+        let given = budget;
+        let mut ground =
+            |d: DVec3| clean(fine_at(RenderDir(d)).unwrap_or_else(|| floor_at(RenderDir(d))));
         let max_m = self.headwater_m(s);
         let spacing = 0.5 * self.subpoint_m;
         let rough = |p: DVec3| {
@@ -2870,14 +2932,21 @@ impl<'a> RiverBuilder<'a> {
                     seed ^ HEADWATER_ROUGH_SALT,
                 ))
         };
-        let course = trace_headwater(head.dir, up, spacing, max_m, &mut ground, &rough, &stop);
+        let mut grid = (self.tracing.take())
+            .unwrap_or_else(|| HeadwaterGrid::new(head.dir, up, spacing, max_m));
+        if !grid.step(&mut ground, &rough, &mut budget) {
+            self.tracing = Some(grid);
+            return (given - budget, false);
+        }
+        let course = grid.course(&stop);
         let bent: Vec<(DVec3, f64)> = bend_course(head.dir, &course, spacing, key_at)
             .into_iter()
             .map(|d| (d, ground(d)))
             .collect();
+        let used = given - budget + bent.len() as u32;
         let points = headwater_points(&bent, &head, self.segs[s].q, spacing, floor_at);
         self.headwaters.push(points);
-        reads.max(1)
+        (used.max(1), true)
     }
 
     /// Cuts each headwater below its first point, from its head up, within
@@ -4067,6 +4136,38 @@ mod tests {
             hydraulic_geometry(200.0).0 / 2.0,
             "the outflow leaves the lake at its full width"
         );
+    }
+
+    /// A whole headwater, traced a few cells at a time as the page takes it.
+    fn trace_headwater(
+        head: DVec3,
+        up: DVec3,
+        cell_m: f64,
+        max_m: f64,
+        ground: &mut impl FnMut(DVec3) -> f64,
+        rough: &impl Fn(DVec3) -> f64,
+        stop: &impl Fn(DVec3) -> bool,
+    ) -> Vec<DVec3> {
+        let mut grid = HeadwaterGrid::new(head, up, cell_m, max_m);
+        let whole = {
+            let mut grid = grid.clone();
+            assert!(grid.step(ground, rough, &mut u32::MAX.clone()));
+            grid.course(stop)
+        };
+        let mut steps = 0;
+        loop {
+            let mut budget = 256;
+            let done = grid.step(ground, rough, &mut budget);
+            steps += 1;
+            assert!(done || budget == 0, "a slice stops only when spent");
+            if done {
+                break;
+            }
+        }
+        // Every cell is read once and flooded once.
+        assert_eq!(steps, (2 * grid.rows * grid.cols).div_ceil(256));
+        assert_eq!(grid.course(stop), whole);
+        whole
     }
 
     /// A headwater ends at its divide: past a crest the ground falls away.

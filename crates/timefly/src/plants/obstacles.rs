@@ -9,12 +9,14 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::flight::obstacles::Obstacle;
-use timefly_core::vegetation::kinds::SizeClass;
-use timefly_core::vegetation::place::class_tile_m;
+use timefly_core::region::biome::{BiomeClass, VegetationEra};
+use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
+use timefly_core::vegetation::place::{Plant, class_tile_m};
 
 use crate::application::flight::FlyEye;
 use crate::boulders::RegionBoulders;
 use crate::fly_camera::FlySystems;
+use crate::landmarks::{ParkTreeInstance, ParkTrees};
 use crate::plants::tiles::{PlacedTile, PlantTiles};
 use crate::scatter::ScatterInstance;
 use crate::scene::obstacles::{
@@ -39,6 +41,7 @@ struct ObstacleBuild {
 pub fn near_tree_tops<'a>(
     tiles: impl Iterator<Item = &'a PlacedTile>,
     cap_m: impl Fn(SizeClass) -> f32,
+    park: &[Plant],
     fly: DVec3,
 ) -> Vec<TreeTop> {
     let at = fly.xz();
@@ -55,8 +58,31 @@ pub fn near_tree_tops<'a>(
             }
         }
     }
+    let tops = park.iter().filter_map(tree_top);
+    found.extend(tops.map(|t| ((t.xz - at).length(), t)));
     found.sort_by(|a, b| a.0.total_cmp(&b.0));
     found.into_iter().map(|(_, t)| t).collect()
+}
+
+/// The trees of the parks drawn in full ([`ParkTrees`]) within [`OBSTACLE_REACH_M`] of `fly`
+/// (along the ground), as the plants they are drawn as ([`crate::plants::park`]).
+fn near_park_trees<'a>(parks: impl Iterator<Item = &'a ParkTrees>, fly: DVec3) -> Vec<Plant> {
+    let mut found = Vec::new();
+    for park in parks {
+        let at = (fly - park.anchor).xz();
+        let near =
+            |t: &&ParkTreeInstance| (t.offset_m.xz().as_dvec2() - at).length() <= OBSTACLE_REACH_M;
+        found.extend(park.instances.iter().filter(near).map(|t| Plant {
+            kind: PlantKind::BroadleafTree,
+            local_m: park.anchor + t.offset_m.as_dvec3(),
+            height_m: t.height_m,
+            yaw: 0.0,
+            seed: t.seed,
+            biome: BiomeClass::TemperateBroadleaf,
+            era: VegetationEra::Modern,
+        }));
+    }
+    found
 }
 
 /// A rapids rock's obstacle: its drawn instance (centre and radius, region-local).
@@ -124,6 +150,7 @@ fn fingerprint<'a>(
     rocks: Option<*const ()>,
     boxes: [Option<*const ()>; 2],
     roads: &Query<(Entity, &SurveyObstacles)>,
+    parks: &Query<(Entity, &ParkTrees)>,
     at: DVec2,
 ) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -134,6 +161,9 @@ fn fingerprint<'a>(
         if chunk.near(at) {
             entity.hash(&mut h);
         }
+    }
+    for (entity, _) in parks {
+        entity.hash(&mut h);
     }
     let mut near: Vec<(u64, i64, i64, u8)> = tiles
         .filter(|t| t.shown && tile_near(t, at))
@@ -156,13 +186,19 @@ type OtherObstacles<'w> = (
     Option<Res<'w, Underground>>,
 );
 
+/// What stands along the surveyed streets, and the trees of the parks.
+type StreetsAndParks<'w, 's> = (
+    Query<'w, 's, (Entity, &'static SurveyObstacles)>,
+    Query<'w, 's, (Entity, &'static ParkTrees)>,
+);
+
 /// Rebuilds [`NearObstacles`] when the fly has moved [`OBSTACLE_REBUILD_M`] or the tiles near it
 /// changed (module docs); empties it with no fly or no tiles.
 fn update_near_obstacles(
     fly: FlyEye,
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
-    roads: Query<(Entity, &SurveyObstacles)>,
+    (roads, parks): StreetsAndParks,
     (mobile, moving, aviation, voxel, landmarks, boxes, underground): OtherObstacles,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
@@ -199,6 +235,7 @@ fn update_near_obstacles(
             voxel.as_deref().map(|v| Arc::as_ptr(&v.0).cast::<()>()),
         ],
         &roads,
+        &parks,
         p.xz(),
     );
     let moving_set: &[Obstacle] = moving.as_deref().map_or(&[], |m| &m.0);
@@ -218,12 +255,15 @@ fn update_near_obstacles(
         .at
         .is_none_or(|at| (p - at).length() > OBSTACLE_REBUILD_M);
     if moved || print != build.fingerprint {
+        let park = near_park_trees(parks.iter().map(|(_, trees)| trees), p);
+        let trunks: Vec<Obstacle> = park.iter().filter_map(plant_obstacle).collect();
         // The settlement chunks and the rock, read in place (no copy of either list).
         let box_set = boxes
             .as_deref()
             .into_iter()
             .flat_map(|b| b.iter())
             .chain(voxel_set)
+            .chain(&trunks)
             .chain(
                 roads
                     .iter()
@@ -231,7 +271,7 @@ fn update_near_obstacles(
                     .flat_map(|(_, road)| &road.obstacles),
             );
         build.fixed = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, box_set, p);
-        let found = near_tree_tops(tiles.placed(), |c| tiles.cap_m(c), p);
+        let found = near_tree_tops(tiles.placed(), |c| tiles.cap_m(c), &park, p);
         if tops.0 != found {
             tops.0 = found;
         }
@@ -363,15 +403,40 @@ mod tests {
             tile(SizeClass::Tree, trees, false),
             tile(SizeClass::Shrub, shrubs, true),
         ];
-        let tops = near_tree_tops(tiles.iter(), |_| f32::INFINITY, DVec3::ZERO);
+        let tops = near_tree_tops(tiles.iter(), |_| f32::INFINITY, &[], DVec3::ZERO);
         assert_eq!(tops.len(), 2, "{tops:?}");
         // Nearest first: the conifer, then the broadleaf, its top on its base.
         assert_eq!(tops[0].xz, DVec2::new(3.0, 0.0));
         assert_eq!(tops[1].top_m, 50.0);
         assert_eq!(tops[1].crown_m, CROWN_REACH_SHARE * 40.0);
         // Past the cap, nothing.
-        assert!(near_tree_tops(tiles.iter(), |_| 2.0, DVec3::ZERO).is_empty());
+        assert!(near_tree_tops(tiles.iter(), |_| 2.0, &[], DVec3::ZERO).is_empty());
         assert!(tree_top(&plant(PlantKind::Moss, 0.0, 0.0, 0.1)).is_none());
+    }
+
+    /// A park landmark's trees stop the fly at their trunks, as any wood's do, and the lawns and
+    /// water between them are open: until 2026-12-22 one solid box over each wood reached over
+    /// the Lake in Central Park.
+    #[test]
+    fn a_parks_trees_have_trunks_and_tops() {
+        let tree = |x: f32, seed| ParkTreeInstance {
+            offset_m: Vec3::new(x, 20.0, 0.0),
+            height_m: 12.0,
+            seed,
+        };
+        let park = ParkTrees {
+            anchor: DVec3::new(1_000.0, 0.0, 50.0),
+            instances: vec![tree(3.0, 1), tree(20.0, 2), tree(400.0, 3)],
+        };
+        let fly = DVec3::new(1_000.0, 25.0, 50.0);
+        let near = near_park_trees([&park].into_iter(), fly);
+        assert_eq!(near.len(), 2, "{near:?}");
+        let trunk = plant_obstacle(&near[0]).unwrap();
+        assert_eq!(trunk.xz(), DVec2::new(1_003.0, 50.0));
+        assert!(matches!(trunk, Obstacle::Capsule { base_m, .. } if base_m.y == 20.0));
+        let tops = near_tree_tops([].into_iter(), |_| 0.0, &near, fly);
+        assert_eq!(tops.len(), 2);
+        assert_eq!(tops[0].top_m, 32.0);
     }
 
     #[test]

@@ -25,7 +25,10 @@
 //! C_map = today's capacity of the basin's mapped non-ice nodes, less reservoirs yet to fill.
 //! Where the balance on Q_in is not Open, it is rerun on Q_lake = max(Q_in − Q_today + C_map,
 //! C_map × Q_in / Q_today, 0) for the level, the footprint and the playa test (an Open result
-//! passes on at most Q_in); the lake still evaporates Q_in. The basins over `UNANCHORED_LAKES`
+//! passes on at most Q_in); the lake still evaporates Q_in. A terminal lake whose mapped area the
+//! lattice wets only more than OPEN_LAKE_MAP_TOL_M above its mapped surface S stands at S when it
+//! is as large as today, and rises to the spill in proportion to its area (`sounded_level`: the Dead Sea,
+//! whose bed the lattice draws 70 m too high). The basins over `UNANCHORED_LAKES`
 //! (the Aral Sea, whose mapped outline is its modern remnant) keep the balance alone.
 //!
 //! ```text
@@ -1893,7 +1896,39 @@ impl<'a> Shape<'a> {
             (_, None) if self.data_lakes && self.behind_a_dam(bal.wet_through_m) => {
                 Outcome::Spill { lake: None }
             }
-            (_, main) => self.terminal_outcome(&bal, q_lake, main.is_none()),
+            (_, None) => self.terminal_outcome(&bal, bal.level_m, q_lake, true),
+            (_, Some((surface, own, _))) => {
+                let level = if anchored {
+                    self.sounded_level(bal.level_m, q_lake, surface, &own)
+                } else {
+                    bal.level_m
+                };
+                self.terminal_outcome(&bal, level, q_lake, false)
+            }
+        }
+    }
+
+    /// The level of an anchored closed basin's lake whose bed the lattice draws too high. The
+    /// balance's level is the lattice's: under the Dead Sea its nodes stand at -340 m, not -430,
+    /// so every past Dead Sea stood 70 m too deep and drowned the Jordan's plain. Where the
+    /// level that wets today's mapped area stands more than [`OPEN_LAKE_MAP_TOL_M`] above the
+    /// lake's mapped surface, that surface is today's level and the basin's spill stays where it
+    /// is. A larger lake stands between the two by its evaporation `q_lake`: the area of a bowl
+    /// grows evenly with its height. A smaller one stands as far below the surface as the
+    /// balance took it.
+    fn sounded_level(&self, level: f64, q_lake: f64, surface: f32, own: &[bool]) -> f64 {
+        let i = self.i;
+        let mapped: f64 = (0..self.m).filter(|&k| own[k]).map(|k| i.cap[k]).sum();
+        let brimful: f64 = i.cap.iter().sum();
+        let today = balance(&i.e, &i.cap, self.spill, mapped).level_m;
+        let (surface, spill) = (f64::from(surface), f64::from(self.spill));
+        if today <= surface + OPEN_LAKE_MAP_TOL_M || today >= spill || brimful <= mapped {
+            level
+        } else if q_lake <= mapped {
+            surface + (level - today).min(0.0)
+        } else {
+            let share = ((q_lake - mapped) / (brimful - mapped)).min(1.0);
+            surface + share * (spill - surface)
         }
     }
 
@@ -1936,7 +1971,13 @@ impl<'a> Shape<'a> {
     /// A closed basin's terminal lake over the nodes wet through the balance. Today's terrain
     /// and no mapped lake (`unmapped`): a closed basin of a few nodes is a pit in the lattice,
     /// and ends at its lowest node, a dry sink, as at the present.
-    fn terminal_outcome(&self, bal: &Balance, q_lake: f64, unmapped: bool) -> Outcome {
+    fn terminal_outcome(
+        &self,
+        bal: &Balance,
+        level_m: f64,
+        q_lake: f64,
+        unmapped: bool,
+    ) -> Outcome {
         let (m, iced, q_in) = (self.m, &self.i.iced, self.i.q_in);
         let sinks: Vec<bool> = self.i.e.iter().map(|&x| x <= bal.wet_through_m).collect();
         let footprint: Vec<bool> = (0..m).map(|k| sinks[k] && !iced[k]).collect();
@@ -1949,7 +1990,7 @@ impl<'a> Shape<'a> {
         };
         let playa = bal.level_m - self.e_min < MIN_LAKE_DEPTH_M && q_lake < RIVER_MIN_DISCHARGE_M3S;
         let lake = (!playa && !pit && footprint.contains(&true)).then(|| {
-            let lake = self.make_lake(LakeKind::Terminal, bal.level_m, q_in, 0.0, &footprint);
+            let lake = self.make_lake(LakeKind::Terminal, level_m, q_in, 0.0, &footprint);
             (lake, footprint)
         });
         Outcome::Sink {
@@ -2504,7 +2545,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(256))]
+        #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(256)))]
 
         #[test]
         fn lakes_conserve_the_water_balance(
@@ -3589,6 +3630,33 @@ mod tests {
             footprint(&acc),
             mapped[..2].iter().map(|m| m.0).collect::<Vec<_>>()
         );
+    }
+
+    #[test]
+    fn a_past_lake_over_a_bed_the_lattice_draws_too_high_stands_at_its_surface() {
+        // The Dead Sea in 640: the lattice wets today's three nodes only 100 m above the lake.
+        let (g, _) = dammed_valley();
+        let shallow = small_mapped_lake(&g);
+        let deep: Vec<(u32, f32)> = shallow.iter().map(|&(v, s)| (v, s - 100.0)).collect();
+        let level = |runoff: f32, mapped: &[(u32, f32)]| {
+            let acc = anchored_valley(20.0, runoff, 20.0, mapped, &[]);
+            assert_eq!(acc.lakes.len(), 1, "{:?}", acc.lakes);
+            (acc.lakes[0].level_m, footprint(&acc))
+        };
+        // As wet as today: today's surface, over the same nodes as before.
+        let (today, own) = level(1.0, &deep);
+        assert!((today - deep[0].1).abs() < 0.5, "{today}");
+        assert_eq!(own, level(1.0, &shallow).1);
+        // Wetter: over more nodes and higher, yet under the lattice's level.
+        let (lattice_wet, grown) = level(0.5, &shallow);
+        let (wet, same) = level(0.5, &deep);
+        assert_eq!(same, grown);
+        assert!(
+            today < wet && wet < lattice_wet,
+            "{today} {wet} {lattice_wet}"
+        );
+        // Drier: lower.
+        assert!(level(2.0, &deep).0 < today);
     }
 
     #[test]

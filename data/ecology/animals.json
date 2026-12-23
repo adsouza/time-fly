@@ -19,7 +19,7 @@
     {
       "animals": ["Koala"],
       "continents": ["Australia"],
-      "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean", "TemperateBroadleaf"],
+      "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean", "TemperateBroadleaf", "TemperateRainforest"],
       "areas": [
         {"lat": [-28, -16], "lon": [145, 154], "since": 21000, "note": "Eastern Queensland"},
         {"lat": [-37, -28], "lon": [146, 154], "since": 21000, "note": "New South Wales"},
@@ -102,7 +102,7 @@
         {"lat": [32, 72], "lon": [-11, 60], "since": 20000000, "note": "Europe and western Asia"},
         {"lat": [50, 71], "lon": [154, 180], "since": 10000000, "note": "Northeast Asia"},
         {"lat": [-36, 38], "lon": [-18, 59], "since": 10000000, "note": "Africa and Arabia"},
-        {"lat": [62, 67], "lon": [-25, -12], "since": 10000, "note": "Postglacial Iceland"}
+        {"lat": [62, 67], "lon": [-25, -12], "since": 11500, "note": "Postglacial Iceland, once the Younger Dryas ice drew back"}
       ]
     },
     {
@@ -120,8 +120,8 @@
       "continents": ["Americas"],
       "areas": [
         {"lat": [25, 50], "lon": [-126, -66], "since": 125000, "note": "Late Pleistocene records from California to Florida and Virginia"},
-        {"lat": [49, 71], "lon": [-169, -52], "since": 10000, "note": "Alaska and Canada after deglaciation"},
-        {"lat": [23, 32], "lon": [-116, -97], "since": 10000, "note": "Northern Mexico"}
+        {"lat": [49, 71], "lon": [-169, -52], "since": 12000, "note": "Alaska and Canada after deglaciation"},
+        {"lat": [23, 32], "lon": [-116, -97], "since": 12000, "note": "Northern Mexico"}
       ]
     },
     {
@@ -254,7 +254,7 @@
       "animals": ["Moose"],
       "continents": ["Eurasia"],
       "biomes": ["Boreal", "TemperateBroadleaf"],
-      "areas": [{"lat": [51, 68], "lon": [5, 155], "since": 10000}]
+      "areas": [{"lat": [51, 68], "lon": [5, 155], "since": 12000}]
     },
     {
       "animals": ["Peacock"],
@@ -380,7 +380,7 @@
       "animals": ["Moose"],
       "continents": ["Americas"],
       "biomes": ["Boreal", "TemperateBroadleaf"],
-      "areas": [{"lat": [45, 68], "lon": [-168, -55], "since": 10000}]
+      "areas": [{"lat": [45, 68], "lon": [-168, -55], "since": 12000, "note": "from Beringia about 15 ka"}]
     },
     {
       "animals": ["Grizzly"],
@@ -466,8 +466,8 @@
     {
       "animals": ["Woolly"],
       "areas": [
-        {"lat": [70.75, 71.65], "lon": [178.5, 180], "since": 10000, "until": 4000},
-        {"lat": [70.75, 71.65], "lon": [-180, -177.3], "since": 10000, "until": 4000}
+        {"lat": [70.75, 71.65], "lon": [178.5, 180], "since": 14000, "until": 4000},
+        {"lat": [70.75, 71.65], "lon": [-180, -177.3], "since": 14000, "until": 4000}
       ],
       "note": "Wrangel Island's last mammoths"
     },
@@ -479,11 +479,11 @@
         {
           "lat": [30, 55],
           "lon": [-110, -90],
-          "since": 10000,
+          "since": 12000,
           "until": 140,
           "note": "plains bison until the slaughter of the 1870s"
         },
-        {"lat": [44.1, 45.1], "lon": [-111.2, -109.8], "since": 10000, "note": "then only Yellowstone's herd"}
+        {"lat": [44.1, 45.1], "lon": [-111.2, -109.8], "since": 12000, "note": "then only Yellowstone's herd"}
       ]
     },
     {
@@ -548,17 +548,17 @@
       "animals": ["Woolly", "Rhino", "CaveLion", "Woolly"],
       "continents": ["Eurasia"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
-      "areas": [{"lat": [38, 90], "lon": [-180, 180], "since": 100000, "until": 21000}]
+      "areas": [{"lat": [38, 90], "lon": [-180, 180], "since": 100000, "until": 14000, "note": "the woolly rhino and the cave lion are gone by about 14 ka"}]
     },
     {
       "animals": ["Woolly"],
       "continents": ["Eurasia"],
-      "areas": [{"lat": [68, 90], "lon": [80, 180], "since": 10000, "until": 10000}]
+      "areas": [{"lat": [68, 90], "lon": [80, 180], "since": 14000, "until": 10000, "note": "the last mainland mammoths, on the Arctic coast"}]
     },
     {
       "animals": ["GiantDeer", "Aurochs"],
       "continents": ["Eurasia"],
-      "areas": [{"lat": [42, 90], "lon": [35, 95], "since": 10000, "until": 10000}]
+      "areas": [{"lat": [42, 90], "lon": [35, 95], "since": 14000, "until": 10000}]
     },
     {
       "animals": ["Aurochs", "Bison"],
@@ -569,17 +569,17 @@
       "animals": ["Woolly", "CaveLion"],
       "continents": ["Americas"],
       "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
-      "areas": [{"lat": [57, 90], "lon": [-180, 180], "since": 100000, "until": 21000}]
+      "areas": [{"lat": [57, 90], "lon": [-180, 180], "since": 100000, "until": 12800}]
     },
     {
       "animals": ["GroundSloth", "Glyptodont", "Smilodon"],
       "continents": ["Americas"],
-      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 1000000, "until": 21000}]
+      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 1000000, "until": 11600, "note": "South America's last large herds, a little after the north's"}]
     },
     {
       "animals": ["Columbian", "Mastodon", "GroundSloth", "Smilodon"],
       "continents": ["Americas"],
-      "areas": [{"lat": [-90, 57], "lon": [-180, 180], "since": 1000000, "until": 21000}]
+      "areas": [{"lat": [-90, 57], "lon": [-180, 180], "since": 1000000, "until": 12800, "note": "last dates about 13,800 to 11,400 years ago"}]
     },
     {
       "animals": ["Diprotodon", "Kangaroo", "MarsupialLion"],
@@ -589,7 +589,7 @@
     {
       "animals": ["Buffalo"],
       "continents": ["Africa"],
-      "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since": 100000, "until": 21000}]
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since": 100000, "until": 10000}]
     }
   ],
   "penguin": [

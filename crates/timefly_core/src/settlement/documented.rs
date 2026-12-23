@@ -365,15 +365,71 @@ fn cliff_village(age: YearsBp) -> Option<GeoDir> {
         .map(|e| latlon_to_geo(e.anchor[0], e.anchor[1]))
 }
 
+/// What marks a settlement at an instant.
+enum Evidence {
+    Site(&'static DocumentedSite),
+    Mapped(&'static super::ohm::DatedFootprint),
+    CliffVillage(GeoDir),
+    /// A recorded city and its people.
+    City(&'static super::recorded::RecordedCity, u32),
+}
+
+impl Evidence {
+    fn centre(&self) -> GeoDir {
+        match self {
+            Evidence::Site(site) => site.centre,
+            Evidence::Mapped(fp) => latlon_to_geo(fp.at[0], fp.at[1]),
+            Evidence::CliffVillage(centre) => *centre,
+            Evidence::City(city, _) => city.centre,
+        }
+    }
+
+    /// Cartographic priority only: an ordinary site scores zero, a documented city at least
+    /// one, and a city with a population record its population at the requested age.
+    fn priority(&self) -> u32 {
+        match self {
+            Evidence::Site(site) => u32::from(site.city()),
+            Evidence::Mapped(_) => 0,
+            Evidence::CliffVillage(_) => 1,
+            Evidence::City(_, people) => *people,
+        }
+    }
+}
+
+/// Every settlement with evidence at `age`: the one list the markers are made from. OHM
+/// polygons live outside the point catalogue, and recorded population series can also supply a
+/// centre during years when the archaeological gazetteers have no entry.
+fn evidence(age: YearsBp) -> impl Iterator<Item = Evidence> {
+    let year = age.date();
+    let sites = shipped_sites()
+        .iter()
+        .filter(move |site| site.occupied(age))
+        .map(Evidence::Site);
+    let mapped = mapped_settlements()
+        .iter()
+        .filter(move |fp| fp.start <= year && year < fp.end)
+        .map(Evidence::Mapped);
+    let cities = super::recorded::shipped_cities()
+        .iter()
+        .filter_map(move |city| {
+            let people = city.people_at(age)?;
+            (people >= 1.0).then_some(Evidence::City(city, people as u32))
+        });
+    sites
+        .chain(mapped)
+        .chain(cliff_village(age).map(Evidence::CliffVillage))
+        .chain(cities)
+}
+
 /// Historical settlement markers with cartographic priority and high-fidelity status at `age`.
 pub fn historical_markers(age: YearsBp) -> Vec<HistoricalMarker> {
     let year = age.date();
-    let cal_year = age.year();
-    let active: Vec<_> = super::recorded::shipped_cities()
+    let found: Vec<Evidence> = evidence(age).collect();
+    let active: Vec<_> = found
         .iter()
-        .filter_map(|city| {
-            let people = city.people_at(age)?;
-            (people >= 1.0).then_some((city, people as u32))
+        .filter_map(|e| match e {
+            Evidence::City(city, people) => Some((*city, *people)),
+            _ => None,
         })
         .collect();
     let mut detailed_city: Vec<bool> = active
@@ -385,75 +441,38 @@ pub fn historical_markers(age: YearsBp) -> Vec<HistoricalMarker> {
         })
         .collect();
     mark_nearest_landmarks(&active, age, &mut detailed_city);
-    mark_nearest_canals(&active, cal_year, &mut detailed_city);
+    mark_nearest_canals(&active, age.year(), &mut detailed_city);
+    let mut detailed_city = detailed_city.into_iter();
 
-    let mut out = Vec::new();
-    for site in shipped_sites() {
-        if !site.occupied(age) {
-            continue;
-        }
-        let (lat, lon) = crate::geo::geo_to_latlon(site.centre);
-        out.push(HistoricalMarker {
-            centre: site.centre,
-            priority: u32::from(site.city()),
-            detailed: site.city() || super::city::standalone_traced_wall_holds(lat, lon, year),
-        });
-    }
-    for fp in mapped_settlements() {
-        if fp.start <= year && year < fp.end {
-            out.push(HistoricalMarker {
-                centre: latlon_to_geo(fp.at[0], fp.at[1]),
-                priority: 0,
-                detailed: super::city::standalone_traced_wall_holds(fp.at[0], fp.at[1], year),
-            });
-        }
-    }
-    if let Some(centre) = cliff_village(age) {
-        out.push(HistoricalMarker {
-            centre,
-            priority: 1,
-            detailed: true,
-        });
-    }
-    for ((city, priority), detailed) in active.into_iter().zip(detailed_city) {
-        out.push(HistoricalMarker {
-            centre: city.centre,
-            priority,
-            detailed,
-        });
-    }
-    out
+    found
+        .iter()
+        .map(|e| {
+            let walled = |lat, lon| super::city::standalone_traced_wall_holds(lat, lon, year);
+            HistoricalMarker {
+                centre: e.centre(),
+                priority: e.priority(),
+                detailed: match e {
+                    Evidence::Site(site) => {
+                        let (lat, lon) = crate::geo::geo_to_latlon(site.centre);
+                        site.city() || walled(lat, lon)
+                    }
+                    Evidence::Mapped(fp) => walled(fp.at[0], fp.at[1]),
+                    Evidence::CliffVillage(_) => true,
+                    Evidence::City(..) => detailed_city.next().unwrap_or(false),
+                },
+            }
+        })
+        .collect()
 }
 
 /// Centres with settlement evidence at this instant, for the historical flight markers.
-/// OHM polygons live outside the point catalogue. Recorded population series can also
-/// supply a centre during years when the archaeological gazetteers have no entry.
 pub fn historical_centres(age: YearsBp) -> impl Iterator<Item = GeoDir> {
-    historical_marker_sites(age).map(|(centre, _)| centre)
+    evidence(age).map(|e| e.centre())
 }
 
-/// Cartographic priority only: an ordinary site scores zero, a documented city at least
-/// one, and a city with a population record its population at the requested age.
+/// The markers' centres and cartographic priorities, without the costlier high-fidelity status.
 pub fn historical_marker_sites(age: YearsBp) -> impl Iterator<Item = (GeoDir, u32)> {
-    let year = age.date();
-    let points = shipped_sites()
-        .iter()
-        .filter(move |site| site.occupied(age))
-        .map(|site| (site.centre, u32::from(site.city())));
-    let footprints = mapped_settlements()
-        .iter()
-        .filter(move |fp| fp.start <= year && year < fp.end)
-        .map(|fp| (latlon_to_geo(fp.at[0], fp.at[1]), 0));
-    let cities = super::recorded::shipped_cities()
-        .iter()
-        .filter_map(move |city| {
-            let people = city.people_at(age)?;
-            (people >= 1.0).then_some((city.centre, people as u32))
-        });
-    points
-        .chain(footprints)
-        .chain(cliff_village(age).map(|centre| (centre, 1)))
-        .chain(cities)
+    evidence(age).map(|e| (e.centre(), e.priority()))
 }
 
 /// Curated layouts have priority over the population-derived city footprints.

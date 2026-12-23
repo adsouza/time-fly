@@ -35,7 +35,6 @@ fn cultures(lat: f64, lon: f64, age: YearsBp) -> Vec<String> {
 const MANTA: (f64, f64) = (-0.95, -80.72);
 const MOHENJO_DARO: (f64, f64) = (27.33, 68.14);
 const LUXOR: (f64, f64) = (25.70, 32.65);
-const JERUSALEM: (f64, f64) = (31.78, 35.22);
 const KNOSSOS: (f64, f64) = (35.30, 25.16);
 const STOCKHOLM: (f64, f64) = (59.33, 18.07);
 const POVERTY_POINT: (f64, f64) = (32.64, -91.41);
@@ -156,21 +155,16 @@ fn india_after_the_harappan_collapse_has_no_civilization() {
 
 #[test]
 fn an_admixture_ends_nothing() {
-    let geo = latlon_to_geo(JERUSALEM.0, JERUSALEM.1);
-    let before = culture_at(chron(), regions(), geo, bce(545.0));
-    let after = culture_at(chron(), regions(), geo, bce(535.0));
+    // The Zhou outlived the raiders who drove them from their western capital in 771 BCE.
+    let geo = latlon_to_geo(34.67, 112.45);
+    let before = culture_at(chron(), regions(), geo, bce(775.0));
+    let after = culture_at(chron(), regions(), geo, bce(765.0));
     assert_eq!(before.len(), 1);
     assert_eq!(after.len(), 1);
     assert_eq!(after[0].civilization, before[0].civilization);
-    assert_eq!(after[0].civilization, entry("levant-phoenicians-bce1150"));
-    let persians = entry("levant-persians-bce539");
-    assert!(!before[0].admixtures.contains(&persians));
-    assert!(after[0].admixtures.contains(&persians));
-    assert!(
-        after[0]
-            .admixtures
-            .contains(&entry("levant-babylonians-bce597"))
-    );
+    let raiders = entry("china-barbarians-bce771");
+    assert!(!before[0].admixtures.contains(&raiders));
+    assert!(after[0].admixtures.contains(&raiders));
 }
 
 #[test]
@@ -409,12 +403,12 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 710);
+    assert_eq!(c.entries().len(), 888);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 338);
+    assert_eq!(r.all().len(), 469);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),
@@ -627,7 +621,7 @@ fn the_later_centuries_caption_their_cultures_at_the_stops() {
         (48.85, 2.35, 1526.0, "Kingdom of France"),
         (50.94, 6.96, 1776.0, "Holy Roman Empire"),
         (51.51, -0.13, 1776.0, "Great Britain"),
-        (39.93, 32.85, 1526.0, "Ottomans"),
+        (39.93, 32.85, 1526.0, "Ottoman Anatolia"),
         (30.05, 31.25, 1026.0, "Fatimids"),
         (28.61, 77.21, 1776.0, "Mughals"),
         (28.61, 77.21, 1929.0, "British Raj"),
@@ -671,9 +665,9 @@ fn harbour_cities_caption_their_culture_across_the_coastal_slack() {
             .unwrap_or_default()
     };
     for (lat, lon, year, culture) in [
-        (41.01, 28.98, 1526.0, "Ottomans"),
+        (41.01, 28.98, 1526.0, "Ottoman Anatolia"),
         (45.44, 12.33, 1526.0, "Italian city-states"),
-        (13.08, 80.27, 1776.0, "Carnatic sultanate"),
+        (13.08, 80.27, 1776.0, "British Madras"),
         (-36.85, 174.76, 1776.0, "Māori"),
         (18.94, 72.83, 1776.0, "British Bombay"),
         (22.28, 114.16, 1776.0, "Qing"),

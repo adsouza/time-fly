@@ -7,7 +7,7 @@
 
 Reads the existing `TBU1` table and keeps only kinds 1–4 (`Tomb`, `ParkHouse`, `Hospital`,
 `HospitalHelipad`) so re-runs are idempotent. Scans Overture release `2026-11-18.0` across the
-1,085 present-day survey windows (`bake_metro_grounds.windows()`), caching filtered results per
+present-day survey windows (`bake_metro_grounds.windows()`), caching filtered results per
 Parquet file in `CACHE_DIR`:
 
 - `buildings/building`: explicit classes (`church`, `cathedral`, `chapel`, `mosque`, `temple`,

@@ -8,7 +8,7 @@
 A plan's `eras` (in `data/culture/skylines.json`) draw it before today's buildings stood: the
 towers of Manhattan in 1929 and in 1991 (renders, 2026-12-10: the 1929 city stood flat, though
 the Woolworth Building and others had risen). Each era's cells lie on the plan's own baked grid
-(`<plan>.json`, from `packaging/bake_skylines.py`) in the same format, from NYC Open Data's
+(`<plan>.json`, from `tools/bakers/bake_skylines.py`) in the same format, from NYC Open Data's
 Building Footprints (dataset 5zhs-2jue, every Manhattan building standing today with its
 construction year and roof height; NYC Open Data terms of use), read as a CSV of
 `lat,lon,year,height_ft,area_sqft` (centroids).
@@ -23,7 +23,7 @@ by the era's share of today's in the footprints' own survey (`scaled_era`) and h
 `cap_m`; a building taller than any of its year (TALLEST_BY) is left out: a few rows carry the
 year of the building their lot held before.
 
-    uv run --script packaging/bake_skyline_eras.py data/culture/skylines.json data/culture/skylines MANHATTAN_CSV
+    uv run --script tools/bakers/bake_skyline_eras.py data/culture/skylines.json data/culture/skylines MANHATTAN_CSV
 """
 
 import base64
@@ -59,7 +59,7 @@ def _tallest(year):
 
 
 class Frame:
-    """The plan's frame (as packaging/bake_skylines.py): azimuthal equidistant at the origin,
+    """The plan's frame (as tools/bakers/bake_skylines.py): azimuthal equidistant at the origin,
     turned yaw east of north."""
 
     def __init__(self, lat, lon, yaw_deg):
@@ -191,7 +191,7 @@ def main(config_path, out_dir, csv_path):
         today = json.loads((out / f"{plan['id']}.json").read_text())
         for era in plan.get("eras", []):
             if era.get("from_today"):
-                continue  # baked with today's cells by packaging/bake_skylines.py
+                continue  # baked with today's cells by tools/bakers/bake_skylines.py
             baked = scaled_era(plan, era, today, rows)
             (out / f"{baked['id']}.json").write_text(json.dumps(baked, indent=1) + "\n")
             print(f"{baked['id']}: {baked['buildings']} buildings by {era['year']}")

@@ -10,6 +10,13 @@ use wasm_bindgen::prelude::wasm_bindgen;
 
 use super::{Engine, now_ms};
 
+#[wasm_bindgen]
+extern "C" {
+    /// The worker's own clock: milliseconds since it started.
+    #[wasm_bindgen(js_namespace = performance, js_name = now)]
+    pub fn performance_now() -> f64;
+}
+
 /// The worker's allocator, counting the bytes allocated now and their peak, so its memory
 /// reports say what its wasm memory holds (wasm memory never shrinks, so it can't).
 struct Counting;

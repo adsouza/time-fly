@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The #[ignore]d tests that read the real bake (globe, tiles and climate under
 # crates/timefly/assets/data/), split into the ones CI runs (ci.yml's `real-data` job) and the
-# ones left to hand runs (surveys that only print, timings, diagnosis dumps).
+# ones left to hand runs (surveys that only print, timings, diagnosis dumps, exhaustive sweeps).
 #
 #   real-data-tests.sh check [ROOT]   fail unless every ignored test whose reason names the real
 #                                     bake, the climate grids or assets/ is on exactly one list,
@@ -32,6 +32,7 @@ RUN=(
   "timefly_worldgen real_bake_region todays_lakes_on_the_real_overview"
   "timefly_worldgen real_bake_region past_closed_basins_keep_to_todays_lakes"
   "timefly_worldgen real_bake_region weishan_lake_holds_water_from_the_canal_on"
+  "timefly_worldgen real_bake_region the_lenas_arms_part_without_crossing"
   "timefly_worldgen real_bake_region ice_age_central_europe_is_tundra_or_steppe"
   "timefly_worldgen real_bake_region ice_age_shelf_is_tundra_or_steppe"
   "timefly_worldgen real_bake_region sahara_at_10_ka_is_greener_where_the_grids_are_wetter"
@@ -77,18 +78,21 @@ RUN=(
   "timefly_worldgen real_bake_region every_penguin_colony_has_a_shore_on_the_real_bake"
   "timefly_worldgen real_bake_region sea_animals_marked_from_the_air_are_the_ones_met_up_close"
   "timefly_worldgen real_bake_region every_vessel_sails_its_water_in_its_era_and_not_outside_it"
+  "timefly_worldgen real_bake_region fine_ground_reads_the_same_cold_cached_and_from_a_neighbour"
+  "timefly_worldgen real_bake_region lakes_fit_the_same_with_the_eras_cache_and_without"
   "timefly region_bench bench_coast_runs_follow_real_coasts"
   "timefly region_loading regions_at_the_cultural_stops_take_their_pass_and_agree"
+  "timefly region_loading the_time_boxed_pass_is_the_threaded_one_on_the_real_bake"
 )
 
-# Not run in CI: they print for a person to read (no assertion on the data), or time a stage.
+# Not run in CI: they print for a person to read, time a stage against a wall-clock bound a shared
+# runner can't keep, or cover every case of something CI samples (every_vessel_is_drawn_..., by the
+# owner's choice). A test that holds the data to something else belongs on RUN.
 MANUAL=(
   "timefly_worldgen real_bake_region volcanic_region_prep_times"
   "timefly_worldgen real_bake_region ten_ma_channels"
   "timefly_worldgen real_bake_region covered_land_fallback_survey"
   "timefly_worldgen real_bake_region bench_region_candidates"
-  "timefly_worldgen real_bake_region fine_ground_bench"
-  "timefly_worldgen real_bake_region lake_fit_replay"
   "timefly_worldgen real_bake_region river_fit_survey"
   "timefly_worldgen real_bake_region grand_canyon_map"
   "timefly_worldgen real_bake_region holocene_cooling_against_today"
@@ -170,7 +174,7 @@ COST=(
 # unit of their summed COST, so the passes they share are built once. "unit-name test test ...".
 SHARE=(
   "ancient-rivers the_niles_old_branches_ran_past_bubastis_and_naukratis the_tigris_ran_past_girsu_and_lagash the_yellow_river_ran_north_past_dezhou the_mississippi_ran_down_its_older_courses every_vessel_sails_its_water_in_its_era_and_not_outside_it"
-  "later-rivers the_yellow_river_ran_past_xuzhou_to_the_yellow_sea weishan_lake_holds_water_from_the_canal_on the_brahmaputra_ran_past_mymensingh the_indus_ran_past_nasarpur sermermiut_stands_on_the_north_shore_in_1776 real_era_pass_crosses_the_worker_wire new_orleans_draws_its_lakes_and_keeps_the_mississippi"
+  "later-rivers the_yellow_river_ran_past_xuzhou_to_the_yellow_sea weishan_lake_holds_water_from_the_canal_on the_lenas_arms_part_without_crossing the_brahmaputra_ran_past_mymensingh the_indus_ran_past_nasarpur sermermiut_stands_on_the_north_shore_in_1776 real_era_pass_crosses_the_worker_wire new_orleans_draws_its_lakes_and_keeps_the_mississippi"
 )
 
 # The rivers' older courses, checked stop by stop over many regions (about half the core suite's

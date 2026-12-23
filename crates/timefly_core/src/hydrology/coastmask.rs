@@ -116,21 +116,12 @@ fn land_metres(lat: f64, lon: f64, year: CalendarYear) -> f64 {
     unmade(today, lat, lon, year)
 }
 
-/// The land function `land` at a point, in `year`: no more than minus the distance into
-/// made land not yet made there, and no less than the distance into water not yet dug.
+/// The land function `land` at a point, in `year` ([`dated_m`](super::made_land::dated_m)).
 fn unmade(land: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
     if year >= TODAY_CE {
         return land;
     }
-    let pieces = super::made_land::shipped();
-    let land = match super::made_land::unmade_m(pieces, lat, lon, year) {
-        Some(inside) => land.min(-inside),
-        None => land,
-    };
-    match super::made_land::undug_m(pieces, lat, lon, year) {
-        Some(inside) => land.max(inside),
-        None => land,
-    }
+    super::made_land::dated_m(super::made_land::shipped(), land, lat, lon, year)
 }
 
 /// The survey's land function at `dir` in metres, positive on land ([`land_metres`]).
@@ -140,7 +131,7 @@ fn land_m(dir: DVec3, year: CalendarYear) -> f64 {
 }
 
 /// Fine shores for harbours and straits (`data/hydrology/harbours.bin`, baked from
-/// OpenStreetMap by `packaging/bake_harbours.py`; ODbL 1.0, a separate database, see
+/// OpenStreetMap by `tools/bakers/bake_harbours.py`; ODbL 1.0, a separate database, see
 /// data/README.md "Harbour shores"). The coast mask's rows lie 1.85 km apart, so a harbour or
 /// strait narrower than that read as land: the Sydney Harbour Bridge and the Opera House stood
 /// on dry ground 15 to 21 m up, and the Brooklyn Bridge crossed no East River (landmarks,
@@ -471,7 +462,7 @@ pub mod harbours {
 }
 
 /// Fine shores for small-island coasts (`data/hydrology/islands.bin`, baked from OpenStreetMap
-/// by `packaging/bake_islands.py`; ODbL 1.0, a separate database, see data/README.md "Island
+/// by `tools/bakers/bake_islands.py`; ODbL 1.0, a separate database, see data/README.md "Island
 /// shores"), in the harbours' layout. Natural Earth merges an archipelago of islets into a few
 /// lumps and the coast mask's rows lie 1.85 km apart, so the Ten Thousand Islands' 1,200
 /// mangrove islands were six smooth blobs and the Florida Keys broke up between Long Key and
@@ -570,7 +561,7 @@ pub(crate) mod islands {
     }
 
     /// The island boxes (`data/hydrology/islands.json`, baked into `islands.bin` by
-    /// `packaging/bake_islands.py`): the game reads each box's `river_mouth_m`.
+    /// `tools/bakers/bake_islands.py`): the game reads each box's `river_mouth_m`.
     const ISLANDS_JSON: &str = include_str!("../../../../data/hydrology/islands.json");
 
     /// The boxes whose water ends the rivers drawn into it: each box's bounds and its
@@ -2510,6 +2501,10 @@ mod harbour_tests {
             ("Nuuk Kolonihavnen", 64.179, -51.744),
             // The coast mask drew Kilwa Kisiwani's north shore as sea: its Great Mosque stood in water.
             ("the Great Mosque of Kilwa", -8.95919, 39.498287),
+            // OSM's outline of the Aegean covered every small island in it.
+            ("the Terrace of the Lions, Delos", 37.402296, 25.266889),
+            // The coast mask's shore ran 1 km inland here.
+            ("Kerkuane, Cap Bon", 36.9465, 11.0987),
         ];
         for (name, lat, lon) in land {
             assert!(
@@ -2519,6 +2514,8 @@ mod harbour_tests {
             );
         }
         let water = [
+            // The coast mask had the reefs south of Aqaba 900 m inland.
+            ("the Japanese Garden reef, Aqaba", 29.43087, 34.9737),
             ("the Ems below Emden", 53.3230, 7.2940),
             ("the Ems at Knock", 53.3350, 7.0300),
             ("Hạ Long Bay among its towers", 20.8800, 107.1000),

@@ -1,5 +1,5 @@
 //! The game's UI: the time slider and the key strip above it, the loading/failure status, the
-//! credits overlay, the altitude and frame-rate readouts, the position readout and compass rose,
+//! credits overlay, the tally of what the fly has seen ([`tally`], `T`), the altitude and frame-rate readouts, the position readout and compass rose,
 //! the measured speed lines, the regional minimap ([`minimap`], `?`), the chronology's captions ([`caption`]),
 //! bug shots, and the copyable messages of [`copyable`], set in the embedded fonts of [`crate::scene::fonts`].
 //!
@@ -8,6 +8,7 @@
 
 pub mod altitude;
 pub mod bug_shot;
+pub mod cancel_flight;
 pub mod caption;
 pub mod copyable;
 pub mod crash_notice;
@@ -28,8 +29,10 @@ mod sound_level;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod splash;
 pub mod status;
+pub mod tally;
 pub mod throttle;
 
+use bevy::ecs::system::SystemParam;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
@@ -73,6 +76,27 @@ pub struct PointerOverUi(pub bool);
 #[derive(Component, Default)]
 pub struct FullScreenOverlay;
 
+/// The screens the player opens over the whole game: the credits and the tally. While one is
+/// open the keys and the pointer do not fly, and the HUD under it hides.
+#[derive(SystemParam)]
+pub struct OpenScreens<'w> {
+    credits: Option<Res<'w, credits::CreditsOpen>>,
+    tally: Option<Res<'w, tally::TallyOpen>>,
+}
+
+impl OpenScreens<'_> {
+    /// Whether one is open.
+    pub fn any(&self) -> bool {
+        self.credits.as_ref().is_some_and(|c| c.0) || self.tally.as_ref().is_some_and(|t| t.0)
+    }
+
+    /// Whether one may just have opened or closed.
+    fn changed(&self) -> bool {
+        self.credits.as_ref().is_some_and(|c| c.is_changed())
+            || self.tally.as_ref().is_some_and(|t| t.is_changed())
+    }
+}
+
 /// Marks a UI root that keeps the pointer from the camera while hovered.
 #[derive(Component, Default)]
 #[require(Hovered)]
@@ -107,7 +131,8 @@ impl Plugin for GameUiPlugins {
             notices::NavNoticeUiPlugin,
             sound_level::SoundLevelPlugin,
         ))
-        .add_plugins(crosshair::CrosshairPlugin)
+        .add_plugins(cancel_flight::CancelFlightPlugin)
+        .add_plugins((crosshair::CrosshairPlugin, tally::TallyPlugin))
         .add_plugins(share_link::ShareLinkPlugin {
             button: cfg!(target_arch = "wasm32"),
         })
@@ -121,10 +146,10 @@ impl Plugin for GameUiPlugins {
 
 pub(crate) fn track_pointer_over_ui(
     roots: Query<&Hovered, With<BlocksCamera>>,
-    credits: Option<Res<credits::CreditsOpen>>,
+    screens: OpenScreens,
     mut over: ResMut<PointerOverUi>,
 ) {
-    let next = roots.iter().any(Hovered::get) || credits.is_some_and(|c| c.0);
+    let next = roots.iter().any(Hovered::get) || screens.any();
     if over.0 != next {
         over.0 = next;
     }

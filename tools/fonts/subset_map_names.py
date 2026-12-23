@@ -1,8 +1,10 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["fonttools==4.54.1"]
+# dependencies = ["fonttools==4.54.1", "zstandard==0.25.0"]
 # ///
-"""Build script fallbacks covering every recorded name in the pinned OHM survey."""
+"""Build script fallbacks covering every recorded name the game can draw over the map: the
+pinned OHM survey's, the documented settlements', the recorded cities' and the Chinese
+provinces'."""
 
 import gzip
 import hashlib
@@ -13,6 +15,8 @@ import tarfile
 import tempfile
 
 from pathlib import Path
+
+import zstandard
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -57,8 +61,35 @@ FACES = [
 ]
 
 
+def place_names():
+    """The names of places outside the OHM survey: `the_map_faces_draw_every_place_name` checks
+    the same tables against the shipped faces."""
+
+    def table(path):
+        data = path.read_bytes()
+        if path.suffix == ".zst":
+            data = zstandard.ZstdDecompressor().decompressobj().decompress(data)
+        return json.loads(data)
+
+    culture = ROOT / "data/culture"
+    sites = culture / "sites"
+    # The OHM snapshot's rows: the id, the name, then the place and its dates.
+    rows, _overrides = table(sites / "ohm.json.zst")
+    for _id, name, *_ in rows:
+        yield name
+    for path in sites.glob("*.json"):
+        for site in table(path).get("sites", []):
+            yield site["name"]
+            for *_, name in site.get("names", []):
+                yield name
+    for city in table(culture / "cities/cities.json")["cities"]:
+        yield city["name"]
+    for province in table(culture / "political/china-provinces.json").values():
+        yield from province["names"].values()
+
+
 def main():
-    chars = set()
+    chars = {ord(ch) for name in place_names() for ch in name}
     with gzip.open(
         ROOT / "data/culture/political/features.jsonl.gz", "rt", encoding="utf-8"
     ) as f:

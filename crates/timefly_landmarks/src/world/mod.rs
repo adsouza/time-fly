@@ -5,8 +5,12 @@ use super::models::{Finish, Lod, Model};
 use super::parts::{face, prism, prism_colliders, wire};
 use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
+#[macro_use]
+mod finished;
+mod africa;
 mod alexandria;
 mod amarna;
+mod anatolia;
 mod angkor;
 mod architecture;
 mod babylon;
@@ -29,17 +33,21 @@ mod florence;
 mod forts;
 mod grand_central;
 mod great_court;
+mod greek;
 mod hallstatt;
 mod hanoi;
 mod hassan_ii;
 mod hattusa;
 mod historic;
+mod holy_land;
 mod isfahan;
 mod japan;
+mod jordan;
 mod khewra;
 mod khorsabad;
 mod knossos;
 mod konark;
+mod levant;
 mod lima;
 mod linzi;
 mod lotus;
@@ -53,6 +61,7 @@ mod nimrud;
 mod nineveh;
 mod old_timers;
 mod parks;
+mod persia;
 mod registan;
 mod reichstag;
 mod rock_art;
@@ -316,6 +325,13 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| old_timers::build(s, id))
         .or_else(|| st_elijah::build(s, id))
         .or_else(|| yogini::build(s, id))
+        .or_else(|| greek::build(s, id))
+        .or_else(|| anatolia::build(s, id))
+        .or_else(|| persia::build(s, id))
+        .or_else(|| levant::build(s, id))
+        .or_else(|| holy_land::build(s, id))
+        .or_else(|| jordan::build(s, id))
+        .or_else(|| africa::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

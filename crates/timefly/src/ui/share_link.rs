@@ -284,6 +284,7 @@ fn opening_step(
         }
         // The restore lets the camera go only where new ground is over it.
         (Opening::Underway, RestoreStage::Placed) => (Opening::Over, Some(CHANGED_TEXT)),
+        (Opening::Underway, RestoreStage::Cancelled) => (Opening::Over, None),
         (Opening::Held, _) if !held => (Opening::Over, None),
         _ => (now, None),
     }
@@ -314,7 +315,7 @@ fn follow_opening(
         toast.show(text.to_string(), time.elapsed_secs_f64());
     }
     if next == Opening::Over
-        && restore.placed()
+        && (restore.placed() || restore.cancelled())
         && let Some(address) = page.0.as_ref().map(PageAddress::without_view)
     {
         page.show(address);

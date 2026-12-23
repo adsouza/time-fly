@@ -316,6 +316,23 @@ impl Session {
         self.shared.eprint(message);
     }
 
+    /// Records this session as clean while it only waits for a download (`waiting`), so ending
+    /// it then is no crash, and as running again after.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn set_waiting(&self, waiting: bool) {
+        use session::SessionStatus::{Clean, Running};
+        let (from, to) = if waiting {
+            (Running, Clean)
+        } else {
+            (Clean, Running)
+        };
+        self.shared.update_record(|r| {
+            if r.status == from {
+                r.status = to;
+            }
+        });
+    }
+
     /// Web: records a startup stage before the `App` runs and saves the log at once, so a page
     /// the browser kills during startup (out of memory, say) still leaves the stage it reached
     /// and the wasm memory size (#516). The `App` saves the log every 2 s once it runs.

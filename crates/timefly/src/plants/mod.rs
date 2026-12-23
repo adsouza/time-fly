@@ -24,6 +24,7 @@ mod coconuts;
 mod crops;
 mod flytraps;
 mod fruit;
+mod mangroves;
 pub mod material;
 pub mod meshes;
 pub mod obstacles;
@@ -52,6 +53,7 @@ impl Plugin for PlantPlugin {
         canopy::add_systems(app);
         coconuts::install(app);
         flytraps::install(app);
+        mangroves::install(app);
         fruit::install(app);
         crops::install(app);
         beach::install(app);

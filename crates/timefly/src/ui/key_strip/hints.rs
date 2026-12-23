@@ -66,6 +66,8 @@ const STRAFE: Hint = hint(&[Word("Shift"), Arrows(&[Left, Right])], "Strafe");
 const STOP: Hint = hint(&[Word("Space")], "Stop");
 const LOOK: Hint = hint(&[Word("Drag")], "Look");
 const FLY_TO: Hint = hint(&[Word("2×Click")], "Fly to");
+/// What the fly has seen ([`crate::ui::tally`]).
+const TALLY: Hint = hint(&[Word("T")], "Tally");
 const BORDERS: Hint = hint(&[Word("B")], "Borders");
 const SCROLL: Hint = hint(&[Word("Scroll")], "Climb");
 /// `Backspace` (`crate::flight_input::LEAVE_KEY`), which Mac keyboards print `Delete`.
@@ -127,7 +129,7 @@ pub fn hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
             } else {
                 row.extend([GRAB, RIGHT_CLICK_FLY_TO, SCROLL]);
             }
-            row.push(last_hint(world, mac));
+            row.extend([TALLY, last_hint(world, mac)]);
             row
         }
         (InputKind::Keyboard, KeySet::Classic) => {
@@ -135,7 +137,7 @@ pub fn hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint
             let mut row = vec![
                 TURN, PITCH, CRUISE, climb, STRAFE, STOP, LOOK, FLY_TO, SCROLL,
             ];
-            row.push(last_hint(world, mac));
+            row.extend([TALLY, last_hint(world, mac)]);
             row
         }
     }
@@ -174,7 +176,7 @@ mod tests {
             words(&row),
             [
                 "Turn", "Pitch", "Cruise", "Climb", "Strafe", "Stop", "Look", "Fly to", "Climb",
-                "Borders"
+                "Tally", "Borders"
             ]
         );
         let chips: Vec<&[Chip]> = row.iter().map(|h| h.chips).collect();
@@ -190,6 +192,7 @@ mod tests {
                 &[Chip::Word("Drag")],
                 &[Chip::Word("2×Click")],
                 &[Chip::Word("Scroll")],
+                &[Chip::Word("T")],
                 &[Chip::Word("B")],
             ]
         );
@@ -202,29 +205,29 @@ mod tests {
             words(&row),
             [
                 "Turn", "Pitch", "Cruise", "Climb", "Strafe", "Stop", "Look", "Fly to", "Climb",
-                "Leave"
+                "Tally", "Leave"
             ]
         );
         assert_eq!(
             row[3].chips,
             [Chip::Word("Ctrl"), Chip::Arrows(&[Up, Down])]
         );
-        assert_eq!(row[9].chips, [Chip::Word("Bksp")]);
+        assert_eq!(row[10].chips, [Chip::Word("Bksp")]);
         // The last hint follows the active world.
         let globe = hints(InputKind::Keyboard, World::Globe, false, KeySet::Classic);
-        assert_eq!(globe[..9], row[..9]);
-        assert_eq!(globe[9], BORDERS);
+        assert_eq!(globe[..10], row[..10]);
+        assert_eq!(globe[10], BORDERS);
     }
 
     #[test]
     fn the_mac_region_reads_del() {
         let row = hints(InputKind::Keyboard, World::Region, true, KeySet::Classic);
-        assert_eq!(row.len(), 10);
+        assert_eq!(row.len(), 11);
         assert_eq!(row[3].chips[0], Chip::Word("Opt"));
         assert_eq!(chips_of(&row, "Leave"), [&[Chip::Word("Del")][..]]);
         assert_eq!(
-            row[..9],
-            hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic)[..9]
+            row[..10],
+            hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic)[..10]
         );
     }
 
@@ -326,6 +329,7 @@ mod tests {
                 "Mouse look",
                 "Fly to",
                 "Climb",
+                "Tally",
                 "Borders"
             ]
         );
@@ -346,6 +350,7 @@ mod tests {
                 &[Chip::Word("Click")],
                 &[Chip::Word("Right-click")],
                 &[Chip::Word("Scroll")],
+                &[Chip::Word("T")],
                 &[Chip::Word("B")],
             ]
         );
@@ -363,6 +368,7 @@ mod tests {
                 "Fly to",
                 "Climb",
                 "Free mouse",
+                "Tally",
                 "Leave"
             ]
         );

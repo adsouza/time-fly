@@ -329,7 +329,7 @@ const HETMANATE: [f64; 4] = [29.3, 48.8, 34.6, 52.3];
 /// Belgrade and Serbia north of the Western Morava.
 const HABSBURG_SERBIA: [f64; 4] = [19.4, 43.9, 22.6, 44.86];
 /// Wallachia west of the Olt.
-const OLTENIA: [f64; 4] = [22.3, 43.6, 24.45, 45.4];
+const OLTENIA: [f64; 4] = [22.3, 44.05, 24.45, 45.4];
 
 /// India annexed Hyderabad on 18 September 1948 and became a republic on
 /// 26 January 1950; the survey keeps the princely state through 1950. The
@@ -504,6 +504,8 @@ const ISRAEL_IN_LEBANON: (YearCe, YearCe) = (date(1982, 6, 6), date(2000, 5, 24)
 /// where, and from when until when.
 type Dropped = (&'static str, [f64; 4], YearCe, YearCe);
 
+/// [`super::overreach`] is the same for the empires and the cultures, by the start of a name.
+///
 /// The Ming south of the Himalaya (Nepal, Sikkim, Bhutan, Assam and its
 /// hills); the Qing on the steppe Russia took (Semirechye from 1848,
 /// Issyk-Kul from 1855, the Chüy valley from 1862); and the Ottomans in
@@ -899,6 +901,19 @@ pub(super) fn own_name(country: &str, year: YearCe) -> Option<&'static str> {
         .find(|(from, _)| *from <= year)
         .map(|(_, name)| *name)
         .filter(|name| !name.is_empty())
+}
+
+/// Every dated row of this module's tables, for the check that a stop shows it: name, from, until.
+#[cfg(test)]
+pub(super) fn dated_rows() -> Vec<(String, YearCe, YearCe)> {
+    let blanks = BLANKS.iter().map(|b| (b.0, b.2, b.3));
+    let renamed = RENAMED.iter().map(|r| (r.0, r.3, r.4));
+    let dropped = DROPPED.iter().map(|d| (d.0, d.2, d.3));
+    blanks
+        .chain(renamed)
+        .chain(dropped)
+        .map(|(name, from, until)| (name.to_owned(), from, until))
+        .collect()
 }
 
 #[cfg(test)]

@@ -18,6 +18,11 @@
 //! overlap test near 154.5°E, 2026-12-14). So the pasture is scaled by one less the held share of
 //! the square [`FEATHER_DEG`] round the place ([`withheld_share`]): none held keeps it, all held
 //! clears it, and across an edge it fades over twice that width.
+//!
+//! **Settlers' crops and stock.** Wheat and the Old World's farm animals came to the Americas
+//! with the settlers, area by area, so the crop rows ([`super::crops`]) and the farms' stockyards
+//! (`settlement::farms`) ask [`settled`], which reads every area of the table, whatever its
+//! herds.
 
 use crate::deep_time::YearCe;
 use crate::table_read::ReadError;
@@ -44,8 +49,25 @@ pub struct Frontier {
 struct Area {
     id: String,
     boxes: Vec<[f64; 4]>,
+    native_from: Option<i32>,
     native_until: i32,
     herds: Option<bool>,
+}
+
+/// The first year of an area that names no `native_from` (the table's notes).
+const NATIVE_FROM: i32 = 1500;
+
+impl Area {
+    fn contains(&self, lat: f64, lon: f64) -> bool {
+        holds(&self.boxes, lat, lon)
+    }
+}
+
+/// Whether one of the `[south, west, north, east]` boxes holds `(lat, lon)`.
+fn holds(boxes: &[[f64; 4]], lat: f64, lon: f64) -> bool {
+    boxes
+        .iter()
+        .any(|b| lat >= b[0] && lat < b[2] && lon >= b[1] && lon < b[3])
 }
 
 #[derive(Deserialize)]
@@ -56,10 +78,24 @@ struct File {
 impl Frontier {
     /// Whether `(lat, lon)` lies in one of its boxes.
     pub fn contains(&self, lat: f64, lon: f64) -> bool {
-        self.boxes
-            .iter()
-            .any(|b| lat >= b[0] && lat < b[2] && lon >= b[1] && lon < b[3])
+        holds(&self.boxes, lat, lon)
     }
+}
+
+/// Whether settlers farm at `(lat, lon)` in calendar `year`, going by the first area of the
+/// contact table that holds the place and has begun: from its `native_until` year on. Where no
+/// area does, the table has nothing against it, and the caller's own dates decide.
+pub fn settled(lat: f64, lon: f64, year: YearCe) -> bool {
+    static AREAS: OnceLock<Vec<Area>> = OnceLock::new();
+    AREAS
+        .get_or_init(|| {
+            let file: File =
+                serde_json::from_str(CONTACT_JSON).expect("the shipped contact table parses");
+            file.areas
+        })
+        .iter()
+        .find(|a| year >= f64::from(a.native_from.unwrap_or(NATIVE_FROM)) && a.contains(lat, lon))
+        .is_none_or(|a| year >= f64::from(a.native_until))
 }
 
 /// The frontiers in `json` (the contact table's form), in table order.
@@ -181,6 +217,24 @@ mod tests {
         assert!(!held(-23.70, 133.88, 1929.0));
         assert!(!held(-43.53, 172.64, 1857.0));
         assert!(!held(-13.53, -71.97, 1500.0));
+    }
+
+    #[test]
+    fn settlers_farm_an_area_from_its_own_date() {
+        for (place, lat, lon, from) in [
+            ("Jamestown", 37.2, -76.8, 1607.0),
+            ("Philadelphia", 39.95, -75.17, 1638.0),
+            ("Columbus, Ohio", 40.0, -83.0, 1790.0),
+            ("Omaha", 41.26, -95.94, 1854.0),
+            ("Wichita", 37.69, -97.34, 1870.0),
+            ("Los Angeles", 34.05, -118.24, 1769.0),
+            ("Cusco", -13.53, -71.97, 1533.0),
+        ] {
+            assert!(!settled(lat, lon, YearCe(from - 1.0)), "{place}");
+            assert!(settled(lat, lon, YearCe(from)), "{place}");
+        }
+        // Europe is in no area.
+        assert!(settled(48.86, 2.35, YearCe(1600.0)));
     }
 
     #[test]

@@ -15,7 +15,7 @@ Level: the GLO-90 value most cells inside the outline share, where it holds 40% 
 elevation data flattens water); else the lower quartile of the elevation along the outline, 1.5 km
 or more from the dam (a reservoir filled after the survey, or a sloping run-of-river pool).
 
-Usage: ``python3 -I tools/dev/reservoir_table.py --zip GDW_v1_0_shp.zip --dem DIR [--fetch]``.
+Usage: ``python3 -I tools/bakers/reservoir_table.py --zip GDW_v1_0_shp.zip --dem DIR [--fetch]``.
 """
 
 from __future__ import annotations

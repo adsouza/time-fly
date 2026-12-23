@@ -1,6 +1,6 @@
 //! Where forests stood at the 1991 and Present stops, and what kind of trees they held: the tree
 //! cover and its needleleaved and deciduous shares, from `data/vegetation/forests.bin`
-//! (`packaging/bake_forests.py`: ESA CCI Land Cover's plant functional type maps of 1992 and
+//! (`tools/bakers/bake_forests.py`: ESA CCI Land Cover's plant functional type maps of 1992 and
 //! 2020, on 60″ cells).
 //!
 //! The generator reads the map at each texel of a Holocene region ([`texel`]) and keeps it in
@@ -20,12 +20,12 @@
 //! The maps are © ESA Climate Change Initiative - Land Cover led by UCLouvain (2017).
 
 use std::collections::HashMap;
-use std::io::Read;
 use std::sync::OnceLock;
 
 use crate::deep_time::{CalendarYear, YearCe, YearsBp};
 use crate::region::biome::BiomeClass;
 use crate::vegetation::params::tree_per_ha;
+use crate::vegetation::tiled::{TiledMap, u32_at};
 
 /// The file's magic: "Time Fly forests", version 1.
 const MAGIC: &[u8; 4] = b"TFF1";
@@ -86,55 +86,20 @@ fn bytes() -> &'static [u8] {
     crate::packed::packed_bytes!("vegetation/forests.bin")
 }
 
-struct Tile {
-    packed: &'static [u8],
-    /// Each year's cells in turn, rows south to north: inflated at the tile's first lookup.
-    cells: OnceLock<Vec<u8>>,
-}
-
 struct Map {
-    /// Cells per degree.
-    per_deg: usize,
-    /// The maps' calendar years, oldest first.
+    /// The maps' calendar years, oldest first: the tiles' layers.
     years: Vec<CalendarYear>,
-    tiles: HashMap<(i16, i16), Tile>,
+    cells: TiledMap,
 }
 
 fn parse(bytes: &'static [u8]) -> Map {
-    assert_eq!(&bytes[..4], MAGIC, "the forest map's magic");
-    let u32_at = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap()) as usize;
-    let i32_at = |at: usize| i32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
-    let i16_at = |at: usize| i16::from_le_bytes(bytes[at..at + 2].try_into().unwrap());
-    let cell_arcsec = u32_at(4);
-    assert!(
-        cell_arcsec > 0 && 3600 % cell_arcsec == 0,
-        "forest cell {cell_arcsec}″"
-    );
-    let year_count = u32_at(8);
+    let year_count = u32_at(bytes, 8);
     let years: Vec<CalendarYear> = (0..year_count)
-        .map(|k| CalendarYear(i32_at(12 + 4 * k)))
+        .map(|k| CalendarYear(u32_at(bytes, 12 + 4 * k) as i32))
         .collect();
-    let mut at = 12 + 4 * year_count;
-    let count = u32_at(at);
-    at += 4;
-    let mut tiles = HashMap::with_capacity(count);
-    for _ in 0..count {
-        let (south, west, len) = (i16_at(at), i16_at(at + 2), u32_at(at + 4));
-        at += 8;
-        tiles.insert(
-            (south, west),
-            Tile {
-                packed: &bytes[at..at + len],
-                cells: OnceLock::new(),
-            },
-        );
-        at += len;
-    }
-    assert_eq!(at, bytes.len(), "the forest map's length");
     Map {
-        per_deg: 3600 / cell_arcsec,
+        cells: TiledMap::read("forest", bytes, MAGIC, 12 + 4 * year_count, year_count),
         years,
-        tiles,
     }
 }
 
@@ -173,50 +138,12 @@ impl Forest {
 }
 
 impl Map {
-    /// The byte of global cell `(i, j)` in map `year` (index into `years`): `i` eastward from
-    /// −180°, `j` northward from −90°.
-    fn byte(&self, year: usize, i: i64, j: i64) -> u8 {
-        let n = self.per_deg as i64;
-        let i = i.rem_euclid(360 * n);
-        if !(0..180 * n).contains(&j) {
-            return 0;
-        }
-        let key = (
-            (j.div_euclid(n) - 90) as i16,
-            (i.div_euclid(n) - 180) as i16,
-        );
-        let Some(tile) = self.tiles.get(&key) else {
-            return 0;
-        };
-        let per_year = self.per_deg * self.per_deg;
-        let cells = tile.cells.get_or_init(|| {
-            let mut out = Vec::with_capacity(per_year * self.years.len());
-            ruzstd::decoding::StreamingDecoder::new(tile.packed)
-                .expect("forest zstd")
-                .read_to_end(&mut out)
-                .expect("forest zstd");
-            assert_eq!(out.len(), per_year * self.years.len(), "forest tile size");
-            out
-        });
-        cells[year * per_year + (j.rem_euclid(n) * n + i.rem_euclid(n)) as usize]
-    }
-
     /// The forest at a point, bilinear between the four cells round it. The shares are
     /// weighted by each cell's cover, so a forest's edge keeps its kind of trees.
     fn at(&self, year: usize, lat: f64, lon: f64) -> Forest {
-        let n = self.per_deg as f64;
-        let x = (lon + 180.0) * n - 0.5;
-        let y = (lat + 90.0) * n - 0.5;
-        let (i, j) = (x.floor() as i64, y.floor() as i64);
-        let (fx, fy) = (x - i as f64, y - j as f64);
         let (mut cover, mut needle, mut deciduous) = (0.0, 0.0, 0.0);
-        for (di, dj, w) in [
-            (0, 0, (1.0 - fx) * (1.0 - fy)),
-            (1, 0, fx * (1.0 - fy)),
-            (0, 1, (1.0 - fx) * fy),
-            (1, 1, fx * fy),
-        ] {
-            let f = Forest::of_byte(self.byte(year, i + di, j + dj));
+        for (i, j, w) in self.cells.round(lat, lon) {
+            let f = Forest::of_byte(self.cells.byte(year, i, j));
             cover += w * f.cover;
             needle += w * f.cover * f.needle;
             deciduous += w * f.cover * f.deciduous;
@@ -262,7 +189,7 @@ impl OpenMeans {
     fn cell(&mut self, i: i64, j: i64) -> f64 {
         let year = self.year;
         *self.cells.entry((i, j)).or_insert_with(|| {
-            let m = map();
+            let m = &map().cells;
             let n = (m.per_deg as f64 * LANDUSE_CELL_DEG).round() as i64;
             let mut sum = 0.0;
             for dj in 0..n {

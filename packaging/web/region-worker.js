@@ -1,7 +1,8 @@
 // The region worker: generates regions and eras' passes off the page's main thread
 // (crates/timefly_worker). The game posts each message as one ArrayBuffer; replies go back the
 // same way. Work runs in short slices with a turn of the event loop between them, so a cancel
-// from the game is read while a region is in flight. Anything that goes wrong is posted as
+// from the game is read while a region is in flight. `{ loading }` gives the engine's size in
+// bytes as its download starts, and `{ working }` comes about once a second while it is busy. Anything that goes wrong is posted as
 // `{ error }`, and the game then makes its regions itself.
 
 // The page starts this script with its build's tag (`?v=<commit>`, index.html); the engine's
@@ -11,10 +12,27 @@ const tag = new URL(self.location.href).search;
 // Milliseconds of work between turns of the event loop.
 const SLICE_MS = 30;
 
+// The engine's download, whose size the game hears first: its time limit for the start follows it.
+async function download() {
+  const response = await fetch(new URL(`./timefly_worker_bg.wasm${tag}`, self.location.href));
+  postMessage({ loading: Number(response.headers.get("content-length")) || 0 });
+  return response;
+}
+
 const ready = import(`./timefly_worker.js${tag}`).then(async (engine) => {
-  await engine.default({ module_or_path: new URL(`./timefly_worker_bg.wasm${tag}`, self.location.href) });
+  await engine.default({ module_or_path: download() });
   return engine;
 });
+
+// Says about once a second that the worker is still at it, so that the game tells slow work from
+// a worker that hangs.
+let said = performance.now();
+function stillWorking() {
+  if (performance.now() - said < 1000) return;
+  said = performance.now();
+  postMessage({ working: true });
+}
+
 const turn = new MessageChannel();
 let resume = null;
 turn.port1.onmessage = () => {
@@ -45,6 +63,7 @@ async function pump() {
     const engine = await ready;
     while (engine.busy()) {
       send(engine.run(SLICE_MS));
+      stillWorking();
       await nextTurn();
     }
   } catch (error) {
@@ -58,6 +77,7 @@ self.onmessage = async (event) => {
   try {
     const engine = await ready;
     send(engine.receive(new Uint8Array(event.data)));
+    stillWorking();
   } catch (error) {
     fail(error);
     return;

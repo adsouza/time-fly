@@ -301,6 +301,17 @@ impl TileCache {
         }
     }
 
+    /// Marks those of `keys` it holds as just used: a region job that found them here counts on
+    /// them, and the globe's own loads, finishing meanwhile, evict the least recently used.
+    pub fn touch(&mut self, keys: &[(u8, u8)]) {
+        self.clock += 1;
+        for key in keys {
+            if let Some(tile) = self.tiles.get_mut(key) {
+                tile.last_used = self.clock;
+            }
+        }
+    }
+
     /// The cached tiles among `keys` and the overview, without marking them used (the globe's
     /// clipmap reads the tiles its own stream loaded).
     pub fn peek_set(&self, keys: &[(u8, u8)]) -> TileSet {
@@ -463,6 +474,23 @@ mod tests {
         assert!(cache.contains(first[0]));
         assert!(!cache.contains(first[1]));
         assert!(cache.contains(next[0]));
+    }
+
+    /// The tiles a region job found here outlive the globe's own loads.
+    #[test]
+    fn touched_tiles_are_evicted_last() {
+        let grid = tile_grid();
+        let mut cache = TileCache::default();
+        let key = |i: usize| ((i / 24) as u8, (i % 24) as u8);
+        for i in 0..TILE_CACHE_TILES {
+            cache.insert(key(i), grid.clone(), &[]).unwrap();
+        }
+        cache.touch(&[key(0), key(1)]);
+        for i in TILE_CACHE_TILES..TILE_CACHE_TILES + 10 {
+            cache.insert(key(i), grid.clone(), &[]).unwrap();
+        }
+        assert!(cache.contains(key(0)) && cache.contains(key(1)));
+        assert!(!cache.contains(key(2)));
     }
 
     #[test]

@@ -23,6 +23,7 @@ railway and tram connections that supplement the regional maps at individual cro
 | `kind` | `surveyed` (traced from a survey or plan) or `schematic` (from published sizes) |
 | `part_of` | Optional: the entry whose scene this structure belongs to (Giza's queens' pyramids to Khufu's and Menkaure's). Drawn and reserved as its own entry, but not captioned on its own |
 | `precinct` | Optional: open ground round the scene, `anchor`, `rect` and `yaw_deg` as above, with its `sources`. No field, painted canopy or house lies on it |
+| `ruins` | Optional: ground where the modern survey maps an excavated site's walls and floors as buildings, `anchor`, `rect` and `yaw_deg` as above, with its `sources`. None of those outlines is raised as a house |
 | `stages` | In date order. `from` is the calendar year it starts (negative BCE, no year zero); `state` is what happened then; `model` and `params` pick the shell's generator; `caption` is the stage phrase after the name (ruling L3); `sources` cite every number |
 
 A stage lasts until the next one starts. The game shows a landmark at a stop in the stage that
@@ -148,7 +149,7 @@ Wikidata (CC0).
 one-arc-minute grid averages away (Mount Royal drew as a 125 m swell, Sugarloaf as a 30 m rise).
 Each hill has an `anchor` (`[lat, lon]`), its cited `summit_m`, and `knobs_m` in the landmark
 relief's form (`[east, north, top, radius]`, metres from the anchor). The knobs are fitted to
-Copernicus GLO-30 by [`packaging/fit_hills.py`](../../packaging/fit_hills.py), which lists the
+Copernicus GLO-30 by [`tools/bakers/fit_hills.py`](../../tools/bakers/fit_hills.py), which lists the
 hills and writes the whole file; rerun it rather than editing the knobs by hand. It fits them
 over the game's own ground under each hill (`real_bake_region`'s `hill_base_dump`), greedily
 from the crests and then all together, so they smooth into one hill rather than a cluster of
@@ -275,7 +276,7 @@ The model and the landing profiles in
 `timefly_worldgen/src/generate/surveyed_valleys/crossings.rs` use metres
 along and across the same axis. Update both when changing the span.
 
-Rebuild `sites/bridge-valleys.bin` with `uv run packaging/bake_bridge_valleys.py`
+Rebuild `sites/bridge-valleys.bin` with `uv run tools/bakers/bake_bridge_valleys.py`
 after changing anchors or bearings. Each record holds the ID suffix (24 bytes,
 zero padded), sample spacing in metres (u16), then 81 × 81 elevations (i16,
 little endian, complemented on water). The bake uses Copernicus DEM GLO-30
@@ -988,6 +989,60 @@ round a court open to the sky, with a goddess in every niche or bay of the inner
 * `ranipur.rs` also has the pavilion of the dancing Shiva and the three small shrines on the rock.
 * `bhedaghat.rs` also has the pillared gallery of 84 bays, and the Gauri-Shankar temple with its
   curved first tower and its stepped later one.
+
+**Greek sanctuaries (ranks 1197 to 1214)** are the first group of World Heritage sites: Delphi,
+Olympia, Epidaurus, Delos, Bassae, Samos, Aigai, Philippi, Choirokoitia and the chapel near the top
+of Mount Olympus. They share [`world/greek/`](../../crates/timefly_landmarks/src/world/greek/mod.rs):
+
+* `order.rs` cuts Doric and Ionic columns, whole, broken or fallen in rows of drums.
+* `temple.rs` builds a temple from its columns, steps, beams, gables and tiles (`Dress`), and its ruin
+  from the columns that still stand (`Ruin`).
+* `round.rs` does the same for a tholos, a round building in a ring of columns.
+* `theatre.rs` steps rows of seats down to an open floor (`Tier`), whole, worn or buried (`Seats`).
+
+A temple rebuilt at another date takes the same table with other values, so later groups can reuse
+the kit. Mount Olympus also has a box in `data/terrain/fine_relief.bin`, as the coarse ground draws
+it as a smooth dome.
+
+**Ancient Anatolia (ranks 1215 to 1235)** is the second group: Ephesus, Pergamon, Troy, Nemrut Dağ,
+Aphrodisias, Sardis, Xanthos and Letoon, Gordion, Arslantepe, Ani, Göreme and Divriği. The models are in
+[`world/anatolia/`](../../crates/timefly_landmarks/src/world/anatolia/mod.rs) and build their temples and
+theatres with the Greek kit. `mod.rs` adds parts later groups can reuse: `mound` and `heap` for solid
+hills of any profile, `relief` for shapes standing out from a wall, `arch` for round and pointed
+openings, and `placed` for anything turned to a bearing.
+
+**The Persian empires (ranks 1236 to 1249)** are the third group: Persepolis, the Tomb of Cyrus, Bisotun,
+Susa, Chogha Zanbil, Firuzabad, Takht-e Soleyman, Shushtar, Hegmataneh, Shahr-i Sokhta, Kaldar Cave and
+Bam. The models are in [`world/persia/`](../../crates/timefly_landmarks/src/world/persia/mod.rs). `mod.rs`
+adds parts for mud-brick places that later groups can reuse: `room` for a room with doors in any wall,
+`teeth` for stepped battlements, `climb` for flights of steps, `cupola`, `bay` for deep arched niches and
+`pierced` for a wall with an opening of any outline.
+
+**Syria, Iraq and Lebanon (ranks 1250 to 1265)** are the fourth group: Palmyra, Bosra, Aleppo, Saint
+Simeon, Hatra, Ashur, Erbil, Byblos, Anjar, the Cedars of God, the fair at Tripoli and Beaufort Castle.
+The models are in [`world/levant/`](../../crates/timefly_landmarks/src/world/levant/mod.rs). `mod.rs` adds
+parts for towns on hills that later groups can reuse: `hill` for a flat-topped mound with any outline,
+`houses` for rows of flat-roofed houses with a rule for where they may stand, `strewn` for fallen blocks
+and `reach` for how far an outline lies in any direction. A theatre's bank of earth now has its own colour.
+
+**The Holy Land (ranks 1266 to 1277)** is the fifth group: Masada, Acre, Avdat, Megiddo, the bell caves of
+Bet Guvrin, Bet She'arim, the caves of Mount Carmel, the Church of the Nativity, Hebron, Sebastia and Saint
+Hilarion. The models are in [`world/holy_land/`](../../crates/timefly_landmarks/src/world/holy_land/mod.rs).
+`mod.rs` adds `crag` for rock that rises in bands with a rough edge, `rooms_left` for the low walls of a dug
+building and `yard_house` for rooms round a yard. The cave tools `rock_skin` and `solid_rock` now live beside
+[Kaldar's cave](../../crates/timefly_landmarks/src/world/persia/kaldar.rs), for every cave to use.
+
+**Jordan, Sinai and nearby (ranks 1278 to 1288)** is the sixth group: Quseir Amra, Um er-Rasas, Umm
+al-Jimal, the Baptism Site, As-Salt, Wadi Rum, Aqaba's reef, Saint Catherine's Monastery, Battir, the Shrine
+of the Báb and Dizengoff Square. The models are in
+[`world/jordan/`](../../crates/timefly_landmarks/src/world/jordan/mod.rs). `mod.rs` adds `half_round` for
+vaults seen from inside and out, and `lights` for rows of round-headed windows. The reef stands on the sea
+(`fixed` at 0 m) and only its top shows, as the game's water hides what is under it.
+
+**North Africa and Sudan (ranks 1289 to 1298)** is the seventh group: Timgad, Djémila, the Royal Mausoleum
+of Mauretania, Sabratha, Cyrene, Dougga, Volubilis, Kerkuane, Abu Mena and Gebel Barkal. The models are in
+[`world/africa/`](../../crates/timefly_landmarks/src/world/africa/mod.rs). `mod.rs` adds `gateway` for arches
+through a wall, `smooth_column` and `stump` for columns whole and broken, and `bow` for curved rows.
 
 **The Blue Lagoon (rank 1299)** is four adjoining sites on one level: the lagoon with its spa and
 hotels, the Svartsengi power plant, and the north and west stretches of the earth barrier with the

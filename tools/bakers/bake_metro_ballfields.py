@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pyarrow","fsspec","aiohttp","requests","shapely==2.2.0","zstandard==0.25.0"]
+# dependencies = ["numba","numpy","scipy","pyarrow","fsspec","aiohttp","requests","shapely==2.2.0","zstandard==0.25.0"]
 # ///
 """Ball fields among the mapped pitches (`data/buildings/modern/grounds.bin`, kinds 7 to 10).
 
@@ -42,9 +42,11 @@ import shapely
 from shapely import affinity
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bake"))
 import bake_metro_grounds as grounds  # noqa: E402
 import bake_metro_plazas as plazas  # noqa: E402
 
+from timefly_bake import overture
 from timefly_bake.log import traced  # noqa: E402
 
 PITCH, BALL_FIELD = 2, 7
@@ -78,7 +80,7 @@ def ball_fields(cache, windows):
         path = cache / f"ball-{Path(key).stem}.json"
         if path.exists():
             return json.loads(path.read_text())
-        f = pq.ParquetFile(fs.open(f"{grounds.HOST}/{key}", block_size=1 << 20), pre_buffer=True)
+        f = pq.ParquetFile(fs.open(f"{overture.HOST}/{key}", block_size=1 << 20), pre_buffer=True)
         md, found = f.metadata, {}
         names = [md.row_group(0).column(i).path_in_schema for i in range(md.num_columns)]
         ix = [names.index(f"bbox.{k}") for k in ("xmin", "ymin", "xmax", "ymax")]

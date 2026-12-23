@@ -4,7 +4,7 @@
 # dependencies = ["numpy", "tifffile", "imagecodecs", "h5py", "netCDF4", "zstandard", "shapely>=2"]
 # ///
 """Local relief for crossings. See bake_dam_valleys.py for sources and pixel encoding.
-Run with uv run packaging/bake_bridge_valleys.py. Each 81 by 81 grid is in bridge
+Run with uv run tools/bakers/bake_bridge_valleys.py. Each 81 by 81 grid is in bridge
 coordinates (positive x along the deck, positive z to its right), row-major.
 """
 import json

@@ -66,8 +66,12 @@ use std::sync::LazyLock;
 /// The mines after the first two take 1189 (Khewra), 1190 (Turda), 1191 (Hallstatt), 1192 (the Old
 /// Timers Mine) and 1193 (St Elijah's church, dug by miners).
 /// The yogini temples at Hirapur, Ranipur-Jharial and Bhedaghat take 1194–1196.
-/// The Blue Lagoon and the power plant beside it, on four sites, take 1299; the ranks before it
-/// are held for the World Heritage sites.
+/// The World Heritage groups follow: Greek sanctuaries 1197–1214, ancient Anatolia 1215–1235,
+/// the Persian empires 1236–1249,
+/// Syria, Iraq and Lebanon 1250–1265, the Holy Land
+/// 1266–1277, Jordan, Sinai and nearby 1278–1288,
+/// North Africa and Sudan 1289–1298.
+/// The Blue Lagoon and the power plant beside it, on four sites, take 1299.
 pub const MAX_RANK: u32 = 1299;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
@@ -298,8 +302,12 @@ pub struct Entry {
     /// plateau).
     #[serde(default)]
     pub precinct: Option<Precinct>,
+    /// Ground where the modern survey's building outlines are dug-out walls and floors.
+    #[serde(default)]
+    pub ruins: Option<Ruins>,
     /// Surveyed rock round the scene that the terrain's grid smooths away (Mount Rushmore's
-    /// neighbouring granite knobs): drawn into the ground itself, at every stage.
+    /// neighbouring granite knobs): drawn into the ground itself, at every stage and before
+    /// the first.
     #[serde(default)]
     pub relief: Option<Relief>,
 }
@@ -335,6 +343,19 @@ pub struct Precinct {
     /// What the ground there is: cleared and open (the default), or left wild.
     #[serde(default)]
     pub ground: PrecinctGround,
+}
+
+/// A rectangle, placed as a [`Precinct`] is, where the modern survey maps the foundations of an
+/// excavated site as buildings (the workshops and guest houses of Olympia): none of them is
+/// raised, as each came out a brick house with a roof. Generated houses, fields and trees are the
+/// precinct's business, so a town may still stand on the same ground at its own dates.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Ruins {
+    pub anchor: [f64; 2],
+    pub rect: [f64; 2],
+    pub yaw_deg: f64,
+    pub sources: Vec<String>,
 }
 
 /// A precinct's ground.
@@ -460,6 +481,9 @@ impl Entry {
         if self.stages.is_empty() {
             return Err("no stages");
         }
+        if let Some(r) = &self.ruins {
+            r.check()?;
+        }
         if let Some(p) = &self.precinct {
             p.check()?;
         }
@@ -482,7 +506,7 @@ impl Entry {
         }
         let expected_tier = if detailed_rank(self.rank) { 1 } else { 2 };
         if self.tier != expected_tier {
-            return Err("tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)");
+            return Err("tier must be 1 for ranks 1-83 and 96-103 and 2 otherwise (ruling L1)");
         }
         Ok(())
     }
@@ -548,6 +572,21 @@ impl Precinct {
         }
         if !cited(&self.sources) {
             return Err("the precinct cites no source");
+        }
+        Ok(())
+    }
+}
+
+impl Ruins {
+    fn check(&self) -> Result<(), &'static str> {
+        if !on_globe(self.anchor) {
+            return Err("ruins anchor out of range");
+        }
+        if !positive(self.rect) {
+            return Err("ruins must have positive sizes");
+        }
+        if !cited(&self.sources) {
+            return Err("the ruins cite no source");
         }
         Ok(())
     }

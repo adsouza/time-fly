@@ -37,9 +37,7 @@ use crate::args::LaunchArgs;
 use crate::diagnostics::session::UtcTime;
 use crate::navigation::{NavPhase, Navigation};
 use crate::region::RegionState;
-use crate::session::snapshot::{
-    HeldCamera, RestoreKind, ShotPose, ShotRestore, ShotSources, parse_shot,
-};
+use crate::session::snapshot::{ShotPose, ShotRestore, ShotSources, parse_shot};
 
 /// The saved flight's file inside the state folder (native).
 pub const RESUME_FILE: &str = "resume.json";
@@ -204,7 +202,7 @@ impl Plugin for ResumePlugin {
 fn save_flight(
     sources: ShotSources,
     place: Res<FlyPlace>,
-    (restore, held): (Option<Res<ShotRestore>>, Option<Res<HeldCamera>>),
+    restore: Option<Res<ShotRestore>>,
     nav: Option<Res<Navigation>>,
     state: Option<Res<State<RegionState>>>,
     status: Option<Res<GlobeRenderStatus>>,
@@ -218,7 +216,7 @@ fn save_flight(
     };
     // Nor is a shared view the player only looks at: their own flight stays saved until they
     // fly on from it.
-    if restore.is_some_and(|r| r.restoring() || (r.kind == RestoreKind::Link && held.is_some())) {
+    if restore.is_some_and(|r| r.restoring() || r.only_viewed()) {
         return;
     }
     let globe_interactive = status

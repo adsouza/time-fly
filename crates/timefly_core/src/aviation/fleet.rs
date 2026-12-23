@@ -1092,12 +1092,18 @@ pub enum Region {
     SoutheastAsia,
     Oceania,
 }
+/// Local IDs of four capitals that are no ICAO code: airmail fields of 1929 (Bosa in
+/// Illinois, Drew at Tampa, Elko in Nevada, Vail at Los Angeles), Casablanca's Anfa
+/// and Munich-Riem. Their place gives their region.
+const LOCAL_CAPITALS: [&str; 6] = ["ANFA", "BOSA", "DREW", "ELKO", "RIEM", "VAIL"];
+
 pub fn region(key: &str, lat: f64, lon: f64, year: CalendarYear) -> Option<Region> {
     // British Hong Kong's airlines, before China's carriers came to Kai Tak.
     if key == "KAI" && year < 1991 {
         return Some(Region::EastAsia);
     }
-    if key.len() == 4 && key.bytes().all(|c| c.is_ascii_uppercase()) {
+    let capitals = key.len() == 4 && key.bytes().all(|c| c.is_ascii_uppercase());
+    if capitals && !LOCAL_CAPITALS.contains(&key) {
         return icao_region(key, year);
     }
     box_region(lat, lon)
@@ -1259,7 +1265,7 @@ pub struct Fleet {
 }
 impl Fleet {
     /// The field's fleet in `year`: the tables of the nearest table years either side
-    /// (1929, 1950, 1965, 1991, 2026), weighted by how close each is, without the types not
+    /// (1929, 1950, 1965, 1975, 1991, 2026), weighted by how close each is, without the types not
     /// in service that year. At a table year it is that year's table.
     pub fn of(
         key: &str,
@@ -1442,6 +1448,9 @@ mod tests {
             ("CROYDON", 51.36, -0.12, 1929, Some(Europe)),
             ("BALBUENA", 19.4, -99.1, 1929, Some(LatinAmerica)),
             ("TEHRAN", 35.6, 51.4, 1929, Some(MiddleEast)),
+            ("RIEM", 48.13, 11.7, 1991, Some(Europe)),
+            ("ELKO", 40.8, -115.8, 1929, Some(NorthAmerica)),
+            ("VAIL", 34.0, -118.2, 1929, Some(NorthAmerica)),
             ("05AK", 61.7, -149.2, 2026, Some(NorthAmerica)),
         ] {
             assert_eq!(region(key, lat, lon, CalendarYear(year)), expected, "{key}");

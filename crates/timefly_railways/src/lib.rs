@@ -146,20 +146,6 @@ pub fn nearby(lat: f64, lon: f64, radius: f64) -> Vec<Cell> {
     result
 }
 
-/// The tile cells round `lat`, `lon` whose tracks are drawn in `year`: the present's
-/// building radius, or the wider reservation radius of a dated stop.
-pub fn cells_for(lat: f64, lon: f64, year: CalendarYear, building_radius: f64) -> Vec<Cell> {
-    nearby(
-        lat,
-        lon,
-        if year == PRESENT_YEAR_CE {
-            building_radius
-        } else {
-            RESERVE_RADIUS
-        },
-    )
-}
-
 /// Settlement generation and the rail stream must agree on which dated
 /// landmarks need clearance beyond the footprint of their model.
 pub fn carries_tracks(p: &timefly_core::landmarks::Placed) -> bool {

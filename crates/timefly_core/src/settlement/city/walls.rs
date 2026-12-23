@@ -25,7 +25,7 @@
 //! - **Traced walls** ([`traced`]): the best-recorded walls that still stand largely whole
 //!   (Xi'an, Nanjing, Rome's Aurelian Walls, Constantinople's, Seoul's, Fez, York and some
 //!   thirty in all) keep their real course, traced from OpenStreetMap into
-//!   `data/culture/cities/walls.tfl` (`packaging/bake_city_walls.py`; listed with their dates in
+//!   `data/culture/cities/walls.tfl` (`tools/bakers/bake_city_walls.py`; listed with their dates in
 //!   `walls.json`). One stands from its year built to the year it came down, at every age,
 //!   the modern stops too, and its city lays no wall by rule from its year built on. While it
 //!   stands, its city's footprint fills what it encloses ([`traced_interior`]: the wall, or

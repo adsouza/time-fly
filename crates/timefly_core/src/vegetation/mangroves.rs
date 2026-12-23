@@ -1,5 +1,5 @@
 //! Where mangrove forests stand today: the share of the ground under mangroves, from
-//! `data/vegetation/mangroves.bin` (`packaging/bake_mangroves.py`: ESA WorldCover's mangrove
+//! `data/vegetation/mangroves.bin` (`tools/bakers/bake_mangroves.py`: ESA WorldCover's mangrove
 //! class, through Overture Maps' land cover, on 15″ cells in [`LEVELS`] steps).
 //!
 //! The generator reads [`cover`] at each texel of a Holocene region ([`texel_level`]) and keeps
@@ -8,13 +8,13 @@
 //! closed, dark canopy over tidal mud and plant placement stands mangrove trees, so a delta's
 //! forest reads from altitude as from the ground. The map is today's: the tidal coast has stood
 //! where it is through the late Holocene, and mangroves cleared for shrimp ponds and rice in the
-//! last decades are not drawn back for earlier stops.
+//! last decades are not drawn back for earlier stops. Stands people planted start in their year
+//! ([`PLANTED`]).
 
-use std::collections::HashMap;
-use std::io::Read;
 use std::sync::OnceLock;
 
-use crate::deep_time::YearsBp;
+use super::tiled::TiledMap;
+use crate::deep_time::{YearCe, YearsBp};
 
 /// The file's magic: "Time Fly mangroves", version 1.
 const MAGIC: &[u8; 4] = b"TFM1";
@@ -37,98 +37,41 @@ fn bytes() -> &'static [u8] {
     crate::packed::packed_bytes!("vegetation/mangroves.bin")
 }
 
-struct Tile {
-    packed: &'static [u8],
-    /// The cells, rows south to north: inflated at the tile's first lookup.
-    cells: OnceLock<Vec<u8>>,
+/// The levels, [`LEVELS`] a full cell.
+fn map() -> &'static TiledMap {
+    static MAP: OnceLock<TiledMap> = OnceLock::new();
+    MAP.get_or_init(|| TiledMap::read("mangrove", bytes(), MAGIC, 8, 1))
 }
 
-struct Map {
-    /// Cells per degree.
-    per_deg: usize,
-    tiles: HashMap<(i16, i16), Tile>,
-}
+/// Coasts whose mangroves people planted: `[south, west, north, east]` (degrees) and the year
+/// from which the map's stands are drawn there. Red mangroves were set on Molokaʻi in 1902 to
+/// hold its mudflats and round Oʻahu in 1922, spreading to the other islands since
+/// (Allen 1998, *Mangroves as alien species: the case of Hawaii*, Global Ecology and
+/// Biogeography Letters 7); a Pacific one was set on Moʻorea in 1930 and has spread through the
+/// Society Islands.
+const PLANTED: [([f64; 4], YearCe); 3] = [
+    ([20.9, -157.4, 21.3, -156.6], YearCe(1902.0)),
+    ([18.5, -160.6, 22.5, -154.5], YearCe(1922.0)),
+    ([-18.5, -153.0, -15.5, -148.0], YearCe(1930.0)),
+];
 
-fn parse(bytes: &'static [u8]) -> Map {
-    assert_eq!(&bytes[..4], MAGIC, "the mangrove map's magic");
-    let u32_at = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap()) as usize;
-    let i16_at = |at: usize| i16::from_le_bytes(bytes[at..at + 2].try_into().unwrap());
-    let cell_arcsec = u32_at(4);
-    assert!(
-        cell_arcsec > 0 && 3600 % cell_arcsec == 0,
-        "mangrove cell {cell_arcsec}″"
-    );
-    let count = u32_at(8);
-    let mut at = 12;
-    let mut tiles = HashMap::with_capacity(count);
-    for _ in 0..count {
-        let (south, west, len) = (i16_at(at), i16_at(at + 2), u32_at(at + 4));
-        at += 8;
-        tiles.insert(
-            (south, west),
-            Tile {
-                packed: &bytes[at..at + len],
-                cells: OnceLock::new(),
-            },
-        );
-        at += len;
-    }
-    assert_eq!(at, bytes.len(), "the mangrove map's length");
-    Map {
-        per_deg: 3600 / cell_arcsec,
-        tiles,
-    }
-}
-
-fn map() -> &'static Map {
-    static MAP: OnceLock<Map> = OnceLock::new();
-    MAP.get_or_init(|| parse(bytes()))
-}
-
-impl Map {
-    /// The level of global cell `(i, j)`: `i` eastward from −180°, `j` northward from −90°.
-    fn level(&self, i: i64, j: i64) -> u8 {
-        let n = self.per_deg as i64;
-        let i = i.rem_euclid(360 * n);
-        if !(0..180 * n).contains(&j) {
-            return 0;
-        }
-        let key = (
-            (j.div_euclid(n) - 90) as i16,
-            (i.div_euclid(n) - 180) as i16,
-        );
-        let Some(tile) = self.tiles.get(&key) else {
-            return 0;
-        };
-        let cells = tile.cells.get_or_init(|| {
-            let mut out = Vec::with_capacity(self.per_deg * self.per_deg);
-            ruzstd::decoding::StreamingDecoder::new(tile.packed)
-                .expect("mangrove zstd")
-                .read_to_end(&mut out)
-                .expect("mangrove zstd");
-            assert_eq!(out.len(), self.per_deg * self.per_deg, "mangrove tile size");
-            out
-        });
-        cells[(j.rem_euclid(n) * n + i.rem_euclid(n)) as usize]
-    }
-
-    /// The bilinear cover (0..1) at a point between the four cells round it.
-    fn cover(&self, lat: f64, lon: f64) -> f64 {
-        let n = self.per_deg as f64;
-        let x = (lon + 180.0) * n - 0.5;
-        let y = (lat + 90.0) * n - 0.5;
-        let (i, j) = (x.floor() as i64, y.floor() as i64);
-        let (fx, fy) = (x - i as f64, y - j as f64);
-        let v = |i: i64, j: i64| f64::from(self.level(i, j));
-        let south = v(i, j) + (v(i + 1, j) - v(i, j)) * fx;
-        let north = v(i, j + 1) + (v(i + 1, j + 1) - v(i, j + 1)) * fx;
-        (south + (north - south) * fy) / f64::from(LEVELS)
-    }
+/// Whether today's stands at a place had been planted by `age`, or grew there by themselves.
+fn arrived(age: YearsBp, lat: f64, lon: f64) -> bool {
+    PLANTED
+        .iter()
+        .find(|([s, w, n, e], _)| (*s..=*n).contains(&lat) && (*w..=*e).contains(&lon))
+        .is_none_or(|&(_, year)| age.date() >= year)
 }
 
 /// The share of the ground under mangroves today (0..1) at a latitude and longitude (degrees).
 pub fn cover(lat: f64, lon: f64) -> f64 {
-    map().cover(lat, lon)
+    let m = map();
+    let sum: f64 = m
+        .round(lat, lon)
+        .iter()
+        .map(|&(i, j, w)| w * f64::from(m.byte(0, i, j)))
+        .sum();
+    sum / f64::from(LEVELS)
 }
 
 /// The mangrove level (0..=[`LEVELS`]) a texel stores: today's [`cover`] at its present-day
@@ -136,7 +79,11 @@ pub fn cover(lat: f64, lon: f64) -> f64 {
 /// [`MANGROVE_HEIGHT_M`], 0 elsewhere.
 pub fn texel_level(age: YearsBp, lat: f64, lon: f64, h_m: f64) -> u8 {
     let (low, full, high) = MANGROVE_HEIGHT_M;
-    if age.0 > MANGROVE_MAX_AGE_Y || !(low..high).contains(&h_m) || lat.abs() > 40.0 {
+    if age.0 > MANGROVE_MAX_AGE_Y
+        || !(low..high).contains(&h_m)
+        || lat.abs() > 40.0
+        || !arrived(age, lat, lon)
+    {
         return 0;
     }
     let t = ((h_m - full) / (high - full)).clamp(0.0, 1.0);
@@ -191,6 +138,32 @@ mod tests {
         assert!(stand(0.2) < stand(0.25));
     }
 
+    /// Hawaiʻi had no mangroves before 1902; today they line Molokaʻi's south shore and Pearl
+    /// Harbor.
+    #[test]
+    fn planted_mangroves_start_in_their_year() {
+        // The densest cell near each: the exact shore is the map's.
+        let densest = |lat: f64, lon: f64| {
+            (0..40 * 40)
+                .map(|k| {
+                    let at = |k: i32| (f64::from(k) - 20.0) / 240.0;
+                    (lat + at(k / 40), lon + at(k % 40))
+                })
+                .max_by(|a, b| cover(a.0, a.1).total_cmp(&cover(b.0, b.1)))
+                .unwrap()
+        };
+        for (place, lat, lon, planted) in [
+            ("Molokaʻi", 21.09, -157.1, 1902),
+            ("Pearl Harbor", 21.37, -157.96, 1922),
+        ] {
+            let (lat, lon) = densest(lat, lon);
+            let level = |year| texel_level(YearsBp::of_year(year), lat, lon, 1.0);
+            assert!(level(2026) > 0, "{place}");
+            assert_eq!(level(planted), level(2026), "{place}");
+            assert_eq!((level(planted - 1), level(1200)), (0, 0), "{place}");
+        }
+    }
+
     #[test]
     fn texels_take_mangroves_on_holocene_tidal_ground_only() {
         let (lat, lon) = (21.852, 89.785);
@@ -208,9 +181,9 @@ mod tests {
     fn cells_read_across_tile_edges_and_the_antimeridian() {
         let m = map();
         // Every lookup off the map is 0, and longitudes wrap.
-        assert_eq!(m.level(0, -1), 0);
-        assert_eq!(m.level(0, 180 * m.per_deg as i64), 0);
+        assert_eq!(m.byte(0, 0, -1), 0);
+        assert_eq!(m.byte(0, 0, 180 * m.per_deg as i64), 0);
         let n = m.per_deg as i64;
-        assert_eq!(m.level(-1, 90 * n), m.level(360 * n - 1, 90 * n));
+        assert_eq!(m.byte(0, -1, 90 * n), m.byte(0, 360 * n - 1, 90 * n));
     }
 }

@@ -6,6 +6,8 @@ mod path;
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::SurveyObstacles;
+use crate::spotting::Spottable;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     camera::visibility::RenderLayers,
@@ -18,6 +20,7 @@ use std::{
     sync::{Arc, Weak},
 };
 use timefly_core::{
+    discoveries::Find,
     region::grid::RegionGrid,
     terrain::{blended_surface_m, drawn_ground_m},
     transport::aerial::{self, Line, lines},
@@ -85,7 +88,7 @@ fn sync(
             continue;
         }
         let origin = points[0];
-        let (fixed, run) = model::build(line, &points, |q| {
+        let fixed = model::build(line, &points, |q| {
             drawn_ground_m(&scene.grid, &scene.settings, q.x, q.y, 0).max(blended_surface_m(
                 &scene.grid,
                 q.x,
@@ -99,14 +102,17 @@ fn sync(
             })
         });
         let mut root = commands.spawn((
-            Mesh3d(meshes.add(fixed)),
+            Mesh3d(meshes.add(fixed.mesh)),
+            SurveyObstacles::new(fixed.solids),
             MeshMaterial3d(material.clone()),
             ScatterAnchor {
                 local_m: DVec3::new(origin.x, 0., origin.y),
             },
             RenderLayers::layer(TERRAIN_LAYER),
         ));
-        let cabin = meshes.add(model::cabin(line));
+        let cabin = model::cabin(line);
+        let body = model::cabin_body(&cabin);
+        let cabin = meshes.add(cabin);
         // An aerial tram's two big cabins hum and clatter at the towers; a gondola line's many
         // small ones are quieter each (the loudest few are heard).
         let voice = if line.tram {
@@ -114,11 +120,16 @@ fn sync(
         } else {
             crate::audio::Voice::pitched(crate::audio::Cue::CableCar, 1.15).at(-8.)
         };
-        for car in Run::cars(run, line) {
+        for car in Run::cars(fixed.wires, line) {
             root.with_child((
                 Mesh3d(cabin.clone()),
                 MeshMaterial3d(material.clone()),
                 RenderLayers::layer(TERRAIN_LAYER),
+                body.clone(),
+                Spottable::new(
+                    Find::aerialway(line.tram),
+                    if line.tram { 6.0 } else { 2.5 },
+                ),
                 car,
                 crate::audio::SoundLoop {
                     voice,

@@ -23,6 +23,10 @@ pub const APPROACH_LEAD_S: f64 = 2.0;
 /// ...but never above this altitude, where a descent's dive point is too uncertain to be worth a
 /// region.
 pub const APPROACH_MAX_ALTITUDE_KM: f64 = 2_500.0;
+/// ...and a descent that would take longer than this (s) to reach the dive has no dive point yet:
+/// the ground it covers goes with how slowly it sinks, so as a scroll's coast dies away the point
+/// it would reach runs round the world.
+pub const APPROACH_FORESIGHT_S: f64 = 4.0;
 /// The globe chase's framing reaches the dive's look here and holds it below (the dive altitude
 /// until 2026-12-04, so the framing above it, the opening view included, is unchanged).
 pub const GLOBE_FRAMING_LOW_KM: f64 = 2_000.0;
@@ -61,4 +65,3 @@ pub const FLY_SCREEN_FRACTION: f64 = 0.05;
 pub const CLOUD_GATHER_S: f64 = 0.6;
 pub const CLOUD_CLEAR_S: f64 = 1.2;
 pub const EMERGE_S: f64 = 2.0;
-pub const WEB_FLIGHT_GEN_BUDGET_MS: f64 = 3.0;

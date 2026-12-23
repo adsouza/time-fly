@@ -82,7 +82,7 @@ def _nearby_street(index, lon, lat, *, path=False):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 39_273
+    assert len(tiles) == len(pins) == 42_069
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -107,6 +107,8 @@ def test_shipped_district_roads_and_coverage():
     models += json.loads((tables / "sedlec.json").read_bytes())
     models += json.loads((tables / "mines-2.json").read_bytes())
     models += json.loads((tables / "yogini.json").read_bytes())
+    for path in sorted(tables.glob("heritage-*.json")):
+        models += json.loads(path.read_bytes())
     for district in districts + models:
         lat, lon = district["center"]
         dy = math.degrees(district["half_width_m"] / 6371000)
@@ -140,6 +142,8 @@ def test_model_streets_in_shipped_packs():
     # other sparse sites for their actual paths or tracks, without counting them
     # as roads.
     paths = {
+        # A rock bridge in the desert, reached by tracks in the sand.
+        "wadi-rum",
         "petra-treasury",
         "luetzerath",
         "kizhi",
@@ -166,6 +170,10 @@ def test_model_streets_in_shipped_packs():
         "tsagaan-salaa",
         # On a bare cape of the Calanques.
         "cosquer",
+        # The ruins of Delos, an island without roads, and a summit chapel on Olympus.
+        "delos-delians-temple",
+        "delos-lions",
+        "olympus-prophet-elias",
     }
     index = json.loads((DATA / "index.json").read_bytes())
     catalog = ROOT / "data/landmarks"

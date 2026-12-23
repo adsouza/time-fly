@@ -209,6 +209,15 @@ def test_a_point_move_moves_the_matching_rows_of_every_table():
     assert other[0]["lon"] == 77.47
 
 
+def test_a_point_move_to_a_namesake_takes_its_country_and_other_names():
+    table = [city("Lawrence", 38.97, -95.24, [(1900, 1)], country="USA", other=["Kansas"])]
+    namesake = {"country_to": "United States", "other_to": []}
+    moved = move("Lawrence", "USA", (38.97, -95.24), (42.71, -71.16), **namesake)
+    cities.move_points([table], [moved])
+    assert (table[0]["lat"], table[0]["lon"]) == (42.71, -71.16)
+    assert (table[0]["country"], table[0]["other"]) == ("United States", [])
+
+
 def test_a_point_move_that_matches_nothing_is_refused():
     with pytest.raises(CitiesError, match="matches no row"):
         cities.move_points(
@@ -241,7 +250,7 @@ def test_a_point_move_into_another_row_joins_them():
 
 def test_the_committed_moves_all_give_a_reason_and_put_cordoba_on_its_river():
     moves = cities.read_points(POINTS.read_text(encoding="utf-8"))
-    assert len(moves) == 27
+    assert len(moves) == 33
     rows = json.loads(COMMITTED.read_text(encoding="utf-8"))["cities"]
     cordoba = next(
         c for c in rows if c["name"] == "Cordoba" and c["country"] == "Spain"
@@ -264,3 +273,42 @@ def test_historical_municipal_series_leave_satellite_anchors_to_the_modern_city(
             {"pop": [[1975, 20000]], "years": [1950, None]},
             {"pop": [[1200, 7000]]}]
     assert [cities.modern_footprint_anchor(row) for row in rows] == [False, True, False]
+
+
+def test_a_slipped_digit_is_refused_and_a_sack_must_be_explained():
+    town = {"name": "A", "country": "L", "pop": [[1100, 90000], [1150, 125], [1200, 150000]]}
+    assert cities.swings([town]) == [("A", "L", 1150)]
+    with pytest.raises(CitiesError, match="unexplained"):
+        cities.check_swings([town], [])
+    why = {"city": "A", "country": "L", "year": 1150, "why": "sacked"}
+    cities.check_swings([town], [why])
+    with pytest.raises(CitiesError, match="unexplained"):
+        cities.check_swings([town], [{**why, "why": ""}])
+    with pytest.raises(CitiesError, match="absent"):
+        cities.check_swings([], [why])
+    # An abandoned town's zero and a steady climb are no swings.
+    for pop in ([[1, 5000], [2, 0], [3, 5000]], [[1, 100], [2, 1000], [3, 10000]]):
+        assert cities.swings([{**town, "pop": pop}]) == []
+
+
+def test_the_committed_swings_are_all_explained():
+    committed = json.loads(COMMITTED.read_text("utf-8"))["cities"]
+    corrections = json.loads(
+        (COMMITTED.parent / "corrections.json").read_text("utf-8")
+    )
+    cities.check_swings(committed, corrections["swings"])
+
+
+def test_a_revision_names_one_row_by_its_point_and_can_drop_it():
+    rows = [
+        {"name": "B", "country": "L", "lat": 1.0, "lon": 2.0, "pop": [[1, 5]], "source": []},
+        {"name": "B", "country": "L", "lat": 1.1, "lon": 2.0, "pop": [[1, 6]], "source": []},
+    ]
+    drop = {"match": ["B", "L"], "drop": True, "why": "twice"}
+    with pytest.raises(CitiesError, match="expected one city"):
+        cities._dated_towns(rows, {"revisions": [drop], "towns": []})
+    cities._dated_towns(rows, {"revisions": [{**drop, "at": [1.0, 2.0]}], "towns": []})
+    assert [r["lat"] for r in rows] == [1.1]
+    bare = {"match": ["B", "L"], "drop": True}
+    with pytest.raises(CitiesError, match="no source or reason"):
+        cities._dated_towns(rows, {"revisions": [bare], "towns": []})

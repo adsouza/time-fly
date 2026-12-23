@@ -19,13 +19,15 @@
 use bevy::clipboard::{Clipboard, ClipboardPlugin};
 use bevy::ecs::system::SystemParam;
 use bevy::input::InputSystems;
+use bevy::input_focus::InputFocusSystems;
 use bevy::input_focus::tab_navigation::TabIndex;
-use bevy::input_focus::{InputFocus, InputFocusSystems};
 use bevy::prelude::*;
 use bevy::text::{EditableText, EditableTextSystems, TextReadWriteMode};
 use bevy::ui::UiSystems;
 use bevy::ui::widget::update_editable_text_layout;
 use bevy::ui_widgets::{Activate, Button, TextInput, observe};
+
+pub(crate) use crate::scene::{CopyableMessage, MessageFocus};
 
 /// How long the Copy button reads "Copied" after the last press.
 pub const COPIED_FOR_S: f32 = 2.0;
@@ -38,16 +40,12 @@ pub const COPIED_LABEL: &str = "Copied";
 const BUTTON_COLOR: Color = Color::srgb(0.24, 0.24, 0.28);
 const BUTTON_TEXT_COLOR: Color = Color::srgb(0.92, 0.92, 0.92);
 
-/// Marks a message drawn by [`copyable_text`]. While one has `InputFocus`, the flight keys do
-/// nothing.
-#[derive(Component)]
-pub struct CopyableMessage;
-
-/// Whether this frame's `Esc` press went to a focused [`CopyableMessage`] (it is how the focus
-/// is dropped), set in `PreUpdate` before the focus dispatch clears it. The credits' `Esc`
-/// skips such a press.
+/// Whether this frame's `Esc` press went to something else than the credits, whose `Esc` skips
+/// it: to a focused [`CopyableMessage`] (it is how the focus is dropped; set in `PreUpdate`
+/// before the focus dispatch clears it), or to a flight to a place, which it calls off
+/// (`super::cancel_flight`).
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
-pub struct EscapeTakenByText(pub bool);
+pub struct EscapeTaken(pub bool);
 
 /// A Copy button ([`copy_button`]): the message it copies and its label's state.
 #[derive(Component)]
@@ -138,7 +136,7 @@ impl Plugin for CopyableUiPlugin {
         }
         #[cfg(test)]
         app.init_resource::<TestClipboard>();
-        app.init_resource::<EscapeTakenByText>().add_systems(
+        app.init_resource::<EscapeTaken>().add_systems(
             PreUpdate,
             record_escape_taken
                 .after(InputSystems)
@@ -154,42 +152,10 @@ impl Plugin for CopyableUiPlugin {
     }
 }
 
-/// Flight controls and the credits shortcut yield to a focused message while it is shown.
-#[derive(SystemParam)]
-pub(crate) struct MessageFocus<'w, 's> {
-    input_focus: Option<Res<'w, InputFocus>>,
-    copyable: Query<'w, 's, (), With<CopyableMessage>>,
-    nodes: Query<'w, 's, (&'static Node, Option<&'static ChildOf>)>,
-}
-
-impl MessageFocus<'_, '_> {
-    pub(crate) fn shown_message_has_focus(&self) -> bool {
-        self.input_focus
-            .as_ref()
-            .and_then(|focus| focus.get())
-            .is_some_and(|entity| self.copyable.contains(entity) && self.shown(entity))
-    }
-
-    /// Whether no node from `entity` up to its root is `Display::None`.
-    fn shown(&self, entity: Entity) -> bool {
-        let mut next = Some(entity);
-        while let Some(entity) = next {
-            let Ok((node, parent)) = self.nodes.get(entity) else {
-                return true;
-            };
-            if node.display == Display::None {
-                return false;
-            }
-            next = parent.map(ChildOf::parent);
-        }
-        true
-    }
-}
-
-fn record_escape_taken(
+pub(super) fn record_escape_taken(
     keys: Option<Res<ButtonInput<KeyCode>>>,
     focus: MessageFocus,
-    mut taken: ResMut<EscapeTakenByText>,
+    mut taken: ResMut<EscapeTaken>,
 ) {
     let next =
         keys.is_some_and(|k| k.just_pressed(KeyCode::Escape)) && focus.shown_message_has_focus();
