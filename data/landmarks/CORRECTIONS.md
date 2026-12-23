@@ -923,3 +923,54 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * Its two older churches are left out.
 * The towers were being finished for some years after 1814.
+
+### Pyramid of the Niches, El Tajín (rank 1337)
+
+* The width of each of the seven tiers is an estimate, as no survey of them was found.
+* The niches are painted on, not hollow, and their number on each side is rounded.
+* The carved ball courts and the hill of Tajín Chico are left to the survey's outlines.
+
+### Temple of the Feathered Serpent, Xochicalco (rank 1338)
+
+* The serpents are plain winding bands with plumes. The seated lords between them are only hinted at.
+* The observatory, a cave with a shaft for the sun, is left out.
+
+### Paquimé, Casas Grandes (rank 1339)
+
+* The rooms are laid out as a grid inside the surveyed blocks. The real plan is less regular.
+* The water channels and the reservoir are left out.
+
+### Mitla (rank 1340)
+
+* The fretwork is one pattern repeated. The real halls have fourteen.
+* Only the group of columns is drawn. The church group, with its Spanish church, is left to the survey.
+
+### Yagul (rank 1341)
+
+* The fortress on the hill and the painted caves of the listing are left out.
+* The mounds of the first town are drawn at their later size.
+
+### Aqueduct of Padre Tembleque (rank 1342)
+
+* The arches are drawn at an even spacing. The real ones vary.
+* Only the great arcade at Tepeyahualco is drawn, not the 48 km of channel or the two smaller arcades.
+
+### Purrón Dam (rank 1343)
+
+* The dam stands for the valley of Tehuacán and Cuicatlán. The biosphere's cactus forest is only the plants round it.
+* When the stream cut through it is not known. The slider shows it cut from 1600.
+
+### Hospicio Cabañas (rank 1344)
+
+* Orozco's 57 frescoes are red ceilings and a ring of flames.
+* The rooms round the courts are solid. Only the court on the west and the chapel can be entered.
+
+### Barragán House, Mexico City (rank 1345)
+
+* The living room can be entered from the garden. The other rooms are solid.
+* The colours of the roof terrace changed over the years, and those drawn are from late in the architect's life.
+
+### La Rojeña, Tequila (rank 1346)
+
+* The old works are one building round a yard. The factory behind is the survey's.
+* The field of agave lies in what is a garden today. The real fields are outside the town.

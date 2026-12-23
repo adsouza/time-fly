@@ -126,7 +126,14 @@ impl Site<'_> {
         }
     }
 
-    fn arch_bay(&mut self, c: Colour, [x, z, l, w]: [f32; 4], spring: f32, rise: f32, top: f32) {
+    pub(super) fn arch_bay(
+        &mut self,
+        c: Colour,
+        [x, z, l, w]: [f32; 4],
+        spring: f32,
+        rise: f32,
+        top: f32,
+    ) {
         self.voussoirs(c, w, self.steps(16, 10, 6), |t| {
             let angle = t * PI;
             (

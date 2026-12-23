@@ -1,0 +1,122 @@
+[
+  {
+    "id": "tajin",
+    "center": [
+      20.448,
+      -97.378
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "el-tajin-niches"
+    ]
+  },
+  {
+    "id": "xochicalco",
+    "center": [
+      18.8045,
+      -99.2963
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "xochicalco-serpents"
+    ]
+  },
+  {
+    "id": "paquime",
+    "center": [
+      30.3665,
+      -107.9475
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "paquime"
+    ]
+  },
+  {
+    "id": "mitla",
+    "center": [
+      16.9267,
+      -96.3595
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "mitla"
+    ]
+  },
+  {
+    "id": "yagul",
+    "center": [
+      16.9582,
+      -96.4499
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "yagul"
+    ]
+  },
+  {
+    "id": "tembleque",
+    "center": [
+      19.8359,
+      -98.6624
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tembleque-aqueduct"
+    ]
+  },
+  {
+    "id": "purron",
+    "center": [
+      18.1776,
+      -97.1174
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "purron-dam"
+    ]
+  },
+  {
+    "id": "guadalajara",
+    "center": [
+      20.6769,
+      -103.3375
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "hospicio-cabanas"
+    ]
+  },
+  {
+    "id": "tacubaya",
+    "center": [
+      19.4111,
+      -99.1926
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "barragan-house"
+    ]
+  },
+  {
+    "id": "tequila",
+    "center": [
+      20.8845,
+      -103.8413
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tequila-la-rojena"
+    ]
+  }
+]

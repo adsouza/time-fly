@@ -115013,6 +115013,1675 @@
           ]
         }
       ]
+    },
+    {
+      "id": "el-tajin-niches",
+      "outside_city": true,
+      "rank": 1337,
+      "group": "el-tajin-niches",
+      "name": "Pyramid of the Niches, El Tajín",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        20.447973,
+        -97.377817
+      ],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [
+          136,
+          128
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          20.44761,
+          -97.377628
+        ],
+        "rect": [
+          420,
+          700
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the walled middle of the city, with the plazas and ball courts south of the pyramid"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          20.44761,
+          -97.377628
+        ],
+        "rect": [
+          420,
+          640
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "el-tajin-niches",
+            "phase": "bright"
+          },
+          "caption": "a red pyramid with a dark window for every day of the year",
+          "top_m": 22.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El_Taj%C3%ADn (the city's peak of 600 to 1200; fire in the early 13th century; the pyramid found by a tobacco inspector in 1785; 365 niches in seven tiers, once red with black niches; García Payón's works from 1939)",
+            "https://ancient-history-sites.com/?p=263652 (the pyramid's base of 35 m and its height)",
+            "https://whc.unesco.org/en/list/631/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; each tier's width; the colour of the buildings beside it"
+          ]
+        },
+        {
+          "from": 1230,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "el-tajin-niches",
+            "phase": "wild"
+          },
+          "caption": "a pyramid that the forest has hidden",
+          "top_m": 30.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El_Taj%C3%ADn (the city's peak of 600 to 1200; fire in the early 13th century; the pyramid found by a tobacco inspector in 1785; 365 niches in seven tiers, once red with black niches; García Payón's works from 1939)",
+            "Builder's estimates: the year; every tree"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "el-tajin-niches",
+            "phase": "now"
+          },
+          "caption": "365 stone windows cleared of trees",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/El_Taj%C3%ADn (the city's peak of 600 to 1200; fire in the early 13th century; the pyramid found by a tobacco inspector in 1785; 365 niches in seven tiers, once red with black niches; García Payón's works from 1939)",
+            "https://ancient-history-sites.com/?p=263652 (the pyramid's base of 35 m and its height)",
+            "https://whc.unesco.org/en/list/631/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of works; each tier's width"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xochicalco-serpents",
+      "outside_city": true,
+      "rank": 1338,
+      "group": "xochicalco-serpents",
+      "name": "Temple of the Feathered Serpent, Xochicalco",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        18.804439,
+        -99.296315
+      ],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [
+          132,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          18.80399,
+          -99.29651
+        ],
+        "rect": [
+          340,
+          480
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the hill's walled top"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          18.80399,
+          -99.29651
+        ],
+        "rect": [
+          320,
+          480
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xochicalco-serpents",
+            "phase": "whole"
+          },
+          "caption": "red walls with feathered snakes winding all the way round",
+          "top_m": 10.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Xochicalco (founded about 700, burnt about 900; the serpent temple; Batres's works of 1910)",
+            "INAH, Xochicalco mini-guide (the terraces, the ball court and the temple's stages)",
+            "https://whc.unesco.org/en/list/939/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the temple's upper walls and roof; its colours"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "xochicalco-serpents",
+            "phase": "bare"
+          },
+          "caption": "a burnt city on a hilltop, left to the grass",
+          "top_m": 4.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Xochicalco (founded about 700, burnt about 900; the serpent temple; Batres's works of 1910)",
+            "https://whc.unesco.org/en/list/939/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "xochicalco-serpents",
+            "phase": "now"
+          },
+          "caption": "stone snakes put back together, piece by piece",
+          "top_m": 6.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Xochicalco (founded about 700, burnt about 900; the serpent temple; Batres's works of 1910)",
+            "INAH, Xochicalco mini-guide (the terraces, the ball court and the temple's stages)",
+            "https://whc.unesco.org/en/list/939/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the upper walls' height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paquime",
+      "outside_city": true,
+      "rank": 1339,
+      "group": "paquime",
+      "name": "Paquimé, Casas Grandes",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.366539,
+        -107.9475
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          192,
+          288
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          30.36663,
+          -107.948125
+        ],
+        "rect": [
+          420,
+          380
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the fenced site, with its mounds and ball courts"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          30.36672,
+          -107.948647
+        ],
+        "rect": [
+          440,
+          340
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1130,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paquime",
+            "phase": "village"
+          },
+          "caption": "mud houses round their yards, with pens for macaws",
+          "top_m": 4.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casas_Grandes (houses of one storey from about 1130; blocks of four storeys around 1350; burnt about 1340 and left by about 1450; Di Peso's digs of 1958 to 1961; pens for macaws; ball courts)",
+            "https://lugares.inah.gob.mx/ (INAH on Paquimé: the mounds and the pens)",
+            "https://whc.unesco.org/en/list/560/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: which blocks came first"
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paquime",
+            "phase": "city"
+          },
+          "caption": "houses four floors high, with doors shaped like a T",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casas_Grandes (houses of one storey from about 1130; blocks of four storeys around 1350; burnt about 1340 and left by about 1450; Di Peso's digs of 1958 to 1961; pens for macaws; ball courts)",
+            "https://lugares.inah.gob.mx/ (INAH on Paquimé: the mounds and the pens)",
+            "https://whc.unesco.org/en/list/560/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; each room's place and height"
+          ]
+        },
+        {
+          "from": 1450,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "paquime",
+            "phase": "empty"
+          },
+          "caption": "rooms open to the sky, and no one in them",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casas_Grandes (houses of one storey from about 1130; blocks of four storeys around 1350; burnt about 1340 and left by about 1450; Di Peso's digs of 1958 to 1961; pens for macaws; ball courts)",
+            "https://whc.unesco.org/en/list/560/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "paquime",
+            "phase": "buried"
+          },
+          "caption": "great mounds of melted mud",
+          "top_m": 7.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casas_Grandes (houses of one storey from about 1130; blocks of four storeys around 1350; burnt about 1340 and left by about 1450; Di Peso's digs of 1958 to 1961; pens for macaws; ball courts)",
+            "Builder's estimates: the year; the mounds' shape"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "paquime",
+            "phase": "now"
+          },
+          "caption": "a maze of mud walls, dug out of the mounds",
+          "top_m": 6.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casas_Grandes (houses of one storey from about 1130; blocks of four storeys around 1350; burnt about 1340 and left by about 1450; Di Peso's digs of 1958 to 1961; pens for macaws; ball courts)",
+            "https://lugares.inah.gob.mx/ (INAH on Paquimé: the mounds and the pens)",
+            "https://whc.unesco.org/en/list/560/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height; the rooms' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mitla",
+      "outside_city": true,
+      "rank": 1340,
+      "group": "mitla",
+      "name": "Mitla",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        16.926723,
+        -96.359519
+      ],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [
+          122,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mitla",
+            "phase": "whole"
+          },
+          "caption": "halls covered in zigzags, each cut from small stones",
+          "top_m": 7.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mitla (a Zapotec and Mixtec centre when the Spanish came; five groups; the hall of columns and its fretwork of cut stones)",
+            "https://exhibits.tulane.edu/?p=10553 (the hall of columns, 36.6 m by 6.4 m, with six columns, and its red paint)",
+            "https://whc.unesco.org/en/list/1352/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height"
+          ]
+        },
+        {
+          "from": 1560,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "mitla",
+            "phase": "now"
+          },
+          "caption": "the roofs gone, and a church built out of the stones next door",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mitla (a Zapotec and Mixtec centre when the Spanish came; five groups; the hall of columns and its fretwork of cut stones)",
+            "https://whc.unesco.org/en/list/1352/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "mitla",
+            "phase": "now"
+          },
+          "caption": "six stone columns in a hall with no roof",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mitla (a Zapotec and Mixtec centre when the Spanish came; five groups; the hall of columns and its fretwork of cut stones)",
+            "https://exhibits.tulane.edu/?p=10553 (the hall of columns, 36.6 m by 6.4 m, with six columns, and its red paint)",
+            "https://whc.unesco.org/en/list/1352/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span of works"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yagul",
+      "outside_city": true,
+      "rank": 1341,
+      "group": "yagul",
+      "name": "Yagul",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        16.958169,
+        -96.449925
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          202,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          16.95817,
+          -96.44992
+        ],
+        "rect": [
+          300,
+          300
+        ],
+        "yaw_deg": 115,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the hillside of the palace and courts under the fortress"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          16.95817,
+          -96.44992
+        ],
+        "rect": [
+          300,
+          300
+        ],
+        "yaw_deg": 115,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yagul",
+            "phase": "early"
+          },
+          "caption": "a ball court on the side of a hill",
+          "top_m": 8.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yagul (the fortress, the palace of six courts and the ball court, 47 m by 6 m; digs from 1954 to 1961)",
+            "https://whc.unesco.org/en/list/1352/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the mounds' heights"
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "yagul",
+            "phase": "whole"
+          },
+          "caption": "a palace of six yards, where it is easy to get lost",
+          "top_m": 8.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yagul (the fortress, the palace of six courts and the ball court, 47 m by 6 m; digs from 1954 to 1961)",
+            "https://whc.unesco.org/en/list/1352/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height"
+          ]
+        },
+        {
+          "from": 1521,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "yagul",
+            "phase": "ruined"
+          },
+          "caption": "an empty palace under a hill with a fort on top",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yagul (the fortress, the palace of six courts and the ball court, 47 m by 6 m; digs from 1954 to 1961)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "yagul",
+            "phase": "now"
+          },
+          "caption": "a maze of low walls, and the ball court cleared",
+          "top_m": 6.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yagul (the fortress, the palace of six courts and the ball court, 47 m by 6 m; digs from 1954 to 1961)",
+            "https://whc.unesco.org/en/list/1352/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tembleque-aqueduct",
+      "outside_city": true,
+      "rank": 1342,
+      "group": "tembleque-aqueduct",
+      "name": "Aqueduct of Padre Tembleque",
+      "category": "Engineering",
+      "anchor": [
+        19.835855,
+        -98.66238
+      ],
+      "yaw_deg": 6,
+      "footprint": {
+        "rect": [
+          906,
+          4
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 2447,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "relief": {
+        "knobs_m": [
+          [
+            -75.3,
+            -716.1,
+            2463.7,
+            150
+          ],
+          [
+            -66.9,
+            -636.5,
+            2479.3,
+            150
+          ],
+          [
+            -58.5,
+            -556.9,
+            2487.0,
+            150
+          ],
+          [
+            -51.2,
+            -487.3,
+            2488.0,
+            150
+          ],
+          [
+            -44.9,
+            -427.6,
+            2485.3,
+            95
+          ],
+          [
+            -38.7,
+            -368.0,
+            2477.7,
+            95
+          ],
+          [
+            -32.4,
+            -308.3,
+            2470.3,
+            95
+          ],
+          [
+            -26.1,
+            -248.6,
+            2464.0,
+            95
+          ],
+          [
+            -20.4,
+            -193.9,
+            2459.1,
+            95
+          ],
+          [
+            -2.1,
+            -19.9,
+            2455.5,
+            95
+          ],
+          [
+            4.7,
+            44.8,
+            2463.1,
+            95
+          ],
+          [
+            12.0,
+            114.4,
+            2469.0,
+            95
+          ],
+          [
+            19.9,
+            189.0,
+            2473.0,
+            95
+          ],
+          [
+            27.7,
+            263.5,
+            2477.4,
+            95
+          ],
+          [
+            35.5,
+            338.1,
+            2481.0,
+            95
+          ],
+          [
+            43.4,
+            412.7,
+            2484.2,
+            95
+          ],
+          [
+            51.2,
+            487.3,
+            2486.0,
+            150
+          ],
+          [
+            59.6,
+            566.9,
+            2484.6,
+            150
+          ],
+          [
+            67.9,
+            646.4,
+            2476.2,
+            150
+          ],
+          [
+            76.3,
+            726.0,
+            2460.6,
+            150
+          ],
+          [
+            54.0,
+            -729.6,
+            2463.7,
+            150
+          ],
+          [
+            62.4,
+            -650.1,
+            2479.3,
+            150
+          ],
+          [
+            70.8,
+            -570.5,
+            2487.0,
+            150
+          ],
+          [
+            78.1,
+            -500.9,
+            2488.0,
+            150
+          ],
+          [
+            84.3,
+            -441.2,
+            2485.3,
+            150
+          ],
+          [
+            90.6,
+            -381.6,
+            2477.7,
+            150
+          ],
+          [
+            96.9,
+            -321.9,
+            2470.3,
+            150
+          ],
+          [
+            103.2,
+            -262.2,
+            2464.0,
+            105
+          ],
+          [
+            108.9,
+            -207.5,
+            2459.1,
+            105
+          ],
+          [
+            127.2,
+            -33.5,
+            2455.5,
+            105
+          ],
+          [
+            134.0,
+            31.2,
+            2463.1,
+            105
+          ],
+          [
+            141.3,
+            100.8,
+            2469.0,
+            105
+          ],
+          [
+            149.1,
+            175.4,
+            2473.0,
+            105
+          ],
+          [
+            157.0,
+            250.0,
+            2477.4,
+            150
+          ],
+          [
+            164.8,
+            324.5,
+            2481.0,
+            150
+          ],
+          [
+            172.7,
+            399.1,
+            2484.2,
+            150
+          ],
+          [
+            180.5,
+            473.7,
+            2486.0,
+            150
+          ],
+          [
+            188.9,
+            553.3,
+            2484.6,
+            150
+          ],
+          [
+            197.2,
+            632.9,
+            2476.2,
+            150
+          ],
+          [
+            205.6,
+            712.4,
+            2460.6,
+            150
+          ],
+          [
+            -204.5,
+            -702.5,
+            2463.7,
+            150
+          ],
+          [
+            -196.2,
+            -622.9,
+            2479.3,
+            150
+          ],
+          [
+            -187.8,
+            -543.3,
+            2487.0,
+            150
+          ],
+          [
+            -180.5,
+            -473.7,
+            2488.0,
+            150
+          ],
+          [
+            -174.2,
+            -414.1,
+            2485.3,
+            150
+          ],
+          [
+            -168.0,
+            -354.4,
+            2477.7,
+            150
+          ],
+          [
+            -161.7,
+            -294.7,
+            2470.3,
+            150
+          ],
+          [
+            -155.4,
+            -235.0,
+            2464.0,
+            105
+          ],
+          [
+            -149.7,
+            -180.3,
+            2459.1,
+            105
+          ],
+          [
+            -131.4,
+            -6.3,
+            2455.5,
+            105
+          ],
+          [
+            -124.6,
+            58.3,
+            2463.1,
+            105
+          ],
+          [
+            -117.3,
+            128.0,
+            2469.0,
+            105
+          ],
+          [
+            -109.4,
+            202.5,
+            2473.0,
+            105
+          ],
+          [
+            -101.6,
+            277.1,
+            2477.4,
+            150
+          ],
+          [
+            -93.7,
+            351.7,
+            2481.0,
+            150
+          ],
+          [
+            -85.9,
+            426.3,
+            2484.2,
+            150
+          ],
+          [
+            -78.1,
+            500.9,
+            2486.0,
+            150
+          ],
+          [
+            -69.7,
+            580.5,
+            2484.6,
+            150
+          ],
+          [
+            -61.3,
+            660.0,
+            2476.2,
+            150
+          ],
+          [
+            -53.0,
+            739.6,
+            2460.6,
+            150
+          ],
+          [
+            193.3,
+            -744.3,
+            2461.2,
+            190
+          ],
+          [
+            201.6,
+            -664.7,
+            2474.4,
+            190
+          ],
+          [
+            210.0,
+            -585.2,
+            2481.0,
+            190
+          ],
+          [
+            217.3,
+            -515.5,
+            2481.8,
+            190
+          ],
+          [
+            223.6,
+            -455.9,
+            2479.6,
+            190
+          ],
+          [
+            229.8,
+            -396.2,
+            2473.1,
+            190
+          ],
+          [
+            236.1,
+            -336.5,
+            2466.8,
+            190
+          ],
+          [
+            242.4,
+            -276.9,
+            2461.4,
+            145
+          ],
+          [
+            273.2,
+            16.5,
+            2460.7,
+            145
+          ],
+          [
+            280.5,
+            86.1,
+            2465.7,
+            145
+          ],
+          [
+            288.4,
+            160.7,
+            2469.1,
+            145
+          ],
+          [
+            296.2,
+            235.3,
+            2472.8,
+            190
+          ],
+          [
+            304.1,
+            309.9,
+            2475.9,
+            190
+          ],
+          [
+            311.9,
+            384.5,
+            2478.6,
+            190
+          ],
+          [
+            319.7,
+            459.1,
+            2480.2,
+            190
+          ],
+          [
+            328.1,
+            538.7,
+            2478.9,
+            190
+          ],
+          [
+            336.5,
+            618.2,
+            2471.9,
+            190
+          ],
+          [
+            -343.8,
+            -687.8,
+            2461.2,
+            190
+          ],
+          [
+            -335.4,
+            -608.3,
+            2474.4,
+            190
+          ],
+          [
+            -327.1,
+            -528.7,
+            2481.0,
+            190
+          ],
+          [
+            -319.7,
+            -459.1,
+            2481.8,
+            190
+          ],
+          [
+            -313.5,
+            -399.4,
+            2479.6,
+            190
+          ],
+          [
+            -307.2,
+            -339.8,
+            2473.1,
+            190
+          ],
+          [
+            -300.9,
+            -280.1,
+            2466.8,
+            190
+          ],
+          [
+            -294.7,
+            -220.4,
+            2461.4,
+            145
+          ],
+          [
+            -288.9,
+            -165.7,
+            2457.3,
+            145
+          ],
+          [
+            -270.6,
+            8.3,
+            2454.2,
+            145
+          ],
+          [
+            -263.8,
+            73.0,
+            2460.7,
+            145
+          ],
+          [
+            -256.5,
+            142.6,
+            2465.7,
+            145
+          ],
+          [
+            -248.7,
+            217.2,
+            2469.1,
+            145
+          ],
+          [
+            -240.8,
+            291.8,
+            2472.8,
+            190
+          ],
+          [
+            -233.0,
+            366.4,
+            2475.9,
+            190
+          ],
+          [
+            -225.1,
+            440.9,
+            2478.6,
+            190
+          ],
+          [
+            -217.3,
+            515.5,
+            2480.2,
+            190
+          ],
+          [
+            -208.9,
+            595.1,
+            2478.9,
+            190
+          ],
+          [
+            -200.6,
+            674.7,
+            2471.9,
+            190
+          ],
+          [
+            -192.2,
+            754.2,
+            2458.5,
+            190
+          ],
+          [
+            350.8,
+            -680.4,
+            2463.1,
+            190
+          ],
+          [
+            359.2,
+            -600.8,
+            2467.0,
+            190
+          ],
+          [
+            366.5,
+            -531.2,
+            2467.5,
+            190
+          ],
+          [
+            372.8,
+            -471.5,
+            2466.2,
+            190
+          ],
+          [
+            379.0,
+            -411.9,
+            2462.3,
+            190
+          ],
+          [
+            -493.0,
+            -672.2,
+            2455.4,
+            190
+          ],
+          [
+            -484.6,
+            -592.6,
+            2463.1,
+            190
+          ],
+          [
+            -476.2,
+            -513.0,
+            2467.0,
+            190
+          ],
+          [
+            -468.9,
+            -443.4,
+            2467.5,
+            190
+          ],
+          [
+            -462.6,
+            -383.7,
+            2466.2,
+            190
+          ],
+          [
+            -456.4,
+            -324.1,
+            2462.3,
+            190
+          ],
+          [
+            -450.1,
+            -264.4,
+            2458.7,
+            190
+          ],
+          [
+            -443.8,
+            -204.7,
+            2455.5,
+            145
+          ],
+          [
+            -438.1,
+            -150.0,
+            2453.0,
+            145
+          ],
+          [
+            -419.8,
+            24.0,
+            2451.2,
+            145
+          ],
+          [
+            -413.0,
+            88.7,
+            2455.0,
+            145
+          ],
+          [
+            -405.7,
+            158.3,
+            2458.0,
+            145
+          ],
+          [
+            -397.8,
+            232.9,
+            2460.0,
+            145
+          ],
+          [
+            -390.0,
+            307.5,
+            2462.2,
+            190
+          ],
+          [
+            -382.2,
+            382.0,
+            2464.0,
+            190
+          ],
+          [
+            -374.3,
+            456.6,
+            2465.6,
+            190
+          ],
+          [
+            -366.5,
+            531.2,
+            2466.5,
+            190
+          ],
+          [
+            -358.1,
+            610.8,
+            2465.8,
+            190
+          ],
+          [
+            -349.8,
+            690.3,
+            2461.6,
+            190
+          ],
+          [
+            -341.4,
+            769.9,
+            2453.8,
+            190
+          ]
+        ],
+        "sources": [
+          "The ravine's sides, estimated from the Copernicus DEM GLO-30 (tile N19 W099) along the arcade and drawn even to both sides of it: the game's own ground there is a smooth slope at 1.85 km. Heights are the ravine's depths over its bed, set on the game's drawn ground rather than at their true elevations.",
+          "Best effort: the shape of the ravine away from the arcade."
+        ]
+      },
+      "stages": [
+        {
+          "from": 1571,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tembleque-aqueduct",
+            "phase": "water"
+          },
+          "caption": "sixty-eight arches, to carry a stream across a valley",
+          "top_m": 38.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aqueduct_of_Padre_Tembleque (built from 1555 to 1572; 68 arches in 904 m, the tallest 38.75 m)",
+            "https://whc.unesco.org/document/152736 (Mexico's nomination of the aqueduct: its sections, arches and heights)",
+            "https://whc.unesco.org/en/list/1463/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the arches' spacing, drawn even; the lower arches' number"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tembleque-aqueduct",
+            "phase": "dry"
+          },
+          "caption": "a dry channel with cactus growing on top",
+          "top_m": 39.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aqueduct_of_Padre_Tembleque (built from 1555 to 1572; 68 arches in 904 m, the tallest 38.75 m)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "tembleque-aqueduct",
+            "phase": "now"
+          },
+          "caption": "the old arches mended, and the channel cleaned",
+          "top_m": 38.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aqueduct_of_Padre_Tembleque (built from 1555 to 1572; 68 arches in 904 m, the tallest 38.75 m)",
+            "https://whc.unesco.org/document/152736 (Mexico's nomination of the aqueduct: its sections, arches and heights)",
+            "https://whc.unesco.org/en/list/1463/",
+            "Builder's estimates: the year in a span of works"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purron-dam",
+      "outside_city": true,
+      "rank": 1343,
+      "group": "purron-dam",
+      "name": "Purrón Dam",
+      "category": "Engineering",
+      "anchor": [
+        18.17755,
+        -97.11744
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          166,
+          398
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          18.17755,
+          -97.11744
+        ],
+        "rect": [
+          260,
+          460
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the narrow valley at the dam, which bears thorn and cactus and no fields today"
+        ]
+      },
+      "stages": [
+        {
+          "from": -750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "purron-dam",
+            "phase": "first"
+          },
+          "caption": "a low bank of earth to hold back the summer rain",
+          "top_m": 10.0,
+          "sources": [
+            "https://www.scientificamerican.com/article/hydraulic-engineering-in/ (Caran and Neely on the Purrón Dam: 2.8 m by 6 m by 175 m about 750 BCE; about 400 m by 100 m by 20 m by 600 BCE)",
+            "https://www.tinaja.com/glib/neelypurron2.pdf (Neely and others on the dam's building in cells of cobbles, and the later pyramid on it)",
+            "https://whc.unesco.org/en/list/1534/",
+            "Builder's estimates: the bank's place in the valley; the pond"
+          ]
+        },
+        {
+          "from": -600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "purron-dam",
+            "phase": "high"
+          },
+          "caption": "a dam as high as six houses, built without wheels or metal",
+          "top_m": 19.9,
+          "sources": [
+            "https://www.scientificamerican.com/article/hydraulic-engineering-in/ (Caran and Neely on the Purrón Dam: 2.8 m by 6 m by 175 m about 750 BCE; about 400 m by 100 m by 20 m by 600 BCE)",
+            "https://www.tinaja.com/glib/neelypurron2.pdf (Neely and others on the dam's building in cells of cobbles, and the later pyramid on it)",
+            "https://whc.unesco.org/document/168695 (Mexico's nomination of the Tehuacán-Cuicatlán valley)",
+            "Builder's estimates: the steps of the building; how many cells stood open"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "purron-dam",
+            "phase": "pyramid"
+          },
+          "caption": "a dam long full of mud, with a small temple on its back",
+          "top_m": 25.9,
+          "sources": [
+            "https://www.tinaja.com/glib/neelypurron2.pdf (Neely and others on the dam's building in cells of cobbles, and the later pyramid on it)",
+            "https://whc.unesco.org/document/168695 (Mexico's nomination of the Tehuacán-Cuicatlán valley)",
+            "Builder's estimates: the year in a span; the houses beside it"
+          ]
+        },
+        {
+          "from": 1540,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "purron-dam",
+            "phase": "now"
+          },
+          "caption": "a green ridge, cut open by the stream it once stopped",
+          "top_m": 25.0,
+          "sources": [
+            "https://www.scientificamerican.com/article/hydraulic-engineering-in/ (Caran and Neely on the Purrón Dam: 2.8 m by 6 m by 175 m about 750 BCE; about 400 m by 100 m by 20 m by 600 BCE)",
+            "https://www.tinaja.com/glib/neelypurron2.pdf (Neely and others on the dam's building in cells of cobbles, and the later pyramid on it)",
+            "https://whc.unesco.org/document/168695 (Mexico's nomination of the Tehuacán-Cuicatlán valley)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the cut and its width; every cactus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hospicio-cabanas",
+      "outside_city": true,
+      "rank": 1344,
+      "group": "hospicio-cabanas",
+      "name": "Hospicio Cabañas",
+      "category": "Historic buildings",
+      "anchor": [
+        20.676884,
+        -103.337491
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          176,
+          148
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1810,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hospicio-cabanas",
+            "phase": "open"
+          },
+          "caption": "a home for orphans, with twenty-three yards and no dome yet",
+          "top_m": 21.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hospicio_Caba%C3%B1as (opened in 1810; finished in 1845; 164 m by 145 m with 23 courts; walls 7.5 m high, the chapel twice as high, the dome 32.5 m; Orozco's frescoes of 1936 to 1939)",
+            "https://whc.unesco.org/en/list/815/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how much of the chapel stood"
+          ]
+        },
+        {
+          "from": 1845,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hospicio-cabanas",
+            "phase": "whole"
+          },
+          "caption": "one floor for everyone, so that no child had to climb stairs",
+          "top_m": 32.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hospicio_Caba%C3%B1as (opened in 1810; finished in 1845; 164 m by 145 m with 23 courts; walls 7.5 m high, the chapel twice as high, the dome 32.5 m; Orozco's frescoes of 1936 to 1939)",
+            "https://whc.unesco.org/en/list/815/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the arches' number; the dome's profile"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hospicio-cabanas",
+            "phase": "fire"
+          },
+          "caption": "a painted man on fire, inside the dome",
+          "top_m": 32.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hospicio_Caba%C3%B1as (opened in 1810; finished in 1845; 164 m by 145 m with 23 courts; walls 7.5 m high, the chapel twice as high, the dome 32.5 m; Orozco's frescoes of 1936 to 1939)",
+            "https://whc.unesco.org/en/list/815/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the painting is only hinted at"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barragan-house",
+      "outside_city": true,
+      "rank": 1345,
+      "group": "barragan-house",
+      "name": "Barragán House, Mexico City",
+      "category": "Historic buildings",
+      "anchor": [
+        19.411128,
+        -99.192564
+      ],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [
+          46,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1948,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barragan-house",
+            "phase": "house"
+          },
+          "caption": "a plain grey wall, hiding a pink roof and a wild garden",
+          "top_m": 12.8,
+          "sources": [
+            "https://whc.unesco.org/document/151841 (Mexico's nomination of the house: the plans, the great window and the roof terrace)",
+            "https://whc.unesco.org/en/list/1136/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the colours, which the architect often changed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tequila-la-rojena",
+      "outside_city": true,
+      "rank": 1346,
+      "group": "tequila-la-rojena",
+      "name": "La Rojeña, Tequila",
+      "category": "Historic buildings",
+      "anchor": [
+        20.884502,
+        -103.841333
+      ],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [
+          76,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1795,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tequila-la-rojena",
+            "phase": "early"
+          },
+          "caption": "mud walls round a yard, where agave hearts are baked",
+          "top_m": 6.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jose_Cuervo (the king's licence of 1795; the distillery at Tequila)",
+            "https://whc.unesco.org/document/152051 (Mexico's nomination of the agave landscape: the distilleries and how agave is planted)",
+            "https://whc.unesco.org/en/list/1209/",
+            "Builder's estimates: the plan and every height; the field beside it"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tequila-la-rojena",
+            "phase": "now"
+          },
+          "caption": "copper stills and a tall chimney among blue agaves",
+          "top_m": 22.4,
+          "sources": [
+            "https://whc.unesco.org/document/152051 (Mexico's nomination of the agave landscape: the distilleries and how agave is planted)",
+            "https://en.wikipedia.org/wiki/Jose_Cuervo (the king's licence of 1795; the distillery at Tequila)",
+            "https://whc.unesco.org/en/list/1209/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year; every height; the chimney; the field, drawn in the garden; the yellow paint, which is later"
+          ]
+        }
+      ]
     }
   ]
 }
