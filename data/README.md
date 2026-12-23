@@ -675,7 +675,9 @@ Mississippi (drawn as a river) and the Bonnet Carré Spillway, and clears the ca
 of the river, so the river is not ended where it meets them. A box's `river_mouth_m` lets a
 river cross that much of its water before it ends there (150 m in New Orleans, for its locks),
 and a box with `draws_lakes` draws its standing water from its shore alone: the region leaves
-out the hydrology's lakes, lake spread and reservoirs inside it. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
+out the hydrology's lakes, lake spread and reservoirs inside it. A box's `land_top_m` caps its
+land that the elevation grid reads as sea floor, which rises like a beach to 13 m elsewhere:
+Venice's islands stand 1.5 m over their lagoon. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
 clamped to ±1,016 m) on a grid 2 arcseconds apart, zstd-compressed; the game blends it over the
 coast mask across the box's outer 1.5 km. Run from the repository root:
 

@@ -1806,6 +1806,41 @@ fn shipped_inputs(
     inputs
 }
 
+/// Venice's real houses stand along its canals and calli, plastered and under tile. Its streets'
+/// ground and canals' banks had kept nine in ten of them out, and the rest were brick office
+/// blocks on empty paving (Tony's canal shot, 2026-12-23).
+#[test]
+fn venices_surveyed_houses_stand_by_their_canals() {
+    use timefly_core::settlement::city::venice;
+    use timefly_settlement::tiles::TileJob;
+    let (_, source) = flat_present(45.4372, 12.3320);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut job = TileJob::new(&source, key);
+    job.inputs = shipped_inputs(&source, key);
+    while !job.step(&source) {}
+    let layout = job.finish();
+    let near = |b: &&super::tiles::PlacedBuilding| {
+        let [x, z] = b.building.footprint.centre;
+        x.hypot(z) < 300.
+    };
+    let (mut real, mut plastered) = (0, 0);
+    for b in layout.buildings.iter().filter(near) {
+        assert_eq!(
+            b.band,
+            Band::Mapped,
+            "a house made up between the real ones"
+        );
+        real += 1;
+        plastered += usize::from(source.kits.family(b.kit).id == venice::FAMILY);
+    }
+    println!("Venice: {plastered} of {real} plastered");
+    assert!(real > 40, "{real} houses");
+    assert!(plastered * 10 > real * 9, "{plastered} of {real}");
+    // Its streets, in the 400 m chunk at the region's middle, have no pavements.
+    let chunk = &layout.survey.chunks[&(0, 0)];
+    assert!(!chunk.roads.is_empty() && chunk.street.is_empty());
+}
+
 /// Kitchener's middle is laid as its survey stands, on lawns with nothing made up between its
 /// real houses; Toronto's stays a paved core (Tony's report, 2026-12-22).
 #[test]

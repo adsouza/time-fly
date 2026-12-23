@@ -622,6 +622,7 @@ mod tests {
             width: 5.,
             colour: [0; 3],
             path: false,
+            stepped: false,
             crossing,
             kerbs: None,
             one_way: None,
@@ -650,6 +651,7 @@ mod tests {
             width: 5.,
             colour: [0; 3],
             path: false,
+            stepped: false,
             kerbs: None,
             one_way: None,
         });

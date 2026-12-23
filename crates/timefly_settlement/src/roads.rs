@@ -23,7 +23,7 @@ pub mod historical;
 pub use grades::Network;
 pub mod freeway;
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct Road {
     #[cfg_attr(not(test), allow(dead_code))]
     pub id: u64,
@@ -390,6 +390,30 @@ impl Road {
         }
     }
 
+    /// The street as Venice walks it ([`timefly_core::settlement::city::venice::on_foot`]): a stone
+    /// footway [`CALLE_M`] wide, with no pavements or frontage of its own. The survey gives
+    /// every pedestrian street the width of a carriageway, asphalt and (its tags lost where the
+    /// tiles join streets) raised pavements, and houses keep off a street's ground: most of
+    /// Venice's were left out (Tony's canal shot, 2026-12-23). Its mapped footways go the same,
+    /// for their bridges. `None` for every other street: one elsewhere, and the wide roads up to
+    /// Piazzale Roma.
+    fn calle(&self, year: YearCe) -> Option<Road> {
+        let on_foot = |p: &[i32; 2]| {
+            let [lon, lat] = p.map(|v| f64::from(v) * 1e-7);
+            timefly_core::settlement::city::venice::on_foot(lat, lon, year)
+        };
+        (self.path != STEPPED_PATH
+            && self.freeway.is_none()
+            && self.width <= CALLE_FROM_M
+            && self.points.first().is_some_and(on_foot))
+        .then(|| Road {
+            width: self.width.min(CALLE_M),
+            surface: 2,
+            path: STEPPED_PATH,
+            ..self.clone()
+        })
+    }
+
     pub fn project(
         &self,
         source: &SettlementSource,
@@ -401,6 +425,9 @@ impl Road {
     ) {
         if self.crossing == 2 || self.width <= 0. {
             return;
+        }
+        if let Some(calle) = self.calle(source.grid.spec.snapshot.date()) {
+            return calle.project(source, key, survey, network, mask_modern, prior);
         }
         let basis = source.grid.spec.frame().basis();
         let local = |p: [i32; 2]| {
@@ -502,6 +529,14 @@ impl Road {
         }
     }
 }
+
+/// [`Road::path`] of a footway whose bridges are low and stepped ([`grades`]).
+const STEPPED_PATH: u8 = 2;
+/// A calle's drawn width (m): most of Venice's are 2 to 4 m across.
+const CALLE_M: f64 = 3.0;
+/// The widest (m) surveyed street of Venice drawn as one: the survey's 6 m pedestrian streets,
+/// not its roads.
+const CALLE_FROM_M: f64 = 6.5;
 
 /// Whether a city of `style`'s main streets are paved with kerbs in calendar `year`
 /// ([`timefly_core::settlement::city::fabric::kerbed`]).
@@ -694,6 +729,73 @@ mod tests {
         assert_eq!(road(4, 1, 0).colour(YearCe(2026.)), [159, 134, 104]);
         assert_eq!(road(0, 0, 0).colour(YearCe(1800.)), [157, 136, 111]);
         assert_eq!(road(0, 0, 0).colour(YearCe(1900.)), [120, 116, 111]);
+    }
+
+    /// A street of Venice is a stone footway between its houses, without pavements, and its
+    /// bridge a low one they stand against; the same street in Mestre is asphalt with
+    /// pavements, and its ground is kept clear.
+    #[test]
+    fn venices_streets_are_footways_its_houses_stand_along() {
+        let laid = |lat: f64, lon: f64, crossing: u8| {
+            let source = crate::test_support::flat_source_at(lat, lon, 2.);
+            let at = |east: f64| [((lon + east) * 1e7) as i32, ((lat - 0.0005) * 1e7) as i32];
+            let road = Road {
+                id: 10,
+                start: 2026.,
+                end: 2027.,
+                width: 6.,
+                surface: 1,
+                crossing,
+                conjectural: 0,
+                path: 0,
+                points: vec![at(0.0002), at(0.0012)],
+                freeway: None,
+            };
+            let mut survey = Survey::default();
+            let mut network = Network::default();
+            let key = SettlementTileKey { ix: 0, iz: 0 };
+            road.project(&source, key, &mut survey, &mut network, false, None);
+            while network.pending() {
+                network.step(&source, key, &mut survey);
+            }
+            survey
+        };
+        // By the street, 55.6 m south of the region's middle, 2.5 m off its own.
+        let beside = timefly_core::settlement::OrientedRect {
+            centre: [45., 58.1],
+            half: [0.4, 0.4],
+            yaw: 0.,
+        };
+        let width = |s: &Survey| {
+            let strips: Vec<&Strip> = s.chunks.values().flat_map(|c| &c.roads).collect();
+            assert!(!strips.is_empty());
+            let across = strips[0].corners[0].distance(strips[0].corners[3]);
+            (across, strips[0].colour)
+        };
+        let venice = laid(45.4372, 12.3320, 0);
+        assert!(!venice.ground.overlaps(&beside));
+        let (across, colour) = width(&venice);
+        assert!((across - 3.).abs() < 0.01, "{across}");
+        assert_eq!(colour, [147, 140, 128]);
+        let mestre = laid(45.4900, 12.2420, 0);
+        assert!(mestre.ground.overlaps(&beside));
+        let (across, colour) = width(&mestre);
+        assert!((across - 6.).abs() < 0.01, "{across}");
+        assert_eq!(colour, [91, 91, 89]);
+        // Bridges: the deck two metres up in Venice, and no viaduct to its houses.
+        let deck = |s: &Survey| {
+            let spans = s.chunks.values().flat_map(|c| &c.freeways);
+            spans
+                .flat_map(|s| s.corners)
+                .map(|c| c.y)
+                .fold(f32::MIN, f32::max)
+        };
+        let venice = laid(45.4372, 12.3320, 1);
+        assert!(venice.viaduct_levels.is_empty());
+        assert!((deck(&venice) - 4.).abs() < 0.5, "{}", deck(&venice));
+        let mestre = laid(45.4900, 12.2420, 1);
+        assert!(!mestre.viaduct_levels.is_empty());
+        assert!(deck(&mestre) > 8., "{}", deck(&mestre));
     }
 
     #[test]

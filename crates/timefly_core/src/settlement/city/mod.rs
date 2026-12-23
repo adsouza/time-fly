@@ -26,6 +26,7 @@ pub mod playgrounds;
 pub mod skyline;
 pub mod street_detail;
 pub mod survey;
+pub mod venice;
 pub mod walls;
 pub mod water_tower;
 pub mod worship;
