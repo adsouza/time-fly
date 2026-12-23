@@ -1088,3 +1088,9 @@ Chinchorro camp and cemetery at Arica, Gran Pajatén, the Pucará de Tilcara, th
 petroglyphs of Pusharo in Manú. The models are in
 [`world/andes/`](../../crates/timefly_landmarks/src/world/andes/mod.rs), but for Pusharo, which is with the rock art.
 Chankillo's hills and Tilcara's are raised with `relief` knobs, as the game's own ground there is a smooth plain.
+
+**The Indus and Gujarat (ranks 1358 to 1369)** is the thirteenth group: Moenjodaro, Dholavira, the Dharmarajika stupa and
+the town of Sirkap at Taxila, Takht-i-Bahi, a tomb of Makli, the Alamgiri Gate and the Shalimar Gardens of Lahore, the
+Sohail Gate of Rohtas Fort, the great mosques of Champaner and Ahmedabad and the stepwell Rani-ki-Vav. The models are in
+[`world/indus/`](../../crates/timefly_landmarks/src/world/indus/mod.rs). Dholavira's tanks and the stepwell go down into
+the ground: each stands in a walled cut (`cut_m`). Takht-i-Bahi's hill is raised with `relief` knobs.

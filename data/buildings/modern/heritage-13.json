@@ -1,0 +1,124 @@
+[
+  {
+    "id": "mohenjo-daro",
+    "center": [
+      27.327,
+      68.135
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "moenjodaro-citadel"
+    ]
+  },
+  {
+    "id": "dholavira",
+    "center": [
+      23.8873,
+      70.213
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "dholavira"
+    ]
+  },
+  {
+    "id": "taxila",
+    "center": [
+      33.7505,
+      72.8357
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "dharmarajika-stupa",
+      "sirkap"
+    ]
+  },
+  {
+    "id": "takht-i-bahi",
+    "center": [
+      34.2864,
+      71.9469
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "takht-i-bahi"
+    ]
+  },
+  {
+    "id": "makli",
+    "center": [
+      24.756,
+      67.901
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "makli-isa-khan-tomb"
+    ]
+  },
+  {
+    "id": "lahore",
+    "center": [
+      31.588,
+      74.3478
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "lahore-alamgiri-gate",
+      "shalimar-gardens-lahore"
+    ]
+  },
+  {
+    "id": "rohtas",
+    "center": [
+      32.964,
+      73.578
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "rohtas-sohail-gate"
+    ]
+  },
+  {
+    "id": "champaner",
+    "center": [
+      22.486,
+      73.5372
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "champaner-jami-masjid"
+    ]
+  },
+  {
+    "id": "ahmedabad",
+    "center": [
+      23.0239,
+      72.587
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "ahmedabad-jama-masjid"
+    ]
+  },
+  {
+    "id": "patan",
+    "center": [
+      23.8589,
+      72.1018
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "rani-ki-vav"
+    ]
+  }
+]

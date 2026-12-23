@@ -118901,6 +118901,1787 @@
           ]
         }
       ]
+    },
+    {
+      "id": "moenjodaro-citadel",
+      "outside_city": true,
+      "rank": 1358,
+      "group": "moenjodaro-citadel",
+      "name": "Moenjodaro",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.3255,
+        68.133
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          182,
+          244
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          27.3255,
+          68.133607
+        ],
+        "rect": [
+          900,
+          1100
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the two mounds of the city, which bear no houses or fields"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          27.3255,
+          68.133607
+        ],
+        "rect": [
+          900,
+          1100
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moenjodaro-citadel",
+            "phase": "city"
+          },
+          "caption": "a city of baked brick, with a bath as big as a house",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mohenjo-daro (the citadel, the Great Bath, the great granary; built about 2500 BCE, left about 1700 BCE; dug from 1922)",
+            "https://en.wikipedia.org/wiki/Great_Bath,_Mohenjo-daro (12 by 7 m and 2.4 m deep, stairs at both ends, sealed with bitumen)",
+            "https://whc.unesco.org/en/list/138/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; every height; the houses' plans; the granary's wooden upper part"
+          ]
+        },
+        {
+          "from": -1700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "moenjodaro-citadel",
+            "phase": "mound"
+          },
+          "caption": "a mound of brick rubble beside the river, and no one knows its name",
+          "top_m": 8.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mohenjo-daro (the citadel, the Great Bath, the great granary; built about 2500 BCE, left about 1700 BCE; dug from 1922)",
+            "Builder's estimates: the year in a span; the mound's shape"
+          ]
+        },
+        {
+          "from": 200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "moenjodaro-citadel",
+            "phase": "stupa"
+          },
+          "caption": "a white dome on top of a city two thousand years older",
+          "top_m": 26.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mohenjo-daro (the citadel, the Great Bath, the great granary; built about 2500 BCE, left about 1700 BCE; dug from 1922)",
+            "https://www.harappa.com/ (the debate over the stupa: its Kushan coins, and doubts by Giovanni Verardi and others that it is a stupa at all)",
+            "Builder's estimates: the year in a span; the dome's shape: what stood on this drum is disputed"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "moenjodaro-citadel",
+            "phase": "lost"
+          },
+          "caption": "an old drum of brick on a lonely mound",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mohenjo-daro (the citadel, the Great Bath, the great granary; built about 2500 BCE, left about 1700 BCE; dug from 1922)",
+            "https://www.harappa.com/ (the debate over the stupa: its Kushan coins, and doubts by Giovanni Verardi and others that it is a stupa at all)",
+            "Builder's estimates: the year in a span"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "moenjodaro-citadel",
+            "phase": "dug"
+          },
+          "caption": "the bath dug out again, with four thousand years of dust gone from it",
+          "top_m": 17.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mohenjo-daro (the citadel, the Great Bath, the great granary; built about 2500 BCE, left about 1700 BCE; dug from 1922)",
+            "https://en.wikipedia.org/wiki/Great_Bath,_Mohenjo-daro (12 by 7 m and 2.4 m deep, stairs at both ends, sealed with bitumen)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height; the small rooms' plans"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dholavira",
+      "outside_city": true,
+      "rank": 1359,
+      "group": "dholavira",
+      "name": "Dholavira",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        23.88775,
+        70.21268
+      ],
+      "yaw_deg": 81.5,
+      "footprint": {
+        "rect": [
+          370,
+          466
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30,
+        "cut_m": 5,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          23.88775,
+          70.21268
+        ],
+        "rect": [
+          640,
+          780
+        ],
+        "yaw_deg": 81.5,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the walled city of 771 by 617 m, bare rock and thorn on an island in the salt desert"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          23.88775,
+          70.21268
+        ],
+        "rect": [
+          640,
+          780
+        ],
+        "yaw_deg": 81.5,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dholavira",
+            "phase": "city"
+          },
+          "caption": "a stone city on a salt desert, with tanks to catch every drop of rain",
+          "top_m": 20.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dholavira (the outer wall of 771 by 617 m, the castle, bailey, middle town and reservoirs of 2500 to 2200 BCE; the sign board of ten letters; left about 1450 BCE; dug from 1989 to 2005)",
+            "https://commons.wikimedia.org/wiki/File:Dholavira_Layout.jpg (the plan on the site's own board, the source of every wall's place)",
+            "https://whc.unesco.org/en/list/1645/",
+            "Contains modified Copernicus Sentinel data 2025 (the place and bearing, from a Sentinel-2 picture)",
+            "Builder's estimates: the walls' heights; the houses; four of the sixteen tanks"
+          ]
+        },
+        {
+          "from": -1850,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dholavira",
+            "phase": "huts"
+          },
+          "caption": "round huts inside the broken walls of a city",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dholavira (the outer wall of 771 by 617 m, the castle, bailey, middle town and reservoirs of 2500 to 2200 BCE; the sign board of ten letters; left about 1450 BCE; dug from 1989 to 2005)",
+            "https://commons.wikimedia.org/wiki/File:Dholavira_Layout.jpg (the plan on the site's own board, the source of every wall's place)",
+            "Builder's estimates: the huts' number and places; how high the walls stood"
+          ]
+        },
+        {
+          "from": -1450,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dholavira",
+            "phase": "lost"
+          },
+          "caption": "heaps of stone on an island in the salt",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dholavira (the outer wall of 771 by 617 m, the castle, bailey, middle town and reservoirs of 2500 to 2200 BCE; the sign board of ten letters; left about 1450 BCE; dug from 1989 to 2005)",
+            "Builder's estimates: each heap's height"
+          ]
+        },
+        {
+          "from": 1990,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dholavira",
+            "phase": "dug"
+          },
+          "caption": "deep tanks dug clean, though the rain rarely comes",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dholavira (the outer wall of 771 by 617 m, the castle, bailey, middle town and reservoirs of 2500 to 2200 BCE; the sign board of ten letters; left about 1450 BCE; dug from 1989 to 2005)",
+            "https://commons.wikimedia.org/wiki/File:Dholavira_Layout.jpg (the plan on the site's own board, the source of every wall's place)",
+            "Contains modified Copernicus Sentinel data 2025 (the place and bearing, from a Sentinel-2 picture)",
+            "Builder's estimates: each wall's height; the rooms' plans"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dharmarajika-stupa",
+      "outside_city": true,
+      "rank": 1360,
+      "group": "dharmarajika-stupa",
+      "name": "Dharmarajika Stupa, Taxila",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        33.7445,
+        72.842
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          128,
+          128
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          33.74486,
+          72.842
+        ],
+        "rect": [
+          260,
+          260
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the fenced ruins on their terrace"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          33.744905,
+          72.842
+        ],
+        "rect": [
+          270,
+          270
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dharmarajika-stupa",
+            "phase": "first"
+          },
+          "caption": "a great white dome for the ashes of the Buddha",
+          "top_m": 19.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dharmarajika_Stupa (first stupa of the 3rd century BCE, enlarged under the Kushans, dug from 1913 to 1916)",
+            "https://whc.unesco.org/en/list/139/",
+            "Builder's estimates: the year in a span; its size; the posts round it"
+          ]
+        },
+        {
+          "from": 100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dharmarajika-stupa",
+            "phase": "great"
+          },
+          "caption": "a dome forty steps across, with little domes all round",
+          "top_m": 26.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dharmarajika_Stupa (first stupa of the 3rd century BCE, enlarged under the Kushans, dug from 1913 to 1916)",
+            "https://whc.unesco.org/en/list/139/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the small stupas' places; every finish"
+          ]
+        },
+        {
+          "from": 470,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dharmarajika-stupa",
+            "phase": "lost"
+          },
+          "caption": "a green hill that used to be a dome",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dharmarajika_Stupa (first stupa of the 3rd century BCE, enlarged under the Kushans, dug from 1913 to 1916)",
+            "Builder's estimates: the year in a span: the monasteries fell late in the 5th century"
+          ]
+        },
+        {
+          "from": 1916,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "dharmarajika-stupa",
+            "phase": "dug"
+          },
+          "caption": "a drum of old stone, with grass on its back",
+          "top_m": 14.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dharmarajika_Stupa (first stupa of the 3rd century BCE, enlarged under the Kushans, dug from 1913 to 1916)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the small stupas' places; each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sirkap",
+      "outside_city": true,
+      "rank": 1361,
+      "group": "sirkap",
+      "name": "Sirkap, Taxila",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        33.75625,
+        72.82943
+      ],
+      "yaw_deg": 2,
+      "footprint": {
+        "rect": [
+          412,
+          182
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          33.75625,
+          72.82943
+        ],
+        "rect": [
+          560,
+          260
+        ],
+        "yaw_deg": 2,
+        "sources": [
+          "Builder's estimate: the dug part of the town and its north wall"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          33.75625,
+          72.82943
+        ],
+        "rect": [
+          560,
+          240
+        ],
+        "yaw_deg": 2,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sirkap",
+            "phase": "greek"
+          },
+          "caption": "a Greek city far from Greece, its streets all straight",
+          "top_m": 9.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sirkap (a Greek grid built from about 180 BCE; rebuilt after an earthquake of about 30 CE; left when the Kushans built Sirsukh; dug from 1912 to 1930)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the houses, drawn from the later town's plan"
+          ]
+        },
+        {
+          "from": 40,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sirkap",
+            "phase": "parthian"
+          },
+          "caption": "shops along a wide street, and a temple with a round end",
+          "top_m": 12.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sirkap (a Greek grid built from about 180 BCE; rebuilt after an earthquake of about 30 CE; left when the Kushans built Sirsukh; dug from 1912 to 1930)",
+            "https://whc.unesco.org/en/list/139/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span after the earthquake; every height; the temple's roof"
+          ]
+        },
+        {
+          "from": 130,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sirkap",
+            "phase": "left"
+          },
+          "caption": "an empty town, its people gone to a new one next door",
+          "top_m": 3.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sirkap (a Greek grid built from about 180 BCE; rebuilt after an earthquake of about 30 CE; left when the Kushans built Sirsukh; dug from 1912 to 1930)",
+            "Builder's estimates: the year in a span; each wall's height"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sirkap",
+            "phase": "dug"
+          },
+          "caption": "a street you can still walk down, between low stone walls",
+          "top_m": 3.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sirkap (a Greek grid built from about 180 BCE; rebuilt after an earthquake of about 30 CE; left when the Kushans built Sirsukh; dug from 1912 to 1930)",
+            "https://whc.unesco.org/en/list/139/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the rooms' plans"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "takht-i-bahi",
+      "outside_city": true,
+      "rank": 1362,
+      "group": "takht-i-bahi",
+      "name": "Takht-i-Bahi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.286316,
+        71.94689
+      ],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [
+          68,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 440,
+        "shoulder_m": 14
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -180,
+            420,
+            365.1,
+            112
+          ],
+          [
+            -60,
+            420,
+            365.8,
+            112
+          ],
+          [
+            60,
+            420,
+            365.1,
+            112
+          ],
+          [
+            -240,
+            360,
+            374.6,
+            112
+          ],
+          [
+            -120,
+            360,
+            375.1,
+            112
+          ],
+          [
+            0,
+            360,
+            373.8,
+            112
+          ],
+          [
+            120,
+            360,
+            377.8,
+            112
+          ],
+          [
+            240,
+            360,
+            369.2,
+            112
+          ],
+          [
+            -300,
+            300,
+            371.0,
+            112
+          ],
+          [
+            -180,
+            300,
+            408.7,
+            112
+          ],
+          [
+            -60,
+            300,
+            378.0,
+            112
+          ],
+          [
+            60,
+            300,
+            387.0,
+            112
+          ],
+          [
+            180,
+            300,
+            394.0,
+            112
+          ],
+          [
+            300,
+            300,
+            376.6,
+            112
+          ],
+          [
+            -360,
+            240,
+            369.8,
+            112
+          ],
+          [
+            -240,
+            240,
+            426.6,
+            112
+          ],
+          [
+            -120,
+            240,
+            390.0,
+            112
+          ],
+          [
+            0,
+            240,
+            397.0,
+            112
+          ],
+          [
+            120,
+            240,
+            426.0,
+            112
+          ],
+          [
+            240,
+            240,
+            434.1,
+            112
+          ],
+          [
+            360,
+            240,
+            386.2,
+            112
+          ],
+          [
+            -420,
+            180,
+            365.8,
+            112
+          ],
+          [
+            -300,
+            180,
+            393.1,
+            112
+          ],
+          [
+            -180,
+            180,
+            433.0,
+            112
+          ],
+          [
+            -60,
+            180,
+            395.0,
+            112
+          ],
+          [
+            60,
+            180,
+            414.0,
+            112
+          ],
+          [
+            180,
+            180,
+            473.0,
+            112
+          ],
+          [
+            300,
+            180,
+            449.5,
+            112
+          ],
+          [
+            420,
+            180,
+            379.8,
+            112
+          ],
+          [
+            -360,
+            120,
+            395.2,
+            112
+          ],
+          [
+            -240,
+            120,
+            457.0,
+            112
+          ],
+          [
+            -120,
+            120,
+            419.0,
+            112
+          ],
+          [
+            0,
+            120,
+            392.0,
+            112
+          ],
+          [
+            120,
+            120,
+            424.0,
+            112
+          ],
+          [
+            240,
+            120,
+            471.0,
+            112
+          ],
+          [
+            360,
+            120,
+            454.8,
+            112
+          ],
+          [
+            -420,
+            60,
+            372.9,
+            112
+          ],
+          [
+            -300,
+            60,
+            445.0,
+            112
+          ],
+          [
+            -180,
+            60,
+            462.0,
+            112
+          ],
+          [
+            -60,
+            60,
+            401.0,
+            112
+          ],
+          [
+            60,
+            60,
+            404.0,
+            112
+          ],
+          [
+            180,
+            60,
+            439.0,
+            112
+          ],
+          [
+            300,
+            60,
+            497.0,
+            112
+          ],
+          [
+            420,
+            60,
+            399.3,
+            112
+          ],
+          [
+            -360,
+            0,
+            401.0,
+            112
+          ],
+          [
+            -240,
+            0,
+            468.0,
+            112
+          ],
+          [
+            -120,
+            0,
+            425.0,
+            112
+          ],
+          [
+            0,
+            0,
+            449.0,
+            112
+          ],
+          [
+            120,
+            0,
+            440.0,
+            112
+          ],
+          [
+            240,
+            0,
+            484.0,
+            112
+          ],
+          [
+            360,
+            0,
+            478.6,
+            112
+          ],
+          [
+            -420,
+            -60,
+            378.8,
+            112
+          ],
+          [
+            -300,
+            -60,
+            443.0,
+            112
+          ],
+          [
+            -180,
+            -60,
+            449.0,
+            112
+          ],
+          [
+            -60,
+            -60,
+            448.0,
+            112
+          ],
+          [
+            60,
+            -60,
+            447.0,
+            112
+          ],
+          [
+            180,
+            -60,
+            441.0,
+            112
+          ],
+          [
+            300,
+            -60,
+            504.0,
+            112
+          ],
+          [
+            420,
+            -60,
+            400.0,
+            112
+          ],
+          [
+            -360,
+            -120,
+            422.7,
+            112
+          ],
+          [
+            -240,
+            -120,
+            490.0,
+            112
+          ],
+          [
+            -120,
+            -120,
+            458.0,
+            112
+          ],
+          [
+            0,
+            -120,
+            480.0,
+            112
+          ],
+          [
+            120,
+            -120,
+            469.0,
+            112
+          ],
+          [
+            240,
+            -120,
+            476.0,
+            112
+          ],
+          [
+            360,
+            -120,
+            445.4,
+            112
+          ],
+          [
+            -420,
+            -180,
+            376.2,
+            112
+          ],
+          [
+            -300,
+            -180,
+            478.1,
+            112
+          ],
+          [
+            -180,
+            -180,
+            495.0,
+            112
+          ],
+          [
+            -60,
+            -180,
+            494.0,
+            112
+          ],
+          [
+            60,
+            -180,
+            493.0,
+            112
+          ],
+          [
+            180,
+            -180,
+            487.0,
+            112
+          ],
+          [
+            300,
+            -180,
+            443.4,
+            112
+          ],
+          [
+            420,
+            -180,
+            370.8,
+            112
+          ],
+          [
+            -360,
+            -240,
+            403.3,
+            112
+          ],
+          [
+            -240,
+            -240,
+            506.3,
+            112
+          ],
+          [
+            -120,
+            -240,
+            481.0,
+            112
+          ],
+          [
+            0,
+            -240,
+            476.0,
+            112
+          ],
+          [
+            120,
+            -240,
+            496.0,
+            112
+          ],
+          [
+            240,
+            -240,
+            442.5,
+            112
+          ],
+          [
+            360,
+            -240,
+            372.4,
+            112
+          ],
+          [
+            -300,
+            -300,
+            396.3,
+            112
+          ],
+          [
+            -180,
+            -300,
+            427.8,
+            112
+          ],
+          [
+            -60,
+            -300,
+            436.0,
+            112
+          ],
+          [
+            60,
+            -300,
+            443.0,
+            112
+          ],
+          [
+            180,
+            -300,
+            441.7,
+            112
+          ],
+          [
+            300,
+            -300,
+            368.8,
+            112
+          ],
+          [
+            -240,
+            -360,
+            380.9,
+            112
+          ],
+          [
+            -120,
+            -360,
+            382.4,
+            112
+          ],
+          [
+            0,
+            -360,
+            387.4,
+            112
+          ],
+          [
+            120,
+            -360,
+            401.2,
+            112
+          ],
+          [
+            240,
+            -360,
+            370.8,
+            112
+          ],
+          [
+            -180,
+            -420,
+            365.5,
+            112
+          ],
+          [
+            -60,
+            -420,
+            365.5,
+            112
+          ],
+          [
+            60,
+            -420,
+            369.9,
+            112
+          ],
+          [
+            180,
+            -420,
+            365.9,
+            112
+          ]
+        ],
+        "sources": [
+          "The Copernicus DEM GLO-30, sampled round the site and set on the game's own drawn plain, which is smooth at 1.85 km and lies at the hill's true foot."
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          34.2863,
+          71.9468
+        ],
+        "rect": [
+          700,
+          700
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the rocky hill, which bears no fields"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          34.28621,
+          71.946691
+        ],
+        "rect": [
+          230,
+          260
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "takht-i-bahi",
+            "phase": "first"
+          },
+          "caption": "monks on a hilltop, close to the sky",
+          "top_m": 15.2,
+          "sources": [
+            "https://carc.ox.ac.uk/ (Classical Art Research Centre, Oxford, on Takht-i-Bahi: founded in the 1st or 2nd century, enlarged until the 5th, dug from 1907 to 1911)",
+            "https://qissa-khwani.blogspot.com/ (guide to Takht-i-Bahi giving each court's size in feet)",
+            "Builder's estimates: the year in a span; what the first builders made"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "takht-i-bahi",
+            "phase": "great"
+          },
+          "caption": "rows of little shrines, with golden Buddhas inside",
+          "top_m": 15.2,
+          "sources": [
+            "https://carc.ox.ac.uk/ (Classical Art Research Centre, Oxford, on Takht-i-Bahi: founded in the 1st or 2nd century, enlarged until the 5th, dug from 1907 to 1911)",
+            "https://qissa-khwani.blogspot.com/ (guide to Takht-i-Bahi giving each court's size in feet)",
+            "https://whc.unesco.org/en/list/140/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the small stupas' number; every finish; the domes over the chapels"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "takht-i-bahi",
+            "phase": "lost"
+          },
+          "caption": "broken shrines on a windy hill",
+          "top_m": 10.6,
+          "sources": [
+            "https://carc.ox.ac.uk/ (Classical Art Research Centre, Oxford, on Takht-i-Bahi: founded in the 1st or 2nd century, enlarged until the 5th, dug from 1907 to 1911)",
+            "Builder's estimates: the year in a span; each wall's height"
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "takht-i-bahi",
+            "phase": "dug"
+          },
+          "caption": "bare stone courts, swept clean, high over the plain",
+          "top_m": 10.6,
+          "sources": [
+            "https://carc.ox.ac.uk/ (Classical Art Research Centre, Oxford, on Takht-i-Bahi: founded in the 1st or 2nd century, enlarged until the 5th, dug from 1907 to 1911)",
+            "https://qissa-khwani.blogspot.com/ (guide to Takht-i-Bahi giving each court's size in feet)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "makli-isa-khan-tomb",
+      "outside_city": true,
+      "rank": 1363,
+      "group": "makli-isa-khan-tomb",
+      "name": "Tomb of Isa Khan, Makli",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        24.753205,
+        67.899912
+      ],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [
+          52,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          24.753205,
+          67.899912
+        ],
+        "rect": [
+          800,
+          900
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: this end of the graveyard, which holds only tombs"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          24.753205,
+          67.899912
+        ],
+        "rect": [
+          560,
+          700
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1651,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "makli-isa-khan-tomb",
+            "phase": "fresh"
+          },
+          "caption": "a governor's tomb, carved all over like lace",
+          "top_m": 18.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Makli_Necropolis (tomb of Isa Khan Tarkhan II)",
+            "https://whc.unesco.org/en/list/143/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the hall's inside; the small graves; the dome's white coat"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "makli-isa-khan-tomb",
+            "phase": "worn"
+          },
+          "caption": "salt and wind nibbling at the carved stone",
+          "top_m": 18.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Makli_Necropolis (tomb of Isa Khan Tarkhan II)",
+            "https://whc.unesco.org/document/171309 (UNESCO report on the tombs' state: salt, cracked stone and lost tiles)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a slow change; how far the stone has browned"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lahore-alamgiri-gate",
+      "outside_city": true,
+      "rank": 1364,
+      "group": "lahore-alamgiri-gate",
+      "name": "Alamgiri Gate, Lahore Fort",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.588523,
+        74.31259
+      ],
+      "yaw_deg": 259.4,
+      "footprint": {
+        "rect": [
+          64,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1566,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lahore-alamgiri-gate",
+            "phase": "akbar"
+          },
+          "caption": "a new wall of red brick round the emperor's fort",
+          "top_m": 21.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lahore_Fort (Akbar's brick fort of 1566; Aurangzeb's gate of 1674 with lotus petals round the bastions; restored by March 2020)",
+            "Builder's estimates: this stretch of the wall and its plain gate: the present gate took its place"
+          ]
+        },
+        {
+          "from": 1674,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lahore-alamgiri-gate",
+            "phase": "new"
+          },
+          "caption": "a gate wide enough for elephants, its towers standing on stone petals",
+          "top_m": 26.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lahore_Fort (Akbar's brick fort of 1566; Aurangzeb's gate of 1674 with lotus petals round the bastions; restored by March 2020)",
+            "https://walledcitylahore.gop.pk/ (Walled City of Lahore Authority on the Alamgiri Gate, 1673 to 1674)",
+            "https://whc.unesco.org/en/list/171/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the ramp; the plaster's colour"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "lahore-alamgiri-gate",
+            "phase": "now"
+          },
+          "caption": "the great gate, its cream coat gone grey",
+          "top_m": 26.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lahore_Fort (Akbar's brick fort of 1566; Aurangzeb's gate of 1674 with lotus petals round the bastions; restored by March 2020)",
+            "https://walledcitylahore.gop.pk/ (Walled City of Lahore Authority on the Alamgiri Gate, 1673 to 1674)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a slow change; every height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shalimar-gardens-lahore",
+      "outside_city": true,
+      "rank": 1365,
+      "group": "shalimar-gardens-lahore",
+      "name": "Shalimar Gardens, Lahore",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.587022,
+        74.382124
+      ],
+      "yaw_deg": 348.8,
+      "footprint": {
+        "rect": [
+          630,
+          280
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1642,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shalimar-gardens-lahore",
+            "phase": "new"
+          },
+          "caption": "four hundred fountains in a walled garden",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shalimar_Gardens,_Lahore (built in 1641 and 1642 on three terraces; over 400 fountains; marble taken in the Sikh years; nationalised in 1962)",
+            "https://whc.unesco.org/en/list/171/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the terraces' heights; the fountains drawn and the trees"
+          ]
+        },
+        {
+          "from": 1790,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shalimar-gardens-lahore",
+            "phase": "bare"
+          },
+          "caption": "dry pools, their marble carted off to other palaces",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shalimar_Gardens,_Lahore (built in 1641 and 1642 on three terraces; over 400 fountains; marble taken in the Sikh years; nationalised in 1962)",
+            "Builder's estimates: the year in a span; how bare the pavilions were"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "shalimar-gardens-lahore",
+            "phase": "now"
+          },
+          "caption": "the fountains running again, and families out for a picnic",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shalimar_Gardens,_Lahore (built in 1641 and 1642 on three terraces; over 400 fountains; marble taken in the Sikh years; nationalised in 1962)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the repairs; the terraces' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rohtas-sohail-gate",
+      "outside_city": true,
+      "rank": 1366,
+      "group": "rohtas-sohail-gate",
+      "name": "Sohail Gate, Rohtas Fort",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.962654,
+        73.573625
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          222,
+          286
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1541,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "rohtas-sohail-gate",
+            "phase": "begun"
+          },
+          "caption": "walls as thick as a house, going up fast",
+          "top_m": 12.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rohtas_Fort (begun in 1541; walls 10 to 18 m high with 68 bastions; the Sohail Gate, 21.3 by 20.7 by 15 m)",
+            "Builder's estimates: how much stood in the first year"
+          ]
+        },
+        {
+          "from": 1548,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rohtas-sohail-gate",
+            "phase": "new"
+          },
+          "caption": "a gate as tall as a six-storey house, with balconies to look out from",
+          "top_m": 23.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rohtas_Fort (begun in 1541; walls 10 to 18 m high with 68 bastions; the Sohail Gate, 21.3 by 20.7 by 15 m)",
+            "https://whc.unesco.org/en/list/586/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year it was finished, about 1548; the teeth along the walls; every carved detail"
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "rohtas-sohail-gate",
+            "phase": "now"
+          },
+          "caption": "teeth missing from the wall, and swallows in the gate",
+          "top_m": 23.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rohtas_Fort (begun in 1541; walls 10 to 18 m high with 68 bastions; the Sohail Gate, 21.3 by 20.7 by 15 m)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a slow change; which teeth are gone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champaner-jami-masjid",
+      "outside_city": true,
+      "rank": 1367,
+      "group": "champaner-jami-masjid",
+      "name": "Jami Masjid, Champaner",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        22.485846,
+        73.537371
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          98,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          22.48599,
+          73.537595
+        ],
+        "rect": [
+          180,
+          130
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the mosque's fenced ground, among trees"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1513,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "champaner-jami-masjid",
+            "phase": "new"
+          },
+          "caption": "a mosque with stone windows cut as fine as paper",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jami_Mosque,_Champaner (finished in 1513 after 25 years; two minarets of 30 m; the town left after 1535; one minaret hit in 1812; repaired from 1890 to 1909)",
+            "https://whc.unesco.org/en/list/1101/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height but the minarets'; the small towers"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "champaner-jami-masjid",
+            "phase": "lost"
+          },
+          "caption": "trees in the courtyard, for the city has gone back to forest",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jami_Mosque,_Champaner (finished in 1513 after 25 years; two minarets of 30 m; the town left after 1535; one minaret hit in 1812; repaired from 1890 to 1909)",
+            "Builder's estimates: the year in a span; every tree"
+          ]
+        },
+        {
+          "from": 1812,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "champaner-jami-masjid",
+            "phase": "shelled"
+          },
+          "caption": "a minaret knocked short by a cannon ball",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jami_Mosque,_Champaner (finished in 1513 after 25 years; two minarets of 30 m; the town left after 1535; one minaret hit in 1812; repaired from 1890 to 1909)",
+            "Builder's estimates: how much of the minaret fell; every tree"
+          ]
+        },
+        {
+          "from": 1909,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "champaner-jami-masjid",
+            "phase": "now"
+          },
+          "caption": "the forest cleared away, and one minaret still shorter than the other",
+          "top_m": 31.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jami_Mosque,_Champaner (finished in 1513 after 25 years; two minarets of 30 m; the town left after 1535; one minaret hit in 1812; repaired from 1890 to 1909)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height but the minarets'"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ahmedabad-jama-masjid",
+      "rank": 1368,
+      "group": "ahmedabad-jama-masjid",
+      "name": "Jama Masjid, Ahmedabad",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        23.023827,
+        72.586948
+      ],
+      "yaw_deg": 91.3,
+      "footprint": {
+        "rect": [
+          120,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1424,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ahmedabad-jama-masjid",
+            "phase": "shaking"
+          },
+          "caption": "shake one minaret, and the other one trembles too",
+          "top_m": 39.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jama_Masjid,_Ahmedabad (1424; 15 domes; the two shaking minarets lost in the earthquake of 1819)",
+            "https://whc.unesco.org/en/list/1551/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the minarets' height and every other; the pillars drawn, out of more than 250"
+          ]
+        },
+        {
+          "from": 1819,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ahmedabad-jama-masjid",
+            "phase": "now"
+          },
+          "caption": "two stumps where the shaking minarets stood",
+          "top_m": 18.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jama_Masjid,_Ahmedabad (1424; 15 domes; the two shaking minarets lost in the earthquake of 1819)",
+            "https://whc.unesco.org/en/list/1551/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the pillars drawn, out of more than 250"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rani-ki-vav",
+      "outside_city": true,
+      "rank": 1369,
+      "group": "rani-ki-vav",
+      "name": "Rani-ki-Vav, Patan",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        23.8589,
+        72.10182
+      ],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [
+          88,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2,
+        "cut_m": 23,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          23.8589,
+          72.1018
+        ],
+        "rect": [
+          220,
+          220
+        ],
+        "yaw_deg": 93,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the lawns round the stepwell"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1063,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rani-ki-vav",
+            "phase": "new"
+          },
+          "caption": "stairs going down and down, past hundreds of stone gods, to a well",
+          "top_m": 23.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rani_ki_Vav (built from 1063; 65 by 20 by 28 m in seven storeys; filled with sand by the Sarasvati's floods; dug out in the 1940s; restored from 1981 to 1987)",
+            "https://whc.unesco.org/en/list/922/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each storey's height; which pillars and gods stood where"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "rani-ki-vav",
+            "phase": "silted"
+          },
+          "caption": "only a ring of stones, with a whole palace asleep in the sand below",
+          "top_m": 23.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rani_ki_Vav (built from 1063; 65 by 20 by 28 m in seven storeys; filled with sand by the Sarasvati's floods; dug out in the 1940s; restored from 1981 to 1987)",
+            "Builder's estimates: the year in a span: the river's floods filled it over many years"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "rani-ki-vav",
+            "phase": "now"
+          },
+          "caption": "the sand dug out, and the gods still smiling",
+          "top_m": 23.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rani_ki_Vav (built from 1063; 65 by 20 by 28 m in seven storeys; filled with sand by the Sarasvati's floods; dug out in the 1940s; restored from 1981 to 1987)",
+            "https://whc.unesco.org/en/list/922/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: each storey's height; which pillars and gods are lost"
+          ]
+        }
+      ]
     }
   ]
 }

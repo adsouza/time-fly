@@ -63,7 +63,7 @@ fn drawn_in(outline: &[Vec2], t: f32) -> Vec<Vec2> {
 
 impl Site<'_> {
     /// A curved wall `t` thick outside radius `r`, from angle `a` to `b` in `n` close-set pieces.
-    fn arc(
+    pub(super) fn arc(
         &mut self,
         c: Colour,
         p: Vec2,
@@ -82,7 +82,7 @@ impl Site<'_> {
 
     /// A round wall `t` thick and `r` out, from `lo` to `hi`, with a door `wide` across that looks
     /// along `way`.
-    fn round_wall(
+    pub(super) fn round_wall(
         &mut self,
         c: Colour,
         p: Vec2,
@@ -97,7 +97,7 @@ impl Site<'_> {
     }
 
     /// A round roof of grass with its eaves over the wall.
-    fn cone(&mut self, p: Vec2, r: f32, [eaves, rise]: [f32; 2]) {
+    pub(super) fn cone(&mut self, p: Vec2, r: f32, [eaves, rise]: [f32; 2]) {
         let n = self.steps(12, 8, 6);
         let line = [
             (r, eaves),
