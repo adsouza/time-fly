@@ -22,10 +22,12 @@ pub enum Finish {
     Brownstone,
     CivicBrick,
     Limestone,
+    /// Limewash under the plain clay tiles of the houses around.
+    Friary,
 }
 
 impl Finish {
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::Cedar,
         Self::Vermilion,
         Self::WhiteTile,
@@ -42,6 +44,7 @@ impl Finish {
         Self::Brownstone,
         Self::CivicBrick,
         Self::Limestone,
+        Self::Friary,
     ];
 
     pub fn of(d: Design) -> Self {
@@ -68,7 +71,8 @@ impl Finish {
             Mausoleum | Helipad | PoliceStation | WaterTower => Self::Granite,
             ParkHouse => Self::Granite,
             Factory => Self::FactoryBrick,
-            Silo | Maya | Aztec | BallCourt | RoundChurch | Friary => Self::Lime,
+            Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
+            Friary => Self::Friary,
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,
             StonePagoda | SplitGate | Borobudur | Kancha | Terrace | Theatre | Arena | Gothic
             | Romanesque | Castle | Enclosure | ConicalTower | Greyfriars => Self::Granite,
@@ -96,6 +100,7 @@ impl Finish {
             Self::Brick => (BakedBrick, neutral, RoofTile, neutral),
             Self::CivicBrick => (BakedBrick, [1.1, 0.85, 0.78], Stone, [0.32, 0.34, 0.38]),
             Self::Limestone => (Whitewash, [0.92, 0.90, 0.85], RoofTile, slate),
+            Self::Friary => (Whitewash, neutral, RoofTile, neutral),
         };
         let mut family = base.clone();
         for material in &mut family.materials {

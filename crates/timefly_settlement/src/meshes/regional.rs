@@ -491,8 +491,11 @@ fn civic(design: Design, b: &mut Builder) {
         Friary | Greyfriars => {
             // Franciscan friaries (`friaries`): a long plain hall to preach in, with a small bell
             // turret and no tower, and a cloister of low ranges behind it.
-            b.openings = Openings::Windows;
-            for ([x, z], [w, d], eaves, ridge) in FRIARY {
+            for (i, ([x, z], [w, d], eaves, ridge)) in FRIARY.into_iter().enumerate() {
+                // Windows are placed by the whole form's height, the turret's, and `Windows`
+                // would set them above these eaves: tall ones light the church, a low row the
+                // cloister's ranges.
+                b.openings = [Openings::Courtyard, Openings::Chapel][usize::from(i == 0)];
                 b.block([x, 0., z], [w, eaves, d], Wall);
                 let top = if w >= d { [w, 0.02] } else { [0.02, d] };
                 let mut roof = Builder::default();
