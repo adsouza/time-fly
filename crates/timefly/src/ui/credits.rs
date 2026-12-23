@@ -92,7 +92,7 @@ fn spawn_credits(mut commands: Commands) {
         });
 }
 
-fn toggle_credits(
+pub(super) fn toggle_credits(
     keys: Option<Res<ButtonInput<KeyCode>>>,
     // An `Esc` that dropped the focus from a copyable message, or called off a flight to a
     // place, is not a credits toggle.

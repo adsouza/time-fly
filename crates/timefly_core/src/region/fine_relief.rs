@@ -34,6 +34,9 @@ use std::sync::{LazyLock, OnceLock};
 /// ([`crate::landmarks::hills::HILLS_MAX_YEARS`]). Older eras draw the PaleoDEMs.
 pub const FINE_RELIEF_MAX_YEARS: f64 = 26_000.0;
 
+/// How far (m) the relief lowers the ground where a canyon's floor is.
+const IN_CANYON_M: f64 = 60.0;
+
 const MAGIC: &[u8; 8] = b"TFRELIEF";
 const M_PER_DEG: f64 = 111_195.0;
 
@@ -276,6 +279,17 @@ impl FineRelief {
         }
         let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d.normalize())));
         self.residual_m(lat, lon)
+    }
+
+    /// The canyon a point is down in: the box whose relief there cuts at least
+    /// [`IN_CANYON_M`] under the coarse ground, which is the bed and the lower walls.
+    pub fn canyon_at(&self, dir: RenderDir) -> Option<&str> {
+        if self.residual_at(dir) > -IN_CANYON_M {
+            return None;
+        }
+        let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(dir.0.normalize())));
+        let held = self.boxes.iter().find(|b| b.holds(lat, lon));
+        held.map(|b| b.id.as_str())
     }
 
     /// The boxes within `reach_m` of `centre` (a present-day direction), by index: the only

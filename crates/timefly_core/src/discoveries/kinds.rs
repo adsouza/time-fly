@@ -1,0 +1,681 @@
+//! Every kind of thing the fly can find, with the id its sightings are saved under, its name
+//! and the section of the tally it stands in.
+//!
+//! An id is `family/name`: a landmark's, a volcano's or a vessel type's own table id, or an enum's variant
+//! in lower case. Saved sightings refer to it, so an id never changes; a name may.
+
+use crate::aviation::Model;
+use crate::deep_time::YearsBp;
+use crate::fauna::ancient::Ancient;
+use crate::fauna::cenozoic::{self, Species};
+use crate::fauna::modern::{self, Animal};
+use crate::fauna::ranges::PerchedAnimal;
+use crate::fauna::{Camel, Creature};
+use crate::geo::{EARTH_RADIUS_KM, RenderDir, latlon_to_geo};
+use crate::landmarks::table::{self, Entry};
+use crate::landmarks::types::LandmarkType;
+use crate::maritime::{shipped_table, wildlife::Animal as SeaAnimal};
+use crate::region::fine_relief::{self, FINE_RELIEF_MAX_YEARS};
+use crate::region::volcano::{self, ActivityKind};
+use crate::settlement::farms::Livestock;
+use crate::transport::{cable, stock::Car};
+use crate::voxel::RockKind;
+use std::collections::HashMap;
+use std::sync::LazyLock;
+
+/// A part of the tally with its own heading.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Section {
+    LivingAnimals,
+    ExtinctAnimals,
+    Boats,
+    Trains,
+    Aircraft,
+    Phenomena,
+    Volcanoes,
+    Landmarks(LandmarkType),
+}
+
+/// The tally's four main groups.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Chapter {
+    Animals,
+    Vehicles,
+    Phenomena,
+    Landmarks,
+}
+
+impl Chapter {
+    pub const ALL: [Chapter; 4] = [
+        Chapter::Animals,
+        Chapter::Vehicles,
+        Chapter::Phenomena,
+        Chapter::Landmarks,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Chapter::Animals => "Animals",
+            Chapter::Vehicles => "Vehicles in motion",
+            Chapter::Phenomena => "Natural phenomena",
+            Chapter::Landmarks => "Landmarks",
+        }
+    }
+
+    /// Its sections, in order.
+    pub fn sections(self) -> Vec<Section> {
+        match self {
+            Chapter::Animals => vec![Section::LivingAnimals, Section::ExtinctAnimals],
+            Chapter::Vehicles => vec![Section::Boats, Section::Trains, Section::Aircraft],
+            Chapter::Phenomena => vec![Section::Phenomena],
+            Chapter::Landmarks => {
+                let types = LandmarkType::ALL.map(Section::Landmarks);
+                types.into_iter().chain([Section::Volcanoes]).collect()
+            }
+        }
+    }
+}
+
+impl Section {
+    pub fn name(self) -> &'static str {
+        match self {
+            Section::LivingAnimals => "Living today",
+            Section::ExtinctAnimals => "Extinct",
+            Section::Boats => "Boats and ships",
+            Section::Trains => "Trains, trams and cable cars",
+            Section::Aircraft => "Aircraft",
+            Section::Phenomena => Chapter::Phenomena.name(),
+            Section::Volcanoes => "Volcanoes",
+            Section::Landmarks(kind) => kind.name(),
+        }
+    }
+}
+
+/// One kind of thing to find.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Kind {
+    pub id: String,
+    pub name: String,
+    pub section: Section,
+}
+
+/// A kind to find: its place in [`kinds`]. Small enough to stand on every drawn animal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Find(u16);
+
+/// What the volcanoes, the rock, the ice and the plants show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Phenomenon {
+    Vent(ActivityKind),
+    LavaFountain,
+    Geyser,
+    Rock(RockKind),
+    Iceberg,
+    PackIce,
+    Mangroves,
+    BambooGrove,
+    VenusFlytrap,
+}
+
+struct Catalogue {
+    kinds: Vec<Kind>,
+    by_id: HashMap<String, Find>,
+}
+
+static CATALOGUE: LazyLock<Catalogue> = LazyLock::new(Catalogue::build);
+
+/// Every kind, in the tally's order within each section. [`Find::index`] indexes it.
+pub fn kinds() -> &'static [Kind] {
+    &CATALOGUE.kinds
+}
+
+impl Find {
+    pub fn index(self) -> usize {
+        usize::from(self.0)
+    }
+
+    pub fn kind(self) -> &'static Kind {
+        &kinds()[self.index()]
+    }
+
+    /// The kind saved as `id`; `None` for one this build does not know.
+    pub fn by_id(id: &str) -> Option<Find> {
+        CATALOGUE.by_id.get(id).copied()
+    }
+
+    fn known(id: &str) -> Find {
+        Find::by_id(id).unwrap_or_else(|| panic!("{id} is not in the catalogue"))
+    }
+
+    pub fn creature(creature: Creature) -> Find {
+        Find::known(&creature_kind(creature).0)
+    }
+
+    pub fn camel(camel: Camel) -> Find {
+        Find::known(&camel_kind(camel).0)
+    }
+
+    pub fn scorpion() -> Find {
+        Find::known(SCORPION.0)
+    }
+
+    pub fn perched(animal: PerchedAnimal) -> Find {
+        Find::known(&perched_kind(animal).0)
+    }
+
+    pub fn at_sea(animal: SeaAnimal) -> Find {
+        Find::known(&sea_kind(animal).0)
+    }
+
+    pub fn livestock(animal: Livestock) -> Find {
+        Find::known(&livestock_kind(animal).0)
+    }
+
+    /// The vessel type `type_id` of the maritime table.
+    pub fn boat(type_id: &str) -> Option<Find> {
+        Find::by_id(&format!("boat/{type_id}"))
+    }
+
+    /// The train an engine or cab leads; `None` for a car that never leads.
+    pub fn train(engine: Car) -> Option<Find> {
+        train_name(engine).map(|_| Find::known(&variant_id("train", engine)))
+    }
+
+    pub fn cable_car(kind: cable::Kind) -> Find {
+        Find::known(cable_kind(kind).0)
+    }
+
+    /// An aerial tram's cabin, or a gondola line's.
+    pub fn aerialway(tram: bool) -> Find {
+        Find::known(if tram { AERIAL_TRAM.0 } else { GONDOLA.0 })
+    }
+
+    pub fn aircraft(model: Model) -> Find {
+        Find::known(&variant_id("plane", model))
+    }
+
+    pub fn phenomenon(what: Phenomenon) -> Find {
+        Find::known(phenomenon_kind(what).0)
+    }
+
+    /// The landmark `entry` belongs to: itself, or the whole its part stands in. `None` for the
+    /// generic stadiums, dam walls and strips of land, which the game never names.
+    pub fn landmark(entry: &Entry) -> Option<Find> {
+        let whole = entry.part_of.as_ref().unwrap_or(&entry.id);
+        Find::by_id(&format!("landmark/{whole}"))
+    }
+}
+
+/// The volcanoes and canyons a point stands in at `age`, which count as landmarks. The canyons
+/// are cut into today's terrain only.
+pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = Find> {
+    let canyon = (age.0 <= FINE_RELIEF_MAX_YEARS)
+        .then(|| fine_relief::shipped().canyon_at(dir))
+        .flatten();
+    volcano::standing_on(dir, age)
+        .map(|id| Find::known(&format!("volcano/{id}")))
+        .chain(canyon.map(|id| Find::known(&format!("canyon/{id}"))))
+}
+
+/// The canyons of [`fine_relief`], by box id.
+const CANYONS: [(&str, &str); 14] = [
+    ("grand-canyon", "Grand Canyon"),
+    ("colca", "Colca Canyon"),
+    ("cotahuasi", "Cotahuasi Canyon"),
+    ("yarlung-tsangpo", "Yarlung Tsangpo Grand Canyon"),
+    ("kali-gandaki", "Kali Gandaki Gorge"),
+    ("tiger-leaping", "Tiger Leaping Gorge"),
+    ("copper-canyon", "Copper Canyon"),
+    ("hells-canyon", "Hells Canyon"),
+    ("tara", "Tara River Canyon"),
+    ("black-canyon-gunnison", "Black Canyon of the Gunnison"),
+    ("fish-river", "Fish River Canyon"),
+    ("blyde-river", "Blyde River Canyon"),
+    ("verdon", "Gorges du Verdon"),
+    ("canyonlands", "Canyonlands"),
+];
+
+/// `family/variant`, the variant in lower case.
+fn variant_id(family: &str, variant: impl std::fmt::Debug) -> String {
+    format!("{family}/{}", format!("{variant:?}").to_lowercase())
+}
+
+type Named = (String, &'static str, Section);
+
+fn animal(variant: impl std::fmt::Debug, name: &'static str, section: Section) -> Named {
+    (variant_id("animal", variant), name, section)
+}
+
+use Section::{ExtinctAnimals as Extinct, LivingAnimals as Living};
+
+const SCORPION: (&str, &str) = ("animal/scorpion", "Scorpion");
+const AERIAL_TRAM: (&str, &str) = ("cable/aerial-tram", "Aerial tram");
+const GONDOLA: (&str, &str) = ("cable/gondola", "Gondola lift");
+
+/// The animals of the last ages, all but one alive today.
+const ANIMALS: [(Animal, &str, Section); 32] = {
+    use Animal::*;
+    [
+        (Dragon, "Komodo dragon", Living),
+        (Panda, "Giant panda", Living),
+        (Elephant, "Elephant", Living),
+        (Giraffe, "Giraffe", Living),
+        (Rhino, "Rhinoceros", Living),
+        (Zebra, "Zebra", Living),
+        (Moose, "Moose", Living),
+        (Roo, "Kangaroo", Living),
+        (Tapir, "Tapir", Living),
+        (Peacock, "Peacock", Living),
+        (Grizzly, "Grizzly bear", Living),
+        (Polar, "Polar bear", Living),
+        (Penguin, "Penguin", Living),
+        (Gorilla, "Gorilla", Living),
+        (Orangutan, "Orangutan", Living),
+        (Walrus, "Walrus", Living),
+        (Tiger, "Tiger", Living),
+        (Lion, "Lion", Living),
+        (Leopard, "Leopard", Living),
+        (Tortoise, "Giant tortoise", Living),
+        (LandIguana, "Land iguana", Living),
+        (MarineIguana, "Marine iguana", Living),
+        (Turtle, "Sea turtle", Living),
+        (Armadillo, "Armadillo", Living),
+        (Ostrich, "Ostrich", Living),
+        (Llama, "Llama", Living),
+        (Dodo, "Dodo", Extinct),
+        (Python, "Python", Living),
+        (Boa, "Boa", Living),
+        (GiantAnteater, "Giant anteater", Living),
+        (SnowLeopard, "Snow leopard", Living),
+        (Emu, "Emu", Living),
+    ]
+};
+
+/// The animals between the dinosaurs and today, all but one gone.
+const SPECIES: [(Species, &str, Section); 29] = {
+    use Species::*;
+    [
+        (Gastornis, "Gastornis", Extinct),
+        (Megacerops, "Megacerops", Extinct),
+        (Daeodon, "Daeodon", Extinct),
+        (Moropus, "Moropus", Extinct),
+        (Deinotherium, "Deinotherium", Extinct),
+        (GroundSloth, "Giant ground sloth", Extinct),
+        (TerrorBird, "Terror bird", Extinct),
+        (EarlyMammoth, "Southern mammoth", Extinct),
+        (SteppeMammoth, "Steppe mammoth", Extinct),
+        (StraightTusk, "Straight-tusked elephant", Extinct),
+        (GiantDeer, "Giant deer", Extinct),
+        (Woolly, "Woolly mammoth", Extinct),
+        (Rhino, "Woolly rhinoceros", Extinct),
+        (CaveLion, "Cave lion", Extinct),
+        (Diprotodon, "Diprotodon", Extinct),
+        (Kangaroo, "Giant kangaroo", Extinct),
+        (Smilodon, "Smilodon", Extinct),
+        (Glyptodont, "Glyptodont", Extinct),
+        (Aurochs, "Aurochs", Extinct),
+        (Bison, "Bison", Living),
+        (Mastodon, "Mastodon", Extinct),
+        (Columbian, "Columbian mammoth", Extinct),
+        (CaveBear, "Cave bear", Extinct),
+        (Buffalo, "Giant buffalo", Extinct),
+        (MarsupialLion, "Marsupial lion", Extinct),
+        (MammothBones, "Mammoth skeleton", Extinct),
+        (HornedBones, "Horned skeleton", Extinct),
+        (BirdBones, "Giant bird skeleton", Extinct),
+        (CatBones, "Big cat skeleton", Extinct),
+    ]
+};
+
+fn creature_kind(creature: Creature) -> Named {
+    match creature {
+        Creature::Ancient(a) => (variant_id("animal/ancient", a), ancient_name(a), Extinct),
+        Creature::Fossil(s) => {
+            let (_, name, section) = row(&SPECIES, |r| r.0 == s);
+            (variant_id("animal/fossil", s), name, section)
+        }
+        Creature::Living(a) => {
+            let (_, name, section) = row(&ANIMALS, |r| r.0 == a);
+            animal(a, name, section)
+        }
+    }
+}
+
+/// The row of a table that holds every variant; building the catalogue looks each of them up.
+fn row<T: Copy>(table: &[T], is_it: impl Fn(&T) -> bool) -> T {
+    let found = table.iter().copied().find(is_it);
+    found.expect("every creature has a row")
+}
+
+fn ancient_name(ancient: Ancient) -> &'static str {
+    use Ancient::*;
+    match ancient {
+        Browser => "Sauropod",
+        Sleeper => "Theropod",
+        Bones => "Dinosaur skeleton",
+        Horned => "Horned dinosaur",
+        Plated => "Stegosaur",
+        Lystrosaurus => "Lystrosaurus",
+        Proterosuchus => "Proterosuchus",
+        Procolophonid => "Procolophonid",
+        Arthropleura => "Giant millipede (Arthropleura)",
+        Meganeura => "Giant dragonfly (Meganeura)",
+        Sail => "Sail-backed synapsid",
+    }
+}
+
+fn camel_kind(camel: Camel) -> Named {
+    let name = match camel {
+        Camel::Dromedary => "Dromedary",
+        Camel::Bactrian => "Bactrian camel",
+    };
+    animal(camel, name, Living)
+}
+
+const PERCHED: [PerchedAnimal; 11] = {
+    use PerchedAnimal::*;
+    [
+        Songbird,
+        Raptor,
+        BaldEagle,
+        ScarletMacaw,
+        AfricanGrey,
+        Eclectus,
+        AfricanScopsOwl,
+        CommonMarmoset,
+        Koala,
+        RingTailedLemur,
+        ThreeToedSloth,
+    ]
+};
+
+fn perched_kind(perched: PerchedAnimal) -> Named {
+    use PerchedAnimal::*;
+    let name = match perched {
+        Songbird => "Songbird",
+        Raptor => "Bird of prey",
+        BaldEagle => "Bald eagle",
+        ScarletMacaw => "Scarlet macaw",
+        AfricanGrey => "African grey parrot",
+        Eclectus => "Eclectus parrot",
+        AfricanScopsOwl => "African scops owl",
+        CommonMarmoset => "Common marmoset",
+        Koala => "Koala",
+        RingTailedLemur => "Ring-tailed lemur",
+        ThreeToedSloth => "Three-toed sloth",
+    };
+    animal(perched, name, Living)
+}
+
+const AT_SEA: [SeaAnimal; 9] = {
+    use SeaAnimal::*;
+    [
+        Alligator,
+        Crocodile,
+        Shark,
+        Whale,
+        Dolphin,
+        Boto,
+        SouthAsianDolphin,
+        Megalodon,
+        Basilosaurus,
+    ]
+};
+
+fn sea_kind(sea: SeaAnimal) -> Named {
+    use SeaAnimal::*;
+    let (name, section) = match sea {
+        Alligator => ("Alligator", Living),
+        Crocodile => ("Crocodile", Living),
+        Shark => ("Shark", Living),
+        Whale => ("Whale", Living),
+        Dolphin => ("Dolphin", Living),
+        Boto => ("Amazon river dolphin", Living),
+        SouthAsianDolphin => ("South Asian river dolphin", Living),
+        Megalodon => ("Megalodon", Extinct),
+        Basilosaurus => ("Basilosaurus", Extinct),
+    };
+    animal(sea, name, section)
+}
+
+fn livestock_kind(beast: Livestock) -> Named {
+    use Livestock::*;
+    let name = match beast {
+        Cattle => "Cattle",
+        Sheep => "Sheep",
+        // The same animal as the wild-ranging herds'.
+        Llama => return creature_kind(Creature::Living(Animal::Llama)),
+        Zebu => "Zebu",
+        Goat => "Goat",
+        Pig => "Pig",
+        Chicken => "Chicken",
+        Buffalo => "Water buffalo",
+        Horse => "Horse",
+    };
+    (variant_id("animal/farm", beast), name, Living)
+}
+
+/// The engines and cabs that lead a consist, oldest first.
+const ENGINES: [Car; 20] = {
+    use Car::*;
+    [
+        Pioneer,
+        American,
+        Pacific,
+        Diesel,
+        Hood,
+        Electric,
+        Bullet,
+        Express,
+        MetroCab,
+        NewYorkCab,
+        ChicagoCab,
+        SkyTrainCab,
+        LightCab,
+        MonoCab,
+        HangingCab,
+        Trolley,
+        Pcc,
+        Toronto,
+        Tram,
+        Lisbon,
+    ]
+};
+/// New Orleans' two lines.
+const STREETCARS: [Car; 2] = [Car::StCharles, Car::Canal];
+
+fn train_name(engine: Car) -> Option<&'static str> {
+    use Car::*;
+    Some(match engine {
+        Pioneer => "Early steam train",
+        American => "American-type steam train",
+        Pacific => "Pacific steam train",
+        Diesel => "Diesel train",
+        Hood => "Freight train",
+        Electric => "Electric train",
+        Bullet => "Bullet train",
+        Express => "High-speed train",
+        MetroCab => "Metro train",
+        NewYorkCab => "New York subway train",
+        ChicagoCab => "Chicago 'L' train",
+        SkyTrainCab => "Vancouver SkyTrain",
+        LightCab => "Light rail train",
+        MonoCab => "Monorail",
+        HangingCab => "Suspended monorail",
+        Trolley => "Early electric tram",
+        Pcc => "PCC streetcar",
+        Toronto => "Toronto streetcar",
+        Tram => "Modern tram",
+        Lisbon => "Lisbon tram",
+        StCharles => "St. Charles streetcar",
+        Canal => "Canal Street streetcar",
+        Tender | Saloon | Coach | Boxcar | Tank | Trailer | Joint | Centre | Chicago | NewYork
+        | SkyTrain | Metro | Mono | Hanging => return None,
+    })
+}
+
+fn cable_kind(kind: cable::Kind) -> (&'static str, &'static str) {
+    match kind {
+        cable::Kind::Funicular => ("cable/funicular", "Funicular"),
+        cable::Kind::California | cable::Kind::Mason | cable::Kind::Hyde => {
+            ("cable/san-francisco", "San Francisco cable car")
+        }
+    }
+}
+
+const PHENOMENA: [Phenomenon; 16] = {
+    use Phenomenon::*;
+    [
+        Vent(ActivityKind::Plume),
+        LavaFountain,
+        Vent(ActivityKind::LavaLake),
+        Vent(ActivityKind::Fumarole),
+        Vent(ActivityKind::Sulfur),
+        Geyser,
+        Rock(RockKind::SeaStack),
+        Rock(RockKind::Arch),
+        Rock(RockKind::Overhang),
+        Rock(RockKind::Ledges),
+        Rock(RockKind::KarstTower),
+        Iceberg,
+        PackIce,
+        Mangroves,
+        BambooGrove,
+        VenusFlytrap,
+    ]
+};
+
+fn phenomenon_kind(what: Phenomenon) -> (&'static str, &'static str) {
+    use Phenomenon::*;
+    match what {
+        Vent(ActivityKind::Plume) => ("nature/eruption", "Erupting volcano"),
+        LavaFountain => ("nature/lava-fountain", "Lava fountain"),
+        Vent(ActivityKind::LavaLake) => ("nature/lava-lake", "Lava lake"),
+        Vent(ActivityKind::Fumarole) => ("nature/fumarole", "Fumarole"),
+        Vent(ActivityKind::Sulfur) => ("nature/burning-sulfur", "Burning sulfur"),
+        Geyser => ("nature/geyser", "Erupting geyser"),
+        Rock(RockKind::SeaStack) => ("nature/sea-stack", "Sea stack"),
+        Rock(RockKind::Arch) => ("nature/arch", "Natural arch"),
+        Rock(RockKind::Overhang) => ("nature/overhang", "Rock overhang"),
+        Rock(RockKind::Ledges) => ("nature/ledges", "Rock ledges"),
+        Rock(RockKind::KarstTower) => ("nature/karst-tower", "Karst tower"),
+        Iceberg => ("nature/iceberg", "Iceberg"),
+        PackIce => ("nature/pack-ice", "Pack ice"),
+        Mangroves => ("nature/mangroves", "Mangrove forest"),
+        BambooGrove => ("nature/bamboo-grove", "Bamboo grove"),
+        VenusFlytrap => ("nature/venus-flytrap", "Venus flytrap"),
+    }
+}
+
+/// Two entries of one name this near each other (km) are one landmark: Abu Simbel before and
+/// after its move, the two arms of Versailles' Grand Canal.
+const SAME_PLACE_KM: f64 = 20.0;
+
+impl Catalogue {
+    fn build() -> Catalogue {
+        let mut all = Catalogue {
+            kinds: Vec::new(),
+            by_id: HashMap::new(),
+        };
+        all.animals();
+        all.vehicles();
+        for what in PHENOMENA {
+            let (id, name) = phenomenon_kind(what);
+            all.add(id.into(), name, Section::Phenomena);
+        }
+        all.landmarks();
+        all
+    }
+
+    /// Adds a kind, unless its id is in already.
+    fn add(&mut self, id: String, name: &str, section: Section) -> Find {
+        if let Some(&find) = self.by_id.get(&id) {
+            return find;
+        }
+        let find = Find(u16::try_from(self.kinds.len()).expect("fewer than 65,536 kinds"));
+        self.kinds.push(Kind {
+            id: id.clone(),
+            name: name.into(),
+            section,
+        });
+        self.by_id.insert(id, find);
+        find
+    }
+
+    fn animals(&mut self) {
+        let modern = modern::ALL
+            .iter()
+            .map(|&a| creature_kind(Creature::Living(a)));
+        let fossil = cenozoic::ALL
+            .iter()
+            .map(|&s| creature_kind(Creature::Fossil(s)));
+        let all: Vec<Named> = modern
+            .chain([Camel::Dromedary, Camel::Bactrian].map(camel_kind))
+            .chain([(SCORPION.0.to_string(), SCORPION.1, Living)])
+            .chain(PERCHED.map(perched_kind))
+            .chain(AT_SEA.map(sea_kind))
+            .chain(Livestock::ALL.map(livestock_kind))
+            .chain(fossil)
+            .chain(Ancient::ALL.map(|a| creature_kind(Creature::Ancient(a))))
+            .collect();
+        for (id, name, section) in all {
+            self.add(id, name, section);
+        }
+    }
+
+    fn vehicles(&mut self) {
+        for vessel in &shipped_table().types {
+            self.add(format!("boat/{}", vessel.id), &vessel.name, Section::Boats);
+        }
+        for engine in ENGINES.into_iter().chain(STREETCARS) {
+            let name = train_name(engine).expect("an engine leads a train");
+            self.add(variant_id("train", engine), name, Section::Trains);
+        }
+        let cables = [cable::Kind::Funicular, cable::Kind::California].map(cable_kind);
+        for (id, name) in cables.into_iter().chain([AERIAL_TRAM, GONDOLA]) {
+            self.add(id.into(), name, Section::Trains);
+        }
+        for model in Model::ALL {
+            let name = model.airframe().name;
+            self.add(variant_id("plane", model), name, Section::Aircraft);
+        }
+    }
+
+    fn landmarks(&mut self) {
+        let mut named: HashMap<&str, Vec<(&Entry, Find)>> = HashMap::new();
+        for entry in table::shipped()
+            .entries
+            .iter()
+            .filter(|e| e.part_of.is_none())
+        {
+            let id = format!("landmark/{}", entry.id);
+            let twins = named.entry(&entry.name).or_default();
+            let twin = twins
+                .iter()
+                .find(|(other, _)| apart_km(entry, other) < SAME_PLACE_KM);
+            if let Some(&(_, find)) = twin {
+                self.by_id.insert(id, find);
+                continue;
+            }
+            let section = Section::Landmarks(LandmarkType::of(entry));
+            let find = self.add(id, &entry.name, section);
+            twins.push((entry, find));
+        }
+        let nature = Section::Landmarks(LandmarkType::Nature);
+        for (id, name) in CANYONS {
+            self.add(format!("canyon/{id}"), name, nature);
+        }
+        for (id, name) in volcano::named() {
+            self.add(format!("volcano/{id}"), name, Section::Volcanoes);
+        }
+    }
+}
+
+fn apart_km(a: &Entry, b: &Entry) -> f64 {
+    let dir = |e: &Entry| latlon_to_geo(e.anchor[0], e.anchor[1]).0;
+    dir(a).dot(dir(b)).clamp(-1.0, 1.0).acos() * EARTH_RADIUS_KM
+}
+
+#[cfg(test)]
+#[path = "kinds_tests.rs"]
+mod tests;

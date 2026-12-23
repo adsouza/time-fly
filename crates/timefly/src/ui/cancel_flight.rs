@@ -5,8 +5,9 @@ use bevy::input::InputSystems;
 use bevy::input_focus::InputFocusSystems;
 use bevy::prelude::*;
 
+use super::OpenScreens;
 use super::copyable::{EscapeTaken, record_escape_taken};
-use super::credits::{CREDITS_KEY, CreditsOpen};
+use super::credits::CREDITS_KEY;
 use crate::flight_input::LEAVE_KEY;
 use crate::scene::MessageFocus;
 use crate::session::snapshot::ShotRestore;
@@ -27,11 +28,11 @@ impl Plugin for CancelFlightPlugin {
     }
 }
 
-/// The keys yield to open credits (which `Esc` closes) and to a focused message, as the flight
+/// The keys yield to the credits or the tally while open (which `Esc` closes) and to a focused message, as the flight
 /// keys do.
 fn cancel_flight(
     keys: Option<Res<ButtonInput<KeyCode>>>,
-    credits: Option<Res<CreditsOpen>>,
+    screens: OpenScreens,
     focus: MessageFocus,
     mut restore: ResMut<ShotRestore>,
     mut escape: ResMut<EscapeTaken>,
@@ -42,7 +43,7 @@ fn cancel_flight(
     let by_escape = keys.just_pressed(CREDITS_KEY);
     if !(by_escape || keys.just_pressed(LEAVE_KEY))
         || !restore.can_cancel()
-        || credits.is_some_and(|c| c.0)
+        || screens.any()
         || focus.shown_message_has_focus()
     {
         return;

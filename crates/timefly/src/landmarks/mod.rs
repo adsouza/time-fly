@@ -30,6 +30,8 @@ use std::sync::{Arc, Weak};
 use bevy::camera::visibility::RenderLayers;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
+use timefly_core::discoveries::Find;
+use timefly_core::discoveries::watch::visit_margin_m;
 use timefly_core::flight::underground::Cavity;
 use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed};
@@ -44,6 +46,7 @@ use crate::scatter::ScatterAnchor;
 use crate::scene::ModelLodScale;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::{LandmarkObstacles, LandmarkRooms, Underground};
+use crate::spotting::AtLandmarks;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// Colliders are handed to the fly within this distance (m) of a footprint.
@@ -65,6 +68,7 @@ impl Plugin for LandmarksPlugin {
             .init_resource::<Openings>()
             .init_resource::<Lights>()
             .init_resource::<Beckons>()
+            .init_resource::<AtLandmarks>()
             .init_asset::<wall_scene::WallAsset>()
             .init_asset_loader::<wall_scene::WallLoader>()
             .init_asset_loader::<paintings::FrescoLoader>()
@@ -149,7 +153,12 @@ impl Shown {
         i: usize,
         fly_m: DVec3,
         dt: f32,
-        (openings, lights, beckons): (&mut Openings, &mut Lights, &mut Beckons),
+        (openings, lights, beckons, visits): (
+            &mut Openings,
+            &mut Lights,
+            &mut Beckons,
+            &mut AtLandmarks,
+        ),
     ) {
         let fly = self.fly_in_model(fly_m);
         let mut widest = 0.0_f32;
@@ -166,6 +175,22 @@ impl Shown {
             let away_m = doors::distance_to_rooms(&self.lamps, fly);
             *level = doors::LIGHTS.step(*level, away_m, dt);
         }
+        visits.0.extend(self.visit(fly_m, fly));
+    }
+
+    /// What a fly at `fly_m` (region-local; `fly` in model space) is visiting here, and whether
+    /// it is inside: in one of the lit rooms, or down in the mine.
+    fn visit(&self, fly_m: DVec3, fly: Vec3) -> Option<(Find, bool)> {
+        let find = Find::landmark(self.placed.entry)?;
+        let inside = self.rooms.contains(fly_m)
+            || (!self.lamps.is_empty() && doors::distance_to_rooms(&self.lamps, fly) == 0.0);
+        let half_m = self.placed.half.min_element();
+        let margin_m = visit_margin_m(half_m);
+        // A landmark with no listed top is taken for as high as it is wide.
+        let top_m = self.placed.stage.top_m.unwrap_or(half_m.min(100.0));
+        let by =
+            self.placed.contains(fly_m.xz(), margin_m) && fly_m.y - self.base_m < top_m + margin_m;
+        (inside || by).then_some((find, inside))
     }
 
     /// Its eye for a fly at `fly` (model space), its doors as far `open` as its widest open one.
@@ -437,6 +462,7 @@ type Published<'w> = (
     ResMut<'w, Openings>,
     ResMut<'w, Lights>,
     ResMut<'w, Beckons>,
+    ResMut<'w, AtLandmarks>,
 );
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -446,12 +472,21 @@ fn sync(
     fly: FlyEye,
     (mut meshes, mut materials, mut glass, mut surface, mut lamplit, pictures): ModelAssets,
     mut state: Local<Scene>,
-    (mut obstacles_out, mut rooms_out, mut underground, mut openings, mut lights, mut beckons): Published,
+    (
+        mut obstacles_out,
+        mut rooms_out,
+        mut underground,
+        mut openings,
+        mut lights,
+        mut beckons,
+        mut visits,
+    ): Published,
     time: Res<Time<Virtual>>,
     lod_scale: Option<Res<ModelLodScale>>,
 ) {
     let scale = f64::from(lod_scale.as_deref().map_or(1.0, ModelLodScale::scale));
     let fly = fly.spot();
+    visits.0.clear();
     let s = &mut *state;
     let current = scene.as_ref().map(|v| Arc::downgrade(&v.grid));
     if current.as_ref().is_none_or(|g| !s.grid.ptr_eq(g)) {
@@ -675,7 +710,7 @@ fn sync(
             i,
             fly.pos_m,
             time.delta_secs(),
-            (&mut openings, &mut lights, &mut beckons),
+            (&mut openings, &mut lights, &mut beckons, &mut visits),
         );
         if d < COLLIDER_RANGE_M {
             obstacles_out
@@ -744,6 +779,7 @@ mod tests {
             .init_resource::<Openings>()
             .init_resource::<Lights>()
             .init_resource::<Beckons>()
+            .init_resource::<AtLandmarks>()
             .init_asset::<eyes::EyeMaterial>()
             .add_systems(
                 Update,

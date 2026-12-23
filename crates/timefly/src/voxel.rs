@@ -43,6 +43,8 @@ use bevy::prelude::*;
 use bevy::render::storage::ShaderBuffer;
 #[cfg(not(target_arch = "wasm32"))]
 use bevy::tasks::{AsyncComputeTaskPool, Task};
+use timefly_core::discoveries::Find;
+use timefly_core::discoveries::kinds::Phenomenon;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::region::biome::{BiomeClass, VegetationEra};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
@@ -68,6 +70,7 @@ use crate::scene::plant_tag;
 use crate::scene::stream::{GridStep, grid_step};
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::settlement::tiles::SettlementTiles;
+use crate::spotting::Spottable;
 use crate::terrain::material::{PaletteKind, palette_image};
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
@@ -543,6 +546,10 @@ fn spawn_tile(
             Mesh3d(meshes.add(rock_mesh(&b.feature, &b.mesh))),
             MeshMaterial3d(material.clone()),
             MeshTag::new(tag),
+            Spottable::new(
+                Find::phenomenon(Phenomenon::Rock(b.feature.kind)),
+                rock_scale(&b.feature),
+            ),
             rock_transform(&b.feature, anchor),
             NotShadowCaster,
             RenderLayers::layer(TERRAIN_LAYER),

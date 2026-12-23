@@ -99,6 +99,7 @@ CONTEXTS = {
     "transport": SHARED | {"region", "sha256"},
     "spatial": {"cube", "geo", "region", "terrain"},
     "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region", "table_read"},
+    "discoveries": SHARED | {"aviation", "fauna", "landmarks", "maritime", "region", "settlement", "transport", "voxel"},
     "fauna": SHARED | {"ranges", "region", "table_read", "terrain", "vegetation"},
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
@@ -134,6 +135,7 @@ OWNS = {
     "transport": "dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock",
     "spatial": "the shared settlement and plant lattice",
     "landuse": "population, cropland, grazing and built-up shares; arrival; field crops",
+    "discoveries": "what there is to find, when it counts as seen, the record of sightings and its tally",
     "fauna": "which land animal turns up at a place and date",
     "maritime": "watercraft, their routes, sea life and sea ice",
     "ranges": "hand-kept geographic ranges from `data/ecology`",
@@ -216,6 +218,11 @@ WRITERS = {
     "TerrainScene": {"terrain/mod.rs"},
     "Assets<TerrainMaterial>": {"terrain/mod.rs", "terrain/overlays.rs", "warmup.rs"},
     "TerrainRailCuts": {"railways.rs"},
+    # The landmarks say which of them the fly is at; `spotting` reads it.
+    "AtLandmarks": {"landmarks/mod.rs"},
+    # Counted from the `Sighted` messages alone.
+    "Discoveries": {"discoveries.rs"},
+    "TallyOpen": {"ui/tally.rs"},
     "TerrainMappedFeatures": {"settlement/mapped_roofs.rs"},
     "SettlementTiles": {"settlement/pools.rs", "settlement/tiles.rs"},
     "LandmarkObstacles": {"landmarks/mod.rs", "landmarks/wall_scene.rs"},
@@ -262,10 +269,10 @@ WRITERS = {
 # (state, system sets, the pure flight step) lives in `application`.
 STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "flight_input", "fly_camera",
                "globe_flight", "navigation", "session")
-ADAPTERS = ("asset_retry", "data", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
+ADAPTERS = ("asset_retry", "data", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature",
-                "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "terrain",
+                "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "terrain",
                 "textures", "ui", "volcano", "voxel", "warmup", "water", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")

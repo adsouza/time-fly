@@ -256,8 +256,8 @@ job. `flight_input` turns the devices into intent, `fly_camera` and `globe_fligh
 | Layer | Modules |
 |---|---|
 | State and use cases | `clock`, `time`, `render_origin`, `application`, `region`, `flight_input`, `fly_camera`, `globe_flight`, `navigation`, `session` |
-| Adapters | `asset_retry`, `data`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
+| Adapters | `asset_retry`, `data`, `discoveries`, `downloads`, `geolocation`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
+| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `spotting`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -483,6 +483,11 @@ tables and answers that depend only on the place and the age.
   Real penguin colonies (`colonies`) and the rare animals worth marking from the air
   (`sightings`) are fauna rules too. Marine wildlife (`maritime::wildlife`) seeds ocean encounters on the drawn water,
   near the camera for the pool and tile by tile ahead of it for the marks.
+- **Discoveries** (`timefly_core::discoveries`): every kind of thing the player can find, made
+  from the other tables (animals, vessels, aircraft, rolling stock, volcanoes, landmarks), how
+  near counts as seen, where one encounter ends and the next begins, and the saved record with
+  the tally made from it. The shell's `spotting` says what is in view, its `discoveries` keeps
+  the record, and `ui::tally` shows it.
 - **Crops and farms** (`landuse::crops`, `settlement::farms`): which crop a field grows
   (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
   (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
@@ -1042,7 +1047,8 @@ The same code builds for both targets. The main differences are:
   remember window geometry. The web uses `localStorage` and browser downloads. Both save the
   flight as it goes (`resume`: a bug shot's sidecar in the state folder's `resume.json`, or
   `localStorage`'s `timefly.resume`) and restore it at the next plain launch through the
-  bug-shot repro's steps. A shared link (`?view=`) opens through them too, and leaves the
+  bug-shot repro's steps. What the fly has seen is kept the same way (`discoveries`: a line of JSON for each
+  sighting, added to `sightings.jsonl` or `timefly.sightings`). A shared link (`?view=`) opens through them too, and leaves the
   address at the player's first input, so that a reload resumes their own flight.
 - **Build.** `cargo run --profile web-release --target wasm32-unknown-unknown -p timefly` from
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds

@@ -25,6 +25,7 @@ use bevy::{
 #[cfg(test)]
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::discoveries::Find;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::grid::RegionGrid;
 pub(crate) use timefly_core::works::RailClearance;
@@ -39,6 +40,7 @@ use timefly_railways::{Cell, RESERVE_RADIUS, ZSTD_MAGIC, active, crossing_track,
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
+use crate::spotting::Spottable;
 use crate::terrain::{TerrainRailCuts, TerrainScene, TerrainSceneSystems};
 
 const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
@@ -510,6 +512,7 @@ fn spawn_tracks(
                 RenderLayers::layer(TERRAIN_LAYER),
                 body.clone(),
                 crate::scene::obstacles::mobile::TrackOrigin(st.center),
+                Spottable::new(Find::cable_car(car.kind), 9.0),
                 cable::Car(car),
                 // The cable's hum and the grip's clatter ride with the car.
                 crate::audio::SoundLoop {
