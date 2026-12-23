@@ -1797,3 +1797,42 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The mounds' places on the ridge are guesses. The biggest is 27 m across, as mound 44 is.
 * The ridge is gentler than the real one.
+
+### Tomb of King Tongmyong (rank 1498)
+
+* This one tomb stands for the 63 in the World Heritage listing. Its wall paintings are left out, and so is the temple beside it.
+* The statues' number and places are guesses.
+
+### Namdaemun, Kaesong (rank 1499)
+
+* This gate stands for the twelve monuments in the World Heritage listing.
+* The bell came here after 1563. It is drawn from the start.
+* The year when the walls beside the gate went isn't known. They are drawn until 1929.
+
+### Kuryong Falls, Mount Kumgang (rank 1500)
+
+* The falls slide down a groove in the rock in the real place. They are drawn a little clear of it.
+* The pavilion's year, 1961, wasn't confirmed by a source.
+* The mountains around are lower and rounder than the real ones.
+
+### Erdene Zuu and Karakorum (rank 1501)
+
+* Most of the palace is a guess. William of Rubruck gives the plan inside, and digs gave some of the tiles.
+* Where the palace stood is argued over. It is drawn inside the monastery's wall, as the newest digs suggest. The city itself is left out.
+* The wall of stupas took from 1734 to 1806. It is drawn as finished at 1776.
+* The small temples' places are guesses, except for those that still stand.
+
+### Deer Stones, Uushigiin Ovor (rank 1502)
+
+* Only the tallest and the shortest stones' heights are known here. The others are guesses.
+* The carvings are much simpler than the real ones, and most stones have more deer.
+* Three other sites in the listing are left out.
+
+### Threshold Pass, Burkhan Khaldun (rank 1503)
+
+* The mountain's top may only be climbed by the men who worship there, so the game shows the pass where visitors stop.
+* The first heap's year is a guess.
+
+### Xiongnu Tomb, Gol Mod II (rank 1504)
+
+* The platform's height is a guess, and so are the small graves' places on their curve.

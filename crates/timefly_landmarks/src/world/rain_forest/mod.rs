@@ -140,7 +140,7 @@ impl Site<'_> {
     }
 
     /// A boulder `r` across its half, sunk a little in the ground at `lo`.
-    fn boulder(&mut self, c: Colour, p: Vec2, lo: f32, r: f32) {
+    pub(in crate::world) fn boulder(&mut self, c: Colour, p: Vec2, lo: f32, r: f32) {
         let n = self.steps(8, 6, 4);
         self.post(
             c,

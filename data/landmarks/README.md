@@ -1200,3 +1200,9 @@ main hall, the north gate of Hwaseong, the command post of Namhansanseong, the p
 Taejo, Haeinsa's library of printing blocks, the wooden pagoda of Beopjusa, the school of Byeongsan, a house in Hahoe,
 the dolmen of Bugeun-ri and the Gaya tombs of Jisan-dong. The models are in
 [`world/korea/`](../../crates/timefly_landmarks/src/world/korea/mod.rs).
+
+**Northern Korea and Mongolia (ranks 1498 to 1504)** is the twenty-sixth group: the tomb of King Tongmyong, Kaesong's south
+gate, the Kuryong Falls, the monastery of Erdene Zuu on the site of Karakorum's palace, the deer stones of Uushigiin Ovor,
+the ovoos of the Threshold Pass and a Xiongnu tomb at Gol Mod II. The models are in
+[`world/korea/`](../../crates/timefly_landmarks/src/world/korea/mod.rs) and
+[`world/steppe/`](../../crates/timefly_landmarks/src/world/steppe/mod.rs).
