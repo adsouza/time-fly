@@ -29,11 +29,10 @@ import shutil
 import struct
 import sys
 
-# The HYDE 3.3 steps baked: D6's 33 less 2000 CE, plus 1850 CE. (Without 2000 the 1991 stop reads
-# 56% of the way from 1950 to 2023, a straight line where HYDE has a step of its own; 1800 and 1850 CE
-# for the 1857 stop, 1200-1400 CE for the medieval stops, 1700 CE for the 1655 stop, 2026-12-22;
-# ruling R21). tools/bake/tests/test_stage_landuse.py ties them to the committed bake.
-SHIPPED_STEPS = 33
+# The HYDE 3.3 steps baked (ruling R21): D6's 33 with 1990 CE, a year from the 1991 stop, in place of
+# 2000, plus 1850 CE. (1800 and 1850 CE are for the 1857 stop, 1200-1400 CE for the medieval stops,
+# 1700 CE for the 1655 stop.) tools/bake/tests/test_stage_landuse.py ties them to the committed bake.
+SHIPPED_STEPS = 34
 CHANNELS = ["density", "cropland", "grazing", "built"]
 CELLS_PER_DEG = 4
 GRID_HEADER = struct.Struct("<8sBBBBIII")

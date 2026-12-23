@@ -84,7 +84,7 @@ def test_fails_on_another_step_count(tmp_path):
     source = fake_bake(tmp_path / "landuse", LABELS)
     out = stage(source, tmp_path / "site" / "landuse")
     assert out.returncode != 0
-    assert "lists 3 steps, expected 33" in out.stderr
+    assert "lists 3 steps, expected 34" in out.stderr
 
 
 def test_fails_on_a_missing_or_altered_step(tmp_path):
@@ -108,15 +108,13 @@ def test_fails_on_a_grid_of_the_wrong_shape(tmp_path):
 
 
 def test_the_committed_bake_stages(tmp_path):
-    """The bake in the repository passes the packaging check, and holds the steps the stops need:
-    all the baker knows but 2000 CE. The 1991 stop would read 1950 and 2000; it reads 1950 and 2023
-    until HYDE's 2000 files (which only a browser can fetch) are baked."""
+    """The bake in the repository passes the packaging check, and holds every step the
+    baker knows."""
     out = stage(SHIPPED, tmp_path / "landuse")
     assert out.returncode == 0, out.stderr
     manifest = json.loads((SHIPPED / "manifest.json").read_text())
     labels = [s["label"] for s in manifest["steps"]]
-    missing = {"2000AD"}
-    assert labels == [s for s in landuse.STEPS if s not in missing]
+    assert labels == landuse.STEPS
 
 
 def test_the_committed_bake_carries_the_kk09_floor():
