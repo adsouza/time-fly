@@ -1,11 +1,11 @@
 //! The settlements apart from the ECS. The building kits: the form meshes ([`meshes`]), the
 //! kit families and their materials ([`kits`]), the finishes a building's walls and roof take
 //! ([`finishes`]) and the kit textures' texels ([`textures`]). The layout of a settlement tile:
-//! its placement a step at a time ([`tiles`]), the surveyed buildings and roads it reads
+//! its placement a step at a time ([`tiles`]), which of its buildings draw ([`ranking`]),
+//! the surveyed buildings and roads it reads
 //! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
 //! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
-//! mapped roofs it paints ([`mapped_roofs`]); how far all of it reaches ([`reach`]); and which
-//! of its buildings draw ([`ranking`]).
+//! mapped roofs it paints ([`mapped_roofs`]); and how far all of it reaches ([`reach`]).
 //!
 //! Pure builders and decisions over the core's settlement layouts: no systems, resources or
 //! entities. The shell's `settlement` module streams the tiles, loads the survey packs and
