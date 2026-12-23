@@ -1064,3 +1064,9 @@ of Hadrian's Villa, the Villa Romana del Casale, Cerveteri, Aquileia, three buil
 Montessu and Santa Sofia at Benevento. The models are in
 [`world/italy/`](../../crates/timefly_landmarks/src/world/italy/mod.rs). `mod.rs` adds `Church`, a church
 with a high nave between two aisles, and `apse` for its round end.
+
+**The Romans in the west and the Balkans (ranks 1311 to 1324)** is the ninth group: the theatre of Orange, the
+Maison Carrée, Diocletian's Palace, Gamzigrad, Pécs, two buildings of Butrint, two of Chersonese, Las Médulas,
+Sarmizegetusa Regia, the tombs of Kazanlak and Sveshtari and the Madara Rider. The models are in
+[`world/romans/`](../../crates/timefly_landmarks/src/world/romans/mod.rs). Split, Gamzigrad and Sarmizegetusa
+draw the surveyed outlines kept in [`sites/roman-provinces.json`](sites/roman-provinces.json).

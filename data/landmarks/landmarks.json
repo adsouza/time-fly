@@ -112677,6 +112677,1112 @@
           ]
         }
       ]
+    },
+    {
+      "id": "orange-theatre",
+      "outside_city": true,
+      "rank": 1311,
+      "group": "orange-theatre",
+      "name": "Roman Theatre of Orange",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        44.135719,
+        4.808869
+      ],
+      "yaw_deg": 346,
+      "footprint": {
+        "rect": [
+          78,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          44.134731,
+          4.808431
+        ],
+        "rect": [
+          120,
+          120
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 20,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "orange-theatre",
+            "phase": "whole"
+          },
+          "caption": "seats for thousands before a wall with an emperor's statue",
+          "top_m": 40.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_of_Orange (built early in the first century; closed in 391 and probably sacked in 412; 5,800 to 7,300 seats; the wall 103 m long and 37 m high; the new stage roof)",
+            "https://www.worldhistory.org/article/943/ (the theatre at Orange, its stage wall, the houses inside it and its restoring in the 19th century)",
+            "https://whc.unesco.org/en/list/163/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a reign; the sails over the seats"
+          ]
+        },
+        {
+          "from": 412,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "orange-theatre",
+            "phase": "burnt"
+          },
+          "caption": "a burnt stage, after the Goths had come",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_of_Orange (built early in the first century; closed in 391 and probably sacked in 412; 5,800 to 7,300 seats; the wall 103 m long and 37 m high; the new stage roof)",
+            "https://www.worldhistory.org/article/943/ (the theatre at Orange, its stage wall, the houses inside it and its restoring in the 19th century)",
+            "Builder's estimates: how much of the columns fell then"
+          ]
+        },
+        {
+          "from": 1562,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "orange-theatre",
+            "phase": "houses"
+          },
+          "caption": "a street of houses built inside the theatre, for safety",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_of_Orange (built early in the first century; closed in 391 and probably sacked in 412; 5,800 to 7,300 seats; the wall 103 m long and 37 m high; the new stage roof)",
+            "https://www.worldhistory.org/article/943/ (the theatre at Orange, its stage wall, the houses inside it and its restoring in the 19th century)",
+            "Builder's estimates: the houses' number and places"
+          ]
+        },
+        {
+          "from": 1869,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "orange-theatre",
+            "phase": "restored"
+          },
+          "caption": "the houses gone, the seats mended, and plays again",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_of_Orange (built early in the first century; closed in 391 and probably sacked in 412; 5,800 to 7,300 seats; the wall 103 m long and 37 m high; the new stage roof)",
+            "https://www.worldhistory.org/article/943/ (the theatre at Orange, its stage wall, the houses inside it and its restoring in the 19th century)",
+            "https://whc.unesco.org/en/list/163/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how far the seats were mended by each year"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "orange-theatre",
+            "phase": "roof"
+          },
+          "caption": "a roof of glass over the old stage",
+          "top_m": 37.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Roman_Theatre_of_Orange (built early in the first century; closed in 391 and probably sacked in 412; 5,800 to 7,300 seats; the wall 103 m long and 37 m high; the new stage roof)",
+            "https://whc.unesco.org/en/list/163/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, the roof's shape and its beams"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maison-carree",
+      "outside_city": true,
+      "rank": 1312,
+      "group": "maison-carree",
+      "name": "Maison Carrée, Nîmes",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        43.838191,
+        4.356132
+      ],
+      "yaw_deg": 348,
+      "footprint": {
+        "rect": [
+          34,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 5,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "maison-carree",
+            "phase": "temple"
+          },
+          "caption": "a temple for two young princes who died too soon",
+          "top_m": 17.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maison_carr%C3%A9e (26.42 m by 13.54 m on a podium of 2.85 m; six columns at each end; the door of 1824; the roof and the square of 1988 to 1992)",
+            "https://whc.unesco.org/en/list/1569/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span"
+          ]
+        },
+        {
+          "from": 1015,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "maison-carree",
+            "phase": "house"
+          },
+          "caption": "a temple with its porch walled up, for the town's consuls to meet in",
+          "top_m": 17.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maison_carr%C3%A9e (26.42 m by 13.54 m on a podium of 2.85 m; six columns at each end; the door of 1824; the roof and the square of 1988 to 1992)",
+            "https://www.techno-science.net/glossaire-definition/Maison-Carree.html (the consuls' house from the 11th century to the 16th; then a dwelling, stables and a church; a museum from 1823)",
+            "Builder's estimates: the year in a century; the walls and windows between the columns"
+          ]
+        },
+        {
+          "from": 1824,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "maison-carree",
+            "phase": "temple"
+          },
+          "caption": "the walls taken away, and a museum inside",
+          "top_m": 17.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maison_carr%C3%A9e (26.42 m by 13.54 m on a podium of 2.85 m; six columns at each end; the door of 1824; the roof and the square of 1988 to 1992)",
+            "https://www.techno-science.net/glossaire-definition/Maison-Carree.html (the consuls' house from the 11th century to the 16th; then a dwelling, stables and a church; a museum from 1823)",
+            "https://whc.unesco.org/en/list/1569/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the porch was cleared"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diocletians-palace",
+      "outside_city": true,
+      "rank": 1313,
+      "group": "diocletians-palace",
+      "name": "Diocletian's Palace, Split",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        43.508372,
+        16.440198
+      ],
+      "yaw_deg": 22.5,
+      "footprint": {
+        "rect": [
+          204,
+          178
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 305,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "diocletians-palace",
+            "phase": "palace"
+          },
+          "caption": "a palace like a fort, where an emperor grew cabbages",
+          "top_m": 27.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Diocletian%27s_Palace (built for 305; the townsfolk of Salona inside from the seventh century)",
+            "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius (the emperor's tomb of 305 with 24 columns; the bell tower, 57 m, from the 12th century to the 16th and rebuilt in 1908)",
+            "https://whc.unesco.org/en/list/97/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the heights and the roofs; the rooms by the sea, drawn plain"
+          ]
+        },
+        {
+          "from": 640,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "diocletians-palace",
+            "phase": "town"
+          },
+          "caption": "a whole town squeezed inside an emperor's walls",
+          "top_m": 27.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Diocletian%27s_Palace (built for 305; the townsfolk of Salona inside from the seventh century)",
+            "https://whc.unesco.org/en/list/97/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the houses, which are today's outlines"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "diocletians-palace",
+            "phase": "bells"
+          },
+          "caption": "the emperor's tomb turned into a church, with a tall bell tower",
+          "top_m": 57.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius (the emperor's tomb of 305 with 24 columns; the bell tower, 57 m, from the 12th century to the 16th and rebuilt in 1908)",
+            "https://whc.unesco.org/en/list/97/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a century; the tower is drawn as it was rebuilt in 1908"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gamzigrad-romuliana",
+      "outside_city": true,
+      "rank": 1314,
+      "group": "gamzigrad-romuliana",
+      "name": "Felix Romuliana, Gamzigrad",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        43.899296,
+        22.186142
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          278,
+          298
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 306,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gamzigrad-romuliana",
+            "phase": "palace"
+          },
+          "caption": "a palace behind twenty towers, named for an emperor's mother",
+          "top_m": 24.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/felix-romuliana/ (Felix Romuliana: begun in 298; the Huns in 441; the later churches; left about 615; the digs from 1953)",
+            "https://whc.unesco.org/en/list/1253/ (and its nomination: two walls, one inside the other, and the towers)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the towers' height and every roof"
+          ]
+        },
+        {
+          "from": 510,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gamzigrad-romuliana",
+            "phase": "church"
+          },
+          "caption": "a church among the emperor's fallen rooms",
+          "top_m": 24.8,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/felix-romuliana/ (Felix Romuliana: begun in 298; the Huns in 441; the later churches; left about 615; the digs from 1953)",
+            "https://whc.unesco.org/en/list/1253/ (and its nomination: two walls, one inside the other, and the towers)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a century; the church's height; which towers stood"
+          ]
+        },
+        {
+          "from": 615,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "gamzigrad-romuliana",
+            "phase": "wild"
+          },
+          "caption": "broken towers with nobody left inside",
+          "top_m": 9.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/felix-romuliana/ (Felix Romuliana: begun in 298; the Huns in 441; the later churches; left about 615; the digs from 1953)",
+            "Builder's estimates: how much stood, and the bushes' places"
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "gamzigrad-romuliana",
+            "phase": "now"
+          },
+          "caption": "the palace's walls and floors dug out again",
+          "top_m": 9.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/sites/felix-romuliana/ (Felix Romuliana: begun in 298; the Huns in 441; the later churches; left about 615; the digs from 1953)",
+            "https://whc.unesco.org/en/list/1253/ (and its nomination: two walls, one inside the other, and the towers)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pecs-cella-septichora",
+      "outside_city": true,
+      "rank": 1315,
+      "group": "pecs-cella-septichora",
+      "name": "Cella Septichora, Pécs",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        46.077827,
+        18.224456
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          30,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 385,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "pecs-cella-septichora",
+            "phase": "walls"
+          },
+          "caption": "a burial church with seven round ends, never finished",
+          "top_m": 2.1,
+          "sources": [
+            "https://imperiumromanum.pl/ (the Cella Septichora: seven apses, 22.80 m by 17.35 m, of about 400 and never finished; found in 1938 and 1939)",
+            "https://archeologia.hu/content/archeologia/339/buzas-toth-septichora.pdf (Buzás and Tóth on the septichora: its walls, 1.10 to 1.25 m thick, never went higher)",
+            "https://whc.unesco.org/en/list/853/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span"
+          ]
+        },
+        {
+          "from": 450,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "pecs-cella-septichora",
+            "phase": "walls"
+          },
+          "caption": "the unfinished walls buried and forgotten",
+          "sources": [
+            "https://imperiumromanum.pl/ (the Cella Septichora: seven apses, 22.80 m by 17.35 m, of about 400 and never finished; found in 1938 and 1939)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pecs-cella-septichora",
+            "phase": "now"
+          },
+          "caption": "old walls under a floor of glass",
+          "top_m": 3.6,
+          "sources": [
+            "https://imperiumromanum.pl/ (the Cella Septichora: seven apses, 22.80 m by 17.35 m, of about 400 and never finished; found in 1938 and 1939)",
+            "https://epiteszet.nemzeti-szalon.hu/ (the visitor centre of 2007 and its glass ceiling)",
+            "https://whc.unesco.org/en/list/853/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the glass's height over the walls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "butrint-theatre",
+      "outside_city": true,
+      "rank": 1316,
+      "group": "butrint-theatre",
+      "name": "Theatre of Butrint",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.745558,
+        20.020445
+      ],
+      "yaw_deg": 159,
+      "footprint": {
+        "rect": [
+          44,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          39.74511,
+          20.021165
+        ],
+        "rect": [
+          510,
+          480
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "butrint-theatre",
+            "phase": "greek"
+          },
+          "caption": "a small theatre beside a healing god's temple",
+          "top_m": 5.0,
+          "sources": [
+            "https://site.unibo.it/butrint/en/atlas-and-history/theatre (Butrint's theatre: the third century BCE; the Roman stage building; found in 1928; the water on its floor)",
+            "https://whc.unesco.org/en/list/570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a century; the wooden stage's shape"
+          ]
+        },
+        {
+          "from": 150,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "butrint-theatre",
+            "phase": "roman"
+          },
+          "caption": "a tall new stage wall, with statues in its niches",
+          "top_m": 9.7,
+          "sources": [
+            "https://site.unibo.it/butrint/en/atlas-and-history/theatre (Butrint's theatre: the third century BCE; the Roman stage building; found in 1928; the water on its floor)",
+            "https://whc.unesco.org/en/list/570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the wall's height"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "butrint-theatre",
+            "phase": "buried"
+          },
+          "caption": "a theatre sinking under mud",
+          "top_m": 6.6,
+          "sources": [
+            "https://site.unibo.it/butrint/en/atlas-and-history/theatre (Butrint's theatre: the third century BCE; the Roman stage building; found in 1928; the water on its floor)",
+            "Builder's estimates: the year; how much was buried"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "butrint-theatre",
+            "phase": "now"
+          },
+          "caption": "seats dug out of the mud, with water on the floor",
+          "top_m": 6.6,
+          "sources": [
+            "https://site.unibo.it/butrint/en/atlas-and-history/theatre (Butrint's theatre: the third century BCE; the Roman stage building; found in 1928; the water on its floor)",
+            "https://whc.unesco.org/en/list/570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the water's depth, which changes with the season"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "butrint-baptistery",
+      "outside_city": true,
+      "rank": 1317,
+      "group": "butrint-baptistery",
+      "name": "Baptistery of Butrint",
+      "category": "religious sites",
+      "anchor": [
+        39.745537,
+        20.022855
+      ],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [
+          16,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "butrint-baptistery",
+            "phase": "church"
+          },
+          "caption": "a round room with animals in little stones on its floor",
+          "top_m": 10.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baptistery_of_Butrint (14.5 m across; two rings of eight granite columns; the sixth century; found in 1928)",
+            "https://whc.unesco.org/en/list/570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a century; the roof and the walls' height; which way the door looks"
+          ]
+        },
+        {
+          "from": 850,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "butrint-baptistery",
+            "phase": "ruin"
+          },
+          "caption": "columns standing in a ring, with no roof",
+          "top_m": 4.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baptistery_of_Butrint (14.5 m across; two rings of eight granite columns; the sixth century; found in 1928)",
+            "Builder's estimates: the year; which columns stood"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "butrint-baptistery",
+            "phase": "now"
+          },
+          "caption": "a ring of columns dug out, its floor kept under sand",
+          "top_m": 4.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Baptistery_of_Butrint (14.5 m across; two rings of eight granite columns; the sixth century; found in 1928)",
+            "https://whc.unesco.org/en/list/570/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: each column's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chersonese-1935-basilica",
+      "outside_city": true,
+      "rank": 1318,
+      "group": "chersonese-1935-basilica",
+      "name": "The 1935 Basilica, Chersonese",
+      "category": "religious sites",
+      "anchor": [
+        44.61356,
+        33.49335
+      ],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [
+          36,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chersonese-1935-basilica",
+            "phase": "church"
+          },
+          "caption": "a church on the sea's edge, with columns of white marble",
+          "top_m": 12.6,
+          "sources": [
+            "https://weekend.rambler.ru/read/55373499-drevnosti-hersonesa-bazilika-1935-goda/ (the basilica of 1935 at Chersonese: 32.5 m by 18.5 m, two rows of six columns, of the late sixth or early seventh century; ruined in the ninth or tenth; dug in 1935 and 1936)",
+            "https://whc.unesco.org/en/list/1411/",
+            "Builder's estimates: the year in a span; its place to within about 20 m; its bearing and every height"
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chersonese-1935-basilica",
+            "phase": "ruin"
+          },
+          "caption": "fallen columns above the sea",
+          "top_m": 2.6,
+          "sources": [
+            "https://weekend.rambler.ru/read/55373499-drevnosti-hersonesa-bazilika-1935-goda/ (the basilica of 1935 at Chersonese: 32.5 m by 18.5 m, two rows of six columns, of the late sixth or early seventh century; ruined in the ninth or tenth; dug in 1935 and 1936)",
+            "Builder's estimates: the year in a span; which columns stood"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "chersonese-1935-basilica",
+            "phase": "now"
+          },
+          "caption": "columns put up again, with only the sky for a roof",
+          "top_m": 5.1,
+          "sources": [
+            "https://weekend.rambler.ru/read/55373499-drevnosti-hersonesa-bazilika-1935-goda/ (the basilica of 1935 at Chersonese: 32.5 m by 18.5 m, two rows of six columns, of the late sixth or early seventh century; ruined in the ninth or tenth; dug in 1935 and 1936)",
+            "https://whc.unesco.org/en/list/1411/",
+            "Builder's estimates: the year the columns were raised; their number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chersonese-st-vladimir",
+      "outside_city": true,
+      "rank": 1319,
+      "group": "chersonese-st-vladimir",
+      "name": "St Vladimir's Cathedral, Chersonese",
+      "category": "religious sites",
+      "anchor": [
+        44.612107,
+        33.493309
+      ],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [
+          42,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1891,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chersonese-st-vladimir",
+            "phase": "church"
+          },
+          "caption": "a great church where a prince is said to have been baptised",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chersonesus_Cathedral (St Vladimir's: 36 m high; built from 1850 to 1876; hallowed in 1891; wrecked in the Second World War; put up again by 2004)",
+            "https://whc.unesco.org/en/list/1411/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: each part's height"
+          ]
+        },
+        {
+          "from": 1944,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "chersonese-st-vladimir",
+            "phase": "ruin"
+          },
+          "caption": "a church with its dome and roof blown in",
+          "top_m": 23.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chersonesus_Cathedral (St Vladimir's: 36 m high; built from 1850 to 1876; hallowed in 1891; wrecked in the Second World War; put up again by 2004)",
+            "Builder's estimates: the year; how much of the walls stood"
+          ]
+        },
+        {
+          "from": 2004,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "chersonese-st-vladimir",
+            "phase": "church"
+          },
+          "caption": "the great church put up again, with a golden dome",
+          "top_m": 36.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chersonesus_Cathedral (St Vladimir's: 36 m high; built from 1850 to 1876; hallowed in 1891; wrecked in the Second World War; put up again by 2004)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: each part's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "las-medulas",
+      "outside_city": true,
+      "rank": 1320,
+      "group": "las-medulas",
+      "name": "Las Médulas",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        42.460305,
+        -6.759748
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          342,
+          394
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "las-medulas",
+            "phase": "washed"
+          },
+          "caption": "a hill washed away with water, to get the gold out",
+          "top_m": 43.0,
+          "sources": [
+            "https://www.emgs.org.uk/uploads/1/4/9/1/149143154/mg19_2_2017_108_holidaygeol_waltham_las_medulas_gold_mines_spain_1.pdf (Waltham on Las Medulas: the hill brought down by water let into tunnels; pillars up to 30 m; galleries up to 20 m)",
+            "https://whc.unesco.org/en/list/803/ (gold washed out by water from the first century to the early third)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the hill before it is not drawn; every cliff's shape"
+          ]
+        },
+        {
+          "from": 640,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "las-medulas",
+            "phase": "now"
+          },
+          "caption": "red towers of earth, with chestnut trees between them",
+          "top_m": 43.0,
+          "sources": [
+            "https://www.emgs.org.uk/uploads/1/4/9/1/149143154/mg19_2_2017_108_holidaygeol_waltham_las_medulas_gold_mines_spain_1.pdf (Waltham on Las Medulas: the hill brought down by water let into tunnels; pillars up to 30 m; galleries up to 20 m)",
+            "https://whc.unesco.org/en/list/803/ (gold washed out by water from the first century to the early third)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the trees grew back; the trees' places"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sarmizegetusa-regia",
+      "outside_city": true,
+      "rank": 1321,
+      "group": "sarmizegetusa-regia",
+      "name": "Sarmizegetusa Regia",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        45.622553,
+        23.310377
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          158,
+          124
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          45.62192,
+          23.309544
+        ],
+        "rect": [
+          480,
+          420
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -50,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sarmizegetusa-regia",
+            "phase": "holy"
+          },
+          "caption": "temples of wooden pillars on a mountain, and a sun of stone",
+          "top_m": 17.2,
+          "sources": [
+            "https://dacica.ro/aurora/templul-mare-circular-sarmizegetusa-regia/ (the great round temple: 29.40 m across; 104 blocks; thirty groups of six posts and one; 84 wooden posts; an oval of 34; the works of 1980)",
+            "https://en.wikipedia.org/wiki/Sarmizegetusa_Regia (the small round temple: 12.5 m across, 114 pillars)",
+            "https://whc.unesco.org/en/list/906/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a century; every roof and pillar's height"
+          ]
+        },
+        {
+          "from": 106,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sarmizegetusa-regia",
+            "phase": "ruin"
+          },
+          "caption": "broken pillars in the forest, after the Romans came",
+          "top_m": 15.9,
+          "sources": [
+            "https://dacica.ro/aurora/templul-mare-circular-sarmizegetusa-regia/ (the great round temple: 29.40 m across; 104 blocks; thirty groups of six posts and one; 84 wooden posts; an oval of 34; the works of 1980)",
+            "https://en.wikipedia.org/wiki/Sarmizegetusa_Regia (the small round temple: 12.5 m across, 114 pillars)",
+            "https://whc.unesco.org/en/list/906/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which stones stood; the posts put up in 1980 are drawn from the start"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kazanlak-tomb",
+      "outside_city": true,
+      "rank": 1322,
+      "group": "kazanlak-tomb",
+      "name": "Thracian Tomb of Kazanlak",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        42.625731,
+        25.399166
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          42,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -310,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kazanlak-tomb",
+            "phase": "tomb"
+          },
+          "caption": "a little round room under a mound, painted with a feast",
+          "top_m": 7.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=196828 (the Kazanlak tomb: found in 1944; a shelter in 1946; the building of 1960)",
+            "https://whc.unesco.org/en/list/44/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the mound's height and which way the door looks; the paintings are plain bands"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kazanlak-tomb",
+            "phase": "house"
+          },
+          "caption": "the painted room kept safe inside a building",
+          "top_m": 6.9,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=196828 (the Kazanlak tomb: found in 1944; a shelter in 1946; the building of 1960)",
+            "https://whc.unesco.org/en/list/44/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the building's height and doors; a copy for visitors stands near by"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sveshtari-tomb",
+      "outside_city": true,
+      "rank": 1323,
+      "group": "sveshtari-tomb",
+      "name": "Thracian Tomb of Sveshtari",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        43.744964,
+        26.766301
+      ],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [
+          68,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -280,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sveshtari-tomb",
+            "phase": "tomb"
+          },
+          "caption": "a king's tomb, held up by ten stone women with painted dresses",
+          "top_m": 11.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=202730 (the Sveshtari tomb: three square vaulted rooms; ten carved women 1.20 m high; the early third century BCE; found in 1982)",
+            "https://whc.unesco.org/en/list/359/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the women's places along each wall"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sveshtari-tomb",
+            "phase": "now"
+          },
+          "caption": "the mound opened, and the stone women still holding the roof",
+          "top_m": 11.0,
+          "sources": [
+            "https://www.ancient-history-sites.com/?p=202730 (the Sveshtari tomb: three square vaulted rooms; ten carved women 1.20 m high; the early third century BCE; found in 1982)",
+            "https://whc.unesco.org/en/list/359/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the way in, drawn as the old one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "madara-rider",
+      "outside_city": true,
+      "rank": 1324,
+      "group": "madara-rider",
+      "name": "Madara Rider",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        43.2775,
+        27.1189
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          120,
+          236
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 705,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madara-rider",
+            "phase": "carved"
+          },
+          "caption": "a khan on his horse, cut into a cliff with his dog and a lion",
+          "top_m": 100.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Madara_Rider (cut early in the eighth century, 23 m up a cliff of about 100 m; a horseman, a lion and a dog; the digs below it from 1924)",
+            "https://whc.unesco.org/en/list/43/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year in a span; the cliff's shape; the figures' depth"
+          ]
+        },
+        {
+          "from": 1924,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "madara-rider",
+            "phase": "now"
+          },
+          "caption": "an old rider worn by rain, still galloping over the plain",
+          "top_m": 100.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Madara_Rider (cut early in the eighth century, 23 m up a cliff of about 100 m; a horseman, a lion and a dog; the digs below it from 1924)",
+            "https://whc.unesco.org/en/list/43/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the platform below it"
+          ]
+        }
+      ]
     }
   ]
 }
