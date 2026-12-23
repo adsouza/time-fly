@@ -445,6 +445,7 @@ fn a_snapshot_change_hold_shows_the_new_age() {
     app.insert_resource(FakeJob {
         after: 40,
         ground_m: 900.0,
+        water_m: None,
         pending: None,
     })
     .add_systems(Update, fake_job.in_set(crate::region::RegionSystems));
@@ -486,6 +487,7 @@ fn a_dive_hold_shows_the_line_in_place_of_the_caption() {
     app.insert_resource(FakeJob {
         after: 40,
         ground_m: 500.0,
+        water_m: None,
         pending: None,
     });
     app.world_mut().resource_mut::<GlobeFlightState>().0 = GlobeFlight {
@@ -2446,6 +2448,7 @@ fn a_slider_change_during_a_dive_waits_for_flying() {
     app.insert_resource(FakeJob {
         after: 5,
         ground_m: 500.0,
+        water_m: None,
         pending: None,
     })
     .add_systems(Update, fake_job.in_set(crate::region::RegionSystems));
@@ -2555,6 +2558,7 @@ fn the_snapshot_change_uses_the_cloud() {
         app.insert_resource(FakeJob {
             after,
             ground_m: 900.0,
+            water_m: None,
             pending: None,
         })
         .add_systems(Update, fake_job.in_set(crate::region::RegionSystems));
@@ -2607,6 +2611,8 @@ fn the_snapshot_change_uses_the_cloud() {
 struct FakeJob {
     after: u32,
     ground_m: f32,
+    /// The level of the water over it, if any.
+    water_m: Option<f32>,
     pending: Option<(RegionRequested, u32)>,
 }
 
@@ -2628,7 +2634,7 @@ fn fake_job(
         job.pending = Some((r, job.after));
         next.set(RegionState::Generating);
     }
-    let ground = job.ground_m;
+    let (ground, water) = (job.ground_m, job.water_m);
     let Some((r, left)) = job.pending.as_mut() else {
         return;
     };
@@ -2636,7 +2642,11 @@ fn fake_job(
         *left -= 1;
         return;
     }
-    let g = grid(r.era_dir, r.snapshot, ground);
+    let mut g = grid(r.era_dir, r.snapshot, ground);
+    if let (Some(level), Some(g)) = (water, Arc::get_mut(&mut g)) {
+        g.inner.water_level_m_mut().fill(level);
+        g.apron.water_level_m_mut().fill(level);
+    }
     commands.insert_resource(ActiveRegion {
         grid: g.clone(),
         frame: RegionFrame {
@@ -2711,6 +2721,7 @@ fn the_camera_clears_the_terrain_shown_through_a_snapshot_change() {
             .insert_resource(FakeJob {
                 after,
                 ground_m: 288.0 + 1_862.0,
+                water_m: None,
                 pending: None,
             })
             .init_resource::<Clearance>()
@@ -2842,6 +2853,7 @@ fn a_snapshot_change_replaces_the_fields_under_the_opaque_cloud() {
             .insert_resource(FakeJob {
                 after,
                 ground_m: 2_150.0,
+                water_m: None,
                 pending: None,
             })
             .init_resource::<FieldFrames>()
@@ -2950,6 +2962,7 @@ fn worlds_app() -> App {
         .insert_resource(FakeJob {
             after: 3,
             ground_m: 500.0,
+            water_m: None,
             pending: None,
         })
         .init_resource::<DrawnFrames>()
@@ -4019,52 +4032,176 @@ fn generation_is_timed_from_its_first_frame() {
     );
 }
 
-/// Under the water another year waits: the nymph comes up first, then the year changes.
-#[test]
-fn a_year_picked_under_the_water_changes_after_the_nymph_comes_up() {
-    use crate::application::dive::DiveState;
-    use timefly_core::flight::dive::Dive;
+/// Travelling through time under the water.
+mod under_water {
+    use std::sync::Arc;
 
-    let mut app = worlds_app();
-    let mut sea = grid(RenderDir(ON_PLATE), YearsBp(0.0), -40.0);
-    {
-        let g = Arc::get_mut(&mut sea).unwrap();
-        g.inner.water_level_m_mut().fill(0.0);
-        g.apron.water_level_m_mut().fill(0.0);
+    use timefly_core::flight::dive::Dive;
+    use timefly_core::hydrology::CubeLattice;
+    use timefly_core::hydrology::same_water::{LakePoint, SameWater};
+
+    use super::*;
+    use crate::application::dive::DiveState;
+
+    fn dive(app: &App) -> DiveState {
+        *app.world().resource::<DiveState>()
     }
-    enter(&mut app, &sea);
-    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, 0.3, 0.0);
-    app.add_systems(
-        Update,
-        (|mut intent: ResMut<FlightIntent>, dive: Res<DiveState>| {
-            if matches!(dive.dive, Dive::Dry { .. }) && dive.on_water {
-                intent.climb_held = -1.0;
+
+    fn flood(grid: &mut RegionGrid, level_m: f32) {
+        grid.inner.water_level_m_mut().fill(level_m);
+        grid.apron.water_level_m_mut().fill(level_m);
+    }
+
+    /// A nymph under water 40 m deep whose surface is at `level_m`; the regions generated after it
+    /// are the same, or dry if not `floods`.
+    fn swimming(level_m: f32, floods: bool) -> App {
+        let mut app = worlds_app();
+        let mut water = grid(RenderDir(ON_PLATE), YearsBp(0.0), level_m - 40.0);
+        flood(Arc::get_mut(&mut water).unwrap(), level_m);
+        {
+            let mut job = app.world_mut().resource_mut::<FakeJob>();
+            job.ground_m = level_m - 40.0;
+            job.water_m = floods.then_some(level_m);
+        }
+        // Water of its own at the present and at 97 and 1,000 years, but not at 500.
+        let lattice = CubeLattice { n: 900 };
+        let stops = [0.0, 97.0, 500.0, 1_000.0].map(YearsBp).to_vec();
+        app.insert_resource(WaterTables {
+            same: Some(Box::leak(Box::new(SameWater {
+                lattice,
+                stops,
+                rivers: Vec::new(),
+                lakes: vec![LakePoint {
+                    node: lattice.nearest(RenderDir(ON_PLATE)),
+                    reservoir: false,
+                    stops: 0b1011,
+                }],
+            }))),
+            sea: None,
+        });
+        enter(&mut app, &water);
+        app.world_mut().resource_mut::<FlyState>().pos_m =
+            DVec3::new(0.0, f64::from(level_m) + 0.3, 0.0);
+        app.add_systems(
+            Update,
+            (|mut intent: ResMut<FlightIntent>, dive: Res<DiveState>| {
+                if matches!(dive.dive, Dive::Dry { .. }) && dive.on_water {
+                    intent.climb_held = -1.0;
+                }
+            })
+            .after(crate::flight_input::FlightInputSystems::Gather)
+            .before(NavigationSystems),
+        );
+        for _ in 0..600 {
+            app.update();
+            if dive(&app).swims() {
+                app.update();
+                return app;
             }
-        })
-        .after(crate::flight_input::FlightInputSystems::Gather)
-        .before(NavigationSystems),
-    );
-    let submerged = |app: &App| app.world().resource::<DiveState>().submerged();
-    for _ in 0..600 {
-        app.update();
-        if matches!(app.world().resource::<DiveState>().dive, Dive::Under { .. }) {
-            break;
         }
+        panic!("never dived");
     }
-    assert!(submerged(&app), "never dived");
-    set_time(&mut app, 10_000.0);
-    let mut frames = 0;
-    while app.world().resource::<DiveState>().holds_navigation() {
-        app.update();
-        assert!(phase(&app).is_flying(), "{:?} in the water", phase(&app));
-        frames += 1;
-        assert!(frames < 600, "never came up");
+
+    fn pick(app: &mut App, years: f64) {
+        app.world_mut().write_message(TimeSelectionRequested {
+            to: YearsBp(years),
+            cause: TimeChangeCause::SliderSnap,
+        });
     }
-    for _ in 0..600 {
-        app.update();
-        if !phase(&app).is_flying() {
-            return;
+
+    /// Runs until the year has changed and the nymph is flying or swimming again.
+    fn travel(app: &mut App, each: impl Fn(&App)) {
+        let mut set_out = false;
+        for _ in 0..900 {
+            app.update();
+            each(app);
+            set_out |= !phase(app).is_flying();
+            if set_out && phase(app).is_flying() {
+                app.update();
+                return;
+            }
         }
+        panic!("the year never changed: {:?}", phase(app));
     }
-    panic!("the year never changed: {:?}", years(&app));
+
+    #[test]
+    fn the_nymph_stays_under_the_sea_through_a_change_of_year() {
+        let mut app = swimming(0.0, true);
+        let depth = dive(&app).water.unwrap().depth_m;
+        pick(&mut app, 66e6);
+        travel(&mut app, |app| {
+            assert!(dive(app).submerged(), "{:?}", phase(app));
+            let froth = dive(app).froth_s().is_some();
+            assert!(froth || app.world().resource::<CloudDensity>().0 == 0.0);
+        });
+        assert_eq!(years(&app), YearsBp(66e6));
+        let now = dive(&app);
+        assert!(now.swims() && now.travel_s.is_none());
+        assert!((now.water.unwrap().depth_m - depth).abs() < 0.2, "{now:?}");
+        assert!(app.world().resource::<FlyState>().pos_m.y < -0.2);
+    }
+
+    #[test]
+    fn a_sea_that_has_gone_leaves_the_fly_in_the_air() {
+        let mut app = swimming(0.0, false);
+        pick(&mut app, 10_000.0);
+        travel(&mut app, |_| {});
+        assert_eq!(years(&app), YearsBp(10_000.0));
+        assert_eq!(dive(&app).water, None);
+        assert!(!dive(&app).holds_navigation());
+    }
+
+    #[test]
+    fn a_lake_offers_only_the_years_it_exists_in() {
+        let mut app = swimming(50.0, true);
+        let open = app.world().resource::<OpenYears>().0.clone();
+        assert!(
+            open.open(YearsBp(97.0)) && open.open(YearsBp(1_000.0)),
+            "{open:?}"
+        );
+        for closed in [500.0, 5_000.0, 66e6] {
+            assert!(!open.open(YearsBp(closed)));
+            pick(&mut app, closed);
+            for _ in 0..5 {
+                app.update();
+            }
+            assert_eq!(years(&app), YearsBp(0.0));
+            assert!(phase(&app).is_flying() && dive(&app).swims());
+        }
+        pick(&mut app, 97.0);
+        travel(&mut app, |app| assert!(dive(app).submerged()));
+        assert_eq!(years(&app), YearsBp(97.0));
+        // The key passes the closed stop over.
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.press(OLDER_KEY);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(OLDER_KEY);
+        keys.clear();
+        travel(&mut app, |app| assert!(dive(app).submerged()));
+        assert_eq!(years(&app), YearsBp(1_000.0));
+        assert!(dive(&app).swims());
+    }
+
+    #[test]
+    fn the_nymph_comes_up_before_the_climb_to_the_globe() {
+        let mut app = swimming(0.0, true);
+        app.add_systems(
+            Update,
+            (|mut intent: ResMut<FlightIntent>, mut asked: Local<bool>| {
+                intent.leave = !std::mem::replace(&mut *asked, true);
+            })
+            .after(crate::flight_input::FlightInputSystems::Gather)
+            .before(NavigationSystems),
+        );
+        for _ in 0..600 {
+            app.update();
+            if matches!(phase(&app), NavPhase::Climbing { .. }) {
+                assert!(!dive(&app).submerged());
+                return;
+            }
+            assert!(phase(&app).is_flying(), "{:?}", phase(&app));
+        }
+        panic!("never climbed");
+    }
 }

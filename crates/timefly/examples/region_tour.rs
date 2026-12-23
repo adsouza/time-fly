@@ -2752,7 +2752,7 @@ fn hold_under(
         return;
     };
     let spec = scene.grid.spec;
-    let has_canals = canals.as_ref().is_some_and(|c| !c.0.is_empty());
+    let has_canals = canals.as_ref().is_some_and(|c| !c.channels.is_empty());
     if found
         .as_ref()
         .is_none_or(|(v, at, canals, _)| *v != *view || *at != spec || *canals != has_canals)

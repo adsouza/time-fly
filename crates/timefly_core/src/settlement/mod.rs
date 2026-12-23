@@ -38,6 +38,7 @@ pub mod coverage;
 pub mod documented;
 pub mod farms;
 pub mod field;
+pub mod friaries;
 pub mod japan;
 pub mod languages;
 pub mod layout;

@@ -62,7 +62,7 @@ fn curated_rivers() -> &'static [TodayRiver] {
 
 /// The courses the eras older than [`HYBRID_UNTIL_BP`] burn: the curated baseline, then
 /// [`small_courses`]. Built once.
-fn historical_rivers() -> &'static [TodayRiver] {
+pub(super) fn historical_rivers() -> &'static [TodayRiver] {
     static BASE: OnceLock<Vec<TodayRiver>> = OnceLock::new();
     BASE.get_or_init(|| {
         let mut all = curated_rivers().to_vec();

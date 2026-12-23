@@ -15,9 +15,10 @@
 //! (`standing.json`, ODbL), joined to it here ([`survivors`]). No source dates the losses, so a
 //! light with none of them near it goes at [`LOST_BY`].
 //!
-//! The game's shore is coarser than the real one, by a few hundred metres at a headland. The
-//! same file says which stations really stand off the shore, and a light that the drawn shore
-//! puts on the wrong side is moved to the nearest place on its own side ([`beside_the_shore`]).
+//! The game's shore is coarser than the real one, by up to 3 km at a headland. A light it would put
+//! on the wrong side of the shore is moved to the nearest place on its own side. The moves are
+//! worked out ahead, in `moved.json`, since landmarks don't reach into hydrology: the
+//! `lighthouse_shores` test finds them, checks the file and rewrites it.
 //!
 //! Like the generic stadiums ([`super::stadiums`]) they are not named landmarks: they don't
 //! caption and carry no rank. A light that a named landmark covers is left to the landmark.
@@ -28,6 +29,7 @@ use super::stadiums::covered_by;
 use super::table::{self, Entry, Footprint, GENERIC_RANK, Ground, GroundKind, Kind, Stage, State};
 use crate::deep_time::CalendarYear;
 use serde::Deserialize;
+use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 /// The landmark group they draw in.
@@ -44,13 +46,6 @@ pub const LOST_BY: i32 = 1960;
 const TOWER_REACH_M: f64 = 200.0;
 /// The same for a light vessel, which has been laid afresh as its shoal moved.
 const VESSEL_REACH_M: f64 = 10_000.0;
-/// The year whose shore the lights are placed by: the survey's last list. They stand at one
-/// place at every stop.
-const SHORE_YEAR: CalendarYear = CalendarYear(1911);
-/// The step (m) in which a place for a light is looked for.
-const SHORE_STEP_M: f64 = 40.0;
-/// How near (m) another light one may be moved.
-const APART_M: f64 = 60.0;
 
 /// A date the survey counts the lights at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -147,18 +142,6 @@ impl Style {
     }
 }
 
-impl Style {
-    /// How far (m) a light is kept from the drawn shore, and how far it may be moved to get
-    /// there. A headland's tower has a yard round it, and follows its headland, which can be drawn
-    /// 3 km short (Portland Bill). A harbour's stands at the water's edge, by its own town.
-    fn shore_m(self) -> (f64, f64) {
-        match self {
-            Style::Harbour => (40.0, 1_000.0),
-            Style::Tower | Style::Lightship => (150.0, 3_500.0),
-        }
-    }
-}
-
 /// One station of the survey.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -208,8 +191,8 @@ pub struct Standing {
     pub version: u32,
     pub licence: String,
     pub sources: Vec<String>,
-    /// The stations, less the lightships, that stand on a rock, a pier or a sandbank off the
-    /// mapped shore. The rest stand on land.
+    /// The stations, less the lightships, that stand on a rock, a pier or a spit off the mapped
+    /// shore. The rest stand on land.
     pub at_sea: Vec<String>,
     pub towers: Vec<Mapped>,
     pub vessels: Vec<Mapped>,
@@ -238,63 +221,25 @@ pub fn survivors(rows: &[Row], today: &Standing) -> Vec<u8> {
     left
 }
 
-/// The place nearest `anchor` where a light of `style` stands clear of the drawn shore on its own
-/// side, by `water`; on an islet too small for that, one that is just on it. Where there is none in
-/// reach (a dock or a river the game doesn't draw, a rock far out), the light keeps its own. It
-/// isn't moved onto one of `others`, the places of the other lights.
-pub fn beside_the_shore(
-    anchor: [f64; 2],
-    style: Style,
-    at_sea: bool,
-    others: &[[f64; 2]],
-    water: impl Fn([f64; 2]) -> bool,
-) -> [f64; 2] {
-    let (clear, reach) = style.shore_m();
-    let fits = |at: [f64; 2], clear: f64| {
-        water(at) == at_sea
-            && (0..8).all(|k| water(off(at, clear, k, 8)) == at_sea)
-            && (at == anchor || others.iter().all(|&o| distance_m(at, o) >= APART_M))
-    };
-    let nearest = |clear: f64| {
-        (0..=(reach / SHORE_STEP_M) as u32)
-            .flat_map(|ring| {
-                // Places about 125 m apart round each ring.
-                let of = if ring == 0 { 1 } else { 8 + 2 * ring };
-                (0..of).map(move |k| off(anchor, f64::from(ring) * SHORE_STEP_M, k, of))
-            })
-            .find(|&at| fits(at, clear))
-    };
-    nearest(clear)
-        .or_else(|| nearest(clear / 4.0))
-        .unwrap_or(anchor)
+/// `data/landmarks/lighthouses/moved.json`: how far the lights that the game's shore would put on
+/// the wrong side are drawn from where they stand.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Moves {
+    pub version: u32,
+    pub licence: String,
+    pub sources: Vec<String>,
+    /// Metres east and north, by station.
+    pub moved: BTreeMap<String, [f64; 2]>,
 }
 
-/// The place `m` metres from `[lat, lon]` on the `k`th of `of` even bearings, from north.
-fn off([lat, lon]: [f64; 2], m: f64, k: u32, of: u32) -> [f64; 2] {
-    let (east, north) = (std::f64::consts::TAU * f64::from(k) / f64::from(of)).sin_cos();
-    let degrees = (m / crate::region::frame::EARTH_RADIUS_M).to_degrees();
+/// The place `east` and `north` metres from `[lat, lon]`.
+pub fn offset([lat, lon]: [f64; 2], [east, north]: [f64; 2]) -> [f64; 2] {
+    let degrees = |m: f64| (m / crate::region::frame::EARTH_RADIUS_M).to_degrees();
     [
-        lat + north * degrees,
-        lon + east * degrees / lat.to_radians().cos(),
+        lat + degrees(north),
+        lon + degrees(east) / lat.to_radians().cos(),
     ]
-}
-
-/// Where each light is drawn: by the game's shore, on the side that `today` puts it.
-fn places(rows: &[Row], today: &Standing) -> Vec<[f64; 2]> {
-    let at_sea: std::collections::HashSet<_> = today.at_sea.iter().collect();
-    let mut places: Vec<_> = rows.iter().map(|r| r.anchor).collect();
-    for (i, r) in rows.iter().enumerate() {
-        let sea = r.style == Style::Lightship || at_sea.contains(&r.id);
-        let others = [&places[..i], &places[i + 1..]].concat();
-        places[i] = beside_the_shore(r.anchor, r.style, sea, &others, drawn_water);
-    }
-    places
-}
-
-/// Whether the game's shore has water at `[lat, lon]`.
-fn drawn_water([lat, lon]: [f64; 2]) -> bool {
-    let dir = crate::geo::geo_to_render(crate::geo::latlon_to_geo(lat, lon));
-    crate::hydrology::coastmask::surveyed_water(dir, SHORE_YEAR)
 }
 
 /// The distance (m) between two `[lat, lon]` points a few kilometres apart.
@@ -483,12 +428,20 @@ pub fn shipped_standing() -> Standing {
     .expect("the shipped lights of today parse")
 }
 
+/// The shipped `moved.json`.
+pub fn shipped_moves() -> Moves {
+    serde_json::from_str(include_str!(
+        "../../../../data/landmarks/lighthouses/moved.json"
+    ))
+    .expect("the moved lights parse")
+}
+
 static SHIPPED: LazyLock<table::Table> = LazyLock::new(|| {
     let (rows, sources) = parse(shipped_text()).expect("the shipped lights validate");
     let today = shipped_standing();
     let left = survivors(&rows, &today);
-    let places = places(&rows, &today);
     let sources = [sources, today.sources].concat();
+    let moved = shipped_moves().moved;
     // A named landmark covers a light by where it really stands, and by where it is drawn.
     let uncovered = |e: &Entry| !covered_by(e, table::shipped());
     table::Table {
@@ -496,10 +449,12 @@ static SHIPPED: LazyLock<table::Table> = LazyLock::new(|| {
         entries: rows
             .iter()
             .zip(left)
-            .zip(places)
-            .map(|((r, left), place)| (entry(r, left, &sources), place))
-            .filter(|(e, _)| uncovered(e))
-            .map(|(e, anchor)| Entry { anchor, ..e })
+            .map(|(r, left)| (r, entry(r, left, &sources)))
+            .filter(|(_, e)| uncovered(e))
+            .map(|(r, e)| Entry {
+                anchor: moved.get(&r.id).map_or(r.anchor, |&m| offset(r.anchor, m)),
+                ..e
+            })
             .filter(uncovered)
             .collect(),
     }

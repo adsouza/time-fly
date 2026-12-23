@@ -166,6 +166,7 @@ fn site_named(
         ice_free_centre: false,
         pleiades_id: None,
         ohm_id: None,
+        friary_town: None,
         names: Vec::new(),
         phases: phases
             .iter()
@@ -6706,3 +6707,5 @@ fn the_dated_defaults_and_the_nearest_region_place_towns() {
     assert_eq!(family(39.57, 2.65), family(39.47, -0.38), "as Valencia's");
     assert_ne!(family(39.57, 2.65), "camps");
 }
+
+mod friaries;

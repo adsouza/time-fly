@@ -555,7 +555,13 @@ impl Plugin for RegionPlugin {
             .add_structured_domain_event(RegionGenerationMetrics::log)
             .add_structured_domain_event(RegionWorkerEvent::log)
             .add_systems(PostUpdate, worker::drain_worker_events)
-            .add_systems(PostUpdate, canals::trace_channels)
+            .add_systems(
+                Update,
+                // A nymph that travels through time is put in the new region's canal at once.
+                canals::trace_channels
+                    .after(RegionSystems)
+                    .before(crate::application::schedule::NavigationSystems),
+            )
             .add_systems(
                 Update,
                 (

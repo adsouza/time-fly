@@ -1472,6 +1472,29 @@ fn landmark_pads_clear_the_paint() {
 }
 
 #[test]
+fn a_pad_in_a_wild_precinct_leaves_no_pale_frame_round_it() {
+    // Las Médulas stood in a frame of cleared grass, as wide as its shoulder, in the dark woods.
+    let spec = RegionSpec::new(
+        geo_to_render(latlon_to_geo(42.4603, -6.7597)),
+        timefly_core::deep_time::YearsBp(0.0),
+        7,
+    );
+    let l = timefly_core::landmarks::for_region(&spec)
+        .into_iter()
+        .find(|l| l.entry.id == "las-medulas")
+        .expect("las-medulas");
+    assert!(l.entry.ground.shoulder_m > 0.0);
+    let half = super::tiles::landmark_clearing(&l).half;
+    let mut got = half.map(f64::from);
+    let mut want = [l.clear_half().x, l.clear_half().y];
+    got.sort_by(f64::total_cmp);
+    want.sort_by(f64::total_cmp);
+    for (g, w) in got.into_iter().zip(want) {
+        assert!((g - w).abs() < 0.01, "{g} against {w}");
+    }
+}
+
+#[test]
 fn bagan_clears_the_paint_round_its_great_temples_only() {
     // A field of monuments clears a square round each large spot (Ananda's fields reached its
     // walls in the 2026-12-10 renders), and none over the ground between.

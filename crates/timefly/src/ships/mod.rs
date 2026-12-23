@@ -306,6 +306,7 @@ fn kit_material(paint: &kits::Paint, sail: bool) -> StandardMaterial {
         },
         // Thin cloth: lit through from the sunny side, so its shaded face isn't black.
         diffuse_transmission: if sail { SAIL_TRANSMISSION } else { 0.0 },
+        alpha_mode: crate::scene::FADES,
         ..default()
     }
 }
@@ -320,6 +321,7 @@ pub(crate) fn load_ship_assets(
         perceptual_roughness: 0.8,
         double_sided: true,
         cull_mode: None,
+        alpha_mode: crate::scene::FADES,
         ..default()
     });
     // One material per distinct paint (and per sail paint), shared by every kit.

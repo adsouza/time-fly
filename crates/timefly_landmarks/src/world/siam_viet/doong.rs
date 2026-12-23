@@ -7,8 +7,8 @@ use crate::sculpt::{carve, melt};
 
 const HALF: Vec2 = Vec2::new(204., 104.);
 const TOP: f32 = 182.;
-const ROCK: Colour = [142, 143, 124];
-const SHADOW: Colour = [108, 111, 94];
+const ROCK: Colour = [116, 128, 88];
+const SHADOW: Colour = [98, 108, 80];
 /// The forest floor, which hangs on wherever the rock is not sheer.
 const FOREST: Colour = [86, 106, 54];
 const DEEP: Colour = [88, 90, 82];

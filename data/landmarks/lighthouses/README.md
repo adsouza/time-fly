@@ -3,11 +3,13 @@
 Two separate databases, each under its source's licence. Neither is covered by the game's AGPL.
 The game loads them as data files and joins them at run time (`timefly_core::landmarks::lighthouses`).
 The [baker](../../../tools/bakers/bake_lighthouses.py) writes both.
+A third small table, `moved.json`, is worked out from them and the game's own shore.
 
 | File | Holds | Source and licence |
 |---|---|---|
 | `lights.json` | 578 lighthouses, harbour lights and lightships, with the number of lights at each date | Oliver Buxton-Dunn, Eduard Alvarez-Palau, Dan Bogart and Leigh Shaw-Taylor (2020), [Historical light aids to navigation 1514–1911](https://reshare.ukdataservice.ac.uk/854522/), UK Data Service, [doi:10.5255/UKDA-SN-854172](https://doi.org/10.5255/UKDA-SN-854172). [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/); this corrected copy is under the same licence |
 | `standing.json` | The lighthouses and light vessels mapped today near those stations, and which stations stand off the mapped shore | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), December 2026; the shore via [Overture Maps](https://overturemaps.org), release 2026-11-18.0. [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| `moved.json` | How far (metres east and north) the game draws a light from its true place, for the lights its own shoreline would put on the wrong side | Worked out by the [`lighthouse_shores` test](../../../crates/timefly_core/tests/lighthouse_shores.rs) from `at_sea` and the game's shore, part of which is © OpenStreetMap contributors. ODbL 1.0 |
 
 **Non-commercial use only** for `lights.json`. Anyone who sells the game must leave that file out.
 
@@ -38,9 +40,12 @@ The [baker](../../../tools/bakers/bake_lighthouses.py) writes both.
   the tip of a headland, or runs seaward of a cliff, so about 200 lights fell on the wrong side of
   it: North Foreland stood in the sea and Beachy Head on dry land. `at_sea` in `standing.json` lists
   the stations that really stand off the shore: on a pier, a spit under 60 m wide or an island under
-  0.5 km². The game moves a light on the wrong side to the nearest place on its own side, at most
+  0.5 km². A light on the wrong side is moved to the nearest place on its own side, at most
   3.5 km for a headland's tower (Portland Bill moves farthest) and 1 km for a harbour's. About
-  twenty stay where they are, mostly in docks and rivers the game doesn't draw.
+  twenty stay where they are, mostly in docks and rivers the game doesn't draw. The moves are in
+  `moved.json`. After a change to the shore or the lights the `lighthouse_shores` test fails until
+  the file is rewritten:
+  `TIMEFLY_WRITE_LIGHTHOUSE_MOVES=1 cargo test -p timefly_core --test lighthouse_shores`.
 
 ## Corrections to the survey
 

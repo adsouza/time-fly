@@ -30,6 +30,7 @@ mod cordoba;
 mod crossings;
 mod damascus;
 mod delhi;
+mod falls;
 mod famous;
 mod florence;
 mod forts;
@@ -63,6 +64,7 @@ mod maya;
 mod medieval;
 mod mexico;
 mod mining;
+mod monastery;
 mod mosques;
 mod mycenae;
 mod nimrud;
@@ -294,6 +296,21 @@ pub(super) fn build(
         id if id.starts_with("crossing-") => crossings::build(&mut s, id, ends)?,
         _ => fallback(&mut s, id, ends)?,
     }
+    Some(s.m)
+}
+
+/// A generic Cistercian abbey ([`monastery`]).
+pub(super) fn abbey(
+    p: &timefly_core::landmarks::params::monuments::Monastery,
+    lod: Lod,
+) -> Option<Model> {
+    let mut s = Site {
+        m: Model::default(),
+        lod,
+        phase: None,
+        founded: false,
+    };
+    monastery::draw(&mut s, p)?;
     Some(s.m)
 }
 

@@ -62,6 +62,7 @@ fn setup(
             double_sided: true,
             cull_mode: None,
             perceptual_roughness: 0.84,
+            alpha_mode: crate::scene::FADES,
             ..default()
         }),
     });
