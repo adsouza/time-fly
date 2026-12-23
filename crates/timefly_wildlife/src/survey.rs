@@ -1,5 +1,5 @@
 //! What a shrub tile's survey places: the decide step of [`super::populate`]. The system
-//! gathers the tile's plants, trunks, settlement field, marked sighting and colony spot into a
+//! gathers the tile's plants, trunks, settlement field, marked sighting, colony spot and haulout into a
 //! [`Survey`]; [`decide`] works out every animal and prop from them alone; the system then
 //! spawns the [`Placement`]s.
 
@@ -28,6 +28,8 @@ pub struct Survey<'a> {
     pub marked: Option<Sighting>,
     /// The penguin colony spot in this tile, if any.
     pub colony: Option<DVec3>,
+    /// The leaders of the walrus haulout's groups in this tile, if any.
+    pub haulout: Vec<DVec3>,
     /// Whether the stop runs the shore and island survey.
     pub survey_shores: bool,
 }
@@ -196,6 +198,9 @@ fn shores(plan: &mut Plan) -> bool {
         }
         return true;
     }
+    if hauled_out(plan) {
+        return true;
+    }
     // A rare animal marked from the air is always waiting at its spot.
     if let Some(m) = s.marked {
         use timefly_core::fauna::{Creature, sightings::Sight};
@@ -240,6 +245,27 @@ fn shores(plan: &mut Plan) -> bool {
         return true;
     }
     false
+}
+
+/// A walrus haulout's groups in the tile, each clear of the others: whether there were any.
+fn hauled_out(plan: &mut Plan) -> bool {
+    let s = plan.s;
+    let kind = modern::BASE + modern::Animal::Walrus as usize;
+    let leaders: Vec<DVec3> = (s.haulout.iter().copied())
+        .filter(|p| !plan.cleared(p.x, p.z))
+        .collect();
+    let mut stood: Vec<_> = leaders.iter().map(|p| p.xz()).collect();
+    for (i, &at) in leaders.iter().enumerate() {
+        let id = herds::mix(s.seed.wrapping_add(i as u32 * 7919));
+        let yaw = (id % 628) as f32 * 0.01;
+        plan.whole(kind, at, yaw, 1., id);
+        for (model, pos, heading, size, id) in (s.habitat).members_among(kind, at, yaw, id, &stood)
+        {
+            stood.push(pos.xz());
+            plan.whole(model, pos, heading, size, id);
+        }
+    }
+    !leaders.is_empty()
 }
 
 /// A living animal in a pose of its own: drinking, draped on a bough, clawing a trunk or

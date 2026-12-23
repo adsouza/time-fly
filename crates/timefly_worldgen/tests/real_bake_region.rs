@@ -5506,6 +5506,73 @@ fn every_penguin_colony_has_a_shore_on_the_real_bake() {
     assert!(missing.is_empty(), "no shore near {missing:?}");
 }
 
+/// Looks for the walrus haulouts `wanted` on today's real terrain, those out of use too, and
+/// returns the names of those with no shore. Each that has one must have room for its herd.
+fn walrus_haulouts_without_a_shore(wanted: impl Fn(&str) -> bool) -> Vec<&'static str> {
+    use timefly_core::fauna::haulouts::{HAULOUT_SEARCH_M, HAULOUTS, Haulout, Herd, hauled_out};
+    use timefly_core::region::REGION_SIZE_M;
+    use timefly_core::terrain::LodSettings;
+    let settings = LodSettings::region();
+    let mut left: Vec<_> = HAULOUTS.iter().filter(|h| wanted(&h.name)).collect();
+    // One row for each place, its largest herd's.
+    left.sort_by(|a, b| a.name.cmp(&b.name).then(b.herd.cmp(&a.herd)));
+    left.dedup_by(|a, b| a.name == b.name);
+    assert!(!left.is_empty());
+    let mut missing = Vec::new();
+    while let Some(&first) = left.first() {
+        // One region serves all the haulouts well inside it.
+        let (grid, frame, _) = climate_region_grid(first.lat, first.lon, 0., None);
+        left.retain(|h| {
+            let inside = REGION_SIZE_M / 2. - HAULOUT_SEARCH_M;
+            let near = frame
+                .dir_to_local(geo_to_render(latlon_to_geo(h.lat, h.lon)))
+                .filter(|(x, z)| x.abs().max(z.abs()) < inside);
+            let Some((x, z)) = near else { return true };
+            let always = Haulout {
+                since_ce: None,
+                until_ce: None,
+                ..(*h).clone()
+            };
+            let Some(found) = hauled_out(&grid, &settings, &always, 12.) else {
+                missing.push(h.name.as_str());
+                return false;
+            };
+            let (spot, groups) = (found.groups[0], found.groups.len());
+            let off = (spot.x - x).hypot(spot.z - z);
+            eprintln!("{}: {groups} groups, {off:.0} m from the chart", h.name);
+            assert!(off <= HAULOUT_SEARCH_M + 1.);
+            assert!(h.herd < Herd::Hundreds || groups >= 3, "{}", h.name);
+            false
+        });
+    }
+    missing
+}
+
+/// Every charted walrus haulout but the islets today's drawn coast lacks finds a shore within
+/// reach on the real terrain.
+#[test]
+#[ignore = "reads the real bake; run in release"]
+fn every_walrus_haulout_has_a_shore_on_the_real_bake() {
+    let mut missing = walrus_haulouts_without_a_shore(|_| true);
+    missing.sort_unstable();
+    assert_eq!(missing, ["Cape Seryy", "Egg Island", "Fairway Rock"]);
+}
+
+/// The best-known walrus haulouts, for every CI run: Bristol Bay, the Bering Strait, both sides of
+/// the Chukchi Sea and Wrangel Island.
+#[test]
+#[ignore = "reads the real bake; run in release"]
+fn the_great_walrus_haulouts_have_shores_on_the_real_bake() {
+    let great = [
+        "Round Island",
+        "Punuk Islands",
+        "Point Lay Barrier Island",
+        "Cape Serdtse-Kamen'",
+        "Cape Blossom",
+    ];
+    assert!(walrus_haulouts_without_a_shore(|name| great.contains(&name)).is_empty());
+}
+
 /// The sea animals sought ahead of the camera in tiles, to be marked from the air, are the same
 /// ones the pool draws when the camera comes near them, and the open sea off Kona holds enough of
 /// them within the marks' reach to find (Tony, 2026-12-09: dashes for sea creatures).

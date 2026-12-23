@@ -8,6 +8,7 @@ crop turns up, rarity, and where on a tile it stands.
 | File | Read by | What it holds |
 |---|---|---|
 | `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
+| `walrus_haulouts.json` | `crates/timefly_core/src/fauna/haulouts.rs` | The beaches where Pacific walruses haul out, from a USGS database ([below](#walrus-haulouts)) |
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
@@ -115,6 +116,33 @@ the Urals [into the Holocene](https://doi.org/10.1038/nature02890). Africa's
 [giant buffalo](https://en.wikipedia.org/wiki/Syncerus_antiquus) died out about 12,000 or as late
 as 4,000 years ago; the game keeps it to 10,000. Bison, moose and northern bald eagles start at
 12,000 years and Iceland's birds at 11,500, when its ice drew back.
+
+## Walrus haulouts
+
+`walrus_haulouts.json` is made by [`bake_walrus_haulouts.py`](../../tools/bakers/bake_walrus_haulouts.py)
+from the USGS [Pacific Walrus Coastal Haulout Database 1852-2016](https://doi.org/10.5066/F7RX994P)
+(Fischbach, Kochnev, Garlich-Miller and Jay 2016; CC0 1.0), 150 haulouts from Kamchatka and Bristol
+Bay to the Beaufort Sea. Correct a row in the script, which keeps the reasons, and not in the table.
+
+- `herd` is the largest herd reported there: `few` (no count, or under ten), `tens`, `hundreds`,
+  `thousands` or `tens_of_thousands`. It sets how many groups of 5 to 12 walruses gather on the
+  shore nearest the charted place (within 12 km), and how many brown dashes mark them from the air.
+  The largest get 28 groups, far fewer animals than were counted.
+- Haulouts are shown from 6,000 years ago: the database notes that walrus
+  hunting at Round Island goes back almost that far (Schaaf 2015). Until then the `walrus` boxes of
+  `animals.json` cover these seas, and the Atlantic's box holds at every date. Showing a haulout
+  through all of that time is an assumption; the records start in 1852.
+- A haulout last reported before the 1990s disappears ten years after the decade of that report
+  (`until_ce`). Some records say more, and their rows carry a `note`: the Pribilof Islands were
+  hunted out by 1805, and great herds gather at Point Lay only since 2007. A haulout with two
+  spells of use has two rows.
+- Left out: places where only single walruses were seen, two artificial islands, and three beaches
+  used only in the autumn of 1978.
+- The game's coast lacks some islets. Three haulouts have no other shore in reach (Cape Seryy, Egg
+  Island and Fairway Rock), so no walruses show there. Two gather on the next shore instead: Walrus
+  Island's herd on St Paul, and Me'eskyn Spit Island's on the coast 9 km away.
+- Walruses use most of these beaches for one season of the year. The game has no seasons and shows
+  them always.
 
 ## Tree mammals
 

@@ -1,5 +1,5 @@
-//! Marks that show rare animals and boats from the air: penguin colonies ([`super::colonies`]),
-//! rare land animals of every era ([`super::sightings`]), the sea's animals
+//! Marks that show rare animals and boats from the air: penguin colonies and walrus haulouts
+//! ([`super::colonies`]), rare land animals of every era ([`super::sightings`]), the sea's animals
 //! ([`super::aquatic`]) and the boats on coasts and sea lanes ([`crate::ships`]).
 //!
 //! Wildlife exists only within a few hundred metres of the camera and draws only within about
@@ -17,6 +17,7 @@ use crate::application::dive::DiveState;
 use crate::scene::{REGION_SUN_DIRECTION, TerrainSun};
 use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose, kits};
 use std::sync::Arc;
+use timefly_core::fauna::haulouts::Herd;
 use timefly_core::maritime::{Water, shipped_vessels};
 use timefly_core::region::grid::RegionGrid;
 
@@ -63,6 +64,17 @@ pub const COLONY: Look = Look {
     near_m: ANIMAL_NEAR_M,
     fade_m: ANIMAL_FADE_M,
 };
+
+/// A walrus haulout: the brown dashes of a wandering group, more and wider spread for a haulout
+/// known for a larger herd.
+pub fn haulout_look(herd: Herd) -> Look {
+    let (dots, floor_m) = [(6, 6.0), (8, 10.0), (11, 15.0), (15, 20.0), (18, 25.0)][herd as usize];
+    Look {
+        dots,
+        floor_m,
+        ..sightings::WALRUSES
+    }
+}
 
 /// How a boat at sea looks from the air, by its index into [`shipped_vessels`]: a dash along its
 /// heading the length and beam of its hull, in the colour that covers most of it seen from
@@ -382,6 +394,10 @@ impl Marked<'_, '_> {
             .iter()
             .map(|&s| Mark::on_land(s, COLONY, 0.0))
             .collect();
+        marks.extend((self.colonies.haulouts.iter()).filter_map(|h| {
+            let spot = *h.groups.first()?;
+            Some(Mark::on_land(spot, haulout_look(h.herd), 0.0))
+        }));
         marks.extend(
             self.sightings
                 .all()
@@ -622,6 +638,18 @@ mod tests {
         // Half faded halfway into the animals' fade, gone where they are whole.
         assert!((at(97.5).1 - 0.5).abs() < 1e-9);
         assert!(at(ANIMAL_NEAR_M - 1.).0.is_empty());
+    }
+
+    #[test]
+    fn larger_haulouts_show_more_dashes() {
+        let looks = Herd::ALL.map(haulout_look);
+        assert!(
+            looks
+                .windows(2)
+                .all(|w| w[0].dots < w[1].dots && w[0].floor_m < w[1].floor_m)
+        );
+        assert!(looks.iter().all(|l| l.dots <= DOTS.len() && l.body.dash()));
+        assert_eq!(looks[0], sightings::WALRUSES);
     }
 
     #[test]

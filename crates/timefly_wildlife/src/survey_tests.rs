@@ -45,6 +45,7 @@ fn survey<'a>(view: &'a Land<'a>, plants: &'a [Plant]) -> Survey<'a> {
         field: None,
         marked: None,
         colony: None,
+        haulout: Vec::new(),
         survey_shores: false,
     }
 }
@@ -102,6 +103,35 @@ fn a_colony_tile_always_has_its_penguins() {
         Placement::Whole { at, .. } | Placement::Dipped { at, .. } =>
             (at.x.abs()).max(at.z.abs()) < 30.,
     }));
+}
+
+#[test]
+fn a_haulouts_groups_crowd_the_tile_without_overlapping() {
+    let bank = ground(YearsBp(0.));
+    let v = bank.land();
+    let mut s = survey(&v, &[]);
+    s.survey_shores = true;
+    s.haulout = vec![
+        DVec3::new(0., 120., 0.),
+        DVec3::new(13., 120., 0.),
+        DVec3::new(-13., 120., 4.),
+    ];
+    let out = decide(&s);
+    let walrus = modern::BASE + Animal::Walrus as usize;
+    let at: Vec<_> = out
+        .iter()
+        .map(|p| match *p {
+            Placement::Whole { kind, at, .. } if kind == walrus => at,
+            _ => panic!("only walruses haul out here: {p:?}"),
+        })
+        .collect();
+    assert!(s.haulout.iter().all(|leader| at.contains(leader)));
+    // More than one group's worth, none on top of another, all in the tile.
+    assert!(at.len() >= 15, "{}", at.len());
+    for (i, a) in at.iter().enumerate() {
+        assert!(at[..i].iter().all(|b| a.distance(*b) > 4.));
+        assert!(a.x.abs().max(a.z.abs()) < 30.);
+    }
 }
 
 #[test]
@@ -209,6 +239,7 @@ mod properties {
                 field: None,
                 marked: None,
                 colony: None,
+        haulout: Vec::new(),
                 survey_shores: false,
             };
             let first = decide(&s);

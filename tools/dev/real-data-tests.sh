@@ -76,6 +76,7 @@ RUN=(
   "timefly_worldgen real_bake_region no_shallow_sea_stands_on_the_ice_in_east_antarctica"
   "timefly_worldgen real_bake_region the_bare_shelf_coast_off_hainan_is_not_ruled_straight"
   "timefly_worldgen real_bake_region every_penguin_colony_has_a_shore_on_the_real_bake"
+  "timefly_worldgen real_bake_region the_great_walrus_haulouts_have_shores_on_the_real_bake"
   "timefly_worldgen real_bake_region sea_animals_marked_from_the_air_are_the_ones_met_up_close"
   "timefly_worldgen real_bake_region every_vessel_sails_its_water_in_its_era_and_not_outside_it"
   "timefly_worldgen real_bake_region fine_ground_reads_the_same_cold_cached_and_from_a_neighbour"
@@ -89,6 +90,7 @@ RUN=(
 # runner can't keep, or cover every case of something CI samples (every_vessel_is_drawn_..., by the
 # owner's choice). A test that holds the data to something else belongs on RUN.
 MANUAL=(
+  "timefly_worldgen real_bake_region every_walrus_haulout_has_a_shore_on_the_real_bake"
   "timefly_worldgen real_bake_region volcanic_region_prep_times"
   "timefly_worldgen real_bake_region ten_ma_channels"
   "timefly_worldgen real_bake_region covered_land_fallback_survey"
@@ -137,6 +139,7 @@ COST=(
   "every_vessel_sails_its_water_in_its_era_and_not_outside_it 115"
   "the_niles_old_branches_ran_past_bubastis_and_naukratis 161"
   "every_penguin_colony_has_a_shore_on_the_real_bake 140"
+  "the_great_walrus_haulouts_have_shores_on_the_real_bake 25"
   "beirut_has_one_port_landing_in_each_city_layout 136"
   "ancient_towns_build_at_their_archaeological_sites_in_africa 52"
   "ancient_towns_build_at_their_archaeological_sites_in_eurasia 37"

@@ -268,6 +268,8 @@ fn populate(
         || !tiles
             .grid()
             .is_some_and(|g| std::sync::Arc::ptr_eq(g, &view.grid))
+        // A tile is surveyed once, so its haulout must be known first.
+        || !colonies.settled()
     {
         return;
     }
@@ -329,6 +331,7 @@ fn populate(
             field: field.as_deref(),
             marked,
             colony: colonies.in_tile(centre, half),
+            haulout: colonies.hauled_out_in_tile(centre, half),
             survey_shores,
             habitat,
         };

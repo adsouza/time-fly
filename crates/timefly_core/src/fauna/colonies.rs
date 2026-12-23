@@ -119,16 +119,43 @@ pub fn colony_spot(
     if !crate::ranges::any(&RANGES.penguin, grid.spec.snapshot, colony.lat, colony.lon) {
         return None;
     }
-    let dir = geo_to_render(latlon_to_geo(colony.lat, colony.lon));
+    nearest_ground(
+        grid,
+        settings,
+        (colony.lat, colony.lon),
+        COLONY_SEARCH_M,
+        top_m,
+    )
+}
+
+/// The charted place at `(lat, lon)` in the region of `grid` (region-local m), if everything
+/// within `search_m` of it lies inside.
+pub(super) fn searchable(
+    grid: &RegionGrid,
+    (lat, lon): (f64, f64),
+    search_m: f64,
+) -> Option<DVec2> {
+    let dir = geo_to_render(latlon_to_geo(lat, lon));
     let (x, z) = grid.spec.frame().dir_to_local(dir)?;
-    let inside = REGION_SIZE_M / 2.0 - COLONY_SEARCH_M;
-    if x.abs() > inside || z.abs() > inside {
-        return None;
-    }
+    let inside = REGION_SIZE_M / 2.0 - search_m;
+    (x.abs() <= inside && z.abs() <= inside).then(|| DVec2::new(x, z))
+}
+
+/// The colony ground nearest the charted place at `(lat, lon)` in the region of `grid`
+/// (region-local m), within `search_m` and no higher than `top_m`. `None` when the place
+/// is outside the region (or its search would leave it), or no such ground lies near enough.
+pub(super) fn nearest_ground(
+    grid: &RegionGrid,
+    settings: &LodSettings,
+    (lat, lon): (f64, f64),
+    search_m: f64,
+    top_m: f32,
+) -> Option<DVec3> {
+    let DVec2 { x, y: z } = searchable(grid, (lat, lon), search_m)?;
     // Ring by ring outward, so the first ground found is the nearest (to a step); the step
     // doubles past [`COLONY_FINE_M`], where most of the search area lies.
     let mut r = 0.0;
-    while r <= COLONY_SEARCH_M {
+    while r <= search_m {
         let step = if r < COLONY_FINE_M {
             COLONY_STEP_M
         } else {
