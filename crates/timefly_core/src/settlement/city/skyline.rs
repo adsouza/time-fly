@@ -1417,6 +1417,20 @@ pub fn has_mapped_footprints(d: District) -> bool {
     }
 }
 
+/// Whether the site's buildings are whole street-block lots that at `year` give way to rows of
+/// houses where a survey's real houses share their block ([`super::street_rows`]).
+pub fn has_street_rows(d: District, year: CalendarYear) -> bool {
+    match d {
+        District::Grid { plan, .. } => {
+            year < super::street_rows::ROWS_UNTIL
+                && shipped()
+                    .get(usize::from(plan))
+                    .is_some_and(|s| s.mapped.is_none() && s.perimeter.is_none())
+        }
+        District::Survey { .. } => false,
+    }
+}
+
 /// Whether a lattice site at `d` stands down for a skyline standing at `age`
 /// ([`Skyline::claims`]).
 pub fn claims(d: RenderDir, age: YearsBp) -> bool {

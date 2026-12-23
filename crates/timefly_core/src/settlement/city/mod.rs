@@ -25,6 +25,7 @@ pub mod perimeter;
 pub mod playgrounds;
 pub mod skyline;
 pub mod street_detail;
+pub mod street_rows;
 pub mod survey;
 pub mod walls;
 pub mod water_tower;

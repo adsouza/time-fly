@@ -46,6 +46,15 @@ const STRUT_SHARE: f32 = 0.6;
 /// width at the base.
 const LEG_STAGES: usize = 4;
 const LEG_TOP_SHARE: f32 = 0.55;
+/// A masonry approach's arches stand about this far (m) apart, their piers this thick (m, the
+/// least and the most each side of an even arch).
+const BAY_M: f32 = 20.0;
+const PIER_M: [f32; 2] = [2.8, 5.5];
+/// An approach arch's crown is this far (m) under the road, at least this high (m) over the
+/// street, and drawn in this many straight pieces.
+const CROWN_BELOW_ROAD_M: f32 = 3.0;
+const LOWEST_ARCH_M: f32 = 5.0;
+const APPROACH_ARCH_PIECES: usize = 6;
 /// The concrete piers under a steel approach viaduct stand this far (m) apart.
 const VIADUCT_PIER_STEP_M: f32 = 60.0;
 
@@ -112,6 +121,9 @@ struct Bridge {
     suspender_step: f32,
     /// Where a steel bridge's viaduct piers stand (before the shift), if not evenly spaced.
     viaduct_piers: Option<Vec<f32>>,
+    /// Where a masonry approach must open for a street under it, `[centre, width]` along the
+    /// bridge before the shift; the even arches fill the stretches between.
+    street_openings: Vec<[f32; 2]>,
     main: f32,
     sides: [f32; 2],
     /// Each approach's length from the anchorage's river face to the street, anchorage
@@ -178,6 +190,7 @@ impl Bridge {
             struts,
             suspender_step: params.suspender_step_m.unwrap_or(SUSPENDER_STEP_M),
             viaduct_piers: params.viaduct_piers_m.clone(),
+            street_openings: params.street_openings_m.clone(),
             main,
             sides,
             approaches,
@@ -215,6 +228,7 @@ impl Bridge {
         .iter()
         .all(|v| v.is_finite() && *v > 0.0)
             && approaches.iter().all(|a| *a > al)
+            && b.street_openings_fit()
             && match style {
                 Style::Masonry => {
                     2.0 * aw < tw && b.road_at_tower() + ah < b.tower_h - SADDLE_DROP_M
@@ -426,6 +440,8 @@ pub(super) fn ribbon(
 /// `leg_m` (each leg's width across) and `struts_m` (the portal struts' heights) in place of
 /// `arch_m`, `paint` (`international_orange`, `tan` or `grey`) and optionally `viaduct_piers_m` (where
 /// the approach viaducts' piers stand, metres from mid-span; evenly spaced without it).
+/// A masonry bridge may take `street_openings_m` (`[centre, width]` of each arch that must stand
+/// over a street, metres from mid-span; the even arches fill the rest of the approach).
 pub fn suspension_bridge(params: &SuspensionBridge, seat: &Seat, lod: Lod) -> Option<Model> {
     let br = Bridge::from_params(params, seat)?;
     let mut m = Model::default();
@@ -592,52 +608,183 @@ fn steel_towers(m: &mut Model, br: &Bridge) {
     }
 }
 
-/// Builds one pierced masonry arcade bay between `x0` and `x1`, leaving a real arch opening
-/// below `crown` so street views see through the approach vaults instead of dark painted quads.
-#[allow(clippy::too_many_arguments)]
-fn approach_bay(
-    m: &mut Model,
-    br: &Bridge,
-    s: f32,
-    hw: f32,
-    x0: f32,
-    x1: f32,
-    ground: f32,
+/// One bay of a masonry approach, before the shift: its two sides and the opening between its
+/// piers, or none where the road is too near the street for one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Bay {
+    sides: [f32; 2],
+    open: Option<Opening>,
+}
+
+/// An arch under a masonry approach: its two edges, where its curve starts and its crown's
+/// height.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Opening {
+    edges: [f32; 2],
+    spring: f32,
     crown: f32,
-    stone: [u8; 3],
-    pier_stone: [u8; 3],
-) {
-    let span = (x1 - x0).abs();
-    let (xa, xb) = (x0.min(x1), x0.max(x1));
-    let pier_w = (span * 0.22).clamp(2.8, 5.5);
-    let open_a = xa + pier_w;
-    let open_b = xb - pier_w;
-    let b = m.part(pier_stone);
-    block(
-        b,
-        Vec3::new(xa + s, -FOOTING_M, -hw),
-        Vec3::new(open_a + s, br.road(open_a), hw),
-    );
-    block(
-        b,
-        Vec3::new(open_b + s, -FOOTING_M, -hw),
-        Vec3::new(xb + s, br.road(open_b), hw),
-    );
-    let wall = m.part(stone);
-    let mid = (open_a + open_b) * 0.5;
-    let half_open = (open_b - open_a) * 0.5;
-    let spring = (crown - half_open * 0.65).max(ground + 2.0);
-    let steps = 6usize;
-    let xs: Vec<f32> = (0..=steps)
-        .map(|i| open_a + (open_b - open_a) * i as f32 / steps as f32)
-        .collect();
-    for w in xs.windows(2) {
-        let arch_y = |x: f32| {
-            let t = ((x - mid) / half_open.max(0.1)).clamp(-1.0, 1.0);
-            spring + (crown - spring) * (1.0 - t * t).sqrt()
+}
+
+impl Opening {
+    /// The arch's underside at `x`.
+    fn underside(&self, x: f32) -> f32 {
+        let [a, b] = self.edges;
+        let t = ((x - (a + b) * 0.5) / ((b - a) * 0.5).max(0.1)).clamp(-1.0, 1.0);
+        self.spring + (self.crown - self.spring) * (1.0 - t * t).sqrt()
+    }
+
+    /// The ends of the straight pieces the arch is drawn and bounced off in.
+    fn pieces(&self) -> [f32; APPROACH_ARCH_PIECES + 1] {
+        let [a, b] = self.edges;
+        std::array::from_fn(|i| a + (b - a) * i as f32 / APPROACH_ARCH_PIECES as f32)
+    }
+}
+
+impl Bridge {
+    /// The two approaches' stretches of masonry, each from its street end to its anchorage's
+    /// landward face, with the street's height there.
+    fn approach_runs(&self) -> [(f32, f32, f32); 2] {
+        let [a0, a1] = self.anchors_x();
+        let [e0, e1] = self.ends_x();
+        let al = self.anchorage.x;
+        [(e0, a0 - al, self.ends[0]), (e1, a1 + al, self.ends[1])]
+    }
+
+    /// Whether every street's opening lies on one approach with a pier's width of masonry
+    /// each side of it.
+    fn street_openings_fit(&self) -> bool {
+        let mut edges: Vec<[f32; 2]> = self
+            .street_openings
+            .iter()
+            .map(|[c, w]| [c - w / 2.0, c + w / 2.0])
+            .collect();
+        edges.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        let on_a_run = |[a, b]: [f32; 2]| {
+            self.approach_runs().iter().any(|(end, near, _)| {
+                a < b && a - end.min(*near) >= PIER_M[0] && end.max(*near) - b >= PIER_M[0]
+            })
         };
+        edges.iter().all(|&e| on_a_run(e))
+            && edges.windows(2).all(|w| w[1][0] - w[0][1] >= PIER_M[0])
+    }
+
+    /// The bays of the approach from the street at `end` to the anchorage at `near`, in that
+    /// order. The streets' openings stand where the streets run, and even arches about
+    /// [`BAY_M`] apart fill the rest.
+    fn approach_bays(&self, end: f32, near: f32, street: f32) -> Vec<Bay> {
+        let dir = (near - end).signum();
+        let length = (near - end).abs();
+        // Everything here is measured from the street end towards the anchorage.
+        let mut streets: Vec<[f32; 2]> = self
+            .street_openings
+            .iter()
+            .map(|[c, w]| {
+                let c = (c - end) * dir;
+                [c - w / 2.0, c + w / 2.0]
+            })
+            .filter(|[a, b]| *a > 0.0 && *b < length)
+            .collect();
+        streets.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        let openings = if streets.is_empty() {
+            let n = (length / BAY_M).floor().max(1.0) as usize;
+            let bay = length / n as f32;
+            let pier = pier_width(bay);
+            (0..n)
+                .map(|k| [k as f32 * bay + pier, (k + 1) as f32 * bay - pier])
+                .collect()
+        } else {
+            let mut all = Vec::new();
+            let mut from = 0.0;
+            for next in streets
+                .iter()
+                .copied()
+                .map(Some)
+                .chain(std::iter::once(None))
+            {
+                let to = next.map_or(length, |s| s[0]);
+                all.extend(even_openings(from, to));
+                if let Some(s) = next {
+                    all.push(s);
+                    from = s[1];
+                }
+            }
+            all
+        };
+        // Neighbouring bays meet in the middle of the masonry between their openings.
+        let joint = |k: usize| match (k.checked_sub(1).map(|i| openings[i]), openings.get(k)) {
+            (Some(before), Some(after)) => (before[1] + after[0]) * 0.5,
+            (None, _) => 0.0,
+            (_, None) => length,
+        };
+        (0..openings.len())
+            .map(|k| {
+                let at = |d: f32| end + dir * d;
+                let order = |a: f32, b: f32| [at(a).min(at(b)), at(a).max(at(b))];
+                let [a, b] = openings[k];
+                let (from, to) = (joint(k), joint(k + 1));
+                let mid = (a + b) * 0.5;
+                let ground = street + (2.0 - street) * mid / length;
+                let crown = self.road(at(mid)) - CROWN_BELOW_ROAD_M;
+                Bay {
+                    sides: order(from, to),
+                    open: (crown - ground >= LOWEST_ARCH_M).then(|| Opening {
+                        edges: order(a, b),
+                        spring: (crown - (b - a) * 0.5 * 0.65).max(ground + 2.0),
+                        crown,
+                    }),
+                }
+            })
+            .collect()
+    }
+}
+
+/// The width (m) of a pier at each side of an even bay `bay` long.
+fn pier_width(bay: f32) -> f32 {
+    (bay * 0.22).clamp(PIER_M[0], PIER_M[1])
+}
+
+/// The even arches' openings between `from` and `to`, two streets' openings: as many as fit
+/// with a full pier between each two, or none where the stretch is one pier's masonry.
+fn even_openings(from: f32, to: f32) -> Vec<[f32; 2]> {
+    let pier = 2.0 * pier_width(BAY_M);
+    let n = ((to - from - pier) / BAY_M).floor().max(0.0) as usize;
+    let bay = (to - from - pier) / n.max(1) as f32;
+    (0..n)
+        .map(|k| {
+            let b = from + (k + 1) as f32 * bay;
+            [b - bay + pier, b]
+        })
+        .collect()
+}
+
+/// Builds one pierced bay of a masonry approach, leaving a real arch opening so street views
+/// see through the approach vaults instead of dark painted quads.
+fn approach_bay(m: &mut Model, br: &Bridge, bay: &Bay, open: &Opening, stone: [u8; 3]) {
+    let (s, hw) = (br.shift, br.deck_w / 2.0);
+    let b = m.part([
+        MASONRY[0].saturating_sub(14),
+        MASONRY[1].saturating_sub(14),
+        MASONRY[2].saturating_sub(12),
+    ]);
+    let ([x0, x1], [a, z]) = (bay.sides, open.edges);
+    for (lo, hi, top) in [(x0, a, a), (z, x1, z)] {
+        block(
+            b,
+            Vec3::new(lo + s, -FOOTING_M, -hw),
+            Vec3::new(hi + s, br.road(top), hw),
+        );
+    }
+    let wall = m.part(stone);
+    for w in open.pieces().windows(2) {
         let sx = [w[0] + s, w[1] + s];
-        ribbon(wall, &sx, 0.0, hw, |x| br.road(x - s), |x| arch_y(x - s));
+        ribbon(
+            wall,
+            &sx,
+            0.0,
+            hw,
+            |x| br.road(x - s),
+            |x| open.underside(x - s),
+        );
     }
 }
 
@@ -669,22 +816,10 @@ fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
         }
         return;
     }
-    let pier_stone = [
-        MASONRY[0].saturating_sub(14),
-        MASONRY[1].saturating_sub(14),
-        MASONRY[2].saturating_sub(12),
-    ];
-    for (end, near, street) in [(e0, a0 - a.x, br.ends[0]), (e1, a1 + a.x, br.ends[1])] {
-        let n = ((near - end).abs() / 20.0).floor().max(1.0) as usize;
-        for k in 0..n {
-            let x0 = end + (near - end) * k as f32 / n as f32;
-            let x1 = end + (near - end) * (k + 1) as f32 / n as f32;
-            let u = (k as f32 + 0.5) / n as f32;
-            let ground = street + (2.0 - street) * u;
-            let mid = (x0 + x1) * 0.5;
-            let top = br.road(mid) - 3.0;
-            if top - ground < 5.0 {
-                let xs: Vec<f32> = samples(x0.min(x1), x0.max(x1), SEGMENT_M)
+    for (end, near, street) in br.approach_runs() {
+        for (k, bay) in br.approach_bays(end, near, street).iter().enumerate() {
+            let Some(open) = &bay.open else {
+                let xs: Vec<f32> = samples(bay.sides[0], bay.sides[1], SEGMENT_M)
                     .into_iter()
                     .map(|x| x + s)
                     .collect();
@@ -696,18 +831,18 @@ fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
                     |x| br.road(x - s),
                     |_| -FOOTING_M,
                 );
+                continue;
+            };
+            let stone = if k % 2 == 0 {
+                MASONRY
             } else {
-                let stone = if k % 2 == 0 {
-                    MASONRY
-                } else {
-                    [
-                        MASONRY[0].saturating_add(6),
-                        MASONRY[1].saturating_add(4),
-                        MASONRY[2].saturating_add(2),
-                    ]
-                };
-                approach_bay(m, br, s, hw, x0, x1, ground, top, stone, pier_stone);
-            }
+                [
+                    MASONRY[0].saturating_add(6),
+                    MASONRY[1].saturating_add(4),
+                    MASONRY[2].saturating_add(2),
+                ]
+            };
+            approach_bay(m, br, bay, open, stone);
         }
     }
 }
@@ -1019,19 +1154,44 @@ fn colliders(m: &mut Model, br: &Bridge) {
     }
     let [e0, e1] = br.ends_x();
     let hw = br.deck_w / 2.0;
+    // A masonry approach's arches stand open: the fly passes under them.
+    let arches: Vec<Opening> = if br.style == Style::Masonry {
+        br.approach_runs()
+            .iter()
+            .flat_map(|&(end, near, street)| br.approach_bays(end, near, street))
+            .filter_map(|bay| bay.open)
+            .collect()
+    } else {
+        Vec::new()
+    };
     // The deck over the spans (road and underside) and the approaches down to their footings.
     for (from, to, solid) in [(e0, a0 - a.x, true), (a0, a1, false), (a1 + a.x, e1, true)] {
         let piece = match br.style {
             Style::Masonry => DECK_COLLIDER_M,
             Style::Steel => STEEL_DECK_COLLIDER_M,
         };
-        for w in samples(from, to, piece).windows(2) {
+        let mut xs = samples(from, to, piece);
+        if solid {
+            xs.extend(
+                arches
+                    .iter()
+                    .flat_map(Opening::pieces)
+                    .filter(|x| (from..=to).contains(x)),
+            );
+            xs.sort_by(f32::total_cmp);
+            xs.dedup_by(|a, b| (*a - *b).abs() < 0.01);
+        }
+        for w in xs.windows(2) {
             let (r0, r1) = (br.road(w[0]), br.road(w[1]));
             let top = r0.max(r1);
-            let bottom = if solid && br.style == Style::Masonry {
-                -FOOTING_M
-            } else {
-                r0.min(r1) - br.deck_depth()
+            let mid = (w[0] + w[1]) * 0.5;
+            let arch = arches
+                .iter()
+                .find(|o| (o.edges[0]..=o.edges[1]).contains(&mid));
+            let bottom = match arch {
+                Some(o) => o.underside(w[0]).min(o.underside(w[1])),
+                None if solid && br.style == Style::Masonry => -FOOTING_M,
+                None => r0.min(r1) - br.deck_depth(),
             };
             add(
                 m,

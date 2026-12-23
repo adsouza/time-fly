@@ -9137,7 +9137,21 @@
               12.4
             ],
             "stay_reach_m": 137.0,
-            "stays_per_side": 12
+            "stays_per_side": 12,
+            "street_openings_m": [
+              [
+                -779.8,
+                13.0
+              ],
+              [
+                -629.1,
+                22.0
+              ],
+              [
+                -596.2,
+                23.6
+              ]
+            ]
           },
           "caption": "opened 1883",
           "sources": [

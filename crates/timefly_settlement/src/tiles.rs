@@ -41,6 +41,7 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::civic::Ground;
 use timefly_core::settlement::city::playgrounds::Playground;
+use timefly_core::settlement::city::street_rows::street_rows;
 use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{footprint, harappan, skyline};
 use timefly_core::settlement::layout::{FORM_HOUSE, FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT};
@@ -175,6 +176,9 @@ pub enum Band {
     Mapped,
     /// A detached house keeps its own roof beyond the city block transition.
     Detached,
+    /// A row of houses filling a gap between a street block's surveyed ones: flat-roofed as
+    /// they are, and standing off their outlines alone, not off the ground between them.
+    StreetRow,
     /// A city district's house: full, then block, out to [`CITY_NEAR_RANGE_M`].
     CityHouse,
     /// A city street block's box ([`Layout::masses`]): block only, from [`CITY_NEAR_RANGE_M`]
@@ -193,7 +197,7 @@ impl Band {
     pub fn block_reach_scaled(self, lod_scale: f32) -> (f32, f32) {
         let s = lod_scale.clamp(0.0, 1.0);
         match self {
-            Band::Any | Band::Mapped | Band::Detached => {
+            Band::Any | Band::Mapped | Band::Detached | Band::StreetRow => {
                 (BUILDING_FULL_RANGE_M * s, BUILDING_BLOCK_RANGE_M)
             }
             Band::CityHouse => (BUILDING_FULL_RANGE_M * s, CITY_NEAR_RANGE_M * s),
@@ -813,6 +817,8 @@ enum Stage {
     Frontages(Box<StreetFit>),
     Infill(Box<crate::suburbs::Infill>),
     Fit(Site, WaterFit),
+    /// Trading the last fitted site's lots that real houses share for rows of houses.
+    Rows(Box<RowFit>),
     /// Seating site `next` (its field next).
     Field {
         next: usize,
@@ -820,6 +826,22 @@ enum Stage {
     Seat(Seating),
     Done,
 }
+
+/// A historical plan's lots being fitted round the surveyed houses that stand on them
+/// ([`timefly_core::settlement::city::street_rows`]): the lots left to try and those kept,
+/// carried into the region's frame by `carry`.
+#[derive(Clone)]
+struct RowFit {
+    carry: SiteCarry,
+    lots: Vec<Building>,
+    next: usize,
+    kept: Vec<Building>,
+}
+
+/// Lots a [`RowFit`] tries per step: each blocked one asks after some sixty houses.
+const LOTS_PER_STEP: usize = 4;
+/// A lot's end faces an avenue where no other lot stands this far (m) past it.
+const AVENUE_PROBE_M: f64 = 3.0;
 
 /// Site `index`'s buildings being seated, carried into the region's frame by `carry`.
 #[derive(Clone)]
@@ -937,7 +959,7 @@ impl Placement {
     /// The mesh `b` draws with. Each measured wing is already solid: a kit's porch or
     /// courtyard house would cut a second courtyard or add a porch outside that footprint.
     fn mesh(&self, source: &SettlementSource, b: &Building, band: Band) -> u16 {
-        if band == Band::Mapped && b.form == FORM_HOUSE {
+        if matches!(band, Band::Mapped | Band::StreetRow) && b.form == FORM_HOUSE {
             crate::meshes::LOW_RISE_MESH
         } else if self.carthage
             && band != Band::CityBlock
@@ -1035,7 +1057,11 @@ fn blocked(
             .as_ref()
             .is_some_and(|rails| rails.overlaps_footprint(f.centre, f.half, f.yaw))
             || skyline.overlaps(f)
-            || survey.blocks.overlaps(f)
+            || (if band == Band::StreetRow {
+                survey.blocks.overlaps_outline(f)
+            } else {
+                survey.blocks.overlaps(f)
+            })
             || survey.generated_only.overlaps(f)
             || survey.planted_only.overlaps(f)
             || hits_viaduct(survey, f, 0.0, b.height_m)
@@ -1212,6 +1238,7 @@ impl TileJob {
             Stage::Fit(..) => "water",
             Stage::Field { .. } => "field",
             Stage::Seat(_) => "seat",
+            Stage::Rows(..) => "rows",
             Stage::Done => "done",
         }
     }
@@ -1231,7 +1258,8 @@ impl TileJob {
             Stage::Layout => self.step_layout(source, &basis),
             Stage::Infill(job) => step_infill(job),
             Stage::Frontages(fit) => self.step_frontages(fit, &basis),
-            Stage::Fit(site, fit) => self.step_fit(source, site, fit),
+            Stage::Fit(site, fit) => self.step_fit(source, &basis, site, fit),
+            Stage::Rows(fit) => self.step_rows(source, &basis, fit),
             Stage::Field { next } => self.step_field(source, &basis, next),
             Stage::Seat(seat) => self.step_seat(source, &basis, seat),
             Stage::Done => Stage::Done,
@@ -1371,7 +1399,13 @@ impl TileJob {
 
     /// Fits a batch of `site`'s buildings to the water; once fitted, adds its landing and farm
     /// and keeps it for seating.
-    fn step_fit(&mut self, source: &SettlementSource, site: Site, mut fit: WaterFit) -> Stage {
+    fn step_fit(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        site: Site,
+        mut fit: WaterFit,
+    ) -> Stage {
         let Some(fitted) = with_inputs(source, |inputs| fit.step(inputs, BUILDINGS_PER_STEP))
         else {
             return Stage::Fit(site, fit);
@@ -1381,7 +1415,76 @@ impl TileJob {
                 add_landing(inputs, &site, &mut l);
                 timefly_core::settlement::farms::fit_farm(inputs, &site, &mut l);
             });
+            let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d, source.grid.spec.snapshot.year()));
+            let carry = rows.then(|| SiteCarry::new(basis, &site)).flatten();
+            let lots = if carry.is_some() {
+                std::mem::take(&mut l.buildings)
+            } else {
+                Vec::new()
+            };
             self.sites.push((site, l));
+            if let Some(carry) = carry {
+                return Stage::Rows(Box::new(RowFit {
+                    carry,
+                    lots,
+                    next: 0,
+                    kept: Vec::new(),
+                }));
+            }
+        }
+        Stage::Layout
+    }
+
+    /// Fits a few of a plan's lots round the real houses: a lot that can stand is kept whole,
+    /// any other becomes the rows of houses its streets have room for. The site's layout takes
+    /// them once all are tried.
+    fn step_rows(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        mut fit: Box<RowFit>,
+    ) -> Stage {
+        let end = (fit.next + LOTS_PER_STEP).min(fit.lots.len());
+        let skyline = source.mapped_skyline.read().unwrap();
+        for i in fit.next..end {
+            let lot = fit.lots[i];
+            let Some(placed) = fit.carry.building(basis, &lot) else {
+                continue;
+            };
+            let stands = |footprint: &timefly_core::settlement::OrientedRect, band: Band| {
+                let b = Building {
+                    footprint: *footprint,
+                    ..placed
+                };
+                !blocked(source, &self.survey, &skyline.roofs, &b, band)
+            };
+            if stands(&placed.footprint, Band::Any) {
+                fit.kept.push(lot);
+                continue;
+            }
+            let avenues = [-1.0, 1.0].map(|side| {
+                let reach = lot.footprint.half[0] + AVENUE_PROBE_M;
+                let (s, c) = lot.footprint.yaw.sin_cos();
+                let [x, z] = lot.footprint.centre;
+                let past = [x + side * reach * c, z - side * reach * s];
+                !fit.lots
+                    .iter()
+                    .any(|o| o.footprint.contains(past[0], past[1], 0.0))
+            });
+            let rows = street_rows(&placed, avenues, |f| stands(f, Band::StreetRow));
+            fit.kept.extend(rows.into_iter().filter_map(|b| {
+                Some(Building {
+                    footprint: fit.carry.local_footprint(basis, &b.footprint)?,
+                    ..b
+                })
+            }));
+        }
+        fit.next = end;
+        if end < fit.lots.len() {
+            return Stage::Rows(fit);
+        }
+        if let Some((_, laid)) = self.sites.last_mut() {
+            laid.buildings = fit.kept;
         }
         Stage::Layout
     }
@@ -1483,13 +1586,17 @@ impl TileJob {
         let city = matches!(site.origin, SiteOrigin::Fabric(_)) && !laid.masses.is_empty();
         let detached = crate::suburbs::district(site).is_some();
         let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
-            if timefly_core::settlement::city::skyline::has_mapped_footprints(d));
+            if skyline::has_mapped_footprints(d));
+        let rows = matches!(site.origin, SiteOrigin::Skyline(d) if skyline::has_street_rows(d, source.grid.spec.snapshot.year()));
         let band_of = |i: usize| match i.checked_sub(houses) {
             None if detached => (laid.buildings[i], Band::Detached),
             None if city && !city_landmark(&laid.buildings[i]) => {
                 (laid.buildings[i], Band::CityHouse)
             }
             None if mapped => (laid.buildings[i], Band::Mapped),
+            None if rows && laid.buildings[i].form == FORM_HOUSE => {
+                (laid.buildings[i], Band::StreetRow)
+            }
             None => (laid.buildings[i], Band::Any),
             Some(j) => (laid.masses[j], Band::CityBlock),
         };
@@ -3704,6 +3811,81 @@ mod stream_tests {
             !hits_viaduct(&survey, &b_rect, 0.0, 4.0),
             "low structure clearly below 8 m viaduct should remain allowed"
         );
+    }
+
+    #[test]
+    fn one_real_house_leaves_the_rest_of_its_midtown_block_built_up() {
+        // The Midtown of 1900 stood half empty: one mapped house dropped its block's whole lot
+        // (Tony's report, 2026-12-23).
+        let laid = |year: i32, real: Option<timefly_core::settlement::OrientedRect>| {
+            let mut source = crate::test_support::flat_source_at(40.7484, -73.9857, 10.);
+            let mut grid = (*source.grid).clone();
+            grid.spec = timefly_core::region::grid::RegionSpec {
+                inner_res: 3,
+                apron_res: 3,
+                ..timefly_core::region::grid::RegionSpec::new(
+                    grid.spec.center,
+                    timefly_core::deep_time::YearsBp::of_year(year),
+                    1,
+                )
+            };
+            source = SettlementSource::of(
+                Arc::new(grid),
+                LodSettings::region(),
+                Default::default(),
+                None,
+            );
+            let mut job = TileJob::new(&source, SettlementTileKey { ix: -1, iz: 0 });
+            if let Some(real) = real {
+                let ring = real.corners().map(DVec2::from);
+                Arc::make_mut(&mut job.survey.blocks).insert_outline(&ring);
+                let ground = Arc::make_mut(&mut job.survey.ground);
+                ground.insert([ring[0], ring[1], ring[2]]);
+                ground.insert([ring[0], ring[2], ring[3]]);
+            }
+            while !job.step(&source) {}
+            job.finish().buildings
+        };
+        let lots = laid(1900, None);
+        let lot = lots
+            .iter()
+            .map(|b| &b.building)
+            .find(|b| {
+                b.form == timefly_core::settlement::layout::FORM_COURTYARD_HOUSE
+                    && b.footprint.half[0] > 40.0
+            })
+            .expect("a whole lot in Midtown")
+            .footprint;
+        // One real house in the middle of the lot's north side.
+        let (s, c) = lot.yaw.sin_cos();
+        let v = 10.0 - lot.half[1];
+        let real = timefly_core::settlement::OrientedRect {
+            centre: [lot.centre[0] + v * s, lot.centre[1] + v * c],
+            half: [4.0, 9.0],
+            yaw: lot.yaw,
+        };
+        let on_lot = |buildings: &[PlacedBuilding]| -> Vec<Building> {
+            buildings
+                .iter()
+                .map(|b| b.building)
+                .filter(|b| {
+                    let [x, z] = b.footprint.centre;
+                    lot.contains(x, z, 0.0)
+                        && b.form
+                            != timefly_core::settlement::architecture::Design::RoofWaterTower.form()
+                })
+                .collect()
+        };
+        let rows = on_lot(&laid(1900, Some(real)));
+        let front: f64 = rows.iter().map(|b| 2.0 * b.footprint.half[0]).sum();
+        assert!(front > 3.0 * lot.half[0], "{front} m of houses");
+        let mut ground = SurveyGround::<()>::default();
+        let [p, q, r, t] = real.corners().map(DVec2::from);
+        ground.insert([p, q, r]);
+        ground.insert([p, r, t]);
+        assert!(rows.iter().all(|b| !ground.overlaps(&b.footprint)));
+        // From the housing estates on, open ground is as often meant to be open.
+        assert!(on_lot(&laid(1950, Some(real))).is_empty());
     }
 
     #[test]
