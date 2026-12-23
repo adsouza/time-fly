@@ -9,8 +9,8 @@
 //! - **Cultures only.** Captions name civilizations, their phases, ends and arrivals. Inventions
 //!   and one-off events and finds never caption (owner, 2026-12-04): they read as the name of the
 //!   place in the caption line.
-//! - **Eligible** (D5): an entry whose date is at most [`CAPTION_WINDOW_S`] older than the age in
-//!   slider position, or whose date the last age change crossed from older to younger, as long as
+//! - **Eligible** (D5): an entry whose date is at most [`CAPTION_WINDOW_S`] older than the age on
+//!   the log scale ([`log_position`]), or whose date the last age change crossed from older to younger, as long as
 //!   it is younger than the next older stop: a long jump forward (21 ka to 4,285 years, or to the
 //!   present) crosses thousands of years, and their entries are history by then. A civilization
 //!   shows this way only while its span still covers the age. In a region
@@ -39,10 +39,10 @@ use super::entries::{Chronology, Entry, EntryId, EntryKind};
 use super::epochs::{epoch_at, epoch_caption};
 use super::regions::Regions;
 use super::{capitalised, caption_text, format_entry_date, place_name};
-use crate::deep_time::{StopCatalog, YearCe, YearsBp, years_to_slider};
+use crate::deep_time::{StopCatalog, YearCe, YearsBp, log_position};
 use crate::geo::GeoDir;
 
-/// How far younger than its date, in slider position, an entry stays eligible on its own (D5).
+/// How far younger than its date, on the log scale, an entry stays eligible on its own (D5).
 pub const CAPTION_WINDOW_S: f64 = 0.0025;
 /// A caption fades in over this long (seconds).
 pub const CAPTION_FADE_IN_S: f64 = 1.0;
@@ -777,7 +777,7 @@ impl Queue<'_> {
     /// `changed_from`: crossed first, then the smallest polygon, kind, nearest date.
     fn recent_captions(&self, here: &[EntryId], changed_from: YearsBp, out: &mut Vec<Caption>) {
         let (chron, regions, age) = (self.chron, self.regions, self.age);
-        let s_age = years_to_slider(age);
+        let s_age = log_position(age);
         // Only since the next older stop: a long jump forward crosses whole eras.
         let crossed = |e: &Entry| {
             e.game_age.0 >= age.0
@@ -797,8 +797,8 @@ impl Queue<'_> {
             .filter(|&id| !self.overshadowed(id, arrival))
             .filter_map(|id| {
                 let e = chron.get(id);
-                let windowed = e.game_age.0 >= age.0
-                    && years_to_slider(e.game_age) - s_age <= CAPTION_WINDOW_S;
+                let windowed =
+                    e.game_age.0 >= age.0 && log_position(e.game_age) - s_age <= CAPTION_WINDOW_S;
                 (windowed || crossed(e)).then_some((crossed(e), id))
             })
             .collect();

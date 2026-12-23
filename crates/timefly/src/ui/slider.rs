@@ -1,8 +1,9 @@
 //! The time slider along the bottom of the window, with the age label above it.
 //!
 //! Time runs left to right: the left end is 540 Ma and the right end is the present. The core's
-//! slider position `s` (0 = present, log-scaled) is mirrored at this UI edge:
-//! `widget value = 1 - s`. With that mapping the last ~12,000 years fill roughly the right third.
+//! slider position `s` (0 = present) is mirrored at this UI edge: `widget value = 1 - s`. The last
+//! 12,000 years, which hold most of the stops, fill the right 70%
+//! ([`SLIDER_RECENT_SHARE`](timefly_core::deep_time::SLIDER_RECENT_SHARE)).
 //!
 //! The slider UI fades to [`IDLE_OPACITY`] after [`IDLE_FADE_END_SECS`] without input and comes
 //! back at once on hover, drag, scroll or a key press.
@@ -722,19 +723,19 @@ mod tests {
     fn mapping_is_mirrored() {
         assert_eq!(widget_value_for(YearsBp(0.0)), 1.0);
         assert!(widget_value_for(YearsBp(540.0e6)).abs() < 1e-12);
-        for v in [0.0, 0.1298, 0.5, 0.6269, 1.0] {
+        for v in [0.0, 0.0589, 0.2844, 0.5, 1.0] {
             assert!((widget_value_for(years_for(v)) - v).abs() < 1e-9, "{v}");
         }
-        // The last ~12,000 years fill roughly the right third.
-        let third = 1.0 - widget_value_for(YearsBp(12_000.0));
-        assert!((0.3..0.36).contains(&third), "{third}");
+        // The last 12,000 years fill the right 70%.
+        let recent = 1.0 - widget_value_for(YearsBp(12_000.0));
+        assert!((recent - 0.7).abs() < 1e-9, "{recent}");
     }
 
     #[test]
     fn slider_drag_sets_time() {
         let mut app = app();
         drag_to(&mut app, 0.5);
-        assert!((years(&app) - 164_266.77).abs() < 0.01, "{}", years(&app));
+        assert!((years(&app) - 2_464.26).abs() < 0.01, "{}", years(&app));
         let events: Vec<TimeChanged> = app
             .world()
             .resource::<Messages<TimeChanged>>()
@@ -798,12 +799,12 @@ mod tests {
             .get_mut::<SliderDragState>(entity)
             .unwrap()
             .dragging = true;
-        drag_to(&mut app, 0.5);
-        drag_to(&mut app, 0.52);
+        drag_to(&mut app, 0.25);
+        drag_to(&mut app, 0.24);
         assert_eq!(years(&app), 0.0);
         assert!(changes(&mut app).is_empty());
-        assert_eq!(widget_value(&mut app), 0.52);
-        let target = nearest_stop(years_for(0.52));
+        assert_eq!(widget_value(&mut app), 0.24);
+        let target = nearest_stop(years_for(0.24));
         assert_eq!(target, YearsBp(100e3));
         assert_eq!(label(&mut app), format_years_bp(target));
 
@@ -870,7 +871,7 @@ mod tests {
             .set(RegionState::Globe);
         app.update();
         drag_to(&mut app, 0.5);
-        assert!((years(&app) - 164_266.77).abs() < 0.01, "{}", years(&app));
+        assert!((years(&app) - 2_464.26).abs() < 0.01, "{}", years(&app));
     }
 
     #[test]
@@ -908,7 +909,7 @@ mod tests {
         app.insert_resource(GlobeTime::at(YearsBp(66.0e6)));
         app.update();
         let v = widget_value(&mut app);
-        assert!((v - 0.1298).abs() < 1e-4, "{v}");
+        assert!((v - 0.0589).abs() < 1e-4, "{v}");
         let label = app
             .world_mut()
             .query_filtered::<&Text, With<AgeLabel>>()
@@ -921,7 +922,7 @@ mod tests {
         app.insert_resource(GlobeTime::at(YearsBp(21.0e3)));
         app.update();
         let v = widget_value(&mut app);
-        assert!((v - 0.6269).abs() < 1e-4, "{v}");
+        assert!((v - 0.2844).abs() < 1e-4, "{v}");
     }
 
     #[test]
