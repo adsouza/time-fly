@@ -29,6 +29,9 @@ const LEVEL_WITHIN_M: f32 = 0.12;
 const COLONY_LEVEL_WITHIN_M: f32 = 0.4;
 /// How far off open sea may lie (m).
 const SEA_REACH_M: f64 = 160.0;
+/// The highest a beach lies above the water, and the farthest the sea lies from it (m).
+pub const BEACH_TOP_M: f32 = 4.0;
+const BEACH_SEA_M: f64 = 40.0;
 /// How far from a colony's charted place its penguins may gather (m), and the search's step.
 pub const COLONY_SEARCH_M: f64 = 8_000.0;
 const COLONY_STEP_M: f64 = 40.0;
@@ -65,7 +68,7 @@ pub fn shore_ground(
     z: f64,
     top_m: f32,
 ) -> Option<f32> {
-    shore_within(grid, settings, x, z, top_m, LEVEL_WITHIN_M)
+    shore_within(grid, settings, x, z, top_m, LEVEL_WITHIN_M, SEA_REACH_M)
 }
 
 /// [`shore_ground`] for a colony: the ground may slope up to [`COLONY_LEVEL_WITHIN_M`].
@@ -76,7 +79,29 @@ pub fn colony_ground(
     z: f64,
     top_m: f32,
 ) -> Option<f32> {
-    shore_within(grid, settings, x, z, top_m, COLONY_LEVEL_WITHIN_M)
+    shore_within(
+        grid,
+        settings,
+        x,
+        z,
+        top_m,
+        COLONY_LEVEL_WITHIN_M,
+        SEA_REACH_M,
+    )
+}
+
+/// [`colony_ground`] on the beach itself: no higher than [`BEACH_TOP_M`], with the sea within
+/// [`BEACH_SEA_M`].
+pub fn beach_ground(grid: &RegionGrid, settings: &LodSettings, x: f64, z: f64) -> Option<f32> {
+    shore_within(
+        grid,
+        settings,
+        x,
+        z,
+        BEACH_TOP_M,
+        COLONY_LEVEL_WITHIN_M,
+        BEACH_SEA_M,
+    )
 }
 
 fn shore_within(
@@ -86,6 +111,7 @@ fn shore_within(
     z: f64,
     top_m: f32,
     level_m: f32,
+    sea_m: f64,
 ) -> Option<f32> {
     let centre = DVec2::new(x, z);
     let ground = |p: DVec2| drawn_ground_m(grid, settings, p.x, p.y, 0);
@@ -99,7 +125,7 @@ fn shore_within(
         if (ground(centre + dir * LEVEL_REACH_M) - h).abs() > level_m {
             return None;
         }
-        let p = centre + dir * SEA_REACH_M;
+        let p = centre + dir * sea_m;
         let w = blended_water(grid, p.x, p.y);
         sea |= w.level_m.abs() < 0.01 && w.thickness_m > 0.1;
     }
@@ -151,21 +177,36 @@ pub(super) fn nearest_ground(
     search_m: f64,
     top_m: f32,
 ) -> Option<DVec3> {
-    let DVec2 { x, y: z } = searchable(grid, (lat, lon), search_m)?;
-    // Ring by ring outward, so the first ground found is the nearest (to a step); the step
-    // doubles past [`COLONY_FINE_M`], where most of the search area lies.
-    let mut r = 0.0;
-    while r <= search_m {
-        let step = if r < COLONY_FINE_M {
+    let charted = searchable(grid, (lat, lon), search_m)?;
+    // The step doubles past [`COLONY_FINE_M`], where most of the search area lies.
+    let step = |r| {
+        if r < COLONY_FINE_M {
             COLONY_STEP_M
         } else {
             2.0 * COLONY_STEP_M
-        };
+        }
+    };
+    first_outward(charted, search_m, step, |p| {
+        colony_ground(grid, settings, p.x, p.y, top_m)
+    })
+}
+
+/// The first place within `reach_m` of `from` that `ground` gives a height for, looking ring by
+/// ring outward, `step(r)` metres apart at `r`: the nearest, to a step.
+pub(super) fn first_outward(
+    from: DVec2,
+    reach_m: f64,
+    step: impl Fn(f64) -> f64,
+    ground: impl Fn(DVec2) -> Option<f32>,
+) -> Option<DVec3> {
+    let mut r = 0.0;
+    while r <= reach_m {
+        let step = step(r);
         let n = ((std::f64::consts::TAU * r / step).ceil() as u32).max(1);
         for k in 0..n {
-            let p = DVec2::new(x, z)
-                + DVec2::from_angle(f64::from(k) / f64::from(n) * std::f64::consts::TAU) * r;
-            if let Some(h) = colony_ground(grid, settings, p.x, p.y, top_m) {
+            let turn = f64::from(k) / f64::from(n) * std::f64::consts::TAU;
+            let p = from + DVec2::from_angle(turn) * r;
+            if let Some(h) = ground(p) {
                 return Some(DVec3::new(p.x, f64::from(h), p.y));
             }
         }
