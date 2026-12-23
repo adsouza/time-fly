@@ -2,6 +2,7 @@ use proptest::prelude::*;
 
 use super::*;
 use crate::application::flight::CAMERA_START_ALTITUDE_M;
+use timefly_core::flight::chase::CHASE_FLY_BELOW_CENTRE_DEG;
 use timefly_core::flight::obstacles::clear_height_m;
 use timefly_core::region::grid::RegionGrid;
 
@@ -1899,7 +1900,6 @@ fn indoors_the_view_tilts_far_up_and_comes_back_outside() {
 
 #[test]
 fn looking_up_indoors_keeps_the_fly_in_view_and_the_eye_off_the_floor() {
-    let half_view = f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0;
     for under_m in [0.12, 0.5, 1.0, 3.0, 10.0] {
         let mut last = f64::INFINITY;
         for deg in 0..=INDOOR_MAX_PITCH_DEG as i32 {
@@ -1923,13 +1923,63 @@ fn looking_up_indoors_keeps_the_fly_in_view_and_the_eye_off_the_floor() {
             last = eye.length();
             // By the time it is level with the fly it is close behind.
             assert!(deg < 20 || eye.length() <= INDOOR_FAR_M + 1e-3, "{what}");
-            // With room beneath it the fly keeps its place at the bottom of the view.
+            // With room beneath it the eye sinks far enough to keep the fly near the centre.
             let below = up - (-eye.y).atan2(eye.z).to_degrees();
             if under_m >= 1.0 {
-                let edge = half_view - CHASE_LOOK_MARGIN_DEG;
-                assert!((below - edge).abs() < 1e-3, "{below}° below in {what}");
+                let kept = 2.0 * CHASE_FLY_BELOW_CENTRE_DEG + 1e-3;
+                assert!((0.0..=kept).contains(&below), "{below}° below in {what}");
             }
         }
+    }
+}
+
+/// The fly's angle below the centre of the view (degrees) in `pose`.
+fn below_centre_deg(pose: &ChasePose, fly: DVec3) -> f64 {
+    let down = |to: DVec3| (-to.y).atan2(to.xz().length()).to_degrees();
+    down(fly - pose.eye) - down(pose.target - pose.eye)
+}
+
+#[test]
+fn tilting_outdoors_moves_the_eye_and_keeps_the_fly_near_the_centre() {
+    for agl in [0.5, 20.0, 4_000.0] {
+        let mut last = f64::INFINITY;
+        for deg in MIN_PITCH_DEG as i32..=MAX_PITCH_DEG as i32 {
+            let s = FlyState {
+                pos_m: DVec3::Y * agl,
+                pitch: (deg as f32).to_radians(),
+                ..default()
+            };
+            let pose = region_chase_pose(&s, |_, _| 0.0);
+            let what = format!("{deg}° at {agl} m: {pose:?}");
+            let below = below_centre_deg(&pose, s.pos_m);
+            let kept = CHASE_FLY_BELOW_CENTRE_DEG - 1e-3..=2.0 * CHASE_FLY_BELOW_CENTRE_DEG + 1e-3;
+            assert!(kept.contains(&below), "{below}° below in {what}");
+            // The eye comes down as the view tilts up, and stays above the fly.
+            let above = (pose.eye - s.pos_m).normalize().y;
+            assert!(above > 0.08 && above <= last + 1e-9, "{what}");
+            last = above;
+        }
+    }
+}
+
+#[test]
+fn ground_rising_behind_the_fly_lifts_the_eye_and_leaves_the_look_alone() {
+    // A slope of 15° up behind the fly, looking up out over the valley.
+    let slope = |_: f64, z: f64| z * 15f64.to_radians().tan();
+    for agl in [0.5, 50.0, 2_000.0] {
+        let s = FlyState {
+            pos_m: DVec3::Y * agl,
+            pitch: MAX_PITCH_DEG.to_radians(),
+            ..default()
+        };
+        let pose = region_chase_pose(&s, slope);
+        let over = pose.eye.y - slope(pose.eye.x, pose.eye.z);
+        assert!(over >= CHASE_CLEARANCE_M - 1e-6, "{agl} m: {over}");
+        let look = pose.target - pose.eye;
+        let up = look.y.atan2(look.xz().length()).to_degrees();
+        assert!((up - 5.0).abs() < 1e-3, "{agl} m: looks {up}° up");
+        let below = below_centre_deg(&pose, s.pos_m);
+        assert!(below <= CHASE_ELEVATION_DEG + 5.0, "{agl} m: {below}");
     }
 }
 
@@ -2088,7 +2138,7 @@ mod chase {
     use timefly_core::flight::altitudes::{
         CHASE_DISTANCE_PER_AGL, CHASE_ELEVATION_DEG, CHASE_MIN_DISTANCE_M,
     };
-    use timefly_core::flight::chase::fly_scale;
+    use timefly_core::flight::chase::{fly_scale, region_chase_elevation_deg};
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
     use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
@@ -2229,6 +2279,12 @@ mod chase {
     /// The region app flying (navigation hands the fly the controls), with the HUD column
     /// and the speed meter.
     use crate::flight_input::FlightAxes;
+
+    /// How far below the view's centre (degrees) the chase shows a fly at rest.
+    fn at_rest_deg(pitch: f32) -> f32 {
+        let look = chase_look_pitch_deg(pitch);
+        (region_chase_elevation_deg(look) - look) as f32
+    }
 
     fn hud_app(grid: &Arc<RegionGrid>, fly: FlyState) -> App {
         use crate::navigation::NavPhase;
@@ -2507,14 +2563,30 @@ mod chase {
             "{below}"
         );
         assert!(below.abs() < REGION_FOV_DEG / 2.0, "out of view: {below}");
-        // At a 25° drag down from level (look = elevation) the camera looks straight at
-        // the fly.
-        app.world_mut().resource_mut::<FlyState>().pitch = (-25f32).to_radians();
+        // Tilted down as far as it goes the eye climbs round the fly, which keeps its place in
+        // the view all the way there.
+        for deg in 20..=50 {
+            app.world_mut().resource_mut::<FlyState>().pitch = (-deg as f32).to_radians();
+            for _ in 0..3 {
+                app.update();
+                let (below, _) = seen(&camera(&mut app), fly.pos_m.as_vec3());
+                assert!(
+                    (below - at_rest_deg(fly.pitch)).abs() < 1.0,
+                    "{deg}: {below}"
+                );
+            }
+        }
         for _ in 0..180 {
             app.update();
         }
-        let (below, side) = seen(&camera(&mut app), fly.pos_m.as_vec3());
-        assert!(below.abs() < 0.05 && side.abs() < 1e-4, "{below} {side}");
+        let cam = camera(&mut app);
+        let (below, side) = seen(&cam, fly.pos_m.as_vec3());
+        assert!(
+            (below - 5.0).abs() < 0.05 && side.abs() < 1e-4,
+            "{below} {side}"
+        );
+        let rise = (cam.translation.y - fly.pos_m.y as f32) / want;
+        assert!((rise.asin().to_degrees() - 50.0).abs() < 0.1, "{rise}");
         // The fly is drawn where it is, at the scale that holds its size on screen.
         let cam = camera(&mut app);
         let pose = *app.world().resource::<FlyPose>();
@@ -2658,7 +2730,7 @@ mod chase {
                     app.update();
                 }
                 let speed = fly_speed(agl as f32) * multiple;
-                let at_rest = CHASE_ELEVATION_DEG as f32 - chase_look_pitch_deg(state.pitch) as f32;
+                let at_rest = at_rest_deg(state.pitch);
                 for frame in 0..120 {
                     state.pos_m.z -= f64::from(speed * dt);
                     app.world_mut().insert_resource(state);
@@ -3304,7 +3376,7 @@ mod chase {
         for _ in 0..5 {
             app.update();
         }
-        let at_rest = CHASE_ELEVATION_DEG as f32 - chase_look_pitch_deg(state.pitch) as f32;
+        let at_rest = at_rest_deg(state.pitch);
         let want = timefly_core::flight::chase::chase_distance_m(2.0);
         for frame in 0..180 {
             state.pos_m.z -= 2.0 * f64::from(STEP.as_secs_f32());
@@ -3729,6 +3801,45 @@ mod chase {
         let mut app = dive_app(&sea(30.0));
         app.insert_resource(IceFloes(vec![(bevy::math::DVec2::new(3.0, 0.0), 20.0)]));
         assert!(hold(&mut app, DOWN, 3.0).iter().all(|f| !f.0));
+    }
+
+    /// The nymph's angle below the centre of the view (degrees), swimming at `depth_m` in a sea
+    /// 10 m deep and looking `look_deg` below the horizontal, once the camera has settled.
+    fn nymph_below_centre(app: &mut App, depth_m: f64, look_deg: f64) -> f32 {
+        let still = Hold {
+            cruise: 0.0,
+            climb: 0.0,
+        };
+        {
+            let mut fly = app.world_mut().resource_mut::<FlyState>();
+            fly.pos_m.y = -depth_m;
+            fly.pitch = pitch_for_look_deg(look_deg).to_radians();
+        }
+        hold(app, still, 2.0);
+        assert!(app.world().resource::<DiveState>().submerged());
+        let cam = camera(app);
+        let looks = -cam.forward().y.asin().to_degrees();
+        assert!(
+            (f64::from(looks) - look_deg).abs() < 0.2,
+            "{looks} for {look_deg}"
+        );
+        seen(&cam, app.world().resource::<FlyState>().pos_m.as_vec3()).0
+    }
+
+    #[test]
+    fn tilting_under_water_moves_the_eye_round_the_nymph() {
+        let mut app = dive_app(&sea(10.0));
+        hold(&mut app, DOWN, 3.0);
+        assert!(app.world().resource::<DiveState>().submerged());
+        for look in [45.0, 30.0, 15.0, 0.0, -20.0, -50.0, -75.0] {
+            // With water all round it, it keeps its place.
+            let below = nymph_below_centre(&mut app, 5.0, look);
+            assert!((below - 5.0).abs() < 0.3, "looking {look}: {below}");
+            // Right under the surface the eye can't rise over it, but comes near enough to keep
+            // it in the view.
+            let below = nymph_below_centre(&mut app, 0.25, look);
+            assert!((-25.0..=5.3).contains(&below), "looking {look}: {below}");
+        }
     }
 
     #[test]

@@ -24,8 +24,10 @@
 //! the player is flying, and [`FlySystems::Apply`] places the camera every frame:
 //! [`region_chase_pose`] puts the eye behind the fly's heading and above it at
 //! `chase_distance_m` (close behind low down, about 1 m at grass height, M3's distance from
-//! 118 m up), looking [`chase_look_pitch_deg`] below the horizontal (so the view pitch tilts the
-//! view), lifted clear of the ground. The smoothing works in the fly's frame: the eye's and the
+//! 118 m up), looking [`chase_look_pitch_deg`] below the horizontal: the view pitch tilts the
+//! view, and swings the eye round the fly with it, so the fly stays near the view's centre
+//! (owner, 2026-12-23), the eye always a little above it outdoors. It is lifted clear of the
+//! ground. The smoothing works in the fly's frame: the eye's and the
 //! target's offsets from the fly glide with [`critically_damped`] smoothing
 //! ([`CHASE_SMOOTHING_S`]) and are added to the fly's current position, so the camera follows
 //! the fly's motion rigidly and only turns and view changes glide. Then a spring arm
@@ -34,11 +36,11 @@
 //! [`CHASE_CLEARANCE_M`], so the camera never enters a hill or looks at the fly through bark.
 //! The near plane follows the eye's distance to the fly ([`region_near_m`]). While the fly's
 //! landing spot ([`LandingSpot`], found after the step) would sit low in the view, the eye drops
-//! lower relative to the fly and then pulls further back
+//! lower relative to the fly (still a little above it) and then pulls further back
 //! ([`timefly_core::flight::landing::landing_rig`], eased over [`LANDING_RIG_EASE_S`]), leaving
 //! the view's pitch alone, so the spot's ring stays in sight above the HUD (owner's requests,
 //! 2026-12-08). Under a roof the view tilts on up to [`INDOOR_MAX_PITCH_DEG`], the eye swinging
-//! down round the fly to keep it in sight. The same set writes the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
+//! on down below the fly. The same set writes the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
 //! screen share from 30 m up; banked and bobbing) and the overlay's `FlyAltitude`. A scripted
 //! driver (Task 10's bench) writes [`FlyState`] between the two sets.
 //!

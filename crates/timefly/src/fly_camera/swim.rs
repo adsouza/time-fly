@@ -6,6 +6,7 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::math::DVec2;
+use timefly_core::flight::chase::orbit_elevation_deg;
 use timefly_core::flight::dive::{
     Column, DRIFT_MPS, Dive, DiveInputs, SURFACE_CLEARANCE_M, SWIM_MIN_DEPTH_M, Swap, Swim, Water,
     downstream, nearest_water, swim, swim_wish, wet_share,
@@ -25,6 +26,11 @@ pub const SWIM_CHASE_M: f64 = 0.75;
 const EYE_BED_CLEARANCE_M: f64 = 0.15;
 /// ...and this far under the surface.
 const EYE_SURFACE_CLEARANCE_M: f64 = 0.12;
+/// Looking down from right under the surface, where the eye can't rise over the nymph, it comes in
+/// no nearer than this (m)...
+const SURFACE_NEAREST_M: f64 = 0.35;
+/// ...and only as far as keeps the nymph within this (degrees) of the view's centre.
+const NYMPH_HIGHEST_DEG: f64 = 10.0;
 /// How far under the surface the nymph starts (m), and how far over it the fly comes out, past
 /// the clearance each keeps.
 const SWAP_PAST_M: f64 = 0.4;
@@ -283,15 +289,38 @@ fn still(fly: &mut FlyState) {
 }
 
 /// The chase pose for the nymph `fly` in `waters`, [`SWIM_CHASE_M`] behind and a little above it.
-/// Looking up, the eye swings down round the nymph, over the bed.
+/// A tilt of the view swings the eye round the nymph, which keeps its place near the view's
+/// centre, between the bed and the surface: with too little water over or under the nymph the eye
+/// comes nearer, then stays where it is.
 pub(super) fn water_chase_pose(fly: &FlyState, waters: &Waters) -> ChasePose {
     let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let look = chase_look_pitch_deg(fly.pitch);
-    let bed = waters.column(p.xz()).map_or(p.y, |w| w.bed_m);
+    let (bed, level) = waters
+        .column(p.xz())
+        .map_or((p.y, p.y), |w| (w.bed_m, w.level_m));
     let room = |_: f64| p.y - bed - EYE_BED_CLEARANCE_M;
-    let (distance, elevation) = look_up_rig(look, SWIM_CHASE_M, CHASE_ELEVATION_DEG, room);
+    let orbit = orbit_elevation_deg(look);
+    let (distance, elevation) = look_up_rig(look, SWIM_CHASE_M, orbit, room);
+    let over = (level - EYE_SURFACE_CLEARANCE_M - p.y).max(0.0);
+    let (distance, elevation) = under_surface(distance, elevation, look, over);
     chase_pose_at(p, forward, DVec3::Y, distance, elevation, look)
+}
+
+/// The eye's distance from the nymph (m) and elevation (degrees), wanted `distance` and
+/// `elevation_deg` for a look of `look_deg`, with room for it to rise `over_m` above the nymph.
+fn under_surface(distance: f64, elevation_deg: f64, look_deg: f64, over_m: f64) -> (f64, f64) {
+    let rise = elevation_deg.to_radians().sin();
+    if rise * distance <= over_m {
+        return (distance, elevation_deg);
+    }
+    let least = (look_deg - NYMPH_HIGHEST_DEG).to_radians().sin();
+    let near = if least * distance > over_m {
+        (over_m / least).max(SURFACE_NEAREST_M)
+    } else {
+        distance
+    };
+    (near, rise.min(over_m / near).asin().to_degrees())
 }
 
 /// `pose` for the nymph at `fly`, its eye drawn in until it is over water again and kept between
