@@ -43,6 +43,7 @@ mod earthworks;
 pub mod enclosures;
 pub mod engineering;
 mod european_castles;
+mod fit;
 pub mod gaudi;
 mod gaudi_interior;
 pub use timefly_geom as geometry;
@@ -277,6 +278,16 @@ pub fn model_of(p: &Placed, lod: Lod, seat: &Seat) -> Option<Model> {
     models::build(&p.stage.params, seat, lod)
 }
 
+/// The full model of `p` as the fly meets it, at every distance: its boxes cut back to what is
+/// drawn ([`fit`]). A terraced river's are the floors of its pools, over ground the terrain draws.
+pub fn solid_model_of(p: &Placed, seat: &Seat) -> Option<Model> {
+    let mut m = model_of(p, Lod::Full, seat)?;
+    if !matches!(p.stage.params, Params::TerracedWater(_)) {
+        fit::fit_colliders(&mut m);
+    }
+    Some(m)
+}
+
 /// What the shell tells a landmark's model of the drawn ground it stands on, beside the
 /// stage's own params: for a landmark on fixed ground, the street ends and, where the stage
 /// gives a `ground_step_m`, the ground over its whole footprint. Empty on a pad.
@@ -468,7 +479,6 @@ mod tests {
 
 #[cfg(test)]
 mod task28_tests;
-
 
 #[cfg(test)]
 mod castles_tests;

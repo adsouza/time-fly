@@ -28,7 +28,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 
 use bevy::camera::visibility::RenderLayers;
-use bevy::math::DVec3;
+use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::flight::underground::Cavity;
 use timefly_core::landmarks::params::Params;
@@ -99,8 +99,10 @@ struct Shown {
     drawn: Option<(Lod, Entity)>,
     /// Its rooms under the ground, in region metres.
     rooms: Cavity,
-    /// The colliders of its full model, in model space.
+    /// The colliders of its full model, in model space: its generator's until the fly comes near,
+    /// then cut back to what is drawn (`fitted`, [`solid_model_of`]).
     colliders: Arc<Vec<models::Collider>>,
+    fitted: bool,
     /// What of it opens for the fly.
     movers: Vec<moving::Mover>,
     /// The lamps that light its rooms, if the fly may enter it.
@@ -109,6 +111,21 @@ struct Shown {
     dusk: Option<models::Dusk>,
     /// Where its eye hovers, if it has a way in.
     beckoner: Option<beckon::Beckoner>,
+}
+
+/// Cuts one landmark's boxes back to what is drawn, before the fly can reach it: one a frame.
+fn fit_next(shown: &mut [Shown], eye: DVec2) {
+    let near = |s: &Shown| {
+        let p = &s.placed;
+        (p.centre - eye).length() - p.half.length() < 2.0 * COLLIDER_RANGE_M
+    };
+    let Some(next) = shown.iter_mut().find(|s| !s.fitted && near(s)) else {
+        return;
+    };
+    next.fitted = true;
+    if let Some(solid) = solid_model_of(&next.placed, &next.seat) {
+        next.colliders = Arc::new(solid.colliders);
+    }
 }
 
 impl Shown {
@@ -470,6 +487,7 @@ fn sync(
                     lamps: full.lamps,
                     dusk: full.dusk,
                     colliders: Arc::new(full.colliders),
+                    fitted: false,
                     placed,
                     drawn: None,
                 });
@@ -484,6 +502,7 @@ fn sync(
     }
     let Some(fly) = fly else { return };
     let eye = fly.pos_m.xz();
+    fit_next(&mut s.shown, eye);
     for (i, shown) in s.shown.iter_mut().enumerate() {
         let p = &shown.placed;
         // A mine reaches far from its mouth, which is all its footprint covers.
