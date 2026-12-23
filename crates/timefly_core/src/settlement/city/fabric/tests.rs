@@ -2055,6 +2055,16 @@ fn no_lone_square_of_city_stands_among_the_garden_suburbs() {
     let (with_town, _) = suburbs_of(&city(&town));
     assert_eq!(with_town.len(), houses.len() - town.len());
     assert!(!with_town.contains(&[5, 5]));
+    // An arm of the centre ends where the inner city does.
+    let arm: Vec<[u32; 2]> = (0..9).map(|b| [9, b]).collect();
+    let fp = {
+        let mut fp = city(&arm);
+        fp.cell_m *= 2.0;
+        fp
+    };
+    let (with_arm, _) = suburbs_of(&fp);
+    assert!(with_arm.contains(&[9, 0]) && with_arm.contains(&[9, 2]));
+    assert!(!with_arm.contains(&[9, 3]) && !with_arm.contains(&[9, 8]));
     // No garden suburbs at all where none were built, or in a crowded city.
     for change in [
         |fp: &mut CityFootprint| fp.garden_suburbs = false,
