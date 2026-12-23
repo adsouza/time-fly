@@ -354,11 +354,6 @@ impl Natural {
         2 * self as u32
     }
 
-    /// Its normal-and-roughness layer.
-    pub fn normal_layer(self) -> u32 {
-        2 * self as u32 + 1
-    }
-
     /// Its name in the shaders' layer constants (`NATURAL_SOIL` ...).
     pub fn shader_name(self) -> &'static str {
         match self {

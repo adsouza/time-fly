@@ -10,6 +10,7 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
+use super::rings::{METRES_PER_DEG, inside_and_edge_m};
 use crate::deep_time::CalendarYear;
 use crate::table_read::{Fault, ReadError};
 
@@ -24,8 +25,6 @@ pub const HISTORICAL_LAKE_ID: u16 = u16::MAX;
 /// Distance (m) outside a historical lake's outer rim over which low ground feathers smoothly
 /// onto the surrounding basin floor.
 pub const SHORE_BLEND_M: f64 = 200.0;
-
-const METRES_PER_DEG: f64 = 111_195.0;
 
 /// One historical lake stage.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -69,25 +68,6 @@ struct Table {
     lakes: Vec<HistoricalLake>,
 }
 
-fn poly_dist(ring: &[[f64; 2]], lat: f64, lon: f64, cos_lat: f64) -> (bool, f64) {
-    let k = cos_lat * METRES_PER_DEG;
-    let at = |[a, b]: [f64; 2]| ((b - lon) * k, (a - lat) * METRES_PER_DEG);
-    let mut inside = false;
-    let mut nearest = f64::INFINITY;
-    let n = ring.len();
-    for i in 0..n {
-        let (x0, y0) = at(ring[i]);
-        let (x1, y1) = at(ring[(i + 1) % n]);
-        if (y0 > 0.0) != (y1 > 0.0) && x0 + (0.0 - y0) * (x1 - x0) / (y1 - y0) > 0.0 {
-            inside = !inside;
-        }
-        let (dx, dy) = (x1 - x0, y1 - y0);
-        let t = (-(x0 * dx + y0 * dy) / (dx * dx + dy * dy).max(f64::EPSILON)).clamp(0.0, 1.0);
-        nearest = nearest.min((x0 + dx * t).hypot(y0 + dy * t));
-    }
-    (inside, nearest)
-}
-
 impl HistoricalLake {
     fn active_in(&self, year: CalendarYear) -> bool {
         let y = year.get();
@@ -99,8 +79,7 @@ impl HistoricalLake {
         if !((w..=e).contains(&lon) && (s..=n).contains(&lat)) {
             return None;
         }
-        let cos_lat = lat.to_radians().cos().max(1e-4);
-        let (in_outer, d_outer) = poly_dist(&self.ring, lat, lon, cos_lat);
+        let (in_outer, d_outer) = inside_and_edge_m([&self.ring], lat, lon);
         if !in_outer {
             return (d_outer <= SHORE_BLEND_M).then_some(Sample {
                 level_m: self.level_m,
@@ -110,7 +89,7 @@ impl HistoricalLake {
         }
         let mut shore_dist = d_outer;
         for hole in &self.holes {
-            let (in_hole, d_hole) = poly_dist(hole, lat, lon, cos_lat);
+            let (in_hole, d_hole) = inside_and_edge_m([hole], lat, lon);
             if in_hole {
                 return Some(Sample {
                     level_m: self.level_m,

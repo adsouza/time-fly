@@ -28,6 +28,7 @@ pub mod made_land;
 pub mod params;
 mod pass;
 pub mod ridged;
+mod rings;
 mod route;
 pub mod straits;
 pub mod surveyed_reaches;

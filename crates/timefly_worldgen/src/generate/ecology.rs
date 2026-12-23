@@ -1317,7 +1317,7 @@ mod tests {
     /// The web's slice bound (fix round 1, finding 5): the longest step of 16 rows (the shell's
     /// `WEB_ECOLOGY_ROWS`) over a full-resolution inner field (1,025-texel rows) with a river, a
     /// lake and the sea, per phase. Timing only; run it optimised:
-    /// `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p timefly_core --lib -- --ignored ecology_strip_timing --nocapture`.
+    /// `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p timefly_worldgen --lib -- --ignored ecology_strip_timing --nocapture`.
     #[test]
     #[ignore = "timing; run optimised with --nocapture"]
     fn ecology_strip_timing() {

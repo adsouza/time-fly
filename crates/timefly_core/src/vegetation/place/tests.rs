@@ -863,6 +863,26 @@ fn nothing_grows_on_or_under_rock() {
     assert!(rocks_seen > 0, "no rock on the slope");
 }
 
+/// No boulder lies in a lava lake or on ground an active vent buries.
+#[test]
+fn no_boulder_lies_on_active_volcanic_ground() {
+    use crate::region::volcano::{Deposit, VolcanicSurface};
+    let steep = |x: f64, _: f64| (2_000.0 - 0.8 * x) as f32;
+    let mut g = grid_with(
+        dir(43.0, 5.0),
+        YearsBp(0.0),
+        BiomeClass::Mediterranean,
+        Continent::Eurasia,
+        150,
+        steep,
+    );
+    let t = tile(0.0, 0.0, SizeClass::Boulder);
+    assert!(!place_tile(&field_of(&g), SizeClass::Boulder, t).is_empty());
+    let active = VolcanicSurface(32 | Deposit::Ash as u8);
+    g.inner.volcanic.fill(active);
+    assert!(place_tile(&field_of(&g), SizeClass::Boulder, t).is_empty());
+}
+
 /// A hot desert's tidal flat under the mangrove map grows a closed forest of mangroves and
 /// nothing below them; the same flat without mangroves grows the desert's few plants, and in an
 /// older era none of the forest.

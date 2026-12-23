@@ -590,15 +590,6 @@ fn overview_cache(asset_root: &std::path::Path) -> Option<TileCache> {
     Some(cache)
 }
 
-/// Renders the globe headless at the requested age and returns the image.
-pub fn capture_globe(request: &CaptureRequest) -> Result<GlobeCapture, String> {
-    CaptureSession::new(&request.asset_root, request.size, false)?.shoot(
-        request.age,
-        request.look_at_lat_lon,
-        request.distance_km,
-    )
-}
-
 /// The id [`compare_with_reference`] uses for frame land on the ocean shell.
 pub const GAP_LAND_ID: u32 = u32::MAX;
 

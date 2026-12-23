@@ -504,7 +504,7 @@ struct VentLook {
 impl VentLook {
     fn of(v: &ActiveVent) -> VentLook {
         let sulfur = v.kind == ActivityKind::Sulfur;
-        let pool = v.lake_radius_m();
+        let pool = v.lake_radius_m;
         let lake = pool.is_some() || sulfur;
         VentLook {
             sulfur,
@@ -705,6 +705,7 @@ fn volcano_fumaroles_stay_low_and_plumes_are_capped_nearest_first() {
         x,
         z: 0.,
         radius: 30.,
+        lake_radius_m: None,
     };
     let mut vents: Vec<_> = (0..12)
         .map(|i| vent(ActivityKind::Plume, 1000. * (12 - i) as f64))

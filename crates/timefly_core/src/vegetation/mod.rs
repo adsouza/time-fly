@@ -25,4 +25,5 @@ pub use crate::spatial as lattice;
 pub mod mix;
 pub mod params;
 pub mod place;
+mod tiled;
 pub mod tree_heights;
