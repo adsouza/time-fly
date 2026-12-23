@@ -109666,6 +109666,813 @@
           ]
         }
       ]
+    },
+    {
+      "id": "quseir-amra",
+      "outside_city": true,
+      "rank": 1278,
+      "group": "quseir-amra",
+      "name": "Quseir Amra",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.801759,
+        36.587307
+      ],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [
+          48,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 740,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "quseir-amra",
+            "phase": "bath"
+          },
+          "caption": "a prince's painted bathhouse in the desert",
+          "top_m": 6.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qasr_Amra (built between 723 and 743 by Walid ibn Yazid; the hall, the alcove and the bath's three rooms; the well 40 m deep; cleaned in 1971 to 1974)",
+            "https://whc.unesco.org/en/list/327/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the size and height of every room, which no source gives; the wheel over the well; the figures on the walls"
+          ]
+        },
+        {
+          "from": 800,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "quseir-amra",
+            "phase": "empty"
+          },
+          "caption": "an empty hall where travellers camped",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qasr_Amra (built between 723 and 743 by Walid ibn Yazid; the hall, the alcove and the bath's three rooms; the well 40 m deep; cleaned in 1971 to 1974)",
+            "Builder's estimates: the year; the fallen stones"
+          ]
+        },
+        {
+          "from": 1974,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "quseir-amra",
+            "phase": "now"
+          },
+          "caption": "a desert bathhouse with its paintings cleaned",
+          "top_m": 5.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qasr_Amra (built between 723 and 743 by Walid ibn Yazid; the hall, the alcove and the bath's three rooms; the well 40 m deep; cleaned in 1971 to 1974)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the rail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "um-er-rasas",
+      "outside_city": true,
+      "rank": 1279,
+      "group": "um-er-rasas",
+      "name": "Tower of Um er-Rasas",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.51449,
+        35.913808
+      ],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [
+          56,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          31.51494,
+          35.913599
+        ],
+        "rect": [
+          160,
+          160
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 560,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "um-er-rasas",
+            "phase": "tower"
+          },
+          "caption": "a tall tower where a hermit lived out of reach",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Um_er-Rasas",
+            "https://whc.unesco.org/en/list/1093/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the tower's width and its room; the church's walls and roof; which of the mapped ruins is the church"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "um-er-rasas",
+            "phase": "ruin"
+          },
+          "caption": "a hermit's tower standing alone among ruins",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Um_er-Rasas",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year, and how much of the church stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "umm-al-jimal",
+      "outside_city": true,
+      "rank": 1280,
+      "group": "umm-al-jimal",
+      "name": "Umm al-Jimal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        32.324988,
+        36.367715
+      ],
+      "yaw_deg": 24,
+      "footprint": {
+        "rect": [
+          80,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          32.326789,
+          36.368615
+        ],
+        "rect": [
+          520,
+          450
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 412,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "umm-al-jimal",
+            "phase": "barracks"
+          },
+          "caption": "soldiers' barracks built of black lava stone",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Umm_el-Jimal (the barracks of the fifth century, later a monastery; about 150 houses still standing; walls held up with cement in 1977)",
+            "https://deadseaquake.info/EarthquakeCatalogOfTheDeadSea/Sites/Archaeo/UmmAlJimal.html (De Vries on the barracks and on towers of five and six storeys; the earthquake of 749)",
+            "https://whc.unesco.org/en/list/1721/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the storeys' heights, the rooms and the second tower"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "umm-al-jimal",
+            "phase": "monastery"
+          },
+          "caption": "barracks turned into a monastery",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Umm_el-Jimal (the barracks of the fifth century, later a monastery; about 150 houses still standing; walls held up with cement in 1977)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the chapel's height and roof"
+          ]
+        },
+        {
+          "from": 749,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "umm-al-jimal",
+            "phase": "ruin"
+          },
+          "caption": "a black stone town broken by an earthquake",
+          "top_m": 14.8,
+          "sources": [
+            "https://deadseaquake.info/EarthquakeCatalogOfTheDeadSea/Sites/Archaeo/UmmAlJimal.html (De Vries on the barracks and on towers of five and six storeys; the earthquake of 749)",
+            "Builder's estimates: how high each wall stood"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "umm-al-jimal",
+            "phase": "now"
+          },
+          "caption": "tall black walls, propped up again",
+          "top_m": 14.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Umm_el-Jimal (the barracks of the fifth century, later a monastery; about 150 houses still standing; walls held up with cement in 1977)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where the props stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bethany-beyond-the-jordan",
+      "outside_city": true,
+      "rank": 1281,
+      "group": "bethany-beyond-the-jordan",
+      "name": "Baptism Site, Bethany Beyond the Jordan",
+      "category": "religious sites",
+      "anchor": [
+        31.837344,
+        35.550131
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          84,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "cut_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 570,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bethany-beyond-the-jordan",
+            "phase": "chapel"
+          },
+          "caption": "marble steps from a church down to the baptism pool",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Maghtas (the church of 491 to 518, rebuilt three times; the marble steps of about 570; the chapel on four piers; found again in 1997)",
+            "https://whc.unesco.org/document/152698 (the 22 steps of black marble, the flood that brought the chapel down, and the shelters)",
+            "https://whc.unesco.org/en/list/1446/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the chapel's and the church's walls and roofs, which are gone; the depth of the pool below the plain"
+          ]
+        },
+        {
+          "from": 680,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "bethany-beyond-the-jordan",
+            "phase": "silt"
+          },
+          "caption": "churches brought down by a flood",
+          "top_m": 4.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Maghtas (the church of 491 to 518, rebuilt three times; the marble steps of about 570; the chapel on four piers; found again in 1997)",
+            "https://whc.unesco.org/document/152698 (the 22 steps of black marble, the flood that brought the chapel down, and the shelters)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "bethany-beyond-the-jordan",
+            "phase": "now"
+          },
+          "caption": "the baptism pool, dug out under a light roof",
+          "top_m": 8.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Maghtas (the church of 491 to 518, rebuilt three times; the marble steps of about 570; the chapel on four piers; found again in 1997)",
+            "https://whc.unesco.org/document/152698 (the 22 steps of black marble, the flood that brought the chapel down, and the shelters)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the shelters; their height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "as-salt",
+      "rank": 1282,
+      "group": "as-salt",
+      "name": "Abu Jaber House, As-Salt",
+      "category": "museums & galleries",
+      "anchor": [
+        32.03865,
+        35.72617
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          48,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "as-salt",
+            "phase": "house"
+          },
+          "caption": "a merchant family's great house of yellow stone",
+          "top_m": 18.1,
+          "sources": [
+            "https://www.jordannews.jo/Section-123/Property/The-House-of-Abu-Jaber-Narrating-the-history-of-the-people-of-Salt-2743 (the lower floors by 1896, the top one in 1905; yellow stone; the museum of 2010)",
+            "https://whc.unesco.org/en/list/689/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the windows' number and places"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "as-salt",
+            "phase": "now"
+          },
+          "caption": "a merchant's house, now the town's museum",
+          "top_m": 18.1,
+          "sources": [
+            "https://www.jordannews.jo/Section-123/Property/The-House-of-Abu-Jaber-Narrating-the-history-of-the-people-of-Salt-2743 (the lower floors by 1896, the top one in 1905; yellow stone; the museum of 2010)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the paving and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wadi-rum",
+      "outside_city": true,
+      "rank": 1283,
+      "group": "wadi-rum",
+      "name": "Um Fruth Rock Bridge, Wadi Rum",
+      "category": "Natural wonders",
+      "anchor": [
+        29.46873,
+        35.44923
+      ],
+      "yaw_deg": 20,
+      "footprint": {
+        "rect": [
+          74,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -23974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wadi-rum",
+            "phase": "bridge"
+          },
+          "caption": "a bridge of red rock carved by wind and rain",
+          "top_m": 15.1,
+          "sources": [
+            "https://naturalarches.org/gallery-Jordan-UmFruth.htm (the bridge, 50 feet high, and where it is)",
+            "https://whc.unesco.org/en/list/1377/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
+            "Builder's estimates: the start, which is as early as the game's stages go; the rock's shape, the bridge's span and which way it runs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aqaba-reef",
+      "outside_city": true,
+      "rank": 1284,
+      "group": "aqaba-reef",
+      "name": "Aqaba Coral Reef",
+      "category": "Natural wonders",
+      "anchor": [
+        29.43087,
+        34.9737
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          198,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -5000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aqaba-reef",
+            "phase": "reef"
+          },
+          "caption": "a coral reef along a desert shore",
+          "top_m": 0.6,
+          "sources": [
+            "https://whc.unesco.org/en/list/1742/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the reef's width and edge, and the corals' places"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aqaba-reef",
+            "phase": "wreck"
+          },
+          "caption": "a coral reef, with a sunken ship under the orange buoy",
+          "top_m": 2.5,
+          "sources": [
+            "https://aqaba.jo/EchoBusV3.0/SystemAssets/Wrecks%20of%20Aqaba/Booklet-Edited.pdf (the Cedar Pride: 74.4 m long, sunk in 1985 about 180 m offshore, 10 to 27 m down, and where it lies)",
+            "https://whc.unesco.org/en/list/1742/",
+            "Builder's estimates: the buoys' looks and the jetty's place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-catherines-monastery",
+      "outside_city": true,
+      "rank": 1285,
+      "group": "saint-catherines-monastery",
+      "name": "Saint Catherine's Monastery",
+      "category": "religious sites",
+      "anchor": [
+        28.5559,
+        33.976
+      ],
+      "yaw_deg": 117,
+      "footprint": {
+        "rect": [
+          102,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 565,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-catherines-monastery",
+            "phase": "fortress"
+          },
+          "caption": "an emperor's fortress for monks below Mount Sinai",
+          "top_m": 12.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Catherine%27s_Monastery (built between 548 and 565)",
+            "https://whc.unesco.org/en/list/954/ (the area's monastery and its walls)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the monks' houses, and every height inside the walls"
+          ]
+        },
+        {
+          "from": 1106,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-catherines-monastery",
+            "phase": "mosque"
+          },
+          "caption": "a monastery with a mosque inside its walls",
+          "top_m": 13.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Catherine%27s_Monastery (built between 548 and 565)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the minaret's height; the monks' houses"
+          ]
+        },
+        {
+          "from": 1871,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-catherines-monastery",
+            "phase": "belfry"
+          },
+          "caption": "a very old monastery with a white bell tower",
+          "top_m": 22.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Catherine%27s_Monastery (built between 548 and 565)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the bell tower's height and storeys; the long wing on the south, which is some decades younger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "battir",
+      "outside_city": true,
+      "rank": 1286,
+      "group": "battir",
+      "name": "Battir",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.728167,
+        35.138683
+      ],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [
+          96,
+          62
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "battir",
+            "phase": "pool"
+          },
+          "caption": "a spring, a pool and gardens on stone terraces",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Battir (the terraces, the seven springs, the Roman pool and the eight families who share the water)",
+            "https://whc.unesco.org/en/list/1492/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://registry.opendata.aws/copernicus-dem/ (Copernicus GLO-30, the ground's heights round the site)",
+            "Builder's estimates: the year; the terraces' height and number, and what grew on them"
+          ]
+        },
+        {
+          "from": 1890,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "battir",
+            "phase": "village"
+          },
+          "caption": "village gardens still watered by a Roman pool",
+          "top_m": 20.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Battir (the terraces, the seven springs, the Roman pool and the eight families who share the water)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the houses and the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shrine-of-the-bab",
+      "rank": 1287,
+      "group": "shrine-of-the-bab",
+      "name": "Shrine of the Báb",
+      "category": "religious sites",
+      "anchor": [
+        32.8146,
+        34.98715
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          60,
+          60
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shrine-of-the-bab",
+            "phase": "rooms"
+          },
+          "caption": "a plain stone shrine on Mount Carmel",
+          "top_m": 7.7,
+          "sources": [
+            "https://bahaipedia.org/Shrine_of_the_Bab (six rooms in 1909, three more in 1929; the terraces of 2001)",
+            "https://whc.unesco.org/en/list/1220/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first building's size and height; the garden"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shrine-of-the-bab",
+            "phase": "arcade"
+          },
+          "caption": "a shrine with a new ring of rose granite columns",
+          "top_m": 10.6,
+          "sources": [
+            "https://news.bahai.org/story/252/ (about 40 m high; 28 columns and 28 arches; the drum, 11 m high, with 18 windows; eight pinnacles; the arcade of 1950 and the dome of 1953)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the arcade's height"
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shrine-of-the-bab",
+            "phase": "dome"
+          },
+          "caption": "a golden-domed shrine above the bay",
+          "top_m": 40.0,
+          "sources": [
+            "https://news.bahai.org/story/252/ (about 40 m high; 28 columns and 28 arches; the drum, 11 m high, with 18 windows; eight pinnacles; the arcade of 1950 and the dome of 1953)",
+            "https://bahaipedia.org/Shrine_of_the_Bab (six rooms in 1909, three more in 1929; the terraces of 2001)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the height of each part under the 40 m of the whole"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shrine-of-the-bab",
+            "phase": "gardens"
+          },
+          "caption": "a golden dome in the middle of hanging gardens",
+          "top_m": 40.0,
+          "sources": [
+            "https://news.bahai.org/story/252/ (about 40 m high; 28 columns and 28 arches; the drum, 11 m high, with 18 windows; eight pinnacles; the arcade of 1950 and the dome of 1953)",
+            "https://bahaipedia.org/Shrine_of_the_Bab (six rooms in 1909, three more in 1929; the terraces of 2001)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the beds, hedges and trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dizengoff-square",
+      "rank": 1288,
+      "group": "dizengoff-square",
+      "name": "Dizengoff Square, Tel Aviv",
+      "category": "streets, squares & districts",
+      "anchor": [
+        32.078,
+        34.77419
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          136,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1938,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dizengoff-square",
+            "phase": "garden"
+          },
+          "caption": "a round garden in a new city of white houses",
+          "top_m": 20.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dizengoff_Square (designed in 1934 and opened in 1938; raised in 1978; the fountain of 1986; brought down to the street by 2018)",
+            "https://www.timeout.com/israel/news/dizengoff-square-through-history-082619 (Genia Averbuch's design for the square and the houses round it)",
+            "https://whc.unesco.org/en/list/1096/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first garden's beds and pool; the houses' storeys and windows"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dizengoff-square",
+            "phase": "deck"
+          },
+          "caption": "a plaza raised over the street, with a turning fountain",
+          "top_m": 20.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dizengoff_Square (designed in 1934 and opened in 1938; raised in 1978; the fountain of 1986; brought down to the street by 2018)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the deck's height and ramps; the fountain's rings"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "dizengoff-square",
+            "phase": "now"
+          },
+          "caption": "the round garden, back at street level",
+          "top_m": 20.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dizengoff_Square (designed in 1934 and opened in 1938; raised in 1978; the fountain of 1986; brought down to the street by 2018)",
+            "https://www.timeout.com/israel/news/dizengoff-square-through-history-082619 (Genia Averbuch's design for the square and the houses round it)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the trees and the beds"
+          ]
+        }
+      ]
     }
   ]
 }

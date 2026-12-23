@@ -1031,3 +1031,10 @@ Hilarion. The models are in [`world/holy_land/`](../../crates/timefly_landmarks/
 `mod.rs` adds `crag` for rock that rises in bands with a rough edge, `rooms_left` for the low walls of a dug
 building and `yard_house` for rooms round a yard. The cave tools `rock_skin` and `solid_rock` now live beside
 [Kaldar's cave](../../crates/timefly_landmarks/src/world/persia/kaldar.rs), for every cave to use.
+
+**Jordan, Sinai and nearby (ranks 1278 to 1288)** is the sixth group: Quseir Amra, Um er-Rasas, Umm
+al-Jimal, the Baptism Site, As-Salt, Wadi Rum, Aqaba's reef, Saint Catherine's Monastery, Battir, the Shrine
+of the Báb and Dizengoff Square. The models are in
+[`world/jordan/`](../../crates/timefly_landmarks/src/world/jordan/mod.rs). `mod.rs` adds `half_round` for
+vaults seen from inside and out, and `lights` for rows of round-headed windows. The reef stands on the sea
+(`fixed` at 0 m) and only its top shows, as the game's water hides what is under it.
