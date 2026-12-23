@@ -1015,3 +1015,36 @@ fn a_canal_texel_records_its_flow_and_fades_out_from_its_bank() {
     assert_eq!(texel(DVec2::X, 320.0, 90).1, 90);
     assert_eq!(texel(DVec2::X, 900.0, 255).1, 255);
 }
+
+#[test]
+fn a_place_in_a_canal_knows_its_reach_and_when_that_held_water() {
+    let courses = courses(&["li"]);
+    let pieces = for_region(&courses, &spec(33.6, 119.08, 1900));
+    let li = pieces
+        .iter()
+        .find(|p| p.reach == "li")
+        .expect("the Li canal");
+    let (a, b) = (li.points[3], li.points[4]);
+    let (middle, half) = (a.midpoint(b), li.half_width(3));
+    let across = (b - a).perp().normalize();
+    assert_eq!(reach_at(&pieces, middle), Some("li"));
+    assert_eq!(
+        reach_at(&pieces, middle + across * (half - 0.5)),
+        Some("li")
+    );
+    assert_eq!(reach_at(&pieces, middle + across * (half + 0.5)), None);
+
+    for reach in table().reaches() {
+        let first = reach.stages[0].from;
+        assert!(
+            !holds_water(&reach.id, CalendarYear(first.0 - 1)),
+            "{}",
+            reach.id
+        );
+        for stage in &reach.stages {
+            let water = stage.state == State::Water;
+            assert_eq!(holds_water(&reach.id, stage.from), water, "{}", reach.id);
+        }
+    }
+    assert!(!holds_water("no such reach", CalendarYear(1900)));
+}
