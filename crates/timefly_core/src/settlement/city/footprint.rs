@@ -143,6 +143,9 @@ pub struct CityFootprint {
     /// Its streets' style at the footprint's date: the side its traffic keeps to and its
     /// signals' mounting ([`super::street_detail::country_style`]).
     pub street_style: super::street_detail::Style,
+    /// Whether its country's modern cities have garden suburbs
+    /// ([`super::fabric::builds_garden_suburbs`]).
+    pub garden_suburbs: bool,
 }
 
 impl CityFootprint {
@@ -761,6 +764,7 @@ fn mapped_footprint(
         towers,
         atlas: [None; 2],
         street_style: street_style_near(&c.name, c.at, age.date()),
+        garden_suburbs: garden_suburbs_near(c.at),
     })
 }
 
@@ -789,6 +793,16 @@ fn street_style_near(name: &str, at: [f64; 2], year: YearCe) -> super::street_de
         .map_or_else(Default::default, |c| {
             super::street_detail::country_style(name, &c.country, year)
         })
+}
+
+/// Whether the modern cities round `at` (`[lat, lon]`) have garden suburbs: the country of the
+/// nearest recorded city, however far it is.
+fn garden_suburbs_near(at: [f64; 2]) -> bool {
+    let here = latlon_to_geo(at[0], at[1]).0;
+    crate::settlement::recorded::shipped_cities()
+        .iter()
+        .max_by(|a, b| a.centre.0.dot(here).total_cmp(&b.centre.0.dot(here)))
+        .is_some_and(|c| super::fabric::builds_garden_suburbs(&c.country))
 }
 
 /// How far (km) a baked GHSL city looks for the recorded city whose country it takes.
@@ -860,7 +874,7 @@ pub fn garden_suburb_region(grid: &RegionGrid) -> bool {
         .filter(|_| hectares > 0.0)
         .map_or(0.0, |people| (people / hectares).min(MODERN_MAX_PER_HA));
     let per_ha = real.max(density_per_ha(style));
-    super::fabric::garden_suburbs(style, year, per_ha as f32)
+    super::fabric::garden_suburbs(style, year, per_ha as f32) && garden_suburbs_near(city.at)
 }
 
 /// `placed`, then each of `next` on the ground those before it leave ([`uncovered`]).
@@ -1049,6 +1063,7 @@ pub fn footprint_of(
     }
     CityFootprint {
         street_style: super::street_detail::country_style(&city.name, &city.country, age.date()),
+        garden_suburbs: super::fabric::builds_garden_suburbs(&city.country),
         name: city.name_in(age.date()).to_owned(),
         people,
         people_per_ha,

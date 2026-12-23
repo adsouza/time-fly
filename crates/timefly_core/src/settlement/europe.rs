@@ -483,6 +483,7 @@ mod tests {
             station: None,
             water_tower: false,
             homesteads: false,
+            compact: false,
             town: kind(at, year),
         };
         Site {
