@@ -10,6 +10,7 @@
 pub mod ancient;
 pub mod cenozoic;
 pub mod colonies;
+pub mod haulouts;
 pub mod modern;
 pub mod ranges;
 pub mod sightings;

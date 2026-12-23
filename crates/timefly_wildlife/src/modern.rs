@@ -1725,7 +1725,7 @@ mod tests {
         }
         for (lat, lon, seed, s) in [
             (-72., 45., 0, Penguin),
-            (72., -165., 20, Walrus),
+            (78., 15., 20, Walrus),
             (69., -110., 0, Polar),
         ] {
             assert_eq!(coastal(0., lat, lon, seed), Some(s));

@@ -40,9 +40,9 @@ struct Herd {
 }
 
 impl Herd {
-    /// Whether `pos` keeps the gap from every member `taken`.
-    fn free(&self, taken: &[DVec2], pos: DVec2) -> bool {
-        taken
+    /// Whether `pos` keeps the gap from every animal in the `crowd`.
+    fn free(&self, crowd: &[DVec2], pos: DVec2) -> bool {
+        crowd
             .iter()
             .all(|p| pos.distance_squared(*p) > self.gap * self.gap)
     }
@@ -94,6 +94,19 @@ impl Habitat<'_> {
         yaw: f32,
         seed: u32,
     ) -> Vec<(usize, DVec3, f32, f32, u32)> {
+        self.members_among(kind, at, yaw, seed, &[])
+    }
+
+    /// [`Habitat::members`] keeping clear of the animals already `stood` in the tile too, for
+    /// groups that crowd one beach.
+    pub fn members_among(
+        &self,
+        kind: usize,
+        at: DVec3,
+        yaw: f32,
+        seed: u32,
+        stood: &[DVec2],
+    ) -> Vec<(usize, DVec3, f32, f32, u32)> {
         let Some((lo, hi, gap)) = group(kind) else {
             return Vec::new();
         };
@@ -110,19 +123,22 @@ impl Habitat<'_> {
             gap,
         };
         let mut out = Vec::with_capacity(n - 1);
-        let mut taken = vec![at.xz()];
+        let mut taken = 1;
+        let mut crowd = stood.to_vec();
+        crowd.push(at.xz());
         for i in 1..=n * 6 {
-            if taken.len() >= n {
+            if taken >= n {
                 break;
             }
             let id = mix(seed.wrapping_add(i as u32));
             let member = if animal == Some(Giraffe) && i <= 4 {
-                self.browsing(&herd, &taken, id)
+                self.browsing(&herd, &crowd, id)
             } else {
                 None
             };
-            if let Some(m) = member.or_else(|| self.companion(&herd, &taken, i, id)) {
-                taken.push(m.1.xz());
+            if let Some(m) = member.or_else(|| self.companion(&herd, &crowd, taken, i, id)) {
+                taken += 1;
+                crowd.push(m.1.xz());
                 out.push(m);
             }
         }
@@ -133,7 +149,7 @@ impl Habitat<'_> {
     fn browsing(
         &self,
         herd: &Herd,
-        taken: &[DVec2],
+        crowd: &[DVec2],
         id: u32,
     ) -> Option<(usize, DVec3, f32, f32, u32)> {
         let (p, heading) = modern::browse(
@@ -144,7 +160,7 @@ impl Habitat<'_> {
             self.trees,
             |x, z| {
                 let pos = DVec2::new(x, z);
-                !herd.free(taken, pos)
+                !herd.free(crowd, pos)
                     || pos.distance_squared(herd.at.xz()) > 19. * 19.
                     || (self.cleared)(x, z)
             },
@@ -152,13 +168,14 @@ impl Habitat<'_> {
         Some((herd.kind, p, heading, 1., id))
     }
 
-    /// The `i`th try at a companion on a spiral round the leader: in the tile, clear of the
-    /// others, on dry level ground (penguins and walruses may stand by water) with room ahead.
+    /// The `i`th try at a companion, the herd's `taken`th, on a spiral round the leader: in the
+    /// tile, clear of the `crowd`, on dry level ground (penguins and walruses may stand by water) with room ahead.
     /// A companion can stand watch when there isn't a second reachable crown.
     fn companion(
         &self,
         herd: &Herd,
-        taken: &[DVec2],
+        crowd: &[DVec2],
+        taken: usize,
         i: usize,
         id: u32,
     ) -> Option<(usize, DVec3, f32, f32, u32)> {
@@ -166,7 +183,7 @@ impl Habitat<'_> {
         let distance = herd.gap * (1.08 + ((i - 1) as f64 * 0.31).sqrt() * 0.64);
         let p = herd.at.xz() + DVec2::from_angle(angle) * distance;
         if (p - self.centre).abs().max_element() > class_tile_m(SizeClass::Shrub) * 0.5 - 5.
-            || !herd.free(taken, p)
+            || !herd.free(crowd, p)
         {
             return None;
         }
@@ -180,7 +197,7 @@ impl Habitat<'_> {
         if clearance(p, axis, herd.kind, self.trees) < 1.6 {
             return None;
         }
-        let scale = member_scale(herd.animal, taken.len(), id);
+        let scale = member_scale(herd.animal, taken, id);
         let (x, z) = half_footprint(herd.animal);
         let level = [-x, x].into_iter().all(|a| {
             [-z, z].into_iter().all(|b| {

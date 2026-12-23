@@ -649,8 +649,8 @@
     {"lat": [57, 90], "lon": [-95, -78], "note": "Hudson Bay"}
   ],
   "walrus": [
-    {"lat": [-90, 90], "lon": [158, 180], "note": "Bering and Chukchi seas"},
-    {"lat": [-90, 90], "lon": [-180, -158]},
+    {"lat": [-90, 90], "lon": [158, 180], "until": 6001, "note": "Bering and Chukchi seas, until walrus_haulouts.json's beaches take over"},
+    {"lat": [-90, 90], "lon": [-180, -158], "until": 6001},
     {"lat": [71, 90], "lon": [-85, 65], "note": "Canadian Arctic to the Barents Sea"}
   ],
   "bactrian_camel": [{"lat": [36, 48], "lon": [54, 110], "since": 21000, "note": "Central Asia and Mongolia"}],

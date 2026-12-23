@@ -104,7 +104,7 @@ pub(super) fn model_look(kind: usize, extent: Vec3, colour: Color) -> marks::Loo
 pub(super) fn look(sight: Sight, models: &Models) -> marks::Look {
     let (dots, floor_m, color, half_len_m, half_width_m) = match sight {
         Sight::Land(creature) => return models.land_marks[model_index(creature)],
-        Sight::Shore(Animal::Walrus) => (6, 6.0, WALRUS, 1.6, 0.65),
+        Sight::Shore(Animal::Walrus) => return WALRUSES,
         Sight::Shore(Animal::Turtle) => (1, 0.0, TURTLE, 0.5, 0.5),
         Sight::Shore(_) => (2, 3.0, POLAR_BEAR, 1.2, 0.5),
         Sight::Caravan(_) => (4, 10.0, CAMEL, 1.5, 0.45),
@@ -130,6 +130,18 @@ pub(super) fn look(sight: Sight, models: &Models) -> marks::Look {
 
 const POLAR_BEAR: Srgba = Srgba::new(0.95, 0.92, 0.8, 0.95);
 const WALRUS: Srgba = Srgba::new(0.55, 0.36, 0.25, 0.95);
+/// A group of walruses on the shore.
+pub(super) const WALRUSES: marks::Look = marks::Look {
+    dots: 6,
+    floor_m: 6.0,
+    color: WALRUS,
+    body: marks::Body {
+        half_len_m: 1.6,
+        half_width_m: 0.65,
+    },
+    near_m: marks::ANIMAL_NEAR_M,
+    fade_m: marks::ANIMAL_FADE_M,
+};
 const CAMEL: Srgba = Srgba::new(0.78, 0.62, 0.4, 0.95);
 const TURTLE: Srgba = Srgba::new(0.4, 0.47, 0.2, 0.95);
 const SCORPION: Srgba = Srgba::new(0.88, 0.62, 0.16, 0.95);
