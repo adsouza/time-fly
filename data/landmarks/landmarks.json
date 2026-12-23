@@ -180899,6 +180899,1619 @@
           ]
         }
       ]
+    },
+    {
+      "id": "goree-island",
+      "outside_city": true,
+      "rank": 1617,
+      "group": "goree-island",
+      "name": "Gorée Island",
+      "category": "Historic buildings",
+      "anchor": [
+        14.6672,
+        -17.3986
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          446,
+          914
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.6672,
+          -17.3986
+        ],
+        "rect": [
+          452,
+          920
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the whole island"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1677,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goree-island",
+            "phase": "fort"
+          },
+          "caption": "a small island with a fort on top. Ships wait beside it",
+          "top_m": 37.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gor%C3%A9e (taken by the French in 1677; Fort d'Estrées, 1852 to 1856)",
+            "https://whc.unesco.org/en/list/26",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the fort's line; the huts; the ground's shape"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goree-island",
+            "phase": "trade"
+          },
+          "caption": "a door in this house opens straight on to the sea. People go out and don't come back",
+          "top_m": 37.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_Slaves (built about 1776; a museum from 1962; restored in 1990)",
+            "https://en.wikipedia.org/wiki/Gor%C3%A9e (taken by the French in 1677; Fort d'Estrées, 1852 to 1856)",
+            "https://whc.unesco.org/en/list/26",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which houses stood by then; every height; the ground's shape"
+          ]
+        },
+        {
+          "from": 1856,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goree-island",
+            "phase": "now"
+          },
+          "caption": "people from very far away stand at the little door and say nothing",
+          "top_m": 43.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/House_of_Slaves (built about 1776; a museum from 1962; restored in 1990)",
+            "https://en.wikipedia.org/wiki/Gor%C3%A9e (taken by the French in 1677; Fort d'Estrées, 1852 to 1856)",
+            "https://whc.unesco.org/en/list/26",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the houses' heights and colours; the ground's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kunta-kinteh-island",
+      "outside_city": true,
+      "rank": 1618,
+      "group": "kunta-kinteh-island",
+      "name": "Kunta Kinteh Island",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        13.31749,
+        -16.36143
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          114,
+          152
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          13.31749,
+          -16.36143
+        ],
+        "rect": [
+          120,
+          158
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the whole island"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1651,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kunta-kinteh-island",
+            "phase": "courland"
+          },
+          "caption": "a very small duchy a very long way off owns this very small island",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kunta_Kinteh_Island (Courland's fort of 1651; English from 1661; wrecked in 1779; left in 1870; the island is about a sixth of its old size)",
+            "https://whc.unesco.org/en/list/761",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the first fort, shown like the later one but smaller inside; the island's old edge"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kunta-kinteh-island",
+            "phase": "company"
+          },
+          "caption": "people are kept below here until a ship comes. I don't like the sound",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kunta_Kinteh_Island (Courland's fort of 1651; English from 1661; wrecked in 1779; left in 1870; the island is about a sixth of its old size)",
+            "https://whc.unesco.org/en/list/761",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; the keep's size and height; the island's old edge"
+          ]
+        },
+        {
+          "from": 1779,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "kunta-kinteh-island",
+            "phase": "ruin"
+          },
+          "caption": "blown up, twice. The baobabs moved in",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kunta_Kinteh_Island (Courland's fort of 1651; English from 1661; wrecked in 1779; left in 1870; the island is about a sixth of its old size)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much stood; the island's old edge"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kunta-kinteh-island",
+            "phase": "now"
+          },
+          "caption": "the river eats a bit of the island every year",
+          "top_m": 12.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kunta_Kinteh_Island (Courland's fort of 1651; English from 1661; wrecked in 1779; left in 1870; the island is about a sixth of its old size)",
+            "https://whc.unesco.org/en/list/761",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year the island had its shape of today; each wall's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cidade-velha-fort",
+      "outside_city": true,
+      "rank": 1619,
+      "group": "cidade-velha-fort",
+      "name": "Fort of São Filipe, Cidade Velha",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        14.9161,
+        -23.60188
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          122,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 117.5,
+        "shoulder_m": 14
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            60,
+            -40,
+            118.0,
+            350
+          ],
+          [
+            420,
+            -60,
+            125.3,
+            350
+          ],
+          [
+            320,
+            220,
+            131.6,
+            200
+          ],
+          [
+            -160,
+            460,
+            117.2,
+            200
+          ],
+          [
+            -480,
+            200,
+            96.6,
+            200
+          ],
+          [
+            440,
+            340,
+            132.2,
+            200
+          ],
+          [
+            360,
+            -420,
+            14.8,
+            270
+          ],
+          [
+            220,
+            100,
+            127.6,
+            150
+          ],
+          [
+            -180,
+            -280,
+            29.8,
+            200
+          ],
+          [
+            -460,
+            400,
+            117.9,
+            150
+          ],
+          [
+            20,
+            -460,
+            -4.1,
+            270
+          ],
+          [
+            -20,
+            20,
+            118.0,
+            80
+          ],
+          [
+            560,
+            -340,
+            37.8,
+            150
+          ],
+          [
+            420,
+            140,
+            131.7,
+            200
+          ],
+          [
+            -180,
+            320,
+            90.0,
+            80
+          ],
+          [
+            -40,
+            -40,
+            118.0,
+            60
+          ],
+          [
+            120,
+            -360,
+            13.2,
+            150
+          ],
+          [
+            -360,
+            500,
+            120.1,
+            80
+          ],
+          [
+            -520,
+            20,
+            40.3,
+            110
+          ],
+          [
+            460,
+            500,
+            127.0,
+            110
+          ],
+          [
+            -460,
+            280,
+            108.8,
+            80
+          ],
+          [
+            560,
+            -260,
+            71.2,
+            80
+          ],
+          [
+            -480,
+            -340,
+            -4.2,
+            270
+          ],
+          [
+            -220,
+            -80,
+            41.3,
+            80
+          ],
+          [
+            -160,
+            400,
+            121.9,
+            60
+          ],
+          [
+            -320,
+            560,
+            114.6,
+            110
+          ],
+          [
+            -440,
+            520,
+            120.3,
+            150
+          ],
+          [
+            -160,
+            -40,
+            80.6,
+            60
+          ],
+          [
+            200,
+            -20,
+            122.4,
+            110
+          ],
+          [
+            40,
+            40,
+            118.0,
+            45
+          ],
+          [
+            -500,
+            80,
+            72.2,
+            60
+          ],
+          [
+            -40,
+            40,
+            118.0,
+            45
+          ],
+          [
+            560,
+            -500,
+            -5.0,
+            150
+          ],
+          [
+            -240,
+            -420,
+            9.6,
+            150
+          ],
+          [
+            420,
+            -360,
+            24.6,
+            110
+          ],
+          [
+            200,
+            -300,
+            24.7,
+            80
+          ],
+          [
+            120,
+            20,
+            123.3,
+            80
+          ],
+          [
+            -560,
+            300,
+            101.4,
+            80
+          ],
+          [
+            -120,
+            420,
+            124.3,
+            45
+          ],
+          [
+            -560,
+            -560,
+            -11.4,
+            150
+          ],
+          [
+            -140,
+            -220,
+            38.6,
+            80
+          ],
+          [
+            440,
+            440,
+            131.4,
+            60
+          ],
+          [
+            580,
+            220,
+            122.1,
+            150
+          ],
+          [
+            -120,
+            620,
+            84.2,
+            60
+          ],
+          [
+            300,
+            20,
+            124.6,
+            110
+          ],
+          [
+            620,
+            -280,
+            53.4,
+            60
+          ],
+          [
+            -20,
+            -360,
+            3.5,
+            150
+          ],
+          [
+            -60,
+            -20,
+            118.0,
+            45
+          ],
+          [
+            460,
+            600,
+            117.2,
+            80
+          ],
+          [
+            -220,
+            280,
+            68.1,
+            45
+          ],
+          [
+            520,
+            520,
+            131.6,
+            110
+          ],
+          [
+            -120,
+            300,
+            61.0,
+            45
+          ],
+          [
+            -180,
+            360,
+            106.2,
+            45
+          ],
+          [
+            500,
+            -480,
+            5.3,
+            45
+          ],
+          [
+            -160,
+            -540,
+            -8.8,
+            110
+          ],
+          [
+            360,
+            300,
+            133.8,
+            45
+          ],
+          [
+            160,
+            100,
+            124.7,
+            45
+          ],
+          [
+            -500,
+            -80,
+            15.1,
+            60
+          ],
+          [
+            -100,
+            -20,
+            95.4,
+            45
+          ],
+          [
+            -220,
+            620,
+            96.4,
+            80
+          ],
+          [
+            -180,
+            -140,
+            42.8,
+            60
+          ],
+          [
+            -400,
+            -420,
+            0.0,
+            200
+          ],
+          [
+            140,
+            60,
+            125.1,
+            45
+          ],
+          [
+            -180,
+            260,
+            59.7,
+            45
+          ],
+          [
+            -560,
+            560,
+            119.9,
+            150
+          ],
+          [
+            -120,
+            580,
+            93.6,
+            45
+          ],
+          [
+            420,
+            260,
+            134.7,
+            110
+          ],
+          [
+            620,
+            -460,
+            1.8,
+            45
+          ],
+          [
+            -260,
+            -140,
+            20.1,
+            45
+          ],
+          [
+            -460,
+            320,
+            112.2,
+            60
+          ],
+          [
+            -440,
+            220,
+            101.2,
+            45
+          ],
+          [
+            -520,
+            320,
+            106.3,
+            60
+          ],
+          [
+            -120,
+            -460,
+            -2.8,
+            80
+          ],
+          [
+            0,
+            -40,
+            118.0,
+            45
+          ],
+          [
+            120,
+            -320,
+            19.0,
+            60
+          ],
+          [
+            -480,
+            40,
+            51.2,
+            45
+          ],
+          [
+            -580,
+            360,
+            104.6,
+            80
+          ],
+          [
+            200,
+            -600,
+            -21.4,
+            80
+          ],
+          [
+            540,
+            -460,
+            6.4,
+            60
+          ],
+          [
+            -400,
+            440,
+            119.2,
+            45
+          ],
+          [
+            0,
+            40,
+            118.0,
+            45
+          ],
+          [
+            360,
+            -340,
+            25.3,
+            45
+          ],
+          [
+            420,
+            400,
+            133.6,
+            45
+          ],
+          [
+            20,
+            -340,
+            11.7,
+            45
+          ],
+          [
+            260,
+            180,
+            128.6,
+            45
+          ],
+          [
+            -180,
+            -100,
+            49.6,
+            45
+          ],
+          [
+            480,
+            -440,
+            13.6,
+            60
+          ],
+          [
+            160,
+            -500,
+            -9.8,
+            80
+          ],
+          [
+            -420,
+            -240,
+            0.0,
+            110
+          ],
+          [
+            -240,
+            -380,
+            15.8,
+            45
+          ],
+          [
+            -240,
+            600,
+            101.8,
+            45
+          ],
+          [
+            -560,
+            60,
+            48.1,
+            45
+          ],
+          [
+            0,
+            420,
+            53.9,
+            45
+          ],
+          [
+            -120,
+            460,
+            118.3,
+            45
+          ],
+          [
+            420,
+            20,
+            130.0,
+            60
+          ],
+          [
+            60,
+            -340,
+            15.6,
+            45
+          ],
+          [
+            560,
+            280,
+            126.4,
+            110
+          ],
+          [
+            -80,
+            -260,
+            34.5,
+            60
+          ],
+          [
+            540,
+            420,
+            130.4,
+            150
+          ],
+          [
+            -240,
+            -560,
+            -6.4,
+            110
+          ],
+          [
+            -160,
+            600,
+            93.6,
+            45
+          ],
+          [
+            -160,
+            420,
+            125.8,
+            45
+          ],
+          [
+            -280,
+            -80,
+            21.1,
+            45
+          ],
+          [
+            -200,
+            -40,
+            57.5,
+            45
+          ],
+          [
+            -440,
+            440,
+            121.9,
+            60
+          ],
+          [
+            280,
+            140,
+            129.7,
+            80
+          ],
+          [
+            180,
+            40,
+            125.0,
+            80
+          ],
+          [
+            560,
+            560,
+            135.4,
+            60
+          ],
+          [
+            360,
+            40,
+            127.7,
+            110
+          ],
+          [
+            500,
+            620,
+            122.7,
+            45
+          ],
+          [
+            -20,
+            -320,
+            16.1,
+            45
+          ],
+          [
+            260,
+            -300,
+            23.0,
+            45
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 digital elevation model, ESA: the plateau over the town"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          14.9161,
+          -23.60188
+        ],
+        "rect": [
+          138,
+          142
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the plateau round the walls"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1593,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cidade-velha-fort",
+            "phase": "built"
+          },
+          "caption": "somebody called Drake burnt the town, so now there's a big wall up here",
+          "top_m": 9.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Forte_Real_de_S%C3%A3o_Filipe (begun in 1587, after Drake's raid; sacked by the French in 1712; restored from 1999)",
+            "https://whc.unesco.org/en/list/1310",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year it was done; the walls' height; every house inside"
+          ]
+        },
+        {
+          "from": 1712,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "cidade-velha-fort",
+            "phase": "ruin"
+          },
+          "caption": "the French came in by the back, where there was nobody looking",
+          "top_m": 9.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Forte_Real_de_S%C3%A3o_Filipe (begun in 1587, after Drake's raid; sacked by the French in 1712; restored from 1999)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: how much stood"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "cidade-velha-fort",
+            "phase": "now"
+          },
+          "caption": "the walls are mended. The best view of the sea is from the little stone hats",
+          "top_m": 9.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Forte_Real_de_S%C3%A3o_Filipe (begun in 1587, after Drake's raid; sacked by the French in 1712; restored from 1999)",
+            "https://whc.unesco.org/en/list/1310",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' height; the low walls inside"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grand-bassam-palace",
+      "outside_city": true,
+      "rank": 1620,
+      "group": "grand-bassam-palace",
+      "name": "Governor's Palace, Grand-Bassam",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        5.196145,
+        -3.736923
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          48,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 9,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          5.196145,
+          -3.736923
+        ],
+        "rect": [
+          56,
+          52
+        ],
+        "yaw_deg": 85,
+        "sources": [
+          "Builder's estimate: the palace garden"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grand-bassam-palace",
+            "phase": "built"
+          },
+          "caption": "this house came on a ship, in boxes",
+          "top_m": 14.0,
+          "sources": [
+            "https://structurae.net/en/structures/musee-national-du-costume-de-grand-bassam (the governor's palace, 1893)",
+            "https://en.wikipedia.org/wiki/Grand-Bassam (the capital from 1893 to 1896; the palace is the museum of dress)",
+            "https://whc.unesco.org/en/list/1322",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: every height; the roof; the columns' number"
+          ]
+        },
+        {
+          "from": 1981,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "grand-bassam-palace",
+            "phase": "now"
+          },
+          "caption": "full of old clothes. The veranda is still the coolest place in town",
+          "top_m": 14.0,
+          "sources": [
+            "https://structurae.net/en/structures/musee-national-du-costume-de-grand-bassam (the governor's palace, 1893)",
+            "https://en.wikipedia.org/wiki/Grand-Bassam (the capital from 1893 to 1896; the palace is the museum of dress)",
+            "https://whc.unesco.org/en/list/1322",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; every height; the roof; the columns' number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agua-ize-hospital",
+      "outside_city": true,
+      "rank": 1621,
+      "group": "agua-ize-hospital",
+      "name": "Água Izé Hospital",
+      "category": "Historic buildings",
+      "anchor": [
+        0.218847,
+        6.728535
+      ],
+      "yaw_deg": 225,
+      "footprint": {
+        "rect": [
+          52,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          0.218847,
+          6.728535
+        ],
+        "rect": [
+          60,
+          38
+        ],
+        "yaw_deg": 225,
+        "sources": [
+          "Builder's estimate: the hospital's garden"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "agua-ize-hospital",
+            "phase": "built"
+          },
+          "caption": "so many people work for the cocoa that it needs its own hospital",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%81gua_Iz%C3%A9 (the plantation and its two hospitals, 1914 and 1928)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: which outline is the hospital; which of the two it is; every height and window"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "agua-ize-hospital",
+            "phase": "now"
+          },
+          "caption": "ferns on the stairs, and washing on the balcony. Families live here now",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%81gua_Iz%C3%A9 (the plantation and its two hospitals, 1914 and 1928)",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; which outline is the hospital; how much has fallen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wassu-stone-circles",
+      "outside_city": true,
+      "rank": 1622,
+      "group": "wassu-stone-circles",
+      "name": "Stone Circles of Wassu",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        13.6915,
+        -14.8731
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          80,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          13.6915,
+          -14.8731
+        ],
+        "rect": [
+          100,
+          104
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the fenced field"
+        ]
+      },
+      "stages": [
+        {
+          "from": 930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wassu-stone-circles",
+            "phase": "first"
+          },
+          "caption": "they cut a stone out of the hill in one piece and walk it here",
+          "top_m": 4.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Senegambian_stone_circles (Wassu's stones dated to 927 to 1305; about a thousand rings along the river)",
+            "https://whc.unesco.org/en/list/1226",
+            "Builder's estimates: which rings came first; every ring's place and size; the huts"
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wassu-stone-circles",
+            "phase": "all"
+          },
+          "caption": "eleven rings. Somebody important is under each one",
+          "top_m": 4.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Senegambian_stone_circles (Wassu's stones dated to 927 to 1305; about a thousand rings along the river)",
+            "https://whc.unesco.org/en/list/1226",
+            "Builder's estimates: every ring's place and size; the huts"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "wassu-stone-circles",
+            "phase": "now"
+          },
+          "caption": "put a little stone on top of a big stone and make a wish. I couldn't lift one",
+          "top_m": 6.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Senegambian_stone_circles (Wassu's stones dated to 927 to 1305; about a thousand rings along the river)",
+            "https://whc.unesco.org/en/list/1226",
+            "Builder's estimates: the year; every ring's place and size; which stones have fallen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iwol-village",
+      "outside_city": true,
+      "rank": 1623,
+      "group": "iwol-village",
+      "name": "Iwol, Bedik Village",
+      "category": "Historic buildings",
+      "anchor": [
+        12.526378,
+        -12.382003
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          150,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 274,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          12.526378,
+          -12.382003
+        ],
+        "rect": [
+          164,
+          160
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the hill round the village"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "iwol-village",
+            "phase": "early"
+          },
+          "caption": "they climbed up here so that nobody would bother them",
+          "top_m": 34.4,
+          "sources": [
+            "https://au-senegal.com/le-baobab-sacre-d-iwol-l-embleme-de-la-communaute-bedik,17492.html (Iwol: the Bedik's village and its baobab, 23 m round)",
+            "https://whc.unesco.org/en/list/1407",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; which houses came first; every height"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "iwol-village",
+            "phase": "now"
+          },
+          "caption": "fifteen people holding hands could just about go round this tree",
+          "top_m": 34.4,
+          "sources": [
+            "https://au-senegal.com/le-baobab-sacre-d-iwol-l-embleme-de-la-communaute-bedik,17492.html (Iwol: the Bedik's village and its baobab, 23 m round)",
+            "https://whc.unesco.org/en/list/1407",
+            "Overture Maps buildings (ODbL 1.0; the outlines)",
+            "Builder's estimates: the year; every height; what each outline is"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dioron-boumak",
+      "outside_city": true,
+      "rank": 1624,
+      "group": "dioron-boumak",
+      "name": "Dioron Boumak, Saloum Delta",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        13.8357,
+        -16.498
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          144,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          13.8357,
+          -16.498
+        ],
+        "rect": [
+          164,
+          190
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the heap and the mangroves"
+        ]
+      },
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dioron-boumak",
+            "phase": "shells"
+          },
+          "caption": "a hill of dinner. Every shell was somebody's lunch",
+          "top_m": 9.2,
+          "sources": [
+            "https://whc.unesco.org/en/list/1359 (218 shell mounds in the Saloum Delta, some hundreds of metres long; 28 with burial mounds)",
+            "https://en.wikipedia.org/wiki/Saloum_Delta_National_Park",
+            "Builder's estimates: the year; the heap's shape; the shelters"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dioron-boumak",
+            "phase": "graves"
+          },
+          "caption": "they stopped eating here and started burying people",
+          "top_m": 12.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/1359 (218 shell mounds in the Saloum Delta, some hundreds of metres long; 28 with burial mounds)",
+            "https://en.wikipedia.org/wiki/Saloum_Delta_National_Park",
+            "Builder's estimates: the year; every burial mound's place and size"
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dioron-boumak",
+            "phase": "now"
+          },
+          "caption": "the baobabs like it. Must be all that shell",
+          "top_m": 21.1,
+          "sources": [
+            "https://whc.unesco.org/en/list/1359 (218 shell mounds in the Saloum Delta, some hundreds of metres long; 28 with burial mounds)",
+            "https://en.wikipedia.org/wiki/Saloum_Delta_National_Park",
+            "Builder's estimates: the year; every burial mound's place and size; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "osun-osogbo-grove",
+      "outside_city": true,
+      "rank": 1625,
+      "group": "osun-osogbo-grove",
+      "name": "Osun-Osogbo Sacred Grove",
+      "category": "Religious buildings",
+      "anchor": [
+        7.7557,
+        4.5522
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          70,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          7.7557,
+          4.5522
+        ],
+        "rect": [
+          100,
+          98
+        ],
+        "yaw_deg": 0,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the middle of the grove"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "osun-osogbo-grove",
+            "phase": "old"
+          },
+          "caption": "nobody hunts here and nobody fishes. The river belongs to somebody",
+          "top_m": 15.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osun-Osogbo (the grove; Susanne Wenger and the artists who built the shrines again)",
+            "https://whc.unesco.org/en/list/1118",
+            "Builder's estimates: the year; the old shrines' shapes and places"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "osun-osogbo-grove",
+            "phase": "now"
+          },
+          "caption": "the roof has three heads. It hasn't moved yet. I'm watching it",
+          "top_m": 15.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Osun-Osogbo (the grove; Susanne Wenger and the artists who built the shrines again)",
+            "https://artsandculture.google.com/story/NQURHd6Wqbgz_A (the hall Ilédì Oǹtótóo: three roofs like lizards on carved posts)",
+            "https://whc.unesco.org/en/list/1118",
+            "Builder's estimates: the shrines' places and sizes; how close they stand; the figures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sukur-hidi-palace",
+      "outside_city": true,
+      "rank": 1626,
+      "group": "sukur-hidi-palace",
+      "name": "Hidi's Palace, Sukur",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        10.7344,
+        13.5727
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          70,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1057,
+        "shoulder_m": 45
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          10.7344,
+          13.5727
+        ],
+        "rect": [
+          90,
+          100
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ground round the palace"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1600,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sukur-hidi-palace",
+            "phase": "built"
+          },
+          "caption": "the road up has a stone floor all the way. Somebody carried all that",
+          "top_m": 8.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sukur (the Hidi's palace, the terraces, the paved ways and the furnaces)",
+            "https://whc.unesco.org/en/list/938",
+            "Builder's estimates: the place; the year; every house and wall"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sukur-hidi-palace",
+            "phase": "now"
+          },
+          "caption": "there's a bull behind that wall, getting fat for a party",
+          "top_m": 8.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sukur (the Hidi's palace, the terraces, the paved ways and the furnaces)",
+            "https://whc.unesco.org/en/list/938",
+            "Builder's estimates: the place; the year; every house and wall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diy-gid-biy",
+      "outside_city": true,
+      "rank": 1627,
+      "group": "diy-gid-biy",
+      "name": "Diy-Gid-Biy",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        10.9015,
+        13.7933
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          80,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1090,
+        "shoulder_m": 45
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          10.9015,
+          13.7933
+        ],
+        "rect": [
+          100,
+          88
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ridge round the stronghold"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1430,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "diy-gid-biy",
+            "phase": "built"
+          },
+          "caption": "stone on stone and not a drop of mud. They made it lean in a bit so that it stays",
+          "top_m": 9.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Diy-Gid-Biy (sixteen strongholds of dry stone; platforms, stairs and passages; built in the 15th century)",
+            "https://www.penn.museum/sites/expedition/watch-or-water-towers/ (\"Watch or Water Towers?\": the platforms, the court and the passages of DGB-1)",
+            "https://whc.unesco.org/en/list/1745",
+            "Builder's estimates: the place on the ridge; the year; the platforms' plan and heights; the huts"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "diy-gid-biy",
+            "phase": "now"
+          },
+          "caption": "nobody knows who lived here. The people below say: a chief, once",
+          "top_m": 6.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Diy-Gid-Biy (sixteen strongholds of dry stone; platforms, stairs and passages; built in the 15th century)",
+            "https://www.penn.museum/sites/expedition/watch-or-water-towers/ (\"Watch or Water Towers?\": the platforms, the court and the passages of DGB-1)",
+            "https://whc.unesco.org/en/list/1745",
+            "Builder's estimates: the place on the ridge; the year; how much has fallen"
+          ]
+        }
+      ]
     }
   ]
 }

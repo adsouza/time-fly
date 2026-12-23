@@ -151,6 +151,12 @@ BOXES = [
     ("derbent", "Derbent", 42.01, 48.18, 42.11, 48.32, None),
     # The cliff of Bandiagara over Teli and Kani Kombole.
     ("bandiagara", "Bandiagara", 14.12, -3.68, 14.24, -3.48, None),
+    # The plateau of Cidade Velha's fort, 120 m over the sea, and the valley beside it.
+    ("cidade-velha", "Cidade Velha", 14.90, -23.65, 14.97, -23.55, None),
+    # Sukur's plateau, with steep edges on every side.
+    ("sukur", "Sukur", 10.66, 13.50, 10.82, 13.65, None),
+    # The ridge of the Diy-Gid-Biy ruins in the Mandara Mountains.
+    ("diy-gid-biy", "Diy-Gid-Biy", 10.84, 13.72, 10.97, 13.88, None),
 ]
 
 

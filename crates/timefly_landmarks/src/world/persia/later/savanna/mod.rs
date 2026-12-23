@@ -53,7 +53,7 @@ const SOOT: Colour = [50, 42, 38];
 const TIN: Colour = [156, 142, 128];
 
 /// A mud wall from `a` to `b`, `t` thick, thinner at the top when seen from near.
-fn mudwall(s: &mut Site, c: Colour, [a, b]: [Vec2; 2], t: f32, [lo, hi]: [f32; 2]) {
+pub(super) fn mudwall(s: &mut Site, c: Colour, [a, b]: [Vec2; 2], t: f32, [lo, hi]: [f32; 2]) {
     if a.distance(b) < 0.05 {
         return;
     }
@@ -67,7 +67,13 @@ fn mudwall(s: &mut Site, c: Colour, [a, b]: [Vec2; 2], t: f32, [lo, hi]: [f32; 2
 }
 
 /// Round walls under a pointed roof of straw: the wall's radius and height, and the roof's.
-fn hut(s: &mut Site, [wall, roof]: [Colour; 2], p: Vec2, lo: f32, [r, h, peak]: [f32; 3]) {
+pub(super) fn hut(
+    s: &mut Site,
+    [wall, roof]: [Colour; 2],
+    p: Vec2,
+    lo: f32,
+    [r, h, peak]: [f32; 3],
+) {
     let n = s.steps(14, 9, 6);
     s.post(wall, p, &[(r, lo), (0.94 * r, lo + h)], n);
     let eaves = lo + h - 0.2;
@@ -118,7 +124,7 @@ fn minaret(
 }
 
 /// A steep roof of straw over a hall `[x, z, l, w]`, hipped, or a low one of tin.
-fn thatch(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
+pub(super) fn thatch(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], eaves: f32, rise: f32) {
     s.block(c, [x, z, l, w], eaves - 0.35, eaves);
     let ridge = if l > w {
         [l - 0.72 * w, 0.25]

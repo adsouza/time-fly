@@ -662,3 +662,14 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1614 | Royal Palaces of Abomey, 7.186261, 1.988558 | From 1655 long straw halls inside a high red wall. From 1820 more of them, with pictures on the pillars. At 1900 burnt walls. From 1950 tin roofs. |
 | 1615 | Koutammakou, 10.06682, 1.134533 | From 1728 four small castles of mud with straw hats on their towers. From 1857 six. |
 | 1616 | Chinguetti Mosque, 20.454822, -12.36354 | From 1350 a low stone mosque with a square tower and white eggs on top. From 1857 the houses beside it are open to the sand. |
+| 1617 | Gorée Island, 14.6672, -17.3986 | From 1677 a small island with a walled hill and a few straw huts. From 1776 a town of coloured houses, one with a small dark door on the sea. From 1857 a round fort at the north end too. |
+| 1618 | Kunta Kinteh Island, 13.31749, -16.36143 | From 1655 a green island with a small star-shaped fort. From 1728 a big house inside it. From 1820 broken walls and baobabs. From 1991 the island is much smaller, with a jetty. |
+| 1619 | Fort of São Filipe, Cidade Velha, 14.9161, -23.60188 | From 1600 a big brown fort with stone hats on its corners and tiled houses inside. From 1728 broken walls. Today mended walls with low ones inside. |
+| 1620 | Governor's Palace, Grand-Bassam, 5.196145, -3.736923 | From 1900 a cream house on piers with a white veranda all round and two flights of stairs. From 1991 its roof is rusty red. |
+| 1621 | Água Izé Hospital, 0.218847, 6.728535 | From 1929 a cream house of two floors with a wide stair and green shutters. From 1991 stained, with ferns growing out of one end. |
+| 1622 | Stone Circles of Wassu, 13.6915, -14.8731 | From 940 four rings of red-brown stone pillars and a few huts. From 1350 eleven rings. From 1526 small stones lie on top of the pillars. |
+| 1623 | Iwol, Bedik Village, 12.526378, -12.382003 | From 1350 a few round straw houses round a huge baobab on a hill. From 1900 over a hundred of them. |
+| 1624 | Dioron Boumak, Saloum Delta, 13.8357, -16.498 | From 520 a pale heap of shells with straw shelters. From 1026 small round mounds all over it. From 1526 baobabs among them. |
+| 1625 | Osun-Osogbo Sacred Grove, 7.7557, 4.5522 | From 1728 a low mud shrine and huts among tall trees. From 1974 a hall under three roofs like huge lizards, and a wall that waves. |
+| 1626 | Hidi's Palace, Sukur, 10.7344, 13.5727 | From 1600 straw houses inside rings of stone wall, with a paved way up to the gate. From 1776 more of them. |
+| 1627 | Diy-Gid-Biy, 10.9015, 13.7933 | From 1450 round stone platforms set against each other, with a great stair and straw huts on top. From 1600 grass on top and fallen stones. |
