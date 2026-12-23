@@ -448,16 +448,41 @@ pub(super) fn take_shot(
             save(captured);
             pending.0 = None;
             let now = time.elapsed_secs_f64();
-            if cfg!(target_arch = "wasm32") || png.exists() {
+            if cfg!(target_arch = "wasm32") || png_is_whole(&png) {
                 if last.png.as_ref() == Some(&png) {
                     last.saved = true;
                 }
                 toast.show_picture(shot_saved_text(&png, cfg!(target_arch = "wasm32")), now);
             } else {
+                drop_partial_shot(&png);
                 toast.show_picture(shot_not_saved_text(&png.display().to_string()), now);
             }
         },
     );
+}
+
+/// Whether the picture at `path` was written to its end: Bevy's `save_to_disk` only logs a write
+/// that fails, on a full disk for one, and leaves what it wrote. A PNG ends in its `IEND` chunk.
+#[tracing::instrument(level = "debug", skip_all, ret)]
+fn png_is_whole(path: &Path) -> bool {
+    use std::io::{Read, Seek, SeekFrom};
+    const END: [u8; 12] = *b"\0\0\0\0IEND\xAE\x42\x60\x82";
+    let mut tail = [0; 12];
+    std::fs::File::open(path)
+        .and_then(|mut f| {
+            f.seek(SeekFrom::End(-12))?;
+            f.read_exact(&mut tail)
+        })
+        .is_ok_and(|()| tail == END)
+}
+
+/// Removes what a shot that was not saved left: neither a half-written picture nor a pose alone
+/// is a shot. Either may be missing.
+#[tracing::instrument(level = "debug", skip_all, fields(png = %png.display()))]
+fn drop_partial_shot(png: &Path) {
+    for part in [png, &sidecar_path(png)] {
+        let _ = std::fs::remove_file(part);
+    }
 }
 
 /// The toast when there is no pose to shoot.
@@ -483,12 +508,16 @@ pub(crate) fn shot_not_saved_text(detail: &str) -> String {
 #[tracing::instrument(level = "debug", skip(json), err(level = "warn"))]
 fn write_sidecar(png: &Path, json: &str) -> Result<(), String> {
     use std::io::Write;
-    let name = sidecar_name(&png.file_name().unwrap_or_default().to_string_lossy());
-    let dir = png.parent().unwrap_or(Path::new("."));
-    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    std::fs::File::create_new(dir.join(name))
+    std::fs::create_dir_all(png.parent().unwrap_or(Path::new("."))).map_err(|e| e.to_string())?;
+    std::fs::File::create_new(sidecar_path(png))
         .and_then(|mut file| file.write_all(json.as_bytes()))
         .map_err(|e| e.to_string())
+}
+
+/// Where the pose beside the picture `png` is.
+fn sidecar_path(png: &Path) -> PathBuf {
+    let name = sidecar_name(&png.file_name().unwrap_or_default().to_string_lossy());
+    png.with_file_name(name)
 }
 
 /// Saves the pose beside the picture; `Err` with the reason when it was not saved.
@@ -504,7 +533,35 @@ fn save_sidecar(png: &Path, pose: &ShotPose) -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::fly_camera::FlyState;
+    use bevy::asset::RenderAssetUsages;
+    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
     use proptest::prelude::*;
+
+    /// A picture cut short, as by a full disk, is not a saved one.
+    #[test]
+    fn only_a_whole_picture_counts_as_saved() {
+        let dir = tempfile::tempdir().unwrap();
+        let png = dir.path().join("shot.png");
+        assert!(!png_is_whole(&png), "no file");
+        let picture = Image::new_fill(
+            Extent3d {
+                width: 40,
+                height: 30,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            &[9, 99, 199, 255],
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::MAIN_WORLD,
+        );
+        picture.try_into_dynamic().unwrap().save(&png).unwrap();
+        assert!(png_is_whole(&png));
+        let bytes = std::fs::read(&png).unwrap();
+        for len in [0, 5, bytes.len() - 1] {
+            std::fs::write(&png, &bytes[..len]).unwrap();
+            assert!(!png_is_whole(&png), "{len} bytes");
+        }
+    }
 
     fn circular_gap(a: f64, b: f64) -> f64 {
         let d = (a - b).rem_euclid(360.0);

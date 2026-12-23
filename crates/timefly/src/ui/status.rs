@@ -218,8 +218,9 @@ fn show_status(
 mod tests {
     use bevy::input_focus::InputFocus;
 
-    use super::super::copyable::{CopyButton, CopyableMessage};
+    use super::super::copyable::CopyButton;
     use super::*;
+    use crate::scene::CopyableMessage;
 
     /// The overlay brings the copyable-message systems (sizing, label revert, clipboard) with
     /// it, so an app that adds only the status plugin still has them.

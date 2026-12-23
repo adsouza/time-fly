@@ -130,6 +130,7 @@ impl From<SoundSettings> for crate::settings::SoundLevel {
             volume: s.volume,
             muted: s.muted,
             ambient: s.ambient,
+            ..Self::default()
         }
     }
 }
@@ -276,9 +277,11 @@ mod tests {
             volume: 99,
             muted: false,
             ambient: false,
+            ..SoundLevel::default()
         };
-        assert_eq!(SoundSettings::from(loud).volume, VOLUME_STEPS);
-        assert!(!SoundSettings::from(loud).ambient);
+        let loud = SoundSettings::from(loud);
+        assert_eq!(loud.volume, VOLUME_STEPS);
+        assert!(!loud.ambient);
     }
 
     #[test]
