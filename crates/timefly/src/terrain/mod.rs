@@ -34,6 +34,7 @@ mod creeks;
 mod estuaries;
 pub mod events;
 pub mod ground_tiles;
+mod held_shadows;
 pub mod holes;
 pub mod landing_mark;
 pub mod marks;
@@ -675,12 +676,14 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
                     .in_set(TerrainPatchSystems)
                     .before(VisibilitySystems::VisibilityPropagate),
                 apply_view_ranges.before(bevy::camera::CameraUpdateSystems),
-                deepen_cascades
+                (deepen_cascades, held_shadows::hold_cascades)
+                    .chain()
                     .after(SimulationLightSystems::UpdateDirectionalLightCascades)
                     .before(SimulationLightSystems::UpdateLightFrusta),
             ),
         );
     add_render_scale(app);
+    held_shadows::add_held_shadows(app);
 }
 
 fn toggle_wireframe(
