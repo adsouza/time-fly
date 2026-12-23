@@ -601,7 +601,8 @@ impl CaptionTile {
             .into_iter()
             .filter(|(r, _)| beside_occupation(r, occupied, foreign, local, year))
             .filter(|(r, _)| levels.shows(r, local))
-            .map(|(r, (n, _))| levels.label(r, n, lang))
+            .filter(|(_, (n, _))| !super::gaps::bookkeeping(n))
+            .map(|(r, (n, _))| levels.label(r, super::gaps::plain(n), lang))
             .collect();
         if let Some(name) = levels.province {
             labels.push((false, std::cmp::Reverse(4), name.to_owned()));
@@ -655,9 +656,18 @@ impl CaptionTile {
         if super::eras::covers(lon, lat, year) {
             return super::eras::with_occupier(jurisdictions, at);
         }
-        let filled = super::parts::fill(super::isles::fill(jurisdictions, at), at);
+        // The survey has no record of Ukraine as a country.
+        let country = || match territory {
+            Some(super::territories::Area::Ukraine | super::territories::Area::Donbas) => {
+                Some("Ukraine")
+            }
+            _ => self.country_now(spot),
+        };
+        let filled = super::isles::fill(super::gaps::correct(jurisdictions, at), at);
+        let filled = super::asia::fill(super::parts::fill(filled, at), at);
+        let filled = super::atlantic::fill(filled, at);
         let jurisdictions = super::colonies::with_power(
-            super::atlantic::fill(super::asia::fill(filled, at), at),
+            super::gaps::fill(filled, country, at),
             || self.country_now(spot),
             territory,
             (lon, lat, year),

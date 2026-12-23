@@ -128,6 +128,7 @@ const BLANKS: &[Blank] = &[
         SURRENDER,
     ),
     ("Poland", &[POLAND], SURRENDER, YearCe::INFINITY),
+    ("Russian Empire", &[BELARUS], THIRD_PARTITION, OCTOBER),
     (
         "Byelorussian SSR",
         &[BELARUS],

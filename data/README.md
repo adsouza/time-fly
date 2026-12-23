@@ -535,12 +535,13 @@ Market held 4,081 buildings (3,772 bytes, SHA-256
 (2,896 bytes, SHA-256 `245913525393531569cbc548f8f006b6284e0c9cd8491db90a7e41b5fc78ff02`); a
 list of plan ids after the cache directory bakes only those.
 
-Manhattan's earlier eras (`eras` in the plan: `manhattan-1929.json`, standing 1900–1939,
+Manhattan's earlier eras (`eras` in the plan: `manhattan-1900.json`, standing 1900–1909,
+`manhattan-1929.json`, 1910–1939,
 `manhattan-1950.json`, 1940–1959, and `manhattan-1991.json`, 1960–1999) keep today's cells and scale their heights down to the
 buildings standing today that were built by the era's year, from [NYC Open
 Data](https://opendata.cityofnewyork.us)'s Building Footprints (dataset `5zhs-2jue`: construction
 year and roof height; NYC Open Data terms of use), held to the era's tallest (`cap_m`: the
-Woolworth Building's 241 m in 1929, the Empire State Building's 381 m in 1950, the World Trade
+Park Row Building's 119 m in 1900, the Woolworth Building's 241 m in 1929, the Empire State Building's 381 m in 1950, the World Trade
 Center's 417 m in 1991). The dataset is read
 as a CSV of `lat,lon,year,height_ft,area_sqft` (building centroids, 45,169 rows):
 
@@ -556,6 +557,13 @@ dataset fetched from the `resource/5zhs-2jue.geojson` endpoint with
 `552127d3ae4741154784b50277b3354dd937e59f2e5a68e581e68c3472b7594a`; rebaking the 1929 and 1991
 eras from that download changes 14 and 15 of their 56,608 cells by one or two height steps (the survey's
 edits since), so they were kept.
+
+The 1900 bake (9,809 buildings; 2026-12-23, the same endpoint, centroids by the shoelace formula)
+had SHA-256 `ddaa4e9e037ac0443caa2355afefd080be0cf0fccfccdd1421732dea6fad0b2b`. It takes the
+buildings of 1899 and earlier (`built_by`): the survey files thousands of undated buildings under
+1900, and the stop is that year's 1 January. `hold_to_survey` keeps each height to the survey's own
+as well as to its share of today's. Blocks with no building that old within 200 m stay open to the
+city's own houses.
 
 ### Dated towers
 

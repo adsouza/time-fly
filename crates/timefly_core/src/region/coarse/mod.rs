@@ -32,8 +32,9 @@ use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
 use crate::surface::{DeepBracket, FrameSelection, FrameSource, Timeline};
 
 /// Eras younger than this (Myr) route in the present-day frame: the coarse field reads them
-/// geographically, and the continental pass routes them there.
-pub const PRESENT_FRAME_MAX_MYR: f64 = 0.2;
+/// geographically, and the continental pass routes them there. The fastest plates move about
+/// 25 km in this time; most move under 10 km.
+pub const PRESENT_FRAME_MAX_MYR: f64 = 0.35;
 use crate::region::tiles::{TILE_MARGIN_M, TileSet};
 
 /// Source spacing of the deep (PaleoDEM) frames: about 1°.

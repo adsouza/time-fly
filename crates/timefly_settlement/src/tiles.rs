@@ -737,6 +737,15 @@ pub const STEP_ESTIMATE_DECAY: f64 = 0.95;
 /// fits the budget: a step may run somewhat longer than any before it.
 pub const STEP_HEADROOM: f64 = 1.5;
 
+impl SettlementSource {
+    /// The sites whose centres fall in the region-local `tile` ([`SiteScan`]).
+    pub fn sites_in(&self, tile: SiteTile) -> Vec<Site> {
+        with_inputs(self, |inputs| {
+            timefly_core::settlement::sites_in(inputs, tile)
+        })
+    }
+}
+
 /// [`SiteInputs`] over `source`, for `f`.
 fn with_inputs<R>(source: &SettlementSource, f: impl FnOnce(&SiteInputs) -> R) -> R {
     let age = source.grid.spec.snapshot;

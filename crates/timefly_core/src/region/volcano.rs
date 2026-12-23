@@ -1186,7 +1186,9 @@ mod tests {
     }
 
     /// Ages of the stops added after `volcano_the_51_sites_are_unchanged` pinned its hashes.
-    const LATER_STOPS: [f64; 8] = [76., 169., 298., 371., 426., 576., 676., 826.];
+    const LATER_STOPS: [f64; 11] = [
+        52., 76., 126., 169., 206., 298., 371., 426., 576., 676., 826.,
+    ];
 
     #[test]
     fn volcano_the_51_sites_are_unchanged() {
@@ -1196,9 +1198,9 @@ mod tests {
         );
         let mut hash = 0xcbf29ce484222325u64;
         for v in &fixture {
-            // The reference hashes predate the 1200, 1350, 1450, 1600, 1655, 1728, 1857 and 1950
-            // stops (LATER_STOPS): their probes are checked only by the exact comparison below. A
-            // site's own state ages are always hashed.
+            // The reference hashes predate the 1200, 1350, 1450, 1600, 1655, 1728, 1820, 1857,
+            // 1900, 1950 and 1974 stops (LATER_STOPS): their probes are checked only by
+            // the exact comparison below. A site's own state ages are always hashed.
             let ages = v
                 .site
                 .states

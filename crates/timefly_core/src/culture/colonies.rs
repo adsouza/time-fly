@@ -691,6 +691,15 @@ const COLONIES: &[Colony] = &[
             ("Nigerian", BIAFRA_SURRENDER, YearCe::INFINITY),
         ],
     ),
+    // Dikwa's Bornu, German Kamerun until the war.
+    (
+        "Nigeria",
+        [13.6, 11., 14.7, 12.6],
+        &[
+            ("German", date(1902, 2, 1), date(1916, 2, 18)),
+            ("British", date(1916, 2, 18), NIGERIA_FREE),
+        ],
+    ),
     (
         "Nigeria",
         [3.2, 6.35, 3.6, 6.65],
@@ -1314,7 +1323,13 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("British", y(1820), date(1971, 12, 2))],
     ),
-    // Portuguese and French India, Bombay and Madras, then British India.
+    // Portuguese and French India, Bombay and Madras, then British India; the Sikhs' Punjab
+    // only from its annexation.
+    (
+        "India",
+        [73.6, 31., 76.6, 33.2],
+        &[("British", date(1849, 3, 29), date(1947, 8, 15))],
+    ),
     (
         "India",
         [73.6, 14.85, 74.4, 15.85],
@@ -1737,6 +1752,22 @@ const COLONIES: &[Colony] = &[
         &[
             ("French", date(1898, 4, 22), date(1943, 2, 21)),
             ("Japanese", date(1943, 2, 21), date(1945, 9, 2)),
+        ],
+    ),
+    // Bosnia and Herzegovina, from the Congress of Berlin's mandate to the fall of the monarchy.
+    (
+        "Bosnia and Herzegovina",
+        ALL,
+        &[("Austro-Hungarian", date(1878, 7, 29), date(1918, 10, 29))],
+    ),
+    // Kiautschou Bay, leased to Germany, taken by Japan in the war and
+    // returned after the Washington conference.
+    (
+        "People's Republic of China",
+        [119.9, 35.8, 120.7, 36.5],
+        &[
+            ("German", date(1898, 3, 6), date(1914, 11, 7)),
+            ("Japanese", date(1914, 11, 7), date(1922, 12, 10)),
         ],
     ),
     // Weihaiwei, leased to Britain until its return on 1 October 1930.

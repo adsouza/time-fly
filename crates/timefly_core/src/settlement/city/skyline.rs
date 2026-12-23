@@ -1963,8 +1963,10 @@ mod tests {
 
     #[test]
     fn manhattans_towers_stand_by_the_year_they_were_built() {
-        // One Manhattan at each stop from 1929 on, none before.
+        // One Manhattan at each stop from 1900 on, none before.
         for (year, id) in [
+            (1857, None),
+            (1900, Some("manhattan-1900")),
             (1929, Some("manhattan-1929")),
             (1950, Some("manhattan-1950")),
             (1991, Some("manhattan-1991")),
@@ -1979,6 +1981,12 @@ mod tests {
             assert_eq!(standing, id.into_iter().collect::<Vec<_>>(), "{year}");
         }
         let (then, between, now) = (plan("manhattan-1929"), plan("manhattan-1991"), manhattan());
+        // The Park Row Building (119 m) is the city's tallest in 1900, and Midtown's houses and
+        // lofts stay under 80 m (render 2026-12-23: the towers of 1929 stood there).
+        let first = plan("manhattan-1900");
+        assert!(tallest_in(first, 40.7112, -74.0078, 3_000.0) <= 119.0);
+        assert!(tallest_in(first, 40.7112, -74.0078, 200.0) > 60.0);
+        assert!(tallest_in(first, 40.7549, -73.9840, 1_500.0) <= 80.0);
         // The Woolworth Building (1913, 241 m) stands in 1929; Midtown has no tower over
         // 245 m before the Chrysler and Empire State Buildings (1930, 1931).
         assert!(tallest_in(then, 40.7124, -74.0083, 200.0) > 150.0);
