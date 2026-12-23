@@ -36,7 +36,7 @@ fn rock(p: Vec3) -> f32 {
     let mouth = (p.x.abs() - 38.).max(0.) * 0.09;
     let high = 4.4 + 1.4 * (0.07 * p.x + 0.8).sin().abs() + mouth;
     let u = (p.z - mid(p.x)) / (wide + mouth);
-    let drip = 0.35 * (0.9 * p.x).sin() * (0.8 * p.z).sin();
+    let drip = 0.7 * (0.9 * p.x).sin() * (0.8 * p.z).sin();
     let hollow = (Vec2::new(u, (p.y - RIVER) / high).length() - 1.) * high + drip;
     carve(d, hollow, 1.2)
 }
@@ -67,6 +67,12 @@ pub(super) fn ridge(s: &mut Site) {
         Some((14., TURF)),
     );
     s.solid_rock(Vec2::new(70., 62.), 62., 2., rock);
+    // What daylight comes in over the water at the two mouths.
+    let sky = Vec3::new(0.30, 0.34, 0.30);
+    for x in [-26., 0., 26.] {
+        let (lo, hi) = (Vec3::new(-46., 0., -16.), Vec3::new(46., 11., 16.));
+        s.m.light_in(sky, Vec3::new(x, 3.4, mid(x)), 17., [lo, hi]);
+    }
     paddies(s);
     drips(s);
     // Bushes hold on wherever there is a ledge.

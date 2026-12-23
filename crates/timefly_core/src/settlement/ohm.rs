@@ -119,6 +119,9 @@ fn fixup_row(id: u64, name: String, end: f64) -> (String, f64) {
         8_564_720_296 => (name, end.max(1850.0)),
         // Tláhuac (Cuitláhuac) remained continuously inhabited after 1521 as San Pedro Tláhuac.
         8_538_835_964 => (name, end.max(2027.0)),
+        // Butrint's unnamed town, open-ended in OHM: Venice left the city for its castle in 1572,
+        // and only the ruins stand there today.
+        8_541_315_400 => (name, end.min(1572.0)),
         _ => (name, end),
     }
 }
@@ -126,6 +129,15 @@ fn fixup_row(id: u64, name: String, end: f64) -> (String, f64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nobody_lives_in_the_ruins_of_butrint() {
+        let mut sites = Vec::new();
+        load(&mut sites);
+        let town = sites.iter().find(|s| s.ohm_id == Some(8_541_315_400));
+        let (_, end) = town.expect("Butrint").phases[0];
+        assert!((end.0 - YearsBp::of_date(1572.0).0).abs() < 1.0);
+    }
 
     #[test]
     fn mexico_basin_ohm_anomalies_are_fixed() {

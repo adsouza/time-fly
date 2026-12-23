@@ -2512,6 +2512,9 @@ mod harbour_tests {
             // The coast mask left most of the headland under the sea.
             ("the Moon Bastion, Galle Fort", 6.0305, 80.2151),
             ("the lighthouse, Galle Fort", 6.0246, 80.2189),
+            // The coast mask drew the headland of Chersonese as sea.
+            ("the 1935 Basilica, Chersonese", 44.61356, 33.49335),
+            ("St Vladimir's Cathedral, Chersonese", 44.612107, 33.493309),
         ];
         for (name, lat, lon) in land {
             assert!(

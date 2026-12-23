@@ -20,7 +20,7 @@ use super::lakemap::{
 use super::lakes::{Accumulation, Flats, Lake, LakeNode, place_levels};
 use super::levels::{LakeLevel, shipped_lake_levels};
 use super::params::{
-    HYDRO_DEEP_N, HYDRO_RECENT_N, ICE_NODE_FRACTION, PRESENT_FRAME_MAX_MYR,
+    HYDRO_DEEP_N, HYDRO_RECENT_N, ICE_NODE_FRACTION, PRESENT_FRAME_MAX_MYR, RECORDED_HIGHS,
     RIVER_MIN_DISCHARGE_M3S, TODAY_RIVER_ANCHOR_MAX_SPACINGS, UNANCHORED_LAKES,
 };
 use super::ridged::shipped_ridged_steps;
@@ -1198,14 +1198,21 @@ impl HydroPrep {
         acc.set_present(self.present());
         acc.set_dammed(self.dammed());
         if self.data_lakes && !self.present() && self.anchor_today {
+            let basin = |lat: f64, lon: f64| {
+                let v = self.lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
+                Some(routed.basin_of[v as usize]).filter(|&b| b != NO_BASIN)
+            };
             let unanchored = UNANCHORED_LAKES
                 .iter()
-                .map(|&(_, lat, lon)| {
-                    let v = self.lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
-                    routed.basin_of[v as usize]
-                })
-                .filter(|&b| b != NO_BASIN)
+                .filter_map(|&(_, lat, lon)| basin(lat, lon))
                 .collect();
+            let year = self.age.year();
+            let highs = RECORDED_HIGHS
+                .iter()
+                .filter(|h| year >= h.3)
+                .filter_map(|&(_, lat, lon, _, high)| Some((basin(lat, lon)?, high)))
+                .collect();
+            acc.set_recorded_highs(highs);
             acc.set_anchored(unanchored);
         }
         acc

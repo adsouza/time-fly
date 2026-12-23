@@ -5,6 +5,9 @@ use super::*;
 /// Half the side of the foot, without the stairs that stand out from it.
 const HALF: f32 = 28.;
 const LOW: f32 = 0.66;
+/// Dry grass, in the tone of the plain the city stands on, and the scrub of the ruined hill.
+const DRY: Colour = [158, 134, 80];
+const SCRUB: Colour = [136, 128, 74];
 /// Half the side of the grounds, which hold three smaller stupas.
 const YARD: f32 = 84.;
 /// The top of the first stage and of the second.
@@ -13,8 +16,11 @@ const SECOND: f32 = 12.6;
 
 pub(super) fn great_stupa(s: &mut Site) {
     let look = Look::of(s);
-    let ground = if look == Look::New { PATH } else { TURF };
-    s.block(ground, [0., 0., 2. * YARD, 2. * YARD], 0., LOW);
+    s.block(DRY, [0., 0., 2. * YARD, 2. * YARD], 0., LOW);
+    if look == Look::New {
+        // A trodden court round the foot of the hill.
+        s.block(PATH, [0., 0., 84., 84.], 0.3, LOW + 0.1);
+    }
     if look == Look::Lost {
         // Nothing but a round green hill.
         let hill = [
@@ -26,7 +32,7 @@ pub(super) fn great_stupa(s: &mut Site) {
             (3., 19.4),
             (0., 19.7),
         ];
-        s.mound(TURF, &hill, 3.);
+        s.mound(SCRUB, &hill, 3.);
         s.strewn(LATERITE, [0., 0., 58., 58.], 5., s.steps(20, 12, 6), 1.4);
         s.jungle([0., 0., 160., 160.], 190, |p| {
             Some(super::super::anatolia::on(&hill, p.length()).max(0.6))
