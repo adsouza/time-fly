@@ -25477,17 +25477,162 @@
         "fitted": 4,
         "wings": 23
       }
+    },
+    "model-fatehpur-sikri": {
+      "first_pack": 4071,
+      "packs": 1,
+      "buildings": 10709,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 10640,
+        "ghsl_2018": 68,
+        "default": 3,
+        "part_height": 8
+      },
+      "street_fits": {
+        "large": 5,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-jaipur": {
+      "first_pack": 4072,
+      "packs": 3,
+      "buildings": 46040,
+      "heights": {
+        "reported": 13,
+        "floors": 13,
+        "open_buildings_2023": 45917,
+        "ghsl_2018": 166,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 80,
+        "conflicts": 36,
+        "fitted": 20,
+        "wings": 90
+      }
+    },
+    "model-sindhudurg": {
+      "first_pack": 4075,
+      "packs": 1,
+      "buildings": 7917,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 7906,
+        "ghsl_2018": 10,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-batasia": {
+      "first_pack": 4076,
+      "packs": 2,
+      "buildings": 19293,
+      "heights": {
+        "reported": 1,
+        "floors": 14,
+        "open_buildings_2023": 19270,
+        "ghsl_2018": 11,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "model-kanoh": {
+      "first_pack": 4078,
+      "packs": 1,
+      "buildings": 5877,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 5855,
+        "ghsl_2018": 18,
+        "default": 4
+      },
+      "street_fits": {
+        "large": 3,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-keoladeo": {
+      "first_pack": 4079,
+      "packs": 1,
+      "buildings": 14009,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 13980,
+        "ghsl_2018": 33,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 10,
+        "conflicts": 2,
+        "fitted": 2,
+        "wings": 12
+      }
+    },
+    "model-kaziranga": {
+      "first_pack": 4080,
+      "packs": 1,
+      "buildings": 4495,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 4486,
+        "ghsl_2018": 9,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-mathanguri": {
+      "first_pack": 4081,
+      "packs": 1,
+      "buildings": 92,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 92,
+        "ghsl_2018": 0,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 53609316,
-  "records": 54547715,
-  "bytes": 471744880,
+  "buildings": 53717748,
+  "records": 54656240,
+  "bytes": 472692893,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 309675,
-    "conflicts": 113886,
-    "fitted": 86350,
-    "wings": 403372
+    "large": 309776,
+    "conflicts": 113928,
+    "fitted": 86374,
+    "wings": 403482
   }
 }

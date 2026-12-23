@@ -122863,6 +122863,1465 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fatehpur-sikri-mosque",
+      "outside_city": true,
+      "rank": 1392,
+      "group": "fatehpur-sikri-mosque",
+      "name": "Great Mosque of Fatehpur Sikri",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.094679,
+        77.662835
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          198,
+          172
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1572,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-mosque",
+            "phase": "first"
+          },
+          "caption": "a court for ten thousand people, in a city that was brand new",
+          "top_m": 33.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jama_Mosque,_Fatehpur_Sikri (1571 to 1572; the tomb of Salim Chishti, finished in 1581, in white marble)",
+            "https://en.wikipedia.org/wiki/Fatehpur_Sikri (founded in 1571; the court left in 1585; the palace of five storeys on 84, 56, 20, 12 and 4 columns)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: every height; the first south gate"
+          ]
+        },
+        {
+          "from": 1580,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-mosque",
+            "phase": "now"
+          },
+          "caption": "the Gate of Victory, taller than fifteen storeys, and a tomb of marble lace",
+          "top_m": 56.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buland_Darwaza (the gate of about 1575: about 54 m high from the ground outside, 42 steps, thirteen small kiosks and three large ones on top)",
+            "https://en.wikipedia.org/wiki/Jama_Mosque,_Fatehpur_Sikri (1571 to 1572; the tomb of Salim Chishti, finished in 1581, in white marble)",
+            "https://whc.unesco.org/en/list/255/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year in a span; the heights inside the court; the platform, drawn on flat ground, so the stair is shorter than the real one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fatehpur-sikri-palace",
+      "outside_city": true,
+      "rank": 1393,
+      "group": "fatehpur-sikri-palace",
+      "name": "Palace of Fatehpur Sikri",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        27.097078,
+        77.665711
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          304,
+          208
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1571,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-palace",
+            "phase": "new"
+          },
+          "caption": "a palace of red stone, with a tower for catching the breeze",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fatehpur_Sikri (founded in 1571; the court left in 1585; the palace of five storeys on 84, 56, 20, 12 and 4 columns)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year the work began; every height; the gardens"
+          ]
+        },
+        {
+          "from": 1585,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-palace",
+            "phase": "left"
+          },
+          "caption": "the emperor gone, and an empty city left to the parrots",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fatehpur_Sikri (founded in 1571; the court left in 1585; the palace of five storeys on 84, 56, 20, 12 and 4 columns)",
+            "Builder's estimates: the pool dry and the courts bare: how fast the gardens went is not known"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "fatehpur-sikri-palace",
+            "phase": "now"
+          },
+          "caption": "red palaces with nobody home, swept clean for visitors",
+          "top_m": 21.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fatehpur_Sikri (founded in 1571; the court left in 1585; the palace of five storeys on 84, 56, 20, 12 and 4 columns)",
+            "https://whc.unesco.org/en/list/255/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year in a span of repairs; every height; which columns stand where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jaipur-hawa-mahal",
+      "outside_city": true,
+      "rank": 1394,
+      "group": "jaipur-hawa-mahal",
+      "name": "Hawa Mahal, Jaipur",
+      "category": "Historic buildings",
+      "anchor": [
+        26.923856,
+        75.826705
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          48,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1799,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-hawa-mahal",
+            "phase": "new"
+          },
+          "caption": "a wall of 953 little windows, for watching parades without being seen",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hawa_Mahal (1799; five storeys and 953 small windows; the top three storeys one room deep; mended in 2006)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: how many bays each storey has; the wings; the courts behind"
+          ]
+        },
+        {
+          "from": 2006,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-hawa-mahal",
+            "phase": "now"
+          },
+          "caption": "freshly painted pink, and still whistling when the wind blows",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hawa_Mahal (1799; five storeys and 953 small windows; the top three storeys one room deep; mended in 2006)",
+            "https://whc.unesco.org/en/list/1605/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: how many bays each storey has; the wings; the courts behind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jaipur-jantar-mantar",
+      "outside_city": true,
+      "rank": 1395,
+      "group": "jaipur-jantar-mantar",
+      "name": "Jantar Mantar, Jaipur",
+      "category": "Historic buildings",
+      "anchor": [
+        26.924727,
+        75.824509
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          208,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1734,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-jantar-mantar",
+            "phase": "new"
+          },
+          "caption": "a giant's toy box: sundials and star bowls as big as houses",
+          "top_m": 26.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur (1728 to 1734; nineteen instruments; the great sundial 27 m high)",
+            "https://whc.unesco.org/document/152416 (each instrument's size)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: where most of the instruments stand, worked out from the lawns and paths; the smaller ones' shapes"
+          ]
+        },
+        {
+          "from": 1840,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-jantar-mantar",
+            "phase": "worn"
+          },
+          "caption": "the king gone, and nobody asking the stones for the time",
+          "top_m": 22.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur (1728 to 1734; nineteen instruments; the great sundial 27 m high)",
+            "Builder's estimates: the year in a slow change; what had worn away"
+          ]
+        },
+        {
+          "from": 1901,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "jaipur-jantar-mantar",
+            "phase": "now"
+          },
+          "caption": "the biggest sundial in the world, right to two seconds",
+          "top_m": 26.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur (1728 to 1734; nineteen instruments; the great sundial 27 m high)",
+            "https://whc.unesco.org/document/152416 (each instrument's size)",
+            "https://whc.unesco.org/en/list/1338/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: where most of the instruments stand, worked out from the lawns and paths; the smaller ones' shapes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sindhudurg-fort",
+      "outside_city": true,
+      "rank": 1396,
+      "group": "sindhudurg-fort",
+      "name": "Sindhudurg Fort",
+      "category": "Historic buildings",
+      "anchor": [
+        16.04232,
+        73.459448
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          524,
+          756
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1667,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sindhudurg-fort",
+            "phase": "new"
+          },
+          "caption": "a fort on a rock in the sea, with a gate that nobody can find",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sindhudurg_Fort (25 November 1664 to 1667; 48 acres; a wall of 9.1 m, 3.7 m thick, some 3 km round with its bends; the hidden gate; the temple of Shivaji; three sweet wells)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the bastions; the houses; the rock's height"
+          ]
+        },
+        {
+          "from": 1818,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sindhudurg-fort",
+            "phase": "now"
+          },
+          "caption": "palm trees and a few families, inside a wall in the waves",
+          "top_m": 17.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sindhudurg_Fort (25 November 1664 to 1667; 48 acres; a wall of 9.1 m, 3.7 m thick, some 3 km round with its bends; the hidden gate; the temple of Shivaji; three sweet wells)",
+            "https://whc.unesco.org/en/list/1739/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year the British came for a slow change; which stretches of wall have fallen; the houses' heights"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "batasia-loop",
+      "outside_city": true,
+      "rank": 1397,
+      "group": "batasia-loop",
+      "name": "Batasia Loop, Darjeeling",
+      "category": "Engineering",
+      "anchor": [
+        27.016637,
+        88.247171
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          158,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2003,
+        "shoulder_m": 25,
+        "lawn": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            112,
+            -78,
+            2018,
+            58
+          ],
+          [
+            142,
+            -104,
+            2022,
+            62
+          ],
+          [
+            104,
+            -122,
+            2018,
+            52
+          ],
+          [
+            156,
+            -58,
+            2019,
+            52
+          ],
+          [
+            176,
+            -90,
+            2025,
+            60
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1919,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "batasia-loop",
+            "phase": "new"
+          },
+          "caption": "a toy-sized train line that climbs over its own back",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Batasia_Loop (1919; the garden, and the memorial to the Gorkha soldiers in its middle)",
+            "https://en.wikipedia.org/wiki/Mountain_railways_of_India (Darjeeling's line of 610 mm gauge; Shimla's of 762 mm, opened in 1903)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the bank's height at each place; the cedars"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "batasia-loop",
+            "phase": "now"
+          },
+          "caption": "a garden inside the loop, and a stone soldier with his head bowed",
+          "top_m": 19.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Batasia_Loop (1919; the garden, and the memorial to the Gorkha soldiers in its middle)",
+            "https://en.wikipedia.org/wiki/Mountain_railways_of_India (Darjeeling's line of 610 mm gauge; Shimla's of 762 mm, opened in 1903)",
+            "https://whc.unesco.org/en/list/944/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the memorial's shape and size; the flower beds; the cedars"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kanoh-bridge",
+      "outside_city": true,
+      "rank": 1398,
+      "group": "kanoh-bridge",
+      "name": "Arched Bridge at Kanoh",
+      "category": "Engineering",
+      "anchor": [
+        30.991725,
+        77.1176
+      ],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [
+          56,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1563,
+        "shoulder_m": 0
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -240,
+            -60,
+            1582.4,
+            95
+          ],
+          [
+            -240,
+            0,
+            1585.0,
+            95
+          ],
+          [
+            -240,
+            60,
+            1582.4,
+            95
+          ],
+          [
+            -180,
+            -180,
+            1574.3,
+            95
+          ],
+          [
+            -180,
+            -120,
+            1586.5,
+            95
+          ],
+          [
+            -180,
+            -60,
+            1585.3,
+            95
+          ],
+          [
+            -180,
+            0,
+            1588.5,
+            95
+          ],
+          [
+            -180,
+            60,
+            1607.4,
+            95
+          ],
+          [
+            -180,
+            120,
+            1613.2,
+            95
+          ],
+          [
+            -180,
+            180,
+            1593.4,
+            95
+          ],
+          [
+            -120,
+            -180,
+            1592.2,
+            95
+          ],
+          [
+            -120,
+            -120,
+            1588.3,
+            95
+          ],
+          [
+            -120,
+            -60,
+            1578.6,
+            95
+          ],
+          [
+            -120,
+            0,
+            1589.6,
+            95
+          ],
+          [
+            -120,
+            60,
+            1619.5,
+            95
+          ],
+          [
+            -120,
+            120,
+            1649.5,
+            95
+          ],
+          [
+            -120,
+            180,
+            1622.3,
+            95
+          ],
+          [
+            -60,
+            -180,
+            1590.9,
+            82
+          ],
+          [
+            -60,
+            -120,
+            1590.4,
+            67
+          ],
+          [
+            -60,
+            0,
+            1585.3,
+            39
+          ],
+          [
+            -60,
+            60,
+            1599.7,
+            66
+          ],
+          [
+            -60,
+            120,
+            1629.3,
+            95
+          ],
+          [
+            -60,
+            180,
+            1619.5,
+            95
+          ],
+          [
+            -60,
+            240,
+            1592.7,
+            95
+          ],
+          [
+            0,
+            60,
+            1597.4,
+            53
+          ],
+          [
+            0,
+            120,
+            1619.9,
+            95
+          ],
+          [
+            0,
+            180,
+            1624.2,
+            95
+          ],
+          [
+            0,
+            240,
+            1597.5,
+            95
+          ],
+          [
+            60,
+            -60,
+            1558.6,
+            26
+          ],
+          [
+            60,
+            0,
+            1585.3,
+            39
+          ],
+          [
+            60,
+            60,
+            1600.8,
+            66
+          ],
+          [
+            60,
+            120,
+            1629.8,
+            95
+          ],
+          [
+            60,
+            180,
+            1630.8,
+            95
+          ],
+          [
+            60,
+            240,
+            1589.1,
+            95
+          ],
+          [
+            120,
+            -120,
+            1567.5,
+            71
+          ],
+          [
+            120,
+            -60,
+            1585.3,
+            86
+          ],
+          [
+            120,
+            0,
+            1585.3,
+            95
+          ],
+          [
+            120,
+            60,
+            1618.7,
+            95
+          ],
+          [
+            120,
+            120,
+            1650.9,
+            95
+          ],
+          [
+            120,
+            180,
+            1611.4,
+            95
+          ],
+          [
+            180,
+            -120,
+            1562.7,
+            95
+          ],
+          [
+            180,
+            -60,
+            1585.3,
+            95
+          ],
+          [
+            180,
+            0,
+            1590.5,
+            95
+          ],
+          [
+            180,
+            60,
+            1623.0,
+            95
+          ],
+          [
+            180,
+            120,
+            1620.3,
+            95
+          ],
+          [
+            180,
+            180,
+            1573.5,
+            95
+          ],
+          [
+            240,
+            -60,
+            1557.0,
+            95
+          ],
+          [
+            240,
+            0,
+            1570.8,
+            95
+          ],
+          [
+            240,
+            60,
+            1569.3,
+            95
+          ],
+          [
+            -90,
+            30,
+            1613.2,
+            48
+          ],
+          [
+            -90,
+            60,
+            1626.8,
+            48
+          ],
+          [
+            -60,
+            30,
+            1603.2,
+            47
+          ],
+          [
+            -60,
+            60,
+            1614.6,
+            48
+          ],
+          [
+            -30,
+            30,
+            1595.1,
+            27
+          ],
+          [
+            -30,
+            60,
+            1603.9,
+            48
+          ],
+          [
+            0,
+            30,
+            1593.6,
+            25
+          ],
+          [
+            0,
+            60,
+            1597.4,
+            48
+          ],
+          [
+            30,
+            30,
+            1595.8,
+            27
+          ],
+          [
+            30,
+            60,
+            1601.9,
+            48
+          ],
+          [
+            60,
+            30,
+            1605.0,
+            47
+          ],
+          [
+            60,
+            60,
+            1613.4,
+            48
+          ],
+          [
+            90,
+            30,
+            1616.6,
+            48
+          ],
+          [
+            90,
+            60,
+            1630.4,
+            48
+          ],
+          [
+            -37,
+            -7,
+            1585.3,
+            24
+          ],
+          [
+            -59,
+            -22,
+            1585.3,
+            38
+          ],
+          [
+            -80,
+            -36,
+            1585.3,
+            38
+          ],
+          [
+            -102,
+            -51,
+            1585.3,
+            38
+          ],
+          [
+            -125,
+            -56,
+            1584.4,
+            38
+          ],
+          [
+            -149,
+            -54,
+            1581.9,
+            38
+          ],
+          [
+            -174,
+            -61,
+            1578.8,
+            38
+          ],
+          [
+            35,
+            -10,
+            1585.3,
+            22
+          ],
+          [
+            56,
+            -28,
+            1585.3,
+            38
+          ],
+          [
+            80,
+            -38,
+            1585.3,
+            38
+          ],
+          [
+            108,
+            -40,
+            1585.3,
+            38
+          ],
+          [
+            134,
+            -42,
+            1582.4,
+            38
+          ],
+          [
+            152,
+            -53,
+            1576.5,
+            38
+          ],
+          [
+            162,
+            -74,
+            1571.5,
+            38
+          ],
+          [
+            174,
+            -92,
+            1564.9,
+            38
+          ],
+          [
+            191,
+            -109,
+            1556.7,
+            38
+          ],
+          [
+            215,
+            -127,
+            1544.6,
+            38
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          30.991725,
+          77.1176
+        ],
+        "rect": [
+          220,
+          220
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the ravine's steep sides, under trees"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kanoh-bridge",
+            "phase": "now"
+          },
+          "caption": "thirty-four arches piled up four high, for a very small train",
+          "top_m": 23.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bridge_No._541 (1898; 34 arches in four rows, 52.9 m long and 23 m high, on a curve)",
+            "https://en.wikipedia.org/wiki/Mountain_railways_of_India (Darjeeling's line of 610 mm gauge; Shimla's of 762 mm, opened in 1903)",
+            "https://whc.unesco.org/en/list/944/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: how many arches each row has; each row's height; the ravine's depth on the drawn ground"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keoladeo-heronry",
+      "outside_city": true,
+      "rank": 1399,
+      "group": "keoladeo-heronry",
+      "name": "Keoladeo Bird Sanctuary",
+      "category": "Natural wonders",
+      "anchor": [
+        27.165347,
+        77.525539
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          216,
+          216
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          27.16535,
+          77.52554
+        ],
+        "rect": [
+          420,
+          420
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: this part of the marsh, which bears wet grass and no fields"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "keoladeo-heronry",
+            "phase": "shoot"
+          },
+          "caption": "a marsh made on purpose, so that princes could shoot ducks",
+          "top_m": 10.0,
+          "sources": [
+            "https://www.sahapedia.org/keoladeo-national-park-overview (flooded from 1901; the first great shoot in 1902; made a sanctuary in 1956; the temple; the pillar that lists the shoots)",
+            "https://en.wikipedia.org/wiki/Keoladeo_National_Park (a reserve for shooting ducks, then a sanctuary, then a national park in 1982; the last Siberian cranes in the winter of 2001 to 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the trees; the screens the hunters hid behind; the water's edge, which moves each year"
+          ]
+        },
+        {
+          "from": 1956,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "keoladeo-heronry",
+            "phase": "storks"
+          },
+          "caption": "no more guns, and cranes flying in from Siberia for the winter",
+          "top_m": 10.0,
+          "sources": [
+            "https://www.sahapedia.org/keoladeo-national-park-overview (flooded from 1901; the first great shoot in 1902; made a sanctuary in 1956; the temple; the pillar that lists the shoots)",
+            "https://en.wikipedia.org/wiki/Keoladeo_National_Park (a reserve for shooting ducks, then a sanctuary, then a national park in 1982; the last Siberian cranes in the winter of 2001 to 2002)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the trees and nests; the water's edge; how many cranes, and where"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "keoladeo-heronry",
+            "phase": "now"
+          },
+          "caption": "trees so full of storks that they look snowed on",
+          "top_m": 13.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Keoladeo_National_Park (a reserve for shooting ducks, then a sanctuary, then a national park in 1982; the last Siberian cranes in the winter of 2001 to 2002)",
+            "https://www.sahapedia.org/keoladeo-national-park-overview (flooded from 1901; the first great shoot in 1902; made a sanctuary in 1956; the temple; the pillar that lists the shoots)",
+            "https://whc.unesco.org/en/list/340/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year after the last cranes; the trees and nests; the water's edge; the lookout's height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaziranga-high-ground",
+      "outside_city": true,
+      "rank": 1400,
+      "group": "kaziranga-high-ground",
+      "name": "Kaziranga",
+      "category": "Natural wonders",
+      "anchor": [
+        26.61,
+        93.4
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          154,
+          154
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.61,
+          93.4
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the tall grass of the river plain, inside the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kaziranga-high-ground",
+            "phase": "wood"
+          },
+          "caption": "grass taller than an elephant, and rhinos somewhere inside it",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaziranga_National_Park (a reserve from 1905, a sanctuary in 1950, a national park in 1974; high ground built up for the floods)",
+            "Builder's estimates: the lookout and the stand for mounting elephants; the grass; the exact place"
+          ]
+        },
+        {
+          "from": 1999,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kaziranga-high-ground",
+            "phase": "now"
+          },
+          "caption": "hills built for the animals, to climb when the river floods",
+          "top_m": 18.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaziranga_National_Park (a reserve from 1905, a sanctuary in 1950, a national park in 1974; high ground built up for the floods)",
+            "https://whc.unesco.org/en/list/337/",
+            "Builder's estimates: the year in a span; the shape, size and place of the high ground; the lookout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manas-mathanguri",
+      "outside_city": true,
+      "rank": 1401,
+      "group": "manas-mathanguri",
+      "name": "Mathanguri Lodge, Manas",
+      "category": "Natural wonders",
+      "anchor": [
+        26.7826,
+        90.9579
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          66,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 150,
+        "shoulder_m": 14,
+        "lawn": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            200,
+            200,
+            146.5,
+            88
+          ],
+          [
+            150,
+            150,
+            161.2,
+            88
+          ],
+          [
+            250,
+            150,
+            154.4,
+            88
+          ],
+          [
+            100,
+            100,
+            159.0,
+            88
+          ],
+          [
+            200,
+            100,
+            183.0,
+            88
+          ],
+          [
+            300,
+            100,
+            142.1,
+            88
+          ],
+          [
+            50,
+            50,
+            165.0,
+            88
+          ],
+          [
+            150,
+            50,
+            194.0,
+            88
+          ],
+          [
+            250,
+            50,
+            168.0,
+            88
+          ],
+          [
+            0,
+            0,
+            150.0,
+            88
+          ],
+          [
+            100,
+            0,
+            185.0,
+            88
+          ],
+          [
+            200,
+            0,
+            186.8,
+            88
+          ],
+          [
+            300,
+            0,
+            144.5,
+            88
+          ],
+          [
+            -50,
+            -50,
+            142.0,
+            88
+          ],
+          [
+            50,
+            -50,
+            159.0,
+            88
+          ],
+          [
+            150,
+            -50,
+            182.0,
+            88
+          ],
+          [
+            250,
+            -50,
+            160.7,
+            88
+          ],
+          [
+            -100,
+            -100,
+            136.0,
+            88
+          ],
+          [
+            0,
+            -100,
+            147.0,
+            88
+          ],
+          [
+            100,
+            -100,
+            150.0,
+            88
+          ],
+          [
+            200,
+            -100,
+            151.6,
+            88
+          ],
+          [
+            300,
+            -100,
+            131.9,
+            88
+          ],
+          [
+            -50,
+            -150,
+            149.0,
+            88
+          ],
+          [
+            50,
+            -150,
+            153.0,
+            88
+          ],
+          [
+            150,
+            -150,
+            137.8,
+            88
+          ],
+          [
+            250,
+            -150,
+            133.1,
+            88
+          ],
+          [
+            -100,
+            -200,
+            139.1,
+            88
+          ],
+          [
+            0,
+            -200,
+            156.6,
+            88
+          ],
+          [
+            100,
+            -200,
+            141.8,
+            88
+          ],
+          [
+            200,
+            -200,
+            128.6,
+            88
+          ],
+          [
+            -150,
+            -250,
+            127.3,
+            88
+          ],
+          [
+            -50,
+            -250,
+            129.8,
+            88
+          ],
+          [
+            50,
+            -250,
+            138.1,
+            88
+          ],
+          [
+            0,
+            -300,
+            127.4,
+            88
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          26.7826,
+          90.9579
+        ],
+        "rect": [
+          280,
+          280
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded hill round the lodge, inside the national park"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "manas-mathanguri",
+            "phase": "lodge"
+          },
+          "caption": "a house on a hill, looking over a river to another country",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manas_National_Park (a sanctuary in 1928; buildings burnt and rhinos lost in the fighting from the late 1980s; in danger from 1992 to 2011)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year, some time after the sanctuary began; the house's shape and height; every tree"
+          ]
+        },
+        {
+          "from": 1989,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "manas-mathanguri",
+            "phase": "hurt"
+          },
+          "caption": "the forest too dangerous to visit, and the rhinos gone",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manas_National_Park (a sanctuary in 1928; buildings burnt and rhinos lost in the fighting from the late 1980s; in danger from 1992 to 2011)",
+            "Builder's estimates: the harm to this house: camps in the park were burnt, but which parts of this one is not known"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "manas-mathanguri",
+            "phase": "now"
+          },
+          "caption": "rhinos brought back, and golden monkeys in the trees",
+          "top_m": 17.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manas_National_Park (a sanctuary in 1928; buildings burnt and rhinos lost in the fighting from the late 1980s; in danger from 1992 to 2011)",
+            "https://whc.unesco.org/en/list/338/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the house's shape and height; the lookout; every tree"
+          ]
+        }
+      ]
     }
   ]
 }

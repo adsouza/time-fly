@@ -1,0 +1,100 @@
+[
+  {
+    "id": "fatehpur-sikri",
+    "center": [
+      27.0968,
+      77.6644
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "fatehpur-sikri-mosque",
+      "fatehpur-sikri-palace"
+    ]
+  },
+  {
+    "id": "jaipur",
+    "center": [
+      26.9243,
+      75.8256
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "jaipur-hawa-mahal",
+      "jaipur-jantar-mantar"
+    ]
+  },
+  {
+    "id": "sindhudurg",
+    "center": [
+      16.0424,
+      73.4595
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sindhudurg-fort"
+    ]
+  },
+  {
+    "id": "batasia",
+    "center": [
+      27.0166,
+      88.2472
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "batasia-loop"
+    ]
+  },
+  {
+    "id": "kanoh",
+    "center": [
+      30.9917,
+      77.1176
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kanoh-bridge"
+    ]
+  },
+  {
+    "id": "keoladeo",
+    "center": [
+      27.1653,
+      77.5255
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "keoladeo-heronry"
+    ]
+  },
+  {
+    "id": "kaziranga",
+    "center": [
+      26.61,
+      93.4
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kaziranga-high-ground"
+    ]
+  },
+  {
+    "id": "mathanguri",
+    "center": [
+      26.7826,
+      90.9579
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "manas-mathanguri"
+    ]
+  }
+]
