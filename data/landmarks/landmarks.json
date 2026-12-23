@@ -103917,6 +103917,2035 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ephesus-artemis-temple",
+      "outside_city": true,
+      "rank": 1215,
+      "group": "ephesus",
+      "name": "Temple of Artemis, Ephesus",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.94966,
+        27.36397
+      ],
+      "yaw_deg": 284,
+      "footprint": {
+        "rect": [
+          130,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -550,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-artemis-temple",
+            "phase": "first"
+          },
+          "caption": "a marble temple of the great goddess, a forest of columns",
+          "top_m": 24.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Artemis (the marble temple begun about 550 BC, 115 by 46 m with 13 m columns in double rows; burnt in 356 BC; the last one 137 by 69 m, with more than 127 columns 18 m high; damaged by the Goths in 268; closed by the 5th century and quarried; found in 1869)",
+            "https://whc.unesco.org/en/list/1018/",
+            "Builder's estimates: the roof, the beams and the inner ring"
+          ]
+        },
+        {
+          "from": -356,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-artemis-temple",
+            "phase": "burnt"
+          },
+          "caption": "burnt by a man who wanted to be famous",
+          "top_m": 15.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Artemis (the marble temple begun about 550 BC, 115 by 46 m with 13 m columns in double rows; burnt in 356 BC; the last one 137 by 69 m, with more than 127 columns 18 m high; damaged by the Goths in 268; closed by the 5th century and quarried; found in 1869)",
+            "Builder's estimates: which columns outlasted the fire"
+          ]
+        },
+        {
+          "from": -300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-artemis-temple",
+            "phase": "second"
+          },
+          "caption": "one of the seven wonders of the world",
+          "top_m": 33.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Artemis (the marble temple begun about 550 BC, 115 by 46 m with 13 m columns in double rows; burnt in 356 BC; the last one 137 by 69 m, with more than 127 columns 18 m high; damaged by the Goths in 268; closed by the 5th century and quarried; found in 1869)",
+            "https://whc.unesco.org/en/list/1018/",
+            "Builder's estimates: the year it was finished; 21 columns by 8 in two rings, fewer than the 127 Pliny counts"
+          ]
+        },
+        {
+          "from": 268,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-artemis-temple",
+            "phase": "ruin"
+          },
+          "caption": "the wonder plundered by Goths, and later quarried",
+          "top_m": 20.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Artemis (the marble temple begun about 550 BC, 115 by 46 m with 13 m columns in double rows; burnt in 356 BC; the last one 137 by 69 m, with more than 127 columns 18 m high; damaged by the Goths in 268; closed by the 5th century and quarried; found in 1869)",
+            "Builder's estimates: what stood"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-artemis-temple",
+            "phase": "gone"
+          },
+          "caption": "buried under river silt",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Artemis (the marble temple begun about 550 BC, 115 by 46 m with 13 m columns in double rows; burnt in 356 BC; the last one 137 by 69 m, with more than 127 columns 18 m high; damaged by the Goths in 268; closed by the 5th century and quarried; found in 1869)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1869,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-artemis-temple",
+            "phase": "pit"
+          },
+          "caption": "a pit full of water where the wonder stood",
+          "top_m": 1.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Artemis (the marble temple begun about 550 BC, 115 by 46 m with 13 m columns in double rows; burnt in 356 BC; the last one 137 by 69 m, with more than 127 columns 18 m high; damaged by the Goths in 268; closed by the 5th century and quarried; found in 1869)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-artemis-temple",
+            "phase": "column"
+          },
+          "caption": "one column of odd pieces, with a stork's nest on top",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Artemis (the marble temple begun about 550 BC, 115 by 46 m with 13 m columns in double rows; burnt in 356 BC; the last one 137 by 69 m, with more than 127 columns 18 m high; damaged by the Goths in 268; closed by the 5th century and quarried; found in 1869)",
+            "https://penelope.uchicago.edu/encyclopaedia_romana/greece/paganism/artemis.html (one column of odd pieces on the marshy site)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: its height, about 14 m, and its place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ephesus-celsus-library",
+      "rank": 1216,
+      "group": "ephesus",
+      "name": "Library of Celsus, Ephesus",
+      "category": "education, science & libraries",
+      "anchor": [
+        37.939216,
+        27.340829
+      ],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [
+          30,
+          24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          37.939211,
+          27.342782
+        ],
+        "rect": [
+          1080,
+          520
+        ],
+        "yaw_deg": 156,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 135,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-celsus-library",
+            "phase": "library"
+          },
+          "caption": "a hall of scrolls over its founder's grave",
+          "top_m": 18.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Library_of_Celsus (built about 110 to 135; 17 m high and 21 m wide, on nine steps; four statues of virtues; the inside burnt in 262; the front fell in a quake of the 10th or 11th century; put up again 1970-1978)",
+            "https://whc.unesco.org/en/list/1018/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the back walls' height and the roof"
+          ]
+        },
+        {
+          "from": 262,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-celsus-library",
+            "phase": "burnt"
+          },
+          "caption": "the front of a burnt library, with a pool before it",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Library_of_Celsus (built about 110 to 135; 17 m high and 21 m wide, on nine steps; four statues of virtues; the inside burnt in 262; the front fell in a quake of the 10th or 11th century; put up again 1970-1978)",
+            "Builder's estimates: the pool came later, about 400"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-celsus-library",
+            "phase": "fallen"
+          },
+          "caption": "a heap of marble on nine steps",
+          "top_m": 4.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Library_of_Celsus (built about 110 to 135; 17 m high and 21 m wide, on nine steps; four statues of virtues; the inside burnt in 262; the front fell in a quake of the 10th or 11th century; put up again 1970-1978)",
+            "Builder's estimates: the year of the quake"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-celsus-library",
+            "phase": "raised"
+          },
+          "caption": "the library's front, put back together",
+          "top_m": 17.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Library_of_Celsus (built about 110 to 135; 17 m high and 21 m wide, on nine steps; four statues of virtues; the inside burnt in 262; the front fell in a quake of the 10th or 11th century; put up again 1970-1978)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ephesus-theatre",
+      "rank": 1217,
+      "group": "ephesus",
+      "name": "Great Theatre of Ephesus",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.94101,
+        27.342909
+      ],
+      "yaw_deg": 286,
+      "footprint": {
+        "rect": [
+          118,
+          158
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-theatre",
+            "phase": "greek"
+          },
+          "caption": "a theatre cut into the hill above the harbour",
+          "top_m": 10.2,
+          "sources": [
+            "https://ancienttheatrearchive.com/theatre/ephesus-modern-selcuk-turkey (a Hellenistic theatre rebuilt under Claudius, Nero and Trajan; 142 m across, 30 m high; three tiers of 22 rows or so in 11 and 22 wedges; a stage front of three storeys; quakes of the 4th century; dug 1866-1895; restored in the 1970s)",
+            "Builder's estimates: the first theatre's rows and stage"
+          ]
+        },
+        {
+          "from": 66,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-theatre",
+            "phase": "roman"
+          },
+          "caption": "sixty-seven rows facing a stage of three storeys",
+          "top_m": 30.9,
+          "sources": [
+            "https://ancienttheatrearchive.com/theatre/ephesus-modern-selcuk-turkey (a Hellenistic theatre rebuilt under Claudius, Nero and Trajan; 142 m across, 30 m high; three tiers of 22 rows or so in 11 and 22 wedges; a stage front of three storeys; quakes of the 4th century; dug 1866-1895; restored in the 1970s)",
+            "https://whc.unesco.org/en/list/1018/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the stage front's columns and its height; its third storey dates from about 210"
+          ]
+        },
+        {
+          "from": 366,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-theatre",
+            "phase": "worn"
+          },
+          "caption": "quakes brought down the upper rows",
+          "top_m": 30.9,
+          "sources": [
+            "https://ancienttheatrearchive.com/theatre/ephesus-modern-selcuk-turkey (a Hellenistic theatre rebuilt under Claudius, Nero and Trajan; 142 m across, 30 m high; three tiers of 22 rows or so in 11 and 22 wedges; a stage front of three storeys; quakes of the 4th century; dug 1866-1895; restored in the 1970s)",
+            "Builder's estimates: how much was lost"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-theatre",
+            "phase": "buried"
+          },
+          "caption": "a hollow in the hillside",
+          "top_m": 30.9,
+          "sources": [
+            "https://ancienttheatrearchive.com/theatre/ephesus-modern-selcuk-turkey (a Hellenistic theatre rebuilt under Claudius, Nero and Trajan; 142 m across, 30 m high; three tiers of 22 rows or so in 11 and 22 wedges; a stage front of three storeys; quakes of the 4th century; dug 1866-1895; restored in the 1970s)",
+            "Builder's estimates: the year, and how deep it lay"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ephesus-theatre",
+            "phase": "worn"
+          },
+          "caption": "worn seats looking down the street to the lost harbour",
+          "top_m": 30.9,
+          "sources": [
+            "https://ancienttheatrearchive.com/theatre/ephesus-modern-selcuk-turkey (a Hellenistic theatre rebuilt under Claudius, Nero and Trajan; 142 m across, 30 m high; three tiers of 22 rows or so in 11 and 22 wedges; a stage front of three storeys; quakes of the 4th century; dug 1866-1895; restored in the 1970s)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pergamon-great-altar",
+      "outside_city": true,
+      "rank": 1218,
+      "group": "pergamon",
+      "name": "Great Altar of Pergamon",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.130907,
+        27.183993
+      ],
+      "yaw_deg": 287,
+      "footprint": {
+        "rect": [
+          38,
+          40
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -160,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-great-altar",
+            "phase": "altar"
+          },
+          "caption": "gods and giants fight right round the altar",
+          "top_m": 10.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pergamon_Altar (first half of the 2nd century BC; a base 35.64 by 33.4 m; stairs almost 20 m wide on the west; a frieze 113 m long and 2.3 m high of gods fighting giants; stones built into a Byzantine wall; dug 1878-1886 and the frieze taken to Berlin)",
+            "https://whc.unesco.org/en/list/1457/",
+            "Builder's estimates: the poses of the frieze, the hall's back wall and the paint"
+          ]
+        },
+        {
+          "from": 716,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-great-altar",
+            "phase": "base"
+          },
+          "caption": "its carved stones built into a city wall",
+          "top_m": 1.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pergamon_Altar (first half of the 2nd century BC; a base 35.64 by 33.4 m; stairs almost 20 m wide on the west; a frieze 113 m long and 2.3 m high of gods fighting giants; stones built into a Byzantine wall; dug 1878-1886 and the frieze taken to Berlin)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-great-altar",
+            "phase": "base"
+          },
+          "caption": "the bare base, its frieze gone to Berlin",
+          "top_m": 1.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pergamon_Altar (first half of the 2nd century BC; a base 35.64 by 33.4 m; stairs almost 20 m wide on the west; a frieze 113 m long and 2.3 m high of gods fighting giants; stones built into a Byzantine wall; dug 1878-1886 and the frieze taken to Berlin)"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-great-altar",
+            "phase": "pines"
+          },
+          "caption": "the altar's stepped base under old trees",
+          "top_m": 14.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pergamon_Altar (first half of the 2nd century BC; a base 35.64 by 33.4 m; stairs almost 20 m wide on the west; a frieze 113 m long and 2.3 m high of gods fighting giants; stones built into a Byzantine wall; dug 1878-1886 and the frieze taken to Berlin)",
+            "https://en.wikipedia.org/wiki/Pergamon (the theatre: 78 rows, about 36 m high, a wooden stage taken down between plays, a terrace 247 m long; the altar's base with two trees; the temple of Trajan partly raised again)",
+            "Builder's estimates: the year, and the trees' size"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pergamon-trajan-temple",
+      "rank": 1219,
+      "group": "pergamon",
+      "name": "Temple of Trajan, Pergamon",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.132768,
+        27.183237
+      ],
+      "yaw_deg": 198,
+      "footprint": {
+        "rect": [
+          70,
+          68
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          39.13192,
+          27.184475
+        ],
+        "rect": [
+          350,
+          280
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 129,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-trajan-temple",
+            "phase": "temple"
+          },
+          "caption": "a temple to an emperor on top of the city",
+          "top_m": 20.6,
+          "sources": [
+            "https://brewminate.com/the-temple-of-trajan-in-pergamon/ (six by nine Corinthian columns on a podium 2.9 m high; a terrace of 68 by 58 m with halls on three sides; finished under Hadrian)",
+            "https://en.wikipedia.org/wiki/Pergamon (the theatre: 78 rows, about 36 m high, a wooden stage taken down between plays, a terrace 247 m long; the altar's base with two trees; the temple of Trajan partly raised again)",
+            "https://whc.unesco.org/en/list/1457/",
+            "Builder's estimates: the columns' height, the roof and the halls"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-trajan-temple",
+            "phase": "ruin"
+          },
+          "caption": "broken columns on a high terrace",
+          "top_m": 7.8,
+          "sources": [
+            "https://brewminate.com/the-temple-of-trajan-in-pergamon/ (six by nine Corinthian columns on a podium 2.9 m high; a terrace of 68 by 58 m with halls on three sides; finished under Hadrian)",
+            "Builder's estimates: the year, and what stood"
+          ]
+        },
+        {
+          "from": 1994,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-trajan-temple",
+            "phase": "restored"
+          },
+          "caption": "a corner of white columns raised above the city",
+          "top_m": 14.6,
+          "sources": [
+            "https://brewminate.com/the-temple-of-trajan-in-pergamon/ (six by nine Corinthian columns on a podium 2.9 m high; a terrace of 68 by 58 m with halls on three sides; finished under Hadrian)",
+            "https://en.wikipedia.org/wiki/Pergamon (the theatre: 78 rows, about 36 m high, a wooden stage taken down between plays, a terrace 247 m long; the altar's base with two trees; the temple of Trajan partly raised again)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which columns stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pergamon-theatre",
+      "rank": 1220,
+      "group": "pergamon",
+      "name": "Theatre of Pergamon",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.13182,
+        27.183235
+      ],
+      "yaw_deg": 255,
+      "footprint": {
+        "rect": [
+          90,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -240,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-theatre",
+            "phase": "theatre"
+          },
+          "caption": "one of the steepest theatres of the ancient world",
+          "top_m": 36.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pergamon (the theatre: 78 rows, about 36 m high, a wooden stage taken down between plays, a terrace 247 m long; the altar's base with two trees; the temple of Trajan partly raised again)",
+            "https://whc.unesco.org/en/list/1457/",
+            "Builder's estimates: the year within the 3rd century BC; the terrace, shorter than the real 247 m"
+          ]
+        },
+        {
+          "from": 700,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-theatre",
+            "phase": "buried"
+          },
+          "caption": "a steep hollow under the citadel",
+          "top_m": 36.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pergamon (the theatre: 78 rows, about 36 m high, a wooden stage taken down between plays, a terrace 247 m long; the altar's base with two trees; the temple of Trajan partly raised again)",
+            "Builder's estimates: the year, and how deep it lay"
+          ]
+        },
+        {
+          "from": 1885,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "pergamon-theatre",
+            "phase": "worn"
+          },
+          "caption": "seventy-eight steep rows above the plain",
+          "top_m": 36.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pergamon (the theatre: 78 rows, about 36 m high, a wooden stage taken down between plays, a terrace 247 m long; the altar's base with two trees; the temple of Trajan partly raised again)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troy-citadel",
+      "outside_city": true,
+      "rank": 1221,
+      "group": "troy-citadel",
+      "name": "Troy",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        39.957316,
+        26.238423
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          198,
+          162
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "first"
+          },
+          "caption": "a walled village of long houses near the sea",
+          "top_m": 5.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "https://whc.unesco.org/en/list/849/",
+            "Builder's estimates: the year; where each house stands"
+          ]
+        },
+        {
+          "from": -2550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "second"
+          },
+          "caption": "a ramp of stone leads up to a great hall",
+          "top_m": 9.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "https://whc.unesco.org/en/list/849/",
+            "Builder's estimates: the towers' height, and the houses"
+          ]
+        },
+        {
+          "from": -2200,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "village"
+          },
+          "caption": "small houses crowded on the ruins",
+          "top_m": 8.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "Builder's estimates: the year, as dates for the end of the second town run from 2300 to 2200 BC; every house"
+          ]
+        },
+        {
+          "from": -1750,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "sixth"
+          },
+          "caption": "great sloping walls, perhaps those of Homer's Troy",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "https://sites.dartmouth.edu/aegean-prehistory/?p=737 (Troy VI: walls 4 to 5 m thick and originally some 9 m high, jogs in the masonry, free-standing halls on rising terraces)",
+            "Builder's estimates: where the halls stand, and their height"
+          ]
+        },
+        {
+          "from": -1180,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "low"
+          },
+          "caption": "small houses huddle behind the patched walls",
+          "top_m": 14.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "Builder's estimates: the year, and the houses"
+          ]
+        },
+        {
+          "from": -700,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "shrine"
+          },
+          "caption": "a small shrine among the old walls",
+          "top_m": 8.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "Builder's estimates: the shrine's size and place"
+          ]
+        },
+        {
+          "from": -250,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "athena"
+          },
+          "caption": "Athena's temple in the new city of Ilion",
+          "top_m": 19.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "https://whc.unesco.org/en/list/849/",
+            "Builder's estimates: the temple's place on the mound, its height, and the halls round it"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "mound"
+          },
+          "caption": "a forgotten mound above the plain",
+          "top_m": 6.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "Builder's estimates: the year it was left"
+          ]
+        },
+        {
+          "from": 1871,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "troy-citadel",
+            "phase": "dug"
+          },
+          "caption": "nine towns cut open, one on top of another",
+          "top_m": 7.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "https://sites.dartmouth.edu/aegean-prehistory/?p=737 (Troy VI: walls 4 to 5 m thick and originally some 9 m high, jogs in the masonry, free-standing halls on rising terraces)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the trenches' shape, and which walls show"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troy-wooden-horse",
+      "rank": 1222,
+      "group": "troy-citadel",
+      "name": "Wooden Horse of Troy",
+      "category": "monuments & public art",
+      "anchor": [
+        39.957088,
+        26.240498
+      ],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [
+          16,
+          10
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "troy-wooden-horse",
+            "phase": "horse"
+          },
+          "caption": "a horse for visitors to climb into",
+          "top_m": 12.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Troy (nine layers from about 3000 BC to AD 500; Troy II with its ramp and great hall, about 2550 to 2300 BC; Troy VI with walls of limestone and five gates, about 1750 to 1300 BC; Troy VII to about 950 BC; the Greek and Roman Ilion; dug from 1871)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "https://commons.wikimedia.org/wiki/Category:Trojan_Horse_in_Troy (its shape)",
+            "Builder's estimates: its height, about 12.5 m, and which way it faces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nemrut-dag",
+      "outside_city": true,
+      "rank": 1223,
+      "group": "nemrut-dag",
+      "name": "Nemrut Dağ",
+      "category": "Colossal statues",
+      "anchor": [
+        37.98067,
+        38.740855
+      ],
+      "yaw_deg": 57,
+      "footprint": {
+        "rect": [
+          234,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          37.98067,
+          38.740855
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the bare summit round the mound, which bears no fields"
+        ]
+      },
+      "ruins": {
+        "anchor": [
+          37.98067,
+          38.74086
+        ],
+        "rect": [
+          460,
+          340
+        ],
+        "yaw_deg": 57,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -62,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nemrut-dag",
+            "phase": "gods"
+          },
+          "caption": "a king seated among his gods on a mountain top",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Nemrut (62 BC; a tomb mound 49 m high and 152 m across; seated statues 8 to 9 m high flanked by lions and eagles; the heads knocked off and lying about; studied from 1881, dug from 1953)",
+            "https://www.livius.org/articles/place/nemrud-dagi/ (the order of the gods; the slabs of forefathers; the square fire altar on the east)",
+            "https://whc.unesco.org/en/list/448/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the slabs' number and size; the west side drawn like the east"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nemrut-dag",
+            "phase": "fallen"
+          },
+          "caption": "the gods' heads lie at their feet",
+          "top_m": 48.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Nemrut (62 BC; a tomb mound 49 m high and 152 m across; seated statues 8 to 9 m high flanked by lions and eagles; the heads knocked off and lying about; studied from 1881, dug from 1953)",
+            "Builder's estimates: the year the heads fell, which is not known"
+          ]
+        },
+        {
+          "from": 1954,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nemrut-dag",
+            "phase": "dug"
+          },
+          "caption": "stone heads stand in front of their bodies",
+          "top_m": 48.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Nemrut (62 BC; a tomb mound 49 m high and 152 m across; seated statues 8 to 9 m high flanked by lions and eagles; the heads knocked off and lying about; studied from 1881, dug from 1953)",
+            "https://www.livius.org/articles/place/nemrud-dagi/ (the order of the gods; the slabs of forefathers; the square fire altar on the east)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where each head stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aphrodisias-temple",
+      "outside_city": true,
+      "rank": 1224,
+      "group": "aphrodisias",
+      "name": "Temple of Aphrodite, Aphrodisias",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.709833,
+        28.723411
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          66,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          37.708182,
+          28.723502
+        ],
+        "rect": [
+          460,
+          300
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -30,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aphrodisias-temple",
+            "phase": "temple"
+          },
+          "caption": "Aphrodite's temple in a city of sculptors",
+          "top_m": 18.5,
+          "sources": [
+            "https://aphrodisias.classics.ox.ac.uk/templeofaphrodite.html (built from about 30 BC; eight by thirteen Ionic columns; made a church about AD 500 by moving the end columns out to lengthen the sides, 19 to a side, 60 by 28 m; burnt about 1200)",
+            "https://whc.unesco.org/en/list/1519/",
+            "Builder's estimates: the heights; the ring of columns is of the 1st century AD"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aphrodisias-temple",
+            "phase": "church"
+          },
+          "caption": "the temple turned inside out to make a church",
+          "top_m": 20.8,
+          "sources": [
+            "https://aphrodisias.classics.ox.ac.uk/templeofaphrodite.html (built from about 30 BC; eight by thirteen Ionic columns; made a church about AD 500 by moving the end columns out to lengthen the sides, 19 to a side, 60 by 28 m; burnt about 1200)",
+            "Builder's estimates: the walls' height, the windows and the roofs"
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aphrodisias-temple",
+            "phase": "burnt"
+          },
+          "caption": "burnt, with fourteen columns left",
+          "top_m": 11.5,
+          "sources": [
+            "https://aphrodisias.classics.ox.ac.uk/templeofaphrodite.html (built from about 30 BC; eight by thirteen Ionic columns; made a church about AD 500 by moving the end columns out to lengthen the sides, 19 to a side, 60 by 28 m; burnt about 1200)",
+            "https://en.wikipedia.org/wiki/Aphrodisias (the temple with fourteen columns standing; the stadium, about 270 by 60 m, one of the largest and best kept, its east end made into an arena; dug from 1961)",
+            "Builder's estimates: what lay on the floor"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aphrodisias-temple",
+            "phase": "ruin"
+          },
+          "caption": "fourteen columns of temple and church",
+          "top_m": 11.5,
+          "sources": [
+            "https://aphrodisias.classics.ox.ac.uk/templeofaphrodite.html (built from about 30 BC; eight by thirteen Ionic columns; made a church about AD 500 by moving the end columns out to lengthen the sides, 19 to a side, 60 by 28 m; burnt about 1200)",
+            "https://en.wikipedia.org/wiki/Aphrodisias (the temple with fourteen columns standing; the stadium, about 270 by 60 m, one of the largest and best kept, its east end made into an arena; dug from 1961)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: where each of the fourteen stands"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aphrodisias-stadium",
+      "rank": 1225,
+      "group": "aphrodisias",
+      "name": "Stadium of Aphrodisias",
+      "category": "sports & racing",
+      "anchor": [
+        37.712652,
+        28.722076
+      ],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [
+          272,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 50,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "aphrodisias-stadium",
+            "phase": "games"
+          },
+          "caption": "thirty rows of seats round a running track",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aphrodisias (the temple with fourteen columns standing; the stadium, about 270 by 60 m, one of the largest and best kept, its east end made into an arena; dug from 1961)",
+            "https://whc.unesco.org/en/list/1519/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the 1st century; the seats' height"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "aphrodisias-stadium",
+            "phase": "arena"
+          },
+          "caption": "one end walled off for beasts and fighters",
+          "top_m": 14.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aphrodisias (the temple with fourteen columns standing; the stadium, about 270 by 60 m, one of the largest and best kept, its east end made into an arena; dug from 1961)",
+            "Builder's estimates: the wall's shape"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "aphrodisias-stadium",
+            "phase": "worn"
+          },
+          "caption": "an empty stadium in the fields",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aphrodisias (the temple with fourteen columns standing; the stadium, about 270 by 60 m, one of the largest and best kept, its east end made into an arena; dug from 1961)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "aphrodisias-stadium",
+            "phase": "dug"
+          },
+          "caption": "one of the best kept ancient stadiums",
+          "top_m": 13.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aphrodisias (the temple with fourteen columns standing; the stadium, about 270 by 60 m, one of the largest and best kept, its east end made into an arena; dug from 1961)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which seats have slipped"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sardis-artemis-temple",
+      "outside_city": true,
+      "rank": 1226,
+      "group": "sardis",
+      "name": "Temple of Artemis, Sardis",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        38.479183,
+        28.031282
+      ],
+      "yaw_deg": 298,
+      "footprint": {
+        "rect": [
+          114,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sardis-artemis-temple",
+            "phase": "room"
+          },
+          "caption": "a temple with no columns round it yet",
+          "top_m": 25.8,
+          "sources": [
+            "https://sardisexpedition.org/en/essays/about-artemis-temple (a room of about 250 BC with no columns round it; a Roman ring of eight by twenty columns 17.87 m high, begun on the east and never finished; a small church beside it; buried by slides; two columns whole; dug 1910-1914)",
+            "https://whc.unesco.org/en/list/1731/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the walls' height and the roof"
+          ]
+        },
+        {
+          "from": 150,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sardis-artemis-temple",
+            "phase": "columns"
+          },
+          "caption": "Romans began a ring of giant columns, never finished",
+          "top_m": 25.8,
+          "sources": [
+            "https://sardisexpedition.org/en/essays/about-artemis-temple (a room of about 250 BC with no columns round it; a Roman ring of eight by twenty columns 17.87 m high, begun on the east and never finished; a small church beside it; buried by slides; two columns whole; dug 1910-1914)",
+            "Builder's estimates: which columns were done"
+          ]
+        },
+        {
+          "from": 400,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sardis-artemis-temple",
+            "phase": "chapel"
+          },
+          "caption": "a small church beside the broken temple",
+          "top_m": 19.4,
+          "sources": [
+            "https://sardisexpedition.org/en/essays/about-artemis-temple (a room of about 250 BC with no columns round it; a Roman ring of eight by twenty columns 17.87 m high, begun on the east and never finished; a small church beside it; buried by slides; two columns whole; dug 1910-1914)",
+            "Builder's estimates: which columns stood; the church's roof"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sardis-artemis-temple",
+            "phase": "buried"
+          },
+          "caption": "a few columns rising out of the mud",
+          "top_m": 11.4,
+          "sources": [
+            "https://sardisexpedition.org/en/essays/about-artemis-temple (a room of about 250 BC with no columns round it; a Roman ring of eight by twenty columns 17.87 m high, begun on the east and never finished; a small church beside it; buried by slides; two columns whole; dug 1910-1914)",
+            "Builder's estimates: the year, and how many columns showed"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sardis-artemis-temple",
+            "phase": "dug"
+          },
+          "caption": "two whole columns above the dug-out floor",
+          "top_m": 19.4,
+          "sources": [
+            "https://sardisexpedition.org/en/essays/about-artemis-temple (a room of about 250 BC with no columns round it; a Roman ring of eight by twenty columns 17.87 m high, begun on the east and never finished; a small church beside it; buried by slides; two columns whole; dug 1910-1914)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which columns are broken, and where"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sardis-marble-court",
+      "rank": 1227,
+      "group": "sardis",
+      "name": "Marble Court, Sardis",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        38.488741,
+        28.040194
+      ],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [
+          24,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          38.488425,
+          28.040305
+        ],
+        "rect": [
+          180,
+          130
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 211,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sardis-marble-court",
+            "phase": "court"
+          },
+          "caption": "two storeys of marble columns at the baths",
+          "top_m": 15.4,
+          "sources": [
+            "https://sardisexpedition.org/en/essays/about-bath-gym (the Marble Court, dedicated in 211; two storeys of columns; ruined in the early 7th century; put up again 1964-1973)",
+            "https://whc.unesco.org/en/list/1731/",
+            "Builder's estimates: the pairs of columns, the niches and the gate"
+          ]
+        },
+        {
+          "from": 616,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "sardis-marble-court",
+            "phase": "ruin"
+          },
+          "caption": "fallen marble round an empty court",
+          "top_m": 6.6,
+          "sources": [
+            "https://sardisexpedition.org/en/essays/about-bath-gym (the Marble Court, dedicated in 211; two storeys of columns; ruined in the early 7th century; put up again 1964-1973)",
+            "Builder's estimates: what still stood"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sardis-marble-court",
+            "phase": "raised"
+          },
+          "caption": "the marble front of the baths, put up again",
+          "top_m": 15.4,
+          "sources": [
+            "https://sardisexpedition.org/en/essays/about-bath-gym (the Marble Court, dedicated in 211; two storeys of columns; ruined in the early 7th century; put up again 1964-1973)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xanthos-harpy-tomb",
+      "outside_city": true,
+      "rank": 1228,
+      "group": "xanthos",
+      "name": "Harpy Tomb, Xanthos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.356802,
+        29.317935
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          6,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          36.35641,
+          29.318591
+        ],
+        "rect": [
+          230,
+          200
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -480,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xanthos-harpy-tomb",
+            "phase": "first"
+          },
+          "caption": "a tomb on a pillar, carved with bird-women",
+          "top_m": 8.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Harpy_Tomb (about 480 to 470 BC; 8.87 m high, a single stone of 5.43 m under a small chamber; marble reliefs of bird-women, taken to London in the 19th century; casts in their place)",
+            "https://whc.unesco.org/en/list/484/",
+            "Builder's estimates: the bearing, and the figures"
+          ]
+        },
+        {
+          "from": -350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "xanthos-harpy-tomb",
+            "phase": "pair"
+          },
+          "caption": "two tombs raised on pillars",
+          "top_m": 8.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Harpy_Tomb (about 480 to 470 BC; 8.87 m high, a single stone of 5.43 m under a small chamber; marble reliefs of bird-women, taken to London in the 19th century; casts in their place)",
+            "https://www.lycianmonuments.com/xanthos/ (the pillar tombs beside the theatre, and the foundation of the Nereid Monument)",
+            "Builder's estimates: the second one's year, sizes and place"
+          ]
+        },
+        {
+          "from": 1842,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "xanthos-harpy-tomb",
+            "phase": "bare"
+          },
+          "caption": "stripped of its carvings, which went to London",
+          "top_m": 8.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Harpy_Tomb (about 480 to 470 BC; 8.87 m high, a single stone of 5.43 m under a small chamber; marble reliefs of bird-women, taken to London in the 19th century; casts in their place)"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "xanthos-harpy-tomb",
+            "phase": "pair"
+          },
+          "caption": "casts of the bird-women in the old ones' place",
+          "top_m": 8.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Harpy_Tomb (about 480 to 470 BC; 8.87 m high, a single stone of 5.43 m under a small chamber; marble reliefs of bird-women, taken to London in the 19th century; casts in their place)",
+            "https://www.lycianmonuments.com/xanthos/ (the pillar tombs beside the theatre, and the foundation of the Nereid Monument)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xanthos-nereid-monument",
+      "rank": 1229,
+      "group": "xanthos",
+      "name": "Nereid Monument, Xanthos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.355302,
+        29.318471
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          20,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -390,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xanthos-nereid-monument",
+            "phase": "tomb"
+          },
+          "caption": "a tomb like a temple, with sea nymphs between its columns",
+          "top_m": 9.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nereid_Monument (about 390 BC; a base of 10.17 by 6.8 m with two friezes under four by six Ionic columns, sea nymphs between them; fallen by Byzantine times; found by Fellows and taken to London in the early 1840s)",
+            "https://whc.unesco.org/en/list/484/",
+            "Builder's estimates: the bearing, the heights within its 8 m or so, and the figures"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "xanthos-nereid-monument",
+            "phase": "ruin"
+          },
+          "caption": "carved blocks lying round a broken base",
+          "top_m": 3.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nereid_Monument (about 390 BC; a base of 10.17 by 6.8 m with two friezes under four by six Ionic columns, sea nymphs between them; fallen by Byzantine times; found by Fellows and taken to London in the early 1840s)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1842,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "xanthos-nereid-monument",
+            "phase": "base"
+          },
+          "caption": "the tomb's base; the rest is in London",
+          "top_m": 2.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nereid_Monument (about 390 BC; a base of 10.17 by 6.8 m with two friezes under four by six Ionic columns, sea nymphs between them; fallen by Byzantine times; found by Fellows and taken to London in the early 1840s)",
+            "https://www.lycianmonuments.com/xanthos/ (the pillar tombs beside the theatre, and the foundation of the Nereid Monument)",
+            "Builder's estimates: the base's place, read from satellite pictures, and its height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "letoon-leto-temple",
+      "outside_city": true,
+      "rank": 1230,
+      "group": "letoon-leto-temple",
+      "name": "Temple of Leto, Letoon",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.330773,
+        29.288679
+      ],
+      "yaw_deg": 209,
+      "footprint": {
+        "rect": [
+          38,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          36.33122,
+          29.289406
+        ],
+        "rect": [
+          280,
+          250
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": -150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "letoon-leto-temple",
+            "phase": "temple"
+          },
+          "caption": "the Lycians' shared shrine to Leto",
+          "top_m": 14.9,
+          "sources": [
+            "https://popular-archaeology.com/article/the-sacred-heart-of-lycia-letoon-and-the-lost-priestesses/ (the temple of Leto, 30.25 by 15.75 m, Ionic; dug by French teams from 1962; partly raised again from 2000 to 2007)",
+            "https://whc.unesco.org/en/list/484/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year; six by eleven columns and their height"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "letoon-leto-temple",
+            "phase": "flooded"
+          },
+          "caption": "an old temple sinking into its spring",
+          "top_m": 3.0,
+          "sources": [
+            "https://popular-archaeology.com/article/the-sacred-heart-of-lycia-letoon-and-the-lost-priestesses/ (the temple of Leto, 30.25 by 15.75 m, Ionic; dug by French teams from 1962; partly raised again from 2000 to 2007)",
+            "Builder's estimates: the year, and the water's edge"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "letoon-leto-temple",
+            "phase": "dug"
+          },
+          "caption": "the temple's floor beside a pool of frogs",
+          "top_m": 3.0,
+          "sources": [
+            "https://popular-archaeology.com/article/the-sacred-heart-of-lycia-letoon-and-the-lost-priestesses/ (the temple of Leto, 30.25 by 15.75 m, Ionic; dug by French teams from 1962; partly raised again from 2000 to 2007)"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "letoon-leto-temple",
+            "phase": "raised"
+          },
+          "caption": "three columns and the walls standing again",
+          "top_m": 10.3,
+          "sources": [
+            "https://popular-archaeology.com/article/the-sacred-heart-of-lycia-letoon-and-the-lost-priestesses/ (the temple of Leto, 30.25 by 15.75 m, Ionic; dug by French teams from 1962; partly raised again from 2000 to 2007)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: which columns stand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gordion-midas-mound",
+      "outside_city": true,
+      "rank": 1231,
+      "group": "gordion-midas-mound",
+      "name": "Midas Mound, Gordion",
+      "category": "funerary",
+      "anchor": [
+        39.653956,
+        31.998205
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          302,
+          302
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -740,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gordion-midas-mound",
+            "phase": "fresh"
+          },
+          "caption": "a mound heaped over a king's wooden tomb",
+          "top_m": 74.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Midas_Mound_Tumulus (about 740 BC; the largest mound at Gordion, about 53 m high today and 300 m across; its wooden tomb reached by a tunnel in 1957)",
+            "https://www.sas.upenn.edu/~nmiller0/Tour_MM_circuit.html (the mound was steeper and higher when new)",
+            "https://whc.unesco.org/en/list/1669/",
+            "Builder's estimates: its first height, about 74 m, and width"
+          ]
+        },
+        {
+          "from": 1,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gordion-midas-mound",
+            "phase": "worn"
+          },
+          "caption": "a great mound worn down by the rain",
+          "top_m": 53.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Midas_Mound_Tumulus (about 740 BC; the largest mound at Gordion, about 53 m high today and 300 m across; its wooden tomb reached by a tunnel in 1957)",
+            "https://www.sas.upenn.edu/~nmiller0/Tour_MM_circuit.html (the mound was steeper and higher when new)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the year"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "gordion-midas-mound",
+            "phase": "tunnel"
+          },
+          "caption": "a tunnel leads in to the king's wooden tomb",
+          "top_m": 53.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Midas_Mound_Tumulus (about 740 BC; the largest mound at Gordion, about 53 m high today and 300 m across; its wooden tomb reached by a tunnel in 1957)",
+            "https://www.sas.upenn.edu/~nmiller0/Tour_MM_circuit.html (the mound was steeper and higher when new)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the tunnel mouth's shape"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arslantepe-palace",
+      "outside_city": true,
+      "rank": 1232,
+      "group": "arslantepe-palace",
+      "name": "Arslantepe",
+      "category": "palaces, forts & castles",
+      "anchor": [
+        38.38158,
+        38.360684
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          62,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "arslantepe-palace",
+            "phase": "temple"
+          },
+          "caption": "a mud-brick temple where crowds were fed",
+          "top_m": 8.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arslantepe (a temple of the 4th millennium BC; the mud-brick palace of about 3350 to 3000 BC with painted walls and storerooms, burnt; the Neo-Hittite Lion Gate with its king's statue, to 712 BC; dug from 1932)",
+            "https://www.ancient-history-sites.com/?p=170101 (the palace's corridor, court and temples; the roof over them; the open air museum of 2011)",
+            "https://whc.unesco.org/en/list/1622/",
+            "Builder's estimates: the year, the plan and the height"
+          ]
+        },
+        {
+          "from": -3350,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "arslantepe-palace",
+            "phase": "palace"
+          },
+          "caption": "one of the first palaces anywhere",
+          "top_m": 6.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arslantepe (a temple of the 4th millennium BC; the mud-brick palace of about 3350 to 3000 BC with painted walls and storerooms, burnt; the Neo-Hittite Lion Gate with its king's statue, to 712 BC; dug from 1932)",
+            "https://www.ancient-history-sites.com/?p=170101 (the palace's corridor, court and temples; the roof over them; the open air museum of 2011)",
+            "https://whc.unesco.org/en/list/1622/",
+            "Builder's estimates: every room's size, and the roofs"
+          ]
+        },
+        {
+          "from": -3000,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "arslantepe-palace",
+            "phase": "mound"
+          },
+          "caption": "villages come and go over a burnt palace",
+          "top_m": 2.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arslantepe (a temple of the 4th millennium BC; the mud-brick palace of about 3350 to 3000 BC with painted walls and storerooms, burnt; the Neo-Hittite Lion Gate with its king's statue, to 712 BC; dug from 1932)",
+            "Builder's estimates: drawn as a bare mound"
+          ]
+        },
+        {
+          "from": -1100,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "arslantepe-palace",
+            "phase": "gate"
+          },
+          "caption": "two stone lions guard a king's gate",
+          "top_m": 9.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arslantepe (a temple of the 4th millennium BC; the mud-brick palace of about 3350 to 3000 BC with painted walls and storerooms, burnt; the Neo-Hittite Lion Gate with its king's statue, to 712 BC; dug from 1932)",
+            "Builder's estimates: the gate's height and the walls; it stood by the edge of the same mound"
+          ]
+        },
+        {
+          "from": -712,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "arslantepe-palace",
+            "phase": "mound"
+          },
+          "caption": "a mound among orchards",
+          "top_m": 2.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arslantepe (a temple of the 4th millennium BC; the mud-brick palace of about 3350 to 3000 BC with painted walls and storerooms, burnt; the Neo-Hittite Lion Gate with its king's statue, to 712 BC; dug from 1932)"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "arslantepe-palace",
+            "phase": "dug"
+          },
+          "caption": "mud walls of a palace dug from the mound",
+          "top_m": 2.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arslantepe (a temple of the 4th millennium BC; the mud-brick palace of about 3350 to 3000 BC with painted walls and storerooms, burnt; the Neo-Hittite Lion Gate with its king's statue, to 712 BC; dug from 1932)",
+            "https://www.ancient-history-sites.com/?p=170101 (the palace's corridor, court and temples; the roof over them; the open air museum of 2011)",
+            "Builder's estimates: the year the palace was cleared; the digs began in 1932"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "arslantepe-palace",
+            "phase": "roofed"
+          },
+          "caption": "mud walls of an early palace under a new roof",
+          "top_m": 7.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arslantepe (a temple of the 4th millennium BC; the mud-brick palace of about 3350 to 3000 BC with painted walls and storerooms, burnt; the Neo-Hittite Lion Gate with its king's statue, to 712 BC; dug from 1932)",
+            "https://www.ancient-history-sites.com/?p=170101 (the palace's corridor, court and temples; the roof over them; the open air museum of 2011)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the roof's height and posts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ani-cathedral",
+      "outside_city": true,
+      "rank": 1233,
+      "group": "ani-cathedral",
+      "name": "Cathedral of Ani",
+      "category": "religious sites",
+      "anchor": [
+        40.506419,
+        43.572913
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          38,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "ruins": {
+        "anchor": [
+          40.507319,
+          43.571136
+        ],
+        "rect": [
+          800,
+          560
+        ],
+        "yaw_deg": 0,
+        "sources": [
+          "Overture Maps buildings (OpenStreetMap contributors, ODbL 1.0): the outlines here are the excavated site's walls and floors; the rectangle round them is drawn by hand"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1001,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ani-cathedral",
+            "phase": "dome"
+          },
+          "caption": "the great church of Armenia's capital",
+          "top_m": 38.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Ani (finished in 1001 by Trdat; 34.3 by 21.9 m, 38 m high; the dome fell in 1319 and the north-western corner in 1988; yellow, red and brown tuff; blind arcades)",
+            "https://whc.unesco.org/en/list/1518/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the drum's and the roofs' heights"
+          ]
+        },
+        {
+          "from": 1319,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ani-cathedral",
+            "phase": "open"
+          },
+          "caption": "its dome thrown down by an earthquake",
+          "top_m": 24.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Ani (finished in 1001 by Trdat; 34.3 by 21.9 m, 38 m high; the dome fell in 1319 and the north-western corner in 1988; yellow, red and brown tuff; blind arcades)",
+            "Builder's estimates: what the fall left"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ani-cathedral",
+            "phase": "corner"
+          },
+          "caption": "a corner lost to another earthquake",
+          "top_m": 24.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Ani (finished in 1001 by Trdat; 34.3 by 21.9 m, 38 m high; the dome fell in 1319 and the north-western corner in 1988; yellow, red and brown tuff; blind arcades)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: the size of the gap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goreme-rock-churches",
+      "outside_city": true,
+      "rank": 1234,
+      "group": "goreme-rock-churches",
+      "name": "Göreme Rock Churches",
+      "category": "religious sites",
+      "anchor": [
+        38.639394,
+        34.845741
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          112,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goreme-rock-churches",
+            "phase": "monks"
+          },
+          "caption": "chapels and a convent cut into cones of rock",
+          "top_m": 22.9,
+          "sources": [
+            "https://turkisharchaeonews.net/museum/g%C3%B6reme-open-air-museum (rock-cut churches mostly of the 10th to 12th centuries; the convent of several floors; the Dark Church with its two rows of blind arches)",
+            "https://en.wikipedia.org/wiki/Göreme (Greek Christians lived in the valley until the exchange of 1923-1924; the open air museum)",
+            "https://whc.unesco.org/en/list/357/",
+            "Builder's estimates: the rocks' shapes and places, and the doors and windows. The year within the 10th century"
+          ]
+        },
+        {
+          "from": 1924,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "goreme-rock-churches",
+            "phase": "empty"
+          },
+          "caption": "the churches left empty when the Christians went",
+          "top_m": 22.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Göreme (Greek Christians lived in the valley until the exchange of 1923-1924; the open air museum)",
+            "https://turkisharchaeonews.net/museum/g%C3%B6reme-open-air-museum (rock-cut churches mostly of the 10th to 12th centuries; the convent of several floors; the Dark Church with its two rows of blind arches)"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "goreme-rock-churches",
+            "phase": "museum"
+          },
+          "caption": "painted churches inside cones of rock",
+          "top_m": 22.9,
+          "sources": [
+            "https://turkisharchaeonews.net/museum/g%C3%B6reme-open-air-museum (rock-cut churches mostly of the 10th to 12th centuries; the convent of several floors; the Dark Church with its two rows of blind arches)",
+            "https://en.wikipedia.org/wiki/Göreme (Greek Christians lived in the valley until the exchange of 1923-1924; the open air museum)",
+            "https://whc.unesco.org/en/list/357/",
+            "Builder's estimates: the year the museum opened, and the path"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "divrigi-great-mosque",
+      "outside_city": true,
+      "rank": 1235,
+      "group": "divrigi-great-mosque",
+      "name": "Great Mosque and Hospital of Divriği",
+      "category": "mosque",
+      "anchor": [
+        39.371312,
+        38.121883
+      ],
+      "yaw_deg": 28,
+      "footprint": {
+        "rect": [
+          72,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1229,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "divrigi-great-mosque",
+            "phase": "first"
+          },
+          "caption": "a mosque and a hospital behind doors like stone lace",
+          "top_m": 24.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Divriği_Great_Mosque_and_Hospital (1228 to 1229; a mosque and a hospital in one building; three great carved doorways; a cone over the mihrab's dome)",
+            "https://sites.courtauld.ac.uk/crossingfrontiers/?p=1776 (five by five bays; the lantern over the middle bay; the north-western buttress and the minaret of the 16th century)",
+            "https://whc.unesco.org/en/list/358/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)",
+            "Builder's estimates: every height; the first minaret; the carvings in outline only"
+          ]
+        },
+        {
+          "from": 1530,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "divrigi-great-mosque",
+            "phase": "minaret"
+          },
+          "caption": "a mosque with a stout new minaret",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Divriği_Great_Mosque_and_Hospital (1228 to 1229; a mosque and a hospital in one building; three great carved doorways; a cone over the mihrab's dome)",
+            "https://sites.courtauld.ac.uk/crossingfrontiers/?p=1776 (five by five bays; the lantern over the middle bay; the north-western buttress and the minaret of the 16th century)",
+            "Builder's estimates: the year within the 16th century, and the minaret's height"
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "divrigi-great-mosque",
+            "phase": "minaret"
+          },
+          "caption": "stone flowers on its doors, cleaned and mended",
+          "top_m": 30.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Divriği_Great_Mosque_and_Hospital (1228 to 1229; a mosque and a hospital in one building; three great carved doorways; a cone over the mihrab's dome)",
+            "https://www.dailysabah.com/turkiye/turkiyes-divrigi-great-mosque-reopens-to-thousands-after-restoration/news (reopened in 2024 after its restoration)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outline and bearing, through Overture Maps)"
+          ]
+        }
+      ]
     }
   ]
 }

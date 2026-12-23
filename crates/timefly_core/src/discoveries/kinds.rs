@@ -211,7 +211,8 @@ impl Find {
 pub fn natural_landmarks(dir: RenderDir, age: YearsBp) -> impl Iterator<Item = Find> {
     let canyon = (age.0 <= FINE_RELIEF_MAX_YEARS)
         .then(|| fine_relief::shipped().canyon_at(dir))
-        .flatten();
+        .flatten()
+        .filter(|id| !MOUNTAINS.contains(id));
     volcano::standing_on(dir, age)
         .map(|id| Find::known(&format!("volcano/{id}")))
         .chain(canyon.map(|id| Find::known(&format!("canyon/{id}"))))
@@ -234,6 +235,9 @@ const CANYONS: [(&str, &str); 14] = [
     ("verdon", "Gorges du Verdon"),
     ("canyonlands", "Canyonlands"),
 ];
+
+/// The boxes of [`fine_relief`] that sharpen a mountain, whose gorges are no canyon to count.
+const MOUNTAINS: [&str; 1] = ["mount-olympus"];
 
 /// `family/variant`, the variant in lower case.
 fn variant_id(family: &str, variant: impl std::fmt::Debug) -> String {

@@ -247,3 +247,24 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1212 | Basilica B, Philippi, 41.01192, 24.28278 | From 1026 on, great piers stand in the open, with a small church among them at 1026 and 1200. |
 | 1213 | Choirokoitia, 34.7966, 33.34432 | At 6720 and 6050 BCE round houses with flat roofs crowd behind a wall. At 1950 and 1991 only their footings show. At Present five rebuilt houses stand beside the dig. |
 | 1214 | Chapel of the Prophet Elias, Mount Olympus, 40.098005, 22.364582 | A low stone chapel in a walled yard on a bare summit. The peaks to the south-west are sharp, with a deep valley to the north-west. |
+| 1215 | Temple of Artemis, Ephesus, 37.94966, 27.36397 | At 230 BCE and 250 CE a huge temple on a tall flight of steps. At 1929 a pit of water. From 1991 one column stands in it. |
+| 1216 | Library of Celsus, Ephesus, 37.939216, 27.340829 | At 1991 and Present a front of two storeys with four statues. Fly through its doors to the roofless room behind. |
+| 1217 | Great Theatre of Ephesus, 37.94101, 27.342909 | At 250 CE three tiers of seats face a stage front of three storeys. At Present the seats are worn, and only stumps of the stage are left. |
+| 1218 | Great Altar of Pergamon, 39.130907, 27.183993 | At 250 CE a frieze of fighting figures runs right round, with wide stairs on the west. At Present a stepped base under trees. |
+| 1219 | Temple of Trajan, Pergamon, 39.132768, 27.183237 | At 250 CE a temple in a court with halls on three sides. At Present the back columns stand again. |
+| 1220 | Theatre of Pergamon, 39.13182, 27.183235 | A very steep fan of seats, best seen from the west. Land on the terrace at its foot. |
+| 1221 | Troy, 39.957316, 26.238423 | Step from 2609 to 1089 BCE: a round village, a town with a stone ramp, small houses, then great sloping walls with five gates. At Present a wide trench cuts the mound. |
+| 1222 | Wooden Horse of Troy, 39.957088, 26.240498 | At 1991 and Present a wooden horse with a hut on its back, east of the mound. |
+| 1223 | Nemrut Dağ, 37.98067, 38.740855 | A cone of gravel with a row of seated gods on the east and another on the west. At 250 CE they have heads. At Present the heads stand on the ground. |
+| 1224 | Temple of Aphrodite, Aphrodisias, 37.709833, 28.723411 | At 250 CE a temple. At 640 to 1026 a long church with the temple's columns inside. From 1991 fourteen columns stand. |
+| 1225 | Stadium of Aphrodisias, 37.712652, 28.722076 | A long stadium, round at both ends. Fly along the track. |
+| 1226 | Temple of Artemis, Sardis, 38.479183, 28.031282 | At 230 BCE a hall alone on a wide floor. At 250 CE giant columns stand round one end only. From 1929 two whole columns are left. |
+| 1227 | Marble Court, Sardis, 38.488741, 28.040194 | At 250 CE and from 1991 two storeys of columns round three sides of a court, with a gable in the middle. |
+| 1228 | Harpy Tomb, Xanthos, 36.356802, 29.317935 | Two tombs on pillars. The taller has carved figures at its top, except at 1857 to 1950. |
+| 1229 | Nereid Monument, Xanthos, 36.355302, 29.318471 | At 230 BCE and 250 CE a small temple on a tall base with two bands of figures. At Present only the base. |
+| 1230 | Temple of Leto, Letoon, 36.330773, 29.288679 | At 250 CE a temple. At 640 to 1950 its floor stands in water. At Present three columns and the walls stand again. |
+| 1231 | Midas Mound, Gordion, 39.653956, 31.998205 | At 630 BCE a steep bare cone. Later a wide, low hill. From 1991 a tunnel mouth shows on the south-west. |
+| 1232 | Arslantepe, 38.38158, 38.360684 | At 3409 BCE a temple. At 1089 BCE a gate with two lions. At Present mud walls under a wide roof. Fly in under its edge. |
+| 1233 | Cathedral of Ani, 40.506419, 43.572913 | At 1026 and 1200 a church with a pointed dome. From 1350 the dome is gone. From 1991 the north-west corner is open. |
+| 1234 | Göreme Rock Churches, 38.639394, 34.845741 | Cones of pale rock with doors and windows. The tallest has six rows of them. A dark red front with two rows of arches faces the hollow. |
+| 1235 | Great Mosque and Hospital of Divriği, 39.371312, 38.121883 | A long plain building with three tall carved doorways, two on the west and one on the north. From 1600 a thick tower holds the minaret. |

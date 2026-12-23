@@ -284,3 +284,77 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The founder lived in the 16th century, and the game uses 1550. The chapel's size inside its yard is an estimate.
 * The landmark is the only building shown on the mountain. Its huts and trails are left out.
+
+### Ephesus (ranks 1215 to 1217)
+
+* The last temple of Artemis has 100 columns or so in two rings. Pliny counts 127, but their places are not known.
+* The year it was finished, 300 BCE, is an estimate, as is which columns outlasted the fire of 356 BCE.
+* The column standing today is about 14 m high in the game.
+* The third storey of the theatre's stage dates from about 210 CE. The game shows it from 66 CE.
+* The library's pool is shown from 262 CE. It was made about 400.
+
+### Pergamon (ranks 1218 to 1220)
+
+* The altar's frieze shows gods and giants only in outline.
+* Byzantine builders took the altar down for a city wall. The year, 716 CE, is an estimate.
+* The theatre's terrace is 110 m long in the game, and 247 m in life. It would run through the other landmarks' ground.
+* The library, the gymnasia, the palaces and the Red Basilica are left out.
+
+### Troy (ranks 1221 and 1222)
+
+* The game shows six of the nine towns: the first, second, sixth and seventh, a village for the third to fifth, and Greek and Roman Ilion for the eighth and ninth.
+* The second town ends in 2200 BCE here. Published dates run from 2300 to 2200 BCE.
+* Where each house and hall stands is a guess. The walls of the sixth town follow the published thickness and height.
+* The lower town outside the walls is left out.
+* The horse is the one built for visitors in 1975. No horse is shown in ancient Troy, as nobody knows if there was one.
+
+### Nemrut Dağ (rank 1223)
+
+* Nobody knows when the heads fell. The game uses 1200 CE.
+* The west terrace is drawn like the east one. In life its slabs stand in other places, and it has a famous slab of a lion with stars.
+
+### Aphrodisias (ranks 1224 and 1225)
+
+* The temple's ring of columns was added in the 1st century CE. The game shows it from 30 BCE.
+* The church's walls, windows and roofs are estimates. So is where each of the fourteen columns stands.
+* The Sebasteion, the great gate and the theatre are left out.
+
+### Sardis (ranks 1226 and 1227)
+
+* Which columns the Roman builders finished is a guess, based on the work starting at the east end.
+* The rest of the baths, the synagogue and the mounds of Bin Tepe are left out.
+
+### Xanthos and Letoon (ranks 1228 to 1230)
+
+* The second pillar tomb's size and place beside the Harpy Tomb are estimates.
+* The place of the Nereid Monument's base was read from satellite pictures. Its bearing is an estimate.
+* The temples of Artemis and Apollo beside Leto's are left out.
+
+### Midas Mound, Gordion (rank 1231)
+
+* The mound's first height, about 74 m, is an estimate. The year 1 CE for its worn shape stands for a slow change.
+* The wooden tomb inside is not shown.
+
+### Arslantepe (rank 1232)
+
+* The palace stood from about 3350 to 3000 BCE, between two of the game's stops, so the slider never shows it whole. Its walls show at Present.
+* The rooms follow the published plan only roughly.
+* The Lion Gate stood at the edge of the mound. The game shows it in the same place as the palace.
+
+### Cathedral of Ani (rank 1233)
+
+* What the fall of the dome left, and the size of the gap of 1988, are estimates.
+* The other churches and the city walls are left out.
+
+### Göreme Rock Churches (rank 1234)
+
+* Eleven cones stand for the valley. Their shapes and places are estimates, as are the doors and windows.
+* The rooms and paintings inside are not shown.
+* The rock is far older than the churches. It appears with them in 900 CE, as the game has no stage for bare rock.
+* The museum's opening year is an estimate.
+
+### Great Mosque and Hospital of Divriği (rank 1235)
+
+* The doorways are carved in outline, with a few of their leaves, discs and stars.
+* All heights are estimates. So is the first minaret, which fell before the 16th century.
+* The rooms inside are not shown.

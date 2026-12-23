@@ -11,14 +11,14 @@ mod delphi;
 mod epidaurus;
 mod olympia;
 mod olympus;
-mod order;
+pub(super) mod order;
 mod philippi;
-mod round;
+pub(super) mod round;
 mod samos;
-mod temple;
+pub(super) mod temple;
 #[cfg(test)]
 mod tests;
-mod theatre;
+pub(super) mod theatre;
 
 use order::{Order, spread};
 use round::Tholos;
@@ -26,23 +26,23 @@ use temple::{Dress, PLAIN, Ruin, Temple};
 use theatre::{Seats, Theatre, Tier};
 
 /// Stuccoed limestone and marble, new and worn.
-const MARBLE: Colour = [228, 222, 206];
-const WORN: Colour = [186, 176, 154];
+pub(super) const MARBLE: Colour = [228, 222, 206];
+pub(super) const WORN: Colour = [186, 176, 154];
 /// The coursed blocks of walls and steps, new and worn.
-const ASHLAR: Colour = [212, 202, 180];
-const RUBBLE: Colour = [164, 152, 128];
+pub(super) const ASHLAR: Colour = [212, 202, 180];
+pub(super) const RUBBLE: Colour = [164, 152, 128];
 /// The new stone of a repair.
-const PATCH: Colour = [218, 208, 184];
-const CLAY_TILE: Colour = [176, 98, 64];
-const MARBLE_TILE: Colour = [206, 202, 190];
-const PAINT_BLUE: Colour = [52, 84, 124];
-const PAINT_RED: Colour = [148, 60, 46];
-const BRONZE: Colour = [104, 86, 56];
-const GILT: Colour = [214, 170, 70];
-const IVORY: Colour = [234, 218, 190];
-const TIMBER: Colour = [112, 82, 54];
-const EARTH: Colour = [150, 132, 98];
-const SCRUB: Colour = [126, 134, 86];
+pub(super) const PATCH: Colour = [218, 208, 184];
+pub(super) const CLAY_TILE: Colour = [176, 98, 64];
+pub(super) const MARBLE_TILE: Colour = [206, 202, 190];
+pub(super) const PAINT_BLUE: Colour = [52, 84, 124];
+pub(super) const PAINT_RED: Colour = [148, 60, 46];
+pub(super) const BRONZE: Colour = [104, 86, 56];
+pub(super) const GILT: Colour = [214, 170, 70];
+pub(super) const IVORY: Colour = [234, 218, 190];
+pub(super) const TIMBER: Colour = [112, 82, 54];
+pub(super) const EARTH: Colour = [150, 132, 98];
+pub(super) const SCRUB: Colour = [126, 134, 86];
 
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     match id {
