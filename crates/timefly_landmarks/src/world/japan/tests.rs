@@ -2,6 +2,7 @@ use super::*;
 
 fn drawn(id: &str, phase: &str, lod: Lod) -> Model {
     let mut s = Site {
+        founded: false,
         m: Model::default(),
         lod,
         phase: Some(phase),

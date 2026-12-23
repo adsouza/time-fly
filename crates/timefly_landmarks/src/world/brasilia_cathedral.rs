@@ -163,6 +163,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 fn cathedral(s: &mut Site) {
     let stained = s.phase == Some("stained-glass");
     let mut site = Site {
+        founded: false,
         m: Model::default(),
         lod: s.lod,
         phase: s.phase,
@@ -683,6 +684,7 @@ mod tests {
 
     fn drawn(phase: &str, lod: Lod) -> Model {
         let mut s = Site {
+            founded: false,
             m: Model::default(),
             lod,
             phase: Some(phase),

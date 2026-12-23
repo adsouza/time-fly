@@ -148,7 +148,7 @@ impl Plugin for SettlementMaterialPlugin {
             "embedded://timefly/settlement.wesl",
         );
         let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
-        crate::scene::add_daylight_shader(&mut shaders);
+        crate::scene::add_growth_shader(&mut shaders);
         let _ = shaders.insert(SETTLEMENT_SHADER.id(), shader);
         app.add_plugins(MaterialPlugin::<SettlementMaterial>::default());
     }

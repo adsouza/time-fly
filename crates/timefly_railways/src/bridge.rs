@@ -8,6 +8,8 @@ use timefly_core::terrain::blended_water;
 const CLEARANCE: f32 = 8.;
 const APPROACH: f32 = 160.;
 const PANEL: f64 = 10.;
+/// A pier goes down this far (m) from its track: to the bed of any river it stands in.
+const PIER_M: f32 = 75.;
 type Key = (i32, i32);
 const SEAM_TOL_M: f64 = 2.;
 fn bin(p: DVec2) -> Key {
@@ -401,7 +403,7 @@ impl Structure {
             );
         }
         let mut support = |p: Vec3| {
-            self.beam(p - y * 14., p - y * 1.45, side, 4.6, 2.15, STONE);
+            self.beam(p - y * PIER_M, p - y * 1.45, side, 4.6, 2.15, STONE);
             self.beam(p - y * 1.9, p - y * 0.81, side, 6.5, 2.8, STONE);
         };
         if pier {

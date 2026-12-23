@@ -32,7 +32,7 @@ const BLUE: [u8; 3] = [70, 120, 170];
 const WHITE: [u8; 3] = [226, 228, 228];
 
 /// How far (m) the piers reach below the water.
-const FOOTING_M: f32 = 12.0;
+const FOOTING_M: f32 = crate::RIVER_FOOTING_M;
 /// The piers stand this far (m) above the water.
 const PIER_TOP_M: f32 = 3.0;
 /// The deck's depth (m) below the road.

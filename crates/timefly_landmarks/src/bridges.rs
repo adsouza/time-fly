@@ -51,7 +51,7 @@ const VIADUCT_PIER_STEP_M: f32 = 60.0;
 
 /// How far (m) the towers' footings, the anchorages and the approaches reach below the base, so
 /// that none floats over a river bed or a street lower than the model assumes.
-const FOOTING_M: f32 = 15.0;
+const FOOTING_M: f32 = crate::RIVER_FOOTING_M;
 /// The deck's depth (m) from the road's surface to its underside, outside the trusses.
 const DECK_DEPTH_M: f32 = 2.0;
 /// How much lower (m) the road meets the towers than it crosses mid-span (the deck's camber).

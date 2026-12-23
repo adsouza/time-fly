@@ -168,6 +168,7 @@ fn round_tower(s: &mut Site, (x, z, r, h): (f32, f32, f32, f32)) {
 fn river_front(s: &mut Site) {
     let turned = |s: &mut Site, c: Vec2, yaw: f32, f: &dyn Fn(&mut Site)| {
         let mut own = Site {
+            founded: false,
             m: Model::default(),
             lod: s.lod,
             phase: s.phase,
@@ -395,6 +396,7 @@ fn chapel(s: &mut Site) {
 fn barracks(s: &mut Site) {
     let c = v(2.3, -60.2);
     let mut own = Site {
+        founded: false,
         m: Model::default(),
         lod: s.lod,
         phase: s.phase,

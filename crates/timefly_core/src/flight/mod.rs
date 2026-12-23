@@ -12,6 +12,7 @@ pub mod hop;
 pub mod landing;
 pub mod locate;
 pub mod obstacles;
+pub mod plunge;
 pub mod position;
 pub mod resume;
 pub mod speed;

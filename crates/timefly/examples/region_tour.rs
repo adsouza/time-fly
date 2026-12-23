@@ -82,9 +82,10 @@
 //! `rapids`, the river is one at a rapid's boulder. A `region tour stream` line logs where.
 //!
 //! `--under=DEPTH[,FROTH_S]`, anywhere among the arguments, holds the fly `DEPTH` metres under the
-//! nearest water to the region's centre deep enough for it, as the nymph (`fly_camera::swim`),
-//! heading as `--heading` says. With `FROTH_S` the dive is caught that many seconds in, still
-//! under the froth. A `region tour under` line logs where.
+//! nearest water to the region's centre deep enough for it, a painted canal too, as the nymph
+//! (`fly_camera::swim`), heading as `--heading` says, else along the water. With `FROTH_S` the
+//! dive is caught that many seconds in, still under the froth. A `region tour under` line logs
+//! where.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -275,6 +276,7 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::{PresentMode, PrimaryWindow};
 use timefly::application::dive::{DiveState, WaterHere, Waters};
 use timefly::application::flight::CAMERA_START_ALTITUDE_M;
+use timefly::application::view::Canals;
 use timefly::args::{
     LaunchArgs, NoiseMode, RenderScaleArg, parse_launch_args, parse_region, parse_window_size,
 };
@@ -2579,6 +2581,8 @@ fn hold_over_stream(
 struct UnderView {
     depth_m: f64,
     froth_s: Option<f64>,
+    /// Look along the longest open water, as no heading was asked for.
+    look_along: bool,
 }
 
 /// `--under`'s flag, taken out of the arguments.
@@ -2595,10 +2599,12 @@ fn take_under_flag(argv: &mut Vec<String>) -> Result<Option<UnderView>, String> 
         [Some(depth_m)] => Ok(Some(UnderView {
             depth_m,
             froth_s: None,
+            look_along: false,
         })),
         [Some(depth_m), Some(froth_s)] => Ok(Some(UnderView {
             depth_m,
             froth_s: Some(froth_s),
+            look_along: false,
         })),
         _ => Err(format!(
             "bad {flag:?}: want --under=<metres>[,<seconds into the dive>]"
@@ -2628,12 +2634,29 @@ fn find_water(waters: &Waters, depth_m: f64) -> Option<(DVec2, Column)> {
     })
 }
 
-/// The view and the region water was looked for in, and where the nymph goes, if there is any.
-type FoundWater = (UnderView, RegionSpec, Option<(DVec3, DiveState)>);
+/// The way the water at `at` goes on furthest at `depth_m` (a fly's yaw): along a canal or a river.
+fn along_water(waters: &Waters, at: DVec2, depth_m: f64) -> f32 {
+    let open = |yaw: f64| {
+        let ahead = DVec2::new(-yaw.sin(), -yaw.cos());
+        (1..=60)
+            .take_while(|m| {
+                let there = waters.column(at + ahead * f64::from(*m));
+                there.is_some_and(|c| c.depth_m() >= depth_m)
+            })
+            .count()
+    };
+    let ways = (0..72).map(|k| f64::from(k) * TAU / 72.0);
+    ways.max_by_key(|yaw| open(*yaw)).unwrap_or(0.0) as f32
+}
+
+/// The view and the region water was looked for in, whether it had canals to dive into, and where
+/// the nymph goes and looks, if there is any.
+type FoundWater = (UnderView, RegionSpec, bool, Option<(DVec3, f32, DiveState)>);
 
 fn hold_under(
     view: Res<UnderView>,
     scene: Option<Res<TerrainScene>>,
+    canals: Option<Res<Canals>>,
     fly: Option<ResMut<FlyState>>,
     dive: Option<ResMut<DiveState>>,
     mut found: Local<Option<FoundWater>>,
@@ -2642,11 +2665,12 @@ fn hold_under(
         return;
     };
     let spec = scene.grid.spec;
+    let has_canals = canals.as_ref().is_some_and(|c| !c.0.is_empty());
     if found
         .as_ref()
-        .is_none_or(|(v, at, _)| *v != *view || *at != spec)
+        .is_none_or(|(v, at, canals, _)| *v != *view || *at != spec || *canals != has_canals)
     {
-        let waters = Waters::new(&scene.grid, None, DVec2::ZERO);
+        let waters = Waters::new(&scene.grid, None, DVec2::ZERO).with_canals(canals.as_deref());
         let held = find_water(&waters, view.depth_m).map(|(at, column)| {
             let y = column.level_m - view.depth_m;
             let kind = waters.kind(at);
@@ -2659,15 +2683,22 @@ fn hold_under(
                 water: Some(WaterHere::new(column, kind, y)),
                 ..default()
             };
-            (DVec3::new(at.x, y, at.y), state)
+            (
+                DVec3::new(at.x, y, at.y),
+                along_water(&waters, at, view.depth_m),
+                state,
+            )
         });
         if held.is_none() {
             warn!(view = ?*view, "region tour under: no water near the region's centre");
         }
-        *found = Some((*view, spec, held));
+        *found = Some((*view, spec, has_canals, held));
     }
-    if let Some((_, _, Some((at, state)))) = *found {
+    if let Some((_, _, _, Some((at, yaw, state)))) = *found {
         fly.pos_m = at;
+        if view.look_along {
+            fly.yaw = yaw;
+        }
         dive.set_if_neq(state);
     }
 }
@@ -2815,7 +2846,10 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         }
     }
     let stream = take_stream_flag(&mut argv)?;
-    let under = take_under_flag(&mut argv)?;
+    let under = take_under_flag(&mut argv)?.map(|under| UnderView {
+        look_along: heading_deg.is_none(),
+        ..under
+    });
     let noise = take_noise_flag(&mut argv);
     let mut web_plants = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--web-plants")) {

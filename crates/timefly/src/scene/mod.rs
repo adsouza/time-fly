@@ -141,6 +141,24 @@ pub fn add_daylight_shader(shaders: &mut Assets<Shader>) {
     let _ = shaders.insert(DAYLIGHT_SHADER.id(), daylight);
 }
 
+/// What is drawn only while the camera is under water: the parts of ships and walls that the
+/// water hides from above. Spawn it hidden; `crate::underwater` shows it.
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct UnderwaterOnly;
+
+/// `growth.wesl`, a module for import: what grows on walls and hulls under water.
+pub const GROWTH_SHADER: Handle<Shader> = uuid_handle!("b3a4e0d2-5a0c-4a52-9f0e-7c61d2a85e38");
+
+/// Adds the shared growth module (`growth.wesl`). Idempotent, like [`add_noise_shader`].
+pub fn add_growth_shader(shaders: &mut Assets<Shader>) {
+    add_daylight_shader(shaders);
+    let growth = Shader::from_wesl(
+        include_str!("../../assets/shaders/growth.wesl"),
+        "embedded://timefly/growth.wesl",
+    );
+    let _ = shaders.insert(GROWTH_SHADER.id(), growth);
+}
+
 /// A full-screen triangle in clip space, for the bridge composite.
 pub fn fullscreen_triangle() -> Mesh {
     Mesh::new(

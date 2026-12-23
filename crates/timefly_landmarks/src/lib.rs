@@ -46,6 +46,10 @@ mod european_castles;
 mod fit;
 pub mod gaudi;
 mod gaudi_interior;
+/// How far (m) under the water's level what stands in a river or a strait is founded: past the
+/// deepest bed the nymph can swim to, so that nothing ends in open water over it.
+pub const RIVER_FOOTING_M: f32 = 60.0;
+
 pub use timefly_geom as geometry;
 pub mod gorges;
 pub mod guggenheim;
