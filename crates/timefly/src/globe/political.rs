@@ -202,7 +202,7 @@ fn districts_under<'a>(
 
 fn with_districts(geo: LocationCaption, today: Option<&DistrictTile>, p: Place) -> LocationCaption {
     match today {
-        Some(tile) => tile.fill(geo, p.lon_deg, p.lat_deg),
+        Some(tile) => tile.fill(geo, p.lon_deg, p.lat_deg, YearsBp(p.era_years).date()),
         None => geo,
     }
 }
@@ -310,7 +310,7 @@ fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<P
     }
 }
 
-/// Loads today's districts under a close view of the present. The caption shows the survey's own
+/// Loads today's districts under a close view of a modern stop. The caption shows the survey's own
 /// line until they arrive.
 fn request_districts(
     place: Res<FlyPlace>,
