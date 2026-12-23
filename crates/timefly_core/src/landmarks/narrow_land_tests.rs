@@ -270,8 +270,8 @@ fn ellis_islands_ferry_slip_is_water_and_its_station_stands_on_its_ground() {
         let at = island.centre + island.axis * x + island.axis.perp() * z;
         island_ground_m(&island, at)
     };
-    assert_eq!(ground(0., -120.), Some(2.5));
-    assert_eq!(ground(0., 120.), Some(2.5));
+    assert_eq!(ground(0., -120.), Some(3.5));
+    assert_eq!(ground(0., 120.), Some(3.5));
     assert_eq!(ground(60., 0.), None, "the ferry slip");
     assert_eq!(ground(400., 0.), None, "the harbour");
     let station = all
@@ -283,7 +283,7 @@ fn ellis_islands_ferry_slip_is_water_and_its_station_stands_on_its_ground() {
         let corner = station.centre
             + station.axis * (x * station.half.x)
             + station.axis.perp() * (z * station.half.y);
-        assert_eq!(island_ground_m(&island, corner), Some(2.5));
+        assert_eq!(island_ground_m(&island, corner), Some(3.5));
     }
-    assert_eq!(station.ground().1, Some(2.5));
+    assert_eq!(station.ground().1, Some(3.5));
 }

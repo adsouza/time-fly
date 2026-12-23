@@ -148,14 +148,14 @@
               [-46.9, -86.6],
               [-67.3, -91.8]
             ],
-            "height_m": 1.2,
+            "height_m": 2.5,
             "edge": "beach"
           },
           "caption": "before its landfill",
           "sources": [
             "https://home.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm (the original island was 3.3 acres)",
             "OpenHistoricalMap way 199373949 (CC0), read 2026-12-23: the island's shore before the fill, drawn at 3.3 acres",
-            "Builder's estimates (to cite): 1.2 m above the water"
+            "Builder's estimates (to cite): 2.5 m above the water, about twice its likely height, so the sea does not draw over it"
           ]
         },
         {
@@ -177,7 +177,7 @@
               [-76.9, -216.8],
               [-134.1, -214.8]
             ],
-            "height_m": 2.5,
+            "height_m": 3.5,
             "edge": "wall"
           },
           "caption": "filled out for the first immigration station",
@@ -210,7 +210,7 @@
               [-76.9, -216.8],
               [-134.1, -214.8]
             ],
-            "height_m": 2.5,
+            "height_m": 3.5,
             "edge": "wall"
           },
           "caption": "with Island 2 across the ferry slip",
@@ -250,7 +250,7 @@
               [-76.9, -216.8],
               [-134.1, -214.8]
             ],
-            "height_m": 2.5,
+            "height_m": 3.5,
             "edge": "wall"
           },
           "caption": "with Islands 2 and 3",
@@ -288,7 +288,7 @@
               [-76.9, -216.8],
               [-134.1, -214.8]
             ],
-            "height_m": 2.5,
+            "height_m": 3.5,
             "edge": "wall"
           },
           "caption": "with the basin between Islands 2 and 3 filled",
@@ -327,7 +327,7 @@
               [-122.2, 227.8],
               [-119.9, 227.9]
             ],
-            "height_m": 2.5,
+            "height_m": 3.5,
             "edge": "wall"
           },
           "caption": "at its full 27.5 acres",
@@ -335,7 +335,7 @@
             "https://home.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm (its present 27.5 acres from 1934)",
             "https://commons.wikimedia.org/wiki/File:Ellis_Island_1890_-_1935_NPS_map.jpg (National Park Service, 1965, public domain: the plan of each piece of fill and its date, not to scale)",
             "OpenHistoricalMap way 27459262 (CC0), read 2026-12-23: the island's shore from 1935, 27.5 acres",
-            "Builder's estimates (to cite): the lawns 2.5 m above the water"
+            "Builder's estimates (to cite): the lawns 3.5 m above the water"
           ]
         }
       ]

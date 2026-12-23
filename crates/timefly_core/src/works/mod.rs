@@ -577,7 +577,7 @@ mod tests {
         let half = DVec2::splat(10.);
         assert!(works.overlaps_landmark(at, DVec2::X, half));
         assert!(!works.displaces_mapped(at, DVec2::X, half));
-        assert_eq!(works.island_ground_m(at), Some(2.5));
+        assert_eq!(works.island_ground_m(at), Some(3.5));
         assert_eq!(works.island_ground_m(island.centre), None, "the ferry slip");
     }
 

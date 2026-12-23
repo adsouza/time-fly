@@ -93,7 +93,8 @@ pub(crate) fn land_at(lat: f64, lon: f64) -> bool {
 
 use crate::deep_time::CalendarYear;
 
-/// The year (CE) of today's shore: every piece of made land made.
+/// The year (CE) of today's shore: every piece of made land made, but for an island drawn as
+/// narrow land (made in 9999).
 pub const TODAY_CE: CalendarYear = CalendarYear::PRESENT;
 
 /// The survey's land function in metres, positive on land: the coast mask's east-west
@@ -118,9 +119,6 @@ fn land_metres(lat: f64, lon: f64, year: CalendarYear) -> f64 {
 
 /// The land function `land` at a point, in `year` ([`dated_m`](super::made_land::dated_m)).
 fn unmade(land: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
-    if year >= TODAY_CE {
-        return land;
-    }
     super::made_land::dated_m(super::made_land::shipped(), land, lat, lon, year)
 }
 
@@ -1368,7 +1366,8 @@ mod harbour_tests {
         }
         // Too small for the terrain: `landmarks::narrow_land` draws it.
         for year in [CalendarYear(1857), CalendarYear(1950), TODAY_CE] {
-            assert!(water(40.6990, -74.0400, year), "Ellis Island");
+            assert!(water(40.69944, -74.03972, year), "Ellis Island's station");
+            assert!(water(40.6980, -74.0420, year), "Ellis Island's south side");
         }
         for (place, lat, lon) in [
             ("Fort Jay", 40.6905, -74.0155),

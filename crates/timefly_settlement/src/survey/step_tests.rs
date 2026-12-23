@@ -470,8 +470,6 @@ fn piers_and_waterside_halls_join_the_drawn_shore() {
     }
 }
 
-/// A wharf's walls face out of the deck whichever way its outline runs: single-sided materials
-/// hid them, so the deck looked like a plank on the water.
 /// Ellis Island's halls stood on decks of their own in the harbour, whose terrain has no node on
 /// the island.
 #[test]
@@ -496,7 +494,7 @@ fn a_mapped_hall_stands_on_an_island_the_terrain_leaves_out() {
     run(&source, key, inputs, &mut survey);
     let mut ground: Vec<f32> = solids(&survey).iter().map(|h| h.ground_m).collect();
     ground.sort_by(f32::total_cmp);
-    assert_eq!(ground, [crate::quays::DECK_M, 2.5]);
+    assert_eq!(ground, [crate::quays::DECK_M, 3.5]);
     assert!(
         survey.decks.near(11., -205., 5.),
         "the harbour's hall is on a quay"
@@ -507,6 +505,8 @@ fn a_mapped_hall_stands_on_an_island_the_terrain_leaves_out() {
     );
 }
 
+/// A wharf's walls face out of the deck whichever way its outline runs: single-sided materials
+/// hid them, so the deck looked like a plank on the water.
 #[test]
 fn a_piers_sides_face_out_and_its_deck_faces_up() {
     let source = shore_source();
