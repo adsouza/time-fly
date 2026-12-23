@@ -475,6 +475,7 @@ fn lightship(m: &mut Model, p: &Lighthouse, lod: Lod) {
     ];
     const KEEL_M: f32 = -1.6;
     let paint = if p.era == Era::Lantern { RED } else { TARRED };
+    m.set_finish(Finish::Planking);
     let b = m.part(paint);
     for w in HULL.windows(2) {
         let [[x0, w0, d0], [x1, w1, d1]] = [w[0], w[1]];
@@ -521,6 +522,7 @@ fn lightship(m: &mut Model, p: &Lighthouse, lod: Lod) {
         Vec3::new(-7.5, 1.9, -1.3),
         Vec3::new(-3.5, 4.0, 1.3),
     );
+    m.set_finish(Finish::Matte);
     m.collide(Vec3::new(-1.0, 0.6, 0.0), Vec3::new(24.0, 4.2, 6.0));
     m.collide(Vec3::new(-5.5, 3.0, 0.0), Vec3::new(4.0, 2.2, 2.6));
 
@@ -532,7 +534,9 @@ fn lightship(m: &mut Model, p: &Lighthouse, lod: Lod) {
         let light = if k == 0 { light } else { 0.8 * light };
         let top = light + 3.5;
         let at = Vec2::new(x, 0.0);
+        m.set_finish(Finish::Timber);
         lathe(m.part(TIMBER), at, &[(0.22, 1.5), (0.1, top)], 6, 0.0);
+        m.set_finish(Finish::Matte);
         // The day mark, a ball at the masthead.
         let ball: Vec<(f32, f32)> = (0..=4)
             .map(|i| {

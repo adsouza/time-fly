@@ -104,6 +104,7 @@ fn app() -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Mesh>()
+        .init_asset::<Image>()
         .init_asset::<StandardMaterial>();
     add_headless_ship_systems(&mut app);
     app
@@ -334,6 +335,17 @@ fn archived_liners() -> timefly_core::maritime::VesselTable {
     .unwrap()
 }
 
+/// A hull with its deck.
+fn whole_hull(
+    h: &timefly_core::maritime::Hull,
+    form: &kits::HullForm,
+) -> timefly_landmarks::geometry::Builder {
+    let shell = meshes::hull(h, form);
+    let mut all = shell.skin;
+    all.append(&shell.deck, Vec3::ZERO);
+    all.shape().clone()
+}
+
 /// Every kit's hull keeps to its type's length and beam and reaches its draft; its spars,
 /// cabins, funnels and sails keep to its length; and a boat stays a handful of draws of at most
 /// a couple of thousand triangles.
@@ -348,8 +360,7 @@ fn every_kit_keeps_to_its_hull() {
         };
         kitted.push(t.id.as_str());
         let (half_l, half_b) = (t.hull.length_m as f32 / 2.0, t.hull.beam_m as f32 / 2.0);
-        let mut hull = timefly_landmarks::geometry::Builder::default();
-        meshes::hull(&mut hull, &t.hull, &kit.form);
+        let hull = whole_hull(&t.hull, &kit.form);
         let mut lowest = f32::MAX;
         for p in hull.positions() {
             assert!(
@@ -366,13 +377,17 @@ fn every_kit_keeps_to_its_hull() {
         );
         let g = meshes::kit_geometry(&kit, &t.hull);
         let mut triangles = 0;
-        for (_, b) in &g.body {
+        for b in g.body.iter().map(|p| p.part.shape()) {
             triangles += meshes::triangle_count(&b.mesh());
             for p in b.positions() {
                 assert!(p.x.abs() <= half_l + 1e-3, "{}: {p:?}", t.id);
             }
         }
-        for (b, foot) in &g.sails {
+        for (b, foot) in g
+            .sails
+            .iter()
+            .flat_map(|(s, foot)| [(&s.cloth, foot), (&s.yards, foot)])
+        {
             triangles += meshes::triangle_count(&b.mesh());
             for p in b.positions() {
                 assert!((*p + *foot).x.abs() <= half_l + 1e-3, "{}: {p:?}", t.id);
@@ -380,14 +395,14 @@ fn every_kit_keeps_to_its_hull() {
         }
         // Every oar shares one mesh and material (one instanced draw), as does the wheel.
         if let Some((oar, pins)) = &g.oars {
-            triangles += meshes::triangle_count(&oar.mesh()) * pins.len();
+            triangles += meshes::triangle_count(&oar.part.shape().mesh()) * pins.len();
             for (thole, _) in pins {
                 assert!(thole.x.abs() <= half_l + 1e-3, "{}: {thole:?}", t.id);
             }
         }
-        if let Some((wheel, _, axle)) = &g.wheel {
-            triangles += meshes::triangle_count(&wheel.mesh());
-            for p in wheel.positions() {
+        if let Some((wheel, axle)) = &g.wheel {
+            triangles += meshes::triangle_count(&wheel.part.shape().mesh());
+            for p in wheel.part.shape().positions() {
                 assert!((*p + *axle).x.abs() <= half_l + 1e-3, "{}: {p:?}", t.id);
             }
         }
@@ -418,8 +433,7 @@ fn every_kit_keeps_to_its_hull() {
     // The Harappan prow and stern rise above its deck.
     let harappan = kits::kit("harappan-river-boat").unwrap();
     let v = &shipped_vessels()[indus()];
-    let mut hull = timefly_landmarks::geometry::Builder::default();
-    meshes::hull(&mut hull, &v.hull, &harappan.form);
+    let hull = whole_hull(&v.hull, &harappan.form);
     let highest = hull
         .positions()
         .iter()
@@ -435,16 +449,12 @@ fn cargo_ship_hull_closes_ends_and_extends_deck_to_bow_and_stern() {
         .iter()
         .find(|v| v.type_id == "cargo-ship")
         .unwrap();
-    let mut b = timefly_landmarks::geometry::Builder::default();
-    meshes::hull(&mut b, &v.hull, &kit.form);
+    let b = whole_hull(&v.hull, &kit.form);
     let half_l = v.hull.length_m as f32 / 2.0;
     let deck_y = kit.form.deck_m - kit.form.deck_drop_m;
     let positions = b.positions();
     let has_end_cap = |sign: f32| {
-        positions
-            .as_chunks::<3>()
-            .0
-            .iter()
+        b.faces()
             .any(|pts| pts.iter().all(|p| (p.x - sign * half_l).abs() < 1e-3))
     };
     assert!(has_end_cap(-1.0), "stern transom must be closed");
@@ -498,8 +508,8 @@ fn oars_row_wheels_turn_and_masts_are_rigged() {
     let ropes = |g: &meshes::KitGeometry| {
         g.body
             .iter()
-            .find(|(c, _)| *c == kit.spar_colour)
-            .map_or(0, |(_, b)| b.positions().len())
+            .find(|p| p.timber == Some(timber::SPAR))
+            .map_or(0, |p| p.part.shape().positions().len())
     };
     assert!(ropes(&rigged) > ropes(&unrigged));
 }
