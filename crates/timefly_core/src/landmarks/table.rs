@@ -87,7 +87,8 @@ use std::sync::LazyLock;
 /// Island Southeast Asia: 1433–1444.
 /// Forests of South and Southeast Asia: 1445–1454.
 /// Cave temples and holy mountains of China: 1455–1466.
-pub const MAX_RANK: u32 = 1466;
+/// Palaces and tombs of China: 1467–1474.
+pub const MAX_RANK: u32 = 1474;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

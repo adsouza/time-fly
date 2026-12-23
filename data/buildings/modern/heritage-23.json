@@ -1,0 +1,98 @@
+[
+  {
+    "id": "chengde",
+    "center": [
+      41.0126,
+      117.928
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "putuo-zongcheng"
+    ]
+  },
+  {
+    "id": "yinxu",
+    "center": [
+      36.1217,
+      114.319
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "yinxu-palace"
+    ]
+  },
+  {
+    "id": "liangzhu",
+    "center": [
+      30.3959,
+      119.987
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "liangzhu-palace-hill"
+    ]
+  },
+  {
+    "id": "xanadu",
+    "center": [
+      42.3605,
+      116.185
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "xanadu-muqing-pavilion"
+    ]
+  },
+  {
+    "id": "western-xia",
+    "center": [
+      38.436,
+      105.9862
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "western-xia-tomb-3"
+    ]
+  },
+  {
+    "id": "jian-koguryo",
+    "center": [
+      41.1577,
+      126.2263
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tomb-of-the-general"
+    ]
+  },
+  {
+    "id": "zhoukoudian",
+    "center": [
+      39.6885,
+      115.9255
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "peking-man-cave"
+    ]
+  },
+  {
+    "id": "west-lake",
+    "center": [
+      30.246,
+      120.1035
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "leifeng-pagoda"
+    ]
+  }
+]

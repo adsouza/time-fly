@@ -144225,6 +144225,2621 @@
           ]
         }
       ]
+    },
+    {
+      "id": "putuo-zongcheng",
+      "outside_city": true,
+      "rank": 1467,
+      "group": "putuo-zongcheng",
+      "name": "Putuo Zongcheng Temple, Chengde",
+      "category": "religious sites",
+      "anchor": [
+        41.012129,
+        117.927974
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          170,
+          238
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 402,
+        "shoulder_m": 8
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            440,
+            220,
+            458.3,
+            200
+          ],
+          [
+            40,
+            140,
+            434.1,
+            200
+          ],
+          [
+            240,
+            420,
+            460.1,
+            200
+          ],
+          [
+            -300,
+            340,
+            459.4,
+            150
+          ],
+          [
+            0,
+            440,
+            461.3,
+            150
+          ],
+          [
+            0,
+            300,
+            460.2,
+            110
+          ],
+          [
+            480,
+            40,
+            436.1,
+            110
+          ],
+          [
+            -260,
+            480,
+            447.2,
+            150
+          ],
+          [
+            -320,
+            200,
+            445.1,
+            110
+          ],
+          [
+            200,
+            280,
+            448.3,
+            110
+          ],
+          [
+            20,
+            200,
+            461.3,
+            60
+          ],
+          [
+            100,
+            540,
+            447.3,
+            110
+          ],
+          [
+            100,
+            0,
+            422.1,
+            110
+          ],
+          [
+            320,
+            60,
+            430.8,
+            80
+          ],
+          [
+            -80,
+            120,
+            440.5,
+            60
+          ],
+          [
+            420,
+            400,
+            431.0,
+            110
+          ],
+          [
+            320,
+            -80,
+            421.4,
+            80
+          ],
+          [
+            -260,
+            -20,
+            430.8,
+            110
+          ],
+          [
+            580,
+            -20,
+            414.6,
+            110
+          ],
+          [
+            -260,
+            100,
+            435.7,
+            80
+          ],
+          [
+            -40,
+            180,
+            440.3,
+            60
+          ],
+          [
+            320,
+            -160,
+            417.1,
+            80
+          ],
+          [
+            200,
+            180,
+            431.2,
+            80
+          ],
+          [
+            -100,
+            -580,
+            413.2,
+            80
+          ],
+          [
+            560,
+            80,
+            424.4,
+            80
+          ],
+          [
+            120,
+            100,
+            435.4,
+            60
+          ],
+          [
+            -180,
+            -580,
+            413.9,
+            80
+          ],
+          [
+            300,
+            -20,
+            425.3,
+            60
+          ],
+          [
+            500,
+            100,
+            447.9,
+            60
+          ],
+          [
+            -200,
+            -120,
+            422.7,
+            60
+          ],
+          [
+            560,
+            -140,
+            405.4,
+            110
+          ],
+          [
+            460,
+            -60,
+            417.6,
+            60
+          ],
+          [
+            20,
+            580,
+            441.1,
+            110
+          ],
+          [
+            -100,
+            20,
+            421.5,
+            60
+          ],
+          [
+            20,
+            360,
+            463.8,
+            60
+          ],
+          [
+            220,
+            340,
+            464.4,
+            60
+          ],
+          [
+            -320,
+            260,
+            455.2,
+            60
+          ],
+          [
+            360,
+            140,
+            442.6,
+            60
+          ],
+          [
+            -320,
+            120,
+            435.6,
+            60
+          ],
+          [
+            140,
+            480,
+            454.0,
+            60
+          ],
+          [
+            -260,
+            240,
+            443.4,
+            60
+          ],
+          [
+            -100,
+            -40,
+            416.7,
+            32
+          ],
+          [
+            -80,
+            60,
+            425.6,
+            45
+          ],
+          [
+            600,
+            140,
+            410.4,
+            60
+          ],
+          [
+            -400,
+            240,
+            429.1,
+            60
+          ],
+          [
+            -20,
+            200,
+            450.3,
+            32
+          ],
+          [
+            360,
+            0,
+            410.5,
+            60
+          ],
+          [
+            300,
+            140,
+            420.4,
+            60
+          ],
+          [
+            20,
+            520,
+            452.3,
+            60
+          ],
+          [
+            500,
+            -220,
+            399.6,
+            45
+          ],
+          [
+            460,
+            -120,
+            405.4,
+            45
+          ],
+          [
+            180,
+            120,
+            427.9,
+            32
+          ],
+          [
+            440,
+            -20,
+            420.7,
+            45
+          ],
+          [
+            -80,
+            620,
+            430.4,
+            80
+          ],
+          [
+            520,
+            140,
+            440.2,
+            45
+          ],
+          [
+            -40,
+            360,
+            453.7,
+            60
+          ],
+          [
+            320,
+            0,
+            430.0,
+            32
+          ],
+          [
+            140,
+            -80,
+            407.9,
+            45
+          ],
+          [
+            -300,
+            400,
+            455.8,
+            45
+          ],
+          [
+            -240,
+            180,
+            428.0,
+            45
+          ],
+          [
+            180,
+            220,
+            438.6,
+            45
+          ],
+          [
+            160,
+            60,
+            418.0,
+            45
+          ],
+          [
+            100,
+            120,
+            438.4,
+            32
+          ],
+          [
+            100,
+            340,
+            429.2,
+            60
+          ],
+          [
+            520,
+            380,
+            413.5,
+            45
+          ],
+          [
+            -60,
+            240,
+            435.3,
+            45
+          ],
+          [
+            -100,
+            -640,
+            406.7,
+            45
+          ],
+          [
+            260,
+            200,
+            422.0,
+            45
+          ],
+          [
+            -160,
+            -160,
+            411.6,
+            32
+          ],
+          [
+            380,
+            300,
+            444.4,
+            32
+          ],
+          [
+            -180,
+            380,
+            429.9,
+            45
+          ],
+          [
+            100,
+            60,
+            430.6,
+            32
+          ],
+          [
+            -40,
+            -620,
+            403.1,
+            80
+          ],
+          [
+            -260,
+            -580,
+            404.4,
+            60
+          ],
+          [
+            -200,
+            -80,
+            422.0,
+            60
+          ],
+          [
+            0,
+            240,
+            456.2,
+            32
+          ],
+          [
+            -240,
+            40,
+            431.2,
+            45
+          ],
+          [
+            -80,
+            320,
+            434.8,
+            32
+          ],
+          [
+            -360,
+            100,
+            424.7,
+            45
+          ],
+          [
+            80,
+            -60,
+            416.3,
+            32
+          ],
+          [
+            160,
+            340,
+            447.5,
+            32
+          ],
+          [
+            200,
+            100,
+            418.8,
+            32
+          ],
+          [
+            -380,
+            280,
+            437.9,
+            32
+          ],
+          [
+            360,
+            -200,
+            405.9,
+            32
+          ],
+          [
+            -80,
+            160,
+            436.2,
+            32
+          ],
+          [
+            0,
+            380,
+            466.4,
+            32
+          ],
+          [
+            100,
+            640,
+            427.3,
+            45
+          ],
+          [
+            500,
+            360,
+            422.3,
+            32
+          ],
+          [
+            540,
+            -240,
+            395.3,
+            60
+          ],
+          [
+            -220,
+            220,
+            427.8,
+            32
+          ],
+          [
+            620,
+            200,
+            405.6,
+            32
+          ],
+          [
+            400,
+            -40,
+            404.0,
+            60
+          ],
+          [
+            -140,
+            -640,
+            405.6,
+            32
+          ],
+          [
+            160,
+            140,
+            426.7,
+            32
+          ],
+          [
+            360,
+            100,
+            432.7,
+            32
+          ],
+          [
+            -60,
+            500,
+            446.1,
+            32
+          ],
+          [
+            560,
+            140,
+            422.1,
+            32
+          ],
+          [
+            40,
+            240,
+            450.1,
+            32
+          ],
+          [
+            40,
+            -620,
+            399.8,
+            32
+          ],
+          [
+            -120,
+            -20,
+            414.2,
+            32
+          ],
+          [
+            -320,
+            300,
+            459.8,
+            45
+          ],
+          [
+            20,
+            400,
+            464.6,
+            45
+          ],
+          [
+            -80,
+            280,
+            432.1,
+            32
+          ],
+          [
+            640,
+            60,
+            401.3,
+            45
+          ],
+          [
+            -400,
+            480,
+            424.1,
+            45
+          ],
+          [
+            140,
+            -120,
+            403.3,
+            32
+          ],
+          [
+            -280,
+            260,
+            451.1,
+            32
+          ],
+          [
+            -100,
+            340,
+            425.3,
+            45
+          ],
+          [
+            40,
+            -160,
+            402.8,
+            45
+          ],
+          [
+            -140,
+            -540,
+            410.0,
+            32
+          ],
+          [
+            420,
+            -100,
+            401.1,
+            32
+          ],
+          [
+            420,
+            20,
+            421.5,
+            32
+          ],
+          [
+            300,
+            20,
+            425.1,
+            32
+          ],
+          [
+            420,
+            500,
+            411.9,
+            32
+          ],
+          [
+            -200,
+            60,
+            419.7,
+            32
+          ],
+          [
+            320,
+            -40,
+            427.0,
+            32
+          ],
+          [
+            480,
+            -20,
+            422.5,
+            32
+          ],
+          [
+            -240,
+            -160,
+            409.2,
+            45
+          ],
+          [
+            220,
+            120,
+            416.6,
+            32
+          ],
+          [
+            -240,
+            380,
+            449.4,
+            32
+          ],
+          [
+            640,
+            -100,
+            398.3,
+            32
+          ],
+          [
+            100,
+            -100,
+            404.6,
+            32
+          ],
+          [
+            380,
+            -180,
+            402.6,
+            32
+          ],
+          [
+            620,
+            40,
+            407.7,
+            32
+          ],
+          [
+            -200,
+            240,
+            421.5,
+            32
+          ],
+          [
+            -200,
+            600,
+            425.5,
+            60
+          ],
+          [
+            -280,
+            140,
+            436.6,
+            45
+          ],
+          [
+            -420,
+            380,
+            426.3,
+            32
+          ],
+          [
+            -180,
+            -180,
+            410.2,
+            32
+          ],
+          [
+            180,
+            600,
+            422.2,
+            45
+          ],
+          [
+            320,
+            120,
+            426.8,
+            32
+          ],
+          [
+            -80,
+            540,
+            429.2,
+            45
+          ],
+          [
+            -400,
+            180,
+            425.7,
+            45
+          ],
+          [
+            240,
+            220,
+            428.5,
+            32
+          ],
+          [
+            380,
+            80,
+            420.7,
+            32
+          ],
+          [
+            640,
+            100,
+            400.9,
+            32
+          ],
+          [
+            400,
+            280,
+            450.6,
+            32
+          ],
+          [
+            80,
+            360,
+            434.7,
+            32
+          ],
+          [
+            180,
+            80,
+            421.3,
+            32
+          ],
+          [
+            420,
+            360,
+            433.6,
+            60
+          ],
+          [
+            -160,
+            560,
+            426.8,
+            60
+          ],
+          [
+            -200,
+            360,
+            435.1,
+            32
+          ],
+          [
+            160,
+            20,
+            416.0,
+            32
+          ],
+          [
+            520,
+            340,
+            420.0,
+            32
+          ],
+          [
+            20,
+            260,
+            455.0,
+            32
+          ],
+          [
+            -340,
+            400,
+            448.8,
+            32
+          ],
+          [
+            -260,
+            -120,
+            411.0,
+            32
+          ],
+          [
+            360,
+            320,
+            434.8,
+            32
+          ],
+          [
+            -200,
+            200,
+            419.4,
+            32
+          ],
+          [
+            180,
+            160,
+            433.0,
+            32
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          41.01213,
+          117.92797
+        ],
+        "rect": [
+          500,
+          500
+        ],
+        "yaw_deg": 96,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded hills behind the temple"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1771,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "putuo-zongcheng",
+            "phase": "now"
+          },
+          "caption": "the emperor turns sixty, so he builds his guests a mountain palace like the one in Lhasa",
+          "top_m": 64.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Putuo_Zongcheng_Temple (built from 1767 to 1771, after the Potala)",
+            "https://www.maigoo.com/citiao/3473.html (the Red Platform: 42.5 m high, its red part 59.7 m wide)",
+            "https://whc.unesco.org/en/list/703",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the small white halls' places, sizes and towers; the courtyard hall inside the red block"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yinxu-palace",
+      "outside_city": true,
+      "rank": 1468,
+      "group": "yinxu-palace",
+      "name": "Palace of Yinxu",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.121604,
+        114.31898
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          94,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yinxu-palace",
+            "phase": "first"
+          },
+          "caption": "before a king did anything here, he asked his grandparents, and they answered in cracks on a bone",
+          "top_m": 15.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yinxu (the last Shang capital; the palace area, its rammed-earth floors, the oracle bones)",
+            "https://en.wikipedia.org/wiki/Tomb_of_Fu_Hao (about 1200 BCE)",
+            "https://whc.unesco.org/en/list/1114",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the halls' roofs, walls and heights; which of the fifty-odd halls stood at once"
+          ]
+        },
+        {
+          "from": -1046,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "yinxu-palace",
+            "phase": "ruin"
+          },
+          "caption": "a new king won, and everybody moved away",
+          "top_m": 5.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yinxu (the last Shang capital; the palace area, its rammed-earth floors, the oracle bones)",
+            "https://whc.unesco.org/en/list/1114",
+            "Builder's estimates: how much was left standing"
+          ]
+        },
+        {
+          "from": -600,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "yinxu-palace",
+            "phase": null
+          },
+          "caption": "wheat grows on the palace; the bones wait underneath",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yinxu (the last Shang capital; the palace area, its rammed-earth floors, the oracle bones)",
+            "https://whc.unesco.org/en/list/1114",
+            "Builder's estimates: the year, by which nothing showed above ground"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "yinxu-palace",
+            "phase": "again"
+          },
+          "caption": "somebody dug up the floor, and put a palace back on it",
+          "top_m": 15.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yinxu (the last Shang capital; the palace area, its rammed-earth floors, the oracle bones)",
+            "https://en.wikipedia.org/wiki/Tomb_of_Fu_Hao (about 1200 BCE)",
+            "https://whc.unesco.org/en/list/1114",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the park's paths and trees; the roof over the pit of bones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liangzhu-palace-hill",
+      "outside_city": true,
+      "rank": 1469,
+      "group": "liangzhu-palace-hill",
+      "name": "Palace Hill, Liangzhu",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.39594,
+        119.98702
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          202,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 12,
+        "shoulder_m": 14
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -280,
+            0,
+            12.0,
+            270
+          ],
+          [
+            60,
+            20,
+            12.0,
+            270
+          ],
+          [
+            -220,
+            -220,
+            12.0,
+            270
+          ],
+          [
+            100,
+            -240,
+            12.0,
+            200
+          ],
+          [
+            -120,
+            60,
+            12.0,
+            110
+          ],
+          [
+            200,
+            60,
+            12.0,
+            110
+          ],
+          [
+            180,
+            -100,
+            12.0,
+            110
+          ],
+          [
+            -40,
+            -140,
+            12.0,
+            270
+          ],
+          [
+            -340,
+            -260,
+            12.0,
+            110
+          ],
+          [
+            200,
+            -280,
+            12.0,
+            80
+          ],
+          [
+            -340,
+            -140,
+            12.0,
+            80
+          ],
+          [
+            200,
+            -180,
+            12.0,
+            80
+          ],
+          [
+            -340,
+            80,
+            12.0,
+            60
+          ],
+          [
+            200,
+            -40,
+            12.0,
+            80
+          ],
+          [
+            -200,
+            80,
+            12.0,
+            60
+          ],
+          [
+            -40,
+            -300,
+            12.0,
+            60
+          ],
+          [
+            -40,
+            80,
+            12.0,
+            60
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          30.39495,
+          119.98627
+        ],
+        "rect": [
+          640,
+          460
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the grass on the platform, kept clear for the park"
+        ]
+      },
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "liangzhu-palace-hill",
+            "phase": "palace"
+          },
+          "caption": "a hill made one basket at a time, with the king's house on top",
+          "top_m": 17.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liangzhu_culture (the walled city of about 3300 to 2300 BCE, and its end under floods)",
+            "https://hznews.hangzhou.com.cn/chengshi/content/2017-12/14/content_6741660.htm (Mojiaoshan: the platform of about 630 by 450 m, and the houses found on it)",
+            "https://whc.unesco.org/en/list/1592",
+            "Builder's estimates: the houses' number, places and look; the year within the culture's span"
+          ]
+        },
+        {
+          "from": -2300,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "liangzhu-palace-hill",
+            "phase": "grass"
+          },
+          "caption": "the floods came, and nobody carried any more baskets",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liangzhu_culture (the walled city of about 3300 to 2300 BCE, and its end under floods)",
+            "https://hznews.hangzhou.com.cn/chengshi/content/2017-12/14/content_6741660.htm (Mojiaoshan: the platform of about 630 by 450 m, and the houses found on it)",
+            "https://whc.unesco.org/en/list/1592",
+            "Builder's estimates: the hill's shape, softened by rain"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "liangzhu-palace-hill",
+            "phase": "now"
+          },
+          "caption": "from a boat it is just a hill; look for the rows of posts",
+          "top_m": 12.8,
+          "sources": [
+            "https://hznews.hangzhou.com.cn/chengshi/content/2017-12/14/content_6741660.htm (Mojiaoshan: the platform of about 630 by 450 m, and the houses found on it)",
+            "https://whc.unesco.org/en/list/1592",
+            "Builder's estimates: the white floors that show where the houses stood"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xanadu-muqing-pavilion",
+      "outside_city": true,
+      "rank": 1470,
+      "group": "xanadu-muqing-pavilion",
+      "name": "Muqing Pavilion, Xanadu",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        42.36048,
+        116.18499
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          154,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          42.36048,
+          116.18499
+        ],
+        "rect": [
+          1100,
+          1100
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the steppe inside the city's walls, never ploughed"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1256,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xanadu-muqing-pavilion",
+            "phase": "palace"
+          },
+          "caption": "in Xanadu did Kublai Khan... yes, that one; the round golden house folds up",
+          "top_m": 35.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shangdu (founded in 1256, sacked and burnt by 1369; Marco Polo's marble palace, and the palace of cane held by more than 200 cords of silk)",
+            "https://www.cssn.cn/lsx/lsx_kgx/202210/t20221024_5552655.shtml (the Muqing Pavilion: the mound at the north wall of the palace)",
+            "https://whc.unesco.org/en/list/1389",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the pavilion's floors, roofs and colours; the cane palace's size, shape and place"
+          ]
+        },
+        {
+          "from": 1369,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "xanadu-muqing-pavilion",
+            "phase": "ruin"
+          },
+          "caption": "burnt, and then only grass, sheep and stones",
+          "top_m": 14.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shangdu (founded in 1256, sacked and burnt by 1369; Marco Polo's marble palace, and the palace of cane held by more than 200 cords of silk)",
+            "https://www.cssn.cn/lsx/lsx_kgx/202210/t20221024_5552655.shtml (the Muqing Pavilion: the mound at the north wall of the palace)",
+            "https://whc.unesco.org/en/list/1389",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the stones left on top"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "western-xia-tomb-3",
+      "outside_city": true,
+      "rank": 1471,
+      "group": "western-xia-tomb-3",
+      "name": "Tomb 3, Western Xia Tombs",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        38.435425,
+        105.986801
+      ],
+      "yaw_deg": 59.5,
+      "footprint": {
+        "rect": [
+          186,
+          328
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          38.435424,
+          105.986804
+        ],
+        "rect": [
+          700,
+          700
+        ],
+        "yaw_deg": 59.5,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the stony desert round the tombs"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1048,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "western-xia-tomb-3",
+            "phase": "new"
+          },
+          "caption": "seven roofs for the first emperor; there is no way in",
+          "top_m": 31.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Western_Xia_mausoleums (nine imperial tombs under the Helan mountains; the Mongols' sack of 1227)",
+            "https://www.peopleapp.com/column/30052714226-500007608277 (Tomb 3: the walls, the moon court, the gate towers and the tower)",
+            "https://www.cssn.cn/skgz/bwyc/202512/t20251216_5960118.shtml (Tomb 3's tower, its eaves and glazed tiles)",
+            "https://whc.unesco.org/en/list/1736",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: that this is the first emperor's tomb; the tower's roofs, their number and colours; the halls"
+          ]
+        },
+        {
+          "from": 1227,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "western-xia-tomb-3",
+            "phase": "ruin"
+          },
+          "caption": "the Mongols broke it, and the rain is still washing it",
+          "top_m": 21.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Western_Xia_mausoleums (nine imperial tombs under the Helan mountains; the Mongols' sack of 1227)",
+            "https://www.peopleapp.com/column/30052714226-500007608277 (Tomb 3: the walls, the moon court, the gate towers and the tower)",
+            "https://whc.unesco.org/en/list/1736",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: how the walls have crumbled; drawn as today at every date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tomb-of-the-general",
+      "outside_city": true,
+      "rank": 1472,
+      "group": "tomb-of-the-general",
+      "name": "Tomb of the General, Ji'an",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        41.157712,
+        126.226299
+      ],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [
+          126,
+          126
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 420,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tomb-of-the-general",
+            "phase": "new"
+          },
+          "caption": "a pyramid, with big stones leaning on it to stop it from bulging",
+          "top_m": 20.5,
+          "sources": [
+            "https://www.maigoo.com/citiao/304124.html (31.58 m a side, 12.4 m high, seven steps, about 1,100 blocks, three leaning stones to each side)",
+            "https://news.ifeng.com/c/8iksQsaBvAB (seven tiers, three guard stones to a side, over 1,100 blocks; probably King Jangsu's)",
+            "https://whc.unesco.org/en/list/1135",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year within the early 5th century; that it had a hall on top, for which there are only tiles and post holes"
+          ]
+        },
+        {
+          "from": 668,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "tomb-of-the-general",
+            "phase": "old"
+          },
+          "caption": "the kingdom is gone, and its best grave is empty",
+          "top_m": 13.8,
+          "sources": [
+            "https://www.maigoo.com/citiao/304124.html (31.58 m a side, 12.4 m high, seven steps, about 1,100 blocks, three leaning stones to each side)",
+            "https://news.ifeng.com/c/8iksQsaBvAB (seven tiers, three guard stones to a side, over 1,100 blocks; probably King Jangsu's)",
+            "https://whc.unesco.org/en/list/1135",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: that the hall on top was lost with the kingdom"
+          ]
+        },
+        {
+          "from": 1985,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tomb-of-the-general",
+            "phase": "now"
+          },
+          "caption": "there were twelve leaning stones; which one is missing?",
+          "top_m": 13.8,
+          "sources": [
+            "https://www.maigoo.com/citiao/304124.html (31.58 m a side, 12.4 m high, seven steps, about 1,100 blocks, three leaning stones to each side)",
+            "https://whc.unesco.org/en/list/1135",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the year of the wooden stairs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peking-man-cave",
+      "outside_city": true,
+      "rank": 1473,
+      "group": "peking-man-cave",
+      "name": "Peking Man Cave, Zhoukoudian",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.688459,
+        115.925525
+      ],
+      "yaw_deg": 351,
+      "footprint": {
+        "rect": [
+          134,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 132,
+        "shoulder_m": 14
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            20,
+            460,
+            233.7,
+            150
+          ],
+          [
+            -120,
+            -40,
+            175.9,
+            150
+          ],
+          [
+            -340,
+            -240,
+            188.0,
+            270
+          ],
+          [
+            -260,
+            0,
+            192.4,
+            150
+          ],
+          [
+            -220,
+            -440,
+            171.1,
+            200
+          ],
+          [
+            -260,
+            460,
+            197.7,
+            150
+          ],
+          [
+            140,
+            420,
+            194.5,
+            110
+          ],
+          [
+            -60,
+            -160,
+            162.9,
+            110
+          ],
+          [
+            -560,
+            -40,
+            183.6,
+            150
+          ],
+          [
+            -520,
+            -280,
+            186.3,
+            110
+          ],
+          [
+            120,
+            540,
+            182.9,
+            110
+          ],
+          [
+            -40,
+            560,
+            192.3,
+            110
+          ],
+          [
+            -440,
+            -180,
+            205.5,
+            80
+          ],
+          [
+            20,
+            340,
+            182.0,
+            110
+          ],
+          [
+            -80,
+            -320,
+            150.3,
+            150
+          ],
+          [
+            -20,
+            -460,
+            143.2,
+            150
+          ],
+          [
+            -360,
+            -480,
+            164.3,
+            110
+          ],
+          [
+            -140,
+            520,
+            181.2,
+            110
+          ],
+          [
+            -120,
+            80,
+            159.6,
+            60
+          ],
+          [
+            40,
+            -120,
+            146.7,
+            45
+          ],
+          [
+            40,
+            560,
+            204.0,
+            60
+          ],
+          [
+            -440,
+            380,
+            178.7,
+            150
+          ],
+          [
+            -480,
+            -400,
+            166.1,
+            80
+          ],
+          [
+            -300,
+            -380,
+            182.9,
+            80
+          ],
+          [
+            -440,
+            -100,
+            179.4,
+            110
+          ],
+          [
+            -220,
+            340,
+            176.1,
+            80
+          ],
+          [
+            -20,
+            -120,
+            161.8,
+            45
+          ],
+          [
+            220,
+            480,
+            160.2,
+            110
+          ],
+          [
+            -540,
+            -180,
+            172.8,
+            110
+          ],
+          [
+            140,
+            320,
+            160.1,
+            80
+          ],
+          [
+            -420,
+            0,
+            163.9,
+            200
+          ],
+          [
+            -40,
+            360,
+            185.9,
+            60
+          ],
+          [
+            60,
+            -240,
+            139.8,
+            110
+          ],
+          [
+            40,
+            620,
+            172.3,
+            60
+          ],
+          [
+            -80,
+            100,
+            152.1,
+            60
+          ],
+          [
+            -60,
+            0,
+            167.0,
+            60
+          ],
+          [
+            -360,
+            500,
+            184.1,
+            80
+          ],
+          [
+            100,
+            440,
+            210.0,
+            45
+          ],
+          [
+            -120,
+            400,
+            167.2,
+            110
+          ],
+          [
+            -140,
+            -160,
+            161.6,
+            80
+          ],
+          [
+            440,
+            -240,
+            127.9,
+            110
+          ],
+          [
+            240,
+            380,
+            154.7,
+            60
+          ],
+          [
+            -180,
+            100,
+            162.6,
+            60
+          ],
+          [
+            20,
+            520,
+            223.3,
+            45
+          ],
+          [
+            -80,
+            -120,
+            168.7,
+            45
+          ],
+          [
+            100,
+            -340,
+            134.4,
+            80
+          ],
+          [
+            -440,
+            -460,
+            159.1,
+            60
+          ],
+          [
+            80,
+            -100,
+            135.5,
+            60
+          ],
+          [
+            100,
+            360,
+            181.8,
+            45
+          ],
+          [
+            -300,
+            320,
+            168.6,
+            80
+          ],
+          [
+            -480,
+            -220,
+            194.3,
+            45
+          ],
+          [
+            -120,
+            0,
+            179.8,
+            32
+          ],
+          [
+            360,
+            -300,
+            125.0,
+            150
+          ],
+          [
+            -360,
+            -420,
+            171.8,
+            60
+          ],
+          [
+            -520,
+            -360,
+            170.4,
+            60
+          ],
+          [
+            -120,
+            620,
+            168.3,
+            60
+          ],
+          [
+            -40,
+            -620,
+            132.6,
+            80
+          ],
+          [
+            -300,
+            -460,
+            173.0,
+            45
+          ],
+          [
+            -60,
+            300,
+            165.5,
+            45
+          ],
+          [
+            -200,
+            -120,
+            168.5,
+            60
+          ],
+          [
+            220,
+            580,
+            154.3,
+            60
+          ],
+          [
+            -620,
+            0,
+            183.4,
+            45
+          ],
+          [
+            80,
+            540,
+            195.4,
+            45
+          ],
+          [
+            80,
+            400,
+            201.8,
+            45
+          ],
+          [
+            -20,
+            520,
+            212.5,
+            32
+          ],
+          [
+            100,
+            480,
+            202.8,
+            32
+          ],
+          [
+            -620,
+            80,
+            171.1,
+            80
+          ],
+          [
+            220,
+            420,
+            165.8,
+            45
+          ],
+          [
+            200,
+            340,
+            155.0,
+            45
+          ],
+          [
+            -300,
+            520,
+            192.0,
+            45
+          ],
+          [
+            420,
+            -20,
+            131.3,
+            45
+          ],
+          [
+            80,
+            600,
+            175.5,
+            32
+          ],
+          [
+            -460,
+            140,
+            166.1,
+            80
+          ],
+          [
+            -200,
+            0,
+            190.4,
+            45
+          ],
+          [
+            180,
+            460,
+            181.1,
+            32
+          ],
+          [
+            -140,
+            -280,
+            155.5,
+            80
+          ],
+          [
+            0,
+            380,
+            200.8,
+            32
+          ],
+          [
+            -220,
+            380,
+            184.3,
+            45
+          ],
+          [
+            100,
+            -40,
+            134.9,
+            32
+          ],
+          [
+            -320,
+            360,
+            176.5,
+            45
+          ],
+          [
+            -380,
+            -200,
+            195.9,
+            45
+          ],
+          [
+            100,
+            320,
+            168.5,
+            32
+          ],
+          [
+            -60,
+            60,
+            150.7,
+            45
+          ],
+          [
+            -120,
+            -380,
+            156.7,
+            60
+          ],
+          [
+            -280,
+            560,
+            180.7,
+            45
+          ],
+          [
+            100,
+            620,
+            164.4,
+            45
+          ],
+          [
+            0,
+            540,
+            213.8,
+            32
+          ],
+          [
+            -220,
+            580,
+            172.0,
+            45
+          ],
+          [
+            -500,
+            -160,
+            179.5,
+            45
+          ],
+          [
+            -120,
+            -620,
+            133.3,
+            60
+          ],
+          [
+            40,
+            -580,
+            129.6,
+            60
+          ],
+          [
+            0,
+            640,
+            168.6,
+            45
+          ],
+          [
+            140,
+            -500,
+            125.8,
+            150
+          ],
+          [
+            480,
+            -140,
+            126.2,
+            150
+          ],
+          [
+            -100,
+            -100,
+            170.4,
+            32
+          ],
+          [
+            -480,
+            0,
+            174.1,
+            32
+          ],
+          [
+            -620,
+            -160,
+            167.3,
+            60
+          ],
+          [
+            -500,
+            40,
+            171.1,
+            60
+          ],
+          [
+            300,
+            400,
+            145.3,
+            60
+          ],
+          [
+            -220,
+            -280,
+            174.9,
+            32
+          ],
+          [
+            -160,
+            0,
+            184.4,
+            32
+          ],
+          [
+            -220,
+            420,
+            194.7,
+            32
+          ],
+          [
+            100,
+            280,
+            156.3,
+            45
+          ],
+          [
+            -80,
+            -480,
+            147.7,
+            60
+          ],
+          [
+            20,
+            600,
+            181.9,
+            32
+          ],
+          [
+            -180,
+            -620,
+            135.6,
+            45
+          ],
+          [
+            -620,
+            -40,
+            183.8,
+            45
+          ],
+          [
+            -80,
+            -240,
+            151.5,
+            60
+          ],
+          [
+            -600,
+            -260,
+            165.6,
+            32
+          ],
+          [
+            -420,
+            280,
+            172.7,
+            32
+          ],
+          [
+            180,
+            360,
+            167.7,
+            32
+          ],
+          [
+            -420,
+            -200,
+            206.0,
+            32
+          ],
+          [
+            -120,
+            -560,
+            139.5,
+            45
+          ],
+          [
+            -500,
+            -340,
+            177.5,
+            32
+          ],
+          [
+            -20,
+            280,
+            167.1,
+            32
+          ],
+          [
+            -360,
+            280,
+            167.3,
+            32
+          ],
+          [
+            -60,
+            -140,
+            168.1,
+            32
+          ],
+          [
+            -60,
+            660,
+            163.7,
+            32
+          ],
+          [
+            -220,
+            100,
+            165.1,
+            32
+          ],
+          [
+            -240,
+            -100,
+            174.4,
+            32
+          ],
+          [
+            -540,
+            80,
+            168.3,
+            60
+          ],
+          [
+            -640,
+            -80,
+            176.1,
+            32
+          ],
+          [
+            -60,
+            500,
+            196.2,
+            32
+          ],
+          [
+            -160,
+            60,
+            164.8,
+            45
+          ],
+          [
+            80,
+            460,
+            216.0,
+            32
+          ],
+          [
+            -280,
+            120,
+            160.2,
+            32
+          ],
+          [
+            200,
+            560,
+            161.5,
+            32
+          ],
+          [
+            -520,
+            -220,
+            180.9,
+            32
+          ],
+          [
+            -320,
+            560,
+            176.3,
+            32
+          ],
+          [
+            -420,
+            -420,
+            161.5,
+            60
+          ],
+          [
+            -280,
+            -440,
+            176.5,
+            32
+          ],
+          [
+            180,
+            500,
+            169.2,
+            32
+          ],
+          [
+            -620,
+            -220,
+            162.0,
+            32
+          ],
+          [
+            -480,
+            -360,
+            173.0,
+            32
+          ],
+          [
+            -300,
+            380,
+            182.3,
+            32
+          ],
+          [
+            140,
+            460,
+            193.6,
+            32
+          ],
+          [
+            -260,
+            360,
+            179.2,
+            32
+          ],
+          [
+            -80,
+            640,
+            168.1,
+            32
+          ],
+          [
+            -240,
+            400,
+            191.6,
+            32
+          ],
+          [
+            -260,
+            600,
+            168.8,
+            32
+          ],
+          [
+            0,
+            500,
+            231.0,
+            32
+          ],
+          [
+            -140,
+            -120,
+            166.1,
+            45
+          ],
+          [
+            -360,
+            420,
+            179.8,
+            45
+          ],
+          [
+            -660,
+            0,
+            174.9,
+            32
+          ],
+          [
+            -280,
+            -340,
+            182.3,
+            32
+          ],
+          [
+            -100,
+            -440,
+            151.8,
+            32
+          ],
+          [
+            -180,
+            600,
+            168.0,
+            60
+          ],
+          [
+            -180,
+            280,
+            160.5,
+            32
+          ],
+          [
+            -80,
+            400,
+            175.5,
+            32
+          ],
+          [
+            -320,
+            -360,
+            185.7,
+            32
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          39.688459,
+          115.925525
+        ],
+        "rect": [
+          320,
+          320
+        ],
+        "yaw_deg": 351,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the scrub and pines of the hill"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1921,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "peking-man-cave",
+            "phase": "begun"
+          },
+          "caption": "a hole in Dragon Bone Hill, where the dragons turn out to be very old people",
+          "top_m": 42.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zhoukoudian_Peking_Man_Site (digs from 1921, and from 1927; the first skull in 1929)",
+            "https://whc.unesco.org/en/list/449",
+            "Builder's estimates: how far the digging had come"
+          ]
+        },
+        {
+          "from": 1927,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "peking-man-cave",
+            "phase": "dig"
+          },
+          "caption": "down through forty metres of ash and bones; the first skull turned up at teatime, by candlelight",
+          "top_m": 42.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zhoukoudian_Peking_Man_Site (digs from 1921, and from 1927; the first skull in 1929)",
+            "https://whc.unesco.org/en/list/449",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the pit's shape at this date; the squares, ladders and cable; drawn at every date until 2018"
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "peking-man-cave",
+            "phase": "now"
+          },
+          "caption": "the hill had lost its top, so it got a new one, made of petals",
+          "top_m": 42.9,
+          "sources": [
+            "https://www.archdaily.com/943323 (the shelter over Locality 1: two shells of overlapping panels, 3,487 m2, finished in 2018)",
+            "https://en.wikipedia.org/wiki/Zhoukoudian_Peking_Man_Site (digs from 1921, and from 1927; the first skull in 1929)",
+            "https://whc.unesco.org/en/list/449",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the panels' number and tones; the walks round the pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leifeng-pagoda",
+      "outside_city": true,
+      "rank": 1474,
+      "group": "leifeng-pagoda",
+      "name": "Leifeng Pagoda",
+      "category": "religious sites",
+      "anchor": [
+        30.233886,
+        120.145015
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          86,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          30.233886,
+          120.145015
+        ],
+        "rect": [
+          170,
+          170
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wood on the hill"
+        ]
+      },
+      "stages": [
+        {
+          "from": 977,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "leifeng-pagoda",
+            "phase": "new"
+          },
+          "caption": "a king has a son; the whole city gets a tower",
+          "top_m": 62.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leifeng_Pagoda (built from 977; burnt in the 1550s; fell on 25 September 1924; the new tower of 2002, 71.68 m high)",
+            "https://hznews.hangzhou.com.cn/wenti/content/2024-09/26/content_8792570.htm (its fires, the repair of 1195, the raid of 1555, the hour it fell, and the copper of the new one)",
+            "https://whc.unesco.org/en/list/1334",
+            "Builder's estimates: the tower's roofs and height; it was finished some years later; the fire before 1195 and the repair are not drawn"
+          ]
+        },
+        {
+          "from": 1555,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "leifeng-pagoda",
+            "phase": "brick"
+          },
+          "caption": "pirates burnt off the wood; people like it better red",
+          "top_m": 47.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leifeng_Pagoda (built from 977; burnt in the 1550s; fell on 25 September 1924; the new tower of 2002, 71.68 m high)",
+            "https://hznews.hangzhou.com.cn/wenti/content/2024-09/26/content_8792570.htm (its fires, the repair of 1195, the raid of 1555, the hour it fell, and the copper of the new one)",
+            "https://whc.unesco.org/en/list/1334",
+            "Builder's estimates: the core's height, about 40 m; the bushes on top"
+          ]
+        },
+        {
+          "from": 1924,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "leifeng-pagoda",
+            "phase": "heap"
+          },
+          "caption": "it fell down on a Thursday, at twenty to two; people had been taking bricks home for luck",
+          "top_m": 12.1,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leifeng_Pagoda (built from 977; burnt in the 1550s; fell on 25 September 1924; the new tower of 2002, 71.68 m high)",
+            "https://hznews.hangzhou.com.cn/wenti/content/2024-09/26/content_8792570.htm (its fires, the repair of 1195, the raid of 1555, the hour it fell, and the copper of the new one)",
+            "https://whc.unesco.org/en/list/1334",
+            "Builder's estimates: the heap's shape"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "leifeng-pagoda",
+            "phase": "now"
+          },
+          "caption": "a pagoda with moving stairs; what is left of the old one is inside",
+          "top_m": 73.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leifeng_Pagoda (built from 977; burnt in the 1550s; fell on 25 September 1924; the new tower of 2002, 71.68 m high)",
+            "https://hznews.hangzhou.com.cn/wenti/content/2024-09/26/content_8792570.htm (its fires, the repair of 1195, the raid of 1555, the hour it fell, and the copper of the new one)",
+            "https://whc.unesco.org/en/list/1334",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps)",
+            "Builder's estimates: the storeys' heights between the known total and base; the stairs"
+          ]
+        }
+      ]
     }
   ]
 }

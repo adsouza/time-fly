@@ -511,3 +511,11 @@ From the globe, find the blue squares at 21,000 years ago (Fariseu, Lascaux and 
 | 1464 | Gaocheng Observatory, 34.402574, 113.140691 | At 1350 a brick tower with a mast, and a long stone ruler on the ground. From 1600 two small rooms on top. |
 | 1465 | Pagoda Forest, Shaolin Temple, 34.504869, 112.931322 | At 750 a few small pagodas among trees. More at each stop: 17 at 1200, 61 at 1350, and 241 from 1728. |
 | 1466 | Fish Mouth, Dujiangyan, 31.008, 103.6052 | At -229 a bank of stones and long baskets splits the river. At 1350 stone with an iron turtle on it. From 1857 a rope bridge. |
+| 1467 | Putuo Zongcheng Temple, Chengde, 41.012129, 117.927974 | From 1776 a white block with a red block on top, high on a wooded slope, and flat white halls down to its foot. From above, look for the golden roof inside the red block. |
+| 1468 | Palace of Yinxu, 36.121604, 114.31898 | At the stops between 1250 and 1046 BCE three long thatched halls. From 1991 one hall again, in a park, with a roof over a pit of bones and a chariot. |
+| 1469 | Palace Hill, Liangzhu, 30.39594, 119.98702 | At 3000 BCE a flat hill with rows of thatched houses. Later a green hill. At 2026 white floors with post stumps. |
+| 1470 | Muqing Pavilion, Xanadu, 42.36048, 116.18499 | At 1350 a tall pavilion with green and golden roofs on a stone mound, and a round golden house with white tents in front. From 1450 a grassy mound. |
+| 1471 | Tomb 3, Western Xia Tombs, 38.435425, 105.986801 | At 1200 a walled yard with a tower of seven green roofs. From 1350 broken earth walls and a bare cone. |
+| 1472 | Tomb of the General, Ji'an, 41.157712, 126.226299 | At 520 and 640 a stepped pyramid with a small hall on top and stones leaning on its sides. From 750 without the hall. From 1991 wooden stairs to its door. |
+| 1473 | Peking Man Cave, Zhoukoudian, 39.688459, 115.925525 | From 1929 a pit in a hill, with squares, ladders and a cable. At 2026 a shell of panels over it. Fly in under its lower edge. |
+| 1474 | Leifeng Pagoda, 30.233886, 120.145015 | At 1026 a brick pagoda with five wooden roofs, by a lake. From 1600 bare red brick with bushes on top. At 1929 a heap. At 2026 a new pagoda on a glass hall. |

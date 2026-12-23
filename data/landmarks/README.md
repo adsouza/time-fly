@@ -1180,3 +1180,10 @@ Gaocheng, Shaolin's Pagoda Forest and the Fish Mouth at Dujiangyan. The models a
 [`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs); its carved figures are one shape
 (`colossus.rs`) in four poses. The Min is held on its mapped course beside the Fish Mouth
 ([`surveyed_reaches.json`](../hydrology/surveyed_reaches.json)).
+
+**Palaces and tombs of China (ranks 1467 to 1474)** is the twenty-third group: Putuo Zongcheng at Chengde, the palace of
+Yinxu, the palace hill of Liangzhu, the Muqing Pavilion of Xanadu, Tomb 3 of the Western Xia, the Tomb of the General at
+Ji'an, the cave of Peking Man at Zhoukoudian and the Leifeng Pagoda. The models are in
+[`world/china/`](../../crates/timefly_landmarks/src/world/china/mod.rs). Hangzhou gains its West Lake
+([`historical_lakes.json`](../hydrology/historical_lakes.json)), which is too small for the lake map: Su Shi's causeway
+crosses it from 1089, and its islands rise in 1607 and 1800.

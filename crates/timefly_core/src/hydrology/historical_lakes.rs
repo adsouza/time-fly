@@ -1,8 +1,8 @@
-//! Historical lakes drained before the present day (`data/hydrology/historical_lakes.json`),
-//! beginning with the five-lake Basin of Mexico system (Texcoco, Xochimilco, Chalco, Xaltocan
-//! and Zumpango) and its staged colonial and modern drainage (*Desagüe*).
+//! Lakes the lake map can't hold, with their dates (`data/hydrology/historical_lakes.json`): the
+//! five-lake Basin of Mexico system (Texcoco, Xochimilco, Chalco, Xaltocan and Zumpango) and its
+//! staged colonial and modern drainage (*Desagüe*), and Hangzhou's West Lake.
 //!
-//! Present-day Natural Earth (`lake_map.bin`) holds no water in the Basin of Mexico. Inside a
+//! Present-day Natural Earth (`lake_map.bin`) holds no water in either place. Inside a
 //! recent era (`hydro.data_lakes`), each active historical lake supplies its surface elevation
 //! and signed shore distance to both region generation and the globe's lake texture.
 
@@ -38,6 +38,10 @@ pub struct HistoricalLake {
     pub from_ce: Option<i32>,
     /// Exclusive end year (CE): water for `year < until_ce`, dry land from `until_ce` on.
     pub until_ce: i32,
+    /// Whether ground higher than the shore comes down to it over [`SHORE_BLEND_M`]: for a lake
+    /// at the foot of hills that the drawn ground smooths out over it.
+    #[serde(default)]
+    pub low_banks: bool,
     /// Outer shoreline polygon, `[lat, lon]` degrees, non-closed.
     pub ring: Vec<[f64; 2]>,
     /// Dry islands inside `ring`, `[lat, lon]` degrees, non-closed.
@@ -58,6 +62,8 @@ pub struct Sample {
     pub shore_m: f64,
     /// True when the point lies inside an island hole rather than on the outer shore bank.
     pub on_island: bool,
+    /// Whether higher ground comes down to the shore ([`HistoricalLake::low_banks`]).
+    pub low_banks: bool,
 }
 
 #[derive(Deserialize)]
@@ -85,6 +91,7 @@ impl HistoricalLake {
                 level_m: self.level_m,
                 shore_m: d_outer,
                 on_island: false,
+                low_banks: self.low_banks,
             });
         }
         let mut shore_dist = d_outer;
@@ -95,6 +102,7 @@ impl HistoricalLake {
                     level_m: self.level_m,
                     shore_m: d_hole,
                     on_island: true,
+                    low_banks: self.low_banks,
                 });
             }
             shore_dist = shore_dist.min(d_hole);
@@ -103,6 +111,7 @@ impl HistoricalLake {
             level_m: self.level_m,
             shore_m: -shore_dist,
             on_island: false,
+            low_banks: self.low_banks,
         })
     }
 
@@ -280,5 +289,19 @@ mod tests {
 
         // Balbuena airfield sits dry in 1929.
         assert!(level_at(19.424, -99.092, CalendarYear(1929)).is_none());
+    }
+
+    #[test]
+    fn the_west_lake_gains_its_causeway_and_islands() {
+        let wet = |(lat, lon), year| level_at(lat, lon, CalendarYear(year)).is_some();
+        let causeway = (30.2445, 120.1341);
+        let three_pools = (30.2410, 120.1405);
+        let ruan_yuan = (30.2485, 120.1398);
+        assert!([1026, 1200, 1776, 2026].map(|y| wet((30.2472, 120.1500), y)) == [true; 4]);
+        assert_eq!([1026, 1200].map(|y| wet(causeway, y)), [true, false]);
+        assert_eq!([1600, 1655].map(|y| wet(three_pools, y)), [true, false]);
+        assert_eq!([1776, 1857].map(|y| wet(ruan_yuan, y)), [true, false]);
+        // The Leifeng Pagoda's hill is ashore.
+        assert!(!wet((30.233886, 120.145015), 2026));
     }
 }
