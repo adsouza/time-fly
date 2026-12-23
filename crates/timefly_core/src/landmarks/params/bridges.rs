@@ -118,6 +118,10 @@ pub struct SuspensionBridge {
     pub suspender_step_m: Option<f32>,
     #[serde(default)]
     pub viaduct_piers_m: Option<Vec<f32>>,
+    /// The openings a masonry approach leaves for the streets that run under it, each
+    /// `[centre, width]` along the bridge from mid-span.
+    #[serde(default)]
+    pub street_openings_m: Vec<[f32; 2]>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]

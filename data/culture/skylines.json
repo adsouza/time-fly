@@ -13,7 +13,12 @@
           "hold_to_survey": true,
           "from_year": 1900,
           "until_year": 1910,
-          "cap_m": 119.0
+          "cap_m": 119.0,
+          "built_up_m": [
+            [-1670.0, 1200.0],
+            [-3700.0, 4100.0]
+          ],
+          "built_up_note": "Eleventh Avenue to the East River's edge and 13th to 110th Street, less Central Park: built over by 1900 (the Bromley atlases of 1897-1899), however little of it is left."
         },
         {
           "year": 1929,
@@ -34,7 +39,7 @@
           "cap_m": 420.0
         }
       ],
-      "eras_note": "Before from_year the plan stands as each era draws it (packaging/bake_skyline_eras.py: today's cover, the heights of the buildings standing today built by the era's year, from NYC Open Data's Building Footprints). built_by leaves out the buildings of the era's own year: a stop is its 1 January, and the survey files thousands of undated buildings under 1900. hold_to_survey keeps each height to the survey's own. cap_m holds a building to the tallest of its day: the Park Row Building's 119 m in 1900, the Woolworth Building's 241 m in 1929, the Empire State Building's 381 m in 1950, the World Trade Center's 417 m in 1991.",
+      "eras_note": "Before from_year the plan stands as each era draws it (packaging/bake_skyline_eras.py: today's cover, the heights of the buildings standing today built by the era's year, from NYC Open Data's Building Footprints). built_by leaves out the buildings of the era's own year: a stop is its 1 January, and the survey files thousands of undated buildings under 1900. hold_to_survey keeps each height to the survey's own. built_up_m names streets known to have been built over by then, where no cell is left empty for want of survivors. cap_m holds a building to the tallest of its day: the Park Row Building's 119 m in 1900, the Woolworth Building's 241 m in 1929, the Empire State Building's 381 m in 1950, the World Trade Center's 417 m in 1991.",
       "bbox": [
         -74.03,
         40.69,
