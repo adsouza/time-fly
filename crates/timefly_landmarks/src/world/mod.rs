@@ -78,6 +78,7 @@ mod romans;
 mod salt_cathedral;
 mod sedlec;
 mod shah_mosque;
+mod siam_viet;
 mod sistine;
 mod st_elijah;
 mod st_pancras;
@@ -353,6 +354,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| mandirs::build(s, id))
         .or_else(|| rajput::build(s, id))
         .or_else(|| khmer_cham::build(s, id))
+        .or_else(|| siam_viet::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }

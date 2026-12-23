@@ -1371,3 +1371,63 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * Only today's memorial is drawn, and nothing from the years of the crimes. What the stupa holds is not drawn.
 * Its height is a guess. One source gives 62 m, which looks too tall for its base.
 * The memorials at Tuol Sleng and M-13 are left out.
+
+### Wat Phra Si Sanphet (rank 1423)
+
+* The royal palace next to it is left out.
+* The third chedi is drawn from 1492 with the other two. It was built in 1529.
+* The halls' roofs and colours are guesses.
+
+### Wat Chaiwatthanaram (rank 1424)
+
+* The flood of 2011 is not drawn, because no stop falls in it.
+* Which towers were broken after 1767 is a guess.
+* The river bank and the new flood wall are left out.
+
+### Wat Mahathat, Sukhothai (rank 1425)
+
+* The moat is narrower than the real one, to fit the site.
+* The places of the small chedis are simplified.
+* The city walls and the other temples are left out.
+
+### Wat Phra Mahathat, Nakhon Si Thammarat (rank 1426)
+
+* Sources give 78 m, and about 56 m, for the height. It is drawn at 56 m.
+* The galleries and halls grew over five centuries, but they all appear at one date.
+* The new museum buildings are left out.
+
+### Ban Chiang (rank 1427)
+
+* The exact place of the open pit is a guess, within the village.
+* The houses are guesses from post holes at sites of the same age.
+* The national museum is left out.
+
+### Citadel of the Hồ Dynasty (rank 1428)
+
+* The palaces' places and sizes are guesses. Only some floors have been dug out.
+* They are drawn until 1789, although nobody knows when they went.
+* The moat, the outer wall of earth and the Nam Giao altar are left out.
+
+### Hang Cả, Trang An (rank 1429)
+
+* The cave runs straight. The real one bends.
+* Its width and height are guesses.
+* The other caves, the temples at Hoa Lư and the river through the fields are left out.
+
+### Bronze Pagoda of Yên Tử (rank 1430)
+
+* The first two shrines' shapes are guesses.
+* The mountain is shaped from today's heights, at about 60 to 120 m between points.
+* The cable cars, the steps and the pagodas lower down are left out.
+
+### Fighting Cocks, Hạ Long Bay (rank 1431)
+
+* The rocks' shapes are guesses from their written size.
+* The islands round them come from the map. Their cliffs are simpler than they are.
+
+### Hang Sơn Đoòng (rank 1432)
+
+* Only one stretch of the passage is drawn, about 400 m of more than 5 km. It is open at both ends, although the real cave has one narrow way in.
+* It lies in a hill of its own, so that the fly can find it.
+* The Great Wall of Vietnam and the second hole are left out.
+* A cave this old was there long before 9974 BC. That date is the start of today's climate.
