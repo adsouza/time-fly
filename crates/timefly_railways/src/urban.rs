@@ -14,7 +14,17 @@ pub enum Style {
     Earth,
     Monorail,
     Suspended,
+    /// An early elevated railway: one row of iron columns under each track, standing in the
+    /// street it runs along.
+    Elevated,
 }
+
+/// How far an early elevated railway's rails ran above the street (m). New York's 1867 charter
+/// asked for 14 ft (4.3 m) clear above the pavement, under a deck 1.7 m deep.
+const ELEVATED_RISE_M: f32 = 6.;
+/// How far above the pavement (m) a road no longer counts as the street an elevated railway's
+/// columns stand in.
+const STREET_M: f32 = 1.5;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Survey {
@@ -27,6 +37,12 @@ impl Survey {
     pub const GROUND: Self = Self {
         style: Style::Ground,
         rise: [0.; 2],
+        clearance: super::Clearance::EMPTY,
+    };
+
+    pub const ELEVATED: Self = Self {
+        style: Style::Elevated,
+        rise: [ELEVATED_RISE_M; 2],
         clearance: super::Clearance::EMPTY,
     };
 
@@ -219,8 +235,20 @@ impl Span {
             Style::Steel => 2.6,
             Style::Suspended => 2.4,
             Style::Monorail => 1.2,
+            Style::Elevated => 0.5,
             _ => 2.2,
         }
+    }
+
+    /// Whether a road face passes under this span as the street its columns stand in: along
+    /// the line, at the foot of a column under rails at `top`. A street that crosses the line
+    /// stays open. A road face's first two corners run along the road.
+    pub(super) fn street(&self, top: f32, rise: f32, face: &[Vec3; 4]) -> bool {
+        let along = |v: Vec3| v.xz().normalize_or_zero();
+        let level = (face[0].y + face[1].y + face[2].y + face[3].y) * 0.25;
+        self.style == Style::Elevated
+            && along(face[1] - face[0]).dot(along(self.b - self.a)).abs() > 0.7
+            && level < top - rise + STREET_M
     }
 }
 
@@ -305,9 +333,9 @@ impl Structure {
             }
             return;
         }
-        let steel = style == Style::Steel;
+        let steel = matches!(style, Style::Steel | Style::Elevated);
         let color = match style {
-            Style::Steel => IRON,
+            Style::Steel | Style::Elevated => IRON,
             Style::Brick => BRICK,
             _ => CONCRETE,
         };
@@ -399,6 +427,8 @@ impl Structure {
         } else if style == Style::Monorail {
             self.beam(a - y * (ha + 2.), a - y * 1.55, side, 1.1, 1.2, CONCRETE);
             self.beam(a - y * 1.85, a - y * 1.45, side, 1.8, 1.5, CONCRETE);
+        } else if style == Style::Elevated {
+            self.street_column(a, along, side, ha, near);
         } else if arch {
             self.arch(a, b, side, rise);
         } else {
@@ -438,6 +468,35 @@ impl Structure {
                 let width = if style == Style::Brick { 4.1 } else { 1.4 };
                 self.beam(foot, a - y, side, width, 1.4, color);
                 self.beam(a - y * 1.83, a - y * 0.78, side, 3.96, 1.7, color);
+            }
+        }
+    }
+
+    /// A single iron column under the middle of the track, on a square foot, its head flaring
+    /// out to the girders on both sides and along the track.
+    fn street_column(&mut self, top: Vec3, along: Vec3, side: Vec3, rise: f32, near: bool) {
+        let y = Vec3::Y;
+        let street = top - y * rise;
+        self.beam(street - y * 3., top - y * 1.2, side, 0.42, 0.42, IRON);
+        self.beam(
+            top - side * 2.14 - y * 1.4,
+            top + side * 2.14 - y * 1.4,
+            along,
+            0.4,
+            0.44,
+            IRON,
+        );
+        if !near {
+            return;
+        }
+        self.beam(street - y * 0.5, street + y * 0.55, side, 0.74, 0.74, IRON);
+        let neck = top - y * 2.9;
+        for sign in [-1., 1.] {
+            for (reach, across) in [(side * 1.9, along), (along * 1.6, side)] {
+                // Two straights stand in for the bracket's curve.
+                let knee = top + reach * (sign * 0.4) - y * 2.0;
+                self.beam(neck, knee, across, 0.2, 0.24, RUST);
+                self.beam(knee, top + reach * sign - y * 1.4, across, 0.2, 0.24, RUST);
             }
         }
     }

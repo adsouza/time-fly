@@ -160,6 +160,25 @@ mod tests {
     }
 
     #[test]
+    fn elevated_columns_stand_in_their_own_street_only() {
+        let group = sample(urban::Style::Elevated);
+        // A road's first two corners run along it: `road` runs across the line, this along it.
+        let along = |y: f32| {
+            RoadDecks::new(vec![[
+                Vec3::new(390., y, -2405.),
+                Vec3::new(420., y, -2405.),
+                Vec3::new(420., y, -2395.),
+                Vec3::new(390., y, -2395.),
+            ]])
+            .unwrap()
+        };
+        let mesh = |road: &RoadDecks| group.inner.mesh(&[road.faces.as_slice()]);
+        assert!(mesh(&along(0.3)).is_some());
+        assert!(mesh(&along(4.)).is_none(), "a road above the street");
+        assert!(mesh(&road(390., 0.3)).is_none(), "a street that crosses");
+    }
+
+    #[test]
     fn road_checks_the_actual_grade_and_full_width() {
         let group = sample(urban::Style::Steel);
         assert!(

@@ -73,6 +73,9 @@ impl Group {
                 let half = Vec3::new(span.footprint(), (high - low) * 0.5, span.footprint());
                 !road_faces.iter().any(|faces| {
                     faces.iter().any(|face| {
+                        if span.street(y, rise, face) {
+                            return false;
+                        }
                         let [a, b, c, d] = face.map(|v| v - center);
                         intersects([a, b, c], half) || intersects([a, c, d], half)
                     })
