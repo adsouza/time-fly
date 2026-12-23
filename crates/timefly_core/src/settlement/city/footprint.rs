@@ -219,7 +219,7 @@ impl CityFootprint {
     }
 }
 
-fn cell_centre(cell_m: f64, half: u32, i: u32, j: u32) -> (f64, f64) {
+pub(super) fn cell_centre(cell_m: f64, half: u32, i: u32, j: u32) -> (f64, f64) {
     (
         (f64::from(i) - f64::from(half) + 0.5) * cell_m,
         (f64::from(j) - f64::from(half) + 0.5) * cell_m,

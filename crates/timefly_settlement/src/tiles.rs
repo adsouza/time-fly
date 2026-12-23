@@ -1090,8 +1090,16 @@ fn hits_viaduct(
         .any(|lift| lift > 0.3 && base_m < lift + 3.0 && top_m > lift - 1.5)
 }
 
+/// Whether `f` reaches the ground kept open outside a town's wall, while walls still kept it.
+fn on_open_ground(source: &SettlementSource, f: &timefly_core::settlement::OrientedRect) -> bool {
+    source.grid.spec.snapshot.year() < timefly_core::works::WALL_OPEN_GROUND_UNTIL
+        && std::iter::once(f.centre)
+            .chain(f.corners())
+            .any(|p| source.works.on_open_ground(p.into()))
+}
+
 /// Whether `b` (seated in `band`) can't stand where it is: on a railway, a mapped roof, a
-/// surveyed block or generated-only ground (unless mapped), surveyed ground, an elevated viaduct,
+/// surveyed block or generated-only ground (unless mapped), a town wall's open ground, surveyed ground, an elevated viaduct,
 /// reserved works, a precinct, non-urban surveyed land (unless mapped), a factory on drawn water,
 /// a landmark or a canal (its banks too, unless mapped: Venice's and Amsterdam's houses rise
 /// from the water's edge).
@@ -1147,7 +1155,7 @@ fn blocked(
     } else {
         timefly_core::landmarks::canals::BANK_M
     };
-    (!mapped && generated_blocked())
+    (!mapped && (generated_blocked() || on_open_ground(source, f)))
         || survey.ground.overlaps(f)
         || std::iter::once(f.centre)
             .chain(f.corners())
@@ -1628,6 +1636,7 @@ impl TileJob {
                     source
                         .works
                         .overlaps_wall(f.centre.into(), axis, f.half.into())
+                        || on_open_ground(source, &f)
                 })
             })
             .map(|(j, _)| j)
@@ -4103,11 +4112,11 @@ mod stream_tests {
                 let on_wall = source
                     .works
                     .overlaps_wall(f.centre.into(), axis, f.half.into());
+                // The wall ran through a strip of houses one block deep outside it (Tony's
+                // second report): that ground stays open.
+                assert!(!on_wall && !super::on_open_ground(&source, &f), "{f:?}");
                 match b.band {
-                    Band::CityBlock => {
-                        seen[0] += 1;
-                        assert!(!on_wall, "{f:?}");
-                    }
+                    Band::CityBlock => seen[0] += 1,
                     Band::BesideWall => seen[1] += 1,
                     _ => {}
                 }

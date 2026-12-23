@@ -7,6 +7,7 @@
 pub mod canals;
 pub mod channels;
 pub mod dam_walls;
+pub mod enclosure;
 pub mod hills;
 pub mod lighthouses;
 pub mod lines;
