@@ -2028,7 +2028,7 @@ fn suburbs_of(fp: &CityFootprint) -> (BTreeSet<[i32; 2]>, usize) {
 #[test]
 fn no_lone_square_of_city_stands_among_the_garden_suburbs() {
     let n = DISTRICT_CELLS;
-    // 20 x 20 districts of 500 m: the city's centre, then `knot` out in the north-west.
+    // 20 x 20 districts of 500 m: the city's centre, then `knot`.
     let city = |knot: &[[u32; 2]]| {
         let knot = knot.to_vec();
         footprint(Style::Metro, 20 * n, move |i, j| {
@@ -2043,13 +2043,17 @@ fn no_lone_square_of_city_stands_among_the_garden_suburbs() {
     };
     let (houses, all) = suburbs_of(&city(&[]));
     assert_eq!((houses.len(), all), (396, 400));
-    for small in [&[[3, 3]][..], &[[3, 3], [4, 3], [3, 4], [4, 4]]] {
-        assert_eq!(suburbs_of(&city(small)).0, houses, "{small:?}");
+    // A square near the centre, two, and a larger knot 4 km out.
+    let (near, far) = ([5, 5], [2, 2]);
+    let square = |[a, b]: [u32; 2]| [[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]];
+    let far = [square(far), square([3, 4])].concat();
+    for knot in [&[near][..], &square(near), &far] {
+        assert_eq!(suburbs_of(&city(knot)).0, houses, "{knot:?}");
     }
-    let town = [[3, 3], [4, 3], [3, 4], [4, 4], [5, 4]];
+    let town = [[5, 5], [6, 5], [5, 6], [6, 6], [7, 6]];
     let (with_town, _) = suburbs_of(&city(&town));
     assert_eq!(with_town.len(), houses.len() - town.len());
-    assert!(!with_town.contains(&[3, 3]));
+    assert!(!with_town.contains(&[5, 5]));
     // No garden suburbs at all where none were built, or in a crowded city.
     for change in [
         |fp: &mut CityFootprint| fp.garden_suburbs = false,
@@ -2082,6 +2086,7 @@ fn compact_districts_line_their_streets_with_narrow_houses() {
     );
     assert!(built.buildings.iter().all(|b| b.form == FORM_HOUSE));
     assert!(built.buildings.iter().all(|b| b.footprint.half[0] < 4.0));
+    assert!(built.buildings.iter().all(|b| b.height_m < 18.1));
     let painted = built
         .buildings
         .iter()

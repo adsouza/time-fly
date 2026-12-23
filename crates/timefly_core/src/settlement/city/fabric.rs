@@ -88,9 +88,12 @@ pub fn garden_suburbs(style: Style, year: YearCe, per_ha: f32) -> bool {
 /// How near (m) its city's point a district is of the centre, which stays built up whatever its
 /// size.
 const CENTRE_M: f64 = 1_200.0;
-/// The fewest districts, side against side, that make a town centre of their own out among a
-/// city's garden suburbs ([`suburbs`]). Fewer read as a slab of city dropped among the lawns.
-const OUTLYING_CENTRE_DISTRICTS: usize = 5;
+/// The fewest districts, side against side, that stay built up beside a city's centre without
+/// touching it, and how near it (m) they must come ([`suburbs`]). Fewer, or farther out, read as
+/// a slab of terraces dropped among the lawns (13 districts 10 km out in Toronto's suburbs,
+/// 1991); a real town out there is a recorded city with a footprint of its own.
+const INNER_KNOT_DISTRICTS: usize = 5;
+const INNER_KNOT_M: f64 = 3_000.0;
 
 /// The countries whose cities grew by garden suburbs after the war, as the recorded cities name
 /// them (Prague is in "Austria" there). Everywhere else a thin modern city's outskirts are
@@ -494,7 +497,7 @@ pub fn dense_grain() -> Grain {
 }
 
 /// A compact district's grain ([`District::compact`]): rows of narrow houses and shophouses of
-/// two to four storeys under flat roofs, wall to wall along their streets, yards behind them.
+/// one to five storeys, three on the whole, under flat roofs, wall to wall along their streets, yards behind them.
 pub fn compact_grain() -> Grain {
     Grain {
         block_m: [90.0, 50.0],
@@ -502,7 +505,8 @@ pub fn compact_grain() -> Grain {
         main_m: 16.0,
         house_m: [6.5, 13.0],
         fill: Fill::Rows,
-        height_m: [5.5, 12.5],
+        height_m: [5.0, 12.0],
+        rises: false,
         ..dense_grain()
     }
 }
@@ -765,8 +769,8 @@ fn port_district(
 }
 
 /// The districts of `fp` laid as garden suburbs in `year`, by their index: those that
-/// [`District::suburban`] says, and any small knot of built-up districts out among them
-/// ([`OUTLYING_CENTRE_DISTRICTS`]). A single district just past the cut-off stood as a square of
+/// [`District::suburban`] says, and any knot of built-up districts out among them that isn't the
+/// city's centre or close to it ([`INNER_KNOT_DISTRICTS`]). A single district just past the cut-off stood as a square of
 /// terraces a kilometre or two wide in the middle of the houses (Nairobi in 1991, 2026-12-23;
 /// 2,600 such squares round 263 cities at that stop).
 fn suburbs(
@@ -800,9 +804,13 @@ fn suburbs(
                 }
             }
         }
-        if knot.len() < OUTLYING_CENTRE_DISTRICTS
-            && knot.iter().all(|&ab| from_centre(ab) > CENTRE_M)
-        {
+        let nearest = knot
+            .iter()
+            .map(|&ab| from_centre(ab))
+            .fold(f64::MAX, f64::min);
+        let central =
+            nearest <= CENTRE_M || (nearest <= INNER_KNOT_M && knot.len() >= INNER_KNOT_DISTRICTS);
+        if !central {
             suburbs.extend(knot);
         }
     }
