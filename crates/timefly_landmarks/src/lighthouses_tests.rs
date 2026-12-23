@@ -86,17 +86,21 @@ fn the_lantern_height_is_over_the_sea_and_not_the_towers_own() {
     // On a 50 m cliff the tower makes up the rest.
     let (floor, tall) = height(&p, 50.0);
     assert!((floor + tall - 70.0).abs() < 0.2, "{floor} + {tall}");
-    // Ground drawn too low or too high gets a tower of a buildable size.
-    assert_eq!(height(&p, 10.0).1, 36.0);
-    assert_eq!(height(&p, 90.0).1, 9.0);
-    // Drawn in the sea, a rock carries the tallest tower up to it.
+    // Ground drawn too low or too high for any tower gets one of the usual size.
+    assert_eq!([10.0, 90.0].map(|g| height(&p, g).1), [22.0, 22.0]);
+    // Drawn in the sea, the light of a headland stands on a low rock, not on a pillar.
+    assert_eq!(height(&p, -20.0), (CRAG_M, 22.0));
+    // A sea rock's tower reaches its lantern, off a rock no higher than it needs.
+    p.lantern_m = Some(45.0);
     let (rock, tall) = height(&p, -20.0);
     assert!(
-        (rock + tall - 70.0).abs() < 0.2 && rock > 30.0,
+        (rock + tall - 45.0).abs() < 0.2 && rock < 10.0,
         "{rock} + {tall}"
     );
+    p.lantern_m = Some(22.0);
+    assert_eq!(height(&p, -20.0), (ROCK_M, 19.0));
     p.lantern_m = None;
-    assert_eq!(height(&p, 50.0).1, 18.0);
+    assert_eq!(height(&p, 50.0).1, 22.0);
 }
 
 #[test]

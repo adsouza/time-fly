@@ -128,7 +128,8 @@ impl Style {
     fn rect(self, towers: u8) -> [f64; 2] {
         let row = f64::from(towers.saturating_sub(1)) * PAIR_M;
         match self {
-            Style::Tower => [40.0 + row, 40.0],
+            // Room for the keepers' house and yard, and no wood close enough to hide the light.
+            Style::Tower => [90.0 + row, 90.0],
             Style::Harbour => [14.0 + row, 14.0],
             Style::Lightship => [36.0, 12.0],
         }
@@ -368,7 +369,8 @@ pub fn entry(r: &Row, left: u8, sources: &[String]) -> Entry {
             shoulder_m: 0.0,
             height_m: Some(0.0),
             walled: false,
-            lawn: false,
+            // A keepers' yard is grass; without this a town's would be bare soil.
+            lawn: r.style == Style::Tower,
             inland_until: None,
             halls_m: 0.0,
             cut_m: 0.0,

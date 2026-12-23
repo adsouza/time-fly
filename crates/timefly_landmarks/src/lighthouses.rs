@@ -5,9 +5,8 @@
 //! ground under it is known.
 //!
 //! Model space as [`super::models`], `y = 0` at sea level. A station whose ground is drawn under
-//! the sea stands on a rock of its own (a harbour light, on a pier), which rises until the
-//! tallest tower of its kind would reach the lantern: a light on a cliff the terrain rounds away
-//! keeps its height over the water.
+//! the sea stands on a rock of its own (a harbour light, on a pier), which rises, up to
+//! [`CRAG_M`], until the tallest tower of its kind would reach the lantern.
 
 use std::f32::consts::{FRAC_PI_4, PI, TAU};
 
@@ -45,8 +44,9 @@ const SEABED_M: f32 = -8.0;
 /// A pier's deck and a low rock's top (m over the sea).
 const PIER_M: f32 = 3.4;
 const ROCK_M: f32 = 3.0;
-/// The highest (m) a rock is built.
-const CRAG_M: f32 = 60.0;
+/// The highest (m) a rock is built: a skerry's, not a headland's. A lantern far higher than it
+/// can carry stood on a cliff that the drawn coast has lost.
+const CRAG_M: f32 = 14.0;
 /// The second and third lights of a station stand this share of the first's height: a low light
 /// in front of a high one, to be kept in line.
 const LOW_LIGHT: f32 = 0.62;
@@ -58,7 +58,7 @@ fn heights_m(style: Style, era: Era) -> [f32; 3] {
         (Style::Harbour, _) => [4.0, 6.0, 9.0],
         (_, Era::Medieval) => [6.0, 9.0, 12.0],
         (_, Era::CoalFire) => [8.0, 13.0, 20.0],
-        (_, Era::Lantern) => [9.0, 18.0, 36.0],
+        (_, Era::Lantern) => [9.0, 22.0, 36.0],
     }
 }
 
@@ -108,11 +108,14 @@ fn footing(p: &Lighthouse, seat: &Seat, x: f32, z: f32, r: f32) -> Footing {
     }
 }
 
-/// How high (m) over its floor a tower's light hangs.
+/// How high (m) over its floor a tower's light hangs. A lantern no tower of its kind would reach
+/// from there says that the drawn ground is not the real one, so the tower is the usual size.
 fn light_m(p: &Lighthouse, floor: f32) -> f32 {
     let [least, usual, most] = heights_m(p.style, p.era);
     p.lantern_m
-        .map_or(usual, |lantern| (lantern - floor).clamp(least, most))
+        .map(|lantern| lantern - floor)
+        .filter(|h| (least..=most).contains(h))
+        .unwrap_or(usual)
 }
 
 /// A station of lights, seated on the drawn ground.
