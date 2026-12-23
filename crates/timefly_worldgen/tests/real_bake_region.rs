@@ -1725,6 +1725,15 @@ fn jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis() {
         let h = past_pass(ka, true);
         let climate = baked_region_climate(ka);
         let (grid, frame, _) = region_grid_with_water(lat, lon, age.0, Some(&h), Some(&climate));
+        // The plain by the Jordan, east of the town, at its own depth and dry.
+        let plain = geo_to_render(latlon_to_geo(31.8374, 35.5501));
+        let (x, z) = frame.basis().dir_to_local(plain).unwrap();
+        let ground = timefly_core::terrain::blended_height_m(&grid, x, z);
+        assert!((-400.0..-300.0).contains(&ground), "{ka} ka: {ground}");
+        assert!(
+            !timefly_core::terrain::drawn::drawn_wet(&grid, x, z),
+            "{ka} ka"
+        );
         if ka == 0. {
             let fps = footprint::region_footprints(&grid);
             let city = fps

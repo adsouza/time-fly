@@ -2512,6 +2512,8 @@ mod harbour_tests {
             );
         }
         let water = [
+            // The coast mask had the reefs south of Aqaba 900 m inland.
+            ("the Japanese Garden reef, Aqaba", 29.43087, 34.9737),
             ("the Ems below Emden", 53.3230, 7.2940),
             ("the Ems at Knock", 53.3350, 7.0300),
             ("Hạ Long Bay among its towers", 20.8800, 107.1000),

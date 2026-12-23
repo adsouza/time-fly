@@ -588,3 +588,73 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * The plan is simplified from descriptions. The church is drawn in its last form.
 * The first hut and cells are guesses.
 * What the war since 2023 has done to the ruins is not drawn.
+
+### Quseir Amra (rank 1278)
+
+* No source gives the rooms' sizes. The hall, the alcove and the bath's rooms follow the description, and the model is wider than the mapped outline.
+* The wall paintings are a few plain figures. The real ones cover walls and vaults.
+* The fort, the watchtower and the visitors' centre are left out.
+
+### Tower of Um er-Rasas (rank 1279)
+
+* The tower stands for the whole site. The walled Roman town and its sixteen churches, 1.5 km to the south, are left out.
+* The tower is 14 m high. Its width is a guess, and so is which mapped ruin is its church.
+* The great mosaic floor of Saint Stephen's is in the town and is not drawn.
+
+### Umm al-Jimal (rank 1280)
+
+* The barracks stand for a town of about 150 houses. The outline and the chapel's place are mapped.
+* The storeys' heights are guesses. A source says that some of the town's towers had five or six storeys.
+* After 1200 people came back to live among the ruins. That is not drawn.
+
+### Baptism Site, Bethany Beyond the Jordan (rank 1281)
+
+* Only the floors, the stair and the four piers are left. The chapel and the church above are estimates.
+* The first church, of about 500, falls before the marble steps. The 520 stop shows nothing here.
+* The caves, the other churches and the pools up the valley are left out.
+* The modern churches near the river are left out.
+
+### Abu Jaber House, As-Salt (rank 1282)
+
+* One house stands for the whole town.
+* The lower floors were finished by 1896. No stop falls between then and 1905, when the top floor was added.
+* The painted ceilings and the rooms inside are not drawn.
+
+### Um Fruth Rock Bridge, Wadi Rum (rank 1283)
+
+* One rock bridge stands for a desert of 742 square kilometres.
+* The bridge's top is 15 m up, as published. Its span and the way it runs are guesses.
+* It is much older than its first stage. The game's stages can't start before 23,974 BCE.
+* The rock carvings and the inscriptions are left out.
+
+### Aqaba Coral Reef (rank 1284)
+
+* The game can't show anything under water. The coral is drawn just breaking the surface, as at a very low tide.
+* The *Cedar Pride* lies 10 to 27 m down, so only a buoy marks it.
+* The reef's edge and the jetty are not surveyed.
+
+### Saint Catherine's Monastery (rank 1285)
+
+* The walls follow the map. The real ground slopes, and the game's is flat, so the walls are 11 m high all round.
+* The long wing with the library was built in the twentieth century. The game shows it from the 1929 stop on, a few years too early.
+* The bell tower's height is a guess.
+* The steps up Mount Sinai and the chapels on it are left out.
+
+### Battir (rank 1286)
+
+* The terraces round one pool stand for the whole valley.
+* Nobody knows when most of the terraces were built. The game shows them from Roman times.
+* The fort where the Bar Kokhba revolt ended is left out.
+
+### Shrine of the Báb (rank 1287)
+
+* The first six rooms, of 1909, fall between two stops. The game starts with the nine rooms of 1929.
+* The whole is about 40 m high. How that is shared between the octagon and the dome is an estimate.
+* Nineteen terraces run for 1 km up the hill. Only the one round the shrine is drawn.
+
+### Dizengoff Square, Tel Aviv (rank 1288)
+
+* One square stands for about 4,000 white houses.
+* The houses' outlines are today's. The newer ones among them are drawn like the old ones.
+* The plaza was raised in 1978, and its fountain came in 1986. The game shows both at the 1991 stop.
+* The streets round the garden are drawn as plain paving.

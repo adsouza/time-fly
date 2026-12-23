@@ -376,7 +376,7 @@ fn minaret(s: &mut Site, c: Colour) {
 }
 
 /// A date palm: a bare stem under a head of long leaves.
-fn palm(s: &mut Site, p: Vec2, lo: f32, h: f32) {
+pub(in crate::world) fn palm(s: &mut Site, p: Vec2, lo: f32, h: f32) {
     let foot = point(p, lo);
     let head = foot + Vec3::new(0.3, h, 0.2);
     s.beam(TIMBER, foot, head, 0.17);

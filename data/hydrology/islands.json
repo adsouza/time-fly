@@ -210,6 +210,11 @@
       "id": "kilwa",
       "name": "Kilwa Kisiwani and Songo Mnara, off Kilwa Masoko",
       "bbox": [39.44, -9.1, 39.62, -8.86]
+    },
+    {
+      "id": "aqaba",
+      "name": "The head of the Gulf of Aqaba, whose reefs lie a stone's throw off the shore",
+      "bbox": [34.88, 29.34, 35.04, 29.57]
     }
   ]
 }

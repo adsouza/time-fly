@@ -81,7 +81,7 @@ fn lit_wall(
 const GLASS_DARK: Colour = [70, 74, 80];
 
 /// Two slopes from a ridge along `x` at `ridge` down to `eaves`, thin enough to stand under.
-fn pitched(
+pub(in crate::world) fn pitched(
     s: &mut Site,
     c: Colour,
     [x0, x1]: [f32; 2],

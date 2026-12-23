@@ -9,7 +9,7 @@ use super::levant::{HONEY_WORN, reach};
 use super::persia::{LEAF, MUD, PLASTER};
 use super::*;
 
-mod acre;
+pub(super) mod acre;
 mod avdat;
 mod carmel;
 mod guvrin;
@@ -17,7 +17,7 @@ mod hebron;
 mod hilarion;
 mod masada;
 mod megiddo;
-mod nativity;
+pub(super) mod nativity;
 mod sebastia;
 mod shearim;
 #[cfg(test)]
