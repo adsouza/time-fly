@@ -101,6 +101,7 @@ fn a_mapped_light_counts_for_the_nearest_station_of_its_kind() {
         version: 1,
         licence: "ODbL".into(),
         sources: vec!["s".into()],
+        at_sea: Vec::new(),
         // The second is 1.1 km from any station.
         towers: vec![mapped(50.0008), mapped(50.011)],
         vessels: vec![mapped(50.05), mapped(50.2)],
@@ -198,4 +199,62 @@ fn the_shipped_lights_are_never_captioned() {
     // The licence asks for the authors' credit, and the table for its share-alike terms.
     assert!(shipped_text().contains("CC BY-NC-SA 4.0"));
     assert!(shipped_standing().licence.contains("ODbL"));
+}
+
+#[test]
+fn a_light_moves_to_its_own_side_of_the_drawn_shore() {
+    // A shore along 50 N, the sea to its south.
+    let water = |[lat, _]: [f64; 2]| lat < 50.0;
+    let m = |lat: f64| (lat - 50.0).to_radians() * crate::region::frame::EARTH_RADIUS_M;
+    let at = |north: f64| [50.0 + north / 111_195.0, 1.0];
+    let moved = |north, style, sea| m(beside_the_shore(at(north), style, sea, &[], water)[0]);
+    // Off a headland the shore has lost, onto land; from under a cliff, out to sea.
+    assert!((150.0..=230.0).contains(&moved(-200.0, Style::Tower, false)));
+    assert!((-230.0..=-150.0).contains(&moved(150.0, Style::Tower, true)));
+    // A harbour's light keeps to the water's edge.
+    assert!((-80.0..=-40.0).contains(&moved(60.0, Style::Harbour, true)));
+    // One that stands right stays, and so does one with no such place in reach.
+    for (north, style, sea) in [
+        (160.0, Style::Tower, false),
+        (-5_000.0, Style::Tower, false),
+        (1_500.0, Style::Harbour, true),
+    ] {
+        assert!((moved(north, style, sea) - north).abs() < 0.01, "{north}");
+    }
+}
+
+#[test]
+fn a_light_is_not_moved_onto_another() {
+    let water = |[lat, _]: [f64; 2]| lat < 50.0;
+    let place =
+        |others: &[[f64; 2]]| beside_the_shore([50.001, 1.0], Style::Harbour, true, others, water);
+    let first = place(&[]);
+    assert!(distance_m(place(&[first]), first) >= APART_M);
+}
+
+#[test]
+fn the_shipped_lights_stand_on_their_own_side_of_the_drawn_shore() {
+    let water = |id: &str| drawn_water(station(id).anchor);
+    for id in ["north-foreland", "south-foreland", "lizard", "dungeness"] {
+        assert!(!water(id), "{id} is on land");
+    }
+    for id in ["beachy-head", "eddystone", "longships", "needles"] {
+        assert!(water(id), "{id} is in the sea");
+    }
+    // Every name in the list is a station's.
+    let (rows, _) = parse(shipped_text()).unwrap();
+    let known = |id: &String| rows.iter().any(|r| r.id == *id);
+    assert!(shipped_standing().at_sea.iter().all(known));
+    // Few are left on the wrong side: docks and rivers the game doesn't draw.
+    let today = shipped_standing();
+    let mut wrong = [0, 0];
+    let mut farthest: f64 = 0.0;
+    for (r, at) in rows.iter().zip(places(&rows, &today)) {
+        let sea = r.style == Style::Lightship || today.at_sea.contains(&r.id);
+        wrong[0] += usize::from(drawn_water(r.anchor) != sea);
+        wrong[1] += usize::from(drawn_water(at) != sea);
+        farthest = farthest.max(distance_m(at, r.anchor));
+    }
+    assert!(wrong[1] * 4 < wrong[0], "{wrong:?}");
+    assert!(farthest <= 3_500.0, "{farthest}");
 }

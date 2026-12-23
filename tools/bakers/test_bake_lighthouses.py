@@ -1,6 +1,7 @@
 """Checks for the lighthouse bake: names, styles, joined stations and what still stands."""
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -93,3 +94,19 @@ def test_only_lights_near_a_station_count_as_standing():
 def test_the_shipped_tables_keep_their_licences():
     for name, licence in (("lights", "CC BY-NC-SA 4.0"), ("standing", "ODbL")):
         assert json.loads((bake.OUT / f"{name}.json").read_text())["licence"].startswith(licence)
+
+
+def test_a_station_is_ashore_on_land_the_terrain_can_draw():
+    shapely = pytest.importorskip("shapely")
+    # Metres east and north of a station at 50 N, 1 E, as polygons in degrees.
+    east, north = bake.M_PER_DEG * math.cos(math.radians(50)), bake.M_PER_DEG
+
+    def land(*boxes):
+        return [shapely.box(1 + w / east, 50 + s / north, 1 + e / east, 50 + n / north) for w, s, e, n in boxes]
+
+    at = [50.0, 1.0]
+    assert bake.ashore(at, land((-900, -20, 900, 900))), "20 m inside a cliff's edge"
+    assert not bake.ashore(at, land((-900, 100, 900, 900))), "below the cliff"
+    assert not bake.ashore(at, land((-900, 100, 900, 900), (-20, -50, 20, 150))), "on its pier"
+    assert not bake.ashore(at, land((-200, -200, 200, 200))), "on a rock"
+    assert not bake.ashore(at, [])
