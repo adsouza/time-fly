@@ -282,7 +282,7 @@ STATE_LAYER = ("clock", "time", "render_origin", "application", "region", "fligh
                "globe_flight", "navigation", "session")
 ADAPTERS = ("asset_retry", "data", "discoveries", "downloads", "geolocation", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
-PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature",
+PRESENTATION = ("aerialways", "airports", "airships", "art", "audio", "boulders", "cloud", "clusters", "creature",
                 "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "spotting", "terrain",
                 "textures", "ui", "underwater", "volcano", "voxel", "warmup", "water", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",

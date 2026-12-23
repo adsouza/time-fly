@@ -76,6 +76,11 @@
 //! the fly has been held by its boat for a few seconds (the boats come only once the region's
 //! routes are traced), or as long as the settlement wait at most.
 //!
+//! `--airship=D[,AZ[,ID]]`, anywhere among the arguments, keeps the fly `D` metres from the
+//! region's airship `ID` (as `data/aviation/airships.json` names it; the first when left out),
+//! `AZ` degrees round from astern (default 60) and `0.1 D` below its axis, facing it, as it
+//! flies its round.
+//!
 //! `--camp=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the foragers'
 //! camp nearest the region's centre, `AZ` degrees clockwise from north of it (default 180, so
 //! looking north) and `0.35 D` above the ground there, facing it. Camps stand about 20 km apart
@@ -343,7 +348,7 @@ use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
 use timefly_core::geo::RenderDir;
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::region::grid::{RIBBON_NONE_M, RegionGrid, RegionSpec};
-use timefly_core::terrain::blended_water;
+use timefly_core::terrain::{blended_surface_m, blended_water};
 use timefly_core::vegetation::kinds::SizeClass;
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
@@ -855,6 +860,7 @@ type Skim<'w, 's> = (
     (
         Option<Res<'w, SettlementTiles>>,
         Option<Res<'w, BoatFollow>>,
+        Option<Res<'w, AirshipFollow>>,
         Option<Res<'w, CampFollow>>,
         Option<Res<'w, UnderView>>,
     ),
@@ -888,7 +894,7 @@ fn tour(
     skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
-    let ((near, tops), mut bumped, plants, (settlements, boat, camp, under)) = skim;
+    let ((near, tops), mut bumped, plants, (settlements, boat, airship, camp, under)) = skim;
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
         info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
@@ -1009,6 +1015,7 @@ fn tour(
             } else if now - tour.since >= SETTLE_SECS
                 && ((settlements.as_deref().is_none_or(SettlementTiles::settled)
                     && boat.as_deref().is_none_or(|b| b.ready(now))
+                    && airship.as_deref().is_none_or(|a| a.ready(now))
                     && camp.as_deref().is_none_or(|c| c.ready(now)))
                     || now - tour.since >= SETTLE_SECS + SETTLEMENT_WAIT_SECS)
             {
@@ -2459,6 +2466,68 @@ fn follow_boat(
     }
 }
 
+/// `--airship=D[,AZ[,ID]]`: the fly held `D` metres from the airship `id` (the region's first,
+/// if none), `AZ` degrees round from astern and a little below it, facing it.
+#[derive(Resource, Clone, Debug, PartialEq)]
+struct AirshipFollow {
+    distance_m: f64,
+    azimuth_deg: f64,
+    id: Option<String>,
+    /// When (real seconds) the fly was first held by its airship.
+    posed_at: Option<f32>,
+}
+
+impl AirshipFollow {
+    /// The flag's value: `D[,AZ[,ID]]`.
+    fn parse(value: &str) -> Option<AirshipFollow> {
+        let mut parts = value.split(',');
+        let number = |v: &str| v.parse::<f64>().ok().filter(|v| v.is_finite());
+        let follow = AirshipFollow {
+            distance_m: number(parts.next()?).filter(|d| *d > 0.0)?,
+            azimuth_deg: parts.next().map_or(Some(60.0), number)?,
+            id: parts.next().map(str::to_owned),
+            posed_at: None,
+        };
+        parts.next().is_none().then_some(follow)
+    }
+
+    /// Whether the fly has been held by its airship long enough for the shaded shot.
+    fn ready(&self, now: f32) -> bool {
+        self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
+    }
+}
+
+fn follow_airship(
+    mut follow: ResMut<AirshipFollow>,
+    real: Res<Time<Real>>,
+    time: Res<Time<Virtual>>,
+    scene: Option<Res<timefly::terrain::TerrainScene>>,
+    fly: Option<ResMut<FlyState>>,
+) {
+    let (Some(mut fly), Some(scene)) = (fly, scene) else {
+        return;
+    };
+    let grid = &scene.grid;
+    let Some(round) = timefly_core::aviation::airships::rounds(&grid.spec)
+        .into_iter()
+        .find(|r| follow.id.as_ref().is_none_or(|id| *id == r.ship.id))
+    else {
+        return;
+    };
+    let ground = |p: DVec2| f64::from(blended_surface_m(grid, p.x, p.y));
+    let pose = round.pose(time.elapsed_secs_f64());
+    let at = pose.position(round.height_m(ground));
+    let turn = pose.yaw + std::f64::consts::PI + follow.azimuth_deg.to_radians();
+    let out = DVec3::new(turn.cos(), 0.0, -turn.sin());
+    fly.pos_m = at + (out - DVec3::Y * 0.1) * follow.distance_m;
+    // The fly's yaw: about +y from north (−z), positive turning west.
+    fly.yaw = out.x.atan2(out.z) as f32;
+    if follow.posed_at.is_none() {
+        follow.posed_at = Some(real.elapsed_secs());
+        info!(id = round.ship.id, local = ?at, "region tour airship");
+    }
+}
+
 /// How far (m) from the region's centre `--camp` looks for one, in turn.
 const CAMP_REACH_M: [f64; 4] = [10_000.0, 20_000.0, 40_000.0, 80_000.0];
 
@@ -2949,6 +3018,7 @@ struct ShotSpec {
     require_water: bool,
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
+    airship_follow: Option<AirshipFollow>,
     camp_follow: Option<CampFollow>,
     stream: Option<StreamView>,
     under: Option<UnderView>,
@@ -3048,6 +3118,15 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
                 ));
             }
         }
+    }
+    let mut airship_follow = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--airship=")) {
+        let flag = argv.remove(i);
+        let follow = AirshipFollow::parse(&flag["--airship=".len()..]);
+        airship_follow =
+            Some(follow.ok_or_else(|| {
+                format!("bad {flag:?}: want --airship=<metres>[,<degrees>[,<id>]]")
+            })?);
     }
     let mut camp_follow = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--camp=")) {
@@ -3270,6 +3349,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         require_water: flag("--require-water"),
         pitch_deg,
         boat_follow,
+        airship_follow,
         camp_follow,
         stream,
         under,
@@ -3656,6 +3736,9 @@ fn main() -> AppExit {
             follow_boat
                 .run_if(resource_exists::<BoatFollow>)
                 .before(FlySystems::Step),
+            follow_airship
+                .run_if(resource_exists::<AirshipFollow>)
+                .before(FlySystems::Step),
             follow_camp
                 .run_if(resource_exists::<CampFollow>)
                 .before(FlySystems::Step),
@@ -3681,6 +3764,9 @@ fn main() -> AppExit {
         app.insert_resource(view);
     }
     if let Some(follow) = first.boat_follow.clone() {
+        app.insert_resource(follow);
+    }
+    if let Some(follow) = first.airship_follow.clone() {
         app.insert_resource(follow);
     }
     if let Some(follow) = first.camp_follow.clone() {
@@ -3866,6 +3952,7 @@ fn start_shot(
     commands.remove_resource::<EyeAgl>();
     commands.remove_resource::<Macro>();
     commands.remove_resource::<BoatFollow>();
+    commands.remove_resource::<AirshipFollow>();
     commands.remove_resource::<CampFollow>();
     commands.remove_resource::<StreamView>();
     commands.remove_resource::<UnderView>();
@@ -3887,6 +3974,9 @@ fn start_shot(
     }
     if let Some(view) = shot.under {
         commands.insert_resource(view);
+    }
+    if let Some(follow) = &shot.airship_follow {
+        commands.insert_resource(follow.clone());
     }
     if let Some(follow) = &shot.camp_follow {
         commands.insert_resource(follow.clone());
@@ -4030,6 +4120,19 @@ mod tests {
         assert!(line("   # only a comment").is_empty());
         assert!(line("").is_empty());
         assert!(split_line(r#"out "unclosed"#).is_err());
+    }
+
+    #[test]
+    fn an_airship_is_named_by_its_id_or_left_to_the_region() {
+        let parse = AirshipFollow::parse;
+        let near = parse("120").unwrap();
+        assert_eq!((near.azimuth_deg, near.id), (60.0, None));
+        let named = parse("90,-30,graf-zeppelin").unwrap();
+        assert_eq!((named.distance_m, named.azimuth_deg), (90.0, -30.0));
+        assert_eq!(named.id.as_deref(), Some("graf-zeppelin"));
+        for bad in ["", "0", "80,x", "80,90,a,b"] {
+            assert_eq!(parse(bad), None, "{bad}");
+        }
     }
 
     #[test]
