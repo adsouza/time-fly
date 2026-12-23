@@ -468,6 +468,9 @@ const DUG_CANAL_HALF_M: f32 = 12.0;
 // How far (m) past the end of a dug stretch the paint keeps off: over its bends' outer corners,
 // but short of its rounded ends, so that the painted canal runs into it.
 const DUG_CANAL_PAST_M: f32 = 10.0;
+// The widest pixel (m) that still sees a dug canal's own water: past it the ground's mesh is too
+// coarse for the bed, and the paint shows the canal wherever that ground hides its water.
+const DUG_CANAL_SEEN_M: f32 = 16.0;
 const CANAL_QUAY: vec3<f32> = vec3<f32>(0.30, 0.28, 0.25);
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
 // shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
@@ -2806,7 +2809,8 @@ fn paint(
     c = c * close.factor * (1.0 - close.shade);
     // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
     // canal's still water between its quays' stone edges, over the town's roofs and streets.
-    let marks = ground_marks(xz, footprint, beside_gorge_water(xz, DUG_CANAL_PAST_M));
+    let dug = footprint < DUG_CANAL_SEEN_M && beside_gorge_water(xz, DUG_CANAL_PAST_M);
+    let marks = ground_marks(xz, footprint, dug);
     let mark = marks.x * MARK_STRENGTH * (1.0 - snow);
     if mark > 0.0 {
         let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));

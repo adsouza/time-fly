@@ -539,7 +539,7 @@ pub struct Inputs {
     // Freeze the ground supplied by higher priority sources before adding OSM.
     prior: Option<Arc<SurveyGround>>,
     // A terminal and its deck can be projected in separate batches of a frame.
-    pier_levels: CellMap<u64, f32>,
+    pier_levels: CellMap<u64, Pier>,
 }
 
 #[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -998,17 +998,19 @@ impl Inputs {
         survey: &mut Survey,
     ) {
         let deck = row.form == 15;
-        let level = if deck {
+        let pier = if deck {
             let samples = outline.flat.iter().copied().chain(outline.centroids());
             let water = samples.map(|p| blended_water(&batch.source.grid, p.x, p.y));
             // No resolved water here. Leave dry lots and streets intact.
             let Some(level) = pier_level(water) else {
                 return;
             };
-            self.pier_levels.insert(row.id, level);
-            level
-        } else if let Some(&level) = self.pier_levels.get(&row.group) {
-            level
+            let stage = outline.area_m2() < STAGE_AREA_M2 && batch.in_canal_city(site.anchor);
+            let pier = Pier { level, stage };
+            self.pier_levels.insert(row.id, pier);
+            pier
+        } else if let Some(&pier) = self.pier_levels.get(&row.group) {
+            pier
         } else {
             return;
         };
@@ -1016,7 +1018,7 @@ impl Inputs {
             let face = t.map(|i| outline.flat[i]);
             Arc::make_mut(&mut survey.ground).insert(face);
             if deck {
-                let top = level + crate::quays::DECK_M;
+                let top = pier.level + pier.freeboard_m();
                 Arc::make_mut(&mut survey.decks).insert(face);
                 Arc::make_mut(&mut survey.pier_decks).insert_with(face, top);
             }
@@ -1028,9 +1030,43 @@ impl Inputs {
                 outline.triangles,
                 deck,
                 row.height,
-                level,
+                pier,
             );
             push_solid(survey, site.anchor, solid);
+        }
+    }
+}
+
+/// The largest (m²) mapped pier of a city of canals that is a boats' landing stage.
+const STAGE_AREA_M2: f64 = 600.;
+/// How high (m) a landing stage floats over the still water of a canal: a step up from a boat.
+const STAGE_FREEBOARD_M: f32 = 0.8;
+
+/// A mapped pier as it is drawn: the water's level (m) under it, and whether it is a wooden
+/// landing stage afloat on a canal (Venice's for its water buses and gondolas) or a quay's
+/// stone deck.
+#[derive(Clone, Copy, Debug)]
+struct Pier {
+    level: f32,
+    stage: bool,
+}
+
+impl Pier {
+    /// How far (m) its deck stands over the water.
+    fn freeboard_m(self) -> f32 {
+        if self.stage {
+            STAGE_FREEBOARD_M
+        } else {
+            crate::quays::DECK_M
+        }
+    }
+
+    /// The colours of its deck's sides and top.
+    fn colours(self) -> ([u8; 3], [u8; 3]) {
+        if self.stage {
+            ([74, 57, 41], [134, 109, 80])
+        } else {
+            ([84, 79, 73], [157, 149, 134])
         }
     }
 }
@@ -1090,6 +1126,14 @@ impl Outline {
             .map(|t| (self.flat[t[0]] + self.flat[t[1]] + self.flat[t[2]]) / 3.)
     }
 
+    fn area_m2(&self) -> f64 {
+        let twice = |t: &[usize; 3]| {
+            let [a, b, c] = t.map(|i| self.flat[i]);
+            (b - a).perp_dot(c - a).abs()
+        };
+        self.triangles.iter().map(twice).sum::<f64>() * 0.5
+    }
+
     fn on_landmark(&self, source: &SettlementSource) -> bool {
         source.works.overlaps_landmark(
             (self.min + self.max) * 0.5,
@@ -1100,6 +1144,12 @@ impl Outline {
 }
 
 impl<'a> Batch<'a> {
+    /// Whether `p` lies in a city of canals ([`timefly_core::settlement::city::venice`]).
+    fn in_canal_city(&self, p: DVec2) -> bool {
+        let (lat, lon) = geo_to_latlon(render_to_geo(self.basis.local_to_dir(p.x, p.y)));
+        timefly_core::settlement::city::venice::on_foot(lat, lon, self.year)
+    }
+
     fn new(source: &'a SettlementSource, key: SettlementTileKey, layer: Layer) -> Self {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
@@ -1465,9 +1515,10 @@ impl Solid {
         triangles: Vec<[usize; 3]>,
         deck: bool,
         height: f32,
-        level: f32,
+        pier: Pier,
     ) -> Self {
-        let freeboard = crate::quays::DECK_M;
+        let (level, freeboard) = (pier.level, pier.freeboard_m());
+        let (side, top) = pier.colours();
         let facade = (!deck).then_some((
             (id ^ (id >> 32)) as u32,
             timefly_core::settlement::layout::MATERIAL_MUD_BRICK.0,
@@ -1484,12 +1535,8 @@ impl Solid {
             roof_shape: 0,
             roof_rise: 0.,
             facade,
-            wall: if deck { [84, 79, 73] } else { [138, 134, 128] },
-            roof: if deck {
-                [157, 149, 134]
-            } else {
-                [128, 130, 126]
-            },
+            wall: if deck { side } else { [138, 134, 128] },
+            roof: if deck { top } else { [128, 130, 126] },
         }
     }
 
@@ -1860,6 +1907,13 @@ impl SolidDraw<'_> {
 mod tests {
     use super::*;
 
+    fn quay(level: f32) -> Pier {
+        Pier {
+            level,
+            stage: false,
+        }
+    }
+
     /// Each layer has its own directory, and roads are told apart from buildings.
     #[test]
     fn each_layer_reads_its_own_directory() {
@@ -1887,7 +1941,7 @@ mod tests {
             vec![[0, 1, 2], [0, 2, 3]],
             false,
             10.,
-            0.,
+            quay(0.),
         );
         solid.top = 10.;
         solid.foundation_m = 0.;
@@ -1927,7 +1981,7 @@ mod tests {
             vec![[0, 1, 2], [0, 2, 3]],
             false,
             10.,
-            0.,
+            quay(0.),
         );
         solid.foundation_m = 4.;
         solid.base = 4.;
@@ -1977,7 +2031,7 @@ mod tests {
                 [[a, b, b + 4], [a, b + 4, a + 4]]
             })
             .collect();
-        let solid = Solid::pier(1, rings.to_vec(), triangles, false, 10., 0.);
+        let solid = Solid::pier(1, rings.to_vec(), triangles, false, 10., quay(0.));
         let mut out = Vec::new();
         solid.draw(
             DVec2::ZERO,
@@ -2384,8 +2438,8 @@ mod tests {
     #[test]
     fn modern_deck_and_terminal_share_a_level_above_the_water() {
         for level in [0., 75., 176., -12.] {
-            let deck = Solid::pier(1, vec![], vec![], true, 0., level);
-            let terminal = Solid::pier(2, vec![], vec![], false, 12., level);
+            let deck = Solid::pier(1, vec![], vec![], true, 0., quay(level));
+            let terminal = Solid::pier(2, vec![], vec![], false, 12., quay(level));
             assert!(deck.foundation_m < level);
             assert!(deck.ground_m + deck.top > level + crate::reach::SHORE_HEIGHT_M);
             assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
@@ -2436,7 +2490,14 @@ mod tests {
                 DVec2::new(x1, z1),
                 DVec2::new(x0, z1),
             ];
-            let mut s = Solid::pier(1, vec![ring], vec![[0, 1, 2], [0, 2, 3]], false, 10., 10.);
+            let mut s = Solid::pier(
+                1,
+                vec![ring],
+                vec![[0, 1, 2], [0, 2, 3]],
+                false,
+                10.,
+                quay(10.),
+            );
             s.base = base;
             s.top = top;
             s.foundation_m = 10. + base;

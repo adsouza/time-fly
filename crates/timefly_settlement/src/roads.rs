@@ -407,7 +407,11 @@ impl Road {
             && self.width <= CALLE_FROM_M
             && self.points.first().is_some_and(on_foot))
         .then(|| Road {
-            width: self.width.min(CALLE_M),
+            width: if self.crossing == 1 {
+                self.width.clamp(PONTE_M, CALLE_M)
+            } else {
+                self.width.min(CALLE_M)
+            },
             surface: 2,
             path: STEPPED_PATH,
             ..self.clone()
@@ -534,6 +538,9 @@ impl Road {
 const STEPPED_PATH: u8 = 2;
 /// A calle's drawn width (m): most of Venice's are 2 to 4 m across.
 const CALLE_M: f64 = 3.0;
+/// The narrowest (m) a bridge of Venice is drawn: the survey gives most of its footways one
+/// guessed width of 1.5 m.
+const PONTE_M: f64 = 2.4;
 /// The widest (m) surveyed street of Venice drawn as one: the survey's 6 m pedestrian streets,
 /// not its roads.
 const CALLE_FROM_M: f64 = 6.5;
@@ -796,6 +803,125 @@ mod tests {
         let mestre = laid(45.4900, 12.2420, 1);
         assert!(!mestre.viaduct_levels.is_empty());
         assert!(deck(&mestre) > 8., "{}", deck(&mestre));
+    }
+
+    /// The steps of a little bridge of Venice stand at its foot, in short strips, and its
+    /// footway runs level along the quay up to them; elsewhere a footbridge has a long ramp.
+    /// (The one by the Rialto was a slab along the quay, 2026-12-23.)
+    #[test]
+    fn venices_bridges_have_steps_at_their_feet() {
+        let raised = |lat: f64, lon: f64| {
+            let source = crate::test_support::flat_source_at(lat, lon, 2.);
+            let way = |crossing: u8, width: f64, from: f64, to: f64| {
+                let at = |east: f64| [((lon + east) * 1e7) as i32, ((lat - 0.0005) * 1e7) as i32];
+                Road {
+                    id: 10,
+                    start: 2026.,
+                    end: 2027.,
+                    width,
+                    surface: 1,
+                    crossing,
+                    conjectural: 0,
+                    path: 1,
+                    points: vec![at(from), at(to)],
+                    freeway: None,
+                }
+            };
+            let bridge = way(1, 1.5, 0.0010, 0.0011);
+            let year = source.grid.spec.snapshot.date();
+            let width = bridge.calle(year).map(|r| r.width);
+            let mut survey = Survey::default();
+            let mut network = Network::default();
+            let key = SettlementTileKey { ix: 0, iz: 0 };
+            for road in [way(0, 3., 0.0002, 0.0010), bridge] {
+                road.project(&source, key, &mut survey, &mut network, false, None);
+            }
+            while network.pending() {
+                network.step(&source, key, &mut survey);
+            }
+            // How far west of the bridge (its foot 78.0 m east) the footway starts to climb.
+            let level = 2. + 0.3;
+            let west = survey
+                .chunks
+                .values()
+                .flat_map(|c| &c.freeways)
+                .flat_map(|s| s.corners)
+                .filter(|c| c.y > level)
+                .map(|c| c.x)
+                .fold(f32::MAX, f32::min);
+            (78.0 - west, width)
+        };
+        let (steps_m, width) = raised(45.4372, 12.3320);
+        assert!((2. ..6.).contains(&steps_m), "{steps_m} m of steps");
+        // The survey's guess of 1.5 m is too narrow for a bridge of the city.
+        assert_eq!(width, Some(PONTE_M));
+        let (ramp_m, width) = raised(45.4900, 12.2420);
+        assert!(ramp_m > 1.4 * steps_m, "{ramp_m} m of ramp");
+        assert_eq!(width, None);
+    }
+
+    /// The Accademia's bridge, mapped in three pieces, stays level from quay to quay over the dug
+    /// Grand Canal and its banks (it dipped to each bank, 2026-12-23).
+    #[test]
+    fn a_stepped_bridge_stays_level_over_a_dug_canal() {
+        use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
+        let (lat, lon) = (45.4372, 12.3320);
+        let mut source = crate::test_support::flat_source_at(lat, lon, 1.25);
+        // A canal 40 m wide that runs north and south, 58 to 98 m east of the middle.
+        let ends = [[78., -200.], [78., 200.]];
+        std::sync::Arc::get_mut(&mut source.grid)
+            .unwrap()
+            .inner
+            .ground_features_mut()
+            .extend([
+                GroundFeature {
+                    centre: [78., 0.],
+                    half_span_m: 200.,
+                    elevation_m: -3.,
+                    shape: GroundShape::Bed {
+                        yaw_rad: std::f32::consts::FRAC_PI_2,
+                        half_width_m: 16.,
+                        shoulder_m: 5.,
+                    },
+                },
+                GroundFeature::gorge_water(ends[0], ends[1], [0.; 2], 26.),
+            ]);
+        let mut survey = Survey::default();
+        let mut network = Network::default();
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        for [from, to] in [[50., 62.], [62., 92.], [92., 106.]] {
+            let at = |east: f64| {
+                let east = east / (111_195. * lat.to_radians().cos());
+                [((lon + east) * 1e7) as i32, ((lat - 0.0005) * 1e7) as i32]
+            };
+            let piece = Road {
+                id: 10,
+                start: 2026.,
+                end: 2027.,
+                width: 1.6,
+                surface: 1,
+                crossing: 1,
+                conjectural: 0,
+                path: 1,
+                points: vec![at(from), at(to)],
+                freeway: None,
+            };
+            piece.project(&source, key, &mut survey, &mut network, false, None);
+        }
+        while network.pending() {
+            network.step(&source, key, &mut survey);
+        }
+        let heights: Vec<f32> = survey
+            .chunks
+            .values()
+            .flat_map(|c| &c.freeways)
+            .flat_map(|s| s.corners)
+            .map(|c| c.y)
+            .collect();
+        assert!(heights.len() > 40, "{} corners", heights.len());
+        for y in heights {
+            assert!((y - 3.45).abs() < 0.15, "{y}");
+        }
     }
 
     #[test]
