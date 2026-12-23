@@ -295,6 +295,10 @@ pub struct ShipAssets {
     pub foam: Handle<StandardMaterial>,
 }
 
+/// How much more light than the shade floor's the bare wood of a boat keeps, turned from the sun:
+/// it is so dark that at the floor alone a hull was a black shape without a plank to see.
+const WOOD_SHADE_LIFT: f32 = 2.5;
+
 /// A two-sided material in `paint` with the shade floor, transmissive for a sail, and on wood
 /// with its grain and relief.
 fn kit_material(paint: &kits::Paint, sail: bool, wood: Option<&WoodImages>) -> StandardMaterial {
@@ -303,6 +307,10 @@ fn kit_material(paint: &kits::Paint, sail: bool, wood: Option<&WoodImages>) -> S
     // The wood's shades are halved in their texture.
     let scale = if shade.is_some() { DETAIL_SCALE } else { 1.0 };
     let colour = Color::from(Color::srgb(r, g, b).to_linear() * scale);
+    let wood_lift = match paint.wood {
+        Some(kits::Coat::Clear) => WOOD_SHADE_LIFT,
+        _ => 1.0,
+    };
     StandardMaterial {
         base_color: colour,
         base_color_texture: shade.clone(),
@@ -314,7 +322,7 @@ fn kit_material(paint: &kits::Paint, sail: bool, wood: Option<&WoodImages>) -> S
         emissive: if paint.luminous {
             LinearRgba::new(1.1, 0.62, 0.18, 0.0)
         } else {
-            shade_floor_emissive(colour)
+            shade_floor_emissive(colour) * wood_lift
         },
         // Thin cloth: lit through from the sunny side, so its shaded face isn't black.
         diffuse_transmission: if sail { SAIL_TRANSMISSION } else { 0.0 },
