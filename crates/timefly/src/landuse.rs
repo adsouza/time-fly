@@ -18,19 +18,19 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use bevy::asset::io::Reader;
-use bevy::asset::{AssetLoader, LoadContext, LoadState};
+use bevy::asset::{AssetLoader, LoadContext};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use serde::Deserialize;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::landuse::{LandUseSteps, is_landuse_grid};
 
-use crate::asset_retry::{AssetRetry, retryable_manifest_error};
+use crate::asset_retry::{AssetRetry, LoadStep, load_step, retryable_manifest_error};
 use crate::clock::LoadClock;
 use crate::data::{GlobeData, describe_load_error};
 use crate::grid_load::{GridLoad, admit};
+use crate::region::RegionSystems;
 use crate::region::frames::{CpuGrid, CpuGridSettings};
-use crate::region::{LOAD_TIMEOUT_S, RegionSystems, load_timed_out};
 
 /// The land-use manifest, relative to the asset root.
 pub const LANDUSE_MANIFEST_PATH: &str = "landuse/manifest.json";
@@ -391,7 +391,7 @@ enum StepPoll {
 }
 
 /// Starts the manifest's load once the globe data is ready and takes it in. A failure or a
-/// timeout ([`LOAD_TIMEOUT_S`]) logs one warning.
+/// timeout ([`crate::grid_load::LOAD_TIMEOUT_S`]) logs one warning.
 pub fn poll_landuse_manifest(
     mut landuse: ResMut<LandUse>,
     server: Res<AssetServer>,
@@ -410,33 +410,37 @@ pub fn poll_landuse_manifest(
                 started_s: now_s,
             };
         }
-        ManifestState::Loading { handle, started_s } => match server.load_state(handle) {
-            LoadState::Loaded => match manifests.remove(handle) {
-                Some(manifest) => {
-                    info!(steps = manifest.steps.len(), "land-use manifest loaded");
-                    landuse.steps = manifest.empty_steps();
-                    landuse.recent.clear();
-                    landuse.state = ManifestState::Ready(Arc::new(manifest));
+        ManifestState::Loading { handle, started_s } => {
+            match load_step(&server, handle, *started_s, now_s, None) {
+                LoadStep::Loaded => match manifests.remove(handle) {
+                    Some(manifest) => {
+                        info!(steps = manifest.steps.len(), "land-use manifest loaded");
+                        landuse.steps = manifest.empty_steps();
+                        landuse.recent.clear();
+                        landuse.state = ManifestState::Ready(Arc::new(manifest));
+                    }
+                    None => {
+                        landuse.failed_manifest("the manifest vanished after loading", true, now_s)
+                    }
+                },
+                LoadStep::Failed(e) => {
+                    let why = describe_load_error(LANDUSE_MANIFEST_PATH, &e);
+                    landuse.failed_manifest(
+                        why.trim_end(),
+                        retryable_manifest_error(&e, |cause| {
+                            matches!(cause, LandUseManifestLoadError::Io(_))
+                        }),
+                        now_s,
+                    );
                 }
-                None => landuse.failed_manifest("the manifest vanished after loading", true, now_s),
-            },
-            LoadState::Failed(e) => {
-                let why = describe_load_error(LANDUSE_MANIFEST_PATH, &e);
-                landuse.failed_manifest(
-                    why.trim_end(),
-                    retryable_manifest_error(&e, |cause| {
-                        matches!(cause, LandUseManifestLoadError::Io(_))
-                    }),
+                LoadStep::TimedOut(limit_s) => landuse.failed_manifest(
+                    &format!("the load timed out after {limit_s:.0} s"),
+                    true,
                     now_s,
-                );
+                ),
+                LoadStep::Waiting => {}
             }
-            _ if load_timed_out(*started_s, now_s, None) => landuse.failed_manifest(
-                &format!("the load timed out after {LOAD_TIMEOUT_S:.0} s"),
-                true,
-                now_s,
-            ),
-            _ => {}
-        },
+        }
         _ => {}
     }
 }

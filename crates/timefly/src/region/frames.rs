@@ -8,7 +8,6 @@
 
 use std::sync::Arc;
 
-use bevy::asset::LoadState;
 use bevy::prelude::*;
 
 use timefly_core::formats::Grid;
@@ -17,12 +16,13 @@ use timefly_core::region::coarse::frames_needed;
 use timefly_core::sha256::sha256_hex;
 use timefly_core::surface::Timeline;
 
+use crate::asset_retry::{LoadStep, WaitedLoad};
 use crate::data::{GlobeData, describe_load_error};
 pub(crate) use crate::grid_load::take_grid;
 pub use crate::grid_load::{
     CpuGrid, CpuGridError, CpuGridLoader, CpuGridSettings, decode_cpu_grid,
 };
-use crate::grid_load::{LOAD_TIMEOUT_S, load_timed_out};
+use crate::grid_load::{LOAD_TIMEOUT_S, classify_grid_load_error};
 
 /// Why loading a required timeline frame stopped the job.
 #[derive(Debug, Clone, thiserror::Error)]
@@ -144,7 +144,7 @@ struct PendingFrame {
     slot: u32,
     frames: Vec<usize>,
     handle: Handle<CpuGrid>,
-    started_s: f64,
+    load: WaitedLoad,
 }
 
 /// The globe frames one snapshot's coarse field reads, from the [`FrameCache`] or loaded as
@@ -187,7 +187,7 @@ impl FrameLoads {
                     slot,
                     handle: server.load::<CpuGrid>(globe.frame_path(served[0]).clone()),
                     frames: served,
-                    started_s: now_s,
+                    load: WaitedLoad::new(now_s, None),
                 }),
             }
         }
@@ -217,9 +217,10 @@ impl FrameLoads {
     ) -> Option<Result<Vec<Option<Arc<Grid>>>, FrameLoadError>> {
         let mut failure = None;
         let (slots, frames) = (&self.slots, &mut self.frames);
-        self.pending.retain(|p| {
+        self.pending.retain_mut(|p| {
+            let served = &p.frames;
             let mut keep = |grid: Arc<Grid>| {
-                for &f in &p.frames {
+                for &f in served {
                     frames[f] = Some(grid.clone());
                 }
                 false
@@ -228,8 +229,20 @@ impl FrameLoads {
             if let Some(grid) = cache.peek(p.slot) {
                 return keep(grid);
             }
-            match server.load_state(&p.handle) {
-                LoadState::Loaded => match take_grid(grids, &p.handle) {
+            let path = server.get_path(&p.handle).map(|p| p.into_owned());
+            let name = || path.as_ref().map_or_else(|| "?".into(), |p| p.to_string());
+            let step = p.load.step(
+                server,
+                &mut p.handle,
+                now_s,
+                |e| classify_grid_load_error(e).retryable,
+                || {
+                    path.clone()
+                        .map_or_else(Handle::default, |p| server.load(p))
+                },
+            );
+            match step {
+                LoadStep::Loaded => match take_grid(grids, &p.handle) {
                     Some(grid) => {
                         cache.insert(p.slot, grid.clone(), slots);
                         keep(grid)
@@ -239,24 +252,22 @@ impl FrameLoads {
                         false
                     }
                 },
-                LoadState::Failed(e) => {
-                    let path = server.get_path(&p.handle).map(|p| p.to_string());
+                LoadStep::Failed(e) => {
                     failure = Some(FrameLoadError::Asset {
                         frame: p.frames[0],
-                        path: path.unwrap_or_else(|| "?".into()),
+                        path: name(),
                         source: e,
                     });
                     false
                 }
-                _ if load_timed_out(p.started_s, now_s, None) => {
-                    let path = server.get_path(&p.handle).map(|p| p.to_string());
+                LoadStep::TimedOut(_) => {
                     failure = Some(FrameLoadError::TimedOut {
                         frame: p.frames[0],
-                        path: path.unwrap_or_else(|| "?".into()),
+                        path: name(),
                     });
                     false
                 }
-                _ => true,
+                LoadStep::Waiting => true,
             }
         });
         if let Some(why) = failure {

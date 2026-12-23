@@ -15,6 +15,7 @@ use timefly_core::{
 
 use super::{EARTH_RADIUS_KM, GlobeExaggeration, RECENT_LAYER};
 use crate::application::position::{FlyPlace, Place, ShotWorld};
+use crate::asset_retry::LateLoads;
 use crate::region::tiles::TileCache;
 use crate::scene::GlobeCamera;
 use crate::scene::fonts::map_font;
@@ -189,6 +190,7 @@ impl Plugin for PoliticalMapPlugin {
                 PostUpdate,
                 (
                     request_map,
+                    retry_map,
                     update_flight_caption.in_set(PoliticalCaptionUpdate),
                     build_lines,
                     position_labels,
@@ -235,6 +237,19 @@ fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<P
     if p.world == ShotWorld::Globe && map.globe.is_none() {
         map.globe = Some(server.load(map_path("globe.opg")));
     }
+}
+
+/// Asks again for a survey that failed for a passing reason: without it the borders and names stay
+/// off, and nothing else waits for it.
+fn retry_map(
+    map: Res<PoliticalMap>,
+    server: Res<AssetServer>,
+    time: Res<Time<Real>>,
+    mut late: Local<LateLoads>,
+) {
+    let now_s = time.elapsed_secs_f64();
+    late.retry(&server, map.tile.iter().map(|(_, tile)| tile), now_s);
+    late.retry(&server, map.globe.iter(), now_s);
 }
 
 #[derive(Resource, Default)]

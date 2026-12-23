@@ -422,6 +422,12 @@ FILE_WRITE = re.compile(
 )
 
 
+# One rule says how long an asset load may take, which failures pass and when the file is asked for
+# again. The globe's own data drives a state machine under it, and the data check runs by hand.
+LOAD_FAILURE = re.compile(r"\bLoadState::Failed\s*\(")
+LOAD_RULE = ("asset_retry.rs", "data.rs", "check_data.rs")
+
+
 def enclosing_fn_is_instrumented(source, offset):
     """Whether the fn whose body holds `offset` carries an `#[instrument]` attribute."""
     fns = list(re.finditer(r"\bfn\s+\w+", source[:offset]))
@@ -916,6 +922,13 @@ def violations(
             ):
                 for found in sorted(set(LOUD_LOG.findall(source))):
                     yield f"{relative} logs by hand ({found}); send a domain event with its own logger"
+            if (
+                crate == app_root
+                and not path.stem.endswith("_tests")
+                and relative.as_posix() not in LOAD_RULE
+                and LOAD_FAILURE.search(source)
+            ):
+                yield f"{relative} reads a load's failure itself; use asset_retry (load_step, WaitedLoad, LateLoads)"
             if crate == app_root and module in PRESENTATION and not path.stem.endswith("_tests"):
                 if FLY_WRITE_MODEL.search(source):
                     yield f"{relative} reads FlyState; read the fly through application::flight::FlyEye"
@@ -1269,7 +1282,7 @@ def check_negative_examples():
         )
         (app / "src/terrain/events.rs").write_text("fn log(e: &E) { info!(\"logged\"); }")
         (app / "src/sky.rs").write_text(
-            "fn glow(fly: Res<FlyState>) {} #[cfg(test)] mod tests { fn t(f: FlyState) {} }"
+            "fn glow(fly: Res<FlyState>) {} fn lost(s: LoadState) { if let LoadState::Failed(e) = s {} } #[cfg(test)] mod tests { fn t(f: FlyState) {} }"
         )
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
@@ -1362,6 +1375,7 @@ def check_negative_examples():
             "presentation modules airports and art import each other; move what they share into scene",
             "scene imports ships; the shared module imports no feature (move the piece into it)",
             "sky.rs reads FlyState; read the fly through application::flight::FlyEye",
+            "sky.rs reads a load's failure itself; use asset_retry (load_step, WaitedLoad, LateLoads)",
             "terrain/patches.rs logs by hand (bevy::log::warn!); send a domain event with its own logger",
             "settlement/sites.rs reaches into city::fabric; use the names settlement::city re-exports",
             "landmarks/towers.rs: `Map<String, Value>` reads landmark params untyped; build from the core's Params",

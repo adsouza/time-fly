@@ -69,6 +69,7 @@ impl Plugin for LandmarksPlugin {
             .init_asset_loader::<wall_scene::WallLoader>()
             .init_asset_loader::<paintings::FrescoLoader>()
             .add_systems(Startup, wall_scene::load_wall)
+            .add_systems(Update, (wall_scene::retry_wall, paintings::retry_pictures))
             .add_systems(
                 Update,
                 (
