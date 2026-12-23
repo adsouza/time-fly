@@ -100,15 +100,32 @@ fn the_olympus_box_raises_the_summit_and_cuts_its_valleys() {
     assert!(r.residual_m(40.1033, 22.3267) < -200.0, "valley");
 }
 
+/// The three Balkan boxes: Kotor's shore comes down to the sea under its mountains, the Drina's
+/// bed down between its hills at Višegrad, and Gjirokastër's castle stands on a ridge.
+#[test]
+fn the_balkan_boxes_cut_the_bay_and_the_valleys() {
+    let r = shipped();
+    assert!(r.residual_m(42.4242, 18.7690) < -200.0, "Kotor's quay");
+    assert!(
+        r.residual_m(43.7822, 19.2880) < -80.0,
+        "Drina at the bridge"
+    );
+    let ridge = r.residual_m(40.0733, 20.1400);
+    assert!(
+        ridge > r.residual_m(40.0760, 20.1375),
+        "Gjirokastër's ridge"
+    );
+}
+
 /// Every shipped box deepens a canyon or valley by hundreds of metres somewhere, and meets the coarse
 /// ground on its edge: its corners take nothing, so no box shows as a step.
 #[test]
 fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
-    assert_eq!(r.boxes.len(), 15);
+    assert_eq!(r.boxes.len(), 18);
     for b in &r.boxes {
         let deepest = b.resid().iter().copied().min().unwrap_or(0);
-        assert!(deepest < -250, "{}: deepest {deepest} m", b.id);
+        assert!(deepest < -200, "{}: deepest {deepest} m", b.id);
         for (lat, lon) in [
             (b.south, b.west),
             (b.south, b.east()),

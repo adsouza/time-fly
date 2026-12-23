@@ -98,7 +98,8 @@ use std::sync::LazyLock;
 /// Old Arabia: 1547–1557.
 /// The Gulf and Oman: 1558–1569.
 /// Towns of the Maghreb: 1570–1581.
-pub const MAX_RANK: u32 = 1581;
+/// Ottoman towns and the Balkans: 1582–1593.
+pub const MAX_RANK: u32 = 1593;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

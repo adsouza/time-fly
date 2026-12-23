@@ -249,8 +249,9 @@ const CANYONS: [(&str, &str); 14] = [
     ("canyonlands", "Canyonlands"),
 ];
 
-/// The boxes of [`fine_relief`] that sharpen a mountain, whose gorges are no canyon to count.
-const MOUNTAINS: [&str; 1] = ["mount-olympus"];
+/// The boxes of [`fine_relief`] that sharpen a mountain, a bay or the hills round a town, which are
+/// no canyon to count.
+const MOUNTAINS: [&str; 4] = ["mount-olympus", "bay-of-kotor", "visegrad", "gjirokastra"];
 
 /// `family/variant`, the variant in lower case.
 fn variant_id(family: &str, variant: impl std::fmt::Debug) -> String {
