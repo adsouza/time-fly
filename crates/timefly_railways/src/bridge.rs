@@ -538,7 +538,7 @@ mod tests {
                     },
                     beds,
                 ) {
-                    mesh.urban_support(&support, support.arch);
+                    mesh.urban_support(&support, support.arch, Default::default());
                 }
                 mesh.positions
             };
@@ -567,7 +567,7 @@ mod tests {
                 },
                 &urban::Beds::default(),
             ) {
-                mesh.urban_support(&support, support.arch);
+                mesh.urban_support(&support, support.arch, Default::default());
             }
             assert!(
                 mesh.positions

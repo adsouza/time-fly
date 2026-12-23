@@ -59,6 +59,12 @@ impl Group {
         self.supports.len()
     }
 
+    /// A point of the drawn railway in the roads' region frame, before curvature.
+    fn in_region(&self, p: Vec3) -> Vec3 {
+        let drop = curvature_drop_m(p.xz().length() as f64) as f32;
+        Vec3::new(self.center.x + p.x, p.y + drop, self.center.y + p.z)
+    }
+
     pub fn mesh(&self, road_faces: &[&[[Vec3; 4]]]) -> Option<Mesh> {
         let mut mesh = Structure::default();
         for support in &self.supports {
@@ -66,10 +72,9 @@ impl Group {
             let clear = |top: Vec3, rise: f32| {
                 // Compare in the roads' region frame, with the same vertical
                 // reach as the track check, including the space for vehicles.
-                let p = self.center + top.xz();
-                let y = top.y + curvature_drop_m(top.xz().length() as f64) as f32;
+                let Vec3 { x, y, z } = self.in_region(top);
                 let [low, high] = urban::clearance_heights(y, rise);
-                let center = Vec3::new(p.x, (low + high) * 0.5, p.y);
+                let center = Vec3::new(x, (low + high) * 0.5, z);
                 let half = Vec3::new(span.footprint(), (high - low) * 0.5, span.footprint());
                 !road_faces.iter().any(|faces| {
                     faces.iter().any(|face| {
@@ -82,7 +87,9 @@ impl Group {
                 })
             };
             if clear(span.a, span.rise[0]) {
-                mesh.urban_support(support, support.arch && clear(span.b, span.rise[1]));
+                let foot = span.foot(self.in_region(span.a), span.rise[0], road_faces);
+                let arch = support.arch && clear(span.b, span.rise[1]);
+                mesh.urban_support(support, arch, foot);
             }
         }
         mesh.mesh()
