@@ -7,8 +7,10 @@ use crate::sculpt::{carve, melt};
 
 const HALF: Vec2 = Vec2::new(204., 104.);
 const TOP: f32 = 182.;
-const ROCK: Colour = [168, 166, 154];
-const SHADOW: Colour = [122, 122, 112];
+const ROCK: Colour = [116, 128, 88];
+const SHADOW: Colour = [98, 108, 80];
+/// The forest floor, which hangs on wherever the rock is not sheer.
+const FOREST: Colour = [86, 106, 54];
 const DEEP: Colour = [88, 90, 82];
 const FLOWSTONE: Colour = [198, 184, 152];
 /// Where the roof fell in, and how wide the hole is.
@@ -70,14 +72,14 @@ pub(super) fn cavern(s: &mut Site) {
         Lod::Mid => 8.,
         Lod::Far => 15.,
     };
-    s.ground(TURF, HALF);
+    s.ground(FOREST, HALF);
     let (lo, hi) = (point(-HALF, -4.), point(HALF, TOP));
     s.rock_skin(
         rock,
         [lo, hi],
         cell,
         [DEEP, SHADOW, ROCK],
-        Some((90., TURF)),
+        Some((60., FOREST)),
     );
     s.solid_rock(Vec2::new(200., 100.), TOP, 5., rock);
     // The river, in short straight reaches.
@@ -164,19 +166,19 @@ fn wood(s: &mut Site) {
         s.tree(p, lo, 14. + 15. * spread(i * 3 + 1));
     }
     let mut trees = Vec::new();
-    for i in 0..230 {
+    for i in 0..380 {
         let p = Vec2::new(
-            370. * (spread(i * 11 + 4) - 0.5),
-            176. * (spread(i * 23 + 9) - 0.5),
+            388. * (spread(i * 11 + 4) - 0.5),
+            192. * (spread(i * 23 + 9) - 0.5),
         );
         if p.distance(HOLE) < RIM + 9. {
             continue;
         }
-        if let Some(y) = roof(p).filter(|&y| y > 60.) {
+        if let Some(y) = roof(p).filter(|&y| y > 24.) {
             trees.push((p, y - 0.8, 9. + 7. * spread(i)));
         }
     }
-    s.scrub(&trees, s.steps(trees.len(), 90, 40));
+    s.scrub(&trees, s.steps(trees.len(), 130, 60));
 }
 
 /// Tents on the sand, where people have slept since 2013.

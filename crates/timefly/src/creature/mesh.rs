@@ -22,7 +22,8 @@ use bevy::prelude::*;
 use bevy::render::render_resource::VertexFormat;
 
 /// Per-vertex part: `0` on the body, `1` on a fore wing, `2` on a hind wing (the shader flaps
-/// only the wings, and lags the hind pair behind the fore pair).
+/// only the wings, and lags the hind pair behind the fore pair); on the nymph `3`, `4` and `5` on
+/// its fore, middle and hind legs and `6` on its abdomen (`super::nymph`).
 pub const ATTRIBUTE_WING: MeshVertexAttribute =
     MeshVertexAttribute::new("TimeflyWing", 0x7f1e_0a01, VertexFormat::Float32);
 
@@ -162,6 +163,11 @@ impl Part {
     /// How many vertices it has.
     pub(super) fn len(&self) -> u32 {
         self.positions.len() as u32
+    }
+
+    /// Marks every vertex from `first` on as the `part` that moves ([`ATTRIBUTE_WING`]).
+    pub(super) fn moves(&mut self, first: u32, part: f32) {
+        self.wing[first as usize..].fill(part);
     }
 
     /// Adds a body vertex.

@@ -1140,6 +1140,1042 @@
           "grow_from_start": true
         }
       ]
+    },
+    {
+      "city": "Adelaide",
+      "country": "Australia",
+      "why": "Surveyed as the colony's capital at the end of 1836, on Kaurna land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Adelaide",
+      "phases": [
+        {
+          "years": [
+            1836,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Ballarat",
+      "country": "Australia",
+      "why": "A gold-rush town of 1851, on Wadawurrung land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Ballarat",
+      "phases": [
+        {
+          "years": [
+            1851,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Bendigo",
+      "country": "Australia",
+      "why": "A gold-rush town of 1851, on Dja Dja Wurrung land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Bendigo",
+      "phases": [
+        {
+          "years": [
+            1851,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Brisbane",
+      "country": "Australia",
+      "why": "The penal settlement moved from Redcliffe to the river in 1825, on Turrbal and Jagera land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/History_of_Brisbane",
+      "phases": [
+        {
+          "years": [
+            1825,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Christchurch",
+      "country": "New Zealand",
+      "why": "The Canterbury settlers landed in December 1850, on Ngāi Tahu land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Christchurch",
+      "phases": [
+        {
+          "years": [
+            1850,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Dunedin",
+      "country": "New Zealand",
+      "why": "The Otago settlers landed in 1848, on Kāi Tahu land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Dunedin",
+      "phases": [
+        {
+          "years": [
+            1848,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "La Plata",
+      "country": "Argentina",
+      "why": "Founded as the new provincial capital in 1882. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/La_Plata",
+      "phases": [
+        {
+          "years": [
+            1882,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Teresina",
+      "country": "Brazil",
+      "why": "Founded as the new provincial capital in 1852. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Teresina",
+      "phases": [
+        {
+          "years": [
+            1852,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Manaus",
+      "country": "Brazil",
+      "why": "The fort at the Rio Negro's mouth was a village of the mission peoples until it became a city in 1848. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Manaus",
+      "phases": [
+        {
+          "years": [
+            1848,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Belo Horizonte",
+      "country": "Brazil",
+      "why": "Opened as the planned state capital in December 1897. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Belo_Horizonte",
+      "phases": [
+        {
+          "years": [
+            1897,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "London",
+      "country": "Canada",
+      "why": "Founded as the district town in 1826. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/London,_Ontario",
+      "phases": [
+        {
+          "years": [
+            1826,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Ottawa",
+      "country": "Canada",
+      "why": "Founded as Bytown, the Rideau Canal's northern end, in 1826. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Ottawa",
+      "phases": [
+        {
+          "years": [
+            1826,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Winnipeg",
+      "country": "Canada",
+      "why": "The first shop at Portage and Main opened in 1862, beside Upper Fort Garry. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Winnipeg",
+      "phases": [
+        {
+          "years": [
+            1862,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Hong Kong",
+      "country": "China",
+      "why": "Victoria was laid out after the British landing in 1841. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Victoria,_Hong_Kong",
+      "phases": [
+        {
+          "years": [
+            1841,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Port Said",
+      "country": "Egypt",
+      "why": "Founded in April 1859 for the Suez Canal's works. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Port_Said",
+      "phases": [
+        {
+          "years": [
+            1859,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Addis Ababa",
+      "country": "Ethiopia",
+      "why": "Founded by Taytu Betul and Menelik II in 1886. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Addis_Ababa",
+      "phases": [
+        {
+          "years": [
+            1886,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Bremerhaven",
+      "country": "Germany",
+      "why": "Bremen bought the site for its new harbour in 1827. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Bremerhaven",
+      "phases": [
+        {
+          "years": [
+            1827,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Ludwigshafen",
+      "country": "Germany",
+      "why": "The port got its name in 1843; before it stood only Mannheim's bridgehead. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Ludwigshafen",
+      "phases": [
+        {
+          "years": [
+            1843,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Yokohama",
+      "country": "Japan",
+      "why": "A fishing village until the treaty port opened in 1859. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Yokohama",
+      "phases": [
+        {
+          "years": [
+            1859,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Sapporo",
+      "country": "Japan",
+      "why": "The Colonization Commission laid out the city from 1869, on Ainu land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Sapporo",
+      "phases": [
+        {
+          "years": [
+            1869,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Kure",
+      "country": "Japan",
+      "why": "A group of villages until the naval district opened in 1889. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Kure,_Hiroshima",
+      "phases": [
+        {
+          "years": [
+            1889,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Sasebo",
+      "country": "Japan",
+      "why": "A fishing village until the naval district opened in 1889. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Sasebo,_Nagasaki",
+      "phases": [
+        {
+          "years": [
+            1889,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Kuala Lumpur",
+      "country": "Malaysia",
+      "why": "Tin miners settled the rivers' meeting in 1857. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Kuala_Lumpur",
+      "phases": [
+        {
+          "years": [
+            1857,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Akyab",
+      "country": "Myanmar",
+      "why": "A fishing village until it became the British capital of Arakan in 1826. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Sittwe",
+      "phases": [
+        {
+          "years": [
+            1826,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Mandalay",
+      "country": "Myanmar",
+      "why": "Founded as Mindon's royal capital in 1857. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Mandalay",
+      "phases": [
+        {
+          "years": [
+            1857,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Abeokuta",
+      "country": "Nigeria",
+      "why": "Founded by Egba refugees in 1830. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Abeokuta",
+      "phases": [
+        {
+          "years": [
+            1830,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Blagoveshchensk",
+      "country": "Russian Federation",
+      "why": "Founded as a Russian military post in 1856. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Blagoveshchensk",
+      "phases": [
+        {
+          "years": [
+            1856,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Novosibirsk",
+      "country": "Russian Federation",
+      "why": "Founded in 1893 at the railway's crossing of the Ob. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Novosibirsk",
+      "phases": [
+        {
+          "years": [
+            1893,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Magnitogorsk",
+      "country": "Russian Federation",
+      "why": "A small stanitsa until the steelworks' city was begun in 1929. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Magnitogorsk",
+      "phases": [
+        {
+          "years": [
+            1929,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Durban",
+      "country": "South Africa",
+      "why": "The traders at Port Natal laid out the town in 1835. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Durban",
+      "phases": [
+        {
+          "years": [
+            1835,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Khartoum",
+      "country": "Sudan",
+      "why": "Founded as an Egyptian camp in 1821. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Khartoum",
+      "phases": [
+        {
+          "years": [
+            1821,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Middlesbrough",
+      "country": "United Kingdom",
+      "why": "A farm until the railway's coal port was laid out in 1830. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Middlesbrough",
+      "phases": [
+        {
+          "years": [
+            1830,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Crewe",
+      "country": "United Kingdom",
+      "why": "A hamlet until the railway chose it for its works in 1840. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Crewe",
+      "phases": [
+        {
+          "years": [
+            1840,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Aldershot",
+      "country": "United Kingdom",
+      "why": "A village until the army camp of 1854. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Aldershot",
+      "phases": [
+        {
+          "years": [
+            1854,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Akron",
+      "country": "United States of America",
+      "why": "Laid out in 1825 at the canal's summit. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Akron,_Ohio",
+      "phases": [
+        {
+          "years": [
+            1825,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Altoona",
+      "country": "United States of America",
+      "why": "Founded by the Pennsylvania Railroad in 1849. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Altoona,_Pennsylvania",
+      "phases": [
+        {
+          "years": [
+            1849,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Atlanta",
+      "country": "United States of America",
+      "why": "Founded as the railway's Terminus in 1837. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Atlanta",
+      "phases": [
+        {
+          "years": [
+            1837,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Auburn",
+      "country": "United States of America",
+      "why": "Settled in 1836, after the Muscogee were forced from the land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Auburn,_Alabama",
+      "phases": [
+        {
+          "years": [
+            1836,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Bay City",
+      "country": "United States of America",
+      "why": "Lower Saginaw was laid out in 1837. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Bay_City,_Michigan",
+      "phases": [
+        {
+          "years": [
+            1837,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Birmingham",
+      "country": "United States of America",
+      "why": "Founded in 1871 where two railways crossed. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Birmingham,_Alabama",
+      "phases": [
+        {
+          "years": [
+            1871,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Chattanooga",
+      "country": "United States of America",
+      "why": "Ross's Landing was a Cherokee trading post until the removal of 1838. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Chattanooga,_Tennessee",
+      "phases": [
+        {
+          "years": [
+            1838,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Davenport",
+      "country": "United States of America",
+      "why": "Laid out in 1836. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Davenport,_Iowa",
+      "phases": [
+        {
+          "years": [
+            1836,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Des Moines",
+      "country": "United States of America",
+      "why": "Fort Des Moines was built in 1843. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Des_Moines,_Iowa",
+      "phases": [
+        {
+          "years": [
+            1843,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Dubuque",
+      "country": "United States of America",
+      "why": "Opened to settlers in 1833. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Dubuque,_Iowa",
+      "phases": [
+        {
+          "years": [
+            1833,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Duluth",
+      "country": "United States of America",
+      "why": "Laid out in 1856. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Duluth,_Minnesota",
+      "phases": [
+        {
+          "years": [
+            1856,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Fort Wayne",
+      "country": "United States of America",
+      "why": "The town was laid out beside the old fort in 1823. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Fort_Wayne,_Indiana",
+      "phases": [
+        {
+          "years": [
+            1823,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Galveston",
+      "country": "United States of America",
+      "why": "The Galveston City Company laid out the town in 1838. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Galveston,_Texas",
+      "phases": [
+        {
+          "years": [
+            1838,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Grand Rapids",
+      "country": "United States of America",
+      "why": "Louis Campau's trading post of 1826 grew into the town, beside the Odawa village. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Grand_Rapids,_Michigan",
+      "phases": [
+        {
+          "years": [
+            1826,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Holyoke",
+      "country": "United States of America",
+      "why": "A planned mill town, incorporated in 1850. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Holyoke,_Massachusetts",
+      "phases": [
+        {
+          "years": [
+            1850,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Houston",
+      "country": "United States of America",
+      "why": "Founded by the Allen brothers in 1836. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Houston",
+      "phases": [
+        {
+          "years": [
+            1836,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Indianapolis",
+      "country": "United States of America",
+      "why": "Laid out as the state capital in 1821. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Indianapolis",
+      "phases": [
+        {
+          "years": [
+            1821,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Kansas City",
+      "country": "United States of America",
+      "why": "The Town of Kansas company bought the landing in 1838. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Kansas_City,_Missouri",
+      "phases": [
+        {
+          "years": [
+            1838,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Lawrence",
+      "country": "United States of America",
+      "why": "A planned mill town, begun in 1845. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Lawrence,_Massachusetts",
+      "phases": [
+        {
+          "years": [
+            1845,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Little Rock",
+      "country": "United States of America",
+      "why": "The territory's capital moved here in 1821. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Little_Rock,_Arkansas",
+      "phases": [
+        {
+          "years": [
+            1821,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Lowell",
+      "country": "United States of America",
+      "why": "The Merrimack mills were begun among farms in 1822. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Lowell,_Massachusetts",
+      "phases": [
+        {
+          "years": [
+            1822,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Milwaukee",
+      "country": "United States of America",
+      "why": "Laid out from 1835, on Potawatomi land. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Milwaukee",
+      "phases": [
+        {
+          "years": [
+            1835,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Rockford",
+      "country": "United States of America",
+      "why": "Settled in 1834. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Rockford,_Illinois",
+      "phases": [
+        {
+          "years": [
+            1834,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Saginaw",
+      "country": "United States of America",
+      "why": "The town was laid out in 1836, after the army left its fort. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Saginaw,_Michigan",
+      "phases": [
+        {
+          "years": [
+            1836,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Salt Lake City",
+      "country": "United States of America",
+      "why": "Founded by the Latter-day Saints in July 1847. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Salt_Lake_City",
+      "phases": [
+        {
+          "years": [
+            1847,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Scranton",
+      "country": "United States of America",
+      "why": "A hamlet until the ironworks of 1840. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Scranton,_Pennsylvania",
+      "phases": [
+        {
+          "years": [
+            1840,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "South Bend",
+      "country": "United States of America",
+      "why": "Laid out in 1831 beside the fur post. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/South_Bend,_Indiana",
+      "phases": [
+        {
+          "years": [
+            1831,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Toledo",
+      "country": "United States of America",
+      "why": "Two rival towns merged as Toledo in 1833. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Toledo,_Ohio",
+      "phases": [
+        {
+          "years": [
+            1833,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Tel Aviv",
+      "country": "Israel",
+      "why": "Founded on the sand north of Jaffa in 1909. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Tel_Aviv",
+      "phases": [
+        {
+          "years": [
+            1909,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Daqing",
+      "country": "China",
+      "why": "Built after oil was struck here in 1959. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Daqing",
+      "phases": [
+        {
+          "years": [
+            1959,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Shijiazhuang",
+      "country": "China",
+      "why": "A village until the railway of 1902. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Shijiazhuang",
+      "phases": [
+        {
+          "years": [
+            1902,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Goiania",
+      "country": "Brazil",
+      "why": "Founded as the new state capital in 1933. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Goiânia",
+      "phases": [
+        {
+          "years": [
+            1933,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Quezon City",
+      "country": "Philippines",
+      "why": "Founded as the planned capital in 1939. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Quezon_City",
+      "phases": [
+        {
+          "years": [
+            1939,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Nezahualcoyotl",
+      "country": "Mexico",
+      "why": "The drained bed of Lake Texcoco, settled from 1945. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Ciudad_Nezahualcóyotl",
+      "phases": [
+        {
+          "years": [
+            1945,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Daejeon",
+      "country": "Republic of Korea",
+      "why": "A village until the Seoul–Busan railway of 1904. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Daejeon",
+      "phases": [
+        {
+          "years": [
+            1904,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Abidjan",
+      "country": "Cote D'Ivoire",
+      "why": "A lagoon village until the railway's port was begun in 1903. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Abidjan",
+      "phases": [
+        {
+          "years": [
+            1903,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Jamshedpur",
+      "country": "India",
+      "why": "Founded with the Tata steelworks in 1908. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Jamshedpur",
+      "phases": [
+        {
+          "years": [
+            1908,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Faisalabad",
+      "country": "Pakistan",
+      "why": "Founded as Lyallpur, the Chenab canal colony's market, in 1892. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Faisalabad",
+      "phases": [
+        {
+          "years": [
+            1892,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Orlando",
+      "country": "United States of America",
+      "why": "The county seat was laid out in 1857. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Orlando,_Florida",
+      "phases": [
+        {
+          "years": [
+            1857,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
+    },
+    {
+      "city": "Miami",
+      "country": "United States of America",
+      "why": "Founded when the railway came in 1896. The model ran it back to a town before it stood. https://en.wikipedia.org/wiki/Miami",
+      "phases": [
+        {
+          "years": [
+            1896,
+            null
+          ],
+          "grow_from_start": true
+        }
+      ]
     }
   ]
 }

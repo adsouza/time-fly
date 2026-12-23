@@ -10654,9 +10654,9 @@
    "game_age": 484.0,
    "uncertain": false,
    "polygon": "andes",
-   "end_year": 1824,
+   "end_year": 1810,
    "end_convention": "ce",
-   "end_game_age": 202.0
+   "end_game_age": 216.0
   },
   {
    "id": "frangistan-kingdom-of-ireland-ce1542",
@@ -13043,9 +13043,9 @@
    "uncertain": false,
    "polygon": "derajat",
    "label": "Durrani empire",
-   "end_year": 1818,
+   "end_year": 1821,
    "end_convention": "ce",
-   "end_game_age": 208.0
+   "end_game_age": 205.0
   },
   {
    "id": "india-sikh-confederacy-ce1748",
@@ -13359,6 +13359,22 @@
    "end_game_age": 87.0
   },
   {
+   "id": "india-talpur-dynasty-ce1783",
+   "region": "india",
+   "name": "Talpur dynasty",
+   "kind": "Civilization",
+   "source_row": 748,
+   "source_text": "1783",
+   "convention": "ce",
+   "year": 1783,
+   "game_age": 243.0,
+   "uncertain": false,
+   "polygon": "sindh",
+   "end_year": 1843,
+   "end_convention": "ce",
+   "end_game_age": 183.0
+  },
+  {
    "id": "amazonia-and-caribbean-british-trinidad-ce1797",
    "region": "amazonia-and-caribbean",
    "name": "British Trinidad",
@@ -13455,6 +13471,73 @@
    "end_year": 1865,
    "end_convention": "ce",
    "end_game_age": 161.0
+  },
+  {
+   "id": "andes-viceroyalty-of-peru-from-1810-ce1810",
+   "region": "andes",
+   "name": "Viceroyalty of Peru from 1810",
+   "kind": "Civilization",
+   "source_row": 747,
+   "source_text": "1810",
+   "convention": "ce",
+   "year": 1810,
+   "game_age": 216.0,
+   "uncertain": false,
+   "polygon": "peru",
+   "label": "Viceroyalty of Peru",
+   "end_year": 1824,
+   "end_convention": "ce",
+   "end_game_age": 202.0
+  },
+  {
+   "id": "frangistan-kingdom-of-denmark-from-1814-ce1814",
+   "region": "frangistan",
+   "name": "Kingdom of Denmark from 1814",
+   "kind": "Civilization",
+   "source_row": 749,
+   "source_text": "1814",
+   "convention": "ce",
+   "year": 1814,
+   "game_age": 212.0,
+   "uncertain": false,
+   "polygon": "denmark",
+   "label": "Kingdom of Denmark",
+   "end_year": 1850,
+   "end_convention": "ce",
+   "end_game_age": 176.0
+  },
+  {
+   "id": "india-sikh-kashmir-ce1819",
+   "region": "india",
+   "name": "Sikh Kashmir",
+   "kind": "Civilization",
+   "source_row": 750,
+   "source_text": "1819",
+   "convention": "ce",
+   "year": 1819,
+   "game_age": 207.0,
+   "uncertain": false,
+   "polygon": "jammu-and-kashmir",
+   "label": "Sikh Confederacy",
+   "end_year": 1846,
+   "end_convention": "ce",
+   "end_game_age": 180.0
+  },
+  {
+   "id": "andes-gran-colombia-ce1819",
+   "region": "andes",
+   "name": "Gran Colombia",
+   "kind": "Civilization",
+   "source_row": 746,
+   "source_text": "1819",
+   "convention": "ce",
+   "year": 1819,
+   "game_age": 207.0,
+   "uncertain": false,
+   "polygon": "new-granada",
+   "end_year": 1831,
+   "end_convention": "ce",
+   "end_game_age": 195.0
   },
   {
    "id": "mesoamerica-mexico-ce1821",

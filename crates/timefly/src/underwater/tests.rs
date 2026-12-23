@@ -229,6 +229,9 @@ fn app() -> App {
         .init_asset::<crate::water::WaterMaterial>()
         .init_asset::<UnderwaterMaterial>()
         .init_asset::<submerged::SubmergedMaterial>()
+        .init_asset::<crate::landmarks::surface::SurfaceMaterial>()
+        .init_asset::<StandardMaterial>()
+        .init_asset::<drowned::DrownedMaterial>()
         .init_resource::<DiveState>();
     add_underwater_systems(&mut app);
     let (era, biome) = era_and_biome();

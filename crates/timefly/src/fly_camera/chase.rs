@@ -3,7 +3,7 @@
 use super::swim::{SWIM_CHASE_M, keep_eye_in_water, water_chase_pose};
 use super::*;
 use crate::application::dive::Waters;
-use crate::application::view::IceFloes;
+use crate::application::view::{Canals, IceFloes};
 use timefly_core::flight::dive::SWIM_MPS;
 use timefly_core::flight::landing::{LandingRig, landing_rig};
 use timefly_core::flight::obstacles::sweep_share;
@@ -441,6 +441,7 @@ type Surroundings<'w> = (
     Option<Res<'w, Underground>>,
     Option<Res<'w, DiveState>>,
     Option<Res<'w, IceFloes>>,
+    Option<Res<'w, Canals>>,
 );
 
 /// Places the region camera behind and above [`FlyState`] (smoothed, and always clear of the
@@ -456,7 +457,7 @@ pub(crate) fn apply_fly(
     mut chase: ResMut<FlyChase>,
     mut pose: ResMut<FlyPose>,
     mut altitude: ResMut<FlyAltitude>,
-    (near, underground, dive, floes): Surroundings,
+    (near, underground, dive, floes, canals): Surroundings,
     landing: Option<Res<LandingSpot>>,
     mut cameras: Query<(&mut Transform, &Camera, Option<&mut Projection>)>,
 ) {
@@ -490,7 +491,7 @@ pub(crate) fn apply_fly(
         agl,
         climb_mps,
     } = if under.is_some() {
-        let waters = Waters::new(grid, floes.as_deref(), fly_m.xz());
+        let waters = Waters::new(grid, floes.as_deref(), fly_m.xz()).with_canals(canals.as_deref());
         chase.follow_nymph(&fly, &waters, obstacles, dt)
     } else {
         let ground = Underground::floor_from(underground.as_deref(), fly_m, |x, z| {

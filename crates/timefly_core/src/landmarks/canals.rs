@@ -372,6 +372,36 @@ impl Piece {
     }
 }
 
+/// The reach whose water holds `p` (region-local metres) among a region's `pieces`: the one `p` is
+/// deepest inside.
+pub fn reach_at(pieces: &[Piece], p: DVec2) -> Option<&str> {
+    let inside_m = |piece: &Piece| {
+        let stretches = piece.points.windows(2).enumerate().map(|(i, w)| {
+            let [a, b] = piece.segment_half_widths(i);
+            let along = w[1] - w[0];
+            let t = (p - w[0]).dot(along) / along.length_squared().max(1e-9);
+            let t = t.clamp(0.0, 1.0);
+            a + (b - a) * t - p.distance(w[0] + along * t)
+        });
+        stretches.fold(f64::NEG_INFINITY, f64::max)
+    };
+    pieces
+        .iter()
+        .filter(|piece| piece.look.state == State::Water)
+        .map(|piece| (inside_m(piece), piece))
+        .filter(|(m, _)| *m > 0.0)
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, piece)| piece.reach.as_str())
+}
+
+/// Whether the reach `id` holds water in calendar year `year`.
+pub fn holds_water(id: &str, year: CalendarYear) -> bool {
+    table()
+        .reach(id)
+        .and_then(|(_, reach)| look_at(reach, year))
+        .is_some_and(|look| look.state == State::Water)
+}
+
 /// The pieces of the reaches in `courses` that stand at the region's age, each an unbroken run
 /// of its course within the region (and a margin), in the table's order.
 pub fn for_region(courses: &Courses, spec: &RegionSpec) -> Vec<Piece> {

@@ -5539,9 +5539,13 @@ fn every_penguin_colony_has_a_shore_on_the_real_bake() {
 }
 
 /// Looks for the walrus haulouts `wanted` on today's real terrain, those out of use too, and
-/// returns the names of those with no shore. Each that has one must have room for its herd.
+/// returns the names of those with no shore. Each that has one must have room for its herd, down
+/// by the water.
 fn walrus_haulouts_without_a_shore(wanted: impl Fn(&str) -> bool) -> Vec<&'static str> {
-    use timefly_core::fauna::haulouts::{HAULOUT_SEARCH_M, HAULOUTS, Haulout, Herd, hauled_out};
+    use timefly_core::fauna::colonies::BEACH_TOP_M;
+    use timefly_core::fauna::haulouts::{
+        BEACH_SEARCH_M, HAULOUT_SEARCH_M, HAULOUTS, Haulout, Herd, hauled_out,
+    };
     use timefly_core::region::REGION_SIZE_M;
     use timefly_core::terrain::LodSettings;
     let settings = LodSettings::region();
@@ -5572,7 +5576,13 @@ fn walrus_haulouts_without_a_shore(wanted: impl Fn(&str) -> bool) -> Vec<&'stati
             let (spot, groups) = (found.groups[0], found.groups.len());
             let off = (spot.x - x).hypot(spot.z - z);
             eprintln!("{}: {groups} groups, {off:.0} m from the chart", h.name);
-            assert!(off <= HAULOUT_SEARCH_M + 1.);
+            assert!(off <= HAULOUT_SEARCH_M + BEACH_SEARCH_M + 1.);
+            assert!(
+                spot.y < f64::from(BEACH_TOP_M),
+                "{} lies {:.1} m up",
+                h.name,
+                spot.y
+            );
             assert!(h.herd < Herd::Hundreds || groups >= 3, "{}", h.name);
             false
         });

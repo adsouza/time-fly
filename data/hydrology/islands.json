@@ -230,6 +230,16 @@
       "id": "galle",
       "name": "Galle, whose old fort stands on a headland",
       "bbox": [80.19, 6.005, 80.25, 6.045]
+    },
+    {
+      "id": "chersonese",
+      "name": "Sevastopol and the headland of Chersonese",
+      "bbox": [33.36, 44.54, 33.6, 44.7]
+    },
+    {
+      "id": "penang",
+      "name": "Penang and the shore across from George Town",
+      "bbox": [100.17, 5.22, 100.42, 5.5]
     }
   ]
 }

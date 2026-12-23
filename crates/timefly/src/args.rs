@@ -75,6 +75,14 @@ pub enum ControlScheme {
 }
 
 impl ControlScheme {
+    /// The scheme that `C` switches to from this one.
+    pub fn other(self) -> ControlScheme {
+        match self {
+            ControlScheme::Classic => ControlScheme::Minecraft,
+            ControlScheme::Minecraft => ControlScheme::Classic,
+        }
+    }
+
     /// The word `--controls=` takes.
     pub fn parse(text: &str) -> Option<ControlScheme> {
         match text {

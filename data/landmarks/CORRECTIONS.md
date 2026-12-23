@@ -1431,3 +1431,78 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 * It lies in a hill of its own, so that the fly can find it.
 * The Great Wall of Vietnam and the second hole are left out.
 * A cave this old was there long before 9974 BC. That date is the start of today's climate.
+
+### Taman Sari and Sumur Gumuling (rank 1433–1434)
+
+* The lake round the mosque, the tunnels and the rest of the garden are left out.
+* The restoration's year, 1974, stands for the early 1970s.
+* Which walls fell in 1812 and 1867 is a guess.
+
+### Pura Taman Ayun (rank 1435)
+
+* Which tower has how many roofs is a guess, and so is every height.
+* The moat is left out. Bali's rice terraces are drawn as fields like any others.
+
+### Sawahlunto Coal Silos (rank 1436)
+
+* The year they were built is a guess: 1920.
+* Their height is a guess.
+* The mine tunnels, the washery and the railway are left out.
+
+### Sangiran (rank 1437)
+
+* The gully is one made-up pit that shows the beds in their order. The real beds lie over many square kilometres.
+* The beds' thickness is a guess.
+* The museum is left out.
+
+### Stadthuys and Christ Church, Melaka (rank 1438)
+
+* The buildings are red from 1911. Nobody is sure when the Stadthuys itself was painted.
+* The hill behind, with the ruins of St Paul's church, is left out.
+
+### Khoo Kongsi (rank 1439)
+
+* The great temple of 1894 to 1901 is left out, because no stop falls in it.
+* The roof ornaments are far simpler than the real ones.
+* George Town's shore is today's at every date, although much of it was filled in after 1880.
+
+### Gua Gunung Runtuh (rank 1440)
+
+* The cave's shape, its size and the way it faces are guesses. No plan of it is public.
+* The game's ground stands about 60 m too high there, and the hills are lifted with it.
+
+### West Mouth, Niah (rank 1441)
+
+* Only the first hall is drawn. The passages behind it are left out.
+* People lived here long before 21,000 BC, the first stop that shows them.
+* The hall behind the mouth is a guess.
+
+### Forest Research Institute, Kepong (rank 1442)
+
+* The trees stand in rows at guessed spacings.
+* The other buildings of the institute come from the map.
+
+### Vigan Cathedral (rank 1443)
+
+* The first church's size and shape are guesses.
+* The stones that fell in 2022 are a guess.
+
+### Bandstand, Singapore Botanic Gardens (rank 1444)
+
+* Its place is right to about 30 m.
+* Its size and height are guesses.
+
+## Mended after the first pictures of the World Heritage groups
+
+* **Chersonese** stood in the sea. The real shore of Sevastopol and its headland is now drawn there.
+* **The Baptism Site** lay under the Dead Sea at 640. The lake now never stands above -390 m at any stop after 1500 BC, its highest level on record (Bookman et al. 2004, Late Holocene lake levels of the Dead Sea, GSA Bulletin 116).
+* **Butrint** had houses on its theatre. The historical map keeps a town there with no end. It now ends in 1572, when Venice left the place for the fort across the channel.
+* **Madara Rider**: the cliff stood alone. The plateau behind it is now drawn from Copernicus GLO-30 heights, and the cliff's foot is at 288 m.
+* **Dambulla**: the rock's east end was a sheer cut. It now rounds off, which is simpler than the real rock.
+* **Elephanta**: four faint lights stand in for the daylight that comes in from three sides.
+* **Mount Carmel**: the mountain behind the cliff is drawn from Copernicus GLO-30 heights, moved up by about 42 m to sit on the game's ground.
+* **Rani-ki-Vav**: the ground now meets the top of the stepwell with no gap.
+* **Chavín de Huántar and Hang Cả**: faint lights stand in for the daylight that comes in by shafts and mouths.
+* **Ajanta, Bawbawgyi, Rani-ki-Vav, Batasia Loop, Khao Khlang Nok, the Plain of Jars and Ban Chiang** had bright lawns with straight edges. Their ground now has the colour of the land round them.
+* **Las Médulas**: the bare earth lies round the peaks alone, and the floor of the woods has the colour of the hills outside.
+* **Dholavira**: the ground meets the city's foot at once, with no block under it.

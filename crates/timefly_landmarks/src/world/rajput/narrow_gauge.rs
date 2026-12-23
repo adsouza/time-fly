@@ -4,6 +4,8 @@ use super::*;
 
 const STONEWORK: Colour = [166, 150, 128];
 const BALLAST: Colour = [124, 116, 108];
+/// Rough hill grass on the banks.
+const BANK: Colour = [88, 112, 60];
 const GRANITE: Colour = [188, 182, 174];
 const BRONZE: Colour = [92, 78, 58];
 const PETALS: [Colour; 3] = [[204, 62, 74], [232, 184, 66], [186, 96, 168]];
@@ -100,7 +102,7 @@ fn bank(s: &mut Site, [a, b]: [Vec3; 2], side: [Vec2; 2]) {
     let way = (b.xz() - a.xz()).normalize();
     for k in [-1., 1.] {
         let quad = [foot(a, u, k), foot(b, v, k), lip(b, v, k), lip(a, u, k)];
-        face(s.m.part(LAWN), &quad, point(way.perp() * k, 0.8));
+        face(s.m.part(BANK), &quad, point(way.perp() * k, 0.8));
     }
     let top = [lip(a, u, -1.), lip(b, v, -1.), lip(b, v, 1.), lip(a, u, 1.)];
     face(s.m.part(BALLAST), &top, Vec3::Y);
@@ -111,7 +113,7 @@ fn bank(s: &mut Site, [a, b]: [Vec3; 2], side: [Vec2; 2]) {
             lip(p, v, 1.),
             lip(p, v, -1.),
         ];
-        face(s.m.part(LAWN), &end, point(out, 0.));
+        face(s.m.part(BANK), &end, point(out, 0.));
     }
     let n = (a.distance(b) / 5.).ceil().max(1.) as usize;
     let long = way.abs() * (a.distance(b) / n as f32);
@@ -154,7 +156,7 @@ fn over(s: &mut Site, a: Vec3, b: Vec3) {
     }
     // Beyond it the line runs on along the hill.
     let hill = q + way * 6.;
-    s.taper(LAWN, [hill.x, hill.y, 26., 24.], 0., a.y - 0.1, [13., 12.]);
+    s.taper(BANK, [hill.x, hill.y, 26., 24.], 0., a.y - 0.1, [13., 12.]);
     rails(s, b, b + point(way * 8.6, 0.), 0.61);
     let y = [a.y - 0.6, a.y];
     s.strip(IRON, [p, q], y, 3.);
@@ -187,7 +189,7 @@ fn garden(s: &mut Site, now: bool) {
         [51., -26.],
     ];
     let line: Vec<_> = inner.iter().map(|q| LOOP.at(q[0], q[1])).collect();
-    s.polygon(LAWN, &line, 0., LEVEL);
+    s.polygon(BANK, &line, 0., LEVEL);
     let q = LOOP.at(4., -6.);
     let trees = if now { 9 } else { 14 };
     for i in 0..trees {

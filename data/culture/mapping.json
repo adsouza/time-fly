@@ -26,7 +26,7 @@
     {
       "rows": [
         613,
-        745
+        750
       ],
       "convention": "ce"
     }
@@ -206,7 +206,12 @@
     "maghreb-byzantine-africa-ce534": "Civilization",
     "maghreb-byzantine-cyrenaica-ce395": "Civilization",
     "nilo-saharan-alodia-ce580": "Civilization",
-    "southern-africa-great-zimbabwe-ce1100": "Civilization"
+    "southern-africa-great-zimbabwe-ce1100": "Civilization",
+    "andes-gran-colombia-ce1819": "Civilization",
+    "andes-viceroyalty-of-peru-from-1810-ce1810": "Civilization",
+    "india-talpur-dynasty-ce1783": "Civilization",
+    "frangistan-kingdom-of-denmark-from-1814-ce1814": "Civilization",
+    "india-sikh-kashmir-ce1819": "Civilization"
   },
   "polygons": {
     "north-america-massachusett-ce1500": "massachusetts-bay",
@@ -842,7 +847,12 @@
     "levant-israel-bce1046": "israel",
     "levant-phoenicians-bce1150": "phoenicia",
     "mesopotamia-kingdom-of-iraq-ce1921": "iraq",
-    "persia-kura-araxes-bce3400": "kura-araxes"
+    "persia-kura-araxes-bce3400": "kura-araxes",
+    "andes-gran-colombia-ce1819": "new-granada",
+    "andes-viceroyalty-of-peru-from-1810-ce1810": "peru",
+    "india-talpur-dynasty-ce1783": "sindh",
+    "frangistan-kingdom-of-denmark-from-1814-ce1814": "denmark",
+    "india-sikh-kashmir-ce1819": "jammu-and-kashmir"
   },
   "replaces": {
     "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
@@ -1117,7 +1127,7 @@
     "mesoamerica-new-spain-ce1521": "1821 CE",
     "mesoamerica-mexico-ce1821": "1945 CE",
     "andes-mapuche-ce1100": "1883 CE",
-    "andes-viceroyalty-of-peru-ce1542": "1824 CE",
+    "andes-viceroyalty-of-peru-ce1542": "1810 CE",
     "amazonia-and-caribbean-taino-ce1000": "1520 CE",
     "amazonia-and-caribbean-tupinamba-ce1000": "1600 CE",
     "amazonia-and-caribbean-colonial-brazil-ce1532": "1822 CE",
@@ -1539,7 +1549,7 @@
     "india-arghun-dynasty-ce1524": "1591 CE",
     "india-kalhora-dynasty-ce1701": "1783 CE",
     "india-sikh-confederacy-ce1748": "1849 CE",
-    "india-durrani-derajat-ce1748": "1818 CE",
+    "india-durrani-derajat-ce1748": "1821 CE",
     "india-bahawalpur-ce1748": "1947 CE",
     "india-portuguese-diu-ce1535": "1960 CE",
     "india-gujarati-thana-ce1407": "1534 CE",
@@ -1590,7 +1600,12 @@
     "maghreb-byzantine-africa-ce534": "698 CE",
     "maghreb-byzantine-cyrenaica-ce395": "643 CE",
     "nilo-saharan-alodia-ce580": "1500 CE",
-    "southern-africa-great-zimbabwe-ce1100": "1220 CE"
+    "southern-africa-great-zimbabwe-ce1100": "1220 CE",
+    "andes-gran-colombia-ce1819": "1831 CE",
+    "andes-viceroyalty-of-peru-from-1810-ce1810": "1824 CE",
+    "india-talpur-dynasty-ce1783": "1843 CE",
+    "frangistan-kingdom-of-denmark-from-1814-ce1814": "1850 CE",
+    "india-sikh-kashmir-ce1819": "1846 CE"
   },
   "labels": {
     "india-harappa-bce2610": "Harappan civilization",
@@ -1706,7 +1721,10 @@
     "southern-africa-portuguese-lourenco-marques-ce1895": "Portuguese Mozambique",
     "maghreb-byzantine-africa-ce534": "Byzantines",
     "maghreb-byzantine-cyrenaica-ce395": "Byzantines",
-    "southern-africa-great-zimbabwe-ce1100": "Kingdom of Zimbabwe"
+    "southern-africa-great-zimbabwe-ce1100": "Kingdom of Zimbabwe",
+    "andes-viceroyalty-of-peru-from-1810-ce1810": "Viceroyalty of Peru",
+    "frangistan-kingdom-of-denmark-from-1814-ce1814": "Kingdom of Denmark",
+    "india-sikh-kashmir-ce1819": "Sikh Confederacy"
   },
   "attested_by": [
     "north-america-massachusett-ce1500",

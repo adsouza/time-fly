@@ -5,11 +5,13 @@
 //! footprints lie in the region frame (plan D1, D2). The shell draws them.
 
 pub mod canals;
+pub mod channels;
 pub mod dam_walls;
 pub mod hills;
 pub mod lighthouses;
 pub mod lines;
 pub mod marks;
+pub mod monasteries;
 pub mod narrow_land;
 pub mod params;
 pub mod stadiums;
@@ -318,8 +320,8 @@ pub fn sites_in(
 /// The shipped landmarks that reach the region at its age (plan D2), with the generic
 /// stadiums standing there then ([`stadiums`]; one pulled down or built over is left out) and
 /// the strips of land too narrow for the terrain to draw ([`narrow_land`]) and the walls of the
-/// canyon reservoirs filled by then ([`dam_walls`]) and the lights burning on the coasts of
-/// England and Wales ([`lighthouses`]).
+/// canyon reservoirs filled by then ([`dam_walls`]), the lights burning on the coasts of England
+/// and Wales ([`lighthouses`]) and the Cistercian abbeys standing then ([`monasteries`]).
 pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     let mut out = for_region_in(table::shipped(), spec);
     out.extend(for_region_in(narrow_land::shipped(), spec));
@@ -327,6 +329,11 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     out.extend(for_region_in(lighthouses::shipped(), spec));
     out.extend(
         for_region_in(stadiums::shipped(), spec)
+            .into_iter()
+            .filter(|p| p.stage.state != State::Destroyed),
+    );
+    out.extend(
+        for_region_in(monasteries::shipped(), spec)
             .into_iter()
             .filter(|p| p.stage.state != State::Destroyed),
     );

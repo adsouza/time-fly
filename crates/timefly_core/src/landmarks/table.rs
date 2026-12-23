@@ -84,7 +84,8 @@ use std::sync::LazyLock;
 /// Sri Lanka and Sri Ksetra: 1402–1412.
 /// the Khmer and Cham temples: 1413–1422.
 /// Siam and Vietnam: 1423–1432.
-pub const MAX_RANK: u32 = 1432;
+/// Island Southeast Asia: 1433–1444.
+pub const MAX_RANK: u32 = 1444;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

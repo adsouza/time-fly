@@ -145,6 +145,7 @@ fn court(s: &mut Site) {
 /// An empty site like `s`, for a part to be turned into place.
 pub(super) fn beside<'a>(s: &Site<'a>) -> Site<'a> {
     Site {
+        founded: false,
         m: Model::default(),
         lod: s.lod,
         phase: None,
@@ -593,6 +594,7 @@ mod tests {
 
     fn mosque(lod: Lod) -> Model {
         let mut s = Site {
+            founded: false,
             m: Model::default(),
             lod,
             phase: None,

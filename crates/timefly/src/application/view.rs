@@ -8,6 +8,9 @@ use serde::{Deserialize, Serialize};
 use timefly_core::flight::bed::BedGround;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::flight::underground::Cavity;
+use timefly_core::flight::years_here::YearsHere;
+use timefly_core::landmarks::canals::Piece;
+use timefly_core::landmarks::channels::Channels;
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
 
@@ -54,6 +57,10 @@ impl PlantReadiness {
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct NearObstacles(pub Vec<Obstacle>);
 
+/// The corals and trunks on the bed that are near the nymph.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct BedObstacles(pub Vec<Obstacle>);
+
 /// The lit rooms of the landmarks near the fly, as boxes to just inside their walls: where it is
 /// indoors ([`crate::fly_camera`]), though a dome or a vault over it may have no boxes of its own.
 #[derive(Resource, Default)]
@@ -85,6 +92,20 @@ impl Underground {
 /// nymph never goes under it.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct IceFloes(pub Vec<(DVec2, f64)>);
+
+/// The region's canals as they stand at its year.
+#[derive(Resource, Clone, Debug, Default)]
+pub struct Canals {
+    /// Those the nymph can dive into though the terrain only paints them.
+    pub channels: Channels,
+    /// All of them: which one the nymph is in tells how far back it can go in it.
+    pub pieces: Vec<Piece>,
+}
+
+/// Which years the player can go to from where the fly is: all of them, but for a nymph in a
+/// river, a lake or a canal.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct OpenYears(pub YearsHere);
 
 /// What the bed is made of round the nymph; `None` in the air.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]

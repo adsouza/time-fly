@@ -73,6 +73,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
 /// Builds a second rock apart and sets it at `at`, turned by `yaw`.
 fn beside(s: &mut Site, at: Vec2, yaw: f32, build: impl FnOnce(&mut Site)) {
     let mut other = Site {
+        founded: false,
         m: Model::default(),
         lod: s.lod,
         phase: s.phase,

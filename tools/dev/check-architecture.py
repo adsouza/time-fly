@@ -94,7 +94,7 @@ CONTEXTS = {
     "landmarks": SHARED | {"packed", "region", "table_read"},
     "works": SHARED | {"aviation", "cell_map", "landmarks", "region", "table_read"},
     "culture": SHARED | {"globe", "hydrology", "landmarks", "packed", "region"},
-    "flight": {"geo", "globe", "region", "voxel"},
+    "flight": SHARED | {"globe", "region", "voxel"},
     "hydrology": SHARED | {"cube", "formats", "packed", "region", "surface", "table_read"},
     "terrain": {"geo", "hydrology", "region"},
     "transport": SHARED | {"region", "sha256"},
@@ -105,7 +105,7 @@ CONTEXTS = {
     "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
     "ranges": {"deep_time", "table_read"},
     "settlement": SHARED | {"cell_map", "culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial", "table_read", "terrain", "work", "works"},
-    "vegetation": SHARED | {"cube", "hydrology", "landuse", "packed", "ranges", "region", "settlement", "spatial", "table_read",
+    "vegetation": SHARED | {"cube", "flight", "hydrology", "landuse", "maritime", "packed", "ranges", "region", "settlement", "spatial", "table_read",
                             "terrain", "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
 }
@@ -177,9 +177,12 @@ WRITERS = {
     "FlyState": {"application/placement.rs", "fly_camera/mod.rs", "fly_camera/swim.rs"},
     # The dive under the water and back, stepped before the fly's own step.
     "DiveState": {"fly_camera/swim.rs"},
-    # The sea ice as drawn, which the dive keeps clear of.
     "BedHere": {"underwater/bed.rs"},
+    # The years the slider and the keys may pick in the water the nymph is in.
+    "OpenYears": {"navigation/water_years.rs"},
+    # The sea ice as drawn, which the dive keeps clear of.
     "IceFloes": {"boulders/ice.rs"},
+    "Canals": {"region/canals.rs"},
     "GlobeFlightState": {"application/placement.rs", "globe_flight.rs"},
     # Navigation owns its state; the slider sends `TimeSelectionRequested`.
     "Navigation": {"navigation/mod.rs"},
@@ -246,6 +249,7 @@ WRITERS = {
     "TerrainSettings": {"terrain/mod.rs", "navigation/mod.rs"},
     "CloudDensity": {"application/view.rs", "fly_camera/swim.rs", "navigation/mod.rs"},
     "NearObstacles": {"plants/obstacles.rs"},
+    "BedObstacles": {"underwater/growth.rs"},
     "GlobeRenderStatus": {"globe/mod.rs"},
     "DrawnRegion": {"terrain/mod.rs"},
     "PlantReadiness": {"plants/tiles.rs"},

@@ -58,6 +58,14 @@ pub const SWIM_SUBSTEP_M: f64 = 0.1;
 /// A big river carries the nymph downstream at this speed (m/s).
 pub const DRIFT_MPS: f64 = 0.25;
 
+/// Water is looked for ([`nearest_water`]) in rings this far (m) apart...
+const SEEK_STEP_M: f64 = 25.0;
+/// ...out to here (m), and farther out in rings apart by this share of the way past it.
+const SEEK_FINE_M: f64 = 2_500.0;
+const SEEK_COARSER: f64 = 0.04;
+/// The nymph is put where it has this much room (m) round it, if there is any such place.
+const SEEK_ROOM_M: f64 = 24.0;
+
 /// The water at one point: its bed and its surface (m above sea level).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Column {
@@ -118,7 +126,8 @@ pub struct DiveInputs {
     pub pressing_down: bool,
     /// The nymph is as high as it swims and asks to climb.
     pub pressing_up: bool,
-    /// Something only the air allows was asked for (another year, the globe): come up first.
+    /// Something only the air allows was asked for (the globe), or this water has no more room for
+    /// the nymph: come up first.
     pub called_up: bool,
 }
 
@@ -202,6 +211,19 @@ impl Dive {
         }
     }
 
+    /// How far the dragonfly's wings are folded away, 0 to 1: they shrink back toward the
+    /// nymph's pads as the froth closes, and spread again as it clears over the air.
+    pub fn fold(self) -> f32 {
+        let share = match self {
+            Dive::Dry { .. } => 0.0,
+            Dive::Under { .. } => 1.0,
+            Dive::GoingUnder { elapsed_s } => elapsed_s / COVER_S,
+            Dive::ComingUp { elapsed_s } => 1.0 - (elapsed_s - COVER_S) / CLEAR_S,
+        };
+        let s = share.clamp(0.0, 1.0);
+        (s * s * (3.0 - 2.0 * s)) as f32
+    }
+
     /// How much of the view the froth covers, 0 to 1 (opaque at the swap).
     pub fn froth(self) -> f32 {
         let (Dive::GoingUnder { elapsed_s: t } | Dive::ComingUp { elapsed_s: t }) = self else {
@@ -241,6 +263,17 @@ pub fn stroke_push(phase: f64) -> f64 {
     raw / mean
 }
 
+/// How far the nymph's legs are swept back along its sides at `phase` of a stroke (0 to 1): they
+/// snap back with the push, trail through the glide and spread again for the next.
+pub fn leg_sweep(phase: f64) -> f64 {
+    let u = phase.rem_euclid(1.0);
+    let ease = |t: f64| {
+        let t = t.clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    ease(u / PUSH_SHARE) * (1.0 - ease((u - 0.55) / 0.45))
+}
+
 /// The velocity (m/s) a stroke averages for the controls' multiples `m` (x right, y up, z back)
 /// heading `yaw` (radians): as in the air, the level speed is the larger of the two level
 /// multiples and the vertical one its own, each no more than [`SWIM_MAX_MULTIPLE`].
@@ -254,6 +287,58 @@ pub fn swim_wish(m: DVec3, yaw: f64) -> DVec3 {
         * m.x.abs().max(m.z.abs()).min(SWIM_MAX_MULTIPLE);
     let up = m.y.clamp(-SWIM_MAX_MULTIPLE, SWIM_MAX_MULTIPLE);
     DVec3::new(level.x, up, level.y) * SWIM_MPS
+}
+
+/// The place nearest `from`, at most `limit_m` away, that `divable` tells the nymph can be in, or
+/// one beside it with more water round it; `None` if there is none. Rivers are found within
+/// [`SEEK_FINE_M`], only broad water farther out.
+pub fn nearest_water(from: DVec2, limit_m: f64, divable: impl Fn(DVec2) -> bool) -> Option<DVec2> {
+    let ring = |r: f64, step: f64| {
+        let n = (std::f64::consts::TAU * r / step).ceil().max(1.0) as usize;
+        (0..n)
+            .map(move |k| from + DVec2::from_angle(std::f64::consts::TAU * k as f64 / n as f64) * r)
+    };
+    let mut r = 0.0;
+    let found = loop {
+        let step = SEEK_STEP_M.max((r - SEEK_FINE_M) * SEEK_COARSER);
+        if let Some(p) = ring(r, step).find(|&p| divable(p)) {
+            break p;
+        }
+        r += step;
+        if r > limit_m {
+            return None;
+        }
+    };
+    // Off the shore: to where the water reaches farthest on every side.
+    let room = |p: DVec2| {
+        let mut m = 0.0;
+        while m < SEEK_ROOM_M {
+            let next = m + SEEK_ROOM_M / 6.0;
+            let open = (0..8).all(|k| {
+                let way = DVec2::from_angle(std::f64::consts::TAU * f64::from(k) / 8.0);
+                divable(p + way * next)
+            });
+            if !open {
+                break;
+            }
+            m = next;
+        }
+        m
+    };
+    let near = (0..=6).flat_map(|k| {
+        (0..12).map(move |a| {
+            let way = DVec2::from_angle(std::f64::consts::TAU * f64::from(a) / 12.0);
+            found + way * (SEEK_ROOM_M / 6.0 * f64::from(k))
+        })
+    });
+    let mut best = (room(found), found);
+    for p in near.filter(|&p| divable(p)) {
+        let m = room(p);
+        if m > best.0 {
+            best = (m, p);
+        }
+    }
+    Some(best.1)
 }
 
 /// One frame of swimming from `pos` for `dt_s`: the stroke and the speed step toward `wish`
@@ -406,6 +491,8 @@ pub enum Water {
     River {
         half_width_m: f64,
     },
+    /// A city's canal.
+    Canal,
 }
 
 /// How water looks from inside it.
@@ -435,6 +522,10 @@ pub fn murk(water: Water, depth_m: f64) -> Murk {
         Water::Lake => Murk {
             sight_m: 12.0,
             colour: [0.05, 0.17, 0.12],
+        },
+        Water::Canal => Murk {
+            sight_m: 6.0,
+            colour: [0.075, 0.15, 0.075],
         },
         Water::River { half_width_m } => {
             let big = ((half_width_m - 10.0) / 140.0).clamp(0.0, 1.0);
@@ -693,6 +784,25 @@ mod tests {
     }
 
     #[test]
+    fn the_legs_sweep_back_with_the_push_and_are_ready_for_the_next() {
+        assert_eq!(leg_sweep(0.0), 0.0);
+        assert!(leg_sweep(PUSH_SHARE) > 0.99 && leg_sweep(0.5) > 0.99);
+        assert!(leg_sweep(0.999) < 0.01);
+        // Back fast, forward slowly.
+        assert!(leg_sweep(PUSH_SHARE / 2.0) > 0.4 && leg_sweep(0.9) < 0.2);
+    }
+
+    #[test]
+    fn the_wings_fold_before_the_swap_and_spread_after_it() {
+        assert_eq!(Dive::default().fold(), 0.0);
+        assert_eq!(Dive::GoingUnder { elapsed_s: 0.0 }.fold(), 0.0);
+        assert_eq!(Dive::GoingUnder { elapsed_s: COVER_S }.fold(), 1.0);
+        assert_eq!(Dive::ComingUp { elapsed_s: COVER_S }.fold(), 1.0);
+        let done = COVER_S + CLEAR_S;
+        assert_eq!(Dive::ComingUp { elapsed_s: done }.fold(), 0.0);
+    }
+
+    #[test]
     fn deep_water_ends_at_the_limit() {
         let abyss = Column {
             bed_m: -4_000.0,
@@ -740,5 +850,20 @@ mod tests {
         assert!(murk(Water::Sea, 2.0).sight_m < sea.sight_m);
         // Silt is brown, the open sea blue.
         assert!(river.colour[0] > river.colour[2] && sea.colour[2] > sea.colour[0]);
+    }
+
+    #[test]
+    fn the_nearest_water_is_found_off_its_shore() {
+        // Where it is already, with room all round.
+        assert_eq!(nearest_water(DVec2::ZERO, 1e3, |_| true), Some(DVec2::ZERO));
+        // A river 30 m wide, 900 m to the east: near its middle.
+        let river = |p: DVec2| (p.x - 900.0).abs() < 15.0;
+        let at = nearest_water(DVec2::ZERO, 140e3, river).expect("the river");
+        assert!((at.x - 900.0).abs() < 10.0 && at.y.abs() < 200.0, "{at}");
+        // A coast 60 km off, found a little out to sea; none nearer than asked.
+        let sea = |p: DVec2| p.y > 60_000.0;
+        let at = nearest_water(DVec2::ZERO, 140e3, sea).expect("the sea");
+        assert!((60_010.0..66_000.0).contains(&at.y), "{at}");
+        assert_eq!(nearest_water(DVec2::ZERO, 50e3, sea), None);
     }
 }

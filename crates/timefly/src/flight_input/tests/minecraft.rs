@@ -2,10 +2,14 @@
 //! and leave the throttles alone, a grabbed mouse looks as it moves, a click grabs it and `Esc`
 //! frees it (spent, so the credits stay shut), and a right-click flies to the crosshair.
 
+use bevy::input::keyboard::Key;
 use bevy::input::mouse::AccumulatedMouseMotion;
 use timefly_core::flight::globe::globe_speed_km_s;
 
 use super::*;
+use crate::settings::{Settings, SettingsStore};
+use crate::ui::controls_key::ControlsKeyPlugin;
+use crate::ui::credits::CreditsOpen;
 
 /// The globe app with the Minecraft controls, the keys and the mouse, 2,100 km up (low enough
 /// that the globe's cap lets a sprint through).
@@ -211,6 +215,97 @@ fn the_classic_controls_never_grab() {
     mouse(&mut app).press(MouseButton::Left);
     app.update();
     assert!(!grabbed(&app));
+}
+
+/// Types `C` for one frame, with `held` down.
+fn type_c(app: &mut App, held: &[KeyCode]) {
+    let typed = Key::Character("c".into());
+    for key in held {
+        keys(app).press(*key);
+    }
+    app.world_mut()
+        .resource_mut::<ButtonInput<Key>>()
+        .press(typed.clone());
+    app.update();
+    let mut input = app.world_mut().resource_mut::<ButtonInput<Key>>();
+    input.release(typed);
+    input.clear();
+    keys(app).release_all();
+    clear(app);
+}
+
+fn scheme(app: &App) -> ControlScheme {
+    *app.world().resource::<ControlScheme>()
+}
+
+/// `C` switches the controls both ways, stops the flight, frees the mouse and is remembered.
+#[test]
+fn c_switches_the_controls_and_remembers_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = SettingsStore::File(dir.path().join("settings.json"));
+    let saved = |store: &SettingsStore| store.load().unwrap().unwrap().control_scheme();
+    let (mut app, window) = globe_app();
+    app.add_plugins(ControlsKeyPlugin)
+        .init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<ButtonInput<Key>>()
+        .init_resource::<ButtonInput<MouseButton>>()
+        .init_resource::<Settings>()
+        .insert_resource(store.clone());
+    app.update();
+    keys(&mut app).press(KeyCode::ShiftLeft);
+    keys(&mut app).press(KeyCode::ArrowUp);
+    app.update();
+    assert!(app.world().resource::<Throttles>().cruise() > 0.0);
+    keys(&mut app).release_all();
+    clear(&mut app);
+
+    type_c(&mut app, &[]);
+    assert_eq!(scheme(&app), ControlScheme::Minecraft);
+    assert_eq!(app.world().resource::<Throttles>().cruise(), 0.0, "stopped");
+    assert_eq!(movement(&app).move_local, Vec3::ZERO);
+    assert_eq!(saved(&store), Some(ControlScheme::Minecraft));
+
+    mouse(&mut app).press(MouseButton::Left);
+    app.update();
+    mouse(&mut app).release(MouseButton::Left);
+    clear(&mut app);
+    assert!(grabbed(&app));
+    type_c(&mut app, &[]);
+    assert_eq!(scheme(&app), ControlScheme::Classic);
+    assert!(!grabbed(&app), "the classic controls leave the mouse free");
+    let cursor = cursor(&mut app, window);
+    assert_eq!(
+        (cursor.grab_mode, cursor.visible),
+        (CursorGrabMode::None, true)
+    );
+    assert_eq!(saved(&store), Some(ControlScheme::Classic));
+}
+
+/// Copying (`Ctrl+C`, `Cmd+C`) is not a switch, nor is a `C` typed over the credits.
+#[test]
+fn c_with_a_modifier_or_under_a_screen_switches_nothing() {
+    let (mut app, _) = minecraft_app();
+    app.add_plugins(ControlsKeyPlugin)
+        .init_resource::<ButtonInput<Key>>();
+    for held in [
+        KeyCode::ControlLeft,
+        KeyCode::SuperLeft,
+        KeyCode::SuperRight,
+        KeyCode::AltLeft,
+    ] {
+        type_c(&mut app, &[held]);
+        assert_eq!(scheme(&app), ControlScheme::Minecraft, "{held:?}");
+    }
+    app.insert_resource(CreditsOpen(true));
+    type_c(&mut app, &[]);
+    assert_eq!(
+        scheme(&app),
+        ControlScheme::Minecraft,
+        "the credits are open"
+    );
+    app.insert_resource(CreditsOpen(false));
+    type_c(&mut app, &[KeyCode::ShiftLeft]);
+    assert_eq!(scheme(&app), ControlScheme::Classic, "Shift only descends");
 }
 
 /// A right-click flies to the spot under the crosshair; looking about with the grabbed mouse

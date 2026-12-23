@@ -2,7 +2,9 @@
 //! dragonfly's axes, length and vertex layout (`super::mesh`), so the same pose and shader draw
 //! it, and has none of its wings: a broad head between two bulging eyes, a stout thorax with the
 //! short pads the wings will grow from lying back over it, a wide flattened abdomen that tapers
-//! to five spines, and six sprawling legs.
+//! to five spines, and six sprawling banded legs. Under its head lies the folded mask it shoots
+//! out at its prey. The legs and the abdomen are marked as parts that move
+//! ([`super::ATTRIBUTE_WING`]): `dragonfly.wesl` sweeps the legs back with each stroke and beats the tail.
 
 use bevy::prelude::*;
 
@@ -11,7 +13,7 @@ use super::mesh::{Part, limb};
 /// The abdomen's segments.
 pub const NYMPH_SEGMENTS: usize = 10;
 /// Where the abdomen begins (model `z`) and where its last segment ends, before the spines.
-const ABDOMEN_Z: [f32; 2] = [-0.15, 0.41];
+pub(super) const ABDOMEN_Z: [f32; 2] = [-0.15, 0.41];
 /// The spines reach the tail's tip here.
 const TAIL_Z: f32 = 0.5;
 /// Sides of each trunk ring.
@@ -65,7 +67,23 @@ const LEGS: [[Vec3; 3]; 3] = [
         Vec3::new(0.300, -0.100, 0.000),
     ],
 ];
-const LEG_RADII: [f32; 3] = [0.013, 0.009, 0.004];
+/// The legs' radius at the hip, along the thigh, at the knee, along the shin and at the foot.
+const LEG_RADII: [f32; 5] = [0.012, 0.016, 0.010, 0.008, 0.003];
+/// The parts that move ([`super::ATTRIBUTE_WING`]): the fore legs, the pairs behind them counting on from
+/// it, and the abdomen.
+const FORE_LEGS: f32 = 3.0;
+const ABDOMEN: f32 = 6.0;
+/// The feelers, right one: root, bend and tip.
+const FEELER: [Vec3; 3] = [
+    Vec3::new(0.026, 0.020, -0.470),
+    Vec3::new(0.050, 0.034, -0.492),
+    Vec3::new(0.085, 0.036, -0.512),
+];
+/// The folded mask under the head: centre and radii.
+const MASK: (Vec3, Vec3) = (
+    Vec3::new(0.0, -0.034, -0.425),
+    Vec3::new(0.040, 0.014, 0.068),
+);
 /// The spines at the tail (the right half): where each ends across and up. The middle one stands
 /// alone.
 const SPINES: [Vec2; 3] = [
@@ -73,6 +91,12 @@ const SPINES: [Vec2; 3] = [
     Vec2::new(0.020, 0.004),
     Vec2::new(0.012, -0.012),
 ];
+
+/// Where the hips are along the body, front to back (model `z`).
+#[cfg(test)]
+pub(super) fn hips_z() -> [f32; 3] {
+    LEGS.map(|[hip, ..]| hip.z)
+}
 
 /// Linear RGB: the mottled olive and brown of a pond's bottom.
 const OLIVE: Vec3 = Vec3::new(0.115, 0.105, 0.035);
@@ -133,6 +157,24 @@ fn trunk(part: &mut Part) {
         }
     }
     part.closed_tube(first, rings.len() as u32, SIDES);
+    part.moves(first + FRONT.len() as u32 * SIDES, ABDOMEN);
+}
+
+/// A leg of the pair `pair` (front to back) through hip, knee and foot: a stout thigh and a thin
+/// shin, each banded dark at its middle.
+fn leg(part: &mut Part, pair: usize, [hip, knee, foot]: [Vec3; 3]) {
+    let first = part.len();
+    let [at_hip, thigh, at_knee, shin, at_foot] = LEG_RADII;
+    let mut piece = |from: Vec3, to: Vec3, [a, b, c]: [f32; 3], colour: Vec3| {
+        limb(part, [from, from.lerp(to, 0.5), to], [a, b, c], colour);
+    };
+    let bent = hip.lerp(knee, 0.55);
+    piece(hip, bent, [at_hip, 0.5 * (at_hip + thigh), thigh], OLIVE);
+    piece(bent, knee, [thigh, 0.5 * (thigh + at_knee), at_knee], BROWN);
+    let bent = knee.lerp(foot, 0.4);
+    piece(knee, bent, [at_knee, 0.5 * (at_knee + shin), shin], OLIVE);
+    piece(bent, foot, [shin, 0.6 * shin, at_foot], BROWN);
+    part.moves(first, FORE_LEGS + pair as f32);
 }
 
 /// The nymph, whole.
@@ -144,9 +186,13 @@ pub fn nymph_mesh() -> Mesh {
         let tip = end.extend(TAIL_Z);
         let root = tail(0.6 * end.x);
         let points = [root, root.lerp(tip, 0.5), tip];
+        let first = part.len();
         limb(part, points, [0.010, 0.007, 0.001], BROWN);
+        part.moves(first, ABDOMEN);
     };
     spine(&mut part, SPINES[0]);
+    let (centre, radii) = MASK;
+    part.ellipsoid(centre, radii, |_| OLIVE.lerp(BROWN, 0.4));
     for side in [1.0f32, -1.0] {
         let mirror = Vec3::new(side, 1.0, 1.0);
         let (centre, radii) = EYE;
@@ -156,9 +202,11 @@ pub fn nymph_mesh() -> Mesh {
                 OLIVE.lerp(BROWN, 0.5 + 0.5 * n.z) * 0.8
             });
         }
-        for points in LEGS {
-            limb(&mut part, points.map(|p| p * mirror), LEG_RADII, BROWN);
+        for (pair, points) in LEGS.into_iter().enumerate() {
+            leg(&mut part, pair, points.map(|p| p * mirror));
         }
+        let feeler = FEELER.map(|p| p * mirror);
+        limb(&mut part, feeler, [0.005, 0.004, 0.001], BROWN);
         for end in &SPINES[1..] {
             spine(&mut part, *end * Vec2::new(side, 1.0));
         }
@@ -198,7 +246,19 @@ mod tests {
         let Some(VertexAttributeValues::Float32(wing)) = mesh.attribute(ATTRIBUTE_WING) else {
             panic!("no wing attribute");
         };
-        assert!(wing.iter().all(|w| *w == 0.0));
+        assert!(wing.iter().all(|w| *w == 0.0 || *w >= FORE_LEGS));
+        // What moves is where the shader turns it: each leg on its own side of its hip, and the
+        // abdomen behind the thorax.
+        for (p, w) in points.iter().zip(wing) {
+            if (FORE_LEGS..ABDOMEN).contains(w) {
+                assert!(p.x.abs() > 0.02, "a leg at {p}");
+            } else if *w == ABDOMEN {
+                assert!(p.z >= ABDOMEN_Z[0] - 1e-6, "the abdomen at {p}");
+            }
+        }
+        for w in [3.0, 4.0, 5.0, 6.0] {
+            assert!(wing.contains(&w), "nothing moves as part {w}");
+        }
         // One pipeline draws both bodies: the layouts are the same.
         let layout = |m: &Mesh| m.attributes().map(|(a, _)| a.id).collect::<Vec<_>>();
         assert_eq!(layout(&mesh), layout(&dragonfly_body_mesh()));

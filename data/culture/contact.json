@@ -914,6 +914,22 @@
    "source": "Helm, J. (ed.) (1981). Handbook of North American Indians, vol. 6: Subarctic. Smithsonian Institution."
   },
   {
+   "id": "english-shore",
+   "name": "Newfoundland's English Shore",
+   "boxes": [
+    [
+     46.6,
+     -54.0,
+     49.0,
+     -52.5
+    ]
+   ],
+   "native_until": 1610,
+   "family": "north-american",
+   "note": "Beothuk camps until the English fishing settlements round Conception Bay (Cupids, 1610) and St. John's.",
+   "source": "Pope, P. E. (2004). Fish into Wine: The Newfoundland Plantation in the Seventeenth Century. University of North Carolina Press."
+  },
+  {
    "id": "north-america-north-west",
    "name": "North America's north and west",
    "boxes": [

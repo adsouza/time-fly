@@ -2,7 +2,7 @@
 //! [`DiveState::view`] says the nymph is below the surface.
 //!
 //! The region stays the region: the bed, the hulls and the rocks keep their places and their
-//! materials, and what is above the water is hidden behind it. Four things change.
+//! materials, and what is above the water is hidden behind it. Seven things change.
 //!
 //! - **The light and the murk** ([`flood_view`]). Every region material already fades into the
 //!   camera's `DistanceFog`, so the water is that fog: its colour the water's, dimmed with the
@@ -15,11 +15,27 @@
 //! - **The bed** close by ([`bed`]): what it is made of, for the ground's paint (`bed.wesl`), and
 //!   its stones, in the material of everything that is only ever seen under water
 //!   ([`submerged`]).
+//! - **What grows on it** ([`growth`]): plants, corals and sunken trunks, in the shapes of
+//!   [`growth_models`].
+//! - **The channels of a city's painted canals** ([`canal`]), with what was lost in them
+//!   ([`finds`]).
+//! - **What stands in the water** in a plain material ([`drowned`]) wears another while the nymph is
+//!   below, with weed, silt and the ripples' light on it. The textured walls grow theirs in their
+//!   own shaders (`growth.wesl`).
 //!
-//! The surface and the specks share one material and shader (`underwater.wesl`). The froth that hides the
-//! change is the cloud's (`crate::cloud`).
+//! In the air, a blue eye over a bouncing arrow shows the painted canals the fly can dive into
+//! ([`plunge`]).
+//!
+//! The surface and the specks share one material and shader (`underwater.wesl`). The froth that
+//! hides the change is the cloud's (`crate::cloud`).
 
 mod bed;
+mod canal;
+pub mod drowned;
+mod finds;
+mod growth;
+mod growth_models;
+mod plunge;
 pub mod submerged;
 
 use bevy::asset::{RenderAssetUsages, uuid_handle};
@@ -39,9 +55,11 @@ use timefly_core::flight::dive::MAX_DEPTH_M;
 
 use crate::application::dive::{DiveState, WaterHere};
 use crate::application::schedule::FlySystems;
-use crate::application::view::BedHere;
+use crate::application::view::{BedHere, BedObstacles};
 use crate::render_origin::RenderOrigin;
-use crate::scene::{REGION_AMBIENT, REGION_SUN_DIRECTION, RegionCamera, TERRAIN_LAYER, TerrainSun};
+use crate::scene::{
+    REGION_AMBIENT, REGION_SUN_DIRECTION, RegionCamera, TERRAIN_LAYER, TerrainSun, UnderwaterOnly,
+};
 use crate::sky::{NightPreview, RegionSky, SkyMaterial, SkyParams, camera_look, regional_sky};
 use crate::water::RegionWater;
 
@@ -304,16 +322,29 @@ impl Plugin for UnderwaterPlugin {
         let _ = shaders.insert(UNDERWATER_SHADER.id(), shader);
         app.add_plugins(MaterialPlugin::<UnderwaterMaterial>::default());
         submerged::register(app);
+        drowned::register(app);
         add_underwater_systems(app);
     }
 }
 
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_underwater_systems(app: &mut App) {
-    app.init_resource::<BedHere>();
+    app.init_resource::<BedHere>()
+        .init_resource::<BedObstacles>();
     app.add_systems(Startup, spawn_parts).add_systems(
         Update,
-        (flood_view, draw_parts, bed::read_bed, bed::lay_stones)
+        (
+            flood_view,
+            draw_parts,
+            bed::read_bed,
+            bed::lay_stones,
+            growth::plant_bed,
+            growth::gather_solid,
+            canal::dig_channels,
+            plunge::show_canal,
+            reveal,
+            drowned::drown,
+        )
             .chain()
             .after(FlySystems::Apply)
             .after(crate::sky::SkySystems),
@@ -456,6 +487,28 @@ fn draw_parts(
             material.params = under_params(material.part, water, eye_m, &air);
         }
         visibility.set_if_neq(Visibility::Inherited);
+    }
+}
+
+/// Shows what is drawn only from under the water ([`UnderwaterOnly`]) while the nymph is there.
+fn reveal(
+    dive: Res<DiveState>,
+    mut was: Local<bool>,
+    mut parts: Query<(Ref<UnderwaterOnly>, &mut Visibility)>,
+) {
+    let under = dive.view().is_some();
+    let turned = std::mem::replace(&mut *was, under) != under;
+    if !turned && !under {
+        return;
+    }
+    for (part, mut visibility) in &mut parts {
+        if turned || part.is_added() {
+            visibility.set_if_neq(if under {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            });
+        }
     }
 }
 

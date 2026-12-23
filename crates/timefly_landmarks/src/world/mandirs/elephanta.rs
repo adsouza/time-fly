@@ -6,7 +6,9 @@ use super::*;
 const ROOF: f32 = 5.4;
 const HALL: f32 = 39.;
 const BASALT: Colour = [128, 112, 96];
-const HEWN: Colour = [156, 138, 116];
+const HEWN: Colour = [146, 128, 106];
+/// The scrub on the hill's back.
+const SCRUB: Colour = [78, 102, 54];
 
 pub(super) fn cave(s: &mut Site) {
     let phase = s.phase.unwrap_or("now");
@@ -18,6 +20,7 @@ pub(super) fn cave(s: &mut Site) {
     three_heads(s);
     panels(s, hurt);
     east_court(s, hurt);
+    daylight(s);
     if phase == "now" {
         // A path and a few trees outside the mouth.
         for i in 0..s.steps(9, 7, 4) {
@@ -107,7 +110,7 @@ fn hillside(s: &mut Site) {
 fn turf(s: &mut Site, x: [f32; 2], z: [f32; 2]) {
     let gap = [3.5, 6., 12.][s.steps(0, 1, 2)];
     let count = |[a, b]: [f32; 2]| ((b - a).abs() / gap).ceil() as usize;
-    s.shell(TURF, count(x), count(z), |u, v| {
+    s.shell(SCRUB, count(x), count(z), |u, v| {
         let (x, z) = (x[0] + (x[1] - x[0]) * u, z[0] + (z[1] - z[0]) * v);
         Vec3::new(x, hill(x, z), z)
     });
@@ -280,6 +283,20 @@ fn panels(s: &mut Site, hurt: bool) {
                 s.cupola(HEWN, q, 1.3 + h, 0.3, 0.7);
             }
         }
+    }
+}
+
+/// Daylight from the three open sides, which reaches the hall and the great image.
+fn daylight(s: &mut Site) {
+    let half = 0.5 * HALL;
+    let room = [
+        Vec3::new(-half - 1., 0.4, -half - 1.),
+        Vec3::new(half + 1., 7.4, half + 5.),
+    ];
+    // Faint, so that the pillars still stand in shade.
+    let sky = Vec3::new(0.34, 0.31, 0.27);
+    for (x, z) in [(0., -11.), (0., 12.), (12., -2.), (-14.5, 0.)] {
+        s.m.light_in(sky, Vec3::new(x, 4., z), 14., room);
     }
 }
 

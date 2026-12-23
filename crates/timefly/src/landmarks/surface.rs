@@ -58,7 +58,7 @@ pub fn surface_spec(finish: Finish) -> Option<(Surface, f32, f32, f32)> {
         Finish::Whitewash => Some((Surface::Whitewash, 2.2, 0.35, 0.08)),
         Finish::Timber => Some((Surface::Timber, 1.8, 0.70, 0.10)),
         Finish::RoofTile => Some((Surface::RoofTile, 1.6, 0.85, 0.09)),
-        Finish::Matte | Finish::Glass => None,
+        Finish::Matte | Finish::Glass | Finish::Falls => None,
     }
 }
 
@@ -109,7 +109,7 @@ pub fn register(app: &mut App) {
         "embedded://timefly/landmark_surface.wesl",
     );
     let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
-    crate::scene::add_daylight_shader(&mut shaders);
+    crate::scene::add_growth_shader(&mut shaders);
     let _ = shaders.insert(SURFACE_SHADER.id(), shader);
     app.add_plugins(MaterialPlugin::<SurfaceMaterial>::default());
 }
@@ -135,5 +135,6 @@ mod tests {
         }
         assert!(surface_spec(Finish::Matte).is_none());
         assert!(surface_spec(Finish::Glass).is_none());
+        assert!(surface_spec(Finish::Falls).is_none());
     }
 }

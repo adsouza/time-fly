@@ -162,6 +162,7 @@ enum School {
 
 fn madrasa(s: &mut Site, school: School, front: Vec2, angle: f32) {
     let mut wing = Site {
+        founded: false,
         m: Model::default(),
         lod: s.lod,
         phase: s.phase,

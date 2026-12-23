@@ -536,6 +536,7 @@ impl Plugin for RegionPlugin {
             .init_resource::<LargeGenBudget>()
             .init_resource::<PendingRegion>()
             .init_resource::<ShownBiomes>()
+            .init_resource::<crate::application::view::Canals>()
             .add_logged_state::<RegionState>()
             .add_structured_domain_event(RegionOutcome::log)
             .add_domain_event::<RegionRequested>()
@@ -554,6 +555,13 @@ impl Plugin for RegionPlugin {
             .add_structured_domain_event(RegionGenerationMetrics::log)
             .add_structured_domain_event(RegionWorkerEvent::log)
             .add_systems(PostUpdate, worker::drain_worker_events)
+            .add_systems(
+                Update,
+                // A nymph that travels through time is put in the new region's canal at once.
+                canals::trace_channels
+                    .after(RegionSystems)
+                    .before(crate::application::schedule::NavigationSystems),
+            )
             .add_systems(
                 Update,
                 (

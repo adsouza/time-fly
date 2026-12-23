@@ -30,6 +30,7 @@ mod cordoba;
 mod crossings;
 mod damascus;
 mod delhi;
+mod falls;
 mod famous;
 mod florence;
 mod forts;
@@ -63,10 +64,12 @@ mod maya;
 mod medieval;
 mod mexico;
 mod mining;
+mod monastery;
 mod mosques;
 mod mycenae;
 mod nimrud;
 mod nineveh;
+mod nusantara;
 mod old_timers;
 mod parks;
 mod persia;
@@ -110,10 +113,16 @@ const GRASS: Colour = [114, 146, 76];
 const WATER: Colour = [52, 117, 131];
 const BRICK: Colour = [165, 89, 57];
 
+/// A crossing's part whose foot is this low (m) or lower is one of its foundations.
+const FOUNDED_BELOW_M: f32 = -3.0;
+
 struct Site<'a> {
     m: Model,
     lod: Lod,
     phase: Option<&'a str>,
+    /// Whether it stands in a river: what is founded under the water's level goes on down to the
+    /// bed ([`crate::RIVER_FOOTING_M`]), where the nymph swims round it.
+    founded: bool,
 }
 pub(super) fn build(
     id: &str,
@@ -125,6 +134,7 @@ pub(super) fn build(
         m: Model::default(),
         lod,
         phase,
+        founded: id.starts_with("crossing-"),
     };
     match id {
         "goryokaku" => forts::goryokaku(&mut s),
@@ -289,6 +299,21 @@ pub(super) fn build(
     Some(s.m)
 }
 
+/// A generic Cistercian abbey ([`monastery`]).
+pub(super) fn abbey(
+    p: &timefly_core::landmarks::params::monuments::Monastery,
+    lod: Lod,
+) -> Option<Model> {
+    let mut s = Site {
+        m: Model::default(),
+        lod,
+        phase: None,
+        founded: false,
+    };
+    monastery::draw(&mut s, p)?;
+    Some(s.m)
+}
+
 fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
     famous::build(s, id, ends)
         .or_else(|| japan::build(s, id))
@@ -355,6 +380,7 @@ fn fallback(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()> {
         .or_else(|| rajput::build(s, id))
         .or_else(|| khmer_cham::build(s, id))
         .or_else(|| siam_viet::build(s, id))
+        .or_else(|| nusantara::build(s, id))
         .or_else(|| lanka::build(s, id))
         .or_else(|| city::build(s, id))
 }
@@ -408,9 +434,23 @@ impl Site<'_> {
         }
     }
     fn block(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
+        let lo = self.foot(lo);
         castles::block(&mut self.m, c, Vec2::new(x, z), lo, hi, Vec2::new(l, w));
     }
+    /// How far down a straight-sided part whose foot is at `lo` goes.
+    fn foot(&self, lo: f32) -> f32 {
+        if self.founded && lo <= FOUNDED_BELOW_M {
+            -crate::RIVER_FOOTING_M
+        } else {
+            lo
+        }
+    }
     fn taper(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32, cap: [f32; 2]) {
+        let foot = self.foot(lo);
+        if foot < lo {
+            // Straight down from where the batter ends, so nothing above changes.
+            self.block(c, [x, z, l, w], foot, lo);
+        }
         castles::taper(
             &mut self.m,
             c,
@@ -426,6 +466,7 @@ impl Site<'_> {
         castles::round(&mut self.m, c, p.into(), profile, n)
     }
     fn polygon(&mut self, c: Colour, outline: &[Vec2], lo: f32, hi: f32) {
+        let lo = self.foot(lo);
         prism(self.m.part(c), outline, lo, hi, true);
         prism_colliders(&mut self.m, outline, lo, hi);
     }

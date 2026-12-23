@@ -112,6 +112,8 @@ pub enum Params {
     MillauViaduct(Empty),
     #[serde(rename = "moai_row")]
     MoaiRow(monuments::MoaiRow),
+    #[serde(rename = "monastery")]
+    Monastery(monuments::Monastery),
     #[serde(rename = "monks_mound")]
     MonksMound(sites::Phase),
     #[serde(rename = "mughal")]
@@ -216,7 +218,7 @@ impl Params {
     /// The model's name, as the table writes it.
     pub fn model(&self) -> &'static str {
         match self {
-            Params::AbbeyMount(_) => "abbey_mount",
+            Params::AbbeyMount(_) | Params::Monastery(_) => self.abbey_model(),
             Params::ArchBridge(_) => "arch_bridge",
             Params::BasculeBridge(_) => "bascule_bridge",
             Params::CantileverBridge(_) => "cantilever_bridge",
@@ -304,6 +306,15 @@ impl Params {
             Params::UnityStatue(_) => "unity_statue",
             Params::Westminster(_) => "westminster",
             Params::WorldSite(_) => "world_site",
+        }
+    }
+
+    /// [`Params::model`] of the two kinds of abbey.
+    fn abbey_model(&self) -> &'static str {
+        if matches!(self, Params::Monastery(_)) {
+            "monastery"
+        } else {
+            "abbey_mount"
         }
     }
 

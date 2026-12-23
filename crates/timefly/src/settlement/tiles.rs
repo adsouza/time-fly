@@ -280,6 +280,11 @@ impl SettlementTiles {
         self.grid.as_ref()
     }
 
+    /// What the tiles are placed from.
+    pub fn source(&self) -> Option<&SettlementSource> {
+        self.source.as_ref()
+    }
+
     /// The tiles shown.
     pub fn shown(&self) -> impl Iterator<Item = (&SettlementTileKey, &ShownTile)> {
         self.shown.iter()

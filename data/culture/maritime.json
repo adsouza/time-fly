@@ -4869,6 +4869,46 @@
       ]
     },
     {
+      "id": "convict-ship",
+      "type": "european-sailing-ship",
+      "culture": "British",
+      "water": {
+        "kind": "sea_lane",
+        "name": "London round the Cape to Sydney",
+        "points": [
+          [51.6, 2.6],
+          [51.0, 1.5],
+          [50.6, 0.3],
+          [50.45, -1.3],
+          [49.85, -5.2],
+          [47.5, -9.0],
+          [30.0, -20.5],
+          [13.5, -23.0],
+          [0.0, -25.0],
+          [-20.0, -28.0],
+          [-35.0, -5.0],
+          [-36.0, 18.5],
+          [-38.0, 40.0],
+          [-39.0, 75.0],
+          [-39.5, 110.0],
+          [-39.5, 135.0],
+          [-39.2, 143.6],
+          [-39.3, 146.4],
+          [-37.6, 150.3],
+          [-33.85, 151.35]
+        ],
+        "note": "the convict and settler ships: round the Cape, across the Southern Ocean on the westerlies and through Bass Strait (charted in 1798; the first ships went south of Tasmania) to Port Jackson"
+      },
+      "era": ["1788 CE", "1868 CE"],
+      "traffic_per_100km": 0.1,
+      "calls": [
+        "era: from the First Fleet's arrival (1788) until the last convict ship to Australia, the Hougoumont (1868)"
+      ],
+      "citations": [
+        "Bateson, C. (1959). The Convict Ships, 1787-1868. Glasgow: Brown, Son & Ferguson."
+      ]
+    },
+    {
       "id": "australia-steamer",
       "type": "steamship",
       "culture": "British, Australian and New Zealand",

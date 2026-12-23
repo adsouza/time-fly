@@ -44,6 +44,8 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 
+use timefly_core::flight::dive::{SWIM_MPS, leg_sweep};
+
 use crate::application::dive::DiveState;
 use crate::fly_camera::FlySystems;
 use crate::globe_flight::GlobeFlightSystems;
@@ -226,6 +228,10 @@ pub struct DragonflyLook {
     /// x: the blurred over the resting wing alpha ([`WING_BLUR_ALPHA`] / [`WING_ALPHA`]);
     /// z: the veins' opacity over the membrane's ([`VEIN_OPACITY`]).
     pub wing: Vec4,
+    /// x: how far the nymph's legs are swept back (0 to 1); y: its abdomen's beat (cycles);
+    /// z: that beat's strength (0 to 1); w: how far the dragonfly's wings are folded away (0 to
+    /// 1): [`swim_look`].
+    pub swim: Vec4,
 }
 
 impl Default for DragonflyLook {
@@ -240,6 +246,7 @@ impl Default for DragonflyLook {
             rim: RIM_COLOR.extend(RIM_STRENGTH),
             rim_shape: Vec4::new(RIM_POWER, 0.0, 0.0, 0.0),
             wing: Vec4::new(WING_BLUR_ALPHA / WING_ALPHA, 0.0, VEIN_OPACITY, 0.0),
+            swim: Vec4::ZERO,
         }
     }
 }
@@ -363,7 +370,7 @@ impl Plugin for CreaturePlugin {
 pub(crate) fn add_creature_systems(app: &mut App) {
     app.init_resource::<FlyPose>().add_systems(
         Update,
-        (follow_fly_pose, change_shape)
+        (follow_fly_pose, change_shape, swim_creature)
             .after(FlySystems::Apply)
             .after(GlobeFlightSystems::Apply),
     );
@@ -453,9 +460,92 @@ fn change_shape(dive: Option<Res<DiveState>>, mut parts: Query<(&Shape, &mut Vis
     }
 }
 
+/// The tail's beat while the nymph hangs still, over its beat at full strength.
+const IDLE_BEAT: f32 = 0.18;
+/// How many times a second the tail beats while the nymph hangs still.
+const IDLE_BEAT_HZ: f32 = 0.35;
+
+/// [`DragonflyLook::swim`] for the creature in `dive`, `t_s` into the game: the legs follow the
+/// stroke, the tail beats once with each and stirs at rest, and the wings fold as the froth
+/// closes.
+pub fn swim_look(dive: &DiveState, t_s: f32) -> Vec4 {
+    let fold = dive.dive.fold();
+    if !dive.submerged() {
+        return Vec4::new(0.0, 0.0, 0.0, fold);
+    }
+    let speed = dive.swim.velocity_mps.length() / SWIM_MPS;
+    let strength = IDLE_BEAT + (1.0 - IDLE_BEAT) * speed.min(1.0) as f32;
+    let beat = if dive.swim.stroke > 0.0 {
+        dive.swim.stroke as f32
+    } else {
+        (t_s * IDLE_BEAT_HZ).fract()
+    };
+    Vec4::new(leg_sweep(dive.swim.stroke) as f32, beat, strength, fold)
+}
+
+/// Moves the creature's parts with its swimming. The materials are touched only when that
+/// changes them, so nothing is uploaded in the air.
+fn swim_creature(
+    dive: Option<Res<DiveState>>,
+    time: Option<Res<Time>>,
+    parts: Query<&MeshMaterial3d<DragonflyMaterial>, With<Shape>>,
+    materials: Option<ResMut<Assets<DragonflyMaterial>>>,
+    mut drawn: Local<Vec4>,
+) {
+    let (Some(dive), Some(mut materials)) = (dive, materials) else {
+        return;
+    };
+    let look = swim_look(&dive, time.map_or(0.0, |t| t.elapsed_secs_wrapped()));
+    if *drawn == look {
+        return;
+    }
+    *drawn = look;
+    for part in &parts {
+        if let Some(mut material) = materials.get_mut(&part.0) {
+            material.extension.look.swim = look;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_nymph_paddles_and_the_wings_fold() {
+        use timefly_core::flight::dive::{Dive, Swim};
+        assert_eq!(swim_look(&DiveState::default(), 3.0), Vec4::ZERO);
+        let closed = DiveState {
+            dive: Dive::GoingUnder { elapsed_s: 0.39 },
+            ..default()
+        };
+        assert!(swim_look(&closed, 3.0).w > 0.95);
+        let at = |stroke, mps| {
+            let dive = DiveState {
+                dive: Dive::Under { held_s: 0.0 },
+                swim: Swim {
+                    velocity_mps: bevy::math::DVec3::X * mps,
+                    stroke,
+                },
+                ..default()
+            };
+            swim_look(&dive, 1.0)
+        };
+        let (rest, kick) = (at(0.0, 0.0), at(0.3, SWIM_MPS));
+        assert_eq!(rest.x, 0.0);
+        assert!(kick.x > 0.9 && kick.z > 0.99 && rest.z < 0.2);
+    }
+
+    /// The shader turns the legs about the hips the mesh gives them.
+    #[test]
+    fn the_shader_knows_the_nymphs_hips() {
+        let source = include_str!("../../assets/shaders/dragonfly.wesl");
+        let [a, b, c] = nymph::hips_z();
+        assert!(source.contains(&format!(
+            "HIP_Z: vec3<f32> = vec3<f32>({a:.3}, {b:.3}, {c:.3});"
+        )));
+        assert!(source.contains(&format!("ABDOMEN_Z: f32 = {:.2};", nymph::ABDOMEN_Z[0])));
+    }
 
     #[test]
     fn the_bank_leans_into_turns_and_settles() {

@@ -3,11 +3,35 @@
 //! binary as the estuary lines are, so a region's water can be graded from the first region on
 //! ([`timefly_core::landmarks::canals::grade`]).
 
-use timefly_core::landmarks::canals::Courses;
+use bevy::prelude::*;
+use timefly_core::landmarks::canals::{Courses, for_region};
+use timefly_core::landmarks::channels::Channels;
+use timefly_core::region::grid::RegionSpec;
+
+use super::ActiveRegion;
+use crate::application::view::Canals;
 
 /// The shipped canal courses ([`timefly_core::landmarks::canals::shipped_courses`]).
 pub fn courses() -> &'static Courses {
     timefly_core::landmarks::canals::shipped_courses()
+}
+
+/// Traces a new region's canals, for the nymph that dives into them.
+pub(crate) fn trace_channels(
+    region: Option<Res<ActiveRegion>>,
+    mut canals: ResMut<Canals>,
+    mut traced: Local<Option<RegionSpec>>,
+) {
+    let spec = region.map(|r| r.grid.spec);
+    if *traced == spec {
+        return;
+    }
+    let pieces = spec.map_or_else(Vec::new, |spec| for_region(courses(), &spec));
+    *canals = Canals {
+        channels: Channels::new(&pieces),
+        pieces,
+    };
+    *traced = spec;
 }
 
 #[cfg(test)]

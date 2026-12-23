@@ -102,6 +102,12 @@ and ODbL 1.0). `timefly_core::landmarks::lighthouses` compiles each light into a
 group `lighthouses` that never captions. The generic model stands on whatever the terrain draws
 there: a tower on land, a rock or a pier in the sea.
 
+## Medieval monasteries
+
+`monasteries/` holds the Cistercian abbeys and Franciscan friaries of Boranbay & Guerriero (2019).
+The abbeys are generic landmarks. The friaries stand inside their towns. The authors' tables are
+CC BY-NC-ND, so never edit them. [Monasteries guide](monasteries/README.md)
+
 ## Stadiums
 
 `timefly_core::landmarks::stadiums` compiles each row of `stadiums.json` into a rank 0
@@ -411,8 +417,8 @@ share one kit of keeps, turrets, gates, walls, moats and bridges. Each is drawn 
 part stands:
 
 - **Osaka** from 1585: Hideyoshi's black and gold keep, the burned site of 1615, the shogunate's
-  rebuilding with its white keep of 1626, the castle without a keep from 1665, the barracks years
-  from 1868, and the concrete keep of 1931.
+  rebuilding with its white keep of 1626, the castle without a keep from 1665 (and without two of its
+  gatehouses from 1783 to 1848), the barracks years from 1868, and the concrete keep of 1931.
 - **Edo** from 1607: the three great keeps of 1607, 1623 and 1638, the castle without one after
   the fire of 1657, and from 1868 the Imperial Palace, with today's palace of 1968.
 - **Plans**: the moats, stone walls, bridges and surviving buildings are
@@ -1143,3 +1149,11 @@ pagoda of Yên Tử, the Fighting Cocks in Hạ Long Bay and Hang Sơn Đoòng. 
 [`world/siam_viet/`](../../crates/timefly_landmarks/src/world/siam_viet/mod.rs). Raised ground shapes Yên Tử's mountain and
 the limestone hills round both caves. Hang Cả and Sơn Đoòng are caves to fly through, each in a hill that is part of its
 model.
+
+**Island Southeast Asia (ranks 1433 to 1444)** is the twentieth group: the Taman Sari pools and the round mosque Sumur
+Gumuling at Yogyakarta, Pura Taman Ayun on Bali, the coal silos of Sawahlunto, the beds of Sangiran, the Dutch square of
+Melaka, Khoo Kongsi in George Town, a cave at Lenggong, the West Mouth of Niah, the forest institute at Kepong, the
+cathedral of Vigan and the bandstand of the Singapore Botanic Gardens. The models are in
+[`world/nusantara/`](../../crates/timefly_landmarks/src/world/nusantara/mod.rs). Raised ground shapes the hills round both
+caves, and the fly can go into each. George Town's shore is cut from the map (`penang` in
+[`islands.json`](../hydrology/islands.json)).

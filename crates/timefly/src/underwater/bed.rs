@@ -13,12 +13,13 @@ use bevy::prelude::*;
 use timefly_core::flight::bed::{BedStone, StoneSize, bed_ground, patch, stones, tiles_round};
 use timefly_core::flight::dive::{Water, downstream};
 use timefly_core::region::biome::BiomeClass;
+use timefly_core::region::grid::RegionSpec;
 use timefly_core::terrain::LodSettings;
 
 use super::submerged::{SubmergedMaterial, submerged_material};
 use crate::application::dive::{DiveState, WaterHere, Waters};
 use crate::application::flight::FlyEye;
-use crate::application::view::{BedHere, BedView, DrawnRegion};
+use crate::application::view::{BedHere, BedView, Canals, DrawnRegion};
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::sky::RegionSky;
@@ -58,17 +59,20 @@ fn algae(water: Water) -> f32 {
     match water {
         Water::Sea => 0.35,
         Water::Lake => 0.9,
+        Water::Canal => 0.8,
         Water::River { .. } => 0.7,
     }
 }
 
 /// Reads what the bed round the nymph is made of.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn read_bed(
     dive: Res<DiveState>,
     fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
     terrain: Option<Res<TerrainScene>>,
     sky: Option<Res<RegionSky>>,
+    canals: Option<Res<Canals>>,
     time: Res<Time>,
     mut bed: ResMut<BedHere>,
 ) {
@@ -78,7 +82,7 @@ pub(super) fn read_bed(
         return;
     };
     let p = DVec2::new(spot.pos_m.x, spot.pos_m.z);
-    let waters = Waters::new(&region.grid, None, p);
+    let waters = Waters::new(&region.grid, None, p).with_canals(canals.as_deref());
     let water = waters.kind(p);
     let brisk = terrain.is_some_and(|t| t.brisk.at(&t.grid.inner, p.x, p.y));
     let ground = bed_ground(water, brisk, sky.is_some_and(|s| cold(s.biome)));
@@ -107,6 +111,8 @@ pub(super) fn read_bed(
 pub struct StoneTile {
     size: StoneSize,
     tile: IVec2,
+    /// The region it was laid in: the nymph may travel to another year without coming up.
+    spec: RegionSpec,
     /// How long it has lain there (s).
     age_s: f32,
 }
@@ -116,7 +122,7 @@ pub struct StoneTile {
 pub(super) struct StoneAssets(Option<Handle<SubmergedMaterial>>);
 
 /// The bed under a tile, read at [`FLOOR_POINTS`] squared points.
-struct TileFloor {
+pub(super) struct TileFloor {
     corner: DVec2,
     side: f64,
     /// Bed heights (m) and the level over them, `None` out of the water.
@@ -124,9 +130,8 @@ struct TileFloor {
 }
 
 impl TileFloor {
-    fn read(waters: &Waters, tile: IVec2, size: StoneSize) -> TileFloor {
-        let side = size.tile_m();
-        let corner = tile.as_dvec2() * side;
+    /// The square `side` m wide from `corner` (region-local m).
+    pub fn read(waters: &Waters, corner: DVec2, side: f64) -> TileFloor {
         let n = FLOOR_POINTS;
         let step = side / (n - 1) as f64;
         let points = (0..n * n)
@@ -143,7 +148,7 @@ impl TileFloor {
     }
 
     /// The bed's height and slope (m per m along x and z) and the level at `p` on the tile.
-    fn at(&self, p: DVec2) -> Option<(f64, DVec2, f64)> {
+    pub fn at(&self, p: DVec2) -> Option<(f64, DVec2, f64)> {
         let n = FLOOR_POINTS;
         let step = self.side / (n - 1) as f64;
         let q = ((p - self.corner) / step).clamp(DVec2::ZERO, DVec2::splat((n - 1) as f64));
@@ -162,7 +167,7 @@ impl TileFloor {
 }
 
 /// `p` (region-local m) in finest cells from the region's corner, as the ground's shader counts.
-fn cells(settings: &LodSettings, p: DVec2) -> DVec2 {
+pub(super) fn cells(settings: &LodSettings, p: DVec2) -> DVec2 {
     (p + settings.extent_m() / 2.0) / settings.finest_quad_m()
 }
 
@@ -249,6 +254,7 @@ pub(super) fn lay_stones(
     bed: Res<BedHere>,
     fly: FlyEye,
     region: Option<Res<DrawnRegion>>,
+    canals: Option<Res<Canals>>,
     time: Res<Time>,
     mut assets: Local<StoneAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -263,8 +269,10 @@ pub(super) fn lay_stones(
         return;
     };
     let eye = DVec2::new(spot.pos_m.x, spot.pos_m.z);
+    let spec = region.grid.spec;
     let mut wanted: HashMap<(StoneSize, IVec2), f64> = HashMap::new();
-    if in_sight_of_bed(&water, spot.pos_m.y, &region, eye) {
+    let waters = Waters::new(&region.grid, None, eye).with_canals(canals.as_deref());
+    if in_sight_of_bed(&water, spot.pos_m.y, &waters, eye) {
         for size in StoneSize::ALL {
             for tile in tiles_round(eye, size, water.murk.sight_m) {
                 let middle = (tile.as_dvec2() + 0.5) * size.tile_m();
@@ -273,7 +281,7 @@ pub(super) fn lay_stones(
         }
     }
     for (entity, mut tile, mut transform) in &mut laid {
-        if wanted.remove(&(tile.size, tile.tile)).is_none() {
+        if tile.spec != spec || wanted.remove(&(tile.size, tile.tile)).is_none() {
             commands.entity(entity).despawn();
         } else if tile.age_s < RISE_S {
             tile.age_s += time.delta_secs();
@@ -282,12 +290,11 @@ pub(super) fn lay_stones(
     }
     let mut missing: Vec<_> = wanted.into_iter().collect();
     missing.sort_by(|a, b| a.1.total_cmp(&b.1));
-    let waters = Waters::new(&region.grid, None, eye);
     let material = assets
         .0
         .get_or_insert_with(|| materials.add(submerged_material(0.7)));
     for ((size, tile), _) in missing.into_iter().take(TILES_PER_FRAME) {
-        let floor = TileFloor::read(&waters, tile, size);
+        let floor = TileFloor::read(&waters, tile.as_dvec2() * size.tile_m(), size.tile_m());
         let middle = (tile.as_dvec2() + 0.5) * size.tile_m();
         let salty = waters.kind(middle) == Water::Sea;
         let all: Vec<_> = stones(tile, size, salty, |p| {
@@ -309,6 +316,7 @@ pub(super) fn lay_stones(
             StoneTile {
                 size,
                 tile,
+                spec,
                 age_s: 0.0,
             },
             ScatterAnchor {
@@ -329,14 +337,14 @@ pub(super) fn lay_stones(
 }
 
 /// How far a tile's stones have risen from the bed, `age_s` after it was laid.
-fn rise(age_s: f32) -> f32 {
+pub(super) fn rise(age_s: f32) -> f32 {
     let t = (age_s / RISE_S).clamp(0.02, 1.0);
     t * (2.0 - t)
 }
 
 /// Whether the nymph at height `y_m` can make out the bed at all.
-fn in_sight_of_bed(water: &WaterHere, y_m: f64, region: &DrawnRegion, eye: DVec2) -> bool {
-    Waters::new(&region.grid, None, eye)
+pub(super) fn in_sight_of_bed(water: &WaterHere, y_m: f64, waters: &Waters, eye: DVec2) -> bool {
+    waters
         .column(eye)
         .is_none_or(|c| y_m - c.bed_m < water.murk.sight_m * 1.2)
 }

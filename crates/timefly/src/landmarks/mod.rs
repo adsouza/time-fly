@@ -11,13 +11,14 @@
 //!   are, with a child per look (colour and finish) of its model ([`Model::looks`]); the
 //!   children are swapped as the tier changes. Each look's material carries the shade floor
 //!   ([`crate::scene::shade_floor_emissive`]), so faces turned from the sun are not black; glass
-//!   ([`glass`]) also mirrors the sky.
+//!   ([`glass`]) also mirrors the sky, and falling water ([`falls`]) runs.
 //!
 //! Where a landmark stands on the drawn ground is the crate's [`seat`] and [`seat_of`].
 
 pub use timefly_landmarks::*;
 
 pub mod eyes;
+pub mod falls;
 pub mod glass;
 pub mod lamps;
 pub mod paintings;
@@ -58,6 +59,7 @@ pub struct LandmarksPlugin;
 impl Plugin for LandmarksPlugin {
     #[tracing::instrument(name = "LandmarksPlugin::build", level = "debug", skip_all)]
     fn build(&self, app: &mut App) {
+        falls::register(app);
         glass::register(app);
         surface::register(app);
         lamps::register(app);
@@ -68,6 +70,7 @@ impl Plugin for LandmarksPlugin {
             .init_resource::<Openings>()
             .init_resource::<Lights>()
             .init_resource::<Beckons>()
+            .init_resource::<eyes::WaterBeckon>()
             .init_resource::<AtLandmarks>()
             .init_asset::<wall_scene::WallAsset>()
             .init_asset_loader::<wall_scene::WallLoader>()
@@ -217,12 +220,13 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
 
-/// The meshes and the four kinds of material the landmarks draw with, and the server of their
+/// The meshes and the five kinds of material the landmarks draw with, and the server of their
 /// paintings' pictures.
 type ModelAssets<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
     ResMut<'w, Assets<glass::GlassMaterial>>,
+    ResMut<'w, Assets<falls::FallsMaterial>>,
     ResMut<'w, Assets<surface::SurfaceMaterial>>,
     ResMut<'w, Assets<lamps::LampMaterial>>,
     Option<Res<'w, AssetServer>>,
@@ -244,6 +248,7 @@ struct Materials {
     /// Matte looks with [`AFLOAT_DEPTH_BIAS`], for the parts of models that stand on water.
     afloat: HashMap<[u8; 3], Handle<StandardMaterial>>,
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
+    falls: HashMap<[u8; 3], Handle<falls::FallsMaterial>>,
     surface: HashMap<Look, Handle<surface::SurfaceMaterial>>,
     /// Matte looks lit by a landmark's lamps, by the landmark's place in the region's list.
     lit: HashMap<(usize, [u8; 3]), Handle<lamps::LampMaterial>>,
@@ -363,18 +368,22 @@ fn afloat(params: &Params) -> bool {
     }
 }
 
+/// Where the materials of each finish are kept: matte, glass, falling water, surfaces, lamplight.
+type Finishes<'a> = (
+    &'a mut Assets<StandardMaterial>,
+    &'a mut Assets<glass::GlassMaterial>,
+    &'a mut Assets<falls::FallsMaterial>,
+    &'a mut Assets<surface::SurfaceMaterial>,
+    &'a mut Assets<lamps::LampMaterial>,
+);
+
 fn spawn_meshes(
     commands: &mut Commands,
     parent: Entity,
     parts: &ColourMeshes,
     dress: Dress,
     looks: &mut Materials,
-    (matte, glass, surface, lamplit): (
-        &mut Assets<StandardMaterial>,
-        &mut Assets<glass::GlassMaterial>,
-        &mut Assets<surface::SurfaceMaterial>,
-        &mut Assets<lamps::LampMaterial>,
-    ),
+    (matte, glass, falls, surface, lamplit): Finishes,
 ) {
     for (look, mesh) in parts {
         let mut child = commands.spawn((
@@ -418,6 +427,13 @@ fn spawn_meshes(
                     .glass
                     .entry(colour)
                     .or_insert_with(|| glass.add(glass::material(colour)))
+                    .clone(),
+            )),
+            (Finish::Falls, _) => child.insert(MeshMaterial3d(
+                looks
+                    .falls
+                    .entry(colour)
+                    .or_insert_with(|| falls.add(falls::material(colour)))
                     .clone(),
             )),
             (finish, _) => child.insert(MeshMaterial3d(
@@ -474,7 +490,7 @@ fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials, mut glass, mut surface, mut lamplit, pictures): ModelAssets,
+    (mut meshes, mut materials, mut glass, mut falls, mut surface, mut lamplit, pictures): ModelAssets,
     mut state: Local<Scene>,
     (
         mut obstacles_out,
@@ -626,7 +642,13 @@ fn sync(
                         )),
                     },
                     &mut s.materials,
-                    (&mut materials, &mut glass, &mut surface, &mut lamplit),
+                    (
+                        &mut materials,
+                        &mut glass,
+                        &mut falls,
+                        &mut surface,
+                        &mut lamplit,
+                    ),
                 );
                 paintings::spawn(&mut commands, e, i, s.paintings.get(&(i, lod)));
                 if matches!(p.stage.params, Params::LondonEye(_)) {
@@ -649,7 +671,13 @@ fn sync(
                             parts,
                             Dress::default(),
                             &mut s.materials,
-                            (&mut materials, &mut glass, &mut surface, &mut lamplit),
+                            (
+                                &mut materials,
+                                &mut glass,
+                                &mut falls,
+                                &mut surface,
+                                &mut lamplit,
+                            ),
                         );
                     }
                 }
@@ -682,7 +710,13 @@ fn sync(
                             looks,
                             Dress::default(),
                             &mut s.materials,
-                            (&mut materials, &mut glass, &mut surface, &mut lamplit),
+                            (
+                                &mut materials,
+                                &mut glass,
+                                &mut falls,
+                                &mut surface,
+                                &mut lamplit,
+                            ),
                         );
                     }
                 }
@@ -775,6 +809,7 @@ mod tests {
     fn app_in(grid: &Arc<RegionGrid>, id: &str) -> (App, Placed) {
         let mut app = scene_app(grid);
         app.init_asset::<glass::GlassMaterial>()
+            .init_asset::<falls::FallsMaterial>()
             .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
             .init_resource::<LandmarkRooms>()

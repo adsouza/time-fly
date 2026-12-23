@@ -293,6 +293,7 @@ mod tests {
 
     fn temple() -> Model {
         let mut s = Site {
+            founded: false,
             m: Model::default(),
             lod: Lod::Full,
             phase: None,

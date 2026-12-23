@@ -113,6 +113,14 @@ pub fn shade_floor_emissive(colour: Color) -> LinearRgba {
     LinearRgba::new(c.red * floor, c.green * floor, c.blue * floor, 0.0)
 }
 
+/// The alpha mode of an opaque `StandardMaterial` drawn with a fading
+/// [`VisibilityRange`](bevy::camera::visibility::VisibilityRange). Bevy leaves pixels out of a
+/// fading mesh, but an opaque material's depth prepass runs no fragment shader and writes the depth
+/// of all of them, so the ground behind the gaps is never drawn and the region camera's clear
+/// colour shows: elephants on the plains stood out as sky-blue cut-outs (render 2026-12-23). A mask
+/// that every pixel passes makes the prepass leave out the same pixels.
+pub const FADES: AlphaMode = AlphaMode::Mask(0.0);
+
 /// `noise.wesl`: the shared lattice noise (Task 2), imported as `package::noise`.
 pub const NOISE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e14");
 
@@ -139,6 +147,24 @@ pub fn add_daylight_shader(shaders: &mut Assets<Shader>) {
         "embedded://timefly/daylight.wesl",
     );
     let _ = shaders.insert(DAYLIGHT_SHADER.id(), daylight);
+}
+
+/// What is drawn only while the camera is under water: the parts of ships and walls that the
+/// water hides from above. Spawn it hidden; `crate::underwater` shows it.
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct UnderwaterOnly;
+
+/// `growth.wesl`, a module for import: what grows on walls and hulls under water.
+pub const GROWTH_SHADER: Handle<Shader> = uuid_handle!("b3a4e0d2-5a0c-4a52-9f0e-7c61d2a85e38");
+
+/// Adds the shared growth module (`growth.wesl`). Idempotent, like [`add_noise_shader`].
+pub fn add_growth_shader(shaders: &mut Assets<Shader>) {
+    add_daylight_shader(shaders);
+    let growth = Shader::from_wesl(
+        include_str!("../../assets/shaders/growth.wesl"),
+        "embedded://timefly/growth.wesl",
+    );
+    let _ = shaders.insert(GROWTH_SHADER.id(), growth);
 }
 
 /// A full-screen triangle in clip space, for the bridge composite.

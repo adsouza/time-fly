@@ -5,7 +5,8 @@ use super::*;
 
 const STONE: Colour = [204, 174, 132];
 const CARVED: Colour = [218, 190, 148];
-const TURF: Colour = [126, 142, 80];
+/// The dry ground round the well, in the tone of the land it lies in.
+const DRY: Colour = [160, 146, 92];
 /// The ground above the floor, and the block of earth's half length and width.
 pub(super) const TOP: f32 = 23.;
 const HALF: [f32; 2] = [43., 17.];
@@ -21,7 +22,7 @@ pub(super) fn stepwell(s: &mut Site) {
     let earth = [0., 0., 2. * HALF[0], 2. * HALF[1]];
     let shaft = [WELL[0], 0., 2. * WELL[1], 2. * WELL[1]];
     if phase == "silted" {
-        s.slab_round(TURF, earth, &[shaft], 0., TOP);
+        s.slab_round(DRY, earth, &[shaft], 0., TOP + 0.2);
         shaft_wall(s, 14.);
         for i in 0..5 {
             // A few pillar heads still show in the sand.
@@ -39,7 +40,7 @@ pub(super) fn stepwell(s: &mut Site) {
     let mid = 0.5 * (CUT[0] + CUT[1]);
     let cut = [mid, 0., long, CUT[2]];
     let slot = [-29.4, 0., 7., 6.];
-    s.slab_round(TURF, earth, &[shaft, cut, slot], 0., TOP);
+    s.slab_round(DRY, earth, &[shaft, cut, slot], 0., TOP + 0.2);
     shaft_wall(s, 0.6);
     let whole = phase == "new";
     sides(s, whole);
@@ -74,14 +75,14 @@ fn shaft_wall(s: &mut Site, water: f32) {
         0.,
         water,
     );
-    // Turf out to the corners of the square hole the lining stands in.
+    // Earth out to the corners of the square hole the lining stands in.
     s.arc(
-        TURF,
+        DRY,
         p,
         [WELL[1], 2.1],
         [0.62, TAU - 0.62],
         n,
-        [TOP - 1., TOP - 0.01],
+        [TOP - 1., TOP + 0.19],
     );
     if !s.near() {
         return;

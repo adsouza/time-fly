@@ -35,6 +35,16 @@ fn a_view_leaves_the_address_alone_otherwise() {
 }
 
 #[test]
+fn a_forgotten_parameter_leaves_the_address() {
+    let mut share = SharePage(Some(page("?controls=minecraft&night")));
+    share.forget("controls");
+    assert_eq!(share, SharePage(Some(page("?night"))));
+    share.forget("controls");
+    assert_eq!(share, SharePage(Some(page("?night"))));
+    SharePage(None).forget("controls");
+}
+
+#[test]
 fn an_opened_view_is_followed_until_the_flight_is_the_players_own() {
     use Opening::*;
     use RestoreStage::*;
