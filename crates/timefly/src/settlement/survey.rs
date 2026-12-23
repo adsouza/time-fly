@@ -200,6 +200,12 @@ fn take_covering(
     pack: &timefly_settlement::survey::Pack,
     (lat, lon, dy, year): (f64, f64, f64, YearCe),
 ) {
+    // Today's streets serve earlier stops too, but their frames are dated at the Present.
+    let year = if layer == Layer::ModernRoads {
+        year.max(YearCe::PRESENT)
+    } else {
+        year
+    };
     let covers = |b| timefly_core::settlement::city::survey::frame_covers(&b, lat, lon, dy, year);
     for frame in pack.0.iter().filter(|f| f.bounds.is_some_and(covers)) {
         if layer == Layer::ModernBuildings {

@@ -1,6 +1,6 @@
 //! Dated road centrelines share the settlement stream and its ground reservations.
 use std::{collections::HashMap, sync::Arc};
-use timefly_core::deep_time::{CalendarYear, YearCe};
+use timefly_core::deep_time::{CalendarYear, PRESENT_YEAR_CE, YearCe};
 use timefly_core::landmarks::params::Params;
 
 use crate::prelude::*;
@@ -13,7 +13,9 @@ use timefly_core::{
 use crate::reach::SITE_REACH_M;
 use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
-use timefly_core::settlement::city::street_detail;
+use timefly_core::settlement::Style;
+use timefly_core::settlement::city::survey::TODAYS_STREETS_FROM_CE;
+use timefly_core::settlement::city::{footprint, street_detail};
 use timefly_core::works::Clearance;
 use timefly_geom::Builder;
 
@@ -302,6 +304,18 @@ struct Segment {
     street: Option<(crate::street_detail::Kerbs, Option<bool>)>,
 }
 
+/// How far (m) from built ground the ends of one of today's bridges may stand for it to be drawn
+/// before the Present ([`Road::early`]).
+const BRIDGE_BANK_M: f64 = 600.0;
+
+/// Whether a city had built the ground at `p`, or within `margin_m` of it, by the region's date.
+/// Not Venice or a temple town, which lay out their own streets.
+fn built_by_then(source: &SettlementSource, p: DVec2, margin_m: f64) -> bool {
+    let dir = source.grid.spec.frame().local_to_dir(p.x, p.y);
+    footprint::covering(&source.city_footprints, dir, margin_m)
+        .is_some_and(|fp| !matches!(fp.style, Style::Lagoon | Style::TempleTown))
+}
+
 /// Whether the `prior` survey already holds the segment `a`–`b`: it covers the centreline
 /// along the segment, in either direction. A crossing is not a duplicate.
 fn duplicates(
@@ -333,6 +347,17 @@ impl Road {
             _ if year < 1850. => [157, 136, 111],
             _ => [120, 116, 111],
         }
+    }
+
+    /// Whether it is one of today's streets drawn at `year`, before the Present
+    /// ([`TODAYS_STREETS_FROM_CE`]). Not a footway, nor a freeway, whose deck would break off
+    /// where the city ended.
+    pub fn early(&self, year: YearCe) -> bool {
+        (TODAYS_STREETS_FROM_CE..self.start).contains(&year)
+            && self.start == f64::from(PRESENT_YEAR_CE)
+            && self.path == 0
+            && self.crossing <= 1
+            && self.freeway.is_none()
     }
 
     /// Projects one segment: a street's frontage, the ground it reserves, and its edge in the
@@ -426,7 +451,9 @@ impl Road {
         if self.crossing == 2 || self.width <= 0. {
             return;
         }
-        if let Some(calle) = self.calle(source.grid.spec.snapshot.date()) {
+        let year = source.grid.spec.snapshot.date();
+        let early = self.early(year);
+        if !early && let Some(calle) = self.calle(year) {
             return calle.project(source, key, survey, network, mask_modern, prior);
         }
         let basis = source.grid.spec.frame().basis();
@@ -446,7 +473,6 @@ impl Road {
         let hi = lo + rect.size_m;
         let colour = self.colour(source.grid.spec.snapshot.date());
         let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
-        let year = source.grid.spec.snapshot.date();
         // A present-day street on the ground carries its kerbs, its tagged sides by its way; an
         // older stop's city street its era's, untagged
         // ([`timefly_core::settlement::city::street_detail::sidewalks_in`]).
@@ -466,12 +492,24 @@ impl Road {
         // Whether the street runs through a city, at its first segment in reach: once a way, as
         // the footprints test is too dear for every segment of a dense city's streets.
         let urban = std::cell::OnceCell::new();
+        // One of today's bridges stands before the Present between two banks built by then.
+        if early && self.crossing == 1 {
+            let bank = |p: Option<&[i32; 2]>| {
+                p.and_then(|&p| local(p))
+                    .is_some_and(|p| built_by_then(source, p, BRIDGE_BANK_M))
+            };
+            if !bank(self.points.first()) || !bank(self.points.last()) {
+                return;
+            }
+        }
+        let on_built = !early || self.crossing == 1;
         let mut prev = None;
         for (idx, &point) in self.points.iter().enumerate() {
             let next = local(point);
             if let (Some(start), Some(end)) = (prev, next)
                 && let Some((a, b)) = clip(start, end, lo - SITE_REACH_M, hi + SITE_REACH_M)
                 && let Some(axis) = (b - a).try_normalize()
+                && (on_built || built_by_then(source, (start + end) * 0.5, 0.0))
             {
                 let segments = if mask_modern {
                     outside_modern(a, b, &|p| {
@@ -796,6 +834,58 @@ mod tests {
         let mestre = laid(45.4900, 12.2420, 1);
         assert!(!mestre.viaduct_levels.is_empty());
         assert!(deck(&mestre) > 8., "{}", deck(&mestre));
+    }
+
+    /// Today's streets stand at 1974 and 1991 where the city had built by then (Bangkok's
+    /// centre, not the rice fields east of it), with a bridge between two built banks; never a
+    /// footway, a freeway's profile, or any at a stop before 1960.
+    #[test]
+    fn todays_streets_stand_early_on_ground_built_by_then() {
+        let street = |lat: f64, lon: f64, path: u8, crossing: u8| {
+            let at = |east: f64| [((lon + east) * 1e7) as i32, ((lat - 0.0005) * 1e7) as i32];
+            Road {
+                id: 10,
+                start: 2026.,
+                end: 2027.,
+                width: 8.,
+                surface: 1,
+                crossing,
+                conjectural: 0,
+                path,
+                points: vec![at(0.0002), at(0.0012)],
+                freeway: None,
+            }
+        };
+        let drawn = |lat: f64, lon: f64, year: i32, crossing: u8| {
+            let source = crate::test_support::flat_source_in(lat, lon, 2., year);
+            let road = street(lat, lon, 0, crossing);
+            assert!(road.early(source.grid.spec.snapshot.date()));
+            let mut survey = Survey::default();
+            let mut network = Network::default();
+            let key = SettlementTileKey { ix: 0, iz: 0 };
+            road.project(&source, key, &mut survey, &mut network, false, None);
+            !survey.ground.is_empty()
+        };
+        for year in [1974, 1991] {
+            assert!(drawn(13.75, 100.51, year, 0), "{year}");
+            assert!(drawn(13.75, 100.51, year, 1), "{year}: bridge");
+            assert!(!drawn(13.75, 100.95, year, 0), "{year}: fields");
+            assert!(
+                !drawn(13.75, 100.95, year, 1),
+                "{year}: a bridge in the fields"
+            );
+        }
+        let early = |r: Road, year: f64| r.early(YearCe(year));
+        assert!(early(street(13.75, 100.51, 0, 0), 1960.));
+        assert!(!early(street(13.75, 100.51, 0, 0), 1959.9));
+        assert!(!early(street(13.75, 100.51, 0, 0), 2026.));
+        assert!(!early(street(13.75, 100.51, 1, 0), 1991.));
+        // A dated source's street keeps its own dates.
+        let dated = Road {
+            start: 2000.,
+            ..street(13.75, 100.51, 0, 0)
+        };
+        assert!(!dated.early(YearCe(1991.)));
     }
 
     #[test]

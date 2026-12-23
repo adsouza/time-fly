@@ -21,6 +21,11 @@ use bevy_math::Vec3;
 /// A settlement source over a flat region at `lat`, `lon`, its ground `height` m (under water
 /// at sea level when negative), today.
 pub fn flat_source_at(lat: f64, lon: f64, height: f32) -> SettlementSource {
+    flat_source_in(lat, lon, height, 2026)
+}
+
+/// [`flat_source_at`] in calendar `year`.
+pub fn flat_source_in(lat: f64, lon: f64, height: f32, year: i32) -> SettlementSource {
     let centre = geo_to_render(latlon_to_geo(lat, lon));
     let field = || {
         let mut field = Field::dry(3, 30_000., vec![height; 9], vec![[0; 4]; 9]);
@@ -34,7 +39,7 @@ pub fn flat_source_at(lat: f64, lon: f64, height: f32) -> SettlementSource {
             spec: RegionSpec {
                 inner_res: 3,
                 apron_res: 3,
-                ..RegionSpec::new(centre, YearsBp::of_year(2026), 1)
+                ..RegionSpec::new(centre, YearsBp::of_year(year), 1)
             },
             inner: field(),
             apron: field(),

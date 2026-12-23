@@ -276,6 +276,13 @@ impl Pack {
     }
 }
 
+/// The Present stop's year, the first that today's surveys are dated.
+const PRESENT_YEAR: f64 = timefly_core::deep_time::PRESENT_YEAR_CE as f64;
+
+fn present(source: &SettlementSource) -> bool {
+    source.grid.spec.snapshot.date() >= PRESENT_YEAR
+}
+
 fn active(start: f64, end: f64, year: YearCe) -> bool {
     start <= year && year < end
 }
@@ -502,11 +509,16 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
     );
     let modern_roads =
         timefly_core::settlement::city::survey::nearby_modern_road_frames(lat, lon, dy, year);
-    frames.extend(
-        modern_roads
-            .iter()
-            .map(|&id| (Layer::ModernRoads, id * FRAMES_PER_PACK)),
-    );
+    let present = year >= PRESENT_YEAR;
+    let roads = modern_roads
+        .iter()
+        .map(|&id| (Layer::ModernRoads, id * FRAMES_PER_PACK));
+    if present {
+        frames.extend(roads);
+    } else {
+        // Before the Present its streets come last, to fill in round everything dated.
+        frames.splice(0..0, roads);
+    }
     frames.extend(
         timefly_core::settlement::city::survey::nearby_industry_frames(lat, lon, dy, year)
             .into_iter()
@@ -526,7 +538,7 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
     );
     // The street detail pairs the street packs one for one; it is read before any street, so
     // each street finds its tagged sides.
-    if source.grid.spec.snapshot.year() == timefly_core::deep_time::CalendarYear::PRESENT {
+    if present {
         frames.extend(
             modern_roads
                 .into_iter()
@@ -548,6 +560,8 @@ pub struct Inputs {
     styles: CellMap<u64, (u8, u8)>,
     // Freeze the ground supplied by higher priority sources before adding OSM.
     prior: Option<Arc<SurveyGround>>,
+    // Before the Present, the ground every dated source supplies, before today's streets.
+    dated: Option<Arc<SurveyGround>>,
     // A terminal and its deck can be projected in separate batches of a frame.
     pier_levels: CellMap<u64, f32>,
 }
@@ -760,6 +774,9 @@ impl Inputs {
         if matches!(layer, Layer::OsmBuildings | Layer::OsmRoads) && self.prior.is_none() {
             self.prior = Some(survey.ground.clone());
         }
+        if layer == Layer::ModernRoads && self.dated.is_none() && !present(source) {
+            self.dated = Some(survey.ground.clone());
+        }
         let done = if layer.is_road() {
             self.step_roads(source, key, survey, layer, &frame)
         } else {
@@ -809,9 +826,9 @@ impl Inputs {
         let end = (self.next + 64).min(rows.len());
         for road in rows[self.next..end]
             .iter()
-            .filter(|r| active(r.start, r.end, year))
+            .filter(|r| active(r.start, r.end, year) || r.early(year))
         {
-            let prior = self.prior.as_deref();
+            let prior = self.dated.as_deref().or(self.prior.as_deref());
             road.project(source, key, survey, &mut self.roads, present, prior);
         }
         self.next = end;
@@ -2335,12 +2352,14 @@ mod tests {
     }
 
     #[test]
-    fn songdo_streets_load_only_at_present() {
+    fn todays_streets_load_from_1960() {
         use timefly_core::settlement::city::survey::nearby_modern_road_frames;
         let assets =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/modern-roads");
         let at = |year| nearby_modern_road_frames(37.392, 126.642, 0.01, year);
-        assert!(at(YearCe(1991.)).is_empty());
+        // Today's streets serve the stops from 1960 too, on the ground built by then.
+        assert_eq!(at(YearCe(1991.)), at(YearCe(2026.)));
+        assert!(at(YearCe(1950.)).is_empty());
         let mut count = 0;
         for id in at(YearCe(2026.)) {
             let bytes = std::fs::read(assets.join(format!("{id}.rds"))).unwrap();
