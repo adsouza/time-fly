@@ -1,4 +1,4 @@
-//! Deep-time model: years before present, the log-spaced time slider, the stop catalog and labels.
+//! Deep-time model: years before present, the time slider's scale, the stop catalog and labels.
 
 use std::sync::OnceLock;
 
@@ -397,21 +397,54 @@ pub const SLIDER_OFFSET_YEARS: f64 = 50.0;
 pub const PRESENT_YEAR_CE: i32 = 2026;
 pub const BP_REFERENCE_YEAR_CE: i32 = 1950;
 
-/// Ratio spanned by the log slider: `(YM + Y0) / Y0`.
-fn slider_span() -> f64 {
+/// The recent years the slider favours: from the present back to this age (years BP), the oldest
+/// cultural stop's. Most of the stops are in them.
+pub const SLIDER_RECENT_YEARS: f64 = CULTURAL_STOP_MAX_AGE;
+/// The share of the slider's length the last [`SLIDER_RECENT_YEARS`] take (Tony, 2026-12-23:
+/// more of the slider for recent years). On the plain log scale they would take 0.34.
+pub const SLIDER_RECENT_SHARE: f64 = 0.7;
+
+/// Ratio spanned by the log scale: `(YM + Y0) / Y0`.
+fn log_span() -> f64 {
     (MAX_YEARS_BP + SLIDER_OFFSET_YEARS) / SLIDER_OFFSET_YEARS
 }
 
-/// Maps a slider position in [0, 1] to an age; out-of-range input is clamped.
+/// Where an age sits on the plain log scale, 0 at the present and 1 at 540 Ma; ages outside are
+/// clamped. The cultural stops, their least gap and the caption window are measured on it, so
+/// none of them moves when the slider's shape does.
+pub fn log_position(y: YearsBp) -> f64 {
+    let y = y.0.clamp(0.0, MAX_YEARS_BP);
+    ((y + SLIDER_OFFSET_YEARS) / SLIDER_OFFSET_YEARS).ln() / log_span().ln()
+}
+
+/// Inverse of [`log_position`]; a position outside [0, 1] is clamped.
+pub fn log_position_to_years(p: f64) -> YearsBp {
+    let p = p.clamp(0.0, 1.0);
+    YearsBp(SLIDER_OFFSET_YEARS * log_span().powf(p) - SLIDER_OFFSET_YEARS)
+}
+
+/// Maps a slider position in [0, 1] to an age; out-of-range input is clamped. The slider is the
+/// log scale with one bend: its first [`SLIDER_RECENT_SHARE`] holds the last
+/// [`SLIDER_RECENT_YEARS`], and deep time shares the rest.
 pub fn slider_to_years(s: f64) -> YearsBp {
     let s = s.clamp(0.0, 1.0);
-    YearsBp(SLIDER_OFFSET_YEARS * slider_span().powf(s) - SLIDER_OFFSET_YEARS)
+    let bend = log_position(YearsBp(SLIDER_RECENT_YEARS));
+    log_position_to_years(if s <= SLIDER_RECENT_SHARE {
+        s / SLIDER_RECENT_SHARE * bend
+    } else {
+        1.0 - (1.0 - s) / (1.0 - SLIDER_RECENT_SHARE) * (1.0 - bend)
+    })
 }
 
 /// Inverse of [`slider_to_years`]; ages outside [0, 540 Ma] are clamped.
 pub fn years_to_slider(y: YearsBp) -> f64 {
-    let y = y.0.clamp(0.0, MAX_YEARS_BP);
-    ((y + SLIDER_OFFSET_YEARS) / SLIDER_OFFSET_YEARS).ln() / slider_span().ln()
+    let p = log_position(y);
+    let bend = log_position(YearsBp(SLIDER_RECENT_YEARS));
+    if p <= bend {
+        p / bend * SLIDER_RECENT_SHARE
+    } else {
+        1.0 - (1.0 - p) / (1.0 - bend) * (1.0 - SLIDER_RECENT_SHARE)
+    }
 }
 
 /// Ages (years BP, ascending) at which baked snapshots exist.
@@ -420,9 +453,10 @@ pub const STANDARD_SNAPSHOTS: [f64; 24] = [
     1e8, 1.5e8, 2e8, 2.5e8, 3e8, 4e8, 5.4e8,
 ];
 
-/// The closest two stops may sit on the slider (about 43 years at 1 ka, 407 at 10 ka).
+/// The closest two stops may sit on the log scale ([`log_position`]; about 43 years at 1 ka, 407
+/// at 10 ka).
 pub const MIN_STOP_GAP_S: f64 = 0.0025;
-/// The slider steps between the 1 ka snapshot and [`CULTURAL_STOP_MAX_AGE`] (O12).
+/// The even steps between the 1 ka snapshot and [`CULTURAL_STOP_MAX_AGE`] (O12).
 pub const CULTURAL_STOP_INTERVALS: u32 = 31;
 /// The oldest cultural stop's age (years BP).
 pub const CULTURAL_STOP_MAX_AGE: f64 = 12_000.0;
@@ -452,7 +486,7 @@ pub enum CatalogError {
     Unsorted(f64),
     /// A cultural stop repeats a standard one.
     Duplicate(f64),
-    /// Two stops closer than [`MIN_STOP_GAP_S`] on the slider.
+    /// Two stops closer than [`MIN_STOP_GAP_S`] on the log scale.
     TooClose(f64, f64),
     /// No standard stops at all.
     Empty,
@@ -469,7 +503,7 @@ pub struct StopCatalog {
 impl StopCatalog {
     /// A catalog of `standard` snapshots and `cultural` stops, each list strictly ascending. Refused
     /// with more than [`MAX_CULTURAL_STOPS`] cultural stops, a repeated age, or two stops closer
-    /// than [`MIN_STOP_GAP_S`] in slider position.
+    /// than [`MIN_STOP_GAP_S`] on the log scale.
     pub fn new(standard: &[f64], cultural: &[YearsBp]) -> Result<StopCatalog, CatalogError> {
         if standard.is_empty() {
             return Err(CatalogError::Empty);
@@ -505,7 +539,7 @@ impl StopCatalog {
             .collect();
         stops.sort_by(|a, b| a.age.0.total_cmp(&b.age.0));
         for pair in stops.windows(2) {
-            let gap = years_to_slider(pair[1].age) - years_to_slider(pair[0].age);
+            let gap = log_position(pair[1].age) - log_position(pair[0].age);
             if gap < MIN_STOP_GAP_S {
                 return Err(CatalogError::TooClose(pair[0].age.0, pair[1].age.0));
             }
@@ -563,22 +597,22 @@ impl StopCatalog {
     }
 }
 
-/// The cultural stops (M5 D4, O12): [`CULTURAL_STOP_INTERVALS`] even steps in slider position from
+/// The cultural stops (M5 D4, O12): [`CULTURAL_STOP_INTERVALS`] even steps on the log scale from
 /// the 1 ka snapshot to [`CULTURAL_STOP_MAX_AGE`]. A point closer than [`MIN_STOP_GAP_S`] to a
 /// standard snapshot is dropped (the snapshot stands in for it), and the rest are rounded to
 /// calendar decades. The chronology plays no part, so new entries never move a stop.
 pub fn cultural_stop_grid() -> Vec<YearsBp> {
-    let from = years_to_slider(YearsBp(1.0e3));
-    let step = (years_to_slider(YearsBp(CULTURAL_STOP_MAX_AGE)) - from)
-        / f64::from(CULTURAL_STOP_INTERVALS);
+    let from = log_position(YearsBp(1.0e3));
+    let step =
+        (log_position(YearsBp(CULTURAL_STOP_MAX_AGE)) - from) / f64::from(CULTURAL_STOP_INTERVALS);
     (1..=CULTURAL_STOP_INTERVALS)
         .map(|i| from + f64::from(i) * step)
         .filter(|&p| {
             STANDARD_SNAPSHOTS
                 .iter()
-                .all(|&s| (years_to_slider(YearsBp(s)) - p).abs() >= MIN_STOP_GAP_S)
+                .all(|&s| (log_position(YearsBp(s)) - p).abs() >= MIN_STOP_GAP_S)
         })
-        .map(|p| round_to_calendar_decade(slider_to_years(p)))
+        .map(|p| round_to_calendar_decade(log_position_to_years(p)))
         .collect()
 }
 
@@ -765,18 +799,56 @@ mod tests {
         assert!(close(slider_to_years(1.0).0, 540.0e6, 1e-9));
     }
     #[test]
-    fn slider_midpoints_are_log_spaced() {
-        assert!(close(slider_to_years(0.25).0, 2816.328442963292, 1e-9));
-        assert!(close(slider_to_years(0.5).0, 164266.77485880742, 1e-9));
-        assert!(close(slider_to_years(0.75).0, 9419666.908675905, 1e-9));
+    fn log_scale_midpoints_and_known_ages() {
+        assert!(close(
+            log_position_to_years(0.25).0,
+            2816.328442963292,
+            1e-9
+        ));
+        assert!(close(
+            log_position_to_years(0.5).0,
+            164266.77485880742,
+            1e-9
+        ));
+        assert!(close(
+            log_position_to_years(0.75).0,
+            9419666.908675905,
+            1e-9
+        ));
+        assert!((log_position(YearsBp(66.0e6)) - 0.8702126358373475).abs() < 1e-9);
+        assert!((log_position(YearsBp(21_000.0)) - 0.3731158781360922).abs() < 1e-9);
+        for p in [0.0, 0.1, 0.37, 0.8, 1.0] {
+            assert!((log_position(log_position_to_years(p)) - p).abs() < 1e-9);
+        }
     }
     #[test]
-    fn slider_round_trips_and_known_ages() {
-        for s in [0.0, 0.1, 0.37, 0.8, 1.0] {
+    fn slider_round_trips() {
+        for s in [0.0, 0.1, 0.37, 0.7, 0.8, 1.0] {
             assert!((years_to_slider(slider_to_years(s)) - s).abs() < 1e-9);
         }
-        assert!((years_to_slider(YearsBp(66.0e6)) - 0.8702126358373475).abs() < 1e-9);
-        assert!((years_to_slider(YearsBp(21_000.0)) - 0.3731158781360922).abs() < 1e-9);
+    }
+    #[test]
+    fn the_slider_gives_most_of_its_length_to_recent_years() {
+        let at = |y: f64| years_to_slider(YearsBp(y));
+        assert!((at(SLIDER_RECENT_YEARS) - SLIDER_RECENT_SHARE).abs() < 1e-12);
+        // The last thousand years, 14 stops of them, take about two fifths.
+        assert!((0.38..0.40).contains(&at(1.0e3)), "{}", at(1.0e3));
+        // Evenly stretched within each side of the bend, so a stop's neighbours keep their
+        // proportions.
+        for (young, mid, old) in [(100.0, 1.0e3, 1.0e4), (1.0e5, 1.0e6, 1.0e8)] {
+            let on = |f: fn(YearsBp) -> f64| {
+                let f = |y| f(YearsBp(y));
+                (f(mid) - f(young)) / (f(old) - f(young))
+            };
+            assert!((on(years_to_slider) - on(log_position)).abs() < 1e-9);
+        }
+        // Every stop keeps room to be picked: 6 px on a 1,280 px window.
+        let closest = catalog()
+            .stops()
+            .windows(2)
+            .map(|w| at(w[1].age.0) - at(w[0].age.0))
+            .fold(f64::INFINITY, f64::min);
+        assert!(closest > 0.005, "{closest}");
     }
     #[test]
     fn slider_clamps() {
@@ -864,16 +936,16 @@ mod tests {
     }
 
     #[test]
-    fn cultural_stops_are_even_on_the_slider() {
+    fn cultural_stops_are_even_on_the_log_scale() {
         // Before rounding, each grid point is a whole number of even steps from 1 ka; rounding to
         // a decade moves it by at most 5 years, a fraction of a step.
-        let from = years_to_slider(YearsBp(1.0e3));
-        let step = (years_to_slider(YearsBp(CULTURAL_STOP_MAX_AGE)) - from)
+        let from = log_position(YearsBp(1.0e3));
+        let step = (log_position(YearsBp(CULTURAL_STOP_MAX_AGE)) - from)
             / f64::from(CULTURAL_STOP_INTERVALS);
         assert!((step - 0.00486).abs() < 1e-5, "{step}");
         let mut taken = Vec::new();
         for &age in &cultural()[10..] {
-            let k = (years_to_slider(YearsBp(age)) - from) / step;
+            let k = (log_position(YearsBp(age)) - from) / step;
             assert!((k - k.round()).abs() < 0.1, "{age} is {k} steps from 1 ka");
             taken.push(k.round() as u32);
         }
@@ -909,7 +981,7 @@ mod tests {
         let stops = catalog().stops();
         let closest = stops
             .windows(2)
-            .map(|w| years_to_slider(w[1].age) - years_to_slider(w[0].age))
+            .map(|w| log_position(w[1].age) - log_position(w[0].age))
             .fold(f64::INFINITY, f64::min);
         assert!(closest >= MIN_STOP_GAP_S, "{closest}");
         assert!((closest - 0.0034).abs() < 5e-5, "{closest}");

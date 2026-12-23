@@ -1,0 +1,101 @@
+[
+  {
+    "id": "anuradhapura",
+    "center": [
+      8.3508,
+      80.4
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "anuradhapura-ruwanwelisaya",
+      "anuradhapura-jetavanaramaya"
+    ]
+  },
+  {
+    "id": "polonnaruwa",
+    "center": [
+      7.9568,
+      81.0032
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "polonnaruwa-quadrangle",
+      "polonnaruwa-gal-vihara"
+    ]
+  },
+  {
+    "id": "dambulla",
+    "center": [
+      7.8567,
+      80.6485
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "dambulla-cave-temple"
+    ]
+  },
+  {
+    "id": "kandy",
+    "center": [
+      7.2936,
+      80.6413
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kandy-temple-of-the-tooth"
+    ]
+  },
+  {
+    "id": "galle",
+    "center": [
+      6.03,
+      80.217
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "galle-fort-land-front",
+      "galle-lighthouse"
+    ]
+  },
+  {
+    "id": "sri-ksetra",
+    "center": [
+      18.79,
+      95.285
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sri-ksetra-bawbawgyi"
+    ]
+  },
+  {
+    "id": "sri-pada",
+    "center": [
+      6.8096,
+      80.4994
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "adams-peak"
+    ]
+  },
+  {
+    "id": "sinharaja",
+    "center": [
+      6.421,
+      80.4215
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "sinharaja-giant-tree"
+    ]
+  }
+]

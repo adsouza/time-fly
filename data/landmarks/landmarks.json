@@ -124322,6 +124322,2624 @@
           ]
         }
       ]
+    },
+    {
+      "id": "anuradhapura-ruwanwelisaya",
+      "outside_city": true,
+      "rank": 1402,
+      "group": "anuradhapura-ruwanwelisaya",
+      "name": "Ruwanwelisaya, Anuradhapura",
+      "category": "religious sites",
+      "anchor": [
+        8.350046,
+        80.396387
+      ],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [
+          202,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          8.350042,
+          80.396391
+        ],
+        "rect": [
+          260,
+          260
+        ],
+        "yaw_deg": 87,
+        "sources": [
+          "Builder's estimate: the walled court round the stupa and the lawns beside it"
+        ]
+      },
+      "stages": [
+        {
+          "from": -140,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-ruwanwelisaya",
+            "phase": "new"
+          },
+          "caption": "a white bubble as tall as a cathedral, with elephants all round it",
+          "top_m": 82.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruwanwelisaya (built by King Dutugemunu about 140 BC; 103 m high and 290 m round; in ruins in the 19th century; the crown put on in 1940)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the height it had then; the small shrines"
+          ]
+        },
+        {
+          "from": 993,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-ruwanwelisaya",
+            "phase": "hurt"
+          },
+          "caption": "robbed by raiders, and its spire gone",
+          "top_m": 64.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruwanwelisaya (built by King Dutugemunu about 140 BC; 103 m high and 290 m round; in ruins in the 19th century; the crown put on in 1940)",
+            "Builder's estimates: the year of the raid, in a span; how much had fallen"
+          ]
+        },
+        {
+          "from": 1186,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-ruwanwelisaya",
+            "phase": "new"
+          },
+          "caption": "mended by a king who was good at mending",
+          "top_m": 82.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruwanwelisaya (built by King Dutugemunu about 140 BC; 103 m high and 290 m round; in ruins in the 19th century; the crown put on in 1940)",
+            "Builder's estimates: the year in a reign; its height and crown"
+          ]
+        },
+        {
+          "from": 1236,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-ruwanwelisaya",
+            "phase": "jungle"
+          },
+          "caption": "a hill with trees on it, if you didn't know better",
+          "top_m": 49.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruwanwelisaya (built by King Dutugemunu about 140 BC; 103 m high and 290 m round; in ruins in the 19th century; the crown put on in 1940)",
+            "Builder's estimates: the year the city emptied for a slow change; how high the mound stood; every tree"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-ruwanwelisaya",
+            "phase": "now"
+          },
+          "caption": "white again from top to bottom, with a crystal on its tip",
+          "top_m": 103.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruwanwelisaya (built by King Dutugemunu about 140 BC; 103 m high and 290 m round; in ruins in the 19th century; the crown put on in 1940)",
+            "https://whc.unesco.org/en/list/200/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the shrines and palms on the platform"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anuradhapura-jetavanaramaya",
+      "outside_city": true,
+      "rank": 1403,
+      "group": "anuradhapura-jetavanaramaya",
+      "name": "Jetavanaramaya, Anuradhapura",
+      "category": "religious sites",
+      "anchor": [
+        8.351619,
+        80.403654
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          202,
+          202
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          8.351619,
+          80.403654
+        ],
+        "rect": [
+          300,
+          300
+        ],
+        "yaw_deg": 90,
+        "sources": [
+          "Builder's estimate: the lawns of the old monastery round the stupa"
+        ]
+      },
+      "stages": [
+        {
+          "from": 301,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-jetavanaramaya",
+            "phase": "new"
+          },
+          "caption": "ninety-three million bricks, and only the pyramids are taller",
+          "top_m": 122.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jetavanaramaya (begun by King Mahasena, who died in 301; 122 m high, the third tallest building of its world; 93.3 million bricks; rebuilt lower by Parakramabahu; 71 m now)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the finish year; the spire's shape"
+          ]
+        },
+        {
+          "from": 1017,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-jetavanaramaya",
+            "phase": "jungle"
+          },
+          "caption": "the city moved away, and trees moved in",
+          "top_m": 68.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jetavanaramaya (begun by King Mahasena, who died in 301; 122 m high, the third tallest building of its world; 93.3 million bricks; rebuilt lower by Parakramabahu; 71 m now)",
+            "Builder's estimates: the year in a slow change; the mound's height; every tree"
+          ]
+        },
+        {
+          "from": 1186,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-jetavanaramaya",
+            "phase": "again"
+          },
+          "caption": "built up again, but not so high this time",
+          "top_m": 71.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jetavanaramaya (begun by King Mahasena, who died in 301; 122 m high, the third tallest building of its world; 93.3 million bricks; rebuilt lower by Parakramabahu; 71 m now)",
+            "Builder's estimates: the year in a reign; the plaster and the crown"
+          ]
+        },
+        {
+          "from": 1236,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-jetavanaramaya",
+            "phase": "jungle"
+          },
+          "caption": "a brick mountain, back under the forest",
+          "top_m": 68.9,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jetavanaramaya (begun by King Mahasena, who died in 301; 122 m high, the third tallest building of its world; 93.3 million bricks; rebuilt lower by Parakramabahu; 71 m now)",
+            "Builder's estimates: the year the city emptied for a slow change; every tree"
+          ]
+        },
+        {
+          "from": 1909,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-jetavanaramaya",
+            "phase": "cleared"
+          },
+          "caption": "the trees cut off its back, and a haircut still to come",
+          "top_m": 71.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jetavanaramaya (begun by King Mahasena, who died in 301; 122 m high, the third tallest building of its world; 93.3 million bricks; rebuilt lower by Parakramabahu; 71 m now)",
+            "Builder's estimates: the year in a span of clearing; which bushes were left"
+          ]
+        },
+        {
+          "from": 2003,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "anuradhapura-jetavanaramaya",
+            "phase": "now"
+          },
+          "caption": "still one of the biggest piles of bricks anywhere",
+          "top_m": 71.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jetavanaramaya (begun by King Mahasena, who died in 301; 122 m high, the third tallest building of its world; 93.3 million bricks; rebuilt lower by Parakramabahu; 71 m now)",
+            "https://whc.unesco.org/en/list/200/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year in a span of repairs; the platform's edge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polonnaruwa-quadrangle",
+      "outside_city": true,
+      "rank": 1404,
+      "group": "polonnaruwa-quadrangle",
+      "name": "Sacred Quadrangle, Polonnaruwa",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        7.947501,
+        81.001364
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          128,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          7.947501,
+          81.001364
+        ],
+        "rect": [
+          240,
+          240
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the archaeological park under its trees"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "polonnaruwa-quadrangle",
+            "phase": "new"
+          },
+          "caption": "twelve holy buildings on one terrace, and a round one that wins",
+          "top_m": 19.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Polonnaruwa_Vatadage (built by Parakramabahu or Nissanka Malla; the city lost in the raid of 1215; excavated from 1903)",
+            "https://en.wikipedia.org/wiki/Ancient_City_of_Polonnaruwa (the terrace of the Tooth Relic, with twelve buildings close together)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year in two reigns; every roof, since only stumps are left; the heights"
+          ]
+        },
+        {
+          "from": 1236,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "polonnaruwa-quadrangle",
+            "phase": "lost"
+          },
+          "caption": "the kings gone south, and roots in the doorways",
+          "top_m": 18.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Polonnaruwa_Vatadage (built by Parakramabahu or Nissanka Malla; the city lost in the raid of 1215; excavated from 1903)",
+            "Builder's estimates: the year for a slow change; every tree; how much was buried"
+          ]
+        },
+        {
+          "from": 1903,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "polonnaruwa-quadrangle",
+            "phase": "now"
+          },
+          "caption": "four stone Buddhas back to back, each guarding a door",
+          "top_m": 16.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Polonnaruwa_Vatadage (built by Parakramabahu or Nissanka Malla; the city lost in the raid of 1215; excavated from 1903)",
+            "https://en.wikipedia.org/wiki/Ancient_City_of_Polonnaruwa (the terrace of the Tooth Relic, with twelve buildings close together)",
+            "https://whc.unesco.org/en/list/201/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the heights of the walls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polonnaruwa-gal-vihara",
+      "outside_city": true,
+      "rank": 1405,
+      "group": "polonnaruwa-gal-vihara",
+      "name": "Gal Vihara, Polonnaruwa",
+      "category": "religious sites",
+      "anchor": [
+        7.966104,
+        81.004986
+      ],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [
+          74,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          7.9661,
+          81.005
+        ],
+        "rect": [
+          200,
+          200
+        ],
+        "yaw_deg": 47,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the archaeological park under its trees"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1165,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "polonnaruwa-gal-vihara",
+            "phase": "new"
+          },
+          "caption": "four Buddhas cut from one long rock, each in a house of his own",
+          "top_m": 12.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gal_Vihara (cut under Parakramabahu I, 1153 to 1186; the seated Buddha 4.6 m, the standing one 6.93 m, the lying one 14.12 m long; found again in the early 19th century, dug out in 1907)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year in a reign; the houses, known only from the sockets in the rock"
+          ]
+        },
+        {
+          "from": 1236,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "polonnaruwa-gal-vihara",
+            "phase": "jungle"
+          },
+          "caption": "only the monkeys know he is asleep in there",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gal_Vihara (cut under Parakramabahu I, 1153 to 1186; the seated Buddha 4.6 m, the standing one 6.93 m, the lying one 14.12 m long; found again in the early 19th century, dug out in 1907)",
+            "Builder's estimates: the year the city emptied for a slow change; every tree"
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "polonnaruwa-gal-vihara",
+            "phase": "cleared"
+          },
+          "caption": "found again, fourteen metres long and still sound asleep",
+          "top_m": 9.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gal_Vihara (cut under Parakramabahu I, 1153 to 1186; the seated Buddha 4.6 m, the standing one 6.93 m, the lying one 14.12 m long; found again in the early 19th century, dug out in 1907)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the brick walls' heights"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "polonnaruwa-gal-vihara",
+            "phase": "now"
+          },
+          "caption": "a tin umbrella over eight-hundred-year-old Buddhas",
+          "top_m": 13.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gal_Vihara (cut under Parakramabahu I, 1153 to 1186; the seated Buddha 4.6 m, the standing one 6.93 m, the lying one 14.12 m long; found again in the early 19th century, dug out in 1907)",
+            "https://whc.unesco.org/en/list/201/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year in a span; the roof's height and posts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dambulla-cave-temple",
+      "outside_city": true,
+      "rank": 1406,
+      "group": "dambulla-cave-temple",
+      "name": "Cave Temple of Dambulla",
+      "category": "religious sites",
+      "anchor": [
+        7.856713,
+        80.648424
+      ],
+      "yaw_deg": 114,
+      "footprint": {
+        "rect": [
+          150,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 262,
+        "shoulder_m": 2,
+        "walled": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -20,
+            80,
+            345.3,
+            250
+          ],
+          [
+            -200,
+            140,
+            352.0,
+            180
+          ],
+          [
+            140,
+            -60,
+            267.4,
+            250
+          ],
+          [
+            -80,
+            220,
+            324.3,
+            130
+          ],
+          [
+            0,
+            -280,
+            232.6,
+            180
+          ],
+          [
+            -220,
+            -20,
+            237.4,
+            180
+          ],
+          [
+            120,
+            80,
+            287.3,
+            180
+          ],
+          [
+            60,
+            240,
+            250.2,
+            95
+          ],
+          [
+            -160,
+            -200,
+            199.1,
+            180
+          ],
+          [
+            160,
+            200,
+            238.3,
+            95
+          ],
+          [
+            -100,
+            140,
+            348.2,
+            70
+          ],
+          [
+            140,
+            -260,
+            217.7,
+            130
+          ],
+          [
+            -160,
+            280,
+            250.6,
+            70
+          ],
+          [
+            -180,
+            220,
+            318.6,
+            70
+          ],
+          [
+            -280,
+            60,
+            266.9,
+            70
+          ],
+          [
+            -40,
+            320,
+            207.6,
+            95
+          ],
+          [
+            80,
+            60,
+            305.0,
+            50
+          ],
+          [
+            20,
+            200,
+            294.4,
+            70
+          ],
+          [
+            200,
+            -180,
+            238.2,
+            70
+          ],
+          [
+            40,
+            -300,
+            248.7,
+            50
+          ],
+          [
+            240,
+            140,
+            214.4,
+            70
+          ],
+          [
+            -120,
+            320,
+            212.2,
+            50
+          ],
+          [
+            -80,
+            -180,
+            207.0,
+            95
+          ],
+          [
+            -340,
+            60,
+            203.5,
+            50
+          ],
+          [
+            -140,
+            180,
+            341.4,
+            50
+          ],
+          [
+            -160,
+            0,
+            253.6,
+            40
+          ],
+          [
+            -220,
+            20,
+            256.5,
+            50
+          ],
+          [
+            -40,
+            160,
+            333.0,
+            50
+          ],
+          [
+            -220,
+            280,
+            218.5,
+            40
+          ],
+          [
+            0,
+            280,
+            237.0,
+            40
+          ],
+          [
+            140,
+            -180,
+            239.8,
+            70
+          ],
+          [
+            -200,
+            200,
+            333.2,
+            40
+          ],
+          [
+            140,
+            260,
+            208.8,
+            50
+          ],
+          [
+            40,
+            320,
+            193.5,
+            50
+          ],
+          [
+            -280,
+            100,
+            290.1,
+            30
+          ],
+          [
+            240,
+            -240,
+            200.0,
+            50
+          ],
+          [
+            80,
+            -280,
+            228.1,
+            50
+          ],
+          [
+            -140,
+            260,
+            289.1,
+            30
+          ],
+          [
+            80,
+            100,
+            300.6,
+            40
+          ],
+          [
+            -60,
+            140,
+            341.3,
+            30
+          ],
+          [
+            0,
+            180,
+            312.7,
+            40
+          ],
+          [
+            -340,
+            100,
+            206.1,
+            30
+          ],
+          [
+            -280,
+            0,
+            234.8,
+            40
+          ],
+          [
+            -260,
+            -140,
+            199.2,
+            50
+          ],
+          [
+            -260,
+            80,
+            290.3,
+            30
+          ],
+          [
+            60,
+            20,
+            298.9,
+            40
+          ],
+          [
+            0,
+            -320,
+            239.0,
+            30
+          ],
+          [
+            -200,
+            320,
+            191.2,
+            30
+          ],
+          [
+            80,
+            200,
+            264.2,
+            30
+          ],
+          [
+            -140,
+            -20,
+            246.3,
+            30
+          ],
+          [
+            -120,
+            280,
+            265.4,
+            25
+          ],
+          [
+            -320,
+            20,
+            214.7,
+            30
+          ],
+          [
+            240,
+            200,
+            194.1,
+            30
+          ],
+          [
+            -160,
+            340,
+            188.6,
+            30
+          ],
+          [
+            280,
+            100,
+            197.9,
+            40
+          ],
+          [
+            -320,
+            -140,
+            180.9,
+            50
+          ],
+          [
+            160,
+            180,
+            248.9,
+            25
+          ],
+          [
+            -40,
+            -120,
+            211.3,
+            50
+          ],
+          [
+            0,
+            260,
+            257.7,
+            25
+          ],
+          [
+            -80,
+            180,
+            335.9,
+            40
+          ],
+          [
+            100,
+            320,
+            181.9,
+            50
+          ],
+          [
+            260,
+            -200,
+            203.8,
+            40
+          ],
+          [
+            -100,
+            -100,
+            209.4,
+            40
+          ],
+          [
+            -120,
+            -280,
+            201.5,
+            40
+          ],
+          [
+            -220,
+            180,
+            337.1,
+            40
+          ],
+          [
+            -200,
+            -140,
+            202.0,
+            50
+          ],
+          [
+            -240,
+            40,
+            265.0,
+            25
+          ],
+          [
+            160,
+            -160,
+            247.0,
+            30
+          ],
+          [
+            -360,
+            20,
+            186.0,
+            40
+          ],
+          [
+            40,
+            160,
+            300.8,
+            30
+          ],
+          [
+            80,
+            -320,
+            220.4,
+            30
+          ],
+          [
+            -80,
+            320,
+            213.4,
+            25
+          ],
+          [
+            200,
+            160,
+            232.3,
+            40
+          ],
+          [
+            0,
+            -300,
+            243.9,
+            25
+          ],
+          [
+            -180,
+            180,
+            341.9,
+            30
+          ],
+          [
+            100,
+            -140,
+            248.4,
+            25
+          ],
+          [
+            20,
+            -340,
+            228.1,
+            25
+          ],
+          [
+            -240,
+            240,
+            253.3,
+            25
+          ],
+          [
+            -140,
+            140,
+            344.9,
+            40
+          ],
+          [
+            -260,
+            0,
+            241.8,
+            25
+          ],
+          [
+            160,
+            160,
+            255.9,
+            30
+          ],
+          [
+            60,
+            -340,
+            218.5,
+            25
+          ],
+          [
+            -360,
+            120,
+            184.8,
+            25
+          ],
+          [
+            280,
+            -240,
+            186.4,
+            40
+          ],
+          [
+            -20,
+            280,
+            242.9,
+            25
+          ],
+          [
+            -120,
+            360,
+            183.2,
+            30
+          ],
+          [
+            80,
+            180,
+            274.2,
+            25
+          ],
+          [
+            180,
+            280,
+            185.5,
+            30
+          ],
+          [
+            60,
+            40,
+            307.8,
+            25
+          ],
+          [
+            120,
+            200,
+            243.5,
+            25
+          ],
+          [
+            20,
+            -300,
+            249.0,
+            25
+          ],
+          [
+            220,
+            -240,
+            206.6,
+            25
+          ],
+          [
+            20,
+            320,
+            197.2,
+            25
+          ],
+          [
+            -200,
+            20,
+            259.0,
+            25
+          ],
+          [
+            20,
+            260,
+            250.2,
+            25
+          ],
+          [
+            120,
+            -160,
+            244.7,
+            25
+          ],
+          [
+            140,
+            180,
+            249.7,
+            25
+          ],
+          [
+            -380,
+            80,
+            175.9,
+            25
+          ],
+          [
+            40,
+            -340,
+            225.4,
+            25
+          ],
+          [
+            -20,
+            200,
+            311.7,
+            25
+          ],
+          [
+            260,
+            -280,
+            182.6,
+            25
+          ],
+          [
+            -80,
+            120,
+            344.7,
+            25
+          ],
+          [
+            -100,
+            -280,
+            205.8,
+            25
+          ],
+          [
+            240,
+            -220,
+            207.3,
+            25
+          ],
+          [
+            80,
+            140,
+            289.3,
+            25
+          ],
+          [
+            -200,
+            280,
+            230.8,
+            25
+          ],
+          [
+            -160,
+            -40,
+            233.1,
+            25
+          ],
+          [
+            180,
+            -240,
+            218.2,
+            25
+          ],
+          [
+            40,
+            300,
+            206.8,
+            25
+          ],
+          [
+            -40,
+            300,
+            225.6,
+            25
+          ],
+          [
+            -100,
+            320,
+            213.6,
+            25
+          ],
+          [
+            240,
+            120,
+            218.4,
+            25
+          ],
+          [
+            240,
+            180,
+            203.4,
+            25
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          7.85706,
+          80.6485
+        ],
+        "rect": [
+          560,
+          560
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the rock and the wooded slopes round it"
+        ]
+      },
+      "stages": [
+        {
+          "from": -80,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dambulla-cave-temple",
+            "phase": "cells"
+          },
+          "caption": "caves with a gutter cut in the rock, so monks sleep dry",
+          "top_m": 58.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dambulla_cave_temple (five caves under an overhanging rock with a drip line; the largest 52 m wide, 23 m deep and 7 m high; gilded in 1190; the arcade of 1938)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year in a king's exile; the caves' shape before they were walled"
+          ]
+        },
+        {
+          "from": 1190,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dambulla-cave-temple",
+            "phase": "gilt"
+          },
+          "caption": "so many golden Buddhas that they call it the Golden Rock",
+          "top_m": 58.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dambulla_cave_temple (five caves under an overhanging rock with a drip line; the largest 52 m wide, 23 m deep and 7 m high; gilded in 1190; the arcade of 1938)",
+            "https://ccf.gov.lk/heritage-sites/dambulla-cave-temple (each cave's size and statues)",
+            "Builder's estimates: the mud walls; which statues stood in which cave by then"
+          ]
+        },
+        {
+          "from": 1780,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dambulla-cave-temple",
+            "phase": "painted"
+          },
+          "caption": "ceilings painted like a tent, with more Buddhas than you can count",
+          "top_m": 58.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dambulla_cave_temple (five caves under an overhanging rock with a drip line; the largest 52 m wide, 23 m deep and 7 m high; gilded in 1190; the arcade of 1938)",
+            "https://ccf.gov.lk/heritage-sites/dambulla-cave-temple (each cave's size and statues)",
+            "Builder's estimates: the year in a reign; the wooden verandah; the ceilings, drawn as rows of dabs"
+          ]
+        },
+        {
+          "from": 1938,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "dambulla-cave-temple",
+            "phase": "now"
+          },
+          "caption": "fly right in: five caves, and a Buddha asleep in the first",
+          "top_m": 58.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dambulla_cave_temple (five caves under an overhanging rock with a drip line; the largest 52 m wide, 23 m deep and 7 m high; gilded in 1190; the arcade of 1938)",
+            "https://ccf.gov.lk/heritage-sites/dambulla-cave-temple (each cave's size and statues)",
+            "https://whc.unesco.org/document/171630 (the caves' floors and the verandah of the 1930s)",
+            "https://whc.unesco.org/en/list/561/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: each statue's place; the rock's shape above the caves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kandy-temple-of-the-tooth",
+      "outside_city": true,
+      "rank": 1407,
+      "group": "kandy-temple-of-the-tooth",
+      "name": "Temple of the Tooth, Kandy",
+      "category": "religious sites",
+      "anchor": [
+        7.293663,
+        80.641255
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          88,
+          122
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1707,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kandy-temple-of-the-tooth",
+            "phase": "shrine"
+          },
+          "caption": "a small wooden house for one very important tooth",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Tooth (the shrine of 1707 by King Vira Narendra Sinha; the moat and the wave-topped wall; the golden canopy of 1987)",
+            "https://amazinglanka.com/wp/temple-of-the-tooth/ (the order in which the temple was built; the audience hall of 1783)",
+            "Builder's estimates: the wall and the yard; every height"
+          ]
+        },
+        {
+          "from": 1803,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kandy-temple-of-the-tooth",
+            "phase": "octagon"
+          },
+          "caption": "a wall like waves, and a tower for the king to wave from",
+          "top_m": 17.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Tooth (the shrine of 1707 by King Vira Narendra Sinha; the moat and the wave-topped wall; the golden canopy of 1987)",
+            "https://en.wikipedia.org/wiki/Paththirippuwa (the octagon of 1803)",
+            "https://amazinglanka.com/wp/temple-of-the-tooth/ (the order in which the temple was built; the audience hall of 1783)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year for all the last king's works; every height; the lake he dug beside it is not drawn"
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kandy-temple-of-the-tooth",
+            "phase": "now"
+          },
+          "caption": "a golden roof on top of the roof",
+          "top_m": 25.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Tooth (the shrine of 1707 by King Vira Narendra Sinha; the moat and the wave-topped wall; the golden canopy of 1987)",
+            "https://amazinglanka.com/wp/temple-of-the-tooth/ (the order in which the temple was built; the audience hall of 1783)",
+            "https://whc.unesco.org/en/list/450/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the canopy's height; the newer building behind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "galle-fort-land-front",
+      "outside_city": true,
+      "rank": 1408,
+      "group": "galle-fort-land-front",
+      "name": "Galle Fort",
+      "category": "Historic buildings",
+      "anchor": [
+        6.030321,
+        80.215311
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          402,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1.6,
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1667,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "galle-fort-land-front",
+            "phase": "dutch"
+          },
+          "caption": "one great wall from sea to sea, and nobody has a door in it",
+          "top_m": 13.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Galle_Fort (first built by the Portuguese in 1588; the Dutch walls and the Sun, Moon and Star bastions of 1663 to 1667; the main gate of 1873)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the walls' height; the ditch; the guns"
+          ]
+        },
+        {
+          "from": 1883,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "galle-fort-land-front",
+            "phase": "now"
+          },
+          "caption": "a gate at last, and a clock so that everyone is on time",
+          "top_m": 33.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Galle_Fort (first built by the Portuguese in 1588; the Dutch walls and the Sun, Moon and Star bastions of 1663 to 1667; the main gate of 1873)",
+            "https://en.wikipedia.org/wiki/Galle_Clock_Tower (1883; 25.3 m, four storeys)",
+            "https://whc.unesco.org/en/list/451/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the walls' height"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "galle-lighthouse",
+      "outside_city": true,
+      "rank": 1409,
+      "group": "galle-lighthouse",
+      "name": "Galle Lighthouse",
+      "category": "Historic buildings",
+      "anchor": [
+        6.0245,
+        80.219272
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          80,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 1.4,
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1729,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "galle-lighthouse",
+            "phase": "bastion"
+          },
+          "caption": "a corner of the wall where guns look out to sea",
+          "top_m": 10.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Galle_Fort (first built by the Portuguese in 1588; the Dutch walls and the Sun, Moon and Star bastions of 1663 to 1667; the main gate of 1873)",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the year; the bastion's height; the guns"
+          ]
+        },
+        {
+          "from": 1848,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "galle-lighthouse",
+            "phase": "iron"
+          },
+          "caption": "a lighthouse made of iron plates, sent out from England",
+          "top_m": 30.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Galle_Lighthouse (the first of 1848, 24.4 m, of iron; burnt in July 1936; the present one of 1939, 26.5 m, of concrete)",
+            "Builder's estimates: where on the bastion it stood"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "galle-lighthouse",
+            "phase": "now"
+          },
+          "caption": "a new white tower, after the old one burned down",
+          "top_m": 32.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Galle_Lighthouse (the first of 1848, 24.4 m, of iron; burnt in July 1936; the present one of 1939, 26.5 m, of concrete)",
+            "https://whc.unesco.org/en/list/451/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Builder's estimates: the lamp room; the palms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sri-ksetra-bawbawgyi",
+      "outside_city": true,
+      "rank": 1410,
+      "group": "sri-ksetra-bawbawgyi",
+      "name": "Bawbawgyi Stupa, Sri Ksetra",
+      "category": "religious sites",
+      "anchor": [
+        18.78555,
+        95.2881
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          72,
+          72
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          18.78555,
+          95.2881
+        ],
+        "rect": [
+          180,
+          180
+        ],
+        "yaw_deg": 90,
+        "ground": "meadow",
+        "sources": [
+          "Builder's estimate: the grass round the stupa"
+        ]
+      },
+      "stages": [
+        {
+          "from": 450,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sri-ksetra-bawbawgyi",
+            "phase": "new"
+          },
+          "caption": "a giant white bottle, hollow right up the middle",
+          "top_m": 46.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bawbawgyi_Pagoda (46.6 m high in all: five terraces, a drum, a cone and a crown; the hollow shaft in it)",
+            "https://en.wikipedia.org/wiki/Sri_Ksetra_Kingdom (a Pyu city of the 5th to the 9th century)",
+            "Builder's estimates: the year in a span of two centuries; the plaster"
+          ]
+        },
+        {
+          "from": 1050,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sri-ksetra-bawbawgyi",
+            "phase": "worn"
+          },
+          "caption": "the Pyu city empty, and its tower standing guard over fields",
+          "top_m": 46.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bawbawgyi_Pagoda (46.6 m high in all: five terraces, a drum, a cone and a crown; the hollow shaft in it)",
+            "https://en.wikipedia.org/wiki/Sri_Ksetra_Kingdom (a Pyu city of the 5th to the 9th century)",
+            "Builder's estimates: the year for a slow change; the trees"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "sri-ksetra-bawbawgyi",
+            "phase": "now"
+          },
+          "caption": "still upright after fifteen hundred years",
+          "top_m": 46.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bawbawgyi_Pagoda (46.6 m high in all: five terraces, a drum, a cone and a crown; the hollow shaft in it)",
+            "https://whc.unesco.org/en/list/1444/",
+            "Builder's estimates: the year in a span of repairs; the trees"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adams-peak",
+      "outside_city": true,
+      "rank": 1411,
+      "group": "adams-peak",
+      "name": "Adam's Peak",
+      "category": "Natural wonders",
+      "anchor": [
+        6.809366,
+        80.499418
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          50,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 2236,
+        "shoulder_m": 3,
+        "walled": true
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            -100,
+            0,
+            2156.0,
+            800
+          ],
+          [
+            550,
+            -50,
+            1917.4,
+            600
+          ],
+          [
+            -250,
+            -650,
+            1901.1,
+            600
+          ],
+          [
+            -650,
+            350,
+            1892.4,
+            450
+          ],
+          [
+            50,
+            0,
+            2206.0,
+            180
+          ],
+          [
+            450,
+            450,
+            1781.5,
+            340
+          ],
+          [
+            300,
+            -550,
+            1780.6,
+            340
+          ],
+          [
+            50,
+            600,
+            1809.7,
+            250
+          ],
+          [
+            -750,
+            -50,
+            1777.7,
+            340
+          ],
+          [
+            -300,
+            -500,
+            1980.3,
+            180
+          ],
+          [
+            -500,
+            150,
+            1967.1,
+            250
+          ],
+          [
+            -750,
+            -500,
+            1719.6,
+            340
+          ],
+          [
+            300,
+            0,
+            1989.4,
+            250
+          ],
+          [
+            -750,
+            700,
+            1737.6,
+            250
+          ],
+          [
+            1000,
+            -200,
+            1746.4,
+            250
+          ],
+          [
+            -250,
+            650,
+            1764.0,
+            180
+          ],
+          [
+            100,
+            -1000,
+            1740.1,
+            250
+          ],
+          [
+            650,
+            300,
+            1815.4,
+            180
+          ],
+          [
+            -600,
+            -50,
+            1885.6,
+            180
+          ],
+          [
+            0,
+            0,
+            2232.0,
+            90
+          ],
+          [
+            200,
+            -50,
+            2072.5,
+            130
+          ],
+          [
+            200,
+            450,
+            1848.0,
+            180
+          ],
+          [
+            -500,
+            700,
+            1714.4,
+            250
+          ],
+          [
+            950,
+            -450,
+            1697.3,
+            250
+          ],
+          [
+            150,
+            100,
+            2091.1,
+            90
+          ],
+          [
+            -550,
+            300,
+            1947.5,
+            130
+          ],
+          [
+            -750,
+            -800,
+            1705.3,
+            180
+          ],
+          [
+            -50,
+            750,
+            1736.1,
+            130
+          ],
+          [
+            300,
+            -450,
+            1821.3,
+            130
+          ],
+          [
+            -1050,
+            150,
+            1676.6,
+            250
+          ],
+          [
+            -650,
+            -350,
+            1755.3,
+            180
+          ],
+          [
+            300,
+            -900,
+            1702.0,
+            340
+          ],
+          [
+            350,
+            350,
+            1840.0,
+            130
+          ],
+          [
+            900,
+            350,
+            1695.9,
+            180
+          ],
+          [
+            -150,
+            600,
+            1793.9,
+            130
+          ],
+          [
+            600,
+            -600,
+            1704.5,
+            180
+          ],
+          [
+            1100,
+            50,
+            1686.5,
+            180
+          ],
+          [
+            500,
+            300,
+            1823.7,
+            130
+          ],
+          [
+            100,
+            -150,
+            2095.8,
+            60
+          ],
+          [
+            -150,
+            -450,
+            1932.6,
+            130
+          ],
+          [
+            900,
+            -150,
+            1788.8,
+            130
+          ],
+          [
+            400,
+            700,
+            1709.2,
+            130
+          ],
+          [
+            -250,
+            -400,
+            1965.1,
+            130
+          ],
+          [
+            -650,
+            900,
+            1684.5,
+            180
+          ],
+          [
+            -50,
+            -50,
+            2202.9,
+            60
+          ],
+          [
+            -50,
+            50,
+            2202.9,
+            60
+          ],
+          [
+            450,
+            -450,
+            1797.6,
+            90
+          ],
+          [
+            -700,
+            100,
+            1849.2,
+            90
+          ],
+          [
+            50,
+            500,
+            1857.2,
+            90
+          ],
+          [
+            -650,
+            -900,
+            1717.9,
+            130
+          ],
+          [
+            200,
+            -500,
+            1824.1,
+            90
+          ],
+          [
+            100,
+            150,
+            2095.8,
+            60
+          ],
+          [
+            150,
+            -150,
+            2062.8,
+            60
+          ],
+          [
+            750,
+            450,
+            1701.5,
+            90
+          ],
+          [
+            300,
+            300,
+            1882.9,
+            90
+          ],
+          [
+            -950,
+            600,
+            1688.1,
+            130
+          ],
+          [
+            200,
+            -900,
+            1731.3,
+            130
+          ],
+          [
+            50,
+            -900,
+            1767.2,
+            130
+          ],
+          [
+            1050,
+            200,
+            1681.1,
+            180
+          ],
+          [
+            -600,
+            -250,
+            1810.0,
+            90
+          ],
+          [
+            -650,
+            -500,
+            1751.0,
+            90
+          ],
+          [
+            -50,
+            550,
+            1825.1,
+            130
+          ],
+          [
+            -600,
+            650,
+            1749.0,
+            90
+          ],
+          [
+            50,
+            -100,
+            2164.9,
+            60
+          ],
+          [
+            50,
+            100,
+            2164.9,
+            60
+          ],
+          [
+            550,
+            450,
+            1783.6,
+            90
+          ],
+          [
+            -100,
+            700,
+            1759.4,
+            60
+          ],
+          [
+            0,
+            -50,
+            2219.0,
+            60
+          ],
+          [
+            0,
+            50,
+            2219.0,
+            60
+          ],
+          [
+            650,
+            200,
+            1842.6,
+            90
+          ],
+          [
+            -250,
+            550,
+            1801.0,
+            90
+          ],
+          [
+            -700,
+            -750,
+            1722.3,
+            90
+          ],
+          [
+            850,
+            300,
+            1719.6,
+            90
+          ],
+          [
+            -350,
+            -600,
+            1936.7,
+            90
+          ],
+          [
+            -50,
+            -1150,
+            1705.7,
+            90
+          ],
+          [
+            350,
+            800,
+            1685.0,
+            130
+          ],
+          [
+            250,
+            650,
+            1719.2,
+            90
+          ],
+          [
+            -1000,
+            -300,
+            1666.7,
+            180
+          ],
+          [
+            -1000,
+            250,
+            1694.0,
+            90
+          ],
+          [
+            400,
+            -400,
+            1816.3,
+            90
+          ],
+          [
+            -700,
+            650,
+            1753.5,
+            90
+          ],
+          [
+            900,
+            -400,
+            1714.7,
+            90
+          ],
+          [
+            -150,
+            750,
+            1713.1,
+            90
+          ],
+          [
+            400,
+            200,
+            1893.6,
+            90
+          ],
+          [
+            1050,
+            0,
+            1705.3,
+            90
+          ],
+          [
+            600,
+            -500,
+            1730.4,
+            90
+          ],
+          [
+            -550,
+            -50,
+            1915.1,
+            60
+          ],
+          [
+            250,
+            350,
+            1881.8,
+            60
+          ],
+          [
+            -400,
+            650,
+            1725.2,
+            90
+          ],
+          [
+            900,
+            -250,
+            1763.9,
+            90
+          ],
+          [
+            200,
+            400,
+            1867.5,
+            60
+          ],
+          [
+            150,
+            -100,
+            2091.1,
+            60
+          ],
+          [
+            -650,
+            50,
+            1882.8,
+            60
+          ],
+          [
+            -50,
+            850,
+            1696.0,
+            90
+          ],
+          [
+            -750,
+            600,
+            1767.0,
+            90
+          ],
+          [
+            0,
+            -100,
+            2169.0,
+            60
+          ],
+          [
+            0,
+            100,
+            2169.0,
+            60
+          ],
+          [
+            400,
+            -150,
+            1933.7,
+            90
+          ],
+          [
+            -600,
+            250,
+            1949.5,
+            60
+          ],
+          [
+            200,
+            200,
+            1992.1,
+            60
+          ],
+          [
+            200,
+            -200,
+            1992.1,
+            60
+          ],
+          [
+            1000,
+            150,
+            1698.3,
+            90
+          ],
+          [
+            150,
+            -600,
+            1792.3,
+            90
+          ],
+          [
+            -50,
+            700,
+            1767.6,
+            60
+          ],
+          [
+            -1050,
+            500,
+            1665.9,
+            90
+          ],
+          [
+            -800,
+            -300,
+            1710.2,
+            90
+          ],
+          [
+            -950,
+            150,
+            1702.9,
+            90
+          ],
+          [
+            -900,
+            -300,
+            1685.3,
+            90
+          ],
+          [
+            200,
+            50,
+            2055.5,
+            60
+          ],
+          [
+            100,
+            450,
+            1869.4,
+            60
+          ],
+          [
+            550,
+            -750,
+            1688.8,
+            130
+          ],
+          [
+            800,
+            350,
+            1720.9,
+            60
+          ],
+          [
+            700,
+            450,
+            1719.8,
+            60
+          ],
+          [
+            -400,
+            -500,
+            1933.4,
+            60
+          ],
+          [
+            -450,
+            300,
+            1932.0,
+            90
+          ],
+          [
+            400,
+            300,
+            1845.8,
+            60
+          ],
+          [
+            -650,
+            -800,
+            1731.0,
+            90
+          ],
+          [
+            550,
+            400,
+            1790.7,
+            90
+          ],
+          [
+            -600,
+            0,
+            1898.1,
+            60
+          ],
+          [
+            -450,
+            -450,
+            1871.0,
+            60
+          ],
+          [
+            250,
+            300,
+            1905.0,
+            60
+          ],
+          [
+            -900,
+            -750,
+            1673.1,
+            90
+          ],
+          [
+            300,
+            -150,
+            1958.4,
+            60
+          ],
+          [
+            -500,
+            650,
+            1727.1,
+            60
+          ],
+          [
+            50,
+            -150,
+            2116.0,
+            60
+          ],
+          [
+            50,
+            150,
+            2116.0,
+            60
+          ],
+          [
+            550,
+            -450,
+            1761.2,
+            60
+          ],
+          [
+            800,
+            -600,
+            1681.2,
+            130
+          ],
+          [
+            250,
+            600,
+            1747.8,
+            60
+          ],
+          [
+            800,
+            -500,
+            1699.2,
+            90
+          ],
+          [
+            -300,
+            600,
+            1774.2,
+            60
+          ],
+          [
+            200,
+            150,
+            2022.8,
+            60
+          ],
+          [
+            -600,
+            -450,
+            1771.4,
+            60
+          ],
+          [
+            -700,
+            0,
+            1828.6,
+            60
+          ],
+          [
+            900,
+            -350,
+            1727.5,
+            60
+          ],
+          [
+            -1050,
+            350,
+            1673.5,
+            90
+          ],
+          [
+            350,
+            200,
+            1907.9,
+            60
+          ],
+          [
+            -650,
+            -600,
+            1740.4,
+            90
+          ],
+          [
+            950,
+            250,
+            1697.3,
+            90
+          ],
+          [
+            1150,
+            -50,
+            1683.4,
+            90
+          ],
+          [
+            -50,
+            -450,
+            1912.9,
+            60
+          ],
+          [
+            450,
+            650,
+            1725.1,
+            60
+          ],
+          [
+            850,
+            -100,
+            1813.0,
+            60
+          ],
+          [
+            450,
+            300,
+            1833.1,
+            60
+          ],
+          [
+            -650,
+            850,
+            1693.3,
+            90
+          ],
+          [
+            500,
+            -400,
+            1797.8,
+            60
+          ],
+          [
+            -600,
+            -1000,
+            1702.2,
+            60
+          ],
+          [
+            -300,
+            -600,
+            1945.8,
+            60
+          ],
+          [
+            0,
+            500,
+            1856.9,
+            60
+          ],
+          [
+            300,
+            250,
+            1900.3,
+            60
+          ]
+        ],
+        "sources": [
+          "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground"
+        ]
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          6.8096,
+          80.4994
+        ],
+        "rect": [
+          1200,
+          1200
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the wooded sides of the mountain, inside the Peak Wilderness"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1190,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "adams-peak",
+            "phase": "old"
+          },
+          "caption": "a footprint on a mountain top, and four religions that love it",
+          "top_m": 11.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Adam's_Peak (2,243 m; the footprint of 1.8 m near the top; the chains and stairs)",
+            "https://www.roughguides.com/sri-lanka/kandy/adams-peak/ (the shrine, the bells that pilgrims ring once for each climb, and the lamps on the path)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year a king is said to have climbed; the little roof, the wall and the chains"
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "adams-peak",
+            "phase": "now"
+          },
+          "caption": "5,500 steps up, then ring the bell once for each time you made it",
+          "top_m": 14.8,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Adam's_Peak (2,243 m; the footprint of 1.8 m near the top; the chains and stairs)",
+            "https://www.roughguides.com/sri-lanka/kandy/adams-peak/ (the shrine, the bells that pilgrims ring once for each climb, and the lamps on the path)",
+            "https://whc.unesco.org/en/list/1203/",
+            "https://www.openstreetmap.org/ (contributors, ODbL 1.0; the outlines and bearing, through Overture Maps and the Overpass API)",
+            "Copernicus GLO-30 elevation (DLR/Airbus, provided by COPERNICUS): the slopes, moved to sit on the drawn ground",
+            "Builder's estimates: the year in a span; the heights; the rest houses, drawn on flat ground"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sinharaja-giant-tree",
+      "outside_city": true,
+      "rank": 1412,
+      "group": "sinharaja-giant-tree",
+      "name": "Sinharaja Forest",
+      "category": "Natural wonders",
+      "anchor": [
+        6.421,
+        80.4215
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          62,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "lawn": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [
+          6.421,
+          80.4215
+        ],
+        "rect": [
+          1400,
+          1400
+        ],
+        "yaw_deg": 90,
+        "ground": "wild",
+        "sources": [
+          "Builder's estimate: the forest reserve"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1875,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sinharaja-giant-tree",
+            "phase": "old"
+          },
+          "caption": "trees that grow here and nowhere else on Earth",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sinharaja_Forest_Reserve (a forest reserve since 1875; logged from 1972 to 1977; over 60% of its trees grow nowhere else)",
+            "Builder's estimates: this tree, which stands for the forest's giants, and all those round it"
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sinharaja-giant-tree",
+            "phase": "now"
+          },
+          "caption": "the loggers sent home, and blue magpies in charge",
+          "top_m": 45.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sinharaja_Forest_Reserve (a forest reserve since 1875; logged from 1972 to 1977; over 60% of its trees grow nowhere else)",
+            "https://whc.unesco.org/en/list/405/",
+            "Builder's estimates: this tree and all those round it; the old logging road's line"
+          ]
+        }
+      ]
     }
   ]
 }

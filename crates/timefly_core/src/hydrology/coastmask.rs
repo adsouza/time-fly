@@ -2509,6 +2509,9 @@ mod harbour_tests {
             ("the Shore Temple, Mahabalipuram", 12.6164, 80.1992),
             ("the Five Rathas, Mahabalipuram", 12.6088, 80.1896),
             ("Elephanta's great cave", 18.9631, 72.9315),
+            // The coast mask left most of the headland under the sea.
+            ("the Moon Bastion, Galle Fort", 6.0305, 80.2151),
+            ("the lighthouse, Galle Fort", 6.0246, 80.2189),
         ];
         for (name, lat, lon) in land {
             assert!(
@@ -2520,6 +2523,7 @@ mod harbour_tests {
         let water = [
             // The coast mask had the reefs south of Aqaba 900 m inland.
             ("the Japanese Garden reef, Aqaba", 29.43087, 34.9737),
+            ("Galle harbour", 6.0300, 80.2250),
             ("the Ems below Emden", 53.3230, 7.2940),
             ("the Ems at Knock", 53.3350, 7.0300),
             ("Hạ Long Bay among its towers", 20.8800, 107.1000),

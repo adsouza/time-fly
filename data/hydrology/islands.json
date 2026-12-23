@@ -225,6 +225,11 @@
       "id": "mahabalipuram",
       "name": "The shore of Mahabalipuram, whose temple stands on the beach",
       "bbox": [80.1, 12.52, 80.26, 12.72]
+    },
+    {
+      "id": "galle",
+      "name": "Galle, whose old fort stands on a headland",
+      "bbox": [80.19, 6.005, 80.25, 6.045]
     }
   ]
 }
