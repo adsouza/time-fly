@@ -24420,17 +24420,181 @@
         "fitted": 3,
         "wings": 15
       }
+    },
+    "model-copan": {
+      "first_pack": 3985,
+      "packs": 1,
+      "buildings": 8335,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "open_buildings_2023": 8283,
+        "ghsl_2018": 26,
+        "default": 25
+      },
+      "street_fits": {
+        "large": 15,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-quirigua": {
+      "first_pack": 3986,
+      "packs": 1,
+      "buildings": 4870,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 4858,
+        "ghsl_2018": 13,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "model-calakmul": {
+      "first_pack": 3987,
+      "packs": 1,
+      "buildings": 30,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 8,
+        "ghsl_2018": 19,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-takalik": {
+      "first_pack": 3988,
+      "packs": 1,
+      "buildings": 8237,
+      "heights": {
+        "reported": 0,
+        "floors": 2,
+        "open_buildings_2023": 8198,
+        "ghsl_2018": 34,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 2,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-ceren": {
+      "first_pack": 3989,
+      "packs": 2,
+      "buildings": 21314,
+      "heights": {
+        "reported": 5,
+        "floors": 2,
+        "open_buildings_2023": 21239,
+        "ghsl_2018": 88,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 62,
+        "conflicts": 7,
+        "fitted": 5,
+        "wings": 37
+      }
+    },
+    "model-diquis": {
+      "first_pack": 3991,
+      "packs": 1,
+      "buildings": 3176,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 3166,
+        "ghsl_2018": 10,
+        "default": 0
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-antigua": {
+      "first_pack": 3992,
+      "packs": 2,
+      "buildings": 32439,
+      "heights": {
+        "reported": 8,
+        "floors": 33,
+        "open_buildings_2023": 32320,
+        "ghsl_2018": 161,
+        "default": 3,
+        "podium": 1,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 73,
+        "conflicts": 35,
+        "fitted": 24,
+        "wings": 111
+      }
+    },
+    "model-leon-viejo": {
+      "first_pack": 3994,
+      "packs": 1,
+      "buildings": 1668,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "open_buildings_2023": 1663,
+        "ghsl_2018": 4,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "model-leon": {
+      "first_pack": 3995,
+      "packs": 3,
+      "buildings": 38021,
+      "heights": {
+        "reported": 283,
+        "floors": 133,
+        "open_buildings_2023": 37580,
+        "ghsl_2018": 45,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 45,
+        "conflicts": 15,
+        "fitted": 11,
+        "wings": 38
+      }
     }
   },
-  "buildings": 52736058,
-  "records": 53673578,
-  "bytes": 464236021,
+  "buildings": 52854148,
+  "records": 53791818,
+  "bytes": 465258269,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 308357,
-    "conflicts": 113533,
-    "fitted": 86098,
-    "wings": 402289
+    "large": 308568,
+    "conflicts": 113593,
+    "fitted": 86139,
+    "wings": 402477
   }
 }
