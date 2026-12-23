@@ -1,0 +1,134 @@
+[
+  {
+    "id": "gao",
+    "center": [
+      16.289378,
+      -0.04485
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "askia-tomb"
+    ]
+  },
+  {
+    "id": "agadez",
+    "center": [
+      16.974165,
+      7.988395
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "agadez-mosque"
+    ]
+  },
+  {
+    "id": "kong",
+    "center": [
+      9.149187,
+      -4.609438
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "kong-great-mosque"
+    ]
+  },
+  {
+    "id": "teli",
+    "center": [
+      14.163,
+      -3.5666
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "teli-bandiagara"
+    ]
+  },
+  {
+    "id": "tiebele",
+    "center": [
+      11.095224,
+      -0.963611
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tiebele-royal-court"
+    ]
+  },
+  {
+    "id": "loropeni",
+    "center": [
+      10.310196,
+      -3.563001
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "loropeni"
+    ]
+  },
+  {
+    "id": "kaya",
+    "center": [
+      13.087814,
+      -1.1447
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "tiwega-furnaces"
+    ]
+  },
+  {
+    "id": "ejisu",
+    "center": [
+      6.726388,
+      -1.444791
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "besease-shrine"
+    ]
+  },
+  {
+    "id": "abomey",
+    "center": [
+      7.186261,
+      1.988558
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "abomey-palaces"
+    ]
+  },
+  {
+    "id": "koutammakou",
+    "center": [
+      10.06682,
+      1.134533
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "koutammakou"
+    ]
+  },
+  {
+    "id": "chinguetti",
+    "center": [
+      20.454822,
+      -12.36354
+    ],
+    "half_width_m": 5000,
+    "sheds": true,
+    "models": [
+      "chinguetti-mosque"
+    ]
+  }
+]

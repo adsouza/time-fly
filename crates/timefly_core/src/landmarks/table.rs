@@ -101,6 +101,7 @@ use std::sync::LazyLock;
 /// The Intrepid Museum: 1582.
 /// Ottoman towns and the Balkans: 1583–1593, and 2001.
 /// the Caucasus: 1594–1605.
+/// West Africa's earth builders: 1606–1616.
 pub const MAX_RANK: u32 = 2100;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;

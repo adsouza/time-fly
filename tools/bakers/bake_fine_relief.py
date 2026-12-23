@@ -149,6 +149,8 @@ BOXES = [
     ("khinalig", "Khinalig", 41.12, 48.04, 41.24, 48.22, None),
     # The spur of Derbent's citadel, at the narrow place between the hills and the sea.
     ("derbent", "Derbent", 42.01, 48.18, 42.11, 48.32, None),
+    # The cliff of Bandiagara over Teli and Kani Kombole.
+    ("bandiagara", "Bandiagara", 14.12, -3.68, 14.24, -3.48, None),
 ]
 
 

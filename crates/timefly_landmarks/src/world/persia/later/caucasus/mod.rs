@@ -164,14 +164,14 @@ fn belfry(s: &mut Site, [wall, roof]: [Colour; 2], p: Vec2, [r, lo, hi, tip]: [f
 
 /// Ground heights over a model's `half` measured from its base, on a lattice, read bilinearly. The
 /// rows run along `z`.
-struct Lie {
-    half: [f32; 2],
-    cell: f32,
-    decimetres: &'static [i16],
+pub(super) struct Lie {
+    pub(super) half: [f32; 2],
+    pub(super) cell: f32,
+    pub(super) decimetres: &'static [i16],
 }
 
 impl Lie {
-    fn at(&self, p: Vec2) -> f32 {
+    pub(super) fn at(&self, p: Vec2) -> f32 {
         let n = self.half.map(|h| (2. * h / self.cell).round() as usize + 1);
         let u = ((p.x + self.half[0]) / self.cell).clamp(0., n[0] as f32 - 1.001);
         let v = ((p.y + self.half[1]) / self.cell).clamp(0., n[1] as f32 - 1.001);

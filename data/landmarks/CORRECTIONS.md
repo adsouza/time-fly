@@ -2349,3 +2349,57 @@ Hagia Sophia now models 23 dated stages from 360 CE to the present via a hollow,
 
 * The two long walls down to the sea aren't modelled yet.
 * The first mud wall and the khan's palace are guesses.
+
+### Tomb of Askia, Gao (rank 1606)
+
+* The steps' sizes are guesses. Only the height and the outline are known.
+
+### Grand Mosque of Agadez (rank 1607)
+
+* The minaret's place in the plan is read from a gap in the outline.
+* The first mosque is shown with the later tower.
+
+### Great Mosque of Kong (rank 1608)
+
+* The first mosque is shown as the later one, since no plan of it was found.
+* The seven other mosques of the site aren't modelled yet.
+
+### Teli, Cliff of Bandiagara (rank 1609)
+
+* Every house and granary stands in a guessed place.
+* The hollow's height and size are guesses. The cliff's line is from the elevation model.
+
+### Royal Court of Tiébélé (rank 1610)
+
+* The map gives outlines, not which house is round or shaped like an eight.
+* The painted patterns are simple ones, not copies of real walls.
+
+### Ruins of Loropéni (rank 1611)
+
+* How high each wall still stands is a guess. The plan is from the map.
+* The huts inside the walls are guesses.
+
+### Tiwêga Iron Furnaces (rank 1612)
+
+* The three furnaces stand in guessed places round UNESCO's point.
+* The other four places of the site aren't modelled yet.
+
+### Besease Shrine, Ejisu (rank 1613)
+
+* The map doesn't name the shrine. The likeliest outline was taken.
+* The patterns are simple ones, not copies of the real ones.
+
+### Royal Palaces of Abomey (rank 1614)
+
+* The map doesn't name the palace halls. The outlines nearest the museum's point were taken.
+* The animals on the pillars are simple ones, not copies of the reliefs.
+
+### Koutammakou (rank 1615)
+
+* The six houses stand in guessed places in the real landscape.
+* The other parts of the site in Benin aren't modelled yet.
+
+### Chinguetti Mosque (rank 1616)
+
+* The houses round it are guesses.
+* Ouadane, Tichitt and Oualata, the other three towns, aren't modelled yet.
