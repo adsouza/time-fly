@@ -1114,3 +1114,10 @@ the parks of Keoladeo, Kaziranga and Manas. The models are in
 [`world/rajput/`](../../crates/timefly_landmarks/src/world/rajput/mod.rs). Sindhudurg draws its whole islet, as Alcatraz
 does. The Batasia Loop and the bridge at Kanoh draw their own rails, so the surveyed track there is left out
 (`rajput::TRACKS`). Raised ground shapes the ravine under the bridge and the hill at Manas.
+
+**Sri Lanka and Sri Ksetra (ranks 1402 to 1412)** is the seventeenth group: two stupas of Anuradhapura, the quadrangle and
+rock Buddhas of Polonnaruwa, the caves of Dambulla, the Temple of the Tooth, Galle's walls and lighthouse, the Bawbawgyi
+stupa in Burma, Adam's Peak and Sinharaja. The models are in
+[`world/lanka/`](../../crates/timefly_landmarks/src/world/lanka/mod.rs). Dambulla's five caves are rooms to fly into, under
+a rock that the model draws. Raised ground shapes the hill round it and the whole of Adam's Peak. Galle's headland has its
+own shore box.
