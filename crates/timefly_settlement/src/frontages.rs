@@ -285,6 +285,8 @@ pub struct StreetFit {
     next: usize,
     occupied: SurveyGround,
     moved: SurveyGround,
+    /// The distant blocks placed so far.
+    built: SurveyGround,
 }
 impl StreetFit {
     pub fn eligible(site: &Site, streets: &StreetFrontages) -> bool {
@@ -321,6 +323,7 @@ impl StreetFit {
             next: 0,
             occupied: SurveyGround::default(),
             moved: SurveyGround::default(),
+            built: SurveyGround::default(),
         }
     }
     pub fn step(
@@ -335,8 +338,10 @@ impl StreetFit {
             self.next += 1;
             let mass = i < self.masses.len();
             // A distant block stands over today's narrow streets ([`Survey::lanes`]).
+            // Neighbouring blocks turn to different streets, so each keeps off those placed
+            // (Nairobi 1991 renders, 2026-12-23: blocks stood through each other).
             let grounds: &[&SurveyGround] = if mass {
-                &[&survey.ground]
+                &[&survey.ground, &self.built]
             } else {
                 &[&survey.ground, &survey.lanes]
             };
@@ -377,6 +382,11 @@ impl StreetFit {
                 .then_some(original),
                 None => survey.streets.fit(original, grounds, &survey.blocks),
             };
+            let fit = if mass {
+                self.block_fit(survey, basis, grounds, original, fit)
+            } else {
+                fit
+            };
             let Some(fit) = fit else {
                 // A block too big for the room between the mapped lanes stands in pieces
                 // that fit (Granada 1450: the Albaicín's lanes left their blocks bare).
@@ -403,15 +413,7 @@ impl StreetFit {
                     self.transforms.push((original, fit));
                 }
             }
-            if mass {
-                self.layout.masses.push(b);
-            } else {
-                self.occupy(&fit, fit != original);
-                if self.in_row[i - self.masses.len()] {
-                    self.of_rows.push(self.layout.buildings.len());
-                }
-                self.layout.buildings.push(b);
-            }
+            self.place(i, b, &fit, fit != original);
         }
         let done = self.next == self.masses.len() + self.houses.len();
         if done {
@@ -420,20 +422,78 @@ impl StreetFit {
         done
     }
 
+    /// Places its `i`th building (its blocks, then its houses) at `fit`, `moved` there from
+    /// where it was laid.
+    fn place(&mut self, i: usize, b: Building, fit: &OrientedRect, moved: bool) {
+        let Some(house) = i.checked_sub(self.masses.len()) else {
+            for half in guard(fit) {
+                self.built.insert(half);
+            }
+            self.layout.masses.push(b);
+            return;
+        };
+        self.occupy(fit, moved);
+        if self.in_row[house] {
+            self.of_rows.push(self.layout.buildings.len());
+        }
+        self.layout.buildings.push(b);
+    }
+
     /// Keeps the lot of a house at `fit` its own, `moved` there from where it was laid:
     /// neighbouring blocks rotate independently. Slightly inset, so party walls may meet.
     fn occupy(&mut self, fit: &OrientedRect, moved: bool) {
-        let guard = OrientedRect {
-            half: fit.half.map(|h| (h - 0.05).max(0.01)),
-            ..*fit
-        };
-        let [a, b, c, d] = guard.corners().map(DVec2::from);
-        for half in [[a, b, c], [a, c, d]] {
+        for half in guard(fit) {
             self.occupied.insert(half);
             if moved {
                 self.moved.insert(half);
             }
         }
+    }
+
+    /// Where the distant block laid at `original` stands: turned to its street (`fit`) where
+    /// its neighbours leave it room, else as it was laid, else a little smaller. `None`: only
+    /// in pieces, if at all.
+    fn block_fit(
+        &self,
+        survey: &crate::survey::Survey,
+        basis: &FrameBasis,
+        grounds: &[&SurveyGround],
+        original: OrientedRect,
+        fit: Option<OrientedRect>,
+    ) -> Option<OrientedRect> {
+        let room = |laid: &OrientedRect, turned: Option<OrientedRect>| {
+            turned
+                .filter(|r| r == laid || self.within_site(basis, r))
+                .or_else(|| {
+                    let free =
+                        !grounds.iter().any(|g| g.overlaps(laid)) && !survey.blocks.overlaps(laid);
+                    free.then_some(*laid)
+                })
+        };
+        room(&original, fit).or_else(|| {
+            BLOCK_SHRINK.into_iter().find_map(|k| {
+                let laid = OrientedRect {
+                    half: original.half.map(|h| h * k),
+                    ..original
+                };
+                room(&laid, survey.streets.fit(laid, grounds, &survey.blocks))
+            })
+        })
+    }
+
+    /// Whether a block turned to `fit` stays on its own district's ground: the districts beside
+    /// it are laid out on their own, and their blocks would stand through it.
+    fn within_site(&self, basis: &FrameBasis, fit: &OrientedRect) -> bool {
+        let SiteOrigin::Fabric(d) = &self.site.origin else {
+            return true;
+        };
+        let reach = d.side_m() * 0.5;
+        let square = DVec2::from_angle(f64::from(d.turn));
+        self.carry.local_footprint(basis, fit).is_some_and(|r| {
+            r.corners()
+                .iter()
+                .all(|&c| square.rotate(DVec2::from(c)).abs().max_element() <= reach)
+        })
     }
 
     /// Drops each house whose row the streets have broken up round it.
@@ -450,6 +510,19 @@ impl StreetFit {
             lone.next_if_eq(&(k - 1)).is_none()
         });
     }
+}
+
+/// The sizes a distant block is tried at before it is cut in pieces, which cost more to draw.
+const BLOCK_SHRINK: [f64; 2] = [0.85, 0.7];
+
+/// The two triangles of the lot at `fit`, slightly inset, so that walls may meet.
+fn guard(fit: &OrientedRect) -> [[DVec2; 3]; 2] {
+    let inset = OrientedRect {
+        half: fit.half.map(|h| (h - 0.05).max(0.01)),
+        ..*fit
+    };
+    let [a, b, c, d] = inset.corners().map(DVec2::from);
+    [[a, b, c], [a, c, d]]
 }
 
 /// How far (m) past a town house's side wall its neighbour in the row is looked for.
@@ -630,6 +703,47 @@ mod tests {
         ground.insert([inset(a), inset(c), inset(d)]);
         while !fit.step(&survey, &basis, 2) {}
         assert_eq!(fit.layout.buildings, long);
+    }
+
+    /// Neighbouring blocks between two streets that run at different angles don't turn through
+    /// each other: where one has no room to turn it keeps its bearing, or stands a little
+    /// smaller (Nairobi 1991 renders, 2026-12-23).
+    #[test]
+    fn neighbouring_blocks_turn_without_standing_through_each_other() {
+        use timefly_core::settlement::city::playgrounds::overlaps;
+        let laid: Vec<_> = (0..8)
+            .map(|k| {
+                building(
+                    [f64::from(k % 4) * 48., f64::from(k / 4) * 98.],
+                    [20., 45.],
+                    1,
+                )
+            })
+            .collect();
+        let (mut fit, basis) = street_fit(Layout {
+            masses: laid.clone(),
+            ..Layout::default()
+        });
+        let carry = fit.carry;
+        let region = |b: &Building| carry.building(&basis, b).unwrap().footprint;
+        let mut survey = crate::survey::Survey::default();
+        let streets = std::sync::Arc::make_mut(&mut survey.streets);
+        for (k, b) in laid.iter().enumerate() {
+            let at = DVec2::from(region(b).centre);
+            let along = DVec2::from_angle(if k % 2 == 0 { 1.3 } else { 1.9 });
+            let mid = at + along.perp() * 24.;
+            streets.insert(k as u64, mid - along * 40., mid + along * 40., 3.);
+        }
+        while !fit.step(&survey, &basis, 4) {}
+        let stood: Vec<_> = fit.layout.masses.iter().map(region).collect();
+        assert!(stood.len() >= laid.len(), "{}", stood.len());
+        let turned = |r: &OrientedRect| (r.yaw - region(&laid[0]).yaw).abs() > 0.1;
+        assert!(stood.iter().any(turned));
+        for (i, a) in stood.iter().enumerate() {
+            for b in &stood[i + 1..] {
+                assert!(!overlaps(a, b, -0.2), "{a:?} through {b:?}");
+            }
+        }
     }
 
     /// A block a mapped lane cuts across, too big to stand whole by its street, stands as
